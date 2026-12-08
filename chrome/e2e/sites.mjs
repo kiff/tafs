@@ -37,6 +37,21 @@ const FORM = page("Delivery details", `<h1>Delivery details</h1>
   <button type="submit" id="save">Save details</button>
 </form>`);
 
+// The look reads inside a frame of the page's own origin (an iframe's srcdoc is one): a password there is covered on the
+// picture, a card field there stops the look. And past its text cap, the look is never sure, so it takes no picture.
+const srcdoc = (html) => html.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+const LOOK_FRAME_PW = page("Sign in, framed", `<h1>Sign in, framed</h1>
+<iframe id="f" style="border:0;width:420px;height:160px" srcdoc="${srcdoc(`<!doctype html><body style="margin:8px"><label for="pw">Password</label> <input id="pw" type="password" value="${PASSWORD}" style="width:300px;height:40px;background:#fff;border:1px solid #ccc"></body>`)}"></iframe>`);
+// The same frame with padding, on a page tall enough to scroll: a frame's document starts inside its padding, and a frame that
+// moves with the page moves its fields.
+const LOOK_FRAME_PAD = page("Sign in, framed and padded", `<h1>Sign in, framed</h1>
+<iframe id="f" style="border:3px solid #888;padding:20px;width:420px;height:160px;background:#fff" srcdoc="${srcdoc(`<!doctype html><body style="margin:8px;background:#fff"><label for="pw">Password</label> <input id="pw" type="password" value="${PASSWORD}" style="width:300px;height:40px;background:#fff;border:1px solid #ccc"></body>`)}"></iframe>
+<div style="height:3000px"></div>`);
+const LOOK_FRAME_CARD = page("Pay, framed", `<h1>Your details</h1>
+<iframe id="f" style="border:0;width:420px;height:160px" srcdoc="${srcdoc(`<!doctype html><body><label for="cc">Card number</label> <input id="cc" name="cardnumber" autocomplete="cc-number" inputmode="numeric"></body>`)}"></iframe>`);
+// Folded away, so the picture itself stays small and plain: the cap counts the page's text, shown or not.
+const LOOK_MANY = page("A very long list", "<h1>A very long list</h1><details><summary>Every item</summary>" + Array.from({ length: 6200 }, (_, i) => `<span>item ${i}</span>`).join("") + "</details>");
+
 const CONFIRM = page("Drafts", `<h1>Drafts</h1>
 <p id="out">untouched</p>
 <button id="delete" onclick="document.getElementById('out').textContent = confirm('Delete every draft?') ? 'accepted' : 'refused'">Delete drafts</button>`);
@@ -371,7 +386,7 @@ export class FixtureSites {
         "/view": VIEW(this.port, Number(new URL(req.url, "https://x").searchParams.get("page") || 1)),
         "/track": OTHER,
         "/hand-checkout": HAND_CHECKOUT, "/thank-you": HAND_THANKS,
-        "/form": FORM, "/confirm": CONFIRM, "/account": ACCOUNT, "/links": LINKS(this.port), "/frames": FRAMES(this.port), "/inner": INNER(FRAME_PASSWORD),
+        "/form": FORM, "/look-frame-pw": LOOK_FRAME_PW, "/look-frame-card": LOOK_FRAME_CARD, "/look-frame-pad": LOOK_FRAME_PAD, "/look-many": LOOK_MANY, "/look-few": LOOK_MANY.replace(/<span>item (\d{3,4})<\/span>/g, ""), "/confirm": CONFIRM, "/account": ACCOUNT, "/links": LINKS(this.port), "/frames": FRAMES(this.port), "/inner": INNER(FRAME_PASSWORD),
         ...Object.fromEntries(Object.entries(LEAVE).map(([name, make]) => ["/leave-" + name, make(this.port)])),
         ...Object.fromEntries(LEAK_VIAS.map((via) => ["/leak-" + via, LEAK(this.port, via)])),
       },

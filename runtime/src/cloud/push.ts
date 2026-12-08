@@ -57,6 +57,13 @@ export interface Device {
   kinds?: AlertKinds;
   /** The language its app showed when it registered (Accept-Language): its alerts come in it (docs/languages.md). */
   lang?: string;
+  /**
+   * The KIFF session that registered it (KIFF's `session_id`): the row goes when KIFF says that session ended
+   * (`session_ended`), so a phone signed out while its alerts couldn't be taken back stops getting them. Absent on a row
+   * registered before KIFF named its session: that row keeps the membership rule, and goes once it hasn't registered again
+   * in `SESSIONLESS_DEVICE_DAYS`.
+   */
+  session?: string;
   at: string;
 }
 
@@ -219,6 +226,12 @@ export function routing(senders: { ios: Sender; android?: Sender }): Sender {
 /** How long a device row registered without a person is kept: its app registers again at launch, which gives it one. */
 export const UNOWNED_DEVICE_DAYS = 30;
 
+/**
+ * How long a person's device row that names no session is kept since it last registered: KIFF's longest phone session
+ * (90 days). Its app registers again at each launch, with its session from then on; a phone never opened again goes.
+ */
+export const SESSIONLESS_DEVICE_DAYS = 90;
+
 /** The capabilities a device's alerts follow: `answers`, `addsTasks` and `manages`. */
 export const ALERT_CAPABILITIES = ["holds.answer", "billing.manage", "cards.manage"] as const;
 
@@ -228,7 +241,8 @@ export const ALERT_CAPABILITIES = ["holds.answer", "billing.manage", "cards.mana
  * (`answers`: holds.answer, `addsTasks`: billing.manage, `manages`: cards.manage): this only narrows a device, never
  * widens it, since a registration may have been given less than the role, and a member listed without capabilities
  * isn't narrowed at all. A row registered without a person is dropped once it's older than `UNOWNED_DEVICE_DAYS` (or
- * carries no date, as only the oldest rows do), and left as it is until then.
+ * carries no date, as only the oldest rows do), and left as it is until then. A person's row that names no session goes
+ * once it hasn't registered in `SESSIONLESS_DEVICE_DAYS`.
  */
 export function reconcileDevices(devices: Device[], members: Array<{ subject: string; status: string; capabilities?: string[] }>, now = new Date()): { remove: string[]; update: Device[] } {
   const active = new Map(members.filter((m) => m.status === "active").map((m) => [m.subject, m.capabilities ? new Set(m.capabilities) : undefined]));
@@ -241,6 +255,12 @@ export function reconcileDevices(devices: Device[], members: Array<{ subject: st
       continue;
     }
     if (!active.has(d.subject)) { remove.push(d.token); continue; }
+    // A row that names no session, not registered again in a session's lifetime: no session that registered it is left.
+    // Only a dated row: a person's row always carries its registration's date, and one without is never silenced on a guess.
+    if (!d.session) {
+      const at = Date.parse(d.at);
+      if (Number.isFinite(at) && now.getTime() - at > SESSIONLESS_DEVICE_DAYS * 86_400_000) { remove.push(d.token); continue; }
+    }
     const caps = active.get(d.subject);
     if (!caps) continue;
     const answers = d.answers && caps.has("holds.answer");
@@ -280,6 +300,11 @@ export const PACK_REQUESTED = "pack_requested";
 export const PACK_REQUEST_ANSWERED = "pack_request_answered";
 /** A vendor ended the sign-in planque held for a taf's connection: the owner signs in again. */
 export const CONNECTION_SIGNED_OUT = "connection_signed_out";
+/**
+ * KIFF's event that sessions ended (signed out, removed, revoked or expired): `session` names one, its id and its person.
+ * Every alert row that session registered goes, and nothing else: it only removes, never adds or moves a row.
+ */
+export const SESSION_ENDED = "session_ended";
 /** The account's tafs used 80% of what the period has, or all of it and wait: once each a period. */
 export const CREDITS_WARNING = "credits_warning";
 /**
@@ -397,6 +422,16 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
   if (!signedByKIFF(signature, raw, secrets, deps.now)) throw new PushError(401, "not signed by KIFF");
 
   const outcome = typeof body.outcome === "string" ? body.outcome : "";
+  // A session that ended: its rows go, where the account, the person and the session all match what each row recorded.
+  if (outcome === SESSION_ENDED) {
+    const ended = (body as { session?: { id?: unknown; subject?: unknown } }).session;
+    const id = typeof ended?.id === "string" ? ended.id : "", subject = typeof ended?.subject === "string" ? ended.subject : "";
+    if (!id || !subject) throw new PushError(400, "an ended session names its id and its person");
+    const gone = devices.filter((d) => d.session === id && d.subject === subject);
+    for (const d of gone) await deps.push.removeDevice(tenant, d.token);
+    console.log(JSON.stringify({ event: "alert_devices_session_ended", tenant, removed: gone.length }));
+    return { removed: gone.length };
+  }
   if (outcome !== HELD && outcome !== ANSWERED && outcome !== PACK_REQUESTED && outcome !== PACK_REQUEST_ANSWERED && outcome !== CONNECTION_SIGNED_OUT &&
     outcome !== CREDITS_WARNING && outcome !== REFUND_NOTICE) return { ignored: outcome };
   const eventID = typeof body.event_id === "string" ? body.event_id : "";

@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { LABEL, b64u, fromB64u, hmac, sha256, concat, signingBytes, importPublic, verify, newKeyPair } from "../src/crypto.js";
 import { checkStep, Nonces, result } from "../src/protocol.js";
 import { handMessage } from "../src/hand.js";
+import { signLook } from "../src/look.js";
 import { extensionProof, oneTouchProof, readCarried, hex } from "../src/pairing.js";
 
 const v = JSON.parse(readFileSync(new URL("../../vectors/chrome-pairing.json", import.meta.url), "utf8"));
@@ -103,6 +104,19 @@ test("every step planque signs is taken by checkStep, and its ops are exactly th
   const ops = [...body.slice(0, body.indexOf("default:")).matchAll(/case "([a-z_]+)":/g)].map((x) => x[1]);
   // Every op has a step in the vector (read_page has two: one subtree, and on from a read's next_ref), and none other.
   assert.deepEqual([...new Set(relay.steps.map((m) => m.body.op))].sort(), [...ops].sort());
+});
+
+test("a look's upload signs the vector's bytes, and its picture answer names the same SHA-256", async () => {
+  const [m] = relay.look_uploads;
+  assert.equal(m.label, LABEL.look);
+  const key = await newKeyPair();
+  const sig = await signLook(key.privateKey, { chromeId: m.body.chrome_id, step: m.body.step, sha256: m.body.sha256 });
+  assert.equal(b64u(signingBytes(LABEL.look, m.body)), m.signing_bytes);
+  assert.equal(await verify(key.publicKey, LABEL.look, m.body, sig), true);
+  assert.equal(await verify(await importPublic(relay.extension_key), LABEL.look, m.body, m.sig), true, "the vector's own signature");
+  const picture = relay.results.find((r) => r.body.id === m.body.step && r.body.page && r.body.page.look === "");
+  assert.equal(picture.body.page.sha256, m.body.sha256);
+  assert.equal(relay.steps.find((s) => s.body.id === m.body.step).body.op, "look");
 });
 
 test("the extension's answers sign exactly the vector's bodies: a page, a refusal, handed, and the person's Done and Not now", async () => {

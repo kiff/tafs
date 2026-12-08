@@ -17,8 +17,11 @@ test("the extension that ships is production's, with production's pinned key, an
   assert.equal(ENVIRONMENTS.production.api, "https://planque.kiff.dev");
   assert.equal(ENVIRONMENTS.production.relay, "wss://relay.planque.kiff.dev");
   const manifest = JSON.parse(readFileSync(join(SOURCE, "manifest.json"), "utf8"));
-  // Every https site, and its secure socket scheme for the view fence (0.2.28): never http, ws or a test host.
-  assert.deepEqual(manifest.host_permissions, ["https://*/*", "wss://*/*"], "no http, ws or test host in the shipped manifest");
+  // `<all_urls>`, which the capture takes (0.2.37, store/test_manifest.py says why), and no test host beside it.
+  assert.deepEqual(manifest.host_permissions, ["<all_urls>"], "no test host in the shipped manifest");
+  // The pictures are on in the build that ships: the kept picture of an act, and the look planque asks for.
+  assert.equal(ENVIRONMENTS.production.screenshots, true);
+  assert.equal(ENVIRONMENTS.production.look, true);
 });
 
 test("the test build rewrites only its copy", () => {

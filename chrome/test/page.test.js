@@ -88,6 +88,25 @@ async function open(url = "https://shop.example/account?session=abc#x") {
   return page;
 }
 
+// Invariant: a mail page is read as any page is: no password, no one-time code, no field's value for Coach, and a code
+// written in the mail loses its digits. Nothing about the host changes the masking.
+test("a mail page read for Coach keeps passwords, codes and typed values out, as any page", { skip: !playwright }, async () => {
+  const page = await open("https://mail.google.com/mail/u/0/#inbox");
+  await page.evaluate(() => {
+    const p = document.createElement("p");
+    p.textContent = "Your verification code is 482913. It expires in 10 minutes.";
+    document.body.prepend(p);
+  });
+  const read = await page.evaluate(() => TafsPage.read(0, { withoutEditable: true }));
+  assert.equal(read.url, "https://mail.google.com/mail/u/0/", "no fragment");
+  const all = JSON.stringify(read);
+  for (const secret of ["hunter22", "hunter33", "hunter44", "hunter55", "987654", "482913", "secret-token"]) assert.ok(!all.includes(secret), secret);
+  const byLabel = Object.fromEntries(read.fields.map((f) => [f.label, f]));
+  assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true });
+  assert.equal(byLabel.Code.value, undefined, "a one-time code field is never read");
+  await page.close();
+});
+
 test("a read names fields, controls and links by ref, and masks every secret", { skip: !playwright }, async () => {
   const page = await open();
   const read = await page.evaluate(() => TafsPage.read());

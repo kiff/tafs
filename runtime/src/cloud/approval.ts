@@ -1058,10 +1058,12 @@ export async function readGrants(base: string, tenant: string, proof: string, ne
   if (!proof || proof.length > 4096) throw new ApprovalError(503, "Connect this device to read its connected apps");
   let res: Response;
   try {
-    res = await net(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/grants`, { headers: { accept: "application/json", "Planque-Device-Signature": proof } });
+    // Never followed: a redirect would carry the phone's signature to wherever planque's answer pointed.
+    res = await net(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/grants`, { headers: { accept: "application/json", "Planque-Device-Signature": proof }, redirect: "manual" });
   } catch {
     throw new ApprovalError(502, "Connected apps could not be read; try again");
   }
+  if (res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) throw new ApprovalError(502, "Connected apps could not be read (planque redirected); try again");
   if (!res.ok) throw new ApprovalError(502, `Connected apps could not be read (planque answered ${res.status}); try again`);
   const out = (await res.json().catch(() => ({}))) as { grants?: unknown };
   if (!Array.isArray(out.grants)) throw new ApprovalError(502, "Connected apps returned an unreadable list");

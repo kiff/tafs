@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { canonical } from "../src/jcs.js";
 import { LABEL, sign, verify, newKeyPair, publicSPKI, b64u, fromB64u, derToRaw, signingBytes } from "../src/crypto.js";
-import { refuseURL, bareURL, sensitive, siteOK, asideRefusal, mailHost, NEVER_OPENED } from "../src/sites.js";
+import * as sitesModule from "../src/sites.js";
+import { refuseURL, bareURL, sensitive, SENSITIVE, siteOK, asideRefusal, NEVER_OPENED } from "../src/sites.js";
 import { readForCoach } from "../src/asideread.js";
 import { signedSitesOf } from "../src/protocol.js";
 import { readConnections } from "../src/relay.js";
@@ -98,11 +99,64 @@ test("Chrome's own pages are never opened, and sensitive sites only when allowed
   assert.equal(refuseURL("https://dashboard.stripe.com/payments", ["stripe.com"], ["stripe.com"]), null, "allowed by name");
   assert.equal(sensitive("vendors.paddle.com"), true);
   assert.equal(sensitive("notstripe.com"), false);
-  assert.equal(sensitive("www.impots.gouv.fr"), true);
   assert.equal(sensitive("bank.example.com"), true);
-  assert.equal(sensitive("www.gov.uk"), true);
   assert.equal(sensitive("shop.example"), false);
   assert.equal(sensitive("bankside-coffee.example"), false, "a word that only starts with bank");
+});
+
+// The owner's list (7 Dec, as Claude in Chrome blocks): each blocked category by two hosts, by name or by label, and the three that
+// are open under the Card. vectors/chrome-sensitive.json holds the list itself; tafs cloud's copy has the same test.
+const BLOCKED = {
+  "banking and financial services": ["online.bank.example", "www.sparkasse.de", "secure.credit-union.example"],
+  payments: ["www.paypal.com", "dashboard.stripe.com", "wise.com"],
+  investment: ["app.robinhood.com", "www.fidelity.com", "www.etoro.com"],
+  "crypto and wallets": ["pro.coinbase.com", "metamask.io", "www.ledger.com"],
+  adult: ["www.pornhub.com", "onlyfans.com", "free-porn.example"],
+  pirated: ["thepiratebay.org", "z-lib.org", "nyaa.si"],
+  "password managers": ["vault.bitwarden.com", "my.1password.com", "www.lastpass.com", "pass.proton.me"],
+};
+const OPEN_UNDER_THE_CARD = {
+  // Proton Mail is mail: only Proton Pass, its password manager, is on the list.
+  mail: ["mail.google.com", "outlook.office.com", "mail.proton.me"],
+  health: ["www.nhs.uk", "ameli.fr", "mychart.com", "health.example"],
+  government: ["impots.gouv.fr", "www.gov.uk", "www.irs.gov", "service.gouv.fr"],
+};
+
+// Banks by name, country by country: a label word ("bank", "sparkasse") misses most of them (chase.com, lcl.fr, ing.com), so
+// each country where tafs is sold has its banks and card issuers on the list, and one of its hosts here, shut by that name.
+const NAMED_BANKS = ["www.chase.com", "www.hsbc.com", "mabanque.bnpparibas", "www.barclays.co.uk", "www.ing.com", "www.lcl.fr", "www.boursorama.com",
+  "www.credit-agricole.fr", "particuliers.societegenerale.fr", "www.santander.com", "connect.secure.wellsfargo.com", "secure.bankofamerica.com",
+  "global.americanexpress.com", "app.monzo.com", "www.bnpparibas.com"];
+
+test("each country's banks are shut by name, not by a word in the host", () => {
+  const vector = JSON.parse(readFileSync(new URL("../../vectors/chrome-sensitive.json", import.meta.url), "utf8"));
+  const countries = Object.entries(vector.bank_hosts);
+  assert.ok(countries.length >= 80, `${countries.length} countries`);
+  for (const [country, host] of countries) {
+    assert.equal(sensitive(host), true, `${country}: ${host}`);
+    assert.ok(SENSITIVE.sites.some((s) => host === s || host.endsWith("." + s)), `${country}: ${host} is on the list by name`);
+    assert.equal(refuseURL(`https://${host}/`, [host]).code, "site_blocked", `${country}: ${host} on the grant`);
+  }
+  for (const host of NAMED_BANKS) assert.equal(sensitive(host), true, host);
+});
+
+test("each blocked category stays shut unless the phone allows that one site; mail, health and government open only on a grant's sites", () => {
+  for (const [category, hosts] of Object.entries(BLOCKED)) {
+    for (const host of hosts) {
+      assert.equal(sensitive(host), true, `${category}: ${host}`);
+      const site = host.split(".").slice(-2).join(".");
+      assert.equal(refuseURL(`https://${host}/`, [site]).code, "site_blocked", `${category}: ${host} on the grant`);
+      assert.equal(refuseURL(`https://${host}/`, [site], [host]), null, `${category}: ${host} allowed by name`);
+    }
+  }
+  for (const [category, hosts] of Object.entries(OPEN_UNDER_THE_CARD)) {
+    for (const host of hosts) {
+      assert.equal(sensitive(host), false, `${category}: ${host}`);
+      const site = host.split(".").slice(-2).join(".");
+      assert.equal(refuseURL(`https://${host}/`, [site === "gov.uk" ? host : site]), null, `${category}: ${host} on the grant`);
+      assert.equal(refuseURL(`https://${host}/`, ["shop.example"]).code, "site_not_listed", `${category}: ${host} off the grant`);
+    }
+  }
 });
 
 test("a grant's site is never a public suffix, which would reach every site under it", () => {
@@ -511,49 +565,39 @@ test("a taf's sites for its page are the phone's signed ones: carried at pairing
   assert.ok(!(await signedSitesOf(["g_1", "g_c"], connections, pairing)).includes("other.example"), "never another taf's grant");
 });
 
-test("Coach never reads a mail site: Gmail, Outlook, any webmail host, by name or by its label", () => {
-  const tab = (url) => ({ id: 7, active: true, windowId: 2, incognito: false, url });
-  const at = { windowId: 2, off: [] };
-  for (const url of [
-    "https://mail.google.com/mail/u/0/#inbox",
-    "https://outlook.live.com/mail/0/",
-    "https://outlook.office.com/mail/",
-    "https://outlook.office365.com/owa/",
-    "https://webmail.example.org/",
-    "https://mail.example.fr/inbox",
-    "https://messagerie.orange.fr/",
-    "https://correo.example.es/",
-    "https://www.icloud.com/mail/",
-    "https://app.tuta.com/",
-    "https://mail.zoho.eu/",
-  ]) assert.equal(asideRefusal(tab(url), at), "sensitive", url);
-  // A mailbox word elsewhere in a name isn't mail: a shop called mailchimp, or a site about mail.
-  assert.equal(asideRefusal(tab("https://mailchimp.com/"), at), null);
-  assert.equal(asideRefusal(tab("https://www.royalmail.com/"), at), null);
-  assert.equal(mailHost("MAIL.GOOGLE.COM"), true);
-  assert.equal(mailHost("shop.example"), false);
-});
-
-test("the mail rule reaches every language's word and Outlook's new address, and a trailing dot gets past nothing", () => {
+// Invariant: the person decides what Coach reads. A mail page is read as any other page they send (masked the same way),
+// and a run on a mail site still needs that site on the taf's signed sites.
+test("Coach reads a mail site as any other page the person sends: no mail list is left", () => {
   const tab = (url) => ({ id: 7, active: true, windowId: 2, incognito: false, url });
   const at = { windowId: 2, off: ["news.example"] };
   for (const url of [
+    "https://mail.google.com/mail/u/0/#inbox",
+    "https://outlook.live.com/mail/0/",
+    "https://outlook.office365.com/owa/",
     "https://outlook.cloud.microsoft/mail/",
-    "https://owa.example.com/owa/",
-    "https://app.hey.com/",
+    "https://webmail.example.org/",
+    "https://messagerie.orange.fr/",
+    "https://www.icloud.com/mail/",
+    "https://app.tuta.com/",
     "https://poczta.onet.pl/",
-    "https://email.seznam.cz/",
-    "https://email.t-online.de/",
-    "https://correio.example.com.br/",
-    "https://freemail.hu/",
-    "https://levelezes.example.hu/",
-  ]) assert.equal(asideRefusal(tab(url), at), "sensitive", url);
+    "https://mail.google.com./mail/",
+  ]) assert.equal(asideRefusal(tab(url), at), null, url);
+  assert.equal(sitesModule.MAIL, undefined, "no mail list");
+  assert.equal(sitesModule.mailHost, undefined, "no mail test");
+  // The person's own switch still reaches a mail site, as any other.
+  assert.equal(asideRefusal(tab("https://mail.google.com/"), { windowId: 2, off: ["mail.google.com"] }), "off");
   // A trailing dot is the same host: no list is got past by it, the person's switch included.
-  assert.equal(asideRefusal(tab("https://outlook.live.com./"), at), "sensitive");
-  assert.equal(asideRefusal(tab("https://mail.google.com./mail/"), at), "sensitive");
   assert.equal(asideRefusal(tab("https://www.paypal.com./"), at), "sensitive");
   assert.equal(asideRefusal(tab("https://news.example./"), at), "off");
   assert.equal(asideRefusal(tab("https://shop.example./"), at), null, "an ordinary host with a trailing dot is still read");
+});
+
+test("a run never opens a mail site the taf's signed sites don't name", () => {
+  for (const url of ["https://mail.google.com/mail/u/0/", "https://outlook.live.com/mail/0/", "https://webmail.example.org/"]) {
+    const r = refuseURL(url, ["shop.example"]);
+    assert.equal(r && r.code, "site_not_listed", url);
+  }
+  assert.equal(refuseURL("https://mail.google.com/mail/u/0/", ["mail.google.com"]), null, "on its signed sites, a mail site is the person's choice");
 });
 
 test("page.js's shared suffixes hold sites.js's public suffixes, so 'the page's own site' and a grant's sites agree", () => {
