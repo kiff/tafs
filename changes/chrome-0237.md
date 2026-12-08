@@ -1,0 +1,1 @@
+- **tafs in Chrome 0.2.37.** The version that carries pictures of what a taf did and the look (both above), with access to every site asked once at install.
