@@ -8,7 +8,7 @@
 // pauses the run.
 
 import { RUN_STATES } from "./runstate.js";
-import { refuseURL, bareURL, joinRefusal, joinedRefusal, fenceDomains, SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES } from "./sites.js";
+import { refuseURL, bareURL, joinRefusal, joinedRefusal, fenceDomains, SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, sensitive, hostOf } from "./sites.js";
 import { HAND_MAX_MS, checkoutCard, checkoutOnly, pageSays, takesPayment, validWords, withoutValues } from "./hand.js";
 import { emptyRead, newLoads, noteLoad, pageLoads, refusedOfLoads } from "./refused.js";
 
@@ -227,7 +227,7 @@ export class Runner {
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
    * `sleep` waits, so tests can run without real time.
    */
-  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent }) {
+  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, goOnAfterUse = async () => false, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent }) {
     /** Chrome's own User-Agent, for the KIFF-User rule (`agentUA`). */
     this.userAgent = userAgent;
     this.chrome = chrome;
@@ -241,6 +241,9 @@ export class Runner {
     this.say = say; // the extension's own words (chrome.i18n), for the bar a run shows in its tab
     this.shots = shots; // the picture kept of each act (shot.js); null: none is taken
     this.looks = looks; // a look planque asks for (look.js); null: this build takes none
+    // Whether a run the person paused by using its tab goes on by itself once they stop (the consent-once design, the owner's choice):
+    // the person's yes, read from tafs cloud, and the `cookies` permission a sign-in is seen by. Off unless both say so.
+    this.goOnAfterUse = goOnAfterUse;
     this.onRunState = onRunState; // a run's Pause, Resume or Stop ({run, state, at}), for planque (runstate.js); the service worker signs and keeps it
     this.onHandAnswer = onHandAnswer; // the person's answer to a hand-over, to give planque ({hand, outcome, page}); the service worker signs and keeps it
     this.now = now;
@@ -582,6 +585,8 @@ export class Runner {
       tabs: [...r.tabs],
       site: r.site,
       paused: r.paused,
+      // When a pause the person's use of the tab caused goes on by itself, while nothing holds it: the panel counts down too.
+      going_on: this.goingOn(r) ? r.touch.at + TURN_QUIET_MS : null,
       stopped: r.stopped,
       hand: this.handOpen(r) ? { id: r.hand.id, words: r.hand.words, ref: r.hand.ref !== undefined, checkout: r.hand.checkout || null } : null,
       steps: r.steps.slice(-50),
@@ -650,8 +655,17 @@ export class Runner {
       paused: !!run.paused,
       // On the run's own tab, at the top, where it works ("Rae is working here"); elsewhere, at the foot, who works.
       words: run.paused ? say("bar_paused", [taf], taf) : here ? say("working_here", [taf], taf) : say("working", [taf], taf),
+      // A pause the person's use of the tab caused, that will go on by itself: the time it goes on, and the words with "{n}" for
+      // the seconds left, which the bar counts down. Pause stops it (condition 6).
+      soon: this.goingOn(run) ? { until: run.touch.at + TURN_QUIET_MS, words: say("bar_going_on", ["{n}"], "Going on in {n} s · Pause stops it") } : null,
       labels: { go: say("bar_go", [], "Go to its tab"), pause: say("pause", [], "Pause"), resume: say("resume", [], "Resume"), stop: say("stop", [], "Stop") },
     };
+  }
+
+  /** Whether [run] is paused by the person's use of its tab and will go on by itself, with nothing holding it. */
+  goingOn(run) {
+    const t = run.touch;
+    return !!(t && t.allowed && !t.hold && run.paused === "owner" && !run.stopped);
   }
 
   /** Brings the bars up to date, one sync at a time; a change while one runs is taken by the next. */
@@ -759,16 +773,127 @@ export class Runner {
     return POINTER_KINDS.has(kind) ? this.say("pointer_" + kind) || "" : "";
   }
 
-  /** The owner touched a run's tab: that run pauses until Resume. */
-  ownerInput(tabId) {
+  /**
+   * The owner touched a run's tab: that run pauses. It waits for Resume, unless the person said yes to it going on by itself
+   * (`goOnAfterUse`): then it goes on TURN_QUIET_MS after their last input, if nothing in the six conditions holds it
+   * (`goOn`, docs/chrome.md "When you use its tab"). [info] says what they typed into, never what: a secret or personal field,
+   * and the field's ref.
+   */
+  ownerInput(tabId, info = {}) {
     const run = this.runOfTab(tabId);
-    if (!run || run.paused || run.stopped) return;
+    if (!run || run.stopped) return;
     // While a step is handed to the person, their typing in the page is what was asked: it pauses nothing, and a touch after
     // Done or Not now pauses as before.
     if (this.handOpen(run)) return;
-    run.paused = "owner";
+    // A Pause, or a pause for failures, waits for Resume whatever happens in the tab.
+    if (run.paused && !run.touch) return;
+    if (!run.paused) {
+      run.paused = "owner";
+      run.at = this.now();
+      run.touch = { tab: tabId, at: this.now(), url: null, hold: null, fields: new Set(), allowed: false };
+      this.record(run, { op: "pause", by: "owner" });
+      this.goOnLater(run);
+    }
+    const t = run.touch;
+    t.at = this.now();
+    if (info.secret || info.personal) t.hold = t.hold || "personal";
+    if (typeof info.field === "string" && info.field) t.fields.add(info.field);
+    if (t.allowed) this.onChange(this.state());
+    this.queueBars();
+  }
+
+  /**
+   * Waits for the person to stop using the run's tab, then lets it go on (`goOn`). Only for a run the touch paused and the
+   * person said yes to; each new input starts the wait again, and a Pause or Stop ends it.
+   */
+  async goOnLater(run) {
+    const t = run.touch;
+    if (!t) return;
+    const tab = await this.chrome.tabs.get(t.tab).catch(() => null);
+    t.url = tab ? tab.url || "" : "";
+    // Without Chrome's `cookies` permission a sign-in by a script can't be seen (condition 4), so nothing goes on by itself.
+    t.allowed = !!(this.chrome.cookies && this.chrome.cookies.onChanged) && !!(await Promise.resolve(this.goOnAfterUse(run)).catch(() => false));
+    if (!t.allowed || run.touch !== t) return;
+    this.onChange(this.state());
+    this.queueBars();
+    for (;;) {
+      if (run.touch !== t || run.stopped || run.paused !== "owner") return;
+      const left = t.at + TURN_QUIET_MS - this.now();
+      if (left <= 0) break;
+      await this.sleep(left);
+    }
+    await this.goOn(run, t);
+  }
+
+  /**
+   * Why a run the person paused by using its tab waits for Resume instead of going on by itself, or null (the six
+   * conditions): something personal typed (1) or a sign-in seen (4), noted as it happened; a step handed to
+   * the person (5); the tab moved, left the run's sites or is on a sensitive site (3); or it's a sign-in, payment or checkout
+   * page now (3, 4). A Pause (6) never gets here. Field by field (2) is the act's own check (`heldField`).
+   */
+  async holdOf(run, t) {
+    if (t.hold) return t.hold;
+    if (this.handOpen(run)) return "hand";
+    const tab = await this.chrome.tabs.get(t.tab).catch(() => null);
+    const url = tab ? tab.url || "" : "";
+    if (!tab || !t.url || !sameAddress(url, t.url)) return "moved";
+    if (refuseURL(url, run.sites, run.allowed) || sensitive(hostOf(url))) return "site";
+    const kind = await this.inTab(t.tab, () => globalThis.TafsPage.pageKind()).catch(() => null);
+    if (!kind) return "unread";
+    if (kind.filledPassword) return "signed_in";
+    if (kind.signIn || kind.payment || kind.checkout) return "page";
+    return null;
+  }
+
+  /** The person stopped using the run's tab TURN_QUIET_MS ago: it goes on, or says why it waits for Resume. */
+  async goOn(run, t) {
+    const why = await this.holdOf(run, t);
+    if (run.touch !== t || run.stopped || run.paused !== "owner") return;
+    if (why) {
+      t.hold = why;
+      this.onChange(this.state());
+      this.queueBars();
+      return;
+    }
+    run.touch = null;
+    run.paused = null;
+    run.failures = 0;
+    run.last = null;
     run.at = this.now();
-    this.record(run, { op: "pause", by: "owner" });
+    // The fields they filled stay theirs for the rest of the run, and its next step mustn't submit (condition 2).
+    run.wentOn = { fields: t.fields, next: true };
+    this.record(run, { op: "resume", by: "itself" });
+  }
+
+  /**
+   * Whether [act], the first act or any act on a field the person filled, is one a run that went on by itself mustn't take
+   * (condition 2): a field they filled is never typed into, cleared or changed, and the next step submits nothing.
+   * Such a run pauses again, for Resume.
+   */
+  heldField(run, page, act) {
+    const went = run.wentOn;
+    if (!went || !act) return false;
+    const next = went.next;
+    went.next = false;
+    if (act.ref && went.fields.has(act.ref) && ["fill", "press", "check", "select"].includes(act.kind)) return true;
+    return next && submitting(page, act);
+  }
+
+  /**
+   * A cookie the run's sites set while the person used its tab, read by its name and flags only, never its value: a session
+   * cookie means they may have signed in, so the run waits for Resume (condition 4).
+   */
+  cookieChanged(change) {
+    if (!change || change.removed || !change.cookie) return;
+    const c = change.cookie;
+    const host = String(c.domain || "").replace(/^\./, "").toLowerCase();
+    const session = c.session === true || c.httpOnly === true || /sess|sid|auth|token|login|logged|user/i.test(String(c.name || ""));
+    if (!host || !session) return;
+    for (const run of this.runs.values()) {
+      const t = run.touch;
+      if (!t || run.stopped) continue;
+      if ((run.sites || []).some((s) => host === s || host.endsWith("." + s) || s.endsWith("." + host))) t.hold = t.hold || "signed_in";
+    }
   }
 
   /**
@@ -788,15 +913,22 @@ export class Runner {
   pause(runId) {
     const run = this.runs.get(runId);
     if (run && !run.stopped) {
+      // Pause always waits for the person: a countdown under way stops, and a run the touch had already paused stays paused.
+      const was = run.paused;
+      run.touch = null;
       run.paused = "owner";
       run.at = this.now();
-      this.record(run, { op: "pause", by: "owner" });
+      if (!was) this.record(run, { op: "pause", by: "owner" });
+      else this.queueBars();
     }
   }
 
   resume(runId) {
     const run = this.runs.get(runId);
     if (run && !run.stopped) {
+      // The person's own Resume: what they filled is theirs to have the taf go on with.
+      run.touch = null;
+      run.wentOn = null;
       run.paused = null;
       run.failures = 0;
       run.last = null;
@@ -1810,6 +1942,13 @@ export class Runner {
     // was shown is what acts.
     const off = mismatch(page, step.act);
     if (off) return { error: { code: off.code } };
+    // A run that went on by itself never touches what the person filled, and its next step submits nothing: it pauses again.
+    if (this.heldField(run, page, step.act)) {
+      run.paused = "owner";
+      run.at = this.now();
+      this.record(run, { op: "pause", by: "owner" });
+      return { error: { code: "paused_by_owner" } };
+    }
     // The person's own tab is checked again as it is now: they may have moved it since the read, or switched its site off.
     const theirs = await this.joinedNow(run, run.tab);
     if (theirs) return { error: { code: theirs } };

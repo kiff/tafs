@@ -165,6 +165,8 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
           if (shown === "unreadable") throw new Error("Frame with ID 0 was removed.");
           return [{ result: pageFor(tabs.get(o.target.tabId)) }];
         }
+        // What kind of page the tab shows now (page.js pageKind): what a test sets, or a plain page.
+        if (src.includes("TafsPage.pageKind")) return [{ result: c.kind || { signIn: false, filledPassword: false, payment: false, checkout: false } }];
         // A page with the signs loaded points where it's asked (page.js `aim`); a test that wants an aim to fail says so itself.
         if (src.includes("TafsPage.aim")) return [{ result: { ok: true } }];
         if (src.includes("TafsPage.act")) {
@@ -3861,4 +3863,230 @@ test("the person's Done on a hand-over is read back even if the run was paused m
   assert.equal(answers.length, 1);
   assert.equal(answers[0].outcome, "done");
   assert.ok(answers[0].page, "Done answers the page: " + JSON.stringify(answers[0]));
+});
+
+// ---- A pause the person's use of the tab caused goes on by itself (docs/chrome.md "When you use its tab").
+
+/**
+ * A run on ACT_PAGE whose countdown the test drives: the clock is the test's, and each wait the runner starts for TURN_QUIET_MS
+ * or less waits until `tick` lets it go (the page's own timeouts never end). [yes] is the person's answer.
+ */
+async function quietRun({ yes = true, kind = null, cookies = true } = {}) {
+  const c = fakeChrome();
+  if (cookies) c.cookies = { onChanged: { addListener: () => {} } };
+  c.setPage(ACT_PAGE("rd_acts"));
+  c.kind = kind;
+  let clock = 1_000_000;
+  let held = false;
+  const waits = [];
+  const asked = [];
+  const r = new Runner({
+    chrome: c,
+    paired: () => paired,
+    now: () => clock,
+    sleep: (ms) => (held ? new Promise((go) => (ms <= TURN_QUIET_MS ? waits.push({ ms, go }) : null)) : Promise.resolve()),
+    goOnAfterUse: async (run) => {
+      asked.push(run.id);
+      if (yes instanceof Error) throw yes;
+      return yes;
+    },
+  });
+  const opened = await r.handle(step());
+  assert.equal(opened.error, undefined, JSON.stringify(opened.error));
+  held = true;
+  const tab = [...c.tabsMap.keys()][0];
+  const settle = async () => {
+    for (let i = 0; i < 30; i++) await pause0();
+  };
+  // Lets the runner's waits run out, one after another, the clock moving with each, until none is left.
+  const tick = async (now) => {
+    await settle();
+    while (waits.length) {
+      const w = waits.shift();
+      clock += w.ms;
+      if (now !== undefined && clock > now) clock = now;
+      w.go();
+      await settle();
+    }
+  };
+  const run = () => r.runs.get("run_1");
+  return { c, r, tab, read: opened.page, run, tick, settle, asked, at: (t) => (clock = t), now: () => clock, waits, unhold: () => (held = false) };
+}
+const wentOnItself = (run) => run.steps.some((x) => x.op === "resume" && x.by === "itself");
+
+test("off unless the person said yes: a touch pauses for Resume, as before, with no countdown", async () => {
+  for (const yes of [false, new Error("tafs cloud didn't answer")]) {
+    const q = await quietRun({ yes });
+    q.r.ownerInput(q.tab);
+    await q.tick();
+    assert.equal(q.run().paused, "owner");
+    assert.ok(!wentOnItself(q.run()), String(yes));
+    assert.equal(q.r.barState(q.run(), true).soon, null, "no countdown on the bar");
+    assert.equal((await q.r.handle(step({ op: "read" }))).error.code, "paused_by_owner");
+  }
+  // A build without Chrome's `cookies` permission can't see a sign-in: nothing goes on by itself, whatever the person said.
+  const q = await quietRun({ cookies: false });
+  q.r.ownerInput(q.tab);
+  await q.tick();
+  assert.equal(q.run().paused, "owner");
+  assert.ok(!wentOnItself(q.run()), "no cookies permission");
+  assert.deepEqual(q.asked, [], "the yes isn't even asked");
+  // The runner's own default is off: a Runner made with no answer never asks and never goes on.
+  const c = fakeChrome();
+  const r = runner(c);
+  await r.handle(step());
+  r.ownerInput([...c.tabsMap.keys()][0]);
+  for (let i = 0; i < 30; i++) await pause0();
+  assert.equal(r.runs.get("run_1").paused, "owner");
+  assert.ok(!wentOnItself(r.runs.get("run_1")));
+});
+
+test("with the person's yes, it goes on TURN_QUIET_MS after their last input, each input starting the wait again", async () => {
+  const q = await quietRun();
+  const start = q.now();
+  q.r.ownerInput(q.tab);
+  await q.settle();
+  assert.deepEqual(q.asked, ["run_1"], "the yes is asked once, when the pause starts");
+  assert.deepEqual(q.r.barState(q.run(), true).soon, { until: start + TURN_QUIET_MS, words: "Going on in {n} s · Pause stops it" });
+  assert.equal(q.r.state()[0].going_on, start + TURN_QUIET_MS, "the panel hears when");
+  assert.equal((await q.r.handle(step({ op: "read" }))).error.code, "paused_by_owner", "while they use it, it waits");
+  // Four seconds in, they type again: the wait is ten seconds from then.
+  q.at(start + 4_000);
+  q.r.ownerInput(q.tab);
+  assert.equal(q.r.barState(q.run(), true).soon.until, start + 4_000 + TURN_QUIET_MS);
+  assert.deepEqual(q.asked, ["run_1"], "asked once");
+  const w = q.waits.shift();
+  q.at(start + w.ms);
+  w.go();
+  await q.settle();
+  assert.equal(q.run().paused, "owner", "ten seconds after the first input isn't ten after the last");
+  await q.tick();
+  assert.equal(q.now(), start + 4_000 + TURN_QUIET_MS);
+  assert.equal(q.run().paused, null);
+  assert.ok(wentOnItself(q.run()));
+  assert.equal(q.r.barState(q.run(), true).soon, null);
+  assert.equal(q.r.state()[0].going_on, null);
+  q.unhold();
+  assert.ok((await q.r.handle(step({ op: "read" }))).page, "it goes on");
+});
+
+test("Pause during the countdown, or Stop, ends it: the run waits for Resume", async () => {
+  const q = await quietRun();
+  q.r.ownerInput(q.tab);
+  await q.settle();
+  q.r.pause("run_1");
+  assert.equal(q.r.barState(q.run(), true).soon, null, "the countdown is gone");
+  assert.equal(q.run().steps.filter((x) => x.op === "pause").length, 1, "one pause: Pause on a paused run says nothing new");
+  await q.tick();
+  assert.equal(q.run().paused, "owner");
+  assert.ok(!wentOnItself(q.run()));
+  q.r.ownerInput(q.tab);
+  await q.tick();
+  assert.ok(!wentOnItself(q.run()), "after Pause, a touch doesn't start a countdown");
+  const s = await quietRun();
+  s.r.ownerInput(s.tab);
+  await s.settle();
+  await s.r.stop("run_1");
+  await s.tick();
+  assert.ok(!wentOnItself(s.run()));
+});
+
+test("a pause for failures, or the person's Pause, never goes on by itself, whatever they do in the tab", async () => {
+  const q = await quietRun();
+  q.run().paused = "failures";
+  q.r.ownerInput(q.tab);
+  await q.tick();
+  assert.equal(q.run().paused, "failures");
+  assert.equal(q.run().touch, undefined);
+  q.run().paused = null;
+  q.r.pause("run_1");
+  q.r.ownerInput(q.tab);
+  await q.tick();
+  assert.equal(q.run().paused, "owner");
+  assert.ok(!wentOnItself(q.run()));
+  assert.deepEqual(q.asked, [], "never asked");
+});
+
+test("it waits for Resume when they typed something personal, signed in, moved the tab, or are on a sign-in, payment or checkout page", async () => {
+  const cases = [
+    ["a secret field", { info: { secret: true } }, "personal"],
+    ["a personal field", { info: { personal: true } }, "personal"],
+    ["a filled password field", { kind: { filledPassword: true, signIn: true } }, "signed_in"],
+    ["a sign-in page", { kind: { signIn: true } }, "page"],
+    ["a payment page", { kind: { payment: true } }, "page"],
+    ["a checkout page", { kind: { checkout: true } }, "page"],
+    ["the tab moved", { moveTo: "https://shop.example/other" }, "moved"],
+    ["the tab left the run's sites", { moveTo: "https://elsewhere.example/" }, "moved"],
+    ["an httpOnly cookie on the run's site", { cookie: { name: "__Host-k", domain: ".shop.example", httpOnly: true, session: false } }, "signed_in"],
+    ["a cookie for this browser session only", { cookie: { name: "k", domain: "www.shop.example", httpOnly: false, session: true } }, "signed_in"],
+    ["a sign-in cookie by its name", { cookie: { name: "auth_token", domain: "shop.example" } }, "signed_in"],
+    ["the page couldn't be read", { kind: "unreadable" }, "unread"],
+  ];
+  for (const [what, o, hold] of cases) {
+    const q = await quietRun({ kind: o.kind === "unreadable" ? null : o.kind });
+    if (o.kind === "unreadable") q.c.scripting.executeScript = async () => {
+      throw new Error("Frame with ID 0 was removed.");
+    };
+    q.r.ownerInput(q.tab, o.info || {});
+    await q.settle();
+    if (o.moveTo) q.c.tabsMap.set(q.tab, o.moveTo);
+    if (o.cookie) q.r.cookieChanged({ removed: false, cookie: o.cookie });
+    await q.tick();
+    assert.equal(q.run().paused, "owner", what);
+    assert.ok(!wentOnItself(q.run()), what);
+    assert.equal(q.run().touch.hold, hold, what);
+    assert.equal(q.r.barState(q.run(), true).soon, null, what + ": no countdown left on the bar");
+  }
+});
+
+test("a cookie elsewhere, a removed one, or one that isn't a session's holds nothing; a cookie's value is never read", async () => {
+  for (const change of [
+    { removed: false, cookie: { name: "sid", domain: ".elsewhere.example", httpOnly: true } },
+    { removed: true, cookie: { name: "sid", domain: "shop.example", httpOnly: true } },
+    { removed: false, cookie: { name: "theme", domain: "shop.example", httpOnly: false, session: false } },
+  ]) {
+    const q = await quietRun();
+    q.r.ownerInput(q.tab);
+    await q.settle();
+    const cookie = new Proxy(change.cookie, {
+      get: (o, k) => {
+        assert.notEqual(k, "value", "the value isn't read");
+        return o[k];
+      },
+    });
+    q.r.cookieChanged({ ...change, cookie });
+    await q.tick();
+    assert.ok(wentOnItself(q.run()), JSON.stringify(change));
+  }
+});
+
+test("after going on by itself, a field the person filled is never touched, and the next step submits nothing", async () => {
+  // A fill, a press or a select on the field they typed into pauses it again, for Resume.
+  for (const act of [
+    { kind: "fill", ref: "f1", value: "boots" },
+    { kind: "press", ref: "f1", value: "ArrowDown" },
+  ]) {
+    const q = await quietRun();
+    q.r.ownerInput(q.tab, { field: "f1" });
+    await q.tick();
+    assert.ok(wentOnItself(q.run()));
+    q.unhold();
+    const out = await q.r.handle(fencedAct(q.read, act));
+    assert.equal(out.error && out.error.code, "paused_by_owner", act.kind);
+    assert.ok(!q.c.calls.some((x) => x[0] === "page" && x[1] === "act start"), act.kind + ": nothing ran in the page");
+  }
+  // The first step after it went on submits nothing; one that doesn't submit runs, and then a submit may.
+  const q = await quietRun();
+  q.r.ownerInput(q.tab, { field: "f1" });
+  await q.tick();
+  q.unhold();
+  assert.equal((await q.r.handle(fencedAct(q.read, { kind: "click", ref: "c2", submits: true, label: "Send" }))).error.code, "paused_by_owner");
+  q.r.resume("run_1");
+  assert.equal((await q.r.handle(fencedAct(q.read, { kind: "fill", ref: "f1", value: "boots" }))).error, undefined, "after their own Resume, the field is the taf's to fill");
+  const p = await quietRun();
+  p.r.ownerInput(p.tab, { field: "f1" });
+  await p.tick();
+  p.unhold();
+  assert.equal((await p.r.handle(fencedAct(p.read, { kind: "click", ref: "c1" }))).error, undefined, "a first step that doesn't submit runs");
+  assert.equal((await p.r.handle(fencedAct(p.read, { kind: "click", ref: "c2", submits: true, label: "Send" }))).error, undefined, "then a submit may");
 });

@@ -291,6 +291,29 @@
     return out;
   }
 
+  /**
+   * What kind of page this is, for a run deciding whether it may go on by itself after the person used its tab (runner.js
+   * `goOn`, docs/chrome.md "When you use its tab"): a sign-in (a password field), a payment (a card field or a payment
+   * provider's frame), a checkout, and whether a password field holds anything (never what). It names nothing and changes no
+   * read: the taf's next step still reads the page first.
+   */
+  function pageKind() {
+    let signIn = false;
+    let filledPassword = false;
+    let card = false;
+    for (const root of roots()) {
+      for (const el of root.querySelectorAll("input")) {
+        if (el.disabled || FIELD_SKIP.has((el.getAttribute("type") || "").toLowerCase())) continue;
+        const kind = kindOf(el);
+        if (kind === "password") {
+          signIn = true;
+          if (el.value) filledPassword = true;
+        } else if (kind === "card") card = true;
+      }
+    }
+    return { signIn, filledPassword, payment: card || paymentFrame(), checkout: !!checkoutOf() };
+  }
+
   function paymentFrame() {
     return Array.from(document.querySelectorAll("iframe[src]")).some((f) =>
       /(js\.stripe\.com|checkout\.stripe\.com|paypal\.com|adyen\.com|braintreegateway\.com|checkout\.com|klarna\.com|pay\.google\.com|apple\.com\/apple-pay)/i.test(f.src),
@@ -908,21 +931,43 @@
     return { ok: true };
   }
 
-  // The owner's own input in the run's tab pauses the run: a real keystroke, click or touch (`isTrusted`), never ours.
+  // The owner's own input in the run's tab pauses the run: a real keystroke, click or touch (`isTrusted`), never ours. It says
+  // what was typed into, never what was typed: a secret field (a password, card or code), a personal one (row 4's `personal`),
+  // and the field's ref when a read named it, so a run that goes on by itself (runner.js `goOn`) waits instead, or never
+  // touches that field (docs/chrome.md, "When you use its tab").
   let told = false;
+  let lastTyped = null;
+  function typedInto(e) {
+    if (e.type !== "keydown" && e.type !== "paste") return null;
+    const el = e.composedPath()[0];
+    return el && el.nodeType === 1 && (/^(input|textarea|select)$/.test(el.localName) || el.isContentEditable) ? el : null;
+  }
   function ownerInput(e) {
-    if (!e.isTrusted || told) return;
+    if (!e.isTrusted) return;
     // A press on the floating bar is the person answering the run, not using the page: its buttons say so themselves.
     if (e.composedPath().some(ourBar)) return;
+    const el = typedInto(e);
+    const info = {};
+    if (el) {
+      if (secretField(el)) info.secret = true;
+      if (personalField(el)) info.personal = true;
+      const had = named.get(el);
+      if (had && had.ref[0] === "f") info.field = had.ref;
+    }
+    // Each new field typed into is told at once, so none is missed; the rest at most every 2 s.
+    if (told && (!el || el === lastTyped)) return;
     told = true;
+    if (el) lastTyped = el;
     try {
-      chrome.runtime.sendMessage({ type: "owner_input" });
+      chrome.runtime.sendMessage({ type: "owner_input", ...info });
     } catch {
       // the extension is reloading: nothing to tell
     }
     setTimeout(() => (told = false), 2000);
   }
-  for (const type of ["keydown", "pointerdown", "wheel"]) addEventListener(type, ownerInput, { capture: true, passive: true });
+  // Never `input` or `change`: Chrome marks those trusted when the taf's own fill, check or select causes them, so the taf would
+  // pause itself. A person's typing comes as `keydown` (or `paste`), and says which field.
+  for (const type of ["keydown", "pointerdown", "wheel", "paste"]) addEventListener(type, ownerInput, { capture: true, passive: true });
 
   // The floating bar is bar.js's own element (docs/chrome.md, "While a taf works"): looked through, and a press on it isn't
   // the person using the page. Known by identity (bar.js holds it in this isolated world), never by its name: a page can make
@@ -2079,7 +2124,7 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, kindOf, pageKind, listen, maskForShot, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
     viewWords: { refused: REFUSED_WORDS, sortFilter: SORT_FILTER_WORDS },
     actWords: { submit: SUBMIT_WORDS, personalTypes: PERSONAL_TYPES, personalAutocomplete: PERSONAL_AUTOCOMPLETE } };
 })(globalThis);
