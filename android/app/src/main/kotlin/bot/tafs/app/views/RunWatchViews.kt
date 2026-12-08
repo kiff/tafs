@@ -45,8 +45,8 @@ import kotlinx.coroutines.delay
 
 /**
  * Watching a run (Coach step 4b), as iOS's `RunWatch`: offered only while [ON], only for a connection in planque's hosted
- * browser, only on KIFF, and only to whoever manages the taf (planque refuses anyone else). On from Android 182, as on the
- * iPhone, on the owner's yes; planque's own switch (`PLANQUE_WATCH`) still decides whether a link is given, and a refused one
+ * browser, only on KIFF, and only to whoever manages the taf (planque refuses anyone else). On from Android 182, on the owner's
+ * yes (iPhone and iPad follow); planque's own switch (`PLANQUE_WATCH`) still decides whether a link is given, and a refused one
  * is said in planque's words.
  */
 object RunWatch {
@@ -83,6 +83,14 @@ private sealed interface WatchPhase {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RunWatchSheet(grant: String, actions: RunWatchActions, onClose: () -> Unit) {
+  // The watched page is the person's signed-in page, covered fields and all: never in the recents screen's snapshot, a
+  // screenshot or a shared screen, since nothing of it is kept. Secure on the activity, and on the sheet's own window below,
+  // for as long as the sheet is open (as Chrome's pairing code, ChromesView).
+  val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+  androidx.compose.runtime.DisposableEffect(activity) {
+    activity?.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+    onDispose { activity?.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
+  }
   var phase by remember { mutableStateOf<WatchPhase>(WatchPhase.Starting) }
   // Bumped by Watch again or Try again, which restarts the poll with a new link.
   var round by remember { mutableIntStateOf(0) }
@@ -119,7 +127,7 @@ fun RunWatchSheet(grant: String, actions: RunWatchActions, onClose: () -> Unit) 
       delay(RunWatch.EVERY_MS)
     }
   }
-  DriveSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Theme.background) {
+  DriveSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Theme.background, secure = true) {
     Column(
       Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp).testTag(RUN_WATCH_SHEET),
       verticalArrangement = Arrangement.spacedBy(12.dp),

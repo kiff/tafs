@@ -2105,7 +2105,9 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   draw (`LenientBrowsing`). A site that isn't text or is blank is left out, and direction marks are taken out of the rest.
   As the iPhone and the Mac do.
 - **Watching a run** (`views/RunWatchViews.kt`, as the iPhone's `RunWatchView`): behind `RunWatch.ON`, **on from Android
-  182**, as on the iPhone, on the owner's yes. A `cloud` connection's sheet on the taf's
+  182**, on the owner's yes; iPhone and iPad follow (their `RunWatch.on` is still off). The sheet is a secure window, and so
+  is the activity behind it while it's open (`FLAG_SECURE`): the watched page is never in the recents snapshot, a
+  screenshot or a shared screen. A `cloud` connection's sheet on the taf's
   setup offers **Watch the run** (`taf.site.watch`) on KIFF to whoever manages the taf (`RunWatch.offered`). It opens a
   view-only sheet with the covered picture of the page the run's latest step ended on, polled every 1.5 s while it's open,
   and the step's words as planque sends them. planque decides what's shown (consent, payment pages, covered fields, its
