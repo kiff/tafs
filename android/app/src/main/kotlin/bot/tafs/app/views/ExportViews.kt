@@ -28,6 +28,16 @@ import bot.tafs.app.model.ExportResult
 import bot.tafs.app.model.ExportWords
 import java.io.File
 import kotlinx.coroutines.launch
+import bot.tafs.app.R
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Icon
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
@@ -133,6 +143,8 @@ fun DataExportRow(
   onStart: suspend () -> String?,
   fetch: suspend (String, File) -> Boolean = ::fetchToFile,
   share: ((File) -> Unit)? = null,
+  /** The line under the title: what the download carries, or in Delete account, that it can't be had once the account goes. */
+  about: String = Words.Export.downloadAbout,
 ) {
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
@@ -188,7 +200,7 @@ fun DataExportRow(
           return@launch
         }
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-        // One download on the phone at a time: an earlier one, or a stream that stopped half way, goes first.
+        // One download on the phone at a time: an earlier one, or a stream that stopped halfway, goes first.
         clearDownloads(dir)
         val file = File(dir, ExportWords.zipName(fresh.at))
         if (!fetch(url, file)) {
@@ -209,53 +221,70 @@ fun DataExportRow(
     }
   }
 
-  Column(Modifier.testTag(DATA_EXPORT_ROW)) {
+  Column(Modifier.testTag(DATA_EXPORT_ROW).padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // As design/download-my-data-mockup frame 1: the title and its line stay; the state is a chip under them.
+    val offered = !status.preparing && !status.ready
+    Text(
+      Words.Export.downloadRow,
+      style = scaled(16, FontWeight.SemiBold, if (offered && busy) Theme.dim else Theme.ink),
+      modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp).tapping(enabled = offered && !busy) { start() },
+    )
+    Text(about, style = scaled(14, color = Theme.soft))
     when {
       status.preparing -> {
-        Text(Words.Export.downloadPreparing, style = scaled(16, color = Theme.dim), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 12.dp))
-        Text(Words.Export.downloadLeave, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(horizontal = 12.dp))
+        Chip(Theme.amber.copy(alpha = 0.16f)) {
+          CircularProgressIndicator(Modifier.size(12.dp), color = Theme.amberText, strokeWidth = 2.dp)
+          Text(Words.Export.downloadPreparing, style = scaled(14, color = Theme.ink))
+        }
+        Text(Words.Export.downloadLeave, style = scaled(13, color = Theme.dim))
       }
       status.ready -> {
-        Text(
-          status.size?.let { Words.Export.downloadReady(android.text.format.Formatter.formatShortFileSize(context, it)) } ?: Words.Export.downloadRow,
-          style = scaled(16, color = Theme.ink),
-          modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 12.dp),
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(horizontal = 12.dp)) {
-          Text(
-            Words.Common.save,
-            style = scaled(15, color = Theme.amberText),
-            modifier = Modifier.testTag(DATA_EXPORT_SAVE).heightIn(min = 44.dp).tapping(enabled = !busy) {
-              withZip { file -> saving = file; saveTo.launch(file.name) }
-            }.padding(vertical = 10.dp),
-          )
-          Text(
-            Words.Files.share,
-            style = scaled(15, color = Theme.amberText),
-            modifier = Modifier.testTag(DATA_EXPORT_SHARE).heightIn(min = 44.dp).tapping(enabled = !busy) { withZip(offer) }.padding(vertical = 10.dp),
-          )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+          Chip(Theme.ok.copy(alpha = 0.14f)) {
+            Icon(painterResource(R.drawable.ic_item_check), contentDescription = null, tint = Theme.ok, modifier = Modifier.size(14.dp))
+            Text(
+              status.size?.let { Words.Export.downloadReady(android.text.format.Formatter.formatShortFileSize(context, it)) } ?: Words.Export.downloadRow,
+              style = scaled(14, FontWeight.SemiBold, Theme.ok),
+            )
+          }
+          Pill(Words.Common.save, DATA_EXPORT_SAVE, enabled = !busy) { withZip { file -> saving = file; saveTo.launch(file.name) } }
+          Pill(Words.Files.share, DATA_EXPORT_SHARE, enabled = !busy) { withZip(offer) }
         }
+        Text(Words.Export.downloadKept, style = scaled(13, color = Theme.dim))
       }
-      else -> Text(
-        Words.Export.downloadRow,
-        style = scaled(16, color = if (busy) Theme.dim else Theme.ink),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).tapping(enabled = !busy) { start() }.padding(horizontal = 12.dp, vertical = 12.dp),
-      )
     }
-    Text(Words.Export.downloadAbout, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
-    if (status.ready) Text(Words.Export.downloadKept, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp))
     // tafs cloud says the last one failed: said as that, and the tap starts a new one.
     val shown = error ?: if (status.failed && !busy) Words.Export.downloadFailed else null
     shown?.let {
-      Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.padding(horizontal = 12.dp))
-      if (!status.preparing) Text(
-        ExportWords.TRY_AGAIN,
-        style = scaled(15, color = Theme.amberText),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping(enabled = !busy) { if (status.ready) withZip(offer) else start() }.padding(horizontal = 12.dp, vertical = 10.dp),
-      )
+      Text(it, style = scaled(13, color = Theme.no))
+      if (!status.preparing) Pill(ExportWords.TRY_AGAIN, null, enabled = !busy) { if (status.ready) withZip(offer) else start() }
     }
-    HorizontalDivider(color = Theme.line, modifier = Modifier.padding(start = 12.dp))
   }
+  HorizontalDivider(color = Theme.line, modifier = Modifier.padding(start = 12.dp))
+}
+
+/** A state under the row's title and line, as the frame draws it: a soft rounded tint, its words beside a mark. */
+@Composable
+private fun Chip(tint: androidx.compose.ui.graphics.Color, content: @Composable () -> Unit) {
+  Row(
+    Modifier.background(tint, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) { content() }
+}
+
+/** An outlined button beside the chip (Save, Share, Try again). */
+@Composable
+private fun Pill(words: String, tag: String?, enabled: Boolean, onClick: () -> Unit) {
+  Text(
+    words,
+    style = scaled(14, FontWeight.SemiBold, if (enabled) Theme.ink else Theme.dim),
+    modifier = (tag?.let { Modifier.testTag(it) } ?: Modifier)
+      .border(1.dp, Theme.line, RoundedCornerShape(10.dp))
+      .heightIn(min = 36.dp)
+      .tapping(enabled = enabled, onClick = onClick)
+      .padding(horizontal = 12.dp, vertical = 8.dp),
+  )
 }
 
 /**
@@ -308,12 +337,12 @@ fun YourCopyFirst(
 ) {
   LaunchedEffect(Unit) { onRead() }
   Column(Modifier.testTag(YOUR_COPY_FIRST)) {
-    Text(
-      if (dataExport != null) Words.Settings.DeleteAccount.downloadFirst else Words.Settings.DeleteAccount.exportFirst,
-      style = scaled(14, color = Theme.soft),
-      modifier = Modifier.padding(bottom = 4.dp),
-    )
-    dataExport?.let { DataExportRow(it, onRead, onStart) } ?: ExportChatsRow(onExport)
+    if (dataExport != null) {
+      DataExportRow(dataExport, onRead, onStart, about = Words.Settings.DeleteAccount.downloadFirst)
+    } else {
+      Text(Words.Settings.DeleteAccount.exportFirst, style = scaled(14, color = Theme.soft), modifier = Modifier.padding(bottom = 4.dp))
+      ExportChatsRow(onExport)
+    }
   }
 }
 

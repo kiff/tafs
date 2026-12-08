@@ -27,6 +27,8 @@ class DataExportTapTest {
   private val auth = FakeAuthenticator()
   private val signer = softwareSigner(auth)
   private val route = "/v1/me/data-export"
+  /** The app's cache, as the phone has it: `opened/` (openedFiles) beside `exports/`. */
+  private val cache = java.nio.file.Files.createTempDirectory("cache").toFile()
 
   private suspend fun model(capabilities: String, keyed: Boolean = true): AppModel {
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":[$capabilities]}""")
@@ -37,7 +39,7 @@ class DataExportTapTest {
     if (keyed) secrets.save("1", AppModel.KEYED)
     return AppModel(
       null, signer, KiffClient(transport), TafsCloud(transport), secrets, clock = { t0 }, sampleReplyDelayMs = 0,
-      planque = PlanqueClient(transport), openedFiles = java.nio.file.Files.createTempDirectory("opened").toFile(),
+      planque = PlanqueClient(transport), openedFiles = java.io.File(cache, "opened").apply { mkdirs() },
     ).also {
       it.restore()
       it.refresh()
@@ -109,6 +111,34 @@ class DataExportTapTest {
     transport.release("GET $route")
     read.join()
     assertNull(m.dataExport.value)
+  }
+
+  /**
+   * The account changes while the proofs are being made (the device's id is read for them): the check before the POST stops
+   * them, so one account's proofs never go out under the next account's session. Nothing is sent at all.
+   */
+  @Test fun proofsMadeAsTheAccountChangesNeverGoOut() = runTest {
+    val m = model(""""account.export"""")
+    transport.answer("POST $route", 200, """{"status":"preparing","at":"2026-12-08T17:00:00.000Z"}""")
+    transport.hold("GET /v1/me/devices")
+    var said: String? = null
+    val tap = launch { said = m.startDataExport() }
+    testScheduler.runCurrent()
+    m.signOut(tellKiff = false)
+    transport.release("GET /v1/me/devices")
+    tap.join()
+    assertEquals(0, transport.requestsTo("POST $route").size)
+    assertTrue("the tap says the account changed", said != null)
+    assertNull(m.dataExport.value)
+  }
+
+  /** A new session on this phone finds no earlier download in the cache, as after a sign-out. */
+  @Test fun aNewSessionLeavesNoDownloadInTheCache() = runTest {
+    val m = model(""""account.export"""")
+    val exports = java.io.File(cache, "exports").apply { mkdirs() }
+    java.io.File(exports, "tafs-data-2026-12-08.zip").writeText("zip")
+    m.useSession("at_2", "t_02")
+    assertTrue(exports.listFiles().isNullOrEmpty())
   }
 
   @Test fun anotherAccountNeverSeesTheLastOnesDownload() = runTest {

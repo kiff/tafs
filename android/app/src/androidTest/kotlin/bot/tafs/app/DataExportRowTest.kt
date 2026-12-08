@@ -35,6 +35,7 @@ class DataExportRowTest {
 
   @Test fun preparingSaysTheyCanLeave() {
     rule.setContent { TafsTheme { DataExportRow(DataExportStatus(DataExportStatus.PREPARING, at = "2026-12-08T17:00:00.000Z"), onRead = { null }, onStart = { null }) } }
+    rule.onNodeWithText(Words.Export.downloadRow).assertIsDisplayed()
     rule.onNodeWithText(Words.Export.downloadPreparing).assertIsDisplayed()
     rule.onNodeWithText(Words.Export.downloadLeave).assertIsDisplayed()
   }
@@ -68,5 +69,25 @@ class DataExportRowTest {
     rule.waitUntil(5_000) { shared.isNotEmpty() }
     assertEquals(listOf("https://files.example/fresh.zip"), fetched)
     assertEquals("tafs-data-2026-12-08.zip", shared.single().name)
+  }
+
+  /** Before a download, an earlier one and a stream that stopped halfway leave the cache; the chats' export stays. */
+  @Test fun anEarlierDownloadLeavesTheCacheBeforeTheNext() {
+    val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+    val exports = File(context.cacheDir, "exports").apply { mkdirs() }
+    val earlier = File(exports, "tafs-data-2026-12-01.zip").apply { writeText("old") }
+    val part = File(exports, "tafs-data-2026-12-01.zip.part").apply { writeText("half") }
+    val chats = File(exports, bot.tafs.app.model.ExportWords.JSON_FILE).apply { writeText("{}") }
+    val ready = DataExportStatus(DataExportStatus.READY, at = "2026-12-08T17:00:00.000Z", size = 2048, url = "https://files.example/z.zip")
+    val shared = mutableListOf<File>()
+    rule.setContent {
+      TafsTheme { DataExportRow(ready, onRead = { ready }, onStart = { null }, fetch = { _, to -> to.writeText("zip"); true }, share = { shared += it }) }
+    }
+    rule.onNodeWithTag(DATA_EXPORT_SHARE).performClick()
+    rule.waitUntil(5_000) { shared.isNotEmpty() }
+    assertEquals(false, earlier.exists())
+    assertEquals(false, part.exists())
+    assertEquals(true, chats.exists())
+    chats.delete()
   }
 }

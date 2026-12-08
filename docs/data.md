@@ -134,7 +134,7 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   cache (`exports/tafs-data-<day>.zip`, the day tafs cloud dated the tap) with no token of the person's, https only and no
   redirect followed, so a large download never sits in the phone's memory. Save opens the system's save dialog; Share, the
   share sheet through the app's FileProvider. Only one download stays on the phone: an earlier one, or a stream that stopped
-  half way, is deleted before each download and after a failed one (`clearDownloads`), and a saved one once it's copied.
+  halfway, is deleted before each download and after a failed one (`clearDownloads`), and a saved one once it's copied.
 - The status is cleared on sign-out and on a change of account, and so is `exports/`, so another account never sees, or finds
   in the cache, the last one's download.
 
