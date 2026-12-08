@@ -12000,3 +12000,60 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     expect(r.statusCode).toBe(403);
   });
 });
+
+describe("Needs you: a fill and click closed on the taf's Card", () => {
+  const withBrowser = (w: World, sites: string[], read: string[] = []) => ({ ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+    if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+    read.push(new URL(url).pathname);
+    return new Response(JSON.stringify({ connections: [{ agent: "rae", vendor: "browser", kind: "browser", status: "connected", sites }] }), { status: 200 });
+  }) as Deps["fetch"] });
+  const refusedRun = async (w: World, tally: Record<string, Record<string, number>> = { browse_act: { refused: 1 }, browse_read: { sent: 3 } }) => {
+    // The taf's scheduled run, as on the test buyer's taf.
+    const r = await w.agents.api.trigger("t_acme", RAE);
+    Object.assign(w.agents.runs.find((x) => x.id === r.id)!, { status: "COMPLETED", tally });
+    const fixture = JSON.parse(readFileSync(new URL("./fixtures/agents-called-category-closed.json", import.meta.url), "utf8")) as { body: Record<string, unknown> };
+    const list = w.agents.events.get(r.session)!;
+    list.push({ session: r.session, run: r.id, seq: list.length + 1, time: "2026-10-29T09:40:00.000Z", kind: "called", body: { ...fixture.body, input: { url: "https://www.decathlon.fr/p/tent", steps: [{ click: "l3" }] } } });
+    return r;
+  };
+
+  it("lists it on Home with its action, counted once, for whoever manages the taf", async () => {
+    const w = world();
+    const r = await refusedRun(w);
+    const home = await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["decathlon.fr"]) });
+    expect(home.status).toBe(200);
+    const item = {
+      id: `refusal:${r.id}:browse_act`, kind: "refusal", code: "mandate_category_closed", action: "open_card", taf: { id: RAE, name: "Rae" }, run: r.id, tool: "browse_act", site: "decathlon.fr",
+      since: "2026-10-29T09:40:00.000Z", ask: { taf: RAE, message: "Rae: It needs to fill in and click on decathlon.fr. Add it to its Card." },
+      words: { title: "It needs to fill in and click on decathlon.fr", body: "Its Card doesn't allow it yet. Coach drafts the change for you to sign.", add: "Add it to its Card" },
+    };
+    expect(home.body.refusals).toEqual([item]);
+    const without = await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(world(), ["decathlon.fr"]) });
+    if (home.body.needs_you && without.body.needs_you) expect(home.body.needs_you.count).toBe(without.body.needs_you.count + 1);
+    expect(home.body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ relevant_now: true });
+    contract("home-refusals", "GET /v1/home with one taf whose fill and click KIFF refused because it is closed on its Card: Needs you's refusal card, its words in the person's language, and the message its button writes in Coach for the owner to send.", { refusals: home.body.refusals });
+  });
+
+  it("is none for a viewer, a site the taf isn't signed for, or once the taf's next fill and click goes past the Card", async () => {
+    const w = world();
+    await refusedRun(w);
+    expect((await call(w, "GET", "/v1/home", { token: "viewer", deps: withBrowser(w, ["decathlon.fr"]) })).body.refusals).toBeUndefined();
+    expect((await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["other.example"]) })).body.refusals).toBeUndefined();
+    // Without planque's list there is no signed site to name, so no card.
+    expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.refusals).toBeUndefined();
+    await refusedRun(w, { browse_act: { sent: 1 } });
+    expect((await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["decathlon.fr"]) })).body.refusals).toBeUndefined();
+  });
+
+  it("reads no session and no connection list when no taf's newest fill and click was refused", async () => {
+    const w = world();
+    const read: string[] = [];
+    await refusedRun(w, { browse_act: { sent: 2 } });
+    let sessions = 0;
+    const deps = withBrowser(w, ["decathlon.fr"], read);
+    const agents = { ...deps.agents, session: async (...a: Parameters<Deps["agents"]["session"]>) => { sessions++; return deps.agents.session(...a); } };
+    expect((await call(w, "GET", "/v1/home", { token: "ana", deps: { ...deps, agents } })).body.refusals).toBeUndefined();
+    expect(sessions).toBe(0);
+    expect(read).toEqual([]);
+  });
+});

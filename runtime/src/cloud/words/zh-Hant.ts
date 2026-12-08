@@ -256,6 +256,10 @@ export const zhHant: Words = {
   approval_sign_session: "此登入無法為此裝置簽署，因此未執行任何動作。請在此裝置上重新登入。",
   approval_sign_passkey: "此裝置的登入不使用密碼金鑰核准，因此未執行任何動作。請在此裝置上重新登入。",
   approval_sign_clock: "這次核准超過 5 分鐘，或此裝置的時鐘不準，因此未執行任何動作。請再核准一次。如果再次發生，請將此裝置的日期與時間設為自動更新。",
+  // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
+  refusal_closed_title: (site) => `它需要在 ${site} 填寫和點按`,
+  refusal_closed_body: "它的 Card 尚未允許此操作。Coach 會擬好變更，由您簽署。",
+  refusal_closed_add: "加入它的 Card",
   approval_sign_taken: "這份內容已簽署並收下一次，因此未再執行任何動作。",
   approval_sign_unchecked: "KIFF 剛才無法檢查此裝置的簽章，因此未執行任何動作。請稍後再試。",
   approval_sign_in_closed: "登入視窗已關閉。未連接任何內容。",

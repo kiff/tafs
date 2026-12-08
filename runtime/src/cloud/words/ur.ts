@@ -82,6 +82,10 @@ export const ur: Partial<Words> = {
   approval_sign_session: "یہ سائن ان اس ڈیوائس کے لیے دستخط نہیں کر سکتا، اس لیے کچھ نہیں ہوا۔ اس ڈیوائس پر دوبارہ سائن ان کریں۔",
   approval_sign_passkey: "اس ڈیوائس کا سائن ان پاس کی سے منظوری نہیں دیتا، اس لیے کچھ نہیں ہوا۔ اس ڈیوائس پر دوبارہ سائن ان کریں۔",
   approval_sign_clock: "اس منظوری میں 5 منٹ سے زیادہ لگے، یا اس ڈیوائس کی گھڑی درست نہیں ہے، اس لیے کچھ نہیں ہوا۔ دوبارہ منظوری دیں۔ اگر ایسا پھر ہو تو اس ڈیوائس کی تاریخ اور وقت کو خودکار طور پر اپ ڈیٹ ہونے پر سیٹ کریں۔",
+  // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
+  refusal_closed_title: (site) => `اسے ${site} پر بھرنا اور کلک کرنا ہے`,
+  refusal_closed_body: "اس کا Card ابھی اس کی اجازت نہیں دیتا۔ Coach تبدیلی کا مسودہ بناتا ہے، آپ اس پر دستخط کرتے ہیں۔",
+  refusal_closed_add: "اسے اس کے Card میں شامل کریں",
   approval_sign_taken: "اس پر پہلے ہی ایک بار دستخط ہو کر لیا جا چکا ہے، اس لیے مزید کچھ نہیں ہوا۔",
   approval_sign_unchecked: "KIFF ابھی اس ڈیوائس کے دستخط کی جانچ نہیں کر سکا، اس لیے کچھ نہیں ہوا۔ تھوڑی دیر میں دوبارہ کوشش کریں۔",
   approval_sign_in_closed: "سائن ان بند کر دیا گیا۔ کچھ منسلک نہیں ہوا۔",
