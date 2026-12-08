@@ -64,11 +64,13 @@ shows it (`SetupShapeTest`).
 
 **Nothing on screen moves while you watch.** A chat screen keeps the order it has already drawn
 (`Chat.steady`, one `Chat.Shown` per open chat): a turn that streams, a card that comes with it, and the thread read again
-when the turn ends leave what's shown where it is. Something new goes after it, in the order it arrived; older than
-everything shown (an earlier page), before it. Your message, once tafs cloud has it under its own id, takes the place of
-the one you sent. Opened again, the thread is in its own order, a card after what Coach wrote with it
+when the turn ends leave what's shown where it is. Something new to the screen goes in at its own time among what's
+shown; older than all of it (an earlier page), before it. It never goes just above a message you sent that's still on its
+way, even your first: Coach's answer, and a card that comes while Coach answers, go after it. Your message,
+once tafs cloud has it under its own id, takes the place of the one you sent. Opened again, the thread is in its own order, a card after what Coach wrote with it
 (`CoachWords.items`). Before, a card that came while Coach answered could show above your message, then jump twice as
-Coach's words came in and the turn ended (`ChatSteadyTest`).
+Coach's words came in and the turn ended; and on Android 181, every line new to the screen went to its end, so an earlier
+line could draw under a later one (`ChatSteadyTest`).
 
 A taf's page, under its compact header: the sample's Refunds; a chat opening at its newest, with a
 stranger's knock and a paired sender's message at their times; and the page folded as the chat
@@ -339,7 +341,8 @@ Android Gradle plugin 9.5 on Gradle 9.6.0, which the wrapper fetches and checks 
 checksum; Android Studio needs to support that plugin version to open the project. On Windows,
 `gradlew.bat`. CI (`.github/workflows/android.yml`) runs the unit tests and the debug
 builds on every pull request that touches `android/`, and the UI tests on emulators, in two shards side by side
-(`ui-shard`, AndroidJUnitRunner's `numShards`/`shardIndex`), with one `ui` check that passes only when both did. Beside them,
+(`ui-shard`, AndroidJUnitRunner's `numShards`/`shardIndex`), with one `ui` check that passes only when both did. A shard
+that fails keeps its report and each test's logcat as `android-ui-test-results-<shard>`. Beside them,
 `release-build` makes the unsigned release build and checks it keeps the watch's link and K5, and the `release-start`
 job takes the release APK that job built (minified by R8, the one artifact), signs it with the debug key, installs it on
 its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
@@ -1804,7 +1807,7 @@ and no grant (`AppModel.isNoAppCard`). There's no connection to draw, so the car
 (`AppModel.noAppWords`, `NoAppApproval`): its `title` ("Set up {taf}") and `text` ("No app is connected and it has no Card,
 so it can't act in any app or move money…"), each through `KiffMapping.visible`. They count only with tafs cloud's mark that
 the fingerprint signs the draft (`signs.card == true`, not `takes: "none"`) and the `draft_version` that read was at; any
-title or text the card came with is never drawn, and the card's own title isn't drawn above them. **Both checks, neither alone:** Approve also needs KIFF's draft as this phone read it, the card's own, unsigned, holding no Card and at the words' `draft_version` (`AppModel.noAppApprovable`); until it's read the card says so, and a draft that disagrees reads as out of date, with no Approve. **No words, no Approve:**
+title or text the card came with is never drawn, and the card's own title isn't drawn above them. **Both checks, neither alone:** Approve also needs KIFF's draft as this phone read it, the card's own, unsigned and at the words' `draft_version`, holding no Card or only tafs cloud's item Cards (`AppModel.noAppApprovable`). **Item Cards are checked on the phone** (`kiff/ItemCards.kt`, as tafs cloud's `itemCardsRefusal`), on KIFF's Cards as sent (`AgentDraft.rawCards`, kept by `KiffClient.draft`, never the typed copy, which drops keys it doesn't know), against terms the app holds: `items-write` (`tafs_create_item`, `tafs_update_item`, 500 a calendar day) and `items-read` (`tafs_list_items`, `tafs_read_item`, 2,000 a calendar day), each once, by its id or `<the draft's agent>-<id>`; exactly those two actions, each grant with no key but `action` and `title`; `on_exceed` `refuse`; one count with that limit and no key but KIFF's words; no Card key beyond KIFF's view's own (no `hold_expiry`, no validity); `subject` the draft's agent or none, `domain` `gateway` or none, `revises` its own id. `lines` and `current` are words and never read as terms. Anything else, any other Card beside them, or a draft not read that way: no Approve (`NoAppItemCardsTest`, fed KIFF's real view), and the diagnostics say once per card and draft version which check refused it (`AppModel.noAppRefused`: "no-app draft refused: item Cards: count", `cards_read_differently`, `version`, …, as the iPhone names them); until it's read the card says so, and a draft that disagrees reads as out of date, with no Approve. **No words, no Approve:**
 without all three, the card offers Decline only, says "Reading what it asks for…", and a minute on, that it couldn't be read,
 with Try again (`cardsWaiting` keeps such a card until its words come; `approveCoach` refuses it too, before any prompt).
 **A card tafs cloud read and marked as nothing to sign** (`signs` sent with `card: false`, and no checked words: a draft with no
@@ -2717,8 +2720,13 @@ A simpler first run (Android 1.20), drawn from tafs cloud's words ([coach.md](co
 - **A phone with no fingerprint enrolled** holds no approval key, so KIFF makes its session view-only
   (`AppState.noApprovalKeyHere`). The lines that say why approving isn't possible here (Needs you's `ApprovalKeyLine`,
   Account) then say "Add a fingerprint to this phone to approve from it. Refusing still works."
-  (`approval.no_fingerprint`), not only "Sign in again", which changes nothing until a fingerprint is added. Sign in
-  again stays offered, since KIFF learns the new key at the next sign-in (`viewOnlyLine`).
+  (`approval.no_fingerprint`, `viewOnlyLine`). Under it are **Open settings**, the phone's own screen to add one, and
+  **Check again**, never Sign in again: a new sign-in on a phone with no fingerprint makes no key either
+  (`AddFingerprintActions`).
+- **A fingerprint added after sign-in** gives the phone its approval key. Check again, or coming back to the app from
+  settings, registers it with KIFF at once, with no new sign-in and no prompt: KIFF takes a session's first approval key
+  signed by its device key (`AppModel.approvalsRechecked`, `registerApprovalKey`). Only KIFF's refusal for good stops
+  it asking: another key held (a 409 with its fingerprint), or `view_only`. A failure tries again on the next check.
 - **A taf made with no plan** says so on Coach's card, with **Choose a plan**, which opens Plan & usage.
 - **When KIFF doesn't take this phone's approval key at Start,** Start says "KIFF didn't accept this device's approval key.
   Try again." (`approval.key_not_accepted`), and from the second time in a row the support line under it

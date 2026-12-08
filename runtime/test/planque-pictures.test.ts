@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { handle, type Deps, type HTTPEvent } from "../src/cloud/handler.js";
-import { picturesYesKey } from "../src/cloud/consent.js";
+import { AI_CONSENT_VERSION, picturesYesKey } from "../src/cloud/consent.js";
 import { isPicturesKey, MAX_KEYS, MIN_KEY_LENGTH, picturesKeys, picturesTenant } from "../src/cloud/planque-pictures.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -94,8 +94,8 @@ describe("GET /v1/planque/pictures/{tenant}", () => {
     expect(no.status).toBe(200);
     expect(no.body).toEqual({ pictures: false });
     expect(no.headers["cache-control"]).toBe("no-store");
-    // A manager's yes at 3 is the account's picture yes.
-    expect((await w.call("POST", "/v1/me/ai-consent", "ana", { version: "3" })).status).toBe(200);
+    // A manager's yes at 3 or later is the account's picture yes.
+    expect((await w.call("POST", "/v1/me/ai-consent", "ana", { version: AI_CONSENT_VERSION })).status).toBe(200);
     expect(await w.coach.get(picturesYesKey("t_acme"))).toBeDefined();
     const yes = await w.call("GET", READ, KEY);
     expect(yes.body).toEqual({ pictures: true });
@@ -109,7 +109,7 @@ describe("GET /v1/planque/pictures/{tenant}", () => {
 
   it("answers no when the store can't be read, never yes", async () => {
     const w = world(async () => [KEY]);
-    expect((await w.call("POST", "/v1/me/ai-consent", "ana", { version: "3" })).status).toBe(200);
+    expect((await w.call("POST", "/v1/me/ai-consent", "ana", { version: AI_CONSENT_VERSION })).status).toBe(200);
     expect((await w.call("GET", READ, KEY)).body).toEqual({ pictures: true });
     w.storeDown(true);
     const r = await w.call("GET", READ, KEY);

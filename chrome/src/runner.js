@@ -212,6 +212,16 @@ function committedLoads(run, d) {
   }
 }
 
+/**
+ * The refusal the page gave an act (`code`, "page_unresponsive" when it gave none). A consent wall's also carries the banner's
+ * name (`wall`, as the page gives it, masked there, at most 80 characters), as data for planque, which hands the page to the person.
+ */
+export function refusalOf(code, done) {
+  const out = { code: typeof code === "string" && code ? code : "page_unresponsive" };
+  if (out.code === "consent_wall") out.wall = done && typeof done.wall === "string" ? done.wall.slice(0, 80) : "";
+  return out;
+}
+
 export class Runner {
   /**
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
@@ -1827,7 +1837,7 @@ export class Runner {
       const opts = run.joined.has(tabId) ? { fence: fenceOf(run) } : null;
       const done = await this.inTab(tabId, (a, id, o) => globalThis.TafsPage.act(a, id, o), [step.act, step.read_id, opts]);
       if (done && (done.code === "site_not_listed" || done.code === "site_blocked") && done.url) this.record(run, { op: "navigate", url: done.url, error: done.code });
-      if (!done || !done.ok) return { error: { code: (done && done.code) || "page_unresponsive" } };
+      if (!done || !done.ok) return { error: refusalOf(done && done.code, done) };
       // A click is never proof of its effect: the page is read back, after the navigation it started has begun and ended.
       await this.loaded(tabId, before ? before.url || "" : undefined);
       if (run.stepError) return { error: { code: run.stepError } };
@@ -1939,7 +1949,7 @@ export class Runner {
     try {
       await dnr.updateSessionRules({ removeRuleIds: sendIds, addRules: rules });
       const done = await this.inTab(tabId, (r, id, o) => globalThis.TafsPage.viewAct(r, id, o), [v.ref, step.read_id, { sites: run.sites, kind: v.kind, choose: v.choose }]);
-      if (!done || done.error) return { error: { code: (done && done.error) || "page_unresponsive" } };
+      if (!done || done.error) return { error: refusalOf(done && done.error, done) };
       run.treeRead = null; // one act per read
       await this.loaded(tabId, before.url || "");
       if (sent) return { error: { code: "sent_data" } };

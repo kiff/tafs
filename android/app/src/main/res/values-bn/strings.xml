@@ -736,6 +736,12 @@
     <string name="chrome_pair_type_body">সাইড প্যানেলে দেখানো ২৫টি অক্ষর লিখুন।</string>
     <string name="chrome_pair_type_instead">এর বদলে কোড লিখুন</string>
     <string name="chrome_paired">%1$s জোড়া লাগানো হয়েছে।</string>
+    <string name="chrome_paired_setup">আপনার Chrome জোড়া লাগানো হয়েছে। আপনার taf সেখানে আপনার অনুমোদিত সাইটগুলোতে কাজ করতে পারে। Chrome-এ আপনাকে কিছুই বদলাতে হবে না।</string>
+    <string name="chrome_pictures_not_yet">আপনার taf এখনও Chrome-এ ছবি তোলে না।</string>
+    <string name="chrome_pictures_off">পেজের ছবি: বন্ধ</string>
+    <string name="chrome_pictures_on">পেজের ছবি: চালু</string>
+    <string name="chrome_pictures_stop">এগুলো থামাতে %1$s-এ আপনার সম্মতি প্রত্যাহার করুন। এতে AI-এর সব ব্যবহারও থেমে যায়।</string>
+    <string name="chrome_pictures_turn_on">এগুলো চালু করতে %1$s-এ যান।</string>
     <string name="chrome_profile_note">tafs নিজের Chrome প্রোফাইলে কাজ করে। শুধু যেসব সাইট আপনার taf ব্যবহার করুক চান, সেখানেই সেখানে সাইন ইন করুন।</string>
     <string name="chrome_refused">অন্য একটি Chrome এই কোড ব্যবহার করেছে, তাই কিছু জোড়া লাগেনি। আবার শুরু করুন।</string>
     <string name="chrome_release_allow">এই পূরণের অনুমতি দিন</string>
@@ -1013,6 +1019,7 @@
     <string name="common_show_the_list">তালিকা দেখান</string>
     <string name="common_starting">শুরু হচ্ছে…</string>
     <string name="common_try_again">আবার চেষ্টা করুন</string>
+    <string name="common_whats_next">এরপর কী:</string>
     <string name="common_you">আপনি</string>
     <string name="common_you_signed_out">আপনি সাইন আউট করেছেন।</string>
     <string name="connect_another_approval">আরেকটি অনুমোদন চলছে। সেটি শেষ হলে এটি অনুমোদন করুন।</string>

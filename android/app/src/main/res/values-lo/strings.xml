@@ -703,6 +703,12 @@
     <string name="chrome_pair_type_body">ພິມ 25 ຕົວອັກສອນທີ່ແຖບດ້ານຂ້າງສະແດງ.</string>
     <string name="chrome_pair_type_instead">ພິມລະຫັດແທນ</string>
     <string name="chrome_paired">%1$s ຖືກຈັບຄູ່ແລ້ວ.</string>
+    <string name="chrome_paired_setup">Chrome ຂອງທ່ານຖືກຈັບຄູ່ແລ້ວ. taf ຂອງທ່ານເຮັດວຽກຢູ່ທີ່ນັ້ນໄດ້ໃນເວັບໄຊທີ່ທ່ານອະນຸມັດ. ທ່ານບໍ່ຈຳເປັນຕ້ອງປ່ຽນຫຍັງໃນ Chrome.</string>
+    <string name="chrome_pictures_not_yet">taf ຂອງທ່ານຍັງບໍ່ຖ່າຍຮູບໃນ Chrome.</string>
+    <string name="chrome_pictures_off">ຮູບໜ້າເວັບ: ປິດ</string>
+    <string name="chrome_pictures_on">ຮູບໜ້າເວັບ: ເປີດ</string>
+    <string name="chrome_pictures_stop">ເພື່ອຢຸດມັນ, ຖອນຄວາມຍິນຍອມຂອງທ່ານໃນ %1$s. ສິ່ງນີ້ຍັງຢຸດການໃຊ້ AI ທັງໝົດນຳ.</string>
+    <string name="chrome_pictures_turn_on">ເພື່ອເປີດມັນ, ໄປທີ່ %1$s.</string>
     <string name="chrome_profile_note">tafs ເຮັດວຽກໃນໂປຣໄຟລ໌ Chrome ຂອງມັນເອງ. ເຂົ້າສູ່ລະບົບຢູ່ບ່ອນນັ້ນສະເພາະເວັບໄຊທີ່ທ່ານຕ້ອງການໃຫ້ taf ຂອງທ່ານໃຊ້.</string>
     <string name="chrome_refused">Chrome ອື່ນໃຊ້ລະຫັດນີ້ ສະນັ້ນບໍ່ມີຫຍັງຖືກຈັບຄູ່. ເລີ່ມໃໝ່.</string>
     <string name="chrome_release_allow">ອະນຸຍາດການຕື່ມນີ້</string>
@@ -980,6 +986,7 @@
     <string name="common_show_the_list">ສະແດງລາຍການ</string>
     <string name="common_starting">ກຳລັງເລີ່ມ…</string>
     <string name="common_try_again">ລອງໃໝ່</string>
+    <string name="common_whats_next">ຕໍ່ໄປ:</string>
     <string name="common_you">ທ່ານ</string>
     <string name="common_you_signed_out">ທ່ານອອກຈາກລະບົບແລ້ວ.</string>
     <string name="connect_another_approval">ມີການອະນຸມັດອື່ນກຳລັງດຳເນີນ. ອະນຸມັດອັນນີ້ເມື່ອມັນສຳເລັດ.</string>

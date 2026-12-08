@@ -85,6 +85,8 @@ fun CoachScreen(
   /** In a tablet's panel ([CoachPanel]): whether it takes the whole screen, and ⤢, which switches. Null on a phone. */
   full: Boolean = false,
   onToggleFull: (() -> Unit)? = null,
+  /** tafs cloud's talks-first start is served ([bot.tafs.app.app.AppModel.coachTalksFirst]): the box shows before any fingerprint. */
+  talksFirst: Boolean = false,
 ) {
   LaunchedEffect(Unit) { loadCoach() }
   // Folded while the thread scrolls toward its end, shown again as soon as it scrolls back.
@@ -114,8 +116,9 @@ fun CoachScreen(
       !state.coachChecked -> Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) {
         CircularProgressIndicator(strokeWidth = 2.dp, color = Theme.dim)
       }
-      // A phone that can't approve yet can't start Coach: it says why, as before.
-      state.coachCloudId == null && LocalApprovalReadiness.current != bot.tafs.app.model.ApprovalReadiness.Ready -> CoachIntro(state)
+      // A phone that can't approve yet can't start Coach: it says why, as before. Unless Coach talks first: its start asks
+      // nothing, so the conversation shows with its box, and the fingerprint is asked at the first approval (docs/coach.md).
+      state.coachCloudId == null && !talksFirst && LocalApprovalReadiness.current != bot.tafs.app.model.ApprovalReadiness.Ready -> CoachIntro(state)
       else -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         // On a wide screen, what Coach has made so far stands beside the conversation (as iPad's), once Coach is started here
         // and planque has answered: the cards to answer stay in the conversation.
@@ -133,8 +136,9 @@ fun CoachScreen(
               state.coachCloudId == null && start != null && start.cardStep(biometry) ->
                 ComposerLock(start.words?.locked?.ifBlank { null } ?: Words.Coach.Tools.writeAfter)
               // Coach exists but its tools themselves are still to give: one locked line, which opens the step (tafs cloud's `row`,
-              // or the row's own title, as on the iPhone). When only Cards for newer tools are missing, typing stays open.
-              state.coachCloudId != null && tools != null && tools.toGive && tools.connect != null ->
+              // or the row's own title, as on the iPhone). When only Cards for newer tools are missing, typing stays open, and so it
+              // does while Coach talks first (tafs cloud's `talks_first`): its tools are asked when its plan first needs one.
+              state.coachCloudId != null && tools != null && tools.toGive && tools.connect != null && !tools.talksFirst ->
                 ComposerLock(tools.step?.row?.ifBlank { null } ?: Words.Coach.Tools.title) { toolsOpen = true }
               else -> null
             }

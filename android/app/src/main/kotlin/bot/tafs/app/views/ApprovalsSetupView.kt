@@ -88,6 +88,29 @@ fun ApprovalsUnavailable(readiness: ApprovalReadiness, modifier: Modifier = Modi
   }
 }
 
+/**
+ * With no fingerprint on this phone (`AppState.noApprovalKeyHere`): the phone's own screen to add one, and Check again, which
+ * registers the approval key a new fingerprint gives (`AppModel.approvalsRechecked`). Never Sign in again here: a new sign-in on
+ * a phone with no fingerprint makes no key either.
+ */
+@Composable
+fun AddFingerprintActions(modifier: Modifier = Modifier) {
+  val context = LocalContext.current
+  val recheck = LocalRecheckApprovals.current
+  Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Text(
+      ApprovalWords.OPEN_SETTINGS,
+      style = scaled(14, FontWeight.SemiBold, Theme.amberText),
+      modifier = Modifier.heightIn(min = 44.dp).tapping { openApprovalSettings(context) }.padding(vertical = 12.dp),
+    )
+    Text(
+      ApprovalWords.CHECK_AGAIN,
+      style = scaled(14, FontWeight.SemiBold, Theme.dim),
+      modifier = Modifier.heightIn(min = 44.dp).tapping(onClick = recheck).padding(vertical = 12.dp),
+    )
+  }
+}
+
 /** An approval's button, or, while this phone can't approve, what to do instead. */
 @Composable
 fun ApprovalGate(content: @Composable () -> Unit) {

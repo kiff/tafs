@@ -736,6 +736,12 @@
     <string name="chrome_pair_type_body">साइड प्यानलले देखाएका २५ अक्षर लेख्नुहोस्।</string>
     <string name="chrome_pair_type_instead">यसको सट्टा कोड लेख्नुहोस्</string>
     <string name="chrome_paired">%1$s जोडिएको छ।</string>
+    <string name="chrome_paired_setup">तपाईंको Chrome जोडिएको छ। तपाईंका taf हरूले त्यहाँ तपाईंले स्वीकृत गरेका साइटमा काम गर्न सक्छन्। तपाईंले Chrome मा केही पनि बदल्नु पर्दैन।</string>
+    <string name="chrome_pictures_not_yet">तपाईंका taf ले Chrome मा अझै तस्बिर लिँदैनन्।</string>
+    <string name="chrome_pictures_off">पेजका तस्बिर: बन्द</string>
+    <string name="chrome_pictures_on">पेजका तस्बिर: चालु</string>
+    <string name="chrome_pictures_stop">यिनलाई रोक्न %1$s मा आफ्नो सहमति फिर्ता लिनुहोस्। यसले AI को सबै प्रयोग पनि रोक्छ।</string>
+    <string name="chrome_pictures_turn_on">यिनलाई चालु गर्न %1$s मा जानुहोस्।</string>
     <string name="chrome_profile_note">tafs आफ्नै Chrome प्रोफाइलमा काम गर्छ। तपाईंका taf हरूले प्रयोग गरून् भन्ने साइटमा मात्र त्यहाँ साइन इन गर्नुहोस्।</string>
     <string name="chrome_refused">अर्को Chrome ले यो कोड प्रयोग गर्‍यो, त्यसैले केही जोडिएन। फेरि सुरु गर्नुहोस्।</string>
     <string name="chrome_release_allow">यो भराइ अनुमति दिनुहोस्</string>
@@ -1013,6 +1019,7 @@
     <string name="common_show_the_list">सूची देखाउनुहोस्</string>
     <string name="common_starting">सुरु हुँदैछ…</string>
     <string name="common_try_again">फेरि प्रयास गर्नुहोस्</string>
+    <string name="common_whats_next">अब के:</string>
     <string name="common_you">तपाईं</string>
     <string name="common_you_signed_out">तपाईं साइन आउट हुनुभयो।</string>
     <string name="connect_another_approval">अर्को स्वीकृति चलिरहेको छ। यो सकिएपछि यसलाई स्वीकृत गर्नुहोस्।</string>

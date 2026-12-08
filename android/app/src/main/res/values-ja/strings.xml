@@ -703,6 +703,12 @@
     <string name="chrome_pair_type_body">サイドパネルに表示された25文字を入力してください。</string>
     <string name="chrome_pair_type_instead">コードを入力</string>
     <string name="chrome_paired">%1$sをペアリングしました。</string>
+    <string name="chrome_paired_setup">Chromeのペアリングが完了しました。tafsは、あなたが承認したサイトでそのChromeを使って作業できます。Chromeで何かを変更する必要はありません。</string>
+    <string name="chrome_pictures_not_yet">tafsはまだChromeで画像を撮りません。</string>
+    <string name="chrome_pictures_off">ページの画像：オフ</string>
+    <string name="chrome_pictures_on">ページの画像：オン</string>
+    <string name="chrome_pictures_stop">止めるには、%1$sで同意を取り消してください。AIの利用もすべて止まります。</string>
+    <string name="chrome_pictures_turn_on">オンにするには、%1$sに移動してください。</string>
     <string name="chrome_profile_note">tafsは専用のChromeプロファイルで動作します。そこでは、tafsに使わせたいサイトだけにサインインしてください。</string>
     <string name="chrome_refused">別のChromeがこのコードを使ったため、何もペアリングされませんでした。もう一度やり直してください。</string>
     <string name="chrome_release_allow">この入力を許可</string>
@@ -980,6 +986,7 @@
     <string name="common_show_the_list">リストを表示</string>
     <string name="common_starting">開始しています…</string>
     <string name="common_try_again">もう一度試す</string>
+    <string name="common_whats_next">次にできること：</string>
     <string name="common_you">あなた</string>
     <string name="common_you_signed_out">サインアウトしました。</string>
     <string name="connect_another_approval">別の承認が進行中です。それが終わってからこれを承認してください。</string>
