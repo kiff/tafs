@@ -22,6 +22,12 @@ jobs:
   infra:
     if: github.ref == 'refs/heads/main'
     environment: infra
+    # In the Runtime deploy job's own group, queued in order: a deploy and an Infra run never overlap, so an Infra run
+    # can't put back older code a deploy just replaced, and it reads the code live when its turn comes.
+    concurrency:
+      group: tafs-cloud-deploy
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

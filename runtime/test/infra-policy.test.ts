@@ -21,6 +21,13 @@ describe("the Infra workflow's role", () => {
   const role = (n: string) => `arn:aws:iam::${A}:role/${n}`;
   const boundary = (n: string) => `arn:aws:iam::${A}:policy/${n}`;
 
+  it("tags only the three roles it makes, and the boundary still bounds every role it makes or writes", () => {
+    const tag = allows(infra, "iam:TagRole");
+    expect(tag).toHaveLength(1);
+    expect(list(tag[0]!.Resource).sort()).toEqual([role("tafs-android-release"), role("tafs-cloud-lambda"), role("tafs-github-deploy")]);
+    for (const s of allows(infra, "iam:CreateRole")) expect(s.Condition?.StringEquals?.["iam:PermissionsBoundary"], s.Sid).toBeDefined();
+  });
+
   it("writes each role only under that role's own boundary, never another's", () => {
     for (const [r, b] of [["tafs-cloud-lambda", "tafs-lambda-boundary"], ["tafs-github-deploy", "tafs-deploy-boundary"], ["tafs-android-release", "tafs-release-boundary"]]) {
       const writes = allows(infra, "iam:PutRolePolicy").filter((s) => list(s.Resource).includes(role(r!)));
@@ -117,6 +124,14 @@ describe("the Infra workflow", () => {
     expect(adds.length).toBe(5);
     for (const l of adds) expect(l, l).toMatch(/^has_permission "\$S?FN" [a-z-]+ \|\| aws lambda add-permission/);
     expect(script).not.toMatch(/add-permission[^\n]*\n[^\n]*\|\| true/);
+  });
+  it("never runs beside a Runtime deploy: it waits in the deploy job's own group, in order", () => {
+    const runtime = readFileSync(new URL("../../.github/workflows/runtime.yml", import.meta.url), "utf8");
+    const deployGroup = /\n {2}deploy:\n[\s\S]*?concurrency:\n\s+group: (\S+)/.exec(runtime)![1]!;
+    const infraJob = /\n {2}infra:\n[\s\S]*?concurrency:\n\s+group: (\S+)\n\s+cancel-in-progress: (\S+)\n\s+queue: (\S+)/.exec(workflow)!;
+    expect(infraJob[1]).toBe(deployGroup);
+    expect(infraJob[2]).toBe("false");
+    expect(infraJob[3]).toBe("max");
   });
   it("trusts that environment alone, from GitHub's audience", () => {
     expect(setup).toContain('"token.actions.githubusercontent.com:aud":"sts.amazonaws.com","token.actions.githubusercontent.com:sub":"$SUB:environment:infra"');
