@@ -896,7 +896,9 @@ describe("why a call's start said voice_unavailable", () => {
     });
     try {
       for (const [status, body] of [[201, KIFF_VOICE.created_without_hold], [400, KIFF_VOICE.invalid_taf], [500, KIFF_VOICE.could_not_hold], [500, KIFF_VOICE.could_not_persist],
-        [500, KIFF_VOICE.could_not_mint], [403, KIFF_VOICE.voice_session_scope]] as const) {
+        [500, KIFF_VOICE.could_not_mint], [403, KIFF_VOICE.voice_session_scope],
+        // Words KIFF doesn't fix, or a near miss of one that it does: logged by status alone, never as a code.
+        [500, { error: "could not reach db-7 at 10.0.3.4" }], [500, { error: "Could not mint a session" }]] as const) {
         w.mintAnswer(() => new Response(JSON.stringify(body), { status }));
         expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_unavailable");
       }
@@ -912,7 +914,9 @@ describe("why a call's start said voice_unavailable", () => {
       { event: "voice_unavailable", why: "kiff_status", status: 500, kiff_code: "kiff_persist" },
       { event: "voice_unavailable", why: "kiff_status", status: 500, kiff_code: "kiff_mint" },
       { event: "voice_unavailable", why: "kiff_status", status: 403, kiff_code: "voice_session_scope" },
+      { event: "voice_unavailable", why: "kiff_status", status: 500 },
+      { event: "voice_unavailable", why: "kiff_status", status: 500 },
     ]);
-    expect(JSON.stringify(logged)).not.toContain("could not");
+    expect(JSON.stringify(logged)).not.toMatch(/could not|db-7|10\.0\.3\.4/i);
   });
 });
