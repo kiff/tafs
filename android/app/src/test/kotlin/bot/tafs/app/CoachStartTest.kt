@@ -1588,22 +1588,20 @@ class CoachStartTest {
     assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
   }
 
-  @Test fun coachTalkingFirstStartsOnASessionWhoseApprovalKeyKiffDoesntHold() = runTest {
+  @Test fun aSessionWhoseApprovalKeyKiffDoesntHoldIsntOfferedTalksFirst() = runTest {
     transport.answer("GET /v1/me/card-exceptions", 403, """{"error":"approval_key_required"}""")
     reads()
-    // KIFF says this session's approval key isn't the one it holds: what grants authority waits, but Coach's first draft grants
-    // nothing and is signed by the device key, so the start goes on.
+    // KIFF says this session's approval key isn't the one it holds: the session holds no approval key, so talks-first's free
+    // start isn't offered (AppModel.showTalksFirst), and Start stops as any start does, with nothing sent.
     transport.answer("GET /v1/setup", 200, """{"setup":null,"start":$talksFirstStart}""")
     startAnswers()
     val m = model()
     m.loadCoach()
     assertTrue(m.state.value.approvalKeyLost)
-    assertTrue(m.coachTalksFirst.value)
-    assertTrue(m.startCoach())
-    assertNull(m.state.value.coachStartError)
-    assertEquals(emptyList<String>(), auth.fingerprints)
-    assertNotNull(transport.requestsTo("POST /v1/me/agent-drafts").single().headers["KIFF-Device-Signature"])
-    assertEquals("setup_1", m.state.value.coachCloudId)
+    assertFalse(m.coachTalksFirst.value)
+    assertFalse(m.startCoach())
+    assertEquals(KiffClient.APPROVAL_KEY_LOST, m.state.value.coachStartError)
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
   }
 
   @Test fun withoutTalksFirstALostApprovalKeyStillStopsTheStart() = runTest {

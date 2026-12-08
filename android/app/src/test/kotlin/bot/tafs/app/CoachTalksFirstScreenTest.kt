@@ -59,22 +59,24 @@ class CoachTalksFirstScreenTest {
     kiffAccount = Account("t_01", "acme", capabilities = listOf("members.manage", "cards.manage")),
   )
 
-  private fun show(state: AppState, talksFirst: Boolean) = compose.setContent {
+  private fun show(state: AppState, talksFirst: Boolean, readiness: ApprovalReadiness = ApprovalReadiness.NoneEnrolled) = compose.setContent {
     TafsTheme {
-      CompositionLocalProvider(LocalApprovalReadiness provides ApprovalReadiness.NoneEnrolled) {
+      CompositionLocalProvider(LocalApprovalReadiness provides readiness) {
         CoachScreen(state, actions, loadCoach = {}, onBack = {}, talksFirst = talksFirst)
       }
     }
   }
 
-  @Test fun withNoFingerprintCoachTalkingFirstShowsItsBoxNotTheWall() {
-    show(account, talksFirst = true)
+  // The model offers talks-first only to a session holding this phone's approval key (AppModel.showTalksFirst): KIFF refuses the
+  // draft from a view-only one, which is what a phone with no fingerprint signs in as (CoachStartTest, ApprovalKeyLaterTest).
+  @Test fun aPhoneThatCanApproveSeesCoachsBoxWhenCoachTalksFirst() {
+    show(account, talksFirst = true, readiness = ApprovalReadiness.Ready)
     // Coach's line and its box's hint say it.
     compose.onAllNodesWithText(Words.Coach.askAnything, useUnmergedTree = true).onFirst().assertExists()
     compose.onNodeWithText(ApprovalWords.FIRST_TAF, useUnmergedTree = true).assertDoesNotExist()
   }
 
-  @Test fun withNoFingerprintAndNoTalksFirstTheWallStaysAsBefore() {
+  @Test fun withNoFingerprintTheWallStaysAsBefore() {
     show(account, talksFirst = false)
     compose.onNodeWithText(ApprovalWords.FIRST_TAF, useUnmergedTree = true).assertExists()
     compose.onNodeWithText(Words.Coach.askAnything, useUnmergedTree = true).assertDoesNotExist()

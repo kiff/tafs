@@ -186,19 +186,26 @@ isn't that: the step is drawn again with it, as before (Android: `AppModel.giveC
 ### Coach talks first
 
 Behind tafs cloud's `TAFS_COACH_TALKS_FIRST` (off until the apps follow it),
-Coach talks before its own Cards, and a phone with no fingerprint isn't stopped before Coach says a word.
+Coach talks before its own Cards, on a session KIFF lets start it.
 - **The start:** `GET /v1/setup`'s `start` is `talks_first: true` with one request, Coach's draft with no tools
   (`POST /v1/me/agent-drafts`, `no_tools: true`, no Cards, not on the gateway). Only that exact shape counts
   (Android: `CoachStart.talksFirstAlone`).
-- **Coach's screen shows its box at once,** even on a phone with no fingerprint: no wall asking for one first.
+- **Only a session that approves is offered it.** KIFF refuses `POST /v1/me/agent-drafts` from a view-only session, `no_tools`
+  included (its route policy), and a phone with no fingerprint signs in view-only, since it sends no approval key. So the free
+  start goes only to a session holding this phone's approval key, and not view-only (Android: `AppModel.showTalksFirst`). A
+  view-only session keeps the wall, with Check again: once a fingerprint is added and its key registered, the start already
+  served is offered, with no new sign-in. This gate holds until KIFF takes the draft from a view-only phone safely; the signed
+  design's frame 2 (no fingerprint) stays the target.
+- **Coach's screen shows its box at once:** no wall asking for a fingerprint first.
 - **The first Send starts Coach with nothing asked.** The phone signs its own `no_tools` draft with the device key alone, since
-  it grants no Card, and tafs cloud claims its key as ever. An approval key KIFF doesn't hold stops nothing here.
+  it grants no Card, and tafs cloud claims its key as ever. A session KIFF no longer holds the approval key for isn't offered
+  it, and its Start stops as any start does.
 - **The tools aren't asked at the end of the start.** While they're still to give, tafs cloud's `tools.talks_first: true` keeps
   Coach's box open (without it, the box stays locked as before). They're asked when Coach's plan first needs one, as the
   Coach's tools card above the conversation: with no fingerprint, Open settings and Check again; with one, Give.
 
-Android follows it (`AppModel.startCoach`, `coachTalksFirst`, `CoachScreen`; `CoachStartTest`,
-`CoachTalksFirstScreenTest`); iPhone and iPad follow.
+Android follows it (`AppModel.startCoach`, `coachTalksFirst`, `showTalksFirst`, `CoachScreen`; `CoachStartTest`,
+`CoachTalksFirstScreenTest`, `ApprovalKeyLaterTest`); iPhone and iPad follow.
 
 ## What Coach shows
 

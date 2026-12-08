@@ -1281,6 +1281,18 @@ class AppModel(
   private val _coachTalksFirst = MutableStateFlow(false)
   val coachTalksFirst: StateFlow<Boolean> = _coachTalksFirst
 
+  /** tafs cloud's last read served the talks-first start with no Coach yet: shown only to a session that may send it. */
+  private var talksFirstServed = false
+
+  /**
+   * Coach talks first only on a session KIFF takes its draft from: one that holds this phone's approval key and isn't view-only.
+   * KIFF refuses `POST /v1/me/agent-drafts` from a view-only session, `no_tools` included, and a phone with no fingerprint signs
+   * in view-only. So that phone keeps the wall, with Check again once a fingerprint is added (docs/coach.md).
+   */
+  private fun showTalksFirst() {
+    _coachTalksFirst.value = talksFirstServed && sessionHasApprovalKey && !_state.value.approvalViewOnly
+  }
+
   /** The phone's microphone and speaker for a voice call; the application gives them (none in tests). */
   var voiceAudio: () -> bot.tafs.app.kiff.VoiceAudio? = { null }
 
@@ -1711,7 +1723,7 @@ class AppModel(
     accountGeneration += 1
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
-    _coachTalksFirst.value = false
+    talksFirstServed = false; _coachTalksFirst.value = false
     // Another session's run results and items are never shown to this one.
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
@@ -2043,6 +2055,7 @@ class AppModel(
       if (e is KiffError.Server && e.refused("view_only") && generation == accountGeneration) {
         approvalKeyRefusedForGood = true
         _state.update { it.copy(approvalKeyLost = true, approvalViewOnly = true) }
+        showTalksFirst()
       }
       return
     }
@@ -2065,6 +2078,8 @@ class AppModel(
     _state.update { it.copy(approvalKeyLost = false, approvalViewOnly = false) }
     val signer = signer
     kiff.approvalSigner = { built -> signer.signApproval(approvalReason, built) }
+    // A fingerprint added since, now registered: a talks-first start already served is offered.
+    showTalksFirst()
   }
 
   /** What the fingerprint prompt says for a request that grants authority: the step's own words. */
@@ -2120,6 +2135,7 @@ class AppModel(
     // stops at the signer, which says to add a fingerprint. One with a key KIFF doesn't hold yet signs as before.
     val signer = signer
     kiff.approvalSigner = if (signer.approvalPublicKeyDER.isEmpty()) { built -> signer.signApproval(approvalReason, built) } else null
+    showTalksFirst()
   }
 
   /**
@@ -2140,6 +2156,7 @@ class AppModel(
     _state.update { it.copy(approvalKeyLost = true) }
     kiff.approvalSigner = null
     secrets.delete(APPROVAL_KEYED)
+    showTalksFirst()
   }
 
   /**
@@ -2320,7 +2337,7 @@ class AppModel(
     kiffTenant = null
     accountGeneration += 1
     _welcome.value = Welcome.Unread
-    _coachTalksFirst.value = false
+    talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
     welcomeDecision?.cancel()
@@ -4026,7 +4043,8 @@ class AppModel(
       // button starts Coach and gives it its tools under one fingerprint.
       val start = setup.start?.takeIf { coach == null && it.startable }
       // Coach talks first: its first start is its agent alone, signed by the device key, with nothing asked.
-      _coachTalksFirst.value = coach == null && setup.start?.talksFirstAlone == true
+      talksFirstServed = coach == null && setup.start?.talksFirstAlone == true
+      showTalksFirst()
       // tafs cloud set a new account's zone from this phone's: times show in it, and the question isn't asked.
       setup.timeZone?.let { zone ->
         AccountTime.use(zone)
@@ -4245,10 +4263,10 @@ class AppModel(
       startFailed(Words.SignIn.againToSignDevice(bot.tafs.app.model.ThisDevice.word))
       return false
     }
-    // Coach talking first is started with the device key alone, so an approval key KIFF doesn't hold stops nothing here: it stops
-    // the tools' fingerprint, later, where it's asked.
+    // Coach talking first is started with the device key alone, and only offered to a session holding this phone's approval key
+    // (showTalksFirst): one KIFF has lost the key for stops here as any start does.
     val talksFirst = _coachTalksFirst.value && _state.value.coachCloudId == null
-    if (_state.value.approvalKeyLost && !talksFirst) {
+    if (_state.value.approvalKeyLost) {
       startFailed(KiffClient.APPROVAL_KEY_LOST)
       return false
     }
@@ -4322,7 +4340,7 @@ class AppModel(
       // enrolled for a Coach already there.
       loadCoachTools()
       // Talking first, the tools aren't asked at the end of the start: they come when Coach's plan first needs one (docs/coach.md).
-      if (talksFirst) _coachTalksFirst.value = false
+      if (talksFirst) { talksFirstServed = false; _coachTalksFirst.value = false }
       else if (generation == accountGeneration && _state.value.coachTools?.toGive == true) _state.update { it.copy(coachToolsAsked = true) }
     } finally {
       planque.signer = null

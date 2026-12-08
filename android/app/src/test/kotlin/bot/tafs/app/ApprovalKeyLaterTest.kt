@@ -139,4 +139,38 @@ class ApprovalKeyLaterTest {
     assertEquals(2, transport.requestsTo(register).size)
     assertFalse(m.state.value.approvalKeyLost)
   }
+
+  /** tafs cloud's talks-first start, as `coachTalksFirst()` serves it. */
+  private val talksFirstSetup =
+    """{"setup":null,"start":{"state":"to_give","scheme":"kiff.request.v1","agent_id":"setup","talks_first":true,"requests":[{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":{"agent_id":"setup","label":"Coach","no_tools":true}}]}}"""
+
+  /**
+   * Coach talks first only on a session KIFF takes the draft from: a phone with no fingerprint signs in view-only, and KIFF refuses
+   * `POST /v1/me/agent-drafts` from it, `no_tools` included. So it keeps the wall, and is offered talks-first once a fingerprint
+   * is added and its key registered on Check again, with no new sign-in.
+   */
+  @Test fun noFingerprintMeansNoTalksFirstUntilAKeyIsRegistered() = runTest {
+    val m = signedInWithoutAKey()
+    transport.answer("GET /v1/setup", 200, talksFirstSetup)
+    m.loadCoach()
+    assertFalse("a view-only session isn't offered the free start", m.coachTalksFirst.value)
+    // A fingerprint added since, its key registered on Check again: the start already served is offered now.
+    transport.answer(register, 200, """{"fingerprint":"${KiffClient.fingerprint(inner.approvalPublicKeyDER)}"}""")
+    enrolled = true
+    m.approvalsRechecked()
+    runCurrent()
+    assertTrue(m.coachTalksFirst.value)
+  }
+
+  @Test fun aViewOnlySessionKiffRefusesIsNeverOfferedTalksFirst() = runTest {
+    val m = signedInWithoutAKey()
+    transport.answer("GET /v1/setup", 200, talksFirstSetup)
+    m.loadCoach()
+    transport.answer(register, 403, """{"error":"view_only"}""")
+    enrolled = true
+    m.approvalsRechecked()
+    runCurrent()
+    assertTrue(m.state.value.approvalViewOnly)
+    assertFalse(m.coachTalksFirst.value)
+  }
 }
