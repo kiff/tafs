@@ -4395,6 +4395,8 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj"] }, deps: { ...depsOf(w), coach } });
     expect(made.status).toBe(200);
     expect((await w.tafs.get("t_acme", made.body.taf.id as string))?.approvedTools).toEqual(["browse_open_4vxj", "browse_checkout_grant", "browse_read_late"]);
+    // Made with no checkout tool, it names the purchase companion once a checkout tool joins it.
+    expect((await w.agents.api.getAgent("t_acme", made.body.taf.id as string))?.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
   });
 
   it("names the purchase companion when a taf is made with an approved checkout tool, and in each new version of it, the skill stored first", async () => {

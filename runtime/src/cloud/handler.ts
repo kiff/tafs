@@ -6078,9 +6078,34 @@ async function joinApprovedLater(tenant: string, id: string, tools: string[], de
     if (!cur || cur.removing) return;
     const approved = [...new Set([...(cur.approvedTools ?? []), ...tools])];
     if (approved.length === (cur.approvedTools ?? []).length) return;
-    if (await deps.tafs.putIf(tenant, { ...cur, approvedTools: approved }, cur)) return;
+    if (await deps.tafs.putIf(tenant, { ...cur, approvedTools: approved }, cur)) { await nameApprovedSkills(tenant, id, deps); return; }
   }
   console.error("approval: the kept approved tools weren't joined to the new taf");
+}
+
+/**
+ * Names the skills a taf's approved tools now call for on its stored definition, right away: only its `skills` change,
+ * so an approval reaches the taf's next run, not its next version or Upgrade. A definition the record's digest matched
+ * keeps matching, so the Upgrade doesn't write it again. Never fails the approval it follows: the next version or
+ * Upgrade names them either way.
+ */
+async function nameApprovedSkills(tenant: string, id: string, deps: Deps): Promise<void> {
+  try {
+    const taf = await deps.tafs.get(tenant, id);
+    if (!taf || taf.removing || taf.job === SETUP_JOB) return;
+    const want = tafSkills(factsOf(taf.approvedTools));
+    const stored = await deps.agents.getAgent(tenant, id);
+    if (!stored) return;
+    const has = (stored.skills ?? []).map((k) => `${k.name}@${k.version}`).sort().join(",");
+    if (has === want.map((k) => `${k.name}@${k.version}`).sort().join(",")) return;
+    const { skills: _was, tenant: _t, id: _i, ...rest } = stored;
+    const next: AgentDefinition = { ...rest, ...(want.length ? { skills: want.map((k) => ({ name: k.name, version: k.version })) } : {}) };
+    await storeTafSkills(tenant, want, deps);
+    await deps.agents.putAgent(tenant, id, next);
+    if (taf.definition === digest(stored)) await deps.tafs.putIf(tenant, { ...taf, definition: digest(next) }, taf);
+  } catch (err) {
+    console.error("approval: the taf's skills weren't named on its definition:", errorKind(err));
+  }
 }
 
 /** The approved tools kept for a taf's agent before the taf was made; none when nothing was approved for it. */
@@ -6109,7 +6134,7 @@ async function keepConnectionTools(tenant: string, c: { agent: string; tools: st
       const all = [...new Set([...(cur.tools ?? []), ...c.tools])];
       const approved = [...new Set([...(cur.approvedTools ?? []), ...kept, ...c.tools])];
       if (all.length === (cur.tools ?? []).length && approved.length === (cur.approvedTools ?? []).length) return;
-      if (await deps.tafs.putIf(tenant, { ...cur, tools: all, approvedTools: approved }, cur)) return;
+      if (await deps.tafs.putIf(tenant, { ...cur, tools: all, approvedTools: approved }, cur)) { await nameApprovedSkills(tenant, cur.id, deps); return; }
     }
     // Both writes lost to another: the tools it took are kept again, for the taf's next approval.
     if (kept?.length) await keepApprovedForLater(tenant, { agent: c.agent, tools: kept }, deps);

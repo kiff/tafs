@@ -6,6 +6,8 @@ import { AGREE_FIRST, BROWSE_OPENS_OFF, cardGrantOf, refreshConnected, askedInSe
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
+import { digest } from "../src/cloud/tafdef.js";
+import { TAF_SKILLS } from "../src/taf-skills.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import { contract } from "./contract.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -1539,6 +1541,37 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     s2.grants = [grant({ status: "connected" }, tools)];
     expect((await w2.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
     expect(await w2.coach.get("t_acme#approved-tools#refunds-x")).toEqual({ tools: ["browse_read_g0"] });
+  });
+
+  it("approved: a checkout tool approved for a made taf names the purchase companion on its definition now, the skill stored first", async () => {
+    const RAE = "t_acme#taf-rrrr0000000000000000";
+    const checkout = { tools: [{ tool: "browse_open", name: "browse_open_g1" }, { tool: "browse_checkout", name: "browse_checkout_g1" }] };
+    const s = services();
+    const w = await asked(s);
+    const def = { instructions: "Refunds.", model: "m" } as never;
+    await w.agents.api.putAgent("t_acme", "taf-rrrr0000000000000000", def);
+    const stored = await w.agents.api.getAgent("t_acme", "taf-rrrr0000000000000000");
+    w.tafs.held.set(RAE, { ...w.tafs.held.get(RAE)!, definition: digest(stored!) });
+    w.agents.calls.length = 0;
+    s.grants = [grant({ status: "connected" }, checkout)];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    const now = await w.agents.api.getAgent("t_acme", "taf-rrrr0000000000000000");
+    expect(now?.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
+    // Only its skills changed, and the record's digest follows, so the Upgrade doesn't write it again.
+    expect(now?.instructions).toBe("Refunds.");
+    expect(w.tafs.held.get(RAE)!.definition).toBe(digest(now!));
+    const putSkill = w.agents.calls.indexOf(`putSkill purchase-companion@${TAF_SKILLS[0]!.version}`);
+    expect(putSkill).toBeGreaterThanOrEqual(0);
+    expect(putSkill).toBeLessThan(w.agents.calls.findIndex((c) => c.startsWith("putAgent taf-rrrr")));
+    // A connection with no checkout tool names nothing: the definition isn't written.
+    const s2 = services();
+    const w2 = await asked(s2);
+    await w2.agents.api.putAgent("t_acme", "taf-rrrr0000000000000000", def);
+    w2.agents.calls.length = 0;
+    s2.grants = [grant({ status: "connected" }, { tools: [{ tool: "list_invoices", name: "list_invoices_g1" }] })];
+    expect((await w2.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(w2.agents.calls.filter((c) => c.startsWith("putAgent taf-rrrr"))).toEqual([]);
+    expect((await w2.agents.api.getAgent("t_acme", "taf-rrrr0000000000000000"))?.skills).toBeUndefined();
   });
 
   it("KIFF is asked about the public path exactly as the phone signed it: no prefix, the query kept, the device grant dropped", async () => {
