@@ -2566,6 +2566,9 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
     const together = connect && !issued ? await coachToolsTogether(token, setup, connect, missingCards, deps) : undefined;
     return {
       state: "to_give", ...(connect ? { connect } : {}), ...(card ? { card } : {}), ...(together ?? {}),
+      // Coach talks first (coachTalksFirst): its box stays open while these are to give, and the apps keep it open only on
+      // this, never on a start they remember.
+      ...(process.env.TAFS_COACH_TALKS_FIRST === "on" ? { talks_first: true } : {}),
       // Only Cards missing (Coach gained tools since its Card was signed): the row says why it asks again.
       // Which tools' Cards this answer's draft carries (`in_draft`): the missing ones when a draft is in it (`card`, or the
       // pair's), none when it carries no draft (only tools to connect, or a pair KIFF couldn't word).

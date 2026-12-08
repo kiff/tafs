@@ -3474,8 +3474,13 @@ describe("Setup (kiff/agents#91)", () => {
       const after = await read();
       expect(after.start).toBeUndefined();
       expect(after.tools.state).toBe("to_give");
+      // Coach's box stays open while its tools are to give: the apps read that here, never from a start they remember.
+      expect(after.tools.talks_first).toBe(true);
       // One key: a second claim, whoever sends a secret, is refused.
       expect((await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP })).status).toBe(409);
+      // With the switch off, the box locks on tools to give, as before.
+      delete process.env.TAFS_COACH_TALKS_FIRST;
+      expect((await read()).tools).not.toHaveProperty("talks_first");
     } finally {
       delete process.env.TAFS_COACH_TALKS_FIRST;
       delete process.env.TAFS_COACH_START_ONE;
