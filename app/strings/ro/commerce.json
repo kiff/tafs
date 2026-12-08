@@ -4,7 +4,7 @@
   "commerce.photo_paste": "Lipiți o fotografie",
   "commerce.photo_take": "Faceți o fotografie",
   "commerce.price_from": "de la {price}",
-  "commerce.price_was": "înainte {price}",
+  "commerce.price_was": "{price} înainte, potrivit magazinului",
   "commerce.seller_unstated": "Magazinul nu a precizat cine vinde acest produs",
   "commerce.show_more": "Afișați încă {count}",
   "commerce.still_checking": "Se verifică încă: {shops}…",

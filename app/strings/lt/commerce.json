@@ -4,7 +4,7 @@
   "commerce.photo_paste": "Įklijuoti nuotrauką",
   "commerce.photo_take": "Fotografuoti",
   "commerce.price_from": "nuo {price}",
-  "commerce.price_was": "anksčiau {price}",
+  "commerce.price_was": "Anksčiau {price}, teigia parduotuvė",
   "commerce.seller_unstated": "Parduotuvė nenurodė, kas tai parduoda",
   "commerce.show_more": "Rodyti dar: {count}",
   "commerce.still_checking": "Dar tikrinama: {shops}…",

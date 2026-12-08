@@ -1047,7 +1047,7 @@
     <string name="commerce_photo_paste">Vložit fotku</string>
     <string name="commerce_photo_take">Vyfotit</string>
     <string name="commerce_price_from">od %1$s</string>
-    <string name="commerce_price_was">dříve %1$s</string>
+    <string name="commerce_price_was">Dříve %1$s, podle obchodu</string>
     <string name="commerce_seller_unstated">Obchod neuvedl, kdo to prodává</string>
     <string name="commerce_show_more">Zobrazit další: %1$s</string>
     <string name="commerce_still_checking">Ještě kontroluji: %1$s…</string>

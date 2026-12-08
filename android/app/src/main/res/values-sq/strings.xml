@@ -981,7 +981,7 @@
     <string name="commerce_photo_paste">Ngjitni një foto</string>
     <string name="commerce_photo_take">Bëni një foto</string>
     <string name="commerce_price_from">nga %1$s</string>
-    <string name="commerce_price_was">më parë %1$s</string>
+    <string name="commerce_price_was">Më parë %1$s, sipas dyqanit</string>
     <string name="commerce_seller_unstated">Dyqani nuk tregoi kush e shet këtë</string>
     <string name="commerce_show_more">Shfaq edhe %1$s</string>
     <string name="commerce_still_checking">Ende po kontrollohet: %1$s…</string>

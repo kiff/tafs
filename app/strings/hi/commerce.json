@@ -4,7 +4,7 @@
   "commerce.photo_paste": "फ़ोटो पेस्ट करें",
   "commerce.photo_take": "फ़ोटो लें",
   "commerce.price_from": "{price} से शुरू",
-  "commerce.price_was": "पहले {price}",
+  "commerce.price_was": "पहले {price}, दुकान के अनुसार",
   "commerce.seller_unstated": "दुकान ने नहीं बताया कि इसे कौन बेचता है",
   "commerce.show_more": "{count} और दिखाएँ",
   "commerce.still_checking": "अब भी जाँच जारी है: {shops}…",

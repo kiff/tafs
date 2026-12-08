@@ -981,7 +981,7 @@
     <string name="commerce_photo_paste">Foto yapışdırın</string>
     <string name="commerce_photo_take">Foto çəkin</string>
     <string name="commerce_price_from">%1$s-dan</string>
-    <string name="commerce_price_was">əvvəl %1$s</string>
+    <string name="commerce_price_was">Əvvəl %1$s, mağazanın dediyinə görə</string>
     <string name="commerce_seller_unstated">Mağaza bunu kimin satdığını göstərməyib</string>
     <string name="commerce_show_more">Daha %1$s göstər</string>
     <string name="commerce_still_checking">Hələ yoxlanılır: %1$s…</string>

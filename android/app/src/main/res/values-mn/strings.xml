@@ -981,7 +981,7 @@
     <string name="commerce_photo_paste">Зураг буулгах</string>
     <string name="commerce_photo_take">Зураг авах</string>
     <string name="commerce_price_from">%1$s-с эхлэн</string>
-    <string name="commerce_price_was">өмнө %1$s</string>
+    <string name="commerce_price_was">Өмнө нь %1$s, дэлгүүрийн хэлснээр</string>
     <string name="commerce_seller_unstated">Дэлгүүр үүнийг хэн зардгийг заагаагүй</string>
     <string name="commerce_show_more">Дахиад %1$s-г харуулах</string>
     <string name="commerce_still_checking">Шалгаж байна: %1$s…</string>

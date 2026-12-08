@@ -4,7 +4,7 @@
   "commerce.photo_paste": "Տեղադրել լուսանկար",
   "commerce.photo_take": "Լուսանկարել",
   "commerce.price_from": "{price}-ից",
-  "commerce.price_was": "նախկինում {price}",
+  "commerce.price_was": "Նախկինում {price}, ըստ խանութի",
   "commerce.seller_unstated": "Խանութը չի նշել, թե ով է սա վաճառում",
   "commerce.show_more": "Ցույց տալ ևս {count}",
   "commerce.still_checking": "Դեռ ստուգվում է՝ {shops}…",

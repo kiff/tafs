@@ -981,7 +981,7 @@
     <string name="commerce_photo_paste">Colar uma foto</string>
     <string name="commerce_photo_take">Tirar uma foto</string>
     <string name="commerce_price_from">desde %1$s</string>
-    <string name="commerce_price_was">antes %1$s</string>
+    <string name="commerce_price_was">%1$s antes, segundo a loja</string>
     <string name="commerce_seller_unstated">A loja não indicou quem vende isto</string>
     <string name="commerce_show_more">Mostrar mais %1$s</string>
     <string name="commerce_still_checking">Ainda a verificar %1$s…</string>

@@ -4,7 +4,7 @@
   "commerce.photo_paste": "Enganxa una foto",
   "commerce.photo_take": "Fes una foto",
   "commerce.price_from": "des de {price}",
-  "commerce.price_was": "abans {price}",
+  "commerce.price_was": "{price} abans, segons la botiga",
   "commerce.seller_unstated": "La botiga no ha indicat qui ho ven",
   "commerce.show_more": "Mostra'n {count} més",
   "commerce.still_checking": "Encara s'està comprovant {shops}…",

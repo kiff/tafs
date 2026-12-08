@@ -4,7 +4,7 @@
   "commerce.photo_paste": "Paste a photo",
   "commerce.photo_take": "Take a photo",
   "commerce.price_from": "from {price}",
-  "commerce.price_was": "was {price}",
+  "commerce.price_was": "{price} before, says the shop",
   "commerce.seller_unstated": "The shop didn't state who sells this",
   "commerce.show_more": "Show {count} more",
   "commerce.still_checking": "Still checking {shops}…",

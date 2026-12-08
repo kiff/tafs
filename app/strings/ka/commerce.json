@@ -4,7 +4,7 @@
   "commerce.photo_paste": "ფოტოს ჩასმა",
   "commerce.photo_take": "ფოტოს გადაღება",
   "commerce.price_from": "{price}-დან",
-  "commerce.price_was": "ადრე {price}",
+  "commerce.price_was": "ადრე {price}, მაღაზიის თქმით",
   "commerce.seller_unstated": "მაღაზიას არ მიუთითებია, ვინ ყიდის ამას",
   "commerce.show_more": "კიდევ {count}-ის ჩვენება",
   "commerce.still_checking": "ჯერ კიდევ მოწმდება: {shops}…",

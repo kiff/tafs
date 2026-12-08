@@ -243460,259 +243460,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كان %1$@"
+            "value": "كان %1$@، بحسب المتجر"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "əvvəl %1$@"
+            "value": "Əvvəl %1$@, mağazanın dediyinə görə"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "преди %1$@"
+            "value": "Преди %1$@, според магазина"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আগে %1$@"
+            "value": "আগে %1$@, দোকানের কথা অনুযায়ী"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "abans %1$@"
+            "value": "%1$@ abans, segons la botiga"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "dříve %1$@"
+            "value": "Dříve %1$@, podle obchodu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "vorher %1$@"
+            "value": "Vorher %1$@, laut Shop"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "was %1$@"
+            "value": "%1$@ before, says the shop"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "antes %1$@"
+            "value": "%1$@ antes, según la tienda"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "varem %1$@"
+            "value": "Varem %1$@, väidab pood"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "avant %1$@"
+            "value": "%1$@ avant, selon la boutique"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "לפני כן %1$@"
+            "value": "%1$@ קודם, לפי החנות"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "पहले %1$@"
+            "value": "पहले %1$@, दुकान के अनुसार"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "prije %1$@"
+            "value": "Prije %1$@, prema trgovini"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "korábban %1$@"
+            "value": "Korábban %1$@, a bolt szerint"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "նախկինում %1$@"
+            "value": "Նախկինում %1$@, ըստ խանութի"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "sebelumnya %1$@"
+            "value": "Sebelumnya %1$@, kata toko"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "prima %1$@"
+            "value": "%1$@ prima, secondo il negozio"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "以前の価格 %1$@"
+            "value": "以前は %1$@（ショップの表示）"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ადრე %1$@"
+            "value": "ადრე %1$@, მაღაზიის თქმით"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "មុន %1$@"
+            "value": "ពីមុន %1$@ តាមការប្រាប់របស់ហាង"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이전 %1$@"
+            "value": "이전 %1$@(쇼핑몰 표시)"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ເດີມ %1$@"
+            "value": "ກ່ອນໜ້ານີ້ %1$@ ຕາມທີ່ຮ້ານບອກ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "anksčiau %1$@"
+            "value": "Anksčiau %1$@, teigia parduotuvė"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "iepriekš %1$@"
+            "value": "Iepriekš %1$@, saka veikals"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "претходно %1$@"
+            "value": "Претходно %1$@, според продавницата"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "өмнө %1$@"
+            "value": "Өмнө нь %1$@, дэлгүүрийн хэлснээр"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "पहिले %1$@"
+            "value": "पहिले %1$@, पसलका अनुसार"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "was %1$@"
+            "value": "Eerst %1$@, volgens de winkel"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "wcześniej %1$@"
+            "value": "Wcześniej %1$@, według sklepu"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "antes %1$@"
+            "value": "%1$@ antes, segundo a loja"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "antes %1$@"
+            "value": "%1$@ antes, segundo a loja"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "înainte %1$@"
+            "value": "%1$@ înainte, potrivit magazinului"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "predtým %1$@"
+            "value": "Predtým %1$@, podľa obchodu"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "prej %1$@"
+            "value": "Prej %1$@, pravi trgovina"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "më parë %1$@"
+            "value": "Më parë %1$@, sipas dyqanit"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "pre %1$@"
+            "value": "Ranije %1$@, prema prodavnici"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เดิม %1$@"
+            "value": "ก่อนหน้านี้ %1$@ ตามที่ร้านแจ้ง"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "öň %1$@"
+            "value": "Öň %1$@, dükanyň aýtmagyna görä"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "önceki %1$@"
+            "value": "Önceden %1$@, mağazaya göre"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "پہلے %1$@"
+            "value": "پہلے %1$@، دکان کے مطابق"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "trước đây %1$@"
+            "value": "Trước đây %1$@, theo cửa hàng"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "原價 %1$@"
+            "value": "先前 %1$@（商店標示）"
           }
         }
       }

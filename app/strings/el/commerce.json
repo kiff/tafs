@@ -4,7 +4,7 @@
   "commerce.photo_paste": "Επικόλληση φωτογραφίας",
   "commerce.photo_take": "Λήψη φωτογραφίας",
   "commerce.price_from": "από {price}",
-  "commerce.price_was": "πριν {price}",
+  "commerce.price_was": "Πριν {price}, σύμφωνα με το κατάστημα",
   "commerce.seller_unstated": "Το κατάστημα δεν δήλωσε ποιος το πουλά",
   "commerce.show_more": "Εμφάνιση {count} ακόμη",
   "commerce.still_checking": "Ελέγχεται ακόμη: {shops}…",

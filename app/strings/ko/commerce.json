@@ -4,7 +4,7 @@
   "commerce.photo_paste": "사진 붙여넣기",
   "commerce.photo_take": "사진 찍기",
   "commerce.price_from": "{price}부터",
-  "commerce.price_was": "이전 {price}",
+  "commerce.price_was": "이전 {price}(쇼핑몰 표시)",
   "commerce.seller_unstated": "판매자를 밝히지 않은 상점입니다",
   "commerce.show_more": "{count}개 더 보기",
   "commerce.still_checking": "{shops} 확인 중…",

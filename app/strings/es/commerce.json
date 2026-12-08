@@ -4,7 +4,7 @@
   "commerce.photo_paste": "Pegar una foto",
   "commerce.photo_take": "Hacer una foto",
   "commerce.price_from": "desde {price}",
-  "commerce.price_was": "antes {price}",
+  "commerce.price_was": "{price} antes, según la tienda",
   "commerce.seller_unstated": "La tienda no ha indicado quién lo vende",
   "commerce.show_more": "Mostrar {count} más",
   "commerce.still_checking": "Aún comprobando {shops}…",

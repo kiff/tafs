@@ -4,7 +4,7 @@
   "commerce.photo_paste": "الصق صورة",
   "commerce.photo_take": "التقط صورة",
   "commerce.price_from": "من {price}",
-  "commerce.price_was": "كان {price}",
+  "commerce.price_was": "كان {price}، بحسب المتجر",
   "commerce.seller_unstated": "لم يذكر المتجر من يبيع هذا المنتج",
   "commerce.show_more": "عرض {count} أخرى",
   "commerce.still_checking": "لا يزال التحقق جاريًا: {shops}…",

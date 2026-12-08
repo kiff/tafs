@@ -981,7 +981,7 @@
     <string name="commerce_photo_paste">Foto plakken</string>
     <string name="commerce_photo_take">Foto maken</string>
     <string name="commerce_price_from">vanaf %1$s</string>
-    <string name="commerce_price_was">was %1$s</string>
+    <string name="commerce_price_was">Eerst %1$s, volgens de winkel</string>
     <string name="commerce_seller_unstated">De winkel heeft niet vermeld wie dit verkoopt</string>
     <string name="commerce_show_more">Nog %1$s tonen</string>
     <string name="commerce_still_checking">Controleert %1$s nog…</string>

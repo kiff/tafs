@@ -981,7 +981,7 @@
     <string name="commerce_photo_paste">Kleebi foto</string>
     <string name="commerce_photo_take">Tee foto</string>
     <string name="commerce_price_from">alates %1$s</string>
-    <string name="commerce_price_was">varem %1$s</string>
+    <string name="commerce_price_was">Varem %1$s, väidab pood</string>
     <string name="commerce_seller_unstated">Pood ei märkinud, kes seda müüb</string>
     <string name="commerce_show_more">Näita veel %1$s</string>
     <string name="commerce_still_checking">Kontrollin veel: %1$s…</string>

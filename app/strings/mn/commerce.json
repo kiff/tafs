@@ -4,7 +4,7 @@
   "commerce.photo_paste": "Зураг буулгах",
   "commerce.photo_take": "Зураг авах",
   "commerce.price_from": "{price}-с эхлэн",
-  "commerce.price_was": "өмнө {price}",
+  "commerce.price_was": "Өмнө нь {price}, дэлгүүрийн хэлснээр",
   "commerce.seller_unstated": "Дэлгүүр үүнийг хэн зардгийг заагаагүй",
   "commerce.show_more": "Дахиад {count}-г харуулах",
   "commerce.still_checking": "Шалгаж байна: {shops}…",

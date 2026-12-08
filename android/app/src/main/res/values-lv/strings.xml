@@ -1014,7 +1014,7 @@
     <string name="commerce_photo_paste">Ielīmēt fotoattēlu</string>
     <string name="commerce_photo_take">Uzņemt fotoattēlu</string>
     <string name="commerce_price_from">no %1$s</string>
-    <string name="commerce_price_was">iepriekš %1$s</string>
+    <string name="commerce_price_was">Iepriekš %1$s, saka veikals</string>
     <string name="commerce_seller_unstated">Veikals nav norādījis, kas to pārdod</string>
     <string name="commerce_show_more">Rādīt vēl: %1$s</string>
     <string name="commerce_still_checking">Vēl pārbauda: %1$s…</string>

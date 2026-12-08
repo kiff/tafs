@@ -948,7 +948,7 @@
     <string name="commerce_photo_paste">사진 붙여넣기</string>
     <string name="commerce_photo_take">사진 찍기</string>
     <string name="commerce_price_from">%1$s부터</string>
-    <string name="commerce_price_was">이전 %1$s</string>
+    <string name="commerce_price_was">이전 %1$s(쇼핑몰 표시)</string>
     <string name="commerce_seller_unstated">판매자를 밝히지 않은 상점입니다</string>
     <string name="commerce_show_more">%1$s개 더 보기</string>
     <string name="commerce_still_checking">%1$s 확인 중…</string>

@@ -1903,7 +1903,7 @@ enum Words {
         static var photoTake: String { Words.line("commerce.photo_take") }
         /// from {price}
         static func priceFrom(price: String) -> String { Words.line("commerce.price_from", price) }
-        /// was {price}
+        /// {price} before, says the shop
         static func priceWas(price: String) -> String { Words.line("commerce.price_was", price) }
         /// The shop didn't state who sells this
         static var sellerUnstated: String { Words.line("commerce.seller_unstated") }

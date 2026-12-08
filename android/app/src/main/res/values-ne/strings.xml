@@ -981,7 +981,7 @@
     <string name="commerce_photo_paste">फोटो टाँस्नुहोस्</string>
     <string name="commerce_photo_take">फोटो खिच्नुहोस्</string>
     <string name="commerce_price_from">%1$s देखि</string>
-    <string name="commerce_price_was">पहिले %1$s</string>
+    <string name="commerce_price_was">पहिले %1$s, पसलका अनुसार</string>
     <string name="commerce_seller_unstated">यो कसले बेच्छ भनेर पसलले उल्लेख गरेको छैन</string>
     <string name="commerce_show_more">थप %1$s देखाउनुहोस्</string>
     <string name="commerce_still_checking">अझै जाँच हुँदैछ: %1$s…</string>

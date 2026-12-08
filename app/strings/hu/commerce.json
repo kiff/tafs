@@ -4,7 +4,7 @@
   "commerce.photo_paste": "Fotó beillesztése",
   "commerce.photo_take": "Fotó készítése",
   "commerce.price_from": "{price}-tól",
-  "commerce.price_was": "korábban {price}",
+  "commerce.price_was": "Korábban {price}, a bolt szerint",
   "commerce.seller_unstated": "Az üzlet nem adta meg, ki árulja ezt",
   "commerce.show_more": "Még {count} megjelenítése",
   "commerce.still_checking": "Még ellenőrzés alatt: {shops}…",

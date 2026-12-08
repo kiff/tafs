@@ -4,7 +4,7 @@
   "commerce.photo_paste": "Foto yapışdırın",
   "commerce.photo_take": "Foto çəkin",
   "commerce.price_from": "{price}-dan",
-  "commerce.price_was": "əvvəl {price}",
+  "commerce.price_was": "Əvvəl {price}, mağazanın dediyinə görə",
   "commerce.seller_unstated": "Mağaza bunu kimin satdığını göstərməyib",
   "commerce.show_more": "Daha {count} göstər",
   "commerce.still_checking": "Hələ yoxlanılır: {shops}…",

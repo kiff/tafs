@@ -4,7 +4,7 @@
   "commerce.photo_paste": "Dán ảnh",
   "commerce.photo_take": "Chụp ảnh",
   "commerce.price_from": "từ {price}",
-  "commerce.price_was": "trước đây {price}",
+  "commerce.price_was": "Trước đây {price}, theo cửa hàng",
   "commerce.seller_unstated": "Cửa hàng không nêu ai bán sản phẩm này",
   "commerce.show_more": "Hiện thêm {count}",
   "commerce.still_checking": "Vẫn đang kiểm tra {shops}…",

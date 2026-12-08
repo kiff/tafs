@@ -981,7 +981,7 @@
     <string name="commerce_photo_paste">Surat goýuň</string>
     <string name="commerce_photo_take">Surat düşüriň</string>
     <string name="commerce_price_from">%1$s başlap</string>
-    <string name="commerce_price_was">öň %1$s</string>
+    <string name="commerce_price_was">Öň %1$s, dükanyň aýtmagyna görä</string>
     <string name="commerce_seller_unstated">Dükan muny kimiň satýandygyny görkezmedi</string>
     <string name="commerce_show_more">Ýene %1$s görkez</string>
     <string name="commerce_still_checking">Heniz barlanýar: %1$s…</string>

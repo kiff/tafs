@@ -948,7 +948,7 @@
     <string name="commerce_photo_paste">Dán ảnh</string>
     <string name="commerce_photo_take">Chụp ảnh</string>
     <string name="commerce_price_from">từ %1$s</string>
-    <string name="commerce_price_was">trước đây %1$s</string>
+    <string name="commerce_price_was">Trước đây %1$s, theo cửa hàng</string>
     <string name="commerce_seller_unstated">Cửa hàng không nêu ai bán sản phẩm này</string>
     <string name="commerce_show_more">Hiện thêm %1$s</string>
     <string name="commerce_still_checking">Vẫn đang kiểm tra %1$s…</string>

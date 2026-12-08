@@ -981,7 +981,7 @@
     <string name="commerce_photo_paste">একটি ছবি পেস্ট করুন</string>
     <string name="commerce_photo_take">একটি ছবি তুলুন</string>
     <string name="commerce_price_from">%1$s থেকে</string>
-    <string name="commerce_price_was">আগে %1$s</string>
+    <string name="commerce_price_was">আগে %1$s, দোকানের কথা অনুযায়ী</string>
     <string name="commerce_seller_unstated">কে এটি বিক্রি করে, দোকান তা জানায়নি</string>
     <string name="commerce_show_more">আরও %1$sটি দেখান</string>
     <string name="commerce_still_checking">এখনও যাচাই চলছে: %1$s…</string>

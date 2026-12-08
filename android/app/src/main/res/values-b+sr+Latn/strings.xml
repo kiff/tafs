@@ -1014,7 +1014,7 @@
     <string name="commerce_photo_paste">Nalepi fotografiju</string>
     <string name="commerce_photo_take">Snimi fotografiju</string>
     <string name="commerce_price_from">od %1$s</string>
-    <string name="commerce_price_was">pre %1$s</string>
+    <string name="commerce_price_was">Ranije %1$s, prema prodavnici</string>
     <string name="commerce_seller_unstated">Prodavnica nije navela ko ovo prodaje</string>
     <string name="commerce_show_more">Prikaži još: %1$s</string>
     <string name="commerce_still_checking">Još proveravam: %1$s…</string>

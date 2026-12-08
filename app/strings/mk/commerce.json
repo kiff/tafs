@@ -4,7 +4,7 @@
   "commerce.photo_paste": "Залепи фотографија",
   "commerce.photo_take": "Сликај",
   "commerce.price_from": "од {price}",
-  "commerce.price_was": "претходно {price}",
+  "commerce.price_was": "Претходно {price}, според продавницата",
   "commerce.seller_unstated": "Продавницата не навела кој го продава ова",
   "commerce.show_more": "Прикажи уште {count}",
   "commerce.still_checking": "Сè уште се проверува: {shops}…",

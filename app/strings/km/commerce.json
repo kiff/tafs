@@ -4,7 +4,7 @@
   "commerce.photo_paste": "បិទភ្ជាប់រូបថត",
   "commerce.photo_take": "ថតរូប",
   "commerce.price_from": "ចាប់ពី {price}",
-  "commerce.price_was": "មុន {price}",
+  "commerce.price_was": "ពីមុន {price} តាមការប្រាប់របស់ហាង",
   "commerce.seller_unstated": "ហាងមិនបានបញ្ជាក់ថាអ្នកណាជាអ្នកលក់ទេ",
   "commerce.show_more": "បង្ហាញ {count} ទៀត",
   "commerce.still_checking": "នៅតែកំពុងពិនិត្យ {shops}…",

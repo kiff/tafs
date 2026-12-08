@@ -4,7 +4,7 @@
   "commerce.photo_paste": "貼上照片",
   "commerce.photo_take": "拍照",
   "commerce.price_from": "{price} 起",
-  "commerce.price_was": "原價 {price}",
+  "commerce.price_was": "先前 {price}（商店標示）",
   "commerce.seller_unstated": "商店未說明賣家是誰",
   "commerce.show_more": "再顯示 {count} 項",
   "commerce.still_checking": "仍在檢查 {shops}…",

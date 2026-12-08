@@ -948,7 +948,7 @@
     <string name="commerce_photo_paste">Tempel foto</string>
     <string name="commerce_photo_take">Ambil foto</string>
     <string name="commerce_price_from">mulai %1$s</string>
-    <string name="commerce_price_was">sebelumnya %1$s</string>
+    <string name="commerce_price_was">Sebelumnya %1$s, kata toko</string>
     <string name="commerce_seller_unstated">Toko tidak menyebutkan siapa penjualnya</string>
     <string name="commerce_show_more">Tampilkan %1$s lagi</string>
     <string name="commerce_still_checking">Masih memeriksa %1$s…</string>

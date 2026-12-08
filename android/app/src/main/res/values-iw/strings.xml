@@ -1014,7 +1014,7 @@
     <string name="commerce_photo_paste">הדבקת תמונה</string>
     <string name="commerce_photo_take">צילום תמונה</string>
     <string name="commerce_price_from">החל מ-%1$s</string>
-    <string name="commerce_price_was">לפני כן %1$s</string>
+    <string name="commerce_price_was">%1$s קודם, לפי החנות</string>
     <string name="commerce_seller_unstated">החנות לא ציינה מי מוכר את זה</string>
     <string name="commerce_show_more">הצגת %1$s נוספים</string>
     <string name="commerce_still_checking">עדיין בודק: %1$s…</string>

@@ -948,7 +948,7 @@
     <string name="commerce_photo_paste">ວາງຮູບ</string>
     <string name="commerce_photo_take">ຖ່າຍຮູບ</string>
     <string name="commerce_price_from">ເລີ່ມຕົ້ນ %1$s</string>
-    <string name="commerce_price_was">ເດີມ %1$s</string>
+    <string name="commerce_price_was">ກ່ອນໜ້ານີ້ %1$s ຕາມທີ່ຮ້ານບອກ</string>
     <string name="commerce_seller_unstated">ຮ້ານບໍ່ໄດ້ລະບຸວ່າໃຜເປັນຜູ້ຂາຍ</string>
     <string name="commerce_show_more">ສະແດງອີກ %1$s ລາຍການ</string>
     <string name="commerce_still_checking">ຍັງກວດສອບ %1$s ຢູ່…</string>

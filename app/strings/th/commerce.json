@@ -4,7 +4,7 @@
   "commerce.photo_paste": "วางรูปภาพ",
   "commerce.photo_take": "ถ่ายรูป",
   "commerce.price_from": "เริ่มต้น {price}",
-  "commerce.price_was": "เดิม {price}",
+  "commerce.price_was": "ก่อนหน้านี้ {price} ตามที่ร้านแจ้ง",
   "commerce.seller_unstated": "ร้านค้าไม่ได้ระบุว่าใครเป็นผู้ขาย",
   "commerce.show_more": "แสดงอีก {count} รายการ",
   "commerce.still_checking": "ยังตรวจสอบ {shops} อยู่…",

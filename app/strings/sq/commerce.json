@@ -4,7 +4,7 @@
   "commerce.photo_paste": "Ngjitni një foto",
   "commerce.photo_take": "Bëni një foto",
   "commerce.price_from": "nga {price}",
-  "commerce.price_was": "më parë {price}",
+  "commerce.price_was": "Më parë {price}, sipas dyqanit",
   "commerce.seller_unstated": "Dyqani nuk tregoi kush e shet këtë",
   "commerce.show_more": "Shfaq edhe {count}",
   "commerce.still_checking": "Ende po kontrollohet: {shops}…",
