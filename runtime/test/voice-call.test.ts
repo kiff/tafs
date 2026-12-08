@@ -93,7 +93,7 @@ function world(config: Partial<VoiceConfig> = {}) {
     const token = String((init?.headers as Record<string, string>)?.authorization ?? "").replace("Bearer ", "");
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
     kiffCalls.push({ url: String(url), token, body });
-    if (String(url).endsWith("/v1/me/sessions/voice")) return token === "ana" || token === "co" || token === "ben" ? kiffMint(body) : new Response("{}", { status: 401 });
+    if (String(url).endsWith("/v1/me/sessions/voice")) return token === "ana" || token === "ana-mac" || token === "co" || token === "ben" ? kiffMint(body) : new Response("{}", { status: 401 });
     const used = /\/v1\/voice\/holds\/([^/]+)\/(open|check|settle)$/.exec(String(url));
     if (used) {
       const [, id, op] = used as unknown as [string, string, string];
@@ -109,7 +109,8 @@ function world(config: Partial<VoiceConfig> = {}) {
       return new Response(JSON.stringify({ id, settled: h.settled !== undefined }), { status: 200 });
     }
     // ben: another person on the same account, for what one person's start does to another's.
-    const me = token === "ana" ? ME : token === "ben" ? { ...ME, subject: "u_ben" } : token === "co" ? { ...ME, account_kind: "company" } : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
+    // ana-mac: the same person signed in on another device, so another sign-in.
+    const me = token === "ana" || token === "ana-mac" ? ME : token === "ben" ? { ...ME, subject: "u_ben" } : token === "co" ? { ...ME, account_kind: "company" } : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
     if (me && String(url).endsWith("/v1/me/access")) {
       if (failing.access === false) return new Response(JSON.stringify({ agents: access }), { status: 200 });
       const f = typeof failing.access === "number" ? { status: failing.access, body: {} } : failing.access;
@@ -316,7 +317,7 @@ describe("starting a voice call", () => {
 
   // An app that left the chat with a start on its way: the start was never redeemed, and the app
   // can't end it (the call's credential never reaches the app). That person's next Talk ends it at once and opens.
-  it("ends the same person's own unredeemed start at once when they start again, but never a call the relay has", async () => {
+  it("ends an unredeemed start at once when the same sign-in starts again, but never a call the relay has", async () => {
     const w = world();
     await w.allow();
     const dropped = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
@@ -329,6 +330,41 @@ describe("starting a voice call", () => {
     expect([...w.holds.values()][0]).toMatchObject({ settled: 0 });
     const late = await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: dropped.ticket, voice_session: dropped.voice_session } });
     expect(late.status).toBe(401);
+
+    // The same person on another device: KIFF keeps the first device's voice session until it lapses, so ending this
+    // start would open nothing anywhere. It holds until its ticket runs out, as another person's does.
+    const twoDevices = world();
+    await twoDevices.allow();
+    const phone = (await twoDevices.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
+    twoDevices.later(5_000);
+    expect((await twoDevices.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana-mac", body: {} })).body.code).toBe("voice_open");
+    expect(await twoDevices.store.get(`t_acme#voice-call#${phone.call}`)).toMatchObject({ state: "minted" });
+    // The slot keeps only a hash of the sign-in, never the sign-in.
+    const kept = (await twoDevices.store.get("t_acme#voice-open")) as { by?: string };
+    expect(kept.by).toMatch(/^[0-9a-f]{64}$/);
+    expect(Object.values(kept)).not.toContain("ana");
+
+    // A start still being made (its slot taken, KIFF's session asked, no call written yet): a double tap gets 409 and
+    // never frees its slot.
+    const making = world();
+    await making.allow();
+    const { createHash } = await import("node:crypto");
+    const slot = { call: "call-being-made", subject: "u_ana", taf: RAE, at: making.now().toISOString(), by: createHash("sha256").update("ana").digest("hex") };
+    await making.store.put("t_acme#voice-open", slot, new Date(making.now().getTime() + 15 * 60_000));
+    making.later(2_000);
+    expect((await making.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+    expect(await making.store.get("t_acme#voice-open")).toEqual(slot);
+
+    // A start that fails frees only its own slot, never one another start has taken since.
+    const failed = world();
+    await failed.allow();
+    const other = { call: "call-of-another-start", subject: "u_ana", taf: SAM, at: failed.now().toISOString(), by: "f".repeat(64) };
+    failed.mintAnswer(() => {
+      void failed.store.put("t_acme#voice-open", other, new Date(failed.now().getTime() + 15 * 60_000));
+      return new Response(JSON.stringify({ error: "voice_session_open" }), { status: 409 });
+    });
+    expect((await failed.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+    expect(await failed.store.get("t_acme#voice-open")).toEqual(other);
 
     // A call the relay redeemed is the person's call in progress: their own new start doesn't end it.
     const held = world();
