@@ -120,8 +120,9 @@ fun ApprovalKeyLine(modifier: Modifier = Modifier) {
     if (again == null) {
       val noKey = LocalNoApprovalKeyHere.current
       Text(viewOnlyLine(LocalViewOnly.current, noKey), style = scaled(14, color = Theme.amberText))
-      // With no fingerprint the line asks for one first; Sign in again stays, since KIFF learns the new key at the next sign-in.
-      signInAgain?.let { OutlineButton(Words.Connect.signInAgain, it, Modifier.fillMaxWidth(), color = Theme.amberText) }
+      // With no fingerprint, the way to add one, and Check again registers the key it gives: a new sign-in would make none.
+      if (noKey) AddFingerprintActions()
+      else signInAgain?.let { OutlineButton(Words.Connect.signInAgain, it, Modifier.fillMaxWidth(), color = Theme.amberText) }
       return@Column
     }
     Text(bot.tafs.app.signing.ApprovalKeyRenewed.APPROVE_AGAIN_WORDS, style = scaled(14, color = Theme.amberText))

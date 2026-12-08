@@ -255,7 +255,7 @@ export const sl: Words = {
   approval_sign_view_only: "Ta naprava lahko samo gleda, zato ni bilo nič storjeno. Storite to na napravi, ki odobrava, ali dodajte to napravo od tam.",
   approval_sign_session: "Ta prijava ne more podpisovati za to napravo, zato ni bilo nič storjeno. Na tej napravi se znova prijavite.",
   approval_sign_passkey: "Prijava te naprave ne odobrava s ključem za dostop, zato ni bilo nič storjeno. Na tej napravi se znova prijavite.",
-  approval_sign_clock: "Ura te naprave se razlikuje za več kot 5 minut, zato ni bilo nič storjeno. Nastavite datum in uro na samodejno posodabljanje in poskusite znova.",
+  approval_sign_clock: "Ta odobritev je trajala več kot 5 minut ali pa ura te naprave ni pravilna, zato ni bilo nič storjeno. Odobrite znova. Če se ponovi, nastavite datum in uro te naprave na samodejno posodabljanje.",
   approval_sign_taken: "To je bilo že enkrat podpisano in sprejeto, zato ni bilo nič več storjeno.",
   approval_sign_unchecked: "KIFF zdaj ni mogel preveriti podpisa te naprave, zato ni bilo nič storjeno. Poskusite znova čez trenutek.",
   approval_sign_in_closed: "Prijava je bila zaprta. Nič ni bilo povezano.",

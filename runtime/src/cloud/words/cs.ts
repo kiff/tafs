@@ -255,7 +255,7 @@ export const cs: Words = {
   approval_sign_view_only: "Toto zařízení může jen prohlížet, takže nic nebylo provedeno. Udělejte to na zařízení, které schvaluje, nebo toto zařízení přidejte odtamtud.",
   approval_sign_session: "Toto přihlášení nemůže podepisovat za toto zařízení, takže nic nebylo provedeno. Přihlaste se na tomto zařízení znovu.",
   approval_sign_passkey: "Přihlášení tohoto zařízení neschvaluje přístupovým klíčem, takže nic nebylo provedeno. Přihlaste se na tomto zařízení znovu.",
-  approval_sign_clock: "Hodiny tohoto zařízení se liší o více než 5 minut, takže nic nebylo provedeno. Nastavte datum a čas na automatickou aktualizaci a zkuste to znovu.",
+  approval_sign_clock: "Toto schválení trvalo déle než 5 minut, nebo se hodiny tohoto zařízení liší, takže nic nebylo provedeno. Schvalte znovu. Pokud se to stane znovu, nastavte datum a čas tohoto zařízení na automatickou aktualizaci.",
   approval_sign_taken: "Toto už bylo jednou podepsáno a převzato, takže nic dalšího nebylo provedeno.",
   approval_sign_unchecked: "KIFF právě nemohl zkontrolovat podpis tohoto zařízení, takže nic nebylo provedeno. Zkuste to za chvíli znovu.",
   approval_sign_in_closed: "Přihlášení bylo zavřeno. Nic nebylo připojeno.",
