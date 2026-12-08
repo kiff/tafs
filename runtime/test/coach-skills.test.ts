@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@28", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@81", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@22", "the-dial@9", "the-tafs@2", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@28", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@81", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@22", "the-dial@9", "the-tafs@3", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -1163,13 +1163,25 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@81", "halting@1", "name-the-tools@24", "set-up-a-taf@22", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@81", "halting@1", "improve-a-taf@11", "name-the-tools@24"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@81", "halting@1", "name-the-tools@24", "set-up-a-taf@22", "the-tafs@3", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@81", "halting@1", "improve-a-taf@11", "name-the-tools@24", "the-tafs@3"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@28", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@81", "halting@1", "improve-a-taf@11", "name-the-tools@24"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@28", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@81", "halting@1", "improve-a-taf@11", "name-the-tools@24", "the-tafs@3"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
-    expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@3", "halting@1", "the-tafs@2"]);
+    expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@3", "halting@1", "the-tafs@3"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
+  });
+
+  // The Coach testing's run 3 (8 Dec, a test account, a new chat): "Why didn't my Coffee filter reminder add anything to
+  // its Activity?" was answered "I can't look at your Coffee filter reminder's Activity from this chat", though Coach held
+  // its tafs tools: a free start loaded set-up-a-taf alone, and the-tafs only came with a tool. Asked again, it read the
+  // run and gave the true cause. An account with a taf has the-tafs from the start, which reads the last run first.
+  it("has the tafs' procedure from the start on an account with a taf, and reads a taf's last run before asking the owner to look", () => {
+    expect(startSkills("free", { hasTaf: true })).toContain("the-tafs@3");
+    expect(startSkills("free")).not.toContain("the-tafs@3");
+    const body = COACH_SKILLS.find((k) => k.name === "the-tafs")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("When the owner asks why a taf did or didn't do something, read what it did first, before you ask them to look or say you can't see it: " +
+      "its last_run in tafs_state with taf_run, then taf_check {taf}. Answer from that read.");
   });
 
   // A test buyer on an internal plan, 3 Dec: KIFF listed three plans and none with buy. Coach said "You can buy any of
@@ -1203,7 +1215,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(toolSkills("kiff_draft")).toEqual([]);
     expect(toolSkills("catalog")).toEqual([]);
     expect(toolSkills("taf_dial")).toEqual(["the-dial@9"]);
-    expect(toolSkills("taf_task")).toEqual(["the-tafs@2"]);
+    expect(toolSkills("taf_task")).toEqual(["the-tafs@3"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@1"]);
     expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@9"]);
     expect(toolSkills("stripe_refund_k3f9")).toEqual([]);
