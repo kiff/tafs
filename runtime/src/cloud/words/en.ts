@@ -1108,6 +1108,10 @@ export const en = {
   cts_not_now: "Not now",
   cts_row: "Coach's tools are waiting for you · Give them",
   cts_row_cards: "Coach has new tools: approve their limits",
+  /** Coach's tools step when only new tools are to give (the item tools): its title, intro and Coach screen row. */
+  cts_title_new: "Give Coach its new tools",
+  cts_intro_new: "New: tools so your tafs keep their items in your Activity. What you gave Coach before is still given.",
+  cts_row_new: "Coach has new tools for your tafs' items · Give them",
   cts_g_watch: "Watch your tafs",
   cts_g_watch_line: "See your tafs and their runs, and find what went wrong.",
   cts_g_run: "Run them for you",
@@ -1387,6 +1391,28 @@ export const en = {
       signed: "A brand kit changes only with your fingerprint.",
       manage: "Only the people who manage the account's tafs can change its brand kit.",
     },
+  },
+  // README.txt in "Download my data" (data-export.ts, exportEntries), in the language of the tap: what each folder
+  // holds and what isn't in it. It says no more than tafs Privacy does (retention, "What your tools return to a taf";
+  // /subprocessors for the AI provider's copy): change one with the other. {at} is the tap's time, as recorded.
+  export_readme: {
+    title: "Your tafs data",
+    chats: "each chat with each taf, readable (.txt) and as JSON (.json)",
+    notes: "your notes, by taf",
+    items: "the items you can see, each with its earlier versions",
+    doors: "the cases at the doors of each taf you manage",
+    not_in: "Not in this download: keys, tokens and secrets; the files attached in chats (each chat lists their names); what a chat only read, kept encrypted and used for at most four hours, then deleted within a few days; service logs, kept 30 days; and the AI provider's own copy, deleted within 30 days unless it's flagged under its usage rules or the law requires keeping it (see kiff.dev/subprocessors).",
+    contact: "For anything not in this download, write to the privacy contact on kiff.dev/privacy.",
+    exported: "Exported {at}.",
+    // planque's part (data-export.ts planqueEntries): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "the connections and triggers you approved, as planque keeps your signed approvals",
+    planque_account: "the account's connections and triggers, with what planque did for each (not what a call sent or what the app answered)",
+    planque_pictures: "the pictures your tafs took in your Chrome, each kept 30 days",
+    mine_unsigned: "Your approvals at planque aren't in this download: they need your device's signature, and the app you asked from didn't give one.",
+    mine_unread: "Your approvals at planque aren't in this download: planque couldn't be read for it. Ask for the download again.",
+    account_unread: "The account's record at planque isn't in this download: planque couldn't be read for it. Ask for the download again.",
+    pictures_unread: "Some of the pictures couldn't be read, and aren't in this download.",
+    pictures_truncated: "Only the newest pictures are in this download; the account's record lists every one.",
   },
 };
 

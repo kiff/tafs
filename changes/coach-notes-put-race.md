@@ -1,0 +1,1 @@
+- **Coach's notes: none lost when two arrive as an old list expires (tafs cloud).** When a list of Coach's notes is past its 7 days but not yet deleted, the first new note starts a fresh list and the second joins it. Before, each could start its own fresh list, and the second replaced the first ([docs/coach.md](../docs/coach.md)).

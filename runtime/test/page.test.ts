@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readEvents } from "../src/cloud/agents.js";
 import { PAGE_TOOLS, TOOLS } from "../src/cloud/coach.js";
 import { handle, handleStream, type HTTPEvent, PAGE, pageReadsKey, SETUP_JOB, TAF_PAGE_TOOLS, type Taf } from "../src/cloud/handler.js";
-import { givePageConsent, PAGE_CONSENT_VERSION, pageConsentKey } from "../src/cloud/consent.js";
+import { givePageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION, pageConsentKey } from "../src/cloud/consent.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
@@ -183,12 +183,11 @@ describe("Coach reads the page the person has open, with their message", () => {
       ["a title that isn't text", COACH, { ...PAGE_SENT, title: 5 }],
       ["past the bound", COACH, { ...PAGE_SENT, text: "x".repeat(PAGE.bytes) }],
       ["no words", COACH, PAGE_SENT],
-      ["a mail site", COACH, { ...PAGE_SENT, url: "https://mail.google.com/mail/u/0/" }],
-      ["a mail site with a trailing dot", COACH, { ...PAGE_SENT, url: "https://MAIL.GOOGLE.COM./mail/" }],
-      ["Outlook's new address", COACH, { ...PAGE_SENT, url: "https://outlook.cloud.microsoft/mail/" }],
       ["a payment site", COACH, { ...PAGE_SENT, url: "https://www.paypal.com./myaccount" }],
       ["a bank by its label", COACH, { ...PAGE_SENT, url: "https://online.bank.example/" }],
-      ["a health site", COACH, { ...PAGE_SENT, url: "https://www.nhs.uk/" }],
+      ["an investment site", COACH, { ...PAGE_SENT, url: "https://app.robinhood.com/" }],
+      ["an adult site", COACH, { ...PAGE_SENT, url: "https://www.pornhub.com/" }],
+      ["a pirated site", COACH, { ...PAGE_SENT, url: "https://thepiratebay.org/" }],
       ["the Web Store", COACH, { ...PAGE_SENT, url: "https://chromewebstore.google.com/detail/x" }],
     ];
     for (const [name, taf, page] of cases) {
@@ -304,6 +303,24 @@ describe("Coach reads the page the person has open, with their message", () => {
       expect(sent.aside).toContain("Title: Your code is [masked]\n");
       expect(sent.aside).toContain("Your verification code is [masked].\nTu código es [masked].");
       for (const code of ["4821", "482913", "771204"]) expect(sent.aside).not.toContain(code);
+    }
+  });
+
+  // Invariant: a secret written in the page (a key, a token, a password, a sign-in link) never reaches the AI, whatever build sent it
+  it("a secret in the page's text or title is masked in the run's aside as the shared vectors mask it, on both routes", async () => {
+    const w = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const key = "Qm9vZ2xlS2V5MTIzNDU2Nzg5MGFiY2RlZg";
+    for (const via of [send, stream]) {
+      const r = await via(w, COACH, { text: "What do I do here?", page: { ...PAGE_SENT, title: "Key sk_live_51Habcdefghijklmnop",
+        text: `Sign in with this link: https://shop.example/login/${key}?token=${key}&lang=en\n` +
+          "Your temporary password is Xy7kq2Lm\nAPI_KEY=ghp_16C7e42F292c6912E7710c838347Ae178B4a\nRefunds within 30 days." } });
+      expect(r.status).toBe(200);
+      const sent = w.agents.asides.get(w.agents.runs.at(-1)!.id)!;
+      expect(sent.aside).toContain("Title: Key [masked]\n");
+      expect(sent.aside).toContain("Sign in with this link: https://shop.example/login/%5Bmasked%5D?token=%5Bmasked%5D&lang=en\n");
+      expect(sent.aside).toContain("Your temporary password is [masked]\nAPI_KEY=[masked]\nRefunds within 30 days.");
+      for (const secret of [key, "Xy7kq2Lm", "ghp_16C7", "sk_live_51H"]) expect(sent.aside).not.toContain(secret);
     }
   });
 
@@ -470,6 +487,23 @@ describe("a taf reads the page the person sends it, only on its own sites", () =
     expect(thread.body).not.toContain("evil.example");
   });
 
+  // Invariant: the person decides what they send. A mail page goes as any other, to Coach or to a taf whose signed sites name
+  // it, with the same masking (a one-time code written in it never reaches the AI)
+  it("a mail page goes as any other, to Coach and to a taf on its own mail site, a code in it masked", async () => {
+    const w = await world();
+    const MAIL_PAGE = { ...PAGE_SENT, url: "https://mail.google.com/mail/u/0/#inbox", title: "Inbox", text: "Your verification code is 482913." };
+    const toCoach = await send(w, COACH, { text: "What's this mail about?", page: MAIL_PAGE });
+    expect(toCoach.status).toBe(200);
+    expect((toCoach.body.message as { reading?: string }).reading).toBe("mail.google.com");
+    const aside = w.agents.asides.get(toCoach.body.run as string)!.aside;
+    expect(aside).toContain("Address: https://mail.google.com/mail/u/0/\n");
+    expect(aside).not.toContain("482913");
+    const d = withConnections(w, { sites: ["mail.google.com"] });
+    const toTaf = await sendTo(d, { text: "Lis ce mail", page: { ...MAIL_PAGE, url: "https://MAIL.GOOGLE.COM./mail/u/0/" } });
+    expect(toTaf.status).toBe(200);
+    expect(await keptHost(w, toTaf.body.run as string)).toBe("mail.google.com");
+  });
+
   it("refuses the page off its sites, for any public site, with no connection or planque unread, on both routes, and starts nothing", async () => {
     const w = await world();
     const cases: Array<[string, Record<string, unknown> | "down", unknown]> = [
@@ -480,7 +514,7 @@ describe("a taf reads the page the person sends it, only on its own sites", () =
       ["planque unread", "down", PAGE_SENT],
       ["a connection waiting for the owner's approval", { sites: ["shop.example"], status: "waiting" }, PAGE_SENT],
       ["a connection that failed", { sites: ["shop.example"], status: "failed" }, PAGE_SENT],
-      ["a mail site, even if signed", { sites: ["mail.google.com"] }, { ...PAGE_SENT, url: "https://mail.google.com/mail/u/0/" }],
+      ["a mail site the taf's sites don't name", { sites: ["shop.example"] }, { ...PAGE_SENT, url: "https://mail.google.com/mail/u/0/" }],
     ];
     for (const [name, conn, page] of cases) {
       for (const via of ["send", "stream"] as const) {
@@ -501,5 +535,40 @@ describe("a taf reads the page the person sends it, only on its own sites", () =
     expect((r.body.message as { reading?: string }).reading).toBeUndefined();
     expect(w.agents.asides.size).toBe(0);
     expect(await keptHost(w, r.body.run as string)).toBeUndefined();
+  });
+
+  // Invariant: a yes to the words that named mail (version 2) means what they said: it counts until the stores carry the build that
+  // asks for "3", and a mail page is never read under it, to Coach or to a taf; a yes to "3" reads one
+  it("a page consent to the words that named mail (version 2) still counts, and refuses a mail page, to Coach and to a taf", async () => {
+    expect(PAGE_CONSENT_VERSION).toBe("3");
+    expect(PAGE_CONSENT_EARLIER).toBe("2");
+    const w = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const consent = (method: string, body?: unknown) => handle(event(method, "/v1/me/page-consent", body), deps(w)).then((r) => ({ status: r.statusCode, body: JSON.parse(r.body) }));
+    // An earlier build's yes is kept at "2", and the view says "2", so that build counts it and a "3" build asks again.
+    expect((await consent("POST", { version: "2" })).body).toEqual({ consent: { given: true, at: NOW.toISOString(), version: "2" } });
+    expect((await consent("GET")).body.consent).toEqual({ given: true, at: NOW.toISOString(), version: "2" });
+    // Under it, a page that isn't mail goes.
+    const shop = await send(w, COACH, { text: "Refunds?", page: PAGE_SENT });
+    expect(shop.status).toBe(200);
+    expect((shop.body.message as { reading?: string }).reading).toBe("shop.example");
+    // A mail page doesn't, by name or by its label, to Coach or to a taf signed for it: nothing starts.
+    const runs = w.agents.runs.length;
+    const mail = { ...PAGE_SENT, url: "https://mail.google.com/mail/u/0/" };
+    for (const r of [await send(w, COACH, { text: "What's this?", page: mail }),
+      await send(w, COACH, { text: "What's this?", page: { ...mail, url: "https://webmail.example.org/inbox" } }),
+      await sendTo(withConnections(w, { sites: ["mail.google.com"] }), { text: "Lis ce mail", page: mail })]) {
+      expect(r.status).toBe(400);
+      expect(r.body.code).toBe("page_refused");
+    }
+    expect(w.agents.runs.length).toBe(runs);
+    // A yes to "3" reads it.
+    expect((await consent("POST", { version: "3" })).body.consent).toEqual({ given: true, at: NOW.toISOString(), version: "3" });
+    const read = await send(w, COACH, { text: "What's this?", page: mail });
+    expect(read.status).toBe(200);
+    expect((read.body.message as { reading?: string }).reading).toBe("mail.google.com");
+    // Any other version is stale, and changes nothing.
+    for (const version of ["1", "4", 3, null]) expect((await consent("POST", { version })).status).toBe(409);
+    expect((await consent("GET")).body.consent.version).toBe("3");
   });
 });

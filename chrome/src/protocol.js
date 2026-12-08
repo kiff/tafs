@@ -36,7 +36,7 @@ export const NONCE_MEMORY_MS = 10 * 60_000;
 
 // Every op the runner takes (runner.js dispatch); a test keeps the two the same. "hand" was missing until 0.2.2, so
 // every hand-over came back bad_step before the runner could check it.
-const OPS = new Set(["open", "read", "act", "hand", "close", "read_page", "find", "view"]);
+const OPS = new Set(["open", "read", "act", "hand", "close", "read_page", "find", "view", "look"]);
 
 /** Nonces of steps already taken, each kept until well past its step's expiry. */
 export class Nonces {
@@ -108,7 +108,8 @@ export async function checkStep(message, { planqueKey, chromeId, nonces, now = D
  */
 export async function result(privateKey, step, chromeId, { page = null, error = null, handed = false, pageDropped = null } = {}) {
   // A hand-over is answered at once as "handed"; the person's own answer comes later, as its own message (hand.js). A step that
-  // ran but whose page fits the relay no way says so (`page_dropped`): it's done, and the taf reads again (relay.js).
+  // ran but whose page fits the relay no way says so (`page_dropped`): it's done, and the taf reads again (relay.js). A look
+  // (look.js) answers in `page`, signed with the rest: {look: a stop's code} or {look: "", sha256, url} (runner.js look).
   const body = {
     id: step.id, nonce: typeof step.nonce === "string" ? step.nonce : null, chrome_id: chromeId, ok: !error, page, error,
     ...(handed ? { handed: true } : {}), ...(pageDropped ? { page_dropped: pageDropped } : {}),

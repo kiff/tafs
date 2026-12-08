@@ -6,9 +6,12 @@ export const ENVIRONMENTS = Object.freeze({
   production: {
     api: "https://planque.kiff.dev",
     relay: "wss://relay.planque.kiff.dev", // the WebSocket API's own domain, mapped onto its stage: no path
-    // The picture kept of each act (docs/chrome.md, "Screenshots of a run's acts"): off until planque stores them and the
-    // Privacy page says so. A build with it on is a new build.
-    screenshots: false,
+    // The picture kept of each act (docs/chrome.md, "Screenshots of a run's acts"): planque stores them and the Privacy page
+    // says so. A build with it on or off is a new build: planque reads which from its builds list.
+    screenshots: true,
+    // The look (docs/chrome.md, "The look"): a picture of the page, taken only when planque's step asks for one after a read, for
+    // the taf's model to see once. A build with it on or off is a new build, as above.
+    look: true,
     planqueKey: "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExS_lxBTwDdO8wf8ksu6kkIF8r3Z-Vp3tWZUKjlBjQezW0BhCCW_0tkGqRewu0qBL8KDggls0cjFF-NDcnAjH7g", // planque's tafs-chrome step key (SPKI, base64url): a public key
   },
 });
@@ -23,6 +26,7 @@ export function config() {
     relayURL: env.relay,
     planqueKey: env.planqueKey,
     screenshots: env.screenshots === true,
+    look: env.look === true,
     version: manifest.version,
   };
 }
