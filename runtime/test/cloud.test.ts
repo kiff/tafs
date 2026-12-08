@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { TAF_SKILLS } from "../src/taf-skills.js";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { fcmMessage } from "../src/cloud/fcm.js";
 import { membersOf } from "../src/cloud/kiff.js";
@@ -4313,6 +4314,26 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     expect(rec).toMatchObject({ budgetCents: 150, ownerNotes: "Only EU customers.", definition: expect.any(String) });
     const out = await upgradeDefinitions(depsOf(w), { dryRun: false });
     expect(out.find((o) => o.taf === rec.id)?.outcome).toBe("current");
+  });
+
+  // The purchase companion (skills/taf): a taf whose tools include a checkout carries it, named by tafs cloud from the
+  // taf's record, and kiff/agents holds the skill before the definition that names it is written. Any other taf names none.
+  it("names the purchase companion in a taf's definition only when its tools include a checkout, the skill stored first", async () => {
+    const w = world();
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, tools: ["browse_open_4vxj", "browse_read_4vxj", "browse_checkout_4vxj"] });
+    await w.agents.api.putAgent("t_acme", RAE, definition(RAE, jobById("refunds")));
+    await w.agents.api.putAgent("t_other", MAX, definition(MAX, jobById("refunds")));
+    w.agents.calls.length = 0;
+    await upgradeDefinitions(depsOf(w), { dryRun: false });
+    const stored = w.agents.calls.filter((c) => c.startsWith("putSkill") || c === `putAgent ${RAE}` || c.startsWith(`putAgent ${RAE} `));
+    expect(stored[0]).toBe(`putSkill purchase-companion@${TAF_SKILLS[0]!.version}`);
+    expect((await w.agents.api.getAgent("t_acme", RAE))?.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
+    // Without the checkout: no skill, and the definition is as before.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, tools: ["browse_open_4vxj", "browse_read_4vxj"] });
+    await upgradeDefinitions(depsOf(w), { dryRun: false });
+    expect((await w.agents.api.getAgent("t_acme", RAE))?.skills).toBeUndefined();
+    expect(definition(RAE, jobById("refunds"))).not.toHaveProperty("skills");
   });
 
   it("rewrites an older taf whose definition is out of date, once, its budget and notes kept; a dry run writes nothing", async () => {
