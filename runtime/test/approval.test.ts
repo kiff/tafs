@@ -1591,6 +1591,52 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect((await w2.agents.api.getAgent("t_acme", "taf-rrrr0000000000000000"))?.skills).toBeUndefined();
   });
 
+  it("approved: a definition the record didn't write, or a taf being removed, is left to the Upgrade; a failed write still approves", async () => {
+    const RAE = "t_acme#taf-rrrr0000000000000000";
+    const checkout = { tools: [{ tool: "browse_open", name: "browse_open_g1" }, { tool: "browse_checkout", name: "browse_checkout_g1" }] };
+    const def = { instructions: "Refunds.", model: "m" } as never;
+    // The record's digest differs from the stored definition's: a switch or an Upgrade is under way. Nothing is written.
+    const s = services();
+    const w = await asked(s);
+    await w.agents.api.putAgent("t_acme", "taf-rrrr0000000000000000", def);
+    w.tafs.held.set(RAE, { ...w.tafs.held.get(RAE)!, definition: "a-different-digest" });
+    w.agents.calls.length = 0;
+    s.grants = [grant({ status: "connected" }, checkout)];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(w.agents.calls.filter((c) => c.startsWith("putAgent taf-rrrr"))).toEqual([]);
+    expect(w.tafs.held.get(RAE)!.definition).toBe("a-different-digest");
+    // The tools are still the taf's: the Upgrade names the skill from them.
+    expect(w.tafs.held.get(RAE)!.approvedTools).toEqual(["browse_open_g1", "browse_checkout_g1"]);
+    // A taf whose removal starts just after its tools are kept keeps its definition as it is.
+    const s2 = services();
+    const w2 = await asked(s2);
+    await w2.agents.api.putAgent("t_acme", "taf-rrrr0000000000000000", def);
+    const stored2 = await w2.agents.api.getAgent("t_acme", "taf-rrrr0000000000000000");
+    w2.tafs.held.set(RAE, { ...w2.tafs.held.get(RAE)!, definition: digest(stored2!) });
+    const putIf2 = w2.tafs.putIf.bind(w2.tafs);
+    w2.tafs.putIf = async (t, next, cur) => {
+      const ok = await putIf2(t, next, cur);
+      if (ok) w2.tafs.held.set(RAE, { ...w2.tafs.held.get(RAE)!, removing: true });
+      return ok;
+    };
+    w2.agents.calls.length = 0;
+    s2.grants = [grant({ status: "connected" }, checkout)];
+    await w2.report({ result: "connected" });
+    expect(w2.agents.calls.filter((c) => c.startsWith("putAgent taf-rrrr"))).toEqual([]);
+    // kiff/agents failing the write: the approval holds, the tools are the taf's, and the next Upgrade names the skill.
+    const s3 = services();
+    const w3 = await asked(s3);
+    await w3.agents.api.putAgent("t_acme", "taf-rrrr0000000000000000", def);
+    const stored3 = await w3.agents.api.getAgent("t_acme", "taf-rrrr0000000000000000");
+    w3.tafs.held.set(RAE, { ...w3.tafs.held.get(RAE)!, definition: digest(stored3!) });
+    const putAgent = w3.agents.api.putAgent.bind(w3.agents.api);
+    w3.agents.api.putAgent = async (t, id, d) => (id === "taf-rrrr0000000000000000" ? Promise.reject(new Error("agents down")) : putAgent(t, id, d));
+    s3.grants = [grant({ status: "connected" }, checkout)];
+    expect((await w3.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(w3.tafs.held.get(RAE)!.approvedTools).toEqual(["browse_open_g1", "browse_checkout_g1"]);
+    expect(w3.tafs.held.get(RAE)!.definition).toBe(digest(stored3!));
+  });
+
   it("KIFF is asked about the public path exactly as the phone signed it: no prefix, the query kept, the device grant dropped", async () => {
     // tafs cloud is a function URL: `rawPath` is the public URL's path, with no stage or base
     // prefix, so the phone signs what tafs cloud sees. A query goes into the signed uri too.

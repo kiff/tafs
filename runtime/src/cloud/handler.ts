@@ -6087,8 +6087,8 @@ async function joinApprovedLater(tenant: string, id: string, agent: string, tool
 
 /**
  * Names the skills a taf's approved tools now call for on its stored definition, right away: only its `skills` change,
- * so an approval reaches the taf's next run, not its next version or Upgrade. A definition the record's digest matched
- * keeps matching, so the Upgrade doesn't write it again. Never fails the approval it follows: the next version or
+ * so an approval reaches the taf's next run, not its next version or Upgrade. Only a definition the record's digest
+ * matches is written, and the digest follows it, so the Upgrade doesn't write it again. Never fails the approval it follows: the next version or
  * Upgrade names them either way.
  */
 async function nameApprovedSkills(tenant: string, id: string, deps: Deps): Promise<void> {
@@ -6097,14 +6097,16 @@ async function nameApprovedSkills(tenant: string, id: string, deps: Deps): Promi
     if (!taf || taf.removing || taf.job === SETUP_JOB) return;
     const want = tafSkills(factsOf(taf.approvedTools));
     const stored = await deps.agents.getAgent(tenant, id);
-    if (!stored) return;
+    // Only over the definition the record says it wrote: one that differs is a switch or an Upgrade under way, whose
+    // write this would replace, and the Upgrade names the skills from the same approved tools.
+    if (!stored || taf.definition !== digest(stored)) return;
     const has = (stored.skills ?? []).map((k) => `${k.name}@${k.version}`).sort().join(",");
     if (has === want.map((k) => `${k.name}@${k.version}`).sort().join(",")) return;
     const { skills: _was, tenant: _t, id: _i, ...rest } = stored;
     const next: AgentDefinition = { ...rest, ...(want.length ? { skills: want.map((k) => ({ name: k.name, version: k.version })) } : {}) };
     await storeTafSkills(tenant, want, deps);
     await deps.agents.putAgent(tenant, id, next);
-    if (taf.definition === digest(stored)) await deps.tafs.putIf(tenant, { ...taf, definition: digest(next) }, taf);
+    await deps.tafs.putIf(tenant, { ...taf, definition: digest(next) }, taf);
   } catch (err) {
     console.error("approval: the taf's skills weren't named on its definition:", errorKind(err));
   }

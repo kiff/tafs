@@ -4416,6 +4416,27 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     expect(await get(KEY)).toEqual({ tools: ["browse_open_4vxj", "browse_read_late"] });
   });
 
+  it("a taf is made even when naming a late-approved skill on its definition fails", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
+    const own = { name: "Buyer", draft_id: "drf_s1", from_setup: true, summary: "Finds and buys what the owner asks for.",
+      kickoff: "Find what the owner asks for.", instructions: "Ask before buying.", unscheduled: true };
+    const coach = memoryCoach(() => w.now);
+    const KEY = "t_acme#approved-tools#buyer-x";
+    await coach.put(KEY, { tools: ["browse_open_4vxj"] }, new Date(w.now.getTime() + 3600_000));
+    let reads = 0;
+    const get = coach.get.bind(coach);
+    coach.get = async (k: string) => (k === KEY && reads++ === 1 ? { tools: ["browse_open_4vxj", "browse_checkout_late"] } : get(k));
+    // The first write makes the taf; the second, naming the skill, fails.
+    let puts = 0;
+    const putAgent = w.agents.api.putAgent.bind(w.agents.api);
+    w.agents.api.putAgent = async (t, id, d) => (puts++ >= 1 ? Promise.reject(new Error("agents down")) : putAgent(t, id, d));
+    const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj"] }, deps: { ...depsOf(w), coach } });
+    expect(made.status).toBe(200);
+    expect(puts).toBe(2);
+    expect((await w.tafs.get("t_acme", made.body.taf.id as string))?.approvedTools).toEqual(["browse_open_4vxj", "browse_checkout_late"]);
+  });
+
   it("a taf being removed takes no tools approved while it was made", async () => {
     const w = world();
     w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
