@@ -828,9 +828,11 @@ describe("why a call's start said voice_unavailable", () => {
     expect(logged).toEqual([
       { event: "voice_unavailable", why: "no_hold" },
       { event: "voice_unavailable", why: "kiff_status", status: 400, kiff_code: "invalid_taf" },
-      { event: "voice_unavailable", why: "kiff_status", status: 500 },
-      { event: "voice_unavailable", why: "kiff_status", status: 500 },
-      { event: "voice_unavailable", why: "kiff_status", status: 500 },
+      // KIFF's 500s carry fixed words, not codes: each is logged as its step (8 Dec, the test buyer's Talk: three 500s
+      // with no code, and KIFF's own log elsewhere).
+      { event: "voice_unavailable", why: "kiff_status", status: 500, kiff_code: "kiff_hold" },
+      { event: "voice_unavailable", why: "kiff_status", status: 500, kiff_code: "kiff_persist" },
+      { event: "voice_unavailable", why: "kiff_status", status: 500, kiff_code: "kiff_mint" },
       { event: "voice_unavailable", why: "kiff_status", status: 403, kiff_code: "voice_session_scope" },
     ]);
     expect(JSON.stringify(logged)).not.toContain("could not");
