@@ -112,6 +112,11 @@ function world(config: Partial<VoiceConfig> = {}) {
     // ben: another person on the same account, for what one person's start does to another's.
     // ana-mac: the same person signed in on another device, so another sign-in.
     const me = token === "ana" || token === "ana-mac" ? ME : token === "ben" ? { ...ME, subject: "u_ben" } : token === "co" ? { ...ME, account_kind: "company" } : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
+    // KIFF's credits read, as a plan-less account's: what a runs refusal's words come from.
+    if (me && new URL(String(url)).pathname === "/v1/me/usage/credits") {
+      const period = { start: "2026-12-01T00:00:00Z", end: "2027-01-01T00:00:00Z" };
+      return new Response(JSON.stringify({ period, current: true, credits: 0, runs: 0, balance: { kind: "none", state: "waiting", meter_pct: null, included: 0, used: 0, left: null, packs_left: 0, over: 0, beyond: 0, beyond_cents: 0, limit_cents: 0, seats: 0, period, can_raise: false, raise_to_cents: 0 } }), { status: 200 });
+    }
     if (me && String(url).endsWith("/v1/me/access")) {
       if (failing.access === false) return new Response(JSON.stringify({ agents: access }), { status: 200 });
       const f = typeof failing.access === "number" ? { status: failing.access, body: {} } : failing.access;
@@ -510,6 +515,9 @@ describe("the call's hold", () => {
       w.mintAnswer(() => new Response(JSON.stringify({ error }), { status: 402 }));
       for (const lang of ["en", "fr", "ar"]) expect(await start(lang)).toMatchObject({ code, line: VOICE_REFUSAL_LINES[lang]![line] });
     }
+    // A call's no_plan is the voice line in `words` too, the field the apps draw, never the runs' credits line.
+    w.mintAnswer(() => new Response(JSON.stringify({ error: "no_plan" }), { status: 402 }));
+    for (const lang of ["en", "fr"]) expect(await start(lang)).toMatchObject({ code: "no_plan", words: VOICE_REFUSAL_LINES[lang]!.no_plan });
     // The account's kind is the dashboard's choice, not the plan: a company-kind account reads the same line as anyone, which
     // offers no setting its plan may not have.
     w.mintAnswer(() => new Response(JSON.stringify({ error: "voice_credits" }), { status: 402 }));

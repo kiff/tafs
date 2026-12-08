@@ -65,7 +65,7 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    which reaches only this taf, with the call's hold for the day's minutes left: the plan's included voice seconds
    first, then credits at 20 a minute (`402 voice_credits` or `402 no_plan` when a minute's call isn't covered, and `402 company_limit` when a Company account's calls go past its credits and its monthly spend limit is reached). Each of
    these, and `voice_unavailable` and `429 voice_day_used`, also carries `line`: its sentence in the app's language
-   (`Accept-Language`, its base language, else English), for the app to show as it is. On `voice_credits` it's the same
+   (`Accept-Language`, its base language, else English), for the app to show as it is. `no_plan` carries the same sentence as `words` too, since the runs' `no_plan` has its own `words` and an app that draws `words` would show the runs' line. On `voice_credits` it's the same
    on every plan: the minutes and credits are used; add a pack or wait for the plan to renew.
    So do `409 voice_open` (a call already open on the account), `401 session_ended` (sign in again), `403 voice_off`,
    `403 coach`, `403 not_your_taf` (the taf isn't ready for a call yet) and `403 device_session_required` (a call starts
