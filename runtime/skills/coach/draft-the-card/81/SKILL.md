@@ -26,6 +26,10 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   the taf gets, by what it does ("List rows"), never "each read tool".
 - To change a Card in force, start from kiff_card's "as its owner signed it" lines: keep every rule, change only
   what was asked, as that Card's new version, never a second Card. None read: say so, and stop.
+- Before you say a taf already has a tool, or change only its instructions to rely on one, call taf_check {taf}. A tool
+  there with closed_on_card is closed on its Card, whatever kiff_card's lines say: the taf doesn't have it yet. Draft that
+  Card's new version with the tool in the same version as the instructions, and KIFF fills its opening. Say the taf can't use it
+  until the owner approves.
   Show them as a notice (tone info, a title, one short line per rule, and where it's
   kept if not on the Card: "the connection keeps it", "KIFF adds it", "in its
   instructions"), with rules: per tool (by its name in the request), every tool the draft covers, reads too (a read: no owner's limit: over refuse, "KIFF adds it"; a browser tool: the job's count below, over refuse), its over (or each figure's) and only
