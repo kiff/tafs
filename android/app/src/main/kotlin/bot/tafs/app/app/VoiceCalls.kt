@@ -64,6 +64,16 @@ class VoiceCalls(
 
   private var session: VoiceSession? = null
   private var following: Job? = null
+  private var onScreen = true
+
+  /**
+   * The app on screen or not, as the taf's chat sees it (the activity started or stopped, a recreate for a turned phone aside). Out
+   * of sight, an open call ends ([leave]), and a start still on its way opens nothing when it lands: no call runs unseen.
+   */
+  fun onScreen(visible: Boolean) {
+    onScreen = visible
+    if (!visible && _ui.value.call != null) leave()
+  }
 
   /** Reads whether calls are on and consent A, as tafs cloud serves it in the person's language. */
   suspend fun load() {
@@ -205,6 +215,12 @@ class VoiceCalls(
       return
     } catch (e: Exception) {
       _ui.update { it.copy(busy = false, error = e.message, errorFor = tafId) }
+      return
+    }
+    // The app left the screen while the start was on its way: the session tafs cloud gave is never opened, so no microphone runs
+    // out of sight.
+    if (!onScreen) {
+      _ui.update { it.copy(busy = false) }
       return
     }
     val sound = audio()

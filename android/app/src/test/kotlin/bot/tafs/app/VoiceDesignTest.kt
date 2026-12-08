@@ -48,6 +48,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -219,6 +221,28 @@ class VoiceDesignTest {
     // The call goes on.
     compose.onNodeWithTag(CALL_END).assertExists()
     assertTrue(sent.none { it.contains("\"hangup\"") })
+  }
+
+  @Test fun aTurnedPhoneKeepsTheCall() {
+    chat()
+    call()
+    // A recreate (a turned phone, another theme or language) stops the activity, but nobody left the screen.
+    compose.activityRule.scenario.recreate()
+    scope.runCurrent()
+    assertTrue("no hang-up on a recreate", sent.none { it.contains("\"hangup\"") })
+    assertNotNull(voice.ui.value.call)
+  }
+
+  @Test fun aStartThatLandsOffScreenOpensNothing() {
+    chat()
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 200, contract["start"]!!.jsonObject["answer"]!!.toString())
+    voice.talk("inbox-1")
+    // The person leaves the app before tafs cloud answers the start.
+    compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+    scope.runCurrent()
+    assertNull("no socket dialled out of sight", listener)
+    assertNull(voice.ui.value.call)
+    assertFalse(voice.ui.value.busy)
   }
 
   @Test fun aCallEndsWhenTheAppLeavesTheScreen() {

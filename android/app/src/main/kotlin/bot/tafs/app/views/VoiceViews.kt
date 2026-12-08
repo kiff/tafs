@@ -14,9 +14,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import bot.tafs.app.design.LocalMascotMotion
 import bot.tafs.app.design.Mascot
 import bot.tafs.app.design.MascotState
@@ -159,8 +160,6 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
   val call = ui.call ?: return
   val over = call.phase == VoiceCallState.Phase.Ended || call.phase == VoiceCallState.Phase.MicRefused
   var about by remember { mutableStateOf(false) }
-  // Out of sight is out of the call: the activity stopping (home, another app, the screen off) ends it.
-  LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (!over) onEnd() }
   DriveDialog(
     onDismissRequest = { if (about) about = false else if (over) onClose() else onEnd() },
     properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -172,7 +171,13 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
       ) {
         Text(tafName.orEmpty(), style = scaled(24, FontWeight.Bold, CallLook.ink, display = true), textAlign = TextAlign.Center)
         Spacer(Modifier.weight(1f))
-        Box(Modifier.tapping(enabled = !over, onClick = onStop), contentAlignment = Alignment.Center) {
+        // A tap on the mascot is the stop; TalkBack names it, and reads what the call is doing as its state.
+        val doing = stateWords(call)
+        Box(
+          Modifier.tapping(enabled = !over, onClickLabel = Words.Chat.stop, onClick = onStop)
+            .semantics { contentDescription = Words.Chat.stop; stateDescription = doing },
+          contentAlignment = Alignment.Center,
+        ) {
           Mascot(
             if (over) MascotState.Idle else MascotState.Calling,
             frame = MascotTiming.CALL_FRAME.dp, face = MascotTiming.CALL_FACE.dp, motion = LocalMascotMotion.current,
@@ -221,10 +226,14 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
 @Composable
 private fun VoiceAbout(ui: VoiceUi, onClose: () -> Unit) {
   val words = ui.read?.words
-  Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).tapping(role = null, onClick = onClose), contentAlignment = Alignment.BottomCenter) {
+  // A tap on the dim area closes it; taps on the panel stay there. Neither is a button for TalkBack: Close is.
+  Box(
+    Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).pointerInput(Unit) { detectTapGestures { onClose() } },
+    contentAlignment = Alignment.BottomCenter,
+  ) {
     Column(
       Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(CallLook.panel)
-        .tapping(role = null) {}.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp).testTag(CALL_DISCLOSURE),
+        .pointerInput(Unit) { detectTapGestures { } }.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp).testTag(CALL_DISCLOSURE),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       words?.title?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(20, FontWeight.Bold, CallLook.ink, display = true)) }

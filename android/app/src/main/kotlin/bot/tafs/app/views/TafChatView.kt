@@ -160,6 +160,13 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     if (granted) voice?.talk(tafId) else voice?.refuseMic(tafId, Words.Voice.Call.micRefused)
   }
   val micContext = androidx.compose.ui.platform.LocalContext.current
+  // No call runs unseen (docs/voice.md): the app leaving the screen ends an open call, and a start still on its way opens nothing.
+  // A turned phone or another theme recreates the activity, which stops it too; that one isn't leaving, so the call goes on.
+  androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+    val activity = generateSequence(micContext) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()
+    if (activity?.isChangingConfigurations != true) voice?.onScreen(false)
+  }
+  androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_START) { voice?.onScreen(true) }
   val talk: () -> Unit = {
     if (androidx.core.content.ContextCompat.checkSelfPermission(micContext, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) voice?.talk(tafId)
     else askMic.launch(android.Manifest.permission.RECORD_AUDIO)

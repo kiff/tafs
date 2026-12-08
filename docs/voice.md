@@ -32,8 +32,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   while it waits, else Idle (`talkFace`), moved as Home's `look.mascot_motion` says (`LocalMascotMotion`), and still with the
   phone's animations off. TalkBack reads it as one button, "Talk to {taf}". A taf's chat, never Coach's, shows it once tafs
   cloud says calls are on (`on`) and consent A is given or can be drawn whole (`app/VoiceCalls.kt`, `VoiceUi.talkable`), and
-  not where that taf's chat read says a call wouldn't start (`voice: {available: false, why}`, `VoiceUi.talkableOn`). A chat
-  read with no `voice` (a tafs cloud from before it) draws Talk as before; a `voice` the app can't read draws none. The first tap asks for the microphone, then shows
+  not where that taf's chat read says a call wouldn't start (`VoiceUi.talkableOn`). That word is the chat read's `voice`
+  (`{available: false, why}`), which tafs cloud doesn't send yet: until it does, no read carries it and Talk shows as above.
+  A `voice` the app can't read draws no Talk. The first tap asks for the microphone, then shows
   consent A if it isn't given; Allow sends the yes and then starts the call. The start goes to tafs cloud's id for the
   taf (`Taf.cloudId`, as the chat's reads do), never the KIFF agent the app keys the taf by, and a taf tafs cloud doesn't run
   starts nothing (`VoiceCalls(cloudId = …)`). A refused start shows tafs cloud's words for
@@ -45,8 +46,10 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   mascot Calling, what the relay says it's doing right under it (connecting, listening, thinking, speaking), then the words as
   heard and the voice's note, and under those, small, the minutes and language lines. Tapping the mascot is the stop. About
   voice opens tafs cloud's consent A words over the call, and Close puts them away with the call going on. One End call ends
-  the call and goes back to the chat, where the results are (`VoiceCalls.leave`); so does Back, and so does the app leaving the
-  screen (home, another app, the screen off), so a call never runs unseen. An ended call says why, with Chat to go back: the relay's `credits`
+  the call and goes back to the chat, where the results are (`VoiceCalls.leave`); so does Back. No call runs unseen: the app
+  leaving the screen (home, another app, the screen off) ends an open call, and a start still on its way when it left opens
+  nothing (`VoiceCalls.onScreen`, from the taf's chat). A turned phone, or another theme or language, recreates the screen
+  without leaving it, and the call goes on. An ended call says why, with Chat to go back: the relay's `credits`
   is "your voice minutes and credits ran out", `time` the call's time limit, `day` no voice minutes left today, and any other
   reason "The call ended."
 - **The socket** is OkHttp's WebSocket (pinned at 4.12.0), used for nothing else: the platform's TLS as it is, no
