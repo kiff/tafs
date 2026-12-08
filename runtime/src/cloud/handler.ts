@@ -1085,6 +1085,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const { signature, passkey } = signedBy(event);
     // No signed yes to the current words counts as all off: from there, anything turned on widens.
     const wider = widens(answered(before) ? before!.choices : undefined, asked.choices);
+    // The choices are the account's Chrome's, for every taf: turning one on is for someone who manages the account's tafs.
+    // Anyone may turn one off, since that only narrows.
+    if (wider && !me.capabilities.includes("cards.manage")) throw new HTTPError(403, "only someone who manages this account's tafs can turn a choice on", { code: "manage_needed" });
     // Turning a choice on widens what runs may do in that Chrome: the approval key, behind the fingerprint, each time.
     if (wider && !signature && !passkey) throw new HTTPError(403, "turning a choice on needs your fingerprint on the phone", { code: "fingerprint_needed" });
     if (signature || passkey) {

@@ -1239,7 +1239,8 @@ A paired Chrome's choices are kept by tafs cloud with the account, one record pe
 - **Not answered:** a Chrome with no signed yes to the current words reads `answered: false`, and the extension keeps today's behaviour there (Resume after a touch, cookie banners left alone), whatever `choices` says. A yes to older words isn't carried over.
 - **`PUT /v1/me/chromes/{chrome_id}/choices`** takes `{choices, version, after}`. `after` is the record's `changed_at` as read (`null` for none); a change since answers `409 choices_changed`, so a signed yes can't be sent again after a later narrowing.
   - **Turning a choice on widens** what runs may do there: it takes the phone's approval key behind its fingerprint (KIFF-Device-Signature, or a computer's KIFF-Passkey-Assertion), checked with KIFF as a removal is. Without one it's `403 fingerprint_needed`; the device key or an approval window is `403 critical_key_required`. With no signed yes, every choice counts as off, so a first yes always takes the fingerprint.
-  - **Turning one off narrows,** and takes the session alone. Only a signed PUT records the yes (`answered_at`, `version`); a narrowing keeps the last one.
+  - **They're the account's Chrome's,** for every taf, as planque's pairing is the account's: turning a choice on is for someone who manages the account's tafs (`403 manage_needed` otherwise).
+  - **Turning one off narrows,** and takes the session alone, from anyone on the account. Only a signed PUT records the yes (`answered_at`, `version`); a narrowing keeps the last one.
   - The record keeps what was given before, as proof.
 
 ## A consent wall

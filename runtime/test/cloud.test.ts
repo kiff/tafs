@@ -11879,6 +11879,27 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     expect((await none.put("chr_work0001", { choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: null }, false)).statusCode).toBe(404);
   });
 
+  it("lets only someone who manages the account's tafs turn a choice on; anyone may turn one off", async () => {
+    const w = world();
+    const coach = memoryCoach(() => NOW);
+    for (const [id, kept] of Object.entries(V.kept)) await coach.put(`t_acme#chrome-choices#${id}`, kept, new Date("2036-01-01T00:00:00Z"));
+    const base = depsOf(w);
+    const signed: unknown[] = [];
+    const deps: Deps = { ...base, coach, now: () => NOW, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) { signed.push(init?.body); return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 }); }
+      if (String(url).startsWith("https://planque.test/")) return new Response(JSON.stringify({ connections: [], chromes: V.planque_chromes }), { status: 200 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const put = (body: unknown) => handle({ rawPath: "/v1/me/chromes/chr_home0002/choices", requestContext: { http: { method: "PUT" } },
+      headers: { Authorization: "Bearer viewer", "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" }, body: JSON.stringify(body) }, deps);
+    const on = await put({ choices: { refuse_cookies: true, go_on_after_you: true }, version: "1", after: "2026-12-08T16:05:00.000Z" });
+    expect(on.statusCode).toBe(403);
+    expect(JSON.parse(on.body).code).toBe("manage_needed");
+    expect(signed).toEqual([]);
+    const off = await put({ choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: "2026-12-08T16:05:00.000Z" });
+    expect(off.statusCode).toBe(200);
+  });
+
   it("reads a yes given to other words as not answered, so the person is asked again", async () => {
     const s = await setup();
     await s.coach.put("t_acme#chrome-choices#chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: true }, changed_at: "2026-11-01T00:00:00.000Z", at: "2026-11-01T00:00:00.000Z", version: "0" }, new Date("2036-01-01T00:00:00Z"));
