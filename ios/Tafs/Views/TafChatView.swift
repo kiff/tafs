@@ -397,6 +397,16 @@ struct TafChatView: View {
                 }
                 follow(proxy)
             }
+            // A call that ends lands the chat at its end (docs/voice.md): the words sent in the call are this chat's
+            // messages, and the voice says the rest is in the chat, so the chat opens where that rest is.
+            .onReceive(model.voice.$call.map { $0 == nil }.removeDuplicates().dropFirst()) { ended in
+                guard ended else { return }
+                pinned = nil
+                pinText = nil
+                following = true
+                unseen = false
+                withMotion(.easeOut(duration: 0.2)) { proxy.scrollTo(Self.bottom, anchor: .bottom) }
+            }
             .onAppear { land(proxy, items: items.map(\.id), waiting: waiting) }
             // Back from another app, nothing is changed (the 845 test): taking the room under a
             // pinned message away left the view scrolled past the end of a shorter thread, blank,
