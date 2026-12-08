@@ -6,6 +6,7 @@
   "error.changed": "Tuo metu tai pasikeitė. Dabar rodoma tikroji būsena.",
   "error.cloud_answered": "tafs cloud atsakė {status}",
   "error.cloud_no_coach": "tafs cloud neatsakė su Coach.",
+  "error.computer_do_on_phone": "Atlikite tai tafs programėlėje savo telefone. Šis kompiuteris negali to patvirtinti.",
   "error.connection_answered": "Ryšys atsakė {status}",
   "error.down": "Šiuo metu mūsų pusėje tai neveikia. Bandykite vėliau.",
   "error.file_not_uploaded": "Failas neįkeltas. Pabandykite pridėti jį dar kartą.",

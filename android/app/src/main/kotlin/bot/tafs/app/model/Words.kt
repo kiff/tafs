@@ -1569,6 +1569,7 @@ object Words {
     val changed: String get() = Res.s(R.string.error_changed)
     fun cloudAnswered(status: String): String = Res.s(R.string.error_cloud_answered, status)
     val cloudNoCoach: String get() = Res.s(R.string.error_cloud_no_coach)
+    val computerDoOnPhone: String get() = Res.s(R.string.error_computer_do_on_phone)
     fun connectionAnswered(status: String): String = Res.s(R.string.error_connection_answered, status)
     val down: String get() = Res.s(R.string.error_down)
     val fileNotUploaded: String get() = Res.s(R.string.error_file_not_uploaded)

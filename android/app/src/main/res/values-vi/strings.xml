@@ -1463,6 +1463,7 @@
     <string name="error_changed">Nó đã thay đổi trong lúc đó. Những gì hiển thị bây giờ là tình trạng thực tế.</string>
     <string name="error_cloud_answered">tafs cloud trả lời %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud không trả lời bằng Coach.</string>
+    <string name="error_computer_do_on_phone">Hãy làm việc này trong ứng dụng tafs trên điện thoại của bạn. Máy tính này không thể phê duyệt.</string>
     <string name="error_connection_answered">Kết nối trả lời %1$s</string>
     <string name="error_down">Hiện phía chúng tôi đang không hoạt động. Hãy thử lại sau.</string>
     <string name="error_file_not_uploaded">Tệp chưa được tải lên. Hãy thử đính kèm lại.</string>

@@ -1515,6 +1515,7 @@
     <string name="error_changed">See muutus vahepeal. Nüüd on näha selle praegune seis.</string>
     <string name="error_cloud_answered">tafs cloud vastas %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud ei vastanud Coachiga.</string>
+    <string name="error_computer_do_on_phone">Tee seda oma telefoni tafsi rakenduses. See arvuti ei saa seda kinnitada.</string>
     <string name="error_connection_answered">Ühendus vastas %1$s</string>
     <string name="error_down">Meie poolel see praegu ei tööta. Proovi hiljem uuesti.</string>
     <string name="error_file_not_uploaded">Fail ei laadinud üles. Proovi see uuesti lisada.</string>

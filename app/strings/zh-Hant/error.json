@@ -6,6 +6,7 @@
   "error.changed": "期間內容已有變動。目前顯示的即是最新狀況。",
   "error.cloud_answered": "tafs cloud 回應 {status}",
   "error.cloud_no_coach": "tafs cloud 未以 Coach 回應。",
+  "error.computer_do_on_phone": "請在手機上的 tafs App 完成這個步驟。這部電腦無法核准。",
   "error.connection_answered": "連線回應 {status}",
   "error.down": "我們這邊目前無法運作。請稍後再試。",
   "error.file_not_uploaded": "檔案未能上傳。請重新附加。",

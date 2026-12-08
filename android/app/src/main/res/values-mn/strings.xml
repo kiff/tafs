@@ -1515,6 +1515,7 @@
     <string name="error_changed">Энэ хооронд өөрчлөгдсөн. Одоо харагдаж байгаа нь одоогийн байдал.</string>
     <string name="error_cloud_answered">tafs cloud %1$s гэж хариулсан</string>
     <string name="error_cloud_no_coach">tafs cloud Coach-оор хариулсангүй.</string>
+    <string name="error_computer_do_on_phone">Үүнийг утсан дээрх tafs аппаас хийгээрэй. Энэ компьютер үүнийг зөвшөөрч чадахгүй.</string>
     <string name="error_connection_answered">Холболт %1$s гэж хариулсан</string>
     <string name="error_down">Манай талд одоогоор ажиллахгүй байна. Дараа дахин оролдоно уу.</string>
     <string name="error_file_not_uploaded">Файл байршсангүй. Дахин хавсаргаж үзнэ үү.</string>

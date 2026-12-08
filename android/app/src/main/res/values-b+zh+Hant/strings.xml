@@ -1463,6 +1463,7 @@
     <string name="error_changed">期間內容已有變動。目前顯示的即是最新狀況。</string>
     <string name="error_cloud_answered">tafs cloud 回應 %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud 未以 Coach 回應。</string>
+    <string name="error_computer_do_on_phone">請在手機上的 tafs App 完成這個步驟。這部電腦無法核准。</string>
     <string name="error_connection_answered">連線回應 %1$s</string>
     <string name="error_down">我們這邊目前無法運作。請稍後再試。</string>
     <string name="error_file_not_uploaded">檔案未能上傳。請重新附加。</string>

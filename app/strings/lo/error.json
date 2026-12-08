@@ -6,6 +6,7 @@
   "error.changed": "ມັນປ່ຽນແປງໃນລະຫວ່າງນີ້. ສິ່ງທີ່ສະແດງດຽວນີ້ແມ່ນສະພາບຂອງມັນ.",
   "error.cloud_answered": "tafs cloud ຕອບ {status}",
   "error.cloud_no_coach": "tafs cloud ບໍ່ໄດ້ຕອບພ້ອມ Coach.",
+  "error.computer_do_on_phone": "ເຮັດສິ່ງນີ້ໃນແອັບ tafs ໃນໂທລະສັບຂອງທ່ານ. ຄອມພິວເຕີນີ້ອະນຸມັດບໍ່ໄດ້.",
   "error.connection_answered": "ການເຊື່ອມຕໍ່ຕອບ {status}",
   "error.down": "ມັນບໍ່ເຮັດວຽກຢູ່ຝ່າຍພວກເຮົາດຽວນີ້. ລອງໃໝ່ພາຍຫຼັງ.",
   "error.file_not_uploaded": "ໄຟລ໌ບໍ່ໄດ້ອັບໂຫຼດ. ລອງແນບອີກ.",

@@ -6,6 +6,7 @@
   "error.changed": "Άλλαξε στο μεταξύ. Αυτό που φαίνεται τώρα είναι η τρέχουσα κατάσταση.",
   "error.cloud_answered": "Το tafs cloud απάντησε {status}",
   "error.cloud_no_coach": "Το tafs cloud δεν απάντησε με τον Coach.",
+  "error.computer_do_on_phone": "Κάνε το στην εφαρμογή tafs στο τηλέφωνό σου. Αυτός ο υπολογιστής δεν μπορεί να το εγκρίνει.",
   "error.connection_answered": "Η σύνδεση απάντησε {status}",
   "error.down": "Δεν λειτουργεί από τη μεριά μας αυτή τη στιγμή. Δοκίμασε ξανά αργότερα.",
   "error.file_not_uploaded": "Το αρχείο δεν ανέβηκε. Δοκίμασε να το επισυνάψεις ξανά.",

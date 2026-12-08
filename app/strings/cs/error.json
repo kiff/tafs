@@ -6,6 +6,7 @@
   "error.changed": "Mezitím se to změnilo. Teď vidíte aktuální stav.",
   "error.cloud_answered": "tafs cloud odpověděl {status}",
   "error.cloud_no_coach": "tafs cloud neodpověděl s Coachem.",
+  "error.computer_do_on_phone": "Udělejte to v aplikaci tafs v telefonu. Tento počítač to nemůže schválit.",
   "error.connection_answered": "Připojení odpovědělo {status}",
   "error.down": "U nás to teď nefunguje. Zkuste to později.",
   "error.file_not_uploaded": "Soubor se nenahrál. Zkuste ho přiložit znovu.",

@@ -6,6 +6,7 @@
   "error.changed": "Ndryshoi ndërkohë. Ajo që shfaqet tani është si është.",
   "error.cloud_answered": "tafs cloud u përgjigj {status}",
   "error.cloud_no_coach": "tafs cloud nuk u përgjigj me Coach.",
+  "error.computer_do_on_phone": "Bëjeni këtë në aplikacionin tafs në telefonin tuaj. Ky kompjuter nuk mund ta miratojë.",
   "error.connection_answered": "Lidhja u përgjigj {status}",
   "error.down": "Tani nuk funksionon nga ana jonë. Provoni sërish më vonë.",
   "error.file_not_uploaded": "Skedari nuk u ngarkua. Provoni ta bashkëngjitni sërish.",

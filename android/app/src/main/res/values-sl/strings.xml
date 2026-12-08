@@ -1619,6 +1619,7 @@
     <string name="error_changed">Medtem se je spremenilo. Zdaj vidite, kako je.</string>
     <string name="error_cloud_answered">tafs cloud je odgovoril %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud ni odgovoril s Coachem.</string>
+    <string name="error_computer_do_on_phone">To naredite v aplikaciji tafs v telefonu. Ta računalnik tega ne more odobriti.</string>
     <string name="error_connection_answered">Povezava je odgovorila %1$s</string>
     <string name="error_down">Pri nas trenutno ne deluje. Poskusite pozneje.</string>
     <string name="error_file_not_uploaded">Datoteka se ni naložila. Poskusite jo priložiti znova.</string>

@@ -6,6 +6,7 @@
   "error.changed": "Bu arada dəyişib. İndi göstərilən cari vəziyyətdir.",
   "error.cloud_answered": "tafs cloud cavab verdi: {status}",
   "error.cloud_no_coach": "tafs cloud Coach ilə cavab vermədi.",
+  "error.computer_do_on_phone": "Bunu telefonunuzdakı tafs tətbiqində edin. Bu kompüter bunu təsdiq edə bilməz.",
   "error.connection_answered": "Bağlantı cavab verdi: {status}",
   "error.down": "Bizim tərəfdə hazırda işləmir. Sonra yenidən cəhd edin.",
   "error.file_not_uploaded": "Fayl yüklənmədi. Yenidən əlavə etməyə cəhd edin.",

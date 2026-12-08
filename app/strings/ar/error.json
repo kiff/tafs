@@ -6,6 +6,7 @@
   "error.changed": "تغيّر في الأثناء. ما يُعرض الآن هو الحالة الفعلية.",
   "error.cloud_answered": "ردّ tafs cloud: {status}",
   "error.cloud_no_coach": "لم يرد tafs cloud بـ Coach.",
+  "error.computer_do_on_phone": "نفّذ هذا من تطبيق tafs على هاتفك. لا يمكن لهذا الكمبيوتر الموافقة عليه.",
   "error.connection_answered": "ردّ الاتصال: {status}",
   "error.down": "لا يعمل الأمر من جانبنا الآن. حاول مرة أخرى لاحقًا.",
   "error.file_not_uploaded": "لم يتم رفع الملف. حاول إرفاقه مرة أخرى.",

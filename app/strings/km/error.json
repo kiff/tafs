@@ -6,6 +6,7 @@
   "error.changed": "វាបានផ្លាស់ប្តូរក្នុងពេលនេះ។ អ្វីដែលបង្ហាញឥឡូវនេះគឺជារបៀបដែលវាជា។",
   "error.cloud_answered": "tafs cloud បានឆ្លើយ {status}",
   "error.cloud_no_coach": "tafs cloud មិនបានឆ្លើយជាមួយ Coach ទេ។",
+  "error.computer_do_on_phone": "សូមធ្វើវានៅក្នុងកម្មវិធី tafs លើទូរសព្ទរបស់អ្នក។ កុំព្យូទ័រនេះមិនអាចអនុម័តវាបានទេ។",
   "error.connection_answered": "ការតភ្ជាប់បានឆ្លើយ {status}",
   "error.down": "វាមិនដំណើរការនៅខាងយើងនៅពេលនេះទេ។ សូមព្យាយាមម្តងទៀតពេលក្រោយ។",
   "error.file_not_uploaded": "ឯកសារមិនបានផ្ទុកឡើងទេ។ សូមព្យាយាមភ្ជាប់ម្តងទៀត។",

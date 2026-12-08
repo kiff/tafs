@@ -1463,6 +1463,7 @@
     <string name="error_changed">ມັນປ່ຽນແປງໃນລະຫວ່າງນີ້. ສິ່ງທີ່ສະແດງດຽວນີ້ແມ່ນສະພາບຂອງມັນ.</string>
     <string name="error_cloud_answered">tafs cloud ຕອບ %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud ບໍ່ໄດ້ຕອບພ້ອມ Coach.</string>
+    <string name="error_computer_do_on_phone">ເຮັດສິ່ງນີ້ໃນແອັບ tafs ໃນໂທລະສັບຂອງທ່ານ. ຄອມພິວເຕີນີ້ອະນຸມັດບໍ່ໄດ້.</string>
     <string name="error_connection_answered">ການເຊື່ອມຕໍ່ຕອບ %1$s</string>
     <string name="error_down">ມັນບໍ່ເຮັດວຽກຢູ່ຝ່າຍພວກເຮົາດຽວນີ້. ລອງໃໝ່ພາຍຫຼັງ.</string>
     <string name="error_file_not_uploaded">ໄຟລ໌ບໍ່ໄດ້ອັບໂຫຼດ. ລອງແນບອີກ.</string>

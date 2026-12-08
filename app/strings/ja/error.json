@@ -6,6 +6,7 @@
   "error.changed": "その間に変更されました。現在の状態を表示しています。",
   "error.cloud_answered": "tafsクラウドの応答：{status}",
   "error.cloud_no_coach": "tafsクラウドがCoachの応答を返しませんでした。",
+  "error.computer_do_on_phone": "スマートフォンのtafsアプリで操作してください。このコンピュータでは承認できません。",
   "error.connection_answered": "接続先の応答：{status}",
   "error.down": "現在、こちら側で問題が発生しています。後でもう一度お試しください。",
   "error.file_not_uploaded": "ファイルをアップロードできませんでした。もう一度添付してください。",

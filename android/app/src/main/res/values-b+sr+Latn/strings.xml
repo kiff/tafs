@@ -1567,6 +1567,7 @@
     <string name="error_changed">U međuvremenu se promenilo. Ono šta se sada prikazuje stvarno je stanje.</string>
     <string name="error_cloud_answered">tafs cloud je odgovorio: %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud nije odgovorio Coachom.</string>
+    <string name="error_computer_do_on_phone">Uradite to u aplikaciji tafs na telefonu. Ovaj računar to ne može da odobri.</string>
     <string name="error_connection_answered">Veza je odgovorila: %1$s</string>
     <string name="error_down">Kod nas trenutno ne radi. Pokušajte ponovo kasnije.</string>
     <string name="error_file_not_uploaded">Datoteka nije učitana. Pokušajte je ponovo priložiti.</string>

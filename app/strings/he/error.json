@@ -6,6 +6,7 @@
   "error.changed": "זה השתנה בינתיים. מה שמוצג עכשיו הוא המצב הנוכחי.",
   "error.cloud_answered": "tafs cloud השיב {status}",
   "error.cloud_no_coach": "tafs cloud לא השיב עם Coach.",
+  "error.computer_do_on_phone": "את זה עושים באפליקציית tafs בטלפון. המחשב הזה לא יכול לאשר את זה.",
   "error.connection_answered": "החיבור השיב {status}",
   "error.down": "זה לא עובד כרגע מצדנו. יש לנסות שוב מאוחר יותר.",
   "error.file_not_uploaded": "הקובץ לא הועלה. יש לנסות לצרף אותו שוב.",

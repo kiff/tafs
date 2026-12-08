@@ -2923,6 +2923,8 @@ enum Words {
         static func cloudAnswered(status: String) -> String { Words.line("error.cloud_answered", status) }
         /// tafs cloud didn't answer with Coach.
         static var cloudNoCoach: String { Words.line("error.cloud_no_coach") }
+        /// Do this in the tafs app on your phone. This computer can't approve it.
+        static var computerDoOnPhone: String { Words.line("error.computer_do_on_phone") }
         /// The connection answered {status}
         static func connectionAnswered(status: String) -> String { Words.line("error.connection_answered", status) }
         /// It isn't working on our side right now. Try again later.

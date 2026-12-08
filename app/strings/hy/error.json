@@ -6,6 +6,7 @@
   "error.changed": "Այդ ընթացքում փոխվել է։ Այն, ինչ ցուցադրվում է հիմա, ներկա վիճակն է։",
   "error.cloud_answered": "tafs cloud-ը պատասխանեց {status}",
   "error.cloud_no_coach": "tafs cloud-ը չպատասխանեց Coach-ով։",
+  "error.computer_do_on_phone": "Արեք սա ձեր հեռախոսի tafs հավելվածում։ Այս համակարգիչը չի կարող դա հաստատել։",
   "error.connection_answered": "Կապը պատասխանեց {status}",
   "error.down": "Մեր կողմից հիմա չի աշխատում։ Փորձեք ավելի ուշ։",
   "error.file_not_uploaded": "Ֆայլը չվերբեռնվեց։ Փորձեք նորից կցել այն։",

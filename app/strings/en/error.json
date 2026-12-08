@@ -6,6 +6,7 @@
   "error.changed": "It changed in the meantime. What's shown now is how it is.",
   "error.cloud_answered": "tafs cloud answered {status}",
   "error.cloud_no_coach": "tafs cloud didn't answer with Coach.",
+  "error.computer_do_on_phone": "Do this in the tafs app on your phone. This computer can't approve it.",
   "error.connection_answered": "The connection answered {status}",
   "error.down": "It isn't working on our side right now. Try again later.",
   "error.file_not_uploaded": "The file didn't upload. Try attaching it again.",

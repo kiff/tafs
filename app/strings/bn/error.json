@@ -6,6 +6,7 @@
   "error.changed": "ইতিমধ্যে এটি বদলে গেছে। এখন যা দেখানো হচ্ছে সেটাই বর্তমান অবস্থা।",
   "error.cloud_answered": "tafs cloud উত্তর দিয়েছে {status}",
   "error.cloud_no_coach": "tafs cloud Coach সহ উত্তর দেয়নি।",
+  "error.computer_do_on_phone": "এটি আপনার ফোনের tafs অ্যাপে করুন। এই কম্পিউটার এটি অনুমোদন করতে পারে না।",
   "error.connection_answered": "সংযোগ উত্তর দিয়েছে {status}",
   "error.down": "এখন আমাদের দিকে এটি কাজ করছে না। পরে আবার চেষ্টা করুন।",
   "error.file_not_uploaded": "ফাইল আপলোড হয়নি। আবার সংযুক্ত করার চেষ্টা করুন।",

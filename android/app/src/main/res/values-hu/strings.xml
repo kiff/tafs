@@ -1515,6 +1515,7 @@
     <string name="error_changed">Közben megváltozott. Most a jelenlegi állapotot látod.</string>
     <string name="error_cloud_answered">A tafs cloud válasza: %1$s</string>
     <string name="error_cloud_no_coach">A tafs cloud nem a Coach-csal válaszolt.</string>
+    <string name="error_computer_do_on_phone">Ezt a telefonodon, a tafs alkalmazásban végezd el. Ez a számítógép nem tudja jóváhagyni.</string>
     <string name="error_connection_answered">A kapcsolat válasza: %1$s</string>
     <string name="error_down">Nálunk most nem működik. Próbáld újra később.</string>
     <string name="error_file_not_uploaded">A fájl nem töltődött fel. Próbáld újra csatolni.</string>

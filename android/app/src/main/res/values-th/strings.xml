@@ -1463,6 +1463,7 @@
     <string name="error_changed">มีการเปลี่ยนแปลงในระหว่างนั้น สิ่งที่แสดงอยู่ตอนนี้คือสถานะปัจจุบัน</string>
     <string name="error_cloud_answered">tafs cloud ตอบ %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud ไม่ได้ตอบด้วย Coach</string>
+    <string name="error_computer_do_on_phone">ทำขั้นตอนนี้ในแอป tafs บนโทรศัพท์ของคุณ คอมพิวเตอร์เครื่องนี้อนุมัติไม่ได้</string>
     <string name="error_connection_answered">การเชื่อมต่อตอบ %1$s</string>
     <string name="error_down">ฝั่งเราทำงานไม่ได้ในตอนนี้ ลองอีกครั้งภายหลัง</string>
     <string name="error_file_not_uploaded">อัปโหลดไฟล์ไม่สำเร็จ ลองแนบอีกครั้ง</string>
