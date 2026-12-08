@@ -30,7 +30,8 @@
           "rules": [],
           "used": {},
           "usage_unknown": [],
-          "cards": []
+          "cards": [],
+          "issued": false
         },
         "work": {
           "status": "idle",

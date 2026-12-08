@@ -1,0 +1,1 @@
+- **CI: Android's two build jobs split between runners.** A pull request's `test` runs on GitHub's runner, always, and `release-build` stays on the PC runner (`PC_CI` on), so the two run side by side and pull requests no longer queue behind each other on one runner. See [docs/android-app.md](../docs/android-app.md) "The PC runner".

@@ -42,7 +42,7 @@ _PAGE = "the page is read by the Chrome extension and planque's hosted browser, 
 _RELAY = "the step transport between the extension and planque, which the app never sees"
 _PHONE = "signed with the phone's approval key; this app signs none"
 NOT_FOR: dict[tuple[str, str], str] = {
-    **{(f, c): _PAGE for f in ("browser-offer.json", "browser-read.json", "browser-search.json", "url-mask.json")
+    **{(f, c): _PAGE for f in ("browser-offer.json", "browser-read.json", "browser-search.json", "consent-wall.json", "url-mask.json")
        for c in ("iPhone, iPad, Mac 13+", "macOS 12", "Windows", "Linux")},
     **{("chrome-relay.json", c): _RELAY for c in ("iPhone, iPad, Mac 13+", "macOS 12", "Windows", "Linux")},
     ("chrome-release.json", "iPhone, iPad, Mac 13+"): "the sealed sign-in release card is held off (no password goes through the extension), so the phone signs none",
@@ -53,7 +53,7 @@ NOT_FOR: dict[tuple[str, str], str] = {
        for c in ("macOS 12", "Windows", "Linux")},
     ("door-draft-keys.json", "Linux"): "Linux drafts no API door: a door is only turned on or off, and nothing drafted is signed",
     **{(f, "tafs cloud"): "tafs cloud reads no page; the extension and planque's browser do, and tafs cloud only passes on "
-       "planque's answer" for f in ("browser-offer.json", "browser-read.json", "browser-search.json", "url-mask.json")},
+       "planque's answer" for f in ("browser-offer.json", "browser-read.json", "browser-search.json", "consent-wall.json", "url-mask.json")},
     **{(f, "tafs cloud"): "signed and checked between the phone, the extension and planque; tafs cloud neither signs nor "
        "checks these bytes" for f in ("chrome-grant.json", "chrome-pairing.json", "chrome-qr-pairing.json", "chrome-relay.json",
                                       "chrome-release.json")},

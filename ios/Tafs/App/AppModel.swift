@@ -10601,7 +10601,7 @@ final class AppModel: ObservableObject {
         guard clock().timeIntervalSince(shown.firstAt) >= Self.cardNotReadAfter else { return false }
         // Once per card: why it couldn't be drawn, so the next "Reading…" is a read of the diagnostics, not a guess.
         if cardsLogged.insert(c.id).inserted {
-            DriveDiagnostics.shared.error("approval card not drawn: " + c.notDrawnWhy(listed: grants.map(\.id)))
+            DriveDiagnostics.shared.error("approval card not drawn: " + c.notDrawnWhy(listed: grants.map(\.id), draft: c.draft.flatMap { setupDrafts[$0] }))
         }
         return true
     }

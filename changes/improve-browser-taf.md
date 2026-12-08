@@ -1,0 +1,2 @@
+- **Changing a browser taf by asking Coach keeps the rules it was set up with (tafs cloud).** An improvement of a taf that works on websites now brings the browser setup's procedure, so a change to its sites, start pages or fill and click is made as at setup, in one version and one approval.
+- **Coach's box stays open while its tools are still to give, when Coach talks first (tafs cloud, behind `TAFS_COACH_TALKS_FIRST`).** The setup's `tools` says `talks_first: true` then, so the apps keep the box open on that and never on a start they remember.

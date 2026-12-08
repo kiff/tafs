@@ -9,18 +9,32 @@
  *
  * tafs cloud stores nothing: Needs you lists each one under its taf, every word tafs cloud's in the person's language
  * but the taf's own, quoted.
+ *
+ * A send the hosted browser held is listed the same way, with `kind` (design/held-send-handover-mockup, work#573):
+ * `send`, handed to the owner to send exactly as held, or not, in a view of its own; and `send_not_shown`, a send KIFF
+ * couldn't show, so it was failed and is only said once, with OK (the same signed decline). Neither has taf words: what
+ * is shown is tafs cloud's, naming `to`, the host the request goes to. They go in their own list (`heldSendsOf`), never
+ * among the "Your turn" hand-overs, so an app that doesn't know them never draws one as a "Your turn".
  */
 import type { Fetch } from "./kiff.js";
 import { timeIn } from "./work.js";
 import { type Lang, wordsIn } from "./words/index.js";
+
+/** What a hand-over is: a "Your turn" step (no `kind` from planque), a held send, or a held send that couldn't be shown. */
+export type HandKind = "turn" | "send" | "send_not_shown";
 
 /** One hand-over waiting, as planque lists it. */
 export interface Hand {
   grant: string;
   agent: string;
   hand: string;
+  kind: HandKind;
   site: string;
-  words: string;
+  /** The taf's words: a "Your turn" step only. */
+  words?: string;
+  /** A held send's: where the request goes (`https://host[:port]`) and that host. */
+  origin?: string;
+  to?: string;
   since: string;
   expires: string;
 }
@@ -39,11 +53,28 @@ export interface HandView {
   words: { title: string; ask: string; until: string; open: string; not_now: string };
 }
 
+/** A held send, or its notice, as Needs you draws it. */
+export interface HeldSendView {
+  /** What the app signs its view, send and decline (OK) asks with. */
+  grant: string;
+  hand: string;
+  kind: "send" | "send_not_shown";
+  /** Where the request goes, and the page it came from (the view's bar). */
+  to: string;
+  site: string;
+  since: string;
+  expires: string;
+  taf: { id: string; name: string };
+  words: { title: string; line: string; until?: string; open?: string; not_now?: string; ok?: string };
+}
+
 /** At most this many are read: a hand-over lapses in ten minutes, so more is a planque gone wrong. */
 export const MAX_HANDS = 20;
 
 const ID = /^[A-Za-z0-9_.:-]{1,128}$/;
 const SITE = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+/** A held send's origin, as planque gives it: https only, a port only when it isn't 443. */
+const ORIGIN = /^https:\/\/([a-z0-9-]+(?:\.[a-z0-9-]+)+)(?::(\d{1,5}))?$/;
 
 /** One line of planque's words, at most `max` characters. */
 function line(s: unknown, max: number): string {
@@ -68,10 +99,20 @@ export function parseHands(got: unknown): Hand[] {
     const { grant, agent, hand } = h;
     const site = typeof h.site === "string" ? h.site.toLowerCase().replace(/\.$/, "") : "";
     const since = instant(h.since), expires = instant(h.expires);
-    const words = line(h.words, 200);
     if (typeof grant !== "string" || !ID.test(grant) || typeof agent !== "string" || !ID.test(agent) || typeof hand !== "string" || !ID.test(hand)) continue;
-    if (site.length > 253 || !SITE.test(site) || !words || !since || !expires) continue;
-    out.push({ grant, agent, hand, site, words, since, expires });
+    if (site.length > 253 || !SITE.test(site) || !since || !expires) continue;
+    // No kind is a "Your turn" step, as before; a kind this doesn't know is left out, never drawn as one.
+    if (h.kind === undefined) {
+      const words = line(h.words, 200);
+      if (words) out.push({ grant, agent, hand, kind: "turn", site, words, since, expires });
+      continue;
+    }
+    if (h.kind !== "send" && h.kind !== "send_not_shown") continue;
+    // A held send: its origin as planque gives it, and `to` its host exactly, which is what the person is asked about.
+    const origin = typeof h.origin === "string" ? h.origin : "";
+    const m = ORIGIN.exec(origin);
+    if (!m || m[1]!.length > 253 || m[2] === "443" || (m[2] !== undefined && (Number(m[2]) < 1 || Number(m[2]) > 65535)) || h.to !== m[1]) continue;
+    out.push({ grant, agent, hand, kind: h.kind, site, origin, to: m[1]!, since, expires });
   }
   return out;
 }
@@ -93,14 +134,33 @@ export function handsOf(hands: Hand[], tafs: Array<{ id: string; name: string; k
   const w = wordsIn(lang);
   const byAgent = new Map(tafs.filter((t) => t.kiffAgent).map((t) => [t.kiffAgent!, t]));
   return hands
-    .filter((h) => byAgent.has(h.agent) && Date.parse(h.expires) > now.getTime())
+    .filter((h) => h.kind === "turn" && byAgent.has(h.agent) && Date.parse(h.expires) > now.getTime())
     .map((h) => {
       const t = byAgent.get(h.agent)!;
       return {
-        grant: h.grant, hand: h.hand, site: h.site, ask: h.words, since: h.since, expires: h.expires,
+        grant: h.grant, hand: h.hand, site: h.site, ask: h.words!, since: h.since, expires: h.expires,
         taf: { id: t.id, name: t.name },
-        words: { title: w.your_turn_title(h.site), ask: w.your_turn_ask(h.words), until: w.your_turn_until(timeIn(h.expires, zone, now, lang)), open: w.your_turn_open, not_now: w.your_turn_not_now },
+        words: { title: w.your_turn_title(h.site), ask: w.your_turn_ask(h.words!), until: w.your_turn_until(timeIn(h.expires, zone, now, lang)), open: w.your_turn_open, not_now: w.your_turn_not_now },
       };
+    })
+    .sort((a, b) => a.since.localeCompare(b.since));
+}
+
+/**
+ * Needs you's held sends, oldest first, on the same terms as "Your turn": only one of the person's own tafs, and only
+ * one not lapsed. A send has Open and Not now; one that couldn't be shown has OK alone, since nothing can be sent.
+ */
+export function heldSendsOf(hands: Hand[], tafs: Array<{ id: string; name: string; kiffAgent?: string }>, lang: Lang, zone: string, now: Date): HeldSendView[] {
+  const w = wordsIn(lang);
+  const byAgent = new Map(tafs.filter((t) => t.kiffAgent).map((t) => [t.kiffAgent!, t]));
+  return hands
+    .filter((h): h is Hand & { kind: "send" | "send_not_shown"; to: string } => h.kind !== "turn" && byAgent.has(h.agent) && Date.parse(h.expires) > now.getTime())
+    .map((h) => {
+      const t = byAgent.get(h.agent)!;
+      const words = h.kind === "send"
+        ? { title: w.held_send_title(h.to), line: w.held_send_line, until: w.held_send_until(timeIn(h.expires, zone, now, lang)), open: w.your_turn_open, not_now: w.your_turn_not_now }
+        : { title: w.held_send_not_shown_title(h.to), line: w.held_send_not_shown_line, ok: w.held_send_ok };
+      return { grant: h.grant, hand: h.hand, kind: h.kind, to: h.to, site: h.site, since: h.since, expires: h.expires, taf: { id: t.id, name: t.name }, words };
     })
     .sort((a, b) => a.since.localeCompare(b.since));
 }

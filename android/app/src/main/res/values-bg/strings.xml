@@ -736,6 +736,12 @@
     <string name="chrome_pair_type_body">Въведете 25-те знака, които показва страничният панел.</string>
     <string name="chrome_pair_type_instead">Въвеждане на кода</string>
     <string name="chrome_paired">%1$s е сдвоен.</string>
+    <string name="chrome_paired_setup">Вашият Chrome е сдвоен. Вашите tafs могат да работят там в сайтовете, които одобрите. Не е нужно да променяте нищо в Chrome.</string>
+    <string name="chrome_pictures_not_yet">Вашите tafs все още не правят изображения в Chrome.</string>
+    <string name="chrome_pictures_off">Изображения на страници: изключено</string>
+    <string name="chrome_pictures_on">Изображения на страници: включено</string>
+    <string name="chrome_pictures_stop">За да ги спрете, оттеглете съгласието си в %1$s. Това спира и всяко използване на ИИ.</string>
+    <string name="chrome_pictures_turn_on">За да ги включите, отидете в %1$s.</string>
     <string name="chrome_profile_note">tafs работи в собствен профил на Chrome. Влизайте там само в сайтовете, които искате вашите tafs да използват.</string>
     <string name="chrome_refused">Друг Chrome използва този код, така че нищо не беше сдвоено. Започнете отново.</string>
     <string name="chrome_release_allow">Разрешаване на попълването</string>
@@ -1013,6 +1019,7 @@
     <string name="common_show_the_list">Показване на списъка</string>
     <string name="common_starting">Стартиране…</string>
     <string name="common_try_again">Опитайте отново</string>
+    <string name="common_whats_next">Какво следва:</string>
     <string name="common_you">Вие</string>
     <string name="common_you_signed_out">Излязохте.</string>
     <string name="connect_another_approval">Друго одобрение е в процес. Одобрете това, след като приключи.</string>

@@ -1,0 +1,1 @@
+- **Coach talks first only where it can start (tafs cloud, behind `TAFS_COACH_TALKS_FIRST`).** A session that can't approve (a phone with no fingerprint) gets the start as before, never Coach's box whose first message KIFF would refuse.

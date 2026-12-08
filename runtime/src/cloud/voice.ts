@@ -128,6 +128,11 @@ interface OpenCall {
   taf: string;
   /** When the call was started, so one whose ticket ran out unredeemed frees the account at the next start. */
   at?: string;
+  /**
+   * The SHA-256 of the sign-in it was started on (the person's bearer), never the sign-in itself: a later start on the
+   * same sign-in may end it while it's unredeemed, as KIFF replaces a voice session asked on the same parent session.
+   */
+  by?: string;
 }
 
 const keys = {
@@ -320,9 +325,10 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   if (dayLeft < VOICE.minSeconds) throw new VoiceRefusal(429, "voice_day_used", "today's voice minutes are used");
   const call = randomUUID();
   let expires = new Date(now.getTime() + VOICE.recordMs);
-  const slot: OpenCall = { call, subject: me.subject, taf: taf.id, at: now.toISOString() };
+  const by = sha256(input.bearer);
+  const slot: OpenCall = { call, subject: me.subject, taf: taf.id, at: now.toISOString(), by };
   if (!await deps.store.create(keys.open(me.tenantID), slot, expires)
-    && !(await endUnredeemed(deps, me.tenantID, now) && await deps.store.create(keys.open(me.tenantID), slot, expires))) {
+    && !(await endUnredeemed(deps, me.tenantID, now, me.subject, by) && await deps.store.create(keys.open(me.tenantID), slot, expires))) {
     throw new VoiceRefusal(409, "voice_open", "a voice call is already open on this account; end it first");
   }
   let session: KIFFVoiceSession;
@@ -330,7 +336,7 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
     if (!deps.kiff) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on for this account");
     session = await kiffVoiceSession(input, taf.kiffAgent, Math.min(VOICE.callSeconds, dayLeft));
   } catch (err) {
-    await deps.store.remove(keys.open(me.tenantID));
+    await freeOpen(deps, me.tenantID, call);
     throw err;
   }
   const token = typeof session.access_token === "string" ? session.access_token : "";
@@ -341,7 +347,7 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
     unavailable(!token ? "no_token" : Number.isNaN(ends) ? "no_expiry" : "no_hold");
     // No hold, no call: it never runs unmetered. A hold made with a session that can't be used is settled at 0.
     if (hold) await settleHold(deps, hold.id, hold.key, 0);
-    await deps.store.remove(keys.open(me.tenantID));
+    await freeOpen(deps, me.tenantID, call);
     throw new VoiceRefusal(502, "voice_unavailable", "KIFF didn't start the call's session");
   }
   if (ends < expires.getTime()) expires = new Date(ends);
@@ -352,7 +358,7 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   const maxReason: VoiceCall["max_reason"] = hold.max_seconds < others ? "credits" : dayLeft < VOICE.callSeconds && dayLeft <= sessionSeconds ? "day" : "time";
   if (maxSeconds < VOICE.minSeconds) {
     await settleHold(deps, hold.id, hold.key, 0);
-    await deps.store.remove(keys.open(me.tenantID));
+    await freeOpen(deps, me.tenantID, call);
     throw new VoiceRefusal(401, "session_ended", "your session ends too soon for a call: sign in again");
   }
   const ticket = randomBytes(32).toString("base64url");
@@ -373,16 +379,25 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
 /**
  * A started call whose ticket ran out before the relay redeemed it (the app dropped before its hello) can never open,
  * so it doesn't hold the account: its record ends as not redeemed, in one conditional write that a redemption racing
- * it would fail, and the account's open call is freed. False when the open call is any other: one being started, or
- * one the relay has.
+ * it would fail, and the account's open call is freed. A start on the same sign-in ends its unredeemed start at once,
+ * ticket or not: an app that left the chat dropped it and can't end it (the call's credential never reaches the app),
+ * and its newer start is the one meant. Only the same sign-in: KIFF replaces a person's voice session only when it's
+ * asked on the same parent session, so a start on another of their devices would end this one and still be refused
+ * by KIFF, and neither would open. False when the open call is any other: another sign-in's still in its ticket, one
+ * still being made (no record yet), or one the relay has.
  */
-async function endUnredeemed(deps: VoiceDeps, tenant: string, now: Date): Promise<boolean> {
+async function endUnredeemed(deps: VoiceDeps, tenant: string, now: Date, subject: string, by: string): Promise<boolean> {
   const open = (await deps.store.get(keys.open(tenant))) as OpenCall | undefined;
   if (!open) return true;
   const startedAt = Date.parse(open.at ?? "");
-  if (Number.isNaN(startedAt) || now.getTime() - startedAt < VOICE.ticketMs) return false;
+  if (Number.isNaN(startedAt)) return false;
+  const sameSignIn = open.subject === subject && open.by !== undefined && open.by === by;
+  if (!sameSignIn && now.getTime() - startedAt < VOICE.ticketMs) return false;
   const key = keys.call(tenant, open.call);
   const record = (await deps.store.get(key)) as VoiceCall | undefined;
+  // No record yet, inside its ticket's time: that start is still being made (KIFF's session asked, its call not
+  // written), whoever's it is. It isn't unredeemed, so it holds the account: a double tap gets 409, never its slot.
+  if (!record && now.getTime() - startedAt < VOICE.ticketMs) return false;
   if (record) {
     if (record.state !== "minted") return false;
     const ended: VoiceCall = { ...withoutKey(record), state: "ended", ended_at: now.toISOString(), reason: "not_redeemed", seconds: 0 };

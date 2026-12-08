@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { TAF_SKILLS } from "../src/taf-skills.js";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { fcmMessage } from "../src/cloud/fcm.js";
 import { membersOf } from "../src/cloud/kiff.js";
@@ -276,7 +277,7 @@ function world() {
 }
 type World = ReturnType<typeof world>;
 
-async function call(w: World, method: string, path: string, opts: { token?: string; body?: unknown; headers?: Record<string, string>; query?: string } = {}) {
+async function call(w: World, method: string, path: string, opts: { token?: string; body?: unknown; headers?: Record<string, string>; query?: string; deps?: Deps } = {}) {
   const event: HTTPEvent = {
     rawPath: path,
     ...(opts.query ? { rawQueryString: opts.query } : {}),
@@ -284,7 +285,7 @@ async function call(w: World, method: string, path: string, opts: { token?: stri
     headers: { ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}), ...opts.headers },
     body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
   };
-  const r = await handle(event, depsOf(w));
+  const r = await handle(event, opts.deps ?? depsOf(w));
   return { status: r.statusCode, body: JSON.parse(r.body) };
 }
 
@@ -296,7 +297,7 @@ function depsOf(w: World): Deps {
     apns: { send: async (d, n) => { w.pushed.push({ token: d.token, n }); return "sent" as const; } },
     forward: async () => undefined,
     sleep: async () => undefined,
-    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_shown: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal", shown_name: "Ana Lopez" }, ana_co_shown: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company", shown_name: "Kiff Trading" }, ana_bad_shown: { ...ME, account_kind: "personal", shown_name: "Ana\u202ELopez" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
+    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_devkey: { ...ME, device_session: true, approval_mode: "device_key" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_shown: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal", shown_name: "Ana Lopez" }, ana_co_shown: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company", shown_name: "Kiff Trading" }, ana_bad_shown: { ...ME, account_kind: "personal", shown_name: "Ana\u202ELopez" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
       () => [...[...w.tafs.held.values()].map((t) => t.kiffAgent), ...w.account.mandates.map((m) => m.subject), ...w.account.held.map((h) => h.subject)]),
     newID: () => w.newIDs.shift() ?? "taf-ffffffffffffffffffff",
     events: {
@@ -2281,6 +2282,22 @@ describe("the home list", () => {
     expect(Date.parse(home.last_change)).not.toBeNaN();
   });
 
+  // A taf that never had a Card (a taf with no app) and one whose Cards were all revoked both list no live Card and read
+  // `active: false`; only `issued` tells them apart, so no app draws the first as revoked and the second keeps "Revoked".
+  it("says whether a taf ever had a Card, so one that never did isn't drawn as revoked", async () => {
+    const w = world();
+    const card = async () => (await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0].card;
+    // Never issued: KIFF lists no Card for it at all.
+    w.account.mandates = [];
+    expect(await card()).toMatchObject({ ids: [], active: false, issued: false });
+    // Its only Card revoked: still listed by KIFF, none in force.
+    w.account.mandates = [{ id: "card_gone", subject: "rae", active: false, revoked_at: "2026-10-19T10:00:00Z", grants: [{ action: "list_invoices" }] } as never];
+    expect(await card()).toMatchObject({ ids: [], active: false, issued: true });
+    // A Card in force.
+    w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices" }] } as never];
+    expect(await card()).toMatchObject({ ids: ["card_live"], active: true, issued: true });
+  });
+
   // A taf's kept tools (Taf.tools) are read with its view, by name, by those who manage the account's Cards alone: the
   // check that a connection approved for the taf added its tools (kiff/agents' weekly proof) reads them here.
   it("shows a taf's kept tools to those who manage Cards, by name, and to no one else", async () => {
@@ -2340,6 +2357,8 @@ describe("the home list", () => {
           // KIFF sent no use for the count, so it's unknown, never zero.
           calls: { limit: 20, used: null, window: "calendar_day", window_words: { each: "a day", now: "today" } },
         }],
+        // KIFF lists a Card for it, so it was issued (a taf that never had one says false).
+        issued: true,
       },
     }]);
     expect(r.body.others).toEqual([]);
@@ -3451,6 +3470,48 @@ describe("Setup (kiff/agents#91)", () => {
     }
   });
 
+  // Coach talks before its own Cards (design/coach-talks-first-mockup, 8 Dec): the first start is Coach's agent alone,
+  // with no Cards and no tools batch, so no fingerprint; its tools and Cards come later, as the first card, and are
+  // never claimed, so Coach keeps one key.
+  it("starts Coach with its agent alone when it talks first, and gives its tools and Cards later as one card, never a second key", async () => {
+    const w = world();
+    const read = async (token = "ana") => (await call(w, "GET", "/v1/setup", { token, headers: { host: "tafs.test" } })).body;
+    process.env.TAFS_COACH_TALKS_FIRST = "on";
+    // Over the one-fingerprint pair, too: talking first wins.
+    process.env.TAFS_COACH_START_ONE = "on";
+    try {
+      const { start } = await read();
+      expect(start).toEqual({
+        state: "to_give", scheme: "kiff.request.v1", agent_id: "setup", talks_first: true,
+        requests: [{ id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: "setup", label: "Coach", no_tools: true } }],
+      });
+      // Nothing for the tools before Coach exists: no batch, no Cards, no fingerprint words.
+      expect(JSON.stringify(start)).not.toMatch(/connections|cards|fingerprint/);
+      expect((await read("viewer")).start).toBeUndefined();
+      // Only where KIFF takes the draft: a view-only session (a phone with no fingerprint) and one with no approval mode get
+      // the start as before, never talks-first's, whose first Send KIFF would refuse (view_only).
+      for (const token of ["ana_view", "ana_nomode"]) expect((await read(token)).start?.talks_first, token).toBeUndefined();
+      expect((await read("ana_passkey")).start?.talks_first).toBe(true);
+      // A session from before approval modes (device_key), which KIFF doesn't hold view-only, gets it too.
+      expect((await read("ana_devkey")).start?.talks_first).toBe(true);
+      // Coach claimed from that draft, as ever: then its tools and Cards are the one card to give, worded by KIFF.
+      expect((await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP })).status).toBe(200);
+      const after = await read();
+      expect(after.start).toBeUndefined();
+      expect(after.tools.state).toBe("to_give");
+      // Coach's box stays open while its tools are to give: the apps read that here, never from a start they remember.
+      expect(after.tools.talks_first).toBe(true);
+      // One key: a second claim, whoever sends a secret, is refused.
+      expect((await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP })).status).toBe(409);
+      // With the switch off, the box locks on tools to give, as before.
+      delete process.env.TAFS_COACH_TALKS_FIRST;
+      expect((await read()).tools).not.toHaveProperty("talks_first");
+    } finally {
+      delete process.env.TAFS_COACH_TALKS_FIRST;
+      delete process.env.TAFS_COACH_START_ONE;
+    }
+  });
+
   // Android 76 check, finding 1: an account that has Coach and misses its tools gave them in two fingerprints, the batch
   // then the Cards. With TAFS_COACH_START_ONE, the pair comes together, as a first start's; and a row that asks again
   // only for new tools' Cards says why.
@@ -4282,6 +4343,164 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     expect(rec).toMatchObject({ budgetCents: 150, ownerNotes: "Only EU customers.", definition: expect.any(String) });
     const out = await upgradeDefinitions(depsOf(w), { dryRun: false });
     expect(out.find((o) => o.taf === rec.id)?.outcome).toBe("current");
+  });
+
+  // The purchase companion (skills/taf): a taf whose tools include a checkout carries it, named by tafs cloud from the
+  // taf's record, and kiff/agents holds the skill before the definition that names it is written. Any other taf names none.
+  it("names the purchase companion in a taf's definition only when its approved tools include a checkout, the skill stored first", async () => {
+    const w = world();
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, approvedTools: ["browse_open_4vxj", "browse_read_4vxj", "browse_checkout_4vxj"] });
+    await w.agents.api.putAgent("t_acme", RAE, definition(RAE, jobById("refunds")));
+    await w.agents.api.putAgent("t_other", MAX, definition(MAX, jobById("refunds")));
+    w.agents.calls.length = 0;
+    await upgradeDefinitions(depsOf(w), { dryRun: false });
+    const stored = w.agents.calls.filter((c) => c.startsWith("putSkill") || c === `putAgent ${RAE}` || c.startsWith(`putAgent ${RAE} `));
+    expect(stored[0]).toBe(`putSkill purchase-companion@${TAF_SKILLS[0]!.version}`);
+    expect((await w.agents.api.getAgent("t_acme", RAE))?.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
+    // Coach's result naming a checkout the owner didn't approve: no skill (the tools Coach named aren't what's approved).
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, tools: ["browse_open_4vxj", "browse_checkout_4vxj"], approvedTools: ["browse_open_4vxj", "browse_read_4vxj"] });
+    await upgradeDefinitions(depsOf(w), { dryRun: false });
+    expect((await w.agents.api.getAgent("t_acme", RAE))?.skills).toBeUndefined();
+    expect(definition(RAE, jobById("refunds"))).not.toHaveProperty("skills");
+  });
+
+  it("tools approved while a taf is being made join it without overwriting a grant that landed meanwhile", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
+    const own = { name: "Buyer", draft_id: "drf_s1", from_setup: true, summary: "Finds and buys what the owner asks for.",
+      kickoff: "Find what the owner asks for.", instructions: "Ask before buying.", unscheduled: true };
+    const coach = memoryCoach(() => w.now);
+    const KEY = "t_acme#approved-tools#buyer-x";
+    await coach.put(KEY, { tools: ["browse_open_4vxj"] }, new Date(w.now.getTime() + 3600_000));
+    let reads = 0;
+    const get = coach.get.bind(coach), put = coach.put.bind(coach);
+    // The first read (while making) sees one tool; by the read after the store, an approval reported meanwhile added one.
+    coach.get = async (k: string) => (k === KEY && reads++ === 1 ? { tools: ["browse_open_4vxj", "browse_read_late"] } : get(k));
+    // Once the kept list is cleared, another approval's grant lands on the stored taf just after the join reads it.
+    let cleared = false, landed = false;
+    coach.put = async (k: string, v: unknown, until: Date) => {
+      if (k === KEY && (v as { tools?: unknown[] }).tools?.length === 0) cleared = true;
+      return put(k, v as never, until);
+    };
+    const getTaf = w.tafs.get.bind(w.tafs);
+    w.tafs.get = async (t: string, id: string) => {
+      const read = await getTaf(t, id);
+      if (cleared && !landed && read) {
+        landed = true;
+        await w.tafs.put(t, { ...read, approvedTools: [...(read.approvedTools ?? []), "browse_checkout_grant"] });
+      }
+      return read;
+    };
+    const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj"] }, deps: { ...depsOf(w), coach } });
+    expect(made.status).toBe(200);
+    expect((await w.tafs.get("t_acme", made.body.taf.id as string))?.approvedTools).toEqual(["browse_open_4vxj", "browse_checkout_grant", "browse_read_late"]);
+    // Made with no checkout tool, it names the purchase companion once a checkout tool joins it.
+    expect((await w.agents.api.getAgent("t_acme", made.body.taf.id as string))?.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
+  });
+
+  it("tools approved while a taf is being made go back to the kept list when every join write loses", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
+    const own = { name: "Buyer", draft_id: "drf_s1", from_setup: true, summary: "Finds and buys what the owner asks for.",
+      kickoff: "Find what the owner asks for.", instructions: "Ask before buying.", unscheduled: true };
+    const coach = memoryCoach(() => w.now);
+    const KEY = "t_acme#approved-tools#buyer-x";
+    await coach.put(KEY, { tools: ["browse_open_4vxj"] }, new Date(w.now.getTime() + 3600_000));
+    let reads = 0;
+    const get = coach.get.bind(coach);
+    coach.get = async (k: string) => (k === KEY && reads++ === 1 ? { tools: ["browse_open_4vxj", "browse_read_late"] } : get(k));
+    w.tafs.putIf = async () => false;
+    const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj"] }, deps: { ...depsOf(w), coach } });
+    expect(made.status).toBe(200);
+    expect(await get(KEY)).toEqual({ tools: ["browse_open_4vxj", "browse_read_late"] });
+  });
+
+  it("a taf is made even when naming a late-approved skill on its definition fails", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
+    const own = { name: "Buyer", draft_id: "drf_s1", from_setup: true, summary: "Finds and buys what the owner asks for.",
+      kickoff: "Find what the owner asks for.", instructions: "Ask before buying.", unscheduled: true };
+    const coach = memoryCoach(() => w.now);
+    const KEY = "t_acme#approved-tools#buyer-x";
+    await coach.put(KEY, { tools: ["browse_open_4vxj"] }, new Date(w.now.getTime() + 3600_000));
+    let reads = 0;
+    const get = coach.get.bind(coach);
+    coach.get = async (k: string) => (k === KEY && reads++ === 1 ? { tools: ["browse_open_4vxj", "browse_checkout_late"] } : get(k));
+    // The first write makes the taf; the second, naming the skill, fails.
+    let puts = 0;
+    const putAgent = w.agents.api.putAgent.bind(w.agents.api);
+    w.agents.api.putAgent = async (t, id, d) => (puts++ >= 1 ? Promise.reject(new Error("agents down")) : putAgent(t, id, d));
+    const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj"] }, deps: { ...depsOf(w), coach } });
+    expect(made.status).toBe(200);
+    expect(puts).toBe(2);
+    expect((await w.tafs.get("t_acme", made.body.taf.id as string))?.approvedTools).toEqual(["browse_open_4vxj", "browse_checkout_late"]);
+  });
+
+  it("a taf being removed takes no tools approved while it was made", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
+    const own = { name: "Buyer", draft_id: "drf_s1", from_setup: true, summary: "Finds and buys what the owner asks for.",
+      kickoff: "Find what the owner asks for.", instructions: "Ask before buying.", unscheduled: true };
+    const coach = memoryCoach(() => w.now);
+    const KEY = "t_acme#approved-tools#buyer-x";
+    await coach.put(KEY, { tools: ["browse_open_4vxj"] }, new Date(w.now.getTime() + 3600_000));
+    let reads = 0;
+    const get = coach.get.bind(coach);
+    coach.get = async (k: string) => (k === KEY && reads++ === 1 ? { tools: ["browse_open_4vxj", "browse_checkout_late"] } : get(k));
+    // Its removal starts as the join reads it.
+    const getTaf = w.tafs.get.bind(w.tafs);
+    w.tafs.get = async (t: string, id: string) => {
+      const read = await getTaf(t, id);
+      return read && reads >= 2 ? { ...read, removing: true } as typeof read : read;
+    };
+    const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj"] }, deps: { ...depsOf(w), coach } });
+    expect(made.status).toBe(200);
+    expect((await getTaf("t_acme", made.body.taf.id as string))?.approvedTools).toEqual(["browse_open_4vxj"]);
+    expect((await w.agents.api.getAgent("t_acme", made.body.taf.id as string))?.skills).toBeUndefined();
+    // Nothing is kept for its agent either: the taf is going, and a new one on the agent asks again.
+    expect(await get(KEY)).toMatchObject({ tools: [] });
+  });
+
+  it("names the purchase companion when a taf is made with an approved checkout tool, and in each new version of it, the skill stored first", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
+    w.agents.setupDrafts.set("drf_s2", { tenant: "t_acme", agent: "reader-x" });
+    const own = { name: "Buyer", draft_id: "drf_s1", from_setup: true, summary: "Finds and buys what the owner asks for.",
+      kickoff: "Find what the owner asks for.", instructions: "Ask before buying.", unscheduled: true };
+    // The setup's connection was approved before the taf was made: its tools wait for it by its agent.
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    await deps.coach.put("t_acme#approved-tools#buyer-x", { tools: ["browse_open_4vxj", "browse_checkout_4vxj"] }, new Date(w.now.getTime() + 3600_000));
+    w.agents.calls.length = 0;
+    const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj", "browse_checkout_4vxj"] }, deps });
+    expect(made.status).toBe(200);
+    const id = made.body.taf.id as string;
+    const putSkill = w.agents.calls.indexOf(`putSkill purchase-companion@${TAF_SKILLS[0]!.version}`);
+    expect(putSkill).toBeGreaterThanOrEqual(0);
+    expect(putSkill).toBeLessThan(w.agents.calls.findIndex((c) => c.startsWith(`putAgent ${id}`)));
+    expect((await w.agents.api.getAgent("t_acme", id))?.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
+    // A new version of it names the skill too, stored before the version is made.
+    w.agents.calls.length = 0;
+    expect((await w.tafs.get("t_acme", id))?.approvedTools).toEqual(["browse_open_4vxj", "browse_checkout_4vxj"]);
+    // Taken once the taf is stored: the kept list is cleared, so a later taf on the same agent inherits nothing.
+    expect(await deps.coach.get("t_acme#approved-tools#buyer-x")).toMatchObject({ tools: [] });
+    const v = await call(w, "POST", `/v1/tafs/${id}/versions`, { token: "ana", body: { note: "Also compares delivery" } });
+    expect(v.status).toBe(200);
+    const storedForVersion = w.agents.calls.indexOf(`putSkill purchase-companion@${TAF_SKILLS[0]!.version}`);
+    expect(storedForVersion).toBeGreaterThanOrEqual(0);
+    expect(storedForVersion).toBeLessThan(w.agents.calls.indexOf(`createVersion ${id}`));
+    expect((await w.agents.api.getVersion("t_acme", id, v.body.version)).definition.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
+    // A version of a taf whose Coach-named tools hold a checkout but whose approved tools don't: no skill.
+    const held = (await w.tafs.get("t_acme", id))!;
+    await w.tafs.put("t_acme", { ...held, approvedTools: ["browse_open_4vxj"], tools: ["browse_open_4vxj", "browse_checkout_4vxj"] });
+    const v2 = await call(w, "POST", `/v1/tafs/${id}/versions`, { token: "ana", body: { note: "Coach's words only" } });
+    expect(v2.status).toBe(200);
+    expect((await w.agents.api.getVersion("t_acme", id, v2.body.version)).definition).not.toHaveProperty("skills");
+    // A taf made without one names none.
+    // Coach's result naming a checkout with no approved one for the agent: no skill.
+    const plain = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, name: "Reader", draft_id: "drf_s2", tools: ["browse_open_4vxj", "browse_checkout_4vxj"] }, deps });
+    expect(plain.status).toBe(200);
+    expect((await w.agents.api.getAgent("t_acme", plain.body.taf.id))?.skills).toBeUndefined();
   });
 
   it("rewrites an older taf whose definition is out of date, once, its budget and notes kept; a dry run writes nothing", async () => {
@@ -8948,6 +9167,16 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(before.others).toHaveLength(1);
     expect(before.others[0]).toMatchObject({ name: "Refunds", kiff_agent: "refunds-x", finish: { taf: COACH, session: stored.session, words: "Finish setting up" } });
     expect((await home("fr")).others[0]!.finish).toMatchObject({ words: "Terminer la configuration" });
+    // Its Card says whether KIFF ever issued one: here a Card in force, so issued.
+    expect(before.others[0]!.card).toMatchObject({ ids: ["card_refunds"], active: true, issued: true });
+    // Only a held call, no Card KIFF lists at all: never issued, so the apps draw no Card and never "Revoked".
+    w.account.mandates = [];
+    w.account.held = [{ subject: "refunds-x", kind: "hold" } as never];
+    const none = await home();
+    expect(none.others.map((o) => o.kiff_agent)).toEqual(["refunds-x"]);
+    expect(none.others[0]!.card).toMatchObject({ ids: [], active: false, issued: false });
+    w.account.held = [];
+    w.account.mandates = [{ id: "card_refunds", subject: "refunds-x", active: true, grants: [{ action: "lookup" }], aggregates: [] }];
     // Another manager sees it by its name too, but Ana's chat isn't theirs to open (#873): no finish.
     const other = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
       headers: { Authorization: "Bearer owner" } }, deps)).body) as { others: Array<Record<string, unknown>> };
@@ -9450,7 +9679,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@80,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@81,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -9458,23 +9687,37 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@80,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@81,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@80,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@81,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@80,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@80,halting@1,improve-a-taf@11,name-the-tools@24`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,improve-a-taf@11,name-the-tools@24`);
+    // An improvement of a taf that works on websites brings the browser setup's rules, read from tafs cloud's record.
+    const raeHeld = w.tafs.held.get(`t_acme#${RAE}`)!;
+    // Only the taf it opens on counts: another taf of the account on websites brings nothing to Rae's improvement.
+    w.tafs.held.set("t_acme#taf-shop", { ...raeHeld, id: "taf-shop", name: "Shop", browse: { way: "chrome", reason: "occasional" } });
+    await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add refunds" } });
+    expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
+    w.tafs.held.delete("t_acme#taf-shop");
+    w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
+    await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@27,cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,improve-a-taf@11,name-the-tools@24`);
+    // A message that only names the taf in its words isn't an improvement of it: no browser skill.
+    await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
+    expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
+    w.tafs.held.set(`t_acme#${RAE}`, raeHeld);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
@@ -9492,7 +9735,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@80,halting@1,name-the-tools@24,set-up-a-taf@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,name-the-tools@24,set-up-a-taf@2,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
@@ -9776,6 +10019,51 @@ describe("Coach's result, handed over by tafs cloud", () => {
     listOf.push({ session: theirs.session, run: theirs.id, seq: listOf.length + 1, time: "2026-11-06T10:29:00.000Z", kind: "called", body: { tool: "secret_tool_k3f9", outcome: "failed", reason: "Bob's customer said no" } });
     const again = await coachTool("taf_check", { taf: RAE }, callOf, deps) as { not_done: Array<{ tool: string }> };
     expect(again.not_done.map((x) => x.tool)).not.toContain("secret_tool_k3f9");
+  });
+
+  // A browser taf's fill went on being refused because fill and click was closed on its Card, while Coach, reading the
+  // Card's lines, said the taf already had it. KIFF's refusal names the class closed: taf_check marks that tool, so Coach
+  // drafts the opening instead.
+  it("taf_check marks a call KIFF refused as closed on the Card, from the kept refusal, and only that one", async () => {
+    const w = world();
+    const run = await w.agents.api.startRun("t_acme", RAE, "Find the tent", {});
+    w.agents.runs.find((r) => r.id === run.id)!.status = "COMPLETED";
+    const list = w.agents.events.get(run.session)!;
+    const line = (n: number, body: unknown) => list.push({ session: run.session, run: run.id, seq: list.length + 1, time: `2026-11-06T10:2${n}:00.000Z`, kind: "called", body });
+    const fixture = JSON.parse(readFileSync(new URL("./fixtures/agents-called-category-closed.json", import.meta.url), "utf8")) as { body: { tool: string; outcome: string; reason: string } };
+    line(1, fixture.body);
+    line(2, { tool: "send_reminder_k3f9", outcome: "refused by KIFF, not sent", reason: "Refused by KIFF (blocked: mandate_limit_reached). Nothing was sent to the tool." });
+    // KIFF's code in a tool's own failure isn't KIFF's refusal: only a refused line counts.
+    line(3, { tool: "list_inboxes_k3f9", outcome: "failed", reason: "The app said: mandate_category_closed" });
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    const callOf = { tenant: "t_acme", coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
+    const c = await coachTool("taf_check", { taf: RAE }, callOf, deps) as { not_done: Array<{ tool: string; closed_on_card?: true }>; reading: string };
+    expect(c.not_done.filter((x) => x.closed_on_card).map((x) => x.tool)).toEqual(["browse_act"]);
+    expect(c.reading).toContain("closed_on_card is closed on the taf's Card");
+    expect(c.reading).toContain("draft-the-card");
+    // The owner opened it since: a later run's call of the tool that KIFF let past the Card (done, or held for the owner)
+    // clears the mark, and the refusal stays listed; one before the refusal clears nothing.
+    const later = async (time: string, outcome: string) => {
+      const r2 = await w.agents.api.startRun("t_acme", RAE, "Find the tent again", {});
+      w.agents.runs.find((r) => r.id === r2.id)!.status = "COMPLETED";
+      const l2 = w.agents.events.get(r2.session)!;
+      l2.push({ session: r2.session, run: r2.id, seq: l2.length + 1, time, kind: "called", body: { tool: "browse_act", outcome } });
+    };
+    await later("2026-11-06T09:00:00.000Z", "done");
+    const before = await coachTool("taf_check", { taf: RAE }, callOf, deps) as { not_done: Array<{ tool: string; closed_on_card?: true }> };
+    expect(before.not_done.find((x) => x.tool === "browse_act")?.closed_on_card).toBe(true);
+    await later("2026-11-06T11:00:00.000Z", "held by KIFF for the owner");
+    const opened = await coachTool("taf_check", { taf: RAE }, callOf, deps) as { not_done: Array<{ tool: string; closed_on_card?: true }>; reading: string };
+    const act = opened.not_done.find((x) => x.tool === "browse_act")!;
+    expect(act).toBeDefined();
+    expect(act).not.toHaveProperty("closed_on_card");
+    expect(opened.reading).not.toContain("closed_on_card");
+    // A run with nothing closed reads as before.
+    list.splice(0, list.length);
+    line(1, { tool: "send_reminder_k3f9", outcome: "refused by KIFF, not sent", reason: "Refused by KIFF (blocked: mandate_limit_reached). Nothing was sent to the tool." });
+    const plain = await coachTool("taf_check", { taf: RAE }, callOf, deps) as { not_done: Array<Record<string, unknown>>; reading: string };
+    expect(plain.not_done[0]).not.toHaveProperty("closed_on_card");
+    expect(plain.reading).not.toContain("closed_on_card");
   });
 
   it("a tool whose procedure is a skill adds it to Coach's session once, read at the next turn, never in the tool's answer", async () => {
@@ -11338,6 +11626,25 @@ describe("Your turn in the hosted browser", () => {
     expect(body.your_turns).toEqual([expect.objectContaining({
       grant: "g_web", hand: "hd_1", site: "shop.example.com", ask: "Accept the cookie wall", taf: { id: RAE, name: "Rae" },
       words: { title: "Your turn on shop.example.com", ask: "“Accept the cookie wall”", until: expect.stringMatching(/^Open until \d\d:\d\d$/), open: "Open", not_now: "Not now" } })]);
+    expect(body.needs_you.count).toBeGreaterThanOrEqual(1);
+    expect(body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ relevant_now: true });
+  });
+
+  it("lists a held send apart from the Your turn hand-overs, counted in Needs you", async () => {
+    process.env.TAFS_HOSTED_HANDS = "on";
+    const w = world();
+    w.now = AT;
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      if (!url.endsWith("/hands")) return new Response(JSON.stringify({ connections: [] }), { status: 200 });
+      return new Response(JSON.stringify({ hands: [{ grant: "g_web", agent: rae.kiffAgent, hand: "hd_send", kind: "send", site: "shop.example.com",
+        origin: "https://api.shop.example.com", to: "api.shop.example.com", since: "2026-11-28T05:28:00Z", expires: "2026-11-28T05:38:00Z" }] }), { status: 200 });
+    }) as Deps["fetch"] };
+    const body = await home(deps);
+    expect(body.your_turns).toBeUndefined();
+    expect(body.held_sends).toEqual([expect.objectContaining({ hand: "hd_send", kind: "send", to: "api.shop.example.com", taf: { id: RAE, name: "Rae" },
+      words: expect.objectContaining({ title: "Send this to api.shop.example.com?", open: "Open", not_now: "Not now" }) })]);
     expect(body.needs_you.count).toBeGreaterThanOrEqual(1);
     expect(body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ relevant_now: true });
   });

@@ -22,6 +22,7 @@ const KEPT: Record<string, { why: string; langs: string[] }> = {
   "dial_app": { why: "App is this language's word too", langs: ["de", "fr", "es", "it", "pt", "nl", "pt-BR"] },
   "dial_open": { why: "Open is the Dutch word too", langs: ["nl"] },
   "dial_place_email": { why: "Email is this language's word too", langs: ["it", "pt", "pt-BR"] },
+  "held_send_ok": { why: "OK is this language's word too", langs: ["de", "fr", "it", "pt", "nl", "pl", "pt-BR", "ja", "et", "cs", "sk", "hu", "ro", "id", "vi"] },
   "push_credits_title": { why: "Credits is this language's word too", langs: ["de", "nl"] },
   "setup_actions": { why: "actions is the French word too", langs: ["fr"] },
   "setup_notes": { why: "notes is the French word too", langs: ["fr"] },

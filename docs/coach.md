@@ -1213,7 +1213,8 @@ about 2,000 tokens) carry who it is, how it talks, how a conversation works with
 map of its skills, and the rules that hold whatever is loaded, each pinned by a test. The skills
 are stored in kiff/agents with Setup's definition, each at its version, which never changes: a
 change moves the text to a new version directory (`runtime/scripts/coach-skills.mjs`, with
-`lock.json`).
+`lock.json`). The same script packs `runtime/skills/taf`, the skills a taf carries, into `src/taf-skills.ts`: today the
+purchase companion, named from a taf's approved tools (docs/buying.md, "The purchase companion").
 
 Which skills a conversation loads is tafs cloud's decision, never the model's
 (`runtime/src/cloud/coach-skills.ts`): by the entry point and the account's state before the

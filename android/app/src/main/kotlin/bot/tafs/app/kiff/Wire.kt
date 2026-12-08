@@ -135,6 +135,11 @@ data class HomeCardSummary(
   @SerialName("usage_unknown") val usageUnknown: List<String> = emptyList(),
   /** Each Card on its own, the live ones first; null from an older tafs cloud. */
   val cards: List<HomeCardView>? = null,
+  /**
+   * Whether KIFF lists any Card for it at all, revoked or ended included, as tafs cloud says: false for a taf that never had
+   * one, which is no revoked Card. An older tafs cloud sends none, and the app reads it as before.
+   */
+  val issued: Boolean = true,
 )
 
 /**
