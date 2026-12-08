@@ -1,3 +1,4 @@
+import { dataExportStatus, type DataExportDeps, type DataExportPayload, startDataExport } from "./data-export-job.js";
 import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js";
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
@@ -186,6 +187,8 @@ import { errorKind } from "./logsafe.js";
  *   GET  /v1/me/page-consent            whether this person lets Coach read the page in front with a message (docs/chrome.md)
  *   POST /v1/me/page-consent            {version}: they allow it, from the extension's own screen
  *   DELETE /v1/me/page-consent          they withdraw it
+ *   POST /v1/me/data-export             "Download my data": starts the person's zip, built after the answer (data-export-job.ts)
+ *   GET  /v1/me/data-export             its status, and when ready a minute's link that only the person's session gets
  *   GET  /v1/me/welcome                 whether this person has seen the first-run welcome; POST records that they have (welcome.ts)
  *   PUT  /v1/me/suggestions             {show}: a manager turns suggestions off for good, or on again
  *   GET  /v1/me/business                what tafs know about the business, read-only: Coach changes it on the person's confirmed draft (docs/labels.md)
@@ -290,7 +293,7 @@ export type AgentsAPI = Pick<Agents,
   "versions" | "switchVersion" | "cardsInForce" | "checkTool" | "startTrial" | "trial" | "beginSwitch" | "replaceSwitchDraft" | "cancelSwitch" | "createVersion" | "getVersion" |
   "createAttachment" | "readAttachment" | "listFiles" | "readDeliveredFile" | "downloadDeliveredFile" | "deleteDeliveredFile" |
   "halt" | "resume" | "halted" | "eraseTenant" | "aiSpent" | "runs" | "pausedRuns" |
-  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource" | "payOf">>;
+  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource" | "payOf" | "createExport" | "exportDownload">>;
 
 export interface Deps {
   agents: AgentsAPI;
@@ -358,6 +361,11 @@ export interface Deps {
    * Missing: the tools aren't served here.
    */
   coach?: CoachStore;
+  /**
+   * "Download my data" (TAFS_DATA_EXPORT, data-export-job.ts): how the job starts, Lambda's invoke of this same function.
+   * Missing, or without Coach's store or kiff/agents' exports: /v1/me/data-export is 404 `data_export_off`.
+   */
+  dataExport?: { invoke: (payload: DataExportPayload) => Promise<void> };
   /**
    * Requests from the watch (docs/watch-ask.md): on only once kiff/agents holds a session to its `only` and
    * keeps named-only skills out of read_skill. Off or missing: every /v1/watch route is 404 `watch_off`.
@@ -1059,6 +1067,15 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (parts[1] === "me" && parts.length === 4 && parts[2] === "chats" && parts[3] === "export" && method === "GET") {
     return exportChats(event, await person(event, deps), deps);
+  }
+  if (parts[1] === "me" && parts.length === 3 && parts[2] === "data-export" && (method === "POST" || method === "GET")) {
+    const job = dataExportDeps(deps);
+    if (!job) throw new HTTPError(404, "data_export_off");
+    const me = await person(event, deps);
+    // Only a person's own session: an agent key never exports anyone's data.
+    if (me.apiKey) throw new HTTPError(403, "a person's own session only");
+    return method === "GET" ? dataExportStatus(me, job)
+      : startDataExport(me, await readAccess(bearer(event), deps.fetch, deps.kiffBase), job);
   }
   if (parts[1] !== "tafs" && parts[1] !== "setup") throw new HTTPError(404, "not found");
 
@@ -5220,7 +5237,7 @@ async function reportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, message
 /** What a person's export holds: as many of their chats per taf as kiff/agents lists at once. */
 export const EXPORT = { sessionsPerTaf: 1000 } as const;
 
-interface ExportedChat {
+export interface ExportedChat {
   session: string;
   kind: "chat" | "trial";
   started: string;
@@ -5241,11 +5258,20 @@ interface ExportedChat {
  * data as JSON, and `readable`, the same as text.
  */
 async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<unknown> {
-  const mine = ownerKey(me);
   // Who manages which taf (as managesTaf reads it), from KIFF once and only if a taf has cases. A read that fails fails
   // the export, as a chat that can't be read does: an export is complete or it isn't given, never short of a taf's cases.
   let access: ReturnType<typeof readAccess> | undefined;
-  const accessOf = () => (access ??= readAccess(bearer(event), deps.fetch, deps.kiffBase));
+  const data = await exportData(me, () => (access ??= readAccess(bearer(event), deps.fetch, deps.kiffBase)), deps);
+  return { ...data, readable: readableExport(data) };
+}
+
+/**
+ * A person's own data in tafs cloud (exportChats' and the data download's), read with tafs cloud's own access to kiff/agents
+ * and its rows, gated by `accessOf`: what KIFF says this person may use and manage. The route reads it with their session;
+ * the data download, which runs after its request, with the answer read at the person's tap (data-export.ts).
+ */
+export async function exportData(me: KIFFIdentity, accessOf: () => Promise<Map<string, import("./home.js").Access>>, deps: Deps): Promise<ExportData> {
+  const mine = ownerKey(me);
   const manages = async (taf: Taf) => !taf.kiffAgent ? me.capabilities.includes("cards.manage")
     : (await accessOf()).get(taf.kiffAgent)?.manage === true;
   const tafs = (await deps.tafs.list(me.tenantID)).filter((t) => !t.removing);
@@ -5287,11 +5313,30 @@ async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Prom
       ...(items.length ? { items } : {}),
     };
   }));
-  const data = {
+  return {
     exported_at: (deps.now?.() ?? new Date()).toISOString(), account: me.tenantID, person: me.subject,
     tafs: out.filter((t) => t.chats.length || t.notes.length || t.door_cases?.length || t.items?.length),
   };
-  return { ...data, readable: readableExport(data) };
+}
+
+/** The data download's job, from Deps, or nothing when it's off. */
+export function dataExportDeps(deps: Deps): DataExportDeps | undefined {
+  const { createExport, exportDownload } = deps.agents;
+  if (!deps.dataExport || !deps.coach || !createExport || !exportDownload) return undefined;
+  return {
+    store: deps.coach, invoke: deps.dataExport.invoke,
+    agents: { createExport: createExport.bind(deps.agents), exportDownload: exportDownload.bind(deps.agents) },
+    exportData: (me, accessOf) => exportData(me, accessOf, deps), readable: readableExport,
+    ...(deps.fetch ? { fetch: deps.fetch } : {}), ...(deps.now ? { now: deps.now } : {}),
+  };
+}
+
+/** What exportData gives: each taf the person has anything with, by its id and name. */
+export interface ExportData {
+  exported_at: string;
+  account: string;
+  person: string;
+  tafs: Array<{ id: string; name: string; chats: ExportedChat[]; notes: Array<{ name: string; text: string; updated: string }>; door_cases?: ExportedCase[]; items?: Array<StoredItem & { earlier: StoredItem[] }> }>;
 }
 
 /** The export as text a person reads: each taf, its chats in order, then their notes. */
