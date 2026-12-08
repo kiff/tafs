@@ -6,6 +6,7 @@ import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.PlanqueClient
 import bot.tafs.app.kiff.TafsCloud
 import java.time.Instant
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -27,13 +28,13 @@ class DataExportTapTest {
   private val signer = softwareSigner(auth)
   private val route = "/v1/me/data-export"
 
-  private suspend fun model(capabilities: String): AppModel {
+  private suspend fun model(capabilities: String, keyed: Boolean = true): AppModel {
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":[$capabilities]}""")
     transport.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[]}""")
     transport.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
     secrets.save("at_1", AppModel.TOKEN)
     secrets.save("t_01", AppModel.TENANT)
-    secrets.save("1", AppModel.KEYED)
+    if (keyed) secrets.save("1", AppModel.KEYED)
     return AppModel(
       null, signer, KiffClient(transport), TafsCloud(transport), secrets, clock = { t0 }, sampleReplyDelayMs = 0,
       planque = PlanqueClient(transport), openedFiles = java.nio.file.Files.createTempDirectory("opened").toFile(),
@@ -73,6 +74,41 @@ class DataExportTapTest {
     assertNull(m.dataExport.value)
     transport.answer("POST $route", 500, """{"error":"boom"}""")
     assertTrue("a refusal is said, never silent", m.startDataExport() != null)
+  }
+
+  /** A session that holds no device key signs nothing: the tap goes with no proof, and README.txt says planque's part wasn't read. */
+  @Test fun aSessionWithNoDeviceKeySendsNoProof() = runTest {
+    val m = model(""""account.export"""", keyed = false)
+    assertEquals(false, m.state.value.sessionHasKey)
+    transport.answer("POST $route", 200, """{"status":"preparing","at":"2026-12-08T17:00:00.000Z"}""")
+    assertNull(m.startDataExport())
+    assertEquals(emptyMap<String, String>(), proofs())
+  }
+
+  /** A tap whose answer comes back after the account changed: the answer is dropped, never shown to the next account. */
+  @Test fun aTapsAnswerAfterAnAccountChangeIsDropped() = runTest {
+    val m = model(""""account.export"""")
+    transport.answer("POST $route", 200, """{"status":"preparing","at":"2026-12-08T17:00:00.000Z"}""")
+    transport.hold("POST $route")
+    val tap = launch { m.startDataExport() }
+    testScheduler.runCurrent()
+    m.signOut(tellKiff = false)
+    transport.release("POST $route")
+    tap.join()
+    assertNull(m.dataExport.value)
+  }
+
+  /** The same for a read: a status read under the last account is never shown under the next. */
+  @Test fun aReadsAnswerAfterAnAccountChangeIsDropped() = runTest {
+    val m = model(""""account.export"""")
+    transport.answer("GET $route", 200, """{"status":"ready","at":"2026-12-08T17:00:00.000Z","size":10,"url":"https://files.example/z.zip"}""")
+    transport.hold("GET $route")
+    val read = launch { m.readDataExport() }
+    testScheduler.runCurrent()
+    m.signOut(tellKiff = false)
+    transport.release("GET $route")
+    read.join()
+    assertNull(m.dataExport.value)
   }
 
   @Test fun anotherAccountNeverSeesTheLastOnesDownload() = runTest {

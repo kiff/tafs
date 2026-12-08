@@ -243,7 +243,7 @@ fun DataExportRow(
       )
     }
     Text(Words.Export.downloadAbout, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
-    if (status.ready) Text(Words.Export.downloadKept, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(horizontal = 12.dp))
+    if (status.ready) Text(Words.Export.downloadKept, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp))
     // tafs cloud says the last one failed: said as that, and the tap starts a new one.
     val shown = error ?: if (status.failed && !busy) Words.Export.downloadFailed else null
     shown?.let {

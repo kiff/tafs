@@ -7540,6 +7540,8 @@ class AppModel(
     val mine = proof(account = false)
     val admin = _state.value.kiffAccount?.capabilities?.contains("account.export") == true
     val account = if (admin) proof(account = true) else null
+    // The account changed while the proofs were made: they never go out under the next account's session.
+    if (generation != accountGeneration) return ErrorWords.CHANGED
     return try {
       val started = cloud.startDataExport(mine, account)
       if (generation == accountGeneration) _dataExport.value = started
