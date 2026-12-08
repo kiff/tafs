@@ -107,7 +107,7 @@ class ChatSteadyTest {
   }
 
   @Test fun coachsFirstWordsGoUnderTheFirstMessageOnItsWay() {
-    // The start of Coach's setup thread: the owner's first message, still on its way, is all that's shown (qa-review, 8 Dec).
+    // The start of Coach's setup thread: the owner's first message, still on its way, is all that's shown.
     val sent = owner("I run a small tea shop.", t0, session = "pending")
     val shown = Chat.Shown()
     shown.order(listOf(sent))
