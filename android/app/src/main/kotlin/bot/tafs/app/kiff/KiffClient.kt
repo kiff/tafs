@@ -585,7 +585,14 @@ class KiffClient(
    * A draft as it is now: has someone confirmed it since it was submitted? Every Card the phone draws before a confirmation is
    * read here or by [draftRaw], so a Card that opens a category without KIFF's lines is refused here, once, for every path.
    */
-  suspend fun draft(id: String): AgentDraft = worded(call("GET", "/v1/me/agent-drafts/${escaped(id)}"))
+  suspend fun draft(id: String): AgentDraft {
+    val bytes = send("GET", "/v1/me/agent-drafts/${escaped(id)}", null, true, null)
+    val text = if (bytes.isEmpty()) "{}" else String(bytes)
+    // The Cards as KIFF sent them too, every key kept: a no-app draft's item Cards are checked on these (ItemCards.only), never
+    // on the typed copy, which drops what it doesn't know.
+    val cards = runCatching { json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject }.getOrNull()?.get("cards")
+    return worded(json.decodeFromString<AgentDraft>(text).copy(rawCards = cards as? kotlinx.serialization.json.JsonArray))
+  }
 
   /**
    * A draft and its bytes as KIFF sent them, for the check that reads every key of its Cards before the phone signs it

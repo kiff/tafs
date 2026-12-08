@@ -4754,7 +4754,15 @@ class AppModel(
       Result.failure(e)
     }
     if (generation != accountGeneration) return
-    result.onSuccess { d -> _state.update { it.copy(setupDrafts = it.setupDrafts + (id to d), draftErrors = it.draftErrors - id) } }
+    result.onSuccess { d ->
+      _state.update { it.copy(setupDrafts = it.setupDrafts + (id to d), draftErrors = it.draftErrors - id) }
+      // Once per card and draft version: why a no-app card with tafs cloud's words offers no Approve, so a test account's
+      // "changed since it was shown" is read from the diagnostics, never guessed.
+      _state.value.coachComponents.map { it.component }.filter { isNoAppCard(it) && it.draft == id }.forEach { c ->
+        val why = noAppRefused(c, d) ?: return@forEach
+        if (noAppLogged.add("${c.id}@${d.version}")) bot.tafs.app.drive.DriveDiagnostics.error("no-app draft refused: $why")
+      }
+    }
       .onFailure { e -> _state.update { it.copy(draftErrors = it.draftErrors + (id to Words.Coach.cardDraftNotRead(why = ErrorWords.of(e)))) } }
   }
 
@@ -7314,6 +7322,8 @@ class AppModel(
 
   /** The cards whose reason for not being drawn was logged: each once ([followCards]). */
   private val cardsLogged = mutableSetOf<String>()
+  /** No-app cards whose draft was refused, logged once each per draft version ([loadDraft]). */
+  private val noAppLogged = mutableSetOf<String>()
 
   /**
    * Reads Coach's thread again until no open card waits ([cardsWaiting]): each read takes the cards as tafs cloud has them now
@@ -11767,14 +11777,38 @@ class AppModel(
 
     /**
      * What a no-app card is approved under, or none: both checks, neither alone. tafs cloud's checked words ([noAppWords]), and
-     * KIFF's draft as this phone read it, the card's own, unsigned, holding no Card (read, not unknown) and at the words' version.
-     * So the "no Card" the fingerprint approves is never vouched for by the words' writer only. As the iPhone's `noAppApprovable`.
+     * KIFF's draft as this phone read it, the card's own, unsigned and at the words' version, holding no Card, or only tafs cloud's
+     * item Cards, each exactly as tafs cloud gives it for the draft's own agent ([bot.tafs.app.kiff.ItemCards.only], read on KIFF's
+     * Cards as sent). Read, never unknown. So what the fingerprint approves is never vouched for by the words' writer only. As
+     * the iPhone's `noAppApprovable`.
      */
     fun noAppApprovable(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): NoAppWords? {
       val words = noAppWords(c) ?: return null
       if (draft == null || draft.id != c.draft) return null
-      if (draft.signed || draft.cards?.isEmpty() != true || draft.version.isBlank() || draft.version != words.draftVersion) return null
+      if (draft.signed || draft.version.isBlank() || draft.version != words.draftVersion) return null
+      val cards = draft.cards ?: return null
+      if (cards.isEmpty()) return words
+      // Item Cards only: every one checked on KIFF's own Cards, and the same Cards the typed read has, one for one.
+      val raw = draft.rawCards ?: return null
+      if (raw.size != cards.size || !bot.tafs.app.kiff.ItemCards.only(raw, draft.agentId)) return null
       return words
+    }
+
+    /**
+     * Why a no-app card that has tafs cloud's words isn't approvable on [draft], for the diagnostics line: the same checks as
+     * [noAppApprovable], named. None when it is approvable, or when there are no words yet (that card is logged as not drawn).
+     */
+    fun noAppRefused(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): String? {
+      val words = noAppWords(c) ?: return null
+      return when {
+        draft == null || draft.id != c.draft -> "draft_not_read"
+        draft.signed -> "signed"
+        draft.version.isBlank() || draft.version != words.draftVersion -> "version"
+        draft.cards == null -> "cards_not_read"
+        draft.cards.isEmpty() -> null
+        draft.rawCards == null || draft.rawCards.size != draft.cards.size -> "cards_read_differently"
+        else -> bot.tafs.app.kiff.ItemCards.refusal(draft.rawCards, draft.agentId)?.let { "item Cards: $it" }
+      }
     }
 
     /** What `connecting` holds while a no-app card's approval is under way: never a grant id, so no grant's card reads as busy. */
