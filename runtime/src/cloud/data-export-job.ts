@@ -214,7 +214,7 @@ async function planqueJSON(net: typeof fetch, url: string, headers: Record<strin
  * and, with the account signature, the account's record and the pictures it lists, each read with the record's picture
  * token in its header (never in the address) and kept only when its bytes match the SHA-256 the record gives. Whatever
  * can't be read is left out and said in README.txt; planque's words never are. The log has fixed codes alone. A signature
- * too old for planque to take (PLANQUE_SIGNATURE_MS) isn't sent: it's left out as not read in time, which README.txt says,
+ * too old for planque to take (PLANQUE_SIGNATURE_MS) isn't sent: its part is left out as not read, which README.txt says,
  * and the log says it was too old.
  */
 export async function planqueParts(base: string, tenant: string, signatures: { mine?: string; account?: string } | undefined, net: typeof fetch,

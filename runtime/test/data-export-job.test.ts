@@ -306,7 +306,7 @@ describe("Download my data: planque's part", () => {
     expect(planqueSignatures({})).toBeUndefined();
   });
 
-  it("doesn't spend a signature planque would refuse as too old, and says the part wasn't read in time", async () => {
+  it("doesn't spend a signature planque would refuse as too old, and says the part couldn't be read", async () => {
     const t = withPlanque();
     await startDataExport(ana, new Map(), t.deps, "en", { mine: SIG_MINE, account: SIG_ACCOUNT });
     // The run starts 5 minutes after the tap: within the job's own 10, past planque's 5 for a signature.
@@ -314,7 +314,7 @@ describe("Download my data: planque's part", () => {
     expect(await runDataExport(t.invoked[0] as never, t.deps)).toEqual({ done: true });
     expect(t.asked).toEqual([]);
     const readme = files(t.puts[0]!.body).get("README.txt")!;
-    expect(readme).toContain("Your approvals at planque aren't in this download: planque couldn't be read in time");
+    expect(readme).toContain("Your approvals at planque aren't in this download: planque couldn't be read for it");
     expect(readme).toContain("The account's record at planque isn't in this download");
     expect(t.logs).toContainEqual(expect.objectContaining({ event: "data_export_planque", expired: ["mine", "account"] }));
   });
