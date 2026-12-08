@@ -1,0 +1,1 @@
+- **iPhone and iPad: a product search's picks in the Activity card.** Each pick shows its title, its price as the shop gives it, the shop, and the earlier price only where the shop states one. There's no buy button.

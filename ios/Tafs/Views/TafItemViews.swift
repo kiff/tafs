@@ -147,6 +147,28 @@ struct TafItemCardView: View {
         case .picture(_, let alt):
             // The picture's bytes come through tafs cloud's preview route; until it's read here, its words stand for it.
             Label(KIFFMapping.visible(alt), systemImage: "photo").scaledFont(13).foregroundColor(Theme.soft)
+        case .products(let picks, let how):
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(Array(picks.enumerated()), id: \.offset) { _, pick in
+                    VStack(alignment: .leading, spacing: 2) {
+                        // The product's own title is the shop's words: drawn as a quotation.
+                        quotation(pick.title.quoted) {
+                            Text(verbatim: KIFFMapping.visible(pick.title.text)).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                        }
+                        HStack(spacing: 6) {
+                            Text(verbatim: pick.from ? Words.Commerce.priceFrom(price: pick.price) : pick.price)
+                                .scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                            Text(verbatim: KIFFMapping.visible(pick.shop)).scaledFont(13).foregroundColor(Theme.soft)
+                        }
+                        if let was = pick.was {
+                            Text(verbatim: Words.Commerce.priceWas(price: was)).scaledFont(12).foregroundColor(Theme.dim)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if let how { said(how, size: 12, weight: .regular, color: Theme.dim) }
+            }
+            .accessibilityIdentifier("item-products")
         case .unknown:
             EmptyView()
         }
