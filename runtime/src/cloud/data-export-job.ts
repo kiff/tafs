@@ -36,7 +36,7 @@ export function isDataExportJob(event: unknown): event is DataExportPayload {
 export interface DataExportDeps {
   store: CoachStore;
   agents: {
-    createExport(tenant: string, subject: string, file: { size: number; sha256: string }): Promise<{ export: { id: string }; upload: { url: string; method?: string; headers?: Record<string, string> } }>;
+    createExport(tenant: string, subject: string, file: { size: number; sha256: string; asked: string }): Promise<{ export: { id: string }; upload: { url: string; method?: string; headers?: Record<string, string> } }>;
     exportDownload(tenant: string, subject: string, id: string): Promise<{ url: string; url_expires?: string }>;
   };
   /** Starts the job: Lambda's invoke of this same function (self-invoke.ts). */
@@ -143,7 +143,8 @@ export async function runDataExport(payload: DataExportPayload, deps: DataExport
   if (bytes.length > (deps.maxBytes ?? DATA_EXPORT_MAX_BYTES)) return fail("too_big");
   try {
     const sha256 = createHash("sha256").update(bytes).digest("hex");
-    const made = await deps.agents.createExport(tenant, subject, { size: bytes.length, sha256 });
+    // The person's tap, so kiff/agents keeps the download 24 hours from when they asked, not from now.
+    const made = await deps.agents.createExport(tenant, subject, { size: bytes.length, sha256, asked: job.at });
     const res = await (deps.fetch ?? fetch)(made.upload.url, {
       method: made.upload.method ?? "PUT", headers: made.upload.headers ?? { "content-type": "application/zip" }, body: new Uint8Array(bytes),
     });

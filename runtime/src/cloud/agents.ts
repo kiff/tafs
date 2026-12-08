@@ -839,7 +839,7 @@ export class Agents {
   // A person's data download (kiff/agents' exports, work#554): one per person, readable only by them, kept 24 hours.
 
   /** An export's upload, presigned for exactly this zip's size and SHA-256; a new one removes the person's earlier one. */
-  createExport(tenant: string, subject: string, file: { size: number; sha256: string }): Promise<{ export: { id: string }; upload: { url: string; method?: string; headers?: Record<string, string> } }> {
+  createExport(tenant: string, subject: string, file: { size: number; sha256: string; asked: string }): Promise<{ export: { id: string }; upload: { url: string; method?: string; headers?: Record<string, string> } }> {
     return this.call("POST", tenant, ["exports"], file, { by: `member:${subject}` });
   }
 

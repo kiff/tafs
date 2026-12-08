@@ -17,7 +17,7 @@ function setup(at = TAP) {
   const invoked: unknown[] = [];
   const puts: Array<{ url: string; body: Uint8Array; headers: unknown }> = [];
   // kiff/agents' own answer (server/exports.go, store/s3 PresignPut): the size and checksum it signs are the job's own.
-  const createExport = vi.fn(async (_t: string, _s: string, f: { size: number; sha256: string }) => {
+  const createExport = vi.fn(async (_t: string, _s: string, f: { size: number; sha256: string; asked: string }) => {
     const real = structuredClone(AGENTS_EXPORT_CREATE);
     real.export.size = f.size;
     real.upload.headers["Content-Length"] = String(f.size);
@@ -105,6 +105,8 @@ describe("Download my data: the job", () => {
     expect(t.createExport).toHaveBeenCalledWith("t_acme", "u_ana", expect.objectContaining({ size: t.puts[0]!.body.length }));
     const sha = createHash("sha256").update(t.puts[0]!.body).digest("hex");
     expect(t.createExport.mock.calls[0]![2].sha256).toBe(sha);
+    // kiff/agents counts the download's 24 hours from the tap, as the record does (its Declared.asked).
+    expect(t.createExport.mock.calls[0]![2].asked).toBe(TAP);
     // The PUT goes to agents' presigned URL with every header it signed, unchanged: S3 refuses one missing or changed.
     expect(t.puts[0]!.url).toBe(AGENTS_EXPORT_CREATE.upload.url);
     expect(t.puts[0]!.headers).toEqual({ "Content-Length": String(t.puts[0]!.body.length), "Content-Type": "application/zip",
