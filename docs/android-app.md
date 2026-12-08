@@ -64,9 +64,9 @@ shows it (`SetupShapeTest`).
 
 **Nothing on screen moves while you watch.** A chat screen keeps the order it has already drawn
 (`Chat.steady`, one `Chat.Shown` per open chat): a turn that streams, a card that comes with it, and the thread read again
-when the turn ends leave what's shown where it is. Something new to the screen goes in at its own time, set against the
-times tafs cloud gave what's shown; older than all of it (an earlier page), before it. It never goes just above a message
-you sent that tafs cloud hasn't dated yet: a card that comes while Coach answers goes after your message. Your message,
+when the turn ends leave what's shown where it is. Something new to the screen goes in at its own time among what's
+shown; older than all of it (an earlier page), before it. It never goes just above a message you sent that's still on its
+way, even your first: Coach's answer, and a card that comes while Coach answers, go after it. Your message,
 once tafs cloud has it under its own id, takes the place of the one you sent. Opened again, the thread is in its own order, a card after what Coach wrote with it
 (`CoachWords.items`). Before, a card that came while Coach answered could show above your message, then jump twice as
 Coach's words came in and the turn ended; and on Android 181, every line new to the screen went to its end, so an earlier

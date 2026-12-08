@@ -106,9 +106,26 @@ class ChatSteadyTest {
     assertEquals(ids(listOf(a, card, words, c)), ids(shown.order(listOf(a, card, words, c))))
   }
 
+  @Test fun coachsFirstWordsGoUnderTheFirstMessageOnItsWay() {
+    // The start of Coach's setup thread: the owner's first message, still on its way, is all that's shown (qa-review, 8 Dec).
+    val sent = owner("I run a small tea shop.", t0, session = "pending")
+    val shown = Chat.Shown()
+    shown.order(listOf(sent))
+    val words = coach("What do you sell?", t0.plusSeconds(5))
+    assertEquals(ids(listOf(sent, words)), ids(shown.order(listOf(sent, words))))
+  }
+
+  @Test fun aCardDatedJustBeforeTheFirstMessageOnItsWayGoesUnderIt() {
+    val sent = owner("I run a small tea shop.", t0.plusSeconds(62), session = "pending")
+    val shown = Chat.Shown()
+    shown.order(listOf(sent))
+    val rules = card("rules", t0.plusSeconds(61))
+    assertEquals(ids(listOf(sent, rules)), ids(shown.order(listOf(rules, sent))))
+  }
+
   @Test fun anEarlierPageGoesAboveAMessageThatWasntSent() {
     // A message that wasn't sent keeps the phone's time and no id; an earlier page still goes above it.
-    val notSent = owner("Are you there", t0.plusSeconds(30), session = "pending")
+    val notSent = owner("Are you there", t0.plusSeconds(30), session = bot.tafs.app.model.Unsent.SESSION)
     val later = coach("Yes.", t0.plusSeconds(40))
     val shown = Chat.Shown()
     shown.order(listOf(notSent, later))
