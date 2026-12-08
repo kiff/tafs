@@ -6138,12 +6138,12 @@ async function keepConnectionTools(tenant: string, c: { agent: string; tools: st
       if (all.length === (cur.tools ?? []).length && approved.length === (cur.approvedTools ?? []).length) return;
       if (await deps.tafs.putIf(tenant, { ...cur, tools: all, approvedTools: approved }, cur)) { await nameApprovedSkills(tenant, cur.id, deps); return; }
     }
-    // Both writes lost to another: the tools it took are kept again, for the taf's next approval.
-    if (kept?.length) await keepApprovedForLater(tenant, { agent: c.agent, tools: kept }, deps);
+    // Both writes lost to another: the tools it took, and this approval's own, are kept, for the taf's next approval.
+    await keepApprovedForLater(tenant, { agent: c.agent, tools: [...new Set([...(kept ?? []), ...c.tools])] }, deps);
   } catch (err) {
     console.error("approval: the connection's tools weren't kept on the taf:", errorKind(err));
-    // A write that failed rather than lost: what it took is kept again, never dropped.
-    if (kept?.length) await keepApprovedForLater(tenant, { agent: c.agent, tools: kept }, deps).catch(() => undefined);
+    // A write that failed rather than lost: what it took, and this approval's own tools, are kept, never dropped.
+    await keepApprovedForLater(tenant, { agent: c.agent, tools: [...new Set([...(kept ?? []), ...c.tools])] }, deps).catch(() => undefined);
   }
 }
 

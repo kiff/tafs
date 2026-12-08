@@ -1533,14 +1533,14 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
     expect(lost).toBe(2);
     expect(w.tafs.held.get(RAE)!.approvedTools).toEqual(["browse_read_g0", "browse_open_g1", "browse_checkout_g1"]);
-    // Both writes lose: the taken tools go back to the kept list, for the taf's next approval, never dropped.
+    // Both writes lose: the taken tools and this approval's own go to the kept list, for the taf's next approval, never dropped.
     const s2 = services();
     const w2 = await asked(s2);
     await w2.coach.put("t_acme#approved-tools#refunds-x", { tools: ["browse_read_g0"] }, new Date("2026-10-20T00:00:00Z"));
     w2.tafs.putIf = async () => false;
     s2.grants = [grant({ status: "connected" }, tools)];
     expect((await w2.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
-    expect(await w2.coach.get("t_acme#approved-tools#refunds-x")).toEqual({ tools: ["browse_read_g0"] });
+    expect(await w2.coach.get("t_acme#approved-tools#refunds-x")).toEqual({ tools: ["browse_read_g0", "browse_open_g1", "browse_checkout_g1"] });
     // A write that fails rather than loses: the taken tools are kept again too.
     const s3 = services();
     const w3 = await asked(s3);
@@ -1548,7 +1548,7 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     w3.tafs.putIf = async () => { throw new Error("store down"); };
     s3.grants = [grant({ status: "connected" }, tools)];
     expect((await w3.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
-    expect(await w3.coach.get("t_acme#approved-tools#refunds-x")).toEqual({ tools: ["browse_read_g0"] });
+    expect(await w3.coach.get("t_acme#approved-tools#refunds-x")).toEqual({ tools: ["browse_read_g0", "browse_open_g1", "browse_checkout_g1"] });
   });
 
   it("approved: a checkout tool approved for a made taf names the purchase companion on its definition now, the skill stored first", async () => {
