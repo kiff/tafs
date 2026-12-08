@@ -1249,4 +1249,15 @@ export const ko: Words = {
       manage: "계정의 tafs를 관리하는 사람만 브랜드 키트를 바꿀 수 있습니다.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "내 tafs 데이터",
+    chats: "각 taf와의 각 채팅, 읽을 수 있는 형식(.txt)과 JSON(.json)",
+    notes: "내 메모, taf별",
+    items: "내가 볼 수 있는 항목과 각 항목의 이전 버전",
+    doors: "내가 관리하는 각 taf의 창구에 있는 건",
+    not_in: "이 다운로드에 없는 것: 키, 토큰, 시크릿, 채팅에 첨부된 파일(각 채팅에 파일 이름이 나와 있습니다), 채팅이 읽기만 한 내용(암호화해 보관하고 최대 4시간 사용한 뒤 며칠 안에 삭제), 서비스 로그(30일 보관), AI 제공업체 자체 사본(30일 안에 삭제, 다만 그 업체의 이용 규칙에 따라 플래그가 지정되거나 법에 따라 보관해야 하는 경우는 제외, kiff.dev/subprocessors 참고).",
+    contact: "이 다운로드에 없는 것은 kiff.dev/privacy에 있는 개인정보 보호 담당자에게 문의하세요.",
+    exported: "내보낸 시각: {at}",
+  },
 };

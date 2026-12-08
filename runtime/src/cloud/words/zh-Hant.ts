@@ -1244,4 +1244,15 @@ export const zhHant: Words = {
       manage: "只有管理此帳號 taf 的人才能變更其品牌套件。",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "您的 tafs 資料",
+    chats: "與每個 taf 的每段聊天，可閱讀格式（.txt）及 JSON 格式（.json）",
+    notes: "您的筆記，依 taf 分類",
+    items: "您可以看到的項目，每項都附有其先前版本",
+    doors: "您所管理之每個 taf 的門的案件",
+    not_in: "此下載不包含：金鑰、權杖與機密；聊天中附加的檔案（每段聊天都列出其名稱）；聊天僅讀取的內容，以加密方式保存、最多使用四小時，之後在幾天內刪除；服務記錄，保存 30 天；以及 AI 供應商自己的副本，會在 30 天內刪除，除非依其使用規則被標記，或法律要求保留（請見 kiff.dev/subprocessors）。",
+    contact: "凡此下載未包含的內容，請寫信給 kiff.dev/privacy 上的隱私聯絡人。",
+    exported: "匯出時間：{at}",
+  },
 };

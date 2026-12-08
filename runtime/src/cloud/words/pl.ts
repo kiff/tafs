@@ -1253,4 +1253,15 @@ export const pl: Words = {
       manage: "Tylko osoby, które zarządzają tafami konta, mogą zmienić jego zestaw marki.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Twoje dane tafs",
+    chats: "każdy czat z każdym tafem, w wersji do czytania (.txt) i jako JSON (.json)",
+    notes: "Twoje notatki, według tafa",
+    items: "elementy, które możesz zobaczyć, każdy z wcześniejszymi wersjami",
+    doors: "sprawy przy drzwiach każdego tafa, którym zarządzasz",
+    not_in: "Nie ma w tym pobraniu: kluczy, tokenów i sekretów; plików załączonych w czatach (każdy czat podaje ich nazwy); tego, co czat tylko przeczytał, przechowywanego w postaci zaszyfrowanej i używanego najwyżej przez cztery godziny, a potem usuwanego w ciągu kilku dni; logów usługi, przechowywanych 30 dni; ani własnej kopii dostawcy AI, usuwanej w ciągu 30 dni, chyba że zostanie oznaczona zgodnie z jego zasadami korzystania albo prawo wymaga jej zachowania (zobacz kiff.dev/subprocessors).",
+    contact: "W sprawie wszystkiego, czego nie ma w tym pobraniu, napisz do kontaktu ds. prywatności na kiff.dev/privacy.",
+    exported: "Wyeksportowano: {at}.",
+  },
 };

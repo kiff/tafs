@@ -1253,4 +1253,15 @@ export const nl: Words = {
       manage: "Alleen wie de tafs van het account beheert, kan de merkkit ervan wijzigen.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Je tafs-gegevens",
+    chats: "elke chat met elk taf, leesbaar (.txt) en als JSON (.json)",
+    notes: "je notities, per taf",
+    items: "de onderdelen die je kunt zien, elk met zijn eerdere versies",
+    doors: "de zaken bij de deuren van elk taf dat je beheert",
+    not_in: "Niet in deze download: sleutels, tokens en geheimen; de bestanden die in chats zijn bijgevoegd (elke chat noemt hun namen); wat een chat alleen heeft gelezen, versleuteld bewaard en hoogstens vier uur gebruikt, daarna binnen een paar dagen verwijderd; de logs van de dienst, 30 dagen bewaard; en de eigen kopie van de AI-aanbieder, binnen 30 dagen verwijderd, tenzij die volgens zijn gebruiksregels wordt gemarkeerd of de wet vereist dat die wordt bewaard (zie kiff.dev/subprocessors).",
+    contact: "Voor alles wat niet in deze download zit, schrijf je naar het privacycontact op kiff.dev/privacy.",
+    exported: "Geëxporteerd: {at}.",
+  },
 };

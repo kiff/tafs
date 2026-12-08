@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { asAtTap, exportEntries, fileNameOf, README_EN } from "../src/cloud/data-export.js";
+import { asAtTap, exportEntries, fileNameOf, readmeLang, readmeText } from "../src/cloud/data-export.js";
+import { en } from "../src/cloud/words/en.js";
+import { FULL_LANGUAGES, LANGUAGES, WHOLE_PARTIAL_LANGUAGES, wordsIn, writtenIn } from "../src/cloud/words/index.js";
 import { readableExport, type ExportData } from "../src/cloud/handler.js";
 import { safeName, zip } from "../src/cloud/zip.js";
 
@@ -14,7 +16,8 @@ describe("Download my data: tafs cloud's part", () => {
     ] };
     const files = exportEntries(data, readableExport);
     expect(files.map((f) => f.name)).toEqual(["README.txt", "tafs/chats/Refunds.txt", "tafs/chats/Refunds.json", "tafs/notes.json", "tafs/items.json"]);
-    expect(String(files[0]!.data)).toContain(README_EN.split("\n")[0]!);
+    expect(String(files[0]!.data)).toBe(readmeText("en", "2026-12-07T21:30:00Z"));
+    expect(String(files[0]!.data)).toContain("Exported 2026-12-07T21:30:00Z.");
     expect(String(files[0]!.data)).toContain("kiff.dev/privacy");
     expect(String(files[1]!.data)).toContain("Refund order 42");
     expect(JSON.parse(String(files[2]!.data))).toMatchObject({ taf: { id: "taf-aaaa0000000000000000", name: "Refunds" }, chats: [{ session: "s1" }] });
@@ -51,5 +54,59 @@ describe("Download my data: tafs cloud's part", () => {
     expect(out.items!.map((i) => i.id)).toEqual(["dated"]);
     expect(out.door_cases!.map((c) => c.id)).toEqual(["c1"]);
     expect(out.door_cases![0]!.messages.map((m) => m.text)).toEqual(["kept"]);
+  });
+});
+
+describe("Download my data: README.txt in the language of the tap", () => {
+  const AT = "2026-12-07T21:30:00.000Z";
+  // pt-BR reads as pt: its file leaves lines that state a privacy rule to the language reviewer (words/pt-BR.ts). A partial
+  // language writes its most-seen lines first, so until then it reads as English, as its other lines do.
+  const own = [...FULL_LANGUAGES.filter((l) => l !== "en" && l !== "pt-BR"), ...WHOLE_PARTIAL_LANGUAGES];
+
+  it("is written in every full language but pt-BR and in each whole partial one, each line its own, not English", () => {
+    for (const lang of own) {
+      const w = (writtenIn(lang) as Partial<typeof en>).export_readme;
+      expect(w, lang).toBeDefined();
+      for (const [k, v] of Object.entries(en.export_readme)) {
+        const line = (w as Record<string, string>)[k]!;
+        expect(line, `${lang}.${k}`).toBeTruthy();
+        if (k !== "exported") expect(line, `${lang}.${k}`).not.toBe(v);
+      }
+      expect(w!.exported, lang).toContain("{at}");
+    }
+    expect(wordsIn("pt-BR").export_readme).toEqual(wordsIn("pt").export_readme);
+  });
+
+  it("says in each language what the Privacy page says isn't in it: four hours, 30 days twice, the two addresses", () => {
+    for (const lang of LANGUAGES) {
+      const w = wordsIn(lang).export_readme;
+      expect(w.not_in.match(/30/g)?.length, lang).toBe(2);
+      expect(w.not_in, lang).toContain("kiff.dev/subprocessors");
+      expect(w.not_in, lang).not.toMatch(/\b(?:[1-35-9]|[12]\d|3[1-9])\b/);
+      expect(w.contact, lang).toContain("kiff.dev/privacy");
+    }
+  });
+
+  it("names each folder, then the words, the address and the tap's time, with nothing left to fill", () => {
+    for (const lang of LANGUAGES) {
+      const text = readmeText(lang, AT);
+      const w = wordsIn(lang).export_readme;
+      expect(text.split("\n")[0], lang).toBe(w.title);
+      for (const [path, line] of [["tafs/chats/", w.chats], ["tafs/notes.json", w.notes], ["tafs/items.json", w.items], ["tafs/doors/", w.doors]])
+        expect(text, lang).toContain(`${path}   ${line}`);
+      expect(text, lang).toContain(w.exported.replace("{at}", AT));
+      expect(text, lang).not.toContain("{at}");
+    }
+  });
+
+  it("is in the job's recorded language, and in English for one tafs cloud doesn't have or a job from before", () => {
+    expect(readmeLang({ lang: "ja" })).toBe("ja");
+    expect(readmeLang({ lang: "pt-BR" })).toBe("pt-BR");
+    expect(readmeLang({})).toBe("en");
+    expect(readmeLang({ lang: "xx" })).toBe("en");
+    expect(readmeLang({ lang: "constructor" })).toBe("en");
+    const data: ExportData = { exported_at: AT, account: "t_acme", person: "u_ana", tafs: [] };
+    expect(String(exportEntries(data, readableExport, "de")[0]!.data)).toBe(readmeText("de", AT));
+    expect(String(exportEntries(data, readableExport, "de")[0]!.data)).toContain("Deine tafs-Daten");
   });
 });

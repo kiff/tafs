@@ -1244,4 +1244,15 @@ export const sk: Words = {
       manage: "Sadu značky môžu meniť len tí, ktorí spravujú tafy účtu.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Vaše údaje v tafs",
+    chats: "každý chat s každým tafom, čitateľne (.txt) a ako JSON (.json)",
+    notes: "vaše poznámky podľa tafu",
+    items: "položky, ktoré vidíte, každá s jej staršími verziami",
+    doors: "prípady pri dverách každého tafu, ktorý spravujete",
+    not_in: "V tomto stiahnutí nie sú: kľúče, tokeny a tajné údaje; súbory priložené v chatoch (každý chat uvádza ich názvy); to, čo chat iba prečítal, uchovávané šifrovane a používané najviac štyri hodiny, potom vymazané v priebehu niekoľkých dní; záznamy služby, uchovávané 30 dní; a vlastná kópia poskytovateľa AI, vymazaná do 30 dní, ak nie je označená podľa jeho pravidiel používania alebo ak zákon nevyžaduje jej uchovanie (pozrite kiff.dev/subprocessors).",
+    contact: "Ohľadom všetkého, čo v tomto stiahnutí nie je, napíšte na kontakt pre ochranu súkromia na kiff.dev/privacy.",
+    exported: "Exportované: {at}.",
+  },
 };

@@ -121,11 +121,11 @@ describe("a person exports their own chats", () => {
 });
 
 describe("Download my data: the routes", () => {
-  async function call(w: World, token: string, method: "GET" | "POST", extra: { dataExport?: boolean; body?: string } = {}) {
+  async function call(w: World, token: string, method: "GET" | "POST", extra: { dataExport?: boolean; body?: string; lang?: string } = {}) {
     const invoked: unknown[] = [];
     const exportDownload = async (tenant: string, subject: string, id: string) => ({ url: `https://s3.example/${tenant}/${subject}/${id}` });
     const createExport = async () => ({ export: { id: "exp_1" }, upload: { url: "https://s3.example/put" } });
-    const event: HTTPEvent = { rawPath: "/v1/me/data-export", requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}` }, ...(extra.body ? { body: extra.body } : {}) };
+    const event: HTTPEvent = { rawPath: "/v1/me/data-export", requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...(extra.lang ? { "Accept-Language": extra.lang } : {}) }, ...(extra.body ? { body: extra.body } : {}) };
     const r = await handle(event, {
       agents: { ...w.agents.api, createExport, exportDownload } as never, keys: memoryKeys(), accounts: memoryAccounts(), tafs: w.tafs,
       names: memoryNames(), slots: memorySlots(), claims: memoryClaims(), removals: memoryRemovals(), archived: memoryArchived(),
@@ -156,6 +156,15 @@ describe("Download my data: the routes", () => {
     expect(await store.get("t_acme#data-export#u_bo")).toBeUndefined();
     expect((await call(w, "bo", "GET")).body).toEqual({ status: "none" });
     expect((await call(w, "ana", "GET")).body).toMatchObject({ status: "preparing" });
+  });
+
+  it("records the language of the tap for README.txt, from the app's Accept-Language, and English with none", async () => {
+    store = memoryCoach(() => NOW);
+    expect((await call(world(), "ana", "POST", { lang: "ja-JP,ja;q=0.9" })).status).toBe(200);
+    expect(await store.get("t_acme#data-export#u_ana")).toMatchObject({ lang: "ja" });
+    store = memoryCoach(() => NOW);
+    expect((await call(world(), "ana", "POST")).status).toBe(200);
+    expect(await store.get("t_acme#data-export#u_ana")).toMatchObject({ lang: "en" });
   });
 
   it("never answers an agent key, even one naming the person: only a person's own session", async () => {

@@ -1,9 +1,10 @@
 /**
- * "Download my data" (work#554, the owner's yes on 7 Dec): one .zip of everything tafs, KIFF and planque keep about a
+ * "Download my data" (the owner's yes on 7 Dec): one .zip of everything tafs, KIFF and planque keep about a
  * person. Step 1 is tafs cloud's own part, under `tafs/`, with README.txt saying what each folder is and what isn't there.
  * KIFF's (`kiff/`) and planque's (`planque/`) parts come from their own exports in step 2.
  */
 import type { ExportData } from "./handler.js";
+import { type Lang, LANGUAGES, wordsIn } from "./words/index.js";
 import { safeName, type ZipEntry } from "./zip.js";
 
 /**
@@ -15,23 +16,36 @@ export function fileNameOf(name: string): string {
   return [...cleaned].slice(0, 80).join("").trim() || "taf";
 }
 
-/** What README.txt says, in English until its words are written in every language. It says no more than tafs Privacy does. */
-export const README_EN = [
-  "Your tafs data",
-  "",
-  "tafs/chats/   each chat with each taf, readable (.txt) and as JSON (.json)",
-  "tafs/notes.json   your notes, by taf",
-  "tafs/items.json   the items you can see, each with its earlier versions",
-  "tafs/doors/   the cases at the doors of the tafs you manage",
-  "",
-  "Not in this download: keys, tokens and secrets; what a chat only read, kept encrypted for at most four hours; service",
-  "logs, kept 30 days; and our AI provider's own copy, kept under its own terms (see /subprocessors).",
-  "For anything not in this download, write to the privacy contact on kiff.dev/privacy.",
-].join("\n");
+/**
+ * What README.txt says, in the language of the tap (words/<lang>.ts `export_readme`, English for a language without them):
+ * what each folder holds and what isn't in the download. It says no more than tafs Privacy does.
+ */
+export function readmeText(lang: Lang, exportedAt: string): string {
+  const w = wordsIn(lang).export_readme;
+  return [
+    w.title,
+    "",
+    `tafs/chats/   ${w.chats}`,
+    `tafs/notes.json   ${w.notes}`,
+    `tafs/items.json   ${w.items}`,
+    `tafs/doors/   ${w.doors}`,
+    "",
+    w.not_in,
+    w.contact,
+    "",
+    w.exported.replace("{at}", exportedAt),
+    "",
+  ].join("\n");
+}
 
-/** tafs cloud's part of the download, as the zip's files, from a person's exportData. */
-export function exportEntries(data: ExportData, readable: (data: ExportData) => string): ZipEntry[] {
-  const out: ZipEntry[] = [{ name: "README.txt", data: `${README_EN}\n\nExported ${data.exported_at}.\n` }];
+/** A job's README.txt language: the one it recorded, if tafs cloud has it, otherwise English (a job from before `lang`). */
+export function readmeLang(job: Pick<DataExportJob, "lang">): Lang {
+  return (LANGUAGES as readonly string[]).includes(job.lang ?? "") ? job.lang as Lang : "en";
+}
+
+/** tafs cloud's part of the download, as the zip's files, from a person's exportData; README.txt in `lang`. */
+export function exportEntries(data: ExportData, readable: (data: ExportData) => string, lang: Lang = "en"): ZipEntry[] {
+  const out: ZipEntry[] = [{ name: "README.txt", data: readmeText(lang, data.exported_at) }];
   const used = new Map<string, number>();
   const folderOf = (taf: { id: string; name: string }): string => {
     const base = fileNameOf(taf.name);
@@ -74,6 +88,8 @@ export interface DataExportJob {
   access: ExportAccess;
   /** The tap: nothing newer is exported. */
   at: string;
+  /** The language of the tap (the app's Accept-Language), for README.txt; read back through `readmeLang`. */
+  lang?: string;
   status: "preparing" | "ready" | "failed";
   /** Every write is conditional on it (CoachStore.putAt), so two taps at once make one job. */
   version: number;

@@ -1392,6 +1392,19 @@ export const en = {
       manage: "Only the people who manage the account's tafs can change its brand kit.",
     },
   },
+  // README.txt in "Download my data" (data-export.ts, exportEntries), in the language of the tap: what each folder
+  // holds and what isn't in it. It says no more than tafs Privacy does (retention, "What your tools return to a taf";
+  // /subprocessors for the AI provider's copy): change one with the other. {at} is the tap's time, as recorded.
+  export_readme: {
+    title: "Your tafs data",
+    chats: "each chat with each taf, readable (.txt) and as JSON (.json)",
+    notes: "your notes, by taf",
+    items: "the items you can see, each with its earlier versions",
+    doors: "the cases at the doors of each taf you manage",
+    not_in: "Not in this download: keys, tokens and secrets; the files attached in chats (each chat lists their names); what a chat only read, kept encrypted and used for at most four hours, then deleted within a few days; service logs, kept 30 days; and the AI provider's own copy, deleted within 30 days unless it's flagged under its usage rules or the law requires keeping it (see kiff.dev/subprocessors).",
+    contact: "For anything not in this download, write to the privacy contact on kiff.dev/privacy.",
+    exported: "Exported {at}.",
+  },
 };
 
 /** How a connection is made, as planque's grant says: Composio's managed sign-in, tafs's own app at the vendor, or a key. */
