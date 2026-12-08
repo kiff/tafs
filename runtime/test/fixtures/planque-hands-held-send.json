@@ -1,0 +1,7 @@
+{
+  "hands": [
+    { "grant": "g_web", "agent": "agent_rae", "hand": "hd_turn", "site": "shop.example.com", "words": "Accept the cookie wall, then tap Done", "since": "2026-12-08T03:20:00Z", "expires": "2026-12-08T03:30:00Z" },
+    { "grant": "g_web", "agent": "agent_rae", "hand": "hd_send", "kind": "send", "site": "shop.example.com", "origin": "https://api.shop.example.com", "to": "api.shop.example.com", "since": "2026-12-08T03:21:00Z", "expires": "2026-12-08T03:31:00Z" },
+    { "grant": "g_web", "agent": "agent_rae", "hand": "hd_unshown", "kind": "send_not_shown", "site": "shop.example.com", "origin": "https://forms.example.org:8443", "to": "forms.example.org", "since": "2026-12-08T03:22:00Z", "expires": "2026-12-08T03:32:00Z" }
+  ]
+}
