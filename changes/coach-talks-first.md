@@ -1,0 +1,1 @@
+- **Coach can talk before its own Cards (tafs cloud, behind `TAFS_COACH_TALKS_FIRST`, off).** Coach's first start is its agent alone, with no fingerprint, so a person can write to Coach at once; its tools and Cards come later as one approval, when its plan first needs a tool, and Coach keeps one key.

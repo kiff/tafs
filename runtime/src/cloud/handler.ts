@@ -2747,8 +2747,28 @@ async function planNeeded(token: string, deps: Deps, lang: Lang): Promise<{ plan
   }
 }
 
+/**
+ * Coach talks before its own Cards (design/coach-talks-first-mockup, the owner's yes on 8 Dec), behind
+ * `TAFS_COACH_TALKS_FIRST`: Coach's first start is its agent alone, a draft with no Cards (KIFF's `no_tools`),
+ * signed by the device's key and never the fingerprint, whose key `POST /v1/setup` claims as ever. Coach then talks at
+ * once: KIFF's gateway shows an agent only the tools a Card of its own covers, so with none it's offered no tafs cloud
+ * tool, and every call to one is refused on the Card. Its tools and Cards come later, as `tools: {state: to_give}`,
+ * under one fingerprint, when its plan first needs one: that submit is a confirmation and is never claimed, so Coach
+ * keeps the one key. On only once KIFF takes a `no_tools` submit without the approval key.
+ */
+function coachTalksFirst(): { start: Record<string, unknown> } {
+  return {
+    start: {
+      state: "to_give", scheme: "kiff.request.v1", agent_id: COACH_AGENT_ID, talks_first: true,
+      requests: [{ id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: COACH_AGENT_ID, label: "Coach", no_tools: true } }],
+    },
+  };
+}
+
 async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<{ start?: Record<string, unknown> }> {
-  if (process.env.TAFS_COACH_START_ONE !== "on" || !me.capabilities.includes("cards.manage")) return {};
+  if (!me.capabilities.includes("cards.manage")) return {};
+  if (process.env.TAFS_COACH_TALKS_FIRST === "on") return coachTalksFirst();
+  if (process.env.TAFS_COACH_START_ONE !== "on") return {};
   const host = event.headers?.host ?? event.headers?.Host;
   const mcp = `${deps.publicURL ?? (host ? `https://${host}` : "")}/v1/mcp`;
   const lang = langOf(event);
