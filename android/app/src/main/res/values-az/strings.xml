@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">Cavab verən mağazalardan istəyinizə görə seçildi: çatdırılma daxil qiymət, çatdırılma müddəti, qaytarma və istədikləriniz. Heç bir mağaza seçilmək üçün ödəniş etmir.</string>
     <string name="commerce_price_from">%1$s-dan</string>
     <string name="commerce_price_was">Əvvəl %1$s, mağazanın dediyinə görə</string>
+    <string name="commerce_rank">№%1$s</string>
     <string name="commerce_seller_unstated">Mağaza bunu kimin satdığını göstərməyib</string>
     <string name="commerce_shop_late">%1$s vaxtında cavab vermədiyi üçün bu siyahıda yoxdur.</string>
     <string name="commerce_show_more">Daha %1$s göstər</string>

@@ -16,6 +16,7 @@
   "commerce.picked_how": "Alese dintre magazinele care au răspuns, după cererea dvs.: prețul cu livrare, termenul de livrare, returul și ce ați cerut. Niciun magazin nu plătește ca să fie ales.",
   "commerce.price_from": "de la {price}",
   "commerce.price_was": "{price} înainte, potrivit magazinului",
+  "commerce.rank": "nr. {rank}",
   "commerce.seller_unstated": "Magazinul nu a precizat cine vinde acest produs",
   "commerce.shop_late": "{shop} nu a răspuns la timp, așa că nu e în această listă.",
   "commerce.show_more": "Afișați încă {count}",

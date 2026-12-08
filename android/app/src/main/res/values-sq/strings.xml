@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">Zgjedhur nga dyqanet që u përgjigjën, sipas kërkesës suaj: çmimi me dërgesë, koha e dërgesës, kthimet dhe ajo që kërkuat. Asnjë dyqan nuk paguan për t\'u zgjedhur.</string>
     <string name="commerce_price_from">nga %1$s</string>
     <string name="commerce_price_was">Më parë %1$s, sipas dyqanit</string>
+    <string name="commerce_rank">nr. %1$s</string>
     <string name="commerce_seller_unstated">Dyqani nuk tregoi kush e shet këtë</string>
     <string name="commerce_shop_late">%1$s nuk u përgjigj në kohë, ndaj nuk është në këtë listë.</string>
     <string name="commerce_show_more">Shfaq edhe %1$s</string>

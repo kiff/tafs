@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">जवाफ दिने पसलहरूबाट तपाईंको अनुरोध अनुसार छानिएको: डेलिभरीसहितको मूल्य, डेलिभरी समय, फिर्ता र तपाईंले मागेको कुरा। कुनै पनि पसलले छानिन पैसा तिर्दैन।</string>
     <string name="commerce_price_from">%1$s देखि</string>
     <string name="commerce_price_was">पहिले %1$s, पसलका अनुसार</string>
+    <string name="commerce_rank">नं. %1$s</string>
     <string name="commerce_seller_unstated">यो कसले बेच्छ भनेर पसलले उल्लेख गरेको छैन</string>
     <string name="commerce_shop_late">%1$s ले समयमै जवाफ दिएन, त्यसैले यो यस सूचीमा छैन।</string>
     <string name="commerce_show_more">थप %1$s देखाउनुहोस्</string>

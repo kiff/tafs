@@ -16,6 +16,7 @@
   "commerce.picked_how": "Picked from the shops that answered, for your ask: price with delivery, delivery time, returns, and what you asked for. No shop pays to be picked.",
   "commerce.price_from": "from {price}",
   "commerce.price_was": "{price} before, says the shop",
+  "commerce.rank": "#{rank}",
   "commerce.seller_unstated": "The shop didn't state who sells this",
   "commerce.shop_late": "{shop} didn't answer in time, so it isn't in this list.",
   "commerce.show_more": "Show {count} more",

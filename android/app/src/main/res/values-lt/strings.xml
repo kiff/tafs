@@ -1059,6 +1059,7 @@
     <string name="commerce_picked_how">Atrinkta iš atsakiusių parduotuvių pagal jūsų užklausą: kaina su pristatymu, pristatymo laikas, grąžinimas ir tai, ko prašėte. Jokia parduotuvė nemoka, kad būtų atrinkta.</string>
     <string name="commerce_price_from">nuo %1$s</string>
     <string name="commerce_price_was">Anksčiau %1$s, teigia parduotuvė</string>
+    <string name="commerce_rank">Nr. %1$s</string>
     <string name="commerce_seller_unstated">Parduotuvė nenurodė, kas tai parduoda</string>
     <string name="commerce_shop_late">%1$s neatsakė laiku, todėl jos nėra šiame sąraše.</string>
     <string name="commerce_show_more">Rodyti dar: %1$s</string>

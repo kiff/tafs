@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">Jogap beren dükanlardan islegiňize görä saýlandy: eltip bermek bilen baha, eltip bermegiň möhleti, yzyna gaýtarmak we soran zatlaryňyz. Hiç bir dükan saýlanmak üçin töleg tölemeýär.</string>
     <string name="commerce_price_from">%1$s başlap</string>
     <string name="commerce_price_was">Öň %1$s, dükanyň aýtmagyna görä</string>
+    <string name="commerce_rank">№%1$s</string>
     <string name="commerce_seller_unstated">Dükan muny kimiň satýandygyny görkezmedi</string>
     <string name="commerce_shop_late">%1$s wagtynda jogap bermänsoň, bu sanawda ýok.</string>
     <string name="commerce_show_more">Ýene %1$s görkez</string>

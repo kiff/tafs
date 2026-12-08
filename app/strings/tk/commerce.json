@@ -16,6 +16,7 @@
   "commerce.picked_how": "Jogap beren dükanlardan islegiňize görä saýlandy: eltip bermek bilen baha, eltip bermegiň möhleti, yzyna gaýtarmak we soran zatlaryňyz. Hiç bir dükan saýlanmak üçin töleg tölemeýär.",
   "commerce.price_from": "{price} başlap",
   "commerce.price_was": "Öň {price}, dükanyň aýtmagyna görä",
+  "commerce.rank": "№{rank}",
   "commerce.seller_unstated": "Dükan muny kimiň satýandygyny görkezmedi",
   "commerce.shop_late": "{shop} wagtynda jogap bermänsoň, bu sanawda ýok.",
   "commerce.show_more": "Ýene {count} görkez",

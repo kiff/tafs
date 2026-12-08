@@ -16,6 +16,7 @@
   "commerce.picked_how": "İsteğinize göre, yanıt veren mağazalardan seçildi: kargo dahil fiyat, teslimat süresi, iade ve istedikleriniz. Hiçbir mağaza seçilmek için ödeme yapmaz.",
   "commerce.price_from": "{price} başlayan",
   "commerce.price_was": "Önceden {price}, mağazaya göre",
+  "commerce.rank": "{rank}.",
   "commerce.seller_unstated": "Mağaza bunu kimin sattığını belirtmedi",
   "commerce.shop_late": "{shop} zamanında yanıt vermediği için bu listede yok.",
   "commerce.show_more": "{count} tane daha göster",

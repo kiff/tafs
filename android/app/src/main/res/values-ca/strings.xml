@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">Triats entre les botigues que han respost, segons la teva petició: preu amb enviament, termini de lliurament, devolucions i el que has demanat. Cap botiga paga per ser triada.</string>
     <string name="commerce_price_from">des de %1$s</string>
     <string name="commerce_price_was">%1$s abans, segons la botiga</string>
+    <string name="commerce_rank">núm. %1$s</string>
     <string name="commerce_seller_unstated">La botiga no ha indicat qui ho ven</string>
     <string name="commerce_shop_late">%1$s no ha respost a temps, així que no és en aquesta llista.</string>
     <string name="commerce_show_more">Mostra\'n %1$s més</string>

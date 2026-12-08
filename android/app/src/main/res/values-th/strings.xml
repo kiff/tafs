@@ -960,6 +960,7 @@
     <string name="commerce_picked_how">เลือกจากร้านที่ตอบกลับ ตามคำขอของคุณ: ราคารวมค่าจัดส่ง ระยะเวลาจัดส่ง การคืนสินค้า และสิ่งที่คุณขอ ไม่มีร้านใดจ่ายเงินเพื่อให้ถูกเลือก</string>
     <string name="commerce_price_from">เริ่มต้น %1$s</string>
     <string name="commerce_price_was">ก่อนหน้านี้ %1$s ตามที่ร้านแจ้ง</string>
+    <string name="commerce_rank">อันดับ %1$s</string>
     <string name="commerce_seller_unstated">ร้านค้าไม่ได้ระบุว่าใครเป็นผู้ขาย</string>
     <string name="commerce_shop_late">%1$s ตอบกลับไม่ทันเวลา จึงไม่อยู่ในรายการนี้</string>
     <string name="commerce_show_more">แสดงอีก %1$s รายการ</string>

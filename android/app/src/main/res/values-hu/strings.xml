@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">A válaszoló boltok közül választva, a kérésed szerint: ár szállítással, szállítási idő, visszaküldés és amit kértél. Egyetlen bolt sem fizet azért, hogy kiválasszák.</string>
     <string name="commerce_price_from">%1$s-tól</string>
     <string name="commerce_price_was">Korábban %1$s, a bolt szerint</string>
+    <string name="commerce_rank">%1$s.</string>
     <string name="commerce_seller_unstated">Az üzlet nem adta meg, ki árulja ezt</string>
     <string name="commerce_shop_late">%1$s: nem válaszolt időben, ezért nincs ezen a listán.</string>
     <string name="commerce_show_more">Még %1$s megjelenítése</string>

@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">Gekozen uit de winkels die antwoordden, voor je vraag: prijs met verzending, levertijd, retourneren en wat je vroeg. Geen winkel betaalt om gekozen te worden.</string>
     <string name="commerce_price_from">vanaf %1$s</string>
     <string name="commerce_price_was">Eerst %1$s, volgens de winkel</string>
+    <string name="commerce_rank">nr. %1$s</string>
     <string name="commerce_seller_unstated">De winkel heeft niet vermeld wie dit verkoopt</string>
     <string name="commerce_shop_late">%1$s antwoordde niet op tijd en staat dus niet in deze lijst.</string>
     <string name="commerce_show_more">Nog %1$s tonen</string>

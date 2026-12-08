@@ -16,6 +16,7 @@
   "commerce.picked_how": "Atrinkta iš atsakiusių parduotuvių pagal jūsų užklausą: kaina su pristatymu, pristatymo laikas, grąžinimas ir tai, ko prašėte. Jokia parduotuvė nemoka, kad būtų atrinkta.",
   "commerce.price_from": "nuo {price}",
   "commerce.price_was": "Anksčiau {price}, teigia parduotuvė",
+  "commerce.rank": "Nr. {rank}",
   "commerce.seller_unstated": "Parduotuvė nenurodė, kas tai parduoda",
   "commerce.shop_late": "{shop} neatsakė laiku, todėl jos nėra šiame sąraše.",
   "commerce.show_more": "Rodyti dar: {count}",

@@ -16,6 +16,7 @@
   "commerce.picked_how": "回答したショップから、ご依頼に合わせて選びました：送料込みの価格、配送日数、返品、ご希望の条件。選ばれるために料金を払っているショップはありません。",
   "commerce.price_from": "{price}から",
   "commerce.price_was": "以前は {price}（ショップの表示）",
+  "commerce.rank": "{rank}位",
   "commerce.seller_unstated": "販売者がショップに記載されていません",
   "commerce.shop_late": "{shop} は時間内に回答がなかったため、この一覧には含まれていません。",
   "commerce.show_more": "さらに{count}件を表示",

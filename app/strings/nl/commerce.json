@@ -16,6 +16,7 @@
   "commerce.picked_how": "Gekozen uit de winkels die antwoordden, voor je vraag: prijs met verzending, levertijd, retourneren en wat je vroeg. Geen winkel betaalt om gekozen te worden.",
   "commerce.price_from": "vanaf {price}",
   "commerce.price_was": "Eerst {price}, volgens de winkel",
+  "commerce.rank": "nr. {rank}",
   "commerce.seller_unstated": "De winkel heeft niet vermeld wie dit verkoopt",
   "commerce.shop_late": "{shop} antwoordde niet op tijd en staat dus niet in deze lijst.",
   "commerce.show_more": "Nog {count} tonen",

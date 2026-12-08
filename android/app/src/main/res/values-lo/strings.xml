@@ -960,6 +960,7 @@
     <string name="commerce_picked_how">ເລືອກຈາກຮ້ານທີ່ຕອບກັບ ຕາມຄຳຂໍຂອງທ່ານ: ລາຄາລວມຄ່າຈັດສົ່ງ, ເວລາຈັດສົ່ງ, ການສົ່ງຄືນ ແລະ ສິ່ງທີ່ທ່ານຂໍ. ບໍ່ມີຮ້ານໃດຈ່າຍເງິນເພື່ອໃຫ້ຖືກເລືອກ.</string>
     <string name="commerce_price_from">ເລີ່ມຕົ້ນ %1$s</string>
     <string name="commerce_price_was">ກ່ອນໜ້ານີ້ %1$s ຕາມທີ່ຮ້ານບອກ</string>
+    <string name="commerce_rank">ອັນດັບ %1$s</string>
     <string name="commerce_seller_unstated">ຮ້ານບໍ່ໄດ້ລະບຸວ່າໃຜເປັນຜູ້ຂາຍ</string>
     <string name="commerce_shop_late">%1$s ຕອບກັບບໍ່ທັນເວລາ ຈຶ່ງບໍ່ຢູ່ໃນລາຍການນີ້.</string>
     <string name="commerce_show_more">ສະແດງອີກ %1$s ລາຍການ</string>

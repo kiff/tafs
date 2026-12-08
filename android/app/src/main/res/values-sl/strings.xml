@@ -1059,6 +1059,7 @@
     <string name="commerce_picked_how">Izbrano med trgovinami, ki so odgovorile, glede na vašo zahtevo: cena z dostavo, čas dostave, vračila in to, kar ste želeli. Nobena trgovina ne plača, da bi bila izbrana.</string>
     <string name="commerce_price_from">od %1$s</string>
     <string name="commerce_price_was">Prej %1$s, pravi trgovina</string>
+    <string name="commerce_rank">št. %1$s</string>
     <string name="commerce_seller_unstated">Trgovina ni navedla, kdo to prodaja</string>
     <string name="commerce_shop_late">%1$s ni odgovoril pravočasno, zato ga ni na tem seznamu.</string>
     <string name="commerce_show_more">Pokaži še: %1$s</string>

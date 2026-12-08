@@ -960,6 +960,7 @@
     <string name="commerce_picked_how">응답한 쇼핑몰 중에서 요청에 맞춰 골랐습니다: 배송비를 포함한 가격, 배송 기간, 반품, 요청하신 조건. 선택되려고 돈을 내는 쇼핑몰은 없습니다.</string>
     <string name="commerce_price_from">%1$s부터</string>
     <string name="commerce_price_was">이전 %1$s(쇼핑몰 표시)</string>
+    <string name="commerce_rank">%1$s위</string>
     <string name="commerce_seller_unstated">판매자를 밝히지 않은 상점입니다</string>
     <string name="commerce_shop_late">%1$s은(는) 제때 응답하지 않아 이 목록에 없습니다.</string>
     <string name="commerce_show_more">%1$s개 더 보기</string>

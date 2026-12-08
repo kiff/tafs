@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">Хариу өгсөн дэлгүүрүүдээс таны хүсэлтийн дагуу сонгосон: хүргэлттэй үнэ, хүргэлтийн хугацаа, буцаалт болон таны хүссэн зүйл. Сонгогдохын тулд мөнгө төлдөг дэлгүүр байхгүй.</string>
     <string name="commerce_price_from">%1$s-с эхлэн</string>
     <string name="commerce_price_was">Өмнө нь %1$s, дэлгүүрийн хэлснээр</string>
+    <string name="commerce_rank">№%1$s</string>
     <string name="commerce_seller_unstated">Дэлгүүр үүнийг хэн зардгийг заагаагүй</string>
     <string name="commerce_shop_late">%1$s цагтаа хариу өгөөгүй тул энэ жагсаалтад алга.</string>
     <string name="commerce_show_more">Дахиад %1$s-г харуулах</string>

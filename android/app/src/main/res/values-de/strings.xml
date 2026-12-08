@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">Ausgewählt aus den Shops, die geantwortet haben, nach deiner Anfrage: Preis mit Versand, Lieferzeit, Rückgabe und was du wolltest. Kein Shop zahlt dafür, ausgewählt zu werden.</string>
     <string name="commerce_price_from">ab %1$s</string>
     <string name="commerce_price_was">Vorher %1$s, laut Shop</string>
+    <string name="commerce_rank">Nr. %1$s</string>
     <string name="commerce_seller_unstated">Der Shop hat nicht angegeben, wer das verkauft</string>
     <string name="commerce_shop_late">%1$s hat nicht rechtzeitig geantwortet und ist deshalb nicht in dieser Liste.</string>
     <string name="commerce_show_more">%1$s weitere anzeigen</string>

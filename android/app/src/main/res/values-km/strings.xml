@@ -960,6 +960,7 @@
     <string name="commerce_picked_how">ជ្រើសពីហាងដែលបានឆ្លើយតប តាមសំណើរបស់អ្នក៖ តម្លៃរួមការដឹកជញ្ជូន រយៈពេលដឹកជញ្ជូន ការប្រគល់ត្រឡប់ និងអ្វីដែលអ្នកបានស្នើ។ គ្មានហាងណាបង់ប្រាក់ដើម្បីឱ្យត្រូវបានជ្រើសទេ។</string>
     <string name="commerce_price_from">ចាប់ពី %1$s</string>
     <string name="commerce_price_was">ពីមុន %1$s តាមការប្រាប់របស់ហាង</string>
+    <string name="commerce_rank">លេខ %1$s</string>
     <string name="commerce_seller_unstated">ហាងមិនបានបញ្ជាក់ថាអ្នកណាជាអ្នកលក់ទេ</string>
     <string name="commerce_shop_late">%1$s មិនបានឆ្លើយតបទាន់ពេល ដូច្នេះមិនមាននៅក្នុងបញ្ជីនេះទេ។</string>
     <string name="commerce_show_more">បង្ហាញ %1$s ទៀត</string>

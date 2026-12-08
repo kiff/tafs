@@ -16,6 +16,7 @@
   "commerce.picked_how": "A válaszoló boltok közül választva, a kérésed szerint: ár szállítással, szállítási idő, visszaküldés és amit kértél. Egyetlen bolt sem fizet azért, hogy kiválasszák.",
   "commerce.price_from": "{price}-tól",
   "commerce.price_was": "Korábban {price}, a bolt szerint",
+  "commerce.rank": "{rank}.",
   "commerce.seller_unstated": "Az üzlet nem adta meg, ki árulja ezt",
   "commerce.shop_late": "{shop}: nem válaszolt időben, ezért nincs ezen a listán.",
   "commerce.show_more": "Még {count} megjelenítése",

@@ -1931,6 +1931,8 @@ enum Words {
         static func priceFrom(price: String) -> String { Words.line("commerce.price_from", price) }
         /// {price} before, says the shop
         static func priceWas(price: String) -> String { Words.line("commerce.price_was", price) }
+        /// #{rank}
+        static func rank(rank: String) -> String { Words.line("commerce.rank", rank) }
         /// The shop didn't state who sells this
         static var sellerUnstated: String { Words.line("commerce.seller_unstated") }
         /// {shop} didn't answer in time, so it isn't in this list.

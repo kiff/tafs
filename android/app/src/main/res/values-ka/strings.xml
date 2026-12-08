@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">არჩეულია პასუხის გამცემი მაღაზიებიდან, თქვენი მოთხოვნის მიხედვით: ფასი მიწოდებით, მიწოდების ვადა, დაბრუნება და ის, რაც ითხოვეთ. არცერთი მაღაზია არ იხდის არჩევისთვის.</string>
     <string name="commerce_price_from">%1$s-დან</string>
     <string name="commerce_price_was">ადრე %1$s, მაღაზიის თქმით</string>
+    <string name="commerce_rank">№%1$s</string>
     <string name="commerce_seller_unstated">მაღაზიას არ მიუთითებია, ვინ ყიდის ამას</string>
     <string name="commerce_shop_late">%1$s დროულად არ გამოეხმაურა, ამიტომ ამ სიაში არ არის.</string>
     <string name="commerce_show_more">კიდევ %1$s-ის ჩვენება</string>

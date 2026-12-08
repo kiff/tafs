@@ -16,6 +16,7 @@
   "commerce.picked_how": "Scelti tra i negozi che hanno risposto, in base alla tua richiesta: prezzo con consegna, tempi di consegna, resi e ciò che hai chiesto. Nessun negozio paga per essere scelto.",
   "commerce.price_from": "da {price}",
   "commerce.price_was": "{price} prima, secondo il negozio",
+  "commerce.rank": "n. {rank}",
   "commerce.seller_unstated": "Il negozio non ha indicato chi lo vende",
   "commerce.shop_late": "{shop} non ha risposto in tempo, quindi non è in questo elenco.",
   "commerce.show_more": "Mostra altri {count}",

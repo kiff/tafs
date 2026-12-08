@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">Valitud vastanud poodide seast sinu soovi järgi: hind koos tarnega, tarneaeg, tagastamine ja see, mida küsisid. Ükski pood ei maksa valituks saamise eest.</string>
     <string name="commerce_price_from">alates %1$s</string>
     <string name="commerce_price_was">Varem %1$s, väidab pood</string>
+    <string name="commerce_rank">nr %1$s</string>
     <string name="commerce_seller_unstated">Pood ei märkinud, kes seda müüb</string>
     <string name="commerce_shop_late">%1$s ei vastanud õigel ajal, seega pole see selles loendis.</string>
     <string name="commerce_show_more">Näita veel %1$s</string>

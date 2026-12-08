@@ -1042,6 +1042,7 @@ object Words {
     val pickedHow: String get() = Res.s(R.string.commerce_picked_how)
     fun priceFrom(price: String): String = Res.s(R.string.commerce_price_from, price)
     fun priceWas(price: String): String = Res.s(R.string.commerce_price_was, price)
+    fun rank(rank: String): String = Res.s(R.string.commerce_rank, rank)
     val sellerUnstated: String get() = Res.s(R.string.commerce_seller_unstated)
     fun shopLate(shop: String): String = Res.s(R.string.commerce_shop_late, shop)
     fun showMore(count: String): String = Res.s(R.string.commerce_show_more, count)

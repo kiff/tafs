@@ -1026,6 +1026,7 @@
     <string name="commerce_picked_how">Izabrano među prodavnicama koje su odgovorile, prema vašem zahtevu: cena sa dostavom, rok isporuke, povraćaj i ono što ste tražili. Nijedna prodavnica ne plaća da bude izabrana.</string>
     <string name="commerce_price_from">od %1$s</string>
     <string name="commerce_price_was">Ranije %1$s, prema prodavnici</string>
+    <string name="commerce_rank">br. %1$s</string>
     <string name="commerce_seller_unstated">Prodavnica nije navela ko ovo prodaje</string>
     <string name="commerce_shop_late">%1$s nije odgovorio na vreme, pa nije na ovoj listi.</string>
     <string name="commerce_show_more">Prikaži još: %1$s</string>

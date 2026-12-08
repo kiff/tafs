@@ -16,6 +16,7 @@
   "commerce.picked_how": "Valitud vastanud poodide seast sinu soovi järgi: hind koos tarnega, tarneaeg, tagastamine ja see, mida küsisid. Ükski pood ei maksa valituks saamise eest.",
   "commerce.price_from": "alates {price}",
   "commerce.price_was": "Varem {price}, väidab pood",
+  "commerce.rank": "nr {rank}",
   "commerce.seller_unstated": "Pood ei märkinud, kes seda müüb",
   "commerce.shop_late": "{shop} ei vastanud õigel ajal, seega pole see selles loendis.",
   "commerce.show_more": "Näita veel {count}",

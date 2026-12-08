@@ -1125,6 +1125,7 @@
     <string name="commerce_picked_how">اختيرت من المتاجر التي ردّت، وفق طلبك: السعر مع التوصيل، ومدة التوصيل، والإرجاع، وما طلبته. لا يدفع أي متجر ليُختار.</string>
     <string name="commerce_price_from">من %1$s</string>
     <string name="commerce_price_was">كان %1$s، بحسب المتجر</string>
+    <string name="commerce_rank">رقم %1$s</string>
     <string name="commerce_seller_unstated">لم يذكر المتجر من يبيع هذا المنتج</string>
     <string name="commerce_shop_late">لم يرد %1$s في الوقت المناسب، لذا ليس في هذه القائمة.</string>
     <string name="commerce_show_more">عرض %1$s أخرى</string>

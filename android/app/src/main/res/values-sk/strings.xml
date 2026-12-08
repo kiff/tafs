@@ -1059,6 +1059,7 @@
     <string name="commerce_picked_how">Vybrané z obchodov, ktoré odpovedali, podľa vašej požiadavky: cena s dopravou, čas doručenia, vrátenie a to, čo ste chceli. Žiadny obchod neplatí za to, aby bol vybraný.</string>
     <string name="commerce_price_from">od %1$s</string>
     <string name="commerce_price_was">Predtým %1$s, podľa obchodu</string>
+    <string name="commerce_rank">č. %1$s</string>
     <string name="commerce_seller_unstated">Obchod neuviedol, kto to predáva</string>
     <string name="commerce_shop_late">%1$s neodpovedal včas, preto v tomto zozname nie je.</string>
     <string name="commerce_show_more">Zobraziť ďalšie: %1$s</string>

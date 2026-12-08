@@ -960,6 +960,7 @@
     <string name="commerce_picked_how">回答したショップから、ご依頼に合わせて選びました：送料込みの価格、配送日数、返品、ご希望の条件。選ばれるために料金を払っているショップはありません。</string>
     <string name="commerce_price_from">%1$sから</string>
     <string name="commerce_price_was">以前は %1$s（ショップの表示）</string>
+    <string name="commerce_rank">%1$s位</string>
     <string name="commerce_seller_unstated">販売者がショップに記載されていません</string>
     <string name="commerce_shop_late">%1$s は時間内に回答がなかったため、この一覧には含まれていません。</string>
     <string name="commerce_show_more">さらに%1$s件を表示</string>

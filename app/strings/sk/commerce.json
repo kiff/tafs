@@ -16,6 +16,7 @@
   "commerce.picked_how": "Vybrané z obchodov, ktoré odpovedali, podľa vašej požiadavky: cena s dopravou, čas doručenia, vrátenie a to, čo ste chceli. Žiadny obchod neplatí za to, aby bol vybraný.",
   "commerce.price_from": "od {price}",
   "commerce.price_was": "Predtým {price}, podľa obchodu",
+  "commerce.rank": "č. {rank}",
   "commerce.seller_unstated": "Obchod neuviedol, kto to predáva",
   "commerce.shop_late": "{shop} neodpovedal včas, preto v tomto zozname nie je.",
   "commerce.show_more": "Zobraziť ďalšie: {count}",

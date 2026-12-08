@@ -16,6 +16,7 @@
   "commerce.picked_how": "נבחרו מבין החנויות שענו, לפי הבקשה שלך: מחיר כולל משלוח, זמן משלוח, החזרות ומה שביקשת. אף חנות לא משלמת כדי להיבחר.",
   "commerce.price_from": "החל מ-{price}",
   "commerce.price_was": "{price} קודם, לפי החנות",
+  "commerce.rank": "מס׳ {rank}",
   "commerce.seller_unstated": "החנות לא ציינה מי מוכר את זה",
   "commerce.shop_late": "{shop} לא ענתה בזמן, ולכן היא לא ברשימה הזו.",
   "commerce.show_more": "הצגת {count} נוספים",

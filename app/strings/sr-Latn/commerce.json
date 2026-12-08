@@ -16,6 +16,7 @@
   "commerce.picked_how": "Izabrano među prodavnicama koje su odgovorile, prema vašem zahtevu: cena sa dostavom, rok isporuke, povraćaj i ono što ste tražili. Nijedna prodavnica ne plaća da bude izabrana.",
   "commerce.price_from": "od {price}",
   "commerce.price_was": "Ranije {price}, prema prodavnici",
+  "commerce.rank": "br. {rank}",
   "commerce.seller_unstated": "Prodavnica nije navela ko ovo prodaje",
   "commerce.shop_late": "{shop} nije odgovorio na vreme, pa nije na ovoj listi.",
   "commerce.show_more": "Prikaži još: {count}",

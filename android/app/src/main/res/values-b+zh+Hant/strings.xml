@@ -960,6 +960,7 @@
     <string name="commerce_picked_how">從有回覆的商店中，依您的需求挑選：含運費價格、配送時間、退貨條件，以及您的要求。沒有商店付費換取被選中。</string>
     <string name="commerce_price_from">%1$s 起</string>
     <string name="commerce_price_was">先前 %1$s（商店標示）</string>
+    <string name="commerce_rank">第 %1$s 名</string>
     <string name="commerce_seller_unstated">商店未說明賣家是誰</string>
     <string name="commerce_shop_late">%1$s 未及時回覆，所以不在這份清單中。</string>
     <string name="commerce_show_more">再顯示 %1$s 項</string>

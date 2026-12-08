@@ -16,6 +16,7 @@
   "commerce.picked_how": "Ausgewählt aus den Shops, die geantwortet haben, nach deiner Anfrage: Preis mit Versand, Lieferzeit, Rückgabe und was du wolltest. Kein Shop zahlt dafür, ausgewählt zu werden.",
   "commerce.price_from": "ab {price}",
   "commerce.price_was": "Vorher {price}, laut Shop",
+  "commerce.rank": "Nr. {rank}",
   "commerce.seller_unstated": "Der Shop hat nicht angegeben, wer das verkauft",
   "commerce.shop_late": "{shop} hat nicht rechtzeitig geantwortet und ist deshalb nicht in dieser Liste.",
   "commerce.show_more": "{count} weitere anzeigen",

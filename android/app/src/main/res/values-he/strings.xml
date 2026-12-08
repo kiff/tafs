@@ -1026,6 +1026,7 @@
     <string name="commerce_picked_how">נבחרו מבין החנויות שענו, לפי הבקשה שלך: מחיר כולל משלוח, זמן משלוח, החזרות ומה שביקשת. אף חנות לא משלמת כדי להיבחר.</string>
     <string name="commerce_price_from">החל מ-%1$s</string>
     <string name="commerce_price_was">%1$s קודם, לפי החנות</string>
+    <string name="commerce_rank">מס׳ %1$s</string>
     <string name="commerce_seller_unstated">החנות לא ציינה מי מוכר את זה</string>
     <string name="commerce_shop_late">%1$s לא ענתה בזמן, ולכן היא לא ברשימה הזו.</string>
     <string name="commerce_show_more">הצגת %1$s נוספים</string>

@@ -1026,6 +1026,7 @@
     <string name="commerce_picked_how">Alese dintre magazinele care au răspuns, după cererea dvs.: prețul cu livrare, termenul de livrare, returul și ce ați cerut. Niciun magazin nu plătește ca să fie ales.</string>
     <string name="commerce_price_from">de la %1$s</string>
     <string name="commerce_price_was">%1$s înainte, potrivit magazinului</string>
+    <string name="commerce_rank">nr. %1$s</string>
     <string name="commerce_seller_unstated">Magazinul nu a precizat cine vinde acest produs</string>
     <string name="commerce_shop_late">%1$s nu a răspuns la timp, așa că nu e în această listă.</string>
     <string name="commerce_show_more">Afișați încă %1$s</string>

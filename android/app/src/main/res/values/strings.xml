@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">Picked from the shops that answered, for your ask: price with delivery, delivery time, returns, and what you asked for. No shop pays to be picked.</string>
     <string name="commerce_price_from">from %1$s</string>
     <string name="commerce_price_was">%1$s before, says the shop</string>
+    <string name="commerce_rank">#%1$s</string>
     <string name="commerce_seller_unstated">The shop didn\'t state who sells this</string>
     <string name="commerce_shop_late">%1$s didn\'t answer in time, so it isn\'t in this list.</string>
     <string name="commerce_show_more">Show %1$s more</string>

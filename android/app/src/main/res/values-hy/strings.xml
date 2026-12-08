@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">Ընտրված է պատասխանած խանութներից՝ ըստ ձեր հարցման, հաշվի առնելով գինը՝ առաքմամբ, առաքման ժամկետը, վերադարձը և այն, ինչ խնդրել եք։ Ոչ մի խանութ չի վճարում ընտրվելու համար։</string>
     <string name="commerce_price_from">%1$s-ից</string>
     <string name="commerce_price_was">Նախկինում %1$s, ըստ խանութի</string>
+    <string name="commerce_rank">№%1$s</string>
     <string name="commerce_seller_unstated">Խանութը չի նշել, թե ով է սա վաճառում</string>
     <string name="commerce_shop_late">%1$s կայքը ժամանակին չպատասխանեց, ուստի այս ցանկում չէ։</string>
     <string name="commerce_show_more">Ցույց տալ ևս %1$s</string>

@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">جواب دینے والی دکانوں میں سے آپ کی درخواست کے مطابق چنا گیا: ڈیلیوری سمیت قیمت، ڈیلیوری کا وقت، واپسی اور جو آپ نے مانگا۔ کوئی دکان چنے جانے کے لیے پیسے نہیں دیتی۔</string>
     <string name="commerce_price_from">%1$s سے شروع</string>
     <string name="commerce_price_was">پہلے %1$s، دکان کے مطابق</string>
+    <string name="commerce_rank">نمبر %1$s</string>
     <string name="commerce_seller_unstated">دکان نے نہیں بتایا کہ اسے کون بیچتا ہے</string>
     <string name="commerce_shop_late">%1$s نے وقت پر جواب نہیں دیا، اس لیے یہ اس فہرست میں نہیں ہے۔</string>
     <string name="commerce_show_more">مزید %1$s دکھائیں</string>

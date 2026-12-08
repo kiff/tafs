@@ -16,6 +16,7 @@
   "commerce.picked_how": "Được chọn từ các cửa hàng đã trả lời, theo yêu cầu của bạn: giá kèm phí giao hàng, thời gian giao, đổi trả và những gì bạn hỏi. Không cửa hàng nào trả tiền để được chọn.",
   "commerce.price_from": "từ {price}",
   "commerce.price_was": "Trước đây {price}, theo cửa hàng",
+  "commerce.rank": "Hạng {rank}",
   "commerce.seller_unstated": "Cửa hàng không nêu ai bán sản phẩm này",
   "commerce.shop_late": "{shop} không trả lời kịp nên không có trong danh sách này.",
   "commerce.show_more": "Hiện thêm {count}",

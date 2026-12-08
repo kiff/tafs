@@ -16,6 +16,7 @@
   "commerce.picked_how": "Dipilih dari toko yang menjawab, sesuai permintaan Anda: harga termasuk pengiriman, waktu pengiriman, pengembalian, dan yang Anda minta. Tidak ada toko yang membayar untuk dipilih.",
   "commerce.price_from": "mulai {price}",
   "commerce.price_was": "Sebelumnya {price}, kata toko",
+  "commerce.rank": "No. {rank}",
   "commerce.seller_unstated": "Toko tidak menyebutkan siapa penjualnya",
   "commerce.shop_late": "{shop} tidak menjawab tepat waktu, jadi tidak ada di daftar ini.",
   "commerce.show_more": "Tampilkan {count} lagi",

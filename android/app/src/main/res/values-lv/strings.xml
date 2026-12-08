@@ -1026,6 +1026,7 @@
     <string name="commerce_picked_how">Izvēlēts no veikaliem, kas atbildēja, pēc tava pieprasījuma: cena ar piegādi, piegādes laiks, atgriešana un tas, ko lūdzi. Neviens veikals nemaksā, lai tiktu izvēlēts.</string>
     <string name="commerce_price_from">no %1$s</string>
     <string name="commerce_price_was">Iepriekš %1$s, saka veikals</string>
+    <string name="commerce_rank">Nr. %1$s</string>
     <string name="commerce_seller_unstated">Veikals nav norādījis, kas to pārdod</string>
     <string name="commerce_shop_late">%1$s neatbildēja laikus, tāpēc šajā sarakstā tā nav.</string>
     <string name="commerce_show_more">Rādīt vēl: %1$s</string>

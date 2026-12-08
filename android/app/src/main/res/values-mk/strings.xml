@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">Избрано меѓу продавниците што одговорија, според твоето барање: цена со испорака, рок на испорака, враќање и она што го побара. Ниедна продавница не плаќа за да биде избрана.</string>
     <string name="commerce_price_from">од %1$s</string>
     <string name="commerce_price_was">Претходно %1$s, според продавницата</string>
+    <string name="commerce_rank">бр. %1$s</string>
     <string name="commerce_seller_unstated">Продавницата не навела кој го продава ова</string>
     <string name="commerce_shop_late">%1$s не одговори навреме, па не е на оваа листа.</string>
     <string name="commerce_show_more">Прикажи уште %1$s</string>

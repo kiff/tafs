@@ -16,6 +16,7 @@
   "commerce.picked_how": "جواب دینے والی دکانوں میں سے آپ کی درخواست کے مطابق چنا گیا: ڈیلیوری سمیت قیمت، ڈیلیوری کا وقت، واپسی اور جو آپ نے مانگا۔ کوئی دکان چنے جانے کے لیے پیسے نہیں دیتی۔",
   "commerce.price_from": "{price} سے شروع",
   "commerce.price_was": "پہلے {price}، دکان کے مطابق",
+  "commerce.rank": "نمبر {rank}",
   "commerce.seller_unstated": "دکان نے نہیں بتایا کہ اسے کون بیچتا ہے",
   "commerce.shop_late": "{shop} نے وقت پر جواب نہیں دیا، اس لیے یہ اس فہرست میں نہیں ہے۔",
   "commerce.show_more": "مزید {count} دکھائیں",

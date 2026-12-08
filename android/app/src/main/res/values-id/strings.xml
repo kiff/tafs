@@ -960,6 +960,7 @@
     <string name="commerce_picked_how">Dipilih dari toko yang menjawab, sesuai permintaan Anda: harga termasuk pengiriman, waktu pengiriman, pengembalian, dan yang Anda minta. Tidak ada toko yang membayar untuk dipilih.</string>
     <string name="commerce_price_from">mulai %1$s</string>
     <string name="commerce_price_was">Sebelumnya %1$s, kata toko</string>
+    <string name="commerce_rank">No. %1$s</string>
     <string name="commerce_seller_unstated">Toko tidak menyebutkan siapa penjualnya</string>
     <string name="commerce_shop_late">%1$s tidak menjawab tepat waktu, jadi tidak ada di daftar ini.</string>
     <string name="commerce_show_more">Tampilkan %1$s lagi</string>

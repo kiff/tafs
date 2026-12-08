@@ -16,6 +16,7 @@
   "commerce.picked_how": "Vybráno z obchodů, které odpověděly, podle vašeho zadání: cena s dopravou, doba doručení, vrácení a to, co jste chtěli. Žádný obchod neplatí za to, aby byl vybrán.",
   "commerce.price_from": "od {price}",
   "commerce.price_was": "Dříve {price}, podle obchodu",
+  "commerce.rank": "č. {rank}",
   "commerce.seller_unstated": "Obchod neuvedl, kdo to prodává",
   "commerce.shop_late": "{shop} neodpověděl včas, proto v tomto seznamu není.",
   "commerce.show_more": "Zobrazit další: {count}",

@@ -993,6 +993,7 @@
     <string name="commerce_picked_how">যে দোকানগুলো উত্তর দিয়েছে, সেগুলো থেকে আপনার অনুরোধ অনুযায়ী বাছাই করা: ডেলিভারিসহ দাম, ডেলিভারির সময়, ফেরত এবং আপনি যা চেয়েছেন। কোনো দোকান বাছাই হওয়ার জন্য টাকা দেয় না।</string>
     <string name="commerce_price_from">%1$s থেকে</string>
     <string name="commerce_price_was">আগে %1$s, দোকানের কথা অনুযায়ী</string>
+    <string name="commerce_rank">%1$s নম্বর</string>
     <string name="commerce_seller_unstated">কে এটি বিক্রি করে, দোকান তা জানায়নি</string>
     <string name="commerce_shop_late">%1$s সময়মতো উত্তর দেয়নি, তাই এটি এই তালিকায় নেই।</string>
     <string name="commerce_show_more">আরও %1$sটি দেখান</string>

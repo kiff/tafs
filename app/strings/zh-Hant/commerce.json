@@ -16,6 +16,7 @@
   "commerce.picked_how": "從有回覆的商店中，依您的需求挑選：含運費價格、配送時間、退貨條件，以及您的要求。沒有商店付費換取被選中。",
   "commerce.price_from": "{price} 起",
   "commerce.price_was": "先前 {price}（商店標示）",
+  "commerce.rank": "第 {rank} 名",
   "commerce.seller_unstated": "商店未說明賣家是誰",
   "commerce.shop_late": "{shop} 未及時回覆，所以不在這份清單中。",
   "commerce.show_more": "再顯示 {count} 項",
