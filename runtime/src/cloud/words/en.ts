@@ -36,6 +36,14 @@ export const en = {
   your_turn_until: (hm: string) => `Open until ${hm}`,
   your_turn_open: "Open",
   your_turn_not_now: "Not now",
+  // A send the hosted browser held, handed to the owner to send exactly as held, or not (hands.ts): `site` is where it
+  // goes. Open and Not now are the "Your turn" words. A send KIFF can't show is never handed over: its notice has OK only.
+  held_send_title: (site: string) => `Send this to ${site}?`,
+  held_send_line: "The page wanted to send something there. KIFF held it: nothing has left yet.",
+  held_send_until: (hm: string) => `Waiting until ${hm}`,
+  held_send_not_shown_title: (site: string) => `Not sent to ${site}`,
+  held_send_not_shown_line: "The page wanted to send something KIFF can't show you, so it wasn't sent. The taf is told.",
+  held_send_ok: "OK",
   // KIFF's spending windows: `each` ends a limit ("€300 a day"), `now` names its use so far ("€40 used today").
   window_words: {
     calendar_day: { each: "a day", now: "today" },

@@ -40,7 +40,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -157,7 +157,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   LaunchedEffect(tafId, voice) { voice?.load() }
   val voiceScope = androidx.compose.runtime.rememberCoroutineScope()
   val askMic = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
-    if (granted) voice?.talk(tafId) else voice?.refuseMic(Words.Voice.Call.micRefused)
+    if (granted) voice?.talk(tafId) else voice?.refuseMic(tafId, Words.Voice.Call.micRefused)
   }
   val micContext = androidx.compose.ui.platform.LocalContext.current
   val talk: () -> Unit = {
@@ -583,8 +583,9 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     }
     val canAttach = state.canAttach(tafId)
     if (canAttach) FileTray(tafId, state, actions.files)
-    // A call that couldn't start: tafs cloud's words for its refusal, or why the microphone can't be used.
-    voiceUi?.error?.takeIf { voiceUi.asking == null && voiceUi.call == null }?.let {
+    // A call that couldn't start: tafs cloud's words for its refusal, or why the microphone can't be used. Only on the chat of
+    // the taf that tried the call, never on another taf's.
+    voiceUi?.error?.takeIf { voiceUi.errorFor == tafId && voiceUi.asking == null && voiceUi.call == null }?.let {
       Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
     }
     Composer(
