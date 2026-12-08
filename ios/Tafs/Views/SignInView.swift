@@ -399,7 +399,7 @@ struct SettingsView: View {
                     Section {
                         NavigationLink { TimeZonePicker() } label: { LabeledContent(Words.Settings.timeZoneTitle, value: model.kiffAccount?.timeZone ?? "UTC") }
                     }
-                    ExportChatsSection()
+                    YourDataSection()
                 }
                 // How tafs works: one entry, the three cards again with the privacy and terms pages (docs/onboarding.md).
                 if Onboarding.on {
@@ -552,8 +552,8 @@ struct AccountView: View {
             } footer: {
                 Text(Words.Settings.TimeZone.usesThis)
             }
-            // Their own copy, for their rights of access and portability (kiff/tafs#424).
-            ExportChatsSection()
+            // Their own copy, for their rights of access and portability: Download my data where tafs cloud offers it.
+            YourDataSection()
             if model.mayDeleteAccount { Section {
                 Button(Words.Settings.DeleteAccount.row, role: .destructive) { deletingAccount = true }.confirming()
             } footer: {

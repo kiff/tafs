@@ -15,6 +15,11 @@ struct DeleteAccountView: View {
                     Text(Words.Settings.DeleteAccount.warning)
                         .scaledFont(15, weight: .semibold)
                 }
+                // Their data first, above what goes (the mockup's frame 1): none of it can be had once the account is deleted.
+                Section {
+                    Text(Words.Settings.DeleteAccount.downloadFirst).scaledFont(13).foregroundColor(Theme.dim)
+                }
+                YourDataSection()
                 Section(Words.Settings.DeleteAccount.whatGoes) {
                     Label(Words.Settings.DeleteAccount.goesTafs, systemImage: "person.2")
                     Label(Words.Settings.DeleteAccount.goesSignIns, systemImage: "link")
