@@ -1,0 +1,8 @@
+{
+  "about": "A Called line kiff/agents keeps for a browser fill KIFF refused because fill and click is closed on the taf's Card: the outcome is kiff/agents' OutcomeRefused (agent/called.go), the reason KIFF's refusal words (kiff/cloud gateway result.go refusalMessage, outcome blocked, reason mandate_category_closed), cut to 300 characters as reasonOf cuts them.",
+  "body": {
+    "tool": "browse_act",
+    "outcome": "refused by KIFF, not sent",
+    "reason": "Refused by KIFF (blocked: mandate_category_closed). Nothing was sent to the tool. Next: This kind of call is closed on the agent's Card until the account owner opens it; the Card does cover the tool. Nothing was sent. Tell the owner it's closed on their Card until they open it, never that the Card…"
+  }
+}

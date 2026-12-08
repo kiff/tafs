@@ -741,6 +741,12 @@
     <string name="chrome_pair_type_body">Írd be az oldalpanelen látható 25 karaktert.</string>
     <string name="chrome_pair_type_instead">Kód beírása</string>
     <string name="chrome_paired">%1$s párosítva.</string>
+    <string name="chrome_paired_setup">A Chrome-od párosítva van. A tafjaid ott dolgozhatnak az általad jóváhagyott webhelyeken. A Chrome-ban semmit sem kell módosítanod.</string>
+    <string name="chrome_pictures_not_yet">A tafjaid még nem készítenek képeket a Chrome-ban.</string>
+    <string name="chrome_pictures_off">Oldalképek: ki</string>
+    <string name="chrome_pictures_on">Oldalképek: be</string>
+    <string name="chrome_pictures_stop">A leállításukhoz vond vissza a hozzájárulásodat itt: %1$s. Ez minden MI-használatot is leállít.</string>
+    <string name="chrome_pictures_turn_on">A bekapcsolásukhoz menj ide: %1$s.</string>
     <string name="chrome_profile_note">A tafs saját Chrome-profilban dolgozik. Ott csak azokba a webhelyekbe jelentkezz be, amelyeket a tafjaidnak használniuk kell.</string>
     <string name="chrome_refused">Egy másik Chrome használta ezt a kódot, így semmi sem lett párosítva. Kezdd újra.</string>
     <string name="chrome_release_allow">Kitöltés engedélyezése</string>
@@ -1019,6 +1025,7 @@
     <string name="common_show_the_list">Lista megjelenítése</string>
     <string name="common_starting">Indítás…</string>
     <string name="common_try_again">Újra</string>
+    <string name="common_whats_next">Mi következik:</string>
     <string name="common_you">Te</string>
     <string name="common_you_signed_out">Kijelentkeztél.</string>
     <string name="connect_another_approval">Egy másik jóváhagyás folyamatban van. Ezt akkor hagyd jóvá, ha az kész.</string>

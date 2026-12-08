@@ -180334,6 +180334,1584 @@
         }
       }
     },
+    "chrome.paired_setup": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم إقران Chrome الخاص بك. تستطيع tafs الخاصة بك العمل هناك على المواقع التي توافق عليها. لا تحتاج إلى تغيير أي شيء في Chrome."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-unuz cütləşdi. tafs-larınız orada təsdiq etdiyiniz saytlarda işləyə bilər. Chrome-da heç nəyi dəyişməyiniz lazım deyil."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашият Chrome е сдвоен. Вашите tafs могат да работят там в сайтовете, които одобрите. Не е нужно да променяте нищо в Chrome."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার Chrome জোড়া লাগানো হয়েছে। আপনার taf সেখানে আপনার অনুমোদিত সাইটগুলোতে কাজ করতে পারে। Chrome-এ আপনাকে কিছুই বদলাতে হবে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El vostre Chrome està aparellat. Els vostres tafs hi poden treballar als llocs que aproveu. No cal que canvieu res a Chrome."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš Chrome je spárovaný. Vaše tafy v něm mohou pracovat na webech, které schválíte. V Chromu nemusíte nic měnit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Chrome ist gekoppelt. Deine tafs können dort auf den Websites arbeiten, die du genehmigst. In Chrome musst du nichts ändern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Chrome is paired. Your tafs can work there on the sites you approve. You don't need to change anything in Chrome."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu Chrome está vinculado. Tus tafs pueden trabajar en él en los sitios que apruebes. No tienes que cambiar nada en Chrome."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teie Chrome on seotud. Teie tafid saavad seal töötada saitidel, mille kinnitate. Chrome'is ei pea te midagi muutma."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre Chrome est associé. Vos tafs peuvent y travailler sur les sites que vous approuvez. Vous n'avez rien à changer dans Chrome."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ה-Chrome שלכם מוצמד. ה-tafs שלכם יכולים לעבוד בו באתרים שאתם מאשרים. אין צורך לשנות שום דבר ב-Chrome."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका Chrome जुड़ गया है। आपके taf वहाँ उन साइटों पर काम कर सकते हैं जिन्हें आप मंज़ूर करते हैं। आपको Chrome में कुछ भी बदलने की ज़रूरत नहीं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš Chrome je uparen. Vaši tafovi ondje mogu raditi na stranicama koje odobrite. U Chromeu ne morate ništa mijenjati."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Chrome-od párosítva van. A tafjaid ott dolgozhatnak az általad jóváhagyott webhelyeken. A Chrome-ban semmit sem kell módosítanod."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր Chrome-ը զուգակցված է։ Ձեր taf-երը կարող են այնտեղ աշխատել ձեր հաստատած կայքերում։ Chrome-ում ոչինչ փոխելու կարիք չկա։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome Anda sudah dipasangkan. taf Anda dapat bekerja di sana pada situs yang Anda setujui. Anda tidak perlu mengubah apa pun di Chrome."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo Chrome è associato. I tuoi taf possono lavorarci sui siti che approvi. Non devi cambiare nulla in Chrome."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chromeのペアリングが完了しました。tafsは、あなたが承認したサイトでそのChromeを使って作業できます。Chromeで何かを変更する必要はありません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი Chrome დაწყვილებულია. თქვენს taf-ებს შეუძლიათ იქ იმუშაონ თქვენ მიერ დამტკიცებულ საიტებზე. Chrome-ში არაფრის შეცვლა არ გჭირდებათ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome របស់អ្នកត្រូវបានផ្គូផ្គង។ taf របស់អ្នកអាចធ្វើការនៅទីនោះលើគេហទំព័រដែលអ្នកយល់ព្រម។ អ្នកមិនចាំបាច់ផ្លាស់ប្ដូរអ្វីក្នុង Chrome ទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome이 페어링되었습니다. tafs는 승인한 사이트에서 그 Chrome으로 작업할 수 있습니다. Chrome에서 아무것도 바꿀 필요가 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ຂອງທ່ານຖືກຈັບຄູ່ແລ້ວ. taf ຂອງທ່ານເຮັດວຽກຢູ່ທີ່ນັ້ນໄດ້ໃນເວັບໄຊທີ່ທ່ານອະນຸມັດ. ທ່ານບໍ່ຈຳເປັນຕ້ອງປ່ຽນຫຍັງໃນ Chrome."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų „Chrome“ susietas. Jūsų tafs gali ten dirbti jūsų patvirtintose svetainėse. „Chrome“ nieko keisti nereikia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsu Chrome ir savienots pārī. Jūsu tafi tur var strādāt vietnēs, kuras apstiprināt. Chrome nekas nav jāmaina."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашиот Chrome е спарен. Вашите tafs можат да работат таму на сајтовите што ќе ги одобрите. Не треба ништо да менувате во Chrome."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны Chrome хослогдсон. Таны tafs тэнд таны зөвшөөрсөн сайтууд дээр ажиллаж чадна. Chrome дээр юу ч өөрчлөх шаардлагагүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको Chrome जोडिएको छ। तपाईंका taf हरूले त्यहाँ तपाईंले स्वीकृत गरेका साइटमा काम गर्न सक्छन्। तपाईंले Chrome मा केही पनि बदल्नु पर्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je Chrome is gekoppeld. Je tafs kunnen daar werken op de sites die je goedkeurt. Je hoeft niets te veranderen in Chrome."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój Chrome jest powiązany. Twoje tafy mogą w nim pracować na stronach, które zatwierdzisz. Nie musisz niczego zmieniać w Chrome."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O seu Chrome está associado. Os seus tafs podem trabalhar nele nos sites que aprovar. Não precisa de alterar nada no Chrome."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu Chrome está associado. Seus tafs podem trabalhar nele nos sites que você aprovar. Você não precisa mudar nada no Chrome."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-ul dvs. este asociat. Tafs-urile dvs. pot lucra acolo pe site-urile pe care le aprobați. Nu trebuie să schimbați nimic în Chrome."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš Chrome je spárovaný. Vaše tafy v ňom môžu pracovať na weboch, ktoré schválite. V Chrome nemusíte nič meniť."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš Chrome je seznanjen. Vaši tafi lahko v njem delajo na straneh, ki jih odobrite. V Chromu vam ni treba ničesar spreminjati."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome juaj është çiftuar. Tafs tuaj mund të punojnë aty në sajtet që miratoni. Nuk ju duhet të ndryshoni asgjë në Chrome."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš Chrome je uparen. Vaši tafovi tamo mogu da rade na sajtovima koje odobrite. U Chrome-u ne morate ništa da menjate."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จับคู่ Chrome ของคุณแล้ว taf ของคุณทำงานที่นั่นได้บนเว็บไซต์ที่คุณอนุมัติ คุณไม่ต้องเปลี่ยนอะไรใน Chrome"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-yňyz goşaldy. tafs-laryňyz ol ýerde siziň tassyklan sahypalaryňyzda işläp biler. Chrome-da hiç zady üýtgetmegiňiz gerek däl."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome'unuz eşleştirildi. tafs'larınız orada onayladığınız sitelerde çalışabilir. Chrome'da hiçbir şeyi değiştirmeniz gerekmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کا Chrome جڑ گیا ہے۔ آپ کے tafs وہاں ان سائٹس پر کام کر سکتے ہیں جنہیں آپ منظور کریں۔ آپ کو Chrome میں کچھ بھی بدلنے کی ضرورت نہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome của bạn đã được ghép đôi. Các taf của bạn có thể làm việc ở đó trên những trang bạn phê duyệt. Bạn không cần thay đổi gì trong Chrome."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的 Chrome 已配對。您的 taf 可以在您核准的網站上於那裡作業。您不需要在 Chrome 中變更任何設定。"
+          }
+        }
+      }
+    },
+    "chrome.pictures_not_yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تلتقط tafs الخاصة بك صورًا في Chrome بعد."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-larınız hələ Chrome-da şəkil çəkmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашите tafs все още не правят изображения в Chrome."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার taf এখনও Chrome-এ ছবি তোলে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Els vostres tafs encara no fan imatges a Chrome."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše tafy v Chromu zatím obrázky nepořizují."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine tafs machen in Chrome noch keine Bilder."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your tafs don't take pictures in Chrome yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus tafs aún no toman imágenes en Chrome."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teie tafid ei tee Chrome'is veel pilte."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos tafs ne prennent pas encore d'images dans Chrome."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ה-tafs שלכם עדיין לא מצלמים תמונות ב-Chrome."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके taf अभी Chrome में तस्वीरें नहीं लेते।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši tafovi u Chromeu još ne snimaju slike."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tafjaid még nem készítenek képeket a Chrome-ban."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր taf-երը Chrome-ում դեռ նկարներ չեն անում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf Anda belum mengambil gambar di Chrome."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi taf non scattano ancora immagini in Chrome."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafsはまだChromeで画像を撮りません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი taf-ები Chrome-ში ჯერ სურათებს არ იღებენ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf របស់អ្នកមិនទាន់ថតរូបក្នុង Chrome នៅឡើយទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs는 아직 Chrome에서 이미지를 찍지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf ຂອງທ່ານຍັງບໍ່ຖ່າຍຮູບໃນ Chrome."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų tafs dar nedaro vaizdų „Chrome“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsu tafi pārlūkā Chrome vēl neuzņem attēlus."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашите tafs сè уште не прават слики во Chrome."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны tafs Chrome дээр одоогоор зураг авдаггүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंका taf ले Chrome मा अझै तस्बिर लिँदैनन्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je tafs maken nog geen afbeeldingen in Chrome."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje tafy nie robią jeszcze obrazów w Chrome."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus tafs ainda não tiram imagens no Chrome."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus tafs ainda não tiram imagens no Chrome."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tafs-urile dvs. nu fac încă imagini în Chrome."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše tafy v Chrome zatiaľ obrázky nerobia."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši tafi v Chromu še ne delajo slik."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tafs tuaj ende nuk bëjnë pamje në Chrome."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši tafovi u Chrome-u još ne prave slike."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf ของคุณยังไม่ถ่ายภาพใน Chrome"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-laryňyz Chrome-da heniz surat almaýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs'larınız henüz Chrome'da görüntü almıyor."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے tafs ابھی Chrome میں تصاویر نہیں لیتے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các taf của bạn chưa chụp hình ảnh trong Chrome."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的 taf 還不會在 Chrome 中拍攝圖片。"
+          }
+        }
+      }
+    },
+    "chrome.pictures_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صور الصفحات: متوقفة"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Səhifə şəkilləri: bağlı"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изображения на страници: изключено"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পেজের ছবি: বন্ধ"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imatges de les pàgines: desactivades"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrázky stránek: vypnuto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilder von Seiten: aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pictures of pages: off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imágenes de las páginas: desactivadas"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lehtede pildid: väljas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Images des pages : désactivées"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תמונות של דפים: כבוי"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पेजों की तस्वीरें: बंद"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike stranica: isključeno"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oldalképek: ki"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Էջերի նկարներ՝ անջատված"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gambar halaman: nonaktif"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immagini delle pagine: disattivate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページの画像：オフ"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გვერდების სურათები: გამორთულია"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រូបភាពទំព័រ៖ បិទ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페이지 이미지: 꺼짐"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຮູບໜ້າເວັບ: ປິດ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puslapių vaizdai: išjungti"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lapu attēli: izslēgti"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слики од страници: исклучено"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хуудасны зураг: унтраалттай"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पेजका तस्बिर: बन्द"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afbeeldingen van pagina's: uit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrazy stron: wyłączone"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagens das páginas: desativadas"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagens das páginas: desativadas"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagini ale paginilor: dezactivate"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrázky stránok: vypnuté"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike strani: izklopljeno"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pamjet e faqeve: joaktive"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike stranica: isključeno"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ภาพหน้าเว็บ: ปิด"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sahypalaryň suratlary: ýapyk"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayfa görüntüleri: kapalı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحات کی تصاویر: آف"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hình ảnh trang: tắt"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頁面圖片：關閉"
+          }
+        }
+      }
+    },
+    "chrome.pictures_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صور الصفحات: مفعّلة"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Səhifə şəkilləri: açıq"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изображения на страници: включено"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পেজের ছবি: চালু"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imatges de les pàgines: activades"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrázky stránek: zapnuto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilder von Seiten: an"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pictures of pages: on"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imágenes de las páginas: activadas"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lehtede pildid: sees"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Images des pages : activées"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תמונות של דפים: מופעל"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पेजों की तस्वीरें: चालू"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike stranica: uključeno"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oldalképek: be"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Էջերի նկարներ՝ միացված"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gambar halaman: aktif"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immagini delle pagine: attive"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページの画像：オン"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გვერდების სურათები: ჩართულია"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រូបភាពទំព័រ៖ បើក"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페이지 이미지: 켜짐"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຮູບໜ້າເວັບ: ເປີດ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puslapių vaizdai: įjungti"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lapu attēli: ieslēgti"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слики од страници: вклучено"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хуудасны зураг: асаалттай"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पेजका तस्बिर: चालु"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afbeeldingen van pagina's: aan"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrazy stron: włączone"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagens das páginas: ativadas"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagens das páginas: ativadas"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagini ale paginilor: activate"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrázky stránok: zapnuté"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike strani: vklopljeno"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pamjet e faqeve: aktive"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike stranica: uključeno"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ภาพหน้าเว็บ: เปิด"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sahypalaryň suratlary: açyk"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayfa görüntüleri: açık"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحات کی تصاویر: آن"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hình ảnh trang: bật"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頁面圖片：開啟"
+          }
+        }
+      }
+    },
+    "chrome.pictures_stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لإيقافها، اسحب موافقتك في %1$@. يوقف ذلك أيضًا كل استخدام للذكاء الاصطناعي."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onları dayandırmaq üçün %1$@ bölməsində razılığınızı geri götürün. Bu, süni intellektin bütün istifadəsini də dayandırır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За да ги спрете, оттеглете съгласието си в %1$@. Това спира и всяко използване на ИИ."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এগুলো থামাতে %1$@-এ আপনার সম্মতি প্রত্যাহার করুন। এতে AI-এর সব ব্যবহারও থেমে যায়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per aturar-les, retireu el vostre consentiment a %1$@. Això també atura tot l'ús de la IA."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokud je chcete zastavit, odvolejte souhlas v %1$@. Tím se zastaví i veškeré používání AI."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um sie zu stoppen, widerrufe deine Zustimmung unter %1$@. Damit endet auch jede Nutzung der KI."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To stop them, withdraw your yes in %1$@. That stops all AI use too."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para detenerlas, retira tu consentimiento en %1$@. Eso también detiene todo uso de la IA."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nende peatamiseks võtke oma nõusolek tagasi: %1$@. See peatab ka kogu tehisintellekti kasutamise."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les arrêter, retirez votre accord dans %1$@. Cela arrête aussi toute utilisation de l'IA."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כדי לעצור אותן, יש לבטל את ההסכמה ב-%1$@. זה עוצר גם כל שימוש ב-AI."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इन्हें रोकने के लिए %1$@ में अपनी सहमति वापस लें। इससे AI का सारा उपयोग भी रुक जाता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da biste ih zaustavili, povucite privolu u %1$@. Time se zaustavlja i svaka upotreba UI-ja."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A leállításukhoz vond vissza a hozzájárulásodat itt: %1$@. Ez minden MI-használatot is leállít."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Դրանք դադարեցնելու համար հետ վերցրեք ձեր համաձայնությունը այստեղ՝ %1$@։ Դա դադարեցնում է նաև AI-ի ամբողջ օգտագործումը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk menghentikannya, tarik persetujuan Anda di %1$@. Itu juga menghentikan semua penggunaan AI."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per fermarle, ritira il tuo consenso in %1$@. Questo ferma anche ogni uso dell'IA."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "止めるには、%1$@で同意を取り消してください。AIの利用もすべて止まります。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მათ შესაჩერებლად გააუქმეთ თანხმობა აქ: %1$@. ეს აჩერებს AI-ის ყველა გამოყენებასაც."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ដើម្បីបញ្ឈប់វា សូមដកការយល់ព្រមរបស់អ្នកនៅក្នុង %1$@។ វាក៏បញ្ឈប់ការប្រើប្រាស់ AI ទាំងអស់ផងដែរ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지하려면 %1$@에서 동의를 철회하세요. AI 사용도 모두 중지됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເພື່ອຢຸດມັນ, ຖອນຄວາມຍິນຍອມຂອງທ່ານໃນ %1$@. ສິ່ງນີ້ຍັງຢຸດການໃຊ້ AI ທັງໝົດນຳ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad juos sustabdytumėte, atšaukite sutikimą: %1$@. Tai sustabdo ir bet kokį DI naudojimą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lai tos apturētu, atsauciet savu piekrišanu: %1$@. Tas aptur arī jebkādu MI izmantošanu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За да ги запрете, повлечете ја согласноста во %1$@. Со тоа запира и секоја употреба на ВИ."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тэдгээрийг зогсоохын тулд %1$@ хэсэгт зөвшөөрлөө цуцална уу. Ингэснээр AI-ийн бүх хэрэглээ мөн зогсоно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यिनलाई रोक्न %1$@ मा आफ्नो सहमति फिर्ता लिनुहोस्। यसले AI को सबै प्रयोग पनि रोक्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om ze te stoppen, trek je je toestemming in via %1$@. Dan stopt ook alle gebruik van de AI."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby je zatrzymać, wycofaj zgodę w %1$@. To zatrzymuje też całe korzystanie z AI."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para as parar, retire o seu consentimento em %1$@. Isso também para toda a utilização da IA."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para interrompê-las, retire seu consentimento em %1$@. Isso também interrompe todo o uso da IA."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ca să le opriți, retrageți-vă acordul în %1$@. Asta oprește și orice utilizare a IA."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ak ich chcete zastaviť, odvolajte súhlas v %1$@. Tým sa zastaví aj všetko používanie AI."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Če jih želite ustaviti, prekličite privolitev v %1$@. S tem se ustavi tudi vsa uporaba UI."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Për t'i ndalur, tërhiqni pëlqimin tuaj te %1$@. Kjo ndal edhe çdo përdorim të IA-së."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da biste ih zaustavili, povucite saglasnost u %1$@. Time se zaustavlja i svaka upotreba VI."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หากต้องการหยุด ให้ถอนความยินยอมของคุณใน %1$@ ซึ่งจะหยุดการใช้ AI ทั้งหมดด้วย"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olary saklamak üçin %1$@ bölüminde razylygyňyzy yzyna alyň. Bu emeli aňyň ähli ulanylyşyny hem saklaýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durdurmak için %1$@ bölümünde onayınızı geri çekin. Bu, tüm yapay zekâ kullanımını da durdurur."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انہیں روکنے کے لیے %1$@ میں اپنی رضامندی واپس لیں۔ اس سے AI کا سارا استعمال بھی رک جاتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để dừng chúng, hãy rút lại sự đồng ý của bạn trong %1$@. Việc này cũng dừng mọi việc sử dụng AI."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若要停止，請在「%1$@」中撤回您的同意。這也會停止所有 AI 的使用。"
+          }
+        }
+      }
+    },
+    "chrome.pictures_turn_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لتفعيلها، انتقل إلى %1$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onları açmaq üçün %1$@ bölməsinə keçin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За да ги включите, отидете в %1$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এগুলো চালু করতে %1$@-এ যান।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per activar-les, aneu a %1$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapnete je v %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um sie einzuschalten, geh zu %1$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To turn them on, go to %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para activarlas, ve a %1$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nende sisselülitamiseks avage %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les activer, allez dans %1$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כדי להפעיל אותן, יש לעבור אל %1$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इन्हें चालू करने के लिए %1$@ पर जाएँ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da biste ih uključili, idite na %1$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bekapcsolásukhoz menj ide: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Դրանք միացնելու համար անցեք այստեղ՝ %1$@։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk mengaktifkannya, buka %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per attivarle, vai in %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンにするには、%1$@に移動してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მათ ჩასართავად გადადით აქ: %1$@."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ដើម្បីបើកវា សូមចូលទៅ %1$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "켜려면 %1$@(으)로 이동하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເພື່ອເປີດມັນ, ໄປທີ່ %1$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad juos įjungtumėte, eikite į %1$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lai tos ieslēgtu, atveriet %1$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За да ги вклучите, одете во %1$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тэдгээрийг асаахын тулд %1$@ руу очно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यिनलाई चालु गर्न %1$@ मा जानुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om ze aan te zetten, ga je naar %1$@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby je włączyć, przejdź do %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para as ativar, vá a %1$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ativá-las, vá para %1$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ca să le activați, accesați %1$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapnete ich v %1$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vklopite jih v %1$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Për t'i aktivizuar, shkoni te %1$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da biste ih uključili, idite na %1$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หากต้องการเปิด ให้ไปที่ %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olary açmak üçin %1$@ bölümine geçiň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açmak için %1$@ bölümüne gidin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انہیں آن کرنے کے لیے %1$@ پر جائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để bật chúng, hãy vào %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若要開啟，請前往「%1$@」。"
+          }
+        }
+      }
+    },
     "chrome.profile_note": {
       "extractionState": "manual",
       "localizations": {
@@ -253444,6 +255022,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "再試一次"
+          }
+        }
+      }
+    },
+    "common.whats_next": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوات التالية:"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Növbəti addımlar:"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какво следва:"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এরপর কী:"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propers passos:"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co dál:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's next:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguientes pasos:"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis edasi:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Et ensuite :"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה הלאה:"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आगे क्या:"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Što dalje:"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi következik:"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հաջորդ քայլերը՝"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selanjutnya:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prossimi passi:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次にできること："
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რა არის შემდეგ:"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បន្ទាប់៖"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 단계:"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຕໍ່ໄປ:"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kas toliau:"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kas tālāk:"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Што следува:"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дараа нь:"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अब के:"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volgende stappen:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co dalej:"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A seguir:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximos passos:"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce urmează:"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čo ďalej:"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naslednji koraki:"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çfarë vijon:"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šta dalje:"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ขั้นต่อไป:"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indiki ädimler:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sırada ne var:"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آگے کیا:"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp theo:"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接下來："
           }
         }
       }

@@ -807,6 +807,12 @@
     <string name="chrome_pair_type_body">Wpisz 25 znaków widocznych w panelu bocznym.</string>
     <string name="chrome_pair_type_instead">Wpisz kod</string>
     <string name="chrome_paired">%1$s jest powiązany.</string>
+    <string name="chrome_paired_setup">Twój Chrome jest powiązany. Twoje tafy mogą w nim pracować na stronach, które zatwierdzisz. Nie musisz niczego zmieniać w Chrome.</string>
+    <string name="chrome_pictures_not_yet">Twoje tafy nie robią jeszcze obrazów w Chrome.</string>
+    <string name="chrome_pictures_off">Obrazy stron: wyłączone</string>
+    <string name="chrome_pictures_on">Obrazy stron: włączone</string>
+    <string name="chrome_pictures_stop">Aby je zatrzymać, wycofaj zgodę w %1$s. To zatrzymuje też całe korzystanie z AI.</string>
+    <string name="chrome_pictures_turn_on">Aby je włączyć, przejdź do %1$s.</string>
     <string name="chrome_profile_note">tafs działa we własnym profilu Chrome. Loguj się tam tylko na strony, z których mają korzystać Twoje tafs.</string>
     <string name="chrome_refused">Inny Chrome użył tego kodu, więc nic nie zostało powiązane. Zacznij od nowa.</string>
     <string name="chrome_release_allow">Zezwól na to wypełnienie</string>
@@ -1085,6 +1091,7 @@
     <string name="common_show_the_list">Pokaż listę</string>
     <string name="common_starting">Uruchamianie…</string>
     <string name="common_try_again">Spróbuj ponownie</string>
+    <string name="common_whats_next">Co dalej:</string>
     <string name="common_you">Ty</string>
     <string name="common_you_signed_out">Wylogowano.</string>
     <string name="connect_another_approval">Trwa inne zatwierdzenie. Zatwierdź to, gdy się zakończy.</string>

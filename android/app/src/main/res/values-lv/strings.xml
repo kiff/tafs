@@ -774,6 +774,12 @@
     <string name="chrome_pair_type_body">Ievadi 25 rakstzīmes, ko rāda sānu panelis.</string>
     <string name="chrome_pair_type_instead">Ievadīt kodu</string>
     <string name="chrome_paired">%1$s ir savienots pārī.</string>
+    <string name="chrome_paired_setup">Jūsu Chrome ir savienots pārī. Jūsu tafi tur var strādāt vietnēs, kuras apstiprināt. Chrome nekas nav jāmaina.</string>
+    <string name="chrome_pictures_not_yet">Jūsu tafi pārlūkā Chrome vēl neuzņem attēlus.</string>
+    <string name="chrome_pictures_off">Lapu attēli: izslēgti</string>
+    <string name="chrome_pictures_on">Lapu attēli: ieslēgti</string>
+    <string name="chrome_pictures_stop">Lai tos apturētu, atsauciet savu piekrišanu: %1$s. Tas aptur arī jebkādu MI izmantošanu.</string>
+    <string name="chrome_pictures_turn_on">Lai tos ieslēgtu, atveriet %1$s.</string>
     <string name="chrome_profile_note">tafs strādā savā Chrome profilā. Piesakies tur tikai vietnēs, kuras vēlies, lai tavi taf izmanto.</string>
     <string name="chrome_refused">Šo kodu izmantoja cits Chrome, tāpēc nekas netika savienots pārī. Sāc no jauna.</string>
     <string name="chrome_release_allow">Atļaut šo aizpildīšanu</string>
@@ -1052,6 +1058,7 @@
     <string name="common_show_the_list">Rādīt sarakstu</string>
     <string name="common_starting">Sāk…</string>
     <string name="common_try_again">Mēģināt vēlreiz</string>
+    <string name="common_whats_next">Kas tālāk:</string>
     <string name="common_you">Tu</string>
     <string name="common_you_signed_out">Tu izrakstījies.</string>
     <string name="connect_another_approval">Notiek cits apstiprinājums. Apstiprini šo, kad tas būs pabeigts.</string>

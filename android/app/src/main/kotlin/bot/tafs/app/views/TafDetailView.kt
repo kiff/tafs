@@ -25,7 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -476,13 +476,13 @@ internal const val REVOKE_NEEDS_APPROVER = "taf.revoke_needs_approver"
 private fun CardTab(taf: Taf, issuer: String, actions: TafActions, front: String?, onFront: (String) -> Unit, manages: Boolean) {
   val cards = taf.shownCards
   val shown = cards.firstOrNull { it.id == front } ?: cards.firstOrNull()
-  Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+  if (cards.isNotEmpty()) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
     CardStack(cards, issuer, Theme.tafColor(taf.colorIndex), front, onFront, revoked = taf.card.revoked)
   }
   // All of the front Card's limits: in KIFF's own words when it sends them (what it opens, its purchase rule, its totals), a block
   // per Card and never merged; else the app's, from the rules. The face shows the main one.
   val kiff = shown?.kiffBlocks.orEmpty()
-  if (kiff.isNotEmpty()) KiffCardLines(kiff) else CardLines(shown?.rules ?: emptyList())
+  if (kiff.isNotEmpty()) KiffCardLines(kiff) else if (shown != null) CardLines(shown.rules)
   // Its totals for each item apart ("1 call in any 7 days for each invoice id"), as tafs cloud says them.
   shown?.eachItem?.forEach { Text(it, style = scaled(14, color = Theme.ink), modifier = Modifier.fillMaxWidth()) }
   // How this is counted: KIFF's lines for each tool's profile, as approved, under its limits.
@@ -684,9 +684,12 @@ private fun SideColumn(taf: Taf, state: AppState, actions: TafActions, front: St
       held.forEach { HeldCallCard(it, state, actions.answer) }
     }
     val cards = taf.shownCards
-    Eyebrow(Words.Card.heading(count = cards.size))
-    CardStack(cards, state.issuer(taf), Theme.tafColor(taf.colorIndex), front, onFront, revoked = taf.card.revoked)
-    OutlineButton(Words.Card.allOf(count = cards.size), onAll, Modifier.fillMaxWidth())
+    // A taf that never had a Card has none to head, stack or open.
+    if (cards.isNotEmpty()) {
+      Eyebrow(Words.Card.heading(count = cards.size))
+      CardStack(cards, state.issuer(taf), Theme.tafColor(taf.colorIndex), front, onFront, revoked = taf.card.revoked)
+      OutlineButton(Words.Card.allOf(count = cards.size), onAll, Modifier.fillMaxWidth())
+    }
   }
 }
 

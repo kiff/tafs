@@ -741,6 +741,12 @@
     <string name="chrome_pair_type_body">Typ de 25 tekens die het zijpaneel toont.</string>
     <string name="chrome_pair_type_instead">Code typen</string>
     <string name="chrome_paired">%1$s is gekoppeld.</string>
+    <string name="chrome_paired_setup">Je Chrome is gekoppeld. Je tafs kunnen daar werken op de sites die je goedkeurt. Je hoeft niets te veranderen in Chrome.</string>
+    <string name="chrome_pictures_not_yet">Je tafs maken nog geen afbeeldingen in Chrome.</string>
+    <string name="chrome_pictures_off">Afbeeldingen van pagina\'s: uit</string>
+    <string name="chrome_pictures_on">Afbeeldingen van pagina\'s: aan</string>
+    <string name="chrome_pictures_stop">Om ze te stoppen, trek je je toestemming in via %1$s. Dan stopt ook alle gebruik van de AI.</string>
+    <string name="chrome_pictures_turn_on">Om ze aan te zetten, ga je naar %1$s.</string>
     <string name="chrome_profile_note">tafs werkt in een eigen Chrome-profiel. Log daar alleen in bij de sites die je tafs mogen gebruiken.</string>
     <string name="chrome_refused">Een andere Chrome gebruikte deze code, dus er is niets gekoppeld. Begin opnieuw.</string>
     <string name="chrome_release_allow">Deze invulling toestaan</string>
@@ -1019,6 +1025,7 @@
     <string name="common_show_the_list">De lijst tonen</string>
     <string name="common_starting">Starten…</string>
     <string name="common_try_again">Opnieuw proberen</string>
+    <string name="common_whats_next">Volgende stappen:</string>
     <string name="common_you">Jij</string>
     <string name="common_you_signed_out">Je bent uitgelogd.</string>
     <string name="connect_another_approval">Er loopt al een andere goedkeuring. Je kunt deze goedkeuren zodra die klaar is.</string>

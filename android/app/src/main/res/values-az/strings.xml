@@ -741,6 +741,12 @@
     <string name="chrome_pair_type_body">Yan panelin göstərdiyi 25 simvolu yazın.</string>
     <string name="chrome_pair_type_instead">Kodu yazın</string>
     <string name="chrome_paired">%1$s cütləşdi.</string>
+    <string name="chrome_paired_setup">Chrome-unuz cütləşdi. tafs-larınız orada təsdiq etdiyiniz saytlarda işləyə bilər. Chrome-da heç nəyi dəyişməyiniz lazım deyil.</string>
+    <string name="chrome_pictures_not_yet">tafs-larınız hələ Chrome-da şəkil çəkmir.</string>
+    <string name="chrome_pictures_off">Səhifə şəkilləri: bağlı</string>
+    <string name="chrome_pictures_on">Səhifə şəkilləri: açıq</string>
+    <string name="chrome_pictures_stop">Onları dayandırmaq üçün %1$s bölməsində razılığınızı geri götürün. Bu, süni intellektin bütün istifadəsini də dayandırır.</string>
+    <string name="chrome_pictures_turn_on">Onları açmaq üçün %1$s bölməsinə keçin.</string>
     <string name="chrome_profile_note">tafs öz Chrome profilində işləyir. Orada yalnız tafs-ınızın istifadə etməsini istədiyiniz saytlara daxil olun.</string>
     <string name="chrome_refused">Başqa bir Chrome bu kodu istifadə etdi, ona görə heç nə cütləşmədi. Yenidən başlayın.</string>
     <string name="chrome_release_allow">Bu doldurmaya icazə ver</string>
@@ -1019,6 +1025,7 @@
     <string name="common_show_the_list">Siyahını göstərin</string>
     <string name="common_starting">Başlayır…</string>
     <string name="common_try_again">Yenidən cəhd edin</string>
+    <string name="common_whats_next">Növbəti addımlar:</string>
     <string name="common_you">Siz</string>
     <string name="common_you_signed_out">Çıxış etdiniz.</string>
     <string name="connect_another_approval">Başqa təsdiq keçir. Bu bitəndə bunu təsdiq edin.</string>

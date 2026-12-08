@@ -708,6 +708,12 @@
     <string name="chrome_pair_type_body">Nhập 25 ký tự mà bảng bên hiển thị.</string>
     <string name="chrome_pair_type_instead">Nhập mã</string>
     <string name="chrome_paired">%1$s đã được ghép đôi.</string>
+    <string name="chrome_paired_setup">Chrome của bạn đã được ghép đôi. Các taf của bạn có thể làm việc ở đó trên những trang bạn phê duyệt. Bạn không cần thay đổi gì trong Chrome.</string>
+    <string name="chrome_pictures_not_yet">Các taf của bạn chưa chụp hình ảnh trong Chrome.</string>
+    <string name="chrome_pictures_off">Hình ảnh trang: tắt</string>
+    <string name="chrome_pictures_on">Hình ảnh trang: bật</string>
+    <string name="chrome_pictures_stop">Để dừng chúng, hãy rút lại sự đồng ý của bạn trong %1$s. Việc này cũng dừng mọi việc sử dụng AI.</string>
+    <string name="chrome_pictures_turn_on">Để bật chúng, hãy vào %1$s.</string>
     <string name="chrome_profile_note">tafs làm việc trong hồ sơ Chrome riêng của nó. Chỉ đăng nhập ở đó vào các trang bạn muốn tafs của mình dùng.</string>
     <string name="chrome_refused">Một Chrome khác đã dùng mã này nên chưa có gì được ghép đôi. Hãy bắt đầu lại.</string>
     <string name="chrome_release_allow">Cho phép lần điền này</string>
@@ -986,6 +992,7 @@
     <string name="common_show_the_list">Hiện danh sách</string>
     <string name="common_starting">Đang bắt đầu…</string>
     <string name="common_try_again">Thử lại</string>
+    <string name="common_whats_next">Tiếp theo:</string>
     <string name="common_you">Bạn</string>
     <string name="common_you_signed_out">Bạn đã đăng xuất.</string>
     <string name="connect_another_approval">Một lượt phê duyệt khác đang được xử lý. Hãy phê duyệt lượt này khi nó xong.</string>

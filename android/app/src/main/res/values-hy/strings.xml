@@ -741,6 +741,12 @@
     <string name="chrome_pair_type_body">Մուտքագրեք կողային վահանակի ցույց տված 25 նիշը։</string>
     <string name="chrome_pair_type_instead">Մուտքագրել կոդը</string>
     <string name="chrome_paired">%1$s-ը զուգակցված է։</string>
+    <string name="chrome_paired_setup">Ձեր Chrome-ը զուգակցված է։ Ձեր taf-երը կարող են այնտեղ աշխատել ձեր հաստատած կայքերում։ Chrome-ում ոչինչ փոխելու կարիք չկա։</string>
+    <string name="chrome_pictures_not_yet">Ձեր taf-երը Chrome-ում դեռ նկարներ չեն անում։</string>
+    <string name="chrome_pictures_off">Էջերի նկարներ՝ անջատված</string>
+    <string name="chrome_pictures_on">Էջերի նկարներ՝ միացված</string>
+    <string name="chrome_pictures_stop">Դրանք դադարեցնելու համար հետ վերցրեք ձեր համաձայնությունը այստեղ՝ %1$s։ Դա դադարեցնում է նաև AI-ի ամբողջ օգտագործումը։</string>
+    <string name="chrome_pictures_turn_on">Դրանք միացնելու համար անցեք այստեղ՝ %1$s։</string>
     <string name="chrome_profile_note">tafs-ը աշխատում է իր սեփական Chrome պրոֆիլում։ Այնտեղ մուտք գործեք միայն այն կայքեր, որոնք ուզում եք, որ ձեր tafs-ը օգտագործի։</string>
     <string name="chrome_refused">Մեկ այլ Chrome օգտագործեց այս կոդը, ուստի ոչինչ չզուգակցվեց։ Սկսեք նորից։</string>
     <string name="chrome_release_allow">Թույլատրել այս լրացումը</string>
@@ -1019,6 +1025,7 @@
     <string name="common_show_the_list">Ցույց տվեք ցանկը</string>
     <string name="common_starting">Սկսվում է…</string>
     <string name="common_try_again">Փորձեք նորից</string>
+    <string name="common_whats_next">Հաջորդ քայլերը՝</string>
     <string name="common_you">Դուք</string>
     <string name="common_you_signed_out">Դուք դուրս եկաք։</string>
     <string name="connect_another_approval">Մեկ այլ հաստատում է անցնում։ Հաստատեք սա, երբ ավարտվի։</string>

@@ -708,6 +708,12 @@
     <string name="chrome_pair_type_body">พิมพ์ 25 อักขระที่แผงด้านข้างแสดง</string>
     <string name="chrome_pair_type_instead">พิมพ์รหัสแทน</string>
     <string name="chrome_paired">จับคู่ %1$s แล้ว</string>
+    <string name="chrome_paired_setup">จับคู่ Chrome ของคุณแล้ว taf ของคุณทำงานที่นั่นได้บนเว็บไซต์ที่คุณอนุมัติ คุณไม่ต้องเปลี่ยนอะไรใน Chrome</string>
+    <string name="chrome_pictures_not_yet">taf ของคุณยังไม่ถ่ายภาพใน Chrome</string>
+    <string name="chrome_pictures_off">ภาพหน้าเว็บ: ปิด</string>
+    <string name="chrome_pictures_on">ภาพหน้าเว็บ: เปิด</string>
+    <string name="chrome_pictures_stop">หากต้องการหยุด ให้ถอนความยินยอมของคุณใน %1$s ซึ่งจะหยุดการใช้ AI ทั้งหมดด้วย</string>
+    <string name="chrome_pictures_turn_on">หากต้องการเปิด ให้ไปที่ %1$s</string>
     <string name="chrome_profile_note">tafs ทำงานในโปรไฟล์ Chrome ของมันเอง เข้าสู่ระบบที่นั่นเฉพาะเว็บไซต์ที่คุณต้องการให้ taf ใช้</string>
     <string name="chrome_refused">มี Chrome อื่นใช้รหัสนี้แล้ว จึงยังไม่ได้จับคู่อะไร เริ่มใหม่อีกครั้ง</string>
     <string name="chrome_release_allow">อนุญาตการกรอกนี้</string>
@@ -986,6 +992,7 @@
     <string name="common_show_the_list">แสดงรายการ</string>
     <string name="common_starting">กำลังเริ่ม…</string>
     <string name="common_try_again">ลองอีกครั้ง</string>
+    <string name="common_whats_next">ขั้นต่อไป:</string>
     <string name="common_you">คุณ</string>
     <string name="common_you_signed_out">คุณออกจากระบบแล้ว</string>
     <string name="connect_another_approval">มีการอนุมัติอื่นกำลังดำเนินอยู่ อนุมัติรายการนี้เมื่อรายการนั้นเสร็จ</string>

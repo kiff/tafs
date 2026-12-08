@@ -741,6 +741,12 @@
     <string name="chrome_pair_type_body">سائیڈ پینل میں دکھے 25 حروف لکھیں۔</string>
     <string name="chrome_pair_type_instead">اس کی بجائے کوڈ لکھیں</string>
     <string name="chrome_paired">%1$s جڑ گیا ہے۔</string>
+    <string name="chrome_paired_setup">آپ کا Chrome جڑ گیا ہے۔ آپ کے tafs وہاں ان سائٹس پر کام کر سکتے ہیں جنہیں آپ منظور کریں۔ آپ کو Chrome میں کچھ بھی بدلنے کی ضرورت نہیں۔</string>
+    <string name="chrome_pictures_not_yet">آپ کے tafs ابھی Chrome میں تصاویر نہیں لیتے۔</string>
+    <string name="chrome_pictures_off">صفحات کی تصاویر: آف</string>
+    <string name="chrome_pictures_on">صفحات کی تصاویر: آن</string>
+    <string name="chrome_pictures_stop">انہیں روکنے کے لیے %1$s میں اپنی رضامندی واپس لیں۔ اس سے AI کا سارا استعمال بھی رک جاتا ہے۔</string>
+    <string name="chrome_pictures_turn_on">انہیں آن کرنے کے لیے %1$s پر جائیں۔</string>
     <string name="chrome_profile_note">tafs اپنے ہی Chrome پروفائل میں کام کرتا ہے۔ وہاں صرف ان سائٹس پر سائن اِن کریں جو آپ چاہتے ہیں کہ آپ کے tafs استعمال کریں۔</string>
     <string name="chrome_refused">کسی اور Chrome نے یہ کوڈ استعمال کیا، اس لیے کچھ نہیں جوڑا گیا۔ دوبارہ شروع کریں۔</string>
     <string name="chrome_release_allow">اسے بھرنے کی اجازت دیں</string>
@@ -1019,6 +1025,7 @@
     <string name="common_show_the_list">فہرست دکھائیں</string>
     <string name="common_starting">شروع ہو رہا ہے…</string>
     <string name="common_try_again">دوبارہ کوشش کریں</string>
+    <string name="common_whats_next">آگے کیا:</string>
     <string name="common_you">آپ</string>
     <string name="common_you_signed_out">آپ سائن آؤٹ ہو گئے۔</string>
     <string name="connect_another_approval">ایک اور منظوری چل رہی ہے۔ اس کے مکمل ہونے پر اسے منظور کریں۔</string>

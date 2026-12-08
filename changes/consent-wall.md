@@ -1,0 +1,1 @@
+- **Chrome extension:** a step that would press or type into a cookie or consent banner, or act on something the banner covers, is now refused with `consent_wall` and the banner's name, before anything is clicked or typed, so accepting or rejecting stays the person's. See [chrome.md](docs/chrome.md#a-consent-wall).

@@ -131,7 +131,10 @@ approved one Card: `card.cards` shows them as one (its lines together, the first
 among them, the earliest end, and every KIFF Card it is in `ids`). The group is KIFF's
 `draft_id` on each Card once KIFF sends it; until then, the Cards the taf's live version went
 live under. A Card given later on its own (a held call's "allow from now on") stays its own.
-`card.ids` still lists every KIFF Card, so revoking stops them all. Each taf also says
+`card.ids` still lists every KIFF Card, so revoking stops them all. `card.issued` says whether KIFF
+lists any Card for the taf at all, revoked or ended included: a taf that never had one (a taf with
+no app) and one whose Cards were all revoked both have no `ids` and `active: false`, and only
+`issued` tells them apart, so an app draws no Card status for the first and "Revoked" for the second. Each taf also says
 `last_change`, its newest version's time (a Card or a setting changes the version), else when
 it was made. Its versions are read at most once a minute per taf.
 

@@ -741,6 +741,12 @@
     <string name="chrome_pair_type_body">Внеси ги 25-те знаци што ги прикажува страничниот панел.</string>
     <string name="chrome_pair_type_instead">Внеси го кодот</string>
     <string name="chrome_paired">%1$s е спарен.</string>
+    <string name="chrome_paired_setup">Вашиот Chrome е спарен. Вашите tafs можат да работат таму на сајтовите што ќе ги одобрите. Не треба ништо да менувате во Chrome.</string>
+    <string name="chrome_pictures_not_yet">Вашите tafs сè уште не прават слики во Chrome.</string>
+    <string name="chrome_pictures_off">Слики од страници: исклучено</string>
+    <string name="chrome_pictures_on">Слики од страници: вклучено</string>
+    <string name="chrome_pictures_stop">За да ги запрете, повлечете ја согласноста во %1$s. Со тоа запира и секоја употреба на ВИ.</string>
+    <string name="chrome_pictures_turn_on">За да ги вклучите, одете во %1$s.</string>
     <string name="chrome_profile_note">tafs работи во свој профил на Chrome. Најави се таму само на сајтовите што сакаш да ги користат твоите tafови.</string>
     <string name="chrome_refused">Друг Chrome го искористи овој код, па ништо не е спарено. Почни одново.</string>
     <string name="chrome_release_allow">Дозволи го ова пополнување</string>
@@ -1019,6 +1025,7 @@
     <string name="common_show_the_list">Прикажи ја листата</string>
     <string name="common_starting">Се започнува…</string>
     <string name="common_try_again">Обиди се повторно</string>
+    <string name="common_whats_next">Што следува:</string>
     <string name="common_you">Ти</string>
     <string name="common_you_signed_out">Се одјави.</string>
     <string name="connect_another_approval">Друго одобрување е во тек. Одобри го ова кога ќе заврши.</string>

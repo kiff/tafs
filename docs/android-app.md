@@ -339,7 +339,7 @@ tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which 
 changes in place: on a just-booted emulator the system settles after the first test starts, and an
 ordinary activity recreated then would drop the test's screen ("No compose hierarchies found").
 
-**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `test` and `release-build` jobs run on a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. `release-build` is unsigned and reads the same one secret as `test`, and its APK goes up as a run artifact for `release-start`, which stays on GitHub's runners. A
+**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `release-build` job runs on a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. `test` runs beside it on GitHub's runner, always: with both on one runner taking one job at a time, pull requests queued behind each other (about 100 Android runs a day, about 20 minutes each there). `release-build` is unsigned and reads the same one secret as `test`, and its APK goes up as a run artifact for `release-start`, which stays on GitHub's runners. A
 push to main never runs there: main's caches (Gradle's, and the emulator's image), which `release` and `release-start`
 restore, are written only on GitHub's runners. A fork's pull request, Dependabot's (a new library nobody has read yet), a
 run by hand, every release job and every other workflow stay on GitHub's own runners too. `PC_CI` off, or unset, puts every job back
@@ -361,9 +361,11 @@ on GitHub's runners with nothing else changed. The runner takes one job at a tim
   with KVM. It runs as that user without KVM (`-accel off`), and as root with KVM. It fails the same inside or outside the
   job's network namespace, and with 1,024 or 65,536 open files. That user is in the `kvm` group and can read and write
   `/dev/kvm`, so the cause isn't found yet. The emulator wrapper hides QEMU's own error, which is where to look next.
-  Until then `ui-shard` runs on `ubuntu-latest` whatever `PC_CI` says, and the hook takes `test` and `release-build` only.
-- **Its Gradle cache starts cold:** a pull request's jobs there restored no Gradle home ("no match found"), so `test`
-  builds from nothing (about 8 minutes for the unit tests and debug builds, against 0.5–5 on GitHub's runners). Why the
+  Until then `ui-shard` runs on `ubuntu-latest` whatever `PC_CI` says. The hook takes `test` and `release-build` only, and
+  only `release-build` is sent there now.
+- **Its Gradle cache starts cold:** a pull request's jobs there restored no Gradle home ("no match found"), so a job
+  builds from nothing (`test` took about 8 minutes there for the unit tests and debug builds, against 0.5–5 on GitHub's
+  runners, which is one reason it moved back). Why the
   key doesn't match main's entry is the other open question.
 - **What a job there can read:** the `test` job's one secret, `GOOGLE_SERVICES_JSON` (Firebase's client settings,
   the same values every APK carries in its resources), and the runner's own credentials. So the job could keep a rogue
@@ -962,7 +964,10 @@ again), and, when its work's summary has `attention` (a failed check, an unhealt
 that summary's `line` in place of "Working" (`KiffMapping.taf`). The same words are its next run in Setup's schedule and
 in Activity's runs panel (`RunsPanel`). Its Cards keep tafs cloud's order, which puts first the
 one that has used the most of its limit; the app sorts none (`Taf.shownCards`). **Its runs** show the first page's
-`skipped` firings in their place by time (`Chat.runRows`), so a Run now whose check couldn't read shows there.
+`skipped` firings in their place by time (`Chat.runRows`), so a Run now whose check couldn't read shows there. While its
+first page is read it shows a spinner, and read with none it says "Nothing yet" (the app's words: tafs cloud sends no line for
+an empty list). A change of the account's time zone drops what was read, and Its runs (and its All runs sheet) read again in
+the new zone, never left empty or loading (`ItsRunsReadingTest`).
 
 The Activity tab of a taf on tafs cloud (`TafActivityList`) shows, for whoever manages it, its
 doors' knocks first (`KnocksPanel`: strangers' knocks with Do it, Pair them and Ignore, then paired
@@ -2522,12 +2527,17 @@ on the left.
   (docs/watch-wear.md). A count (`%d`) is written in the line's language's digits, as `String.format` does: Arabic-Indic
   in Arabic (٣ for 3). An amount or a code, sent as text, stays as sent. **What the app copies** (`Res.clip`: a key, an address, a receipt, a sign-in link, a
   message, an answer) carries no direction character.
-- **Each line reads in its own words' direction** (`TextDirection.Content` in `scaled` and the type scale), as Android's own
-  text does: an English name, a ticket number or a chat in English stays in order on a right-to-left screen, and lines in
-  the screen's language follow it. Such an English line sits at its own start (the left), as on the web with `dir="auto"`.
-  Home's headline, its Needs you line and its "+ New taf" are the exception (`inScreenDirection`: the layout's direction, `TextDirection.Rtl` or `Ltr`): they're
-  lines in the app's language, and one may start with a figure, "+" or "taf" ("1 taf يعمل."), which would otherwise lay
-  an Arabic line out left to right.
+- **Every line follows the one right-to-left rule** (`design/Text`, in `design/DirectedText.kt`; every screen imports it, not
+  Material's `Text`): on a screen whose language reads right to left, each paragraph of a line (split at bidi class B) reads
+  right to left when it holds a right-to-left letter (bidi class R or AL, the same yes or no as a notification's mark), and is
+  read as written when it holds none. So "1 taf يعمل." and "Open a page: يفتح صفحات على aemet.es." read right to left with
+  their parts in order, and "Refunds!" alone stays left to right. A line laid out at its start sits on the screen's side, every
+  paragraph of it, whichever way each reads (the flow's `align`): a site typed as an answer sits at the right in Arabic, as an
+  Arabic answer does. A centred or justified line is its view's own. On a left-to-right screen each paragraph reads in its own
+  letters' direction (`TextDirection.Content`, as Android's own text does) and sits at the left. Nothing in the line changes:
+  the direction is a `ParagraphStyle` over each paragraph, not a mark, so what's selected or copied is what was sent.
+  `DirectedTextTest` runs the shared cases (contracts/flows/rtl-lines.json) through it, `RtlCardLinesTest` measures where a
+  Coach card's lines and a two-paragraph line sit on screen, and `RtlHomeLinesTest` lays out Home's two lines.
 - **A closed disclosure points along the line** (`disclosure`, `Directions.disclosure`): bidi doesn't mirror a text arrow, so
   the "worked" line, Coach's details, a key's details and how a Card counts draw "▸" left to right and "◂" right to left, as
   the right-to-left languages' own words do; open, it's "▾". `RtlTest` refuses a "▸" written in a view.
@@ -2542,12 +2552,6 @@ on the left.
   "→" left to right and "←" right to left. `RtlTest` refuses a caret or an arrow written in a view's string and a lone caret
   outside `Caret`. The shared words keep their carets as written ("3 tafs ›", "Account › Devices", "‹ Back"); in a
   right-to-left language `Res.s`/`Res.p` make every one "‹", pointing left (`Res.chevrons`), never in a value set into them.
-- **A Coach card's lines sit on the screen's side** (`inScreenDirection`): an access approval card's lines (KIFF's words,
-  `ProfileWordsLines`, the connection's text, what the fingerprint signs), a draft's Card lines (`DraftCardsView`), and a
-  question card's lines and its answer (`QuestionsCard`) take the screen's direction, never their own first letter. So
-  "Open a page: يفتح صفحات على aemet.es." reads right to left with its parts in order, and a site typed as an answer sits at the
-  right in Arabic, as an Arabic answer does (177 on an Arabic phone). `RtlCardLinesTest` runs the shared rtl-lines flow's
-  `align` cases on them.
 - **Account's rows read in the screen's direction** (`Action`, `Value`): a row that is a Latin name alone ("Chrome") starts at
   the start of a right-to-left list, and a short value ("متوقف") never breaks mid-word beside a long label: the label wraps.
 - **What's drawn, slid or dragged by hand mirrors too** (`design/Directions`): Compose mirrors a layout, but not a

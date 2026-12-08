@@ -774,6 +774,12 @@
     <string name="chrome_pair_type_body">Unesite 25 znakova koje prikazuje bočna ploča.</string>
     <string name="chrome_pair_type_instead">Unesi kod</string>
     <string name="chrome_paired">%1$s je uparen.</string>
+    <string name="chrome_paired_setup">Vaš Chrome je uparen. Vaši tafovi ondje mogu raditi na stranicama koje odobrite. U Chromeu ne morate ništa mijenjati.</string>
+    <string name="chrome_pictures_not_yet">Vaši tafovi u Chromeu još ne snimaju slike.</string>
+    <string name="chrome_pictures_off">Slike stranica: isključeno</string>
+    <string name="chrome_pictures_on">Slike stranica: uključeno</string>
+    <string name="chrome_pictures_stop">Da biste ih zaustavili, povucite privolu u %1$s. Time se zaustavlja i svaka upotreba UI-ja.</string>
+    <string name="chrome_pictures_turn_on">Da biste ih uključili, idite na %1$s.</string>
     <string name="chrome_profile_note">tafs radi u vlastitom Chromeovu profilu. Prijavite se u njemu samo na stranice koje želite da vaši tafovi koriste.</string>
     <string name="chrome_refused">Taj je kôd upotrijebio drugi Chrome pa ništa nije upareno. Počnite ispočetka.</string>
     <string name="chrome_release_allow">Dopusti ovo ispunjavanje</string>
@@ -1052,6 +1058,7 @@
     <string name="common_show_the_list">Prikažite popis</string>
     <string name="common_starting">Pokretanje…</string>
     <string name="common_try_again">Pokušajte ponovno</string>
+    <string name="common_whats_next">Što dalje:</string>
     <string name="common_you">Vi</string>
     <string name="common_you_signed_out">Odjavili ste se.</string>
     <string name="connect_another_approval">Drugo se odobrenje upravo provodi. Odobrite ovo kad bude gotovo.</string>

@@ -708,6 +708,12 @@
     <string name="chrome_pair_type_body">វាយតួអក្សរ 25 ដែលផ្ទាំងចំហៀងបង្ហាញ។</string>
     <string name="chrome_pair_type_instead">វាយលេខកូដជំនួសវិញ</string>
     <string name="chrome_paired">%1$s ត្រូវបានផ្គូផ្គង។</string>
+    <string name="chrome_paired_setup">Chrome របស់អ្នកត្រូវបានផ្គូផ្គង។ taf របស់អ្នកអាចធ្វើការនៅទីនោះលើគេហទំព័រដែលអ្នកយល់ព្រម។ អ្នកមិនចាំបាច់ផ្លាស់ប្ដូរអ្វីក្នុង Chrome ទេ។</string>
+    <string name="chrome_pictures_not_yet">taf របស់អ្នកមិនទាន់ថតរូបក្នុង Chrome នៅឡើយទេ។</string>
+    <string name="chrome_pictures_off">រូបភាពទំព័រ៖ បិទ</string>
+    <string name="chrome_pictures_on">រូបភាពទំព័រ៖ បើក</string>
+    <string name="chrome_pictures_stop">ដើម្បីបញ្ឈប់វា សូមដកការយល់ព្រមរបស់អ្នកនៅក្នុង %1$s។ វាក៏បញ្ឈប់ការប្រើប្រាស់ AI ទាំងអស់ផងដែរ។</string>
+    <string name="chrome_pictures_turn_on">ដើម្បីបើកវា សូមចូលទៅ %1$s។</string>
     <string name="chrome_profile_note">tafs ធ្វើការនៅក្នុងប្រូហ្វាល Chrome ផ្ទាល់ខ្លួនរបស់វា។ ចូលនៅទីនោះតែទៅគេហទំព័រដែលអ្នកចង់ឱ្យ taf របស់អ្នកប្រើប៉ុណ្ណោះ។</string>
     <string name="chrome_refused">Chrome ផ្សេងបានប្រើលេខកូដនេះ ដូច្នេះគ្មានអ្វីត្រូវបានផ្គូផ្គងទេ។ សូមចាប់ផ្តើមឡើងវិញ។</string>
     <string name="chrome_release_allow">អនុញ្ញាតការបំពេញនេះ</string>
@@ -986,6 +992,7 @@
     <string name="common_show_the_list">បង្ហាញបញ្ជី</string>
     <string name="common_starting">កំពុងចាប់ផ្តើម…</string>
     <string name="common_try_again">ព្យាយាមម្តងទៀត</string>
+    <string name="common_whats_next">បន្ទាប់៖</string>
     <string name="common_you">អ្នក</string>
     <string name="common_you_signed_out">អ្នកបានចាកចេញ។</string>
     <string name="connect_another_approval">ការអនុម័តមួយទៀតកំពុងដំណើរការ។ អនុម័តមួយនេះនៅពេលវារួចរាល់។</string>

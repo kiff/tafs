@@ -741,6 +741,12 @@
     <string name="chrome_pair_type_body">Gib die 25 Zeichen ein, die die Seitenleiste zeigt.</string>
     <string name="chrome_pair_type_instead">Stattdessen den Code eingeben</string>
     <string name="chrome_paired">%1$s ist gekoppelt.</string>
+    <string name="chrome_paired_setup">Dein Chrome ist gekoppelt. Deine tafs können dort auf den Websites arbeiten, die du genehmigst. In Chrome musst du nichts ändern.</string>
+    <string name="chrome_pictures_not_yet">Deine tafs machen in Chrome noch keine Bilder.</string>
+    <string name="chrome_pictures_off">Bilder von Seiten: aus</string>
+    <string name="chrome_pictures_on">Bilder von Seiten: an</string>
+    <string name="chrome_pictures_stop">Um sie zu stoppen, widerrufe deine Zustimmung unter %1$s. Damit endet auch jede Nutzung der KI.</string>
+    <string name="chrome_pictures_turn_on">Um sie einzuschalten, geh zu %1$s.</string>
     <string name="chrome_profile_note">tafs arbeitet in einem eigenen Chrome-Profil. Melde dich dort nur bei den Websites an, die deine tafs nutzen sollen.</string>
     <string name="chrome_refused">Ein anderes Chrome hat diesen Code benutzt, also wurde nichts gekoppelt. Fang noch einmal an.</string>
     <string name="chrome_release_allow">Diese Eingabe erlauben</string>
@@ -1019,6 +1025,7 @@
     <string name="common_show_the_list">Liste zeigen</string>
     <string name="common_starting">Wird gestartet…</string>
     <string name="common_try_again">Erneut versuchen</string>
+    <string name="common_whats_next">Als Nächstes:</string>
     <string name="common_you">Du</string>
     <string name="common_you_signed_out">Du hast dich abgemeldet.</string>
     <string name="connect_another_approval">Eine andere Genehmigung läuft gerade. Genehmige diese hier, sobald sie fertig ist.</string>

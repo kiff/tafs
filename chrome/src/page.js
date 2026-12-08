@@ -654,15 +654,24 @@
 
   /** Whether `el` is what a person would hit at its centre: on screen and not under another element. */
   function onTop(el) {
+    return topAt(el).on;
+  }
+
+  /**
+   * Whether `el` is on top at its centre once scrolled there (`on`), and the page's element that is (`hit`, null when nothing
+   * is: an empty box, or a centre off the window).
+   */
+  function topAt(el) {
     el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
     const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0) return false;
+    if (r.width === 0 || r.height === 0) return { on: false, hit: null };
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;
-    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;
+    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return { on: false, hit: null };
     // The extension's own bar (bar.js) and signs (signs.js) are looked through: they're ours, not the page's.
-    const hit = document.elementsFromPoint(x, y).find((h) => !ours(h));
-    return !!hit && (hit === el || el.contains(hit) || (el.labels && Array.from(el.labels).some((l) => l.contains(hit))));
+    const hit = document.elementsFromPoint(x, y).find((h) => !ours(h)) || null;
+    const on = !!hit && (hit === el || el.contains(hit) || (!!el.labels && Array.from(el.labels).some((l) => l.contains(hit))));
+    return { on, hit };
   }
 
   function setValue(el, value) {
@@ -799,6 +808,10 @@
     if (!el || !el.isConnected || prints.get(a.ref) !== printOf(el)) return { ok: false, code: "ref_unknown" };
     // Unusable before unseen: an inert part of the page is also never on top, and the taf is told the page's own reason.
     if (unusable(el)) return { ok: false, code: "disabled" };
+    // A consent banner, around the element or over it, is the person's to answer: before seen or unseen, since under a banner
+    // the element is also never on top, and the taf is told what covers it.
+    const wall = visible(el) ? consentWall(el, true) : consentWall(el, false);
+    if (wall) return { ok: false, code: "consent_wall", wall: wall.name };
     if (!visible(el) || !onTop(el)) return { ok: false, code: "not_visible" };
     // The pointer showed the person where the taf would act (`aim`): the act lands there or not at all. An act on a ref needs
     // its own aim, here in the page and not only in the runner's order: no aim, an aim at another ref or read, or an element
@@ -1527,13 +1540,54 @@
     return paymentFrame() || cartPath(location.href);
   }
 
-  /** A consent banner: a dialog, or a box named for cookies or consent. */
-  function inConsent(el) {
-    for (let box = el.closest("[role=dialog], [role=alertdialog], dialog, [aria-modal=true], [id], [class]"); box; box = box.parentElement && box.parentElement.closest("[role=dialog], [role=alertdialog], dialog, [aria-modal=true], [id], [class]")) {
+  /** The consent banner `el` sits in: the nearest dialog or box around it named for cookies or consent, or null. */
+  function consentBox(el) {
+    const SEL = "[role=dialog], [role=alertdialog], dialog, [aria-modal=true], [id], [class]";
+    for (let box = el.closest(SEL); box; box = box.parentElement && box.parentElement.closest(SEL)) {
       const named = [box.getAttribute("aria-label"), box.id, typeof box.className === "string" ? box.className : ""].join(" ");
-      if (/(cookie|consent|gdpr|privacy|datenschutz|confidentialit|privacidad|クッキー)/i.test(named)) return true;
+      if (/(cookie|consent|gdpr|privacy|datenschutz|confidentialit|privacidad|クッキー)/i.test(named)) return box;
     }
-    return false;
+    return null;
+  }
+
+  /**
+   * The consent wall an act on `el` runs into (docs/chrome.md, "A consent wall"): the banner `el` sits in, or else the banner on
+   * top of `el` at its centre, which is where the act would land. `{name}`, the banner's own name as the page gives it (masked,
+   * at most 80 characters, "" when it gives none), or null. A banner's buttons are the person's choice, never a taf's, and an
+   * act under one would land on the banner: either way the act is refused and the person is handed the page.
+   */
+  function consentWall(el, covered) {
+    let box = consentBox(el);
+    if (!box && covered) {
+      const { on, hit } = topAt(el);
+      if (!on && hit) box = consentBox(hit);
+    }
+    return box ? { name: wallName(box) } : null;
+  }
+
+  /**
+   * A banner's name, masked: its label, or what labels it, else the label of the dialog inside it (a banner's backdrop holds
+   * one), else its first heading's words; "" when it has none.
+   */
+  function wallName(box) {
+    const labelOf = (n) => {
+      let name = n.getAttribute("aria-label") || "";
+      const by = n.getAttribute("aria-labelledby");
+      if (!clean(name) && by) {
+        name = by.split(/\s+/).map((id) => document.getElementById(id)).filter(Boolean).map((t) => t.textContent).join(" ");
+      }
+      return name;
+    };
+    let name = labelOf(box);
+    if (!clean(name)) {
+      const d = box.querySelector("[role=dialog], [role=alertdialog], dialog, [aria-modal=true]");
+      if (d) name = labelOf(d);
+    }
+    if (!clean(name)) {
+      const h = box.querySelector("h1, h2, h3, h4, [role=heading]");
+      if (h) name = h.textContent;
+    }
+    return M.maskText(clean(name, 80));
   }
 
   /** A sort or filter menu: the menu's, or the button that opens it, named with a sort or filter word. */
@@ -1705,7 +1759,8 @@
    * page, or `{why}`. `sites` are the grant's.
    */
   function viewOf(el, role, sites) {
-    if (inConsent(el)) return { why: "consent" };
+    // A consent banner's own buttons and links (`consent`, as the shared read vector says it): the person's choice, never a taf's.
+    if (consentBox(el)) return { why: "consent" };
     if (paymentFrame()) return { why: "payment_page" };
     if (el.localName === "a" && !linkURL(el)) return { why: "not_a_link" };
     if (el.matches("button[type=submit], input[type=submit], input[type=image]") || (el.localName === "button" && !el.getAttribute("type") && formOf(el))) {
@@ -1971,6 +2026,9 @@
     const view = viewOf(el, role, Array.isArray(opts.sites) ? opts.sites : []);
     if (view.why) return { error: view.why };
     if (opts.kind && opts.kind !== view.act) return { error: "not_a_view" };
+    // A banner over the target: the click would land on the banner, so it's the person's, as a banner's own buttons are.
+    const wall = consentWall(el, true);
+    if (wall) return { error: "consent_wall", wall: wall.name };
     if (view.act === "link") {
       // A plain navigation to its address, never a click a script could turn into something else.
       location.assign(linkURL(el).href);

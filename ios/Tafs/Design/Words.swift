@@ -1391,6 +1391,18 @@ enum Words {
         static var pairTypeInstead: String { Words.line("chrome.pair_type_instead") }
         /// {name} is paired.
         static func paired(name: String) -> String { Words.line("chrome.paired", name) }
+        /// Your Chrome is paired. Your tafs can work there on the sites you approve. You don't need to change anything in Chrome.
+        static var pairedSetup: String { Words.line("chrome.paired_setup") }
+        /// Your tafs don't take pictures in Chrome yet.
+        static var picturesNotYet: String { Words.line("chrome.pictures_not_yet") }
+        /// Pictures of pages: off
+        static var picturesOff: String { Words.line("chrome.pictures_off") }
+        /// Pictures of pages: on
+        static var picturesOn: String { Words.line("chrome.pictures_on") }
+        /// To stop them, withdraw your yes in {place}. That stops all AI use too.
+        static func picturesStop(place: String) -> String { Words.line("chrome.pictures_stop", place) }
+        /// To turn them on, go to {place}.
+        static func picturesTurnOn(place: String) -> String { Words.line("chrome.pictures_turn_on", place) }
         /// tafs works in its own Chrome profile. Sign in there only to the sites you want your tafs to use.
         static var profileNote: String { Words.line("chrome.profile_note") }
         /// Another Chrome used this code, so nothing was paired. Start again.
@@ -1983,6 +1995,8 @@ enum Words {
         static var starting: String { Words.line("common.starting") }
         /// Try again
         static var tryAgain: String { Words.line("common.try_again") }
+        /// What's next:
+        static var whatsNext: String { Words.line("common.whats_next") }
         /// You
         static var you: String { Words.line("common.you") }
         /// You signed out.

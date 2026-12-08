@@ -774,6 +774,12 @@
     <string name="chrome_pair_type_body">Introduceți cele 25 de caractere afișate de panoul lateral.</string>
     <string name="chrome_pair_type_instead">Introduceți codul</string>
     <string name="chrome_paired">%1$s este asociat.</string>
+    <string name="chrome_paired_setup">Chrome-ul dvs. este asociat. Tafs-urile dvs. pot lucra acolo pe site-urile pe care le aprobați. Nu trebuie să schimbați nimic în Chrome.</string>
+    <string name="chrome_pictures_not_yet">Tafs-urile dvs. nu fac încă imagini în Chrome.</string>
+    <string name="chrome_pictures_off">Imagini ale paginilor: dezactivate</string>
+    <string name="chrome_pictures_on">Imagini ale paginilor: activate</string>
+    <string name="chrome_pictures_stop">Ca să le opriți, retrageți-vă acordul în %1$s. Asta oprește și orice utilizare a IA.</string>
+    <string name="chrome_pictures_turn_on">Ca să le activați, accesați %1$s.</string>
     <string name="chrome_profile_note">tafs lucrează în propriul profil Chrome. Conectați-vă acolo doar la site-urile pe care vreți să le folosească tafurile.</string>
     <string name="chrome_refused">Un alt Chrome a folosit acest cod, așa că nu s-a asociat nimic. Începeți din nou.</string>
     <string name="chrome_release_allow">Permite această completare</string>
@@ -1052,6 +1058,7 @@
     <string name="common_show_the_list">Afișați lista</string>
     <string name="common_starting">Se pornește…</string>
     <string name="common_try_again">Încercați din nou</string>
+    <string name="common_whats_next">Ce urmează:</string>
     <string name="common_you">Dvs.</string>
     <string name="common_you_signed_out">V-ați deconectat.</string>
     <string name="connect_another_approval">O altă aprobare este în curs. Aprobați-o pe aceasta după ce se termină.</string>

@@ -741,6 +741,12 @@
     <string name="chrome_pair_type_body">Type the 25 characters the side panel shows.</string>
     <string name="chrome_pair_type_instead">Type the code instead</string>
     <string name="chrome_paired">%1$s is paired.</string>
+    <string name="chrome_paired_setup">Your Chrome is paired. Your tafs can work there on the sites you approve. You don\'t need to change anything in Chrome.</string>
+    <string name="chrome_pictures_not_yet">Your tafs don\'t take pictures in Chrome yet.</string>
+    <string name="chrome_pictures_off">Pictures of pages: off</string>
+    <string name="chrome_pictures_on">Pictures of pages: on</string>
+    <string name="chrome_pictures_stop">To stop them, withdraw your yes in %1$s. That stops all AI use too.</string>
+    <string name="chrome_pictures_turn_on">To turn them on, go to %1$s.</string>
     <string name="chrome_profile_note">tafs works in its own Chrome profile. Sign in there only to the sites you want your tafs to use.</string>
     <string name="chrome_refused">Another Chrome used this code, so nothing was paired. Start again.</string>
     <string name="chrome_release_allow">Allow this fill</string>
@@ -1019,6 +1025,7 @@
     <string name="common_show_the_list">Show the list</string>
     <string name="common_starting">Starting…</string>
     <string name="common_try_again">Try again</string>
+    <string name="common_whats_next">What\'s next:</string>
     <string name="common_you">You</string>
     <string name="common_you_signed_out">You signed out.</string>
     <string name="connect_another_approval">Another approval is going through. Approve this one once it\'s done.</string>

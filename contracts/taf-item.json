@@ -1,7 +1,7 @@
 {
   "about": [
     "A taf's items: what a taf makes and keeps up to date, each checked against tool_input and served to every app as `served`.",
-    "Nothing here names a use case. `kind` is an opaque name the taf picks; `case` and `purchase` are the producers tafs cloud runs itself, and a taf can't use them as a kind or a look.",
+    "Nothing here names a use case. `kind` is an opaque name the taf picks; `case`, `purchase` and `products` are the producers tafs cloud runs itself, and a taf can't use them as a kind or a look.",
     "A call either keeps the whole item or keeps nothing and answers { refused: [{ path, reason, allowed? }] }, every problem at once, each reason from `reasons`.",
     "Text is plain: tafs cloud takes out direction and invisible controls, refuses a text that's empty once they're gone, and counts lengths in characters after that, at most 1 KB in UTF-8 a field.",
     "Money, dates, times, counts and durations are typed. Text that reads as money where a value goes is refused with money_as_text.",
@@ -10,7 +10,8 @@
     "Every `display` is drawn exactly as served, its direction marks kept: the one-mark-per-paragraph rule in contracts/flows/rtl-lines.json applies on top and leaves marks inside a line alone.",
     "`by` says whose words a line is. `taf`: the taf's own words, never drawn as tafs cloud's or KIFF's. `them`: someone else's words the taf quoted, drawn as a quotation and never in a state's place. `tafs`: tafs cloud's own word.",
     "An unknown state code, icon, look or tone in a served item draws as the generic card's fallback: `item` for the icon, `neutral` for the tone.",
-    "`actions` come only from the producers tafs cloud runs (a case's, a purchase's), with ids from tafs cloud's own list and served labels; a taf's item never has one. An app draws no button for an id it doesn't know."
+    "`actions` come only from the producers tafs cloud runs (a case's, a purchase's), with ids from tafs cloud's own list and served labels; a taf's item never has one. An app draws no button for an id it doesn't know.",
+    "A `products` item is the producer's alone (a search tafs cloud ran for a taf): its preview is the ranked products, at most 8 with a `rank` fixed once shown and late finds after them with `late` and no rank, each product's words the shop's (`by: them`), its price typed money with the shop's `display`, a `was` only as the shop's own claim in the price's currency (an app draws it as the shop's words, \"€399.00 before, says the shop\", never a bare strike-through, a percentage, \"sale\" or \"deal\" made from it), its picture only through tafs cloud's `/v1/thumbs/` and never a shop's address, and `how`, always there, the one line on how the picks were made (it would say if a shop paid to be placed). It has no buy action: buying is the taf's offer in the chat, approved on the phone."
   ],
   "schema": 1,
   "reasons": [
@@ -30,7 +31,8 @@
   ],
   "producer_kinds": [
     "case",
-    "purchase"
+    "purchase",
+    "products"
   ],
   "icons": [
     "item",
@@ -1176,6 +1178,227 @@
               "alt": {
                 "type": "string",
                 "minLength": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "items",
+              "by",
+              "how"
+            ],
+            "properties": {
+              "type": {
+                "const": "products"
+              },
+              "by": {
+                "const": "tafs"
+              },
+              "how": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "text",
+                  "by"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "by": {
+                    "const": "tafs"
+                  }
+                }
+              },
+              "items": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "product",
+                    "title",
+                    "price",
+                    "shop_domain",
+                    "open"
+                  ],
+                  "properties": {
+                    "product": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "rank": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 8
+                    },
+                    "late": {
+                      "const": true
+                    },
+                    "title": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "text",
+                        "by"
+                      ],
+                      "properties": {
+                        "text": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "by": {
+                          "const": "them"
+                        }
+                      }
+                    },
+                    "thumb": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "src",
+                        "alt"
+                      ],
+                      "properties": {
+                        "src": {
+                          "type": "string",
+                          "pattern": "^/v1/thumbs/[A-Za-z0-9_-]{1,128}$"
+                        },
+                        "alt": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "price": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "value",
+                        "display"
+                      ],
+                      "properties": {
+                        "value": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "type",
+                            "amount_minor",
+                            "currency"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "money"
+                            },
+                            "amount_minor": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "currency": {
+                              "type": "string",
+                              "pattern": "^[A-Z]{3}$"
+                            }
+                          }
+                        },
+                        "display": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "from": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "was": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "value",
+                        "display",
+                        "by"
+                      ],
+                      "properties": {
+                        "value": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "type",
+                            "amount_minor",
+                            "currency"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "money"
+                            },
+                            "amount_minor": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "currency": {
+                              "type": "string",
+                              "pattern": "^[A-Z]{3}$"
+                            }
+                          }
+                        },
+                        "display": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "by": {
+                          "const": "them"
+                        }
+                      }
+                    },
+                    "shop_domain": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "open": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "route",
+                        "id"
+                      ],
+                      "properties": {
+                        "route": {
+                          "const": "product"
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "required": [
+                        "rank"
+                      ],
+                      "not": {
+                        "required": [
+                          "late"
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "late"
+                      ],
+                      "not": {
+                        "required": [
+                          "rank"
+                        ]
+                      }
+                    }
+                  ]
+                }
               }
             }
           }
