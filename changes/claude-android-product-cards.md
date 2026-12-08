@@ -1,0 +1,1 @@
+- Android: a taf's product search now shows its picks in the Activity card: each with its title, its price as the shop gives it, the shop, and the earlier price only where the shop states one. There's still no buy button.

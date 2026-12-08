@@ -4,6 +4,8 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
 
 /**
  * A taf's item (contracts/taf-item.json, `served`): what a taf made and keeps up to date, as tafs cloud serves it to every app.
@@ -63,6 +65,28 @@ data class TafItem(
     data class Text(val line: Said) : Preview
     data class Table(val columns: List<String>, val rows: List<List<String>>, val by: String) : Preview
     data class Picture(val src: String, val alt: String) : Preview
+
+    /**
+     * A product search's picks (`type: "products"`, the purchase companion's frame 2), in tafs cloud's order, under how they were
+     * picked. Each price is the shop's `display` as served, never formatted here; no pick carries a buy action.
+     */
+    data class Products(val how: Said?, val picks: List<Pick>) : Preview
+
+    /**
+     * One pick: [from] when the price is a lowest-of-several ("from €429"), [was] the shop's earlier price as the shop states it,
+     * [late] when it arrived after the list was first served, [alt] the thumbnail's words.
+     */
+    data class Pick(
+      val product: String,
+      val rank: Int?,
+      val title: Said,
+      val price: String,
+      val from: Boolean,
+      val was: String?,
+      val shop: String,
+      val late: Boolean,
+      val alt: String?,
+    )
     data object Unknown : Preview
   }
 
@@ -185,8 +209,30 @@ data class TafItem(
           val alt = o.text("alt")?.ifEmpty { null }
           if (src != null && alt != null) Preview.Picture(src, alt) else Preview.Unknown
         }
+        // A pick that doesn't read is left out, never the list; a list with none that read is drawn as nothing.
+        "products" -> each(o["items"], ::pick).takeIf { it.isNotEmpty() }?.let { Preview.Products(said(o["how"]), it) } ?: Preview.Unknown
         else -> Preview.Unknown
       }
+    }
+
+    private fun pick(e: JsonElement?): Preview.Pick? {
+      val o = e as? JsonObject ?: return null
+      val product = o.text("product")?.ifEmpty { null } ?: return null
+      val title = said(o["title"]) ?: return null
+      val price = o["price"] as? JsonObject ?: return null
+      val display = price.text("display")?.ifEmpty { null } ?: return null
+      val shop = o.text("shop_domain")?.ifEmpty { null } ?: return null
+      return Preview.Pick(
+        product = product,
+        rank = (o["rank"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull,
+        title = title,
+        price = display,
+        from = (price["from"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull == true,
+        was = (o["was"] as? JsonObject)?.text("display")?.ifEmpty { null },
+        shop = shop,
+        late = (o["late"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull == true,
+        alt = (o["thumb"] as? JsonObject)?.text("alt")?.ifEmpty { null },
+      )
     }
 
     private fun cell(e: JsonElement): String = (e as? JsonPrimitive)?.takeIf { it.isString }?.content ?: ""

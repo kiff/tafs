@@ -51,6 +51,7 @@ val LocalTafItems = compositionLocalOf<Map<String, AppModel.TafItems>> { emptyMa
 internal const val ITEMS_MORE = "items-more"
 internal const val ITEM_LINK = "item-link"
 internal const val ITEM_QUOTE = "item-quote"
+internal const val ITEM_PICK = "item-pick"
 
 /**
  * What a taf made and keeps up to date, on its Activity: one generic card each ([TafItemCardView]), newest change first, drawn
@@ -198,7 +199,27 @@ private fun ItemPreview(preview: TafItem.Preview) {
       Icon(painterResource(R.drawable.ic_photo), contentDescription = null, tint = Theme.soft, modifier = Modifier.size(14.dp))
       Text(KiffMapping.visible(preview.alt), style = scaled(13, color = Theme.soft))
     }
+    is TafItem.Preview.Products -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      preview.how?.let { ItemSaid(it, size = 12, color = Theme.dim) }
+      preview.picks.forEach { ItemPick(it) }
+    }
     TafItem.Preview.Unknown -> Spacer(Modifier.size(0.dp))
+  }
+}
+
+/**
+ * One pick of a product search, as served: its title in the shop's words, the price as the shop's `display` ("from …" when it's a
+ * lowest-of-several), the earlier price only as the shop states it, and the shop. No buy button: what happens next is the taf's offer.
+ */
+@Composable
+private fun ItemPick(pick: TafItem.Preview.Pick) {
+  Column(Modifier.testTag(ITEM_PICK), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    ItemSaid(pick.title, size = 14, weight = FontWeight.SemiBold)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Text(KiffMapping.visible(if (pick.from) Words.Commerce.priceFrom(pick.price) else pick.price), style = scaled(14, FontWeight.SemiBold, Theme.ink))
+      Text(KiffMapping.visible(pick.shop), style = scaled(12, color = Theme.soft))
+    }
+    pick.was?.let { Text(KiffMapping.visible(Words.Commerce.priceWas(it)), style = scaled(12, color = Theme.dim)) }
   }
 }
 
