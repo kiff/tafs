@@ -6,6 +6,7 @@
   "error.changed": "Энэ хооронд өөрчлөгдсөн. Одоо харагдаж байгаа нь одоогийн байдал.",
   "error.cloud_answered": "tafs cloud {status} гэж хариулсан",
   "error.cloud_no_coach": "tafs cloud Coach-оор хариулсангүй.",
+  "error.computer_do_on_phone": "Үүнийг утсан дээрх tafs аппаас хийгээрэй. Энэ компьютер үүнийг зөвшөөрч чадахгүй.",
   "error.connection_answered": "Холболт {status} гэж хариулсан",
   "error.down": "Манай талд одоогоор ажиллахгүй байна. Дараа дахин оролдоно уу.",
   "error.file_not_uploaded": "Файл байршсангүй. Дахин хавсаргаж үзнэ үү.",

@@ -6,6 +6,7 @@
   "error.changed": "W międzyczasie coś się zmieniło. To, co jest teraz widoczne, to stan aktualny.",
   "error.cloud_answered": "tafs cloud odpowiedział {status}",
   "error.cloud_no_coach": "tafs cloud nie odpowiedział Coachem.",
+  "error.computer_do_on_phone": "Zrób to w aplikacji tafs na telefonie. Ten komputer nie może tego zatwierdzić.",
   "error.connection_answered": "Połączenie odpowiedziało {status}",
   "error.down": "Po naszej stronie to teraz nie działa. Spróbuj ponownie później.",
   "error.file_not_uploaded": "Plik nie został przesłany. Spróbuj załączyć go ponownie.",

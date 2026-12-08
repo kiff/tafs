@@ -375194,6 +375194,269 @@
         }
       }
     },
+    "error.computer_do_on_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نفّذ هذا من تطبيق tafs على هاتفك. لا يمكن لهذا الكمبيوتر الموافقة عليه."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunu telefonunuzdakı tafs tətbiqində edin. Bu kompüter bunu təsdiq edə bilməz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Направете го в приложението tafs на телефона си. Този компютър не може да го одобри."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এটি আপনার ফোনের tafs অ্যাপে করুন। এই কম্পিউটার এটি অনুমোদন করতে পারে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fes-ho a l'app tafs del telèfon. Aquest ordinador no ho pot aprovar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Udělejte to v aplikaci tafs v telefonu. Tento počítač to nemůže schválit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mach das in der tafs-App auf deinem Handy. Dieser Computer kann es nicht genehmigen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do this in the tafs app on your phone. This computer can't approve it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hazlo en la app tafs de tu teléfono. Este ordenador no puede aprobarlo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tee seda oma telefoni tafsi rakenduses. See arvuti ei saa seda kinnitada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites-le dans l'app tafs sur votre téléphone. Cet ordinateur ne peut pas l'approuver."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "את זה עושים באפליקציית tafs בטלפון. המחשב הזה לא יכול לאשר את זה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह अपने फ़ोन पर tafs ऐप में करें। यह कंप्यूटर इसे मंज़ूर नहीं कर सकता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Učinite to u aplikaciji tafs na telefonu. Ovo računalo to ne može odobriti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezt a telefonodon, a tafs alkalmazásban végezd el. Ez a számítógép nem tudja jóváhagyni."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Արեք սա ձեր հեռախոսի tafs հավելվածում։ Այս համակարգիչը չի կարող դա հաստատել։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lakukan ini di aplikasi tafs di ponsel Anda. Komputer ini tidak bisa menyetujuinya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fallo nell'app tafs sul telefono. Questo computer non può approvarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンのtafsアプリで操作してください。このコンピュータでは承認できません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს გააკეთეთ tafs-ის აპში თქვენს ტელეფონზე. ამ კომპიუტერს ამის დამტკიცება არ შეუძლია."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សូមធ្វើវានៅក្នុងកម្មវិធី tafs លើទូរសព្ទរបស់អ្នក។ កុំព្យូទ័រនេះមិនអាចអនុម័តវាបានទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰의 tafs 앱에서 진행하세요. 이 컴퓨터에서는 승인할 수 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເຮັດສິ່ງນີ້ໃນແອັບ tafs ໃນໂທລະສັບຂອງທ່ານ. ຄອມພິວເຕີນີ້ອະນຸມັດບໍ່ໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atlikite tai tafs programėlėje savo telefone. Šis kompiuteris negali to patvirtinti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dari to tafs lietotnē savā tālrunī. Šis dators to nevar apstiprināt."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Направи го ова во апликацијата tafs на телефонот. Овој компјутер не може да го одобри."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үүнийг утсан дээрх tafs аппаас хийгээрэй. Энэ компьютер үүнийг зөвшөөрч чадахгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो आफ्नो फोनको tafs एपमा गर्नुहोस्। यो कम्प्युटरले यसलाई स्वीकृत गर्न सक्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doe dit in de tafs-app op je telefoon. Deze computer kan het niet goedkeuren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zrób to w aplikacji tafs na telefonie. Ten komputer nie może tego zatwierdzić."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faça-o na app tafs no seu telemóvel. Este computador não o pode aprovar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faça isso no app tafs do seu celular. Este computador não pode aprovar isso."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faceți asta din aplicația tafs de pe telefon. Acest computer nu poate aproba asta."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urobte to v aplikácii tafs v telefóne. Tento počítač to nemôže schváliť."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To naredite v aplikaciji tafs v telefonu. Ta računalnik tega ne more odobriti."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bëjeni këtë në aplikacionin tafs në telefonin tuaj. Ky kompjuter nuk mund ta miratojë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uradite to u aplikaciji tafs na telefonu. Ovaj računar to ne može da odobri."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทำขั้นตอนนี้ในแอป tafs บนโทรศัพท์ของคุณ คอมพิวเตอร์เครื่องนี้อนุมัติไม่ได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muny telefonyňyzdaky tafs programmasynda ediň. Bu kompýuter muny tassyklap bilmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunu telefonunuzdaki tafs uygulamasından yapın. Bu bilgisayar bunu onaylayamaz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ اپنے فون پر tafs ایپ میں کریں۔ یہ کمپیوٹر اسے منظور نہیں کر سکتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy làm việc này trong ứng dụng tafs trên điện thoại của bạn. Máy tính này không thể phê duyệt."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在手機上的 tafs App 完成這個步驟。這部電腦無法核准。"
+          }
+        }
+      }
+    },
     "error.connection_answered": {
       "extractionState": "manual",
       "localizations": {

@@ -1515,6 +1515,7 @@
     <string name="error_changed">Ndryshoi ndërkohë. Ajo që shfaqet tani është si është.</string>
     <string name="error_cloud_answered">tafs cloud u përgjigj %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud nuk u përgjigj me Coach.</string>
+    <string name="error_computer_do_on_phone">Bëjeni këtë në aplikacionin tafs në telefonin tuaj. Ky kompjuter nuk mund ta miratojë.</string>
     <string name="error_connection_answered">Lidhja u përgjigj %1$s</string>
     <string name="error_down">Tani nuk funksionon nga ana jonë. Provoni sërish më vonë.</string>
     <string name="error_file_not_uploaded">Skedari nuk u ngarkua. Provoni ta bashkëngjitni sërish.</string>

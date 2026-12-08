@@ -1515,6 +1515,7 @@
     <string name="error_changed">ამასობაში შეიცვალა. ახლა ნაჩვენებია მიმდინარე მდგომარეობა.</string>
     <string name="error_cloud_answered">tafs cloud-მა უპასუხა %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud-მა Coach-ით არ უპასუხა.</string>
+    <string name="error_computer_do_on_phone">ეს გააკეთეთ tafs-ის აპში თქვენს ტელეფონზე. ამ კომპიუტერს ამის დამტკიცება არ შეუძლია.</string>
     <string name="error_connection_answered">კავშირმა უპასუხა %1$s</string>
     <string name="error_down">ჩვენს მხარეს ახლა არ მუშაობს. სცადეთ მოგვიანებით.</string>
     <string name="error_file_not_uploaded">ფაილი არ აიტვირთა. სცადეთ ხელახლა მიმაგრება.</string>

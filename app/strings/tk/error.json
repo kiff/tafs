@@ -6,6 +6,7 @@
   "error.changed": "Ol şol aralykda üýtgedi. Häzir görkezilýän zat onuň nähilidigidir.",
   "error.cloud_answered": "tafs cloud {status} jogap berdi",
   "error.cloud_no_coach": "tafs cloud Coach bilen jogap bermedi.",
+  "error.computer_do_on_phone": "Muny telefonyňyzdaky tafs programmasynda ediň. Bu kompýuter muny tassyklap bilmeýär.",
   "error.connection_answered": "Birikme {status} jogap berdi",
   "error.down": "Ol häzir biziň tarapymyzda işlemeýär. Soňrak täzeden synanyşyň.",
   "error.file_not_uploaded": "Faýl ýüklenmedi. Ony täzeden goşmaga synanyşyň.",

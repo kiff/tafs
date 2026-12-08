@@ -1515,6 +1515,7 @@
     <string name="error_changed">Mudou entretanto. O que é mostrado agora é o estado atual.</string>
     <string name="error_cloud_answered">O tafs cloud respondeu %1$s</string>
     <string name="error_cloud_no_coach">O tafs cloud não respondeu com o Coach.</string>
+    <string name="error_computer_do_on_phone">Faça-o na app tafs no seu telemóvel. Este computador não o pode aprovar.</string>
     <string name="error_connection_answered">A ligação respondeu %1$s</string>
     <string name="error_down">Neste momento não está a funcionar do nosso lado. Tente novamente mais tarde.</string>
     <string name="error_file_not_uploaded">O ficheiro não foi carregado. Tente anexá-lo novamente.</string>

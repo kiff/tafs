@@ -6,6 +6,7 @@
   "error.changed": "Ha canviat mentrestant. El que es mostra ara és com està.",
   "error.cloud_answered": "tafs cloud ha respost {status}",
   "error.cloud_no_coach": "tafs cloud no ha respost amb Coach.",
+  "error.computer_do_on_phone": "Fes-ho a l'app tafs del telèfon. Aquest ordinador no ho pot aprovar.",
   "error.connection_answered": "La connexió ha respost {status}",
   "error.down": "Ara mateix no funciona pel nostre costat. Torna-ho a provar més tard.",
   "error.file_not_uploaded": "El fitxer no s'ha pujat. Torna a provar d'adjuntar-lo.",

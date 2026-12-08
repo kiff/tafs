@@ -1567,6 +1567,7 @@
     <string name="error_changed">S-a schimbat între timp. Ce vedeți acum este starea actuală.</string>
     <string name="error_cloud_answered">tafs cloud a răspuns %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud nu a răspuns cu Coach.</string>
+    <string name="error_computer_do_on_phone">Faceți asta din aplicația tafs de pe telefon. Acest computer nu poate aproba asta.</string>
     <string name="error_connection_answered">Conexiunea a răspuns %1$s</string>
     <string name="error_down">Nu funcționează la noi momentan. Încercați din nou mai târziu.</string>
     <string name="error_file_not_uploaded">Fișierul nu s-a încărcat. Încercați să-l atașați din nou.</string>

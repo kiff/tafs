@@ -1515,6 +1515,7 @@
     <string name="error_changed">Het is intussen gewijzigd. Wat nu wordt getoond, is hoe het is.</string>
     <string name="error_cloud_answered">tafs cloud antwoordde %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud antwoordde niet met Coach.</string>
+    <string name="error_computer_do_on_phone">Doe dit in de tafs-app op je telefoon. Deze computer kan het niet goedkeuren.</string>
     <string name="error_connection_answered">De koppeling antwoordde %1$s</string>
     <string name="error_down">Het werkt nu niet aan onze kant. Probeer het later opnieuw.</string>
     <string name="error_file_not_uploaded">Het bestand is niet geüpload. Probeer het opnieuw bij te voegen.</string>

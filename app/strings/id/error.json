@@ -6,6 +6,7 @@
   "error.changed": "Berubah sementara itu. Yang ditampilkan sekarang adalah keadaan sebenarnya.",
   "error.cloud_answered": "tafs cloud menjawab {status}",
   "error.cloud_no_coach": "tafs cloud tidak menjawab dengan Coach.",
+  "error.computer_do_on_phone": "Lakukan ini di aplikasi tafs di ponsel Anda. Komputer ini tidak bisa menyetujuinya.",
   "error.connection_answered": "Koneksi menjawab {status}",
   "error.down": "Sedang tidak berfungsi di pihak kami. Coba lagi nanti.",
   "error.file_not_uploaded": "File tidak terunggah. Coba lampirkan lagi.",

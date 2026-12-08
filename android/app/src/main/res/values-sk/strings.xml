@@ -1619,6 +1619,7 @@
     <string name="error_changed">Medzitým sa to zmenilo. Teraz vidíte aktuálny stav.</string>
     <string name="error_cloud_answered">tafs cloud odpovedal %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud neodpovedal s Coachom.</string>
+    <string name="error_computer_do_on_phone">Urobte to v aplikácii tafs v telefóne. Tento počítač to nemôže schváliť.</string>
     <string name="error_connection_answered">Pripojenie odpovedalo %1$s</string>
     <string name="error_down">U nás to teraz nefunguje. Skúste to neskôr.</string>
     <string name="error_file_not_uploaded">Súbor sa nenahral. Skúste ho priložiť znova.</string>

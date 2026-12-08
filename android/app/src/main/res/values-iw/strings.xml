@@ -1567,6 +1567,7 @@
     <string name="error_changed">זה השתנה בינתיים. מה שמוצג עכשיו הוא המצב הנוכחי.</string>
     <string name="error_cloud_answered">tafs cloud השיב %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud לא השיב עם Coach.</string>
+    <string name="error_computer_do_on_phone">את זה עושים באפליקציית tafs בטלפון. המחשב הזה לא יכול לאשר את זה.</string>
     <string name="error_connection_answered">החיבור השיב %1$s</string>
     <string name="error_down">זה לא עובד כרגע מצדנו. יש לנסות שוב מאוחר יותר.</string>
     <string name="error_file_not_uploaded">הקובץ לא הועלה. יש לנסות לצרף אותו שוב.</string>

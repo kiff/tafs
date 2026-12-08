@@ -6,6 +6,7 @@
   "error.changed": "Cela a changé entre-temps. Ce qui s'affiche maintenant est l'état actuel.",
   "error.cloud_answered": "tafs cloud a répondu {status}",
   "error.cloud_no_coach": "tafs cloud n'a pas répondu avec Coach.",
+  "error.computer_do_on_phone": "Faites-le dans l'app tafs sur votre téléphone. Cet ordinateur ne peut pas l'approuver.",
   "error.connection_answered": "La connexion a répondu {status}",
   "error.down": "Cela ne fonctionne pas de notre côté pour le moment. Réessayez plus tard.",
   "error.file_not_uploaded": "Le fichier n'a pas été envoyé. Essayez de le joindre à nouveau.",

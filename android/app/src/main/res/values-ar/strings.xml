@@ -1723,6 +1723,7 @@
     <string name="error_changed">تغيّر في الأثناء. ما يُعرض الآن هو الحالة الفعلية.</string>
     <string name="error_cloud_answered">ردّ tafs cloud: %1$s</string>
     <string name="error_cloud_no_coach">لم يرد tafs cloud بـ Coach.</string>
+    <string name="error_computer_do_on_phone">نفّذ هذا من تطبيق tafs على هاتفك. لا يمكن لهذا الكمبيوتر الموافقة عليه.</string>
     <string name="error_connection_answered">ردّ الاتصال: %1$s</string>
     <string name="error_down">لا يعمل الأمر من جانبنا الآن. حاول مرة أخرى لاحقًا.</string>
     <string name="error_file_not_uploaded">لم يتم رفع الملف. حاول إرفاقه مرة أخرى.</string>

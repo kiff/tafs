@@ -1567,6 +1567,7 @@
     <string name="error_changed">Tas pa to laiku mainījās. Tagad redzamais ir pašreizējais stāvoklis.</string>
     <string name="error_cloud_answered">tafs cloud atbildēja ar %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud neatbildēja ar Coach.</string>
+    <string name="error_computer_do_on_phone">Dari to tafs lietotnē savā tālrunī. Šis dators to nevar apstiprināt.</string>
     <string name="error_connection_answered">Savienojums atbildēja ar %1$s</string>
     <string name="error_down">Pie mums tas pašlaik nedarbojas. Mēģini vēlāk.</string>
     <string name="error_file_not_uploaded">Fails netika augšupielādēts. Mēģini to pievienot vēlreiz.</string>

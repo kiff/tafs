@@ -1515,6 +1515,7 @@
     <string name="error_changed">Ol şol aralykda üýtgedi. Häzir görkezilýän zat onuň nähilidigidir.</string>
     <string name="error_cloud_answered">tafs cloud %1$s jogap berdi</string>
     <string name="error_cloud_no_coach">tafs cloud Coach bilen jogap bermedi.</string>
+    <string name="error_computer_do_on_phone">Muny telefonyňyzdaky tafs programmasynda ediň. Bu kompýuter muny tassyklap bilmeýär.</string>
     <string name="error_connection_answered">Birikme %1$s jogap berdi</string>
     <string name="error_down">Ol häzir biziň tarapymyzda işlemeýär. Soňrak täzeden synanyşyň.</string>
     <string name="error_file_not_uploaded">Faýl ýüklenmedi. Ony täzeden goşmaga synanyşyň.</string>

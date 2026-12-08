@@ -6,6 +6,7 @@
   "error.changed": "ამასობაში შეიცვალა. ახლა ნაჩვენებია მიმდინარე მდგომარეობა.",
   "error.cloud_answered": "tafs cloud-მა უპასუხა {status}",
   "error.cloud_no_coach": "tafs cloud-მა Coach-ით არ უპასუხა.",
+  "error.computer_do_on_phone": "ეს გააკეთეთ tafs-ის აპში თქვენს ტელეფონზე. ამ კომპიუტერს ამის დამტკიცება არ შეუძლია.",
   "error.connection_answered": "კავშირმა უპასუხა {status}",
   "error.down": "ჩვენს მხარეს ახლა არ მუშაობს. სცადეთ მოგვიანებით.",
   "error.file_not_uploaded": "ფაილი არ აიტვირთა. სცადეთ ხელახლა მიმაგრება.",

@@ -1463,6 +1463,7 @@
     <string name="error_changed">Berubah sementara itu. Yang ditampilkan sekarang adalah keadaan sebenarnya.</string>
     <string name="error_cloud_answered">tafs cloud menjawab %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud tidak menjawab dengan Coach.</string>
+    <string name="error_computer_do_on_phone">Lakukan ini di aplikasi tafs di ponsel Anda. Komputer ini tidak bisa menyetujuinya.</string>
     <string name="error_connection_answered">Koneksi menjawab %1$s</string>
     <string name="error_down">Sedang tidak berfungsi di pihak kami. Coba lagi nanti.</string>
     <string name="error_file_not_uploaded">File tidak terunggah. Coba lampirkan lagi.</string>

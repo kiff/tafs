@@ -6,6 +6,7 @@
   "error.changed": "Bu arada değişti. Şu an gösterilen güncel durumdur.",
   "error.cloud_answered": "tafs cloud yanıtı: {status}",
   "error.cloud_no_coach": "tafs cloud, Coach ile yanıt vermedi.",
+  "error.computer_do_on_phone": "Bunu telefonunuzdaki tafs uygulamasından yapın. Bu bilgisayar bunu onaylayamaz.",
   "error.connection_answered": "Bağlantı yanıtı: {status}",
   "error.down": "Şu anda bizim tarafımızda çalışmıyor. Daha sonra tekrar deneyin.",
   "error.file_not_uploaded": "Dosya yüklenmedi. Tekrar eklemeyi deneyin.",

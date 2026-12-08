@@ -1515,6 +1515,7 @@
     <string name="error_changed">Այդ ընթացքում փոխվել է։ Այն, ինչ ցուցադրվում է հիմա, ներկա վիճակն է։</string>
     <string name="error_cloud_answered">tafs cloud-ը պատասխանեց %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud-ը չպատասխանեց Coach-ով։</string>
+    <string name="error_computer_do_on_phone">Արեք սա ձեր հեռախոսի tafs հավելվածում։ Այս համակարգիչը չի կարող դա հաստատել։</string>
     <string name="error_connection_answered">Կապը պատասխանեց %1$s</string>
     <string name="error_down">Մեր կողմից հիմա չի աշխատում։ Փորձեք ավելի ուշ։</string>
     <string name="error_file_not_uploaded">Ֆայլը չվերբեռնվեց։ Փորձեք նորից կցել այն։</string>

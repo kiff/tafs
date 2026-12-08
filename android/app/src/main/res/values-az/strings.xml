@@ -1515,6 +1515,7 @@
     <string name="error_changed">Bu arada dəyişib. İndi göstərilən cari vəziyyətdir.</string>
     <string name="error_cloud_answered">tafs cloud cavab verdi: %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud Coach ilə cavab vermədi.</string>
+    <string name="error_computer_do_on_phone">Bunu telefonunuzdakı tafs tətbiqində edin. Bu kompüter bunu təsdiq edə bilməz.</string>
     <string name="error_connection_answered">Bağlantı cavab verdi: %1$s</string>
     <string name="error_down">Bizim tərəfdə hazırda işləmir. Sonra yenidən cəhd edin.</string>
     <string name="error_file_not_uploaded">Fayl yüklənmədi. Yenidən əlavə etməyə cəhd edin.</string>

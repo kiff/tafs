@@ -6,6 +6,7 @@
   "error.changed": "See muutus vahepeal. Nüüd on näha selle praegune seis.",
   "error.cloud_answered": "tafs cloud vastas {status}",
   "error.cloud_no_coach": "tafs cloud ei vastanud Coachiga.",
+  "error.computer_do_on_phone": "Tee seda oma telefoni tafsi rakenduses. See arvuti ei saa seda kinnitada.",
   "error.connection_answered": "Ühendus vastas {status}",
   "error.down": "Meie poolel see praegu ei tööta. Proovi hiljem uuesti.",
   "error.file_not_uploaded": "Fail ei laadinud üles. Proovi see uuesti lisada.",

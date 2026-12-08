@@ -6,6 +6,7 @@
   "error.changed": "Het is intussen gewijzigd. Wat nu wordt getoond, is hoe het is.",
   "error.cloud_answered": "tafs cloud antwoordde {status}",
   "error.cloud_no_coach": "tafs cloud antwoordde niet met Coach.",
+  "error.computer_do_on_phone": "Doe dit in de tafs-app op je telefoon. Deze computer kan het niet goedkeuren.",
   "error.connection_answered": "De koppeling antwoordde {status}",
   "error.down": "Het werkt nu niet aan onze kant. Probeer het later opnieuw.",
   "error.file_not_uploaded": "Het bestand is niet geüpload. Probeer het opnieuw bij te voegen.",

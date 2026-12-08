@@ -1515,6 +1515,7 @@
     <string name="error_changed">Междувременно се промени. Това, което виждате сега, е актуалното състояние.</string>
     <string name="error_cloud_answered">tafs cloud отговори %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud не отговори с Coach.</string>
+    <string name="error_computer_do_on_phone">Направете го в приложението tafs на телефона си. Този компютър не може да го одобри.</string>
     <string name="error_connection_answered">Връзката отговори %1$s</string>
     <string name="error_down">В момента не работи от наша страна. Опитайте отново по-късно.</string>
     <string name="error_file_not_uploaded">Файлът не се качи. Опитайте да го прикачите отново.</string>

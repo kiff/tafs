@@ -1619,6 +1619,7 @@
     <string name="error_changed">Tuo metu tai pasikeitė. Dabar rodoma tikroji būsena.</string>
     <string name="error_cloud_answered">tafs cloud atsakė %1$s</string>
     <string name="error_cloud_no_coach">tafs cloud neatsakė su Coach.</string>
+    <string name="error_computer_do_on_phone">Atlikite tai tafs programėlėje savo telefone. Šis kompiuteris negali to patvirtinti.</string>
     <string name="error_connection_answered">Ryšys atsakė %1$s</string>
     <string name="error_down">Šiuo metu mūsų pusėje tai neveikia. Bandykite vėliau.</string>
     <string name="error_file_not_uploaded">Failas neįkeltas. Pabandykite pridėti jį dar kartą.</string>

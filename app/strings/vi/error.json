@@ -6,6 +6,7 @@
   "error.changed": "Nó đã thay đổi trong lúc đó. Những gì hiển thị bây giờ là tình trạng thực tế.",
   "error.cloud_answered": "tafs cloud trả lời {status}",
   "error.cloud_no_coach": "tafs cloud không trả lời bằng Coach.",
+  "error.computer_do_on_phone": "Hãy làm việc này trong ứng dụng tafs trên điện thoại của bạn. Máy tính này không thể phê duyệt.",
   "error.connection_answered": "Kết nối trả lời {status}",
   "error.down": "Hiện phía chúng tôi đang không hoạt động. Hãy thử lại sau.",
   "error.file_not_uploaded": "Tệp chưa được tải lên. Hãy thử đính kèm lại.",

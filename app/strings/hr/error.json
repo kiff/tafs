@@ -6,6 +6,7 @@
   "error.changed": "U međuvremenu se promijenilo. Ono što se sada prikazuje stvarno je stanje.",
   "error.cloud_answered": "tafs cloud je odgovorio: {status}",
   "error.cloud_no_coach": "tafs cloud nije odgovorio Coachom.",
+  "error.computer_do_on_phone": "Učinite to u aplikaciji tafs na telefonu. Ovo računalo to ne može odobriti.",
   "error.connection_answered": "Veza je odgovorila: {status}",
   "error.down": "Kod nas trenutačno ne radi. Pokušajte ponovno kasnije.",
   "error.file_not_uploaded": "Datoteka nije učitana. Pokušajte je ponovno priložiti.",
