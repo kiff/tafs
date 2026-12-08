@@ -45,7 +45,7 @@
     {
       "call": "GET /v1/thumbs/{thumb_ref}",
       "served_by": "tafs_cloud",
-      "does": "The one small thumbnail tafs cloud fetched from the product's own shop or its declared image host, re-encoded and size-capped; the shop never sees the person.",
+      "does": "The one small thumbnail KIFF fetched from the product's own shop or its declared image host, re-encoded and size-capped, passed through by tafs cloud by its ref; the shop never sees the person.",
       "caller": "the app",
       "answers": "image"
     },

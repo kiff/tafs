@@ -19,7 +19,7 @@ export type ItemReason = (typeof ITEM_REASONS)[number];
 export interface Refusal { path: string; reason: ItemReason; allowed?: string[] }
 
 /** Kinds and looks of the producers tafs cloud runs itself: a taf's item can't borrow their look or their voice. */
-export const PRODUCER_KINDS = ["case", "purchase"] as const;
+export const PRODUCER_KINDS = ["case", "purchase", "products"] as const;
 
 /** The icon names an item may carry. Each app maps them once to its own symbols, with "item" as the fallback. */
 export const ITEM_ICONS = [
