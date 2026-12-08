@@ -31,9 +31,14 @@ data class VoiceUi(
   val errorFor: String? = null,
   val tafId: String? = null,
   val call: VoiceCallState? = null,
+  /** Each taf chat's `voice.available` as tafs cloud last read it out, by the app's taf id; a taf with none read isn't in it. */
+  val offered: Map<String, Boolean> = emptyMap(),
 ) {
   /** The Talk bubble shows only where tafs cloud turned calls on, and consent A is given or can be drawn whole. */
   val talkable: Boolean get() = read?.on == true && (read.given || read.drawable)
+
+  /** Talk on [tafId]'s chat: [talkable], and not where that taf's chat read said a call wouldn't start. */
+  fun talkableOn(tafId: String): Boolean = talkable && offered[tafId] != false
 }
 
 /**
@@ -141,6 +146,21 @@ class VoiceCalls(
   /** The person's hang-up, or leaving the call. */
   fun hangUp() {
     session?.hangUp()
+  }
+
+  /** [tafId]'s chat read said whether a call to it would start ([available]); null when tafs cloud didn't say. */
+  fun offered(tafId: String, available: Boolean?) =
+    _ui.update { it.copy(offered = if (available == null) it.offered - tafId else it.offered + (tafId to available)) }
+
+  /**
+   * End call, Back, or the app leaving the screen: the call ends and the screen goes at once, back to the chat, where its results
+   * are. [hangUp] alone leaves the screen up, saying the call ended, until [close].
+   */
+  fun leave() {
+    session?.hangUp()
+    following?.cancel()
+    session = null
+    _ui.update { it.copy(call = null, tafId = null) }
   }
 
   /** The call screen closes once the call is over. */

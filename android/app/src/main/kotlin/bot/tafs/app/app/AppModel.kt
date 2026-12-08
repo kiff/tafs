@@ -3352,6 +3352,8 @@ class AppModel(
     var endedQuiet = false
     // A taf's run results, as this read has them: a run's card is replaced in place, and one tafs cloud no longer lists goes.
     _chatResults.update { if (thread.results.isEmpty()) it - tafId else it + (tafId to thread.results) }
+    // Whether Talk can be drawn on this chat, as tafs cloud says (docs/voice.md).
+    voice.offered(tafId, thread.voice)
     _state.update { read ->
       val s = alongside?.invoke(read) ?: read
       // What the owner sent stays on screen until the thread has it (kiff/tafs#138, 48).

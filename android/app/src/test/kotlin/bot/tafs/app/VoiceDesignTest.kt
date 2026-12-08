@@ -1,0 +1,233 @@
+package bot.tafs.app
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ApplicationProvider
+import bot.tafs.app.app.AppState
+import bot.tafs.app.app.Mode
+import bot.tafs.app.app.VoiceCalls
+import bot.tafs.app.design.MascotState
+import bot.tafs.app.design.TafsTheme
+import bot.tafs.app.kiff.Access
+import bot.tafs.app.kiff.Account
+import bot.tafs.app.kiff.KiffClient
+import bot.tafs.app.kiff.TafsCloud
+import bot.tafs.app.kiff.VoiceAudio
+import bot.tafs.app.kiff.VoiceDialer
+import bot.tafs.app.kiff.VoiceLine
+import bot.tafs.app.kiff.VoiceLineListener
+import bot.tafs.app.model.Card
+import bot.tafs.app.model.Res
+import bot.tafs.app.model.Taf
+import bot.tafs.app.model.TafState
+import bot.tafs.app.model.Words
+import bot.tafs.app.views.CALL_ABOUT
+import bot.tafs.app.views.CALL_DISCLOSURE
+import bot.tafs.app.views.CALL_END
+import bot.tafs.app.views.CALL_STATUS
+import bot.tafs.app.views.CoachActions
+import bot.tafs.app.views.ConnectionActions
+import bot.tafs.app.views.DoorActions
+import bot.tafs.app.views.TALK_BUTTON
+import bot.tafs.app.views.TafActions
+import bot.tafs.app.views.TafChatView
+import bot.tafs.app.views.talkFace
+import java.io.File
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/**
+ * Talk and the call as the voice design draws them (F as refined, 6 Dec): Talk is the mascot just above the box, never in it, with
+ * the taf's state on its face; the call has one End call, which ends it and lands in the chat; About voice shows tafs cloud's
+ * consent words over the call; and a call ends when the app leaves the screen. Driven by tafs cloud's own voice answers
+ * (contracts/voice-call.json) on a fake transport.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = android.app.Application::class)
+class VoiceDesignTest {
+  @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+  private val contract = KiffClient.json.parseToJsonElement(File("../../contracts/voice-call.json").readText()).jsonObject["answer"]!!.jsonObject
+  private val transport = FakeTransport()
+  private val scope = TestScope()
+  private var listener: VoiceLineListener? = null
+  private val sent = mutableListOf<String>()
+
+  private val voice = VoiceCalls(
+    TafsCloud(transport, token = "at_1"), scope,
+    audio = { object : VoiceAudio {
+      override fun startMic(onPcm: (ByteArray, Int) -> Unit) = true
+      override fun play(pcm: ByteArray) {}
+      override fun flush() {}
+      override fun stop() {}
+    } },
+    dialer = VoiceDialer { _, l -> listener = l; object : VoiceLine {
+      override fun text(message: String) = true.also { sent += message }
+      override fun audio(pcm: ByteArray) = true
+      override fun close() {}
+    } },
+    language = { "en" }, cloudId = { "taf_1" },
+  )
+
+  private fun taf(state: TafState = TafState.idle) = Taf(
+    id = "inbox-1", name = "Inbox summaries", job = "Summarise the inbox", tools = emptyList(), colorIndex = 1,
+    card = Card(emptyList(), "You"), cloudId = "taf_1", state = state,
+  )
+  private val state = AppState(
+    mode = Mode.kiff, ready = true, tafs = listOf(taf()), kiffAccount = Account("t_01", "acme", capabilities = listOf("cards.manage")),
+    access = mapOf("inbox-1" to Access(use = true, oversee = true, manage = true)),
+  )
+  private val actions = TafActions(
+    answer = { _, _ -> }, togglePause = {}, revoke = {}, loadMemory = {}, forget = { _, _ -> }, loadChat = {},
+    sendChat = { _, _, _, _ -> }, issuer = "KIFF",
+    doors = DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {}),
+    coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}, openPlan = {}),
+    connections = ConnectionActions({}, { false }),
+    voice = voice,
+  )
+
+  private val given = JsonObject(contract["consent_read"]!!.jsonObject + ("consent" to contract["consent_given"]!!.jsonObject["consent"]!!))
+
+  @Before fun words() {
+    RuntimeEnvironment.setQualifiers("en-w384dp-h682dp-port-450dpi")
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+  }
+
+  private fun chat(read: JsonObject = given) {
+    transport.answer("GET /v1/me/voice", 200, read.toString())
+    compose.setContent { TafsTheme { TafChatView("inbox-1", state, actions) } }
+    scope.runCurrent()
+    compose.waitForIdle()
+  }
+
+  /** A call to the taf, open and thinking, with the person's words heard. */
+  private fun call() {
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 200, contract["start"]!!.jsonObject["answer"]!!.toString())
+    voice.talk("inbox-1")
+    scope.runCurrent()
+    listener!!.onOpen()
+    listener!!.onText("""{"type":"state","state":"thinking"}""")
+    listener!!.onText("""{"type":"words","turn":"t1","text":"What came in this afternoon?"}""")
+    scope.runCurrent()
+    compose.waitForIdle()
+  }
+
+  @Test fun talksFaceIsTheTafsStateAsTafsCloudNamesIt() {
+    assertEquals(MascotState.Working, talkFace(TafState.working))
+    assertEquals(MascotState.NeedsYou, talkFace(TafState.waiting))
+    for (other in listOf(TafState.idle, TafState.paused, TafState.revoked, TafState.halted, null)) assertEquals(MascotState.Idle, talkFace(other))
+  }
+
+  @Test fun talkIsTheMascotJustAboveTheBoxNeverInIt() {
+    chat()
+    val talk = compose.onNodeWithTag(TALK_BUTTON)
+    talk.assertContentDescriptionEquals(Words.Voice.Bubble.label("Inbox summaries")).assertHasClickAction().assertIsDisplayed()
+    // Above the box: Talk ends where the box's first line starts, or higher.
+    val box = compose.onNodeWithText(Words.Chat.messageTaf("Inbox summaries")).getUnclippedBoundsInRoot()
+    assertTrue("Talk sits above the box", talk.getUnclippedBoundsInRoot().bottom <= box.top)
+    // One Talk, and its word under the mascot, not a word inside the box's row.
+    compose.onNodeWithText(Words.Voice.Bubble.talk).assertDoesNotExist() // merged into Talk's one button for TalkBack
+  }
+
+  @Test fun noTalkUntilTafsCloudTurnsCallsOn() {
+    chat(JsonObject(given + ("on" to JsonPrimitive(false))))
+    compose.onNodeWithTag(TALK_BUTTON).assertDoesNotExist()
+  }
+
+  @Test fun talkIsDrawnOnlyWhereTheTafsChatReadSaysACallWouldStart() {
+    chat()
+    compose.onNodeWithTag(TALK_BUTTON).assertIsDisplayed()
+    voice.offered("inbox-1", false)
+    compose.waitForIdle()
+    compose.onNodeWithTag(TALK_BUTTON).assertDoesNotExist()
+    // Another taf's word changes nothing here.
+    voice.offered("other-1", true)
+    compose.waitForIdle()
+    compose.onNodeWithTag(TALK_BUTTON).assertDoesNotExist()
+    voice.offered("inbox-1", true)
+    compose.waitForIdle()
+    compose.onNodeWithTag(TALK_BUTTON).assertIsDisplayed()
+    // A tafs cloud that doesn't say: Talk as the account's word has it.
+    voice.offered("inbox-1", null)
+    compose.waitForIdle()
+    compose.onNodeWithTag(TALK_BUTTON).assertIsDisplayed()
+  }
+
+  @Test fun theChatReadsVoiceAvailableAsTafsCloudSendsIt() {
+    val thread = KiffClient.json.parseToJsonElement(File("../../contracts/coach-conversation.json").readText()).jsonObject["answer"]!!.jsonObject
+    fun read(voice: String?): Boolean? {
+      val body = if (voice == null) thread else JsonObject(thread + ("voice" to KiffClient.json.parseToJsonElement(voice)))
+      val t = FakeTransport()
+      t.answer("GET /v1/tafs/taf_1/conversation", 200, body.toString())
+      return kotlinx.coroutines.runBlocking { TafsCloud(t, token = "at_1").conversation("taf_1") }.voice
+    }
+    assertEquals(true, read("""{"available":true}"""))
+    assertEquals(false, read("""{"available":false,"why":"no_agent"}"""))
+    assertNull(read(null))
+    // One the app can't read is no Talk, never a guess.
+    for (odd in listOf("""{"available":"true"}""", """{}""", "5", """{"available":null}""")) assertEquals(odd, false, read(odd))
+  }
+
+  @Test fun oneEndCallEndsTheCallAndLandsInTheChat() {
+    chat()
+    call()
+    compose.onNodeWithTag(CALL_STATUS).assertIsDisplayed()
+    compose.onNodeWithText(Words.Voice.Call.chat).assertDoesNotExist()
+    compose.onNodeWithTag(CALL_END).performClick()
+    scope.runCurrent()
+    compose.waitForIdle()
+    assertTrue("hung up", sent.any { it.contains("\"hangup\"") })
+    assertNull(voice.ui.value.call)
+    compose.onNodeWithTag(CALL_END).assertDoesNotExist()
+    compose.onNodeWithTag(TALK_BUTTON).assertExists()
+  }
+
+  @Test fun aboutVoiceShowsTafsCloudsConsentWordsOverTheCall() {
+    chat()
+    call()
+    compose.onNodeWithTag(CALL_DISCLOSURE).assertDoesNotExist()
+    compose.onNodeWithTag(CALL_ABOUT).performClick()
+    compose.waitForIdle()
+    val words = contract["consent_read"]!!.jsonObject["words"]!!.jsonObject
+    compose.onNodeWithTag(CALL_DISCLOSURE).assertIsDisplayed()
+    compose.onNodeWithText(words["body"]!!.jsonPrimitive.content).assertExists()
+    compose.onNodeWithText(Words.Common.close).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithTag(CALL_DISCLOSURE).assertDoesNotExist()
+    // The call goes on.
+    compose.onNodeWithTag(CALL_END).assertExists()
+    assertTrue(sent.none { it.contains("\"hangup\"") })
+  }
+
+  @Test fun aCallEndsWhenTheAppLeavesTheScreen() {
+    chat()
+    call()
+    compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+    scope.runCurrent()
+    compose.waitForIdle()
+    assertTrue("hung up when the app left the screen", sent.any { it.contains("\"hangup\"") })
+    assertNull(voice.ui.value.call)
+  }
+}

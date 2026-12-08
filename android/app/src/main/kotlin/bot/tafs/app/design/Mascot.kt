@@ -71,6 +71,9 @@ enum class MascotMotion {
   }
 }
 
+/** How the mascots on screen move, as tafs cloud last said on Home (`look.mascot_motion`); `simple` until it's read. */
+val LocalMascotMotion = androidx.compose.runtime.compositionLocalOf { MascotMotion.simple }
+
 /**
  * `simple`'s timing, the values every app shares, as `vectors/mascot-motion.json` says them (MascotMotionTest reads the file and
  * checks each). Only one picture's position, scale and alpha move, in the graphics layer, plus the state's own ring, dots or glow.

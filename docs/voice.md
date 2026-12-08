@@ -26,8 +26,14 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 
 ### On Android
 
-- **Talk:** a taf's chat, never Coach's, shows Talk beside the box once tafs cloud says calls are on (`on`) and consent A is
-  given or can be drawn whole (`app/VoiceCalls.kt`, `VoiceUi.talkable`). The first tap asks for the microphone, then shows
+- **Talk:** as the voice design draws it (F as refined on 6 Dec): the 56 dp mascot just above the box at its end side (the
+  left in a right-to-left language), never in the box, with a visible "Talk" under it, since the box's mic stays dictation
+  (`views/VoiceViews.kt`, `TalkButton`). Its face is the taf's state as tafs cloud names it: Working while it runs, Needs you
+  while it waits, else Idle (`talkFace`), moved as Home's `look.mascot_motion` says (`LocalMascotMotion`), and still with the
+  phone's animations off. TalkBack reads it as one button, "Talk to {taf}". A taf's chat, never Coach's, shows it once tafs
+  cloud says calls are on (`on`) and consent A is given or can be drawn whole (`app/VoiceCalls.kt`, `VoiceUi.talkable`), and
+  not where that taf's chat read says a call wouldn't start (`voice: {available: false, why}`, `VoiceUi.talkableOn`). A chat
+  read with no `voice` (a tafs cloud from before it) draws Talk as before; a `voice` the app can't read draws none. The first tap asks for the microphone, then shows
   consent A if it isn't given; Allow sends the yes and then starts the call. The start goes to tafs cloud's id for the
   taf (`Taf.cloudId`, as the chat's reads do), never the KIFF agent the app keys the taf by, and a taf tafs cloud doesn't run
   starts nothing (`VoiceCalls(cloudId = …)`). A refused start shows tafs cloud's words for
@@ -35,10 +41,12 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   line of its own for any refusal code; a microphone refused on the phone says so in the app's words, and nothing starts. The
   line shows only where it was asked: on the chat of the taf that tried the call, or in Account for its switch, never on
   another taf's chat (Android: `VoiceUi.errorFor`).
-- **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen with the taf's name, the line on where the
-  voice goes, what the relay says it's doing (connecting, listening, thinking, speaking), the words as heard and the voice's
-  note. Tapping the middle is the stop; End hangs up;
-  Chat hangs up and goes back to the chat, where the results are. An ended call says why and closes: the relay's `credits`
+- **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen, dark in either theme, with the taf's name, the
+  mascot Calling, what the relay says it's doing right under it (connecting, listening, thinking, speaking), then the words as
+  heard and the voice's note, and under those, small, the minutes and language lines. Tapping the mascot is the stop. About
+  voice opens tafs cloud's consent A words over the call, and Close puts them away with the call going on. One End call ends
+  the call and goes back to the chat, where the results are (`VoiceCalls.leave`); so does Back, and so does the app leaving the
+  screen (home, another app, the screen off), so a call never runs unseen. An ended call says why, with Chat to go back: the relay's `credits`
   is "your voice minutes and credits ran out", `time` the call's time limit, `day` no voice minutes left today, and any other
   reason "The call ended."
 - **The socket** is OkHttp's WebSocket (pinned at 4.12.0), used for nothing else: the platform's TLS as it is, no
@@ -50,13 +58,18 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   cancelling and noise suppression where it has them, on the loudspeaker unless a headset is connected. Nothing is kept.
 - **Account › Voice:** a switch, on while consent A is given. Turning it off withdraws consent A, which ends a call at once;
   turning it on shows consent A, with no call after it. Signing out hangs up.
-- The minutes line, under the line on where the voice goes, is the start's: "Included minutes left this month" from
+- The minutes line, under the words heard, is the start's: "Included minutes left this month" from
   `included_seconds_left` while a whole minute is left (rounded down), else "This call uses credits: N a minute" from
   `credits_per_minute`. A start without them draws no line. The start's `day_left_seconds`, the day's safety cap, is never
   shown as minutes left.
 - **The language line** (Android): where the start carries `language_line` (a call in the app's language may go badly),
   the call screen draws it under the minutes line, as tafs cloud wrote it, until the call ends. A start without it, or
   with a blank one, draws nothing (`VoiceCallState.languageLine`).
+- **The pictures** (Android): `VoiceScreenshots` draws a taf's chat with Talk and the call while the taf thinks, light and
+  dark, from tafs cloud's own voice answers (`contracts/voice-call.json`) with no account or device, into
+  `docs/screenshots/android/voice/` when asked (`-PvoiceScreenshots`), to read beside the voice design. Every run draws them, so
+  a screen that no longer draws fails. `VoiceDesignTest` holds what the design says: Talk above the box and never in it, its
+  face, the per-taf flag, one End call, About voice, and a call ending when the app leaves the screen.
 
 ## A call
 
