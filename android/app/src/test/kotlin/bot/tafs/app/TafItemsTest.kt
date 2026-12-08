@@ -187,6 +187,35 @@ class TafItemsTest {
     assertEquals(TafItem.Preview.Unknown, item(none).preview)
   }
 
+  /**
+   * The picks as the contract allows them (contracts/taf-item.json, the `products` preview), read as the other apps read them:
+   * no shop, a rank outside 1 to 8, both a rank and `late` or neither leaves that pick out; an earlier price in another currency
+   * isn't drawn; the ranked picks come by rank, then the late finds.
+   */
+  @Test fun aProductSearchKeepsOnlyThePicksTheContractAllows() {
+    val served = json("items-products.json").getValue("served").jsonObject
+    val preview = served.getValue("preview").jsonObject
+    val items = preview.getValue("items").jsonArray.map { it.jsonObject }
+    fun picks(vararg list: JsonObject) =
+      (item(served.with("preview", preview.with("items", JsonArray(list.toList())))).preview as? TafItem.Preview.Products)?.picks.orEmpty()
+    val a = items[0]
+    assertEquals("no shop", emptyList<TafItem.Preview.Pick>(), picks(a.with("shop_domain", null)))
+    assertEquals("rank 9", emptyList<TafItem.Preview.Pick>(), picks(a.with("rank", JsonPrimitive(9))))
+    assertEquals("rank 0", emptyList<TafItem.Preview.Pick>(), picks(a.with("rank", JsonPrimitive(0))))
+    assertEquals("a rank and late", emptyList<TafItem.Preview.Pick>(), picks(a.with("late", JsonPrimitive(true))))
+    assertEquals("neither", emptyList<TafItem.Preview.Pick>(), picks(a.with("rank", null)))
+    val late = picks(a.with("rank", null).with("late", JsonPrimitive(true)).with("product", JsonPrimitive("prd_late"))).single()
+    assertTrue(late.late)
+    assertNull(late.rank)
+    // An earlier price in another currency isn't the shop's claim about this price.
+    val usd = a.getValue("was").jsonObject.let { w -> w.with("value", w.getValue("value").jsonObject.with("currency", JsonPrimitive("USD"))) }
+    assertNull(picks(a.with("was", usd)).single().was)
+    assertEquals("€399", picks(a).single().was)
+    // By rank, then the late finds, whatever order they were served in.
+    val lateFind = a.with("rank", null).with("late", JsonPrimitive(true)).with("product", JsonPrimitive("prd_late"))
+    assertEquals(listOf("prd_ex_a1", "prd_ex_b2", "prd_ex_a3", "prd_late"), picks(lateFind, items[2], items[0], items[1]).map { it.product })
+  }
+
   @Test fun aPreviewOfATypeThisAppDoesntKnowIsDrawnAsNothingAndTheItemStillReads() {
     val served = fixtures.first().served.with("preview", JsonObject(mapOf("type" to JsonPrimitive("hologram"), "src" to JsonPrimitive("x"))))
     val it = item(served)

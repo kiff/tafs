@@ -937,11 +937,12 @@ No drawing is chosen by an item's kind or look (`TafItemsTest` reads the sources
 The fallbacks:
 - An icon the contract doesn't name is drawn as `item`, a tone it doesn't name as `neutral`.
 - A preview of a type the app doesn't know is left out; a picture is its `alt` until its bytes are read.
-- A product search's preview (`type: "products"`, the purchase companion's picks) is drawn as its picks, in tafs cloud's
-  order, under its `how`. Each pick shows its title, the price as the shop's `display` ("from …" when `from` is set), the
-  shop, and the earlier price only where the shop states one (`commerce.price_was`). The thumbnail isn't drawn yet. A pick
-  that doesn't read (no product, title, price or shop) is left out; a list with none that read is drawn as nothing. No pick
-  has a buy button: buying starts with the taf's offer.
+- A product search's preview (`type: "products"`, the purchase companion's picks) is drawn as its picks, the ranked ones by
+  rank and then the late finds, with its `how` under them. Each pick shows its title, the price as the shop's `display`
+  ("from …" when `from` is set), the shop, and the earlier price only where the shop states one in the price's own currency
+  (`commerce.price_was`). The thumbnail isn't drawn yet. A pick the contract doesn't allow (no product, title, price,
+  currency or shop; a `rank` outside 1 to 8; both a rank and `late`, or neither) is left out, as the other apps leave it
+  out; a list with none left is drawn as nothing. No pick has a buy button: buying starts with the taf's offer.
 - An action the app doesn't know draws no button. None are known yet.
 
 The icons are the app's own stroke drawables (`ic_item_*`, and the existing bell, calendar, chart, doc, person, photo and

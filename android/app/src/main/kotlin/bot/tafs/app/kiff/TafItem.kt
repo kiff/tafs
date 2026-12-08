@@ -67,8 +67,8 @@ data class TafItem(
     data class Picture(val src: String, val alt: String) : Preview
 
     /**
-     * A product search's picks (`type: "products"`, the purchase companion's frame 2), in tafs cloud's order, under how they were
-     * picked. Each price is the shop's `display` as served, never formatted here; no pick carries a buy action.
+     * A product search's picks (`type: "products"`, the purchase companion's frame 2): the ranked picks by rank, then the late
+     * finds, with how they were picked under them. Each price is the shop's `display` as served, never formatted here; no pick carries a buy action.
      */
     data class Products(val how: Said?, val picks: List<Pick>) : Preview
 
@@ -209,28 +209,41 @@ data class TafItem(
           val alt = o.text("alt")?.ifEmpty { null }
           if (src != null && alt != null) Preview.Picture(src, alt) else Preview.Unknown
         }
-        // A pick that doesn't read is left out, never the list; a list with none that read is drawn as nothing.
-        "products" -> each(o["items"], ::pick).takeIf { it.isNotEmpty() }?.let { Preview.Products(said(o["how"]), it) } ?: Preview.Unknown
+        // A pick that doesn't read is left out, never the list; a list with none that read is drawn as nothing. As the contract
+        // orders them: the ranked picks by rank, then the late finds in the order served.
+        "products" -> each(o["items"], ::pick).sortedWith(compareBy({ it.rank == null }, { it.rank ?: 0 }))
+          .takeIf { it.isNotEmpty() }?.let { Preview.Products(said(o["how"]), it) } ?: Preview.Unknown
         else -> Preview.Unknown
       }
     }
 
+    /**
+     * One pick, as contracts/taf-item.json allows it: a product, title, price and shop, and exactly one of a `rank` from 1 to 8
+     * or `late: true`. Anything else is left out, as the other apps leave it out. The earlier price is kept only in the price's
+     * own currency, as the shop's claim about this price.
+     */
     private fun pick(e: JsonElement?): Preview.Pick? {
       val o = e as? JsonObject ?: return null
       val product = o.text("product")?.ifEmpty { null } ?: return null
       val title = said(o["title"]) ?: return null
       val price = o["price"] as? JsonObject ?: return null
       val display = price.text("display")?.ifEmpty { null } ?: return null
+      val currency = (price["value"] as? JsonObject)?.text("currency")?.ifEmpty { null } ?: return null
       val shop = o.text("shop_domain")?.ifEmpty { null } ?: return null
+      val rank = (o["rank"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
+      val late = (o["late"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull == true
+      if (o["rank"] != null && rank !in 1..8) return null
+      if ((rank != null) == late) return null
+      val was = (o["was"] as? JsonObject)?.takeIf { (it["value"] as? JsonObject)?.text("currency") == currency }?.text("display")?.ifEmpty { null }
       return Preview.Pick(
         product = product,
-        rank = (o["rank"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull,
+        rank = rank,
         title = title,
         price = display,
         from = (price["from"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull == true,
-        was = (o["was"] as? JsonObject)?.text("display")?.ifEmpty { null },
+        was = was,
         shop = shop,
-        late = (o["late"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull == true,
+        late = late,
         alt = (o["thumb"] as? JsonObject)?.text("alt")?.ifEmpty { null },
       )
     }
