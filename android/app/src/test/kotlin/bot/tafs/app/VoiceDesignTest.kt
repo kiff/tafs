@@ -155,6 +155,9 @@ class VoiceDesignTest {
     assertFalse("done, read again", resultArrived(mapOf("result.r1" to RunResult.State.done), listOf(run(RunResult.State.done))))
     assertFalse("stopped isn't a result", resultArrived(working, listOf(run(RunResult.State.stopped))))
     assertFalse("done with nothing to show", resultArrived(working, listOf(run(RunResult.State.done, answer = null))))
+    assertFalse("done with a blank answer", resultArrived(working, listOf(run(RunResult.State.done, answer = ""))))
+    val card = bot.tafs.app.kiff.TafResult(bot.tafs.app.kiff.TafResult.Kind.summary, "Inbox", "Three new mails.")
+    assertTrue("done with a result card and no answer", resultArrived(working, listOf(run(RunResult.State.done, answer = null).copy(result = card))))
     assertFalse("still working", resultArrived(working, listOf(run(RunResult.State.working))))
   }
 

@@ -597,7 +597,7 @@ run goes on; `vectors/taf-result.json` pins the shape.
   - working: "Reading it…" (`result.reading`);
   - waiting on an app's event: "Waiting" (`taf.state.waiting`); waiting on the person: "Waiting for you" (`chat.waiting_for_you`);
   - done or stopped with no result: the run's plain answer, with "…" when tafs cloud cut it; stopped with nothing:
-    "This stopped part-way, before it finished." (`coach.stopped_part_way_before_finished`); done with nothing at all: no card
+    "This stopped part-way, before it finished." (`coach.stopped_part_way_before_finished`); done with nothing at all (no result, and no answer or a blank one): no card
     (`RunResult.empty`), never an empty one.
 - **By kind:** a summary (its text, then its fields), a list (numbered), a table (its columns and rows, scrolled sideways), or a
   file (its short line and the file's name, with Open, which goes to Files' own sheet). A kind the app doesn't know shows its title
