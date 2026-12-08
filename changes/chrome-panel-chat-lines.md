@@ -1,0 +1,1 @@
+- **Chrome: the side panel says which way chats go.** Coach's empty chat no longer says it's the same chat as in the tafs app: chats started in the panel also show in the app, and chats started in the app don't show in the panel. A taf's empty chat in the panel now says the same, where it showed nothing. In every Chrome language ([docs/chrome.md](../docs/chrome.md)).
