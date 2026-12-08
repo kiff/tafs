@@ -58,6 +58,17 @@ struct TafChatView: View {
                     // A call that didn't start says why, in tafs cloud's words (docs/voice.md).
                     VoiceErrorLine(voice: model.voice, cloudID: model.cloudTaf(for: tafID)?.id)
                 }
+                // Talk to the taf (docs/voice.md, pick F): the mascot's bubble above the box, at its top right. The call
+                // goes to tafs cloud's id for the taf, as its chat's reads send it.
+                if model.mode == .kiff, let cloudTaf = model.cloudTaf(for: tafID) {
+                    HStack {
+                        Spacer()
+                        TalkButton(voice: model.voice, cloudID: cloudTaf.id, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf,
+                                   face: TalkButton.face(model.taf(tafID)?.state))
+                    }
+                    .frame(maxWidth: Self.readable)
+                    .padding(.horizontal, 16).padding(.bottom, 2)
+                }
                 composer
                 DictationBar(dictation: model.dictation)
             }
@@ -486,10 +497,6 @@ struct TafChatView: View {
             HStack(alignment: .center, spacing: 10) {
                 if model.filesTarget(key) != nil { AttachButton(key: key) }
                 Spacer()
-            // Talk to the taf (docs/voice.md): a call, with tafs cloud's id for the taf, as its chat's reads send it.
-            if model.mode == .kiff, let cloudTaf = model.cloudTaf(for: tafID) {
-                TalkButton(voice: model.voice, cloudID: cloudTaf.id, name: name)
-            }
             // Speak instead of typing (kiff/tafs#208): the words wait in the box, unsent.
             MicButton(dictation: model.dictation, text: $draft)
             if thinking && empty {

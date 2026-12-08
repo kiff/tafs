@@ -56,7 +56,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 
 ### On iPhone and iPad
 
-- **Talk:** a taf's chat (`TafChatView`), never Coach's, shows Talk beside the box once tafs cloud says calls are on and
+- **Talk:** a taf's chat (`TafChatView`), never Coach's, shows the 56-point mascot button just above the box at its end side,
+  with a visible Talk under it (the approved voice design, pick F); its face
+  shows the taf's state (Idle, Working, Needs you). It shows once tafs cloud says calls are on and
   consent A is given or can be drawn whole (`App/VoiceCalls.swift`, `talkable`). The call starts with **tafs cloud's id**
   for the taf, from `cloudTaf(for:)` as the chat's reads send it, never the KIFF agent the app keys a taf by (a call on
   the agent's id is refused `not_your_taf`); `VoiceCallTests` fails if the request or the chat names another id. The
@@ -66,7 +68,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   exactly the words shown (`title\nbody\n[allow] [not_now]\n`); the sheet and the call's screen are presented once,
   for the whole app (`TafsApp`, `VoiceSurfaces`). An answer that comes back after a sign-out (a start, a yes, a read)
   is dropped: the next person never gets the last one's call. A refused call's line shows on that taf's chat only.
-- **The call** (`Views/VoiceViews.swift`, `Services/VoiceSession.swift`): the same screen and the same rules as
+- **The call** (`Views/VoiceViews.swift`, `Services/VoiceSession.swift`): the mascot in its Calling state at the call's
+  size (tapping it is the stop), the status right under it and the latest words under that, About voice (consent A's
+  words, to read again) and one End call, which hangs up and goes back to the chat. The same rules as
   Android's: the hello sent as the socket opens (the relay's 5 s count from the open; the socket itself has 15 s to
   open, a slow network's TLS included), then the microphone, and a hello that fails to send ends the call; a text the contract doesn't name ends the call; audio
   that isn't whole 16-bit PCM of at most 16 KB is dropped; every end closes the socket and stops the microphone and the

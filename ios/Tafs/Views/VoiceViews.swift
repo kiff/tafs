@@ -1,31 +1,50 @@
 import SwiftUI
 
-/// Talk, beside the message box on a taf's chat (docs/voice.md): shown only once tafs cloud says calls are on and
-/// consent A is given or can be drawn whole, and only for a taf tafs cloud runs (Coach's chat has none). A tap asks for
-/// the microphone, then consent A if it isn't given, then starts the call with tafs cloud's id for the taf.
+/// Talk (docs/voice.md, the approved voice design): the 56-point mascot
+/// button just above the message box at its end side, with a visible "Talk" under it, since the mic in the box stays
+/// dictation. Its face shows the taf's state (Idle at rest, Working while it runs, Needs you while it waits), cut out
+/// over a soft surface that reads in both themes. Shown only on a taf's chat, never Coach's, once tafs cloud says calls
+/// are on and consent A is given or can be drawn whole. A tap asks for the microphone, then consent A if it isn't given,
+/// then opens the call, where the mascot is Calling, with tafs cloud's id for the taf.
 struct TalkButton: View {
     @ObservedObject var voice: VoiceCalls
     /// tafs cloud's id for the taf, as its chat's reads send it.
     let cloudID: String
     let name: String
+    /// The taf's state, which the face shows.
+    var face: MascotState = .idle
 
     var body: some View {
         if voice.talkable {
             Button {
                 Task { await voice.talk(cloudID: cloudID, name: name) }
             } label: {
-                Text(Words.Voice.Bubble.talk)
-                    .scaledFont(15, weight: .semibold)
-                    .foregroundColor(Theme.amberText)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 40)
-                    .background(Theme.amber.opacity(0.16))
-                    .clipShape(Capsule())
+                VStack(spacing: 3) {
+                    MascotView(state: face, size: MascotTiming.buttonFace, face: MascotTiming.buttonFace)
+                        .frame(width: MascotTiming.buttonFrame, height: MascotTiming.buttonFrame)
+                        .background(Circle().fill(Theme.panel))
+                        .overlay(Circle().stroke(Theme.line))
+                        .clipShape(Circle())
+                        .shadow(color: .black.opacity(0.12), radius: 6, y: 4)
+                    Text(Words.Voice.Bubble.talk).scaledFont(11, weight: .semibold).foregroundColor(Theme.ink)
+                }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(voice.busy || voice.call != nil)
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel(Words.Voice.Bubble.label(taf: name))
+            .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("voice-talk")
+        }
+    }
+
+    /// The face for a taf in `state`: Working while it runs, Needs you while it waits, else Idle.
+    static func face(_ state: TafState?) -> MascotState {
+        switch state {
+        case .working?: return .working
+        case .waiting?: return .needsYou
+        default: return .idle
         }
     }
 }
@@ -101,11 +120,13 @@ struct VoiceConsentSheet: View {
     }
 }
 
-/// A call (docs/voice.md): the taf's name, the line on where the voice goes, the minutes line, what the relay says
-/// it's doing, the words as heard and the voice's note. Tapping the middle is the stop; End hangs up; Chat hangs up and
-/// goes back to the chat, where the results are. Once the call is over it says why, and Chat closes it.
+/// A call (docs/voice.md, the approved voice design): the taf's name, the line on
+/// where the voice goes, the mascot in its Calling state, the status right under it (Listening, Thinking, Speaking, or why
+/// it ended), the latest words under that and the voice's note. Tapping the mascot is the stop. About voice opens consent
+/// A's words; one End call hangs up and goes back to the chat, where the results are as cards.
 struct VoiceCallScreen: View {
     @ObservedObject var voice: VoiceCalls
+    @State private var about = false
 
     var body: some View {
         if let call = voice.call {
@@ -125,18 +146,18 @@ struct VoiceCallScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 24)
+                // The mascot in its Calling state, at the call's size: tapping it is the stop.
                 Button { voice.stop() } label: {
-                    Circle()
-                        .fill(Theme.amber.opacity(state.state == "speaking" ? 0.32 : 0.16))
-                        .frame(width: 160, height: 160)
-                        .overlay(Image(systemName: "waveform").scaledFont(44, weight: .semibold).foregroundColor(Theme.amberText))
+                    MascotView(state: .calling, size: MascotTiming.callFrame, face: MascotTiming.callFace)
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .disabled(state.over)
                 .accessibilityLabel(state.stateWords)
                 .accessibilityIdentifier("voice-call.stop")
+                // The status right under the mascot, the latest words under that.
                 Text(state.stateWords).scaledFont(17, weight: .semibold).foregroundColor(Theme.ink)
-                    .multilineTextAlignment(.center).padding(.top, 16).fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.center).padding(.top, 12).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("voice-call.state")
                 if !state.heard.isEmpty {
                     Text(state.heard).scaledFont(15).foregroundColor(Theme.soft).multilineTextAlignment(.center).padding(.top, 8)
@@ -145,30 +166,50 @@ struct VoiceCallScreen: View {
                     Text(state.note).italic().scaledFont(13).foregroundColor(Theme.dim).multilineTextAlignment(.center).padding(.top, 4)
                 }
                 Spacer(minLength: 24)
-                if state.over {
-                    Button(Words.Voice.Call.chat) { voice.close() }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .accessibilityIdentifier("voice-call.close")
-                } else {
-                    HStack(spacing: 12) {
-                        // Chat hangs up and goes back to the chat, where the results are.
-                        Button(Words.Voice.Call.chat) { voice.hangUp(); voice.close() }
-                            .buttonStyle(OutlineButtonStyle())
-                            .accessibilityIdentifier("voice-call.chat")
-                        Button(Words.Voice.Call.end) { voice.hangUp() }
-                            .buttonStyle(OutlineButtonStyle(color: Theme.no))
-                            .accessibilityLabel(Words.Voice.Call.endCall)
-                            .accessibilityIdentifier("voice-call.end")
-                    }
+                if voice.read?.drawable == true {
+                    Button(Words.Voice.Call.about) { about = true }
+                        .scaledFont(14).foregroundColor(Theme.amberText)
+                        .padding(.bottom, 12)
+                        .accessibilityIdentifier("voice-call.about")
                 }
+                // One End call: it hangs up and goes back to the chat, where the results are.
+                Button(Words.Voice.Call.endCall) { voice.hangUp(); voice.close() }
+                    .buttonStyle(OutlineButtonStyle(color: Theme.no))
+                    .accessibilityIdentifier("voice-call.end")
             }
             .padding(24)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .screenBackground()
+            .sheet(isPresented: $about) { VoiceAboutSheet(voice: voice) { about = false } }
         } else {
             Color.clear
         }
+    }
+}
+
+/// About voice, from the call: consent A's words as given, to read again. Nothing is asked or sent here.
+struct VoiceAboutSheet: View {
+    @ObservedObject var voice: VoiceCalls
+    let done: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if let read = voice.read, read.drawable {
+                    Text(read.words.title)
+                        .scaledFont(22, weight: .bold, design: .rounded).foregroundColor(Theme.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(read.words.body).scaledFont(16).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                }
+                Button(Words.Common.done, action: done)
+                    .buttonStyle(OutlineButtonStyle())
+            }
+            .padding(24)
+            .frame(maxWidth: 560, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+        .screenBackground()
     }
 }
 
