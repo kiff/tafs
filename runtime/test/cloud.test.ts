@@ -11418,6 +11418,25 @@ describe("Your turn in the hosted browser", () => {
     expect(body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ relevant_now: true });
   });
 
+  it("lists a held send apart from the Your turn hand-overs, counted in Needs you", async () => {
+    process.env.TAFS_HOSTED_HANDS = "on";
+    const w = world();
+    w.now = AT;
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      if (!url.endsWith("/hands")) return new Response(JSON.stringify({ connections: [] }), { status: 200 });
+      return new Response(JSON.stringify({ hands: [{ grant: "g_web", agent: rae.kiffAgent, hand: "hd_send", kind: "send", site: "shop.example.com",
+        origin: "https://api.shop.example.com", to: "api.shop.example.com", since: "2026-11-28T05:28:00Z", expires: "2026-11-28T05:38:00Z" }] }), { status: 200 });
+    }) as Deps["fetch"] };
+    const body = await home(deps);
+    expect(body.your_turns).toBeUndefined();
+    expect(body.held_sends).toEqual([expect.objectContaining({ hand: "hd_send", kind: "send", to: "api.shop.example.com", taf: { id: RAE, name: "Rae" },
+      words: expect.objectContaining({ title: "Send this to api.shop.example.com?", open: "Open", not_now: "Not now" }) })]);
+    expect(body.needs_you.count).toBeGreaterThanOrEqual(1);
+    expect(body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ relevant_now: true });
+  });
+
   it("asks planque nothing while switched off, and shows none when planque can't answer", async () => {
     const w = world();
     w.now = AT;
