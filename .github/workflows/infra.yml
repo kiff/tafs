@@ -48,4 +48,4 @@ jobs:
           curl -sfL "$(aws lambda get-function --function-name "$fn" --query Code.Location --output text)" -o live.zip
           unzip -p live.zip commit > live.commit 2>/dev/null && echo "it runs $(cat live.commit)" || echo "its code names no commit"
       - name: infra/aws.sh
-        run: infra/aws.sh live.zip
+        run: bash infra/aws.sh live.zip

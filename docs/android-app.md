@@ -350,7 +350,7 @@ tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which 
 changes in place: on a just-booted emulator the system settles after the first test starts, and an
 ordinary activity recreated then would drop the test's screen ("No compose hierarchies found").
 
-**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `test` and `release-build` jobs run on a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. `release-build` is unsigned and reads the same one secret as `test`, and its APK goes up as a run artifact for `release-start`, which stays on GitHub's runners. A
+**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `release-build` job runs on a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. `test` runs beside it on GitHub's runner, always: with both on one runner taking one job at a time, pull requests queued behind each other (about 100 Android runs a day, about 20 minutes each there). `release-build` is unsigned and reads the same one secret as `test`, and its APK goes up as a run artifact for `release-start`, which stays on GitHub's runners. A
 push to main never runs there: main's caches (Gradle's, and the emulator's image), which `release` and `release-start`
 restore, are written only on GitHub's runners. A fork's pull request, Dependabot's (a new library nobody has read yet), a
 run by hand, every release job and every other workflow stay on GitHub's own runners too. `PC_CI` off, or unset, puts every job back
@@ -372,9 +372,11 @@ on GitHub's runners with nothing else changed. The runner takes one job at a tim
   with KVM. It runs as that user without KVM (`-accel off`), and as root with KVM. It fails the same inside or outside the
   job's network namespace, and with 1,024 or 65,536 open files. That user is in the `kvm` group and can read and write
   `/dev/kvm`, so the cause isn't found yet. The emulator wrapper hides QEMU's own error, which is where to look next.
-  Until then `ui-shard` runs on `ubuntu-latest` whatever `PC_CI` says, and the hook takes `test` and `release-build` only.
-- **Its Gradle cache starts cold:** a pull request's jobs there restored no Gradle home ("no match found"), so `test`
-  builds from nothing (about 8 minutes for the unit tests and debug builds, against 0.5–5 on GitHub's runners). Why the
+  Until then `ui-shard` runs on `ubuntu-latest` whatever `PC_CI` says. The hook takes `test` and `release-build` only, and
+  only `release-build` is sent there now.
+- **Its Gradle cache starts cold:** a pull request's jobs there restored no Gradle home ("no match found"), so a job
+  builds from nothing (`test` took about 8 minutes there for the unit tests and debug builds, against 0.5–5 on GitHub's
+  runners, which is one reason it moved back). Why the
   key doesn't match main's entry is the other open question.
 - **What a job there can read:** the `test` job's one secret, `GOOGLE_SERVICES_JSON` (Firebase's client settings,
   the same values every APK carries in its resources), and the runner's own credentials. So the job could keep a rogue

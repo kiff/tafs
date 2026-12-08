@@ -271,7 +271,7 @@ export function keepRules(): AgentDefinition["keep"] {
   return keep;
 }
 
-export function definition(tafID: string, job: Job, opts: { budgetCents?: number; ownerNotes?: string; actionResults?: VendorPlace[] } = {}): AgentDefinition {
+export function definition(tafID: string, job: Job, opts: { budgetCents?: number; ownerNotes?: string; actionResults?: VendorPlace[]; skills?: Array<{ name: string; version: string }> } = {}): AgentDefinition {
   const budget = opts.budgetCents ?? DEFAULT_BUDGET_CENTS;
   if (!Number.isInteger(budget) || budget <= 0) throw new Error("the budget is a whole number of cents above zero");
   return {
@@ -301,6 +301,8 @@ export function definition(tafID: string, job: Job, opts: { budgetCents?: number
     files: true,
     // "Your step" (yourstep.ts): it hands its owner a step it may never take, once kiff/agents offers the tool.
     ...(yourStepOn() ? { your_step: true } : {}),
+    // The skills it carries (taf-skills.ts), chosen by tafs cloud from its record: none, as before, for most tafs.
+    ...(opts.skills?.length ? { skills: opts.skills.map((s) => ({ name: s.name, version: s.version })) } : {}),
   };
 }
 
