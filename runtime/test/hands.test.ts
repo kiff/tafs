@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { handsOf, heldSendsOf, parseHands } from "../src/cloud/hands.js";
-// planque's `GET …/hands` with a held send and its notice, in the entry shape planque gives them.
+// planque's `GET …/hands`: the send entry is planque's own answer, verbatim, from its held-send test; the "Your turn"
+// and the notice beside it carry the same keys, as planque lists them.
 import HELD from "./fixtures/planque-hands-held-send.json" with { type: "json" };
 
 const AT = new Date("2026-11-28T05:30:00Z");
@@ -43,14 +44,14 @@ describe("hosted hand-overs (hands.ts)", () => {
   it("reads a held send and its notice as planque lists them: no taf words, and where it goes, exactly", () => {
     const got = parseHands(HELD);
     expect(got.map((h) => [h.hand, h.kind, h.to ?? null, h.words ?? null])).toEqual([
-      ["hd_turn", "turn", null, "Accept the cookie wall, then tap Done"],
-      ["hd_send", "send", "api.shop.example.com", null],
-      ["hd_unshown", "send_not_shown", "forms.example.org", null],
+      ["hh_turn", "turn", null, "Accept the cookie wall, then tap Done"],
+      ["hh_3NPRMX2HOFMZ4LSLNAW6AFYN4V", "send", "api.shop.example", null],
+      ["hh_unshown", "send_not_shown", "forms.example.org", null],
     ]);
     const send = HELD.hands[1]!;
     // Left out: a kind it doesn't know, an origin that isn't https, names port 443, or isn't one; a `to` not its host.
-    for (const bad of [{ kind: "pay" }, { origin: "http://api.shop.example.com" }, { origin: "https://api.shop.example.com:443" },
-      { origin: "https://api.shop.example.com/path" }, { origin: undefined }, { to: "shop.example.com" }, { to: undefined }, { origin: "https://api.shop.example.com:99999" }]) {
+    for (const bad of [{ kind: "pay" }, { origin: "http://api.shop.example" }, { origin: "https://api.shop.example:443" },
+      { origin: "https://api.shop.example/path" }, { origin: undefined }, { to: "shop.example" }, { to: undefined }, { origin: "https://api.shop.example:99999" }]) {
       expect(parseHands({ hands: [{ ...send, ...bad }] }), JSON.stringify(bad)).toEqual([]);
     }
     // A send's words, if planque ever gave any, are never read: what's shown is tafs cloud's.
@@ -58,21 +59,23 @@ describe("hosted hand-overs (hands.ts)", () => {
   });
 
   it("draws held sends in their own list, never as a Your turn, asking about where the request goes", () => {
-    const tafs = [{ id: "rae", name: "Rae", kiffAgent: "agent_rae" }];
+    const tafs = [{ id: "rae", name: "Rae", kiffAgent: "agt_taf" }];
     const hands = parseHands(HELD);
-    const at = new Date("2026-12-08T03:25:00Z");
-    expect(handsOf(hands, tafs, "en", "Europe/Paris", at).map((v) => v.hand)).toEqual(["hd_turn"]);
+    const at = new Date("2026-12-08T04:15:00Z");
+    expect(handsOf(hands, tafs, "en", "Europe/Paris", at).map((v) => v.hand)).toEqual(["hh_turn"]);
     const sends = heldSendsOf(hands, tafs, "en", "Europe/Paris", at);
     expect(sends).toEqual([
-      { grant: "g_web", hand: "hd_send", kind: "send", to: "api.shop.example.com", site: "shop.example.com", since: "2026-12-08T03:21:00.000Z", expires: "2026-12-08T03:31:00.000Z",
-        taf: { id: "rae", name: "Rae" }, words: { title: "Send this to api.shop.example.com?", line: "The page wanted to send something there. KIFF held it: nothing has left yet.",
-          until: "Waiting until 04:31", open: "Open", not_now: "Not now" } },
+      { grant: "grt_fY6bRDEdVtJtdj_e", hand: "hh_3NPRMX2HOFMZ4LSLNAW6AFYN4V", kind: "send", to: "api.shop.example", site: "shop.example",
+        since: "2026-12-08T04:11:26.000Z", expires: "2026-12-08T04:21:26.000Z", taf: { id: "rae", name: "Rae" },
+        words: { title: "Send this to api.shop.example?", line: "The page wanted to send something there. KIFF held it: nothing has left yet.",
+          until: "Waiting until 05:21", open: "Open", not_now: "Not now" } },
       // Nothing can be sent: OK alone.
-      { grant: "g_web", hand: "hd_unshown", kind: "send_not_shown", to: "forms.example.org", site: "shop.example.com", since: "2026-12-08T03:22:00.000Z", expires: "2026-12-08T03:32:00.000Z",
-        taf: { id: "rae", name: "Rae" }, words: { title: "Not sent to forms.example.org", line: "The page wanted to send something KIFF can't show you, so it wasn't sent. The taf is told.", ok: "OK" } },
+      { grant: "grt_fY6bRDEdVtJtdj_e", hand: "hh_unshown", kind: "send_not_shown", to: "forms.example.org", site: "shop.example",
+        since: "2026-12-08T04:12:26.000Z", expires: "2026-12-08T04:22:26.000Z", taf: { id: "rae", name: "Rae" },
+        words: { title: "Not sent to forms.example.org", line: "The page wanted to send something KIFF can't show you, so it wasn't sent. The taf is told.", ok: "OK" } },
     ]);
     // Another's taf, or one lapsed, isn't drawn.
-    expect(heldSendsOf(hands, [{ id: "x", name: "X", kiffAgent: "agent_x" }], "en", "UTC", at)).toEqual([]);
-    expect(heldSendsOf(hands, tafs, "en", "UTC", new Date("2026-12-08T03:31:00Z")).map((v) => v.hand)).toEqual(["hd_unshown"]);
+    expect(heldSendsOf(hands, [{ id: "x", name: "X", kiffAgent: "agt_x" }], "en", "UTC", at)).toEqual([]);
+    expect(heldSendsOf(hands, tafs, "en", "UTC", new Date("2026-12-08T04:21:26Z")).map((v) => v.hand)).toEqual(["hh_unshown"]);
   });
 });
