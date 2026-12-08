@@ -106,6 +106,12 @@ describe("a taf's item tools, through KIFF's permit", () => {
     expect(ITEM_TOOLS[0].inputSchema).toHaveProperty("$defs");
   });
 
+  // A model provider refuses a tool whose input schema has oneOf, anyOf or allOf at its top level, and with it the whole
+  // request. A rule across arguments ("set or add_steps") is the tool's own check and its description's words.
+  it("puts no oneOf, anyOf or allOf at any tool's top level", () => {
+    for (const t of ITEM_TOOLS) for (const k of ["oneOf", "anyOf", "allOf"]) expect(t.inputSchema, `${t.name}.${k}`).not.toHaveProperty(k);
+  });
+
   // KIFF connects a tool only when the connection's idempotency_argument is a string argument of the tool as its server
   // lists it (kiff/cloud contract/check.go CheckArgs), so a batch tafs cloud sends with an argument the listing lacks is
   // refused whole: on 7 Dec every item-tools batch was, since the items server listed the contract's shapes without it.

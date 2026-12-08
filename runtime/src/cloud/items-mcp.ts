@@ -62,7 +62,7 @@ export const ITEM_TOOLS = [
   },
   {
     name: "update_item",
-    description: "Change an item this taf keeps, by its id: `set` replaces whole fields (null clears an optional one), `add_steps` adds steps after its own. Its key and kind stay. The whole change is kept, or nothing and every problem is named.",
+    description: "Change an item this taf keeps, by its id: `set` replaces whole fields (null clears an optional one), `add_steps` adds steps after its own; send one of them or both. Its key and kind stay. The whole change is kept, or nothing and every problem is named.",
     inputSchema: withDefs(withOp(T.update_item)),
   },
   {

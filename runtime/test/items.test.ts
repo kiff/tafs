@@ -96,6 +96,8 @@ describe("a taf's item, checked", () => {
     expect(over).toEqual({ refused: [{ path: "add_steps", reason: "too_many" }] });
     const keyed = await checkUpdate({ id: "trip:T1", set: { kind: "other", title: null } }, item, ctx);
     expect("refused" in keyed && keyed.refused.map((r) => `${r.path} ${r.reason}`)).toEqual(["set.kind unknown_field", "set.title bad_value"]);
+    // Neither set nor add_steps: the schema can't say so at its top level, so the check does.
+    expect(await checkUpdate({ id: "trip:T1" }, item, ctx)).toEqual({ refused: [{ path: "set", reason: "missing" }] });
   });
 
   it("formats money exactly at 10^13 minor units, in currencies with 0, 2 and 3 decimals", () => {

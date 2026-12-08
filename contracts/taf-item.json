@@ -577,18 +577,6 @@
       "required": [
         "id"
       ],
-      "anyOf": [
-        {
-          "required": [
-            "set"
-          ]
-        },
-        {
-          "required": [
-            "add_steps"
-          ]
-        }
-      ],
       "properties": {
         "id": {
           "type": "string",

@@ -102,6 +102,28 @@ All marked `example_data: true`, with made-up shops on `.example` domains.
 | `photo-search.json` | Search from a photo, and the question when it's unclear |
 | `regions.json` | The same screens in Japan (JPY, no minor digits) and in Arabic (right to left) |
 
+## The products item (contract, no producer served yet)
+
+A search can also be kept on the taf's record as a `products` item (contracts/taf-item.json, example in
+contracts/items-products.json), drawn from the same example products as `results-cards.json`. It has no buy action.
+
+- Each pick may carry `reason` and `trade_off` (the taf's own words, `by: taf`), `delivery` and `returns` (the shop's own
+  words from a read of its page, `by: them`) and `read_at` (when that page was read). The preview may carry `left_out`,
+  what the taf left out, in its own words. `ask` and `search_again` say which taf's chat they open and what is written in
+  for the person to send; nothing on the card acts by itself.
+- A `was` price is the shop's strikethrough: the same currency as the price and strictly above it.
+- **The taf's own words can't hold a price** (`amountInText` in runtime/src/cloud/items.ts): the only prices on the card
+  are the shop's. Refused: a number beside any currency sign (€, $, ¥…); beside a code or symbol of the preview's own
+  currencies on either side ("EUR 379", "R$ 20", "20 TL"); beside one of their names, in any of the apps' languages, only
+  after it ("20 euros less", "o 20 korun", "20 złotych"); and beside a single CJK sign with the next word straight after
+  ("2000円安い", "2만 원 저렴"). Before a number a name is an everyday word, so these pass: "Livre 2 jours plus tôt",
+  "El peso 2,5 kg", "Garansi resmi Amerika 2 tahun", "Euro 6 emissions". So do words of a name that name the currency's
+  country ("2 polskie sklepy") and weight words ("a 5 pound lighter frame", "etwa 5 Pfund leichter"): a price in them is
+  still caught by its sign, code or whole name. Each language's false friends are must-pass cases in
+  runtime/test/items-products.test.ts, beside the amounts that must be caught.
+- `update_item`'s input schema has no `oneOf`, `anyOf` or `allOf` at its top level, which a model provider refuses along
+  with the whole request: "send `set`, `add_steps` or both" is the tool's own check and its description's words.
+
 ## Android (M1, on the example data)
 
 `android/.../kiff/Commerce.kt` decodes every object with the app's own decoder; `views/CommerceViews.kt` draws the
