@@ -8,6 +8,7 @@ struct HomeView: View {
     @State private var pushedTaf: UUID?
     @State private var showingSolo = false
     @State private var showingExport = false
+    @State private var showingProducts = false
     @State private var openingFirst = false
     /// The calendar of the tafs' scheduled work (kiff/tafs#534): the phone has no Overview, so it opens from the bar.
     @State private var showingCalendar = false
@@ -265,6 +266,14 @@ struct HomeView: View {
         .sheet(isPresented: $showingExport) {
             NavStack { List { ExportChatsSection() }.navigationTitle(Words.Settings.title) }.environmentObject(model)
         }
+        // A product search's picks as their item card, for its screenshot: the sample has no tafs cloud to read.
+        .sheet(isPresented: $showingProducts) {
+            NavStack {
+                ScrollView { if let item = Screenshots.productsItem { TafItemCardView(card: .init(item)).padding(16) } }
+                    .background(Theme.background)
+            }
+            .environmentObject(model)
+        }
         .navigationDestination(isPresented: $openingFirst) {
             if let id = model.tafs.first(where: { $0.name == TafTemplates.support.name })?.id ?? model.tafs.first?.id {
                 TafDetailView(tafID: id)
@@ -278,6 +287,7 @@ struct HomeView: View {
             case "buy-credits": showingBuyCredits = true
             case "solo": showingSolo = true
             case "export": showingExport = true
+            case "products": showingProducts = true
             // As Home's calendar button opens it.
             case "calendar", "calendar-week": showingCalendar = true
             default: break
