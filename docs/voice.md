@@ -64,10 +64,15 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   is "your voice minutes and credits ran out", `time` the call's time limit, `day` no voice minutes left today, and any other
   reason "The call ended."
 - **The socket** is OkHttp's WebSocket (pinned at 4.12.0), used for nothing else: the platform's TLS as it is, no
-  interceptor, cache or redirect, `wss://` only, and one client for the app. The hello goes first with the ticket and session, or the call ends after 5 s; the
-  microphone streams only after it. A text the contract doesn't name ends the call; audio that isn't whole 16-bit PCM of at
-  most 16 KB is dropped. A failure is logged as a fixed code, never its text. Every end closes the socket, stops the
-  microphone and the speaker, and lets go of the ticket and session.
+  interceptor, cache or redirect, `wss://` only, and one client for the app. The relay may be starting from zero (about 24 s),
+  so the socket has 30 s to open, its handshake up to 25 s, and a first socket that fails before it opens is dialled once
+  more after 1 s; the call screen says it's connecting all that time, and the ticket (60 s, used only by the hello) still
+  holds. Once open, the hello goes first with the ticket and session; the microphone streams only after it. An opened
+  socket that goes ends the call, with no redial. A text the contract doesn't name ends the call; audio that isn't whole
+  16-bit PCM of at most 16 KB is dropped. A failure is logged as `voice_socket_failed` with three numbers only: the
+  handshake's status (0 when the relay never answered), whether the socket had opened, and the milliseconds since
+  dialling, never the response, its text or the address. Every end closes the socket, stops the microphone and the
+  speaker, and lets go of the ticket and session.
 - **Audio** (`kiff/AndroidVoiceAudio.kt`): 16-bit PCM, mono, 24 kHz both ways, in communication mode with the phone's echo
   cancelling and noise suppression where it has them, on the loudspeaker unless a headset is connected. Nothing is kept.
 - **Account › Voice:** a switch, on while consent A is given. Turning it off withdraws consent A, which ends a call at once;

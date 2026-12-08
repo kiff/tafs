@@ -57,6 +57,9 @@ interface VoiceAudio {
 class OkHttpVoiceDialer(
   private val client: OkHttpClient = OkHttpClient.Builder()
     .pingInterval(15, TimeUnit.SECONDS)
+    // The handshake may wait on a relay waking from zero; once open, OkHttp reads the socket with no timeout and the pings
+    // keep it honest.
+    .readTimeout(25, TimeUnit.SECONDS)
     // The relay's address is the start's, as tafs cloud sent it: never followed anywhere else.
     .followRedirects(false)
     .followSslRedirects(false)
@@ -64,8 +67,13 @@ class OkHttpVoiceDialer(
 ) : VoiceDialer {
   override fun dial(url: String, listener: VoiceLineListener): VoiceLine {
     require(url.startsWith("wss://"))
+    val dialled = System.nanoTime()
+    val opened = java.util.concurrent.atomic.AtomicBoolean(false)
     val socket = client.newWebSocket(Request.Builder().url(url).build(), object : WebSocketListener() {
-      override fun onOpen(webSocket: WebSocket, response: Response) = listener.onOpen()
+      override fun onOpen(webSocket: WebSocket, response: Response) {
+        opened.set(true)
+        listener.onOpen()
+      }
       override fun onMessage(webSocket: WebSocket, text: String) = listener.onText(text)
       override fun onMessage(webSocket: WebSocket, bytes: ByteString) = listener.onAudio(bytes.toByteArray())
       override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
@@ -73,7 +81,9 @@ class OkHttpVoiceDialer(
         listener.onGone()
       }
       override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-        Log.w(TAG, "voice_socket_failed")
+        // Which failure it was, in numbers only: the handshake's status (0 when there was no answer), whether the socket had
+        // opened, and how long after dialling. Never the response, the error's text or the address.
+        Log.w(TAG, socketFailedLine(response?.code ?: 0, opened.get(), (System.nanoTime() - dialled) / 1_000_000))
         listener.onGone()
       }
     })
@@ -86,15 +96,24 @@ class OkHttpVoiceDialer(
     }
   }
 
-  private companion object {
-    const val NORMAL = 1000
-    const val TAG = "tafs.voice"
+  companion object {
+    private const val NORMAL = 1000
+    private const val TAG = "tafs.voice"
+
+    /**
+     * The one log line for a socket that failed: a fixed code with three numbers. [status] is the handshake's HTTP status (0 when
+     * the relay never answered: DNS, TLS, a timeout, or a socket that broke after opening), [opened] says whether the socket had
+     * opened, and [afterMs] is the time since dialling.
+     */
+    fun socketFailedLine(status: Int, opened: Boolean, afterMs: Long): String =
+      "voice_socket_failed status=$status opened=$opened after_ms=${afterMs.coerceAtLeast(0)}"
   }
 }
 
 /**
  * One call, from the start's answer to its end (docs/voice.md): the socket opens on the relay's address, the hello goes first with the
- * ticket and the session, then the microphone streams and the voice plays. What the relay says is kept in [state] as it says it.
+ * ticket and the session, then the microphone streams and the voice plays. The socket has [VoiceRelay.OPEN_WITHIN_MS] to open,
+ * and a first socket that fails before it opens is dialled once more: the call stays on connecting meanwhile. What the relay says is kept in [state] as it says it.
  * A text the contract doesn't name ends the call; an audio frame that isn't whole 16-bit PCM of at most 16 KB is dropped. Every end
  * closes the socket, stops the microphone and the speaker, and lets go of the ticket and session.
  */
@@ -112,6 +131,10 @@ class VoiceSession(
   private var helloTimer: Job? = null
   private var opened = false
 
+  /** Which dial the socket's callbacks are for: a late callback from an earlier socket is ignored. */
+  private var attempt = 0
+  private var redialled = false
+
   /**
    * The socket's callbacks come on OkHttp's thread, a hang-up on the main thread and the hello's timer on the scope's: opening,
    * reading and ending are done under this one lock, so an end can never fall between the open's check and the microphone.
@@ -125,11 +148,24 @@ class VoiceSession(
     val call = start
     if (call == null || !call.openable) return end()
     helloTimer = scope.launch {
-      delay(VoiceRelay.HELLO_WITHIN_MS)
+      delay(VoiceRelay.OPEN_WITHIN_MS)
       synchronized(lock) { if (!opened) end() }
     }
-    line = dialer.dial(call.url, this)
+    dial(call)
   }
+
+  private fun dial(call: VoiceStart): Unit = synchronized(lock) {
+    if (over) return
+    val mine = ++attempt
+    line = dialer.dial(call.url, object : VoiceLineListener {
+      override fun onOpen() { if (current(mine)) this@VoiceSession.onOpen() }
+      override fun onText(message: String) { if (current(mine)) this@VoiceSession.onText(message) }
+      override fun onAudio(pcm: ByteArray) { if (current(mine)) this@VoiceSession.onAudio(pcm) }
+      override fun onGone() { if (current(mine)) this@VoiceSession.onGone() }
+    })
+  }
+
+  private fun current(dial: Int): Boolean = synchronized(lock) { dial == attempt }
 
   /** The person's tap: cancels a send in its window, or stops the run. */
   fun stop() {
@@ -175,7 +211,24 @@ class VoiceSession(
     audio.play(pcm)
   }
 
-  override fun onGone(): Unit = synchronized(lock) { end() }
+  /**
+   * The socket closed or failed. Before it opened, and only once, it's dialled again after a pause: the relay may still be
+   * starting, and the ticket hasn't been used. An opened socket that goes ends the call.
+   */
+  override fun onGone(): Unit = synchronized(lock) {
+    val call = start
+    if (over || call == null) return
+    if (opened || redialled) return end()
+    redialled = true
+    // The failed socket's own late callbacks (its close's failure) no longer count.
+    attempt++
+    line?.close()
+    line = null
+    scope.launch {
+      delay(VoiceRelay.REDIAL_AFTER_MS)
+      dial(call)
+    }
+  }
 
   /** Ends once: a call already ended, or refused the microphone, keeps that; anything else is ended here. */
   private fun end(): Unit = synchronized(lock) {
