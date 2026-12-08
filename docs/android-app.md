@@ -169,8 +169,8 @@ Each taf on Home (and the setting-up rows, and the sample tafs on the first run)
 "Home, ten tafs" draws it (`design/Components.kt`, `TafFace`): its face is the taf's state as tafs cloud names it, Working
 while it runs, Needs you while it waits, else Idle (`design/Mascot.kt`, `mascotFace`, the one Talk uses), on a soft round
 surface with the taf's doors' rim around it. It never moves in a list: the open chat's Talk and the call are the mascots that
-move. The mascot's Success face, which shows when a result arrives in the taf's chat, isn't drawn yet: it's a follow-up for
-both apps. Other screens (Needs you, the brief, a taf's page, the
+move. The mascot's Success face shows only on the open chat's Talk, when a result arrives there ([voice.md](voice.md)), never
+in a list. Other screens (Needs you, the brief, a taf's page, the
 tablet's side list) keep the coloured initial (`TafAvatar`). `HomeFaceScreenshots` checks each face and draws the rows in light
 and dark into `docs/screenshots/android/home/` with `-PhomeScreenshots`. iPhone and iPad follow in their own change.
 

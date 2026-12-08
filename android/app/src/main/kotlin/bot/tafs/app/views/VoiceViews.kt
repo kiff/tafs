@@ -127,6 +127,15 @@ fun TalkButton(tafName: String?, face: MascotState, enabled: Boolean, onTalk: ()
 /** Talk's face for a taf in [state], as tafs cloud names it: Working while it runs, Needs you while it waits, else Idle. */
 fun talkFace(state: TafState?): MascotState = bot.tafs.app.design.mascotFace(state)
 
+/**
+ * Whether a result just arrived in the chat (the mascot's Success): a run the chat showed working or waiting ([before], by id) is
+ * now done with something to show. A run first seen already done isn't one: nothing says it arrived while the chat was open.
+ */
+fun resultArrived(before: Map<String, bot.tafs.app.kiff.RunResult.State>, now: List<bot.tafs.app.kiff.RunResult>): Boolean = now.any {
+  !it.empty && it.state == bot.tafs.app.kiff.RunResult.State.done &&
+    before[it.id].let { was -> was == bot.tafs.app.kiff.RunResult.State.working || was == bot.tafs.app.kiff.RunResult.State.waiting }
+}
+
 /** The call's own colours: dark in either theme, as the design draws it (Theme's dark values). */
 private object CallLook {
   val ground = Color(0xFF141311)

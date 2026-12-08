@@ -39,7 +39,9 @@ import bot.tafs.app.views.DoorActions
 import bot.tafs.app.views.TALK_BUTTON
 import bot.tafs.app.views.TafActions
 import bot.tafs.app.views.TafChatView
+import bot.tafs.app.kiff.RunResult
 import bot.tafs.app.views.talkFace
+import bot.tafs.app.views.resultArrived
 import java.io.File
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -141,6 +143,19 @@ class VoiceDesignTest {
     assertEquals(MascotState.Working, talkFace(TafState.working))
     assertEquals(MascotState.NeedsYou, talkFace(TafState.waiting))
     for (other in listOf(TafState.idle, TafState.paused, TafState.revoked, TafState.halted, null)) assertEquals(MascotState.Idle, talkFace(other))
+  }
+
+  @Test fun successIsAResultArrivingInTheChatNeverOneAlreadyThere() {
+    fun run(state: RunResult.State, answer: String? = "Three new mails.") =
+      RunResult(id = "result.r1", at = "2026-12-08T05:00:00Z", session = "s1", run = "r1", from = "By hand", state = state, answer = answer)
+    val working = mapOf("result.r1" to RunResult.State.working)
+    assertTrue("working, then done with an answer", resultArrived(working, listOf(run(RunResult.State.done))))
+    assertTrue("waiting, then done", resultArrived(mapOf("result.r1" to RunResult.State.waiting), listOf(run(RunResult.State.done))))
+    assertFalse("first seen already done: nothing says it arrived now", resultArrived(emptyMap(), listOf(run(RunResult.State.done))))
+    assertFalse("done, read again", resultArrived(mapOf("result.r1" to RunResult.State.done), listOf(run(RunResult.State.done))))
+    assertFalse("stopped isn't a result", resultArrived(working, listOf(run(RunResult.State.stopped))))
+    assertFalse("done with nothing to show", resultArrived(working, listOf(run(RunResult.State.done, answer = null))))
+    assertFalse("still working", resultArrived(working, listOf(run(RunResult.State.working))))
   }
 
   @Test fun talkIsTheMascotJustAboveTheBoxNeverInIt() {

@@ -212,6 +212,22 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     if (results.isEmpty()) items else (items + results.map { ChatItem.Result(it) }).sortedBy { it.at }
   }
   val items = remember(read) { shown.order(read) }
+  // Success on Talk (the mascot brief): a result arriving while the chat is on screen bounces it once, then it shows the taf's
+  // state again. One that came while the chat was unseen shows none: a missed Success shows the taf's state.
+  val chatLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+  var runsSeen by remember(tafId) { mutableStateOf(emptyMap<String, bot.tafs.app.kiff.RunResult.State>()) }
+  var arrivals by remember(tafId) { mutableIntStateOf(0) }
+  var success by remember(tafId) { mutableStateOf(false) }
+  LaunchedEffect(results) {
+    val arrived = resultArrived(runsSeen, results)
+    runsSeen = results.associate { it.id to it.state }
+    if (arrived && chatLifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) arrivals++
+  }
+  LaunchedEffect(arrivals) {
+    if (arrivals == 0) return@LaunchedEffect
+    success = true
+    try { kotlinx.coroutines.delay((bot.tafs.app.design.MascotTiming.BOUNCE_UP_MS + bot.tafs.app.design.MascotTiming.BOUNCE_DOWN_MS).toLong()) } finally { success = false }
+  }
   // Files, behind its switch: a chat's files go under its last answer, by the chat's session.
   val filesOn = LocalFiles.current != null
   val lastAnswer = remember(items, filesOn) {
@@ -599,7 +615,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     // Talk, just above the box at its end side (the left in a right-to-left language), never inside it: the box's mic is dictation.
     if (voice != null && voiceUi?.talkableOn(tafId) == true) {
       Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
-        TalkButton(taf?.name, talkFace(taf?.state), enabled = !voiceUi.busy && voiceUi.call == null, onTalk = talk)
+        TalkButton(taf?.name, if (success) bot.tafs.app.design.MascotState.Success else talkFace(taf?.state), enabled = !voiceUi.busy && voiceUi.call == null, onTalk = talk)
       }
     }
     Composer(

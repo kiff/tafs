@@ -29,7 +29,10 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **Talk:** as the voice design draws it (F as refined on 6 Dec): the 56 dp mascot just above the box at its end side (the
   left in a right-to-left language), never in the box, with a visible "Talk" under it, since the box's mic stays dictation
   (`views/VoiceViews.kt`, `TalkButton`). Its face is the taf's state as tafs cloud names it: Working while it runs, Needs you
-  while it waits, else Idle (`talkFace`), moved as Home's `look.mascot_motion` says (`LocalMascotMotion`), and still with the
+  while it waits, else Idle (`talkFace`). A result arriving while the chat is on screen (a run the chat showed working or
+  waiting comes back done with something to show, `resultArrived`) shows Success: one bounce, then the taf's state again. A run
+  first seen already done, or one that came while the chat was unseen, shows none. It moves as Home's `look.mascot_motion` says
+  (`LocalMascotMotion`), and is still with the
   phone's animations off. TalkBack reads it as one button, "Talk to {taf}". A taf's chat, never Coach's, shows it once tafs
   cloud says calls are on (`on`) and consent A is given or can be drawn whole (`app/VoiceCalls.kt`, `VoiceUi.talkable`), and
   not where that taf's chat read says a call wouldn't start (`VoiceUi.talkableOn`). That word is the chat read's `voice`
