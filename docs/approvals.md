@@ -182,7 +182,11 @@ against the phone's key (`ApprovalSigner`). A server never vouches for an owner'
     confirmation and a fingerprint for each of its two drafts, then signs the connect batch
     tafs cloud gave and asks a fingerprint for Coach's Card ("Give Coach its Card").
   - a phone with no strong biometric enrolled has no approval key and approves nothing: it
-    says to add a fingerprint. Refusing still works.
+    says to add a fingerprint, with **Open settings** and **Check again**. Refusing still works.
+    A fingerprint added after sign-in makes the key, and Check again (or the app coming back
+    from settings) registers it once, signed by the device key, with no new sign-in. KIFF
+    takes a session's first approval key that way. Only a 409 with another key's fingerprint,
+    or `view_only`, stops the phone asking.
   - adding a fingerprint turns the key off for good. The phone makes a new one and says it
     can't approve until a new sign-in. **Sign in again** in Settings ends the session at
     KIFF first, the old approval key with it, then signs out; the next sign-in, approved

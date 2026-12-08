@@ -167,10 +167,7 @@ fun SettingsSheet(
               BrandAccountRow(state.brand, onBrand)
             }
             if (state.mode == Mode.sample) Action(Words.SignIn.withKiff, Theme.ink, onSignIn)
-            if (state.approvalKeyLost) {
-              Text(if (state.noApprovalKeyHere) Words.Approval.noFingerprint else Words.Settings.signInAgainWhy, style = scaled(13, color = Theme.amberText), modifier = Modifier.padding(12.dp))
-              Action(Words.Connect.signInAgain, Theme.amberText) { confirming = SignOut.SignInAgain }
-            }
+            if (state.approvalKeyLost) AccountApprovalLine(state.noApprovalKeyHere) { confirming = SignOut.SignInAgain }
           }
           if (state.mode == Mode.kiff) Section(Words.Settings.peopleApps) {
             Action(Words.People.title, Theme.ink, onPeople)
@@ -478,6 +475,17 @@ private fun Action(label: String, color: Color, asksFirst: Boolean, onClick: () 
       .padding(horizontal = 12.dp, vertical = 8.dp),
   )
   HorizontalDivider(color = Theme.line, modifier = Modifier.padding(start = 12.dp))
+}
+
+/**
+ * Account's line where this phone can't approve: with no fingerprint here, the way to add one and Check again (a new sign-in
+ * would make no key either); else why, and Sign in again ([onSignInAgain] asks first).
+ */
+@Composable
+internal fun AccountApprovalLine(noKey: Boolean, onSignInAgain: () -> Unit) {
+  Text(if (noKey) Words.Approval.noFingerprint else Words.Settings.signInAgainWhy, style = scaled(13, color = Theme.amberText), modifier = Modifier.padding(12.dp))
+  if (noKey) AddFingerprintActions(Modifier.padding(horizontal = 12.dp))
+  else Action(Words.Connect.signInAgain, Theme.amberText, onSignInAgain)
 }
 
 /** The build, as Account shows it: "1.0 (26)", the version and then the build number. */

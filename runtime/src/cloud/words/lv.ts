@@ -255,7 +255,7 @@ export const lv: Words = {
   approval_sign_view_only: "Šī ierīce var tikai skatīties, tāpēc nekas netika darīts. Dari to ierīcē, kas apstiprina, vai pievieno šo no turienes.",
   approval_sign_session: "Šī pierakstīšanās nevar parakstīt šīs ierīces vārdā, tāpēc nekas netika darīts. Pierakstīties šajā ierīcē no jauna.",
   approval_sign_passkey: "Šīs ierīces pierakstīšanās neapstiprina ar piekļuves atslēgu, tāpēc nekas netika darīts. Pierakstīties šajā ierīcē no jauna.",
-  approval_sign_clock: "Šīs ierīces pulkstenis atšķiras vairāk nekā par 5 minūtēm, tāpēc nekas netika darīts. Iestati datumu un laiku atjaunoties automātiski un mēģini vēlreiz.",
+  approval_sign_clock: "Šis apstiprinājums aizņēma vairāk nekā 5 minūtes, vai arī šīs ierīces pulkstenis rāda nepareizi, tāpēc nekas netika darīts. Apstiprini vēlreiz. Ja tas atkārtojas, iestati šīs ierīces datumu un laiku atjaunoties automātiski.",
   approval_sign_taken: "Tas jau tika parakstīts un pieņemts vienreiz, tāpēc vairs nekas netika darīts.",
   approval_sign_unchecked: "KIFF tikko nevarēja pārbaudīt šīs ierīces parakstu, tāpēc nekas netika darīts. Mēģini vēlreiz pēc brīža.",
   approval_sign_in_closed: "Pierakstīšanās logs tika aizvērts. Nekas netika pievienots.",

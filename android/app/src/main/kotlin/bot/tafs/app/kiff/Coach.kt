@@ -335,6 +335,8 @@ data class CoachStart(
   val taken: String? = null,
   /** Start's words, tafs cloud's in the person's language: the line before it, its button, and what it does. */
   val words: StartWords? = null,
+  /** Coach talks before its own Cards (tafs cloud's `TAFS_COACH_TALKS_FIRST`): its first start is its agent alone. */
+  @SerialName("talks_first") val talksFirst: Boolean = false,
 ) {
   /**
    * Start's words, and the Card step's (docs/coach.md, "Coach's tools step"): its title, four lines (what it allows, what always
@@ -387,6 +389,19 @@ data class CoachStart(
 
   val connect: Request? get() = requests.firstOrNull { it.id == "connect" }
   val draft: Request? get() = requests.firstOrNull { it.id == "draft" }
+
+  /**
+   * tafs cloud's talks-first start, in exactly its shape (docs/coach.md, "Coach talks first"): one request, Coach's draft with no
+   * tools (`no_tools: true`) and no Cards, not on the gateway. The phone signs its own `no_tools` draft for it with the device
+   * key and asks nothing, since nothing it grants needs the person's approval. Any other shape is no talks-first start.
+   */
+  val talksFirstAlone: Boolean
+    get() {
+      if (!talksFirst || state != "to_give" || requests.size != 1) return false
+      val d = draft ?: return false
+      val noTools = (d.body["no_tools"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
+      return d.method == "POST" && d.path == DRAFT_PATH && !d.gateway && noTools && "cards" !in d.body && d.cards.isEmpty()
+    }
 
   /** Start's screen is the Card step, for this phone's way of approving ([biometry]): every one of its lines sent. */
   fun cardStep(biometry: String): Boolean = startable && words?.cardStep(biometry) == true
@@ -470,6 +485,8 @@ data class CoachTools(
   val card: CoachCardDraft? = null,
   /** The tools step's words, tafs cloud's in the person's language; null from a tafs cloud from before them. */
   @kotlinx.serialization.SerialName("coach_tools_step") val step: CoachToolsStep? = null,
+  /** Coach talks before its tools (tafs cloud's `talks_first`, while they're to give): its box stays open until they're given. */
+  @kotlinx.serialization.SerialName("talks_first") val talksFirst: Boolean = false,
 ) {
   val toGive: Boolean get() = state == "to_give"
 
