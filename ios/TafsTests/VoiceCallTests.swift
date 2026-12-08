@@ -307,22 +307,37 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(Set(fromApp.compactMap { $0["type"] }), ["hello", "stop", "hangup"])
     }
 
-    /// The mascot on Talk and on the call moves as the approved design's simple motion says, number for number: a plant
-    /// on any one of these fails here.
-    func testTheMascotsMotionIsTheDesignsSimpleMotion() {
-        XCTAssertEqual(MascotTiming.floatPeriod, 4.0, "Idle floats once every 4 s")
-        XCTAssertEqual(MascotTiming.floatPoints(MascotTiming.buttonFace), 3, accuracy: 0.001, "3 px on the 56-pt button")
-        XCTAssertEqual(MascotTiming.floatPoints(MascotTiming.callFace), 8, accuracy: 0.001, "8 px on the call")
-        XCTAssertEqual(MascotTiming.breatheScale, 1.03, accuracy: 0.0001)
-        XCTAssertEqual(MascotTiming.idleSettleLoops, 3)
-        XCTAssertEqual(MascotTiming.ringFrom, 0.9, accuracy: 0.0001)
-        XCTAssertEqual(MascotTiming.ringTo, 1.25, accuracy: 0.0001)
-        XCTAssertEqual(MascotTiming.ringStagger, 0.8, accuracy: 0.0001, "Calling's rings 800 ms apart")
-        XCTAssertEqual(MascotTiming.dots, 6)
-        XCTAssertEqual(MascotTiming.dotsTurn, 2.4, accuracy: 0.0001, "Working's dots turn in 2.4 s")
-        XCTAssertEqual(MascotTiming.glowPeriod, 3.0, accuracy: 0.0001, "Needs you's glow over 3 s")
-        XCTAssertEqual(MascotTiming.bounceDuration, 0.7, accuracy: 0.0001)
-        XCTAssertEqual(MascotTiming.bouncePoints(MascotTiming.callFace), 14, accuracy: 0.001)
-        XCTAssertEqual([MascotTiming.buttonFrame, MascotTiming.buttonFace, MascotTiming.callFrame, MascotTiming.callFace], [56, 46, 220, 200])
+    /// The mascot on Talk and on the call moves as the shared motion vector says (`vectors/mascot-motion.json`, the
+    /// design's simple motion, the one Android's mascot reads too), number for number: a plant on any value fails here.
+    func testTheMascotsMotionIsTheSharedVectors() throws {
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: Self.repo.appendingPathComponent("vectors/mascot-motion.json"))) as? [String: Any])
+        func n(_ path: String) throws -> Double {
+            var node: Any? = root
+            for key in path.split(separator: ".") { node = (node as? [String: Any])?[String(key)] }
+            return try XCTUnwrap((node as? NSNumber)?.doubleValue, path)
+        }
+        XCTAssertEqual(MascotTiming.floatPeriod * 1000, try n("all.float.period_ms"), accuracy: 0.5)
+        XCTAssertEqual(Double(MascotTiming.floatPoints(MascotTiming.buttonFace)), try n("all.float.px_at_56"), accuracy: 0.001)
+        XCTAssertEqual(Double(MascotTiming.floatPoints(MascotTiming.callFace)), try n("all.float.px_at_220"), accuracy: 0.001)
+        XCTAssertEqual(Double(MascotTiming.idleSettleLoops), try n("all.float.idle_settle_loops"))
+        XCTAssertEqual(Double(MascotTiming.breatheScale), try n("all.breathe.scale"), accuracy: 0.0001)
+        XCTAssertEqual(Double(MascotTiming.ringFrom), try n("states.calling.ring_pulse.from_scale"), accuracy: 0.0001)
+        XCTAssertEqual(Double(MascotTiming.ringTo), try n("states.calling.ring_pulse.to_scale"), accuracy: 0.0001)
+        XCTAssertEqual(MascotTiming.ringOpacity, try n("states.calling.ring_pulse.from_opacity"), accuracy: 0.0001)
+        XCTAssertEqual(MascotTiming.ringPeriod * 1000, try n("states.calling.ring_pulse.period_ms"), accuracy: 0.5)
+        XCTAssertEqual(MascotTiming.ringStagger * 1000, try n("states.calling.ring_pulse.stagger_ms"), accuracy: 0.5)
+        XCTAssertEqual(Double(MascotTiming.dots), try n("states.working.dots.count"))
+        XCTAssertEqual(MascotTiming.dotsTurn * 1000, try n("states.working.dots.turn_ms"), accuracy: 0.5)
+        XCTAssertEqual(Double(MascotTiming.dotsRadius), try n("states.working.dots.radius_ratio"), accuracy: 0.0001)
+        XCTAssertEqual(Double(MascotTiming.dotPoints(MascotTiming.callFace)), try n("states.working.dots.dot_px_at_220"), accuracy: 0.001)
+        XCTAssertEqual(MascotTiming.glowFrom, try n("states.needs_you.glow.from_opacity"), accuracy: 0.0001)
+        XCTAssertEqual(MascotTiming.glowTo, try n("states.needs_you.glow.to_opacity"), accuracy: 0.0001)
+        XCTAssertEqual(MascotTiming.glowPeriod * 1000, try n("states.needs_you.glow.period_ms"), accuracy: 0.5)
+        XCTAssertEqual(MascotTiming.bounceDuration * 1000, try n("states.success.bounce.duration_ms"), accuracy: 0.5)
+        XCTAssertEqual(Double(MascotTiming.bouncePoints(MascotTiming.callFace)), try n("states.success.bounce.px_at_220"), accuracy: 0.001)
+        XCTAssertEqual(Double(MascotTiming.buttonFrame), try n("sizes.button_pt"))
+        XCTAssertEqual(Double(MascotTiming.buttonFace), try n("sizes.button_face_pt"))
+        XCTAssertEqual(Double(MascotTiming.callFrame), try n("sizes.call_frame_pt"))
+        XCTAssertEqual(Double(MascotTiming.callFace), try n("sizes.call_drawn_pt"))
     }
 }
