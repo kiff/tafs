@@ -116,6 +116,22 @@ Only whether one is kept: `tafs_state` answers `buying: {kept}`, and when it isn
 drafting a taf that buys and that whoever manages billing sets it in Settings → Buying. Never a field of the profile:
 Coach neither reads nor writes it. A read that fails is `kept: false`, so Coach asks rather than guesses.
 
+## The purchase companion: the skill a buying taf carries
+
+A taf that can check out carries one skill of its own, `purchase-companion` (`runtime/skills/taf/purchase-companion/`),
+the procedure the person sees: narrow once or search at once, picks with a reason each and the shop's facts quoted, the
+offer "Want me to buy it?" once the person has settled, a shop's own MCP or API first, and each stop a pause it resumes
+from once the person's step is done.
+
+- **When:** tafs cloud names it in the taf's definition from the taf's kept tools (`Taf.tools`): a checkout tool
+  (`browse_checkout`, with or without its grant's suffix) means the purchase companion, and none otherwise
+  (`runtime/src/cloud/taf-skills.ts`). It's never the taf's model's choice.
+- **Where it's kept:** in kiff/agents, each version stored before any definition names it: when the taf is made, when a
+  version is made, and when the Upgrade rewrites the definition. A stored version never changes; a change moves the text
+  to a new version directory, as Coach's skills do.
+- **What it grants:** nothing. Its Card decides what each call may do, and every payment is still approved on the
+  person's phone. A taf without a checkout tool has no `skills` in its definition, as before.
+
 ## Not yet
 
 - Coach's line in its set-up skill to ask the five questions before drafting the first taf that buys (it reads `buying`,

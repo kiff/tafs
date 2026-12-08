@@ -2,7 +2,7 @@ import { TAF_SKILLS } from "../taf-skills.js";
 
 /**
  * The skills a taf carries (skills/taf, packed by scripts/coach-skills.mjs), named in its definition by tafs cloud from the
- * taf's own record, never by the model: the purchase companion only for a taf whose tools include a checkout (`buys`, from
+ * taf's own record, never by the taf's model: the purchase companion only for a taf whose tools include a checkout (`buys`, from
  * the tools tafs cloud keeps for it). Loading a skill grants nothing: what a call may do is still its Card's.
  */
 export interface TafSkillFacts {
