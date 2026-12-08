@@ -9,9 +9,10 @@
  * The page consent's words' version: tafs cloud's PAGE_CONSENT_VERSION. Raised when its words change, so everyone is asked
  * again; not for a rewording that stays true ("the Claude AI model" in place of "Anthropic's Claude" kept "2"), and not when
  * the company running the model changes: these words name only the model, and the AI consent points to who may run it. A
- * page only ever goes with a turn, and every turn needs that AI consent at its exact version.
+ * page only ever goes with a turn, and every turn needs that AI consent at its exact version. "3": the words no longer name mail
+ * among the sites never read (`sites.js`), which widens what the person agrees to, so everyone is asked again.
  */
-export const PAGE_CONSENT_VERSION = "2";
+export const PAGE_CONSENT_VERSION = "3";
 
 /** Whether the allow kept here is this person's, on this pairing's session, for the current words. */
 export function allowedHere(session, allow) {

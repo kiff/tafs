@@ -1,0 +1,157 @@
+{
+  "_about": "KIFF's GET /v1/me/agent-drafts/{id} for a revision of a taf with no app that already holds the two item Cards, as KIFF's own handlers answer it (kiff/cloud a24a913, draftViewFor): each Card with KIFF's lines, revises (its own id), current (the Card in force, shown) and unchanged. Ids and times made up; no tenant read.",
+  "agent_id": "kettle-x1",
+  "card_title": "Kettle's Card",
+  "cards": [
+    {
+      "aggregates": [
+        {
+          "limit": 500,
+          "quantity": "count",
+          "quantity_of": {
+            "kind": "count"
+          },
+          "window": "calendar_day"
+        }
+      ],
+      "current": {
+        "active": true,
+        "aggregates": [
+          {
+            "limit": 500,
+            "measure": "attempts",
+            "quantity": "count",
+            "quantity_of": {
+              "kind": "count"
+            },
+            "room_grants": null,
+            "window": "calendar_day"
+          }
+        ],
+        "domain": "",
+        "environment": "",
+        "grants": [
+          {
+            "action": "tafs_create_item",
+            "entity_states": null
+          },
+          {
+            "action": "tafs_update_item",
+            "entity_states": null
+          }
+        ],
+        "hold_expiry_seconds": 600,
+        "id": "items-write",
+        "lines": [
+          "tafs create item",
+          "tafs update item",
+          "500 calls a day"
+        ],
+        "location": "",
+        "on_exceed": "refuse",
+        "subject": "kettle-x1",
+        "subjects": [
+          "kettle-x1"
+        ]
+      },
+      "grants": [
+        {
+          "action": "tafs_create_item"
+        },
+        {
+          "action": "tafs_update_item"
+        }
+      ],
+      "id": "items-write",
+      "lines": [
+        "tafs create item",
+        "tafs update item",
+        "500 calls a day"
+      ],
+      "on_exceed": "refuse",
+      "revises": "items-write",
+      "subject": "kettle-x1",
+      "unchanged": true
+    },
+    {
+      "aggregates": [
+        {
+          "limit": 2000,
+          "quantity": "count",
+          "quantity_of": {
+            "kind": "count"
+          },
+          "window": "calendar_day"
+        }
+      ],
+      "current": {
+        "active": true,
+        "aggregates": [
+          {
+            "limit": 2000,
+            "measure": "attempts",
+            "quantity": "count",
+            "quantity_of": {
+              "kind": "count"
+            },
+            "room_grants": null,
+            "window": "calendar_day"
+          }
+        ],
+        "domain": "",
+        "environment": "",
+        "grants": [
+          {
+            "action": "tafs_list_items",
+            "entity_states": null
+          },
+          {
+            "action": "tafs_read_item",
+            "entity_states": null
+          }
+        ],
+        "hold_expiry_seconds": 600,
+        "id": "items-read",
+        "lines": [
+          "tafs list items",
+          "tafs read item",
+          "2,000 calls a day"
+        ],
+        "location": "",
+        "on_exceed": "refuse",
+        "subject": "kettle-x1",
+        "subjects": [
+          "kettle-x1"
+        ]
+      },
+      "grants": [
+        {
+          "action": "tafs_list_items"
+        },
+        {
+          "action": "tafs_read_item"
+        }
+      ],
+      "id": "items-read",
+      "lines": [
+        "tafs list items",
+        "tafs read item",
+        "2,000 calls a day"
+      ],
+      "on_exceed": "refuse",
+      "revises": "items-read",
+      "subject": "kettle-x1",
+      "unchanged": true
+    }
+  ],
+  "confirm_key": "window",
+  "created_at": "2026-12-07T12:00:00Z",
+  "created_by": "key-g",
+  "expires_at": "2026-12-07T12:00:00Z",
+  "id": "drf_fixed",
+  "label": "Kettle",
+  "review_url": "/agent-drafts/drf_01M4X4H7G09X5SQBYGPZYA54A1",
+  "revision": true,
+  "status": "draft",
+  "version": "v_fixed"
+}

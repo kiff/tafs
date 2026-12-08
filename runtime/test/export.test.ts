@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
-import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { fakeAgents, memoryCoach, memoryAccounts, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const NOW = new Date("2026-10-16T12:00:00Z");
 const PEOPLE = {
   ana: { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] },
   bo: { tenant_id: "t_acme", subject: "u_bo", api_key: false, capabilities: ["read", "cards.manage"] },
+  key: { tenant_id: "t_acme", subject: "u_ana", api_key: true, agent_id: "rae", capabilities: ["read"] },
 };
 const ANA = { requester: { kind: "member" as const, id: "u_ana" } };
 const BO = { requester: { kind: "member" as const, id: "u_bo" } };
@@ -116,5 +117,64 @@ describe("a person exports their own chats", () => {
 
   it("needs a signed-in person", async () => {
     expect((await exportAs(world(), "nobody")).status).toBe(401);
+  });
+});
+
+describe("Download my data: the routes", () => {
+  async function call(w: World, token: string, method: "GET" | "POST", extra: { dataExport?: boolean; body?: string; lang?: string } = {}) {
+    const invoked: unknown[] = [];
+    const exportDownload = async (tenant: string, subject: string, id: string) => ({ url: `https://s3.example/${tenant}/${subject}/${id}` });
+    const createExport = async () => ({ export: { id: "exp_1" }, upload: { url: "https://s3.example/put" } });
+    const event: HTTPEvent = { rawPath: "/v1/me/data-export", requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...(extra.lang ? { "Accept-Language": extra.lang } : {}) }, ...(extra.body ? { body: extra.body } : {}) };
+    const r = await handle(event, {
+      agents: { ...w.agents.api, createExport, exportDownload } as never, keys: memoryKeys(), accounts: memoryAccounts(), tafs: w.tafs,
+      names: memoryNames(), slots: memorySlots(), claims: memoryClaims(), removals: memoryRemovals(), archived: memoryArchived(),
+      push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
+      apns: { send: async () => "sent" as const }, forward: async () => undefined, fetch: kiff(), now: () => NOW,
+      coach: store, ...(extra.dataExport === false ? {} : { dataExport: { invoke: async (p) => { invoked.push(p); } } }),
+    });
+    return { status: r.statusCode, body: JSON.parse(r.body), invoked };
+  }
+  let store = memoryCoach(() => NOW);
+
+  it("is 404 data_export_off until it's turned on", async () => {
+    store = memoryCoach(() => NOW);
+    const r = await call(world(), "ana", "POST", { dataExport: false });
+    expect(r.status).toBe(404);
+    expect(JSON.stringify(r.body)).toContain("data_export_off");
+  });
+
+  it("keeps the job for the session's own person, whatever the request carries, and answers only them", async () => {
+    store = memoryCoach(() => NOW);
+    const w = world();
+    const tapped = await call(w, "ana", "POST", { body: JSON.stringify({ subject: "u_bo", tenant: "t_other", data_export_job: { tenant: "t_acme", id: "x" } }) });
+    expect(tapped.status).toBe(200);
+    expect(tapped.body).toMatchObject({ status: "preparing" });
+    expect(tapped.invoked).toHaveLength(1);
+    const kept = await store.get("t_acme#data-export#u_ana") as { subject: string; tenant: string };
+    expect(kept).toMatchObject({ subject: "u_ana", tenant: "t_acme" });
+    expect(await store.get("t_acme#data-export#u_bo")).toBeUndefined();
+    expect((await call(w, "bo", "GET")).body).toEqual({ status: "none" });
+    expect((await call(w, "ana", "GET")).body).toMatchObject({ status: "preparing" });
+  });
+
+  it("records the language of the tap for README.txt, from the app's Accept-Language, and English with none", async () => {
+    store = memoryCoach(() => NOW);
+    expect((await call(world(), "ana", "POST", { lang: "ja-JP,ja;q=0.9" })).status).toBe(200);
+    expect(await store.get("t_acme#data-export#u_ana")).toMatchObject({ lang: "ja" });
+    store = memoryCoach(() => NOW);
+    expect((await call(world(), "ana", "POST")).status).toBe(200);
+    expect(await store.get("t_acme#data-export#u_ana")).toMatchObject({ lang: "en" });
+  });
+
+  it("never answers an agent key, even one naming the person: only a person's own session", async () => {
+    store = memoryCoach(() => NOW);
+    const w = world();
+    for (const method of ["POST", "GET"] as const) {
+      const r = await call(w, "key", method);
+      expect(r.status, method).toBe(403);
+      expect(r.invoked).toEqual([]);
+    }
+    expect(await store.get("t_acme#data-export#u_ana")).toBeUndefined();
   });
 });

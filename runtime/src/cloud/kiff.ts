@@ -44,6 +44,8 @@ export interface KIFFIdentity {
   deviceID?: string;
   /** That device's platform as KIFF stored it at pairing (`device_platform`): "chrome" for the browser extension. */
   devicePlatform?: string;
+  /** The session's own record id, as KIFF gives it to that session alone (`session_id`): never its token or a hash of it. */
+  sessionID?: string;
   /**
    * A voice call's own session (KIFF's `session_purpose` "voice"): short-lived and view-only, minted for one taf and
    * its agent when the call starts. tafs cloud lets it reach only that call's routes (voice.ts, voiceGate).
@@ -99,6 +101,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     approval_mode?: string;
     device_id?: string;
     device_platform?: string;
+    session_id?: string;
     session_purpose?: string;
     session_taf?: string;
     session_agent?: string;
@@ -125,9 +128,13 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     ...(typeof me.approval_mode === "string" && me.approval_mode ? { approvalMode: me.approval_mode } : {}),
     ...(typeof me.device_id === "string" && me.device_id ? { deviceID: me.device_id } : {}),
     ...(typeof me.device_platform === "string" && me.device_platform ? { devicePlatform: me.device_platform } : {}),
+    ...(typeof me.session_id === "string" && SESSION_ID.test(me.session_id) ? { sessionID: me.session_id } : {}),
     ...(purpose === "voice" ? { voice: { taf: me.session_taf!, agent: me.session_agent! } } : {}),
   };
 }
+
+/** A session record's id as KIFF names it: one token of letters, digits, _ and -, at most 128. */
+const SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 /** A company account's name, one line of at most 100 characters, or undefined: never a personal account's. */
 export function companyNameOf(kind: unknown, name: unknown): string | undefined {

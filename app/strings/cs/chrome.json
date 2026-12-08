@@ -49,7 +49,7 @@
   "chrome.release_username": "Uživatelské jméno nebo e-mail",
   "chrome.remove": "Zrušit spárování",
   "chrome.remove_named": "Zrušit spárování {name}",
-  "chrome.replace_changed": "Co přejde do tohoto Chrome, se změnilo, takže se nic nespárovalo. Zkontroluj to a spáruj znovu.",
+  "chrome.replace_changed": "Co přejde do tohoto Chrome, se změnilo, takže se nic nespárovalo. Zkontrolujte to a spárujte znovu.",
   "chrome.replace_moves": "Přejde do tohoto Chrome: {sites}",
   "chrome.replace_none": "Nový Chrome (nic nenahrazuje)",
   "chrome.replace_title": "Nahrazuje",
@@ -62,7 +62,7 @@
   "chrome.switch": "Použít jiný Chrome",
   "chrome.switch_prompt": "Přesunout toto připojení do {name}",
   "chrome.title": "Chrome",
-  "chrome.unpair_ends": "Zrušením spárování skončí připojení, která ho používají: {sites}. Vrátí se, až je znovu připojíš.",
+  "chrome.unpair_ends": "Zrušením spárování skončí připojení, která ho používají: {sites}. Vrátí se, až je znovu připojíte.",
   "chrome.used_for": "Používá se pro {sites}",
   "chrome.waiting": "Čekám na Chrome…"
 }

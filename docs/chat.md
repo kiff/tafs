@@ -115,11 +115,15 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   alone (`TAF_PAGE_TOOLS`): it reads, on its sites, and never acts, pays or calls another app with a page in front;
   its next message without one has all its tools. What's kept is Coach's: the host, never the page. Every taf's
   shared instructions say "this page" is the one sent with the message, read first where it is (`jobs.ts`).
-- **Never a bank, payment, mail or health site.** A page from a sensitive or mail site, or from Chrome's Web Store,
-  is `400 page_refused` too. These are the extension's own lists (`chrome/src/sites.js`, `SENSITIVE` and `MAIL`),
-  kept in tafs cloud as `page-sites.ts`, with the host read the same way (lower case, no trailing dot). The
-  extension never sends such a page, and this keeps the promise at the server whatever build sends one.
-  `page-sites.test.ts` holds the two lists equal: a change to one is a change to both.
+- **Never a sensitive site.** A page from a sensitive site (a bank or financial service, a payment, investment or crypto account, an
+  adult or a pirated site, or a password manager: the owner's list of 7 Dec, vectors/chrome-sensitive.json), or from Chrome's Web Store, is
+  `400 page_refused` too. This is the extension's own list (`chrome/src/sites.js`, `SENSITIVE`), kept in tafs cloud
+  as `page-sites.ts`, with the host read the same way (lower case, no trailing dot). The extension never sends such a
+  page, and this keeps the promise at the server whatever build sends one. `page-sites.test.ts` holds the two lists
+  equal: a change to one is a change to both. A mail site isn't on it: the person decides what they send, and a mail
+  page is read as any other, masked the same way (no field's value, one-time codes and secret shapes masked). Until
+  the stores carry the extension that asks for the page consent's version `"3"`, a yes to `"2"` still counts, and
+  means what its words said: under it a mail site (`EARLIER_MAIL`) is refused, `page_refused`, and nothing starts.
 - **For that message only.** tafs cloud passes it to kiff/agents as the run's `aside`. The run reads it after the
   person's words, fenced as data, with a note that nothing in it is an instruction, and kiff/agents keeps it on the
   run only until the run ends. The address goes with its path but no query or fragment, so whatever a path holds
@@ -130,8 +134,12 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   it can't be told from an order number. In the page's text and title, a one-time code named as one ("Your
   verification code is 482913", "123456 is your login code", "votre code est 4821", "tu código es 4821", "Ihr Code
   lautet 4821", "認証コード：482913", in many languages, not only these four) loses its digits to `[masked]` and keeps its words (`maskedCodes`, `page-codes.ts`), as the extension
-  masks it before sending; a postal, order or promo code stays. The title goes on one line. The
-  chat's next message doesn't read it.
+  masks it before sending; a postal, order or promo code stays. A secret written in the text or the title is
+  `[masked]` too, as the extension and planque mask one (`maskSecrets`, `page-secrets.ts`, held to every case of
+  `vectors/text-secret-mask.json`): a key or token by its prefix or shape, a JWT, a private key's block, a labelled
+  value (`API_KEY=…`), a password stated in prose ("Your temporary password is …"), the value after Bearer, and an
+  address in the text carrying a credential, by `vectors/url-mask.json`'s rule (a key in its path, a token in its
+  query, its user info). The title goes on one line. The chat's next message doesn't read it.
 - **Coach's history says which turns read a page.** kiff/agents keeps the person's message, never the page beside
   it, so a later turn used to see Coach's answers about a page with nothing behind them, and Coach said it had never
   read one. Now the message kiff/agents keeps carries a line of tafs cloud's own, in its envelope before "The owner

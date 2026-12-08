@@ -102,7 +102,8 @@ class DriveContractTest {
       "views/TafChatView.kt" to "resuming = true; resume()",
       "views/CoachViews.kt" to "actions.confirmKnob(taf.id)",
       "views/CoachViews.kt" to "{ actions.approveDrive(c) }",
-      "views/CoachChats.kt" to "Words.Coach.Tools.give",
+      // The tools step's own Give, which signs the batch; the Needs you card's button only opens that step.
+      "views/CoachChats.kt" to "Words.Coach.Tools.giving else",
       "views/TaskRequestViews.kt" to "actions.approveRequest(product, r.id)",
       "views/UsageViews.kt" to "actions.buy(id)",
       "views/HaltViews.kt" to "Words.Halt.allNow else Words.Halt.now",

@@ -126,6 +126,34 @@ def build_name(manifest_bytes):
     return sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode())
 
 
+# The marks a builds-list line carries after the version, in this order: each is on when production's config.js says so.
+MARKS = ("screenshots", "look")
+
+
+def marks(root=ROOT):
+    """The marks of this build, from production's settings in src/config.js (`screenshots: true`, `look: true`): what planque
+    reads from its builds list to know which pictures a build takes. A flag that isn't written `true` or `false` is refused,
+    so a build never ships with a mark nobody read."""
+    text = (root / "src" / "config.js").read_text(encoding="utf-8")
+    block = re.search(r"\n  production: \{\n(.*?)\n  \},", text, re.S)
+    if not block:
+        raise ValueError("src/config.js has no production environment where it was")
+    out = []
+    for mark in MARKS:
+        flag = re.findall(rf"^\s*{mark}: (\w+),", block.group(1), re.M)
+        if len(flag) != 1 or flag[0] not in ("true", "false"):
+            raise ValueError(f"src/config.js: production's {mark} isn't written once as true or false")
+        if flag[0] == "true":
+            out.append(mark)
+    return out
+
+
+def builds_line(manifest_bytes, root=ROOT):
+    """planque's deploy/chrome-builds.txt line for this build: the build name, the version, then its marks."""
+    version = json.loads(manifest_bytes)["version"]
+    return " ".join([build_name(manifest_bytes), version, *marks(root)])
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="only check the package's files")
@@ -145,7 +173,8 @@ def main(argv=None):
     print(f"size           {out.stat().st_size} bytes, {len(files())} files")
     print(f"zip sha256     {sha256(out.read_bytes())}")
     print(f"manifest.json  sha256 {sha256(manifest)} (the file's bytes)")
-    print(f"build name     {build_name(manifest)} (planque's allowlist line, the same for a store install)")
+    print(f"build name     {build_name(manifest)} (the same for a store install)")
+    print(f"builds line    {builds_line(manifest)} (planque's deploy/chrome-builds.txt, marks from src/config.js)")
     return 0
 
 

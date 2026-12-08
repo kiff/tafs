@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { AgentsError } from "../src/cloud/agents.js";
 import { describe, expect, it, vi } from "vitest";
 import { type CoachCall, Rich } from "../src/cloud/coach.js";
 import { askApp, CONTINUE_SAID, currentDrive, DRIVE, driveArgs, DriveError, drivePaused, driveRecaps, DriveRefusal, driveSteps, driveStream, endDrive, END_SAID, END_WHY, END_WORDS, PAUSED_SAID, pauseDrive, putResult, resultOf, resumeDrive, startDrive } from "../src/cloud/drive.js";
@@ -524,6 +525,23 @@ describe("a drive's end holds, and its record is the app's", () => {
 
   // The drive start's card check, each case a plant caught (test hour 3): a run that ended, another card's answer, a card
   // shown again after an answer, and the race where kiff/agents refuses the answer after the check passed.
+  it("D8: a start whose run can't be read starts nothing and asks again; a run kiff/agents no longer has is ended", async () => {
+    const w = await world();
+    const read = w.agents.api.getRun.bind(w.agents.api);
+    w.agents.api.getRun = (async () => { throw new AgentsError(503, "unavailable"); }) as typeof read;
+    const r = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED);
+    expect(r).toMatchObject({ status: 503, body: { code: "run_unread" } });
+    expect(await currentDrive(w.coach, T, ANA, NOW)).toBeUndefined();
+    expect(w.events).toEqual([]);
+    w.agents.api.getRun = (async () => { throw new AgentsError(404, "no such run"); }) as typeof read;
+    const gone = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED);
+    expect(gone).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
+    expect(w.events).toEqual([]);
+    // Read again, it answers: the card waits, and the start goes through.
+    w.agents.api.getRun = read;
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).status).toBe(200);
+  });
+
   it.each(["COMPLETED", "ERROR", "CANCELLED"] as const)("D2: a start for a drive card whose run has ended (%s) starts nothing", async (status) => {
     const w = await world();
     w.stored.status = status;
@@ -603,6 +621,27 @@ describe("a drive's end holds, and its record is the app's", () => {
     const r = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED);
     expect(r.status).toBe(200);
     expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(1);
+  });
+
+  it("D7: two chats showing the same card at the same time: the chat read first keeps it, whatever the other's order", async () => {
+    const w = await world();
+    // Both chats with Coach show the confirm q1 at the same time (the clock doesn't move). Chats are read newest first, so
+    // the second chat's q1 is found first; the first chat shows it after another card, so its q1's seq is the higher. seq
+    // counts within a chat and never orders two chats.
+    const card = { type: "confirm", id: "q1", text: "Go on?", options: [{ label: "Yes", value: "yes" }] };
+    w.agents.ask(w.stored, { type: "confirm", id: "c9", text: "Which one?", options: [{ label: "This", value: "this" }] });
+    w.agents.ask(w.stored, card);
+    const next = await w.agents.api.startRun(T, COACH, "Another job", { requester: { kind: "member", id: ANA } });
+    const newer = w.agents.runs.find((r) => r.id === next.id)!;
+    expect(newer.session).not.toBe(w.session);
+    w.agents.ask(newer, card);
+    w.stored.status = "PAUSED";
+    newer.status = "PAUSED";
+    // An answer that names no chat: the card is the one in the chat read first, the newer one.
+    const r = await w.call("POST", `/v1/tafs/${COACH}/components/q1/answer`, { answer: "yes" });
+    expect(r, JSON.stringify(r.body)).toMatchObject({ status: 200 });
+    const q1 = (run: typeof newer) => (run.requirements ?? []).find((q) => (q.input as { id?: string }).id === "q1");
+    expect([q1(newer)?.answered !== undefined, q1(w.stored)?.answered !== undefined]).toEqual([true, false]);
   });
 
   it("the race: a card answered between the check and Coach's answer is refused by its code", async () => {
