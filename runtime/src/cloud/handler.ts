@@ -2569,6 +2569,9 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
     const together = connect && !issued ? await coachToolsTogether(token, setup, connect, missingCards, deps) : undefined;
     return {
       state: "to_give", ...(connect ? { connect } : {}), ...(card ? { card } : {}), ...(together ?? {}),
+      // Coach talks first (coachTalksFirst): its box stays open while these are to give, and the apps keep it open only on
+      // this, never on a start they remember.
+      ...(process.env.TAFS_COACH_TALKS_FIRST === "on" ? { talks_first: true } : {}),
       // Only Cards missing (Coach gained tools since its Card was signed): the row says why it asks again.
       // Which tools' Cards this answer's draft carries (`in_draft`): the missing ones when a draft is in it (`card`, or the
       // pair's), none when it carries no draft (only tools to connect, or a pair KIFF couldn't word).
@@ -6354,7 +6357,7 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     }
   }
   const entry = entryOf(text);
-  const [state, held, live, , , itemsReady] = await Promise.all([coachStartState(me, event, deps), entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps),
+  const [state, held, live, , , itemsReady] = await Promise.all([coachStartState(me, event, deps, text), entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps),
     // The skills at the versions Coach's live definition names: kiff/agents loads no other (asNamed).
     deps.agents.getAgent(me.tenantID, taf.id).catch(() => undefined),
     // Beside the start's reads, never after them: a chat's first words wait on none of it (#574).
@@ -6547,13 +6550,16 @@ async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps):
  * owner, a halt, and a taf of its own. Best effort: what can't be read counts as absent, and Coach reads
  * the skill itself.
  */
-async function coachStartState(me: KIFFIdentity, event: HTTPEvent, deps: Deps): Promise<CoachState> {
+async function coachStartState(me: KIFFIdentity, event: HTTPEvent, deps: Deps, text = ""): Promise<CoachState> {
   const [held, halt, tafs] = await Promise.all([
     readExceptions(bearer(event), deps.fetch, deps.kiffBase).catch(() => []),
     deps.agents.halted(me.tenantID).catch(() => undefined),
     deps.tafs.list(me.tenantID).catch(() => []),
   ]);
-  return { heldCall: held.length > 0, halted: halt?.halted === true, hasTaf: tafs.some((t) => !t.removing && t.job !== SETUP_JOB) };
+  // The taf an improvement opens on ("[improve taf <id>]", improve.ts), read from tafs cloud's record, never the model's.
+  const improving = /^\[improve taf ([^\]\s]+)\]/.exec(text.trimStart())?.[1];
+  const browserTaf = !!improving && tafs.some((t) => t.id === improving && !t.removing && t.browse !== undefined);
+  return { heldCall: held.length > 0, halted: halt?.halted === true, hasTaf: tafs.some((t) => !t.removing && t.job !== SETUP_JOB), ...(browserTaf ? { browserTaf } : {}) };
 }
 
 /** Stores the skills a taf's definition names in kiff/agents, each at its version, before the definition is written. */
