@@ -1,0 +1,8 @@
+Wat tafs doet:
+• Coach bouwt een taf, een AI-agent, voor een taak die jij beschrijft.
+• Elk taf werkt met een Card die jij ondertekent. Alles wat groot is, wacht op jouw ja, met je vingerafdruk of gezicht.
+• Stilzetten stopt één taf, of allemaal.
+Nieuw:
+• Een nieuw taf dat op zijn Card wacht, staat niet meer als ingetrokken.
+• Arabisch, Hebreeuws en Urdu lezen overal van rechts naar links.
+• Duidelijkere woorden over je Chrome.

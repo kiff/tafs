@@ -1,0 +1,8 @@
+What tafs does:
+• Coach builds a taf, an AI agent, for a job you describe.
+• Each taf works within a Card you sign. Anything big waits for your yes, with your fingerprint or face.
+• Halt stops one taf, or all of them.
+New:
+• A new taf waiting for its Card no longer shows as revoked.
+• Arabic, Hebrew and Urdu read right to left throughout.
+• Clearer words about your Chrome.

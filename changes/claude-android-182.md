@@ -1,0 +1,1 @@
+- **Android 1.82.0 (182):** Play's internal track gets a taf that never had a Card no longer drawn as revoked, one right-to-left rule for Arabic, Hebrew and Urdu lines, and the phone's Chrome card lines ([docs/android-app.md](../docs/android-app.md)), with release notes in 11 languages.

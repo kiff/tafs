@@ -1,0 +1,8 @@
+Co robi tafs:
+• Coach tworzy tafa, agenta AI, do zadania, które opisujesz.
+• Każdy taf działa według Card, którą podpisujesz. Wszystko, co ważne, czeka na Twoje tak, odciskiem palca lub twarzą.
+• „Zablokuj” zatrzymuje jednego tafa albo wszystkie.
+Nowości:
+• Nowy taf czekający na swoją Card nie jest już pokazywany jako cofnięty.
+• Arabski, hebrajski i urdu czytają się wszędzie od prawej do lewej.
+• Jaśniejsze słowa o Twoim Chrome.
