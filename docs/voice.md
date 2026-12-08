@@ -35,8 +35,12 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   (`LocalMascotMotion`), and is still with the
   phone's animations off. TalkBack reads it as one button, "Talk to {taf}". A taf's chat, never Coach's, shows it once tafs
   cloud says calls are on (`on`) and consent A is given or can be drawn whole (`app/VoiceCalls.kt`, `VoiceUi.talkable`), and
-  not where that taf's chat read says a call wouldn't start (`VoiceUi.talkableOn`). That word is the chat read's `voice`
-  (`{available: false, why}`), which tafs cloud doesn't send yet: until it does, no read carries it and Talk shows as above.
+  only where that taf's chat read says a call would start (`VoiceUi.talkableOn`). That word is the chat read's `voice`
+  (`{available, why}`), which tafs cloud sends on every chat read, Coach's too (`runtime/src/cloud/voice.ts`, `voiceFlag`):
+  `available` is false when calls are off for the account (`off`), on Coach (`coach`), for a taf with no KIFF agent a call can
+  take (`no_agent`), for a taf not shared with the person to use (`not_shared`), or once today's voice minutes are used
+  (`day_used`). The app reads `available` only and draws no words for `why`: Talk simply isn't drawn. A chat read with no
+  `voice`, or a chat not read yet, draws no Talk either, as on Linux and Windows.
   A `voice` the app can't read draws no Talk. The first tap asks for the microphone, then shows
   consent A if it isn't given; Allow sends the yes and then starts the call. The start goes to tafs cloud's id for the
   taf (`Taf.cloudId`, as the chat's reads do), never the KIFF agent the app keys the taf by, and a taf tafs cloud doesn't run
