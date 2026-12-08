@@ -72,6 +72,7 @@ import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
+import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
@@ -2178,7 +2179,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // What's for its owner goes in the account's language, as kept from their Coach chats (docs/languages.md).
   const ownerLang = await languageKept(me.tenantID, deps);
   if (ownerLang !== "en") job = { ...job, ownerLang };
-  const def = definition(tafID, job, { budgetCents: budget, ownerNotes: notesText });
+  const skills = tafSkills(factsOf(tools));
+  const def = definition(tafID, job, { budgetCents: budget, ownerNotes: notesText, skills });
   // Its colour: the first no other taf of the account has (kiff/tafs#91).
   const color = freeColor((await deps.tafs.list(me.tenantID)).filter((t) => !t.removing && t.job !== SETUP_JOB && t.color !== undefined).map((t) => t.color!));
   const taf: Taf = {
@@ -2189,6 +2191,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     ...(tools.length ? { tools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
   };
   try {
+    await storeTafSkills(me.tenantID, skills, deps);
     await deps.agents.putAgent(me.tenantID, tafID, def);
     // Kept off for a taf that works from its chat, so the rest of tafs reads it as any other.
     const schedule: Schedule = { id: tafID, agent: tafID, cron, time_zone: timezone, input: job.kickoff, enabled: !unscheduled, ...(workCheck ? { check: workCheck } : {}) };
@@ -6559,6 +6562,12 @@ async function coachStartState(me: KIFFIdentity, event: HTTPEvent, deps: Deps, t
   return { heldCall: held.length > 0, halted: halt?.halted === true, hasTaf: tafs.some((t) => !t.removing && t.job !== SETUP_JOB), ...(browserTaf ? { browserTaf } : {}) };
 }
 
+/** Stores the skills a taf's definition names in kiff/agents, each at its version, before the definition is written. */
+async function storeTafSkills(tenant: string, skills: ReadonlyArray<{ name: string; version: string }>, deps: Deps): Promise<void> {
+  const files = tafSkillFiles().filter((f) => skills.some((s) => s.name === f.name && s.version === f.version));
+  await Promise.all(files.map((f) => agentsCall(() => deps.agents.putSkill(tenant, f.name, f.version, f.skillMD))));
+}
+
 /** Stores Coach's skills in kiff/agents, each at its version, before a definition that names them is written. */
 async function storeCoachSkills(tenant: string, deps: Deps): Promise<void> {
   await Promise.all(skillFiles().map((f) => agentsCall(() => deps.agents.putSkill(tenant, f.name, f.version, f.skillMD))));
@@ -7382,7 +7391,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   try {
     // An improvement's sender name is this version's: the live taf takes it once it's installed (keepNotes).
     // A new version speaks the account's language as kept now; the live taf takes it once it's installed (keepNotes).
-    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: await languageKept(me.tenantID, deps) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults });
+    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: await languageKept(me.tenantID, deps) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, skills: tafSkills(factsOf(taf.tools)) });
   } catch (err) {
     throw new HTTPError(409, `its definition can't be built: ${(err as Error).message}`);
   }
@@ -7413,6 +7422,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   const kept = sources ?? (taf.job === CUSTOM ? taf.work?.sources ?? [] : undefined);
   const listed = (summary && !taf.summaries) || (kept && !taf.sourcesBy) || (how && !taf.howBy) ? (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions : undefined;
   const live = listed ? listed.find((v) => v.live)?.n ?? (listed.length === 0 ? 1 : undefined) : undefined;
+  await storeTafSkills(me.tenantID, def.skills ?? [], deps);
   const n = await agentsCall(() => deps.agents.createVersion(me.tenantID, taf.id, { definition: def, note, by: "setup", by_kind: "agent", ...(draft ? { draft } : {}) }));
   if (from || tryWith || summary || kept || browse || keepBoth || how) {
     // Kept so the same result hands over this version again, with what to
@@ -10749,7 +10759,7 @@ export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; te
         try {
           want = record.job === SETUP_JOB
             ? setupDefinition(record.id)
-            : definition(record.id, jobOf(record), { budgetCents: record.budgetCents, ownerNotes: record.ownerNotes, actionResults: record.actionResults });
+            : definition(record.id, jobOf(record), { budgetCents: record.budgetCents, ownerNotes: record.ownerNotes, actionResults: record.actionResults, skills: tafSkills(factsOf(record.tools)) });
         } catch (err) {
           throw new UpgradeError(`its definition can't be built: ${(err as Error).message}`);
         }
@@ -10764,6 +10774,7 @@ export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; te
           one.outcome = opts.dryRun ? "would write" : "written";
           if (!opts.dryRun) {
             if (record.job === SETUP_JOB) await storeCoachSkills(tenant, deps);
+            else await storeTafSkills(tenant, want.skills ?? [], deps);
             await deps.agents.putAgent(tenant, taf.id, want);
             record = { ...record, definition: wanted };
           }
