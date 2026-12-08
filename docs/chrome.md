@@ -16,7 +16,7 @@ it changes all three.
 
 | File | What it does |
 |---|---|
-| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.28, the first store release with it; observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it). **`<all_urls>` at install** (`host_permissions: ["<all_urls>"]`, from 0.2.37; before, `["https://*/*", "wss://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). It is `<all_urls>` for the picture alone: `chrome.tabs.captureVisibleTab` needs it or `activeTab` (a click on the extension each time), and with `https://*/*` Chrome refuses every capture, so no act was pictured and no look could be taken (`chrome/e2e/pictures.e2e.test.js` takes one in real Chromium and fails on the old list). It widens no reach: runs open, read and act on https sites only (`sites.js`), a run's tab blocks plain http (the fence), and the webRequest listener still watches `https://*/*` and `wss://*/*` alone. No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking`, `nativeMessaging` or `notifications`. |
+| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.28, the first store release with it; observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it). **`<all_urls>` at install** (`host_permissions: ["<all_urls>"]`, from 0.2.37; before, `["https://*/*", "wss://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). It is `<all_urls>` for the picture alone: `chrome.tabs.captureVisibleTab` needs it or `activeTab` (a click on the extension each time), and with `https://*/*` Chrome refuses every capture, so no act was pictured and no look could be taken (`chrome/e2e/pictures.e2e.test.js` takes one in real Chromium and fails on the old list). It widens no reach: runs open, read and act on https sites only (`sites.js`), a run's tab blocks plain http (the fence), and the webRequest listener still watches `https://*/*` and `wss://*/*` alone. No `debugger`, `downloads`, `cookies` (yet: it comes with the release that reads the person's yes, below, "When you use its tab"), `history`, `webRequestBlocking`, `nativeMessaging` or `notifications`. |
 | `chrome/src/sw.js` | The service worker: keeps the pairing, connects to planque when paired, runs what planque sends, answers the side panel. |
 | `chrome/src/relay.js` | The one connection to planque, always opened by the extension. Nothing connects in. |
 | `chrome/src/protocol.js` | Checks each step as planque's and signs each answer. |
@@ -562,7 +562,26 @@ was done.
 - **No new window escapes the fence before it's in place:** in a run's tab, `window.open` opens nothing (it's reported as a
   dialog), and a link or form that would open a new tab is followed in the same tab.
 - **The owner's own keystroke, click or scroll in a run's tab pauses the run** (`isTrusted`). The side panel says
-  "Paused: you're using this tab", with Resume.
+  "Paused: you're using this tab", with Resume. With the person's yes, it goes on by itself once they stop (below,
+  "When you use its tab").
+- **When you use its tab** (the owner's choice, 8 Dec; being built, off). A pause the person's own use of the run's tab
+  caused goes on by itself `TURN_QUIET_MS` (10 s) after their last input in that tab, and only that pause: a Pause, a pause for
+  three failures or for no progress waits for Resume as always. It's off unless the person said yes in Coach's one card (the
+  choices tafs cloud keeps for this Chrome, read in the next batch: `Runner` `goOnAfterUse`, which answers no until then). The
+  bar counts down, "Going on in 8 s · Pause stops it", with Pause on every tab; Pause, Stop or any new input stops the count,
+  and the next step is fenced as any act is. It waits for Resume instead, the bar saying the taf is paused, when (the six
+  conditions):
+  1. they typed into a secret or personal field (`page.js` tells which field was typed into, never what);
+  2. (after it went on) a step would type into, clear or change a field they filled, or the first step would submit: the run
+     pauses again (`paused_by_owner`), and nothing runs in the page;
+  3. the tab is no longer at the address it was when they started, has left the run's sites, or is on a sensitive site; it never
+     navigates back for them;
+  4. they signed in: a filled password field (`TafsPage.pageKind`), or a session cookie set on the run's sites while they used it
+     (`chrome.cookies.onChanged`; the cookie's name, site and flags are read, never its value). Chrome's `cookies` permission
+     is added in the release that reads the person's yes, never before, so no release asks for a permission it doesn't use;
+     until then nothing goes on by itself. A sign-in, payment or checkout page also waits;
+  5. a step is handed to the person: their typing there is what was asked, and pauses nothing;
+  6. the page can't be read.
 - **Three failed acts in a row pause the run,** with what it read so far.
 - **The same act on the same page that answers with the same page twice in a row pauses the run** (`paused_no_progress`), with
   what it read: a click that did nothing, done again, would do nothing a third time. A different act, a different page or
