@@ -4,3 +4,4 @@
 - **Android: a fingerprint added after sign-in lets the phone approve with no new sign-in.** Check again, or coming back from the phone's settings, registers its approval key with KIFF (docs/approvals.md).
 - **Android: with no fingerprint on the phone, Home and Settings offer Open settings and Check again**, not a Sign in again that would change nothing (docs/android-app.md).
 - **Android: the walkthrough's credits picture shows the sample's line**, "Solo · 260 of 500 credits left this period", as iPhone and iPad do, not "Solo is on", which read as the person's own plan (docs/onboarding.md).
+- **Android: a chat's lines stay in time order when it's read again.** A line new to the screen goes in at its own time among what's shown, not at the end, so an earlier line no longer draws under a later one; a card that comes while Coach answers still goes after the message you just sent (docs/android-app.md).
