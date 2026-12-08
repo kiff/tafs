@@ -182,9 +182,10 @@ internal fun OnboardingPicture(page: OnboardingPage) {
         PrimaryButton(Words.NeedsYou.approveOnceWith(bot.tafs.app.signing.Biometry.approvingWith(LocalBiometry.current)), {}, Modifier.padding(top = 8.dp).confirms())
       }
     }
-    // The credits, as Plan & usage draws them: Solo's month and its meter, and Coach's own work counted apart.
+    // The credits, as Plan & usage draws them: the sample's Solo line (260 of 500 left, as iPhone and iPad draw it) and its
+    // meter, and Coach's own work counted apart. Never "Solo is on", which reads as the person's own plan.
     OnboardingPage.Credits -> Panel(Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
-      Text(Words.Billing.soloOn, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+      Text(Words.Sample.Credits.balanceWords, style = scaled(15, FontWeight.SemiBold, Theme.ink))
       Box(Modifier.padding(vertical = 6.dp)) { bot.tafs.app.design.Meter(0.52) }
       Text(Words.Sample.Credits.notCountedCoach, style = scaled(13, color = Theme.soft))
     }
