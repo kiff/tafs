@@ -194,7 +194,8 @@ Coach talks before its own Cards, on a session KIFF lets start it.
   included (its route policy), and a phone with no fingerprint signs in view-only, since it sends no approval key. So the free
   start goes only to a session holding this phone's approval key, and not view-only (Android: `AppModel.showTalksFirst`). A
   view-only session keeps the wall, with Check again: once a fingerprint is added and its key registered, the start already
-  served is offered, with no new sign-in. This gate holds until KIFF takes the draft from a view-only phone safely; the signed
+  served is offered, with no new sign-in. It's checked again whenever one of its terms changes: a key KIFF says it lost, an
+  account read that says view-only, a sign-out. A start served to one session is never offered to the next. This gate holds until KIFF takes the draft from a view-only phone safely; the signed
   design's frame 2 (no fingerprint) stays the target.
 - **Coach's screen shows its box at once:** no wall asking for a fingerprint first.
 - **The first Send starts Coach with nothing asked.** The phone signs its own `no_tools` draft with the device key alone, since

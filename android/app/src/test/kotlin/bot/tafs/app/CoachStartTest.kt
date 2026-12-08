@@ -1638,6 +1638,53 @@ class CoachStartTest {
     assertFalse(m.coachTalksFirst.value)
   }
 
+  @Test fun aKeyKiffLosesAfterTalksFirstWasOfferedTakesTheFreeStartAway() = runTest {
+    reads()
+    transport.answer("GET /v1/setup", 200, """{"setup":null,"start":$talksFirstStart}""")
+    startAnswers()
+    val m = model()
+    m.loadCoach()
+    assertTrue(m.coachTalksFirst.value)
+    // KIFF now says this session's approval key isn't the one it holds.
+    transport.answer("GET /v1/me/card-exceptions", 403, """{"error":"approval_key_required"}""")
+    m.refresh()
+    assertTrue(m.state.value.approvalKeyLost)
+    assertFalse("a lost key isn't offered the free start", m.coachTalksFirst.value)
+    // And Start stops at the lost key, as any start does, with nothing sent.
+    assertFalse(m.startCoach())
+    assertEquals(KiffClient.APPROVAL_KEY_LOST, m.state.value.coachStartError)
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+  }
+
+  @Test fun anAccountReadThatSaysViewOnlyTakesTheFreeStartAway() = runTest {
+    reads()
+    transport.answer("GET /v1/setup", 200, """{"setup":null,"start":$talksFirstStart}""")
+    val m = model()
+    m.loadCoach()
+    assertTrue(m.coachTalksFirst.value)
+    // KIFF's account read, read again after the account's time zone is set, now says the session is view-only, while the phone
+    // still counts its key as held.
+    transport.answer("PUT /v1/me/time-zone", 200)
+    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["members.manage","cards.manage"],"approval_mode":"view"}""")
+    m.setAccountTimeZone("Europe/Paris")
+    assertTrue(m.state.value.approvalViewOnly)
+    assertFalse(m.coachTalksFirst.value)
+  }
+
+  @Test fun theNextSessionIsntOfferedTheLastOnesFreeStart() = runTest {
+    reads()
+    transport.answer("GET /v1/setup", 200, """{"setup":null,"start":$talksFirstStart}""")
+    val m = model()
+    m.loadCoach()
+    assertTrue(m.coachTalksFirst.value)
+    m.signOut(tellKiff = false)
+    // Signed in again, and the phone's key registered for the new session before anything read its setup.
+    transport.answer("POST /v1/auth/device/token", 200, """{"access_token":"at_2","expires_in":3600,"tenant":"t_01","subject":"user_1"}""")
+    transport.answer("POST /v1/me/device/approval-key", 200, """{"fingerprint":"${KiffClient.fingerprint(signer.approvalPublicKeyDER)}"}""")
+    m.finishSignIn(bot.tafs.app.kiff.DeviceStart("dc_1", "ABCD-1234", "https://app.kiff.dev/device", "https://app.kiff.dev/device?c=ABCD-1234", expiresIn = 600, interval = 5))
+    assertFalse("the last session's start isn't this one's", m.coachTalksFirst.value)
+  }
+
   @Test fun withoutTalksFirstTheStartStillAsksItsOneFingerprint() = runTest {
     reads()
     transport.answer("GET /v1/setup", 200, """{"setup":null}""")

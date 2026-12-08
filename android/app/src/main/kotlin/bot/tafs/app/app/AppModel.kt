@@ -10453,6 +10453,8 @@ class AppModel(
         noApprovalKeyHere = noApprovalKey,
       )
     }
+    // An account read that says view-only, on a session that held its key, takes talks-first's free start away too.
+    showTalksFirst()
   }
 
   /**
