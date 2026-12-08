@@ -91,7 +91,7 @@ final class DownloadMyDataTests: XCTestCase {
         let goes = try XCTUnwrap(delete.range(of: "Section(Words.Settings.DeleteAccount.whatGoes)"))
         XCTAssertLessThan(first.lowerBound, goes.lowerBound, "first in Delete account, above what goes")
         let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel+DataExport.swift"), encoding: .utf8)
-        XCTAssertTrue(model.contains("try await Self.exportSession.download(from: link)"), "streamed to a file")
+        XCTAssertTrue(model.contains("try await exportSession.download(from: $0)"), "streamed to a file, over the no-redirect session")
         XCTAssertTrue(model.contains("completionHandler(nil)"), "no redirect is followed")
         let app = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
         XCTAssertEqual(app.components(separatedBy: "dataExport = nil; dataExportOn = false;").count - 1, 2, "both sign-outs forget it")
@@ -127,11 +127,41 @@ final class DownloadMyDataTests: XCTestCase {
         let guardAt = try XCTUnwrap(model.range(of: "guard gen == accountGeneration else { return nil }", range: start.upperBound..<model.endIndex))
         let post = try XCTUnwrap(model.range(of: "cloud.startDataExport(", range: start.upperBound..<model.endIndex))
         XCTAssertLessThan(guardAt.lowerBound, post.lowerBound, "checked before the POST")
-        let download = try XCTUnwrap(model.range(of: "try await Self.exportSession.download(from: link)"))
+        let download = try XCTUnwrap(model.range(of: "try await Self.exportDownload(link)"))
         let after = String(model[download.upperBound...])
         XCTAssertTrue(after.contains("guard gen == accountGeneration, (response as? HTTPURLResponse)?.statusCode == 200 else {\n                try? FileManager.default.removeItem(at: temp)"))
         // Delete account's line follows what's offered.
         let delete = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/DeleteAccountView.swift"), encoding: .utf8)
         XCTAssertTrue(delete.contains("model.dataExportOn ? Words.Settings.DeleteAccount.downloadFirst : Words.Settings.DeleteAccount.exportFirst"))
+    }
+
+    /// A sign-out while the zip downloads, through the model: the download finishes for the person before, and nothing of
+    /// it is kept (no `tafs-data-*` file) or handed back.
+    func testASignOutWhileTheZipDownloadsKeepsNothing() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"ready","at":"2026-12-08T17:00:00Z","size":2,"url":"https://exports.test/z"}"#)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let session = URLSession(configuration: config)
+        let model = AppModel(signer: TwoKeySigner(), kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: session), cloud: cloud)
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        try? FileManager.default.removeItem(at: AppModel.exportedFiles)
+        let kept = AppModel.exportDownload
+        defer { AppModel.exportDownload = kept }
+        AppModel.exportDownload = { _ in
+            let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try Data("PK".utf8).write(to: temp)
+            // The person signs out while it comes.
+            await MainActor.run { model.forgetSession() }
+            return (temp, HTTPURLResponse(url: URL(string: "https://exports.test/z")!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        let got = await model.dataExportFile()
+        XCTAssertNil(got.file)
+        XCTAssertNil(got.why, "nothing is said to the next person")
+        let left = (try? FileManager.default.contentsOfDirectory(atPath: AppModel.dataExportFiles.path)) ?? []
+        XCTAssertFalse(left.contains { $0.hasPrefix("tafs-data-") })
     }
 }

@@ -13,6 +13,9 @@ extension AppModel {
     /// The session for the zip: it follows no redirect.
     nonisolated static let exportSession = URLSession(configuration: .ephemeral, delegate: NoRedirects(), delegateQueue: nil)
 
+    /// How the zip is fetched to a temporary file: the no-redirect session; tests stand in for it.
+    static var exportDownload: (URL) async throws -> (URL, URLResponse) = { try await exportSession.download(from: $0) }
+
     /// The zip's day for its name: the day of the tap that made it (tafs cloud's `at`), else today, in the phone's zone.
     nonisolated static func exportDay(_ at: String?, now: Date = Date()) -> String {
         let read = ISO8601DateFormatter()
@@ -74,7 +77,7 @@ extension AppModel {
         let tapped = dataExport?.at
         do {
             // Only the link tafs cloud gave: a redirect isn't followed (as Android's fetch), so it never leaves https.
-            let (temp, response) = try await Self.exportSession.download(from: link)
+            let (temp, response) = try await Self.exportDownload(link)
             // Signed out while it came, or not the zip: it's deleted, never kept or shown to the person after.
             guard gen == accountGeneration, (response as? HTTPURLResponse)?.statusCode == 200 else {
                 try? FileManager.default.removeItem(at: temp)

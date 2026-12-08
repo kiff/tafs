@@ -69,9 +69,12 @@ struct DownloadMyDataSection: View {
         guard !fetching else { return }
         fetching = true
         why = nil
+        let gen = model.accountGeneration
         Task {
             let got = await model.dataExportFile()
             fetching = false
+            // Signed out meanwhile: nothing opens for the next person.
+            guard gen == model.accountGeneration else { return }
             if let file = got.file { open(SharedFiles(urls: [file])) } else { why = got.why }
         }
     }
