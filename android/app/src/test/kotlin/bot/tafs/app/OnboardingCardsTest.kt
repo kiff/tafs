@@ -90,7 +90,9 @@ class OnboardingCardsTest {
     compose.onNodeWithTag("onboarding.next").performClick()
     compose.onNodeWithText(Words.Sample.Deploys.deployApi, useUnmergedTree = true).assertExists()
     compose.onNodeWithTag("onboarding.next").performClick()
-    compose.onNodeWithText(Words.Billing.soloOn, useUnmergedTree = true).assertExists()
+    // The sample's own line, never "Solo is on", which a new person reads as their own plan.
+    compose.onNodeWithText(Words.Sample.Credits.balanceWords, useUnmergedTree = true).assertExists()
+    compose.onNodeWithText(Words.Billing.soloOn, useUnmergedTree = true).assertDoesNotExist()
     compose.onNodeWithText(Words.Sample.Credits.notCountedCoach, useUnmergedTree = true).assertExists()
   }
 

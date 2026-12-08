@@ -280,9 +280,12 @@ object Chat {
   /**
    * [now] in the order the screen already shows ([shown], by id), so nothing moves while the person watches: a turn that streams,
    * a card that comes with it, and the thread read again when the turn ends all leave what's on screen where it is. Something
-   * new goes after what's shown, in its own order, as it arrived. Older than everything shown (an earlier page), it goes before
-   * it. Anything no longer in [now] goes. With nothing shown yet, it's [now] as read: the thread in order, a card after what
-   * Coach wrote with it (`CoachWords.items`). The owner saw a card jump twice while Coach answered on Android 110 (16 Nov).
+   * new to the screen goes in at its own time: after the last shown item that isn't later than it, so before everything shown
+   * when it's older than all of it (an earlier page). It never goes just above an owner's message still on its way (the phone
+   * dated it), even the first one: what comes while Coach answers goes after it. Anything no longer in [now]
+   * goes. With nothing shown yet, it's [now] as read: the thread in order, a card after what Coach wrote with it
+   * (`CoachWords.items`). The owner saw a card jump twice while Coach answered on Android 110 (16 Nov). On Android 181 (8 Dec),
+   * every line new to the screen went to its end, so lines from 10:35 and 11:42 were drawn under one from 11:46.
    */
   fun steady(shown: List<ChatItem>, now: List<ChatItem>): List<ChatItem> {
     if (shown.isEmpty()) return now
@@ -297,12 +300,23 @@ object Chat {
       }
     }
     if (kept.isEmpty()) return now
-    val first = kept.minOf { it.at }
-    val (earlier, later) = fresh.partition { it.at < first }
-    return earlier + kept + later
+    val out = kept.toMutableList()
+    // Each in the order it arrived, so two new ones at the same time keep it. Its time is set against the others' times, never
+    // against a message on its way (the phone dated it); one on its way, just where it would go, stays above it, even when it's
+    // the first thing shown. A message that wasn't sent is placed by its own time, so an earlier page still goes above it.
+    for (item in fresh) {
+      var at = out.indexOfLast { !it.onItsWay() && it.at <= item.at } + 1
+      while (at < out.size && out[at].onItsWay()) at++
+      out.add(at, item)
+    }
+    return out
   }
 
   private fun ChatItem.ownerWords(): String? = (this as? ChatItem.Message)?.message?.takeIf { it.from == ChatMessage.From.owner }?.text
+
+  /** The owner's message on its way ("pending"): the phone dated it, and what comes while Coach answers it belongs after it. */
+  private fun ChatItem.onItsWay(): Boolean =
+    (this as? ChatItem.Message)?.message?.let { it.from == ChatMessage.From.owner && it.session == "pending" } == true
 
   /** What a chat screen last showed, for [steady]: one per open chat, and forgotten when the chat closes. */
   class Shown {

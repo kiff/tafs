@@ -10134,6 +10134,8 @@ async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): P
   if (code === "switching") return { ...err.extra, words: wordsIn(langOf(event)).refusal_switching };
   if (code === "run_changed") return { ...err.extra, words: wordsIn(langOf(event)).refusal_run_changed };
   if (typeof code !== "string" || !CREDITS_CODES.includes(code)) return err.extra;
+  // A voice call's start says its own sentence for it (voice.ts, `line`): a call's no_plan is said as a call's, never as the runs'.
+  if (typeof err.extra?.line === "string") return { ...err.extra, words: err.extra.line };
   try {
     const b = await readBalance(bearer(event), deps.fetch, deps.kiffBase);
     return { ...err.extra, words: waitingWords({ ...b, why: code }, langOf(event)) };

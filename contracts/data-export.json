@@ -1,0 +1,41 @@
+{
+  "about": "Download my data, as the routes answer an app's row. `off`: 404 `data_export_off`, where tafs cloud offers none (the app keeps Export my chats). `none`: GET before any tap, or once the download's 24 hours are over. `preparing`: POST /v1/me/data-export (the tap: `{planque_signatures: {mine, account?}}`, each a `Planque-Device-Signature` by the device key over planque's own GET of `…/export/mine` and, for `account.export` only, `…/export`), and GET while the job runs. `ready`: `size` in bytes, `url` a minute's link only this session gets, read again before each Save or Share, and `expires` that link's end. `failed`: the job couldn't make the zip; a new tap starts again. Any other status reads as `none`. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "off": {
+      "status": 404,
+      "body": {
+        "error": "data_export_off"
+      }
+    },
+    "none": {
+      "status": 200,
+      "body": {
+        "status": "none"
+      }
+    },
+    "preparing": {
+      "status": 200,
+      "body": {
+        "status": "preparing",
+        "at": "2026-10-16T12:00:00.000Z"
+      }
+    },
+    "ready": {
+      "status": 200,
+      "body": {
+        "status": "ready",
+        "at": "2026-10-16T12:00:00.000Z",
+        "size": 48213504,
+        "url": "https://s3.example/t_acme/u_ana/exp_1",
+        "expires": "2026-10-16T12:01:00.000Z"
+      }
+    },
+    "failed": {
+      "status": 200,
+      "body": {
+        "status": "failed",
+        "at": "2026-10-16T12:00:00.000Z"
+      }
+    }
+  }
+}

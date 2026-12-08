@@ -149,7 +149,9 @@ never starts `release` or `wear-release`.
   - the Card: the Card tab's `TafCardFace` ("Support replies · Zendesk", 12 of 40 replies), and under it a call it holds as
     Needs you draws it: nothing is sent, and **Approve once** naming the fingerprint (`Biometry.approvingWith`, never the
     screen lock);
-  - Credits: Plan & usage's Solo line and meter, and Coach's own work counted apart.
+  - Credits: the sample's Solo line as Plan & usage draws it (`sample.credits.balance_words`, "Solo · 260 of 500 credits
+    left this period", as iPhone and iPad), its meter, and Coach's own work counted apart. Never "Solo is on", which a
+    new person reads as their own plan.
 
   Their lines: `onboarding.tafs_lead`; `onboarding.home_lead`; `onboarding.card_lead` then
   `onboarding.control_lead_android` ("You approve with your fingerprint or face"), each its own paragraph (`OnboardingPage.lines`: Japanese
