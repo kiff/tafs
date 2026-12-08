@@ -200,13 +200,23 @@ export async function runDataExport(payload: DataExportPayload, deps: DataExport
   return { done: true };
 }
 
-/** One planque answer, as JSON, at most PLANQUE_ANSWER_MAX bytes; undefined when it can't be read whole. */
-async function planqueJSON(net: typeof fetch, url: string, headers: Record<string, string>): Promise<unknown> {
-  const res = await net(url, { headers: { accept: "application/json", ...headers } });
-  if (!res.ok) return undefined;
-  const text = await res.text();
-  if (text.length > PLANQUE_ANSWER_MAX) return undefined;
-  try { return JSON.parse(text) as unknown; } catch { return undefined; }
+/** Why a planque answer wasn't read: fixed codes, for the log. */
+export type PlanqueUnread = "no_answer" | "redirect" | "status" | "too_big" | "not_json";
+
+/**
+ * One planque answer, as JSON, at most PLANQUE_ANSWER_MAX bytes. Redirects are never followed: the runtime would carry
+ * the signature or picture token to wherever the answer pointed, so a redirect is refused as one ("manual" hands back the
+ * 3xx answer without following it, which lets the log say so).
+ */
+async function planqueJSON(net: typeof fetch, url: string, headers: Record<string, string>): Promise<{ json: unknown } | { why: PlanqueUnread }> {
+  let res: Response;
+  try { res = await net(url, { headers: { accept: "application/json", ...headers }, redirect: "manual" }); } catch { return { why: "no_answer" }; }
+  if (res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) return { why: "redirect" };
+  if (!res.ok) return { why: "status" };
+  let text: string;
+  try { text = await res.text(); } catch { return { why: "no_answer" }; }
+  if (text.length > PLANQUE_ANSWER_MAX) return { why: "too_big" };
+  try { return { json: JSON.parse(text) as unknown }; } catch { return { why: "not_json" }; }
 }
 
 /**
@@ -222,10 +232,13 @@ export async function planqueParts(base: string, tenant: string, signatures: { m
   const root = `${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/export`;
   const parts: PlanqueParts = { pictures: [], leftOut: [] };
   const expired: string[] = [];
-  const read = async (url: string, signature: string, which: string) => {
+  const unread: { mine?: PlanqueUnread; account?: PlanqueUnread; pictures?: Partial<Record<PlanqueUnread | "sha256", number>> } = {};
+  const read = async (url: string, signature: string, which: "mine" | "account") => {
     const at = signedAt(signature);
     if (Number.isNaN(at) || now.getTime() - at > PLANQUE_SIGNATURE_MS) { expired.push(which); return undefined; }
-    return planqueJSON(net, url, { "Planque-Device-Signature": signature }).catch(() => undefined);
+    const got = await planqueJSON(net, url, { "Planque-Device-Signature": signature });
+    if ("why" in got) { unread[which] = got.why; return undefined; }
+    return got.json;
   };
   if (!signatures?.mine) parts.leftOut.push("mine_unsigned");
   else {
@@ -242,22 +255,25 @@ export async function planqueParts(base: string, tenant: string, signatures: { m
         !!p && typeof (p as { step?: unknown }).step === "string" && typeof (p as { sha256?: unknown }).sha256 === "string") : [];
       // Newest kept: planque lists them oldest first.
       const wanted = listed.slice(-PLANQUE_PICTURES_MAX);
-      let bytes = 0, unread = 0;
+      let bytes = 0, missed = 0;
+      const miss = (why: PlanqueUnread | "sha256") => { missed++; (unread.pictures ??= {})[why] = (unread.pictures[why] ?? 0) + 1; };
       if (wanted.length && typeof token === "string") {
         for (const p of [...wanted].reverse()) {
-          const shot = await planqueJSON(net, `${root}/pictures/${encodeURIComponent(p.step)}`, { "Planque-Export-Token": token }).catch(() => undefined) as { image?: unknown } | undefined;
+          const got = await planqueJSON(net, `${root}/pictures/${encodeURIComponent(p.step)}`, { "Planque-Export-Token": token });
+          if ("why" in got) { miss(got.why); continue; }
+          const shot = got.json as { image?: unknown } | null;
           const image = typeof shot?.image === "string" ? Buffer.from(shot.image, "base64url") : undefined;
-          if (!image || createHash("sha256").update(image).digest("hex") !== p.sha256.toLowerCase()) { unread++; continue; }
+          if (!image || createHash("sha256").update(image).digest("hex") !== p.sha256.toLowerCase()) { miss("sha256"); continue; }
           if (bytes + image.length > PLANQUE_PICTURE_BYTES_MAX) break;
           bytes += image.length;
           parts.pictures.unshift({ step: p.step, data: new Uint8Array(image) });
         }
-      } else if (wanted.length) unread = wanted.length;
-      if (unread) parts.leftOut.push("pictures_unread");
-      if (cut === true || listed.length > wanted.length || parts.pictures.length + unread < wanted.length) parts.leftOut.push("pictures_truncated");
+      } else if (wanted.length) missed = wanted.length;
+      if (missed) parts.leftOut.push("pictures_unread");
+      if (cut === true || listed.length > wanted.length || parts.pictures.length + missed < wanted.length) parts.leftOut.push("pictures_truncated");
     }
   }
   log({ event: "data_export_planque", mine: parts.mine !== undefined, account: parts.account !== undefined, pictures: parts.pictures.length, left_out: parts.leftOut,
-    ...(expired.length ? { expired } : {}) });
+    ...(expired.length ? { expired } : {}), ...(Object.keys(unread).length ? { unread } : {}) });
   return parts;
 }

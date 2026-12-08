@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { inflateRawSync } from "node:zlib";
 import { createHash } from "node:crypto";
-import { dataExportStatus, type DataExportDeps, isDataExportJob, planqueSignatures, runDataExport, startDataExport } from "../src/cloud/data-export-job.js";
+import { createServer, type IncomingHttpHeaders } from "node:http";
+import type { AddressInfo } from "node:net";
+import { dataExportStatus, type DataExportDeps, isDataExportJob, planqueParts, planqueSignatures, runDataExport, startDataExport } from "../src/cloud/data-export-job.js";
 import { jobIdKey, jobKey } from "../src/cloud/data-export.js";
 import { readableExport, type ExportData } from "../src/cloud/handler.js";
 import type { KIFFIdentity } from "../src/cloud/kiff.js";
@@ -317,5 +319,44 @@ describe("Download my data: planque's part", () => {
     expect(readme).toContain("Your approvals at planque aren't in this download: planque couldn't be read for it");
     expect(readme).toContain("The account's record at planque isn't in this download");
     expect(t.logs).toContainEqual(expect.objectContaining({ event: "data_export_planque", expired: ["mine", "account"] }));
+  });
+
+  it("never follows a planque redirect, so a signature or picture token never goes where the answer pointed", async () => {
+    // Real fetch and real servers: planque's address answers its record, but sends approvals and pictures elsewhere.
+    const elsewhere: IncomingHttpHeaders[] = [];
+    const other = createServer((req, res) => { elsewhere.push(req.headers); res.end("{}"); });
+    await new Promise<void>((done) => other.listen(0, "127.0.0.1", done));
+    const away = `http://127.0.0.1:${(other.address() as AddressInfo).port}/took`;
+    const planque = createServer((req, res) => {
+      if (req.url === "/v1/accounts/t_acme/export") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(PLANQUE.account)); return; }
+      res.writeHead(req.url?.includes("/pictures/") ? 307 : 302, { location: away }).end();
+    });
+    await new Promise<void>((done) => planque.listen(0, "127.0.0.1", done));
+    try {
+      const logs: Array<Record<string, unknown>> = [];
+      const parts = await planqueParts(`http://127.0.0.1:${(planque.address() as AddressInfo).port}`, "t_acme", { mine: SIG_MINE, account: SIG_ACCOUNT },
+        fetch, (l) => logs.push(l), new Date("2026-12-07T22:00:00.000Z"));
+      expect(elsewhere).toEqual([]);
+      expect(parts.mine).toBeUndefined();
+      expect(parts.account).toEqual(PLANQUE.account);
+      expect(parts.pictures).toEqual([]);
+      expect(parts.leftOut).toEqual(["mine_unread", "pictures_unread"]);
+      expect(logs).toEqual([{ event: "data_export_planque", mine: false, account: true, pictures: 0, left_out: ["mine_unread", "pictures_unread"],
+        unread: { mine: "redirect", pictures: { redirect: 2 } } }]);
+    } finally {
+      await Promise.all([planque, other].map((s) => new Promise((done) => s.close(done))));
+    }
+  });
+
+  it("logs why each planque part wasn't read, in fixed codes", async () => {
+    const refused = withPlanque({ mine: 401, account: 403 });
+    await startDataExport(ana, new Map(), refused.deps, "en", { mine: SIG_MINE, account: SIG_ACCOUNT });
+    await runDataExport(refused.invoked[0] as never, refused.deps);
+    expect(refused.logs).toContainEqual(expect.objectContaining({ event: "data_export_planque", unread: { mine: "status", account: "status" } }));
+    // One picture's bytes don't match its SHA-256: logged as that, never with planque's words.
+    const t = withPlanque();
+    await startDataExport(ana, new Map(), t.deps, "en", { mine: SIG_MINE, account: SIG_ACCOUNT });
+    await runDataExport(t.invoked[0] as never, t.deps);
+    expect(t.logs).toContainEqual(expect.objectContaining({ event: "data_export_planque", unread: { pictures: { sha256: 1 } } }));
   });
 });
