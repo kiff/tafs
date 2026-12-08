@@ -1,0 +1,3 @@
+- **The route a taf may take to buy is decided from facts (tafs cloud).** The shop's own MCP or API first, then this browser, then the person's Chrome, then the shop's page: each from the shop's terms verdict for that country while fresh, robots.txt, a bot check seen, the Card, the checkout's shape, delivery, the order screen's language and Chrome being online. Any fact not known counts as the weaker answer, and a purchase only steps down.
+
+The terms table loads from its private object only when its bytes hash to the sha256 pinned at deploy. A table that doesn't match, or that holds one row the loader can't read, isn't used at all, so every shop reads as unknown and the route is the link.

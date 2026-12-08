@@ -4365,6 +4365,38 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     expect(definition(RAE, jobById("refunds"))).not.toHaveProperty("skills");
   });
 
+  it("tools approved while a taf is being made join it without overwriting a grant that landed meanwhile", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
+    const own = { name: "Buyer", draft_id: "drf_s1", from_setup: true, summary: "Finds and buys what the owner asks for.",
+      kickoff: "Find what the owner asks for.", instructions: "Ask before buying.", unscheduled: true };
+    const coach = memoryCoach(() => w.now);
+    const KEY = "t_acme#approved-tools#buyer-x";
+    await coach.put(KEY, { tools: ["browse_open_4vxj"] }, new Date(w.now.getTime() + 3600_000));
+    let reads = 0;
+    const get = coach.get.bind(coach), put = coach.put.bind(coach);
+    // The first read (while making) sees one tool; by the read after the store, an approval reported meanwhile added one.
+    coach.get = async (k: string) => (k === KEY && reads++ === 1 ? { tools: ["browse_open_4vxj", "browse_read_late"] } : get(k));
+    // Once the kept list is cleared, another approval's grant lands on the stored taf just after the join reads it.
+    let cleared = false, landed = false;
+    coach.put = async (k: string, v: unknown, until: Date) => {
+      if (k === KEY && (v as { tools?: unknown[] }).tools?.length === 0) cleared = true;
+      return put(k, v as never, until);
+    };
+    const getTaf = w.tafs.get.bind(w.tafs);
+    w.tafs.get = async (t: string, id: string) => {
+      const read = await getTaf(t, id);
+      if (cleared && !landed && read) {
+        landed = true;
+        await w.tafs.put(t, { ...read, approvedTools: [...(read.approvedTools ?? []), "browse_checkout_grant"] });
+      }
+      return read;
+    };
+    const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj"] }, deps: { ...depsOf(w), coach } });
+    expect(made.status).toBe(200);
+    expect((await w.tafs.get("t_acme", made.body.taf.id as string))?.approvedTools).toEqual(["browse_open_4vxj", "browse_checkout_grant", "browse_read_late"]);
+  });
+
   it("names the purchase companion when a taf is made with an approved checkout tool, and in each new version of it, the skill stored first", async () => {
     const w = world();
     w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });

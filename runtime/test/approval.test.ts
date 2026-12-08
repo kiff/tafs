@@ -1517,6 +1517,30 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect((await w.coach.get("t_acme#approved-tools#refunds-x")) as { tools: string[] } | undefined).toMatchObject({ tools: [] });
   });
 
+  it("approved: tools kept for the agent survive a first write that loses, and are kept again when both writes lose", async () => {
+    const RAE = "t_acme#taf-rrrr0000000000000000";
+    const tools = { tools: [{ tool: "browse_open", name: "browse_open_g1" }, { tool: "browse_checkout", name: "browse_checkout_g1" }] };
+    // The first write loses to another (an upgrade landed): the second attempt still carries the kept tools.
+    const s = services();
+    const w = await asked(s);
+    await w.coach.put("t_acme#approved-tools#refunds-x", { tools: ["browse_read_g0"] }, new Date("2026-10-20T00:00:00Z"));
+    const putIf = w.tafs.putIf.bind(w.tafs);
+    let lost = 0;
+    w.tafs.putIf = async (t, next, cur) => (lost++ === 0 ? false : putIf(t, next, cur));
+    s.grants = [grant({ status: "connected" }, tools)];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(lost).toBe(2);
+    expect(w.tafs.held.get(RAE)!.approvedTools).toEqual(["browse_read_g0", "browse_open_g1", "browse_checkout_g1"]);
+    // Both writes lose: the taken tools go back to the kept list, for the taf's next approval, never dropped.
+    const s2 = services();
+    const w2 = await asked(s2);
+    await w2.coach.put("t_acme#approved-tools#refunds-x", { tools: ["browse_read_g0"] }, new Date("2026-10-20T00:00:00Z"));
+    w2.tafs.putIf = async () => false;
+    s2.grants = [grant({ status: "connected" }, tools)];
+    expect((await w2.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(await w2.coach.get("t_acme#approved-tools#refunds-x")).toEqual({ tools: ["browse_read_g0"] });
+  });
+
   it("KIFF is asked about the public path exactly as the phone signed it: no prefix, the query kept, the device grant dropped", async () => {
     // tafs cloud is a function URL: `rawPath` is the public URL's path, with no stage or base
     // prefix, so the phone signs what tafs cloud sees. A query goes into the signed uri too.
