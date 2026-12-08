@@ -6,6 +6,8 @@
  * the taf says.
  */
 
+import { createHash } from "node:crypto";
+
 export type Route = "R1" | "R2" | "R3" | "R4";
 const ORDER: readonly Route[] = ["R1", "R2", "R3", "R4"];
 
@@ -107,4 +109,37 @@ export function buyRoute(f: RouteFacts): RouteAnswer {
   const refused: RouteAnswer["refused"] = {};
   for (const r of ORDER.slice(0, ORDER.indexOf(route)) as Array<Exclude<Route, "R4">>) refused[r] = why[r] ?? "stepped_down";
   return { route, verdict, refused };
+}
+
+const VERDICTS: ReadonlySet<string> = new Set(Object.keys(STRENGTH));
+const HOST_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+const COUNTRY_RE = /^[A-Z]{2}$/;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Why a loaded terms table was not used. Then no rows apply, so every shop reads as unknown. */
+export type TermsProblem = "sha_unpinned" | "sha_mismatch" | "not_json" | "not_rows" | "bad_row";
+
+/**
+ * Reads the terms table from the bytes of its private object, only when they hash to the sha256 the runtime was
+ * deployed with. A table that doesn't match, or holds one row it can't read, is not used at all (no row picked from a
+ * changed table): every shop then reads as unknown, which leaves the link (R4).
+ */
+export function loadTerms(bytes: Uint8Array, pinnedSha256: string | undefined): { rows: TermsRow[]; problem?: TermsProblem } {
+  const pin = (pinnedSha256 ?? "").trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(pin)) return { rows: [], problem: "sha_unpinned" };
+  if (createHash("sha256").update(bytes).digest("hex") !== pin) return { rows: [], problem: "sha_mismatch" };
+  let data: unknown;
+  try { data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); } catch { return { rows: [], problem: "not_json" }; }
+  const list = Array.isArray(data) ? data : (data as { rows?: unknown } | null)?.rows;
+  if (!Array.isArray(list)) return { rows: [], problem: "not_rows" };
+  const rows: TermsRow[] = [];
+  for (const r of list) {
+    const x = r as Partial<Record<keyof TermsRow, unknown>> | null;
+    if (!x || typeof x.host !== "string" || !HOST_RE.test(x.host) || typeof x.country !== "string" || !COUNTRY_RE.test(x.country)
+      || typeof x.verdict !== "string" || !VERDICTS.has(x.verdict) || typeof x.read_on !== "string" || !DAY_RE.test(x.read_on)) {
+      return { rows: [], problem: "bad_row" };
+    }
+    rows.push({ host: x.host, country: x.country, verdict: x.verdict as Verdict, read_on: x.read_on });
+  }
+  return { rows };
 }

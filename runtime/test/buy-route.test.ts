@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buyRoute, type RouteFacts, type TermsRow, verdictFor } from "../src/cloud/buy-route.js";
+import { createHash } from "node:crypto";
+import { buyRoute, loadTerms, type RouteFacts, type TermsRow, verdictFor } from "../src/cloud/buy-route.js";
 
 // Example hosts only: public text never names a shop. The table's real rows stay in a private store.
 const NOW = new Date("2026-12-08T15:00:00Z");
@@ -89,5 +90,40 @@ describe("buy_route: the route to buy, from facts", () => {
     expect(buyRoute({ ...ALL_IN, chromeOnline: false, botCheckSeen: true, floor: "R2" }).route).toBe("R4");
     // A floor that isn't a route counts as the link, never a step back up.
     expect(buyRoute({ ...ALL_IN, shopApi: true, floor: "R9" as never }).route).toBe("R4");
+  });
+});
+
+describe("buy_route: the terms table loads only at its pinned sha256", () => {
+  const enc = (v: unknown) => new TextEncoder().encode(JSON.stringify(v));
+  const sha = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
+  const good = enc({ rows: TERMS });
+
+  it("loads every row when the bytes match the pin, in either case", () => {
+    expect(loadTerms(good, sha(good))).toEqual({ rows: TERMS });
+    expect(loadTerms(good, sha(good).toUpperCase()).rows).toHaveLength(TERMS.length);
+    expect(loadTerms(enc(TERMS), sha(enc(TERMS))).rows).toEqual(TERMS);
+  });
+  it("uses no row when the pin is missing, malformed or another table's", () => {
+    expect(loadTerms(good, undefined)).toEqual({ rows: [], problem: "sha_unpinned" });
+    expect(loadTerms(good, "abc")).toEqual({ rows: [], problem: "sha_unpinned" });
+    const changed = enc({ rows: [...TERMS, { host: "shop-x.example", country: "DE", verdict: "allows", read_on: "2026-12-01" }] });
+    expect(loadTerms(changed, sha(good))).toEqual({ rows: [], problem: "sha_mismatch" });
+  });
+  it("uses no row when the table holds one it can't read", () => {
+    const bad = (row: unknown) => { const b = enc({ rows: [TERMS[0], row] }); return loadTerms(b, sha(b)); };
+    expect(bad({ ...TERMS[0], verdict: "maybe" })).toEqual({ rows: [], problem: "bad_row" });
+    expect(bad({ ...TERMS[0], host: "Shop.EXAMPLE" }).problem).toBe("bad_row");
+    expect(bad({ ...TERMS[0], country: "de" }).problem).toBe("bad_row");
+    expect(bad({ ...TERMS[0], read_on: "29/11/2026" }).problem).toBe("bad_row");
+    expect(bad(null).problem).toBe("bad_row");
+    const notJson = new TextEncoder().encode("{rows:");
+    expect(loadTerms(notJson, sha(notJson)).problem).toBe("not_json");
+    const noRows = enc({ table: [] });
+    expect(loadTerms(noRows, sha(noRows)).problem).toBe("not_rows");
+  });
+  it("a table not used leaves every shop unknown, so the route is the link", () => {
+    const { rows } = loadTerms(good, sha(enc([])));
+    expect(verdictFor({ ...ALL_IN, terms: rows })).toBe("unknown");
+    expect(buyRoute({ ...ALL_IN, terms: rows }).route).toBe("R4");
   });
 });
