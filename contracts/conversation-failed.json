@@ -93,6 +93,10 @@
       "words": "tafs can't answer right now. It's on our side, and none of your credits were used. Try again a little later.",
       "retry": true,
       "retry_label": "Try again"
+    },
+    "voice": {
+      "available": false,
+      "why": "off"
     }
   }
 }
