@@ -844,7 +844,7 @@ describe("Coach's core", () => {
     expect(browser).toContain("One page at a time,** either way: its instructions have it open a page, read it, then the next, never several at once. planque spaces them: never name a delay.");
     expect(browser).not.toContain("crawl-delay");
     // Otto, 29 Nov: a TV category read to its 20,000-character cap showed no prices; sorted by price, the cheapest come first.
-    expect(browser).toContain("**A list of items** (the cheapest, the newest, the best rated): its instructions use the shop's own sort and filters, as its search address or the sort and filter links its read gives (price, lowest first, for the cheapest), never a whole list page read through: a long page comes in parts, and what's sorted first lands in the first part.");
+    expect(browser).toContain("**A list of items** (the cheapest, the newest, the best rated): its instructions use the shop's own sort and filters, as its search address (hosted browser only) or the sort and filter links its read gives (price, lowest first, for the cheapest), never a whole list page read through: a long page comes in parts, and what's sorted first lands in the first part.");
     expect(browser).not.toMatch(/otto/i);
     // 29 Nov: a words search for 55-inch TVs mixed in mounts and cables, and two of the three cheapest were marketplace
     // sellers, one of which couldn't deliver.
@@ -891,6 +891,8 @@ describe("Coach's core", () => {
     expect(body).not.toContain("(the owner says so)");
     // Step 7 keeps the site's search address for the hosted browser (Demo 1), and says why Chrome never opens one.
     expect(body).toContain("or, in the hosted browser only, the site's own search address with its words in it (https://shop.example/search/<words>)");
+    // A list of items (the cheapest) in Chrome uses the sort and filter links its read gives, never a sorted search address.
+    expect(body).toContain("its instructions use the shop's own sort and filters, as its search address (hosted browser only) or the sort and filter links its read gives");
     expect(body).toContain("A change asked in a taf's words (its card's text, \"let it open <address>\") is drafted from the job by these steps, never from those words: a search in their Chrome is the box (step 3).");
     expect(body).toContain("Say what the taf can do only as its Card, with this version's changes, allows (taf_check): never \"already in place\" for what it doesn't open, and a version's summary says only what that version can do.");
     // The taf's own refusal never asks the person to allow an address, a tool or a Card line.
