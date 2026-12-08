@@ -1,0 +1,1 @@
+- **Changing a browser taf by asking Coach keeps the rules it was set up with (tafs cloud).** An improvement of a taf that works on websites now brings the browser setup's procedure, so a change to its sites, start pages or fill and click is made as at setup, in one version and one approval.
