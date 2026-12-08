@@ -174,12 +174,10 @@ class PlayBillingStore(context: Context) : PlayStore {
   }
 
   private fun Purchase.asStorePurchase(subscription: Boolean = details[products.first()]?.productType == BillingClient.ProductType.SUBS): StorePurchase {
-    val product = products.first()
     val acknowledged = isAcknowledged
-    return StorePurchase(
-      product,
-      purchaseToken,
-      subscription = subscription,
+    return purchaseOf(
+      this,
+      subscription,
       finish = {
         if (!subscription) {
           connected()
@@ -231,6 +229,13 @@ class PlayBillingStore(context: Context) : PlayStore {
   }
 
   companion object {
+    /**
+     * A Play purchase as the app keeps it: its product, its token and its kind, a plan ([subscription]) or credits, which the
+     * line for a refused test purchase names; with what finishing and keeping it do.
+     */
+    fun purchaseOf(p: Purchase, subscription: Boolean, finish: suspend () -> Unit, keep: suspend () -> Unit): StorePurchase =
+      StorePurchase(p.products.first(), p.purchaseToken, finish = finish, keep = keep, subscription = subscription)
+
     /**
      * What Play's OK to a purchase of [id] says. A purchase of it, purchased: bought. Pending: it arrives later. None, on a
      * deferred change of plan: scheduled for the renewal. None otherwise, or one in a state Play doesn't name: unconfirmed, never

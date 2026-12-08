@@ -46,6 +46,15 @@ class PlayAnswerTest {
     assertEquals(PlayStore.Bought(null, unconfirmed = true), answered("solo_month", emptyList()))
   }
 
+  /** The kind found with a purchase is the kind it keeps: a plan stays a plan, so a refused test purchase names the plan. */
+  @Test fun aPurchaseKeepsItsKind() {
+    val plan = PlayBillingStore.purchaseOf(play("solo_month", 0), subscription = true, finish = {}, keep = {})
+    assertEquals(true, plan.subscription)
+    assertEquals("solo_month", plan.productId)
+    assertEquals("tok_solo_month", plan.token)
+    assertEquals(false, PlayBillingStore.purchaseOf(play("pack_rayo", 0), subscription = false, finish = {}, keep = {}).subscription)
+  }
+
   @Test fun aDeferredChangeWithNoPurchaseIsScheduled() {
     assertEquals(PlayStore.Bought(null, scheduled = true), answered("solo_plus", emptyList(), deferred = true))
   }
