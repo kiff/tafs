@@ -545,9 +545,11 @@ was done.
   the same lists (`fenceOf`) in `refuseURL`'s order and gives its very code (`address_private` for an address or a local name,
   `bad_url` for user info), which a page test checks address by address. The agreement test runs over full addresses too: user
   info, ports, a trailing dot, a sensitive word only in the path, query or fragment (never blocked for that). **The fence covers navigations only** (`main_frame` and
-  `sub_frame`): what a page of the run's sites sends by a request of its own (a `fetch`, an XHR, a beacon, an image, a WebSocket),
-  or a frame the person's page already had open before a run joined it, is that site's own, as when the person types there
-  themselves; the extension itself never sends a request elsewhere (`requests.e2e.test.js` pins each case). A tab the run's page opens gets the same rules. The
+  `sub_frame`): what a page of the run's sites asks for by a GET of its own (a `fetch`, an XHR, an image), or a frame the person's
+  page already had open before a run joined it, is that site's own, as when the person types there themselves; the extension
+  itself never sends a request elsewhere. While an act that doesn't submit runs, the send fence ([The send fence](#the-send-fence))
+  also stops the tab's every request but GET and HEAD (a beacon is a POST) and any new WebSocket, which fails the act with
+  `sent_data` (`requests.e2e.test.js` pins each case). A tab the run's page opens gets the same rules. The
   rules go when the run ends, when the person closes the tab (`tabs.onRemoved`, whether or not the run still holds it), and all
   of them at unpairing (`unfenceAll`: the rules the runner knows and any session rule left in Chrome, as only the runner adds
   them), so no rule naming a closed tab piles up towards Chrome's cap on session rules (0.2.15). **A fence Chrome won't install
