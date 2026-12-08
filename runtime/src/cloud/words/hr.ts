@@ -258,7 +258,7 @@ export const hr: Words = {
   approval_sign_clock: "Ovo odobrenje trajalo je dulje od 5 minuta ili sat ovog uređaja odstupa, pa ništa nije učinjeno. Odobrite ponovno. Ako se ponovi, postavite datum i vrijeme ovog uređaja na automatsko ažuriranje.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `Mora ispunjavati i klikati na ${site}`,
-  refusal_closed_body: "Njegov Card to još ne dopušta. Coach ima pripremljenu promjenu.",
+  refusal_closed_body: "Njegov Card to još ne dopušta. Coach sastavlja promjenu, a vi je potpisujete.",
   refusal_closed_add: "Dodaj u njegov Card",
   approval_sign_taken: "Ovo je već jednom potpisano i preuzeto, pa ništa više nije učinjeno.",
   approval_sign_unchecked: "KIFF trenutno nije mogao provjeriti potpis ovog uređaja, pa ništa nije učinjeno. Pokušajte ponovno za trenutak.",

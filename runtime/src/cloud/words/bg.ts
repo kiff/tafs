@@ -258,7 +258,7 @@ export const bg: Words = {
   approval_sign_clock: "Това одобрение отне повече от 5 минути или часовникът на това устройство се разминава, затова нищо не беше направено. Одобрете отново. Ако се случи пак, настройте датата и часа на устройството да се обновяват автоматично.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `Трябва да попълва и кликва в ${site}`,
-  refusal_closed_body: "Неговата Card още не позволява това. Coach има готова промяна.",
+  refusal_closed_body: "Неговата Card още не позволява това. Coach подготвя промяната, а вие я подписвате.",
   refusal_closed_add: "Добавяне към неговата Card",
   approval_sign_taken: "Това вече беше подписано и прието веднъж, затова нищо повече не беше направено.",
   approval_sign_unchecked: "KIFF не успя да провери подписа на това устройство в момента, затова нищо не беше направено. Опитайте отново след малко.",

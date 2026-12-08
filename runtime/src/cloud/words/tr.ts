@@ -258,7 +258,7 @@ export const tr: Words = {
   approval_sign_clock: "Bu onay 5 dakikadan uzun sürdü ya da bu cihazın saati yanlış, bu yüzden hiçbir şey yapılmadı. Yeniden onaylayın. Tekrar olursa bu cihazın tarih ve saatini otomatik güncellenecek şekilde ayarlayın.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `${site} üzerinde doldurması ve tıklaması gerekiyor`,
-  refusal_closed_body: "Card'ı buna henüz izin vermiyor. Coach değişikliği hazırladı.",
+  refusal_closed_body: "Card'ı buna henüz izin vermiyor. Coach değişikliğin taslağını hazırlar, siz imzalarsınız.",
   refusal_closed_add: "Card'ına ekle",
   approval_sign_taken: "Bu zaten bir kez imzalanıp alındı, bu yüzden başka hiçbir şey yapılmadı.",
   approval_sign_unchecked: "KIFF bu cihazın imzasını şu anda kontrol edemedi, bu yüzden hiçbir şey yapılmadı. Birazdan tekrar deneyin.",

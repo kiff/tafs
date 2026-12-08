@@ -258,7 +258,7 @@ export const cs: Words = {
   approval_sign_clock: "Toto schválení trvalo déle než 5 minut, nebo se hodiny tohoto zařízení liší, takže nic nebylo provedeno. Schvalte znovu. Pokud se to stane znovu, nastavte datum a čas tohoto zařízení na automatickou aktualizaci.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `Potřebuje vyplnit a kliknout na ${site}`,
-  refusal_closed_body: "Jeho Card to zatím nepovoluje. Coach má změnu připravenou.",
+  refusal_closed_body: "Jeho Card to zatím nepovoluje. Coach změnu navrhne a vy ji podepíšete.",
   refusal_closed_add: "Přidat do jeho Card",
   approval_sign_taken: "Toto už bylo jednou podepsáno a převzato, takže nic dalšího nebylo provedeno.",
   approval_sign_unchecked: "KIFF právě nemohl zkontrolovat podpis tohoto zařízení, takže nic nebylo provedeno. Zkuste to za chvíli znovu.",

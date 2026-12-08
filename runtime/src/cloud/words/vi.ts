@@ -258,7 +258,7 @@ export const vi: Words = {
   approval_sign_clock: "Lần phê duyệt này mất hơn 5 phút, hoặc đồng hồ của thiết bị này bị lệch, nên chưa có gì được thực hiện. Hãy phê duyệt lại. Nếu lại xảy ra, hãy đặt ngày giờ của thiết bị này tự động cập nhật.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `Nó cần điền và nhấp trên ${site}`,
-  refusal_closed_body: "Card của nó chưa cho phép việc này. Coach đã chuẩn bị sẵn thay đổi.",
+  refusal_closed_body: "Card của nó chưa cho phép việc này. Coach soạn thay đổi để bạn ký.",
   refusal_closed_add: "Thêm vào Card của nó",
   approval_sign_taken: "Mục này đã được ký và tiếp nhận một lần, nên không có gì khác được thực hiện.",
   approval_sign_unchecked: "KIFF vừa không kiểm tra được chữ ký của thiết bị này, nên chưa có gì được thực hiện. Hãy thử lại sau giây lát.",

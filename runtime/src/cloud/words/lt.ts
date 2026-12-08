@@ -258,7 +258,7 @@ export const lt: Words = {
   approval_sign_clock: "Šis patvirtinimas užtruko ilgiau nei 5 minutes arba šio įrenginio laikrodis rodo netiksliai, todėl niekas nebuvo padaryta. Patvirtinkite dar kartą. Jei tai pasikartos, nustatykite, kad šio įrenginio data ir laikas atsinaujintų automatiškai.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `Jam reikia pildyti ir spausti svetainėje ${site}`,
-  refusal_closed_body: "Jo Card dar to neleidžia. Coach turi paruoštą pakeitimą.",
+  refusal_closed_body: "Jo Card dar to neleidžia. Coach parengia pakeitimo projektą, o jūs jį pasirašote.",
   refusal_closed_add: "Pridėti prie jo Card",
   approval_sign_taken: "Tai jau buvo pasirašyta ir priimta vieną kartą, todėl daugiau niekas nebuvo padaryta.",
   approval_sign_unchecked: "KIFF dabar nepavyko patikrinti šio įrenginio parašo, todėl niekas nebuvo padaryta. Bandykite dar kartą po akimirkos.",

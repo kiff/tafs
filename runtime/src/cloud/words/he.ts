@@ -84,7 +84,7 @@ export const he: Partial<Words> = {
   approval_sign_clock: "האישור הזה נמשך יותר מ-5 דקות, או שהשעון של המכשיר הזה לא מכוון, ולכן שום דבר לא נעשה. יש לאשר שוב. אם זה קורה שוב, יש להגדיר עדכון אוטומטי של התאריך והשעה במכשיר הזה.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `הוא צריך למלא וללחוץ ב-${site}`,
-  refusal_closed_body: "ה-Card שלו עדיין לא מאפשר את זה. ל-Coach השינוי מוכן.",
+  refusal_closed_body: "ה-Card שלו עדיין לא מאפשר את זה. Coach מנסח את השינוי לחתימתך.",
   refusal_closed_add: "להוסיף ל-Card שלו",
   approval_sign_taken: "זה כבר נחתם ונלקח פעם אחת, ולכן לא נעשה דבר נוסף.",
   approval_sign_unchecked: "KIFF לא הצליח לבדוק עכשיו את החתימה של המכשיר הזה, ולכן שום דבר לא נעשה. יש לנסות שוב בעוד רגע.",

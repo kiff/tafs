@@ -264,7 +264,7 @@ export const nl: Words = {
   approval_sign_clock: "Deze goedkeuring duurde langer dan 5 minuten, of de klok van dit apparaat loopt verkeerd, dus er is niets gedaan. Tik opnieuw op Goedkeuren. Gebeurt het weer, zet dan datum en tijd van dit apparaat op automatisch.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `Hij moet invullen en klikken op ${site}`,
-  refusal_closed_body: "Zijn Card staat dat nog niet toe. Coach heeft de wijziging klaarstaan.",
+  refusal_closed_body: "Zijn Card staat dat nog niet toe. Coach stelt de wijziging op, jij ondertekent die.",
   refusal_closed_add: "Aan zijn Card toevoegen",
   approval_sign_taken: "Dit is al ondertekend en één keer aangenomen, dus er is verder niets gedaan.",
   approval_sign_unchecked: "KIFF kon de handtekening van dit apparaat nu niet controleren, dus er is niets gedaan. Probeer het zo opnieuw.",

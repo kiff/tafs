@@ -262,7 +262,7 @@ export const ko: Words = {
   approval_sign_clock: "이 승인에 5분 넘게 걸렸거나 이 기기의 시계가 어긋나 아무것도 하지 않았습니다. 다시 승인하세요. 다시 발생하면 이 기기의 날짜와 시간이 자동으로 업데이트되도록 설정하세요.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `${site}에서 입력하고 클릭해야 합니다`,
-  refusal_closed_body: "이 taf의 Card에서 아직 허용되지 않았습니다. Coach가 변경 사항을 준비해 두었습니다.",
+  refusal_closed_body: "이 taf의 Card에서 아직 허용되지 않았습니다. Coach가 변경 사항 초안을 작성하면 내가 서명합니다.",
   refusal_closed_add: "Card에 추가",
   approval_sign_taken: "이미 한 번 서명되어 처리되었으므로 더 이상 아무것도 하지 않았습니다.",
   approval_sign_unchecked: "KIFF가 지금 이 기기의 서명을 확인하지 못해 아무것도 하지 않았습니다. 잠시 후 다시 시도하세요.",

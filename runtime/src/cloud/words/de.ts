@@ -264,7 +264,7 @@ export const de: Words = {
   approval_sign_clock: "Diese Genehmigung hat länger als 5 Minuten gedauert, oder die Uhr dieses Geräts geht falsch, daher ist nichts passiert. Tippe erneut auf Genehmigen. Wenn es wieder passiert, stelle Datum und Uhrzeit dieses Geräts auf automatisch.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `Es muss auf ${site} ausfüllen und klicken`,
-  refusal_closed_body: "Seine Card erlaubt das noch nicht. Coach hat die Änderung vorbereitet.",
+  refusal_closed_body: "Seine Card erlaubt das noch nicht. Coach entwirft die Änderung, du unterschreibst sie.",
   refusal_closed_add: "Zu seiner Card hinzufügen",
   approval_sign_taken: "Das wurde bereits signiert und einmal angenommen, daher ist nichts weiter passiert.",
   approval_sign_unchecked: "KIFF konnte die Signatur dieses Geräts gerade nicht prüfen, daher ist nichts passiert. Versuche es gleich noch einmal.",

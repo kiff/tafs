@@ -258,7 +258,7 @@ export const et: Words = {
   approval_sign_clock: "See kinnitus võttis üle 5 minuti või on selle seadme kell vales, seega midagi ei tehtud. Kinnita uuesti. Kui see juhtub jälle, sea selle seadme kuupäev ja kellaaeg automaatselt uuenema.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `See peab saidil ${site} täitma ja klõpsama`,
-  refusal_closed_body: "Selle Card ei luba seda veel. Coachil on muudatus valmis.",
+  refusal_closed_body: "Selle Card ei luba seda veel. Coach koostab muudatuse, sina allkirjastad selle.",
   refusal_closed_add: "Lisa selle Cardile",
   approval_sign_taken: "See allkirjastati ja võeti juba üks kord vastu, seega rohkem midagi ei tehtud.",
   approval_sign_unchecked: "KIFF ei saanud selle seadme allkirja praegu kontrollida, seega midagi ei tehtud. Proovi hetke pärast uuesti.",

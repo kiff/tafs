@@ -86,7 +86,7 @@ export const ar: Partial<Words> = {
   approval_sign_clock: "استغرقت هذه الموافقة أكثر من 5 دقائق، أو أن ساعة هذا الجهاز غير مضبوطة، لذا لم يتم أي شيء. وافق مرة أخرى. إذا تكرر ذلك، فاضبط التاريخ والوقت على هذا الجهاز ليتحدّثا تلقائيًا.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `يحتاج إلى التعبئة والنقر على ${site}`,
-  refusal_closed_body: "لا تسمح الـ Card الخاصة به بذلك بعد. التغيير جاهز لدى Coach.",
+  refusal_closed_body: "لا تسمح الـ Card الخاصة به بذلك بعد. يكتب Coach مسودة التغيير لتوقّع عليها.",
   refusal_closed_add: "إضافته إلى الـ Card الخاصة به",
   approval_sign_taken: "وُقّع هذا وأُخذ مرة من قبل، لذا لم يتم شيء آخر.",
   approval_sign_unchecked: "تعذّر على KIFF التحقق من توقيع هذا الجهاز الآن، لذا لم يتم أي شيء. حاول مرة أخرى بعد قليل.",

@@ -59,7 +59,7 @@ describe("a refusal card: what it says", () => {
       id: "refusal:r3:browse_act", kind: "refusal", code: "mandate_category_closed", action: "open_card", taf: { id: TAF.id, name: "Rae" }, run: "r3", tool: "browse_act",
       site: "decathlon.fr", since: "2026-12-08T16:21:00.000Z",
       ask: { taf: TAF.id, message: "Rae: It needs to fill in and click on decathlon.fr. Add it to its Card." },
-      words: { title: "It needs to fill in and click on decathlon.fr", body: "Its Card doesn't allow it yet. Coach has the change ready.", add: "Add it to its Card" },
+      words: { title: "It needs to fill in and click on decathlon.fr", body: "Its Card doesn't allow it yet. Coach drafts the change for you to sign.", add: "Add it to its Card" },
     });
     // KIFF's own words never reach the card.
     expect(JSON.stringify(card)).not.toContain("Refused by KIFF");

@@ -11872,7 +11872,7 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     const item = {
       id: `refusal:${r.id}:browse_act`, kind: "refusal", code: "mandate_category_closed", action: "open_card", taf: { id: RAE, name: "Rae" }, run: r.id, tool: "browse_act", site: "decathlon.fr",
       since: "2026-10-29T09:40:00.000Z", ask: { taf: RAE, message: "Rae: It needs to fill in and click on decathlon.fr. Add it to its Card." },
-      words: { title: "It needs to fill in and click on decathlon.fr", body: "Its Card doesn't allow it yet. Coach has the change ready.", add: "Add it to its Card" },
+      words: { title: "It needs to fill in and click on decathlon.fr", body: "Its Card doesn't allow it yet. Coach drafts the change for you to sign.", add: "Add it to its Card" },
     };
     expect(home.body.refusals).toEqual([item]);
     const without = await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(world(), ["decathlon.fr"]) });

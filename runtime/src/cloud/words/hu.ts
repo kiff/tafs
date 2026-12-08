@@ -258,7 +258,7 @@ export const hu: Words = {
   approval_sign_clock: "Ez a jóváhagyás több mint 5 percig tartott, vagy ennek az eszköznek az órája téved, így semmi sem történt. Hagyd jóvá újra. Ha újra előfordul, állítsd be az eszköz dátumát és idejét automatikus frissítésre.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `Ki kell töltenie és kattintania kell itt: ${site}`,
-  refusal_closed_body: "A Cardja ezt még nem engedi. A Coach előkészítette a módosítást.",
+  refusal_closed_body: "A Cardja ezt még nem engedi. A Coach megfogalmazza a módosítást, te pedig aláírod.",
   refusal_closed_add: "Hozzáadás a Cardjához",
   approval_sign_taken: "Ezt már egyszer aláírták és átvették, így több semmi sem történt.",
   approval_sign_unchecked: "A KIFF most nem tudta ellenőrizni ennek az eszköznek az aláírását, így semmi sem történt. Próbáld újra egy pillanat múlva.",

@@ -264,7 +264,7 @@ export const fr: Words = {
   approval_sign_clock: "Cette approbation a pris plus de 5 minutes, ou l'horloge de cet appareil n'est pas à l'heure, donc rien n'a été fait. Approuvez à nouveau. Si cela se reproduit, réglez la date et l'heure de cet appareil sur automatique.",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site) => `Il doit remplir et cliquer sur ${site}`,
-  refusal_closed_body: "Sa Card ne l'autorise pas encore. Coach a préparé la modification.",
+  refusal_closed_body: "Sa Card ne l'autorise pas encore. Coach rédige la modification, vous la signez.",
   refusal_closed_add: "L'ajouter à sa Card",
   approval_sign_taken: "Ceci a déjà été signé et pris en compte une fois, donc rien de plus n'a été fait.",
   approval_sign_unchecked: "KIFF n'a pas pu vérifier la signature de cet appareil pour le moment, donc rien n'a été fait. Réessayez dans un instant.",
