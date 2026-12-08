@@ -35,6 +35,12 @@ export const ja: Words = {
   your_turn_until: (hm: string) => `${hm}まで開いています`,
   your_turn_open: "開く",
   your_turn_not_now: "今はしない",
+  held_send_title: (site: string) => `これを${site}に送信しますか？`,
+  held_send_line: "ページがそこに何かを送信しようとしました。KIFFが保留しています。まだ何も送信されていません。",
+  held_send_until: (hm: string) => `${hm}まで待機中`,
+  held_send_not_shown_title: (site: string) => `${site}に送信されませんでした`,
+  held_send_not_shown_line: "ページは、KIFFがお見せできないものを送信しようとしたため、送信されませんでした。tafには通知されます。",
+  held_send_ok: "OK",
   // KIFF's spending windows: `each` ends a limit ("€300 a day"), `now` names its use so far ("€40 used today").
   window_words: {
     calendar_day: { each: "1日", now: "今日" },
