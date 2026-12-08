@@ -198,6 +198,29 @@ class CoachStartTest {
     assertEquals("Nothing new was connected.", m.state.value.coachToolsError)
   }
 
+  /**
+   * The gateway refuses the batch: it was signed by the device key with no prompt, so the person saw no fingerprint, and Coach's
+   * Card is never reached. The app's words say it wasn't given; the log line names the batch and KIFF's codes, never its detail.
+   */
+  @Test fun aRefusedBatchAsksNoFingerprintAndSendsNoCard() = runTest {
+    reads()
+    val both = """{"state":"to_give","connect":{"body":$connectBody,"lines":["Read your tafs"]},"card":{"body":$cardBody,"card_title":"Coach","cards":[{"title":"Install a version","lines":["Always asks you"]}]}}"""
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$both}""")
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$both}""")
+    transport.answer("POST /v1/connections/batch", 422, """{"error":"invalid_batch","detail":"connection 3 is not allowed"}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[]}""")
+    val m = model()
+    m.loadCoach()
+    assertFalse(m.giveCoachTools())
+    assertNotNull("signed", transport.requestsTo("POST /v1/connections/batch").single().headers["KIFF-Device-Signature"])
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertFalse(auth.asked.contains("Give Coach its Card"))
+    assertEquals(
+      bot.tafs.app.model.Words.Coach.toolsNotGiven(why = bot.tafs.app.model.ErrorWords.OURS),
+      m.state.value.coachToolsError,
+    )
+  }
+
   @Test fun aCardDraftedOnlyAfterTheBatchIsShownFirstThenGivenOnTheNextGive() = runTest {
     reads()
     val connectOnly = """{"state":"to_give","connect":{"body":$connectBody,"lines":["Read your tafs"]}}"""

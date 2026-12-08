@@ -4535,6 +4535,8 @@ class AppModel(
     val signer = signer
     kiff.tenant = tenant
     kiff.setupSigner = { signer.signConfirmed(it) }
+    // Which request was going, for the log line of a give that failed.
+    var request = CoachGiveLog.BATCH
     try {
       tools.connect?.let { kiff.connectBatch(it.body) }
       if (generation != accountGeneration) return false
@@ -4543,6 +4545,7 @@ class AppModel(
       tools.card?.let {
         // Its own fingerprint, in its own words: it gives Coach its Cards.
         approvalReason = Words.Coach.Prompt.giveCard
+        request = CoachGiveLog.DRAFT
         kiff.submitDraft(it.body)
       }
     } catch (e: CancellationException) {
@@ -4551,6 +4554,8 @@ class AppModel(
       if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let { words -> _state.update { it.copy(coachToolsError = words) } }
       return false
     } catch (e: Exception) {
+      // The person reads the app's words; the log keeps which request failed and KIFF's status and codes (CoachGiveLog).
+      runCatching { android.util.Log.w(CoachGiveLog.TAG, CoachGiveLog.line(request, e)) }
       if (generation == accountGeneration) _state.update { it.copy(coachToolsError = Words.Coach.toolsNotGiven(why = ErrorWords.of(e))) }
       return false
     } finally {

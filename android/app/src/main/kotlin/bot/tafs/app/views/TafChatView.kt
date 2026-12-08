@@ -591,6 +591,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     }
     Composer(
       name = taf?.name,
+      coach = tafId == COACH_CHAT,
       draft = draft,
       onDraft = { setDraft(it) },
       // A message is on its way: one at a time. While the taf works, what's written goes to its run.
@@ -626,6 +627,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
 @Composable
 private fun Composer(
   name: String?,
+  /** Coach's own chat: its box asks for anything about the tafs, as on iPhone and iPad. */
+  coach: Boolean = false,
   draft: String,
   onDraft: (String) -> Unit,
   sending: Boolean,
@@ -664,7 +667,7 @@ private fun Composer(
         modifier = Modifier.fillMaxWidth(),
         decorationBox = { field ->
           Box(Modifier.padding(horizontal = 10.dp, vertical = 8.dp).heightIn(min = 20.dp)) {
-            if (draft.isEmpty()) Text(if (thinking) Words.Chat.writeNext else name?.let { Words.Chat.messageTaf(it) } ?: Words.Chat.messageYourTaf, style = scaled(16, color = Theme.dim))
+            if (draft.isEmpty()) Text(boxHint(thinking, coach, name), style = scaled(16, color = Theme.dim))
             field()
           }
         },
@@ -1257,3 +1260,13 @@ private fun PlanPrompt(words: String, onPlan: () -> Unit, onDismiss: () -> Unit)
 
 /** The prompt a chat refused for no plan shows, for tests. */
 internal const val PLAN_PROMPT = "plan-prompt"
+
+/**
+ * The empty box's line: "Write the next message" while the taf works; in Coach's own chat, what Coach is for ("Ask anything
+ * about your tafs", as iPhone and iPad say it); else the taf's name.
+ */
+internal fun boxHint(thinking: Boolean, coach: Boolean, name: String?): String = when {
+  thinking -> Words.Chat.writeNext
+  coach -> Words.Coach.askAnything
+  else -> name?.let { Words.Chat.messageTaf(it) } ?: Words.Chat.messageYourTaf
+}

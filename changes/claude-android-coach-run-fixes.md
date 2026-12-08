@@ -1,0 +1,3 @@
+- **Android: a message that didn't go comes back to the box.** The first message to a Coach that can't start on this phone was lost; now its words return to the empty box, and newer words typed meanwhile stay.
+- **Android: a Give of Coach's tools that fails logs one line** (logcat tag `TafsCoach`): which request failed, and KIFF's status and codes or the exception's class, never a body, detail or token (docs/coach.md).
+- **Android: Coach's empty chat box says "Ask anything about your tafs",** as on iPhone and iPad, not "Message your taf".

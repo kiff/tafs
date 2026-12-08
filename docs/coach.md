@@ -108,6 +108,11 @@ Before the first message, one Face ID (`AppModel.startSetup`):
    shown.", and the next Give gives exactly that. Cards tafs cloud drafts only once the batch is
    in were never on the step, so the batch goes, the step is drawn again with KIFF's words for
    the Cards, and a second Give gives them.
+   On Android the batch is signed by the device key with no prompt, and the only fingerprint is
+   the Cards'. So a refused batch fails with no prompt shown. A Give that fails logs one line to
+   logcat (tag `TafsCoach`): the request (the batch or the Cards' draft), and either KIFF's status
+   with its `error` and `reason` codes or the exception's class. It never logs a body, KIFF's
+   detail, a token or anything that names the account (`CoachGiveLog`).
    (Android: `AppModel.giveCoachTools`, `CoachToolsSheet`. iPhone and iPad: the same names, with the
    batch and the Cards behind one Face ID, [ios-app.md](ios-app.md#coachs-tools).)
 
@@ -127,14 +132,18 @@ first Send starts it (`AppModel.sendChat`, `startCoach`):
   own button. **Not now** puts it off. Then one line above the conversation (`row`) opens the same
   sheet; it's never a panel there.
 - **The message box keeps its room.** With the keyboard open, what sits above the conversation
-  steps aside, and the attach, mic and send buttons keep their 40 dp.
+  steps aside, and the attach, mic and send buttons keep their 40 dp. Empty, it says "Ask anything
+  about your tafs" (`coach.ask_anything`), as on iPhone and iPad, never "Message your taf"; while
+  Coach works, "Write the next message" (Android: `boxHint`).
+- **Then the message goes, once.** A Start that's closed or fails sends nothing: the words go
+  back to the box, and why shows above it. The words come back only to an empty box: anything
+  typed in the meantime stays (Android 182: before, the first message to a Coach that couldn't
+  start was lost).
 - **A Coach already on the account,** started from another phone, asks this phone for the owner's
   yes once, then enrols it with planque. It makes no draft.
 - **Coach's tools are given in their own step only,** never inside another confirmation: not inside a
   Start on a phone new to a Coach already there, and not inside installing a version. Still to give,
   the step is asked (`coachToolsAsked`), on Android and on iPhone and iPad.
-- **Then the message goes, once.** A Start that's closed or fails sends nothing: the words go
-  back to the box, and why shows above it.
 - **A phone that can't approve yet** shows what Coach is and why it can't start, with no box.
 
 **The first start under one fingerprint** (Android 1.19, `AppModel.startCoachTogether`, `CoachStart` in `kiff/Coach.kt`; iPhone
