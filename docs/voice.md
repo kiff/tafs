@@ -48,10 +48,12 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen, dark in either theme, with the taf's name, the
   mascot Calling, what the relay says it's doing right under it (connecting, listening, thinking, speaking), then the words as
   heard and the voice's note, and under those, small, the minutes and language lines. Tapping the mascot is the stop. About
-  voice opens tafs cloud's consent A words over the call, and Close puts them away with the call going on. One End call ends
+  voice opens tafs cloud's consent A words over the call, only where they can be drawn whole (else the app's short line), and Close puts them away with the call going on. One End call ends
   the call and goes back to the chat, where the results are (`VoiceCalls.leave`); so does Back. No call runs unseen: the app
-  leaving the screen (home, another app, the screen off) ends an open call, and a start still on its way when it left opens
-  nothing (`VoiceCalls.onScreen`, from the taf's chat). A turned phone, or another theme or language, recreates the screen
+  leaving the screen (home, another app, the screen off), or leaving the taf's chat inside the app (Back to Home, another
+  screen), ends an open call, and a start still on its way when it left opens nothing (`VoiceCalls.onScreen`, from the taf's
+  chat): only that chat draws the call. A start dropped this way still holds the account until its ticket runs out (60 s), so
+  a Talk in that minute may be refused as a call already open. A turned phone, or another theme or language, recreates the screen
   without leaving it, and the call goes on. An ended call says why, with Chat to go back: the relay's `credits`
   is "your voice minutes and credits ran out", `time` the call's time limit, `day` no voice minutes left today, and any other
   reason "The call ended."

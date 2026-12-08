@@ -167,6 +167,15 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     if (activity?.isChangingConfigurations != true) voice?.onScreen(false)
   }
   androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_START) { voice?.onScreen(true) }
+  // Leaving the chat inside the app (Back to Home, another screen) is leaving too: only this chat draws the call, so a start still
+  // on its way opens nothing, and an open call ends. A turned phone recomposes the chat and isn't leaving.
+  androidx.compose.runtime.DisposableEffect(tafId, voice) {
+    voice?.onScreen(true)
+    onDispose {
+      val activity = generateSequence(micContext) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()
+      if (activity?.isChangingConfigurations != true) voice?.onScreen(false)
+    }
+  }
   val talk: () -> Unit = {
     if (androidx.core.content.ContextCompat.checkSelfPermission(micContext, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) voice?.talk(tafId)
     else askMic.launch(android.Manifest.permission.RECORD_AUDIO)

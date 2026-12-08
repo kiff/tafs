@@ -180,7 +180,7 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
         val doing = stateWords(call)
         Box(
           Modifier.tapping(enabled = !over, onClickLabel = Words.Chat.stop, onClick = onStop)
-            .semantics { contentDescription = Words.Chat.stop; stateDescription = doing },
+            .semantics { if (!over) { contentDescription = Words.Chat.stop; stateDescription = doing } },
           contentAlignment = Alignment.Center,
         ) {
           Mascot(
@@ -230,7 +230,8 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
 /** About voice, over the call: tafs cloud's consent A words (its title and body, as given), or the app's short line before they're read. */
 @Composable
 private fun VoiceAbout(ui: VoiceUi, onClose: () -> Unit) {
-  val words = ui.read?.words
+  // Consent A's words only where they can be drawn whole (their hash checked), as the sheet draws them; else the app's line.
+  val words = ui.read?.takeIf { it.drawable }?.words
   // A tap on the dim area closes it; taps on the panel stay there. Neither is a button for TalkBack: Close is.
   Box(
     Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).pointerInput(Unit) { detectTapGestures { onClose() } },

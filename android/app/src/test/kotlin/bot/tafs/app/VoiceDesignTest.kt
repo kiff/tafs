@@ -261,6 +261,29 @@ class VoiceDesignTest {
     assertFalse(voice.ui.value.busy)
   }
 
+  /** Back to Home inside the app, with a start on its way: only the chat draws the call, so nothing opens; back in it, Talk starts. */
+  @Test fun aStartThatLandsAfterLeavingTheChatOpensNothing() {
+    transport.answer("GET /v1/me/voice", 200, given.toString())
+    voice.offered("inbox-1", true)
+    val showChat = androidx.compose.runtime.mutableStateOf(true)
+    compose.setContent { TafsTheme { if (showChat.value) TafChatView("inbox-1", state, actions) } }
+    scope.runCurrent()
+    compose.waitForIdle()
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 200, contract["start"]!!.jsonObject["answer"]!!.toString())
+    voice.talk("inbox-1")
+    showChat.value = false
+    compose.waitForIdle()
+    scope.runCurrent()
+    assertNull("no socket dialled with no chat to draw the call", listener)
+    assertNull(voice.ui.value.call)
+    // Back in the chat, the next tap starts the call.
+    showChat.value = true
+    compose.waitForIdle()
+    voice.talk("inbox-1")
+    scope.runCurrent()
+    assertNotNull(listener)
+  }
+
   @Test fun aCallEndsWhenTheAppLeavesTheScreen() {
     chat()
     call()
