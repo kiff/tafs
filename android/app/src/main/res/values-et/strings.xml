@@ -736,6 +736,12 @@
     <string name="chrome_pair_type_body">Sisesta 25 märki, mida külgpaneel näitab.</string>
     <string name="chrome_pair_type_instead">Sisesta kood</string>
     <string name="chrome_paired">%1$s on seotud.</string>
+    <string name="chrome_paired_setup">Teie Chrome on seotud. Teie tafid saavad seal töötada saitidel, mille kinnitate. Chrome\'is ei pea te midagi muutma.</string>
+    <string name="chrome_pictures_not_yet">Teie tafid ei tee Chrome\'is veel pilte.</string>
+    <string name="chrome_pictures_off">Lehtede pildid: väljas</string>
+    <string name="chrome_pictures_on">Lehtede pildid: sees</string>
+    <string name="chrome_pictures_stop">Nende peatamiseks võtke oma nõusolek tagasi: %1$s. See peatab ka kogu tehisintellekti kasutamise.</string>
+    <string name="chrome_pictures_turn_on">Nende sisselülitamiseks avage %1$s.</string>
     <string name="chrome_profile_note">tafs töötab oma Chrome\'i profiilis. Logi seal sisse ainult saitidele, mida tahad, et su tafid kasutaksid.</string>
     <string name="chrome_refused">Seda koodi kasutas teine Chrome, seega midagi ei seotud. Alusta uuesti.</string>
     <string name="chrome_release_allow">Luba see täitmine</string>
@@ -1013,6 +1019,7 @@
     <string name="common_show_the_list">Näita loendit</string>
     <string name="common_starting">Käivitamine…</string>
     <string name="common_try_again">Proovi uuesti</string>
+    <string name="common_whats_next">Mis edasi:</string>
     <string name="common_you">Sina</string>
     <string name="common_you_signed_out">Logisid välja.</string>
     <string name="connect_another_approval">Teine kinnitus on pooleli. Kinnita see, kui see on tehtud.</string>

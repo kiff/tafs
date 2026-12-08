@@ -703,6 +703,12 @@
     <string name="chrome_pair_type_body">Ketik 25 karakter yang ditampilkan panel samping.</string>
     <string name="chrome_pair_type_instead">Ketik kode</string>
     <string name="chrome_paired">%1$s telah dipasangkan.</string>
+    <string name="chrome_paired_setup">Chrome Anda sudah dipasangkan. taf Anda dapat bekerja di sana pada situs yang Anda setujui. Anda tidak perlu mengubah apa pun di Chrome.</string>
+    <string name="chrome_pictures_not_yet">taf Anda belum mengambil gambar di Chrome.</string>
+    <string name="chrome_pictures_off">Gambar halaman: nonaktif</string>
+    <string name="chrome_pictures_on">Gambar halaman: aktif</string>
+    <string name="chrome_pictures_stop">Untuk menghentikannya, tarik persetujuan Anda di %1$s. Itu juga menghentikan semua penggunaan AI.</string>
+    <string name="chrome_pictures_turn_on">Untuk mengaktifkannya, buka %1$s.</string>
     <string name="chrome_profile_note">tafs bekerja di profil Chrome-nya sendiri. Masuklah di sana hanya ke situs yang ingin Anda gunakan untuk tafs Anda.</string>
     <string name="chrome_refused">Chrome lain memakai kode ini, jadi tidak ada yang dipasangkan. Mulai lagi.</string>
     <string name="chrome_release_allow">Izinkan pengisian ini</string>
@@ -980,6 +986,7 @@
     <string name="common_show_the_list">Tampilkan daftar</string>
     <string name="common_starting">Memulai…</string>
     <string name="common_try_again">Coba lagi</string>
+    <string name="common_whats_next">Selanjutnya:</string>
     <string name="common_you">Anda</string>
     <string name="common_you_signed_out">Anda telah keluar.</string>
     <string name="connect_another_approval">Persetujuan lain sedang berjalan. Setujui yang ini setelah selesai.</string>
