@@ -1254,5 +1254,14 @@ export const cs: Words = {
     not_in: "V tomto stažení není: klíče, tokeny a tajné údaje; soubory přiložené v chatech (každý chat uvádí jejich názvy); to, co chat jen přečetl, uchovávané šifrovaně a používané nejvýše čtyři hodiny, poté smazané během několika dní; záznamy služby, uchovávané 30 dní; a vlastní kopie poskytovatele AI, smazaná do 30 dní, pokud není označena podle jeho pravidel používání nebo pokud zákon nevyžaduje její uchování (viz kiff.dev/subprocessors).",
     contact: "Ohledně všeho, co v tomto stažení není, napište na kontakt pro ochranu soukromí na kiff.dev/privacy.",
     exported: "Exportováno: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "připojení a spouštěče, které jste schválili, tak jak planque uchovává vaše podepsaná schválení",
+    planque_account: "připojení a spouštěče účtu, s tím, co planque pro každé z nich udělal (ne to, co volání odeslalo, ani to, co aplikace odpověděla)",
+    planque_pictures: "obrázky, které vaše tafy pořídily ve vašem Chromu, každý uchováván 30 dní",
+    mine_unsigned: "Vaše schválení v planque v tomto stažení nejsou: potřebují podpis vašeho zařízení a aplikace, ze které jste o stažení požádali, ho nedala.",
+    mine_unread: "Vaše schválení v planque v tomto stažení nejsou: planque se pro ně nepodařilo přečíst. Požádejte o stažení znovu.",
+    account_unread: "Záznam účtu v planque v tomto stažení není: planque se pro ně nepodařilo přečíst. Požádejte o stažení znovu.",
+    pictures_unread: "Některé obrázky se nepodařilo přečíst a v tomto stažení nejsou.",
+    pictures_truncated: "V tomto stažení jsou jen nejnovější obrázky; záznam účtu uvádí všechny.",
   },
 };
