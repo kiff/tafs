@@ -172,7 +172,9 @@ struct TafItemCardView: View {
                     // thumbnails are read here).
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Theme.raised))
+                    // Panel with a line, as frame 2: the secondary lines keep their 4.5:1 on it, light and dark.
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Theme.panel))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line))
                     .accessibilityElement(children: .combine)
                 }
                 if let how { said(how, size: 12, weight: .regular, color: Theme.dim) }

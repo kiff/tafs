@@ -90,6 +90,7 @@ final class ProductPicksTests: XCTestCase {
         XCTAssertFalse(branch.contains("Button"), "no pick buys")
         XCTAssertTrue(branch.contains("Words.Commerce.rank(rank: String(rank))"), "the place, as each language writes it")
         XCTAssertFalse(branch.contains("quotation("), "the title as frame 2 draws it: plain bold, no bar")
-        XCTAssertTrue(branch.contains("RoundedRectangle(cornerRadius: 12).fill(Theme.raised)"), "each pick its own card, as frame 2")
+        XCTAssertTrue(branch.contains("RoundedRectangle(cornerRadius: 12).fill(Theme.panel)"), "each pick its own card, as frame 2: panel")
+        XCTAssertTrue(branch.contains("RoundedRectangle(cornerRadius: 12).stroke(Theme.line)"), "with frame 2's border")
     }
 }
