@@ -1582,6 +1582,9 @@ final class KIFFClient {
         var retires: [Retired]?
         /// The held call a draft was made from (KIFF's allow-draft), when KIFF says.
         var fromHold: String?
+        /// Its Cards exactly as KIFF sent them, every key, for a check that reads them whole (`ItemCards.only`): set by
+        /// `draft(id:)` from the same answer, never decoded leniently.
+        var rawCards: [JSONValue]? = nil
         enum CodingKeys: String, CodingKey {
             case id, status, version, reason, cards, label, retires
             case agentID = "agent_id", claimSecret = "claim_secret", cardIDs = "card_ids", noTools = "no_tools", fromHold = "from_hold"
@@ -1818,8 +1821,12 @@ final class KIFFClient {
     /// without KIFF's words for it is refused here (`CardWordsMissing`), so no path draws or signs it: Coach's
     /// setup, a version's switch, a trial, or allow from now on. As Android's and the Mac's.
     func draft(id: String) async throws -> AgentDraft {
-        let draft: AgentDraft = try await send("GET", "/v1/me/agent-drafts/\(escaped(id))")
+        let raw: RawBody = try await send("GET", "/v1/me/agent-drafts/\(escaped(id))")
+        var draft = try Self.decoder.decode(AgentDraft.self, from: raw.data)
         if draft.refusedUnworded { throw CardWordsMissing() }
+        // Its Cards as KIFF sent them, for the no-app check that reads every key (`ItemCards.only`).
+        struct Cards: Decodable { let cards: [JSONValue]? }
+        draft.rawCards = (try? Self.decoder.decode(Cards.self, from: raw.data))?.cards
         return draft
     }
 

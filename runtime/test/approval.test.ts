@@ -6,6 +6,7 @@ import { AGREE_FIRST, BROWSE_OPENS_OFF, cardGrantOf, refreshConnected, askedInSe
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
+import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import { contract } from "./contract.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -192,10 +193,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const refused = await ask();
     expect(refused.body).toMatchObject({ outcome: "answered" });
     expect(String(w.told()?.answer)).toContain("pictures of websites");
-    // On another card (this one is answered): a manager allows version 3, the account's picture yes, and the card asks
+    // On another card (this one is answered): a manager allows the current version, the account's picture yes, and the card asks
     // for the device's key.
     const w2 = await world(s);
-    expect((await w2.call("POST", "/v1/me/ai-consent", { version: "3" })).status).toBe(200);
+    expect((await w2.call("POST", "/v1/me/ai-consent", { version: AI_CONSENT_VERSION })).status).toBe(200);
     expect((await w2.call("POST", ASK, { grant: "g_1", shown_digest: sha256(looks.request) })).body).toMatchObject({ outcome: "sign", ask: { step: "connect" } });
     // Withdrawn: the picture yes no longer holds, and the same card is refused at once.
     expect((await w2.call("DELETE", "/v1/me/ai-consent", undefined)).status).toBe(200);
@@ -1465,6 +1466,79 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     f.tafs.held.set(RAE, { ...f.tafs.held.get(RAE)!, tools: ["list_invoices_3ojw"] });
     expect((await f.report({ result: "sign_in_closed" })).body.answer).toMatch(/^failed/);
     expect(f.tafs.held.get(RAE)!.tools).toEqual(["list_invoices_3ojw"]);
+  });
+
+  // The purchase companion is chosen from the tools the owner approved (Taf.approvedTools), kept here from planque's grant,
+  // never from Coach's words (Taf.tools), and kept for a taf not made yet until it's made.
+  it("approved: the grant's tools are the taf's approved tools, and only the grant's, never Coach's", async () => {
+    const s = services();
+    const RAE = "t_acme#taf-rrrr0000000000000000";
+    const w = await asked(s);
+    // Coach's words already name a checkout the grant doesn't hold.
+    w.tafs.held.set(RAE, { ...w.tafs.held.get(RAE)!, tools: ["browse_open_g1", "browse_checkout_g1"] });
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "browse_open", name: "browse_open_g1" }, { tool: "browse_read", name: "browse_read_g1" }] })];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(w.tafs.held.get(RAE)!.approvedTools).toEqual(["browse_open_g1", "browse_read_g1"]);
+    expect(w.tafs.held.get(RAE)!.approvedTools).not.toContain("browse_checkout_g1");
+    // A failed approval keeps none.
+    const f = await asked(services());
+    expect((await f.report({ result: "sign_in_closed" })).body.answer).toMatch(/^failed/);
+    expect(f.tafs.held.get(RAE)!.approvedTools).toBeUndefined();
+  });
+
+  it("approved for a taf not made yet: its tools wait by its agent, and nothing is written to another taf", async () => {
+    const s = services();
+    const w = await asked(s);
+    s.grants = [grant({ status: "connected" }, { agent: "buyer-x", tools: [{ tool: "browse_open", name: "browse_open_g1" }, { tool: "browse_checkout", name: "browse_checkout_g1" }] })];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(await w.coach.get("t_acme#approved-tools#buyer-x")).toEqual({ tools: ["browse_open_g1", "browse_checkout_g1"] });
+    expect(w.tafs.held.get("t_acme#taf-rrrr0000000000000000")!.approvedTools).toBeUndefined();
+    // A second approval for the same agent before the taf exists adds to the first, never replaces it.
+    const s2 = services();
+    const w2 = await asked(s2);
+    await w2.coach.put("t_acme#approved-tools#buyer-x", { tools: ["browse_read_g0"] }, new Date("2026-10-20T00:00:00Z"));
+    s2.grants = [grant({ status: "connected" }, { agent: "buyer-x", tools: [{ tool: "browse_open", name: "browse_open_g1" }, { tool: "browse_checkout", name: "browse_checkout_g1" }] })];
+    expect((await w2.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(await w2.coach.get("t_acme#approved-tools#buyer-x")).toEqual({ tools: ["browse_read_g0", "browse_open_g1", "browse_checkout_g1"] });
+  });
+
+  it("approved: tools Coach already named are kept as approved too, and tools kept for the agent before join the taf, then are cleared", async () => {
+    const s = services();
+    const RAE = "t_acme#taf-rrrr0000000000000000";
+    const w = await asked(s);
+    // Coach's result named the same tools first, the common case: they're approved now, though tools doesn't grow.
+    w.tafs.held.set(RAE, { ...w.tafs.held.get(RAE)!, tools: ["browse_open_g1", "browse_checkout_g1"] });
+    // Tools approved for its agent while the taf was being made, kept for later.
+    await w.coach.put("t_acme#approved-tools#refunds-x", { tools: ["browse_read_g0"] }, new Date("2026-10-20T00:00:00Z"));
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "browse_open", name: "browse_open_g1" }, { tool: "browse_checkout", name: "browse_checkout_g1" }] })];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(w.tafs.held.get(RAE)!.tools).toEqual(["browse_open_g1", "browse_checkout_g1"]);
+    expect(w.tafs.held.get(RAE)!.approvedTools).toEqual(["browse_read_g0", "browse_open_g1", "browse_checkout_g1"]);
+    expect((await w.coach.get("t_acme#approved-tools#refunds-x")) as { tools: string[] } | undefined).toMatchObject({ tools: [] });
+  });
+
+  it("approved: tools kept for the agent survive a first write that loses, and are kept again when both writes lose", async () => {
+    const RAE = "t_acme#taf-rrrr0000000000000000";
+    const tools = { tools: [{ tool: "browse_open", name: "browse_open_g1" }, { tool: "browse_checkout", name: "browse_checkout_g1" }] };
+    // The first write loses to another (an upgrade landed): the second attempt still carries the kept tools.
+    const s = services();
+    const w = await asked(s);
+    await w.coach.put("t_acme#approved-tools#refunds-x", { tools: ["browse_read_g0"] }, new Date("2026-10-20T00:00:00Z"));
+    const putIf = w.tafs.putIf.bind(w.tafs);
+    let lost = 0;
+    w.tafs.putIf = async (t, next, cur) => (lost++ === 0 ? false : putIf(t, next, cur));
+    s.grants = [grant({ status: "connected" }, tools)];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(lost).toBe(2);
+    expect(w.tafs.held.get(RAE)!.approvedTools).toEqual(["browse_read_g0", "browse_open_g1", "browse_checkout_g1"]);
+    // Both writes lose: the taken tools go back to the kept list, for the taf's next approval, never dropped.
+    const s2 = services();
+    const w2 = await asked(s2);
+    await w2.coach.put("t_acme#approved-tools#refunds-x", { tools: ["browse_read_g0"] }, new Date("2026-10-20T00:00:00Z"));
+    w2.tafs.putIf = async () => false;
+    s2.grants = [grant({ status: "connected" }, tools)];
+    expect((await w2.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(await w2.coach.get("t_acme#approved-tools#refunds-x")).toEqual({ tools: ["browse_read_g0"] });
   });
 
   it("KIFF is asked about the public path exactly as the phone signed it: no prefix, the query kept, the device grant dropped", async () => {
