@@ -3,6 +3,7 @@
   "answer": {
     "refusals": [
       {
+        "id": "refusal:run2:browse_act",
         "kind": "refusal",
         "code": "mandate_category_closed",
         "action": "open_card",

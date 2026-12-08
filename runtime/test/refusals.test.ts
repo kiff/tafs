@@ -56,7 +56,7 @@ describe("a refusal card: what it says", () => {
     const r = run("r3", { browse_act: { refused: 1 } });
     const card = refusalOf(TAF, r, "browse_act", [called(r, 1, refused("https://www.decathlon.fr/p/tent"))], CONNS);
     expect(card).toEqual({
-      kind: "refusal", code: "mandate_category_closed", action: "open_card", taf: { id: TAF.id, name: "Rae" }, run: "r3", tool: "browse_act",
+      id: "refusal:r3:browse_act", kind: "refusal", code: "mandate_category_closed", action: "open_card", taf: { id: TAF.id, name: "Rae" }, run: "r3", tool: "browse_act",
       site: "decathlon.fr", since: "2026-12-08T16:21:00.000Z",
       ask: { taf: TAF.id, message: "Rae: It needs to fill in and click on decathlon.fr. Add it to its Card." },
       words: { title: "It needs to fill in and click on decathlon.fr", body: "Its Card doesn't allow it yet. Coach has the change ready.", add: "Add it to its Card" },

@@ -25,6 +25,8 @@ const CLOSED_SAID = /\bmandate_category_closed\b/;
 
 /** One refusal card, as every app draws it beside the rest of Needs you. */
 export interface RefusalView {
+  /** The card's own key, the same in every app and on every read while it shows: `refusal:{run}:{tool}`. */
+  id: string;
   kind: "refusal";
   code: typeof CLOSED_CODE;
   /** What the card's button does: `open_card` opens Coach with `ask.message` written in, for the owner to send. */
@@ -119,7 +121,7 @@ export function refusalOf(taf: { id: string; name: string; kiffAgent: string }, 
   const w = wordsIn(lang);
   const title = w.refusal_closed_title(site);
   return {
-    kind: "refusal", code: CLOSED_CODE, action: "open_card", taf: { id: taf.id, name: taf.name }, run: run.id, tool, site, since: found.at,
+    id: `refusal:${run.id}:${tool}`, kind: "refusal", code: CLOSED_CODE, action: "open_card", taf: { id: taf.id, name: taf.name }, run: run.id, tool, site, since: found.at,
     ask: { taf: taf.id, message: askOf(taf.name, title, w.refusal_closed_add, lang) },
     words: { title, body: w.refusal_closed_body, add: w.refusal_closed_add },
   };
