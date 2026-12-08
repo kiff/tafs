@@ -16,8 +16,10 @@ struct DeleteAccountView: View {
                         .scaledFont(15, weight: .semibold)
                 }
                 // Their data first, above what goes (the mockup's frame 1): none of it can be had once the account is deleted.
+                // Download my data's line where it's offered; else today's, for Export my chats.
                 Section {
-                    Text(Words.Settings.DeleteAccount.downloadFirst).scaledFont(13).foregroundColor(Theme.dim)
+                    Text(model.dataExportOn ? Words.Settings.DeleteAccount.downloadFirst : Words.Settings.DeleteAccount.exportFirst)
+                        .scaledFont(13).foregroundColor(Theme.dim)
                 }
                 YourDataSection()
                 Section(Words.Settings.DeleteAccount.whatGoes) {

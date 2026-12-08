@@ -108,4 +108,30 @@ final class DownloadMyDataTests: XCTestCase {
         let left = (try? FileManager.default.contentsOfDirectory(atPath: FileManager.default.temporaryDirectory.path)) ?? []
         XCTAssertFalse(left.contains { $0.hasPrefix("tafs-data-") })
     }
+
+    /// The zip is named for the day of the tap that made it, else today.
+    func testTheZipIsNamedForTheTapsDay() {
+        let noon = "2026-12-03T12:00:00Z"
+        let expected = ISO8601DateFormatter.string(from: ISO8601DateFormatter().date(from: noon)!, timeZone: .current, formatOptions: [.withFullDate])
+        XCTAssertEqual(AppModel.exportDay(noon), expected)
+        let now = Date()
+        XCTAssertEqual(AppModel.exportDay(nil, now: now), ISO8601DateFormatter.string(from: now, timeZone: .current, formatOptions: [.withFullDate]))
+        XCTAssertEqual(AppModel.exportDay("not a date", now: now), AppModel.exportDay(nil, now: now))
+    }
+
+    /// A sign-out while the proofs are made, or while the zip downloads, leaves nothing: no start for the person before,
+    /// and the downloaded file deleted, never moved or shown. A non-200 deletes it too.
+    func testASignOutMidwayKeepsNothingOfThePersonBefore() throws {
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel+DataExport.swift"), encoding: .utf8)
+        let start = try XCTUnwrap(model.range(of: "planque.exportProofs(account: exportsAccount, signedBy: planqueSigning())"))
+        let guardAt = try XCTUnwrap(model.range(of: "guard gen == accountGeneration else { return nil }", range: start.upperBound..<model.endIndex))
+        let post = try XCTUnwrap(model.range(of: "cloud.startDataExport(", range: start.upperBound..<model.endIndex))
+        XCTAssertLessThan(guardAt.lowerBound, post.lowerBound, "checked before the POST")
+        let download = try XCTUnwrap(model.range(of: "try await Self.exportSession.download(from: link)"))
+        let after = String(model[download.upperBound...])
+        XCTAssertTrue(after.contains("guard gen == accountGeneration, (response as? HTTPURLResponse)?.statusCode == 200 else {\n                try? FileManager.default.removeItem(at: temp)"))
+        // Delete account's line follows what's offered.
+        let delete = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/DeleteAccountView.swift"), encoding: .utf8)
+        XCTAssertTrue(delete.contains("model.dataExportOn ? Words.Settings.DeleteAccount.downloadFirst : Words.Settings.DeleteAccount.exportFirst"))
+    }
 }

@@ -13,6 +13,13 @@ extension AppModel {
     /// The session for the zip: it follows no redirect.
     nonisolated static let exportSession = URLSession(configuration: .ephemeral, delegate: NoRedirects(), delegateQueue: nil)
 
+    /// The zip's day for its name: the day of the tap that made it (tafs cloud's `at`), else today, in the phone's zone.
+    nonisolated static func exportDay(_ at: String?, now: Date = Date()) -> String {
+        let read = ISO8601DateFormatter()
+        let when = at.flatMap { read.date(from: $0) } ?? now
+        return ISO8601DateFormatter.string(from: when, timeZone: .current, formatOptions: [.withFullDate])
+    }
+
     /// Whether this person also gets the account's part (KIFF's `account.export`, as KIFF's own export).
     var exportsAccount: Bool { Self.allows(kiffAccount?.capabilities, "account.export") }
 
@@ -35,6 +42,8 @@ extension AppModel {
         let gen = accountGeneration
         planque.tenant = kiffTenant
         let proofs = try? await planque.exportProofs(account: exportsAccount, signedBy: planqueSigning())
+        // Signed out while the proofs were made: nothing is started for the person before.
+        guard gen == accountGeneration else { return nil }
         do {
             let started = try await cloud.startDataExport(mine: proofs?.mine, account: proofs?.account)
             guard gen == accountGeneration else { return nil }
@@ -62,11 +71,16 @@ extension AppModel {
         let gen = accountGeneration
         await loadDataExport()
         guard gen == accountGeneration, let link = dataExport?.url else { return (nil, Words.Export.downloadFailed) }
+        let tapped = dataExport?.at
         do {
             // Only the link tafs cloud gave: a redirect isn't followed (as Android's fetch), so it never leaves https.
             let (temp, response) = try await Self.exportSession.download(from: link)
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return (nil, Words.Export.downloadFailed) }
-            let day = ISO8601DateFormatter.string(from: Date(), timeZone: .current, formatOptions: [.withFullDate])
+            // Signed out while it came, or not the zip: it's deleted, never kept or shown to the person after.
+            guard gen == accountGeneration, (response as? HTTPURLResponse)?.statusCode == 200 else {
+                try? FileManager.default.removeItem(at: temp)
+                return (nil, gen == accountGeneration ? Words.Export.downloadFailed : nil)
+            }
+            let day = Self.exportDay(tapped)
             // Under the export folder, which both sign-outs remove (`removeOpenedFiles`): the person's data never stays
             // on the phone after them.
             try FileManager.default.createDirectory(at: Self.dataExportFiles, withIntermediateDirectories: true)
