@@ -7,7 +7,16 @@
     "expires_at": "2026-12-06T10:11:00Z",
     "taf": "taf-aaaa0000000000000000",
     "agent": "rae",
-    "hold": { "id": "vh_fixture", "key": "kvh_fixture", "max_seconds": 600, "included_seconds": 600, "held_credits": 0, "included_seconds_left": 600, "period_ends": "2027-01-01T00:00:00Z", "credits_per_minute": 20 }
+    "hold": {
+      "id": "vh_fixture",
+      "key": "kvh_fixture",
+      "max_seconds": 600,
+      "included_seconds": 600,
+      "held_credits": 0,
+      "included_seconds_left": 600,
+      "period_ends": "2027-01-01T00:00:00Z",
+      "credits_per_minute": 20
+    }
   },
   "created_without_hold": {
     "access_token": "vs-fixture",
@@ -18,7 +27,21 @@
     "taf": "taf-aaaa0000000000000000",
     "agent": "rae"
   },
-  "invalid_taf": { "error": "invalid_taf", "message": "name the taf the call is with and its agent" },
-  "could_not_hold": { "error": "could not hold the call" },
-  "could_not_persist": { "error": "could not persist the session" }
+  "invalid_taf": {
+    "error": "invalid_taf",
+    "message": "name the taf the call is with and its agent"
+  },
+  "could_not_hold": {
+    "error": "could not hold the call"
+  },
+  "could_not_persist": {
+    "error": "could not persist the session"
+  },
+  "could_not_mint": {
+    "error": "could not mint a session"
+  },
+  "voice_session_scope": {
+    "error": "voice_session_scope",
+    "message": "a voice call's session reads what its call needs and does nothing else"
+  }
 }

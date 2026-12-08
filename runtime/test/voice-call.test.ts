@@ -87,7 +87,7 @@ function world(config: Partial<VoiceConfig> = {}) {
       hold: { id, key, max_seconds: max, included_seconds: max, held_credits: 0, included_seconds_left: 600, period_ends: "2027-01-01T00:00:00Z", credits_per_minute: 20 } }), { status: 201 });
   };
   // Reads a test makes fail: KIFF's access answer, and tafs cloud's own store of tafs.
-  const failing: { access: false | number | { status: number; body: unknown }; tafs: boolean } = { access: false, tafs: false };
+  const failing: { access: false | number | { status: number; body: unknown }; tafs: boolean; config?: boolean } = { access: false, tafs: false };
   // The person's access per agent (GET /v1/me/access): both tafs shared to use, unless a test says otherwise.
   const access: Record<string, { use: boolean; oversee: boolean; manage: boolean }> = { rae: { use: true, oversee: false, manage: true }, sam: { use: true, oversee: false, manage: true } };
   const fetch = (async (url: string, init?: RequestInit) => {
@@ -132,7 +132,7 @@ function world(config: Partial<VoiceConfig> = {}) {
     forward: async () => undefined,
     fetch,
     now,
-    ...(voice ? { voice: { store, config: async () => voiceConfig } } : {}),
+    ...(voice ? { voice: { store, config: async () => { if (failing.config) throw new Error("config unread"); return voiceConfig; } } } : {}),
   });
   const call = async (method: string, path: string, opts: { token?: string; body?: unknown; language?: string; credential?: string; voice?: boolean } = {}) => {
     const event: HTTPEvent = {
@@ -703,6 +703,42 @@ describe("whether a taf's chat can draw Talk", () => {
     expect(await voiceOf(w, SAM)).toEqual({ available: false, why: "no_agent" });
     expect(await voiceOf(w, RAE, false)).toEqual({ available: false, why: "off" });
     expect(await voiceOf(world({ on: false }), RAE)).toEqual({ available: false, why: "off" });
+    // On for the account, but no relay to call through: a tap would fail at the start, so no Talk.
+    expect(await voiceOf(world({ relayURL: "" }), RAE)).toEqual({ available: false, why: "off" });
+    // Today's voice minutes used up for the account: the start says voice_day_used, so no Talk.
+    const used = world();
+    await used.store.put("t_acme#voice-day#2026-12-06", VOICE.daySeconds - 30);
+    expect(await voiceOf(used, RAE)).toEqual({ available: false, why: "day_used" });
+    // A config tafs cloud can't read says off, and the chat still reads.
+    const unread = world();
+    unread.failing.config = true;
+    const r = await unread.call("GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+    expect(r.status).toBe(200);
+    expect(r.body.voice).toEqual({ available: false, why: "off" });
+  });
+
+  it("says it on one chat's read too, as on the thread", async () => {
+    const w = world();
+    const run = await w.agents.api.startRun("t_acme", RAE, "Hello", { requester: { kind: "member", id: "u_ana" } } as never);
+    const one = await w.call("GET", `/v1/tafs/${RAE}/conversation/${(run as { session: string }).session}`, { token: "ana" });
+    expect(one.status).toBe(200);
+    expect(one.body.voice).toEqual({ available: true });
+    w.access.rae = { use: false, oversee: true, manage: false };
+    expect((await w.call("GET", `/v1/tafs/${RAE}/conversation/${(run as { session: string }).session}`, { token: "ana" })).body.voice).toEqual({ available: false, why: "not_shared" });
+  });
+
+  it("never logs what a caller typed where a taf id goes", async () => {
+    const w = world();
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => { if (typeof line === "string") lines.push(line); });
+    try {
+      expect((await w.call("POST", "/v1/tafs/not-a-taf-<script>/voice/session", { token: "ana", body: {} })).body.code).toBe("not_your_taf");
+    } finally {
+      spy.mockRestore();
+    }
+    const line = lines.find((l) => l.includes("voice_not_your_taf"))!;
+    expect(JSON.parse(line)).toMatchObject({ event: "voice_not_your_taf", why: "no_taf", taf: "(not a taf id)" });
+    expect(lines.join("\n")).not.toContain("<script>");
   });
 });
 
@@ -717,7 +753,8 @@ describe("why a call's start said voice_unavailable", () => {
       if (typeof line === "string" && line.startsWith('{"event":"voice_unavailable"')) logged.push(JSON.parse(line));
     });
     try {
-      for (const [status, body] of [[201, KIFF_VOICE.created_without_hold], [400, KIFF_VOICE.invalid_taf], [500, KIFF_VOICE.could_not_hold], [500, KIFF_VOICE.could_not_persist]] as const) {
+      for (const [status, body] of [[201, KIFF_VOICE.created_without_hold], [400, KIFF_VOICE.invalid_taf], [500, KIFF_VOICE.could_not_hold], [500, KIFF_VOICE.could_not_persist],
+        [500, KIFF_VOICE.could_not_mint], [403, KIFF_VOICE.voice_session_scope]] as const) {
         w.mintAnswer(() => new Response(JSON.stringify(body), { status }));
         expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_unavailable");
       }
@@ -729,6 +766,8 @@ describe("why a call's start said voice_unavailable", () => {
       { event: "voice_unavailable", why: "kiff_status", status: 400, kiff_code: "invalid_taf" },
       { event: "voice_unavailable", why: "kiff_status", status: 500 },
       { event: "voice_unavailable", why: "kiff_status", status: 500 },
+      { event: "voice_unavailable", why: "kiff_status", status: 500 },
+      { event: "voice_unavailable", why: "kiff_status", status: 403, kiff_code: "voice_session_scope" },
     ]);
     expect(JSON.stringify(logged)).not.toContain("could not");
   });

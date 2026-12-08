@@ -169,24 +169,26 @@ async function consentOf(deps: VoiceDeps, me: KIFFIdentity): Promise<ConsentReco
 }
 
 /** Why a taf's chat draws no Talk: a fixed code the apps read, never words. */
-export type VoiceWhyNot = "off" | "coach" | "no_agent" | "not_shared";
+export type VoiceWhyNot = "off" | "coach" | "no_agent" | "not_shared" | "day_used";
 
 /** The id shape KIFF's call session takes for a taf and its agent (KIFF refuses any other as invalid_taf). */
 const KIFF_CALL_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 /**
  * Whether a call to this taf would start, as far as tafs cloud can tell before the tap, for its chat read: the app draws
- * Talk only when `available`. Each check is mintChecked's own, in its order, with what the route checks before it: calls on
- * for the account, never Coach, a KIFF agent of a shape KIFF takes, and the taf shared with the person to use. Consent is
- * the app's first-use sheet; plan, credits and an open call are KIFF's answer at the tap, in its own words.
+ * Talk only when `available`. Each check mintChecked makes before KIFF is here, with what the route checks before it: calls
+ * on for the account with its relay and KIFF, never Coach, a KIFF agent of a shape KIFF takes, the taf shared with the
+ * person to use, and the account's voice minutes for today not used up. Consent is the app's first-use sheet; plan,
+ * credits and an open call are KIFF's answer at the tap, in its own words.
  */
-export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, taf: { id: string; kiffAgent?: string }, coach: boolean, usable: boolean): Promise<{ available: true } | { available: false; why: VoiceWhyNot }> {
-  if (!deps || me.voice) return { available: false, why: "off" };
+export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, taf: { id: string; kiffAgent?: string }, coach: boolean, usable: boolean, now: Date): Promise<{ available: true } | { available: false; why: VoiceWhyNot }> {
+  if (!deps || !deps.kiff || me.voice) return { available: false, why: "off" };
   const config = await deps.config();
   if (!voiceOn(config, me.tenantID) || !config.relayURL || !config.relay) return { available: false, why: "off" };
   if (coach) return { available: false, why: "coach" };
   if (!taf.kiffAgent || !KIFF_CALL_ID.test(taf.kiffAgent) || !KIFF_CALL_ID.test(taf.id)) return { available: false, why: "no_agent" };
   if (!usable) return { available: false, why: "not_shared" };
+  if ((config.daySeconds ?? VOICE.daySeconds) - await dayUsed(deps, me.tenantID, now) < VOICE.minSeconds) return { available: false, why: "day_used" };
   return { available: true };
 }
 

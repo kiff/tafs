@@ -5242,7 +5242,7 @@ interface ExportedChat {
  */
 async function chatVoice(me: KIFFIdentity, taf: Taf, access: Map<string, Access> | undefined, deps: Deps) {
   const usable = !access || access.get(taf.kiffAgent)?.use === true;
-  return voiceFlag(voiceDeps(deps), me, taf, taf.job === SETUP_JOB, usable).catch(() => ({ available: false as const, why: "off" as const }));
+  return voiceFlag(voiceDeps(deps), me, taf, taf.job === SETUP_JOB, usable, deps.now?.() ?? new Date()).catch(() => ({ available: false as const, why: "off" as const }));
 }
 
 /**
