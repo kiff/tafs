@@ -108,6 +108,11 @@ Before the first message, one Face ID (`AppModel.startSetup`):
    shown.", and the next Give gives exactly that. Cards tafs cloud drafts only once the batch is
    in were never on the step, so the batch goes, the step is drawn again with KIFF's words for
    the Cards, and a second Give gives them.
+   On Android the batch is signed by the device key with no prompt, and the only fingerprint is
+   the Cards'. So a refused batch fails with no prompt shown. A Give that fails logs one line to
+   logcat (tag `TafsCoach`): the request (the batch or the Cards' draft), and either KIFF's status
+   with its `error`, `code` and `reason` fields where each is a code, or the exception's class. It never logs a body, KIFF's
+   detail, a token or anything that names the account (`CoachGiveLog`).
    (Android: `AppModel.giveCoachTools`, `CoachToolsSheet`. iPhone and iPad: the same names, with the
    batch and the Cards behind one Face ID, [ios-app.md](ios-app.md#coachs-tools).)
 
@@ -127,14 +132,18 @@ first Send starts it (`AppModel.sendChat`, `startCoach`):
   own button. **Not now** puts it off. Then one line above the conversation (`row`) opens the same
   sheet; it's never a panel there.
 - **The message box keeps its room.** With the keyboard open, what sits above the conversation
-  steps aside, and the attach, mic and send buttons keep their 40 dp.
+  steps aside, and the attach, mic and send buttons keep their 40 dp. Empty, it says "Ask anything
+  about your tafs" (`coach.ask_anything`), as on iPhone and iPad, never "Message your taf"; while
+  Coach works, "Write the next message" (Android: `boxHint`).
+- **Then the message goes, once.** A Start that's closed or fails sends nothing: the words go
+  back to the box, and why shows above it. The words come back only to an empty box: anything
+  typed in the meantime stays (before, the first message to a Coach that couldn't
+  start was lost).
 - **A Coach already on the account,** started from another phone, asks this phone for the owner's
   yes once, then enrols it with planque. It makes no draft.
 - **Coach's tools are given in their own step only,** never inside another confirmation: not inside a
   Start on a phone new to a Coach already there, and not inside installing a version. Still to give,
   the step is asked (`coachToolsAsked`), on Android and on iPhone and iPad.
-- **Then the message goes, once.** A Start that's closed or fails sends nothing: the words go
-  back to the box, and why shows above it.
 - **A phone that can't approve yet** shows what Coach is and why it can't start, with no box.
 
 **The first start under one fingerprint** (Android 1.19, `AppModel.startCoachTogether`, `CoachStart` in `kiff/Coach.kt`; iPhone
@@ -173,6 +182,31 @@ iPhone and iPad do the same (`SetupChatView`'s Start screen, `KIFFClient`'s `/v1
 there) and tafs cloud's next read still asks for that same batch, nothing was connected: the step says so, in tafs cloud's
 `coach_tools_step.not_connected` when it sends it, else the app's `coach.tools_not_given`. A Card drafted once the batch is in
 isn't that: the step is drawn again with it, as before (Android: `AppModel.giveCoachTools`; iPhone and iPad follow).
+
+### Coach talks first
+
+Behind tafs cloud's `TAFS_COACH_TALKS_FIRST` (off until the apps follow it),
+Coach talks before its own Cards, on a session KIFF lets start it.
+- **The start:** `GET /v1/setup`'s `start` is `talks_first: true` with one request, Coach's draft with no tools
+  (`POST /v1/me/agent-drafts`, `no_tools: true`, no Cards, not on the gateway). Only that exact shape counts
+  (Android: `CoachStart.talksFirstAlone`).
+- **Only a session that approves is offered it.** KIFF refuses `POST /v1/me/agent-drafts` from a view-only session, `no_tools`
+  included (its route policy), and a phone with no fingerprint signs in view-only, since it sends no approval key. So the free
+  start goes only to a session holding this phone's approval key, and not view-only (Android: `AppModel.showTalksFirst`). A
+  view-only session keeps the wall, with Check again: once a fingerprint is added and its key registered, the start already
+  served is offered, with no new sign-in. It's checked again whenever one of its terms changes: a key KIFF says it lost, an
+  account read that says view-only, a sign-out. A start served to one session is never offered to the next. This gate holds until KIFF takes the draft from a view-only phone safely; the signed
+  design's frame 2 (no fingerprint) stays the target.
+- **Coach's screen shows its box at once:** no wall asking for a fingerprint first.
+- **The first Send starts Coach with nothing asked.** The phone signs its own `no_tools` draft with the device key alone, since
+  it grants no Card, and tafs cloud claims its key as ever. A session KIFF no longer holds the approval key for isn't offered
+  it, and its Start stops as any start does.
+- **The tools aren't asked at the end of the start.** While they're still to give, tafs cloud's `tools.talks_first: true` keeps
+  Coach's box open (without it, the box stays locked as before). They're asked when Coach's plan first needs one, as the
+  Coach's tools card above the conversation: with no fingerprint, Open settings and Check again; with one, Give.
+
+Android follows it (`AppModel.startCoach`, `coachTalksFirst`, `showTalksFirst`, `CoachScreen`; `CoachStartTest`,
+`CoachTalksFirstScreenTest`, `ApprovalKeyLaterTest`); iPhone and iPad follow.
 
 ## What Coach shows
 
