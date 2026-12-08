@@ -124,7 +124,8 @@ class DataExportTapTest {
     var said: String? = null
     val tap = launch { said = m.startDataExport() }
     testScheduler.runCurrent()
-    m.signOut(tellKiff = false)
+    // Another account's session, not a sign-out: a sign-out alone already stops the POST, so it wouldn't test the check.
+    m.useSession("at_2", "t_02")
     transport.release("GET /v1/me/devices")
     tap.join()
     assertEquals(0, transport.requestsTo("POST $route").size)

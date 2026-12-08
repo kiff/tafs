@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.Icon
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
@@ -280,6 +281,7 @@ private fun Pill(words: String, tag: String?, enabled: Boolean, onClick: () -> U
     words,
     style = scaled(14, FontWeight.SemiBold, if (enabled) Theme.ink else Theme.dim),
     modifier = (tag?.let { Modifier.testTag(it) } ?: Modifier)
+      .minimumInteractiveComponentSize()
       .border(1.dp, Theme.line, RoundedCornerShape(10.dp))
       .heightIn(min = 36.dp)
       .tapping(enabled = enabled, onClick = onClick)

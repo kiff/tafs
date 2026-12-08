@@ -39,13 +39,13 @@ class DataExportScreenshot {
 
   private val repo = File(System.getProperty("tafs.repo") ?: "../..")
 
-  private fun shot(name: String, status: DataExportStatus, says: String) {
+  private fun shot(name: String, status: DataExportStatus, says: String, about: String = Words.Export.downloadAbout) {
     RuntimeEnvironment.setQualifiers("en-w384dp-h682dp-port-450dpi")
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
     compose.setContent {
       TafsTheme {
         Column(Modifier.fillMaxSize().background(Theme.background).padding(top = 24.dp)) {
-          DataExportRow(status, onRead = { null }, onStart = { null })
+          DataExportRow(status, onRead = { null }, onStart = { null }, about = about)
         }
       }
     }
@@ -65,4 +65,12 @@ class DataExportScreenshot {
   )
 
   @Test fun failed() = shot("4-failed", DataExportStatus(DataExportStatus.FAILED, at = "2026-12-08T17:00:00.000Z"), Words.Export.downloadFailed)
+
+  /** Delete account's first panel, ready (frame 1's second phone): the line under the title is that it can't be had once the account goes. */
+  @Test fun deleteAccountReady() = shot(
+    "5-delete-account-ready",
+    DataExportStatus(DataExportStatus.READY, at = "2026-12-08T17:00:00.000Z", size = 48_300_000, url = "https://files.example/z.zip"),
+    Words.Settings.DeleteAccount.downloadFirst,
+    about = Words.Settings.DeleteAccount.downloadFirst,
+  )
 }
