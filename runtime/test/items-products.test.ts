@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PRODUCER_KINDS, productsPreviewProblems } from "../src/cloud/items.js";
+import { amountInText, PRODUCER_KINDS, productsPreviewProblems } from "../src/cloud/items.js";
 import { schemaErrors } from "./json-schema.js";
 
 const CONTRACT = JSON.parse(readFileSync(new URL("../../contracts/taf-item.json", import.meta.url), "utf8"));
@@ -57,6 +57,56 @@ describe("the products item", () => {
     expect(bad((s) => { delete s.preview.items[0].price; })).toBeGreaterThan(0);
     expect(bad((s) => { s.preview.items[0].price.value.type = "text"; })).toBeGreaterThan(0);
     expect(bad((s) => { s.preview.items = Array.from({ length: 13 }, () => s.preview.items[1]); })).toBeGreaterThan(0);
+  });
+
+  // Frames 2 and 3 of the purchase companion: the taf's reasons as the taf's, the shop's delivery and returns as the shop's
+  // (from tafs cloud's read of the shop's page, never the taf's text), and actions that only open the taf's chat.
+  it("keeps the taf's reasons the taf's, delivery and returns the shop's, and an action to the taf's chat", () => {
+    const items = F.served.preview.items as Array<Record<string, { by: string } | undefined>>;
+    expect(items.every((i) => i.reason?.by === "taf" && i.trade_off?.by === "taf")).toBe(true);
+    expect(items.some((i) => i.delivery?.by === "them") && items.some((i) => i.returns?.by === "them")).toBe(true);
+    // A page that doesn't state it leaves it out: the app says it's not stated by the shop.
+    expect(items.some((i) => i.delivery === undefined)).toBe(true);
+    expect(F.served.preview.left_out.by).toBe("taf");
+    const actions = F.served.actions as Array<{ id: string; chat: { taf: string; message?: string } }>;
+    expect(actions.map((a) => [a.id, a.chat.taf === F.served.taf, a.chat.message !== undefined])).toEqual([["ask", true, false], ["search_again", true, true]]);
+    const bad = (mutate: (s: Record<string, any>) => void) => {
+      const s = JSON.parse(JSON.stringify(F.served));
+      mutate(s);
+      return schemaErrors(s, CONTRACT.served).length;
+    };
+    for (const by of ["them", "tafs"]) {
+      expect(bad((s) => { s.preview.items[0].reason.by = by; }), by).toBeGreaterThan(0);
+      expect(bad((s) => { s.preview.items[0].trade_off.by = by; }), by).toBeGreaterThan(0);
+      expect(bad((s) => { s.preview.left_out.by = by; }), by).toBeGreaterThan(0);
+    }
+    for (const by of ["taf", "tafs"]) {
+      expect(bad((s) => { s.preview.items[0].delivery.by = by; }), by).toBeGreaterThan(0);
+      expect(bad((s) => { s.preview.items[0].returns.by = by; }), by).toBeGreaterThan(0);
+    }
+    expect(bad((s) => { s.preview.items[0].reason.text = "x".repeat(281); })).toBeGreaterThan(0);
+    expect(bad((s) => { s.preview.items[0].delivery.price = "free"; })).toBeGreaterThan(0);
+    expect(bad((s) => { delete s.actions[0].chat.taf; })).toBeGreaterThan(0);
+    expect(bad((s) => { s.actions[1].chat.send = true; })).toBeGreaterThan(0);
+    expect(bad((s) => { s.actions[1].chat.message = ""; })).toBeGreaterThan(0);
+  });
+
+  // The producer's security conditions: the only price on a card is the shop's, from a structured offer, and when it was read.
+  it("refuses a money amount in the taf's own words, a was not above its price, and a product with no read time", () => {
+    for (const yes of ["€20 less than model B", "20 € less", "only $379", "EUR 379", "379 EUR", "1 299,00 € delivered", "¥50000", "₹ 2,000"]) expect(amountInText(yes), yes).toBe(true);
+    for (const no of ["The cheapest of the 3 shops that answered.", "A 55-inch QLED panel", "LED 55 is brighter", "4K at 120 Hz", "Returns within 30 days", "It costs more than model B."]) expect(amountInText(no), no).toBe(false);
+    const p = JSON.parse(JSON.stringify(F.served.preview));
+    p.items[0].reason.text = "€20 less than model B";
+    p.items[1].trade_off.text = "It costs USD 30 more.";
+    p.left_out.text = "Two TVs over €600.";
+    expect(productsPreviewProblems(p)).toEqual(["left_out", "items[0].reason", "items[1].trade_off"]);
+    // A was is a strikethrough above the price, never equal to it or below.
+    const was = JSON.parse(JSON.stringify(F.served.preview));
+    was.items[0].was.value.amount_minor = was.items[0].price.value.amount_minor;
+    expect(productsPreviewProblems(was)).toEqual(["items[0].was"]);
+    const noTime = JSON.parse(JSON.stringify(F.served));
+    delete noTime.preview.items[0].read_at;
+    expect(schemaErrors(noTime, CONTRACT.served).length).toBeGreaterThan(0);
   });
 
   it("needs its how line, and keeps a was price to the price's currency and the ranks in order, late finds after", () => {

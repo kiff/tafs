@@ -107,7 +107,24 @@
             },
             "display": "€399",
             "by": "them"
-          }
+          },
+          "reason": {
+            "text": "The cheapest of the 3 shops that answered.",
+            "by": "taf"
+          },
+          "trade_off": {
+            "text": "A plain LED panel: less contrast than the QLED models.",
+            "by": "taf"
+          },
+          "delivery": {
+            "display": "Free delivery, 2–3 working days",
+            "by": "them"
+          },
+          "returns": {
+            "display": "Returns within 30 days of delivery",
+            "by": "them"
+          },
+          "read_at": "2026-11-29T15:20:00.000Z"
         },
         {
           "product": "prd_ex_b2",
@@ -133,7 +150,20 @@
           "open": {
             "route": "product",
             "id": "prd_ex_b2"
-          }
+          },
+          "reason": {
+            "text": "I'd pick it for the brighter QLED panel.",
+            "by": "taf"
+          },
+          "trade_off": {
+            "text": "Its price depends on the stand you choose.",
+            "by": "taf"
+          },
+          "delivery": {
+            "display": "Delivery €19.90, 3–5 working days",
+            "by": "them"
+          },
+          "read_at": "2026-11-29T15:20:00.000Z"
         },
         {
           "product": "prd_ex_a3",
@@ -158,9 +188,26 @@
           "open": {
             "route": "product",
             "id": "prd_ex_a3"
-          }
+          },
+          "reason": {
+            "text": "The same QLED panel as model B, with the longest returns window.",
+            "by": "taf"
+          },
+          "trade_off": {
+            "text": "It costs more than model B.",
+            "by": "taf"
+          },
+          "returns": {
+            "display": "Returns within 60 days of delivery",
+            "by": "them"
+          },
+          "read_at": "2026-11-29T15:20:00.000Z"
         }
-      ]
+      ],
+      "left_out": {
+        "text": "I left out two 50-inch TVs: you asked for 55 inches.",
+        "by": "taf"
+      }
     },
     "refs": {
       "run": "run_fixture"
@@ -172,11 +219,18 @@
     "actions": [
       {
         "id": "ask",
-        "label": "Ask about it"
+        "label": "Ask about it",
+        "chat": {
+          "taf": "taf-f1c70000000000000000"
+        }
       },
       {
         "id": "search_again",
-        "label": "Search again"
+        "label": "Search again",
+        "chat": {
+          "taf": "taf-f1c70000000000000000",
+          "message": "Search again for a 55-inch TV under €600, delivered in Lyon"
+        }
       }
     ]
   }

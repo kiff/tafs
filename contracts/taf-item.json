@@ -11,7 +11,7 @@
     "`by` says whose words a line is. `taf`: the taf's own words, never drawn as tafs cloud's or KIFF's. `them`: someone else's words the taf quoted, drawn as a quotation and never in a state's place. `tafs`: tafs cloud's own word.",
     "An unknown state code, icon, look or tone in a served item draws as the generic card's fallback: `item` for the icon, `neutral` for the tone.",
     "`actions` come only from the producers tafs cloud runs (a case's, a purchase's), with ids from tafs cloud's own list and served labels; a taf's item never has one. An app draws no button for an id it doesn't know.",
-    "A `products` item is the producer's alone (a search tafs cloud ran for a taf): its preview is the ranked products, at most 8 with a `rank` fixed once shown and late finds after them with `late` and no rank, each product's words the shop's (`by: them`), its price typed money with the shop's `display`, a `was` only as the shop's own claim in the price's currency (an app draws it as the shop's words, \"€399.00 before, says the shop\", never a bare strike-through, a percentage, \"sale\" or \"deal\" made from it), its picture only through tafs cloud's `/v1/thumbs/` and never a shop's address, and `how`, always there, the one line on how the picks were made (it would say if a shop paid to be placed). It has no buy action: buying is the taf's offer in the chat, approved on the phone."
+    "A `products` item is the producer's alone (a search tafs cloud ran for a taf): its preview is the ranked products, at most 8 with a `rank` fixed once shown and late finds after them with `late` and no rank, each product's words the shop's (`by: them`), its price typed money with the shop's `display`, a `was` only as the shop's own claim in the price's currency (an app draws it as the shop's words, \"€399.00 before, says the shop\", never a bare strike-through, a percentage, \"sale\" or \"deal\" made from it), its picture only through tafs cloud's `/v1/thumbs/` and never a shop's address, and `how`, always there, the one line on how the picks were made (it would say if a shop paid to be placed). Each product may carry the taf's `reason` and `trade_off` (`by: taf`, its view, drawn as the taf's), and the shop's own `delivery` and `returns` (`by: them`, from tafs cloud's read of the shop's page, never the taf's text; absent when the page doesn't state them, which the app draws as not stated by the shop); the preview may carry the taf's `left_out`. Every `by: them` field comes from that page read, never from the taf: a read of the same account, taf and run, kept by planque, and younger than the run's window, and each product's `read_at` is when it was read, which the app shows so a price is never drawn as current when it isn't. A price is the page's structured offer, formatted by tafs cloud; `was` only a structured strikethrough above it. The taf's own words never hold a money amount. Its actions (`ask`, `search_again`) each carry `chat: {taf, message?}`: the app opens that taf's chat, with `message` written in for the person to send when there is one, and sends nothing itself. It has no buy action: buying is the taf's offer in the chat, approved on the phone."
   ],
   "schema": 1,
   "reasons": [
@@ -1225,7 +1225,8 @@
                     "title",
                     "price",
                     "shop_domain",
-                    "open"
+                    "open",
+                    "read_at"
                   ],
                   "properties": {
                     "product": {
@@ -1374,6 +1375,82 @@
                           "minLength": 1
                         }
                       }
+                    },
+                    "reason": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "text",
+                        "by"
+                      ],
+                      "properties": {
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 280
+                        },
+                        "by": {
+                          "const": "taf"
+                        }
+                      }
+                    },
+                    "trade_off": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "text",
+                        "by"
+                      ],
+                      "properties": {
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 280
+                        },
+                        "by": {
+                          "const": "taf"
+                        }
+                      }
+                    },
+                    "delivery": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "display",
+                        "by"
+                      ],
+                      "properties": {
+                        "display": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 280
+                        },
+                        "by": {
+                          "const": "them"
+                        }
+                      }
+                    },
+                    "returns": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "display",
+                        "by"
+                      ],
+                      "properties": {
+                        "display": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 280
+                        },
+                        "by": {
+                          "const": "them"
+                        }
+                      }
+                    },
+                    "read_at": {
+                      "type": "string",
+                      "format": "date-time"
                     }
                   },
                   "oneOf": [
@@ -1398,6 +1475,24 @@
                       }
                     }
                   ]
+                }
+              },
+              "left_out": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "text",
+                  "by"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 280
+                  },
+                  "by": {
+                    "const": "taf"
+                  }
                 }
               }
             }
@@ -1570,6 +1665,24 @@
             },
             "signed": {
               "type": "boolean"
+            },
+            "chat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "taf"
+              ],
+              "properties": {
+                "taf": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
+              }
             }
           }
         }
