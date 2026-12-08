@@ -23,6 +23,11 @@ class CoachGiveLogTest {
     assertFalse(line.contains("example"))
   }
 
+  @Test fun aCodeOutsideAsciiReadsUnknown() {
+    val line = CoachGiveLog.line(CoachGiveLog.BATCH, KiffError.Server(400, "x", code = "caf\u00e9_refus\u00e9"))
+    assertEquals("coach tools not given: POST /v1/connections/batch, status 400, error unknown, reason none", line)
+  }
+
   @Test fun anyOtherFailureGivesItsClassOnly() {
     assertEquals("coach tools not given: POST /v1/connections/batch, threw IllegalStateException", CoachGiveLog.line(CoachGiveLog.BATCH, IllegalStateException("key acct_9")))
     assertEquals("coach tools not given: POST /v1/connections/batch, threw IOException", CoachGiveLog.line(CoachGiveLog.BATCH, java.io.IOException("host")))

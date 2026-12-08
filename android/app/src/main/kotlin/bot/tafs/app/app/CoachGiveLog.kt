@@ -23,10 +23,10 @@ internal object CoachGiveLog {
     return "coach tools not given: $request, $how"
   }
 
-  /** A code as sent when it's one (letters, digits, `_`, `.`, `-`, at most 48), else "unknown"; "none" when there's none. */
+  /** A code as sent when it's one (ASCII letters, digits, `_`, `.`, `-`, at most 48), else "unknown"; "none" when there's none. */
   private fun code(value: String?): String = when {
     value.isNullOrEmpty() -> "none"
-    value.length <= 48 && value.all { it.isLetterOrDigit() || it == '_' || it == '.' || it == '-' } -> value
+    value.length <= 48 && value.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '_' || it == '.' || it == '-' } -> value
     else -> "unknown"
   }
 }
