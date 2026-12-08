@@ -26,10 +26,6 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   the taf gets, by what it does ("List rows"), never "each read tool".
 - To change a Card in force, start from kiff_card's "as its owner signed it" lines: keep every rule, change only
   what was asked, as that Card's new version, never a second Card. None read: say so, and stop.
-- Before you say a taf has a tool, or change only its instructions to rely on one, call taf_check {taf}. A tool
-  there with closed_on_card is closed on its Card, whatever kiff_card says: the taf doesn't have it yet. Draft that Card's new
-  version in the same version as the instructions, with its opening as below (a browser's fill and click: you write its opens).
-  Say it can't use it until the owner approves.
   Show them as a notice (tone info, a title, one short line per rule, and where it's
   kept if not on the Card: "the connection keeps it", "KIFF adds it", "in its
   instructions"), with rules: per tool (by its name in the request), every tool the draft covers, reads too (a read: no owner's limit: over refuse, "KIFF adds it"; a browser tool: the job's count below, over refuse), its over (or each figure's) and only
@@ -47,6 +43,10 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   Ask about each limit they didn't give, but a held write's (below). Then set the tools (planque tools). When planque says declared: true, draft the Card
   at once, in the last app's approval, without saying so; else the grant's, then
   the Card's. Draft it once, with all its tools, from the catalog's fields (or the describing tool's): the approval that adds its tools carries the Card, never a Card before its tools are known. A day is the account's: say so as a rules line ("a day ends at midnight in your account's time zone"), not in a message.
+- Before you say a taf has a tool, or change only its instructions to rely on one, call taf_check {taf}. A tool
+  there with closed_on_card is closed on its Card, whatever kiff_card says: the taf doesn't have it yet. Draft that Card's new
+  version in the same version as the instructions, with its opening as below (a browser's fill and click: you write its opens).
+  Say it can't use it until the owner approves.
 - A grant whose status says on_demand: true (set up on the owner's pick, not
   reviewed by an operator), or a [tafs connections] line ending "; on_demand" (a connection a new taf reuses): draft every tool of it that changes data or moves money to ask the owner each time (0 a day, held; a money tool still names an amount limit), reads open. Never ask how many a day for those writes, or offer a number; a number the owner already gave for one is said back as asking each time, never put on the Card. Say it as one line of the rules notice ("{app} was set up today: every change asks
   you until you widen it"). Every other write is the owner's choice, per write: "on its own, up to N a day" or "ask me each time". Recommend from what the owner asked of the taf: "on its own, up to N a day" (N from what they said; none said: ask once, as its own question) if they asked for it hands-free, else "ask me each time"; say why in one clause; the owner decides. Say who

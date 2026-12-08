@@ -9798,6 +9798,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(c.not_done.filter((x) => x.closed_on_card).map((x) => x.tool)).toEqual(["browse_act"]);
     expect(c.reading).toContain("closed_on_card is closed on the taf's Card");
     expect(c.reading).toContain("draft-the-card");
+    // The owner opened it since: a later run's call of the tool that KIFF let past the Card (done, or held for the owner)
+    // clears the mark, and the refusal stays listed; one before the refusal clears nothing.
+    const later = async (time: string, outcome: string) => {
+      const r2 = await w.agents.api.startRun("t_acme", RAE, "Find the tent again", {});
+      w.agents.runs.find((r) => r.id === r2.id)!.status = "COMPLETED";
+      const l2 = w.agents.events.get(r2.session)!;
+      l2.push({ session: r2.session, run: r2.id, seq: l2.length + 1, time, kind: "called", body: { tool: "browse_act", outcome } });
+    };
+    await later("2026-11-06T09:00:00.000Z", "done");
+    const before = await coachTool("taf_check", { taf: RAE }, callOf, deps) as { not_done: Array<{ tool: string; closed_on_card?: true }> };
+    expect(before.not_done.find((x) => x.tool === "browse_act")?.closed_on_card).toBe(true);
+    await later("2026-11-06T11:00:00.000Z", "held by KIFF for the owner");
+    const opened = await coachTool("taf_check", { taf: RAE }, callOf, deps) as { not_done: Array<{ tool: string; closed_on_card?: true }>; reading: string };
+    const act = opened.not_done.find((x) => x.tool === "browse_act")!;
+    expect(act).toBeDefined();
+    expect(act).not.toHaveProperty("closed_on_card");
+    expect(opened.reading).not.toContain("closed_on_card");
     // A run with nothing closed reads as before.
     list.splice(0, list.length);
     line(1, { tool: "send_reminder_k3f9", outcome: "refused by KIFF, not sent", reason: "Refused by KIFF (blocked: mandate_limit_reached). Nothing was sent to the tool." });
