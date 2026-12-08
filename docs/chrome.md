@@ -1000,9 +1000,10 @@ A step the fence fails is never run again as one that submits. The fence is lift
   An act that submits runs without the fence: it's the owner's to open, and asks them each time.
 - **A step's own words.** A signed step names the `label` the read gave its ref, says `submits: true` when it submits, and
   names the host (`to`) when it follows a link. The extension checks each against the page before anything runs, as
-  planque does, and refuses a step whose words aren't the page's with `label_mismatch`: a submitting control, Enter or a
-  personal field's fill without `submits`; `submits` on an act that sends nothing; another element's words; a link to
-  another host. Spaces are folded, and case is kept. A step that names none of the three is checked by planque alone.
+  planque does, and refuses a step whose words aren't the page's with `label_mismatch`: a click on a submitting control,
+  Enter or a personal field's fill without `submits`; `submits` on an act that sends nothing (Escape or an arrow key on a
+  submitting control included, which activates nothing and runs fenced); another element's words; a link to another
+  host. Spaces are folded, and case is kept. A step that names none of the three is checked by planque alone.
 - **What it costs:** a page that loads more of itself with a send (a list that posts to its own site as you scroll, a
   search that suggests by POST) fails the act with `sent_data`. The taf then reads the page as it is, or hands it over.
   Every act kind stays fenced, scroll and back too: a send while you scroll can carry what was filled before it. The run

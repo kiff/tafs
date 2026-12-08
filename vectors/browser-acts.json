@@ -339,6 +339,41 @@
       "answer": "label_mismatch"
     },
     {
+      "name": "Escape on a submitting control activates nothing: no submits, and it runs fenced",
+      "act": {
+        "kind": "press",
+        "ref": "c2",
+        "value": "Escape",
+        "label": "Send"
+      },
+      "submitting": false,
+      "answer": null
+    },
+    {
+      "name": "Escape on a submitting control that says submits",
+      "act": {
+        "kind": "press",
+        "ref": "c2",
+        "value": "Escape",
+        "label": "Send",
+        "submits": true
+      },
+      "submitting": false,
+      "answer": "label_mismatch"
+    },
+    {
+      "name": "Enter on a submitting control submits",
+      "act": {
+        "kind": "press",
+        "ref": "c2",
+        "value": "Enter",
+        "label": "Send",
+        "submits": true
+      },
+      "submitting": true,
+      "answer": null
+    },
+    {
       "name": "submits on a control that sends nothing",
       "act": {
         "kind": "click",

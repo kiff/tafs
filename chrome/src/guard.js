@@ -199,7 +199,10 @@ export function mismatch(page, act) {
   if (control) {
     if (!String(control.label || "").trim()) return off(act.ref + " has no words on the page: a step never names it");
     if (act.to !== undefined) return off(act.ref + " is a control: to goes with a link");
-    const sends = control.submits === true || enters(act);
+    // As `submitting` says: a control sends on a click when the read marks it, or on Enter. Escape or an arrow on "Send"
+    // activates nothing, so it's a fenced act that leaves submits out. A key that activates a button as a click does (a
+    // space) would go in `enters`, with Enter.
+    const sends = (act.kind === "click" && control.submits === true) || enters(act);
     if (sends && !submits) return off(act.ref + " (" + JSON.stringify(control.label) + ") submits: say submits: true");
     if (!sends && submits) return off(act.ref + " (" + JSON.stringify(control.label) + ") submits nothing: leave submits out");
     return label("control", control.label);
