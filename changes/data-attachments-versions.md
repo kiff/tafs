@@ -1,0 +1,1 @@
+- **docs/data.md says what happens to a deleted file (tafs).** The attachments bucket keeps no earlier versions, so a deleted file is gone, and files a taf delivers to Files sit under their own folder, which the bucket removes 31 days on.
