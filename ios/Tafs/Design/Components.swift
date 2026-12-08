@@ -17,6 +17,21 @@ struct TafAvatar: View {
     }
 }
 
+/// A taf on Home's list (the approved voice design, "Home, ten tafs"): in the letter's place, the still of the mascot in
+/// the taf's state (Idle, Working while it runs, Needs you while it waits), never moving. At most one mascot moves on
+/// screen, the open taf's chat or the call's. Its doors' lit rim stays as on the letter.
+struct TafStateMascot: View {
+    let taf: Taf
+    var size: CGFloat = 40
+
+    var body: some View {
+        MascotView(state: TalkButton.face(taf.state), size: size, face: size, motion: .still)
+            .frame(width: size, height: size)
+            .overlay(DoorRim(rim: taf.avatarRim, size: size, color: Theme.tafColor(taf.colorIndex)))
+            .accessibilityHidden(true)
+    }
+}
+
 struct StateChip: View {
     let state: TafState
 

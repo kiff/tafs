@@ -390,7 +390,7 @@ struct TafRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                TafAvatar(taf: taf)
+                TafStateMascot(taf: taf)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(taf.name).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)

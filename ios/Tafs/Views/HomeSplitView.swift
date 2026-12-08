@@ -500,7 +500,7 @@ struct HomeSplitView: View {
 
     private func tafRow(_ taf: Taf) -> some View {
         HStack(spacing: 12) {
-            TafAvatar(taf: taf, size: 34)
+            TafStateMascot(taf: taf, size: 34)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(taf.name).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink).oneLineUnlessLarge()

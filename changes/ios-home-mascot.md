@@ -1,0 +1,1 @@
+- **Home shows each taf's state with the mascot (iPhone and iPad).** In place of each taf's letter, its row shows the mascot as Idle, Working or Needs you, standing still; only the open chat's Talk or the call moves.

@@ -79,6 +79,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   speaker. The socket is URLSession's WebSocket on its own ephemeral session, `wss://` only, no redirect followed, no
   cache or cookies. Audio is `AVAudioEngine` in `.voiceChat` mode with voice processing, converted to and from 16-bit
   PCM, mono, 24 kHz.
+- **Home's list** (the design's "Home, ten tafs"): each taf's row shows the still of the mascot in its state in the letter's
+  place (`TafStateMascot`), on the phone's list and the iPad's sidebar; it never moves, so the only moving mascot is the
+  open chat's Talk or the call.
 - **Account › Voice:** a switch, on while consent A is given; off withdraws it, which ends a call at once. Signing out,
   or another account, hangs up.
 
