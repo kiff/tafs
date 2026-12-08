@@ -9450,7 +9450,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@80,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@81,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -9458,23 +9458,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@80,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@81,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@80,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@81,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@80,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@80,halting@1,improve-a-taf@11,name-the-tools@24`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,improve-a-taf@11,name-the-tools@24`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
@@ -9492,7 +9492,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@80,halting@1,name-the-tools@24,set-up-a-taf@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,name-the-tools@24,set-up-a-taf@2,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
@@ -9776,6 +9776,51 @@ describe("Coach's result, handed over by tafs cloud", () => {
     listOf.push({ session: theirs.session, run: theirs.id, seq: listOf.length + 1, time: "2026-11-06T10:29:00.000Z", kind: "called", body: { tool: "secret_tool_k3f9", outcome: "failed", reason: "Bob's customer said no" } });
     const again = await coachTool("taf_check", { taf: RAE }, callOf, deps) as { not_done: Array<{ tool: string }> };
     expect(again.not_done.map((x) => x.tool)).not.toContain("secret_tool_k3f9");
+  });
+
+  // A browser taf's fill went on being refused because fill and click was closed on its Card, while Coach, reading the
+  // Card's lines, said the taf already had it. KIFF's refusal names the class closed: taf_check marks that tool, so Coach
+  // drafts the opening instead.
+  it("taf_check marks a call KIFF refused as closed on the Card, from the kept refusal, and only that one", async () => {
+    const w = world();
+    const run = await w.agents.api.startRun("t_acme", RAE, "Find the tent", {});
+    w.agents.runs.find((r) => r.id === run.id)!.status = "COMPLETED";
+    const list = w.agents.events.get(run.session)!;
+    const line = (n: number, body: unknown) => list.push({ session: run.session, run: run.id, seq: list.length + 1, time: `2026-11-06T10:2${n}:00.000Z`, kind: "called", body });
+    const fixture = JSON.parse(readFileSync(new URL("./fixtures/agents-called-category-closed.json", import.meta.url), "utf8")) as { body: { tool: string; outcome: string; reason: string } };
+    line(1, fixture.body);
+    line(2, { tool: "send_reminder_k3f9", outcome: "refused by KIFF, not sent", reason: "Refused by KIFF (blocked: mandate_limit_reached). Nothing was sent to the tool." });
+    // KIFF's code in a tool's own failure isn't KIFF's refusal: only a refused line counts.
+    line(3, { tool: "list_inboxes_k3f9", outcome: "failed", reason: "The app said: mandate_category_closed" });
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+    const callOf = { tenant: "t_acme", coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
+    const c = await coachTool("taf_check", { taf: RAE }, callOf, deps) as { not_done: Array<{ tool: string; closed_on_card?: true }>; reading: string };
+    expect(c.not_done.filter((x) => x.closed_on_card).map((x) => x.tool)).toEqual(["browse_act"]);
+    expect(c.reading).toContain("closed_on_card is closed on the taf's Card");
+    expect(c.reading).toContain("draft-the-card");
+    // The owner opened it since: a later run's call of the tool that KIFF let past the Card (done, or held for the owner)
+    // clears the mark, and the refusal stays listed; one before the refusal clears nothing.
+    const later = async (time: string, outcome: string) => {
+      const r2 = await w.agents.api.startRun("t_acme", RAE, "Find the tent again", {});
+      w.agents.runs.find((r) => r.id === r2.id)!.status = "COMPLETED";
+      const l2 = w.agents.events.get(r2.session)!;
+      l2.push({ session: r2.session, run: r2.id, seq: l2.length + 1, time, kind: "called", body: { tool: "browse_act", outcome } });
+    };
+    await later("2026-11-06T09:00:00.000Z", "done");
+    const before = await coachTool("taf_check", { taf: RAE }, callOf, deps) as { not_done: Array<{ tool: string; closed_on_card?: true }> };
+    expect(before.not_done.find((x) => x.tool === "browse_act")?.closed_on_card).toBe(true);
+    await later("2026-11-06T11:00:00.000Z", "held by KIFF for the owner");
+    const opened = await coachTool("taf_check", { taf: RAE }, callOf, deps) as { not_done: Array<{ tool: string; closed_on_card?: true }>; reading: string };
+    const act = opened.not_done.find((x) => x.tool === "browse_act")!;
+    expect(act).toBeDefined();
+    expect(act).not.toHaveProperty("closed_on_card");
+    expect(opened.reading).not.toContain("closed_on_card");
+    // A run with nothing closed reads as before.
+    list.splice(0, list.length);
+    line(1, { tool: "send_reminder_k3f9", outcome: "refused by KIFF, not sent", reason: "Refused by KIFF (blocked: mandate_limit_reached). Nothing was sent to the tool." });
+    const plain = await coachTool("taf_check", { taf: RAE }, callOf, deps) as { not_done: Array<Record<string, unknown>>; reading: string };
+    expect(plain.not_done[0]).not.toHaveProperty("closed_on_card");
+    expect(plain.reading).not.toContain("closed_on_card");
   });
 
   it("a tool whose procedure is a skill adds it to Coach's session once, read at the next turn, never in the tool's answer", async () => {

@@ -1,0 +1,1 @@
+- **Coach no longer says a taf already has a tool that is closed on its Card (tafs cloud).** When KIFF refuses a call because its kind is closed on the taf's Card until the owner opens it, taf_check now marks that tool, and Coach drafts the Card's opening in the same version instead of changing only the taf's instructions.
