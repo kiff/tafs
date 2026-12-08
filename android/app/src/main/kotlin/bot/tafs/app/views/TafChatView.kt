@@ -314,6 +314,14 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   // A drive that just ended: its end comes into view in the thread, whatever was read back before (docs/drive.md).
   val lastDrive = if (tafId == COACH_CHAT) state.coachDrives.lastOrNull()?.id else null
   LaunchedEffect(lastDrive) { if (lastDrive != null && opened) { pinned = null; pinText = null; room = 0; following = true; toEnd(animated = true) } }
+  // A call that just closed: the chat comes back at its newest, where the call's sent words and the taf's answer are, as "the rest
+  // is in the chat" says (docs/voice.md). Whatever was read back before the call, the thread follows again.
+  val inCall = voiceUi?.tafId == tafId
+  var wasInCall by remember(tafId) { mutableStateOf(false) }
+  LaunchedEffect(inCall) {
+    if (inCall) wasInCall = true
+    else if (wasInCall) { wasInCall = false; pinned = null; pinText = null; room = 0; following = true; toEnd(animated = false) }
+  }
   // The answer growing in its own row, a few words at a time: kept at its end without an animation. An animation started on
   // every word was cut off by the next before it finished, and the thread jumped about while Coach wrote.
   LaunchedEffect(thinking, live?.text?.length, live?.steps?.size, live?.state) { toEnd(animated = false) }

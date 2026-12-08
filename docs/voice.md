@@ -156,3 +156,6 @@ speech model's languages, and the Speech to text locales):
 No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. Words not sent live in the
 relay's memory for the call only. The relay's logs carry codes and counts, never a word anyone said, and never an
 error's own text.
+
+When the call screen closes, Android's chat comes back at its newest message, where the call's sent words and the taf's
+answer are, and follows what arrives next, whatever was read back before the call (`TafChatView`).
