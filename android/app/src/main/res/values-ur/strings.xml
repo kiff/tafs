@@ -1546,7 +1546,7 @@
     <string name="export_download_about">آپ کی چیٹس اور نوٹس، آپ کی منظوریاں اور ڈیوائسز، اور اکاؤنٹ کے tafs، Cards اور کنکشنز میں سے جو کچھ آپ کا کردار آپ کو دیکھنے دیتا ہے، سب ایک ڈاؤن لوڈ میں۔</string>
     <string name="export_download_failed">آپ کا ڈیٹا تیار نہیں کیا جا سکا۔ دوبارہ کوشش کریں۔</string>
     <string name="export_download_kept">ڈاؤن لوڈ 24 گھنٹے تک رکھا جاتا ہے۔ نیا ڈاؤن لوڈ اس کی جگہ لے لیتا ہے۔</string>
-    <string name="export_download_leave">آپ یہ اسکرین چھوڑ سکتے ہیں۔ تیار ہونے پر آپ کو بتا دیا جائے گا۔</string>
+    <string name="export_download_leave">آپ یہ اسکرین چھوڑ سکتے ہیں۔ تیار ہونے پر یہ یہیں ملے گا۔</string>
     <string name="export_download_preparing">آپ کا ڈیٹا تیار ہو رہا ہے…</string>
     <string name="export_download_ready">تیار · %1$s</string>
     <string name="export_download_row">میرا ڈیٹا ڈاؤن لوڈ کریں</string>

@@ -2,7 +2,7 @@
   "export.download_about": "您的對話和備註，您的核准和裝置，以及您的角色可查看的帳號 taf、Card 和連線，一次下載。",
   "export.download_failed": "無法準備您的資料。請再試一次。",
   "export.download_kept": "下載內容會保留 24 小時，新的下載會取代它。",
-  "export.download_leave": "您可以離開這個畫面。準備好時會通知您。",
+  "export.download_leave": "您可以離開這個畫面。準備好後會顯示在這裡。",
   "export.download_preparing": "正在準備您的資料…",
   "export.download_ready": "已就緒 · {size}",
   "export.download_row": "下載我的資料",

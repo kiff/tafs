@@ -2,7 +2,7 @@
   "export.download_about": "Sinu vestlused ja märkmed, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.",
   "export.download_failed": "Sinu andmeid ei õnnestunud ette valmistada. Proovi uuesti.",
   "export.download_kept": "Allalaadimist hoitakse 24 tundi. Uus allalaadimine asendab selle.",
-  "export.download_leave": "Võid sellelt ekraanilt lahkuda. Sulle antakse teada, kui see on valmis.",
+  "export.download_leave": "Võid sellelt ekraanilt lahkuda. Kui see on valmis, leiad selle siit.",
   "export.download_preparing": "Andmete ettevalmistamine…",
   "export.download_ready": "Valmis · {size}",
   "export.download_row": "Laadi minu andmed alla",

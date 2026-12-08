@@ -383353,259 +383353,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يمكنك مغادرة هذه الشاشة. سيتم إعلامك عندما تصبح جاهزة."
+            "value": "يمكنك مغادرة هذه الشاشة. ستجدها هنا عندما تصبح جاهزة."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu ekranı tərk edə bilərsiniz. Hazır olanda sizə bildiriləcək."
+            "value": "Bu ekranı tərk edə bilərsiniz. Hazır olanda burada olacaq."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Можете да напуснете този екран. Ще бъдете уведомени, когато е готово."
+            "value": "Можете да напуснете този екран. Ще бъде тук, когато е готово."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনি এই স্ক্রিন ছেড়ে যেতে পারেন। প্রস্তুত হলে আপনাকে জানানো হবে।"
+            "value": "আপনি এই স্ক্রিন ছেড়ে যেতে পারেন। প্রস্তুত হলে এটি এখানেই থাকবে।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pots sortir d'aquesta pantalla. Se t'avisarà quan estigui a punt."
+            "value": "Pots sortir d'aquesta pantalla. Ho trobaràs aquí quan estigui a punt."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tuto obrazovku můžete opustit. Až bude vše připravené, dáme vám vědět."
+            "value": "Tuto obrazovku můžete opustit. Až bude vše připravené, najdete to tady."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du kannst diesen Bildschirm verlassen. Du erfährst es, sobald alles bereit ist."
+            "value": "Du kannst diesen Bildschirm verlassen. Sobald alles bereit ist, findest du es hier."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can leave this screen. You'll be told when it's ready."
+            "value": "You can leave this screen. It'll be here when it's ready."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puedes salir de esta pantalla. Se te avisará cuando esté listo."
+            "value": "Puedes salir de esta pantalla. Lo encontrarás aquí cuando esté listo."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Võid sellelt ekraanilt lahkuda. Sulle antakse teada, kui see on valmis."
+            "value": "Võid sellelt ekraanilt lahkuda. Kui see on valmis, leiad selle siit."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous pouvez quitter cet écran. On vous préviendra quand ce sera prêt."
+            "value": "Vous pouvez quitter cet écran. Vous le retrouverez ici quand ce sera prêt."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אפשר לצאת מהמסך הזה. תישלח הודעה כשזה יהיה מוכן."
+            "value": "אפשר לצאת מהמסך הזה. כשזה יהיה מוכן, זה יחכה כאן."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आप यह स्क्रीन छोड़ सकते हैं। तैयार होने पर आपको बताया जाएगा।"
+            "value": "आप यह स्क्रीन छोड़ सकते हैं। तैयार होने पर यह यहीं मिलेगा।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Možete napustiti ovaj zaslon. Dobit ćete obavijest kad bude spremno."
+            "value": "Možete napustiti ovaj zaslon. Kad bude spremno, naći ćete ga ovdje."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elhagyhatod ezt a képernyőt. Szólunk, amikor elkészült."
+            "value": "Elhagyhatod ezt a képernyőt. Amikor elkészül, itt találod."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Կարող եք լքել այս էկրանը։ Երբ պատրաստ լինի, ձեզ կտեղեկացվի։"
+            "value": "Կարող եք լքել այս էկրանը։ Երբ պատրաստ լինի, այն այստեղ կլինի։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anda boleh meninggalkan layar ini. Anda akan diberi tahu saat sudah siap."
+            "value": "Anda boleh meninggalkan layar ini. Saat sudah siap, Anda akan menemukannya di sini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puoi lasciare questa schermata. Riceverai un avviso quando sarà pronto."
+            "value": "Puoi lasciare questa schermata. Quando sarà pronto, lo troverai qui."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この画面を離れてもかまいません。準備ができたらお知らせします。"
+            "value": "この画面を離れてもかまいません。準備ができたら、ここに表示されます。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "შეგიძლიათ დატოვოთ ეს ეკრანი. როცა მზად იქნება, შეგატყობინებთ."
+            "value": "შეგიძლიათ დატოვოთ ეს ეკრანი. როცა მზად იქნება, აქ იპოვით."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "អ្នកអាចចាកចេញពីអេក្រង់នេះបាន។ អ្នកនឹងត្រូវបានជូនដំណឹងនៅពេលវារួចរាល់។"
+            "value": "អ្នកអាចចាកចេញពីអេក្រង់នេះបាន។ នៅពេលវារួចរាល់ វានឹងនៅទីនេះ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 화면을 나가도 됩니다. 준비되면 알려 드립니다."
+            "value": "이 화면을 나가도 됩니다. 준비되면 여기에 표시됩니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ທ່ານອອກຈາກໜ້າຈໍນີ້ໄດ້. ທ່ານຈະໄດ້ຮັບແຈ້ງເມື່ອພ້ອມແລ້ວ."
+            "value": "ທ່ານອອກຈາກໜ້າຈໍນີ້ໄດ້. ເມື່ອພ້ອມແລ້ວ ມັນຈະຢູ່ທີ່ນີ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Galite išeiti iš šio ekrano. Kai bus paruošta, jums bus pranešta."
+            "value": "Galite išeiti iš šio ekrano. Kai bus paruošta, rasite tai čia."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vari pamest šo ekrānu. Tev paziņos, kad tas būs gatavs."
+            "value": "Vari pamest šo ekrānu. Kad tas būs gatavs, tu to atradīsi šeit."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Можеш да го напуштиш овој екран. Ќе добиеш известување кога ќе биде подготвено."
+            "value": "Можеш да го напуштиш овој екран. Кога ќе биде подготвено, ќе го најдеш тука."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Та энэ дэлгэцээс гарч болно. Бэлэн болмогц танд мэдэгдэнэ."
+            "value": "Та энэ дэлгэцээс гарч болно. Бэлэн болмогц энд байх болно."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईं यो स्क्रिन छोड्न सक्नुहुन्छ। तयार भएपछि तपाईंलाई जानकारी दिइनेछ।"
+            "value": "तपाईं यो स्क्रिन छोड्न सक्नुहुन्छ। तयार भएपछि यो यहीँ हुनेछ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je kunt dit scherm verlaten. Je hoort het zodra het klaar is."
+            "value": "Je kunt dit scherm verlaten. Zodra het klaar is, vind je het hier."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Możesz opuścić ten ekran. Damy Ci znać, gdy będzie gotowe."
+            "value": "Możesz opuścić ten ekran. Gdy będzie gotowe, znajdziesz to tutaj."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pode sair deste ecrã. Receberá um aviso quando estiver pronto."
+            "value": "Pode sair deste ecrã. Quando estiver pronto, vai encontrá-lo aqui."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Você pode sair desta tela. Você vai receber um aviso quando estiver pronto."
+            "value": "Você pode sair desta tela. Quando estiver pronto, vai estar aqui."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puteți părăsi acest ecran. Veți primi o notificare când e gata."
+            "value": "Puteți părăsi acest ecran. Când e gata, îl găsiți aici."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Túto obrazovku môžete opustiť. Keď bude všetko pripravené, dáme vám vedieť."
+            "value": "Túto obrazovku môžete opustiť. Keď bude všetko pripravené, nájdete to tu."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta zaslon lahko zapustite. Ko bo pripravljeno, boste prejeli obvestilo."
+            "value": "Ta zaslon lahko zapustite. Ko bo pripravljeno, ga boste našli tukaj."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mund ta lini këtë ekran. Do të njoftoheni kur të jetë gati."
+            "value": "Mund ta lini këtë ekran. Kur të jetë gati, do ta gjeni këtu."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Možete da napustite ovaj ekran. Dobićete obaveštenje kada bude spremno."
+            "value": "Možete da napustite ovaj ekran. Kada bude spremno, naći ćete ga ovde."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คุณออกจากหน้าจอนี้ได้ เราจะแจ้งให้ทราบเมื่อพร้อม"
+            "value": "คุณออกจากหน้าจอนี้ได้ เมื่อพร้อมแล้วจะอยู่ที่นี่"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu ekrandan çykyp bilersiňiz. Taýýar bolanda size habar beriler."
+            "value": "Bu ekrandan çykyp bilersiňiz. Taýýar bolanda şu ýerde bolar."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu ekrandan çıkabilirsiniz. Hazır olduğunda size haber verilecek."
+            "value": "Bu ekrandan çıkabilirsiniz. Hazır olduğunda burada olacak."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ یہ اسکرین چھوڑ سکتے ہیں۔ تیار ہونے پر آپ کو بتا دیا جائے گا۔"
+            "value": "آپ یہ اسکرین چھوڑ سکتے ہیں۔ تیار ہونے پر یہ یہیں ملے گا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn có thể rời màn hình này. Bạn sẽ được báo khi đã sẵn sàng."
+            "value": "Bạn có thể rời màn hình này. Khi đã sẵn sàng, nó sẽ ở đây."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "您可以離開這個畫面。準備好時會通知您。"
+            "value": "您可以離開這個畫面。準備好後會顯示在這裡。"
           }
         }
       }

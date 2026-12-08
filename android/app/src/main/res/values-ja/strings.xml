@@ -1494,7 +1494,7 @@
     <string name="export_download_about">チャットとメモ、承認とデバイス、そしてアカウントのtafs、Card、接続のうちあなたの役割で見られるものを、まとめて1つのダウンロードに。</string>
     <string name="export_download_failed">データを準備できませんでした。もう一度お試しください。</string>
     <string name="export_download_kept">ダウンロードは24時間保存されます。新しいダウンロードで置き換わります。</string>
-    <string name="export_download_leave">この画面を離れてもかまいません。準備ができたらお知らせします。</string>
+    <string name="export_download_leave">この画面を離れてもかまいません。準備ができたら、ここに表示されます。</string>
     <string name="export_download_preparing">データを準備しています…</string>
     <string name="export_download_ready">準備完了 · %1$s</string>
     <string name="export_download_row">データをダウンロード</string>

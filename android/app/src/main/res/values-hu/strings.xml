@@ -1546,7 +1546,7 @@
     <string name="export_download_about">A csevegéseid és jegyzeteid, a jóváhagyásaid és eszközeid, valamint mindaz, amit a szereped megenged látnod a fiók tafjaiból, Cardjaiból és kapcsolataiból, egyetlen letöltésben.</string>
     <string name="export_download_failed">Nem sikerült előkészíteni az adataidat. Próbáld újra.</string>
     <string name="export_download_kept">A letöltést 24 óráig őrizzük meg. Egy új letöltés felváltja.</string>
-    <string name="export_download_leave">Elhagyhatod ezt a képernyőt. Szólunk, amikor elkészült.</string>
+    <string name="export_download_leave">Elhagyhatod ezt a képernyőt. Amikor elkészül, itt találod.</string>
     <string name="export_download_preparing">Az adataid előkészítése…</string>
     <string name="export_download_ready">Kész · %1$s</string>
     <string name="export_download_row">Adataim letöltése</string>

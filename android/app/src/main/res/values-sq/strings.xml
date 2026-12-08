@@ -1546,7 +1546,7 @@
     <string name="export_download_about">Bisedat dhe shënimet tuaja, miratimet dhe pajisjet tuaja, dhe çfarë ju lejon roli juaj të shihni nga tafs-et, Card-et dhe lidhjet e llogarisë, në një shkarkim të vetëm.</string>
     <string name="export_download_failed">Të dhënat tuaja nuk mund të përgatiteshin. Provoni përsëri.</string>
     <string name="export_download_kept">Shkarkimi ruhet për 24 orë. Një shkarkim i ri e zëvendëson.</string>
-    <string name="export_download_leave">Mund ta lini këtë ekran. Do të njoftoheni kur të jetë gati.</string>
+    <string name="export_download_leave">Mund ta lini këtë ekran. Kur të jetë gati, do ta gjeni këtu.</string>
     <string name="export_download_preparing">Po përgatiten të dhënat tuaja…</string>
     <string name="export_download_ready">Gati · %1$s</string>
     <string name="export_download_row">Shkarkoni të dhënat e mia</string>

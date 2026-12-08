@@ -1546,7 +1546,7 @@
     <string name="export_download_about">আপনার চ্যাট ও নোট, আপনার অনুমোদন ও ডিভাইস, এবং অ্যাকাউন্টের taf, Card ও সংযোগের যতটুকু আপনার ভূমিকা আপনাকে দেখতে দেয়, সব এক ডাউনলোডে।</string>
     <string name="export_download_failed">আপনার ডেটা প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="export_download_kept">ডাউনলোডটি ২৪ ঘণ্টা রাখা হয়। নতুন ডাউনলোড এটিকে প্রতিস্থাপন করে।</string>
-    <string name="export_download_leave">আপনি এই স্ক্রিন ছেড়ে যেতে পারেন। প্রস্তুত হলে আপনাকে জানানো হবে।</string>
+    <string name="export_download_leave">আপনি এই স্ক্রিন ছেড়ে যেতে পারেন। প্রস্তুত হলে এটি এখানেই থাকবে।</string>
     <string name="export_download_preparing">আপনার ডেটা প্রস্তুত করা হচ্ছে…</string>
     <string name="export_download_ready">প্রস্তুত · %1$s</string>
     <string name="export_download_row">আমার ডেটা ডাউনলোড করুন</string>

@@ -1546,7 +1546,7 @@
     <string name="export_download_about">Le tue chat e note, le tue approvazioni e i tuoi dispositivi, e ciò che il tuo ruolo ti permette di vedere dei tafs, delle Card e dei collegamenti dell\'account, in un unico download.</string>
     <string name="export_download_failed">Non è stato possibile preparare i tuoi dati. Riprova.</string>
     <string name="export_download_kept">Il download viene conservato per 24 ore. Uno nuovo lo sostituisce.</string>
-    <string name="export_download_leave">Puoi lasciare questa schermata. Riceverai un avviso quando sarà pronto.</string>
+    <string name="export_download_leave">Puoi lasciare questa schermata. Quando sarà pronto, lo troverai qui.</string>
     <string name="export_download_preparing">Preparazione dei tuoi dati…</string>
     <string name="export_download_ready">Pronto · %1$s</string>
     <string name="export_download_row">Scarica i miei dati</string>

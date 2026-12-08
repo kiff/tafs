@@ -1598,7 +1598,7 @@
     <string name="export_download_about">השיחות וההערות שלך, האישורים וההתקנים שלך, ומה שהתפקיד שלך מאפשר לך לראות מה-taf, ה-Card והחיבורים של החשבון, בהורדה אחת.</string>
     <string name="export_download_failed">לא ניתן היה להכין את הנתונים שלך. כדאי לנסות שוב.</string>
     <string name="export_download_kept">ההורדה נשמרת 24 שעות. הורדה חדשה מחליפה אותה.</string>
-    <string name="export_download_leave">אפשר לצאת מהמסך הזה. תישלח הודעה כשזה יהיה מוכן.</string>
+    <string name="export_download_leave">אפשר לצאת מהמסך הזה. כשזה יהיה מוכן, זה יחכה כאן.</string>
     <string name="export_download_preparing">מכין את הנתונים שלך…</string>
     <string name="export_download_ready">מוכן · %1$s</string>
     <string name="export_download_row">הורדת הנתונים שלי</string>

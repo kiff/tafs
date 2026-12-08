@@ -1546,7 +1546,7 @@
     <string name="export_download_about">आपकी चैट और नोट, आपकी मंज़ूरियाँ और डिवाइस, और खाते के taf, Card और कनेक्शन में से जितना आपकी भूमिका आपको देखने देती है, सब एक डाउनलोड में।</string>
     <string name="export_download_failed">आपका डेटा तैयार नहीं किया जा सका। फिर से कोशिश करें।</string>
     <string name="export_download_kept">डाउनलोड 24 घंटे तक रखा जाता है। नया डाउनलोड इसकी जगह ले लेता है।</string>
-    <string name="export_download_leave">आप यह स्क्रीन छोड़ सकते हैं। तैयार होने पर आपको बताया जाएगा।</string>
+    <string name="export_download_leave">आप यह स्क्रीन छोड़ सकते हैं। तैयार होने पर यह यहीं मिलेगा।</string>
     <string name="export_download_preparing">आपका डेटा तैयार हो रहा है…</string>
     <string name="export_download_ready">तैयार · %1$s</string>
     <string name="export_download_row">मेरा डेटा डाउनलोड करें</string>

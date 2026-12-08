@@ -1546,7 +1546,7 @@
     <string name="export_download_about">Таны чат, тэмдэглэл, таны зөвшөөрөл, төхөөрөмж, мөн бүртгэлийн taf, Card, холболтоос таны үүрэг харахыг зөвшөөрсөн бүхнийг нэг таталтаар.</string>
     <string name="export_download_failed">Таны өгөгдлийг бэлтгэж чадсангүй. Дахин оролдоно уу.</string>
     <string name="export_download_kept">Татаж авсан файлыг 24 цаг хадгална. Шинээр татахад үүнийг солино.</string>
-    <string name="export_download_leave">Та энэ дэлгэцээс гарч болно. Бэлэн болмогц танд мэдэгдэнэ.</string>
+    <string name="export_download_leave">Та энэ дэлгэцээс гарч болно. Бэлэн болмогц энд байх болно.</string>
     <string name="export_download_preparing">Таны өгөгдлийг бэлтгэж байна…</string>
     <string name="export_download_ready">Бэлэн · %1$s</string>
     <string name="export_download_row">Миний өгөгдлийг татах</string>

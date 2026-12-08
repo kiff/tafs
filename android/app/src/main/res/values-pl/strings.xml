@@ -1650,7 +1650,7 @@
     <string name="export_download_about">Twoje czaty i notatki, Twoje zatwierdzenia i urządzenia oraz to, co Twoja rola pozwala Ci widzieć z tafs, Card i połączeń konta, w jednym pobraniu.</string>
     <string name="export_download_failed">Nie udało się przygotować Twoich danych. Spróbuj ponownie.</string>
     <string name="export_download_kept">Pobrany plik jest przechowywany przez 24 godziny. Nowe pobranie go zastępuje.</string>
-    <string name="export_download_leave">Możesz opuścić ten ekran. Damy Ci znać, gdy będzie gotowe.</string>
+    <string name="export_download_leave">Możesz opuścić ten ekran. Gdy będzie gotowe, znajdziesz to tutaj.</string>
     <string name="export_download_preparing">Przygotowywanie Twoich danych…</string>
     <string name="export_download_ready">Gotowe · %1$s</string>
     <string name="export_download_row">Pobierz moje dane</string>

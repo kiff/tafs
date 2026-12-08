@@ -1494,7 +1494,7 @@
     <string name="export_download_about">แชตและบันทึกของคุณ การอนุมัติและอุปกรณ์ของคุณ และสิ่งที่บทบาทของคุณให้ดูได้จาก taf, Card และการเชื่อมต่อของบัญชี ในการดาวน์โหลดครั้งเดียว</string>
     <string name="export_download_failed">เตรียมข้อมูลของคุณไม่สำเร็จ ลองอีกครั้ง</string>
     <string name="export_download_kept">ไฟล์ดาวน์โหลดจะเก็บไว้ 24 ชั่วโมง การดาวน์โหลดใหม่จะแทนที่ไฟล์นี้</string>
-    <string name="export_download_leave">คุณออกจากหน้าจอนี้ได้ เราจะแจ้งให้ทราบเมื่อพร้อม</string>
+    <string name="export_download_leave">คุณออกจากหน้าจอนี้ได้ เมื่อพร้อมแล้วจะอยู่ที่นี่</string>
     <string name="export_download_preparing">กำลังเตรียมข้อมูลของคุณ…</string>
     <string name="export_download_ready">พร้อมแล้ว · %1$s</string>
     <string name="export_download_row">ดาวน์โหลดข้อมูลของฉัน</string>

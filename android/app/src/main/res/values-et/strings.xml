@@ -1546,7 +1546,7 @@
     <string name="export_download_about">Sinu vestlused ja märkmed, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.</string>
     <string name="export_download_failed">Sinu andmeid ei õnnestunud ette valmistada. Proovi uuesti.</string>
     <string name="export_download_kept">Allalaadimist hoitakse 24 tundi. Uus allalaadimine asendab selle.</string>
-    <string name="export_download_leave">Võid sellelt ekraanilt lahkuda. Sulle antakse teada, kui see on valmis.</string>
+    <string name="export_download_leave">Võid sellelt ekraanilt lahkuda. Kui see on valmis, leiad selle siit.</string>
     <string name="export_download_preparing">Andmete ettevalmistamine…</string>
     <string name="export_download_ready">Valmis · %1$s</string>
     <string name="export_download_row">Laadi minu andmed alla</string>

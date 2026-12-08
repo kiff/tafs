@@ -2,7 +2,7 @@
   "export.download_about": "Sohbetleriniz ve notlarınız, onaylarınız ve cihazlarınız, ayrıca rolünüzün hesabın tafs'larından, Card'larından ve bağlantılarından görmenize izin verdikleri, tek bir indirmede.",
   "export.download_failed": "Verileriniz hazırlanamadı. Tekrar deneyin.",
   "export.download_kept": "İndirme 24 saat saklanır. Yeni bir indirme onun yerini alır.",
-  "export.download_leave": "Bu ekrandan çıkabilirsiniz. Hazır olduğunda size haber verilecek.",
+  "export.download_leave": "Bu ekrandan çıkabilirsiniz. Hazır olduğunda burada olacak.",
   "export.download_preparing": "Verileriniz hazırlanıyor…",
   "export.download_ready": "Hazır · {size}",
   "export.download_row": "Verilerimi indir",

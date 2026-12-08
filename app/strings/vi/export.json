@@ -2,7 +2,7 @@
   "export.download_about": "Các cuộc trò chuyện và ghi chú của bạn, các phê duyệt và thiết bị của bạn, cùng những gì vai trò của bạn cho phép bạn xem về các taf, Card và kết nối của tài khoản, trong một lần tải xuống.",
   "export.download_failed": "Không thể chuẩn bị dữ liệu của bạn. Hãy thử lại.",
   "export.download_kept": "Bản tải xuống được giữ trong 24 giờ. Bản tải xuống mới sẽ thay thế nó.",
-  "export.download_leave": "Bạn có thể rời màn hình này. Bạn sẽ được báo khi đã sẵn sàng.",
+  "export.download_leave": "Bạn có thể rời màn hình này. Khi đã sẵn sàng, nó sẽ ở đây.",
   "export.download_preparing": "Đang chuẩn bị dữ liệu của bạn…",
   "export.download_ready": "Sẵn sàng · {size}",
   "export.download_row": "Tải xuống dữ liệu của tôi",

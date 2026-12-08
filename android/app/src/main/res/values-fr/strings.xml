@@ -1546,7 +1546,7 @@
     <string name="export_download_about">Vos chats et vos notes, vos approbations et vos appareils, et ce que votre rôle vous permet de voir des tafs, des Cards et des connexions du compte, en un seul téléchargement.</string>
     <string name="export_download_failed">Vos données n\'ont pas pu être préparées. Réessayez.</string>
     <string name="export_download_kept">Le téléchargement est conservé 24 heures. Un nouveau le remplace.</string>
-    <string name="export_download_leave">Vous pouvez quitter cet écran. On vous préviendra quand ce sera prêt.</string>
+    <string name="export_download_leave">Vous pouvez quitter cet écran. Vous le retrouverez ici quand ce sera prêt.</string>
     <string name="export_download_preparing">Préparation de vos données…</string>
     <string name="export_download_ready">Prêt · %1$s</string>
     <string name="export_download_row">Télécharger mes données</string>

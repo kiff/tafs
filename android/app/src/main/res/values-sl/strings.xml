@@ -1650,7 +1650,7 @@
     <string name="export_download_about">Vaši klepeti in zapiski, vaše odobritve in naprave ter tisto, kar vam vaša vloga dovoli videti od tafov, Card in povezav računa, v enem prenosu.</string>
     <string name="export_download_failed">Vaših podatkov ni bilo mogoče pripraviti. Poskusite znova.</string>
     <string name="export_download_kept">Prenos se hrani 24 ur. Nov prenos ga nadomesti.</string>
-    <string name="export_download_leave">Ta zaslon lahko zapustite. Ko bo pripravljeno, boste prejeli obvestilo.</string>
+    <string name="export_download_leave">Ta zaslon lahko zapustite. Ko bo pripravljeno, ga boste našli tukaj.</string>
     <string name="export_download_preparing">Pripravljam vaše podatke…</string>
     <string name="export_download_ready">Pripravljeno · %1$s</string>
     <string name="export_download_row">Prenesi moje podatke</string>

@@ -1650,7 +1650,7 @@
     <string name="export_download_about">Vaše chaty a poznámky, vaše schválení a zařízení a to, co vám vaše role dovoluje vidět z tafů, Card a připojení účtu, v jednom stažení.</string>
     <string name="export_download_failed">Vaše data se nepodařilo připravit. Zkuste to znovu.</string>
     <string name="export_download_kept">Stažený soubor je k dispozici 24 hodin. Nové stažení ho nahradí.</string>
-    <string name="export_download_leave">Tuto obrazovku můžete opustit. Až bude vše připravené, dáme vám vědět.</string>
+    <string name="export_download_leave">Tuto obrazovku můžete opustit. Až bude vše připravené, najdete to tady.</string>
     <string name="export_download_preparing">Připravuji vaše data…</string>
     <string name="export_download_ready">Připraveno · %1$s</string>
     <string name="export_download_row">Stáhnout moje data</string>
