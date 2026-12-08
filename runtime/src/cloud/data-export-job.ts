@@ -54,8 +54,21 @@ export interface DataExportDeps {
   planque?: { base: string };
 }
 
-/** A phone's signature on planque's export, as planque takes it: `t=<signed_at>,v1=<sig>,d=<device id>`, nothing else. */
-const PLANQUE_SIGNATURE = /^t=\d{9,12},v1=[A-Za-z0-9+/]{16,200}={0,2},d=[A-Za-z0-9_-]{1,128}$/;
+/**
+ * A phone's signature on planque's export, as it may cross a header: `t=` first, then printable ASCII with no space, CR or
+ * LF, at most 600 characters. planque checks the rest itself (its `t=<signed_at RFC 3339>,v1=<sig>,d=<device>`, or
+ * `v2=…,w=<window>` inside an approval window), as tafs cloud's other forwarded reads leave it to planque.
+ */
+const PLANQUE_SIGNATURE = /^t=[\x21-\x7e]{1,598}$/;
+
+/** How old a signature may be when the run reaches planque: under planque's 5 minutes (device.MaxSkew), with a margin. */
+export const PLANQUE_SIGNATURE_MS = 4.5 * 60_000;
+
+/** When the phone signed, from the header's `t=` (RFC 3339), or NaN when it can't be read. */
+function signedAt(signature: string): number {
+  const t = /^t=([^,]+),/.exec(signature)?.[1];
+  return t ? Date.parse(t) : Number.NaN;
+}
 
 /** The phone's signatures for planque's exports, from the tap's body: only well-formed ones are kept. */
 export function planqueSignatures(body: Record<string, unknown>): { mine?: string; account?: string } | undefined {
@@ -165,7 +178,7 @@ export async function runDataExport(payload: DataExportPayload, deps: DataExport
     const me: KIFFIdentity = { tenantID: job.tenant, subject: job.subject, apiKey: false, agentID: "", capabilities: job.capabilities };
     const access = new Map<string, Access>(job.access);
     const data = asAtTap(await deps.exportData(me, async () => access), job.at);
-    const planque = deps.planque ? await planqueParts(deps.planque.base, tenant, signatures, deps.fetch ?? fetch, log) : undefined;
+    const planque = deps.planque ? await planqueParts(deps.planque.base, tenant, signatures, deps.fetch ?? fetch, log, deps.now?.() ?? new Date()) : undefined;
     bytes = zip(exportEntries({ ...data, exported_at: job.at }, deps.readable, readmeLang(job), planque), new Date(job.at));
   } catch {
     return fail("read");
@@ -200,20 +213,27 @@ async function planqueJSON(net: typeof fetch, url: string, headers: Record<strin
  * planque's part, read with the phone's signatures (each used once, as planque accepts it): the person's own approvals,
  * and, with the account signature, the account's record and the pictures it lists, each read with the record's picture
  * token in its header (never in the address) and kept only when its bytes match the SHA-256 the record gives. Whatever
- * can't be read is left out and said in README.txt; planque's words never are. The log has fixed codes alone.
+ * can't be read is left out and said in README.txt; planque's words never are. The log has fixed codes alone. A signature
+ * too old for planque to take (PLANQUE_SIGNATURE_MS) isn't sent: it's left out as not read in time, which README.txt says,
+ * and the log says it was too old.
  */
 export async function planqueParts(base: string, tenant: string, signatures: { mine?: string; account?: string } | undefined, net: typeof fetch,
-  log: (line: Record<string, unknown>) => void): Promise<PlanqueParts> {
+  log: (line: Record<string, unknown>) => void, now: Date = new Date()): Promise<PlanqueParts> {
   const root = `${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/export`;
   const parts: PlanqueParts = { pictures: [], leftOut: [] };
-  const read = (url: string, signature: string) => planqueJSON(net, url, { "Planque-Device-Signature": signature }).catch(() => undefined);
+  const expired: string[] = [];
+  const read = async (url: string, signature: string, which: string) => {
+    const at = signedAt(signature);
+    if (Number.isNaN(at) || now.getTime() - at > PLANQUE_SIGNATURE_MS) { expired.push(which); return undefined; }
+    return planqueJSON(net, url, { "Planque-Device-Signature": signature }).catch(() => undefined);
+  };
   if (!signatures?.mine) parts.leftOut.push("mine_unsigned");
   else {
-    parts.mine = await read(`${root}/mine`, signatures.mine);
+    parts.mine = await read(`${root}/mine`, signatures.mine, "mine");
     if (parts.mine === undefined) parts.leftOut.push("mine_unread");
   }
   if (signatures?.account) {
-    const account = await read(root, signatures.account);
+    const account = await read(root, signatures.account, "account");
     if (account === undefined) parts.leftOut.push("account_unread");
     else {
       parts.account = account;
@@ -237,6 +257,7 @@ export async function planqueParts(base: string, tenant: string, signatures: { m
       if (cut === true || listed.length > wanted.length || parts.pictures.length + unread < wanted.length) parts.leftOut.push("pictures_truncated");
     }
   }
-  log({ event: "data_export_planque", mine: parts.mine !== undefined, account: parts.account !== undefined, pictures: parts.pictures.length, left_out: parts.leftOut });
+  log({ event: "data_export_planque", mine: parts.mine !== undefined, account: parts.account !== undefined, pictures: parts.pictures.length, left_out: parts.leftOut,
+    ...(expired.length ? { expired } : {}) });
   return parts;
 }

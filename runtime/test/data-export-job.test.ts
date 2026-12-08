@@ -227,8 +227,12 @@ describe("Download my data: the job", () => {
 // Download my data's planque part: the phone signs planque's exports at the tap, the record keeps the signatures only
 // until the run claims the job, and the run reads planque once with each, as planque's own answers come back.
 describe("Download my data: planque's part", () => {
-  const SIG_MINE = "t=1765144800,v1=" + "A".repeat(88) + "==,d=dev_1";
-  const SIG_ACCOUNT = "t=1765144800,v1=" + "B".repeat(88) + "==,d=dev_1";
+  // The phones' own form (Android Planque.kt `t=$at,v1=…,d=$device`, `at` from SigningTime: yyyy-MM-dd'T'HH:mm:ss.SSS'Z'),
+  // signed two seconds before the tap.
+  const SIG_MINE = "t=2026-12-07T21:59:58.123Z,v1=MEUCIQ" + "A".repeat(88) + "==,d=dev_1";
+  const SIG_ACCOUNT = "t=2026-12-07T21:59:58.456Z,v1=MEUCIQ" + "B".repeat(88) + "==,d=dev_1";
+  // Inside an approval window (planque docs/api.md: `t=<signed_at>,v2=<sig>,w=<window id>`).
+  const SIG_WINDOW = "t=2026-12-07T21:59:58.789Z,v2=MEUCIQ" + "C".repeat(88) + "==,w=win_7f3a";
   function withPlanque(answers: { mine?: number; account?: number } = {}) {
     const t = setup();
     const asked: Array<{ url: string; headers: Record<string, string> }> = [];
@@ -291,10 +295,27 @@ describe("Download my data: planque's part", () => {
     expect(z.get("README.txt")).toContain("The account's record at planque isn't in this download");
   });
 
-  it("keeps only a signature in planque's own form from the tap's body", () => {
+  it("keeps a signature as the phones send it, and nothing that couldn't cross a header", () => {
     expect(planqueSignatures({ planque_signatures: { mine: SIG_MINE, account: SIG_ACCOUNT } })).toEqual({ mine: SIG_MINE, account: SIG_ACCOUNT });
-    expect(planqueSignatures({ planque_signatures: { mine: "t=1,v1=x,d=d", account: `${SIG_ACCOUNT}\nX-Other: 1` } })).toBeUndefined();
+    expect(planqueSignatures({ planque_signatures: { mine: SIG_WINDOW } })).toEqual({ mine: SIG_WINDOW });
+    // A line break (a second header), a space, a non-ASCII character, too long, or not starting with t=: none kept.
+    for (const bad of [`${SIG_ACCOUNT}\nX-Other: 1`, `${SIG_ACCOUNT}\r\n`, "t=2026-12-07T21:59:58Z, v1=x,d=d", "t=2026-12-07T21:59:58Z,v1=é,d=d", `t=${"A".repeat(600)}`, `v1=x,${SIG_MINE}`]) {
+      expect(planqueSignatures({ planque_signatures: { mine: bad } }), JSON.stringify(bad)).toBeUndefined();
+    }
     expect(planqueSignatures({ planque_signatures: { mine: SIG_MINE, extra: "x" } })).toEqual({ mine: SIG_MINE });
     expect(planqueSignatures({})).toBeUndefined();
+  });
+
+  it("doesn't spend a signature planque would refuse as too old, and says the part wasn't read in time", async () => {
+    const t = withPlanque();
+    await startDataExport(ana, new Map(), t.deps, "en", { mine: SIG_MINE, account: SIG_ACCOUNT });
+    // The run starts 5 minutes after the tap: within the job's own 10, past planque's 5 for a signature.
+    t.later(5 * 60_000);
+    expect(await runDataExport(t.invoked[0] as never, t.deps)).toEqual({ done: true });
+    expect(t.asked).toEqual([]);
+    const readme = files(t.puts[0]!.body).get("README.txt")!;
+    expect(readme).toContain("Your approvals at planque aren't in this download: planque couldn't be read in time");
+    expect(readme).toContain("The account's record at planque isn't in this download");
+    expect(t.logs).toContainEqual(expect.objectContaining({ event: "data_export_planque", expired: ["mine", "account"] }));
   });
 });
