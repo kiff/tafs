@@ -168,6 +168,11 @@ struct TafItemCardView: View {
                             Text(verbatim: Words.Commerce.priceWas(price: was)).scaledFont(12).foregroundColor(Theme.dim)
                         }
                     }
+                    // Each pick its own rounded card, as frame 2 draws them (the picture comes once tafs cloud's
+                    // thumbnails are read here).
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Theme.raised))
                     .accessibilityElement(children: .combine)
                 }
                 if let how { said(how, size: 12, weight: .regular, color: Theme.dim) }
