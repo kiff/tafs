@@ -3,6 +3,6 @@ Cosa fa tafs:
 • Ogni taf lavora con una Card che firmi tu. Tutto ciò che conta aspetta il tuo sì, con la tua impronta o il tuo volto.
 • Blocca ferma un taf, o tutti.
 Novità:
-• Un nuovo taf in attesa della sua Card non appare più come revocato.
-• Arabo, ebraico e urdu si leggono da destra a sinistra ovunque.
-• Parole più chiare sul tuo Chrome.
+• Scarica i miei dati, in Account: le tue chat, le note e altro in un unico file.
+• Un'impronta lenta non fa più fallire un'approvazione.
+• Parla appare solo dove una chiamata può iniziare.
