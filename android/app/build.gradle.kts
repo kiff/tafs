@@ -172,8 +172,8 @@ tasks.withType<Test>().configureEach {
   systemProperty("user.timezone", "UTC")
   // The store screenshots are drawn only when asked (`-PphoneScreenshots`), into android/play/phone-screenshots, and the tablet's
   // against the iPad's (`-PtabletScreenshots`), into docs/screenshots/android/tablet; the tests run either way, so a screen that
-  // no longer draws fails CI.
-  systemProperty("roborazzi.test.record", if (project.hasProperty("phoneScreenshots") || project.hasProperty("tabletScreenshots") || project.hasProperty("landscapeScreenshots") || project.hasProperty("rtlScreenshots")) "true" else "false")
+  // no longer draws fails CI. Talk and the call against the voice design (`-PvoiceScreenshots`) go into docs/screenshots/android/voice.
+  systemProperty("roborazzi.test.record", if (project.hasProperty("phoneScreenshots") || project.hasProperty("tabletScreenshots") || project.hasProperty("landscapeScreenshots") || project.hasProperty("rtlScreenshots") || project.hasProperty("voiceScreenshots")) "true" else "false")
   systemProperty("tafs.repo", rootProject.projectDir.parentFile.absolutePath)
   // What the tests read from the repository beside the app: the shared vectors, tafs cloud's contracts, the apps' words and
   // the screenshots they draw against. Declared as inputs, so a change to any of them runs the tests again; read as plain
