@@ -881,9 +881,9 @@ describe("Coach's core", () => {
   // string, or not at all (connect-an-app@42, a-browser-taf@28).
   // Customer zero T1 (8 Dec, the test buyer's account): "search decathlon.fr with its own box" got rules with only open and
   // read, so the instructions built a search address in place of the box the owner asked for.
-  // Then (a-browser-taf@28): Ask Coach on the taf's refusal card ("Let the Decathlon search taf open
-  // https://decathlon.fr/search?Ntt=<words> in my Chrome") drafted that address again, said "Its Chrome access to
-  // decathlon.fr is already in place", and summed the version up as opening it. In Chrome a search is the box whatever the
+  // Then (a-browser-taf@28): Ask Coach on the taf's refusal card ("Let the taf open https://shop.example/search?q=<words>
+  // in my Chrome") drafted that address again, said "Its Chrome access to shop.example is already in place", and summed
+  // the version up as opening it. In Chrome a search is the box whatever the
   // owner's words, a change asked in a taf's words is drafted from the job, and Coach says only what the Card allows.
   it("asks for fill and click when a job searches in the owner's Chrome, whatever its words, and drafts a taf's ask from the job", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body;
