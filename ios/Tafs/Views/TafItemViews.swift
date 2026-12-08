@@ -152,14 +152,12 @@ struct TafItemCardView: View {
                 ForEach(Array(picks.enumerated()), id: \.offset) { _, pick in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            // Its rank, as frame 2 numbers the picks (#1, #2…); a late find has none.
+                            // Its place, as frame 2 numbers the picks, written as each language writes one; a late find has none.
                             if let rank = pick.rank {
-                                Text(verbatim: "#\(rank)").scaledFont(13, weight: .bold).foregroundColor(Theme.dim)
+                                Text(verbatim: Words.Commerce.rank(rank: String(rank))).scaledFont(13, weight: .bold).foregroundColor(Theme.dim)
                             }
-                            // The product's own title is the shop's words: drawn as a quotation, as every item's are.
-                            quotation(pick.title.quoted) {
-                                Text(verbatim: KIFFMapping.visible(pick.title.text)).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
-                            }
+                            // The shop's own title, as frame 2 draws it: plain bold, no quotation bar (the shop is named under it).
+                            Text(verbatim: KIFFMapping.visible(pick.title.text)).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
                         }
                         HStack(spacing: 6) {
                             Text(verbatim: pick.from ? Words.Commerce.priceFrom(price: pick.price) : pick.price)

@@ -45,7 +45,7 @@ final class ProductPicksTests: XCTestCase {
         XCTAssertEqual(picks.map(\.shop), ["tv-shop-a.example", "boutique-b.example", "tv-shop-a.example"])
         XCTAssertEqual(picks[0].was, "€399", "the shop's own earlier price")
         XCTAssertNil(picks[1].was)
-        XCTAssertTrue(picks[0].title.quoted, "the product's title is the shop's words")
+        XCTAssertEqual(picks[0].title.text, "55\" 4K LED TV, model A", "the shop's own title, as served")
         XCTAssertEqual(how?.text, "From the shops that answered, by price with delivery, delivery time and returns.")
     }
 
@@ -88,6 +88,7 @@ final class ProductPicksTests: XCTestCase {
         XCTAssertTrue(branch.contains("Words.Commerce.priceWas(price: was)"))
         XCTAssertTrue(branch.contains("Words.Commerce.priceFrom(price: pick.price)"))
         XCTAssertFalse(branch.contains("Button"), "no pick buys")
-        XCTAssertTrue(branch.contains(##"Text(verbatim: "#\(rank)")"##), "the rank, as frame 2 numbers the picks")
+        XCTAssertTrue(branch.contains("Words.Commerce.rank(rank: String(rank))"), "the place, as each language writes it")
+        XCTAssertFalse(branch.contains("quotation("), "the title as frame 2 draws it: plain bold, no bar")
     }
 }
