@@ -840,6 +840,52 @@ class TafsCloud(
    * empty body, as `KIFF-Device-Signature` carries it. [sign] asks for the fingerprint and builds the message only then, so the
    * signed time is when the person confirmed. tafs cloud asks KIFF whether this phone's approval key signed it; KIFF takes it once.
    */
+  /**
+   * The account's paired Chromes and the choices tafs cloud keeps for each (docs/chrome.md "Its choices",
+   * vectors/chrome-choices.json): one entry per Chrome planque pairs with the account. `answered: false` means no yes to the
+   * current words, whatever `choices` reads.
+   */
+  suspend fun chromeChoices(): ChromeChoiceList = KiffClient.json.decodeFromString(String(send("GET", "/v1/me/chromes/choices")))
+
+  /**
+   * The exact body of a change to a Chrome's choices: the choices, the words' [version] and [after], the entry's `changed_at` as
+   * read (null for a Chrome with no record), so a change made since is refused rather than overwritten. The same bytes are signed
+   * and sent.
+   */
+  fun chromeChoicesBody(choices: ChromeChoices, version: String, after: String?): ByteArray =
+    KiffClient.json.encodeToString(
+      kotlinx.serialization.json.JsonObject.serializer(),
+      kotlinx.serialization.json.buildJsonObject {
+        // Both switches always, on or off: the app's JSON leaves defaults out, and a missing switch isn't the same as "off".
+        put(
+          "choices",
+          kotlinx.serialization.json.buildJsonObject {
+            put("refuse_cookies", kotlinx.serialization.json.JsonPrimitive(choices.refuseCookies))
+            put("go_on_after_you", kotlinx.serialization.json.JsonPrimitive(choices.goOnAfterYou))
+          },
+        )
+        put("version", kotlinx.serialization.json.JsonPrimitive(version))
+        put("after", after?.let { kotlinx.serialization.json.JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull)
+      },
+    ).toByteArray()
+
+  /** The approval key's signature over a change to [chromeId]'s choices, as [removalSignature] signs a removal. */
+  suspend fun chromeChoicesSignature(chromeId: String, body: ByteArray, tenant: String, sign: suspend (() -> ByteArray) -> String): String {
+    var signedAt = ""
+    val signature = sign {
+      signedAt = signingTime.next()
+      KiffClient.requestMessage(tenant, "PUT", chromeChoicesPath(chromeId), body, signedAt)
+    }
+    return "t=$signedAt,v1=$signature"
+  }
+
+  /** Changes [chromeId]'s choices: [signature] when it turns any on ([ChromeChoiceEntry.needsSignature]), none when it only narrows. */
+  suspend fun putChromeChoices(chromeId: String, body: ByteArray, signature: String?) {
+    send("PUT", chromeChoicesPath(chromeId), body, extra = signature?.let { mapOf("KIFF-Device-Signature" to it) } ?: emptyMap())
+  }
+
+  private fun chromeChoicesPath(chromeId: String) = "/v1/me/chromes/${escaped(chromeId)}/choices"
+
   suspend fun removalSignature(id: String, tenant: String, sign: suspend (() -> ByteArray) -> String): String {
     var signedAt = ""
     val signature = sign {
