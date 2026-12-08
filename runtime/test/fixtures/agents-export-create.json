@@ -1,0 +1,19 @@
+{
+  "export": {
+    "id": "exp_0123456789abcdef",
+    "name": "tafs-data-2026-12-07.zip",
+    "size": 0,
+    "created": "2026-12-07T22:00:30Z",
+    "expires": "2026-12-08T22:00:30Z"
+  },
+  "upload": {
+    "url": "https://kiff-agents-attachments.s3.eu-west-1.amazonaws.com/exports/t_acme/exp_0123456789abcdef?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=900&X-Amz-SignedHeaders=content-length%3Bcontent-type%3Bhost%3Bx-amz-checksum-sha256&X-Amz-Signature=0000",
+    "method": "PUT",
+    "headers": {
+      "Content-Length": "0",
+      "Content-Type": "application/zip",
+      "X-Amz-Checksum-Sha256": ""
+    },
+    "expires": "2026-12-07T22:15:30Z"
+  }
+}

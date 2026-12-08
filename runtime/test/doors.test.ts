@@ -4,7 +4,10 @@ import { runInNewContext } from "node:vm";
 import { wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, type Run } from "../src/cloud/agents.js";
-import { coachTool, type Deps, handle, type HTTPEvent, itemsReach, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
+import { coachTool, dataExportDeps, type Deps, handle, type HTTPEvent, itemsReach, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
+import { runDataExport, startDataExport } from "../src/cloud/data-export-job.js";
+import { createItem } from "../src/cloud/items-store.js";
+import { inflateRawSync } from "node:zlib";
 import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
 import { CANT_DO, changeDoors, defang, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
@@ -4794,6 +4797,52 @@ describe("a door's cases", () => {
     const theirs = await exported(w, "viewer");
     expect(JSON.stringify(theirs)).not.toContain("door_cases");
     expect(JSON.stringify(theirs)).not.toContain("ben@partner.example");
+  });
+
+  // Download my data: the job runs after its request, with only the access KIFF gave at the tap. That record, not anything
+  // read later, decides whether a taf's door cases and the items kept for its managers are in the zip.
+  it("puts a taf's cases and managers' items in a data download only when the access kept at the tap says manage", async () => {
+    const zipped = async (manage: boolean) => {
+      const w = casesWorld();
+      await twoCases(w);
+      // The tap comes after the cases and the item are written: the cut-off at the tap keeps them.
+      const tap = new Date(Date.now() + 60_000);
+      const store = memoryCoach(() => tap);
+      const agent = w.tafs.held.get(`t_acme#${REFUNDS}`)!.kiffAgent!;
+      // An item written while the taf could read someone else's words: kept for who manages the taf.
+      await createItem(store, "t_acme", REFUNDS, "run_1", { id: "it_mgr", key: "k", kind: "result", fields: { title: { text: "managers only item" }, state: { code: "done" } } }, new Date(tap.getTime() - 30_000), "outside");
+      const puts: Uint8Array[] = [];
+      const invoked: unknown[] = [];
+      const base = depsOf(w);
+      const job = dataExportDeps({ ...base, coach: store, now: () => tap, dataExport: { invoke: async (p) => { invoked.push(p); } },
+        fetch: (async (url: string, init?: RequestInit) => {
+          if (String(url) === "https://s3.example/put") { puts.push(init!.body as Uint8Array); return new Response(null, { status: 200 }); }
+          return (base.fetch as typeof fetch)(url, init);
+        }) as typeof fetch,
+        agents: { ...w.agents.api, createExport: async () => ({ export: { id: "exp_1" }, upload: { url: "https://s3.example/put" } }), exportDownload: async () => ({ url: "x" }) } as never })!;
+      const ana = { tenantID: "t_acme", subject: "u_ana", apiKey: false, agentID: "", capabilities: ["read", "cards.manage"] };
+      await startDataExport(ana, new Map([[agent, { use: true, oversee: true, manage }]]), job);
+      expect(await runDataExport(invoked[0] as never, job)).toEqual({ done: true });
+      const b = Buffer.from(puts[0]!);
+      const end = b.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+      const files = new Map<string, string>();
+      let at = b.readUInt32LE(end + 16);
+      for (let i = 0; i < b.readUInt16LE(end + 10); i++) {
+        const method = b.readUInt16LE(at + 10), size = b.readUInt32LE(at + 20), n = b.readUInt16LE(at + 28), local = b.readUInt32LE(at + 42);
+        const start = local + 30 + b.readUInt16LE(local + 26) + b.readUInt16LE(local + 28);
+        const body = b.subarray(start, start + size);
+        files.set(b.subarray(at + 46, at + 46 + n).toString(), (method === 8 ? inflateRawSync(body) : body).toString());
+        at += 46 + n;
+      }
+      return files;
+    };
+    const managed = await zipped(true);
+    expect([...managed.keys()].some((f) => f.startsWith("tafs/doors/"))).toBe(true);
+    expect(managed.get("tafs/items.json")).toContain("managers only item");
+    const notManaged = await zipped(false);
+    expect([...notManaged.keys()].some((f) => f.startsWith("tafs/doors/"))).toBe(false);
+    expect([...notManaged.values()].join("\n")).not.toContain("ben@partner.example");
+    expect(notManaged.get("tafs/items.json")).not.toContain("managers only item");
   });
 
   it("gives no export at all when KIFF can't say who manages a taf with cases, never one short of its cases", async () => {
