@@ -92,7 +92,7 @@ export interface PlanqueParts {
 }
 
 /**
- * README.txt's lines for planque's part, in English until legal-i18n writes them in every language (as tafs cloud's own
+ * README.txt's lines for planque's part, in English until their words are written in every language (as tafs cloud's own
  * part was at first). What each file holds, and what isn't there and why.
  */
 export const PLANQUE_README_EN = {
