@@ -1,5 +1,10 @@
 package bot.tafs.app.views
 
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -147,6 +152,18 @@ private object CallLook {
 
 /** The call's status line, About voice, its one button and the disclosure, for the tests. */
 const val CALL_STATUS = "voice-call-status"
+const val CALL_NOTE = "voice-call-note"
+
+/**
+ * The voice's note as the mockup draws it (design/voice-f-mockup, redrawn 8 Dec): its label first, upright and in the words'
+ * colour, then the note in italic. The label says what the note is: the voice's own, never sent to the taf, so nobody reads it as
+ * the taf's answer or as what they said.
+ */
+internal fun noteLine(note: String): AnnotatedString = buildAnnotatedString {
+  withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = CallLook.ink)) { append(Words.Voice.Call.noteLabel) }
+  append(" ")
+  withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(note) }
+}
 const val CALL_ABOUT = "voice-call-about"
 const val CALL_END = "voice-call-end"
 const val CALL_DISCLOSURE = "voice-call-disclosure"
@@ -196,7 +213,7 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
         }
         if (call.note.isNotBlank()) {
           Spacer(Modifier.height(6.dp))
-          Text(call.note, style = scaled(15, color = CallLook.soft), textAlign = TextAlign.Center)
+          Text(noteLine(call.note), style = scaled(15, color = CallLook.soft), textAlign = TextAlign.Center, modifier = Modifier.testTag(CALL_NOTE))
         }
         minutesLine(call)?.takeIf { !over }?.let {
           Spacer(Modifier.height(12.dp))

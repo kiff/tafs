@@ -51,7 +51,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   another taf's chat (Android: `VoiceUi.errorFor`).
 - **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen, dark in either theme, with the taf's name, the
   mascot Calling, what the relay says it's doing right under it (connecting, listening, thinking, speaking), then the words as
-  heard and the voice's note, and under those, small, the minutes and language lines. Tapping the mascot is the stop. About
+  heard and the voice's note, labelled "The voice's note · not sent to your taf" (`voice.call.note_label`, upright, then the
+  note in italic, as the mockup draws it), and under those, small, the minutes and language lines. Tapping the mascot is the stop. About
   voice opens tafs cloud's consent A words over the call, only where they can be drawn whole (else the app's short line), and Close puts them away with the call going on. One End call ends
   the call and goes back to the chat, where the results are (`VoiceCalls.leave`); so does Back. No call runs unseen: the app
   leaving the screen (home, another app, the screen off), or leaving the taf's chat inside the app (Back to Home, another

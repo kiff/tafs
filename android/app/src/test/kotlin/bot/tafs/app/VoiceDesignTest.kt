@@ -1,5 +1,8 @@
 package bot.tafs.app
 
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontStyle
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -32,7 +35,9 @@ import bot.tafs.app.model.Words
 import bot.tafs.app.views.CALL_ABOUT
 import bot.tafs.app.views.CALL_DISCLOSURE
 import bot.tafs.app.views.CALL_END
+import bot.tafs.app.views.CALL_NOTE
 import bot.tafs.app.views.CALL_STATUS
+import bot.tafs.app.views.noteLine
 import bot.tafs.app.views.CoachActions
 import bot.tafs.app.views.ConnectionActions
 import bot.tafs.app.views.DoorActions
@@ -212,6 +217,25 @@ class VoiceDesignTest {
     assertEquals("tafs cloud's own Coach answer", false, kotlinx.coroutines.runBlocking { TafsCloud(FakeTransport().apply { answer("GET /v1/tafs/taf_1/conversation", 200, thread.toString()) }, token = "at_1").conversation("taf_1") }.voice)
     // One the app can't read is no Talk, never a guess.
     for (odd in listOf("""{"available":"true"}""", """{}""", "5", """{"available":null}""")) assertEquals(odd, false, read(odd))
+  }
+
+  /**
+   * The voice's note is drawn labelled, as the redrawn mockup has it: "The voice's note · not sent to your taf" first, upright and
+   * semibold, then the note in italic, so nobody reads it as the taf's answer. No note, no line. Fails on the unlabelled note.
+   */
+  @Test fun theVoicesNoteIsLabelledNeverBare() {
+    chat()
+    call()
+    compose.onNodeWithTag(CALL_NOTE).assertDoesNotExist()
+    listener!!.onText("""{"type":"note","text":"checking your inbox"}""")
+    scope.runCurrent()
+    compose.waitForIdle()
+    compose.onNodeWithTag(CALL_NOTE).assertIsDisplayed().assertTextEquals(Words.Voice.Call.noteLabel + " checking your inbox")
+    val line = noteLine("checking your inbox")
+    val label = Words.Voice.Call.noteLabel
+    assertTrue("the label comes first", line.text.startsWith(label))
+    assertEquals("the label is semibold", FontWeight.SemiBold, line.spanStyles.single { it.start == 0 }.item.fontWeight)
+    assertEquals("the note is in italic", FontStyle.Italic, line.spanStyles.single { it.start == label.length + 1 }.item.fontStyle)
   }
 
   @Test fun oneEndCallEndsTheCallAndLandsInTheChat() {
