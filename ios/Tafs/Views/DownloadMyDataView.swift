@@ -14,16 +14,24 @@ struct DownloadMyDataSection: View {
 
     var body: some View {
         Section {
-            switch model.dataExport?.status ?? TafsCloud.DataExport.Status.none {
+            // The frame keeps the row's title and what it carries; the state goes under them.
+            let status = model.dataExport?.status ?? TafsCloud.DataExport.Status.none
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Words.Export.downloadRow).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
+                Text(Words.Export.downloadAbout).scaledFont(13).foregroundColor(Theme.soft)
+            }
+            .accessibilityElement(children: .combine)
+            switch status {
             case .preparing:
                 HStack(spacing: 10) {
                     ProgressView()
-                    Text(Words.Export.downloadPreparing).foregroundColor(Theme.dim)
+                    Text(Words.Export.downloadPreparing).scaledFont(14).foregroundColor(Theme.dim)
                 }
                 .accessibilityIdentifier("download-preparing")
                 Text(Words.Export.downloadLeave).scaledFont(13).foregroundColor(Theme.dim)
             case .ready:
                 Text(Words.Export.downloadReady(size: Self.size(model.dataExport?.size)))
+                    .scaledFont(14, weight: .semibold).foregroundColor(Theme.ok)
                     .accessibilityIdentifier("download-ready")
                 HStack(spacing: 16) {
                     Button(Words.Common.save) { fetch { save = $0 } }
@@ -34,7 +42,7 @@ struct DownloadMyDataSection: View {
                 }
                 .buttonStyle(.borderless)
                 .disabled(fetching)
-                Button(Words.Export.downloadRow) { start() }.disabled(starting)
+                Text(Words.Export.downloadKept).scaledFont(13).foregroundColor(Theme.dim)
             case .failed:
                 Text(Words.Export.downloadFailed).scaledFont(13).foregroundColor(Theme.no).accessibilityIdentifier("download-failed")
                 Button(Words.Common.tryAgain) { start() }.disabled(starting)
@@ -46,8 +54,6 @@ struct DownloadMyDataSection: View {
             if let why {
                 Text(why).scaledFont(13).foregroundColor(Theme.no).accessibilityIdentifier("download-why")
             }
-        } footer: {
-            Text(Words.Export.downloadAbout + " " + Words.Export.downloadKept)
         }
         .sheet(item: $share) { ShareSheet(items: $0.urls).ignoresSafeArea() }
         .sheet(item: $save) { SaveSheet(urls: $0.urls).ignoresSafeArea() }
