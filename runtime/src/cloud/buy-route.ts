@@ -73,10 +73,20 @@ export function verdictFor(f: Pick<RouteFacts, "host" | "country" | "terms" | "n
   const mine = f.country ? rows.filter((r) => r.country.toUpperCase() === f.country!.toUpperCase()) : rows;
   if (!mine.length) return "unknown";
   const read = (r: TermsRow): Verdict => {
-    const at = Date.parse(r.read_on);
-    return Number.isNaN(at) || at < freshFrom || at > latest ? "unknown" : r.verdict;
+    const at = dayOf(r.read_on);
+    return at === undefined || at < freshFrom || at > latest ? "unknown" : r.verdict;
   };
   return mine.map(read).reduce((a, b) => (STRENGTH[b] < STRENGTH[a] ? b : a));
+}
+
+/**
+ * A calendar day written YYYY-MM-DD, as its time at midnight UTC: undefined for any other shape or a day that doesn't
+ * exist (Date rolls 2026-02-30 over to 2 March, so the day is checked against the one it parsed to).
+ */
+function dayOf(s: string): number | undefined {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return undefined;
+  const at = Date.parse(`${s}T00:00:00Z`);
+  return Number.isNaN(at) || new Date(at).toISOString().slice(0, 10) !== s ? undefined : at;
 }
 
 /** The route, and why each stronger one isn't allowed. */
@@ -114,7 +124,6 @@ export function buyRoute(f: RouteFacts): RouteAnswer {
 const VERDICTS: ReadonlySet<string> = new Set(Object.keys(STRENGTH));
 const HOST_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 const COUNTRY_RE = /^[A-Z]{2}$/;
-const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Why a loaded terms table was not used. Then no rows apply, so every shop reads as unknown. */
 export type TermsProblem = "sha_unpinned" | "sha_mismatch" | "not_json" | "not_rows" | "bad_row";
@@ -136,7 +145,7 @@ export function loadTerms(bytes: Uint8Array, pinnedSha256: string | undefined): 
   for (const r of list) {
     const x = r as Partial<Record<keyof TermsRow, unknown>> | null;
     if (!x || typeof x.host !== "string" || !HOST_RE.test(x.host) || typeof x.country !== "string" || !COUNTRY_RE.test(x.country)
-      || typeof x.verdict !== "string" || !VERDICTS.has(x.verdict) || typeof x.read_on !== "string" || !DAY_RE.test(x.read_on)) {
+      || typeof x.verdict !== "string" || !VERDICTS.has(x.verdict) || typeof x.read_on !== "string" || dayOf(x.read_on) === undefined) {
       return { rows: [], problem: "bad_row" };
     }
     rows.push({ host: x.host, country: x.country, verdict: x.verdict as Verdict, read_on: x.read_on });

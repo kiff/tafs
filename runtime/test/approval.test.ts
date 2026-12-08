@@ -1541,6 +1541,15 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     s2.grants = [grant({ status: "connected" }, tools)];
     expect((await w2.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
     expect(await w2.coach.get("t_acme#approved-tools#refunds-x")).toEqual({ tools: ["browse_read_g0", "browse_open_g1", "browse_checkout_g1"] });
+    // The taf is removed between the attempts: the second finds none, and the taken tools and this approval's own wait
+    // for its agent, as for a taf not made yet.
+    const s4 = services();
+    const w4 = await asked(s4);
+    await w4.coach.put("t_acme#approved-tools#refunds-x", { tools: ["browse_read_g0"] }, new Date("2026-10-20T00:00:00Z"));
+    w4.tafs.putIf = async () => { w4.tafs.held.delete(RAE); return false; };
+    s4.grants = [grant({ status: "connected" }, tools)];
+    expect((await w4.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(await w4.coach.get("t_acme#approved-tools#refunds-x")).toEqual({ tools: ["browse_read_g0", "browse_open_g1", "browse_checkout_g1"] });
     // A write that fails rather than loses: the taken tools are kept again too.
     const s3 = services();
     const w3 = await asked(s3);

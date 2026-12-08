@@ -73,6 +73,21 @@ describe("buy_route: the route to buy, from facts", () => {
     const noChrome = { ...ALL_IN, botCheckSeen: true } as Record<string, unknown>;
     delete noChrome.chromeOnline;
     expect(buyRoute(noChrome as unknown as RouteFacts).route).toBe("R4");
+    // Their Chrome with robots.txt not known: never R3, and robots.txt is why.
+    const robotsUnknown = { ...ALL_IN, botCheckSeen: true } as Record<string, unknown>;
+    delete robotsUnknown.robotsAllows;
+    const a = buyRoute(robotsUnknown as unknown as RouteFacts);
+    expect(a.route).toBe("R4");
+    expect(a.refused.R3).toBe("robots_disallow");
+  });
+
+  it("a read date that isn't a real day counts as unknown, and isn't a row the loader takes", () => {
+    for (const read_on of ["2026-02-30", "2026-11-31", "2026-13-01", "2026-11-29T00:00:00Z", "29 Nov 2026"]) {
+      expect(verdictFor({ host: "shop-silent.example", country: "DE", now: NOW, terms: [{ host: "shop-silent.example", country: "DE", verdict: "silent", read_on }] }), read_on).toBe("unknown");
+    }
+    expect(verdictFor({ host: "shop-silent.example", country: "DE", now: NOW, terms: [{ host: "shop-silent.example", country: "DE", verdict: "silent", read_on: "2026-11-30" }] })).toBe("silent");
+    const b = new TextEncoder().encode(JSON.stringify([{ ...TERMS[0], read_on: "2026-11-31" }]));
+    expect(loadTerms(b, createHash("sha256").update(b).digest("hex")).problem).toBe("bad_row");
   });
 
   it("never lets their Chrome go round a forbids or an unknown verdict: the link only", () => {
