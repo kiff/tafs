@@ -880,13 +880,13 @@ const invokeDataExport = (payload: DataExportPayload) => invokeSelf({
 }, payload);
 
 export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | DataExportPayload): Promise<{ done: true } | { refused: string } | { failed: string } | HTTPResult | { upgraded: UpgradeOutcome[] } | { swept: unknown[]; handovers?: unknown[]; replies?: unknown[]; deliveries?: unknown[]; failing?: unknown[]; health?: unknown[]; held?: unknown[]; late?: unknown[]; your_steps?: unknown[]; consent?: unknown[]; first_runs?: unknown[]; stale_coach?: unknown[]; mission_log?: number; briefs?: unknown[] }> {
-  // Once at deploy, before any schedule fires: every taf whose runs have no consent is paused at once (consent.ts).
   // Checked first, and only ever from Lambda's own invoke: an event from the function URL has requestContext and is refused.
   if (isDataExportJob(event)) {
     const job = dataExportDeps(deps());
     if (!job) return { refused: "off" };
     return runDataExport(event, job);
   }
+  // Once at deploy, before any schedule fires: every taf whose runs have no consent is paused at once (consent.ts).
   if (isSweep(event) && event.sweep === "consent") return { swept: [], consent: await sweepConsent(deps()) };
   if (isSweep(event)) {
     // The same schedule retries Coach's hand-overs a server error left undone, and door replies a provider didn't take,

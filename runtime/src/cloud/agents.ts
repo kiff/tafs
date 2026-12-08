@@ -848,10 +848,6 @@ export class Agents {
     return this.call("GET", tenant, ["exports", id, "download"], undefined, { by: `member:${subject}` });
   }
 
-  deleteExport(tenant: string, subject: string, id: string): Promise<void> {
-    return this.call("DELETE", tenant, ["exports", id], undefined, { by: `member:${subject}` });
-  }
-
   // Attachments (kiff/tafs#209).
 
   /**

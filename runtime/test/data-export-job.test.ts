@@ -6,6 +6,7 @@ import { jobIdKey, jobKey } from "../src/cloud/data-export.js";
 import { readableExport, type ExportData } from "../src/cloud/handler.js";
 import type { KIFFIdentity } from "../src/cloud/kiff.js";
 import { memoryCoach } from "./fakes.js";
+import AGENTS_EXPORT_CREATE from "./fixtures/agents-export-create.json" with { type: "json" };
 
 const TAP = "2026-12-07T22:00:00.000Z";
 const ana: KIFFIdentity = { tenantID: "t_acme", subject: "u_ana", apiKey: false, agentID: "", capabilities: ["cards.use"] };
@@ -15,7 +16,14 @@ function setup(at = TAP) {
   const store = memoryCoach(() => now);
   const invoked: unknown[] = [];
   const puts: Array<{ url: string; body: Uint8Array; headers: unknown }> = [];
-  const createExport = vi.fn(async (_t: string, _s: string, _f: { size: number; sha256: string }) => ({ export: { id: "exp_1" }, upload: { url: "https://s3.example/put", method: "PUT", headers: { "content-type": "application/zip" } } }));
+  // kiff/agents' own answer (server/exports.go, store/s3 PresignPut): the size and checksum it signs are the job's own.
+  const createExport = vi.fn(async (_t: string, _s: string, f: { size: number; sha256: string }) => {
+    const real = structuredClone(AGENTS_EXPORT_CREATE);
+    real.export.size = f.size;
+    real.upload.headers["Content-Length"] = String(f.size);
+    real.upload.headers["X-Amz-Checksum-Sha256"] = Buffer.from(f.sha256, "hex").toString("base64");
+    return real;
+  });
   const exportDownload = vi.fn(async (_t: string, _s: string, _id: string) => ({ url: "https://s3.example/get", url_expires: "2026-12-07T22:11:00Z" }));
   const seenAccess: unknown[] = [];
   const exportData = vi.fn(async (me: KIFFIdentity, accessOf: () => Promise<Map<string, unknown>>): Promise<ExportData> => {
@@ -87,6 +95,10 @@ describe("Download my data: the job", () => {
     expect(t.createExport).toHaveBeenCalledWith("t_acme", "u_ana", expect.objectContaining({ size: t.puts[0]!.body.length }));
     const sha = createHash("sha256").update(t.puts[0]!.body).digest("hex");
     expect(t.createExport.mock.calls[0]![2].sha256).toBe(sha);
+    // The PUT goes to agents' presigned URL with every header it signed, unchanged: S3 refuses one missing or changed.
+    expect(t.puts[0]!.url).toBe(AGENTS_EXPORT_CREATE.upload.url);
+    expect(t.puts[0]!.headers).toEqual({ "Content-Length": String(t.puts[0]!.body.length), "Content-Type": "application/zip",
+      "X-Amz-Checksum-Sha256": createHash("sha256").update(t.puts[0]!.body).digest("base64") });
     const zipped = files(t.puts[0]!.body);
     expect(zipped.get("tafs/chats/Refunds.txt")).toContain("before the tap");
     expect(zipped.get("tafs/chats/Refunds.txt")).not.toContain("after the tap");
@@ -105,7 +117,7 @@ describe("Download my data: the job", () => {
     expect(cases[0]).not.toHaveProperty("proposal");
 
     expect(await dataExportStatus(ana, t.deps)).toEqual({ status: "ready", at: TAP, size: t.puts[0]!.body.length, url: "https://s3.example/get", expires: "2026-12-07T22:11:00Z" });
-    expect(t.exportDownload).toHaveBeenCalledWith("t_acme", "u_ana", "exp_1");
+    expect(t.exportDownload).toHaveBeenCalledWith("t_acme", "u_ana", AGENTS_EXPORT_CREATE.export.id);
   });
 
   it("gives the download only to its own person's session", async () => {
