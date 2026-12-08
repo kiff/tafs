@@ -123,19 +123,9 @@ fun scaled(
     else -> null
   },
   letterSpacing = tracking,
-  // Each line reads in its own words' direction, as Android's own text does (first strong character), so an English name, a
-  // ticket number or a chat in English stays in order on a right-to-left screen; a line with none follows the screen.
+  // Each paragraph reads by its first strong character, after the app's Text has opened every paragraph holding a right-to-left
+  // letter with U+200F in a right-to-left language (DirectedText.kt, the one rule): an English name alone stays in order.
   textDirection = TextDirection.Content,
-)
-
-/**
- * A line written in the screen's own language (tafs cloud's Home lines, in the app's language), read in the screen's direction
- * rather than its first strong character's: "1 taf يعمل." starts with a figure and a Latin product word, which would lay an
- * Arabic line out left to right.
- */
-@androidx.compose.runtime.Composable
-fun TextStyle.inScreenDirection(): TextStyle = copy(
-  textDirection = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) TextDirection.Rtl else TextDirection.Ltr,
 )
 
 /**
