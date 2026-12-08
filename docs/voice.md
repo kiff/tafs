@@ -79,7 +79,7 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   words, to read again) and one End call, which hangs up and goes back to the chat. The call is dark in every theme, and the app
   going to the background ends it, so no call runs unseen. The same rules as
   Android's: the hello sent as the socket opens (the relay's 5 s count from the open; the socket itself has 30 s to
-  open, a slow network's TLS and the relay's cold start included, with one redial if it fails before it opens), then the microphone, and a hello that fails to send ends the call; a text the contract doesn't name ends the call; audio
+  open, a slow network's TLS and the relay's cold start included: the handshake may wait 25 s, and a socket that fails before it opens is dialled once more after 1 s; a failure is logged as `voice_socket_failed status= opened= after_ms=`, numbers only), then the microphone, and a hello that fails to send ends the call; a text the contract doesn't name ends the call; audio
   that isn't whole 16-bit PCM of at most 16 KB is dropped; every end closes the socket and stops the microphone and the
   speaker. The socket is URLSession's WebSocket on its own ephemeral session, `wss://` only, no redirect followed, no
   cache or cookies. Audio is `AVAudioEngine` in `.voiceChat` mode with voice processing, converted to and from 16-bit

@@ -263,13 +263,15 @@ final class VoiceCallTests: XCTestCase {
 
     /// A relay waking from zero: the socket fails before it opens, is dialled once more within the connect limit, and the
     /// call goes on connecting; a second failure before it opens ends it. Once open, a failure ends it at once.
-    func testASocketThatFailsBeforeItOpensIsDialledOnceMore() {
+    func testASocketThatFailsBeforeItOpensIsDialledOnceMore() async throws {
         let dialer = Dialer(), sound = Sound()
         let session = VoiceSession(start: start, dialer: dialer, audio: sound)
         session.open()
         XCTAssertEqual(dialer.dialed.count, 1)
         session.lineGone()
         XCTAssertFalse(session.over, "the relay may be waking: one redial")
+        XCTAssertEqual(dialer.dialed.count, 1, "a second after the failure, not at once")
+        try await Task.sleep(nanoseconds: VoiceRelay.redialAfter + 300_000_000)
         XCTAssertEqual(dialer.dialed.count, 2)
         session.lineGone()
         XCTAssertTrue(session.over, "a second failure before it opens ends it")
@@ -283,6 +285,10 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(call.over)
         XCTAssertEqual(open.dialed.count, 1)
         XCTAssertEqual(VoiceRelay.connectWithin, 30, "covers the relay's cold start")
+        XCTAssertEqual(VoiceRelay.redialAfter, 1_000_000_000)
+        let socket = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
+        XCTAssertTrue(socket.contains("config.timeoutIntervalForRequest = 25"), "the handshake waits out a cold start")
+        XCTAssertTrue(socket.contains("voice_socket_failed status="), "the failure's line: status, opened, after_ms")
     }
 
     func testAHelloThatDoesntGoEndsTheCallBeforeTheMicrophone() {

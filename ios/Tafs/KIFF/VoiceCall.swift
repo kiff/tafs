@@ -170,6 +170,8 @@ enum VoiceRelay {
     /// How long the app waits for the socket to open before it ends the call, one redial included: long enough for the
     /// relay's cold start (about 24 s from zero, 8 Dec), and well inside the start's 60 s ticket.
     static let connectWithin: TimeInterval = 30
+    /// The wait before the one redial of a socket that failed before it opened (ns), as Android's.
+    static let redialAfter: UInt64 = 1_000_000_000
 
     /// The relay's message, read by its `type`; nil for one the app doesn't know or can't read, never guessed at (the
     /// session ends the call on it).

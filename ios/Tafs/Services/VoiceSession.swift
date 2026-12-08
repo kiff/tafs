@@ -57,6 +57,9 @@ private final class VoiceSocket: NSObject, VoiceLine, URLSessionWebSocketDelegat
     private var receiving: Task<Void, Never>?
     private weak var listener: VoiceLineListener?
     private var gone = false
+    /// When it was dialled and whether it opened, for the failure's line (numbers only).
+    private let dialledAt = Date()
+    private var didOpen = false
 
     init(url: URL, listener: VoiceLineListener) {
         self.listener = listener
@@ -66,6 +69,8 @@ private final class VoiceSocket: NSObject, VoiceLine, URLSessionWebSocketDelegat
             return
         }
         let config = URLSessionConfiguration.ephemeral
+        // The handshake may wait for a relay waking from zero (about 24 s), inside the call's 30 s to open.
+        config.timeoutIntervalForRequest = 25
         config.urlCache = nil
         config.httpCookieStorage = nil
         config.httpShouldSetCookies = false
@@ -80,7 +85,11 @@ private final class VoiceSocket: NSObject, VoiceLine, URLSessionWebSocketDelegat
                 do {
                     message = try await task.receive()
                 } catch {
-                    Self.log.notice("voice_socket_failed")
+                    // The status, whether it opened, and the ms since dialling: numbers only, as Android's line.
+                    let status = (task.response as? HTTPURLResponse)?.statusCode ?? 0
+                    let opened = self?.didOpen ?? false
+                    let after = Int((Date().timeIntervalSince(self?.dialledAt ?? Date())) * 1000)
+                    Self.log.notice("voice_socket_failed status=\(status, privacy: .public) opened=\(opened, privacy: .public) after_ms=\(after, privacy: .public)")
                     self?.finish()
                     return
                 }
@@ -120,6 +129,7 @@ private final class VoiceSocket: NSObject, VoiceLine, URLSessionWebSocketDelegat
     nonisolated func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol protocol: String?) {
         Task { @MainActor [weak self] in
             guard let self, !self.gone else { return }
+            self.didOpen = true
             self.listener?.lineOpened()
         }
     }
@@ -155,6 +165,7 @@ final class VoiceSession: VoiceLineListener {
     /// The relay's address, for the one redial a socket that fails before it opens gets (a relay waking from zero).
     private var dialing: URL?
     private var redialed = false
+    private var redial: Task<Void, Never>?
     private(set) var over = false
 
     init(start: VoiceStart, dialer: VoiceDialer, audio: VoiceAudio) {
@@ -238,7 +249,13 @@ final class VoiceSession: VoiceLineListener {
         if !opened, !redialed, let url = dialing {
             redialed = true
             line?.close()
-            line = dialer.dial(url, listener: self)
+            line = nil
+            // One redial, a second after the failure, as Android's: still inside the 30 s to open.
+            redial = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: VoiceRelay.redialAfter)
+                guard let self, !Task.isCancelled, !self.over else { return }
+                self.line = self.dialer.dial(url, listener: self)
+            }
             return
         }
         end()
@@ -249,6 +266,7 @@ final class VoiceSession: VoiceLineListener {
         guard !over else { return }
         over = true
         helloTimer?.cancel()
+        redial?.cancel()
         audio.stop()
         line?.close()
         line = nil
