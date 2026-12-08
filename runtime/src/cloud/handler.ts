@@ -11978,11 +11978,6 @@ async function syncSignIn(me: KIFFIdentity, tafs: ReadonlyArray<Taf>, grants: Re
 }
 
 /**
- * Home's sign-in items (sign-ins.ts): each taf's run a stopped sign-in holds, from its schedule's firings, and each site
- * whose saved sign-in ends within 3 days, from what planque keeps of the connection its schedule names (`sign_in`), read
- * with the person's own session. A read that fails or is late shows no "soon" item; a held run still shows.
- */
-/**
  * Needs you's refusal cards (refusals.ts), oldest first: per taf, its newest run that used fill and click, read only when
  * every such call of it was refused. The run's session is read as this person (a job's or their own chat; another
  * person's chat answers none), or as the service for a door's. planque's list of the account's connections is the one
@@ -12005,6 +12000,11 @@ async function homeRefusals(event: HTTPEvent, me: KIFFIdentity, tafs: Taf[], run
   return cards.filter((c): c is RefusalView => c !== undefined).sort((a, b) => a.since.localeCompare(b.since));
 }
 
+/**
+ * Home's sign-in items (sign-ins.ts): each taf's run a stopped sign-in holds, from its schedule's firings, and each site
+ * whose saved sign-in ends within 3 days, from what planque keeps of the connection its schedule names (`sign_in`), read
+ * with the person's own session. A read that fails or is late shows no "soon" item; a held run still shows.
+ */
 async function homeSignIns(event: HTTPEvent, me: KIFFIdentity, tafs: Taf[], fired: ReadonlyArray<readonly Fired[] | undefined>, deps: Deps, now: Date): Promise<SignInItem[]> {
   const grantOf = new Map<string, string>();
   const health = new Map<string, SiteVerdict[]>();
