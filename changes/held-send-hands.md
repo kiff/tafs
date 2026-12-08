@@ -1,0 +1,1 @@
+- **Needs you shows a send the hosted browser held (tafs cloud, behind `TAFS_HOSTED_HANDS`).** "Send this to {site}?" names where the request goes, with Open and Not now, apart from the "Your turn" hand-overs. A send KIFF couldn't show is said once, "Not sent to {site}", with OK.
