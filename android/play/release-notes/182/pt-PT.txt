@@ -3,6 +3,6 @@ O que o tafs faz:
 • Cada taf trabalha com um Card que assina. Tudo o que é importante aguarda o seu sim, com a sua impressão digital ou o seu rosto.
 • Bloquear para um taf, ou todos.
 Novidades:
-• Um taf novo à espera do seu Card já não aparece como revogado.
-• Árabe, hebraico e urdu leem-se da direita para a esquerda em todo o lado.
-• Palavras mais claras sobre o seu Chrome.
+• Transferir os meus dados, em Conta: os seus chats, notas e mais num só ficheiro.
+• Uma impressão digital lenta já não faz falhar uma aprovação.
+• Falar só aparece onde uma chamada pode começar.
