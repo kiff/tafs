@@ -37,8 +37,11 @@ data class VoiceUi(
   /** The Talk bubble shows only where tafs cloud turned calls on, and consent A is given or can be drawn whole. */
   val talkable: Boolean get() = read?.on == true && (read.given || read.drawable)
 
-  /** Talk on [tafId]'s chat: [talkable], and not where that taf's chat read said a call wouldn't start. */
-  fun talkableOn(tafId: String): Boolean = talkable && offered[tafId] != false
+  /**
+   * Talk on [tafId]'s chat: [talkable], and only where that taf's chat read said a call would start. A read that said nothing
+   * draws no Talk, as on Linux and Windows.
+   */
+  fun talkableOn(tafId: String): Boolean = talkable && offered[tafId] == true
 }
 
 /**

@@ -119,6 +119,7 @@ class VoiceDesignTest {
 
   private fun chat(read: JsonObject = given) {
     transport.answer("GET /v1/me/voice", 200, read.toString())
+    voice.offered("inbox-1", true)
     compose.setContent { TafsTheme { TafChatView("inbox-1", state, actions) } }
     scope.runCurrent()
     compose.waitForIdle()
@@ -171,10 +172,10 @@ class VoiceDesignTest {
     voice.offered("inbox-1", true)
     compose.waitForIdle()
     compose.onNodeWithTag(TALK_BUTTON).assertIsDisplayed()
-    // A tafs cloud that doesn't say: Talk as the account's word has it.
+    // A read that doesn't say: no Talk, never a guess.
     voice.offered("inbox-1", null)
     compose.waitForIdle()
-    compose.onNodeWithTag(TALK_BUTTON).assertIsDisplayed()
+    compose.onNodeWithTag(TALK_BUTTON).assertDoesNotExist()
   }
 
   @Test fun theChatReadsVoiceAvailableAsTafsCloudSendsIt() {

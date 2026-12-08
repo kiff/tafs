@@ -97,6 +97,7 @@ class VoiceScreenshots(private val theme: String) {
       .getSharedPreferences("tafs.display", android.content.Context.MODE_PRIVATE).edit().putString("theme", theme).commit()
     val given = JsonObject(contract["consent_read"]!!.jsonObject + ("consent" to contract["consent_given"]!!.jsonObject["consent"]!!))
     transport.answer("GET /v1/me/voice", 200, given.toString())
+    voice.offered("inbox-1", true)
   }
 
   private fun shot(name: String) {
