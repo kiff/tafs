@@ -163,6 +163,17 @@ them; tafs cloud lists them, counts them and words the filtered headline.
 - **A mission's row** (§3, a draft until tafs cloud sends it): filtered to a label that is a mission's (`labels[].mission:
   {id, name, goal}`), the list shows its goal in the person's words and **Log** (`MissionRow`).
 
+## A taf's row
+
+Each taf on Home (and the setting-up rows, and the sample tafs on the first run) leads with the mascot, as the voice design's
+"Home, ten tafs" draws it (`design/Components.kt`, `TafFace`): its face is the taf's state as tafs cloud names it, Working
+while it runs, Needs you while it waits, else Idle (`design/Mascot.kt`, `mascotFace`, the one Talk uses), on a soft round
+surface with the taf's doors' rim around it. It never moves in a list: the open chat's Talk and the call are the mascots that
+move. The mascot's Success face, which shows when a result arrives in the taf's chat, isn't drawn yet: it's a follow-up for
+both apps. Other screens (Needs you, the brief, a taf's page, the
+tablet's side list) keep the coloured initial (`TafAvatar`). `HomeFaceScreenshots` checks each face and draws the rows in light
+and dark into `docs/screenshots/android/home/` with `-PhomeScreenshots`. iPhone and iPad follow in their own change.
+
 ## Shared with you
 
 Home lists the person's own tafs first, then the tafs being set up, then, under **Shared with you**

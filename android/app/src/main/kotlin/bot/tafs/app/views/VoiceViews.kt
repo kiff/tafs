@@ -125,11 +125,7 @@ fun TalkButton(tafName: String?, face: MascotState, enabled: Boolean, onTalk: ()
 }
 
 /** Talk's face for a taf in [state], as tafs cloud names it: Working while it runs, Needs you while it waits, else Idle. */
-fun talkFace(state: TafState?): MascotState = when (state) {
-  TafState.working -> MascotState.Working
-  TafState.waiting -> MascotState.NeedsYou
-  else -> MascotState.Idle
-}
+fun talkFace(state: TafState?): MascotState = bot.tafs.app.design.mascotFace(state)
 
 /** The call's own colours: dark in either theme, as the design draws it (Theme's dark values). */
 private object CallLook {
