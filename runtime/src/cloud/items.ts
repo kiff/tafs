@@ -659,6 +659,52 @@ function countryStems(lang: Lang, currency: string): Set<string> {
   return new Set([...(name ?? "").split(/\P{L}+/u).filter((w) => [...w].length >= 4).map(stem), ...(COUNTRY_STEMS[currency.slice(0, 2)] ?? [])]);
 }
 
+type CurrencyWords = { signs: Set<string>; names: Set<string>; cjk: Set<string> };
+const KNOWN_CURRENCIES = new Set(Intl.supportedValuesOf("currency"));
+const currencyWordsKept = new Map<string, CurrencyWords>();
+
+/**
+ * One currency's words, as `amountPattern` sorts them: signs (its code, `Intl`'s symbols and EXTRA_SIGNS), names, and
+ * single CJK signs. Kept only for the currencies `Intl` knows, a bounded set: any other well-formed code is only itself.
+ */
+function currencyWords(currency: string): CurrencyWords {
+  const kept = currencyWordsKept.get(currency);
+  if (kept) return kept;
+  const w: CurrencyWords = { signs: new Set(), names: new Set(), cjk: new Set() };
+  const add = (to: Set<string>, x: string) => {
+    const v = x.normalize("NFKC").trim().toLowerCase();
+    if (!v || EVERYDAY_WORDS.has(v)) return;
+    (CJK_SIGN.test(v) ? w.cjk : to).add(v);
+  };
+  add(w.signs, currency);
+  for (const s of EXTRA_SIGNS[currency] ?? []) add(w.signs, s);
+  if (!KNOWN_CURRENCIES.has(currency)) return w;
+  for (const lang of LANGUAGES) {
+    const country = countryStems(lang, currency);
+    for (const currencyDisplay of ["symbol", "narrowSymbol", "name"] as const) {
+      let f: Intl.NumberFormat;
+      // Whole numbers, so names come in each count's own plural ("5 českých korun"), not the one for decimals.
+      try { f = new Intl.NumberFormat(lang, { style: "currency", currency, currencyDisplay, minimumFractionDigits: 0, maximumFractionDigits: 0 }); } catch { continue; }
+      for (const n of [1, 2, 5, 21]) {
+        for (const part of f.formatToParts(n)) {
+          if (part.type !== "currency") continue;
+          add(currencyDisplay === "name" ? w.names : w.signs, part.value);
+          if (currencyDisplay !== "name") continue;
+          for (const x of part.value.split(/\P{L}+/u)) if ([...x].length >= 4 && !country.has(stem(x))) add(w.names, x);
+        }
+      }
+    }
+  }
+  currencyWordsKept.set(currency, w);
+  return w;
+}
+
+/** How many currency sets' patterns are kept, most recently used first. */
+export const AMOUNT_PATTERNS_KEPT = 64;
+
+/** How many patterns are kept now, for the test that the cache stays bounded. */
+export const amountPatternsKept = () => amountPatterns.size;
+
 const alternation = (words: Set<string>) => [...words].sort((a, b) => b.length - a.length).map(escapeRe).join("|");
 
 /**
@@ -673,32 +719,17 @@ const alternation = (words: Set<string>) => [...words].sort((a, b) => b.length -
 function amountPattern(currencies: readonly string[]): RegExp {
   const key = [...new Set(currencies)].sort().join(",");
   let re = amountPatterns.get(key);
-  if (re) return re;
+  if (re) {
+    amountPatterns.delete(key);
+    amountPatterns.set(key, re);
+    return re;
+  }
   const signs = new Set<string>(), names = new Set<string>(), cjk = new Set<string>();
-  const add = (to: Set<string>, w: string) => {
-    const v = w.normalize("NFKC").trim().toLowerCase();
-    if (!v || EVERYDAY_WORDS.has(v)) return;
-    (CJK_SIGN.test(v) ? cjk : to).add(v);
-  };
   for (const currency of key ? key.split(",") : []) {
-    add(signs, currency);
-    for (const s of EXTRA_SIGNS[currency] ?? []) add(signs, s);
-    for (const lang of LANGUAGES) {
-      const country = countryStems(lang, currency);
-      for (const currencyDisplay of ["symbol", "narrowSymbol", "name"] as const) {
-        let f: Intl.NumberFormat;
-        // Whole numbers, so names come in each count's own plural ("5 českých korun"), not the one for decimals.
-        try { f = new Intl.NumberFormat(lang, { style: "currency", currency, currencyDisplay, minimumFractionDigits: 0, maximumFractionDigits: 0 }); } catch { continue; }
-        for (const n of [1, 2, 5, 21]) {
-          for (const part of f.formatToParts(n)) {
-            if (part.type !== "currency") continue;
-            add(currencyDisplay === "name" ? names : signs, part.value);
-            if (currencyDisplay !== "name") continue;
-            for (const w of part.value.split(/\P{L}+/u)) if ([...w].length >= 4 && !country.has(stem(w))) add(names, w);
-          }
-        }
-      }
-    }
+    const w = currencyWords(currency);
+    for (const x of w.signs) signs.add(x);
+    for (const x of w.names) names.add(x);
+    for (const x of w.cjk) cjk.add(x);
   }
   const number = String.raw`${NUMBER}(?:\s?${MULTIPLIER})*`;
   const ways: string[] = [];
@@ -708,6 +739,8 @@ function amountPattern(currencies: readonly string[]): RegExp {
   if (cjk.size) ways.push(String.raw`${number}\s?(?:${alternation(cjk)})`);
   re = new RegExp(ways.length ? ways.join("|") : "(?!)", "iu");
   amountPatterns.set(key, re);
+  // A shop's page chooses the codes, so the patterns kept are the most recently used few, never one per set ever seen.
+  while (amountPatterns.size > AMOUNT_PATTERNS_KEPT) amountPatterns.delete(amountPatterns.keys().next().value!);
   return re;
 }
 
@@ -717,7 +750,9 @@ function amountPattern(currencies: readonly string[]): RegExp {
  * item's only prices are the shop's, from tafs cloud's read of its page, so a reason, a trade-off or what was left out
  * can't carry one ("the cheapest of the 3 shops that answered" is fine; "€20 less" or "20 euros less" isn't). Inflected
  * forms `Intl` doesn't give and a bare weight word ("20 pounds less") still pass: those lines are drawn as the taf's, and
- * this is a second guard, not the only one. It fails closed, so it lets those through rather than refuse everyday words.
+ * this is a second guard, not the only one. For those it fails open, letting them through rather than refusing everyday
+ * words. Its regex is quadratic in a long run of digits and spaces: call it only on text the served schema has already
+ * held to its 280-character limit.
  */
 export function amountInText(text: string, currencies: readonly string[]): boolean {
   const t = text.normalize("NFKC");
@@ -732,6 +767,8 @@ type Money = { value: { amount_minor: number; currency: string } };
  * price's currency and above it (it's the shop's own claim about this price, Price Indication Directive Art. 6a, from a
  * structured strikethrough only), the ranks are 1, 2, 3… in order, each once, late finds after them, and the taf's own
  * words (`reason`, `trade_off`, `left_out`) hold no money amount. Answers the paths that fail, none when it's fine.
+ * Call it only on a preview the served schema has already checked: its 280-character text limit keeps the amount check
+ * cheap.
  */
 export function productsPreviewProblems(preview: { left_out?: { text: string }; items: ReadonlyArray<{ rank?: number; late?: boolean; price: Money; was?: Money;
   reason?: { text: string }; trade_off?: { text: string } }> }): string[] {

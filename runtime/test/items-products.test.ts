@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { amountInText, PRODUCER_KINDS, productsPreviewProblems } from "../src/cloud/items.js";
+import { AMOUNT_PATTERNS_KEPT, amountInText, amountPatternsKept, PRODUCER_KINDS, productsPreviewProblems } from "../src/cloud/items.js";
 import { schemaErrors } from "./json-schema.js";
 
 const CONTRACT = JSON.parse(readFileSync(new URL("../../contracts/taf-item.json", import.meta.url), "utf8"));
@@ -119,6 +119,13 @@ describe("the products item", () => {
       ["20 лева по-евтино", "BGN"],
       ["20 ש״ח פחות", "ILS"], ['20 ש"ח פחות', "ILS"], ["20 שקלים פחות", "ILS"], ["₪20", "ILS"], ["20 Franken weniger", "CHF"],
       ["20 kronor billigare", "SEK"], ["20 DKK billigere", "DKK"]] as const) expect(amountInText(yes, [c]), yes).toBe(true);
+    // A shop's page chooses the codes, so a thousand different sets keep a bounded cache, and a code Intl doesn't know is
+    // only itself.
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for (let i = 0; i < 1000; i++) amountInText("2 shops", ["EUR", `Q${letters[Math.floor(i / 26) % 26]}${letters[i % 26]}`]);
+    expect(amountPatternsKept()).toBeLessThanOrEqual(AMOUNT_PATTERNS_KEPT);
+    expect(amountInText("20 QQQ less", ["QQQ"])).toBe(true);
+    expect(amountInText("20 euros less", ["EUR", "QZZ"])).toBe(true);
     const p = JSON.parse(JSON.stringify(F.served.preview));
     p.items[0].reason.text = "€20 less than model B";
     p.items[1].trade_off.text = "It costs 30 euros more.";
