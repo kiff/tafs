@@ -9758,7 +9758,7 @@ final class AppModel: ObservableObject {
     /// Coach is started on this phone: it has its taf, and planque has this phone's key; or Coach talked first
     /// (`startCoachTalksFirst`), its agent alone with no Face ID, and planque comes with its tools when they're given.
     var setupStarted: Bool { setupTaf != nil && (planqueReady || coachTalkedFirst) }
-    /// Coach's first start on this phone was its agent alone (work#594): Coach is started, with no planque key yet.
+    /// Coach's first start on this phone was its agent alone: Coach is started, with no planque key yet.
     @Published private(set) var coachTalkedFirst = false
 
     func loadSetupThread() async {
@@ -9862,7 +9862,7 @@ final class AppModel: ObservableObject {
     /// phone's key and a connector key, and Setup is started from a draft with no tools,
     /// whose key tafs cloud claims. Done before the first message, so every grant Setup
     /// asks for can be read and shown.
-    /// Coach talks before its own Cards (work#594, tafs cloud's `TAFS_COACH_TALKS_FIRST`): its first start is its agent
+    /// Coach talks before its own Cards (tafs cloud's `TAFS_COACH_TALKS_FIRST`): its first start is its agent
     /// alone, a KIFF draft with no Card (`no_tools`), signed by the device key with no prompt, never the fingerprint or the
     /// approval key, and claimed by tafs cloud as ever. It grants nothing: KIFF's gateway offers an agent only the tools a
     /// Card of its own covers. So it asks for no Face ID. It goes only to a session that holds its approval key
@@ -9907,7 +9907,7 @@ final class AppModel: ObservableObject {
         }
         if planqueReady, setupTaf != nil { return true }
         guard !startingSetup else { return false }
-        // Coach talks first (work#594): its first start is its agent alone, with no Face ID, so a person writes at once.
+        // Coach talks first: its first start is its agent alone, with no Face ID, so a person writes at once.
         if setupTaf == nil, coachTalksFirst {
             return await startCoachTalksFirst(tenant: tenant)
         }

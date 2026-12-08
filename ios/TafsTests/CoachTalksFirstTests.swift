@@ -1,7 +1,7 @@
 import XCTest
 @testable import Tafs
 
-/// Coach talks before its own Cards (work#594, tafs cloud's `TAFS_COACH_TALKS_FIRST`): its first start is its agent alone,
+/// Coach talks before its own Cards (tafs cloud's `TAFS_COACH_TALKS_FIRST`): its first start is its agent alone,
 /// a KIFF draft with no Card, sent with the device key and no Face ID. Only the exact draft tafs cloud serves is sent that
 /// way; anything more needs the fingerprint. And a phone that signed in with no Face ID gets its approval key once one is
 /// added, on Check again, with no new sign-in (findings 1 and 5, 8 Dec).

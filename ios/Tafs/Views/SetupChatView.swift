@@ -82,7 +82,7 @@ struct SetupChatView: View {
                             .background(Theme.panel)
                             .accessibilityIdentifier("coach-composer-locked")
                     } else if talksFirst || (model.setupHanded && !model.approvalBlocked && !cardStepShown) {
-                        // Coach talks first (work#594): the box is there from the start, Face ID or not; Send starts Coach's
+                        // Coach talks first: the box is there from the start on a session that isn't view-only; Send starts Coach's
                         // agent alone, with no prompt, then sends.
                         // Words first (docs/ios-app.md): what was handed over waits in the
                         // box, and Send starts Coach behind its one prompt, then sends. A
@@ -180,7 +180,7 @@ struct SetupChatView: View {
         }
     }
 
-    /// Coach talks first (work#594): tafs cloud's start is Coach's agent alone, which this phone sends with no Face ID prompt,
+    /// Coach talks first: tafs cloud's start is Coach's agent alone, which this phone sends with no Face ID prompt,
     /// on a session that isn't view-only (`coachTalksFirst`).
     private var talksFirst: Bool { model.coachTalksFirst && !model.setupStarted }
 
