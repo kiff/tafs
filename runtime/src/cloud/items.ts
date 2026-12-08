@@ -623,20 +623,31 @@ const MULTIPLIER = "[十百千万萬億亿兆십백천만억조]";
 const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const amountPatterns = new Map<string, RegExp>();
 
-/** Signs people write that `Intl` doesn't give: "20 TL", "2만 원", "20元". */
-const EXTRA_SIGNS: Readonly<Record<string, readonly string[]>> = { TRY: ["TL"], KRW: ["원"], CNY: ["元"], TWD: ["元"], HKD: ["元"], JPY: ["円"] };
+/** Signs people write that `Intl` doesn't give: "20 TL", "2만 원", "20元", "20 ש״ח" (with ״ or a straight "). */
+const EXTRA_SIGNS: Readonly<Record<string, readonly string[]>> = {
+  TRY: ["TL"], KRW: ["원"], CNY: ["元"], TWD: ["元"], HKD: ["元"], JPY: ["円"], ILS: ["ש״ח", 'ש"ח'],
+};
 
 /**
- * Words split from a currency's name that are also a unit of weight in that language: "a 5 pound lighter frame",
- * "etwa 5 Pfund leichter". A price in pounds sterling is still caught by £, GBP or the whole name ("20 British pounds").
+ * Words split from a currency's name that are also a unit of weight or an everyday word in that language: "a 5 pound
+ * lighter frame", "etwa 5 Pfund leichter", "2 sterling silver rings". A price in pounds sterling is still caught by £,
+ * GBP or the whole name ("20 British pounds").
  */
-const WEIGHT_WORDS = new Set(["pound", "pounds", "pfund", "livre", "livres", "libra", "libras", "libry", "pond", "funt", "funta", "funti", "funtu",
-  "font", "svaras", "svarai", "mārciņa", "mārciņas", "фунт", "фунти", "ֆունտ", "გირვანქა"]);
+const EVERYDAY_WORDS = new Set(["pound", "pounds", "pfund", "livre", "livres", "libra", "libras", "libry", "pond", "funt", "funta", "funti", "funtu",
+  "font", "svaras", "svarai", "mārciņa", "mārciņas", "фунт", "фунти", "ֆունտ", "გირვანქა", "sterling"]);
+
+/**
+ * How words for a country start when they don't start like its name in `Intl`: "British" and "Inggris" for the United
+ * Kingdom, "Swiss" for Switzerland, "Danish" for Denmark. Unaccented, lower case, first 4 letters, as `stem` gives them.
+ */
+const COUNTRY_STEMS: Readonly<Record<string, readonly string[]>> = {
+  GB: ["brit", "βρετ", "брит", "ბრიტ", "բրիտ", "برطا", "ingg", "ango", "ingi", "suur", "liel", "didz"], CH: ["swis"], DK: ["dani"],
+};
 
 /** A single Han or Hangul character: no space comes after it in CJK writing, so it gets no letter test on its outer side. */
 const CJK_SIGN = /^[\p{Script=Han}\p{Script=Hangul}]$/u;
 
-const stem = (w: string) => [...w.normalize("NFKC").toLowerCase()].slice(0, 4).join("");
+const stem = (w: string) => [...w.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()].slice(0, 4).join("");
 
 /**
  * The first 4 letters of each word of the currency's country, as `lang` names it: a word split from the currency's name
@@ -645,7 +656,7 @@ const stem = (w: string) => [...w.normalize("NFKC").toLowerCase()].slice(0, 4).j
 function countryStems(lang: Lang, currency: string): Set<string> {
   let name: string | undefined;
   try { name = new Intl.DisplayNames(lang, { type: "region", fallback: "none" }).of(currency.slice(0, 2)); } catch { name = undefined; }
-  return new Set((name ?? "").split(/\P{L}+/u).filter((w) => [...w].length >= 4).map(stem));
+  return new Set([...(name ?? "").split(/\P{L}+/u).filter((w) => [...w].length >= 4).map(stem), ...(COUNTRY_STEMS[currency.slice(0, 2)] ?? [])]);
 }
 
 const alternation = (words: Set<string>) => [...words].sort((a, b) => b.length - a.length).map(escapeRe).join("|");
@@ -653,9 +664,10 @@ const alternation = (words: Set<string>) => [...words].sort((a, b) => b.length -
 /**
  * The words a price in one of `currencies` may be written with, as one pattern. Its ISO code and each symbol the apps'
  * languages write (`Intl`'s symbol and narrow symbol) count on either side of a number; its names (singular and plural,
- * and each word of 4 or more letters split from them, weight words aside) only after it, since before a number they're
- * everyday words ("Livre 2 jours plus tôt", "El peso 2,5 kg", "Garansi resmi Amerika 2 tahun"). Every one needs no letter
- * on its outer side, but a single CJK character ("2000円安い"). Only the preview's own currencies: across all of them,
+ * and each word of 4 or more letters split from them, weight, everyday and country words aside) only after it, since
+ * before a number they're everyday words ("Livre 2 jours plus tôt", "El peso 2,5 kg", "Garansi resmi Amerika 2 tahun").
+ * Every one needs no letter or hyphen on its outer side ("2 dollar-store brands" is a compound), but a single CJK
+ * character ("2000円安い"). Only the preview's own currencies: across all of them,
  * "K" (kina) and "KD" (dinar) would refuse "4K at 120 Hz" and "KD-55X85L".
  */
 function amountPattern(currencies: readonly string[]): RegExp {
@@ -665,7 +677,7 @@ function amountPattern(currencies: readonly string[]): RegExp {
   const signs = new Set<string>(), names = new Set<string>(), cjk = new Set<string>();
   const add = (to: Set<string>, w: string) => {
     const v = w.normalize("NFKC").trim().toLowerCase();
-    if (!v || WEIGHT_WORDS.has(v)) return;
+    if (!v || EVERYDAY_WORDS.has(v)) return;
     (CJK_SIGN.test(v) ? cjk : to).add(v);
   };
   for (const currency of key ? key.split(",") : []) {
@@ -690,9 +702,9 @@ function amountPattern(currencies: readonly string[]): RegExp {
   }
   const number = String.raw`${NUMBER}(?:\s?${MULTIPLIER})*`;
   const ways: string[] = [];
-  if (signs.size) ways.push(String.raw`(?<!\p{L})(?:${alternation(signs)})\s?${NUMBER}`);
+  if (signs.size) ways.push(String.raw`(?<![\p{L}-])(?:${alternation(signs)})\s?${NUMBER}`);
   const after = new Set([...signs, ...names]);
-  if (after.size) ways.push(String.raw`${number}\s?(?:${alternation(after)})(?!\p{L})`);
+  if (after.size) ways.push(String.raw`${number}\s?(?:${alternation(after)})(?![\p{L}-])`);
   if (cjk.size) ways.push(String.raw`${number}\s?(?:${alternation(cjk)})`);
   re = new RegExp(ways.length ? ways.join("|") : "(?!)", "iu");
   amountPatterns.set(key, re);

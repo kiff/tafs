@@ -108,13 +108,17 @@ describe("the products item", () => {
       ["Resolução real 4K", "BRL"], ["De rand 2 mm dunner", "ZAR"], ["Garansi resmi Amerika 2 tahun", "USD"], ["Fabricado no Brasil 2 anos", "BRL"],
       ["Euro 6 emissions", "EUR"], ["British 2-pin plug", "GBP"], ["La libra 2 kg", "GBP"], ["A 5 pound lighter frame", "GBP"],
       ["Etwa 5 Pfund leichter", "GBP"], ["2 polskie sklepy", "PLN"], ["3 české obchody", "CZK"],
-      ["2 български магазина", "BGN"]] as const) expect(amountInText(no, [c]), no).toBe(false);
+      ["2 български магазина", "BGN"],
+      ["3 British shops", "GBP"], ["2 britische Läden", "GBP"], ["2 Swiss shops", "CHF"], ["2 Danish shops", "DKK"], ["2 Turkish shops", "TRY"],
+      ["2 sterling silver rings", "GBP"], ["2 dollar-store brands", "USD"], ["Model B: 2 euro-plugs included", "EUR"]] as const) expect(amountInText(no, [c]), no).toBe(false);
     // The amounts beside them stay caught, CJK signs with the next word straight after them included.
     for (const [yes, c] of [["20 euros less", "EUR"], ["R$ 20 a menos", "BRL"], ["20 reais a menos", "BRL"], ["20 Euro weniger", "EUR"],
       ["20 britische Pfund weniger", "GBP"], ["20 British pounds less", "GBP"], ["£20 less", "GBP"], ["20 lei mai ieftin", "RON"], ["CHF 20", "CHF"],
       ["₹20", "INR"], ["2000円安い", "JPY"], ["2만 원 저렴", "KRW"], ["便宜20元", "CNY"], ["o 20 korun levnější", "CZK"], ["20 TL daha ucuz", "TRY"],
       ["20 pesos menos", "MXN"], ["20 rand cheaper", "ZAR"], ["20 złotych taniej", "PLN"],
-      ["20 лева по-евтино", "BGN"]] as const) expect(amountInText(yes, [c]), yes).toBe(true);
+      ["20 лева по-евтино", "BGN"],
+      ["20 ש״ח פחות", "ILS"], ['20 ש"ח פחות', "ILS"], ["20 שקלים פחות", "ILS"], ["₪20", "ILS"], ["20 Franken weniger", "CHF"],
+      ["20 kronor billigare", "SEK"], ["20 DKK billigere", "DKK"]] as const) expect(amountInText(yes, [c]), yes).toBe(true);
     const p = JSON.parse(JSON.stringify(F.served.preview));
     p.items[0].reason.text = "€20 less than model B";
     p.items[1].trade_off.text = "It costs 30 euros more.";

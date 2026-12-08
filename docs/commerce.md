@@ -114,12 +114,13 @@ contracts/items-products.json), drawn from the same example products as `results
 - A `was` price is the shop's strikethrough: the same currency as the price and strictly above it.
 - **The taf's own words can't hold a price** (`amountInText` in runtime/src/cloud/items.ts): the only prices on the card
   are the shop's. Refused: a number beside any currency sign (€, $, ¥…); beside a code or symbol of the preview's own
-  currencies on either side ("EUR 379", "R$ 20", "20 TL"); beside one of their names, in any of the apps' languages, only
+  currencies on either side ("EUR 379", "R$ 20", "20 TL", "20 ש״ח"); beside one of their names, in any of the apps' languages, only
   after it ("20 euros less", "o 20 korun", "20 złotych"); and beside a single CJK sign with the next word straight after
   ("2000円安い", "2만 원 저렴"). Before a number a name is an everyday word, so these pass: "Livre 2 jours plus tôt",
   "El peso 2,5 kg", "Garansi resmi Amerika 2 tahun", "Euro 6 emissions". So do words of a name that name the currency's
-  country ("2 polskie sklepy") and weight words ("a 5 pound lighter frame", "etwa 5 Pfund leichter"): a price in them is
-  still caught by its sign, code or whole name. Each language's false friends are must-pass cases in
+  country ("2 polskie sklepy", "3 British shops"), weight and everyday words ("a 5 pound lighter frame", "etwa 5 Pfund
+  leichter", "2 sterling silver rings"), and a word joined to the next by a hyphen ("2 dollar-store brands"): a price in
+  them is still caught by its sign, code or whole name. Each language's false friends are must-pass cases in
   runtime/test/items-products.test.ts, beside the amounts that must be caught.
 - `update_item`'s input schema has no `oneOf`, `anyOf` or `allOf` at its top level, which a model provider refuses along
   with the whole request: "send `set`, `add_steps` or both" is the tool's own check and its description's words.
