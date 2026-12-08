@@ -43,8 +43,15 @@ export class Refused extends Error {
 
 type Fetch = typeof fetch;
 
-/** How long a request the relay makes before a call opens may take: its identity's token, and the ticket's redeem. */
+/** How long the relay's identity token may take before a call opens. */
 export const UPSTREAM_MS = 5000;
+
+/**
+ * How long the ticket's redeem may take: longer than the token, since tafs cloud may start cold and opens KIFF's hold
+ * inside it, and well inside the ticket's 60 s. A redeem that answers after it still opens the call; the next start
+ * ends that call once two checks' time passes with no check.
+ */
+export const REDEEM_MS = 15_000;
 
 async function codeOf(r: Response): Promise<{ code: string; words: string }> {
   const j = (await r.json().catch(() => ({}))) as { code?: unknown; error?: unknown };
@@ -52,7 +59,7 @@ async function codeOf(r: Response): Promise<{ code: string; words: string }> {
 }
 
 /** Redeems the app's ticket with the relay's Entra token: the call, and its credential, which never reaches the app. */
-export async function redeem(ep: Endpoints, relayToken: string, ticket: string, voiceSession: string, f: Fetch = fetch, ms = UPSTREAM_MS): Promise<Redeemed> {
+export async function redeem(ep: Endpoints, relayToken: string, ticket: string, voiceSession: string, f: Fetch = fetch, ms = REDEEM_MS): Promise<Redeemed> {
   let r: Response;
   try {
     r = await f(`${ep.tafs}/v1/voice/redeem`, {

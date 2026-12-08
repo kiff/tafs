@@ -3,7 +3,7 @@ import { VoiceCall, type EndReason, type Timing, type ToApp } from "./engine.js"
 import { audioIn, heard, liveSession, liveURL, type LiveConfig } from "./live.js";
 import { fromFar, responses, toFar, type LiveEvent } from "./responses.js";
 import { acceptUpgrade, openSocket, type Frame, type Socket } from "./ws.js";
-import { CallLink, endReasonOf, redeem, Refused, UPSTREAM_MS, type Endpoints, type Redeemed } from "./tafs.js";
+import { CallLink, endReasonOf, redeem, REDEEM_MS, Refused, UPSTREAM_MS, type Endpoints, type Redeemed } from "./tafs.js";
 
 /**
  * The voice relay: one socket from the app per call, one to Azure Voice Live, and tafs cloud between them.
@@ -191,6 +191,7 @@ export class RelayCall {
   private async begin(ticket: string, voiceSession: string) {
     const f = this.d.fetch ?? fetch;
     const ms = this.d.timing?.upstreamMs ?? UPSTREAM_MS;
+    const redeemMs = this.d.timing?.upstreamMs ?? REDEEM_MS;
     // Each step before the call opens says itself in the log, so a call that stops names where.
     this.log({ event: "hello" });
     let token: string;
@@ -201,7 +202,7 @@ export class RelayCall {
     }
     if (this.ended) return;
     try {
-      this.call = await redeem(this.d.endpoints, token, ticket, voiceSession, f, ms);
+      this.call = await redeem(this.d.endpoints, token, ticket, voiceSession, f, redeemMs);
     } catch (err) {
       return this.refuse(err instanceof Refused ? (err.code === "redeem_timeout" ? err.code : `redeem_${err.status}`) : "redeem");
     }

@@ -77,13 +77,13 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    and the session, and the hold's key in the call's record, never in an answer or a log.
 2. **The socket:** the relay scales to zero between calls and takes longer to start than an app waits, so a start wakes it while KIFF answers: a GET of the relay's own `/healthz` (its `wss://` address's host), never awaited, its answer ignored, made only once the start's own checks have passed. The app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
    redeems the ticket with its own identity; tafs cloud opens the call's hold, and only then does the relay get the
-   call's credential, which never reaches the app. A hold that won't open ends the call there. The relay's identity token and the redeem each have 5 s: one that doesn't answer in time closes the socket with 1008 (`identity_timeout`, `redeem_timeout` in the relay's log), never a socket left waiting. The relay logs each step before the call opens (`hello`, `redeemed`, `open`), so a call that stops says where. A ticket that isn't redeemed never reaches Azure, and once it has run out its call no longer holds the
+   call's credential, which never reaches the app. A hold that won't open ends the call there. The relay's identity token has 5 s and the redeem 15 s: one that doesn't answer in time closes the socket with 1008 (`identity_timeout`, `redeem_timeout` in the relay's log), never a socket left waiting. The relay logs each step before the call opens (`hello`, `redeemed`, `open`), so a call that stops says where. A ticket that isn't redeemed never reaches Azure, and once it has run out its call no longer holds the
    account: the next start ends it as not redeemed. A start on the same sign-in (the same device) ends its unredeemed
    start at once, ticket or not: an app that left the chat with a start on its way drops it, and can't end it, since
    the call's credential never reaches the app. Only the same sign-in, as KIFF replaces a person's voice session only
    when it's asked on the same parent session: a start on another of the person's devices waits out the ticket, like
    another person's, and KIFF may still refuse it until the first device's voice session lapses (up to 11 minutes).
-   A start still being made, and a call the relay has redeemed, hold the account. A failed start frees only its own
+   A start still being made, and a call the relay has redeemed and keeps checking, hold the account. A redeemed call with no check for two checks' time (30 s) since it opened or last checked has lost its relay (one that gave up on a redeem that answered late, or crashed): the next start ends it as `relay_silent` at the seconds already counted, and settles its hold there. A failed start frees only its own
    slot.
 3. **The voice:** the relay opens Azure Voice Live (EU Data Zone) with its own identity and sets what the voice is
    told. The voice hands requests over and does no work itself.

@@ -97,6 +97,8 @@ export interface VoiceCall {
   state: "minted" | "open" | "ended";
   minted_at: string;
   opened_at?: string;
+  /** When the relay's last check was taken: an open call with none for two checks' time has lost its relay. */
+  checked_at?: string;
   ended_at?: string;
   reason?: string;
   /** The seconds the relay last reported, already counted in the day. */
@@ -426,10 +428,14 @@ async function endUnredeemed(deps: VoiceDeps, tenant: string, now: Date, subject
   // written), whoever's it is. It isn't unredeemed, so it holds the account: a double tap gets 409, never its slot.
   if (!record && now.getTime() - startedAt < VOICE.ticketMs) return false;
   if (record) {
-    if (record.state !== "minted") return false;
-    const ended: VoiceCall = { ...withoutKey(record), state: "ended", ended_at: now.toISOString(), reason: "not_redeemed", seconds: 0 };
+    // An open call the relay has stopped checking (it gave up on a redeem that answered late, or it crashed) holds the
+    // account no longer than two checks' time: it ends at the seconds already counted, as KIFF would settle it.
+    const silent = record.state === "open" && now.getTime() - Date.parse(record.checked_at ?? record.opened_at ?? "") >= 2 * VOICE.checkSeconds * 1000;
+    if (record.state !== "minted" && !silent) return false;
+    const seconds = silent ? record.seconds : 0;
+    const ended: VoiceCall = { ...withoutKey(record), state: "ended", ended_at: now.toISOString(), reason: silent ? "relay_silent" : "not_redeemed", seconds };
     if (!await deps.store.swap(key, record, ended, new Date(record.expires_at))) return false;
-    if (record.hold && record.hold_key) await settleHold(deps, record.hold, record.hold_key, 0);
+    if (record.hold && record.hold_key) await settleHold(deps, record.hold, record.hold_key, seconds);
   }
   await freeOpen(deps, tenant, open.call);
   return true;
@@ -674,7 +680,7 @@ export async function checkCall(deps: VoiceDeps, record: VoiceCall, body: Record
     const current = (await deps.store.get(key)) as VoiceCall | undefined;
     if (!current || current.state !== "open") throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
     const seconds = countable(current, body.seconds, now);
-    if (await deps.store.swap(key, current, { ...current, seconds }, new Date(current.expires_at))) {
+    if (await deps.store.swap(key, current, { ...current, seconds, checked_at: now.toISOString() }, new Date(current.expires_at))) {
       await addToDay(deps, record.tenant, seconds - current.seconds, now);
       // The count reaches the hold too. A hold KIFF refuses (settled: it heard nothing for 90 s) ends the call; one
       // KIFF didn't answer isn't acknowledged, and the relay ends a call with no acknowledged check for 30 s.

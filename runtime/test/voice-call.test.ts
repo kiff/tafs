@@ -319,12 +319,47 @@ describe("starting a voice call", () => {
     const late = await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: dropped.ticket, voice_session: dropped.voice_session } });
     expect(late.status).toBe(401);
 
-    // A call the relay redeemed holds the account however long it's been, until it ends.
+    // A call the relay redeemed and keeps checking holds the account however long it's been, until it ends.
     const held = world();
     await held.allow();
-    await held.open();
-    held.later(VOICE.ticketMs * 3);
-    expect((await held.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+    await held.allow("ben");
+    const c = await held.open();
+    for (let s = 15; s <= 180; s += 15) {
+      held.later(15_000);
+      expect((await held.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: s } })).status).toBe(200);
+    }
+    held.later(VOICE.checkSeconds * 2 * 1000 - 1000);
+    expect((await held.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ben", body: {} })).body.code).toBe("voice_open");
+  });
+
+  // The relay gave up on a redeem that answered late, or crashed after it: the call opened, and nothing checks or ends it.
+  it("ends an open call the relay stopped checking at the next start, two checks' time on, at the seconds counted", async () => {
+    const w = world();
+    await w.allow();
+    await w.allow("ben");
+    const lost = await w.open();
+    // Inside two checks' time it may still be a call: it holds the account.
+    w.later(VOICE.checkSeconds * 2 * 1000 - 1000);
+    expect((await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+    // Past it, with no check at all: the next start ends it and opens, whoever starts it once the ticket's minute is over.
+    w.later(VOICE.ticketMs);
+    const next = await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ben", body: {} });
+    expect(next.status).toBe(200);
+    expect(await w.store.get(`t_acme#voice-call#${lost.call}`)).toMatchObject({ state: "ended", reason: "relay_silent", seconds: 0 });
+    expect([...w.holds.values()][0]).toMatchObject({ settled: 0 });
+    // Its credential no longer reaches anything.
+    expect((await w.call("POST", `/v1/voice/calls/${lost.call}/check`, { token: lost.session, credential: lost.credential, body: { seconds: 5 } })).body.code).toBe("voice_call_ended");
+
+    // One that was checked and then went quiet ends at the seconds already counted, never more.
+    const quiet = world();
+    await quiet.allow();
+    const q = await quiet.open();
+    quiet.later(15_000);
+    expect((await quiet.call("POST", `/v1/voice/calls/${q.call}/check`, { token: q.session, credential: q.credential, body: { seconds: 15 } })).status).toBe(200);
+    quiet.later(VOICE.checkSeconds * 2 * 1000);
+    expect((await quiet.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: {} })).status).toBe(200);
+    expect(await quiet.store.get(`t_acme#voice-call#${q.call}`)).toMatchObject({ state: "ended", reason: "relay_silent", seconds: 15 });
+    expect([...quiet.holds.values()][0]).toMatchObject({ settled: 15 });
   });
 
   // An app that left the chat with a start on its way: the start was never redeemed, and the app
