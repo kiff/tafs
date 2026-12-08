@@ -54,6 +54,7 @@
   "billing.play_couldnt_read": "ອ່ານ Google Play ບໍ່ໄດ້.",
   "billing.play_couldnt_sell": "Google Play ຂາຍມັນບໍ່ໄດ້.",
   "billing.play_couldnt_sell_code": "Google Play ຂາຍມັນບໍ່ໄດ້ ({code}).",
+  "billing.play_didnt_confirm": "Google Play ບໍ່ໄດ້ຢືນຢັນການຊື້ນີ້ ສະນັ້ນຈຶ່ງບໍ່ມີຫຍັງຖືກເພີ່ມ. ຖ້າທ່ານຖືກຮຽກເກັບເງິນ, ໃຫ້ແຕະ “ກູ້ຄືນການຊື້”.",
   "billing.play_doesnt_sell_this": "Google Play ບໍ່ຂາຍສິ່ງນີ້ຢູ່ທີ່ນີ້.",
   "billing.play_unreachable": "ຕິດຕໍ່ Google Play ບໍ່ໄດ້. ລອງໃໝ່.",
   "billing.price_per": "{price} ຕໍ່{period}",
@@ -75,6 +76,7 @@
   "billing.team_on_web": "ຮັບ Company ທີ່ kiff.dev",
   "billing.terms_use": "ຂໍ້ກຳນົດການໃຊ້ງານ",
   "billing.test_purchase_credits": "ການຊື້ທົດລອງບໍ່ເພີ່ມເຄຣດິດໃສ່ບັນຊີນີ້.",
+  "billing.test_purchase_plan": "ການຊື້ທົດລອງບໍ່ໄດ້ເພີ່ມແຜນໃຫ້ບັນຊີນີ້.",
   "billing.tier_on_web": "ຮັບ {plan} ທີ່ kiff.dev",
   "billing.try_free": "ລອງຟຣີ {trial}",
   "billing.what_credits": "ເຄຣດິດມີໄວ້ເພື່ອຫຍັງ"

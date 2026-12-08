@@ -253,6 +253,7 @@
     <string name="billing_play_couldnt_read">Non è stato possibile leggere Google Play.</string>
     <string name="billing_play_couldnt_sell">Google Play non è riuscito a venderlo.</string>
     <string name="billing_play_couldnt_sell_code">Google Play non è riuscito a venderlo (%1$s).</string>
+    <string name="billing_play_didnt_confirm">Google Play non ha confermato questo acquisto, quindi non è stato aggiunto nulla. Se ti è stato addebitato, tocca «Ripristina acquisti».</string>
     <string name="billing_play_doesnt_sell_this">Google Play non lo vende qui.</string>
     <string name="billing_play_unreachable">Impossibile raggiungere Google Play. Riprova.</string>
     <string name="billing_price_per">%1$s/%2$s</string>
@@ -274,6 +275,7 @@
     <string name="billing_team_on_web">Passa a Company su kiff.dev</string>
     <string name="billing_terms_use">Condizioni d\'uso</string>
     <string name="billing_test_purchase_credits">Gli acquisti di prova non aggiungono crediti a questo account.</string>
+    <string name="billing_test_purchase_plan">Gli acquisti di prova non aggiungono un piano a questo account.</string>
     <string name="billing_tier_on_web">Passa a %1$s su kiff.dev</string>
     <string name="billing_try_free">Prova %1$s gratis</string>
     <string name="billing_what_credits">A cosa servono i crediti</string>

@@ -260,6 +260,7 @@
     <string name="billing_play_couldnt_read">Google Play nije mogao da se pročita.</string>
     <string name="billing_play_couldnt_sell">Google Play nije mogao da je proda.</string>
     <string name="billing_play_couldnt_sell_code">Google Play nije mogao da je proda (%1$s).</string>
+    <string name="billing_play_didnt_confirm">Google Play nije potvrdio ovu kupovinu, pa ništa nije dodato. Ako vam je naplaćeno, dodirnite „Vratite kupovine”.</string>
     <string name="billing_play_doesnt_sell_this">Google Play ovo ovde ne prodaje.</string>
     <string name="billing_play_unreachable">Nije moguće doći do Google Play-a. Pokušajte ponovo.</string>
     <string name="billing_price_per">%1$s na: %2$s</string>
@@ -281,6 +282,7 @@
     <string name="billing_team_on_web">Nabavite Company na kiff.dev</string>
     <string name="billing_terms_use">Uslovi korišćenja</string>
     <string name="billing_test_purchase_credits">Probne kupovine ne dodaju kredite na ovaj nalog.</string>
+    <string name="billing_test_purchase_plan">Testne kupovine ne dodaju plan ovom nalogu.</string>
     <string name="billing_tier_on_web">Nabavite %1$s na kiff.dev</string>
     <string name="billing_try_free">Probajte besplatno: %1$s</string>
     <string name="billing_what_credits">Za šta služe krediti</string>

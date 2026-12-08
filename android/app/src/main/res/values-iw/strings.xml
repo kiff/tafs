@@ -260,6 +260,7 @@
     <string name="billing_play_couldnt_read">לא ניתן היה לקרוא את Google Play.</string>
     <string name="billing_play_couldnt_sell">Google Play לא הצליח למכור אותו.</string>
     <string name="billing_play_couldnt_sell_code">Google Play לא הצליח למכור אותו (%1$s).</string>
+    <string name="billing_play_didnt_confirm">Google Play לא אישר את הרכישה הזו, ולכן לא נוסף דבר. אם חויבת, יש להקיש על ״שחזור רכישות״.</string>
     <string name="billing_play_doesnt_sell_this">Google Play לא מוכר את זה כאן.</string>
     <string name="billing_play_unreachable">לא ניתן היה להגיע ל-Google Play. יש לנסות שוב.</string>
     <string name="billing_price_per">%1$s ל%2$s</string>
@@ -281,6 +282,7 @@
     <string name="billing_team_on_web">מעבר ל-Company ב-kiff.dev</string>
     <string name="billing_terms_use">תנאי שימוש</string>
     <string name="billing_test_purchase_credits">רכישות בדיקה לא מוסיפות קרדיטים לחשבון הזה.</string>
+    <string name="billing_test_purchase_plan">רכישות ניסיון לא מוסיפות תוכנית לחשבון הזה.</string>
     <string name="billing_tier_on_web">מעבר ל-%1$s ב-kiff.dev</string>
     <string name="billing_try_free">%1$s בחינם</string>
     <string name="billing_what_credits">למה משמשים הקרדיטים</string>

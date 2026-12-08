@@ -246,6 +246,7 @@
     <string name="billing_play_couldnt_read">Google Play tidak dapat dibaca.</string>
     <string name="billing_play_couldnt_sell">Google Play tidak dapat menjualnya.</string>
     <string name="billing_play_couldnt_sell_code">Google Play tidak dapat menjualnya (%1$s).</string>
+    <string name="billing_play_didnt_confirm">Google Play tidak mengonfirmasi pembelian ini, jadi tidak ada yang ditambahkan. Jika Anda dikenai biaya, ketuk “Pulihkan pembelian”.</string>
     <string name="billing_play_doesnt_sell_this">Google Play tidak menjual ini di sini.</string>
     <string name="billing_play_unreachable">Tidak dapat menghubungi Google Play. Coba lagi.</string>
     <string name="billing_price_per">%1$s / %2$s</string>
@@ -267,6 +268,7 @@
     <string name="billing_team_on_web">Dapatkan Company di kiff.dev</string>
     <string name="billing_terms_use">Ketentuan Penggunaan</string>
     <string name="billing_test_purchase_credits">Pembelian uji coba tidak menambahkan kredit ke akun ini.</string>
+    <string name="billing_test_purchase_plan">Pembelian uji coba tidak menambahkan paket ke akun ini.</string>
     <string name="billing_tier_on_web">Dapatkan %1$s di kiff.dev</string>
     <string name="billing_try_free">Coba gratis %1$s</string>
     <string name="billing_what_credits">Kegunaan kredit</string>

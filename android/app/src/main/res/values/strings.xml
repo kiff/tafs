@@ -253,6 +253,7 @@
     <string name="billing_play_couldnt_read">Google Play couldn\'t be read.</string>
     <string name="billing_play_couldnt_sell">Google Play couldn\'t sell it.</string>
     <string name="billing_play_couldnt_sell_code">Google Play couldn\'t sell it (%1$s).</string>
+    <string name="billing_play_didnt_confirm">Google Play didn\'t confirm this purchase. If you were charged, tap Restore purchases.</string>
     <string name="billing_play_doesnt_sell_this">Google Play doesn\'t sell this here.</string>
     <string name="billing_play_unreachable">Couldn\'t reach Google Play. Try again.</string>
     <string name="billing_price_per">%1$s a %2$s</string>
@@ -273,7 +274,8 @@
     <string name="billing_tafs_kiff_one_person_every">For one person: 500 credits a month, Coach included.</string>
     <string name="billing_team_on_web">Get Company on kiff.dev</string>
     <string name="billing_terms_use">Terms of Use</string>
-    <string name="billing_test_purchase_credits">Test purchases don\'t add credits to this account.</string>
+    <string name="billing_test_purchase_credits">This was a test purchase, so no credits were added. You weren\'t charged.</string>
+    <string name="billing_test_purchase_plan">This was a test purchase, so your plan didn\'t change. You weren\'t charged.</string>
     <string name="billing_tier_on_web">Get %1$s on kiff.dev</string>
     <string name="billing_try_free">Try %1$s free</string>
     <string name="billing_what_credits">What the credits are for</string>

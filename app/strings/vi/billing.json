@@ -54,6 +54,7 @@
   "billing.play_couldnt_read": "Không thể đọc Google Play.",
   "billing.play_couldnt_sell": "Google Play không bán được.",
   "billing.play_couldnt_sell_code": "Google Play không bán được ({code}).",
+  "billing.play_didnt_confirm": "Google Play không xác nhận giao dịch mua này nên chưa có gì được thêm. Nếu bạn đã bị tính phí, hãy nhấn “Khôi phục giao dịch mua”.",
   "billing.play_doesnt_sell_this": "Google Play không bán thứ này ở đây.",
   "billing.play_unreachable": "Không kết nối được Google Play. Hãy thử lại.",
   "billing.price_per": "{price} / {period}",
@@ -75,6 +76,7 @@
   "billing.team_on_web": "Đăng ký Company trên kiff.dev",
   "billing.terms_use": "Điều khoản sử dụng",
   "billing.test_purchase_credits": "Giao dịch mua thử không cộng tín dụng vào tài khoản này.",
+  "billing.test_purchase_plan": "Giao dịch mua thử nghiệm không thêm gói vào tài khoản này.",
   "billing.tier_on_web": "Đăng ký {plan} trên kiff.dev",
   "billing.try_free": "Dùng thử miễn phí {trial}",
   "billing.what_credits": "Tín dụng dùng để làm gì"

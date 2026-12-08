@@ -58,6 +58,7 @@
   "billing.play_couldnt_read": "Non è stato possibile leggere Google Play.",
   "billing.play_couldnt_sell": "Google Play non è riuscito a venderlo.",
   "billing.play_couldnt_sell_code": "Google Play non è riuscito a venderlo ({code}).",
+  "billing.play_didnt_confirm": "Google Play non ha confermato questo acquisto, quindi non è stato aggiunto nulla. Se ti è stato addebitato, tocca «Ripristina acquisti».",
   "billing.play_doesnt_sell_this": "Google Play non lo vende qui.",
   "billing.play_unreachable": "Impossibile raggiungere Google Play. Riprova.",
   "billing.price_per": "{price}/{period}",
@@ -79,6 +80,7 @@
   "billing.team_on_web": "Passa a Company su kiff.dev",
   "billing.terms_use": "Condizioni d'uso",
   "billing.test_purchase_credits": "Gli acquisti di prova non aggiungono crediti a questo account.",
+  "billing.test_purchase_plan": "Gli acquisti di prova non aggiungono un piano a questo account.",
   "billing.tier_on_web": "Passa a {plan} su kiff.dev",
   "billing.try_free": "Prova {trial} gratis",
   "billing.what_credits": "A cosa servono i crediti"

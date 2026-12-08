@@ -260,6 +260,7 @@
     <string name="billing_play_couldnt_read">Google Play nevarēja nolasīt.</string>
     <string name="billing_play_couldnt_sell">Google Play nevarēja to pārdot.</string>
     <string name="billing_play_couldnt_sell_code">Google Play nevarēja to pārdot (%1$s).</string>
+    <string name="billing_play_didnt_confirm">Google Play neapstiprināja šo pirkumu, tāpēc nekas netika pievienots. Ja no jums tika iekasēta maksa, pieskarieties “Atjaunot pirkumus”.</string>
     <string name="billing_play_doesnt_sell_this">Google Play šeit to nepārdod.</string>
     <string name="billing_play_unreachable">Neizdevās sazināties ar Google Play. Mēģini vēlreiz.</string>
     <string name="billing_price_per">%1$s %2$s</string>
@@ -281,6 +282,7 @@
     <string name="billing_team_on_web">Iegūt Company vietnē kiff.dev</string>
     <string name="billing_terms_use">Lietošanas noteikumi</string>
     <string name="billing_test_purchase_credits">Testa pirkumi šim kontam kredītus nepievieno.</string>
+    <string name="billing_test_purchase_plan">Testa pirkumi šim kontam nepievieno plānu.</string>
     <string name="billing_tier_on_web">Iegūt %1$s vietnē kiff.dev</string>
     <string name="billing_try_free">Izmēģināt bez maksas: %1$s</string>
     <string name="billing_what_credits">Kam paredzēti kredīti</string>

@@ -63898,6 +63898,269 @@
         }
       }
     },
+    "billing.play_didnt_confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يؤكد Google Play عملية الشراء هذه، لذلك لم تتم إضافة أي شيء. إذا تم خصم مبلغ منك، فانقر على «استعادة المشتريات»."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play bu alışı təsdiqləmədi, ona görə heç nə əlavə olunmadı. Əgər ödəniş tutulubsa, “Alışları bərpa edin” düyməsinə toxunun."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play не потвърди тази покупка, затова нищо не е добавено. Ако сте таксувани, докоснете „Възстановяване на покупките“."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play এই কেনাকাটা নিশ্চিত করেনি, তাই কিছুই যোগ হয়নি। আপনার কাছ থেকে টাকা কাটা হলে “কেনাকাটা পুনরুদ্ধার করুন”-এ ট্যাপ করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play no ha confirmat aquesta compra, així que no s'ha afegit res. Si se t'ha cobrat, toca «Restaura les compres»."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play tento nákup nepotvrdil, takže nebylo nic přidáno. Pokud vám byla stržena platba, klepněte na „Obnovit nákupy“."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play hat diesen Kauf nicht bestätigt, daher wurde nichts hinzugefügt. Wenn dir etwas berechnet wurde, tippe auf „Käufe wiederherstellen“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play didn't confirm this purchase. If you were charged, tap Restore purchases."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play no confirmó esta compra, así que no se añadió nada. Si se te cobró, toca «Restaurar compras»."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ei kinnitanud seda ostu, seega midagi ei lisatud. Kui sinult võeti tasu, puuduta „Taasta ostud”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play n'a pas confirmé cet achat, rien n'a donc été ajouté. Si vous avez été débité, touchez « Restaurer les achats »."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play לא אישר את הרכישה הזו, ולכן לא נוסף דבר. אם חויבת, יש להקיש על ״שחזור רכישות״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ने इस खरीदारी की पुष्टि नहीं की, इसलिए कुछ नहीं जोड़ा गया। अगर आपसे शुल्क लिया गया है, तो “खरीदें बहाल करें” पर टैप करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play nije potvrdio ovu kupnju pa ništa nije dodano. Ako vam je naplaćeno, dodirnite „Vratite kupnje”."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Google Play nem erősítette meg ezt a vásárlást, ezért semmi sem került hozzáadásra. Ha terhelés történt, koppintson a „Vásárlások visszaállítása” gombra."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play-ը չհաստատեց այս գնումը, ուստի ոչինչ չավելացվեց։ Եթե գումար է գանձվել, հպեք «Վերականգնեք գնումները»։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play tidak mengonfirmasi pembelian ini, jadi tidak ada yang ditambahkan. Jika Anda dikenai biaya, ketuk “Pulihkan pembelian”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play non ha confermato questo acquisto, quindi non è stato aggiunto nulla. Se ti è stato addebitato, tocca «Ripristina acquisti»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play がこの購入を確認しなかったため、何も追加されていません。請求された場合は「購入を復元」をタップしてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play-მ ეს შეძენა არ დაადასტურა, ამიტომ არაფერი დაემატა. თუ თანხა ჩამოგეჭრათ, შეეხეთ „აღადგინეთ შეძენები“."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play មិនបានបញ្ជាក់ការទិញនេះទេ ដូច្នេះគ្មានអ្វីត្រូវបានបន្ថែមទេ។ ប្រសិនបើអ្នកត្រូវបានគិតប្រាក់ សូមចុច «ស្តារការទិញ»។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play에서 이 구매를 확인하지 않아 아무것도 추가되지 않았습니다. 요금이 청구되었다면 '구매 복원'을 탭하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ບໍ່ໄດ້ຢືນຢັນການຊື້ນີ້ ສະນັ້ນຈຶ່ງບໍ່ມີຫຍັງຖືກເພີ່ມ. ຖ້າທ່ານຖືກຮຽກເກັບເງິນ, ໃຫ້ແຕະ “ກູ້ຄືນການຊື້”."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Google Play“ nepatvirtino šio pirkimo, todėl nieko nepridėta. Jei buvote apmokestinti, palieskite „Atkurti pirkinius“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play neapstiprināja šo pirkumu, tāpēc nekas netika pievienots. Ja no jums tika iekasēta maksa, pieskarieties “Atjaunot pirkumus”."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play не го потврди ова купување, па ништо не е додадено. Ако ви е наплатено, допрете „Врати ги купувањата“."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play энэ худалдан авалтыг баталгаажуулаагүй тул юу ч нэмэгдээгүй. Хэрэв төлбөр суутгагдсан бол «Худалдан авалтыг сэргээх»-ийг товшино уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ले यो खरिद पुष्टि गरेन, त्यसैले केही थपिएन। तपाईंबाट शुल्क लिइएको छ भने “खरिद पुनर्स्थापना गर्नुहोस्” मा ट्याप गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play heeft deze aankoop niet bevestigd, dus er is niets toegevoegd. Als je iets is aangerekend, tik je op ‘Aankopen herstellen’."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play nie potwierdził tego zakupu, więc nic nie zostało dodane. Jeśli pobrano opłatę, dotknij „Przywróć zakupy”."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Google Play não confirmou esta compra, por isso nada foi adicionado. Se lhe foi cobrado, toque em «Restaurar compras»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Google Play não confirmou esta compra, por isso nada foi adicionado. Se lhe foi cobrado, toque em «Restaurar compras»."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play nu a confirmat această achiziție, așa că nu s-a adăugat nimic. Dacă ați fost taxat, atingeți „Restaurați achizițiile”."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play tento nákup nepotvrdil, takže sa nič nepridalo. Ak vám bola stiahnutá platba, ťuknite na „Obnoviť nákupy“."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play tega nakupa ni potrdil, zato ni bilo nič dodano. Če vam je bilo zaračunano, tapnite »Obnovi nakupe«."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play nuk e konfirmoi këtë blerje, prandaj nuk u shtua asgjë. Nëse ju janë tarifuar, prekni “Riktheni blerjet”."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play nije potvrdio ovu kupovinu, pa ništa nije dodato. Ako vam je naplaćeno, dodirnite „Vratite kupovine”."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ไม่ได้ยืนยันการซื้อนี้ จึงไม่มีสิ่งใดถูกเพิ่ม หากคุณถูกเรียกเก็บเงิน ให้แตะ “กู้คืนการซื้อ”"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play bu satyn almany tassyklamady, şonuň üçin hiç zat goşulmady. Eger sizden töleg alnan bolsa, “Satyn almalary dikeldiň” düwmesine basyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play bu satın almayı onaylamadı, bu yüzden hiçbir şey eklenmedi. Ücret alındıysa “Satın almaları geri yükle”ye dokunun."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play نے اس خریداری کی تصدیق نہیں کی، اس لیے کچھ شامل نہیں کیا گیا۔ اگر آپ سے رقم لی گئی ہے تو «خریداریاں بحال کریں» پر ٹیپ کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play không xác nhận giao dịch mua này nên chưa có gì được thêm. Nếu bạn đã bị tính phí, hãy nhấn “Khôi phục giao dịch mua”."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play 未確認這筆購買，因此沒有新增任何項目。如果已被收費，請輕觸「回復購買項目」。"
+          }
+        }
+      }
+    },
     "billing.play_doesnt_sell_this": {
       "extractionState": "manual",
       "localizations": {
@@ -69206,7 +69469,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Test purchases don't add credits to this account."
+            "value": "This was a test purchase, so no credits were added. You weren't charged."
           }
         },
         "es": {
@@ -69417,6 +69680,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "測試購買不會為此帳號增加點數。"
+          }
+        }
+      }
+    },
+    "billing.test_purchase_plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تضيف عمليات الشراء التجريبية خطة إلى هذا الحساب."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test alışları bu hesaba plan əlavə etmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тестовите покупки не добавят план към този акаунт."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পরীক্ষামূলক কেনাকাটা এই অ্যাকাউন্টে কোনো প্ল্যান যোগ করে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les compres de prova no afegeixen cap pla a aquest compte."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testovací nákupy k tomuto účtu nepřidávají tarif."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testkäufe fügen diesem Konto kein Abo hinzu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This was a test purchase, so your plan didn't change. You weren't charged."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las compras de prueba no añaden un plan a esta cuenta."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testostud ei lisa sellele kontole paketti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les achats de test n'ajoutent pas de forfait à ce compte."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רכישות ניסיון לא מוסיפות תוכנית לחשבון הזה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टेस्ट खरीदारी इस खाते में कोई प्लान नहीं जोड़ती।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testne kupnje ne dodaju plan ovom računu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tesztvásárlások nem adnak csomagot ehhez a fiókhoz."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Փորձնական գնումները այս հաշվին պլան չեն ավելացնում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pembelian uji coba tidak menambahkan paket ke akun ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli acquisti di prova non aggiungono un piano a questo account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テスト購入ではこのアカウントにプランは追加されません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სატესტო შეძენები ამ ანგარიშს გეგმას არ ამატებს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការទិញសាកល្បងមិនបន្ថែមគម្រោងទៅគណនីនេះទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "테스트 구매는 이 계정에 요금제를 추가하지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການຊື້ທົດລອງບໍ່ໄດ້ເພີ່ມແຜນໃຫ້ບັນຊີນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bandomieji pirkimai šiai paskyrai neprideda plano."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testa pirkumi šim kontam nepievieno plānu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тест-купувањата не додаваат план на оваа сметка."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Туршилтын худалдан авалт энэ бүртгэлд багц нэмэхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "परीक्षण खरिदले यो खातामा योजना थप्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testaankopen voegen geen abonnement toe aan dit account."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zakupy testowe nie dodają planu do tego konta."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As compras de teste não adicionam um plano a esta conta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As compras de teste não adicionam um plano a esta conta."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achizițiile de test nu adaugă un abonament acestui cont."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testovacie nákupy do tohto účtu nepridávajú tarifu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preizkusni nakupi temu računu ne dodajo paketa."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blerjet provë nuk i shtojnë një plan kësaj llogarie."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testne kupovine ne dodaju plan ovom nalogu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การซื้อทดสอบจะไม่เพิ่มแพ็กเกจให้บัญชีนี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synag satyn almalary bu hasaba meýilnama goşmaýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test satın almaları bu hesaba plan eklemez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹیسٹ خریداریاں اس اکاؤنٹ میں کوئی پلان شامل نہیں کرتیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giao dịch mua thử nghiệm không thêm gói vào tài khoản này."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測試購買不會為此帳戶新增方案。"
           }
         }
       }

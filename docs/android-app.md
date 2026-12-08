@@ -624,7 +624,18 @@ recorded or cancelled keep their own words (`PurchasesTest`, `PlanBuyPanelTest`)
   or once it lists one of them.
 - **How a purchase or restore went** shows under what was tapped (Start Solo, the pack, Restore
   purchases), read out by TalkBack (`PurchaseNote`). A purchase KIFF hasn't recorded yet offers
-  Restore purchases right there.
+  Restore purchases right there (`PurchaseOutcome.offersRestore`).
+- **A purchase Play doesn't confirm is said, never read as a cancel.** Play can answer OK with no purchase of the product
+  in its answer, or one in a state it doesn't name (`PlayBillingStore.answeredOk`, `PlayStore.Bought.unconfirmed`). Then
+  what Play holds unfinished of that product goes to KIFF, as a purchase Play says is owned already does. With none held,
+  or Play not saying, the line is "Google Play didn't confirm this purchase. If you were charged, tap Restore purchases."
+  (`billing.play_didnt_confirm`, `PurchaseOutcome.NotConfirmed`), with Restore purchases beside it. Only Play's cancel
+  stays quiet (`PurchasesTest`, `PlayAnswerTest`).
+- **A test purchase** (KIFF's `403 test_purchase`, which comes only from Play's own record of a licence tester's purchase)
+  is finished with nothing added, and its line names what was bought: "This was a test purchase, so your plan didn't
+  change. You weren't charged." for a plan (`billing.test_purchase_plan`, `StorePurchase.subscription`), and "This was a
+  test purchase, so no credits were added. You weren't charged." for a pack (`billing.test_purchase_credits`). No other
+  refusal or failure says "You weren't charged."
 
 **Home's first line** is tafs cloud's `headline` ("2 tafs working.", or "1 taf ready." for a new taf with no
 schedule, [api.md](api.md)); the app counts nothing for it (Android 1.27.6). A tafs cloud from before `headline`

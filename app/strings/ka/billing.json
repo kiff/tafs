@@ -58,6 +58,7 @@
   "billing.play_couldnt_read": "Google Play ვერ წაიკითხა.",
   "billing.play_couldnt_sell": "Google Play-მა ის ვერ გაყიდა.",
   "billing.play_couldnt_sell_code": "Google Play-მა ის ვერ გაყიდა ({code}).",
+  "billing.play_didnt_confirm": "Google Play-მ ეს შეძენა არ დაადასტურა, ამიტომ არაფერი დაემატა. თუ თანხა ჩამოგეჭრათ, შეეხეთ „აღადგინეთ შეძენები“.",
   "billing.play_doesnt_sell_this": "Google Play ამას აქ არ ყიდის.",
   "billing.play_unreachable": "Google Play-სთან დაკავშირება ვერ მოხერხდა. სცადეთ ხელახლა.",
   "billing.price_per": "{price} ამ პერიოდში: {period}",
@@ -79,6 +80,7 @@
   "billing.team_on_web": "მიიღეთ Company kiff.dev-ზე",
   "billing.terms_use": "გამოყენების პირობები",
   "billing.test_purchase_credits": "სატესტო შეძენები ამ ანგარიშს კრედიტებს არ უმატებს.",
+  "billing.test_purchase_plan": "სატესტო შეძენები ამ ანგარიშს გეგმას არ ამატებს.",
   "billing.tier_on_web": "მიიღეთ {plan} kiff.dev-ზე",
   "billing.try_free": "სცადეთ უფასოდ: {trial}",
   "billing.what_credits": "რისთვისაა კრედიტები"

@@ -109,6 +109,7 @@ import bot.tafs.app.kiff.CardException
 import bot.tafs.app.kiff.CloudError
 import bot.tafs.app.billing.NoPlayStore
 import bot.tafs.app.billing.PurchaseOutcome
+import bot.tafs.app.billing.offersRestore
 import bot.tafs.app.billing.Purchases
 import bot.tafs.app.billing.StoreProduct
 import bot.tafs.app.kiff.Device
@@ -11175,7 +11176,7 @@ class AppModel(
     _state.update {
       if (requestId != null) it.copy(buying = null, tasksMessage = words ?: it.tasksMessage)
       else if (soloOn) it.copy(buying = null, purchaseNote = PurchaseNote(PurchaseNote.SOLO_ON, Words.Billing.soloOn))
-      else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome is PurchaseOutcome.NotRecorded) })
+      else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome.offersRestore) })
     }
     loadStore()
   }
@@ -11215,7 +11216,7 @@ class AppModel(
     val outcome = purchases.buy(product, token, change = change)
     // A downgrade Play makes at the renewal: KIFF's own line for it says when.
     val words = if (outcome == PurchaseOutcome.Scheduled) plan.changeNote else buyWords(outcome)
-    _state.update { it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome is PurchaseOutcome.NotRecorded) }) }
+    _state.update { it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome.offersRestore) }) }
     loadStore()
   }
 
@@ -11258,7 +11259,7 @@ class AppModel(
     val words = if (outcome == PurchaseOutcome.Scheduled) item.changeNote else buyWords(outcome)
     _state.update {
       if (soloOn) it.copy(buying = null, purchaseNote = PurchaseNote(PurchaseNote.SOLO_ON, Words.Billing.soloOn))
-      else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome is PurchaseOutcome.NotRecorded) })
+      else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome.offersRestore) })
     }
   }
 
@@ -11279,13 +11280,14 @@ class AppModel(
       is PurchaseOutcome.Failed -> Words.Billing.notRestored(why = o.why)
       else -> null
     }
-    _state.update { it.copy(buying = null, purchaseNote = words?.let { PurchaseNote(PurchaseNote.RESTORE, it, offersRestore = outcome is PurchaseOutcome.NotRecorded) }) }
+    _state.update { it.copy(buying = null, purchaseNote = words?.let { PurchaseNote(PurchaseNote.RESTORE, it, offersRestore = outcome.offersRestore) }) }
     loadStore()
   }
 
   private fun buyWords(o: PurchaseOutcome): String? = when (o) {
     PurchaseOutcome.Done, PurchaseOutcome.Cancelled, PurchaseOutcome.NothingToRestore, PurchaseOutcome.Scheduled -> null
     PurchaseOutcome.Pending -> Words.Billing.pendingCredits
+    PurchaseOutcome.NotConfirmed -> Words.Billing.playDidntConfirm
     is PurchaseOutcome.NotRecorded -> Words.Billing.boughtNotRecorded
     is PurchaseOutcome.NotAdded -> o.why
     is PurchaseOutcome.NeedsSupport -> o.why

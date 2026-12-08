@@ -54,6 +54,7 @@
   "billing.play_couldnt_read": "Google Play tidak dapat dibaca.",
   "billing.play_couldnt_sell": "Google Play tidak dapat menjualnya.",
   "billing.play_couldnt_sell_code": "Google Play tidak dapat menjualnya ({code}).",
+  "billing.play_didnt_confirm": "Google Play tidak mengonfirmasi pembelian ini, jadi tidak ada yang ditambahkan. Jika Anda dikenai biaya, ketuk “Pulihkan pembelian”.",
   "billing.play_doesnt_sell_this": "Google Play tidak menjual ini di sini.",
   "billing.play_unreachable": "Tidak dapat menghubungi Google Play. Coba lagi.",
   "billing.price_per": "{price} / {period}",
@@ -75,6 +76,7 @@
   "billing.team_on_web": "Dapatkan Company di kiff.dev",
   "billing.terms_use": "Ketentuan Penggunaan",
   "billing.test_purchase_credits": "Pembelian uji coba tidak menambahkan kredit ke akun ini.",
+  "billing.test_purchase_plan": "Pembelian uji coba tidak menambahkan paket ke akun ini.",
   "billing.tier_on_web": "Dapatkan {plan} di kiff.dev",
   "billing.try_free": "Coba gratis {trial}",
   "billing.what_credits": "Kegunaan kredit"

@@ -62,6 +62,7 @@
   "billing.play_couldnt_read": "לא ניתן היה לקרוא את Google Play.",
   "billing.play_couldnt_sell": "Google Play לא הצליח למכור אותו.",
   "billing.play_couldnt_sell_code": "Google Play לא הצליח למכור אותו ({code}).",
+  "billing.play_didnt_confirm": "Google Play לא אישר את הרכישה הזו, ולכן לא נוסף דבר. אם חויבת, יש להקיש על ״שחזור רכישות״.",
   "billing.play_doesnt_sell_this": "Google Play לא מוכר את זה כאן.",
   "billing.play_unreachable": "לא ניתן היה להגיע ל-Google Play. יש לנסות שוב.",
   "billing.price_per": "{price} ל{period}",
@@ -83,6 +84,7 @@
   "billing.team_on_web": "מעבר ל-Company ב-kiff.dev",
   "billing.terms_use": "תנאי שימוש",
   "billing.test_purchase_credits": "רכישות בדיקה לא מוסיפות קרדיטים לחשבון הזה.",
+  "billing.test_purchase_plan": "רכישות ניסיון לא מוסיפות תוכנית לחשבון הזה.",
   "billing.tier_on_web": "מעבר ל-{plan} ב-kiff.dev",
   "billing.try_free": "{trial} בחינם",
   "billing.what_credits": "למה משמשים הקרדיטים"

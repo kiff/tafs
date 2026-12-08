@@ -246,6 +246,7 @@
     <string name="billing_play_couldnt_read">無法讀取 Google Play。</string>
     <string name="billing_play_couldnt_sell">Google Play 無法銷售。</string>
     <string name="billing_play_couldnt_sell_code">Google Play 無法銷售（%1$s）。</string>
+    <string name="billing_play_didnt_confirm">Google Play 未確認這筆購買，因此沒有新增任何項目。如果已被收費，請輕觸「回復購買項目」。</string>
     <string name="billing_play_doesnt_sell_this">Google Play 在這裡不銷售此項目。</string>
     <string name="billing_play_unreachable">無法連線至 Google Play。請再試一次。</string>
     <string name="billing_price_per">%1$s / %2$s</string>
@@ -267,6 +268,7 @@
     <string name="billing_team_on_web">在 kiff.dev 取得 Company</string>
     <string name="billing_terms_use">使用條款</string>
     <string name="billing_test_purchase_credits">測試購買不會為此帳號增加點數。</string>
+    <string name="billing_test_purchase_plan">測試購買不會為此帳戶新增方案。</string>
     <string name="billing_tier_on_web">在 kiff.dev 取得 %1$s</string>
     <string name="billing_try_free">免費試用%1$s</string>
     <string name="billing_what_credits">點數的用途</string>

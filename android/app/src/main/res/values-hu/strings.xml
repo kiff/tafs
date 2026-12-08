@@ -253,6 +253,7 @@
     <string name="billing_play_couldnt_read">A Google Playt nem sikerült beolvasni.</string>
     <string name="billing_play_couldnt_sell">A Google Play nem tudta eladni.</string>
     <string name="billing_play_couldnt_sell_code">A Google Play nem tudta eladni (%1$s).</string>
+    <string name="billing_play_didnt_confirm">A Google Play nem erősítette meg ezt a vásárlást, ezért semmi sem került hozzáadásra. Ha terhelés történt, koppintson a „Vásárlások visszaállítása” gombra.</string>
     <string name="billing_play_doesnt_sell_this">A Google Play ezt itt nem árusítja.</string>
     <string name="billing_play_unreachable">A Google Play nem érhető el. Próbáld újra.</string>
     <string name="billing_price_per">%1$s / %2$s</string>
@@ -274,6 +275,7 @@
     <string name="billing_team_on_web">Company beszerzése a kiff.dev oldalon</string>
     <string name="billing_terms_use">Felhasználási feltételek</string>
     <string name="billing_test_purchase_credits">A tesztvásárlások nem adnak krediteket ehhez a fiókhoz.</string>
+    <string name="billing_test_purchase_plan">A tesztvásárlások nem adnak csomagot ehhez a fiókhoz.</string>
     <string name="billing_tier_on_web">%1$s beszerzése a kiff.dev oldalon</string>
     <string name="billing_try_free">Próbáld ki %1$s ingyen</string>
     <string name="billing_what_credits">Mire valók a kreditek</string>

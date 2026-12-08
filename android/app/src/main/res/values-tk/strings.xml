@@ -253,6 +253,7 @@
     <string name="billing_play_couldnt_read">Google Play okalyp bilinmedi.</string>
     <string name="billing_play_couldnt_sell">Google Play ony satyp bilmedi.</string>
     <string name="billing_play_couldnt_sell_code">Google Play ony satyp bilmedi (%1$s).</string>
+    <string name="billing_play_didnt_confirm">Google Play bu satyn almany tassyklamady, şonuň üçin hiç zat goşulmady. Eger sizden töleg alnan bolsa, “Satyn almalary dikeldiň” düwmesine basyň.</string>
     <string name="billing_play_doesnt_sell_this">Google Play muny bu ýerde satmaýar.</string>
     <string name="billing_play_unreachable">Google Play-e ýetip bolmady. Täzeden synanyşyň.</string>
     <string name="billing_price_per">%1$s %2$s</string>
@@ -274,6 +275,7 @@
     <string name="billing_team_on_web">Company-ni kiff.dev-de alyň</string>
     <string name="billing_terms_use">Ulanyş şertleri</string>
     <string name="billing_test_purchase_credits">Synag satyn almalary bu hasaba kredit goşmaýar.</string>
+    <string name="billing_test_purchase_plan">Synag satyn almalary bu hasaba meýilnama goşmaýar.</string>
     <string name="billing_tier_on_web">%1$s meýilnamasyny kiff.dev-de alyň</string>
     <string name="billing_try_free">%1$s mugt synanyşyň</string>
     <string name="billing_what_credits">Kreditleriň näme üçindigi</string>

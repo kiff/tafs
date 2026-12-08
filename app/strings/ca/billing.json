@@ -58,6 +58,7 @@
   "billing.play_couldnt_read": "No s'ha pogut llegir Google Play.",
   "billing.play_couldnt_sell": "Google Play no ho ha pogut vendre.",
   "billing.play_couldnt_sell_code": "Google Play no ho ha pogut vendre ({code}).",
+  "billing.play_didnt_confirm": "Google Play no ha confirmat aquesta compra, així que no s'ha afegit res. Si se t'ha cobrat, toca «Restaura les compres».",
   "billing.play_doesnt_sell_this": "Google Play no ho ven aquí.",
   "billing.play_unreachable": "No s'ha pogut arribar a Google Play. Torna-ho a provar.",
   "billing.price_per": "{price} per {period}",
@@ -79,6 +80,7 @@
   "billing.team_on_web": "Aconsegueix Company a kiff.dev",
   "billing.terms_use": "Condicions d'ús",
   "billing.test_purchase_credits": "Les compres de prova no afegeixen crèdits a aquest compte.",
+  "billing.test_purchase_plan": "Les compres de prova no afegeixen cap pla a aquest compte.",
   "billing.tier_on_web": "Aconsegueix {plan} a kiff.dev",
   "billing.try_free": "Prova {trial} gratis",
   "billing.what_credits": "Per a què serveixen els crèdits"

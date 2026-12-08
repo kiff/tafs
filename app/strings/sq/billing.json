@@ -58,6 +58,7 @@
   "billing.play_couldnt_read": "Google Play nuk u lexua dot.",
   "billing.play_couldnt_sell": "Google Play nuk mundi ta shesë.",
   "billing.play_couldnt_sell_code": "Google Play nuk mundi ta shesë ({code}).",
+  "billing.play_didnt_confirm": "Google Play nuk e konfirmoi këtë blerje, prandaj nuk u shtua asgjë. Nëse ju janë tarifuar, prekni “Riktheni blerjet”.",
   "billing.play_doesnt_sell_this": "Google Play këtë nuk e shet këtu.",
   "billing.play_unreachable": "Nuk u arrit te Google Play. Provoni sërish.",
   "billing.price_per": "{price} për: {period}",
@@ -79,6 +80,7 @@
   "billing.team_on_web": "Merrni Company në kiff.dev",
   "billing.terms_use": "Kushtet e përdorimit",
   "billing.test_purchase_credits": "Blerjet provë nuk shtojnë kredite në këtë llogari.",
+  "billing.test_purchase_plan": "Blerjet provë nuk i shtojnë një plan kësaj llogarie.",
   "billing.tier_on_web": "Merrni {plan} në kiff.dev",
   "billing.try_free": "Provoni falas: {trial}",
   "billing.what_credits": "Për çfarë shërbejnë kreditet"

@@ -281,6 +281,7 @@
     <string name="billing_play_couldnt_read">تعذّرت قراءة Google Play.</string>
     <string name="billing_play_couldnt_sell">تعذّر على Google Play بيعه.</string>
     <string name="billing_play_couldnt_sell_code">تعذّر على Google Play بيعه (%1$s).</string>
+    <string name="billing_play_didnt_confirm">لم يؤكد Google Play عملية الشراء هذه، لذلك لم تتم إضافة أي شيء. إذا تم خصم مبلغ منك، فانقر على «استعادة المشتريات».</string>
     <string name="billing_play_doesnt_sell_this">لا يبيع Google Play هذا هنا.</string>
     <string name="billing_play_unreachable">تعذّر الوصول إلى Google Play. حاول مرة أخرى.</string>
     <string name="billing_price_per">%1$s / %2$s</string>
@@ -302,6 +303,7 @@
     <string name="billing_team_on_web">احصل على Company من kiff.dev</string>
     <string name="billing_terms_use">شروط الاستخدام</string>
     <string name="billing_test_purchase_credits">لا تضيف عمليات الشراء التجريبية أرصدة إلى هذا الحساب.</string>
+    <string name="billing_test_purchase_plan">لا تضيف عمليات الشراء التجريبية خطة إلى هذا الحساب.</string>
     <string name="billing_tier_on_web">احصل على %1$s من kiff.dev</string>
     <string name="billing_try_free">جرّب مجانًا: %1$s</string>
     <string name="billing_what_credits">فيم تُستخدم الأرصدة</string>

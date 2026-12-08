@@ -62,6 +62,7 @@
   "billing.play_couldnt_read": "Google Play nije mogao da se pročita.",
   "billing.play_couldnt_sell": "Google Play nije mogao da je proda.",
   "billing.play_couldnt_sell_code": "Google Play nije mogao da je proda ({code}).",
+  "billing.play_didnt_confirm": "Google Play nije potvrdio ovu kupovinu, pa ništa nije dodato. Ako vam je naplaćeno, dodirnite „Vratite kupovine”.",
   "billing.play_doesnt_sell_this": "Google Play ovo ovde ne prodaje.",
   "billing.play_unreachable": "Nije moguće doći do Google Play-a. Pokušajte ponovo.",
   "billing.price_per": "{price} na: {period}",
@@ -83,6 +84,7 @@
   "billing.team_on_web": "Nabavite Company na kiff.dev",
   "billing.terms_use": "Uslovi korišćenja",
   "billing.test_purchase_credits": "Probne kupovine ne dodaju kredite na ovaj nalog.",
+  "billing.test_purchase_plan": "Testne kupovine ne dodaju plan ovom nalogu.",
   "billing.tier_on_web": "Nabavite {plan} na kiff.dev",
   "billing.try_free": "Probajte besplatno: {trial}",
   "billing.what_credits": "Za šta služe krediti"

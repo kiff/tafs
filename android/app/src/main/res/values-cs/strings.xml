@@ -267,6 +267,7 @@
     <string name="billing_play_couldnt_read">Google Play se nepodařilo načíst.</string>
     <string name="billing_play_couldnt_sell">Google Play to nemohl prodat.</string>
     <string name="billing_play_couldnt_sell_code">Google Play to nemohl prodat (%1$s).</string>
+    <string name="billing_play_didnt_confirm">Google Play tento nákup nepotvrdil, takže nebylo nic přidáno. Pokud vám byla stržena platba, klepněte na „Obnovit nákupy“.</string>
     <string name="billing_play_doesnt_sell_this">Google Play tohle tady neprodává.</string>
     <string name="billing_play_unreachable">Nepodařilo se spojit s Google Play. Zkuste to znovu.</string>
     <string name="billing_price_per">%1$s za %2$s</string>
@@ -288,6 +289,7 @@
     <string name="billing_team_on_web">Získat Company na kiff.dev</string>
     <string name="billing_terms_use">Podmínky použití</string>
     <string name="billing_test_purchase_credits">Testovací nákupy k tomuto účtu nepřidávají kredity.</string>
+    <string name="billing_test_purchase_plan">Testovací nákupy k tomuto účtu nepřidávají tarif.</string>
     <string name="billing_tier_on_web">Získat %1$s na kiff.dev</string>
     <string name="billing_try_free">Vyzkoušet %1$s zdarma</string>
     <string name="billing_what_credits">K čemu jsou kredity</string>

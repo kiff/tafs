@@ -253,6 +253,7 @@
     <string name="billing_play_couldnt_read">Google Play-ийг унших боломжгүй байлаа.</string>
     <string name="billing_play_couldnt_sell">Google Play үүнийг зарж чадсангүй.</string>
     <string name="billing_play_couldnt_sell_code">Google Play үүнийг зарж чадсангүй (%1$s).</string>
+    <string name="billing_play_didnt_confirm">Google Play энэ худалдан авалтыг баталгаажуулаагүй тул юу ч нэмэгдээгүй. Хэрэв төлбөр суутгагдсан бол «Худалдан авалтыг сэргээх»-ийг товшино уу.</string>
     <string name="billing_play_doesnt_sell_this">Google Play үүнийг энд зардаггүй.</string>
     <string name="billing_play_unreachable">Google Play-д хүрч чадсангүй. Дахин оролдоно уу.</string>
     <string name="billing_price_per">%2$s-д %1$s</string>
@@ -274,6 +275,7 @@
     <string name="billing_team_on_web">kiff.dev дээр Company авах</string>
     <string name="billing_terms_use">Ашиглалтын нөхцөл</string>
     <string name="billing_test_purchase_credits">Туршилтын худалдан авалт энэ бүртгэлд кредит нэмэхгүй.</string>
+    <string name="billing_test_purchase_plan">Туршилтын худалдан авалт энэ бүртгэлд багц нэмэхгүй.</string>
     <string name="billing_tier_on_web">kiff.dev дээр %1$s авах</string>
     <string name="billing_try_free">%1$s үнэгүй туршаад үзэх</string>
     <string name="billing_what_credits">Кредит юунд зориулагдсан бэ</string>

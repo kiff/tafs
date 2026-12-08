@@ -58,6 +58,7 @@
   "billing.play_couldnt_read": "Google Play kon niet worden gelezen.",
   "billing.play_couldnt_sell": "Google Play kon het niet verkopen.",
   "billing.play_couldnt_sell_code": "Google Play kon het niet verkopen ({code}).",
+  "billing.play_didnt_confirm": "Google Play heeft deze aankoop niet bevestigd, dus er is niets toegevoegd. Als je iets is aangerekend, tik je op ‘Aankopen herstellen’.",
   "billing.play_doesnt_sell_this": "Google Play verkoopt dit hier niet.",
   "billing.play_unreachable": "Google Play is niet bereikbaar. Probeer het opnieuw.",
   "billing.price_per": "{price} per {period}",
@@ -79,6 +80,7 @@
   "billing.team_on_web": "Company nemen op kiff.dev",
   "billing.terms_use": "Gebruiksvoorwaarden",
   "billing.test_purchase_credits": "Testaankopen voegen geen credits toe aan dit account.",
+  "billing.test_purchase_plan": "Testaankopen voegen geen abonnement toe aan dit account.",
   "billing.tier_on_web": "{plan} nemen op kiff.dev",
   "billing.try_free": "Probeer {trial} gratis",
   "billing.what_credits": "Waar de credits voor zijn"

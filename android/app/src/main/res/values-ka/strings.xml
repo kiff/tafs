@@ -253,6 +253,7 @@
     <string name="billing_play_couldnt_read">Google Play ვერ წაიკითხა.</string>
     <string name="billing_play_couldnt_sell">Google Play-მა ის ვერ გაყიდა.</string>
     <string name="billing_play_couldnt_sell_code">Google Play-მა ის ვერ გაყიდა (%1$s).</string>
+    <string name="billing_play_didnt_confirm">Google Play-მ ეს შეძენა არ დაადასტურა, ამიტომ არაფერი დაემატა. თუ თანხა ჩამოგეჭრათ, შეეხეთ „აღადგინეთ შეძენები“.</string>
     <string name="billing_play_doesnt_sell_this">Google Play ამას აქ არ ყიდის.</string>
     <string name="billing_play_unreachable">Google Play-სთან დაკავშირება ვერ მოხერხდა. სცადეთ ხელახლა.</string>
     <string name="billing_price_per">%1$s ამ პერიოდში: %2$s</string>
@@ -274,6 +275,7 @@
     <string name="billing_team_on_web">მიიღეთ Company kiff.dev-ზე</string>
     <string name="billing_terms_use">გამოყენების პირობები</string>
     <string name="billing_test_purchase_credits">სატესტო შეძენები ამ ანგარიშს კრედიტებს არ უმატებს.</string>
+    <string name="billing_test_purchase_plan">სატესტო შეძენები ამ ანგარიშს გეგმას არ ამატებს.</string>
     <string name="billing_tier_on_web">მიიღეთ %1$s kiff.dev-ზე</string>
     <string name="billing_try_free">სცადეთ უფასოდ: %1$s</string>
     <string name="billing_what_credits">რისთვისაა კრედიტები</string>

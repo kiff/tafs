@@ -246,6 +246,7 @@
     <string name="billing_play_couldnt_read">ອ່ານ Google Play ບໍ່ໄດ້.</string>
     <string name="billing_play_couldnt_sell">Google Play ຂາຍມັນບໍ່ໄດ້.</string>
     <string name="billing_play_couldnt_sell_code">Google Play ຂາຍມັນບໍ່ໄດ້ (%1$s).</string>
+    <string name="billing_play_didnt_confirm">Google Play ບໍ່ໄດ້ຢືນຢັນການຊື້ນີ້ ສະນັ້ນຈຶ່ງບໍ່ມີຫຍັງຖືກເພີ່ມ. ຖ້າທ່ານຖືກຮຽກເກັບເງິນ, ໃຫ້ແຕະ “ກູ້ຄືນການຊື້”.</string>
     <string name="billing_play_doesnt_sell_this">Google Play ບໍ່ຂາຍສິ່ງນີ້ຢູ່ທີ່ນີ້.</string>
     <string name="billing_play_unreachable">ຕິດຕໍ່ Google Play ບໍ່ໄດ້. ລອງໃໝ່.</string>
     <string name="billing_price_per">%1$s ຕໍ່%2$s</string>
@@ -267,6 +268,7 @@
     <string name="billing_team_on_web">ຮັບ Company ທີ່ kiff.dev</string>
     <string name="billing_terms_use">ຂໍ້ກຳນົດການໃຊ້ງານ</string>
     <string name="billing_test_purchase_credits">ການຊື້ທົດລອງບໍ່ເພີ່ມເຄຣດິດໃສ່ບັນຊີນີ້.</string>
+    <string name="billing_test_purchase_plan">ການຊື້ທົດລອງບໍ່ໄດ້ເພີ່ມແຜນໃຫ້ບັນຊີນີ້.</string>
     <string name="billing_tier_on_web">ຮັບ %1$s ທີ່ kiff.dev</string>
     <string name="billing_try_free">ລອງຟຣີ %1$s</string>
     <string name="billing_what_credits">ເຄຣດິດມີໄວ້ເພື່ອຫຍັງ</string>

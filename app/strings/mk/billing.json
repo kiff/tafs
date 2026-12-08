@@ -58,6 +58,7 @@
   "billing.play_couldnt_read": "Google Play не можеше да се прочита.",
   "billing.play_couldnt_sell": "Google Play не можеше да го продаде.",
   "billing.play_couldnt_sell_code": "Google Play не можеше да го продаде ({code}).",
+  "billing.play_didnt_confirm": "Google Play не го потврди ова купување, па ништо не е додадено. Ако ви е наплатено, допрете „Врати ги купувањата“.",
   "billing.play_doesnt_sell_this": "Google Play не го продава ова тука.",
   "billing.play_unreachable": "Не можеше да се стигне до Google Play. Обиди се повторно.",
   "billing.price_per": "{price} на {period}",
@@ -79,6 +80,7 @@
   "billing.team_on_web": "Земи Company на kiff.dev",
   "billing.terms_use": "Услови за користење",
   "billing.test_purchase_credits": "Пробните купувања не додаваат кредити на оваа сметка.",
+  "billing.test_purchase_plan": "Тест-купувањата не додаваат план на оваа сметка.",
   "billing.tier_on_web": "Земи {plan} на kiff.dev",
   "billing.try_free": "Пробај {trial} бесплатно",
   "billing.what_credits": "За што служат кредитите"

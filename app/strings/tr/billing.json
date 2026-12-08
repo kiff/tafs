@@ -58,6 +58,7 @@
   "billing.play_couldnt_read": "Google Play okunamadı.",
   "billing.play_couldnt_sell": "Google Play bunu satamadı.",
   "billing.play_couldnt_sell_code": "Google Play bunu satamadı ({code}).",
+  "billing.play_didnt_confirm": "Google Play bu satın almayı onaylamadı, bu yüzden hiçbir şey eklenmedi. Ücret alındıysa “Satın almaları geri yükle”ye dokunun.",
   "billing.play_doesnt_sell_this": "Google Play bunu burada satmıyor.",
   "billing.play_unreachable": "Google Play'e ulaşılamadı. Tekrar deneyin.",
   "billing.price_per": "{price} / {period}",
@@ -79,6 +80,7 @@
   "billing.team_on_web": "kiff.dev'de Company'ye geçin",
   "billing.terms_use": "Kullanım Şartları",
   "billing.test_purchase_credits": "Test satın almaları bu hesaba kredi eklemez.",
+  "billing.test_purchase_plan": "Test satın almaları bu hesaba plan eklemez.",
   "billing.tier_on_web": "kiff.dev'de {plan} planına geçin",
   "billing.try_free": "{trial} ücretsiz dene",
   "billing.what_credits": "Kredilerin ne işe yaradığı"
