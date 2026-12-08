@@ -2,6 +2,7 @@ package bot.tafs.app.views
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -218,7 +219,8 @@ private fun ItemPreview(preview: TafItem.Preview) {
 @Composable
 private fun ItemPick(pick: TafItem.Preview.Pick) {
   Column(
-    Modifier.fillMaxWidth().testTag(ITEM_PICK).background(Theme.raised, RoundedCornerShape(12.dp)).padding(12.dp),
+    // Frame 2: the panel itself, edged with the line, so the earlier price (dim) keeps its contrast, light and dark.
+    Modifier.fillMaxWidth().testTag(ITEM_PICK).background(Theme.panel, RoundedCornerShape(12.dp)).border(1.dp, Theme.line, RoundedCornerShape(12.dp)).padding(12.dp),
     verticalArrangement = Arrangement.spacedBy(2.dp),
   ) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
