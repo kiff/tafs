@@ -261,6 +261,30 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertFalse(sound.micOn)
     }
 
+    /// A relay waking from zero: the socket fails before it opens, is dialled once more within the connect limit, and the
+    /// call goes on connecting; a second failure before it opens ends it. Once open, a failure ends it at once.
+    func testASocketThatFailsBeforeItOpensIsDialledOnceMore() {
+        let dialer = Dialer(), sound = Sound()
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        session.open()
+        XCTAssertEqual(dialer.dialed.count, 1)
+        session.lineGone()
+        XCTAssertFalse(session.over, "the relay may be waking: one redial")
+        XCTAssertEqual(dialer.dialed.count, 2)
+        session.lineGone()
+        XCTAssertTrue(session.over, "a second failure before it opens ends it")
+        XCTAssertEqual(dialer.dialed.count, 2)
+        // Opened, then gone: no redial.
+        let open = Dialer()
+        let call = VoiceSession(start: start, dialer: open, audio: Sound())
+        call.open()
+        call.lineOpened()
+        call.lineGone()
+        XCTAssertTrue(call.over)
+        XCTAssertEqual(open.dialed.count, 1)
+        XCTAssertEqual(VoiceRelay.connectWithin, 30, "covers the relay's cold start")
+    }
+
     func testAHelloThatDoesntGoEndsTheCallBeforeTheMicrophone() {
         let dialer = Dialer(), sound = Sound()
         dialer.line.failing = ["hello"]

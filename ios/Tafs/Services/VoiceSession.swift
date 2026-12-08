@@ -152,6 +152,9 @@ final class VoiceSession: VoiceLineListener {
     private var line: VoiceLine?
     private var helloTimer: Task<Void, Never>?
     private var opened = false
+    /// The relay's address, for the one redial a socket that fails before it opens gets (a relay waking from zero).
+    private var dialing: URL?
+    private var redialed = false
     private(set) var over = false
 
     init(start: VoiceStart, dialer: VoiceDialer, audio: VoiceAudio) {
@@ -165,6 +168,7 @@ final class VoiceSession: VoiceLineListener {
     /// ends the call; the hello's own 5 s count from the open, as the relay counts them.
     func open() {
         guard let call = start, call.openable, let url = URL(string: call.url) else { return end() }
+        dialing = url
         helloTimer = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(VoiceRelay.connectWithin * 1_000_000_000))
             guard let self, !Task.isCancelled, !self.opened else { return }
@@ -227,7 +231,18 @@ final class VoiceSession: VoiceLineListener {
         audio.play(pcm)
     }
 
-    func lineGone() { end() }
+    /// The socket went. Before it ever opened, it's dialled once more within the same connect limit, so a relay waking
+    /// from zero still takes the call, and the screen goes on saying it's connecting. After that, or once open, it ends.
+    func lineGone() {
+        guard !over else { return }
+        if !opened, !redialed, let url = dialing {
+            redialed = true
+            line?.close()
+            line = dialer.dial(url, listener: self)
+            return
+        }
+        end()
+    }
 
     /// Ends once: a call already ended, or refused the microphone, keeps that; anything else is ended here.
     private func end() {
