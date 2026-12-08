@@ -3,6 +3,8 @@ package bot.tafs.app
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import bot.tafs.app.app.AppState
 import bot.tafs.app.app.Mode
@@ -78,5 +80,40 @@ class ItsRunsReadingTest {
     compose.waitForIdle()
     assertEquals(2, reads.count { it == "refunds-1 more=false all=false" })
     compose.onNodeWithTag(RUNS_READING, useUnmergedTree = true).assertExists()
+  }
+
+  @Test fun readAgainOverAnEmptyPageItSaysItReadsNotNothingYet() {
+    show(base.copy(runPages = mapOf("refunds-1:false" to SourcePages(listOf(TafRunsPage()), loading = true))))
+    compose.onNodeWithTag(RUNS_READING, useUnmergedTree = true).assertExists()
+    compose.onNodeWithTag(RUNS_NONE, useUnmergedTree = true).assertDoesNotExist()
+  }
+
+  @Test fun aFailedReadShowsItsErrorAndNoSpinner() {
+    show(base.copy(runPages = mapOf("refunds-1:false" to SourcePages<TafRunsPage>(error = "Couldn't read its runs."))))
+    compose.onNodeWithText("Couldn't read its runs.", useUnmergedTree = true).assertExists()
+    compose.onNodeWithTag(RUNS_READING, useUnmergedTree = true).assertDoesNotExist()
+    compose.onNodeWithTag(RUNS_NONE, useUnmergedTree = true).assertDoesNotExist()
+  }
+
+  @Test fun theAllRunsSheetIsReadAgainWhenWhatItReadIsDropped() {
+    val state = show(base.copy(runPages = mapOf("refunds-1:false" to SourcePages(listOf(TafRunsPage())))))
+    compose.onNodeWithText(bot.tafs.app.model.Words.Taf.showAllRuns, useUnmergedTree = true).performClick()
+    compose.waitForIdle()
+    assertEquals(1, reads.count { it == "refunds-1 more=false all=true" })
+    // Read, then dropped (the account's time zone changed): the open sheet reads it again, never left loading.
+    state.value = state.value.copy(runPages = state.value.runPages + ("refunds-1:true" to SourcePages(listOf(TafRunsPage()))))
+    compose.waitForIdle()
+    state.value = state.value.copy(runPages = state.value.runPages - "refunds-1:true")
+    compose.waitForIdle()
+    assertEquals(2, reads.count { it == "refunds-1 more=false all=true" })
+  }
+
+  private fun show(at: AppState): androidx.compose.runtime.MutableState<AppState> {
+    RuntimeEnvironment.setQualifiers("en-w411dp-h891dp-port-xxhdpi")
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val state = mutableStateOf(at)
+    compose.setContent { TafsTheme { TafActivityList(taf, state.value, actions, selection = "", clearSelection = {}) } }
+    compose.waitForIdle()
+    return state
   }
 }
