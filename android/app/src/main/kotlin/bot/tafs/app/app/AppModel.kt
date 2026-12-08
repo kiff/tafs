@@ -7028,7 +7028,7 @@ class AppModel(
    * What a window KIFF wouldn't open says on the card: KIFF's own words where it sends them, else that it took too long and to try
    * again. Nothing was sent, and the card stays answerable: never "didn't understand each other".
    */
-  private fun windowRefused(e: KiffError.Server): String = e.words?.takeIf { it.isNotBlank() } ?: Words.Settings.Devices.passkeyTooSlow
+  private fun windowRefused(e: KiffError.Server): String = e.words?.takeIf { it.isNotBlank() } ?: Words.Approval.nothingApprovedRequestKeptApprove
 
   /**
    * The KIFF agent of the taf whose step [asked] is: its planque grant's agent, else the agent of KIFF's draft it confirms (read
