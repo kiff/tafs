@@ -183,6 +183,23 @@ there) and tafs cloud's next read still asks for that same batch, nothing was co
 `coach_tools_step.not_connected` when it sends it, else the app's `coach.tools_not_given`. A Card drafted once the batch is in
 isn't that: the step is drawn again with it, as before (Android: `AppModel.giveCoachTools`; iPhone and iPad follow).
 
+### Coach talks first
+
+Behind tafs cloud's `TAFS_COACH_TALKS_FIRST` (off until the apps follow it),
+Coach talks before its own Cards, and a phone with no fingerprint isn't stopped before Coach says a word.
+- **The start:** `GET /v1/setup`'s `start` is `talks_first: true` with one request, Coach's draft with no tools
+  (`POST /v1/me/agent-drafts`, `no_tools: true`, no Cards, not on the gateway). Only that exact shape counts
+  (Android: `CoachStart.talksFirstAlone`).
+- **Coach's screen shows its box at once,** even on a phone with no fingerprint: no wall asking for one first.
+- **The first Send starts Coach with nothing asked.** The phone signs its own `no_tools` draft with the device key alone, since
+  it grants no Card, and tafs cloud claims its key as ever. An approval key KIFF doesn't hold stops nothing here.
+- **The tools aren't asked at the end of the start.** While they're still to give, tafs cloud's `tools.talks_first: true` keeps
+  Coach's box open (without it, the box stays locked as before). They're asked when Coach's plan first needs one, as the
+  Coach's tools card above the conversation: with no fingerprint, Open settings and Check again; with one, Give.
+
+Android follows it (`AppModel.startCoach`, `coachTalksFirst`, `CoachScreen`; `CoachStartTest`,
+`CoachTalksFirstScreenTest`); iPhone and iPad follow.
+
 ## What Coach shows
 
 Coach writes messages and shows cards (`SetupComponent.Kind`). A card grants nothing by

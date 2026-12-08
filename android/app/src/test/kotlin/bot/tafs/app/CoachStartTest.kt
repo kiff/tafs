@@ -1536,4 +1536,66 @@ class CoachStartTest {
     going.join()
     assertFalse(m.state.value.vendorPageOpen || m.state.value.vendorPageLeft)
   }
+
+  // MARK: Coach talks first
+
+  /** tafs cloud's talks-first start, as `coachTalksFirst()` serves it (runtime/src/cloud/handler.ts). */
+  private val talksFirstStart =
+    """{"state":"to_give","scheme":"kiff.request.v1","agent_id":"setup","talks_first":true,"requests":[{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":{"agent_id":"setup","label":"Coach","no_tools":true}}]}"""
+
+  @Test fun onlyTheTalksFirstStartsExactShapeCounts() {
+    fun read(s: String) = bot.tafs.app.kiff.CoachStart.read(KiffClient.json.parseToJsonElement(s))!!
+    val start = read(talksFirstStart)
+    assertTrue(start.talksFirstAlone)
+    // Not the one-fingerprint start: it signs no Cards and shows no Card step.
+    assertFalse(start.startable)
+    assertFalse("without the flag", read(talksFirstStart.replace(""""talks_first":true,""", "")).talksFirstAlone)
+    assertFalse("a draft with Cards", read(talksFirstStart.replace(""""no_tools":true}""", """"no_tools":true,"cards":[{"id":"c"}]}""")).talksFirstAlone)
+    assertFalse("tools", read(talksFirstStart.replace(""""no_tools":true""", """"no_tools":false""")).talksFirstAlone)
+    assertFalse("no_tools as words", read(talksFirstStart.replace(""""no_tools":true""", """"no_tools":"true"""")).talksFirstAlone)
+    assertFalse("on the gateway", read(talksFirstStart.replace(""""method":"POST",""", """"method":"POST","gateway":true,""")).talksFirstAlone)
+    assertFalse("another route", read(talksFirstStart.replace("/v1/me/agent-drafts", "/v1/me/agents")).talksFirstAlone)
+    assertFalse("a second request", read(talksFirstStart.replace("""}}]}""", """}},{"id":"connect","method":"POST","path":"/v1/connections/batch","gateway":true}]}""")).talksFirstAlone)
+  }
+
+  @Test fun coachTalkingFirstStartsWithTheDeviceKeyAndAsksNothing() = runTest {
+    reads()
+    // The screen's read serves the talks-first start; then the start's own read finds no Coach, and after the claim Coach is
+    // there with its tools still to give (startAnswers).
+    transport.answer("GET /v1/setup", 200, """{"setup":null,"start":$talksFirstStart}""")
+    startAnswers()
+    val m = model()
+    val before = transport.requestsTo("GET /v1/setup").size
+    m.loadCoach()
+    assertEquals(before + 1, transport.requestsTo("GET /v1/setup").size)
+    assertTrue(m.coachTalksFirst.value)
+    assertNull("no Card step drawn", m.state.value.coachStart)
+    assertTrue(m.startCoach())
+    // Nothing asked: no fingerprint, no confirmation.
+    assertEquals(emptyList<String>(), auth.asked)
+    assertEquals(emptyList<String>(), auth.fingerprints)
+    // Coach's own no_tools draft, signed by this phone, and claimed by tafs cloud as ever.
+    val draft = body("POST /v1/me/agent-drafts")
+    assertEquals("true", draft.getValue("no_tools").jsonPrimitive.content)
+    assertNull(draft["cards"])
+    assertNotNull(transport.requestsTo("POST /v1/me/agent-drafts").single().headers["KIFF-Device-Signature"])
+    assertEquals("cs_1", body("POST /v1/setup").getValue("claim_secret").jsonPrimitive.content)
+    assertEquals("setup_1", m.state.value.coachCloudId)
+    // Its tools wait for the first approval: not asked at the end of the start, and the flag is spent.
+    assertTrue(m.state.value.coachTools?.toGive == true)
+    assertFalse(m.state.value.coachToolsAsked)
+    assertFalse(m.coachTalksFirst.value)
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+  }
+
+  @Test fun withoutTalksFirstTheStartStillAsksItsOneFingerprint() = runTest {
+    reads()
+    transport.answer("GET /v1/setup", 200, """{"setup":null}""")
+    startAnswers()
+    val m = model()
+    m.loadCoach()
+    assertFalse(m.coachTalksFirst.value)
+    assertTrue(m.startCoach())
+    assertEquals(listOf("Start Coach"), auth.fingerprints)
+  }
 }

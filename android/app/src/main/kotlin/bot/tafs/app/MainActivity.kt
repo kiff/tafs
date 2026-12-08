@@ -1136,7 +1136,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
                   exit = androidx.compose.animation.slideOutHorizontally { bot.tafs.app.design.Directions.offEndX(it, rtl) },
                 ) {
                   Box(Modifier.fillMaxSize().background(Theme.background)) {
-                    CoachScreen(state, actions, loadCoach = model::loadCoach, onBack = { coachOpen = false }, chats = coachChats)
+                    CoachScreen(state, actions, loadCoach = model::loadCoach, onBack = { coachOpen = false }, chats = coachChats, talksFirst = model.coachTalksFirst.collectAsState().value)
                   }
                 }
               }
@@ -1407,7 +1407,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   // Coach on a tablet: a panel from the trailing edge over the whole app, as the iPad's (docs/android-app.md, Tablets).
   if (wide) bot.tafs.app.views.CoachPanel(open = coachOpen, onClose = { coachOpen = false }) { full, toggleFull ->
     Box(Modifier.fillMaxSize().imePadding()) {
-      CoachScreen(state, actions, loadCoach = model::loadCoach, onBack = { coachOpen = false }, chats = coachChats, full = full, onToggleFull = toggleFull)
+      CoachScreen(state, actions, loadCoach = model::loadCoach, onBack = { coachOpen = false }, chats = coachChats, full = full, onToggleFull = toggleFull, talksFirst = model.coachTalksFirst.collectAsState().value)
     }
   }
   // The three cards over the whole app, full screen; Skip and Get started end them, seen on this device from then on.

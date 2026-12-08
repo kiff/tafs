@@ -662,15 +662,16 @@ class KiffClient(
 
   /**
    * A draft for an agent that holds no tools (Coach). From the phone, signed, it is confirmed at once, and tafs cloud then
-   * claims the agent's key with the claim secret it shows this once.
+   * claims the agent's key with the claim secret it shows this once. [signedBy], for Coach's talks-first start, signs it with
+   * the device key alone, with no approval key and no prompt: KIFF takes a `no_tools` draft so, as it grants no Card.
    */
-  suspend fun submitNoToolsDraft(agentId: String, label: String): AgentDraft {
+  suspend fun submitNoToolsDraft(agentId: String, label: String, signedBy: ((ByteArray) -> String)? = null): AgentDraft {
     val body = buildJsonObject {
       put("agent_id", agentId)
       put("label", label)
       put("no_tools", true)
     }
-    return json.decodeFromString(String(sendJson("POST", "/v1/me/agent-drafts", body)))
+    return json.decodeFromString(String(sendJson("POST", "/v1/me/agent-drafts", body, signedBy = signedBy)))
   }
 
   /**

@@ -1273,6 +1273,14 @@ class AppModel(
   private val _mascotMotion = MutableStateFlow(bot.tafs.app.design.MascotMotion.simple)
   val mascotMotion: StateFlow<bot.tafs.app.design.MascotMotion> = _mascotMotion
 
+  /**
+   * tafs cloud served Coach's talks-first start ([bot.tafs.app.kiff.CoachStart.talksFirstAlone]) and Coach isn't there yet: Coach's
+   * chat shows its box with no fingerprint asked, and the first Send starts Coach with the device key alone (docs/coach.md,
+   * "Coach talks first"). Its own flow, not an [AppState] field: AppState's constructor is at the JVM's limit.
+   */
+  private val _coachTalksFirst = MutableStateFlow(false)
+  val coachTalksFirst: StateFlow<Boolean> = _coachTalksFirst
+
   /** The phone's microphone and speaker for a voice call; the application gives them (none in tests). */
   var voiceAudio: () -> bot.tafs.app.kiff.VoiceAudio? = { null }
 
@@ -1703,6 +1711,7 @@ class AppModel(
     accountGeneration += 1
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
+    _coachTalksFirst.value = false
     // Another session's run results and items are never shown to this one.
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
@@ -2311,6 +2320,7 @@ class AppModel(
     kiffTenant = null
     accountGeneration += 1
     _welcome.value = Welcome.Unread
+    _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
     welcomeDecision?.cancel()
@@ -4015,6 +4025,8 @@ class AppModel(
       // No Coach yet: tafs cloud's first start, when it sends one the phone may sign, is drawn as Coach's tools step, whose one
       // button starts Coach and gives it its tools under one fingerprint.
       val start = setup.start?.takeIf { coach == null && it.startable }
+      // Coach talks first: its first start is its agent alone, signed by the device key, with nothing asked.
+      _coachTalksFirst.value = coach == null && setup.start?.talksFirstAlone == true
       // tafs cloud set a new account's zone from this phone's: times show in it, and the question isn't asked.
       setup.timeZone?.let { zone ->
         AccountTime.use(zone)
@@ -4233,7 +4245,10 @@ class AppModel(
       startFailed(Words.SignIn.againToSignDevice(bot.tafs.app.model.ThisDevice.word))
       return false
     }
-    if (_state.value.approvalKeyLost) {
+    // Coach talking first is started with the device key alone, so an approval key KIFF doesn't hold stops nothing here: it stops
+    // the tools' fingerprint, later, where it's asked.
+    val talksFirst = _coachTalksFirst.value && _state.value.coachCloudId == null
+    if (_state.value.approvalKeyLost && !talksFirst) {
       startFailed(KiffClient.APPROVAL_KEY_LOST)
       return false
     }
@@ -4263,8 +4278,10 @@ class AppModel(
         if (generation != accountGeneration) return false
         // One yes, before anything is made (Coach's connector key, its drafts). A first Start whose draft is signed by the
         // approval key in KIFF asks for that fingerprint and no other, so "once" stays true; otherwise the owner says yes here.
-        val draftAsks = setup == null && sessionHasApprovalKey
-        if (!draftAsks) {
+        // Talking first, a new Coach is asked nothing: its draft grants no Card and is signed by the device key alone.
+        val asksNothing = setup == null && talksFirst
+        val draftAsks = setup == null && sessionHasApprovalKey && !talksFirst
+        if (!draftAsks && !asksNothing) {
           try {
             signer.sign("tafs.setup.v1|$tenant".toByteArray(), Words.Coach.Prompt.connectTools)
           } catch (e: SignerException) {
@@ -4275,7 +4292,7 @@ class AppModel(
         }
         if (setup == null) {
           approvalReason = Words.Coach.Prompt.start
-          val draft = kiff.submitNoToolsDraft(COACH_AGENT, "Coach")
+          val draft = kiff.submitNoToolsDraft(COACH_AGENT, "Coach", signedBy = if (asksNothing) sign else null)
           val secret = draft.claimSecret
           if (generation != accountGeneration) return false
           if (secret == null) {
@@ -4304,7 +4321,9 @@ class AppModel(
       // inside another confirmation. Still to give, the step is asked: at the end of a first Start, or on a phone that just
       // enrolled for a Coach already there.
       loadCoachTools()
-      if (generation == accountGeneration && _state.value.coachTools?.toGive == true) _state.update { it.copy(coachToolsAsked = true) }
+      // Talking first, the tools aren't asked at the end of the start: they come when Coach's plan first needs one (docs/coach.md).
+      if (talksFirst) _coachTalksFirst.value = false
+      else if (generation == accountGeneration && _state.value.coachTools?.toGive == true) _state.update { it.copy(coachToolsAsked = true) }
     } finally {
       planque.signer = null
       kiff.setupSigner = null
