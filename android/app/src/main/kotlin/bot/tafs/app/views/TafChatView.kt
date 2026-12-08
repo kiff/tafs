@@ -157,7 +157,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   LaunchedEffect(tafId, voice) { voice?.load() }
   val voiceScope = androidx.compose.runtime.rememberCoroutineScope()
   val askMic = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
-    if (granted) voice?.talk(tafId) else voice?.refuseMic(Words.Voice.Call.micRefused)
+    if (granted) voice?.talk(tafId) else voice?.refuseMic(tafId, Words.Voice.Call.micRefused)
   }
   val micContext = androidx.compose.ui.platform.LocalContext.current
   val talk: () -> Unit = {
@@ -174,6 +174,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   }
   // What the owner wrote and hasn't sent, kept by the app, not the screen: leaving the chat and coming back keeps it, as iOS does.
   val draft = state.drafts[tafId].orEmpty()
+  // The state as it is now, for what runs later (a send's "not sent"): the one this composition read is gone by then.
+  val now by rememberUpdatedState(state)
   val setDraft = { text: String -> actions.setDraft(tafId, text) }
   // Dictation into the box, recognised on the phone; it stops when the chat closes.
   val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
@@ -583,12 +585,14 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     }
     val canAttach = state.canAttach(tafId)
     if (canAttach) FileTray(tafId, state, actions.files)
-    // A call that couldn't start: tafs cloud's words for its refusal, or why the microphone can't be used.
-    voiceUi?.error?.takeIf { voiceUi.asking == null && voiceUi.call == null }?.let {
+    // A call that couldn't start: tafs cloud's words for its refusal, or why the microphone can't be used. Only on the chat of
+    // the taf that tried the call, never on another taf's.
+    voiceUi?.error?.takeIf { voiceUi.errorFor == tafId && voiceUi.asking == null && voiceUi.call == null }?.let {
       Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
     }
     Composer(
       name = taf?.name,
+      coach = tafId == COACH_CHAT,
       draft = draft,
       onDraft = { setDraft(it) },
       // A message is on its way: one at a time. While the taf works, what's written goes to its run.
@@ -614,7 +618,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
       actions.sendChat(text, tafId, true) { notSent ->
         unpin()
         following = true
-        if (state.drafts[tafId].isNullOrEmpty()) setDraft(notSent)
+        // The box as it is now, never as it was at the tap (it still held these words then): empty, they come back; newer words stay.
+        if (now.drafts[tafId].isNullOrEmpty()) setDraft(notSent)
       }
     }
   }
@@ -623,6 +628,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
 @Composable
 private fun Composer(
   name: String?,
+  /** Coach's own chat: its box asks for anything about the tafs, as on iPhone and iPad. */
+  coach: Boolean = false,
   draft: String,
   onDraft: (String) -> Unit,
   sending: Boolean,
@@ -661,7 +668,7 @@ private fun Composer(
         modifier = Modifier.fillMaxWidth(),
         decorationBox = { field ->
           Box(Modifier.padding(horizontal = 10.dp, vertical = 8.dp).heightIn(min = 20.dp)) {
-            if (draft.isEmpty()) Text(if (thinking) Words.Chat.writeNext else name?.let { Words.Chat.messageTaf(it) } ?: Words.Chat.messageYourTaf, style = scaled(16, color = Theme.dim))
+            if (draft.isEmpty()) Text(boxHint(thinking, coach, name), style = scaled(16, color = Theme.dim))
             field()
           }
         },
@@ -1254,3 +1261,13 @@ private fun PlanPrompt(words: String, onPlan: () -> Unit, onDismiss: () -> Unit)
 
 /** The prompt a chat refused for no plan shows, for tests. */
 internal const val PLAN_PROMPT = "plan-prompt"
+
+/**
+ * The empty box's line: "Write the next message" while the taf works; in Coach's own chat, what Coach is for ("Ask anything
+ * about your tafs", as iPhone and iPad say it); else the taf's name.
+ */
+internal fun boxHint(thinking: Boolean, coach: Boolean, name: String?): String = when {
+  thinking -> Words.Chat.writeNext
+  coach -> Words.Coach.askAnything
+  else -> name?.let { Words.Chat.messageTaf(it) } ?: Words.Chat.messageYourTaf
+}

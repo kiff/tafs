@@ -1,0 +1,1 @@
+- **The purchase companion follows what the owner approved (tafs cloud).** A taf carries it only when its connections' tools, as the owner approved them on planque's grant, include a checkout; a checkout that only Coach's result named brings no skill. The setup's connection, approved before the taf exists, is kept for it until it's made.

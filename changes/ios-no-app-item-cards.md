@@ -1,0 +1,1 @@
+- **A taf with no app that keeps items can be set up on iPhone and iPad.** A reminder taf that adds items to its Activity needs its two item Cards. The phone now approves that, checking on its own read of KIFF's draft that the Cards are exactly the item Cards, with their limits, and nothing more. See [iOS app](docs/ios-app.md).

@@ -128,6 +128,41 @@ class VoiceCallsTest {
     assertEquals("Les appels vocaux viennent avec un forfait.", voice.ui.value.error)
   }
 
+  @Test fun aRefusalBelongsToTheScreenThatAskedNeverAnotherTafsChat() {
+    transport.answer("GET /v1/me/voice", 200, given())
+    kotlinx.coroutines.runBlocking { voice.load() }
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 402, """{"code":"no_plan","error":"a voice call needs a plan","line":"Voice calls come with a plan."}""")
+    voice.talk("taf_1")
+    scope.runCurrent()
+    // Only taf_1's chat draws it: another taf's chat, and Account, see a line that isn't theirs.
+    assertEquals("Voice calls come with a plan.", voice.ui.value.error)
+    assertEquals("taf_1", voice.ui.value.errorFor)
+    // The microphone refused on another taf's chat: that chat's line now, not taf_1's.
+    voice.refuseMic("taf_2", "The microphone is off for tafs.")
+    assertEquals("taf_2", voice.ui.value.errorFor)
+    // A new try clears it before asking again.
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 200, start)
+    voice.talk("taf_1")
+    scope.runCurrent()
+    assertNull(voice.ui.value.error)
+    assertNull(voice.ui.value.errorFor)
+    voice.hangUp()
+    scope.runCurrent()
+    // Account's switch refused: Account's line, on no taf's chat.
+    transport.answer("DELETE /v1/me/voice/consent", 503, """{"error":"try again"}""")
+    kotlinx.coroutines.runBlocking { voice.withdraw() }
+    assertEquals(VoiceCalls.ACCOUNT, voice.ui.value.errorFor)
+  }
+
+  /** Each screen draws the voice line only when it's its own: a taf's chat for that taf, Account for Account's switch. */
+  @Test fun eachScreenDrawsOnlyItsOwnVoiceLine() {
+    val chat = java.io.File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()
+    val settings = java.io.File("src/main/kotlin/bot/tafs/app/views/SettingsView.kt").readText()
+    assertTrue(chat.contains("voiceUi?.error?.takeIf { voiceUi.errorFor == tafId &&"))
+    assertTrue(chat.contains("voice?.refuseMic(tafId, "))
+    assertTrue(settings.contains("voiceUi.error?.takeIf { voiceUi.errorFor == bot.tafs.app.app.VoiceCalls.ACCOUNT &&"))
+  }
+
   @Test fun accountsSwitchOffWithdrawsAndHangsUp() {
     transport.answer("GET /v1/me/voice", 200, given())
     kotlinx.coroutines.runBlocking { voice.load() }

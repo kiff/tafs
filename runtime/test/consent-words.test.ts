@@ -1,22 +1,47 @@
 import { describe, expect, it } from "vitest";
-import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
+import { AI_CONSENT_VERSION, aiConsentView, allowsPictures } from "../src/cloud/consent.js";
 import { en } from "../src/cloud/words/en.js";
 import { LANGUAGES, wordsIn, writtenIn } from "../src/cloud/words/index.js";
 
 // The AI consent names Claude's maker and points to the subprocessors page for who runs it, so moving between the
 // providers listed there needs no new consent; its words hold on the least protective of them (at most 30 days).
 describe("the AI consent's words", () => {
-  it("is version 3, the words that name pictures of websites and what's never pictured", () => {
-    expect(AI_CONSENT_VERSION).toBe("3");
-    expect(wordsIn("en").ai_consent_lines[3]).toContain("pictures of websites");
+  it("is version 4, the words that name the text and pictures of websites, and what's never pictured", () => {
+    expect(AI_CONSENT_VERSION).toBe("4");
+    expect(wordsIn("en").ai_consent_lines[3]).toContain("the text and pictures of websites");
     expect(wordsIn("en").ai_consent_lines[4]).toContain("never pictured");
   });
 
-  it("keeps version 2's lines in every language, shown to whoever said yes to them until they answer 3", () => {
+  // A yes at an earlier version still given is shown the lines it agreed to, as written then, and what's new from there:
+  // never another version's words as what the person said yes to.
+  it("shows each earlier yes its own lines and its own what's new, and the current version none", () => {
+    const w = wordsIn("en");
+    const at = "2026-11-01T09:00:00.000Z";
+    const v3 = aiConsentView({ at, version: "3" }, "en");
+    expect(v3).toMatchObject({ given: true, given_version: "3", version: "4" });
+    expect(v3.words.lines).toEqual(w.ai_consent_lines_v3);
+    expect(v3.upgrade).toEqual({ whats_new: w.ai_consent_whats_new_v3, lines: w.ai_consent_lines });
+    const v2 = aiConsentView({ at, version: "2" }, "en");
+    expect(v2.words.lines).toEqual(w.ai_consent_lines_v2);
+    expect(v2.upgrade?.whats_new).toBe(w.ai_consent_whats_new);
+    const v4 = aiConsentView({ at, version: "4" }, "en");
+    expect(v4.words.lines).toEqual(w.ai_consent_lines);
+    expect(v4).not.toHaveProperty("upgrade");
+    expect(v4).not.toHaveProperty("given_version");
+    // Version 3's lines are the ones people said yes to: pictures named, the text not.
+    expect(w.ai_consent_lines_v3[3]).toContain("pictures of websites");
+    expect(w.ai_consent_lines_v3[3]).not.toContain("the text and pictures");
+    // A yes at 3 or 4 lets pictures be taken; one at 2 never did.
+    expect([allowsPictures({ at, version: "2" }), allowsPictures({ at, version: "3" }), allowsPictures({ at, version: "4" })]).toEqual([false, true, true]);
+  });
+
+  it("keeps versions 2 and 3's lines in every language, shown to whoever said yes to them until they answer 4", () => {
     for (const lang of LANGUAGES) {
       const w = wordsIn(lang);
       expect(w.ai_consent_lines_v2, lang).toHaveLength(7);
+      expect(w.ai_consent_lines_v3, lang).toHaveLength(7);
       expect(w.ai_consent_whats_new, lang).not.toBe("");
+      expect(w.ai_consent_whats_new_v3, lang).not.toBe("");
     }
     expect(wordsIn("en").ai_consent_lines_v2[3]).not.toContain("pictures");
   });
@@ -38,7 +63,7 @@ describe("the AI consent's words", () => {
   // the consent can't be one of those lines (the owner's ruling: every app language, 3 Dec).
   it("is written in every language, none reading English's", () => {
     const keys = Object.keys(en).filter((k) => k.startsWith("ai_consent_"));
-    expect(keys.length).toBe(16);
+    expect(keys.length).toBe(18);
     for (const lang of LANGUAGES.filter((l) => l !== "en")) {
       const own = writtenIn(lang) as Record<string, unknown>;
       expect(keys.filter((k) => own[k] === undefined), lang).toEqual([]);

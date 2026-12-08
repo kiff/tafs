@@ -837,6 +837,21 @@ it, in tafs cloud's words.
   on the chip and the card's edge. One the app can't read is no colour, never a guess
   (`RecipeGalleryTests`).
 
+## A taf with no app that keeps items
+
+Coach's approval card for a taf with no app (it names KIFF's draft and no grant) is approved only on two sources: tafs
+cloud's checked words, and this phone's own read of KIFF's draft, unsigned and at the words' version
+(`SetupComponent.noAppApprovable`). That draft may hold no Card, or **tafs cloud's two item Cards and nothing else**,
+judged on the phone with the terms held in the app (`KIFF/ItemCards.swift`, tafs cloud's `itemCardsRefusal`):
+`items-write` (`tafs_create_item`, `tafs_update_item`, 500 a calendar day) and `items-read` (`tafs_list_items`,
+`tafs_read_item`, 2,000 a calendar day), each once, by its id or that id under the draft's own agent; exactly those
+grants, each with no key but `action` and `title`; `on_exceed: "refuse"` and no `hold_expiry`; one count at that limit
+and window; no Card key outside KIFF's view (`subject` the draft's own agent, `domain` `gateway`, `revises` its own id).
+KIFF's `lines` and `current` are words and change nothing checked. The draft's Cards are read whole for this, every key
+(`AgentDraft.rawCards`, kept by `KIFFClient.draft(id:)`). A card that isn't approvable says which check refused in the
+diagnostics line, never a word of its Cards (`notDrawnWhy`). Tests: `ItemCardsTests`, fed KIFF's real view
+(`runtime/test/fixtures/kiff-item-draft-view.json`) and one refusal per broken term.
+
 ## Coach's tools
 
 As on Android ([coach.md](coach.md#coachs-tools-step)). The phone builds none of it: the tools,
