@@ -3488,6 +3488,10 @@ describe("Setup (kiff/agents#91)", () => {
       // Nothing for the tools before Coach exists: no batch, no Cards, no fingerprint words.
       expect(JSON.stringify(start)).not.toMatch(/connections|cards|fingerprint/);
       expect((await read("viewer")).start).toBeUndefined();
+      // Only where KIFF takes the draft: a view-only session (a phone with no fingerprint) and one with no approval mode get
+      // the start as before, never talks-first's, whose first Send KIFF would refuse (view_only).
+      for (const token of ["ana_view", "ana_nomode"]) expect((await read(token)).start?.talks_first, token).toBeUndefined();
+      expect((await read("ana_passkey")).start?.talks_first).toBe(true);
       // Coach claimed from that draft, as ever: then its tools and Cards are the one card to give, worded by KIFF.
       expect((await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP })).status).toBe(200);
       const after = await read();

@@ -2773,7 +2773,9 @@ function coachTalksFirst(): { start: Record<string, unknown> } {
 
 async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<{ start?: Record<string, unknown> }> {
   if (!me.capabilities.includes("cards.manage")) return {};
-  if (process.env.TAFS_COACH_TALKS_FIRST === "on") return coachTalksFirst();
+  // Only where KIFF takes the agent-alone draft: a session that approves. A view-only one (a phone with no fingerprint) is
+  // refused it (403 view_only), so it gets the start as before, never a box whose first Send can't start Coach.
+  if (process.env.TAFS_COACH_TALKS_FIRST === "on" && APPROVING_MODES.has(me.approvalMode ?? "")) return coachTalksFirst();
   if (process.env.TAFS_COACH_START_ONE !== "on") return {};
   const host = event.headers?.host ?? event.headers?.Host;
   const mcp = `${deps.publicURL ?? (host ? `https://${host}` : "")}/v1/mcp`;
