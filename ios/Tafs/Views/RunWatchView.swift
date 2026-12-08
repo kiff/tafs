@@ -20,7 +20,15 @@ enum RunWatch {
 struct RunWatchView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     let grant: String
+    /// Whether the screen is being recorded, mirrored or shown over AirPlay (`UIScreen.isCaptured`), read as it changes.
+    @State private var captured = UIScreen.main.isCaptured
+
+    /// Whether the watched page's picture is drawn: only while the app is in front and the screen isn't captured. Else a
+    /// plain cover takes its place, so the snapshot iOS saves for the app switcher, a recording, mirroring or AirPlay
+    /// never has the person's page: nothing is kept, as the sheet says.
+    static func showsPicture(scene: ScenePhase, captured: Bool) -> Bool { scene == .active && !captured }
 
     enum Phase: Equatable {
         case starting
@@ -55,6 +63,9 @@ struct RunWatchView: View {
             }
         }
         .task(id: round) { await watch() }
+        .onReceive(NotificationCenter.default.publisher(for: UIScreen.capturedDidChangeNotification)) { _ in
+            captured = UIScreen.main.isCaptured
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -62,7 +73,13 @@ struct RunWatchView: View {
         case .starting, .watching(nil):
             ProgressView().frame(maxWidth: .infinity, minHeight: 160)
         case .watching(.picture(let jpeg, let step, let at)?):
-            if let image = UIImage(data: jpeg) {
+            if !Self.showsPicture(scene: scenePhase, captured: captured) {
+                RoundedRectangle(cornerRadius: 6).fill(Theme.panel)
+                    .frame(maxWidth: .infinity, minHeight: 160)
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.dim.opacity(0.3)))
+                    .accessibilityHidden(true)
+                    .accessibilityIdentifier("watch_run.covered")
+            } else if let image = UIImage(data: jpeg) {
                 Image(uiImage: image)
                     .resizable().scaledToFit()
                     .frame(maxWidth: .infinity)

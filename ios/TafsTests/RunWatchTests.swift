@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Tafs
 
@@ -19,6 +20,16 @@ final class RunWatchTests: XCTestCase {
         XCTAssertFalse(RunWatch.offered(way: "chrome", mode: .kiff, manages: true, on: true))
         XCTAssertFalse(RunWatch.offered(way: "cloud", mode: .sample, manages: true, on: true))
         XCTAssertFalse(RunWatch.offered(way: "cloud", mode: .kiff, manages: false, on: true))
+    }
+
+    /// The watched page is drawn only while the app is in front and the screen isn't captured: inactive or in the
+    /// background (the app-switcher snapshot iOS saves), or recorded, mirrored or on AirPlay, a plain cover takes its place.
+    func testThePictureIsCoveredWhenTheAppIsntInFrontOrTheScreenIsCaptured() {
+        XCTAssertTrue(RunWatchView.showsPicture(scene: .active, captured: false))
+        XCTAssertFalse(RunWatchView.showsPicture(scene: .inactive, captured: false))
+        XCTAssertFalse(RunWatchView.showsPicture(scene: .background, captured: false))
+        XCTAssertFalse(RunWatchView.showsPicture(scene: .active, captured: true))
+        XCTAssertFalse(RunWatchView.showsPicture(scene: .inactive, captured: true))
     }
 
     func testAPictureComesWithItsStep() throws {
