@@ -1244,4 +1244,24 @@ export const et: Words = {
       manage: "Brändikomplekti saavad muuta ainult need, kes haldavad konto tafe.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Sinu tafsi andmed",
+    chats: "iga vestlus iga tafiga, loetaval kujul (.txt) ja JSON-ina (.json)",
+    notes: "sinu märked tafide kaupa",
+    items: "kirjed, mida sa näed, igaüks koos oma varasemate versioonidega",
+    doors: "iga sinu hallatava tafi uste juhtumid",
+    not_in: "Selles allalaadimises ei ole: võtmeid, tokeneid ja saladusi; vestlustesse lisatud faile (iga vestlus loetleb nende nimed); seda, mida vestlus ainult luges, mida hoitakse krüpteeritult ja kasutatakse kõige rohkem neli tundi ning seejärel kustutatakse mõne päeva jooksul; teenuse logisid, mida hoitakse 30 päeva; ega tehisintellekti teenusepakkuja enda koopiat, mis kustutatakse 30 päeva jooksul, välja arvatud juhul, kui see märgitakse tema kasutusreeglite alusel või seadus nõuab selle säilitamist (vt kiff.dev/subprocessors).",
+    contact: "Kõige kohta, mida selles allalaadimises ei ole, kirjuta privaatsuskontaktile, mis on kirjas lehel kiff.dev/privacy.",
+    exported: "Eksporditud: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "ühendused ja päästikud, mille sa kinnitasid, nii nagu planque hoiab sinu allkirjastatud kinnitusi",
+    planque_account: "konto ühendused ja päästikud koos sellega, mida planque igaühe jaoks tegi (mitte see, mida päring saatis või mida rakendus vastas)",
+    planque_pictures: "pildid, mille sinu tafid sinu Chrome'is tegid, igaüht hoitakse 30 päeva",
+    mine_unsigned: "Sinu kinnitusi planque'is selles allalaadimises ei ole: need vajavad sinu seadme allkirja ja rakendus, kust sa allalaadimist küsisid, seda ei andnud.",
+    mine_unread: "Sinu kinnitusi planque'is selles allalaadimises ei ole: planque'it ei õnnestunud selle jaoks lugeda. Küsi allalaadimist uuesti.",
+    account_unread: "Konto kirjet planque'is selles allalaadimises ei ole: planque'it ei õnnestunud selle jaoks lugeda. Küsi allalaadimist uuesti.",
+    pictures_unread: "Mõnda pilti ei õnnestunud lugeda ja neid selles allalaadimises ei ole.",
+    pictures_truncated: "Selles allalaadimises on ainult uusimad pildid; konto kirje loetleb need kõik.",
+  },
 };

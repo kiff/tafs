@@ -1253,4 +1253,24 @@ export const pt: Words = {
       manage: "Só as pessoas que gerem os tafs da conta podem alterar o seu kit de marca.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Os seus dados do tafs",
+    chats: "cada chat com cada taf, legível (.txt) e em JSON (.json)",
+    notes: "as suas notas, por taf",
+    items: "os elementos que pode ver, cada um com as suas versões anteriores",
+    doors: "os casos nas portas de cada taf que gere",
+    not_in: "Não incluído nesta transferência: chaves, tokens e segredos; os ficheiros anexados nos chats (cada chat indica os nomes); o que um chat apenas leu, guardado cifrado e usado no máximo durante quatro horas, e depois eliminado em poucos dias; os registos do serviço, guardados 30 dias; e a cópia própria do fornecedor de IA, eliminada no prazo de 30 dias, salvo se for sinalizada ao abrigo das suas regras de utilização ou se a lei exigir que seja conservada (consulte kiff.dev/subprocessors).",
+    contact: "Para tudo o que não está nesta transferência, escreva para o contacto de privacidade em kiff.dev/privacy.",
+    exported: "Exportado: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "as ligações e os acionadores que aprovou, tal como o planque guarda as suas aprovações assinadas",
+    planque_account: "as ligações e os acionadores da conta, com o que o planque fez para cada um (não o que uma chamada enviou nem o que a app respondeu)",
+    planque_pictures: "as imagens que os seus tafs captaram no seu Chrome, cada uma guardada 30 dias",
+    mine_unsigned: "As suas aprovações no planque não estão nesta transferência: precisam da assinatura do seu dispositivo, e a app a partir da qual a pediu não a deu.",
+    mine_unread: "As suas aprovações no planque não estão nesta transferência: não foi possível ler o planque para ela. Peça a transferência novamente.",
+    account_unread: "O registo da conta no planque não está nesta transferência: não foi possível ler o planque para ela. Peça a transferência novamente.",
+    pictures_unread: "Algumas imagens não puderam ser lidas e não estão nesta transferência.",
+    pictures_truncated: "Só as imagens mais recentes estão nesta transferência; o registo da conta lista-as todas.",
+  },
 };

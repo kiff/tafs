@@ -217,7 +217,7 @@ export class Runner {
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
    * `sleep` waits, so tests can run without real time.
    */
-  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, onHandAnswer = () => {}, onRunState = () => {}, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent }) {
+  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent }) {
     /** Chrome's own User-Agent, for the KIFF-User rule (`agentUA`). */
     this.userAgent = userAgent;
     this.chrome = chrome;
@@ -230,6 +230,7 @@ export class Runner {
     this.sleep = sleep;
     this.say = say; // the extension's own words (chrome.i18n), for the bar a run shows in its tab
     this.shots = shots; // the picture kept of each act (shot.js); null: none is taken
+    this.looks = looks; // a look planque asks for (look.js); null: this build takes none
     this.onRunState = onRunState; // a run's Pause, Resume or Stop ({run, state, at}), for planque (runstate.js); the service worker signs and keeps it
     this.onHandAnswer = onHandAnswer; // the person's answer to a hand-over, to give planque ({hand, outcome, page}); the service worker signs and keeps it
     this.now = now;
@@ -1171,17 +1172,19 @@ export class Runner {
   async dispatchStep(run, step) {
     // The person moved the tab the run was working in (one of theirs it joined, or one of its own): nothing of that page is the
     // run's. Its next read, act or hand-over is refused, until it opens a page, in a tab of its own.
-    if (run.taken.size && ["read", "act", "hand", "read_page", "find", "view"].includes(step.op)) return { error: { code: "given_back" } };
+    if (run.taken.size && ["read", "act", "hand", "read_page", "find", "view", "look"].includes(step.op)) return { error: { code: "given_back" } };
     // A step handed to the person is theirs until Done, Not now or its 30 minutes: the run reads, looks at, opens and acts on
     // nothing meanwhile, so what they type (a card's expiry and code that a checkout mirrors as text included) is never read.
     // A new hand-over (it ends the open one) and close still go.
-    if (this.handOpen(run) && ["open", "read", "act", "read_page", "find", "view"].includes(step.op)) return { error: { code: "hand_open" } };
+    if (this.handOpen(run) && ["open", "read", "act", "read_page", "find", "view", "look"].includes(step.op)) return { error: { code: "hand_open" } };
     // After the person's Done answered a page's facts only, the page may still show what they typed (a card preview's expiry
     // and code, as page text): while the tab is still at that address, a read answers the checkout's facts only, and a
     // structured read, a find or a look is refused (`payment_page`), whatever the page looks like now. Only an open, or a read
     // that worked of another address (the shop's confirmation), ends it; a read that fails keeps it.
     if (run.handedPayment) {
       if (step.op === "open") run.handedPayment = null;
+      // A look while the page may show what the person typed for a payment: never.
+      else if (step.op === "look") return { error: { code: "payment_page" } };
       else if (["read", "read_page", "find", "view"].includes(step.op)) {
         let out = null;
         try {
@@ -1228,6 +1231,8 @@ export class Runner {
         return this.readTree(run, { find: step.query });
       case "view":
         return this.view(run, step);
+      case "look":
+        return this.look(run, step);
       case "close":
         run.stopped = true;
         await this.closeRun(run, false);
@@ -1711,6 +1716,21 @@ export class Runner {
     run.pages.set(page.read_id, page);
     if (run.pages.size > 20) run.pages.delete(run.pages.keys().next().value);
     return { page };
+  }
+
+  /**
+   * A look (look.js): the run's page as a picture, once, for the step planque sent after the call's read. A build without looks
+   * refuses the op as one it doesn't take. A run with no page has nothing to look at.
+   */
+  async look(run, step) {
+    if (!this.looks) return { error: { code: "bad_step", detail: "look" } };
+    if (run.tab == null) return { error: { code: "no_page" } };
+    // `ref`, when sent, is a field, control or link of the latest read (planque's look takes the same refs).
+    if (step.ref !== undefined && (typeof step.ref !== "string" || !/^[fcl][0-9]{1,6}$/.test(step.ref))) return { error: { code: "bad_step", detail: "ref" } };
+    const got = await this.looks.take({ tabId: run.tab, windowId: run.windowId, stepId: step.id, ref: step.ref, lookKey: step.look_key });
+    if (got.error) return { error: got.error };
+    // The answer goes in the signed `page`, where planque reads it: {look: why} or {look: "", sha256, url}.
+    return { page: got };
   }
 
   /**

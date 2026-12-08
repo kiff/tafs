@@ -1252,4 +1252,24 @@ export const ja: Words = {
       manage: "ブランドキットを変更できるのは、このアカウントのtafsを管理する人だけです。",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "あなたのtafsデータ",
+    chats: "各tafとの各チャット。読める形式（.txt）とJSON（.json）",
+    notes: "あなたのメモ（tafごと）",
+    items: "あなたが見られる項目と、それぞれの以前のバージョン",
+    doors: "あなたが管理する各tafの窓口の案件",
+    not_in: "このダウンロードに含まれないもの：キー、トークン、シークレット。チャットに添付されたファイル（各チャットにファイル名が載っています）。チャットが読み取っただけのもの（暗号化して保存し、使うのは最長4時間、その後数日以内に削除）。サービスのログ（30日間保存）。AIプロバイダー自身のコピー（30日以内に削除。ただし、その利用規則に基づいてフラグが付いた場合や、法律で保存が求められる場合を除く。kiff.dev/subprocessorsを参照）。",
+    contact: "このダウンロードに含まれないものについては、kiff.dev/privacyに記載のプライバシー窓口へご連絡ください。",
+    exported: "エクスポート日時：{at}",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "あなたが承認した接続とトリガー（planqueが署名済みの承認として保管しているとおり）",
+    planque_account: "アカウントの接続とトリガーと、それぞれについてplanqueが行ったこと（呼び出しが送った内容やアプリの応答は含みません）",
+    planque_pictures: "あなたのtafがあなたのChromeで撮った画像（それぞれ30日間保管）",
+    mine_unsigned: "planqueでのあなたの承認はこのダウンロードに含まれていません。あなたのデバイスの署名が必要ですが、ダウンロードを求めたアプリが署名を渡しませんでした。",
+    mine_unread: "planqueでのあなたの承認はこのダウンロードに含まれていません。このダウンロードのためにplanqueを読み取れませんでした。もう一度ダウンロードを求めてください。",
+    account_unread: "planqueでのアカウントの記録はこのダウンロードに含まれていません。このダウンロードのためにplanqueを読み取れませんでした。もう一度ダウンロードを求めてください。",
+    pictures_unread: "一部の画像を読み取れず、このダウンロードに含まれていません。",
+    pictures_truncated: "このダウンロードには最新の画像のみが含まれています。すべての画像はアカウントの記録に載っています。",
+  },
 };

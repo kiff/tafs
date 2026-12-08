@@ -1244,4 +1244,24 @@ export const hr: Words = {
       manage: "Komplet brenda mogu mijenjati samo oni koji upravljaju tafovima računa.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Vaši podaci u tafsu",
+    chats: "svaki razgovor sa svakim tafom, čitljivo (.txt) i kao JSON (.json)",
+    notes: "vaše bilješke, po tafu",
+    items: "stavke koje vidite, svaka sa svojim ranijim verzijama",
+    doors: "slučajevi na vratima svakog tafa kojim upravljate",
+    not_in: "Nije u ovom preuzimanju: ključevi, tokeni i tajne; datoteke priložene u razgovorima (svaki razgovor navodi njihova imena); ono što je razgovor samo pročitao, čuvano šifrirano i korišteno najviše četiri sata, zatim izbrisano u roku od nekoliko dana; zapisi usluge, čuvani 30 dana; i vlastita kopija pružatelja umjetne inteligencije, izbrisana u roku od 30 dana, osim ako je označena prema njegovim pravilima korištenja ili zakon zahtijeva da se čuva (pogledajte kiff.dev/subprocessors).",
+    contact: "Za sve što nije u ovom preuzimanju pišite kontaktu za privatnost na kiff.dev/privacy.",
+    exported: "Izvezeno: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "veze i okidači koje ste odobrili, kako planque čuva vaša potpisana odobrenja",
+    planque_account: "veze i okidači računa, s onim što je planque učinio za svaki od njih (ne ono što je poziv poslao ni ono što je aplikacija odgovorila)",
+    planque_pictures: "slike koje su vaši tafovi snimili u vašem Chromeu, svaka čuvana 30 dana",
+    mine_unsigned: "Vaših odobrenja u planqueu nema u ovom preuzimanju: trebaju potpis vašeg uređaja, a aplikacija iz koje ste ga zatražili nije ga dala.",
+    mine_unread: "Vaših odobrenja u planqueu nema u ovom preuzimanju: planque nije bilo moguće pročitati za njega. Ponovno zatražite preuzimanje.",
+    account_unread: "Zapisa računa u planqueu nema u ovom preuzimanju: planque nije bilo moguće pročitati za njega. Ponovno zatražite preuzimanje.",
+    pictures_unread: "Neke slike nije bilo moguće pročitati i nisu u ovom preuzimanju.",
+    pictures_truncated: "U ovom preuzimanju su samo najnovije slike; zapis računa navodi sve.",
+  },
 };

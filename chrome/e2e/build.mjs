@@ -16,7 +16,7 @@ const SKIP = new Set(["test", "e2e", "store", "node_modules", "package.json", "p
  * Copies chrome/ to a new temporary folder and points the copy at the fake planque: `api` (http://127.0.0.1:<port>),
  * `relay` (ws://127.0.0.1:<port>/relay) and `planqueKey` (the test key's SPKI, base64url). Returns the folder.
  */
-export function buildTestExtension({ api, relay, planqueKey }) {
+export function buildTestExtension({ api, relay, planqueKey, screenshots = false, look = false }) {
   const dir = mkdtempSync(join(tmpdir(), "tafs-e2e-ext-"));
   cpSync(SOURCE, dir, {
     recursive: true,
@@ -26,7 +26,7 @@ export function buildTestExtension({ api, relay, planqueKey }) {
     },
   });
   const configPath = join(dir, "src", "config.js");
-  writeFileSync(configPath, testConfig(readFileSync(configPath, "utf8"), { api, relay, planqueKey }));
+  writeFileSync(configPath, testConfig(readFileSync(configPath, "utf8"), { api, relay, planqueKey, screenshots, look }));
   // The fake planque is plain http on 127.0.0.1: the copy may reach it. The manifest's hash changes with it, which the fake
   // planque takes as it comes (it keeps no allowlist of builds).
   const manifestPath = join(dir, "manifest.json");
@@ -36,12 +36,16 @@ export function buildTestExtension({ api, relay, planqueKey }) {
   return dir;
 }
 
-/** The copy's config.js: the `test` environment added after `production`, and ENV set to it. Throws when the file's shape moved. */
-export function testConfig(source, { api, relay, planqueKey }) {
+/**
+ * The copy's config.js: the `test` environment added after `production`, and ENV set to it. Pictures are off unless a test asks
+ * (`screenshots`, `look`), so the other tests' acts post nothing. Throws when the file's shape moved.
+ */
+export function testConfig(source, { api, relay, planqueKey, screenshots = false, look = false }) {
   const env = `  test: {
     api: ${JSON.stringify(api)},
     relay: ${JSON.stringify(relay)},
-    screenshots: false,
+    screenshots: ${screenshots === true},
+    look: ${look === true},
     planqueKey: ${JSON.stringify(planqueKey)},
   },
 });`;

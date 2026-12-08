@@ -1244,4 +1244,24 @@ export const vi: Words = {
       manage: "Chỉ những người quản lý các taf của tài khoản mới có thể thay đổi bộ thương hiệu của nó.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Dữ liệu tafs của bạn",
+    chats: "mỗi cuộc trò chuyện với mỗi taf, dạng đọc được (.txt) và dạng JSON (.json)",
+    notes: "ghi chú của bạn, theo taf",
+    items: "các mục bạn có thể xem, mỗi mục kèm các phiên bản trước của nó",
+    doors: "các trường hợp tại cửa của mỗi taf bạn quản lý",
+    not_in: "Không có trong bản tải xuống này: khóa, token và bí mật; tệp đính kèm trong các cuộc trò chuyện (mỗi cuộc trò chuyện liệt kê tên của chúng); những gì một cuộc trò chuyện chỉ đọc, được lưu mã hóa và dùng tối đa bốn giờ, rồi bị xóa trong vòng vài ngày; nhật ký dịch vụ, lưu 30 ngày; và bản sao riêng của nhà cung cấp AI, bị xóa trong vòng 30 ngày trừ khi bị gắn cờ theo quy tắc sử dụng của họ hoặc pháp luật yêu cầu lưu giữ (xem kiff.dev/subprocessors).",
+    contact: "Với bất cứ thứ gì không có trong bản tải xuống này, hãy viết cho đầu mối liên hệ về quyền riêng tư trên kiff.dev/privacy.",
+    exported: "Đã xuất: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "các kết nối và trình kích hoạt bạn đã phê duyệt, đúng như planque lưu các phê duyệt đã ký của bạn",
+    planque_account: "các kết nối và trình kích hoạt của tài khoản, kèm những gì planque đã làm cho từng cái (không gồm nội dung một lệnh gọi đã gửi hay câu trả lời của ứng dụng)",
+    planque_pictures: "các hình ảnh taf của bạn đã chụp trong Chrome của bạn, mỗi hình được giữ 30 ngày",
+    mine_unsigned: "Các phê duyệt của bạn tại planque không có trong bản tải xuống này: chúng cần chữ ký của thiết bị của bạn, và ứng dụng bạn dùng để yêu cầu đã không cung cấp.",
+    mine_unread: "Các phê duyệt của bạn tại planque không có trong bản tải xuống này: không đọc được planque cho bản tải xuống này. Hãy yêu cầu tải xuống lại.",
+    account_unread: "Hồ sơ tài khoản tại planque không có trong bản tải xuống này: không đọc được planque cho bản tải xuống này. Hãy yêu cầu tải xuống lại.",
+    pictures_unread: "Một số hình ảnh không đọc được và không có trong bản tải xuống này.",
+    pictures_truncated: "Bản tải xuống này chỉ có các hình ảnh mới nhất; hồ sơ tài khoản liệt kê tất cả.",
+  },
 };

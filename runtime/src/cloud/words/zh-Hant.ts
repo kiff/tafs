@@ -1244,4 +1244,24 @@ export const zhHant: Words = {
       manage: "只有管理此帳號 taf 的人才能變更其品牌套件。",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "您的 tafs 資料",
+    chats: "與每個 taf 的每段聊天，可閱讀格式（.txt）及 JSON 格式（.json）",
+    notes: "您的筆記，依 taf 分類",
+    items: "您可以看到的項目，每項都附有其先前版本",
+    doors: "您所管理之每個 taf 的門的案件",
+    not_in: "此下載不包含：金鑰、權杖與機密；聊天中附加的檔案（每段聊天都列出其名稱）；聊天僅讀取的內容，以加密方式保存、最多使用四小時，之後在幾天內刪除；服務記錄，保存 30 天；以及 AI 供應商自己的副本，會在 30 天內刪除，除非依其使用規則被標記，或法律要求保留（請見 kiff.dev/subprocessors）。",
+    contact: "凡此下載未包含的內容，請寫信給 kiff.dev/privacy 上的隱私聯絡人。",
+    exported: "匯出時間：{at}",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "您核准的連線與觸發條件，依 planque 保存您已簽署核准的方式",
+    planque_account: "帳戶的連線與觸發條件，以及 planque 為每一項所做的事（不含呼叫送出的內容或應用程式的回應）",
+    planque_pictures: "您的 taf 在您的 Chrome 中拍下的圖片，每張保存 30 天",
+    mine_unsigned: "您在 planque 的核准不在此下載中：這些核准需要您裝置的簽章，而您提出下載的應用程式沒有提供。",
+    mine_unread: "您在 planque 的核准不在此下載中：此次下載未能讀取 planque。請再次要求下載。",
+    account_unread: "帳戶在 planque 的紀錄不在此下載中：此次下載未能讀取 planque。請再次要求下載。",
+    pictures_unread: "部分圖片無法讀取，因此不在此下載中。",
+    pictures_truncated: "此下載只包含最新的圖片；帳戶的紀錄列出了全部圖片。",
+  },
 };

@@ -1253,4 +1253,24 @@ export const de: Words = {
       manage: "Nur wer die tafs des Kontos verwaltet, kann sein Markenkit ändern.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Deine tafs-Daten",
+    chats: "jeder Chat mit jedem taf, lesbar (.txt) und als JSON (.json)",
+    notes: "deine Notizen, nach taf",
+    items: "die Elemente, die du sehen kannst, jedes mit seinen früheren Versionen",
+    doors: "die Fälle an den Türen jedes tafs, den du verwaltest",
+    not_in: "Nicht in diesem Download: Schlüssel, Tokens und Geheimnisse; die in Chats angehängten Dateien (jeder Chat nennt ihre Namen); was ein Chat nur gelesen hat, verschlüsselt aufbewahrt und höchstens vier Stunden lang genutzt, dann innerhalb weniger Tage gelöscht; die Protokolle des Dienstes, 30 Tage aufbewahrt; und die eigene Kopie des KI-Anbieters, innerhalb von 30 Tagen gelöscht, außer sie wird nach seinen Nutzungsregeln markiert oder das Gesetz verlangt, sie aufzubewahren (siehe kiff.dev/subprocessors).",
+    contact: "Für alles, was nicht in diesem Download ist, schreib an den Datenschutzkontakt auf kiff.dev/privacy.",
+    exported: "Exportiert: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "die Verbindungen und Auslöser, die du genehmigt hast, so wie planque deine signierten Genehmigungen aufbewahrt",
+    planque_account: "die Verbindungen und Auslöser des Kontos, mit dem, was planque für jede getan hat (nicht, was ein Aufruf gesendet oder was die App geantwortet hat)",
+    planque_pictures: "die Bilder, die deine tafs in deinem Chrome aufgenommen haben, jedes 30 Tage aufbewahrt",
+    mine_unsigned: "Deine Genehmigungen bei planque sind nicht in diesem Download: Sie brauchen die Signatur deines Geräts, und die App, in der du den Download angefordert hast, hat keine mitgegeben.",
+    mine_unread: "Deine Genehmigungen bei planque sind nicht in diesem Download: planque konnte dafür nicht gelesen werden. Fordere den Download erneut an.",
+    account_unread: "Der Eintrag des Kontos bei planque ist nicht in diesem Download: planque konnte dafür nicht gelesen werden. Fordere den Download erneut an.",
+    pictures_unread: "Einige Bilder konnten nicht gelesen werden und sind nicht in diesem Download.",
+    pictures_truncated: "Nur die neuesten Bilder sind in diesem Download; der Eintrag des Kontos listet alle auf.",
+  },
 };

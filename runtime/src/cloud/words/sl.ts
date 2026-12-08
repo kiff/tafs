@@ -1244,4 +1244,24 @@ export const sl: Words = {
       manage: "Komplet znamke lahko spremenijo samo tisti, ki upravljajo tafe računa.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Vaši podatki v tafs",
+    chats: "vsak klepet z vsakim tafom, berljivo (.txt) in kot JSON (.json)",
+    notes: "vaše opombe po tafih",
+    items: "elementi, ki jih vidite, vsak s svojimi prejšnjimi različicami",
+    doors: "primeri pri vratih vsakega tafa, ki ga upravljate",
+    not_in: "Ni v tem prenosu: ključi, žetoni in skrivnosti; datoteke, priložene v klepetih (vsak klepet navaja njihova imena); kar je klepet samo prebral, shranjeno šifrirano in uporabljeno največ štiri ure, nato izbrisano v nekaj dneh; dnevniki storitve, shranjeni 30 dni; in lastna kopija ponudnika umetne inteligence, izbrisana v 30 dneh, razen če je označena po njegovih pravilih uporabe ali če zakon zahteva, da se hrani (glejte kiff.dev/subprocessors).",
+    contact: "Za vse, česar ni v tem prenosu, pišite na kontakt za zasebnost na kiff.dev/privacy.",
+    exported: "Izvoženo: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "povezave in sprožilci, ki ste jih odobrili, kot jih planque hrani med vašimi podpisanimi odobritvami",
+    planque_account: "povezave in sprožilci računa, s tem, kar je planque naredil za vsakega (ne tega, kar je klic poslal, ali kar je aplikacija odgovorila)",
+    planque_pictures: "slike, ki so jih vaši tafi posneli v vašem Chromu, vsaka hranjena 30 dni",
+    mine_unsigned: "Vaših odobritev pri planque ni v tem prenosu: potrebujejo podpis vaše naprave, aplikacija, iz katere ste ga zahtevali, pa ga ni dala.",
+    mine_unread: "Vaših odobritev pri planque ni v tem prenosu: planque zanj ni bilo mogoče prebrati. Znova zahtevajte prenos.",
+    account_unread: "Zapisa računa pri planque ni v tem prenosu: planque zanj ni bilo mogoče prebrati. Znova zahtevajte prenos.",
+    pictures_unread: "Nekaterih slik ni bilo mogoče prebrati, zato jih ni v tem prenosu.",
+    pictures_truncated: "V tem prenosu so le najnovejše slike; zapis računa navaja vse.",
+  },
 };
