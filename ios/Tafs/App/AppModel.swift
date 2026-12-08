@@ -1162,7 +1162,7 @@ final class AppModel: ObservableObject {
 
     /// Check again, on a phone that signed in with no Face ID or Touch ID (findings 1 and 5, 8 Dec): once one is added, the
     /// approval key is made now, and registered once for this session, signed by the device key, with no new sign-in (KIFF
-    /// takes a later key for a session that had none: tafs-cloud 7513939488). True once KIFF holds it. Still none enrolled,
+    /// takes a later key for a session that had none). True once KIFF holds it. Still none enrolled,
     /// and nothing changes: the line says where to add one. A key KIFF lost isn't this: that's a new sign-in.
     func registerLaterApprovalKey() async -> Bool {
         guard mode == .kiff, sessionHasKey, !sessionHasApprovalKey else { return sessionHasApprovalKey }
@@ -9650,6 +9650,9 @@ final class AppModel: ObservableObject {
         guard let read = try? await cloud.setupRead(), gen == accountGeneration else { return }
         tookTimeZone(read.timeZone)
         setupTaf = read.setup
+        // A Coach that talked first is started after a relaunch too: tafs cloud says so on every read while its tools are to
+        // give (`tools.talks_first`), so its chat shows, never the intro and Start over it.
+        coachTalkedFirst = read.setup != nil && (coachTalkedFirst || read.tools?.talksFirst == true)
         // No Coach yet: tafs cloud's first start, when it sends one, is drawn as the tools step,
         // whose one button starts Coach and gives its tools under one Face ID.
         coachStart = read.setup == nil ? read.start : nil
@@ -9863,7 +9866,7 @@ final class AppModel: ObservableObject {
     /// approval key, and claimed by tafs cloud as ever. It grants nothing: KIFF's gateway offers an agent only the tools a
     /// Card of its own covers. So it asks for no Face ID. It goes only to a session that holds its approval key
     /// (`coachTalksFirst`): KIFF refuses every draft from a view-only session (`403 view_only`), so a phone with no Face
-    /// ID keeps the wall and Check again (PM 8 Dec 15:52, (b)). Coach's tools and Cards
+    /// ID keeps the wall and Check again. Coach's tools and Cards
     /// come later as one approval (`tools.talks_first`), when its plan first needs a tool. Only the exact draft tafs cloud
     /// served is sent (`talksFirstStartable`): anything more needs the fingerprint and goes the usual way.
     func startCoachTalksFirst(tenant: String) async -> Bool {

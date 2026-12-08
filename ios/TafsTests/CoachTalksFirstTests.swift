@@ -92,7 +92,7 @@ final class CoachTalksFirstTests: XCTestCase {
     }
 
     /// A view-only session (a phone with no Face ID or Touch ID) is never offered the free start: KIFF refuses its draft
-    /// (`403 view_only`), so it keeps the wall and Check again (PM 8 Dec 15:52, (b)). Every place that starts or shows it
+    /// (`403 view_only`), so it keeps the wall and Check again. Every place that starts or shows it
     /// asks `coachTalksFirst`, which needs the session's approval key.
     func testAViewOnlySessionIsNeverOfferedTheFreeStart() throws {
         let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
@@ -104,12 +104,24 @@ final class CoachTalksFirstTests: XCTestCase {
         XCTAssertFalse(chat.contains("talksFirstStartable("))
     }
 
+    /// After a relaunch, a Coach that talked first reads as started from tafs cloud's read (`tools.talks_first`), and a
+    /// sign-out forgets it.
+    func testACoachThatTalkedFirstIsStartedAfterARelaunch() throws {
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
+        let start = try XCTUnwrap(model.range(of: "func loadSetup() async {"))
+        let end = try XCTUnwrap(model.range(of: "func loadRecipes() async {", range: start.upperBound..<model.endIndex))
+        let body = String(model[start.lowerBound..<end.lowerBound])
+        XCTAssertTrue(body.contains("coachTalkedFirst = read.setup != nil && (coachTalkedFirst || read.tools?.talksFirst == true)"))
+        XCTAssertTrue(model.contains("var setupStarted: Bool { setupTaf != nil && (planqueReady || coachTalkedFirst) }"))
+        XCTAssertEqual(model.components(separatedBy: "setupTaf = nil; coachTalkedFirst = false;").count - 1, 2, "both sign-outs forget it")
+    }
+
     /// Signers that can't make a key (tests' stubs) make none; the app's own signer makes one only when it holds none.
     func testOnlyASignerWithNoKeyAndFaceIdEnrolledMakesOne() {
         XCTAssertFalse(RefusingSigner().makeApprovalKeyIfMissing())
     }
 
-    /// Check again that KIFF doesn't take, for any reason, leaves the view-only words as they were (qa-kiff, tafs#3105).
+    /// Check again that KIFF doesn't take, for any reason, leaves the view-only words as they were.
     func testCheckAgainNotTakenKeepsTheViewOnlyWords() throws {
         let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
         let start = try XCTUnwrap(model.range(of: "func registerLaterApprovalKey() async -> Bool {"))
