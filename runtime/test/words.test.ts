@@ -398,7 +398,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     },
     nl: { goedkeuren: ["keur goed"], "opnieuw proberen": ["probeer het zo opnieuw", "probeer het later opnieuw"] },
     pl: {
-      kredyty: ["kredyt"], wersja: ["wersji", "wersję"], "limit wydatków": ["limitu wydatków"], prośba: ["prośbę", "prośby", "próśb"],
+      kredyty: ["kredyt"], aktywność: ["aktywności"], wersja: ["wersji", "wersję"], "limit wydatków": ["limitu wydatków"], prośba: ["prośbę", "prośby", "próśb"],
       pukanie: ["zapuka"], "zapytaj coacha": ["poproś coacha"], "spróbuj ponownie": ["spróbuj później"],
       "powiązani nadawcy": ["powiązanych nadawców"],
       uruchomienie: ["uruchomienia", "uruchomieniu"], // "nie rozpoczęto uruchomienia", "przy następnym uruchomieniu"

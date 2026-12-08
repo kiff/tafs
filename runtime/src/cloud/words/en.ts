@@ -1108,6 +1108,10 @@ export const en = {
   cts_not_now: "Not now",
   cts_row: "Coach's tools are waiting for you · Give them",
   cts_row_cards: "Coach has new tools: approve their limits",
+  /** Coach's tools step when only new tools are to give (the item tools): its title, intro and Coach screen row. */
+  cts_title_new: "Give Coach its new tools",
+  cts_intro_new: "New: tools so your tafs keep their items in your Activity. What you gave Coach before is still given.",
+  cts_row_new: "Coach has new tools for your tafs' items · Give them",
   cts_g_watch: "Watch your tafs",
   cts_g_watch_line: "See your tafs and their runs, and find what went wrong.",
   cts_g_run: "Run them for you",

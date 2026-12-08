@@ -23,7 +23,7 @@ import { PLANQUE } from "./setupdef.js";
 import { forwardAlert, type ReadyRun } from "./forward.js";
 import { type AccountData, type Accounts, dataExportDeps, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, type UpgradeOutcome, upgradeDefinitions, upgradeFailure, upgradeTenants } from "./handler.js";
 import { routing, silencing, type Device, type PushStore } from "./push.js";
-import type { CoachStore } from "./coach.js";
+import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore } from "./coach.js";
 import type { DoorsConfig, DoorsDeps } from "./doors/doors.js";
 import { emailAPIBase, emailProvider } from "./doors/email.js";
 import type { DoorSecrets, DoorStore } from "./doors/model.js";
@@ -553,6 +553,13 @@ const coach: CoachStore = {
         ":ttl": { N: String(Math.floor(expiresAt.getTime() / 1000)) },
       },
     }));
+  },
+  async appendKept(key, item, expiresAt) {
+    // A list past its ttl, not yet deleted, starts again with this item, unless another writer started it first.
+    await appendKeptWrites({
+      update: () => dynamo.send(new UpdateItemCommand(appendKeptUpdate(TABLE, key, item, expiresAt, new Date()))),
+      put: () => dynamo.send(new PutItemCommand(appendKeptPut(TABLE, key, item, expiresAt, new Date()))),
+    }, (err) => err instanceof ConditionalCheckFailedException);
   },
   async take(key) {
     const out = await dynamo.send(new DeleteItemCommand({ TableName: TABLE, Key: { id: { S: key } }, ReturnValues: "ALL_OLD" }));
