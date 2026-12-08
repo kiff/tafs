@@ -80,7 +80,7 @@ If anything readable ever reaches a log, revoke the certificate in App Store Con
 The two App Store uploads (`ios.yml`'s `testflight` and `mac-testflight.yml`) can run on a Mac of our own in the
 cloud instead of GitHub's `macos-26`, while the hosted image lacks a released Xcode 27.
 
-**While it's on, it's also our macOS CI runner.** With `CLOUD_MAC` on, `ios.yml`'s `test`, `watch`, `ipad`,
+**While it's on, it's also our macOS CI runner.** With `CLOUD_MAC` on, `ios.yml`'s `test`, `ui-tests`, `watch`, `ipad`,
 `screenshots` and `watch-store-shots`, and `ios-k5.yml`, run on the label `cloud-mac-ci` instead of
 `macos-26`, for `main` and for pull requests from this repository's own branches. A fork's pull request stays on
 `macos-26`, since tafs is public, and the workflows use `pull_request` only, never `pull_request_target`. The signing
@@ -91,6 +91,10 @@ per-job CI user has none (`testmanagerd` can't be reached).
   keychain and nothing of the signing user's, its home wiped after each job. That user can't reach the instance's
   metadata address. Each CI job gets a one-time runner made from outside the Mac, one job at a time, and never while a
   release runner is live.
+- **The iPhone's UI tests are a job of their own, `ui-tests (host-blocked)`,** after the unit tests (`test`). On
+  `cloud-mac-ci` the UI runner can time out at start ("Timed out waiting for AX loaded notification", exit 65): the
+  per-job CI user has no desktop session to send it. That job then reads failure beside a green `test`; it's never
+  marked to pass anyway. A release (`testflight`) still waits for it.
 - **Its jobs use the admin's pinned xcodegen** (the CI user can't run `brew`), and stop if it's missing, as the release
   job does.
 - **If the Mac is down or stuck,** turn `CLOUD_MAC` off: the moved jobs go back to `macos-26` on their next run. A
