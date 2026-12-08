@@ -960,9 +960,15 @@ class KiffClient(
     headers["Authorization"] = "Bearer ${token ?: throw KiffError.Unauthorized}"
     val url = (if (prepared.gateway) gatewayUrl else baseUrl) + prepared.path
     val response = transport.send(HttpRequest(prepared.method, url, headers, prepared.payload))
+    if (response.status !in 200..299) bot.tafs.app.drive.DriveDiagnostics.failed(prepared.method, prepared.path, response.status)
     if (response.status == 401) throw KiffError.Unauthorized
     if (response.status !in 200..299) {
       val fields = errorFields(response.body)
+      // As sendJson: KIFF no longer takes this phone's approval key, so the phone is told approving needs a new sign-in.
+      if (response.status == 403 && (fields["error"] == "approval_key_required" || fields["reason"] == "approval_key_required")) {
+        approvalKeyRequired?.invoke()
+        throw KiffError.ApprovalKeyRequired
+      }
       throw KiffError.Server(response.status, fields["error"] ?: Words.Error.kiffAnswered(status = response.status.toString()), fields["reason"], fields["code"], fields["words"] ?: fields["message"])
     }
     return response.body

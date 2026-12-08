@@ -247,7 +247,9 @@ never the app's. On Android (`KiffClient.window`, `AppModel.holdWindow`) and on 
   approved, inside the prompt's success (`KiffClient.openWindow`), so a slow touch still opens a
   whole window: a prompt left up five minutes sent one already past, and KIFF refused it. A
   window KIFF won't open says KIFF's words, else "Nothing was approved. The request is kept:
-  approve again when you're ready.", and the card stays to approve again (`AppModel.windowRefused`), never "didn't understand each other". The
+  approve again when you're ready.", and the card stays to approve again. A KIFF that no longer
+  takes the phone's approval key (403 `approval_key_required`) is told to the app as on every
+  other request, so the person is asked to sign in again (`AppModel.windowRefused`), never "didn't understand each other". The
   app opens none on its own guess, and a KIFF without the route (404) leaves the step signing as it did. **One exception, on Android, iPhone
   and iPad:** a connection approved outside Coach's step (Connect apps, a taf's Connect again, an
   approval card's Connect: `AppModel.connect` on Android, `AppModel.connect(grantID:)` on iOS) has

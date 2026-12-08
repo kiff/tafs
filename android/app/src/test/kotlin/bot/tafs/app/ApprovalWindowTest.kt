@@ -62,6 +62,26 @@ class ApprovalWindowTest {
     assertTrue(nonces.toString(), nonces[0] != nonces[1])
   }
 
+  /**
+   * KIFF no longer takes this phone's approval key: the window's opening (sent as signed, like a request sent together) tells the
+   * app, as every other request does, so the person is asked to sign in again, never told their touch was too slow.
+   */
+  @Test fun aWindowRefusedForALostApprovalKeyTellsTheApp() = runTest {
+    for (body in listOf("""{"error":"approval_key_required"}""", """{"error":"forbidden","reason":"approval_key_required"}""")) {
+      transport.reset()
+      var told = 0
+      val c = client().also { it.setupSigner = { "dev" }; it.approvalSigner = { built -> built(); "app" }; it.approvalKeyRequired = { told++ } }
+      transport.answer("POST /v1/me/window", 403, body)
+      try {
+        c.openWindow(300, null, at, c.approvalSigner!!)
+        fail("opened")
+      } catch (e: KiffError.ApprovalKeyRequired) {
+      }
+      assertEquals(body, 1, told)
+      assertNull(c.window)
+    }
+  }
+
   @Test fun theWindowMessageIsKiffsRequestWithTheWindowLast() {
     val message = String(KiffClient.requestMessageWindow("t_01", "POST", "/v1/me/mandates", "{}".toByteArray(), "2026-11-05T11:00:00Z", window))
     assertEquals(
