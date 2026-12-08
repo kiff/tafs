@@ -253,7 +253,7 @@
     <string name="billing_play_couldnt_read">Google Play не можа да бъде прочетен.</string>
     <string name="billing_play_couldnt_sell">Google Play не можа да го продаде.</string>
     <string name="billing_play_couldnt_sell_code">Google Play не можа да го продаде (%1$s).</string>
-    <string name="billing_play_didnt_confirm">Google Play не потвърди тази покупка, затова нищо не е добавено. Ако сте таксувани, докоснете „Възстановяване на покупките“.</string>
+    <string name="billing_play_didnt_confirm">Google Play не потвърди тази покупка. Ако сте таксувани, докоснете „Възстановяване на покупките“.</string>
     <string name="billing_play_doesnt_sell_this">Google Play не продава това тук.</string>
     <string name="billing_play_unreachable">Няма връзка с Google Play. Опитайте отново.</string>
     <string name="billing_price_per">%1$s на %2$s</string>
@@ -274,8 +274,8 @@
     <string name="billing_tafs_kiff_one_person_every">За един човек: 500 кредита на месец, Coach е включен.</string>
     <string name="billing_team_on_web">Вземете Company в kiff.dev</string>
     <string name="billing_terms_use">Условия за ползване</string>
-    <string name="billing_test_purchase_credits">Тестовите покупки не добавят кредити към този акаунт.</string>
-    <string name="billing_test_purchase_plan">Тестовите покупки не добавят план към този акаунт.</string>
+    <string name="billing_test_purchase_credits">Това беше тестова покупка, затова не бяха добавени кредити. Не бяхте таксувани.</string>
+    <string name="billing_test_purchase_plan">Това беше тестова покупка, затова планът ви не се промени. Не бяхте таксувани.</string>
     <string name="billing_tier_on_web">Вземете %1$s в kiff.dev</string>
     <string name="billing_try_free">Опитайте %1$s безплатно</string>
     <string name="billing_what_credits">За какво са кредитите</string>

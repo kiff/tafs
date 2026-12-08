@@ -253,7 +253,7 @@
     <string name="billing_play_couldnt_read">Google Play-ը չկարողացավ կարդացվել։</string>
     <string name="billing_play_couldnt_sell">Google Play-ը չկարողացավ վաճառել այն։</string>
     <string name="billing_play_couldnt_sell_code">Google Play-ը չկարողացավ վաճառել այն (%1$s)։</string>
-    <string name="billing_play_didnt_confirm">Google Play-ը չհաստատեց այս գնումը, ուստի ոչինչ չավելացվեց։ Եթե գումար է գանձվել, հպեք «Վերականգնեք գնումները»։</string>
+    <string name="billing_play_didnt_confirm">Google Play-ը չի հաստատել այս գնումը։ Եթե ձեզանից գումար է գանձվել, հպեք «Վերականգնեք գնումները»։</string>
     <string name="billing_play_doesnt_sell_this">Google Play-ը սա այստեղ չի վաճառում։</string>
     <string name="billing_play_unreachable">Չհաջողվեց կապվել Google Play-ի հետ։ Փորձեք նորից։</string>
     <string name="billing_price_per">%1$s %2$s-ի համար</string>
@@ -274,8 +274,8 @@
     <string name="billing_tafs_kiff_one_person_every">Մեկ մարդու համար՝ ամսական 500 կրեդիտ, Coach-ը ներառված է։</string>
     <string name="billing_team_on_web">Ստացեք Company-ն kiff.dev-ում</string>
     <string name="billing_terms_use">Օգտագործման պայմաններ</string>
-    <string name="billing_test_purchase_credits">Փորձնական գնումները կրեդիտներ չեն ավելացնում այս հաշվին։</string>
-    <string name="billing_test_purchase_plan">Փորձնական գնումները այս հաշվին պլան չեն ավելացնում։</string>
+    <string name="billing_test_purchase_credits">Սա փորձնական գնում էր, ուստի կրեդիտներ չեն ավելացվել։ Ձեզանից գումար չի գանձվել։</string>
+    <string name="billing_test_purchase_plan">Սա փորձնական գնում էր, ուստի ձեր պլանը չի փոխվել։ Ձեզանից գումար չի գանձվել։</string>
     <string name="billing_tier_on_web">Ստացեք %1$s փաթեթը kiff.dev-ում</string>
     <string name="billing_try_free">Փորձեք անվճար՝ %1$s</string>
     <string name="billing_what_credits">Ինչի համար են կրեդիտները</string>

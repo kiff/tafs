@@ -253,7 +253,7 @@
     <string name="billing_play_couldnt_read">Google Play nuk u lexua dot.</string>
     <string name="billing_play_couldnt_sell">Google Play nuk mundi ta shesë.</string>
     <string name="billing_play_couldnt_sell_code">Google Play nuk mundi ta shesë (%1$s).</string>
-    <string name="billing_play_didnt_confirm">Google Play nuk e konfirmoi këtë blerje, prandaj nuk u shtua asgjë. Nëse ju janë tarifuar, prekni “Riktheni blerjet”.</string>
+    <string name="billing_play_didnt_confirm">Google Play nuk e konfirmoi këtë blerje. Nëse ju është tarifuar diçka, prekni „Riktheni blerjet“.</string>
     <string name="billing_play_doesnt_sell_this">Google Play këtë nuk e shet këtu.</string>
     <string name="billing_play_unreachable">Nuk u arrit te Google Play. Provoni sërish.</string>
     <string name="billing_price_per">%1$s për: %2$s</string>
@@ -274,8 +274,8 @@
     <string name="billing_tafs_kiff_one_person_every">Për një person: 500 kredite në muaj, me Coach të përfshirë.</string>
     <string name="billing_team_on_web">Merrni Company në kiff.dev</string>
     <string name="billing_terms_use">Kushtet e përdorimit</string>
-    <string name="billing_test_purchase_credits">Blerjet provë nuk shtojnë kredite në këtë llogari.</string>
-    <string name="billing_test_purchase_plan">Blerjet provë nuk i shtojnë një plan kësaj llogarie.</string>
+    <string name="billing_test_purchase_credits">Kjo ishte një blerje provë, prandaj nuk u shtuan kredite. Nuk ju tarifua asgjë.</string>
+    <string name="billing_test_purchase_plan">Kjo ishte një blerje provë, prandaj plani juaj nuk ndryshoi. Nuk ju tarifua asgjë.</string>
     <string name="billing_tier_on_web">Merrni %1$s në kiff.dev</string>
     <string name="billing_try_free">Provoni falas: %1$s</string>
     <string name="billing_what_credits">Për çfarë shërbejnë kreditet</string>

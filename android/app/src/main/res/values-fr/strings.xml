@@ -253,7 +253,7 @@
     <string name="billing_play_couldnt_read">Google Play n\'a pas pu être lu.</string>
     <string name="billing_play_couldnt_sell">Google Play n\'a pas pu le vendre.</string>
     <string name="billing_play_couldnt_sell_code">Google Play n\'a pas pu le vendre (%1$s).</string>
-    <string name="billing_play_didnt_confirm">Google Play n\'a pas confirmé cet achat, rien n\'a donc été ajouté. Si vous avez été débité, touchez « Restaurer les achats ».</string>
+    <string name="billing_play_didnt_confirm">Google Play n\'a pas confirmé cet achat. Si un montant vous a été facturé, touchez « Restaurer les achats ».</string>
     <string name="billing_play_doesnt_sell_this">Google Play ne vend pas ceci ici.</string>
     <string name="billing_play_unreachable">Impossible de joindre Google Play. Réessayez.</string>
     <string name="billing_price_per">%1$s par %2$s</string>
@@ -274,8 +274,8 @@
     <string name="billing_tafs_kiff_one_person_every">Pour une personne : 500 crédits par mois, Coach inclus.</string>
     <string name="billing_team_on_web">Passer à Company sur kiff.dev</string>
     <string name="billing_terms_use">Conditions d\'utilisation</string>
-    <string name="billing_test_purchase_credits">Les achats de test n\'ajoutent pas de crédits à ce compte.</string>
-    <string name="billing_test_purchase_plan">Les achats de test n\'ajoutent pas de forfait à ce compte.</string>
+    <string name="billing_test_purchase_credits">C\'était un achat de test : aucun crédit n\'a donc été ajouté. Aucun montant ne vous a été facturé.</string>
+    <string name="billing_test_purchase_plan">C\'était un achat de test : votre forfait n\'a donc pas changé. Aucun montant ne vous a été facturé.</string>
     <string name="billing_tier_on_web">Passer à %1$s sur kiff.dev</string>
     <string name="billing_try_free">Essayer gratuitement pendant %1$s</string>
     <string name="billing_what_credits">À quoi servent les crédits</string>

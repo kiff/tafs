@@ -260,7 +260,7 @@
     <string name="billing_play_couldnt_read">Google Play nu a putut fi citit.</string>
     <string name="billing_play_couldnt_sell">Google Play nu a putut vinde.</string>
     <string name="billing_play_couldnt_sell_code">Google Play nu a putut vinde (%1$s).</string>
-    <string name="billing_play_didnt_confirm">Google Play nu a confirmat această achiziție, așa că nu s-a adăugat nimic. Dacă ați fost taxat, atingeți „Restaurați achizițiile”.</string>
+    <string name="billing_play_didnt_confirm">Google Play nu a confirmat această achiziție. Dacă vi s-a perceput o sumă, atingeți „Restaurați achizițiile”.</string>
     <string name="billing_play_doesnt_sell_this">Google Play nu vinde asta aici.</string>
     <string name="billing_play_unreachable">Google Play nu poate fi contactat. Încercați din nou.</string>
     <string name="billing_price_per">%1$s pe %2$s</string>
@@ -281,8 +281,8 @@
     <string name="billing_tafs_kiff_one_person_every">Pentru o persoană: 500 de credite pe lună, Coach inclus.</string>
     <string name="billing_team_on_web">Obțineți Company pe kiff.dev</string>
     <string name="billing_terms_use">Condiții de utilizare</string>
-    <string name="billing_test_purchase_credits">Achizițiile de test nu adaugă credite la acest cont.</string>
-    <string name="billing_test_purchase_plan">Achizițiile de test nu adaugă un abonament acestui cont.</string>
+    <string name="billing_test_purchase_credits">A fost o achiziție de test, așa că nu s-au adăugat credite. Nu vi s-a perceput nimic.</string>
+    <string name="billing_test_purchase_plan">A fost o achiziție de test, așa că planul dvs. nu s-a schimbat. Nu vi s-a perceput nimic.</string>
     <string name="billing_tier_on_web">Obțineți %1$s pe kiff.dev</string>
     <string name="billing_try_free">Încercați gratuit %1$s</string>
     <string name="billing_what_credits">La ce servesc creditele</string>

@@ -253,7 +253,7 @@
     <string name="billing_play_couldnt_read">Google Play okunamadı.</string>
     <string name="billing_play_couldnt_sell">Google Play bunu satamadı.</string>
     <string name="billing_play_couldnt_sell_code">Google Play bunu satamadı (%1$s).</string>
-    <string name="billing_play_didnt_confirm">Google Play bu satın almayı onaylamadı, bu yüzden hiçbir şey eklenmedi. Ücret alındıysa “Satın almaları geri yükle”ye dokunun.</string>
+    <string name="billing_play_didnt_confirm">Google Play bu satın almayı onaylamadı. Sizden ücret alındıysa “Satın almaları geri yükle” düğmesine dokunun.</string>
     <string name="billing_play_doesnt_sell_this">Google Play bunu burada satmıyor.</string>
     <string name="billing_play_unreachable">Google Play\'e ulaşılamadı. Tekrar deneyin.</string>
     <string name="billing_price_per">%1$s / %2$s</string>
@@ -274,8 +274,8 @@
     <string name="billing_tafs_kiff_one_person_every">Bir kişi için: ayda 500 kredi, Coach dahil.</string>
     <string name="billing_team_on_web">kiff.dev\'de Company\'ye geçin</string>
     <string name="billing_terms_use">Kullanım Şartları</string>
-    <string name="billing_test_purchase_credits">Test satın almaları bu hesaba kredi eklemez.</string>
-    <string name="billing_test_purchase_plan">Test satın almaları bu hesaba plan eklemez.</string>
+    <string name="billing_test_purchase_credits">Bu bir test satın almasıydı, bu yüzden kredi eklenmedi. Sizden ücret alınmadı.</string>
+    <string name="billing_test_purchase_plan">Bu bir test satın almasıydı, bu yüzden planınız değişmedi. Sizden ücret alınmadı.</string>
     <string name="billing_tier_on_web">kiff.dev\'de %1$s planına geçin</string>
     <string name="billing_try_free">%1$s ücretsiz dene</string>
     <string name="billing_what_credits">Kredilerin ne işe yaradığı</string>

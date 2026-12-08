@@ -253,7 +253,7 @@
     <string name="billing_play_couldnt_read">Não foi possível ler o Google Play.</string>
     <string name="billing_play_couldnt_sell">O Google Play não conseguiu vendê-lo.</string>
     <string name="billing_play_couldnt_sell_code">O Google Play não conseguiu vendê-lo (%1$s).</string>
-    <string name="billing_play_didnt_confirm">O Google Play não confirmou esta compra, por isso nada foi adicionado. Se lhe foi cobrado, toque em «Restaurar compras».</string>
+    <string name="billing_play_didnt_confirm">O Google Play não confirmou esta compra. Se você foi cobrado, toque em “Restaurar compras”.</string>
     <string name="billing_play_doesnt_sell_this">O Google Play não vende isto aqui.</string>
     <string name="billing_play_unreachable">Não foi possível contatar o Google Play. Tente novamente.</string>
     <string name="billing_price_per">%1$s por %2$s</string>
@@ -274,8 +274,8 @@
     <string name="billing_tafs_kiff_one_person_every">Para uma pessoa: 500 créditos por mês, Coach incluído.</string>
     <string name="billing_team_on_web">Assinar o Company em kiff.dev</string>
     <string name="billing_terms_use">Termos de Utilização</string>
-    <string name="billing_test_purchase_credits">As compras de teste não adicionam créditos a esta conta.</string>
-    <string name="billing_test_purchase_plan">As compras de teste não adicionam um plano a esta conta.</string>
+    <string name="billing_test_purchase_credits">Esta foi uma compra de teste, então nenhum crédito foi adicionado. Você não foi cobrado.</string>
+    <string name="billing_test_purchase_plan">Esta foi uma compra de teste, então seu plano não mudou. Você não foi cobrado.</string>
     <string name="billing_tier_on_web">Assinar o %1$s em kiff.dev</string>
     <string name="billing_try_free">Experimente %1$s grátis</string>
     <string name="billing_what_credits">Para que servem os créditos</string>

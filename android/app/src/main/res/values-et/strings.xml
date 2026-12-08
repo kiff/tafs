@@ -253,7 +253,7 @@
     <string name="billing_play_couldnt_read">Google Playd ei õnnestunud lugeda.</string>
     <string name="billing_play_couldnt_sell">Google Play ei saanud seda müüa.</string>
     <string name="billing_play_couldnt_sell_code">Google Play ei saanud seda müüa (%1$s).</string>
-    <string name="billing_play_didnt_confirm">Google Play ei kinnitanud seda ostu, seega midagi ei lisatud. Kui sinult võeti tasu, puuduta „Taasta ostud”.</string>
+    <string name="billing_play_didnt_confirm">Google Play ei kinnitanud seda ostu. Kui sinult võeti tasu, puuduta „Taasta ostud“.</string>
     <string name="billing_play_doesnt_sell_this">Google Play ei müü seda siin.</string>
     <string name="billing_play_unreachable">Google Playni ei jõutud. Proovi uuesti.</string>
     <string name="billing_price_per">%1$s / %2$s</string>
@@ -274,8 +274,8 @@
     <string name="billing_tafs_kiff_one_person_every">Ühele inimesele: 500 krediiti kuus, Coach kaasas.</string>
     <string name="billing_team_on_web">Võta Company kiff.dev-is</string>
     <string name="billing_terms_use">Kasutustingimused</string>
-    <string name="billing_test_purchase_credits">Testostud ei lisa sellele kontole krediite.</string>
-    <string name="billing_test_purchase_plan">Testostud ei lisa sellele kontole paketti.</string>
+    <string name="billing_test_purchase_credits">See oli testost, seega krediite ei lisatud. Sinult ei võetud tasu.</string>
+    <string name="billing_test_purchase_plan">See oli testost, seega sinu pakett ei muutunud. Sinult ei võetud tasu.</string>
     <string name="billing_tier_on_web">Võta %1$s kiff.dev-is</string>
     <string name="billing_try_free">Proovi %1$s tasuta</string>
     <string name="billing_what_credits">Milleks krediidid on</string>

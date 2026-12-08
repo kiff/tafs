@@ -253,7 +253,7 @@
     <string name="billing_play_couldnt_read">Google Play не можеше да се прочита.</string>
     <string name="billing_play_couldnt_sell">Google Play не можеше да го продаде.</string>
     <string name="billing_play_couldnt_sell_code">Google Play не можеше да го продаде (%1$s).</string>
-    <string name="billing_play_didnt_confirm">Google Play не го потврди ова купување, па ништо не е додадено. Ако ви е наплатено, допрете „Врати ги купувањата“.</string>
+    <string name="billing_play_didnt_confirm">Google Play не го потврди ова купување. Ако ти беше наплатено, допри „Врати ги купувањата“.</string>
     <string name="billing_play_doesnt_sell_this">Google Play не го продава ова тука.</string>
     <string name="billing_play_unreachable">Не можеше да се стигне до Google Play. Обиди се повторно.</string>
     <string name="billing_price_per">%1$s на %2$s</string>
@@ -274,8 +274,8 @@
     <string name="billing_tafs_kiff_one_person_every">За едно лице: 500 кредити месечно, Coach е вклучен.</string>
     <string name="billing_team_on_web">Земи Company на kiff.dev</string>
     <string name="billing_terms_use">Услови за користење</string>
-    <string name="billing_test_purchase_credits">Пробните купувања не додаваат кредити на оваа сметка.</string>
-    <string name="billing_test_purchase_plan">Тест-купувањата не додаваат план на оваа сметка.</string>
+    <string name="billing_test_purchase_credits">Ова беше пробно купување, па не беа додадени кредити. Ништо не ти беше наплатено.</string>
+    <string name="billing_test_purchase_plan">Ова беше пробно купување, па твојот план не се промени. Ништо не ти беше наплатено.</string>
     <string name="billing_tier_on_web">Земи %1$s на kiff.dev</string>
     <string name="billing_try_free">Пробај %1$s бесплатно</string>
     <string name="billing_what_credits">За што служат кредитите</string>

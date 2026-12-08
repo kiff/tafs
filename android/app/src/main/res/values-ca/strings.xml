@@ -253,7 +253,7 @@
     <string name="billing_play_couldnt_read">No s\'ha pogut llegir Google Play.</string>
     <string name="billing_play_couldnt_sell">Google Play no ho ha pogut vendre.</string>
     <string name="billing_play_couldnt_sell_code">Google Play no ho ha pogut vendre (%1$s).</string>
-    <string name="billing_play_didnt_confirm">Google Play no ha confirmat aquesta compra, així que no s\'ha afegit res. Si se t\'ha cobrat, toca «Restaura les compres».</string>
+    <string name="billing_play_didnt_confirm">Google Play no ha confirmat aquesta compra. Si se t\'ha cobrat, toca «Restaura les compres».</string>
     <string name="billing_play_doesnt_sell_this">Google Play no ho ven aquí.</string>
     <string name="billing_play_unreachable">No s\'ha pogut arribar a Google Play. Torna-ho a provar.</string>
     <string name="billing_price_per">%1$s per %2$s</string>
@@ -274,8 +274,8 @@
     <string name="billing_tafs_kiff_one_person_every">Per a una persona: 500 crèdits al mes, Coach inclòs.</string>
     <string name="billing_team_on_web">Aconsegueix Company a kiff.dev</string>
     <string name="billing_terms_use">Condicions d\'ús</string>
-    <string name="billing_test_purchase_credits">Les compres de prova no afegeixen crèdits a aquest compte.</string>
-    <string name="billing_test_purchase_plan">Les compres de prova no afegeixen cap pla a aquest compte.</string>
+    <string name="billing_test_purchase_credits">Era una compra de prova, així que no s\'han afegit crèdits. No se t\'ha cobrat res.</string>
+    <string name="billing_test_purchase_plan">Era una compra de prova, així que el teu pla no ha canviat. No se t\'ha cobrat res.</string>
     <string name="billing_tier_on_web">Aconsegueix %1$s a kiff.dev</string>
     <string name="billing_try_free">Prova %1$s gratis</string>
     <string name="billing_what_credits">Per a què serveixen els crèdits</string>

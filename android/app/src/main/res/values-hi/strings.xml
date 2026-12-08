@@ -253,7 +253,7 @@
     <string name="billing_play_couldnt_read">Google Play पढ़ा नहीं जा सका।</string>
     <string name="billing_play_couldnt_sell">Google Play इसे बेच नहीं सका।</string>
     <string name="billing_play_couldnt_sell_code">Google Play इसे बेच नहीं सका (%1$s)।</string>
-    <string name="billing_play_didnt_confirm">Google Play ने इस खरीदारी की पुष्टि नहीं की, इसलिए कुछ नहीं जोड़ा गया। अगर आपसे शुल्क लिया गया है, तो “खरीदें बहाल करें” पर टैप करें।</string>
+    <string name="billing_play_didnt_confirm">Google Play ने इस खरीद की पुष्टि नहीं की। अगर आपसे शुल्क लिया गया है, तो “खरीदें बहाल करें” पर टैप करें।</string>
     <string name="billing_play_doesnt_sell_this">Google Play इसे यहाँ नहीं बेचता।</string>
     <string name="billing_play_unreachable">Google Play तक नहीं पहुँच सके। फिर कोशिश करें।</string>
     <string name="billing_price_per">%1$s प्रति %2$s</string>
@@ -274,8 +274,8 @@
     <string name="billing_tafs_kiff_one_person_every">एक व्यक्ति के लिए: हर महीने 500 क्रेडिट, Coach शामिल।</string>
     <string name="billing_team_on_web">kiff.dev पर Company लें</string>
     <string name="billing_terms_use">उपयोग की शर्तें</string>
-    <string name="billing_test_purchase_credits">टेस्ट खरीद इस खाते में क्रेडिट नहीं जोड़ती।</string>
-    <string name="billing_test_purchase_plan">टेस्ट खरीदारी इस खाते में कोई प्लान नहीं जोड़ती।</string>
+    <string name="billing_test_purchase_credits">यह एक टेस्ट खरीद थी, इसलिए कोई क्रेडिट नहीं जोड़ा गया। आपसे कोई शुल्क नहीं लिया गया।</string>
+    <string name="billing_test_purchase_plan">यह एक टेस्ट खरीद थी, इसलिए आपका प्लान नहीं बदला। आपसे कोई शुल्क नहीं लिया गया।</string>
     <string name="billing_tier_on_web">kiff.dev पर %1$s लें</string>
     <string name="billing_try_free">%1$s मुफ़्त आज़माएँ</string>
     <string name="billing_what_credits">क्रेडिट किसलिए हैं</string>
