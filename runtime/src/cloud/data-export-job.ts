@@ -15,7 +15,7 @@ import type { KIFFIdentity } from "./kiff.js";
 import type { CoachStore } from "./coach.js";
 import type { Access } from "./home.js";
 import type { ExportData } from "./handler.js";
-import { asAtTap, DATA_EXPORT_KEPT_MS, DATA_EXPORT_STALE_MS, DATA_EXPORT_START_MS, type DataExportJob, exportEntries, jobIdKey, jobKey, jobRunKey, readmeLang } from "./data-export.js";
+import { asAtTap, type PlanqueParts, DATA_EXPORT_KEPT_MS, DATA_EXPORT_STALE_MS, DATA_EXPORT_START_MS, type DataExportJob, exportEntries, jobIdKey, jobKey, jobRunKey, readmeLang } from "./data-export.js";
 import type { Lang } from "./words/index.js";
 import { zip } from "./zip.js";
 
@@ -50,7 +50,28 @@ export interface DataExportDeps {
   log?: (line: Record<string, unknown>) => void;
   /** The cap on one zip: kiff/agents' (DATA_EXPORT_MAX_BYTES) unless a test sets a smaller one. */
   maxBytes?: number;
+  /** planque, whose exports the job reads with the phone's signatures (handler.ts: the planque the apps sign for). */
+  planque?: { base: string };
 }
+
+/** A phone's signature on planque's export, as planque takes it: `t=<signed_at>,v1=<sig>,d=<device id>`, nothing else. */
+const PLANQUE_SIGNATURE = /^t=\d{9,12},v1=[A-Za-z0-9+/]{16,200}={0,2},d=[A-Za-z0-9_-]{1,128}$/;
+
+/** The phone's signatures for planque's exports, from the tap's body: only well-formed ones are kept. */
+export function planqueSignatures(body: Record<string, unknown>): { mine?: string; account?: string } | undefined {
+  const given = body.planque_signatures;
+  if (!given || typeof given !== "object") return undefined;
+  const { mine, account } = given as { mine?: unknown; account?: unknown };
+  const ok = (v: unknown): v is string => typeof v === "string" && PLANQUE_SIGNATURE.test(v);
+  const out = { ...(ok(mine) ? { mine } : {}), ...(ok(account) ? { account } : {}) };
+  return out.mine || out.account ? out : undefined;
+}
+
+/** At most this many of the account's Chrome pictures, newest kept, and this many bytes of them in all. */
+export const PLANQUE_PICTURES_MAX = 1000;
+export const PLANQUE_PICTURE_BYTES_MAX = 300 * 1024 ** 2;
+/** The most of one planque answer the job reads. */
+const PLANQUE_ANSWER_MAX = 50 * 1024 ** 2;
 
 /** What the app shows: never the record's access or ids beyond what the person needs. */
 export interface DataExportStatus {
@@ -69,7 +90,7 @@ const isJob = (v: unknown): v is DataExportJob =>
  * is answered again rather than started twice; otherwise a new job, which replaces the earlier download when it's done.
  * `lang` is the tap's language (the app's Accept-Language), which the job keeps for README.txt.
  */
-export async function startDataExport(me: KIFFIdentity, access: Map<string, Access>, deps: DataExportDeps, lang: Lang = "en"): Promise<DataExportStatus> {
+export async function startDataExport(me: KIFFIdentity, access: Map<string, Access>, deps: DataExportDeps, lang: Lang = "en", planque?: { mine?: string; account?: string }): Promise<DataExportStatus> {
   const now = deps.now?.() ?? new Date();
   const key = jobKey(me.tenantID, me.subject);
   const kept = await deps.store.get(key);
@@ -78,7 +99,7 @@ export async function startDataExport(me: KIFFIdentity, access: Map<string, Acce
   const job: DataExportJob = {
     id: randomUUID(), tenant: me.tenantID, subject: me.subject, capabilities: [...me.capabilities],
     access: [...access].map(([agent, a]) => [agent, { use: a.use === true, oversee: a.oversee === true, manage: a.manage === true }]),
-    at: now.toISOString(), lang, status: "preparing", version: from + 1,
+    at: now.toISOString(), lang, status: "preparing", version: from + 1, ...(planque ? { planque } : {}),
   };
   const until = new Date(now.getTime() + DATA_EXPORT_KEPT_MS);
   // One job per person: of two taps at once, one writes the record and the other answers that one.
@@ -126,9 +147,17 @@ export async function runDataExport(payload: DataExportPayload, deps: DataExport
   if (now.getTime() - Date.parse(job.at) > DATA_EXPORT_START_MS) return refuse("stale");
   const until = new Date(Date.parse(job.at) + DATA_EXPORT_KEPT_MS);
   if (!await deps.store.once(jobRunKey(tenant, id), until)) return refuse("ran");
+  // The phone's signatures leave the record before anything reads planque: the run holds them in memory alone.
+  const signatures = job.planque;
+  let held: DataExportJob = job;
+  if (signatures) {
+    const { planque: _dropped, ...rest } = job;
+    held = { ...rest, version: job.version + 1 };
+    if (!await deps.store.putAt(jobKey(tenant, subject), held, until, job.version)) return refuse("replaced");
+  }
   const fail = async (why: NonNullable<DataExportJob["failed"]>) => {
     log({ event: "data_export_failed", why });
-    await deps.store.putAt(jobKey(tenant, subject), { ...job, status: "failed", failed: why, version: job.version + 1 }, until, job.version);
+    await deps.store.putAt(jobKey(tenant, subject), { ...held, status: "failed", failed: why, version: held.version + 1 }, until, held.version);
     return { failed: why } as const;
   };
   let bytes: Buffer;
@@ -136,7 +165,8 @@ export async function runDataExport(payload: DataExportPayload, deps: DataExport
     const me: KIFFIdentity = { tenantID: job.tenant, subject: job.subject, apiKey: false, agentID: "", capabilities: job.capabilities };
     const access = new Map<string, Access>(job.access);
     const data = asAtTap(await deps.exportData(me, async () => access), job.at);
-    bytes = zip(exportEntries({ ...data, exported_at: job.at }, deps.readable, readmeLang(job)), new Date(job.at));
+    const planque = deps.planque ? await planqueParts(deps.planque.base, tenant, signatures, deps.fetch ?? fetch, log) : undefined;
+    bytes = zip(exportEntries({ ...data, exported_at: job.at }, deps.readable, readmeLang(job), planque), new Date(job.at));
   } catch {
     return fail("read");
   }
@@ -149,10 +179,64 @@ export async function runDataExport(payload: DataExportPayload, deps: DataExport
       method: made.upload.method ?? "PUT", headers: made.upload.headers ?? { "content-type": "application/zip" }, body: new Uint8Array(bytes),
     });
     if (!res.ok) return fail("store");
-    await deps.store.putAt(jobKey(tenant, subject), { ...job, status: "ready", export: made.export.id, size: bytes.length, version: job.version + 1 }, until, job.version);
+    await deps.store.putAt(jobKey(tenant, subject), { ...held, status: "ready", export: made.export.id, size: bytes.length, version: held.version + 1 }, until, held.version);
   } catch {
     return fail("store");
   }
   log({ event: "data_export_ready", size: bytes.length });
   return { done: true };
+}
+
+/** One planque answer, as JSON, at most PLANQUE_ANSWER_MAX bytes; undefined when it can't be read whole. */
+async function planqueJSON(net: typeof fetch, url: string, headers: Record<string, string>): Promise<unknown> {
+  const res = await net(url, { headers: { accept: "application/json", ...headers } });
+  if (!res.ok) return undefined;
+  const text = await res.text();
+  if (text.length > PLANQUE_ANSWER_MAX) return undefined;
+  try { return JSON.parse(text) as unknown; } catch { return undefined; }
+}
+
+/**
+ * planque's part, read with the phone's signatures (each used once, as planque accepts it): the person's own approvals,
+ * and, with the account signature, the account's record and the pictures it lists, each read with the record's picture
+ * token in its header (never in the address) and kept only when its bytes match the SHA-256 the record gives. Whatever
+ * can't be read is left out and said in README.txt; planque's words never are. The log has fixed codes alone.
+ */
+export async function planqueParts(base: string, tenant: string, signatures: { mine?: string; account?: string } | undefined, net: typeof fetch,
+  log: (line: Record<string, unknown>) => void): Promise<PlanqueParts> {
+  const root = `${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/export`;
+  const parts: PlanqueParts = { pictures: [], leftOut: [] };
+  const read = (url: string, signature: string) => planqueJSON(net, url, { "Planque-Device-Signature": signature }).catch(() => undefined);
+  if (!signatures?.mine) parts.leftOut.push("mine_unsigned");
+  else {
+    parts.mine = await read(`${root}/mine`, signatures.mine);
+    if (parts.mine === undefined) parts.leftOut.push("mine_unread");
+  }
+  if (signatures?.account) {
+    const account = await read(root, signatures.account);
+    if (account === undefined) parts.leftOut.push("account_unread");
+    else {
+      parts.account = account;
+      const { pictures, picture_token: token, pictures_truncated: cut } = account as { pictures?: unknown; picture_token?: unknown; pictures_truncated?: unknown };
+      const listed = Array.isArray(pictures) ? pictures.filter((p): p is { step: string; sha256: string } =>
+        !!p && typeof (p as { step?: unknown }).step === "string" && typeof (p as { sha256?: unknown }).sha256 === "string") : [];
+      // Newest kept: planque lists them oldest first.
+      const wanted = listed.slice(-PLANQUE_PICTURES_MAX);
+      let bytes = 0, unread = 0;
+      if (wanted.length && typeof token === "string") {
+        for (const p of [...wanted].reverse()) {
+          const shot = await planqueJSON(net, `${root}/pictures/${encodeURIComponent(p.step)}`, { "Planque-Export-Token": token }).catch(() => undefined) as { image?: unknown } | undefined;
+          const image = typeof shot?.image === "string" ? Buffer.from(shot.image, "base64url") : undefined;
+          if (!image || createHash("sha256").update(image).digest("hex") !== p.sha256.toLowerCase()) { unread++; continue; }
+          if (bytes + image.length > PLANQUE_PICTURE_BYTES_MAX) break;
+          bytes += image.length;
+          parts.pictures.unshift({ step: p.step, data: new Uint8Array(image) });
+        }
+      } else if (wanted.length) unread = wanted.length;
+      if (unread) parts.leftOut.push("pictures_unread");
+      if (cut === true || listed.length > wanted.length || parts.pictures.length + unread < wanted.length) parts.leftOut.push("pictures_truncated");
+    }
+  }
+  log({ event: "data_export_planque", mine: parts.mine !== undefined, account: parts.account !== undefined, pictures: parts.pictures.length, left_out: parts.leftOut });
+  return parts;
 }
