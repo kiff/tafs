@@ -1544,7 +1544,7 @@
     <string name="error_slow_down">KIFF سے بہت بار پوچھا؛ رفتار کم کی جا رہی ہے۔</string>
     <string name="error_youre_signed_out">آپ سائن آؤٹ ہیں۔ دوبارہ سائن اِن کریں۔</string>
     <string name="export_download_about">آپ کی چیٹس اور نوٹس، آپ کی منظوریاں اور ڈیوائسز، اور اکاؤنٹ کے tafs، Cards اور کنکشنز میں سے جو کچھ آپ کا کردار آپ کو دیکھنے دیتا ہے، سب ایک ڈاؤن لوڈ میں۔</string>
-    <string name="export_download_failed">آپ کا ڈیٹا تیار نہیں کیا جا سکا۔ دوبارہ کوشش کریں۔</string>
+    <string name="export_download_failed">آپ کا ڈیٹا تیار نہیں کیا جا سکا۔</string>
     <string name="export_download_kept">ڈاؤن لوڈ 24 گھنٹے تک رکھا جاتا ہے۔ نیا ڈاؤن لوڈ اس کی جگہ لے لیتا ہے۔</string>
     <string name="export_download_leave">آپ یہ اسکرین چھوڑ سکتے ہیں۔ تیار ہونے پر یہ یہیں ملے گا۔</string>
     <string name="export_download_preparing">آپ کا ڈیٹا تیار ہو رہا ہے…</string>

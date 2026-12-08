@@ -1544,7 +1544,7 @@
     <string name="error_slow_down">KIFF wurde zu oft gefragt; es wird langsamer.</string>
     <string name="error_youre_signed_out">Du bist abgemeldet. Bitte erneut anmelden.</string>
     <string name="export_download_about">Deine Chats und Notizen, deine Genehmigungen und Geräte und das, was deine Rolle dich von den tafs, Cards und Verbindungen des Kontos sehen lässt, in einem Download.</string>
-    <string name="export_download_failed">Deine Daten konnten nicht vorbereitet werden. Versuch es noch einmal.</string>
+    <string name="export_download_failed">Deine Daten konnten nicht vorbereitet werden.</string>
     <string name="export_download_kept">Der Download wird 24 Stunden aufbewahrt. Ein neuer ersetzt ihn.</string>
     <string name="export_download_leave">Du kannst diesen Bildschirm verlassen. Sobald alles bereit ist, findest du es hier.</string>
     <string name="export_download_preparing">Deine Daten werden vorbereitet…</string>

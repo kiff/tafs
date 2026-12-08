@@ -382827,259 +382827,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر تجهيز بياناتك. حاول مرة أخرى."
+            "value": "تعذّر تجهيز بياناتك."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Məlumatlarınızı hazırlamaq mümkün olmadı. Yenidən cəhd edin."
+            "value": "Məlumatlarınızı hazırlamaq mümkün olmadı."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Данните ви не можаха да бъдат подготвени. Опитайте отново."
+            "value": "Данните ви не можаха да бъдат подготвени."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার ডেটা প্রস্তুত করা যায়নি। আবার চেষ্টা করুন।"
+            "value": "আপনার ডেটা প্রস্তুত করা যায়নি।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "No s'han pogut preparar les teves dades. Torna-ho a provar."
+            "value": "No s'han pogut preparar les teves dades."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše data se nepodařilo připravit. Zkuste to znovu."
+            "value": "Vaše data se nepodařilo připravit."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Daten konnten nicht vorbereitet werden. Versuch es noch einmal."
+            "value": "Deine Daten konnten nicht vorbereitet werden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your data couldn't be prepared. Try again."
+            "value": "Your data couldn't be prepared."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se han podido preparar tus datos. Vuelve a intentarlo."
+            "value": "No se han podido preparar tus datos."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinu andmeid ei õnnestunud ette valmistada. Proovi uuesti."
+            "value": "Sinu andmeid ei õnnestunud ette valmistada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vos données n'ont pas pu être préparées. Réessayez."
+            "value": "Vos données n'ont pas pu être préparées."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "לא ניתן היה להכין את הנתונים שלך. כדאי לנסות שוב."
+            "value": "לא ניתן היה להכין את הנתונים שלך."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपका डेटा तैयार नहीं किया जा सका। फिर से कोशिश करें।"
+            "value": "आपका डेटा तैयार नहीं किया जा सका।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaši podaci nisu se mogli pripremiti. Pokušajte ponovno."
+            "value": "Vaši podaci nisu se mogli pripremiti."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nem sikerült előkészíteni az adataidat. Próbáld újra."
+            "value": "Nem sikerült előkészíteni az adataidat."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Չհաջողվեց պատրաստել ձեր տվյալները։ Կրկին փորձեք։"
+            "value": "Չհաջողվեց պատրաստել ձեր տվյալները։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Data Anda tidak dapat disiapkan. Coba lagi."
+            "value": "Data Anda tidak dapat disiapkan."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato possibile preparare i tuoi dati. Riprova."
+            "value": "Non è stato possibile preparare i tuoi dati."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "データを準備できませんでした。もう一度お試しください。"
+            "value": "データを準備できませんでした。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "თქვენი მონაცემების მომზადება ვერ მოხერხდა. სცადეთ ხელახლა."
+            "value": "თქვენი მონაცემების მომზადება ვერ მოხერხდა."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "មិនអាចរៀបចំទិន្នន័យរបស់អ្នកបានទេ។ សូមព្យាយាមម្តងទៀត។"
+            "value": "មិនអាចរៀបចំទិន្នន័យរបស់អ្នកបានទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "데이터를 준비하지 못했습니다. 다시 시도해 주세요."
+            "value": "데이터를 준비하지 못했습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ບໍ່ສາມາດກະກຽມຂໍ້ມູນຂອງທ່ານໄດ້. ລອງໃໝ່ອີກຄັ້ງ."
+            "value": "ບໍ່ສາມາດກະກຽມຂໍ້ມູນຂອງທ່ານໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nepavyko paruošti jūsų duomenų. Bandykite dar kartą."
+            "value": "Nepavyko paruošti jūsų duomenų."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tavus datus neizdevās sagatavot. Mēģini vēlreiz."
+            "value": "Tavus datus neizdevās sagatavot."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Твоите податоци не можеа да се подготват. Обиди се повторно."
+            "value": "Твоите податоци не можеа да се подготват."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны өгөгдлийг бэлтгэж чадсангүй. Дахин оролдоно уу."
+            "value": "Таны өгөгдлийг бэлтгэж чадсангүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंको डेटा तयार गर्न सकिएन। फेरि प्रयास गर्नुहोस्।"
+            "value": "तपाईंको डेटा तयार गर्न सकिएन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je gegevens konden niet worden voorbereid. Probeer het opnieuw."
+            "value": "Je gegevens konden niet worden voorbereid."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie udało się przygotować Twoich danych. Spróbuj ponownie."
+            "value": "Nie udało się przygotować Twoich danych."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível preparar os seus dados. Tente novamente."
+            "value": "Não foi possível preparar os seus dados."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível preparar os seus dados. Tente de novo."
+            "value": "Não foi possível preparar os seus dados."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Datele nu au putut fi pregătite. Încercați din nou."
+            "value": "Datele nu au putut fi pregătite."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše údaje sa nepodarilo pripraviť. Skúste to znova."
+            "value": "Vaše údaje sa nepodarilo pripraviť."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaših podatkov ni bilo mogoče pripraviti. Poskusite znova."
+            "value": "Vaših podatkov ni bilo mogoče pripraviti."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Të dhënat tuaja nuk mund të përgatiteshin. Provoni përsëri."
+            "value": "Të dhënat tuaja nuk mund të përgatiteshin."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaši podaci nisu mogli da se pripreme. Pokušajte ponovo."
+            "value": "Vaši podaci nisu mogli da se pripreme."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เตรียมข้อมูลของคุณไม่สำเร็จ ลองอีกครั้ง"
+            "value": "เตรียมข้อมูลของคุณไม่สำเร็จ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maglumatlaryňyzy taýýarlap bolmady. Täzeden synanyşyň."
+            "value": "Maglumatlaryňyzy taýýarlap bolmady."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verileriniz hazırlanamadı. Tekrar deneyin."
+            "value": "Verileriniz hazırlanamadı."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کا ڈیٹا تیار نہیں کیا جا سکا۔ دوبارہ کوشش کریں۔"
+            "value": "آپ کا ڈیٹا تیار نہیں کیا جا سکا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không thể chuẩn bị dữ liệu của bạn. Hãy thử lại."
+            "value": "Không thể chuẩn bị dữ liệu của bạn."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法準備您的資料。請再試一次。"
+            "value": "無法準備您的資料。"
           }
         }
       }

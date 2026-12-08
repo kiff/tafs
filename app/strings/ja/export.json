@@ -1,6 +1,6 @@
 {
   "export.download_about": "チャットとメモ、承認とデバイス、そしてアカウントのtafs、Card、接続のうちあなたの役割で見られるものを、まとめて1つのダウンロードに。",
-  "export.download_failed": "データを準備できませんでした。もう一度お試しください。",
+  "export.download_failed": "データを準備できませんでした。",
   "export.download_kept": "ダウンロードは24時間保存されます。新しいダウンロードで置き換わります。",
   "export.download_leave": "この画面を離れてもかまいません。準備ができたら、ここに表示されます。",
   "export.download_preparing": "データを準備しています…",

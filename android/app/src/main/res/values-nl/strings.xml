@@ -1544,7 +1544,7 @@
     <string name="error_slow_down">KIFF te vaak gevraagd; even rustiger aan.</string>
     <string name="error_youre_signed_out">Je bent uitgelogd. Je moet opnieuw inloggen.</string>
     <string name="export_download_about">Je chats en notities, je goedkeuringen en apparaten, en wat je rol je laat zien van de tafs, Cards en koppelingen van het account, in één download.</string>
-    <string name="export_download_failed">Je gegevens konden niet worden voorbereid. Probeer het opnieuw.</string>
+    <string name="export_download_failed">Je gegevens konden niet worden voorbereid.</string>
     <string name="export_download_kept">De download wordt 24 uur bewaard. Een nieuwe vervangt hem.</string>
     <string name="export_download_leave">Je kunt dit scherm verlaten. Zodra het klaar is, vind je het hier.</string>
     <string name="export_download_preparing">Je gegevens voorbereiden…</string>
