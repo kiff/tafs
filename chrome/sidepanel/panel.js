@@ -895,6 +895,7 @@ async function loadTafs() {
   $("tafWords").placeholder = tafId ? t("taf_placeholder", tafName()) : "";
   $("tafNote").textContent = r.error ? t(r.error === "no_session" ? "unpaired" : "tafs_not_read") : "";
   if (!tafId) $("tafThread").textContent = "";
+  $("tafEmpty").hidden = true;
   tafIdle = 0;
   drawAtWork();
   followed = null;
@@ -912,6 +913,7 @@ async function readTaf() {
   note.textContent = "";
   if (r.error) {
     note.textContent = t(r.error === "no_session" ? "unpaired" : "taf_error", tafName());
+    $("tafEmpty").hidden = true;
   } else {
     const list = $("tafThread");
     const atEnd = nearEnd();
@@ -939,6 +941,9 @@ async function readTaf() {
     const pending = tafPending && tafPending.taf === id ? tafPending.words : null;
     if (pending) showPending(list, pending);
     if (pending || tafWorking) list.append(workingLine(t("working", tafName())));
+    // Nothing drawn: a chat begun in the tafs app never shows here (only this Chrome's chats do), so the panel says so
+    // rather than leave an empty box that reads as not connected.
+    $("tafEmpty").hidden = list.children.length > 0;
     refocus(list, focused);
     if (atEnd) toEnd();
     // The taf's turn is over, in tafs cloud's word: its run here stops saying it works, rather than until the idle sweep, and its

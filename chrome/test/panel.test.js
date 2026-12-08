@@ -300,3 +300,19 @@ test("words from outside the catalog are drawn by the one right-to-left rule: a 
   }
   assert.match(js, /o\.dir = paragraphDir\(x\.name, document\.documentElement\.dir\);/, "a taf's name in the picker reads by the rule too");
 });
+
+test("a taf's empty chat says the app's chats don't show here, and only while nothing is drawn in it", () => {
+  // Under the thread, hidden until a read says it's empty (docs/chrome.md, "Coach in the side panel": only this Chrome's chats).
+  assert.match(html, /<ol id="tafThread" class="thread"><\/ol>\n\s*<p id="tafEmpty" class="note" data-m="taf_empty_body" hidden><\/p>/);
+  const read = js.slice(js.indexOf("async function readTaf("), js.indexOf("function scheduleTaf("));
+  assert.ok(read.length > 0, "readTaf is there");
+  // Shown only once the read drew nothing: no message, no pending words, no working line.
+  const shown = read.indexOf('$("tafEmpty").hidden = list.children.length > 0;');
+  assert.ok(shown > 0, "the read decides it from what it drew");
+  assert.ok(shown > read.indexOf("list.append(workingLine("), "after the pending words and the working line");
+  // A failed read says why instead, and no taf leaves it hidden.
+  assert.match(read, /taf_error", tafName\(\)\);\n    \$\("tafEmpty"\)\.hidden = true;/);
+  assert.match(js, /if \(!tafId\) \$\("tafThread"\)\.textContent = "";\n  \$\("tafEmpty"\)\.hidden = true;/);
+  const en = JSON.parse(readFileSync(new URL("../_locales/en/messages.json", import.meta.url), "utf8"));
+  assert.match(en.taf_empty_body.message, /don't show here/);
+});

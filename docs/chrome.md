@@ -1394,7 +1394,9 @@ computer's passkey, which this Chrome has neither of.
   - **On the person's own message, ⋯** holds **Copy** always, and **Send again** and **Edit and send** only in a chat begun
     in this Chrome. Send again sends the same words as a new message, as Try again does (a new client id, no files, the box
     left as it is), once, however fast it's pressed and while the first is on its way; Edit and send puts the words back in
-    the box. A taf's chat in the panel is always one this Chrome began (tafs cloud reads it its own newest). A Coach chat is
+    the box. A taf's chat in the panel is always one this Chrome began (tafs cloud reads it its own newest). With nothing in
+    it, the panel says so under the thread (`extension.taf_empty_body`: chats begun here also show in the tafs app, and the
+    app's don't show here), so an empty chat never reads as not connected; Coach's empty chat says the same one way. A Coach chat is
     one when the service worker knows it began it: each chat a send from here went into (tafs cloud takes the panel's message
     only into a chat this Chrome began, or a new one), kept with the pairing (`coach_began`, below in "What's kept"), and
     given as the read's `began`. tafs cloud's chat list and thread say nothing of which they are, so a run's chat shown here
