@@ -261,7 +261,7 @@ export const de: Words = {
   approval_sign_view_only: "Dieses Gerät kann nur ansehen, daher ist nichts passiert. Mach es auf einem Gerät, das genehmigt, oder füge dieses Gerät von dort hinzu.",
   approval_sign_session: "Diese Anmeldung kann nicht für dieses Gerät signieren, daher ist nichts passiert. Du musst dich auf diesem Gerät erneut anmelden.",
   approval_sign_passkey: "Die Anmeldung dieses Geräts genehmigt nicht mit einem Passkey, daher ist nichts passiert. Du musst dich auf diesem Gerät erneut anmelden.",
-  approval_sign_clock: "Die Uhr dieses Geräts geht mehr als 5 Minuten falsch, daher ist nichts passiert. Stelle Datum und Uhrzeit auf automatisch und versuche es dann noch einmal.",
+  approval_sign_clock: "Diese Genehmigung hat zu lange gedauert, oder die Uhr dieses Geräts geht falsch, daher ist nichts passiert. Erneut genehmigen.",
   approval_sign_taken: "Das wurde bereits signiert und einmal angenommen, daher ist nichts weiter passiert.",
   approval_sign_unchecked: "KIFF konnte die Signatur dieses Geräts gerade nicht prüfen, daher ist nichts passiert. Versuche es gleich noch einmal.",
   approval_sign_in_closed: "Die Anmeldung wurde geschlossen. Es wurde nichts verbunden.",

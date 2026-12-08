@@ -261,7 +261,7 @@ export const pl: Words = {
   approval_sign_view_only: "To urządzenie może tylko przeglądać, więc nic nie zrobiono. Zrób to na urządzeniu, które zatwierdza, albo dodaj to urządzenie z tamtego.",
   approval_sign_session: "To logowanie nie może podpisywać w imieniu tego urządzenia, więc nic nie zrobiono. Zaloguj się ponownie na tym urządzeniu.",
   approval_sign_passkey: "Logowanie na tym urządzeniu nie zatwierdza kluczem dostępu, więc nic nie zrobiono. Zaloguj się ponownie na tym urządzeniu.",
-  approval_sign_clock: "Zegar tego urządzenia różni się o ponad 5 minut, więc nic nie zrobiono. Ustaw automatyczną datę i godzinę, a potem spróbuj ponownie.",
+  approval_sign_clock: "To zatwierdzenie trwało zbyt długo albo zegar tego urządzenia jest źle ustawiony, więc nic nie zrobiono. Zatwierdź ponownie.",
   approval_sign_taken: "To zostało już podpisane i raz przyjęte, więc nic więcej nie zrobiono.",
   approval_sign_unchecked: "KIFF nie mógł teraz sprawdzić podpisu tego urządzenia, więc nic nie zrobiono. Spróbuj ponownie za chwilę.",
   approval_sign_in_closed: "Logowanie zostało zamknięte. Nic nie zostało połączone.",

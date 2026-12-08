@@ -285,7 +285,9 @@ export const en = {
   approval_sign_view_only: "This device can only view, so nothing was done. Do it on a device that approves, or add this one from that device.",
   approval_sign_session: "This sign-in can't sign for this device, so nothing was done. Sign in again on this device.",
   approval_sign_passkey: "This device's sign-in doesn't approve with a passkey, so nothing was done. Sign in again on this device.",
-  approval_sign_clock: "This device's clock is more than 5 minutes off, so nothing was done. Set its date and time to update automatically, then try again.",
+  // KIFF refuses a signed time more than 5 minutes off (signed_at_out_of_range): a touch that came long after the prompt
+  // opened, or a clock that's off. KIFF can't tell which, so both are said, with the way on.
+  approval_sign_clock: "This approval took too long, or this device's clock is off, so nothing was done. Approve again.",
   approval_sign_taken: "This was already signed and taken once, so nothing more was done.",
   approval_sign_unchecked: "KIFF couldn't check this device's signature just now, so nothing was done. Try again in a moment.",
   approval_sign_in_closed: "The sign-in was closed. Nothing was connected.",

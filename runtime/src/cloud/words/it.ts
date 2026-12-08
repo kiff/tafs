@@ -261,7 +261,7 @@ export const it: Words = {
   approval_sign_view_only: "Questo dispositivo può solo visualizzare, quindi non è stato fatto nulla. Fallo su un dispositivo che approva, oppure aggiungi questo da quel dispositivo.",
   approval_sign_session: "Questo accesso non può firmare per questo dispositivo, quindi non è stato fatto nulla. Accedi di nuovo su questo dispositivo.",
   approval_sign_passkey: "L'accesso di questo dispositivo non approva con una passkey, quindi non è stato fatto nulla. Accedi di nuovo su questo dispositivo.",
-  approval_sign_clock: "L'orologio di questo dispositivo è sfasato di oltre 5 minuti, quindi non è stato fatto nulla. Imposta data e ora automatiche, poi riprova.",
+  approval_sign_clock: "Questa approvazione ha richiesto troppo tempo, oppure l'orologio di questo dispositivo è sfasato, quindi non è stato fatto nulla. Approva di nuovo.",
   approval_sign_taken: "Questo è già stato firmato e accettato una volta, quindi non è stato fatto altro.",
   approval_sign_unchecked: "KIFF non è riuscito a verificare la firma di questo dispositivo in questo momento, quindi non è stato fatto nulla. Riprova tra un attimo.",
   approval_sign_in_closed: "L'accesso è stato chiuso. Non è stato collegato nulla.",

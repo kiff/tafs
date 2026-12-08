@@ -1,0 +1,1 @@
+- **An approval refused for its signed time says so, and how to go on (tafs cloud).** When KIFF refuses a signed time more than 5 minutes off, the words say the approval took too long or the device's clock is off, and to approve again, never only that the clock is wrong.

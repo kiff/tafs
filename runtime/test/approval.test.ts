@@ -1775,6 +1775,12 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
   });
 
+  // Customer zero T1 (8 Dec): the fingerprint prompt stayed open 5 minutes, the signed time was taken before it, and KIFF
+  // refused it as out of range. The words said the clock was off, which it wasn't, and gave no way on.
+  it("a signed time KIFF refuses as out of range says it took too long or the clock is off, and to approve again", () => {
+    expect(WORDS.signClock).toBe("This approval took too long, or this device's clock is off, so nothing was done. Approve again.");
+  });
+
   it("KIFF's refusal of a signature reaches the app with its code and words for this device, never 'this phone'", async () => {
     // A view-only Mac heard "this phone didn't sign that answer": the reason was KIFF's, and it was lost here.
     const SIG = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
