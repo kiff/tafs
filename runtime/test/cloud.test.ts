@@ -3451,6 +3451,37 @@ describe("Setup (kiff/agents#91)", () => {
     }
   });
 
+  // Coach talks before its own Cards (design/coach-talks-first-mockup, 8 Dec): the first start is Coach's agent alone,
+  // with no Cards and no tools batch, so no fingerprint; its tools and Cards come later, as the first card, and are
+  // never claimed, so Coach keeps one key.
+  it("starts Coach with its agent alone when it talks first, and gives its tools and Cards later as one card, never a second key", async () => {
+    const w = world();
+    const read = async (token = "ana") => (await call(w, "GET", "/v1/setup", { token, headers: { host: "tafs.test" } })).body;
+    process.env.TAFS_COACH_TALKS_FIRST = "on";
+    // Over the one-fingerprint pair, too: talking first wins.
+    process.env.TAFS_COACH_START_ONE = "on";
+    try {
+      const { start } = await read();
+      expect(start).toEqual({
+        state: "to_give", scheme: "kiff.request.v1", agent_id: "setup", talks_first: true,
+        requests: [{ id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: "setup", label: "Coach", no_tools: true } }],
+      });
+      // Nothing for the tools before Coach exists: no batch, no Cards, no fingerprint words.
+      expect(JSON.stringify(start)).not.toMatch(/connections|cards|fingerprint/);
+      expect((await read("viewer")).start).toBeUndefined();
+      // Coach claimed from that draft, as ever: then its tools and Cards are the one card to give, worded by KIFF.
+      expect((await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP })).status).toBe(200);
+      const after = await read();
+      expect(after.start).toBeUndefined();
+      expect(after.tools.state).toBe("to_give");
+      // One key: a second claim, whoever sends a secret, is refused.
+      expect((await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP })).status).toBe(409);
+    } finally {
+      delete process.env.TAFS_COACH_TALKS_FIRST;
+      delete process.env.TAFS_COACH_START_ONE;
+    }
+  });
+
   // Android 76 check, finding 1: an account that has Coach and misses its tools gave them in two fingerprints, the batch
   // then the Cards. With TAFS_COACH_START_ONE, the pair comes together, as a first start's; and a row that asks again
   // only for new tools' Cards says why.
