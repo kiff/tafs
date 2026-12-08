@@ -68,8 +68,10 @@ which reads that again with the phone's own session and takes nothing from the p
 
 **Coach talks before its own Cards** (`TafsCloud.CoachStart.talksFirstStartable`): when tafs cloud's start says `talks_first`, Coach's first
 start is its agent alone, a KIFF draft with no Card (`no_tools`), signed by the device key with no prompt (`AppModel.startCoachTalksFirst`),
-so the box is there from the start on any phone, Face ID or not. Only that exact draft is sent this way: one request, `POST
-/v1/me/agent-drafts`, for Coach's own agent, `no_tools: true` and nothing else. Coach's tools and Cards come later, as one approval, and its
+so the box is there from the start, with no Face ID prompt. It goes only to a session that holds its approval key
+(`AppModel.coachTalksFirst`): KIFF refuses every draft from a view-only session (`403 view_only`), so a phone with no Face ID or
+Touch ID keeps the wall and Check again. Only that exact draft is sent this way: one request, `POST /v1/me/agent-drafts`, for
+Coach's own agent, `no_tools: true` (a JSON `true`, never a `1`) and nothing else. Coach's tools and Cards come later, as one approval, and its
 box stays open while they're to give (`tools.talks_first`). A phone that signed in with no Face ID or Touch ID gets its approval key on
 Home's Check again once one is added (`registerLaterApprovalKey`), with no new sign-in.
 

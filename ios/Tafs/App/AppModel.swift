@@ -487,6 +487,13 @@ final class AppModel: ObservableObject {
     /// Whether KIFF holds this phone's approval key for the session (kiff/tafs#233): then
     /// what grants authority is signed by it, under Face ID the key itself checks.
     private(set) var sessionHasApprovalKey = false
+
+    /// Coach talks first on this phone: tafs cloud's start is exactly Coach's agent alone (`talksFirstStartable`), and
+    /// this session holds its approval key, so it isn't view-only and KIFF takes the draft. A view-only session (a phone
+    /// with no Face ID or Touch ID) keeps the wall and Check again.
+    var coachTalksFirst: Bool {
+        sessionHasApprovalKey && coachStart?.talksFirstStartable(coachAgent: Self.setupAgent) == true
+    }
     /// KIFF holds an approval key for the session that isn't this phone's (it changed after
     /// registering, or another was registered): approving waits for a new sign-in.
     @Published private(set) var approvalKeyLost = false
@@ -9854,11 +9861,13 @@ final class AppModel: ObservableObject {
     /// Coach talks before its own Cards (work#594, tafs cloud's `TAFS_COACH_TALKS_FIRST`): its first start is its agent
     /// alone, a KIFF draft with no Card (`no_tools`), signed by the device key with no prompt, never the fingerprint or the
     /// approval key, and claimed by tafs cloud as ever. It grants nothing: KIFF's gateway offers an agent only the tools a
-    /// Card of its own covers. So it needs no Face ID, and works on a phone that can't approve yet. Coach's tools and Cards
+    /// Card of its own covers. So it asks for no Face ID. It goes only to a session that holds its approval key
+    /// (`coachTalksFirst`): KIFF refuses every draft from a view-only session (`403 view_only`), so a phone with no Face
+    /// ID keeps the wall and Check again (PM 8 Dec 15:52, (b)). Coach's tools and Cards
     /// come later as one approval (`tools.talks_first`), when its plan first needs a tool. Only the exact draft tafs cloud
     /// served is sent (`talksFirstStartable`): anything more needs the fingerprint and goes the usual way.
     func startCoachTalksFirst(tenant: String) async -> Bool {
-        guard let start = coachStart, start.talksFirstStartable(coachAgent: Self.setupAgent) else { return false }
+        guard coachTalksFirst, let start = coachStart else { return false }
         startingSetup = true
         defer { startingSetup = false }
         let gen = accountGeneration
@@ -9895,7 +9904,7 @@ final class AppModel: ObservableObject {
         if planqueReady, setupTaf != nil { return true }
         guard !startingSetup else { return false }
         // Coach talks first (work#594): its first start is its agent alone, with no Face ID, so a person writes at once.
-        if setupTaf == nil, let start = coachStart, start.talksFirstStartable(coachAgent: Self.setupAgent) {
+        if setupTaf == nil, coachTalksFirst {
             return await startCoachTalksFirst(tenant: tenant)
         }
         startingSetup = true
@@ -10169,8 +10178,8 @@ final class AppModel: ObservableObject {
         // nothing: the words stay with the composer.
         if !setupStarted {
             guard !text.isEmpty || !files.isEmpty else { return false }
-            // Coach talks first: its agent alone starts with no Face ID, on any phone, then the words go.
-            if let start = coachStart, start.talksFirstStartable(coachAgent: Self.setupAgent) {
+            // Coach talks first: its agent alone starts with no Face ID prompt, then the words go.
+            if coachTalksFirst {
                 guard await startSetup(), setupTaf != nil else { return false }
                 return await deliverSetup(text, files: files, messageID: messageID) == .sent
             }

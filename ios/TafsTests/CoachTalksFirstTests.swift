@@ -78,7 +78,7 @@ final class CoachTalksFirstTests: XCTestCase {
         let start = try XCTUnwrap(model.range(of: "func startCoachTalksFirst(tenant: String)"))
         let end = try XCTUnwrap(model.range(of: "func startSetup() async -> Bool", range: start.upperBound..<model.endIndex))
         let body = String(model[start.lowerBound..<end.lowerBound])
-        XCTAssertTrue(body.contains("talksFirstStartable(coachAgent: Self.setupAgent)"), "only tafs cloud's exact draft")
+        XCTAssertTrue(body.contains("guard coachTalksFirst, let start = coachStart"), "only tafs cloud's exact draft, on a session that isn't view-only")
         XCTAssertTrue(body.contains("signer.signConfirmed($0)"), "the device key")
         for asks in ["signer.sign(", "signApproval", "registerApprovalKey", "enrolPlanque", "approvalBlocked"] {
             XCTAssertFalse(body.contains(asks), asks)
@@ -86,9 +86,22 @@ final class CoachTalksFirstTests: XCTestCase {
         // Send on a phone that can't approve still starts it: the talks-first case comes before that guard.
         let submit = try XCTUnwrap(model.range(of: "func submitSetup("))
         let rest = String(model[submit.lowerBound...])
-        let talks = try XCTUnwrap(rest.range(of: "start.talksFirstStartable(coachAgent: Self.setupAgent)"))
+        let talks = try XCTUnwrap(rest.range(of: "if coachTalksFirst {"))
         let guarded = try XCTUnwrap(rest.range(of: "guard !approvalBlocked else { return false }"))
         XCTAssertLessThan(talks.lowerBound, guarded.lowerBound)
+    }
+
+    /// A view-only session (a phone with no Face ID or Touch ID) is never offered the free start: KIFF refuses its draft
+    /// (`403 view_only`), so it keeps the wall and Check again (PM 8 Dec 15:52, (b)). Every place that starts or shows it
+    /// asks `coachTalksFirst`, which needs the session's approval key.
+    func testAViewOnlySessionIsNeverOfferedTheFreeStart() throws {
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("sessionHasApprovalKey && coachStart?.talksFirstStartable(coachAgent: Self.setupAgent) == true"))
+        // Nowhere else decides it on the start alone.
+        XCTAssertEqual(model.components(separatedBy: "talksFirstStartable(coachAgent:").count - 1, 1)
+        let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/SetupChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(chat.contains("private var talksFirst: Bool { model.coachTalksFirst && !model.setupStarted }"))
+        XCTAssertFalse(chat.contains("talksFirstStartable("))
     }
 
     /// Signers that can't make a key (tests' stubs) make none; the app's own signer makes one only when it holds none.

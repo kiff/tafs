@@ -180,10 +180,9 @@ struct SetupChatView: View {
         }
     }
 
-    /// Coach talks first (work#594): tafs cloud's start is Coach's agent alone, which this phone may send with no Face ID.
-    private var talksFirst: Bool {
-        model.coachStart?.talksFirstStartable(coachAgent: AppModel.setupAgent) == true && !model.setupStarted
-    }
+    /// Coach talks first (work#594): tafs cloud's start is Coach's agent alone, which this phone sends with no Face ID prompt,
+    /// on a session that isn't view-only (`coachTalksFirst`).
+    private var talksFirst: Bool { model.coachTalksFirst && !model.setupStarted }
 
     /// Start's screen is the Card step (tafs#2091's words, sent by tafs cloud).
     private var cardStepShown: Bool { model.coachStart?.cardStep(face: Biometry.isFace) == true && !model.setupStarted }
