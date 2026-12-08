@@ -34,6 +34,9 @@ jobs:
       - name: Check the manifest asks for what it says
         run: python3 -m unittest chrome/store/test_manifest.py
 
+      - name: Check the store listing in every language
+        run: python3 -m unittest chrome/store/test_listing.py
+
       - name: Check the package's files
         run: python3 chrome/store/package.py --check
 

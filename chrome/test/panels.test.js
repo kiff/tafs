@@ -106,7 +106,8 @@ test("which tab may join: the active tab of the panel's window, on the run's sit
   assert.equal(joinRefusal({ ...tab, url: "https://elsewhere.example/" }, rules), "site_not_listed");
   // A payment site the phone allowed for the run's own tab: never the person's.
   assert.equal(joinRefusal({ ...tab, url: "https://www.paypal.com/" }, rules), "site_blocked");
-  assert.equal(joinRefusal({ ...tab, url: "https://mail.shop.example/" }, rules), "site_blocked", "mail");
+  assert.equal(joinRefusal({ ...tab, url: "https://mail.shop.example/" }, rules), null, "a mail host on the run's own sites: the person's choice");
+  assert.equal(joinRefusal({ ...tab, url: "https://mail.google.com/" }, rules), "site_not_listed", "a mail site off the run's sites");
   assert.equal(joinRefusal(tab, { ...rules, off: ["shop.example"] }), "site_blocked", "switched off");
   // On a step, wherever the tab is now: only the page counts.
   assert.equal(joinedRefusal({ ...tab, active: false, windowId: 9 }, rules), null);
