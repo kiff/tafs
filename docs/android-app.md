@@ -64,11 +64,13 @@ shows it (`SetupShapeTest`).
 
 **Nothing on screen moves while you watch.** A chat screen keeps the order it has already drawn
 (`Chat.steady`, one `Chat.Shown` per open chat): a turn that streams, a card that comes with it, and the thread read again
-when the turn ends leave what's shown where it is. Something new goes after it, in the order it arrived; older than
-everything shown (an earlier page), before it. Your message, once tafs cloud has it under its own id, takes the place of
-the one you sent. Opened again, the thread is in its own order, a card after what Coach wrote with it
+when the turn ends leave what's shown where it is. Something new to the screen goes in at its own time among what's
+shown; older than all of it (an earlier page), before it. It never goes just above a message you sent that's still on its
+way, even your first: Coach's answer, and a card that comes while Coach answers, go after it. Your message,
+once tafs cloud has it under its own id, takes the place of the one you sent. Opened again, the thread is in its own order, a card after what Coach wrote with it
 (`CoachWords.items`). Before, a card that came while Coach answered could show above your message, then jump twice as
-Coach's words came in and the turn ended (`ChatSteadyTest`).
+Coach's words came in and the turn ended; and on Android 181, every line new to the screen went to its end, so an earlier
+line could draw under a later one (`ChatSteadyTest`).
 
 A taf's page, under its compact header: the sample's Refunds; a chat opening at its newest, with a
 stranger's knock and a paired sender's message at their times; and the page folded as the chat
@@ -2718,8 +2720,13 @@ A simpler first run (Android 1.20), drawn from tafs cloud's words ([coach.md](co
 - **A phone with no fingerprint enrolled** holds no approval key, so KIFF makes its session view-only
   (`AppState.noApprovalKeyHere`). The lines that say why approving isn't possible here (Needs you's `ApprovalKeyLine`,
   Account) then say "Add a fingerprint to this phone to approve from it. Refusing still works."
-  (`approval.no_fingerprint`), not only "Sign in again", which changes nothing until a fingerprint is added. Sign in
-  again stays offered, since KIFF learns the new key at the next sign-in (`viewOnlyLine`).
+  (`approval.no_fingerprint`, `viewOnlyLine`). Under it are **Open settings**, the phone's own screen to add one, and
+  **Check again**, never Sign in again: a new sign-in on a phone with no fingerprint makes no key either
+  (`AddFingerprintActions`).
+- **A fingerprint added after sign-in** gives the phone its approval key. Check again, or coming back to the app from
+  settings, registers it with KIFF at once, with no new sign-in and no prompt: KIFF takes a session's first approval key
+  signed by its device key (`AppModel.approvalsRechecked`, `registerApprovalKey`). Only KIFF's refusal for good stops
+  it asking: another key held (a 409 with its fingerprint), or `view_only`. A failure tries again on the next check.
 - **A taf made with no plan** says so on Coach's card, with **Choose a plan**, which opens Plan & usage.
 - **When KIFF doesn't take this phone's approval key at Start,** Start says "KIFF didn't accept this device's approval key.
   Try again." (`approval.key_not_accepted`), and from the second time in a row the support line under it
