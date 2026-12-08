@@ -1006,6 +1006,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val chatResults by model.chatResults.collectAsState()
   // A taf's items reach its Activity through LocalTafItems.
   val tafItems by model.tafItems.collectAsState()
+  val dataExport by model.dataExport.collectAsState()
   val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
   androidx.compose.runtime.CompositionLocalProvider(
     bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays,
@@ -1217,6 +1218,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         onUseDeviceZone = { scope.launch { model.useThisDevicesTimeZone() } },
         onDeleteAccount = { showingSettings = false; deletingAccount = true },
         onExport = model::exportChats,
+        dataExport = dataExport,
+        onReadDataExport = model::readDataExport,
+        onStartDataExport = model::startDataExport,
         onClose = { showingSettings = false },
         focus = settingsFocus,
         onFocused = { settingsFocus = null },
@@ -1354,7 +1358,12 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       )
     }
     if (deletingAccount) {
-      DeleteAccountSheet(state, delete = model::deleteAccount, clearError = model::clearDeleteAccountError, onClose = { deletingAccount = false })
+      DeleteAccountSheet(
+        state, delete = model::deleteAccount, clearError = model::clearDeleteAccountError, onClose = { deletingAccount = false },
+        yourCopy = if (state.mode == Mode.kiff) {
+          { bot.tafs.app.views.YourCopyFirst(dataExport, model::readDataExport, model::startDataExport, model::exportChats) }
+        } else null,
+      )
     }
     // Halt all beside a tablet's sidebar, as the iPad's; a taf's own Halt stays a sheet over its page.
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides (wide && haltTaf == null)) {

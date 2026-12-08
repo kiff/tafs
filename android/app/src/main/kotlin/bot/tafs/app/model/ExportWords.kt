@@ -10,6 +10,12 @@ object ExportWords {
   const val JSON_FILE = "tafs-chats.json"
   const val TEXT_FILE = "tafs-chats.txt"
 
+  /** Download my data's one file, `tafs-data-<the tap's day>.zip`, the day as tafs cloud dated the tap. */
+  const val ZIP_TYPE = "application/zip"
+  fun zipName(at: String?): String =
+    at?.take(10)?.takeIf { DAY.matches(it) }?.let { "tafs-data-$it.zip" } ?: "tafs-data.zip"
+  private val DAY = Regex("""\d{4}-\d{2}-\d{2}""")
+
   /** The files couldn't be written on the phone or handed to another app. */
   val NOT_OFFERED get() = Words.Export.notOffered
 
