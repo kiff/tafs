@@ -262,6 +262,10 @@ export const es: Words = {
   approval_sign_session: "Este inicio de sesión no puede firmar por este dispositivo, así que no se hizo nada. Tienes que volver a iniciar sesión en este dispositivo.",
   approval_sign_passkey: "El inicio de sesión de este dispositivo no aprueba con una llave de acceso, así que no se hizo nada. Tienes que volver a iniciar sesión en este dispositivo.",
   approval_sign_clock: "Esta aprobación tardó más de 5 minutos, o el reloj de este dispositivo no está en hora, así que no se hizo nada. Vuelve a aprobar. Si vuelve a pasar, configura la fecha y la hora de este dispositivo para que se ajusten automáticamente.",
+  // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
+  refusal_closed_title: (site) => `Necesita rellenar y hacer clic en ${site}`,
+  refusal_closed_body: "Su Card aún no lo permite. Coach tiene el cambio preparado.",
+  refusal_closed_add: "Añadirlo a su Card",
   approval_sign_taken: "Esto ya se firmó y se aceptó una vez, así que no se hizo nada más.",
   approval_sign_unchecked: "KIFF no pudo comprobar la firma de este dispositivo ahora mismo, así que no se hizo nada. Vuelve a intentarlo en un momento.",
   approval_sign_in_closed: "El inicio de sesión se cerró. No se conectó nada.",

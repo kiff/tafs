@@ -256,6 +256,10 @@ export const lv: Words = {
   approval_sign_session: "Šī pierakstīšanās nevar parakstīt šīs ierīces vārdā, tāpēc nekas netika darīts. Pierakstīties šajā ierīcē no jauna.",
   approval_sign_passkey: "Šīs ierīces pierakstīšanās neapstiprina ar piekļuves atslēgu, tāpēc nekas netika darīts. Pierakstīties šajā ierīcē no jauna.",
   approval_sign_clock: "Šis apstiprinājums aizņēma vairāk nekā 5 minūtes, vai arī šīs ierīces pulkstenis rāda nepareizi, tāpēc nekas netika darīts. Apstiprini vēlreiz. Ja tas atkārtojas, iestati šīs ierīces datumu un laiku atjaunoties automātiski.",
+  // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
+  refusal_closed_title: (site) => `Tam jāaizpilda un jānoklikšķina vietnē ${site}`,
+  refusal_closed_body: "Tā Card to vēl neatļauj. Coach ir sagatavojis izmaiņu.",
+  refusal_closed_add: "Pievienot tā Card",
   approval_sign_taken: "Tas jau tika parakstīts un pieņemts vienreiz, tāpēc vairs nekas netika darīts.",
   approval_sign_unchecked: "KIFF tikko nevarēja pārbaudīt šīs ierīces parakstu, tāpēc nekas netika darīts. Mēģini vēlreiz pēc brīža.",
   approval_sign_in_closed: "Pierakstīšanās logs tika aizvērts. Nekas netika pievienots.",

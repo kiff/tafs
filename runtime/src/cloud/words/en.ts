@@ -288,6 +288,10 @@ export const en = {
   // KIFF refuses a signed time more than 5 minutes off (signed_at_out_of_range): a touch that came long after the prompt
   // opened, or a clock that's off. KIFF can't tell which, so both are said, with the way on.
   approval_sign_clock: "This approval took more than 5 minutes, or this device's clock is off, so nothing was done. Approve again. If it happens again, set this device's date and time to update automatically.",
+  // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
+  refusal_closed_title: (site: string) => `It needs to fill in and click on ${site}`,
+  refusal_closed_body: "Its Card doesn't allow it yet. Coach has the change ready.",
+  refusal_closed_add: "Add it to its Card",
   approval_sign_taken: "This was already signed and taken once, so nothing more was done.",
   approval_sign_unchecked: "KIFF couldn't check this device's signature just now, so nothing was done. Try again in a moment.",
   approval_sign_in_closed: "The sign-in was closed. Nothing was connected.",

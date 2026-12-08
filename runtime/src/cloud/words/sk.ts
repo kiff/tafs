@@ -256,6 +256,10 @@ export const sk: Words = {
   approval_sign_session: "Toto prihlásenie nemôže podpisovať za toto zariadenie, takže nič nebolo vykonané. Prihláste sa na tomto zariadení znova.",
   approval_sign_passkey: "Prihlásenie tohto zariadenia neschvaľuje prístupovým kľúčom, takže nič nebolo vykonané. Prihláste sa na tomto zariadení znova.",
   approval_sign_clock: "Toto schválenie trvalo dlhšie ako 5 minút alebo sa hodiny tohto zariadenia líšia, takže nič nebolo vykonané. Schváľte znova. Ak sa to zopakuje, nastavte dátum a čas tohto zariadenia na automatickú aktualizáciu.",
+  // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
+  refusal_closed_title: (site) => `Potrebuje vyplniť a kliknúť na ${site}`,
+  refusal_closed_body: "Jeho Card to zatiaľ nepovoľuje. Coach má zmenu pripravenú.",
+  refusal_closed_add: "Pridať do jeho Card",
   approval_sign_taken: "Toto už bolo raz podpísané a prevzaté, takže nič ďalšie nebolo vykonané.",
   approval_sign_unchecked: "KIFF práve nemohol skontrolovať podpis tohto zariadenia, takže nič nebolo vykonané. Skúste to o chvíľu znova.",
   approval_sign_in_closed: "Prihlásenie bolo zatvorené. Nič nebolo pripojené.",

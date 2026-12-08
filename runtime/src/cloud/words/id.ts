@@ -256,6 +256,10 @@ export const id: Words = {
   approval_sign_session: "Masuk ini tidak bisa menandatangani untuk perangkat ini, jadi tidak ada yang dilakukan. Masuk lagi di perangkat ini.",
   approval_sign_passkey: "Masuk di perangkat ini tidak menyetujui dengan kunci sandi, jadi tidak ada yang dilakukan. Masuk lagi di perangkat ini.",
   approval_sign_clock: "Persetujuan ini memakan waktu lebih dari 5 menit, atau jam perangkat ini meleset, jadi tidak ada yang dilakukan. Setujui lagi. Jika terjadi lagi, atur tanggal dan waktu perangkat ini agar diperbarui otomatis.",
+  // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
+  refusal_closed_title: (site) => `Ia perlu mengisi dan mengeklik di ${site}`,
+  refusal_closed_body: "Card-nya belum mengizinkannya. Coach sudah menyiapkan perubahannya.",
+  refusal_closed_add: "Tambahkan ke Card-nya",
   approval_sign_taken: "Ini sudah ditandatangani dan diambil sekali, jadi tidak ada lagi yang dilakukan.",
   approval_sign_unchecked: "KIFF tidak bisa memeriksa tanda tangan perangkat ini barusan, jadi tidak ada yang dilakukan. Coba lagi sebentar lagi.",
   approval_sign_in_closed: "Halaman masuk ditutup. Tidak ada yang dihubungkan.",

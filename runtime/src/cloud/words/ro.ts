@@ -256,6 +256,10 @@ export const ro: Words = {
   approval_sign_session: "Această conectare nu poate semna pentru acest dispozitiv, așa că nu s-a făcut nimic. Conectați-vă din nou pe acest dispozitiv.",
   approval_sign_passkey: "Conectarea acestui dispozitiv nu aprobă cu o cheie de acces, așa că nu s-a făcut nimic. Conectați-vă din nou pe acest dispozitiv.",
   approval_sign_clock: "Această aprobare a durat mai mult de 5 minute sau ceasul acestui dispozitiv nu e potrivit, așa că nu s-a făcut nimic. Aprobați din nou. Dacă se repetă, setați data și ora acestui dispozitiv să se actualizeze automat.",
+  // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
+  refusal_closed_title: (site) => `Trebuie să completeze și să facă clic pe ${site}`,
+  refusal_closed_body: "Card-ul lui nu permite încă asta. Coach are schimbarea pregătită.",
+  refusal_closed_add: "Adăugați-l la Card-ul lui",
   approval_sign_taken: "Acest lucru a fost deja semnat și preluat o dată, așa că nu s-a mai făcut nimic.",
   approval_sign_unchecked: "KIFF nu a putut verifica acum semnătura acestui dispozitiv, așa că nu s-a făcut nimic. Încercați din nou peste o clipă.",
   approval_sign_in_closed: "Conectarea a fost închisă. Nu s-a conectat nimic.",
