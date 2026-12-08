@@ -1,5 +1,5 @@
 {
-  "about": "GET /v1/setup's first start with TAFS_ITEMS on, for an app that sends X-Tafs-Item-Tools: 1: Coach's tools and the four item tools in one connect request (the item tools at /v1/items/mcp, url = audience), the step listing them as their own group, and Coach's draft. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "about": "GET /v1/setup's first start with TAFS_ITEMS on, for an app that sends X-Tafs-Item-Tools: 1, when Coach's tools left to connect and the four item tools fit in one gateway batch (at most 20; a new account's 20 don't leave room, so its item tools come on the read after): those of Coach's tools and the four item tools in one connect request (the item tools at /v1/items/mcp, url = audience), the step listing them as their own group, and Coach's draft. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "state": "to_give",
     "scheme": "kiff.requests.v1",
@@ -12,165 +12,6 @@
         "gateway": true,
         "body": {
           "connections": [
-            {
-              "name": "tafs_state",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "tafs_state",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op",
-              "read_only": true
-            },
-            {
-              "name": "taf_run",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "taf_run",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op",
-              "read_only": true
-            },
-            {
-              "name": "taf_check",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "taf_check",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op",
-              "read_only": true
-            },
-            {
-              "name": "taf_task",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "taf_task",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op"
-            },
-            {
-              "name": "run_stop",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "run_stop",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op"
-            },
-            {
-              "name": "taf_pause",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "taf_pause",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op"
-            },
-            {
-              "name": "taf_door_api",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "taf_door_api",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op"
-            },
-            {
-              "name": "taf_results",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "taf_results",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op"
-            },
-            {
-              "name": "taf_dial",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "taf_dial",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op"
-            },
-            {
-              "name": "taf_estimate",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "taf_estimate",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op",
-              "read_only": true
-            },
-            {
-              "name": "taf_offering",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "taf_offering",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op",
-              "read_only": true
-            },
-            {
-              "name": "web_read",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "web_read",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op",
-              "read_only": true
-            },
-            {
-              "name": "taf_labels",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "taf_labels",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op"
-            },
-            {
-              "name": "mission_create",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "mission_create",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op"
-            },
-            {
-              "name": "mission",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "mission",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op"
-            },
-            {
-              "name": "business_context",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "business_context",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op"
-            },
-            {
-              "name": "version_try",
-              "url": "https://tafs.test/v1/mcp",
-              "tool": "version_try",
-              "mode": "verify",
-              "audience": "https://tafs.test/v1/mcp",
-              "control": true,
-              "idempotency_argument": "tafs_op"
-            },
             {
               "name": "version_install",
               "url": "https://tafs.test/v1/mcp",
@@ -240,23 +81,6 @@
           ]
         },
         "lines": [
-          "See your tafs, their versions and their runs",
-          "Read one of a taf's runs",
-          "Check what's wrong with a taf",
-          "Give a taf a task or a message",
-          "Stop a taf's run",
-          "Pause or resume a taf's schedule",
-          "Draft a door from another application",
-          "Set where a taf's results go",
-          "Draft a change to a taf",
-          "Say what a taf will likely use",
-          "Read the plans and packs on sale",
-          "Read a public web page",
-          "Label tafs",
-          "Gather tafs into a mission",
-          "Change a mission's tafs",
-          "Keep what tafs know about your business",
-          "Try a version of a taf, sending nothing",
           "Install a version of a taf",
           "See the app on your device while it drives",
           "Tap, type and scroll in the app on your device while it drives",

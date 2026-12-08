@@ -2548,7 +2548,7 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
     if (plan.taken) return { state: "taken", taken: plan.taken };
     const missingCards = new Set(COACH_CARDS.filter((c) => !active.has(c.id)).map((c) => c.id));
     const issued = missingCards.size === 0;
-    const items = itemToolsMissing(event, there, deps);
+    const items = inOneBatch(plan.missing.length, itemToolsMissing(event, there, deps));
     if (!plan.missing.length && issued && !items.length) return { state: "given" };
     // Coach's Cards it doesn't hold in force, with KIFF's own words for them: never tafs cloud's copy.
     // Only once every tool is connected: KIFF refuses a Card naming an action no tool declares yet, so
@@ -2757,7 +2757,7 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
     const there = await gatewayConnections(token, deps.fetch, deps.kiffGateway);
     const plan = coachToolsPlan(there, mcp);
     if (plan.taken) return { start: { state: "taken", taken: plan.taken } };
-    const items = itemToolsMissing(event, there, deps);
+    const items = inOneBatch(plan.missing.length, itemToolsMissing(event, there, deps));
     const connect = connectWithItems(plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, lang) : undefined, items, lang, deps);
     const body = coachCardsDraft(COACH_AGENT_ID);
     // The person signs Coach's Cards in KIFF's own words, never tafs cloud's copy: the draft alone is previewed as
@@ -5639,6 +5639,19 @@ function itemToolsMissing(event: HTTPEvent, there: Parameters<typeof itemToolsPl
   if (!deps.items?.on || !deps.publicURL || !checksItemTools(event)) return [];
   const plan = itemToolsPlan(there, `${deps.publicURL}/v1/items/mcp`);
   return plan.taken ? [] : plan.missing;
+}
+
+/**
+ * The most connections KIFF's gateway makes in one batch (`maxBatch`, gateway/internal/connection/batch.go): more is
+ * refused whole, with a 400 the apps can only call a misunderstanding, and at the preview too, so a first start gets
+ * none. A new account's Coach tools fill it, so its item tools then wait for the read after Coach's batch went in, as
+ * Coach's Cards do: that read has only them to connect.
+ */
+export const GATEWAY_BATCH_MAX = 20;
+
+/** The item tools that fit in one batch beside `coachTools` of Coach's: all of them, or, when they don't all fit, none. */
+export function inOneBatch(coachTools: number, items: typeof ITEM_CONNECTIONS): typeof ITEM_CONNECTIONS {
+  return coachTools + items.length <= GATEWAY_BATCH_MAX ? items : [];
 }
 
 /** The header an app sends once its batch check accepts the item tools at this server's items address. */

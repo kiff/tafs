@@ -1,0 +1,1 @@
+- **A new account's Coach tools can be given again (tafs cloud).** Coach's tools and the item tools came to more than KIFF's gateway connects in one go, so a new account's give was refused and the first start had no one-step path. Coach's tools now go first, and the item tools come in the next give.

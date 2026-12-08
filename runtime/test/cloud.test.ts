@@ -9,7 +9,7 @@ import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords, GATEWAY_BATCH_MAX } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
@@ -3530,23 +3530,22 @@ describe("Setup (kiff/agents#91)", () => {
     const old = await older();
     expect(names(old)).toEqual(TOOLS.map((t) => t.name));
     expect(old.coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((x) => x.tool))).not.toContain("tafs_create_item");
+    // A new account: Coach's own tools fill the gateway's one batch (GATEWAY_BATCH_MAX, its maxBatch), which refuses
+    // more whole, at the preview too (customer0, 8 Dec: 24 connections, refused). So the first batch is Coach's alone,
+    // with no item group on its step, and the item tools come on the read after it went in, below.
+    expect(TOOLS.length + ITEM_CONNECTIONS.length).toBeGreaterThan(GATEWAY_BATCH_MAX);
     const first = await tools();
-    expect(names(first)).toEqual([...TOOLS.map((t) => t.name), ...ITEM_CONNECTIONS.map((t) => t.name)]);
+    expect(names(first)).toEqual(TOOLS.map((t) => t.name));
+    expect(first.connect.body.connections.length).toBeLessThanOrEqual(GATEWAY_BATCH_MAX);
     // Coach's own tools missing too: the first ask's words, never "new tools only".
     expect(first.coach_tools_step.title).toBe("Give Coach its tools");
     expect(first.coach_tools_step.row).toBe("Coach's tools are waiting for you · Give them");
-    expect(first.connect.body.connections.slice(TOOLS.length)).toEqual(itemConnections(ITEM_CONNECTIONS, at, "tafs_op"));
-    expect(first.connect.lines).toEqual([...TOOLS.map((t) => t.line), ...ITEM_CONNECTIONS.map((t) => ITEM_LINES[t.name])]);
-    // The sheet the apps draw lists them too, as their own group after Coach's, each with its taf's daily limit and in no
-    // draft (they go on each taf's own Card), so the person sees every tool the batch connects before giving it.
-    const groupsOf = (t: { coach_tools_step: { groups: Array<{ name: string; tools: Array<{ tool: string; card: string; limit: number; in_draft: boolean; name: string; does: string }> }> } }) => t.coach_tools_step.groups;
-    const itemsGroup = groupsOf(first).at(-1)!;
-    expect(itemsGroup.name).toBe("Keep your tafs' items");
-    expect(itemsGroup.tools.map((x) => [x.tool, x.card, x.limit, x.in_draft])).toEqual([
-      ["tafs_create_item", "items-write", 500, false], ["tafs_update_item", "items-write", 500, false],
-      ["tafs_list_items", "items-read", 2000, false], ["tafs_read_item", "items-read", 2000, false]]);
-    expect(itemsGroup.tools[0]!.name).toBe(ITEM_LINES.tafs_create_item);
-    expect(itemsGroup.tools[0]!.does).toBe("Up to 500 a day for each taf, then refused.");
+    expect(first.coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((x) => x.tool))).not.toContain("tafs_create_item");
+    // A few of Coach's tools missing (an account that had most): the item tools fit beside them, in the same batch.
+    w.account.connections = TOOLS.slice(0, TOOLS.length - 3).map((t) => ({ name: t.name, url: mcp, control: true }));
+    const some = await tools();
+    expect(names(some)).toEqual([...TOOLS.slice(-3).map((t) => t.name), ...ITEM_CONNECTIONS.map((t) => t.name)]);
+    w.account.connections = [];
     // Coach's tools connected and its Cards in force: the item tools still to give, alone, with no Card to sign.
     const coach = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true }));
     w.account.connections = coach;
@@ -3556,6 +3555,18 @@ describe("Setup (kiff/agents#91)", () => {
     const only = await tools();
     expect(only.state).toBe("to_give");
     expect(names(only)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
+    // At the items server, with their lines; the sheet lists them as their own group, each with its taf's daily limit and in
+    // no draft (they go on each taf's own Card), so the person sees every tool the batch connects before giving it.
+    expect(only.connect.body.connections).toEqual(itemConnections(ITEM_CONNECTIONS, at, "tafs_op"));
+    expect(only.connect.lines).toEqual(ITEM_CONNECTIONS.map((t) => ITEM_LINES[t.name]));
+    const groupsOf = (t: { coach_tools_step: { groups: Array<{ name: string; tools: Array<{ tool: string; card: string; limit: number; in_draft: boolean; name: string; does: string }> }> } }) => t.coach_tools_step.groups;
+    const itemsGroup = groupsOf(only).at(-1)!;
+    expect(itemsGroup.name).toBe("Keep your tafs' items");
+    expect(itemsGroup.tools.map((x) => [x.tool, x.card, x.limit, x.in_draft])).toEqual([
+      ["tafs_create_item", "items-write", 500, false], ["tafs_update_item", "items-write", 500, false],
+      ["tafs_list_items", "items-read", 2000, false], ["tafs_read_item", "items-read", 2000, false]]);
+    expect(itemsGroup.tools[0]!.name).toBe(ITEM_LINES.tafs_create_item);
+    expect(itemsGroup.tools[0]!.does).toBe("Up to 500 a day for each taf, then refused.");
     expect(groupsOf(only).at(-1)!.tools.map((x) => x.tool)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
     // 7 Dec, account A: the step came back as a first ask, every group listed. Now it says what's new, and lists the items
     // group alone: nothing already given is asked again.
@@ -3567,7 +3578,8 @@ describe("Setup (kiff/agents#91)", () => {
     w.account.connections = coach.slice(1);
     const oneOff = await tools();
     expect(oneOff.coach_tools_step.title).toBe("Give Coach its tools");
-    expect(groupsOf(oneOff).length).toBe(groupsOf(first).length);
+    // The item tools fit beside the one missing: their group too.
+    expect(groupsOf(oneOff).length).toBe(groupsOf(first).length + 1);
     w.account.connections = coach;
     // Coach's tools connected, its Cards and the item tools missing: the batch, and the Cards on the read after it is
     // sent (never a standalone draft beside a batch), or with the pair under one fingerprint when that's on.
@@ -3576,7 +3588,7 @@ describe("Setup (kiff/agents#91)", () => {
     expect(names(both)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
     // Coach's Cards still to sign: not "new tools only". The first ask's words, and every group.
     expect(both.coach_tools_step.title).toBe("Give Coach its tools");
-    expect(groupsOf(both).length).toBe(groupsOf(first).length);
+    expect(groupsOf(both).length).toBe(groupsOf(first).length + 1);
     expect(both.card).toBeUndefined();
     expect(both.requests).toBeUndefined();
     process.env.TAFS_COACH_START_ONE = "on";
@@ -3613,19 +3625,27 @@ describe("Setup (kiff/agents#91)", () => {
     const read = async (headers: Record<string, string>) => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test", ...headers } })).body.start;
     process.env.TAFS_COACH_START_ONE = "on";
     try {
+      // A new account: Coach's 20 fill the gateway's one batch, which refuses more whole (customer0, 8 Dec), so the first
+      // start carries Coach's tools alone; the item tools come on the read after its batch went in.
+      const fresh = await read({ "x-tafs-item-tools": "1" });
+      expect(fresh.requests[0].body.connections.map((c: { name: string }) => c.name)).toEqual(TOOLS.map((t) => t.name));
+      expect(fresh.requests[0].body.connections.length).toBeLessThanOrEqual(GATEWAY_BATCH_MAX);
+      // Most of Coach's tools still connected from an earlier Coach: the three left and the four item tools fit in one.
+      w.account.connections = TOOLS.slice(0, TOOLS.length - 3).map((t) => ({ name: t.name, url: "https://tafs.test/v1/mcp", control: true }));
+      const coachLeft = TOOLS.slice(-3);
       // An app that checks them: the connect request carries the four item tools after Coach's, and the step lists them.
       const start = await read({ "x-tafs-item-tools": "1" });
       expect(start.requests.map((r: { id: string }) => r.id)).toEqual(["connect", "draft"]);
       const connect = start.requests[0];
-      expect(connect.body.connections.map((c: { name: string }) => c.name)).toEqual([...TOOLS.map((t) => t.name), ...ITEM_CONNECTIONS.map((t) => t.name)]);
-      expect(connect.body.connections.slice(TOOLS.length)).toEqual(itemConnections(ITEM_CONNECTIONS, "https://tafs.test/v1/items/mcp", "tafs_op"));
-      expect(connect.lines.slice(TOOLS.length)).toEqual(ITEM_CONNECTIONS.map((t) => ITEM_LINES[t.name]));
+      expect(connect.body.connections.map((c: { name: string }) => c.name)).toEqual([...coachLeft.map((t) => t.name), ...ITEM_CONNECTIONS.map((t) => t.name)]);
+      expect(connect.body.connections.slice(coachLeft.length)).toEqual(itemConnections(ITEM_CONNECTIONS, "https://tafs.test/v1/items/mcp", "tafs_op"));
+      expect(connect.lines.slice(coachLeft.length)).toEqual(ITEM_CONNECTIONS.map((t) => ITEM_LINES[t.name]));
       const group = start.coach_tools_step.groups.at(-1);
       expect(group.tools.map((t: { tool: string; in_draft: boolean }) => [t.tool, t.in_draft])).toEqual(ITEM_CONNECTIONS.map((t) => [t.name, false]));
-      contract("setup-start-items", "GET /v1/setup's first start with TAFS_ITEMS on, for an app that sends X-Tafs-Item-Tools: 1: Coach's tools and the four item tools in one connect request (the item tools at /v1/items/mcp, url = audience), the step listing them as their own group, and Coach's draft.", start);
+      contract("setup-start-items", "GET /v1/setup's first start with TAFS_ITEMS on, for an app that sends X-Tafs-Item-Tools: 1, when Coach's tools left to connect and the four item tools fit in one gateway batch (at most 20; a new account's 20 don't leave room, so its item tools come on the read after): those of Coach's tools and the four item tools in one connect request (the item tools at /v1/items/mcp, url = audience), the step listing them as their own group, and Coach's draft.", start);
       // An app that doesn't: the first start as before items, so a new account still gets Coach.
       const before = await read({});
-      expect(before.requests[0].body.connections.map((c: { name: string }) => c.name)).toEqual(TOOLS.map((t) => t.name));
+      expect(before.requests[0].body.connections.map((c: { name: string }) => c.name)).toEqual(coachLeft.map((t) => t.name));
       expect(before.coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((t) => t.tool))).not.toContain("tafs_create_item");
     } finally { delete process.env.TAFS_COACH_START_ONE; }
   });
