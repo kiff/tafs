@@ -470,7 +470,7 @@ error = {code, detail?}      // detail never carries page text
 | `bad_url` | not `https`, user info in the URL, or not a URL |
 | `address_private` | an IP address (in any form a browser reads), or a local name (`.local`, `.internal`, …) |
 | `site_not_listed` | a host that isn't one of the run's sites or their subdomains, including a navigation the page starts |
-| `site_blocked` | Chrome's own pages, the Web Store, Google's account pages and KIFF's own (kiff.dev and its subdomains: a taf never drives the controls it's held by), always. Also a sensitive site (a bank, wallet, password manager, payment, merchant console, health or government account, by list and by name), unless the paired phone allowed it for this grant (`sensitive_allowed`, signed) |
+| `site_blocked` | Chrome's own pages, the Web Store, Google's account pages and KIFF's own (kiff.dev and its subdomains: a taf never drives the controls it's held by), always. Also a sensitive site (a bank or financial service, a payment account or merchant console, an investment or crypto account or wallet, an adult or a pirated site, or a password manager, by list and by name; the owner's list of 7 Dec, as Claude in Chrome blocks: mail, health and government sites aren't on it and open only when the grant lists them), unless the paired phone allowed it for this grant (`sensitive_allowed`, signed) |
 | `page_changed` | the act's read isn't the tab's current read: a navigation, a new document, or an act since. Also a page in a joined tab its run's work never reached (0.2.15) |
 | `given_back` | the person moved the tab the run was on, one of theirs it joined (0.2.15) or one of the run's own (0.2.16): their Back or Forward, an address, a reload, their own click, a navigation the fence stopped. The tab was given to them as it is: the run's next read, act or hand-over, until it opens a page, in a tab of its own; also an act whose wait the person's move ended |
 | `hand_open` | a step is handed to the person and still open: the run reads, finds, looks at, opens and acts on nothing until their Done, Not now or the hand-over's 30 minutes (0.2.31). Read their answer with the hand-over's result first |
@@ -653,7 +653,7 @@ was done.
   disabled until accepted, so `host_permissions` is only changed on purpose). **Chrome's permission is therefore no second gate.** What stops a taf
   reaching a site its connection doesn't list is, in this order: the phone's signed list (`sites_signed`, checked on a run's first step
   and held for the run), the network fence of each run tab (rules set before the tab loads anything, blocking every other host), `refuseURL` on every
-  open, read, commit and navigation, the sensitive-site rule (a bank, wallet, payment, health or government site never opens without the
+  open, read, commit and navigation, the sensitive-site rule (a bank, wallet, payment, investment, adult or pirated site, or a password manager, never opens without the
   phone's own allowance for that grant), and `window.open` off in a run's tabs. A run on a site its connection lists just runs.
 - **The toolbar says a taf is at work** (`coachchat.js` `actionBadge`, `actionTitle`): a mark (●) on the badge while a run is on, "!" while one waits on the person, nothing otherwise, the same in every language; its tooltip names who works, in the extension's words ("Rae is working"), and is the extension's name when none does. The side panel shows the taf, the site, the last steps, and Pause,
   Resume and Stop.
@@ -700,7 +700,7 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
   of the panel's window (never another window's, so a tab dragged elsewhere since the send doesn't join), not pinned, not in a
   group of the person's own, held by no other run, and its page and the address the open asks for must pass both gates: the run's
   (`refuseURL`: the phone's signed sites, https only) and Coach's (`asideRefusal`: never a private tab, Chrome's pages or the Web
-  Store, a bank, payment, mail or health site, even one the phone allowed for the run, nor a site the person switched off). Any
+  Store, a sensitive site (`SENSITIVE`), even one the phone allowed for the run, nor a site the person switched off). Any
   of these failing, the run opens its own tab, as above.
 - **Checked again on every step** (`Runner.joinedNow`): the person may have moved the tab or switched its site off since. A read,
   an act or a hand-over in a joined tab whose page no longer passes is refused with the gate's code (`site_not_listed`,
@@ -1475,13 +1475,14 @@ The side panel talks to Coach: the same chat the apps use, through tafs cloud's 
     and everyone is asked again once. The screen's words are reworded for Coach and a taf in their own change.
   - **Only the tab in front, only on Send:** never on a timer, never another tab or window. **Only https;** never Chrome's own
     pages, the Web Store or an incognito tab. **Never a sensitive site** (`sensitive()`, the list a run needs the phone's
-    signed allowance for) **or a mail site** (`mailHost()`: Gmail, Outlook (its `outlook.cloud.microsoft` address too), iCloud,
-    Yahoo, Tuta, HEY, GMX and the like by name, and any host labelled `mail.`, `webmail.`, `owa.`, `email.`, `correo.`,
-    `correio.`, `posta.`, `poczta.`, `messagerie.` or `levelezes.`, which takes in Proton's `mail.proton.me`). Every host is
-    taken as `hostOf` normalises it, so a trailing dot (`paypal.com.`) gets past no list: the panel says why, and Coach gets
-    the words alone. Runs aren't changed by the mail list. tafs cloud refuses such a page too (`page_refused`, from the same
-    lists in `runtime/src/cloud/page-sites.ts`, held equal to these by a test), so a change to `SENSITIVE` or `MAIL` here
-    is a change there. **Never a site the person switched off** with
+    signed allowance for). Every host is taken as `hostOf` normalises it, so a trailing dot (`paypal.com.`) gets past no
+    list: the panel says why, and Coach gets the words alone. tafs cloud refuses such a page too (`page_refused`, from the
+    same list in `runtime/src/cloud/page-sites.ts`, held equal to this one by a test), so a change to `SENSITIVE` here is a
+    change there. **A mail site is read as any other**: the person decides what they send, and what they don't
+    want read they switch off. Its page is masked as every page is, and the consent's words no longer name mail, so their
+    version is `"3"`, and everyone is asked again once. tafs cloud counts a yes to `"2"` too until the stores carry the
+    build that asks for `"3"`: its view says the version the yes was given to, so a build counts only its own and asks
+    again for any other, and a mail page is refused under a `"2"` yes, as those words promised. **Never a site the person switched off** with
     **Not on this site**, kept in this Chrome (`chrome.storage.local`, `aside_off`) and checked before any read; **Read this
     site** turns it back on.
   - **Masked as a run's read is:** the page's text with every editable region (a textarea, `contenteditable`, a

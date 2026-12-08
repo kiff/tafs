@@ -6,7 +6,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, relayCall, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
+import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, relayCall, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -53,8 +53,9 @@ import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./cal
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
 import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, accountConnectionsAndChromes, grantTools, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
-import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
+import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
+import { maskSecrets } from "./page-secrets.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { decide, decideUntold, GrantError, grantFor, grantOf, type InstallWait, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH, unattendedInstall } from "./grant.js";
@@ -69,7 +70,7 @@ import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsRefusal, itemToolsGroup, itemToo
 import { allItems, getItem, listItems, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
-import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
+import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { servedTitles } from "./served-names.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
@@ -1154,12 +1155,17 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       console.error(`voice session: ${errorKind(err)}`);
       throw new HTTPError(503, "the taf couldn't be read just now: try the call again in a moment", { code: "voice_unread" });
     };
+    // Which "not yours" it was, in the log (names only): no taf by that id here, or one KIFF doesn't show this person.
+    const notYours = (why: "no_taf" | "not_listed", id: string, agent?: string): never => {
+      console.log(JSON.stringify({ event: "voice_not_your_taf", why, tenant: me.tenantID, taf: id, ...(agent ? { agent } : {}) }));
+      throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
+    };
     const found = await owned(me, parts[2] ?? "", deps).catch((err) => (err instanceof HTTPError && err.status === 404 ? undefined : unread(err)));
-    if (!found) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
+    if (!found) return notYours("no_taf", TAF_ID.test(parts[2] ?? "") ? parts[2]! : "(not a taf id)");
     // A call works with the taf, so it needs the taf shared with the person to use, as a message does, and says so as a
     // message does (not_shared) when they may see it but not use it.
     const may = await tafAccess(event, me, found, deps).catch((err) => (err instanceof HTTPError && err.status === 404 ? null : unread(err)));
-    if (may === null) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
+    if (may === null) return notYours("not_listed", found.id, found.kiffAgent);
     if (may && !may.get(found.kiffAgent)?.use) throw notShared(found);
     const body = parseBody(event);
     if ("car" in body && typeof body.car !== "boolean") throw new HTTPError(400, "car is true or false");
@@ -1489,7 +1495,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
+    const voice = await chatVoice(me, taf, access, deps);
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
   }
   if (parts.length === 5 && method === "GET" && action === "conversation") {
     // What waits in this chat goes now, if the taf is done in it: only this chat's.
@@ -1501,7 +1508,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)) };
+    const voice = await chatVoice(me, taf, access, deps);
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)) };
   }
   if (parts.length === 4 && method === "GET" && action === "chats") {
     return { chats: await chats(me, taf, deps), delete: deleteWords(langOf(event)) };
@@ -5244,6 +5252,15 @@ export interface ExportedChat {
   updated: string;
   archived: boolean;
   messages: Array<{ id: string; at: string; from: "owner" | "taf"; text: string; attachments?: Array<{ name: string; type: string; size: number }> }>;
+}
+
+/**
+ * A taf's chat read says whether Talk can be drawn on it (voice.ts voiceFlag): the same checks the call's start makes
+ * before KIFF, read now. A config that can't be read says off, never a reason the chat fails.
+ */
+async function chatVoice(me: KIFFIdentity, taf: Taf, access: Map<string, Access> | undefined, deps: Deps) {
+  const usable = !access || access.get(taf.kiffAgent)?.use === true;
+  return voiceFlag(voiceDeps(deps), me, taf, taf.job === SETUP_JOB, usable, deps.now?.() ?? new Date()).catch(() => ({ available: false as const, why: "off" as const }));
 }
 
 /**
@@ -9113,8 +9130,9 @@ async function pageFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   if (raw === undefined || raw === null) return undefined;
   // Without the person's page consent the page is dropped here: never checked, read, kept or logged, and the message
   // goes alone, on their AI consent as ever (consent.ts).
-  if (!await pageConsentOf(deps.coach, me.tenantID, me.subject)) return undefined;
-  return pageOf(event, taf, taf.job === SETUP_JOB ? undefined : await tafSites(event, me, taf, deps));
+  const consent = await pageConsentOf(deps.coach, me.tenantID, me.subject);
+  if (!consent) return undefined;
+  return pageOf(event, taf, taf.job === SETUP_JOB ? undefined : await tafSites(event, me, taf, deps), consent.version);
 }
 
 /**
@@ -9128,7 +9146,7 @@ async function tafSites(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps
   return tafPageSites(conns, taf.kiffAgent);
 }
 
-function pageOf(event: HTTPEvent, taf: Taf, sites?: string[]): { host: string; aside: string } | undefined {
+function pageOf(event: HTTPEvent, taf: Taf, sites?: string[], consented = PAGE_CONSENT_VERSION): { host: string; aside: string } | undefined {
   const raw = parseBody(event).page;
   if (raw === undefined || raw === null) return undefined;
   const bad = (why: string) => new HTTPError(400, why, { code: "page_refused" });
@@ -9151,13 +9169,16 @@ function pageOf(event: HTTPEvent, taf: Taf, sites?: string[]): { host: string; a
   const host = normalHost(u.hostname);
   // A taf scoped to one shop never gets the text of any page the person happens to send from.
   if (taf.job !== SETUP_JOB && !onSites(host, sites ?? [])) throw bad("a taf reads only a page on one of its own sites");
-  // Never a bank, payment, mail or health site, nor the Web Store: the extension never sends one, and this holds whatever does.
-  if (pageSiteRefused(host, u.pathname)) throw bad("Coach never reads a bank, payment, mail or health site, or Chrome's Web Store");
-  const title = maskedCodes((p.title ?? "").replace(/\s+/g, " ").trim().slice(0, PAGE.title));
-  // A path segment shaped like a key or a one-time token (a reset or sign-in link) never reaches the AI, nor does a one-time
-  // code written in the page (page-codes.ts), whatever build sent it.
+  // Never a sensitive site (page-sites.ts), nor the Web Store: the extension never sends one, and this holds whatever does.
+  if (pageSiteRefused(host, u.pathname)) throw bad("Coach never reads a bank, payment, investment, crypto, adult or pirated site, a password manager, or Chrome's Web Store");
+  // A yes to the earlier words, which named mail among the sites never read, keeps them (consent.ts PAGE_CONSENT_EARLIER).
+  if (consented === PAGE_CONSENT_EARLIER && earlierMailSite(host)) throw bad("under the page consent you gave, Coach never reads a mail site");
+  const title = maskedCodes(maskSecrets((p.title ?? "").replace(/\s+/g, " ").trim().slice(0, PAGE.title)));
+  // A path segment shaped like a key or a one-time token (a reset or sign-in link) never reaches the AI, nor does a secret
+  // written in the page (a key, a token, a password, an address carrying one: page-secrets.ts) or a one-time code
+  // (page-codes.ts), whatever build sent it.
   const aside = `Address: ${u.origin}${maskedPath(u.pathname)}\n` + (title ? `Title: ${title}\n` : "") +
-    (p.truncated ? "Only the start of the page is here: it goes on past it.\n" : "") + "\n" + maskedCodes(p.text);
+    (p.truncated ? "Only the start of the page is here: it goes on past it.\n" : "") + "\n" + maskedCodes(maskSecrets(p.text));
   if (Buffer.byteLength(aside, "utf8") > PAGE.bytes) throw bad(`a page goes with a message at most ${PAGE.bytes} bytes`);
   return { host, aside };
 }
