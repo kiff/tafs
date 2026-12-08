@@ -102,24 +102,26 @@ export const jobRunKey = (tenant: string, id: string) => `${tenant}#data-export-
  * Only what existed at the tap, each as it was then: chats and their messages, notes, door cases and their messages, and
  * items. An item is its newest version written no later than the tap, with the earlier versions before it; one first
  * written after the tap isn't there. A case's proposal or closing after the tap is left out with the messages after it.
- * A time that can't be read is kept, never taken as after the tap.
+ * A chat's or note's time that can't be read is kept; an item's or a case's is left out (fails closed).
  */
 export function asAtTap(data: ExportData, at: string): ExportData {
   const t = Date.parse(at);
   const before = (s: string | undefined) => !s || Number.isNaN(Date.parse(s)) || Date.parse(s) <= t;
+  // Items and door cases fail closed: one whose time is missing or can't be read is left out, never taken as before.
+  const known = (s: string | undefined) => !!s && !Number.isNaN(Date.parse(s)) && Date.parse(s) <= t;
   type Item = NonNullable<ExportData["tafs"][number]["items"]>[number];
   type Case = NonNullable<ExportData["tafs"][number]["door_cases"]>[number];
   const itemAt = (i: Omit<Item, "earlier">) => i.updated_at || i.at;
   const item = (i: Item): Item | undefined => {
     const { earlier, ...latest } = i;
-    const versions = [...earlier, latest].filter((v) => before(itemAt(v)));
+    const versions = [...earlier, latest].filter((v) => known(itemAt(v)));
     const last = versions.pop();
     return last ? { ...last, earlier: versions } : undefined;
   };
   const doorCase = (c: Case): Case => {
     const { proposal, closed, ...rest } = c;
-    return { ...rest, messages: c.messages.filter((m) => before(m.at)),
-      ...(proposal && before(proposal.at) ? { proposal } : {}), ...(closed && before(closed.at) ? { closed } : {}) };
+    return { ...rest, messages: c.messages.filter((m) => known(m.at)),
+      ...(proposal && known(proposal.at) ? { proposal } : {}), ...(closed && known(closed.at) ? { closed } : {}) };
   };
   return {
     ...data,
@@ -128,7 +130,7 @@ export function asAtTap(data: ExportData, at: string): ExportData {
       chats: taf.chats.filter((c) => before(c.started)).map((c) => ({ ...c, messages: c.messages.filter((m) => before(m.at)) })),
       notes: taf.notes.filter((n) => before(n.updated)),
       ...(taf.items ? { items: taf.items.map(item).filter((i): i is Item => i !== undefined) } : {}),
-      ...(taf.door_cases ? { door_cases: taf.door_cases.filter((c) => before(c.at)).map(doorCase) } : {}),
+      ...(taf.door_cases ? { door_cases: taf.door_cases.filter((c) => known(c.at)).map(doorCase) } : {}),
     })),
   };
 }

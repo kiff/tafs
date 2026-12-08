@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exportEntries, fileNameOf, README_EN } from "../src/cloud/data-export.js";
+import { asAtTap, exportEntries, fileNameOf, README_EN } from "../src/cloud/data-export.js";
 import { readableExport, type ExportData } from "../src/cloud/handler.js";
 import { safeName, zip } from "../src/cloud/zip.js";
 
@@ -37,5 +37,19 @@ describe("Download my data: tafs cloud's part", () => {
     const names = exportEntries(data, readableExport).map((f) => f.name);
     expect(names).toContain("tafs/chats/Reminder.txt");
     expect(names).toContain("tafs/chats/Reminder (taf-bbbb0000000000000000).txt");
+  });
+
+  it("leaves out an item or a door case whose time is missing or can't be read, never taking it as before the tap", () => {
+    const item = (at: string, title: string) => ({ id: title, kind: "result", key: title, taf: "t", version: 1, fields: { title: { text: title }, state: { code: "done" } }, at, updated_at: at, earlier: [] });
+    const data: ExportData = { exported_at: "x", account: "t", person: "u", tafs: [{ id: "taf-a", name: "A", chats: [], notes: [],
+      items: [item("2026-12-07T09:00:00Z", "dated"), item("", "undated"), item("not a time", "unreadable")] as never,
+      door_cases: [
+        { id: "c1", door: "d", app: "email", from: "x", at: "2026-12-07T09:00:00Z", messages: [{ dir: "in", from: "x", to: "t", attachments: 0, at: "" }, { dir: "in", from: "x", to: "t", attachments: 0, text: "kept", at: "2026-12-07T09:01:00Z" }] },
+        { id: "c2", door: "d", app: "email", from: "y", at: "", messages: [] },
+      ] }] };
+    const out = asAtTap(data, "2026-12-07T22:00:00Z").tafs[0]!;
+    expect(out.items!.map((i) => i.id)).toEqual(["dated"]);
+    expect(out.door_cases!.map((c) => c.id)).toEqual(["c1"]);
+    expect(out.door_cases![0]!.messages.map((m) => m.text)).toEqual(["kept"]);
   });
 });

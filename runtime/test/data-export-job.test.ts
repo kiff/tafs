@@ -32,6 +32,7 @@ function setup(at = TAP) {
         { id: "c1", door: "d1", app: "email", from: "x@example.com", at: "2026-12-07T21:00:00Z",
           messages: [{ dir: "in", from: "x@example.com", to: "taf", text: "case before the tap", attachments: 0, at: "2026-12-07T21:00:00Z" },
             { dir: "out", from: "taf", to: "x@example.com", text: "case reply after the tap", attachments: 0, at: "2026-12-07T22:05:00Z" }],
+          proposal: { kind: "reply", reason: "proposal after the tap", at: "2026-12-07T22:05:30Z" },
           closed: { at: "2026-12-07T22:06:00Z", how: "close" } },
         { id: "c2", door: "d1", app: "email", from: "y@example.com", at: "2026-12-07T22:07:00Z", messages: [] },
       ],
@@ -101,6 +102,7 @@ describe("Download my data: the job", () => {
     expect(cases.map((c) => c.id)).toEqual(["c1"]);
     expect(cases[0]!.messages.map((m) => m.text)).toEqual(["case before the tap"]);
     expect(cases[0]).not.toHaveProperty("closed");
+    expect(cases[0]).not.toHaveProperty("proposal");
 
     expect(await dataExportStatus(ana, t.deps)).toEqual({ status: "ready", at: TAP, size: t.puts[0]!.body.length, url: "https://s3.example/get", expires: "2026-12-07T22:11:00Z" });
     expect(t.exportDownload).toHaveBeenCalledWith("t_acme", "u_ana", "exp_1");
