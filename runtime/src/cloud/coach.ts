@@ -382,7 +382,7 @@ export interface CoachToolsStep {
  * the other tools on the same Card, and "waits for you" only where the Card holds past its limit or
  * holds every call. It never names a biometric: the phone knows which it asks for, not tafs cloud.
  */
-export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string> } = {}): CoachToolsStep {
+export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean } = {}): CoachToolsStep {
   const w = wordsIn(lang);
   const all = w as unknown as Record<string, string | undefined>;
   const word = (key: string) => all[key] ?? "";
@@ -395,6 +395,11 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
     if (card.asks) return w.cts_up_to_asks(n(card.limit));
     return other ? w.cts_up_to_shared(n(card.limit), word(`cts_${other}`)) : w.cts_up_to(n(card.limit));
   };
+  // Coach's own tools all given, and only new ones (the item tools) to give: the step says what's new, and lists none of
+  // what was given before (7 Dec, account A: the whole step came back as a first ask for one new group).
+  if (opts.newOnly) {
+    return { title: w.cts_title_new, intro: w.cts_intro_new, details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now, row: w.cts_row_new, groups: [] };
+  }
   return {
     title: w.cts_title, intro: w.cts_intro, details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now, row: opts.cardsOnly ? w.cts_row_cards : w.cts_row,
     groups: COACH_TOOL_GROUPS.map((g) => ({
@@ -554,6 +559,11 @@ export interface CoachStore {
   putAt(key: string, value: unknown, expiresAt: Date, from: number): Promise<boolean>;
   /** Adds item to the list at key; the list's ttl moves to expiresAt. */
   append(key: string, item: unknown, expiresAt: Date): Promise<void>;
+  /**
+   * Adds item to the list at key, whose ttl is set by its first item and never moved, so nothing in the list is kept
+   * past the period its first item was given (Coach's notes: at most 7 days). A list past its ttl starts again.
+   */
+  appendKept(key: string, item: unknown, expiresAt: Date): Promise<void>;
   /** The list at key, removed. */
   take(key: string): Promise<unknown[]>;
   remove(key: string): Promise<void>;
@@ -565,6 +575,78 @@ const JTI_KEPT_MS = 5 * 60_000;
 const OP_KEPT_MS = 60 * 60_000;
 /** A task's ref waits this long for its run to end. */
 export const TASK_KEPT_MS = 7 * 24 * 3600_000;
+
+/**
+ * The notes still inside their period (tafs Privacy: Coach's short notes, at most 7 days). Their lists are kept with
+ * appendKept, so storage never holds one longer; a line read inside the list's last second is dropped here too. A line
+ * with no time is kept.
+ */
+export function freshNotes<T extends { at?: unknown }>(lines: T[], now: Date): T[] {
+  return lines.filter((l) => {
+    const at = typeof l?.at === "string" ? Date.parse(l.at) : NaN;
+    return Number.isNaN(at) || now.getTime() - at < TASK_KEPT_MS;
+  });
+}
+
+/**
+ * appendKept's write in DynamoDB: the item joins the list and the ttl is set only if none is, while the kept list is
+ * still inside its ttl. When that condition fails the list has expired (or is gone), and the caller puts a new one
+ * with appendKeptPut.
+ */
+export function appendKeptUpdate(table: string, key: string, item: unknown, expiresAt: Date, now: Date) {
+  return {
+    TableName: table,
+    Key: { id: { S: key } },
+    UpdateExpression: "SET #l = list_append(if_not_exists(#l, :empty), :item), #ttl = if_not_exists(#ttl, :ttl)",
+    ConditionExpression: "attribute_not_exists(#ttl) OR #ttl > :now",
+    ExpressionAttributeNames: { "#l": "list", "#ttl": "ttl" },
+    ExpressionAttributeValues: {
+      ":empty": { L: [] }, ":item": { L: [{ S: JSON.stringify(item) }] },
+      ":ttl": { N: String(Math.floor(expiresAt.getTime() / 1000)) },
+      ":now": { N: String(Math.floor(now.getTime() / 1000)) },
+    },
+  };
+}
+
+/**
+ * appendKept's fresh list, when appendKeptUpdate found the old one expired: put only while the list is still expired
+ * or gone. Another writer may have started a fresh list since; then this put fails, and the item is appended to that
+ * list instead of replacing it, so neither note is lost.
+ */
+export function appendKeptPut(table: string, key: string, item: unknown, expiresAt: Date, now: Date) {
+  return {
+    TableName: table,
+    Item: { id: { S: key }, list: { L: [{ S: JSON.stringify(item) }] }, ttl: { N: String(Math.floor(expiresAt.getTime() / 1000)) } },
+    ConditionExpression: "attribute_not_exists(#ttl) OR #ttl <= :now",
+    ExpressionAttributeNames: { "#ttl": "ttl" },
+    ExpressionAttributeValues: { ":now": { N: String(Math.floor(now.getTime() / 1000)) } },
+  };
+}
+
+/**
+ * appendKept's order of writes: append to the live list; if it has expired, start a fresh one; if another writer
+ * started one first, append to theirs. A conflict each time, past a few rounds, is thrown.
+ */
+export async function appendKeptWrites(
+  write: { update: () => Promise<unknown>; put: () => Promise<unknown> },
+  isConflict: (err: unknown) => boolean,
+  rounds = 3,
+): Promise<void> {
+  for (let i = 1; ; i++) {
+    try {
+      await write.update();
+      return;
+    } catch (err) {
+      if (!isConflict(err)) throw err;
+    }
+    try {
+      await write.put();
+      return;
+    } catch (err) {
+      if (!isConflict(err) || i >= rounds) throw err;
+    }
+  }
+}
 
 export const keys = {
   jti: (tenant: string, jti: string) => `${tenant}#coach-jti#${jti}`,

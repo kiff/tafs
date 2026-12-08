@@ -30,14 +30,27 @@ export function canCapture(url, page) {
  * The picture as WebP: scaled to at most MAX_WIDTH, at quality 0.6, and once more at 0.4 when it came out over MAX_BYTES; null
  * when it is still too big. `deps` are the browser's (`createImageBitmap`, `OffscreenCanvas`), so a test can stand in.
  */
-export async function encode(blob, { createImageBitmap, OffscreenCanvas }) {
+export async function encode(blob, { createImageBitmap, OffscreenCanvas }, { boxes = [], cssWidth = 0 } = {}) {
   const bitmap = await createImageBitmap(blob);
   try {
     const scale = Math.min(1, MAX_WIDTH / bitmap.width, MAX_HEIGHT / bitmap.height);
     const width = Math.max(1, Math.round(bitmap.width * scale));
     const height = Math.max(1, Math.round(bitmap.height * scale));
     const canvas = new OffscreenCanvas(width, height);
-    canvas.getContext("2d").drawImage(bitmap, 0, 0, width, height);
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    // A look's covers (look.js): painted onto the image, opaque, 2 CSS px past each box, never drawn in the page. `boxes` are in
+    // the tab's CSS pixels, `cssWidth` its viewport's width, which the capture spans.
+    if (boxes.length) {
+      if (!(cssWidth > 0)) return null;
+      const k = width / cssWidth;
+      ctx.fillStyle = "#000";
+      for (const b of boxes) {
+        const x = Math.floor((b.x - 2) * k);
+        const y = Math.floor((b.y - 2) * k);
+        ctx.fillRect(x, y, Math.ceil((b.x + b.w + 2) * k) - x, Math.ceil((b.y + b.h + 2) * k) - y);
+      }
+    }
     for (const quality of QUALITY) {
       const out = await canvas.convertToBlob({ type: "image/webp", quality });
       if (out.type !== "image/webp") return null;

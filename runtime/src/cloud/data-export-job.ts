@@ -1,0 +1,279 @@
+/**
+ * "Download my data"'s job: the person taps, tafs cloud keeps what the job may do and answers at once, then
+ * starts itself once more to build the zip and hand it to kiff/agents' exports, where only that person can download it.
+ * Its security review's four bounds, each held here:
+ *   1. Cut off at the tap: nothing newer than the tap is in the zip (asAtTap).
+ *   2. Direct invoke only: the job runs from Lambda's own invoke (isDataExportJob refuses an event from a URL), and its
+ *      payload names an account and a job id, never a token.
+ *   3. The job record is the authority: who, what they may export and when, written only at the person's own tap. A
+ *      missing, finished, replaced or stale record is refused, and a job runs once.
+ *   4. The download goes to its subject only: `by=member:<subject>` comes from the session (the status) or the record
+ *      (the run), never from what a request carries, and kiff/agents answers no one else.
+ */
+import { createHash, randomUUID } from "node:crypto";
+import type { KIFFIdentity } from "./kiff.js";
+import type { CoachStore } from "./coach.js";
+import type { Access } from "./home.js";
+import type { ExportData } from "./handler.js";
+import { asAtTap, type PlanqueParts, DATA_EXPORT_KEPT_MS, DATA_EXPORT_STALE_MS, DATA_EXPORT_START_MS, type DataExportJob, exportEntries, jobIdKey, jobKey, jobRunKey, readmeLang } from "./data-export.js";
+import type { Lang } from "./words/index.js";
+import { zip } from "./zip.js";
+
+/** kiff/agents' cap on one export (its exports kind). */
+export const DATA_EXPORT_MAX_BYTES = 1024 ** 3;
+
+export interface DataExportPayload { data_export_job: { tenant: string; id: string } }
+
+/** The job's event: Lambda's own invoke, never a request from a URL (which always carries requestContext). */
+export function isDataExportJob(event: unknown): event is DataExportPayload {
+  if (typeof event !== "object" || event === null || "requestContext" in event) return false;
+  const j = (event as { data_export_job?: unknown }).data_export_job;
+  if (typeof j !== "object" || j === null) return false;
+  const { tenant, id } = j as { tenant?: unknown; id?: unknown };
+  return typeof tenant === "string" && /^[^#\s]{1,128}$/.test(tenant) && typeof id === "string" && /^[0-9a-f-]{36}$/.test(id);
+}
+
+export interface DataExportDeps {
+  store: CoachStore;
+  agents: {
+    createExport(tenant: string, subject: string, file: { size: number; sha256: string; asked: string }): Promise<{ export: { id: string }; upload: { url: string; method?: string; headers?: Record<string, string> } }>;
+    exportDownload(tenant: string, subject: string, id: string): Promise<{ url: string; url_expires?: string }>;
+  };
+  /** Starts the job: Lambda's invoke of this same function (self-invoke.ts). */
+  invoke: (payload: DataExportPayload) => Promise<void>;
+  /** The person's data in tafs cloud (handler.ts exportData), gated by the access kept at the tap. */
+  exportData: (me: KIFFIdentity, accessOf: () => Promise<Map<string, Access>>) => Promise<ExportData>;
+  readable: (data: ExportData) => string;
+  /** The upload to kiff/agents' presigned URL. */
+  fetch?: typeof fetch;
+  now?: () => Date;
+  log?: (line: Record<string, unknown>) => void;
+  /** The cap on one zip: kiff/agents' (DATA_EXPORT_MAX_BYTES) unless a test sets a smaller one. */
+  maxBytes?: number;
+  /** planque, whose exports the job reads with the phone's signatures (handler.ts: the planque the apps sign for). */
+  planque?: { base: string };
+}
+
+/**
+ * A phone's signature on planque's export, as it may cross a header: `t=` first, then printable ASCII with no space, CR or
+ * LF, at most 600 characters. planque checks the rest itself (its `t=<signed_at RFC 3339>,v1=<sig>,d=<device>`, or
+ * `v2=…,w=<window>` inside an approval window), as tafs cloud's other forwarded reads leave it to planque.
+ */
+const PLANQUE_SIGNATURE = /^t=[\x21-\x7e]{1,598}$/;
+
+/** How old a signature may be when the run reaches planque: under planque's 5 minutes (device.MaxSkew), with a margin. */
+export const PLANQUE_SIGNATURE_MS = 4.5 * 60_000;
+
+/** When the phone signed, from the header's `t=` (RFC 3339), or NaN when it can't be read. */
+function signedAt(signature: string): number {
+  const t = /^t=([^,]+),/.exec(signature)?.[1];
+  return t ? Date.parse(t) : Number.NaN;
+}
+
+/** The phone's signatures for planque's exports, from the tap's body: only well-formed ones are kept. */
+export function planqueSignatures(body: Record<string, unknown>): { mine?: string; account?: string } | undefined {
+  const given = body.planque_signatures;
+  if (!given || typeof given !== "object") return undefined;
+  const { mine, account } = given as { mine?: unknown; account?: unknown };
+  const ok = (v: unknown): v is string => typeof v === "string" && PLANQUE_SIGNATURE.test(v);
+  const out = { ...(ok(mine) ? { mine } : {}), ...(ok(account) ? { account } : {}) };
+  return out.mine || out.account ? out : undefined;
+}
+
+/** At most this many of the account's Chrome pictures, newest kept, and this many bytes of them in all. */
+export const PLANQUE_PICTURES_MAX = 1000;
+export const PLANQUE_PICTURE_BYTES_MAX = 300 * 1024 ** 2;
+/** The most of one planque answer the job reads. */
+const PLANQUE_ANSWER_MAX = 50 * 1024 ** 2;
+
+/** What the app shows: never the record's access or ids beyond what the person needs. */
+export interface DataExportStatus {
+  status: "none" | "preparing" | "ready" | "failed";
+  at?: string;
+  size?: number;
+  url?: string;
+  expires?: string;
+}
+
+const isJob = (v: unknown): v is DataExportJob =>
+  typeof v === "object" && v !== null && typeof (v as DataExportJob).id === "string" && typeof (v as DataExportJob).subject === "string" && typeof (v as DataExportJob).at === "string" && typeof (v as DataExportJob).version === "number";
+
+/**
+ * The person's tap (POST /v1/me/data-export): `access` is KIFF's answer, read now with their own session. One in progress
+ * is answered again rather than started twice; otherwise a new job, which replaces the earlier download when it's done.
+ * `lang` is the tap's language (the app's Accept-Language), which the job keeps for README.txt.
+ */
+export async function startDataExport(me: KIFFIdentity, access: Map<string, Access>, deps: DataExportDeps, lang: Lang = "en", planque?: { mine?: string; account?: string }): Promise<DataExportStatus> {
+  const now = deps.now?.() ?? new Date();
+  const key = jobKey(me.tenantID, me.subject);
+  const kept = await deps.store.get(key);
+  if (isJob(kept) && kept.status === "preparing" && now.getTime() - Date.parse(kept.at) < DATA_EXPORT_STALE_MS) return { status: "preparing", at: kept.at };
+  const from = isJob(kept) ? kept.version : 0;
+  const job: DataExportJob = {
+    id: randomUUID(), tenant: me.tenantID, subject: me.subject, capabilities: [...me.capabilities],
+    access: [...access].map(([agent, a]) => [agent, { use: a.use === true, oversee: a.oversee === true, manage: a.manage === true }]),
+    at: now.toISOString(), lang, status: "preparing", version: from + 1, ...(planque ? { planque } : {}),
+  };
+  const until = new Date(now.getTime() + DATA_EXPORT_KEPT_MS);
+  // One job per person: of two taps at once, one writes the record and the other answers that one.
+  if (!await deps.store.putAt(key, job, until, from)) {
+    const won = await deps.store.get(key);
+    return isJob(won) ? { status: won.status === "preparing" ? "preparing" : won.status, at: won.at } : { status: "none" };
+  }
+  await deps.store.put(jobIdKey(job.tenant, job.id), { subject: job.subject }, until);
+  try {
+    await deps.invoke({ data_export_job: { tenant: job.tenant, id: job.id } });
+  } catch (err) {
+    await deps.store.putAt(key, { ...job, status: "failed", failed: "read", version: job.version + 1 }, until, job.version);
+    throw err;
+  }
+  return { status: "preparing", at: job.at };
+}
+
+/** GET /v1/me/data-export: the person's own download, by their session alone. */
+export async function dataExportStatus(me: KIFFIdentity, deps: DataExportDeps): Promise<DataExportStatus> {
+  const kept = await deps.store.get(jobKey(me.tenantID, me.subject));
+  if (!isJob(kept) || kept.subject !== me.subject) return { status: "none" };
+  const now = (deps.now?.() ?? new Date()).getTime();
+  if (now - Date.parse(kept.at) >= DATA_EXPORT_KEPT_MS) return { status: "none" };
+  if (kept.status === "preparing") return now - Date.parse(kept.at) < DATA_EXPORT_STALE_MS ? { status: "preparing", at: kept.at } : { status: "failed", at: kept.at };
+  if (kept.status === "failed" || !kept.export) return { status: "failed", at: kept.at };
+  const link = await deps.agents.exportDownload(me.tenantID, me.subject, kept.export);
+  return { status: "ready", at: kept.at, ...(kept.size !== undefined ? { size: kept.size } : {}), url: link.url, ...(link.url_expires ? { expires: link.url_expires } : {}) };
+}
+
+export type JobRefusal = "no_record" | "replaced" | "finished" | "stale" | "ran";
+
+/** The job, from Lambda's invoke: builds the zip from the record alone and hands it to kiff/agents. */
+export async function runDataExport(payload: DataExportPayload, deps: DataExportDeps): Promise<{ done: true } | { refused: JobRefusal } | { failed: NonNullable<DataExportJob["failed"]> }> {
+  const { tenant, id } = payload.data_export_job;
+  const log = deps.log ?? ((l) => console.log(JSON.stringify(l)));
+  const refuse = (why: JobRefusal) => { log({ event: "data_export_refused", why }); return { refused: why } as const; };
+  const pointer = await deps.store.get(jobIdKey(tenant, id));
+  const subject = (pointer as { subject?: unknown } | undefined)?.subject;
+  if (typeof subject !== "string") return refuse("no_record");
+  const job = await deps.store.get(jobKey(tenant, subject));
+  if (!isJob(job) || job.tenant !== tenant) return refuse("no_record");
+  if (job.id !== id) return refuse("replaced");
+  if (job.status !== "preparing") return refuse("finished");
+  const now = deps.now?.() ?? new Date();
+  if (now.getTime() - Date.parse(job.at) > DATA_EXPORT_START_MS) return refuse("stale");
+  const until = new Date(Date.parse(job.at) + DATA_EXPORT_KEPT_MS);
+  if (!await deps.store.once(jobRunKey(tenant, id), until)) return refuse("ran");
+  // The phone's signatures leave the record before anything reads planque: the run holds them in memory alone.
+  const signatures = job.planque;
+  let held: DataExportJob = job;
+  if (signatures) {
+    const { planque: _dropped, ...rest } = job;
+    held = { ...rest, version: job.version + 1 };
+    if (!await deps.store.putAt(jobKey(tenant, subject), held, until, job.version)) return refuse("replaced");
+  }
+  const fail = async (why: NonNullable<DataExportJob["failed"]>) => {
+    log({ event: "data_export_failed", why });
+    await deps.store.putAt(jobKey(tenant, subject), { ...held, status: "failed", failed: why, version: held.version + 1 }, until, held.version);
+    return { failed: why } as const;
+  };
+  let bytes: Buffer;
+  try {
+    const me: KIFFIdentity = { tenantID: job.tenant, subject: job.subject, apiKey: false, agentID: "", capabilities: job.capabilities };
+    const access = new Map<string, Access>(job.access);
+    const data = asAtTap(await deps.exportData(me, async () => access), job.at);
+    const planque = deps.planque ? await planqueParts(deps.planque.base, tenant, signatures, deps.fetch ?? fetch, log, deps.now?.() ?? new Date()) : undefined;
+    bytes = zip(exportEntries({ ...data, exported_at: job.at }, deps.readable, readmeLang(job), planque), new Date(job.at));
+  } catch {
+    return fail("read");
+  }
+  if (bytes.length > (deps.maxBytes ?? DATA_EXPORT_MAX_BYTES)) return fail("too_big");
+  try {
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    // The person's tap, so kiff/agents keeps the download 24 hours from when they asked, not from now.
+    const made = await deps.agents.createExport(tenant, subject, { size: bytes.length, sha256, asked: job.at });
+    const res = await (deps.fetch ?? fetch)(made.upload.url, {
+      method: made.upload.method ?? "PUT", headers: made.upload.headers ?? { "content-type": "application/zip" }, body: new Uint8Array(bytes),
+    });
+    if (!res.ok) return fail("store");
+    await deps.store.putAt(jobKey(tenant, subject), { ...held, status: "ready", export: made.export.id, size: bytes.length, version: held.version + 1 }, until, held.version);
+  } catch {
+    return fail("store");
+  }
+  log({ event: "data_export_ready", size: bytes.length });
+  return { done: true };
+}
+
+/** Why a planque answer wasn't read: fixed codes, for the log. */
+export type PlanqueUnread = "no_answer" | "redirect" | "status" | "too_big" | "not_json";
+
+/**
+ * One planque answer, as JSON, at most PLANQUE_ANSWER_MAX bytes. Redirects are never followed: the runtime would carry
+ * the signature or picture token to wherever the answer pointed, so a redirect is refused as one ("manual" hands back the
+ * 3xx answer without following it, which lets the log say so).
+ */
+async function planqueJSON(net: typeof fetch, url: string, headers: Record<string, string>): Promise<{ json: unknown } | { why: PlanqueUnread }> {
+  let res: Response;
+  try { res = await net(url, { headers: { accept: "application/json", ...headers }, redirect: "manual" }); } catch { return { why: "no_answer" }; }
+  if (res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) return { why: "redirect" };
+  if (!res.ok) return { why: "status" };
+  let text: string;
+  try { text = await res.text(); } catch { return { why: "no_answer" }; }
+  if (text.length > PLANQUE_ANSWER_MAX) return { why: "too_big" };
+  try { return { json: JSON.parse(text) as unknown }; } catch { return { why: "not_json" }; }
+}
+
+/**
+ * planque's part, read with the phone's signatures (each used once, as planque accepts it): the person's own approvals,
+ * and, with the account signature, the account's record and the pictures it lists, each read with the record's picture
+ * token in its header (never in the address) and kept only when its bytes match the SHA-256 the record gives. Whatever
+ * can't be read is left out and said in README.txt; planque's words never are. The log has fixed codes alone. A signature
+ * too old for planque to take (PLANQUE_SIGNATURE_MS) isn't sent: its part is left out as not read, which README.txt says,
+ * and the log says it was too old.
+ */
+export async function planqueParts(base: string, tenant: string, signatures: { mine?: string; account?: string } | undefined, net: typeof fetch,
+  log: (line: Record<string, unknown>) => void, now: Date = new Date()): Promise<PlanqueParts> {
+  const root = `${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/export`;
+  const parts: PlanqueParts = { pictures: [], leftOut: [] };
+  const expired: string[] = [];
+  const unread: { mine?: PlanqueUnread; account?: PlanqueUnread; pictures?: Partial<Record<PlanqueUnread | "sha256", number>> } = {};
+  const read = async (url: string, signature: string, which: "mine" | "account") => {
+    const at = signedAt(signature);
+    if (Number.isNaN(at) || now.getTime() - at > PLANQUE_SIGNATURE_MS) { expired.push(which); return undefined; }
+    const got = await planqueJSON(net, url, { "Planque-Device-Signature": signature });
+    if ("why" in got) { unread[which] = got.why; return undefined; }
+    return got.json;
+  };
+  if (!signatures?.mine) parts.leftOut.push("mine_unsigned");
+  else {
+    parts.mine = await read(`${root}/mine`, signatures.mine, "mine");
+    if (parts.mine === undefined) parts.leftOut.push("mine_unread");
+  }
+  if (signatures?.account) {
+    const account = await read(root, signatures.account, "account");
+    if (account === undefined) parts.leftOut.push("account_unread");
+    else {
+      parts.account = account;
+      const { pictures, picture_token: token, pictures_truncated: cut } = account as { pictures?: unknown; picture_token?: unknown; pictures_truncated?: unknown };
+      const listed = Array.isArray(pictures) ? pictures.filter((p): p is { step: string; sha256: string } =>
+        !!p && typeof (p as { step?: unknown }).step === "string" && typeof (p as { sha256?: unknown }).sha256 === "string") : [];
+      // Newest kept: planque lists them oldest first.
+      const wanted = listed.slice(-PLANQUE_PICTURES_MAX);
+      let bytes = 0, missed = 0;
+      const miss = (why: PlanqueUnread | "sha256") => { missed++; (unread.pictures ??= {})[why] = (unread.pictures[why] ?? 0) + 1; };
+      if (wanted.length && typeof token === "string") {
+        for (const p of [...wanted].reverse()) {
+          const got = await planqueJSON(net, `${root}/pictures/${encodeURIComponent(p.step)}`, { "Planque-Export-Token": token });
+          if ("why" in got) { miss(got.why); continue; }
+          const shot = got.json as { image?: unknown } | null;
+          const image = typeof shot?.image === "string" ? Buffer.from(shot.image, "base64url") : undefined;
+          if (!image || createHash("sha256").update(image).digest("hex") !== p.sha256.toLowerCase()) { miss("sha256"); continue; }
+          if (bytes + image.length > PLANQUE_PICTURE_BYTES_MAX) break;
+          bytes += image.length;
+          parts.pictures.unshift({ step: p.step, data: new Uint8Array(image) });
+        }
+      } else if (wanted.length) missed = wanted.length;
+      if (missed) parts.leftOut.push("pictures_unread");
+      if (cut === true || listed.length > wanted.length || parts.pictures.length + missed < wanted.length) parts.leftOut.push("pictures_truncated");
+    }
+  }
+  log({ event: "data_export_planque", mine: parts.mine !== undefined, account: parts.account !== undefined, pictures: parts.pictures.length, left_out: parts.leftOut,
+    ...(expired.length ? { expired } : {}), ...(Object.keys(unread).length ? { unread } : {}) });
+  return parts;
+}

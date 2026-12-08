@@ -1,0 +1,92 @@
+{
+  "mine": {
+    "format": "planque.oversight.mine.v1",
+    "tenant": "t_acme",
+    "exported_at": "2026-12-07T22:00:20Z",
+    "how_to_verify": "Each approval is signed by the device that approved it\u2026",
+    "grants": [
+      {
+        "id": "g_1",
+        "status": "connected",
+        "title": "Gmail",
+        "entry": "gmail",
+        "agent": "refunds",
+        "approval": {
+          "subject": "u_ana",
+          "device": "dev_1",
+          "signed_at": "2026-12-01T09:00:00Z"
+        }
+      }
+    ],
+    "triggers": [],
+    "trigger_how_to_verify": "Each trigger's approval is signed\u2026"
+  },
+  "account": {
+    "format": "planque.oversight.v1",
+    "tenant": "t_acme",
+    "exported_at": "2026-12-07T22:00:21Z",
+    "how_to_verify": "Each approval is signed by the device that approved it\u2026",
+    "grants": [
+      {
+        "id": "g_1",
+        "status": "connected",
+        "title": "Gmail",
+        "entry": "gmail",
+        "used_by": [
+          "Refunds"
+        ],
+        "shares_sign_in": []
+      }
+    ],
+    "triggers": [],
+    "trigger_how_to_verify": "Each trigger's approval is signed\u2026",
+    "operations": [
+      {
+        "grant": "g_1",
+        "op": "op_1",
+        "tool": "gmail_send",
+        "state": "done",
+        "started_at": "2026-12-07T10:00:00Z"
+      }
+    ],
+    "operations_truncated": false,
+    "pictures": [
+      {
+        "step": "st_1",
+        "grant": "g_1",
+        "run": "r_1",
+        "taken_at": "2026-12-07T10:00:05Z",
+        "sha256": "f5495f6603ba96d9037ab694cff705482e6139a3367edbd0bc3bfb49b643e730",
+        "bytes": 37
+      },
+      {
+        "step": "st_bad",
+        "grant": "g_1",
+        "run": "r_1",
+        "taken_at": "2026-12-07T10:00:06Z",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bytes": 10
+      }
+    ],
+    "pictures_truncated": false,
+    "picture_token": "pt_fixture_token_value",
+    "picture_token_until": "2026-12-07T22:15:21Z",
+    "pictures_how_to_read": "Each picture is GET /v1/accounts/{tenant}/export/pictures/{step}, with picture_token in the Planque-Export-Token header\u2026"
+  },
+  "picture": {
+    "step": "st_1",
+    "run": "r_1",
+    "grant": "g_1",
+    "taken_at": "2026-12-07T10:00:05Z",
+    "sha256": "f5495f6603ba96d9037ab694cff705482e6139a3367edbd0bc3bfb49b643e730",
+    "image": "UklGRhoAAABXRUJQVlA4IGZpeHR1cmUtcGljdHVyZS1ieXRlcw"
+  },
+  "picture_bad": {
+    "step": "st_bad",
+    "run": "r_1",
+    "grant": "g_1",
+    "taken_at": "2026-12-07T10:00:06Z",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "image": "b3RoZXI"
+  }
+}

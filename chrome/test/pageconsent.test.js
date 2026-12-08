@@ -45,6 +45,9 @@ test("the allow kept here holds only for this pairing's person and the current w
   assert.equal(allowedHere({ ...session, subject: "u_bo" }, allow), false, "another person's");
   assert.equal(allowedHere({ ...session, tenant: "t_other" }, allow), false, "another account's");
   assert.equal(allowedHere(session, { ...allow, version: "0" }), false, "older words");
+  // "3": the words no longer name mail among the sites never read, so an allow to "2" (which promised that) is asked again.
+  assert.equal(PAGE_CONSENT_VERSION, "3");
+  assert.equal(allowedHere(session, { ...allow, version: "2" }), false, "the words that still named mail");
 });
 
 test("the worker reads the tab for Coach only through the page consent, and keeps the allow with the pairing", () => {

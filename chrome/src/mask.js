@@ -1377,6 +1377,67 @@
       PASSWORD_PHRASES.some((p) => phraseHeld(words, p));
   }
 
+  // A card or a code field, by the same shared rule (vectors/page-look.json `kinds`): a look stops on either (`look_payment`,
+  // `look_code`), so neither ever reaches a picture. Patterns on the field's name, id, aria-label and data-elements; whole
+  // entries on its words (name, id, aria-label, placeholder, data-elements, split as `wordsOf`).
+  const CARD_AUTOCOMPLETE = new RegExp("cc-number|cc-csc|cc-exp", "i");
+  const CARD_NAMES = new RegExp("card.?number|cardnum|cc.?num|cvc|cvv|csc|card.?code|security.?code|expir|exp.?date|cc-?exp|pan\\b", "i");
+  const CARD_WORDS = ["card no", "cardno", "credit card", "creditcard", "ccn"];
+  const CODE_AUTOCOMPLETE = new RegExp("one-time-code", "i");
+  const CODE_NAMES = new RegExp("otp|one.?time|verification.?code|2fa|mfa|sms.?code|auth.?code|passcode|pin\\b", "i");
+  const CODE_WORDS = ["otp", "totp", "pin", "pincode", "passcode", "token", "2 fa", "tfa", "mfa", "one time", "two factor", "verification code", "confirmation code", "auth code", "login code", "access code", "sms code"];
+
+  /** A field's kind for a look: "password", "card", "code", or "" (vectors/page-look.json, the first that holds). */
+  function fieldKind(a) {
+    if (passwordField(a)) return "password";
+    const ac = String(a.autocomplete || "");
+    const named = ["name", "id", "aria-label", "data-elements"].map((k) => String(a[k] || "")).join(" ");
+    const words = " " + wordsOf(["name", "id", "aria-label", "placeholder", "data-elements"].map((k) => String(a[k] || "")).join(" ")) + " ";
+    const held = (list) => list.some((e) => words.includes(" " + e + " "));
+    if (CARD_AUTOCOMPLETE.test(ac) || CARD_NAMES.test(named) || held(CARD_WORDS)) return "card";
+    if (CODE_AUTOCOMPLETE.test(ac) || CODE_NAMES.test(named) || held(CODE_WORDS)) return "code";
+    return "";
+  }
+
+  /** A frame that takes a payment: its src, name and title, joined by spaces, match the vector's `payment_frames`. */
+  const PAYMENT_FRAMES = new RegExp("stripe|paypal|adyen|braintree|checkout\\.com|klarna|mollie|squareup|worldpay|payment|card|pay\\.google\\.com|apple\\.com/apple-pay", "i");
+  function paymentFrame(f) {
+    return PAYMENT_FRAMES.test([f.src || "", f.name || "", f.title || ""].join(" "));
+  }
+
+  /**
+   * Whether a page's shown text holds a full card number, an IBAN, a key or a credential in an address (the look's
+   * `look_secret_text`), as planque's SecretInText reads it: on copies with invisible characters (Cf, M) dropped and, since a
+   * dropped one can join a key to the word before it, also read as a space; every space and whitespace run as one space; fullwidth
+   * letters and every decimal digit as ASCII; and, for an IBAN, upper case with dashes, dots, slashes and underscores as spaces.
+   * Anything the page read masks, or a picture would cover, counts.
+   */
+  function secretInText(text) {
+    const plain = (sep) => {
+      let out = "";
+      for (const c of String(text || "")) {
+        if (/[\p{Cf}\p{M}]/u.test(c)) {
+          out += sep;
+          continue;
+        }
+        const cp = c.codePointAt(0);
+        if (cp >= 0xff01 && cp <= 0xff5e) out += String.fromCodePoint(cp - 0xfee0);
+        else if (/\p{Nd}/u.test(c)) out += String(digitOf(cp));
+        else out += c;
+      }
+      return out.replace(/[\p{Zs}\s]+/gu, " ");
+    };
+    const copies = [plain(""), plain(" ")].flatMap((c) => [c, c.toUpperCase().replace(/[-./_]/g, " ")]);
+    return copies.some((c) => maskText(c) !== c || secretSpans(c).length > 0);
+  }
+
+  /** The look's lists as written here, for the test that holds them to the vector. */
+  const LOOK_LISTS = Object.freeze({
+    card_autocomplete: CARD_AUTOCOMPLETE.source, card_names: CARD_NAMES.source, card_words: CARD_WORDS,
+    code_autocomplete: CODE_AUTOCOMPLETE.source, code_names: CODE_NAMES.source, code_words: CODE_WORDS,
+    payment_frames: PAYMENT_FRAMES.source,
+  });
+
   /** The password lists as written here, for the test that holds them to the vector. */
   const PASSWORD_LISTS = Object.freeze({
     password_autocomplete: PASSWORD_AUTOCOMPLETE.source, password_names: PASSWORD_NAMES.source,
@@ -1385,6 +1446,6 @@
 
   root.TafsMask = {
     maskText, maskSecrets, maskCodes, maskURL, secretSpans, CREDENTIAL_WORDS, CODE_LABELS, JOINED_LANGUAGES, STATED_WORDS, STATED_IS, PIN_WORDS, PIN_IS, statedPasswords, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES,
-    passwordField, wordsOf, PASSWORD_LISTS, LABELS, labelsText, labelled, userInfos,
+    passwordField, wordsOf, PASSWORD_LISTS, LABELS, labelsText, labelled, userInfos, fieldKind, paymentFrame, secretInText, LOOK_LISTS,
   };
 })(globalThis);
