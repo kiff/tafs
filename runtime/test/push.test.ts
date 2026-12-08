@@ -1,4 +1,5 @@
 import { createHmac, generateKeyPairSync, verify } from "node:crypto";
+import REAL_SESSION_ENDED from "./fixtures/kiff-session-ended-alert.json" with { type: "json" };
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
@@ -889,14 +890,23 @@ describe("an Android phone's alerts", () => {
   // "Sign out anyway" (contracts/flows/sign-out.json): the alerts couldn't be taken back, KIFF ended the session, and the
   // phone kept the account's alerts, since its person is still a member. A row now names its session, and KIFF's signed
   // session_ended removes exactly that session's rows: the account, the person and the session must all match.
+  it("takes KIFF's session_ended exactly as KIFF sends it", async () => {
+    const push = account();
+    push.devices.set("t_acme", [{ token: TOKEN_A, environment: "production", subject: "u_ana", answers: true, at: "2026-10-15T09:00:00Z", session: "ses_1" }]);
+    const body = JSON.stringify(REAL_SESSION_ENDED);
+    const r = await call("POST", "/v1/kiff/alerts", { body, headers: { "KIFF-Signature": sig(body) }, push });
+    expect(r.body).toEqual({ removed: 1 });
+    expect(push.devices.get("t_acme") ?? []).toEqual([]);
+  });
+
   it("removes only the rows of a session KIFF says ended, never another person's with the same session id", async () => {
     const push = account();
     const row = (token: string, subject: string, session?: string): Device =>
       ({ token, environment: "production", subject, answers: true, at: "2026-10-15T09:00:00Z", ...(session ? { session } : {}) });
     push.devices.set("t_acme", [row(TOKEN_A, "u_ana", "ses_1"), row(TOKEN_B, "u_ana", "ses_2"), row("t_bo", "u_bo", "ses_1"), row("t_old", "u_ana")]);
     const tokens = () => (push.devices.get("t_acme") ?? []).map((d) => d.token);
-    const ended = (session: unknown, tenant = "t_acme") => JSON.stringify({ schema_version: "1", type: "kiff.session", tenant_id: tenant, outcome: "session_ended",
-      event_id: "ses-end:1", session });
+    // KIFF's own body (cloud api/internal/alert dispatcher.go buildPayload, kiff.session.ended), with the session swapped in.
+    const ended = (session: unknown, tenant = "t_acme") => JSON.stringify({ ...REAL_SESSION_ENDED, tenant_id: tenant, session });
     const send = (body: string, signature = sig(body)) => call("POST", "/v1/kiff/alerts", { body, headers: { "KIFF-Signature": signature }, push });
     // Unsigned, or signed with another secret: refused, nothing removed.
     expect((await send(ended({ id: "ses_1", subject: "u_ana" }), "t=1,v1=00")).status).toBe(401);
