@@ -139,6 +139,22 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertFalse(coach.contains("TalkButton"))
     }
 
+    /// A taf's chat read says whether Talk can be drawn on it (`voice.available`): false hides it, absent (a tafs cloud
+    /// from before it) or unreadable leaves the account's answer to decide.
+    func testTheChatReadSaysWhetherTalkCanBeDrawn() async throws {
+        let cloud = stubbedCloud()
+        for (body, want) in [(#"{"messages":[],"voice":{"available":false,"why":"coach"}}"#, false as Bool?),
+                             (#"{"messages":[],"voice":{"available":true}}"#, true),
+                             (#"{"messages":[]}"#, nil),
+                             (#"{"messages":[],"voice":"yes"}"#, nil)] {
+            StubProtocol.responses["GET /v1/tafs/taf_1/conversation"] = (200, body)
+            let thread = try await cloud.conversation("taf_1")
+            XCTAssertEqual(thread.voiceAvailable, want, body)
+        }
+        let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(chat.contains("model.chatStates[tafID]?.voiceAvailable != false"), "Talk isn't drawn where tafs cloud says no")
+    }
+
     func testARefusedStartShowsTafsCloudsLineAndOpensNothing() async throws {
         let cloud = stubbedCloud()
         StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))

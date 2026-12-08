@@ -58,7 +58,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 
 - **Talk:** a taf's chat (`TafChatView`), never Coach's, shows the 56-point mascot button just above the box at its end side,
   with a visible Talk under it (the approved voice design, pick F); its face
-  shows the taf's state (Idle, Working, Needs you). It shows once tafs cloud says calls are on and
+  shows the taf's state (Idle, Working, Needs you). It shows once tafs cloud says calls are on, and not on a chat whose read says
+  `voice.available: false`, and
   consent A is given or can be drawn whole (`App/VoiceCalls.swift`, `talkable`). The call starts with **tafs cloud's id**
   for the taf, from `cloudTaf(for:)` as the chat's reads send it, never the KIFF agent the app keys a taf by (a call on
   the agent's id is refused `not_your_taf`); `VoiceCallTests` fails if the request or the chat names another id. The

@@ -60,7 +60,9 @@ struct TafChatView: View {
                 }
                 // Talk to the taf (docs/voice.md, pick F): the mascot's bubble above the box, at its top right. The call
                 // goes to tafs cloud's id for the taf, as its chat's reads send it.
-                if let cloudID = model.mode == .kiff ? model.cloudTaf(for: tafID)?.id : (Screenshots.voice ? "" : nil) {
+                // Not where tafs cloud says this taf can't take a call (`voice.available` false); its read decides.
+                if model.chatStates[tafID]?.voiceAvailable != false,
+                   let cloudID = model.mode == .kiff ? model.cloudTaf(for: tafID)?.id : (Screenshots.voice ? "" : nil) {
                     HStack {
                         Spacer()
                         TalkButton(voice: model.voice, cloudID: cloudID, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf,
