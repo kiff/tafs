@@ -43,6 +43,24 @@ def action_names(lines):
     return {key.removeprefix("protect.action.") for key in lines if key.startswith("protect.action.")}
 
 
+# A card's line carries a category id and a kind, as tafs cloud serves them (runtime/src/cloud/protect-ask.ts's
+# CATEGORY_IDS, may-do.ts's KINDS), and the apps draw may_do.category.<id> and may_do.<kind> for it: the words and the
+# runtime hold the same ids, or an app has no words for a line it's sent.
+MAY_DO_KINDS = ("goes_ahead", "asks_first", "hands_to_you", "cant")
+
+
+def runtime_ids(name, pattern):
+    with open(os.path.join(REPO, "runtime", "src", "cloud", name), encoding="utf-8") as f:
+        found = re.search(pattern, f.read())
+    if not found:
+        raise AssertionError(f"{name}: the ids aren't where the words check looks for them")
+    return set(re.findall(r'"([a-z_]+)"', found.group(1)))
+
+
+def may_do_ids(lines, prefix):
+    return {key.removeprefix(prefix) for key in lines if key.startswith(prefix) and "." not in key.removeprefix(prefix)}
+
+
 # "as you would", "like a person", "the way you'd": wording that has a taf, or anyone, act as a person would.
 AS_YOU_WOULD = re.compile(r"\b(as|like|the way) (you would|you'd|a person|a human|a real person|you do)\b", re.IGNORECASE)
 
@@ -151,6 +169,24 @@ class SharedWords(unittest.TestCase):
         self.assertNotEqual(action_names(planted), ASKING_CATEGORIES)
         missing = {k: v for k, v in self.source.items() if k != "protect.action.send"}
         self.assertNotEqual(action_names(missing), ASKING_CATEGORIES)
+
+    def test_the_card_words_hold_the_runtimes_category_ids_and_kinds(self):
+        categories = runtime_ids("protect-ask.ts", r"CATEGORY_IDS = \{([^}]*)\}")
+        kinds = runtime_ids("may-do.ts", r"const KINDS: readonly LineKind\[\] = \[([^\]]*)\]")
+        self.assertEqual(len(categories), 7, "protect-ask.ts's CATEGORY_IDS as read")
+        self.assertEqual(kinds, set(MAY_DO_KINDS), "may-do.ts's KINDS")
+        self.assertEqual(may_do_ids(self.source, "may_do.category."), categories)
+        for kind in MAY_DO_KINDS:
+            self.assertIn(f"may_do.{kind}", self.source, f"no words for a {kind} line")
+
+    def test_the_card_words_check_still_finds_a_planted_id(self):
+        categories = runtime_ids("protect-ask.ts", r"CATEGORY_IDS = \{([^}]*)\}")
+        renamed = {("may_do.category.signin" if k == "may_do.category.sign_in" else k): v for k, v in self.source.items()}
+        self.assertNotEqual(may_do_ids(renamed, "may_do.category."), categories)
+        extra = dict(self.source, **{"may_do.category.pay": "Pay"})
+        self.assertNotEqual(may_do_ids(extra, "may_do.category."), categories)
+        with self.assertRaises(AssertionError):
+            runtime_ids("protect-ask.ts", r"CATEGORIES_RENAMED = \{([^}]*)\}")
 
     def test_the_age_table_is_a_default_and_countries_that_ask_more(self):
         # 16 by default (the GDPR's ceiling), and a country only where its law asks for more.
