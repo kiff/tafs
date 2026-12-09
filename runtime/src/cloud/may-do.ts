@@ -10,7 +10,8 @@
  *   only);
  * - "Hands to you" is sign-in, or money the job didn't open under the purchase rule; "Can't" is a category the job
  *   didn't open;
- * - sign-in is never opened, and a send or data leaving never goes ahead: each asks every time;
+ * - sign-in is never opened, and a send, data leaving or money never goes ahead: each asks every time, whatever the
+ *   live list says;
  * - no category has two lines.
  *
  * The words of a line are never read here: the copy rules for card lines hold them, and the app draws the category's own
@@ -44,13 +45,13 @@ const KINDS: readonly LineKind[] = ["goes_ahead", "asks_first", "hands_to_you", 
 const IDS: readonly CategoryId[] = Object.values(CATEGORY_IDS);
 
 /** Categories that ask every time whatever the job opened: never a "Goes ahead" line. */
-const ALWAYS_ASKS: readonly CategoryId[] = ["send", "data_leaving"];
+const ALWAYS_ASKS: readonly CategoryId[] = ["send", "data_leaving", "money"];
 
 /**
  * The categories the runtime enforces as going ahead today. Reading is; searching through a site's own box waits for
  * KIFF's step condition and the drivers' method mark, and a change on a site waits for KIFF to count per site, so
- * both are drawn under "Asks you first" until they're added here. Money goes ahead only under the purchase rule,
- * which this list doesn't open yet.
+ * both are drawn under "Asks you first" until they're added here. Money is never live: every purchase is confirmed
+ * on its own, so a list that names it still draws it under "Asks you first".
  */
 export const LIVE: readonly CategoryId[] = ["read"];
 

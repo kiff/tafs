@@ -1,5 +1,5 @@
 {
-  "about": "The check on a Card's generated lines, \"What this taf may do\" (the protect-the-job design, section 4). Each line is Coach's own words with the id of the category it says, or `closed` for the line naming what the job didn't open that a page could still reach. tafs cloud checks the ids, never the words: each opened category has exactly one line, Goes ahead only where it's live and Asks you first otherwise; Goes ahead and Asks you first name an opened category (or the closed group, Asks you first only); Hands to you is sign-in, or money the job didn't open; Can't is a category the job didn't open; sign-in is never opened; a send or data leaving never goes ahead; no category has two lines. `live` is the categories enforced as going ahead today (read alone, unless a case gives its own). `off` is the first reason refused, or null.",
+  "about": "The check on a Card's generated lines, \"What this taf may do\" (the protect-the-job design, section 4). Each line is Coach's own words with the id of the category it says, or `closed` for the line naming what the job didn't open that a page could still reach. tafs cloud checks the ids, never the words: each opened category has exactly one line, Goes ahead only where it's live and Asks you first otherwise; Goes ahead and Asks you first name an opened category (or the closed group, Asks you first only); Hands to you is sign-in, or money the job didn't open; Can't is a category the job didn't open; sign-in is never opened; a send, data leaving or money never goes ahead, whatever the live list says; no category has two lines. `live` is the categories enforced as going ahead today (read alone, unless a case gives its own). `off` is the first reason refused, or null.",
   "categories": [
     "read",
     "search",
@@ -327,6 +327,64 @@
         "code": "may_do_never_goes_ahead",
         "category": "data_leaving"
       }
+    },
+    {
+      "name": "money said to go ahead, even on a live list that names it",
+      "role": "refused",
+      "opened": [
+        "read",
+        "money"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "goes_ahead",
+          "category": "money",
+          "text": "x"
+        }
+      ],
+      "live": [
+        "read",
+        "money"
+      ],
+      "off": {
+        "code": "may_do_never_goes_ahead",
+        "category": "money"
+      }
+    },
+    {
+      "name": "money opened on a live list that names it still asks first",
+      "role": "valid",
+      "opened": [
+        "read",
+        "money"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "asks_first",
+          "category": "money",
+          "text": "x"
+        },
+        {
+          "kind": "hands_to_you",
+          "category": "sign_in",
+          "text": "x"
+        }
+      ],
+      "live": [
+        "read",
+        "money"
+      ],
+      "off": null
     },
     {
       "name": "a goes-ahead line for a category the job didn't open",

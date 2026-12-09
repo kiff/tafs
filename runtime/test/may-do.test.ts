@@ -52,14 +52,14 @@ describe("a Card's lines are checked by id (vectors/may-do-lines.json)", () => {
       "may_do_never_goes_ahead", "may_do_not_opened", "may_do_kind"]) expect(codes, code).toContain(code);
     const valid = vector.cases.filter((c) => c.off === null).flatMap((c) => c.lines as { kind: string }[]);
     for (const k of vector.kinds) expect(valid.map((l) => l.kind), k).toContain(k);
-    for (const cat of ["send", "data_leaving"]) {
+    for (const cat of ["send", "data_leaving", "money"]) {
       expect(vector.cases.some((c) => (c.off as { code?: string; category?: string } | null)?.code === "may_do_never_goes_ahead" &&
         (c.off as { category: string }).category === cat), cat).toBe(true);
     }
   });
 
-  it("a live list that names a send or data leaving still never lets one go ahead", () => {
-    for (const cat of ["send", "data_leaving"] as const) {
+  it("a live list that names a send, data leaving or money still never lets one go ahead", () => {
+    for (const cat of ["send", "data_leaving", "money"] as const) {
       expect(mayDoOff([{ kind: "goes_ahead", category: cat, text: "x" }], [cat], ["read", "search", "change", "send", "data_leaving", "money"]))
         .toEqual({ code: "may_do_never_goes_ahead", category: cat });
     }
