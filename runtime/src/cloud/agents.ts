@@ -1001,10 +1001,11 @@ export class Agents {
    * checked against the card there, and the run goes on in the background once nothing
    * else holds it. Only the person whose run it is answers: 404 for another's, 409 for a
    * card that doesn't wait (answered, stopped waiting, or the run went on), 400 for an
-   * answer the card doesn't take.
+   * answer the card doesn't take. A taf's question (`ask_owner`) names the chat it's answered from (`session`): 409
+   * `other_session` from any chat but its run's.
    */
-  answerCard(tenant: string, agent: string, run: string, card: string, answer: unknown, requester: Requester): Promise<Run> {
-    return this.call("POST", tenant, ["agents", agent, "runs", run, "cards", card, "answer"], { answer, requester, background: true });
+  answerCard(tenant: string, agent: string, run: string, card: string, answer: unknown, requester: Requester, session?: string): Promise<Run> {
+    return this.call("POST", tenant, ["agents", agent, "runs", run, "cards", card, "answer"], { answer, requester, background: true, ...(session ? { session_id: session } : {}) });
   }
 
   /**
