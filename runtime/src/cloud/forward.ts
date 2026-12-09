@@ -82,6 +82,19 @@ export type HandOutcome =
   | { kind: "refused"; status: number; code?: string };
 
 /**
+ * kiff/agents' address for planque's notes, only when it is https: a note and its signature never go out in the clear.
+ * Anything else, or nothing, leaves POST /v1/planque/hands off (404).
+ */
+export function handsAddress(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  try {
+    return new URL(url).protocol === "https:" ? url : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Hands planque's signed note that a hand-over was answered (done, skipped or expired) to kiff/agents' alerts function,
  * the bytes and `Planque-Signature` exactly as planque sent them. tafs cloud reads nothing in the note: kiff/agents
  * checks planque's signature, the label, the fields, the time, the tenant, the run and its pause, and answers it once.
