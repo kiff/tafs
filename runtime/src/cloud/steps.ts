@@ -323,6 +323,21 @@ export function shownWhy(text: unknown): string | undefined {
   return /[A-Za-z]{3,}/.test(shown.replace(/\bit\b/g, "")) ? shown : undefined;
 }
 
+/**
+ * KIFF's own refusal of a trial's call that, outside the trial, would ask the owner first (kiff/cloud trial_cards.go): a
+ * trial never waits on anyone, so KIFF refuses it unsent, with this reason alone. Read from structure only:
+ * - the call's state, `refused`, which only KIFF's gateway gives (a tool's or a page's answer can't set it);
+ * - and KIFF's fixed refusal form at the very start of its text, "Refused by KIFF (blocked: trial_would_ask).", the same
+ *   in every language (gateway result.go refusalMessage).
+ * The code anywhere else in a call's text, such as a tool's own error that mentions it, is never read.
+ */
+const TRIAL_WOULD_ASK = /^Refused by KIFF \(blocked: trial_would_ask\)\./;
+
+/** Whether a call's error is KIFF's own trial_would_ask refusal: its state is KIFF's `refused`, its text starts in KIFF's form. */
+export function trialWouldAsk(text: unknown, state: unknown): boolean {
+  return state === "refused" && typeof text === "string" && TRIAL_WOULD_ASK.test(text);
+}
+
 /** A failed step as the apps draw it: `failed`, and `why` when the tool said something readable. */
 export function failedStep(text: unknown): { failed: true; why?: string } {
   const why = whyOf(text);
@@ -346,7 +361,9 @@ export type StepWhys = Array<{ call: string; tool: string; why: string; refusal?
   /** Refused for how Coach wrote the call (coachGuard): not made, never a failure, on every read as in the stream. */
   not_made?: true;
   /** Kept since coachGuard went by codes alone: its `refusal` is never read by its words (keptCoachGuard). */
-  v?: 2 }>;
+  v?: 2;
+  /** A trial's step that would ask the owner first (trialWouldAsk): not made, with its `why` shown, never red. */
+  would_ask?: true }>;
 
 /**
  * Whether a request that went through connects what a kept refusal was for: the same server, description or
@@ -397,6 +414,8 @@ export function attachWhys<T extends { tool: string; error?: true }>(steps: T[],
     if (!s.error) return s;
     const i = whys.findIndex((w) => w.tool === s.tool);
     const kept = i >= 0 ? whys.splice(i, 1)[0]! : undefined;
+    // A trial's step that would ask the owner first: not done, as the stream said, and its line says why, never red.
+    if (kept?.would_ask) { const { error: _e, ...rest } = s; return { ...(rest as T), not_made: true as const, why: kept.why }; }
     // Refused for how Coach wrote it: not made, as the stream said, never red. A run kept before coachGuard went by codes (no
     // `v`) may have no `not_made` while it kept the server's reason (`refusal`): read by its words, as then (19 Nov, the
     // Pipedrive and Moneybird turns that still showed red in the history after the stream stopped showing it). A step kept
