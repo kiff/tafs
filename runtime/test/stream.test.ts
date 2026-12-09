@@ -480,6 +480,36 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(r.raw).not.toContain("leave taf.job out");
   });
 
+  it("ends a trial's step that would ask the owner first as not made, with its own line, never red and never \"Refused by KIFF\"", async () => {
+    // KIFF refuses a trial's call that would ask the owner first, unsent (kiff/cloud trial_cards.go), and keeps its code in its words.
+    const kiff = "Refused by KIFF (blocked: trial_would_ask). Nothing was sent to the tool. Next: This is a trial: outside it, this call would ask the owner first, and a trial doesn't wait for anyone.";
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "browse_act", input: { steps: [{ click: "c3" }] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: kiff, is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Search the shop for a USB-C cable" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps).toEqual([{ call_id: "c1", status: "not_made", why: "Not done in this trial: outside it, this step asks you first. Nothing was sent." }]);
+    expect(r.raw).not.toContain("Refused by KIFF");
+    expect(r.raw).not.toContain("\"failed\":true");
+    // Kept as the trial's, so the thread's reread draws it the same way.
+    await new Promise((f) => setTimeout(f, 0));
+    const kept = await w.coach.get(stepWhyKey("t_acme", r.events[0]!.data.run as string)) as StepWhys;
+    expect(kept).toEqual([expect.objectContaining({ call: "c1", tool: "browse_act", not_made: true, would_ask: true })]);
+  });
+
+  it("reads a trial's would-ask step by KIFF's code alone: the same words without the code still fail in red", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "browse_act", input: { steps: [{ click: "c3" }] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "Refused by KIFF (blocked: mandate_category_closed). This is a trial: outside it, this call would ask the owner first.", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Search the shop for a USB-C cable" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps).toEqual([expect.objectContaining({ call_id: "c1", status: "error", failed: true })]);
+  });
+
   it("ends a connection request refused for naming no way to connect as not made, never a failed sign-in (2 Dec)", async () => {
     // A taf with no app: Coach asked with a name alone, and the connection tool refused it before asking anything.
     const w = world();

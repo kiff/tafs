@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachWhys, coachGuard, keptCoachGuard, refusalCode, connectsRefused, failedStep, foldRetried, keyAppsIn, lacksAccess, refusalKind, shownWhy, stepWords, Steps, takeRefused, vendorName, whyOf } from "../src/cloud/steps.js";
+import { attachWhys, coachGuard, trialWouldAsk, keptCoachGuard, refusalCode, connectsRefused, failedStep, foldRetried, keyAppsIn, lacksAccess, refusalKind, shownWhy, stepWords, Steps, takeRefused, vendorName, whyOf } from "../src/cloud/steps.js";
 import { FULL_LANGUAGES, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 
 describe("what Coach is doing, in a few words (kiff/tafs#214)", () => {
@@ -525,3 +525,20 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(refusalKind("planque answered 502: missing scope")).toBe("cant");
   });
 });
+
+describe("a trial's step that would ask the owner first", () => {
+  it("is KIFF's trial_would_ask by its code or the code in KIFF's words, never by any other words", () => {
+    expect(trialWouldAsk("Refused by KIFF (blocked: trial_would_ask). Nothing was sent to the tool.")).toBe(true);
+    expect(trialWouldAsk("anything", "trial_would_ask")).toBe(true);
+    expect(trialWouldAsk("Refused by KIFF (blocked: mandate_category_closed). This is a trial: it would ask the owner first.")).toBe(false);
+    expect(trialWouldAsk("trial_would_asking")).toBe(false);
+    expect(trialWouldAsk(undefined, "mandate_category_closed")).toBe(false);
+  });
+
+  it("reads back not made with its own line, never failed", () => {
+    const why = "Not done in this trial: outside it, this step asks you first. Nothing was sent.";
+    const whys: StepWhys = [{ call: "c1", tool: "browse_act", why, not_made: true, would_ask: true, v: 2 }];
+    expect(attachWhys([{ tool: "browse_act", error: true as const }], whys)).toEqual([{ tool: "browse_act", not_made: true, why }]);
+  });
+});
+
