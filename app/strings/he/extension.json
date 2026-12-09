@@ -78,6 +78,7 @@
   "extension.page_consent_when": "רק כשאתם שולחים, רק הכרטיסייה הזו, ואף פעם לא אתר של פיננסים, מבוגרים או פיראטיות, מנהל סיסמאות, או אתר שכיביתם.",
   "extension.page_consent_withdraw": "להפסיק לקרוא דפים",
   "extension.page_send_optional": "אופציונלי: לשלוח ל-Coach את הדף שאתם נמצאים בו יחד עם ההודעות שלכם. ה-tafs שלכם לא צריכים את זה כדי לעבוד.",
+  "extension.page_send_optional_taf": "אופציונלי: לשלוח את הדף שאתם נמצאים בו יחד עם ההודעות שלכם. {taf} לא צריך את זה כדי לעבוד.",
   "extension.pair_body": "בטלפון פתח את tafs ואז את חשבון › Chrome › צימוד Chrome. הקלד כאן את הקוד שמוצג.",
   "extension.pair_code_label": "קוד מהטלפון שלך",
   "extension.pair_error_busy": "יותר מדי קודים בזמן קצר. המתן דקה ואז הצג קוד חדש.",

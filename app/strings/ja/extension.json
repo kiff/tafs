@@ -72,6 +72,7 @@
   "extension.page_consent_when": "送信するときだけ、そのタブだけ。金融、アダルト、海賊版のサイト、パスワード管理ツール、オフにしたサイトは対象外です。",
   "extension.page_consent_withdraw": "ページの読み取りをやめる",
   "extension.page_send_optional": "任意：今見ているページをメッセージと一緒にCoachに送ります。tafsの作業にこの設定は必要ありません。",
+  "extension.page_send_optional_taf": "任意：今見ているページをメッセージと一緒に送ります。{taf} の作業にこの設定は必要ありません。",
   "extension.pair_body": "スマートフォンでtafsを開き、アカウント › Chrome › Chromeをペアリング の順に進みます。表示されたコードをここに入力してください。",
   "extension.pair_code_label": "スマートフォンのコード",
   "extension.pair_error_busy": "短時間にコードが多すぎます。1分待ってから新しいコードを表示してください。",

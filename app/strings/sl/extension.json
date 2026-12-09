@@ -81,6 +81,7 @@
   "extension.page_consent_when": "Samo ob pošiljanju, samo ta zavihek in nikoli finančna stran, stran za odrasle, piratska stran, upravitelj gesel ali stran, ki ste jo izklopili.",
   "extension.page_consent_withdraw": "Nehaj brati strani",
   "extension.page_send_optional": "Izbirno: Coachu skupaj s sporočili pošiljajte stran, na kateri ste. Vaši tafi tega za delo ne potrebujejo.",
+  "extension.page_send_optional_taf": "Izbirno: skupaj s sporočili pošiljajte stran, na kateri ste. {taf} tega za delo ne potrebuje.",
   "extension.pair_body": "V telefonu odprite tafs, nato Račun › Chrome › Seznani Chrome. Tukaj vnesite prikazano kodo.",
   "extension.pair_code_label": "Koda iz telefona",
   "extension.pair_error_busy": "Preveč kod v kratkem času. Počakajte minuto, nato prikažite novo kodo.",

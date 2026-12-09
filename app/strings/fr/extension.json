@@ -75,6 +75,7 @@
   "extension.page_consent_when": "Seulement quand vous envoyez, seulement cet onglet, et jamais un site financier, pour adultes ou de piratage, un gestionnaire de mots de passe, ni un site que vous avez désactivé.",
   "extension.page_consent_withdraw": "Arrêter de lire les pages",
   "extension.page_send_optional": "Facultatif : envoyez la page où vous êtes avec vos messages à Coach. Vos tafs n'en ont pas besoin pour travailler.",
+  "extension.page_send_optional_taf": "Facultatif : envoyez la page où vous êtes avec vos messages. {taf} n'en a pas besoin pour travailler.",
   "extension.pair_body": "Sur votre téléphone, ouvrez tafs, puis Compte › Chrome › Associer un Chrome. Saisissez ici le code affiché.",
   "extension.pair_code_label": "Code de votre téléphone",
   "extension.pair_error_busy": "Trop de codes en peu de temps. Attendez une minute, puis affichez un nouveau code.",

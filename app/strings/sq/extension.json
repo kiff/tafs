@@ -75,6 +75,7 @@
   "extension.page_consent_when": "Vetëm kur dërgoni, vetëm ajo skedë, dhe kurrë një faqe financash, për të rritur ose piraterie, një menaxher fjalëkalimesh, as një që e keni çaktivizuar.",
   "extension.page_consent_withdraw": "Ndalo leximin e faqeve",
   "extension.page_send_optional": "Opsionale: dërgojini Coach faqen ku ndodheni bashkë me mesazhet tuaja. Tafs tuaj nuk kanë nevojë për këtë që të punojnë.",
+  "extension.page_send_optional_taf": "Opsionale: dërgoni faqen ku ndodheni bashkë me mesazhet tuaja. {taf} mund të punojë edhe pa këtë.",
   "extension.pair_body": "Në telefon hapni tafs, pastaj Llogaria › Chrome › Çiftoni një Chrome. Shkruani këtu kodin e shfaqur.",
   "extension.pair_code_label": "Kodi nga telefoni juaj",
   "extension.pair_error_busy": "Shumë kode në pak kohë. Prisni një minutë, pastaj shfaqni një kod të ri.",

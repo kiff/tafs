@@ -44,6 +44,7 @@
   "extension.page_consent_when": "Só quando você envia, só essa aba, e nunca um site de finanças, adulto ou de pirataria, um gerenciador de senhas, nem um que você desativou.",
   "extension.page_consent_withdraw": "Parar de ler páginas",
   "extension.page_send_optional": "Opcional: envie ao Coach a página em que você está, junto com suas mensagens. Seus tafs não precisam disso para trabalhar.",
+  "extension.page_send_optional_taf": "Opcional: envie a página em que você está, junto com suas mensagens. {taf} não precisa disso para trabalhar.",
   "extension.pair_body": "No celular, abra o tafs e depois Conta › Chrome › Associar um Chrome. Digite aqui o código que aparece.",
   "extension.pair_code_label": "Código do celular",
   "extension.pair_error_busy": "Códigos demais em pouco tempo. Espere um minuto e mostre um novo código.",

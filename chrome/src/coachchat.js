@@ -201,6 +201,14 @@ export function consentWords(tabId, runs, tafId, tafs) {
   return shown ? "page_send_optional" : "page_consent_off";
 }
 
+/**
+ * The same banner's words in a taf's own chat, for [key] as consentWords gives it. There the page would go to that taf, never to
+ * Coach, so the optional line is the taf's own (`page_send_optional_taf`, with the taf's name); any other line is the same in both.
+ */
+export function tafConsentWords(key) {
+  return key === "page_send_optional" ? "page_send_optional_taf" : key;
+}
+
 /** The taf whose tab [tabId] is, or null: the panel then keeps the person's own pick. */
 export function tafOfTab(tabId, runs, tafs) {
   return tafOfRun(runOfTab(tabId, runs), tafs);

@@ -75,6 +75,7 @@
   "extension.page_consent_when": "Only when you send, only that tab, and never a finance, adult or piracy site, a password manager, or a site you switched off.",
   "extension.page_consent_withdraw": "Stop reading pages",
   "extension.page_send_optional": "Optional: send the page you're on with your messages to Coach. Your tafs don't need this to work.",
+  "extension.page_send_optional_taf": "Optional: send the page you're on with your messages. {taf} doesn't need it to work.",
   "extension.pair_body": "On your phone, open tafs, then Account › Chrome › Pair a Chrome. Type the code it shows here.",
   "extension.pair_code_label": "Code from your phone",
   "extension.pair_error_busy": "Too many codes in a short time. Wait a minute, then show a new code.",

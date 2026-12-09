@@ -122,6 +122,7 @@
   "page_consent_when": { "message": "Només quan envieu, només aquella pestanya, i mai un lloc de finances, per a adults o de pirateria, un gestor de contrasenyes, ni un que hàgiu desactivat." },
   "page_consent_withdraw": { "message": "Deixa de llegir pàgines" },
   "page_send_optional": { "message": "Opcional: envieu a Coach la pàgina on sou amb els vostres missatges. Els vostres tafs no ho necessiten per treballar." },
+  "page_send_optional_taf": { "message": "Opcional: envieu la pàgina on sou amb els vostres missatges. $TAF$ no ho necessita per treballar.", "placeholders": { "taf": { "content": "$1" } } },
   "pair_body": { "message": "Al telèfon, obre tafs i després Compte › Chrome › Aparella un Chrome. Escriu aquí el codi que es mostra." },
   "pair_button": { "message": "Aparella" },
   "pair_code_label": { "message": "Codi del teu telèfon" },

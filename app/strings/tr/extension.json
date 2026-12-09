@@ -75,6 +75,7 @@
   "extension.page_consent_when": "Yalnızca gönderdiğinizde, yalnızca o sekme ve asla bir finans, yetişkin veya korsan içerik sitesi, parola yöneticisi ya da kapattığınız bir site değil.",
   "extension.page_consent_withdraw": "Sayfa okumayı durdur",
   "extension.page_send_optional": "İsteğe bağlı: Bulunduğunuz sayfayı mesajlarınızla birlikte Coach'a gönderin. tafs'larınızın çalışmak için buna ihtiyacı yok.",
+  "extension.page_send_optional_taf": "İsteğe bağlı: Bulunduğunuz sayfayı mesajlarınızla birlikte gönderin. {taf} çalışmak için buna ihtiyaç duymaz.",
   "extension.pair_body": "Telefonunuzda tafs'ı açın, sonra Hesap › Chrome › Chrome eşleştir. Gösterilen kodu buraya yazın.",
   "extension.pair_code_label": "Telefonunuzdaki kod",
   "extension.pair_error_busy": "Kısa sürede çok fazla kod. Bir dakika bekleyin, sonra yeni bir kod gösterin.",

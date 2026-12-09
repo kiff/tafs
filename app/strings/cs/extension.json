@@ -78,6 +78,7 @@
   "extension.page_consent_when": "Jen při odeslání, jen ta karta a nikdy finanční web, web pro dospělé, pirátský web, správce hesel ani web, který jste vypnuli.",
   "extension.page_consent_withdraw": "Přestat číst stránky",
   "extension.page_send_optional": "Volitelné: posílejte Coachovi spolu se zprávami stránku, na které jste. Vaše tafy to k práci nepotřebují.",
+  "extension.page_send_optional_taf": "Volitelné: posílejte spolu se zprávami stránku, na které jste. {taf} to k práci nepotřebuje.",
   "extension.pair_body": "V telefonu otevřete tafs, pak Účet › Chrome › Spárovat Chrome. Zadejte zde zobrazený kód.",
   "extension.pair_code_label": "Kód z telefonu",
   "extension.pair_error_busy": "Příliš mnoho kódů za krátkou dobu. Počkejte minutu a pak zobrazte nový kód.",

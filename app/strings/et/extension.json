@@ -75,6 +75,7 @@
   "extension.page_consent_when": "Ainult saatmisel, ainult see vahekaart ja mitte kunagi finants-, täiskasvanute või piraatluse leht, paroolihaldur ega leht, mille olete välja lülitanud.",
   "extension.page_consent_withdraw": "Lõpeta lehtede lugemine",
   "extension.page_send_optional": "Valikuline: saatke leht, millel olete, koos oma sõnumitega Coachile. Teie tafid ei vaja seda töötamiseks.",
+  "extension.page_send_optional_taf": "Valikuline: saatke leht, millel olete, koos oma sõnumitega. {taf} ei vaja seda töötamiseks.",
   "extension.pair_body": "Ava telefonis tafs, siis Konto › Chrome › Seo Chrome. Sisesta siia kuvatud kood.",
   "extension.pair_code_label": "Kood telefonist",
   "extension.pair_error_busy": "Liiga palju koode lühikese aja jooksul. Oota minut ja näita siis uut koodi.",

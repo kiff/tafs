@@ -78,6 +78,7 @@
   "extension.page_consent_when": "Samo kad šaljete, samo ta kartica i nikad financijska ili piratska stranica, stranica za odrasle, upravitelj lozinki ni ona koju ste isključili.",
   "extension.page_consent_withdraw": "Prestani čitati stranice",
   "extension.page_send_optional": "Neobavezno: šaljite Coachu stranicu na kojoj ste zajedno sa svojim porukama. Vašim tafovima to ne treba za rad.",
+  "extension.page_send_optional_taf": "Neobavezno: šaljite stranicu na kojoj ste zajedno sa svojim porukama. {taf} može raditi i bez toga.",
   "extension.pair_body": "Na telefonu otvorite tafs, zatim Račun › Chrome › Uparite Chrome. Ovdje unesite prikazani kod.",
   "extension.pair_code_label": "Kod s telefona",
   "extension.pair_error_busy": "Previše kodova u kratkom vremenu. Pričekajte minutu, zatim prikažite novi kod.",

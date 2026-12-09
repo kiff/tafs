@@ -122,6 +122,7 @@
   "page_consent_when": { "message": "送信するときだけ、そのタブだけ。金融、アダルト、海賊版のサイト、パスワード管理ツール、オフにしたサイトは対象外です。" },
   "page_consent_withdraw": { "message": "ページの読み取りをやめる" },
   "page_send_optional": { "message": "任意：今見ているページをメッセージと一緒にCoachに送ります。tafsの作業にこの設定は必要ありません。" },
+  "page_send_optional_taf": { "message": "任意：今見ているページをメッセージと一緒に送ります。$TAF$ の作業にこの設定は必要ありません。", "placeholders": { "taf": { "content": "$1" } } },
   "pair_body": { "message": "スマートフォンでtafsを開き、アカウント › Chrome › Chromeをペアリング の順に進みます。表示されたコードをここに入力してください。" },
   "pair_button": { "message": "ペアリング" },
   "pair_code_label": { "message": "スマートフォンのコード" },

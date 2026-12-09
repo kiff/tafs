@@ -75,6 +75,7 @@
   "extension.page_consent_when": "Só quando envia, só esse separador, e nunca um site de finanças, para adultos ou de pirataria, um gestor de palavras-passe, nem um que tenha desativado.",
   "extension.page_consent_withdraw": "Deixar de ler páginas",
   "extension.page_send_optional": "Opcional: envie ao Coach a página em que está, com as suas mensagens. Os seus tafs não precisam disto para trabalhar.",
+  "extension.page_send_optional_taf": "Opcional: envie a página em que está, com as suas mensagens. {taf} não precisa disto para trabalhar.",
   "extension.pair_body": "No telemóvel, abra o tafs e depois Conta › Chrome › Associar um Chrome. Escreva aqui o código que aparece.",
   "extension.pair_code_label": "Código do telemóvel",
   "extension.pair_error_busy": "Demasiados códigos em pouco tempo. Aguarde um minuto e mostre um novo código.",

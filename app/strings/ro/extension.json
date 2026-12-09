@@ -78,6 +78,7 @@
   "extension.page_consent_when": "Doar când trimiteți, doar acea filă și niciodată un site de finanțe, pentru adulți sau de piraterie, un manager de parole ori unul pe care l-ați dezactivat.",
   "extension.page_consent_withdraw": "Nu mai citi pagini",
   "extension.page_send_optional": "Opțional: trimiteți lui Coach pagina pe care vă aflați, împreună cu mesajele dvs. Tafs-urile dvs. nu au nevoie de asta ca să lucreze.",
+  "extension.page_send_optional_taf": "Opțional: trimiteți pagina pe care vă aflați, împreună cu mesajele dvs. {taf} poate lucra și fără asta.",
   "extension.pair_body": "Pe telefon deschideți tafs, apoi Cont › Chrome › Asociați un Chrome. Introduceți aici codul afișat.",
   "extension.pair_code_label": "Codul de pe telefon",
   "extension.pair_error_busy": "Prea multe coduri într-un timp scurt. Așteptați un minut, apoi afișați un cod nou.",

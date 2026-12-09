@@ -1445,7 +1445,9 @@ computer's passkey, which this Chrome has neither of.
     page…**, which opens the consent's screen. While a run nobody started from a panel here (the phone, a schedule) is on
     show, in the tab in front or as the taf on show, it says instead "Optional: send the page you're on with your messages
     to Coach. Your tafs don't need this to work." (`page_send_optional`, `coachchat.js` `consentWords`, by the run's
-    `fromPanel`): that run never waits on the consent, and the banner must not read as a step asking the person. It follows the tab in front (`aside_status` with the taf: the worker checks
+    `fromPanel`): that run never waits on the consent, and the banner must not read as a step asking the person. In a
+    taf's chat, where the page would go to that taf, it says "Optional: send the page you're on with your messages. Rae
+    doesn't need it to work." with the taf's name (`page_send_optional_taf`, `coachchat.js` `tafConsentWords`), never "to Coach". It follows the tab in front (`aside_status` with the taf: the worker checks
     the taf's sites) and goes once the consent is given. On a taf's chat the screen never comes up by itself: the banner is
     the way there.
 - **The chat's failed run is its last line** (0.2.22, `coach.js` `failedOf`, `panel.js` `failedLine`), in Coach's chat and a

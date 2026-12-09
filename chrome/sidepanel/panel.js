@@ -1,7 +1,7 @@
 // The side panel: pairing by the phone's code, and while a taf works, what it's doing, with Pause, Resume and Stop. It
 // shows only what the service worker reports; it decides nothing.
 
-import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, idleDelay, tafOfTab, runOfTab, tafsAtWork, switchDraft, turnOver, stillPending, lapsed, turnFailed, retryOf, failedKey, whyLine, consentWords } from "../src/coachchat.js";
+import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, idleDelay, tafOfTab, runOfTab, tafsAtWork, switchDraft, turnOver, stillPending, lapsed, turnFailed, retryOf, failedKey, whyLine, consentWords, tafConsentWords } from "../src/coachchat.js";
 import { render as renderWords } from "../src/chatmd.js";
 import { appendParagraphs, paragraphDir, setWords } from "../src/paragraphs.js";
 import { groupCode } from "../src/pairing.js";
@@ -1078,8 +1078,10 @@ async function drawReads() {
   const ask = Boolean(r) && !consent && Boolean(readsHost) && !r.why;
   $("pageConsentOff").hidden = !ask;
   $("tafConsentOff").hidden = !ask || !forTaf;
-  const banner = t(consentWords(activeTab, (lastState && lastState.runs) || [], forTaf, tafs));
-  for (const id of ["pageConsentOff", "tafConsentOff"]) $(id).querySelector("p").textContent = banner;
+  const words = consentWords(activeTab, (lastState && lastState.runs) || [], forTaf, tafs);
+  $("pageConsentOff").querySelector("p").textContent = t(words);
+  // The taf's chat sends to the taf: its banner never says "to Coach".
+  $("tafConsentOff").querySelector("p").textContent = t(tafConsentWords(words), tafName());
   $("coachSendAlone").hidden = !consent || !readsHost || Boolean(r && r.why);
   if (!consent) {
     line.hidden = true;

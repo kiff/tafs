@@ -78,6 +78,7 @@
   "extension.page_consent_when": "Tikai sūtot, tikai šī cilne un nekad finanšu, pieaugušo vai pirātisma vietne, paroļu pārvaldnieks vai vietne, ko esat izslēdzis.",
   "extension.page_consent_withdraw": "Pārtraukt lapu lasīšanu",
   "extension.page_send_optional": "Neobligāti: sūtiet Coach lapu, kurā esat, kopā ar savām ziņām. Jūsu tafiem tas nav vajadzīgs, lai strādātu.",
+  "extension.page_send_optional_taf": "Neobligāti: sūtiet lapu, kurā esat, kopā ar savām ziņām. {taf} var strādāt arī bez tā.",
   "extension.pair_body": "Tālrunī atver tafs, tad Konts › Chrome › Savienot Chrome pārī. Šeit ievadi parādīto kodu.",
   "extension.pair_code_label": "Kods no tālruņa",
   "extension.pair_error_busy": "Pārāk daudz kodu īsā laikā. Pagaidi minūti, tad parādi jaunu kodu.",

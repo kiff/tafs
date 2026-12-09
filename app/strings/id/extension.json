@@ -72,6 +72,7 @@
   "extension.page_consent_when": "Hanya saat Anda mengirim, hanya tab itu, dan tidak pernah situs keuangan, dewasa, atau bajakan, pengelola kata sandi, atau situs yang Anda nonaktifkan.",
   "extension.page_consent_withdraw": "Berhenti membaca halaman",
   "extension.page_send_optional": "Opsional: kirim halaman yang sedang Anda buka bersama pesan Anda ke Coach. taf Anda tidak memerlukan ini untuk bekerja.",
+  "extension.page_send_optional_taf": "Opsional: kirim halaman yang sedang Anda buka bersama pesan Anda. {taf} tidak memerlukan ini untuk bekerja.",
   "extension.pair_body": "Di ponsel Anda, buka tafs, lalu Akun › Chrome › Pasangkan Chrome. Ketik kode yang ditampilkan di sini.",
   "extension.pair_code_label": "Kode dari ponsel Anda",
   "extension.pair_error_busy": "Terlalu banyak kode dalam waktu singkat. Tunggu satu menit, lalu tampilkan kode baru.",

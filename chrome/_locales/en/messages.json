@@ -122,6 +122,7 @@
   "page_consent_when": { "message": "Only when you send, only that tab, and never a finance, adult or piracy site, a password manager, or a site you switched off.", "description": "The page consent: when." },
   "page_consent_withdraw": { "message": "Stop reading pages", "description": "Withdraws the page consent, beside the line saying which site a send reads." },
   "page_send_optional": { "message": "Optional: send the page you're on with your messages to Coach. Your tafs don't need this to work.", "description": "Above the button that lets the page in front go with a message: it's a choice, and a taf's runs work without it." },
+  "page_send_optional_taf": { "message": "Optional: send the page you're on with your messages. $TAF$ doesn't need it to work.", "description": "In a taf's chat (`tafConsentOff`), above the button that lets the page in front go with a message: the page goes to that taf; a choice, and its runs work without it.", "placeholders": { "taf": { "content": "$1" } } },
   "pair_body": { "message": "On your phone, open tafs, then Account › Chrome › Pair a Chrome. Type the code it shows here." },
   "pair_button": { "message": "Pair" },
   "pair_code_label": { "message": "Code from your phone" },

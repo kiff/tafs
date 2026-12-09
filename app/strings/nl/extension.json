@@ -75,6 +75,7 @@
   "extension.page_consent_when": "Alleen als je verstuurt, alleen dat tabblad, en nooit een financiële site, een site voor volwassenen, een piraterijsite, een wachtwoordmanager of een site die je hebt uitgezet.",
   "extension.page_consent_withdraw": "Stoppen met pagina's lezen",
   "extension.page_send_optional": "Optioneel: stuur de pagina waarop je bent met je berichten mee naar Coach. Je tafs hebben dit niet nodig om te werken.",
+  "extension.page_send_optional_taf": "Optioneel: stuur de pagina waarop je bent mee met je berichten. {taf} heeft dit niet nodig om te werken.",
   "extension.pair_body": "Open op je telefoon tafs, dan Account › Chrome › Een Chrome koppelen. Typ hier de code die je ziet.",
   "extension.pair_code_label": "Code van je telefoon",
   "extension.pair_error_busy": "Te veel codes in korte tijd. Wacht een minuut en toon dan een nieuwe code.",

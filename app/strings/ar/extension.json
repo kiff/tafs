@@ -87,6 +87,7 @@
   "extension.page_consent_when": "فقط عند الإرسال، وفقط تلك العلامة، ولا يكون أبدًا موقعًا ماليًا أو للبالغين أو للقرصنة، أو مدير كلمات مرور، أو موقعًا أوقفته.",
   "extension.page_consent_withdraw": "إيقاف قراءة الصفحات",
   "extension.page_send_optional": "اختياري: أرسل الصفحة التي أنت عليها مع رسائلك إلى Coach. لا تحتاج tafs الخاصة بك إلى هذا لتعمل.",
+  "extension.page_send_optional_taf": "اختياري: أرسل الصفحة التي أنت عليها مع رسائلك. لا يحتاج {taf} إلى هذا ليعمل.",
   "extension.pair_body": "على هاتفك افتح tafs ثم الحساب › Chrome › إقران Chrome. اكتب هنا الرمز الظاهر.",
   "extension.pair_code_label": "الرمز من هاتفك",
   "extension.pair_error_busy": "رموز كثيرة في وقت قصير. انتظر دقيقة، ثم اعرض رمزًا جديدًا.",

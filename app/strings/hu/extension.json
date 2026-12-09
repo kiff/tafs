@@ -75,6 +75,7 @@
   "extension.page_consent_when": "Csak küldéskor, csak az a lap, és soha nem pénzügyi, felnőtt- vagy kalózoldal, jelszókezelő, sem olyan, amelyet kikapcsoltál.",
   "extension.page_consent_withdraw": "Oldalak olvasásának leállítása",
   "extension.page_send_optional": "Nem kötelező: az üzeneteiddel együtt elküldheted Coachnak az oldalt, amelyen vagy. A tafjaidnak erre nincs szükségük a munkához.",
+  "extension.page_send_optional_taf": "Nem kötelező: az üzeneteiddel együtt elküldheted az oldalt, amelyen vagy. {taf} enélkül is tud dolgozni.",
   "extension.pair_body": "A telefonodon nyisd meg a tafs alkalmazást, majd ezt: Fiók › Chrome › Chrome párosítása. Írd be ide a megjelenő kódot.",
   "extension.pair_code_label": "Kód a telefonodról",
   "extension.pair_error_busy": "Túl sok kód rövid idő alatt. Várj egy percet, majd jeleníts meg új kódot.",

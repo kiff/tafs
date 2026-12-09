@@ -200,8 +200,11 @@ test("the page consent's banner sits right above the box, in Coach's chat and a 
   assert.match(reads, /const ask = Boolean\(r\) && !consent && Boolean\(readsHost\) && !r\.why;/, "only while a page that could go is in front, and consent isn't given");
   assert.match(reads, /\$\("pageConsentOff"\)\.hidden = !ask;\n\s*\$\("tafConsentOff"\)\.hidden = !ask \|\| !forTaf;/);
   // Both banners carry consentWords's answer: optional while a run from the phone or a schedule is on show (coachchat.js).
-  assert.match(reads, /const banner = t\(consentWords\(activeTab, \(lastState && lastState\.runs\) \|\| \[\], forTaf, tafs\)\);/);
-  assert.match(reads, /for \(const id of \["pageConsentOff", "tafConsentOff"\]\) \$\(id\)\.querySelector\("p"\)\.textContent = banner;/);
+  assert.match(reads, /const words = consentWords\(activeTab, \(lastState && lastState\.runs\) \|\| \[\], forTaf, tafs\);/);
+  assert.match(reads, /\$\("pageConsentOff"\)\.querySelector\("p"\)\.textContent = t\(words\);/);
+  // The taf's banner takes the taf's own line, with its name: a taf's chat never says the page goes to Coach.
+  assert.match(reads, /\$\("tafConsentOff"\)\.querySelector\("p"\)\.textContent = t\(tafConsentWords\(words\), tafName\(\)\);/);
+  assert.doesNotMatch(reads, /\$\("tafConsentOff"\)\.querySelector\("p"\)\.textContent = t\(words\)/, "never Coach's line in the taf's chat");
   // The screen comes up by itself on Coach's chat only; on a taf's, the banner is there instead.
   assert.match(reads, /if \(current === "coach" && ask && !askedOnce\(\)\) openConsent\(\);/);
   assert.match(js, /\$\("tafConsentOpen"\)\.onclick = \(\) => openConsent\(\);/);

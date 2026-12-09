@@ -75,6 +75,7 @@
   "extension.page_consent_when": "Yalnız göndərəndə, yalnız həmin tab, və heç vaxt maliyyə, böyüklər üçün və ya piratçılıq saytı, parol meneceri, ya da söndürdüyünüz sayt deyil.",
   "extension.page_consent_withdraw": "Səhifələri oxumağı dayandır",
   "extension.page_send_optional": "İstəyə görə: olduğunuz səhifəni mesajlarınızla birlikdə Coach-a göndərin. tafs-larınıza işləmək üçün bu lazım deyil.",
+  "extension.page_send_optional_taf": "İstəyə görə: olduğunuz səhifəni mesajlarınızla birlikdə göndərin. {taf} bunsuz da işləyə bilər.",
   "extension.pair_body": "Telefonunuzda tafs-ı açın, sonra Hesab › Chrome › Chrome cütləşdirin. Göstərilən kodu bura yazın.",
   "extension.pair_code_label": "Telefonunuzdan kod",
   "extension.pair_error_busy": "Qısa müddətdə çox kod. Bir dəqiqə gözləyin, sonra yeni kod göstərin.",

@@ -75,6 +75,7 @@
   "extension.page_consent_when": "Solo quando invii, solo quella scheda, e mai un sito di finanza, per adulti o di pirateria, un gestore di password, né uno che hai disattivato.",
   "extension.page_consent_withdraw": "Smetti di leggere le pagine",
   "extension.page_send_optional": "Facoltativo: invia a Coach la pagina in cui sei insieme ai tuoi messaggi. I tuoi taf non ne hanno bisogno per lavorare.",
+  "extension.page_send_optional_taf": "Facoltativo: invia la pagina in cui sei insieme ai tuoi messaggi. {taf} non ne ha bisogno per lavorare.",
   "extension.pair_body": "Sul telefono, apri tafs, poi Account › Chrome › Associa un Chrome. Inserisci qui il codice che mostra.",
   "extension.pair_code_label": "Codice dal telefono",
   "extension.pair_error_busy": "Troppi codici in poco tempo. Aspetta un minuto, poi mostra un nuovo codice.",
