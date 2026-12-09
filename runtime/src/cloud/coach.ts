@@ -557,6 +557,12 @@ export interface CoachStore {
    * conditional write: false, and nothing changed, otherwise.
    */
   putAt(key: string, value: unknown, expiresAt: Date, from: number): Promise<boolean>;
+  /**
+   * Moves a kept item's ttl later, to expiresAt, its value and version unchanged, if its version is still `from` (as
+   * putAt counts them): false, and nothing changed, when nothing is kept at key (or it's past its ttl), it was written
+   * since, or it's kept at least that long already.
+   */
+  extend(key: string, expiresAt: Date, from: number): Promise<boolean>;
   /** Adds item to the list at key; the list's ttl moves to expiresAt. */
   append(key: string, item: unknown, expiresAt: Date): Promise<void>;
   /**
@@ -604,6 +610,25 @@ export function appendKeptUpdate(table: string, key: string, item: unknown, expi
       ":empty": { L: [] }, ":item": { L: [{ S: JSON.stringify(item) }] },
       ":ttl": { N: String(Math.floor(expiresAt.getTime() / 1000)) },
       ":now": { N: String(Math.floor(now.getTime() / 1000)) },
+    },
+  };
+}
+
+/**
+ * extend's write in DynamoDB: only the ttl, moved later, on a record that's there, still inside its ttl and still at
+ * the version read. A record written since carries the ttl its own write set, so it's left as it is.
+ */
+export function extendUpdate(table: string, key: string, expiresAt: Date, from: number, now: Date) {
+  return {
+    TableName: table,
+    Key: { id: { S: key } },
+    UpdateExpression: "SET #ttl = :ttl",
+    ConditionExpression: "attribute_exists(id) AND #ver = :from AND #ttl >= :now AND #ttl < :ttl",
+    ExpressionAttributeNames: { "#ttl": "ttl", "#ver": "ver" },
+    ExpressionAttributeValues: {
+      ":ttl": { N: String(Math.floor(expiresAt.getTime() / 1000)) },
+      ":now": { N: String(Math.floor(now.getTime() / 1000)) },
+      ":from": { N: String(from) },
     },
   };
 }
