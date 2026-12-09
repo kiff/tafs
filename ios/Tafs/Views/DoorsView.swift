@@ -76,7 +76,7 @@ struct DoorsView: View {
         Group {
             if focus != nil {
                 ScrollView { doorDetails.padding(.horizontal, 16).padding(.vertical, 12) }
-                    .navigationTitle(door.map { Words.Door.named(door: $0.label) } ?? Words.Door.titlePlain)
+                    .navigationTitle(door.map { Words.Drawn.Door.named(door: $0.label) } ?? Words.Door.titlePlain)
             } else if let knob {
                 TafDialPanel(taf: taf, knob: knob, face: $face, doors: doors, manages: manages,
                              held: held, press: pressKnob, approve: approve, details: doorDetails)
@@ -111,7 +111,7 @@ struct DoorsView: View {
         }
         .sheet(isPresented: $adding) { AddDoorSheet(doors: doors, addSlack: addSlack) { added in if added { selected = doors.doors.count - 1 } } }
         .sheet(item: $pairing) { PairSheet(door: $0, doors: doors) }
-        .confirmationDialog(Words.Door.removeTitle(door: confirmRemove?.label.lowercased() ?? ""), isPresented: Binding(get: { confirmRemove != nil }, set: { if !$0 { confirmRemove = nil } }), titleVisibility: .visible) {
+        .confirmationDialog(Words.Drawn.Door.removeTitle(door: confirmRemove?.label.lowercased() ?? ""), isPresented: Binding(get: { confirmRemove != nil }, set: { if !$0 { confirmRemove = nil } }), titleVisibility: .visible) {
             Button(Words.Door.remove, role: .destructive) {
                 if let d = confirmRemove {
                     Task {
@@ -146,7 +146,7 @@ struct DoorsView: View {
             if let door { panel(door) } else if focus != nil {
                 Text(Words.Door.doorRemoved).scaledFont(15).foregroundColor(Theme.soft)
             } else if manages, knob == nil { addPanel } else if !manages {
-                Text(Words.Door.noDoorYet(taf: "\(taf.name)"))
+                Text(Words.Drawn.Door.noDoorYet(taf: "\(taf.name)"))
                     .scaledFont(15).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             }
             // Before the knocks: replies the taf wrote that wait for the owner to send them, then writers it couldn't
@@ -201,7 +201,7 @@ struct DoorsView: View {
     private var addPanel: some View {
         Panel {
             Eyebrow(text: Words.Door.addDoor)
-            Text(Words.Door.addIntro(taf: "\(taf.name)"))
+            Text(Words.Drawn.Door.addIntro(taf: "\(taf.name)"))
                 .scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
             Button(Words.Door.addDoor) { adding = true }.buttonStyle(PrimaryButtonStyle()).disabled(!doors.loaded || doors.addable.isEmpty)
             if doors.loaded && doors.addable.isEmpty {
@@ -247,11 +247,11 @@ struct DoorsView: View {
                     .buttonStyle(OutlineButtonStyle())
                 }
                 Meter(fraction: Double(door.today) / Double(max(door.limit, 1)), color: door.resting ? Theme.dim : Theme.tafColor(taf.colorIndex))
-                Text(door.resting ? Words.Door.pairedSendersTodayMoreDropped(limit: "\(door.limit)", limit2: "\(door.limit)")
+                Text(door.resting ? Words.Drawn.Door.pairedSendersTodayMoreDropped(limit: "\(door.limit)", limit2: "\(door.limit)")
                      : Words.Door.pairedSendersTodayTextOnly(today: "\(door.today)", limit: "\(door.limit)"))
                     .scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                 if let others = door.othersToday, let cap = door.othersLimit {
-                    Text(Words.Door.anyoneElseToday(others: "\(others)", cap: "\(cap)"))
+                    Text(Words.Drawn.Door.anyoneElseToday(others: "\(others)", cap: "\(cap)"))
                         .scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                 }
             }
@@ -278,13 +278,13 @@ struct DoorsView: View {
                             }
                         }
                     }
-                    Text(Words.Door.Key.foot(how: "\(door.how)"))
+                    Text(Words.Drawn.Door.Key.foot(how: "\(door.how)"))
                         .scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                     if manages {
                         Button(Words.Door.pairSomeone) { pairing = door }.buttonStyle(OutlineButtonStyle()).confirming()
                     }
                 } else {
-                    Text(Words.Door.Key.none(how: "\(door.how)", taf: "\(taf.name)"))
+                    Text(Words.Drawn.Door.Key.none(how: "\(door.how)", taf: "\(taf.name)"))
                         .scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 }
                 if manages {
@@ -693,7 +693,7 @@ struct KnockCard: View {
                     .scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 Button(Words.Common.ok) { Task { await doors.answer(knock, "ignore") } }.buttonStyle(OutlineButtonStyle())
             } else {
-                Text(knock.subject.map { Words.Door.Knock.wroteAbout(who: knock.who, subject: $0) } ?? Words.Door.Knock.wrote(who: knock.who))
+                Text(knock.subject.map { Words.Drawn.Door.Knock.wroteAbout(who: knock.who, subject: $0) } ?? Words.Drawn.Door.Knock.wrote(who: knock.who))
                     .scaledFont(14, weight: .semibold).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 Text(knock.text).scaledFont(14).foregroundColor(Theme.soft).lineLimit(compact ? 3 : 8).textSelection(.enabled)
                 if knock.attachments > 0 {
@@ -712,7 +712,7 @@ struct KnockCard: View {
                             .background(Theme.amber).clipShape(Capsule())
                     }
                     if knock.proof == "pass", !knock.paired {
-                        Button(knock.name?.components(separatedBy: " ").first.map { Words.Door.Knock.pair(name: $0) } ?? Words.Door.Knock.pairThem) { Task { await doors.answer(knock, "pair") } }
+                        Button(knock.name?.components(separatedBy: " ").first.map { Words.Drawn.Door.Knock.pair(name: $0) } ?? Words.Door.Knock.pairThem) { Task { await doors.answer(knock, "pair") } }
                             .buttonStyle(.drivablePlain).confirming().scaledFont(14, weight: .medium).foregroundColor(Theme.ink)
                             .padding(.horizontal, 12).padding(.vertical, 8)
                             .overlay(Capsule().stroke(Theme.ink.opacity(0.2)))
@@ -753,8 +753,8 @@ struct DoItSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(Words.Door.DoIt.title(taf: taf?.name ?? Words.Chat.yourTaf)).scaledFont(22, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
-            Text(Words.Door.DoIt.intro(who: knock.who, taf: taf?.name ?? Words.Chat.itFallback))
+            Text(Words.Drawn.Door.DoIt.title(taf: taf?.name ?? Words.Chat.yourTaf)).scaledFont(22, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
+            Text(Words.Drawn.Door.DoIt.intro(who: knock.who, taf: taf?.name ?? Words.Chat.itFallback))
                 .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             DriveField(Words.Door.whatDo, text: $say, kind: .editor)
                 .scaledFont(15)
@@ -769,7 +769,7 @@ struct DoItSheet: View {
                     .scaledFont(14, relativeTo: .footnote).foregroundColor(Theme.no)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button(doors.busy ? Words.Common.sending : Words.Door.sendTo(taf: taf?.name ?? Words.Chat.yourTaf)) {
+            Button(doors.busy ? Words.Common.sending : Words.Drawn.Door.sendTo(taf: taf?.name ?? Words.Chat.yourTaf)) {
                 Task {
                     await doors.answer(knock, "do", say: say.trimmingCharacters(in: .whitespacesAndNewlines))
                     if doors.error == nil { dismiss() }
@@ -892,7 +892,7 @@ struct SlackDoorSheet: View {
                     Text(Words.Door.Slack.connectFirstInConnectApps(taf: model.taf(tafID)?.name ?? Words.Door.Slack.thisTaf))
                         .scaledFont(15).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Section(Words.Door.slackWorkspace) {
+                    Section(Words.Drawn.Door.slackWorkspace) {
                         ForEach(bots) { bot in
                             Button {
                                 grant = bot
@@ -911,7 +911,7 @@ struct SlackDoorSheet: View {
                         Section(Words.Door.channel) {
                             if let channels {
                                 if channels.isEmpty {
-                                    Text(Words.Door.slackBotSeesNoChannel)
+                                    Text(Words.Drawn.Door.slackBotSeesNoChannel)
                                         .scaledFont(14).foregroundColor(Theme.dim)
                                 }
                                 ForEach(channels) { channel in
@@ -935,7 +935,7 @@ struct SlackDoorSheet: View {
                     Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
                 }
             }
-            .navigationTitle(Words.Door.slackDoor)
+            .navigationTitle(Words.Drawn.Door.slackDoor)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(Words.Common.cancel) { dismiss() } } }
             .task {

@@ -59,7 +59,7 @@ struct TafKnobView: View {
     var body: some View {
         VStack(spacing: 14) {
             Button(action: askCoach) {
-                Label(Words.Knob.search, systemImage: "magnifyingglass")
+                Label(Words.Drawn.Knob.search, systemImage: "magnifyingglass")
                     .scaledFont(14).foregroundColor(Theme.dim)
                     .frame(maxWidth: .infinity, alignment: .leading).frame(minHeight: 46)
                     .padding(.horizontal, 14)
@@ -142,12 +142,12 @@ struct TafKnobView: View {
             ForEach(knob.connections) { connection in
                 let count = KnobNavigation.stops(knob, filter: .connection(connection.grant)).count
                 Button { filter = .connection(connection.grant) } label: {
-                    Label(Words.Knob.withStops(count: count, name: connection.name), systemImage: "app.connected.to.app.below.fill")
+                    Label(Words.Drawn.Knob.withStops(count: count, name: connection.name), systemImage: "app.connected.to.app.below.fill")
                 }
             }
         } label: {
             HStack(spacing: 10) {
-                Text(Words.Knob.showingFilter(filter: filterName)).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                Text(Words.Drawn.Knob.showingFilter(filter: filterName)).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.down").foregroundColor(Theme.dim)
             }

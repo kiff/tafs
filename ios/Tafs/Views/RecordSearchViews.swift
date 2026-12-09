@@ -156,11 +156,11 @@ struct ExportReceiptsRow: View {
             if open && !preparing {
                 HStack(spacing: 8) {
                     ForEach(Self.days, id: \.self) { count in
-                        Button(Words.Record.exportLastDays(count: count)) { export(count) }.buttonStyle(OutlineButtonStyle())
+                        Button(Words.Drawn.Record.exportLastDays(count: count)) { export(count) }.buttonStyle(OutlineButtonStyle())
                     }
                 }
             }
-            if missing > 0 { Text(Words.Record.exportMissing(count: missing)).scaledFont(13).foregroundColor(Theme.soft) }
+            if missing > 0 { Text(Words.Drawn.Record.exportMissing(count: missing)).scaledFont(13).foregroundColor(Theme.soft) }
             if let why { Text(why).scaledFont(13).foregroundColor(Theme.no) }
         }
     }

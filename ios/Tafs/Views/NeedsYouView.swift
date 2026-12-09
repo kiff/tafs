@@ -62,7 +62,7 @@ struct NeedsYouView: View {
                                         }
                                         let n = knocks(taf)
                                         if n > 0 {
-                                            Text(Words.NeedsYou.knocks(count: n))
+                                            Text(Words.Drawn.NeedsYou.knocks(count: n))
                                                 .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                                         }
                                     }
@@ -73,7 +73,7 @@ struct NeedsYouView: View {
                             }
                         }
                         .buttonStyle(.drivablePlain)
-                        .accessibilityHint(Words.NeedsYou.opensWhereYouAnswer(taf: "\(taf.name)"))
+                        .accessibilityHint(Words.Drawn.NeedsYou.opensWhereYouAnswer(taf: "\(taf.name)"))
                     }
                 }
             }
@@ -200,7 +200,7 @@ struct HeldCallCard: View {
                         model.improveTaf(call.tafID)
                         model.coachOpen = true
                     } label: {
-                        Label(Words.NeedsYou.changeLimit, systemImage: "sparkle")
+                        Label(Words.Drawn.NeedsYou.changeLimit, systemImage: "sparkle")
                     }
                     .buttonStyle(OutlineButtonStyle())
                     .disabled(sending)
@@ -233,7 +233,7 @@ struct HeldCallCard: View {
                     Button {
                         if call.install != nil { install() } else { send(.approveOnce) }
                     } label: {
-                        Label(call.install == nil ? Words.NeedsYou.approveOnceWith(biometry: "\(Biometry.name)") : Words.Version.installWith(biometry: "\(Biometry.name)"), systemImage: Biometry.symbol)
+                        Label(call.install == nil ? Words.Drawn.NeedsYou.approveOnceWith(biometry: "\(Biometry.name)") : Words.Drawn.Version.installWith(biometry: "\(Biometry.name)"), systemImage: Biometry.symbol)
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(sending)
@@ -256,7 +256,7 @@ struct HeldCallCard: View {
                 if model.canManageCards, call.purchase == nil, call.heldInstall != true {
                     ApprovalGate {
                         Button { send(.extraRoom) } label: {
-                            Label(Words.NeedsYou.extraRoomWith(biometry: "\(Biometry.name)"), systemImage: Biometry.symbol)
+                            Label(Words.Drawn.NeedsYou.extraRoomWith(biometry: "\(Biometry.name)"), systemImage: Biometry.symbol)
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(sending)
@@ -267,7 +267,7 @@ struct HeldCallCard: View {
                         model.improveTaf(call.tafID)
                         model.coachOpen = true
                     } label: {
-                        Label(Words.NeedsYou.changeLimit, systemImage: "sparkle")
+                        Label(Words.Drawn.NeedsYou.changeLimit, systemImage: "sparkle")
                     }
                     .buttonStyle(OutlineButtonStyle())
                     .disabled(sending)
@@ -320,7 +320,7 @@ struct HeldCallCard: View {
                 Button {
                     openURL(page)
                 } label: {
-                    Label { Text(Words.NeedsYou.answerInKiffButton) } icon: { Image(systemName: "arrow.up.right.square").flipsForRightToLeftLayoutDirection(true) }
+                    Label { Text(Words.Drawn.NeedsYou.answerInKiffButton) } icon: { Image(systemName: "arrow.up.right.square").flipsForRightToLeftLayoutDirection(true) }
                 }
                 .buttonStyle(PrimaryButtonStyle())
             }
@@ -387,7 +387,7 @@ struct HeldCallCard: View {
             // markup, no link), and never stand in for KIFF's amount, rule or action above.
             if call.tafAbout != nil || call.tafReason != nil {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(Words.NeedsYou.tafSays)
+                    Text(Words.Drawn.NeedsYou.tafSays)
                         .scaledFont(12, weight: .semibold, relativeTo: .caption).foregroundColor(Theme.soft)
                     if let about = call.tafAbout {
                         Text(verbatim: about).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
@@ -430,7 +430,7 @@ struct HeldCallCard: View {
                     Text(Words.NeedsYou.expiredLine)
                         .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                 } else if let code = model.unanswerable[call.id], !AppModel.refusesOnly(code) {
-                    Text(AppModel.refusalWords(code) ?? Words.NeedsYou.answerNotTaken)
+                    Text(AppModel.refusalWords(code) ?? Words.Drawn.NeedsYou.answerNotTaken)
                         .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                 } else {
                     VStack(alignment: .leading, spacing: 12) {
@@ -589,7 +589,7 @@ struct HeldCallCard: View {
             let parts = Words.NeedsYou.left(time: "\u{1}").components(separatedBy: "\u{1}")
             return Text(parts.first ?? "") + Text(timerInterval: date...call.expiresAt, countsDown: true) + Text(parts.dropFirst().joined())
         }
-        return Text(Words.NeedsYou.left(time: String(format: "%d:%02d", seconds / 60, seconds % 60)))
+        return Text(Words.Drawn.NeedsYou.left(time: String(format: "%d:%02d", seconds / 60, seconds % 60)))
     }
 }
 
@@ -787,7 +787,7 @@ struct BrowserStepBlock: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let chrome = step.chromeName {
-                    Label(Words.Chrome.heldIn(name: chrome), systemImage: "globe")
+                    Label(Words.Drawn.Chrome.heldIn(name: chrome), systemImage: "globe")
                         .scaledFont(13).foregroundColor(Theme.soft)
                 }
             }

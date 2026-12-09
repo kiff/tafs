@@ -134,6 +134,6 @@ private struct AlertingTafsView: View {
         }
         .scrollContentBackground(.hidden)
         .screenBackground()
-        .navigationTitle(Words.Alert.answered)
+        .navigationTitle(Words.Drawn.Alert.answered)
     }
 }

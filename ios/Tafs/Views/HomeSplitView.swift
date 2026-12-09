@@ -357,7 +357,7 @@ struct HomeSplitView: View {
                     }
                     if model.mode == .kiff, model.listLoaded, !model.listUnread, model.tafs.isEmpty {
                         // tafs cloud's line for a Home with no taf; the app's own only when it sent none.
-                        Text(model.recipes?.homeWords ?? (model.mayUseCoach ? Words.Home.connectToolSetUpYour : Words.Home.tafsSharedYouShow))
+                        Text(model.recipes?.homeWords ?? (model.mayUseCoach ? Words.Home.connectToolSetUpYour : Words.Drawn.Home.tafsSharedYouShow))
                             .scaledFont(13).foregroundColor(Theme.dim)
                             .listRowBackground(Color.clear)
                     }
@@ -536,7 +536,7 @@ struct HomeSplitView: View {
             Circle().fill(Theme.amber).frame(width: 8, height: 8)
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(taf.name): \(call.proposed.summary)").scaledFont(14, weight: .semibold).foregroundColor(Theme.ink).oneLineUnlessLarge()
-                Text(Words.Home.reasonAnswerBy(why: "\(call.reason)", time: "\(call.expiresAt.zonedShortTime)"))
+                Text(Words.Drawn.Home.reasonAnswerBy(why: "\(call.reason)", time: "\(call.expiresAt.zonedShortTime)"))
                     .scaledFont(12, relativeTo: .caption).foregroundColor(Theme.soft).oneLineUnlessLarge()
             }
         }
@@ -584,7 +584,7 @@ struct HomeSplitView: View {
         .onHover { coachHovered = Hover.shows($0) }
         // In the drive's registry with no action: Coach can't use it, and the person's tap on it stops the drive.
         .drivable(Words.Coach.title, id: DriveSession.coachButtonID)
-        .accessibilityLabel(Words.Coach.coachMode)
+        .accessibilityLabel(Words.Drawn.Coach.coachMode)
         .accessibilityIdentifier("bar.Coach")
     }
 

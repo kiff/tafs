@@ -16,7 +16,7 @@ struct AllowSheetView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(Words.NeedsYou.allowTitle).scaledFont(22, weight: .bold).foregroundColor(Theme.ink)
+                    Text(Words.Drawn.NeedsYou.allowTitle).scaledFont(22, weight: .bold).foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                     if let answer = open.answer {
                         if let offer = answer.offer {
@@ -74,7 +74,7 @@ struct AllowSheetView: View {
                 Text(Words.NeedsYou.allowSwitchOff).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             }
             if !open.rounded, let figure = offer.round?.words, !figure.isEmpty {
-                Button(Words.NeedsYou.allowRoundUp(amount: "\(figure)")) { model.roundAllow() }
+                Button(Words.Drawn.NeedsYou.allowRoundUp(amount: "\(figure)")) { model.roundAllow() }
                     .buttonStyle(OutlineButtonStyle())
                     .disabled(open.busy)
                     .accessibilityIdentifier("allow.round")
@@ -83,7 +83,7 @@ struct AllowSheetView: View {
                 ApprovalKeyLostLine()
             } else {
                 ApprovalGate {
-                    Button(open.busy ? Words.Approval.approving : Words.Approval.approveWith(biometry: "\(Biometry.name)")) {
+                    Button(open.busy ? Words.Approval.approving : Words.Drawn.Approval.approveWith(biometry: "\(Biometry.name)")) {
                         Task { await model.confirmAllow() }
                     }
                     .buttonStyle(PrimaryButtonStyle())

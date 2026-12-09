@@ -37,7 +37,7 @@ struct StartsWhenView: View {
                     doors(manages: manages)
                     followUps(knob, manages: manages)
                     if manages && model.mayUseCoach {
-                        Button(Words.Setup.changeStarts) { model.improveTaf(tafID); model.coachOpen = true }
+                        Button(Words.Drawn.Setup.changeStarts) { model.improveTaf(tafID); model.coachOpen = true }
                             .buttonStyle(OutlineButtonStyle())
                     }
                     pause(knob, manages: manages)

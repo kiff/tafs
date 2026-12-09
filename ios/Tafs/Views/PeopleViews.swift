@@ -36,7 +36,7 @@ struct PeopleGroupsView: View {
                     // KIFF's default group has everyone on the account in it: no one is added to it.
                     if model.managesGroup(group) && group.everyone != true {
                         Button { adding = group } label: {
-                            Label(Words.People.addSomeoneTo(name: "\(group.shownName)"), systemImage: "plus").scaledFont(15)
+                            Label(Words.Drawn.People.addSomeoneTo(name: "\(group.shownName)"), systemImage: "plus").scaledFont(15)
                         }
                     }
                 } header: {
@@ -77,9 +77,9 @@ struct PeopleGroupsView: View {
         }
         .sheet(item: $naming) { n in GroupNameSheet(naming: n).environmentObject(model) }
         .sheet(item: $adding) { g in AddToGroupSheet(group: g).environmentObject(model) }
-        .confirmationDialog(deleting.map { Words.People.deleteGroupTitle(group: $0.shownName) } ?? Words.People.deleteThisGroupTitle, isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+        .confirmationDialog(deleting.map { Words.Drawn.People.deleteGroupTitle(group: $0.shownName) } ?? Words.People.deleteThisGroupTitle, isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible, presenting: deleting) { group in
-            Button(Words.People.deleteGroupButton(group: "\(group.shownName)"), role: .destructive) {
+            Button(Words.Drawn.People.deleteGroupButton(group: "\(group.shownName)"), role: .destructive) {
                 Task { await model.changePeople(Words.People.deleteGroup(group: "\(group.shownName)")) { try await $0.deleteGroup(group.id) } }
             }
         } message: { group in
@@ -102,7 +102,7 @@ struct PeopleGroupsView: View {
                 } label: {
                     Image(systemName: "ellipsis.circle").foregroundColor(Theme.soft)
                 }
-                .accessibilityLabel(Words.People.groupActions(group: group.shownName))
+                .accessibilityLabel(Words.Drawn.People.groupActions(group: group.shownName))
             }
         }
     }
@@ -135,7 +135,7 @@ struct PeopleGroupsView: View {
                 }
             }
             if mayRemove(member, from: group) {
-                Button(Words.People.removeFrom(group: "\(group.shownName)"), role: .destructive) {
+                Button(Words.Drawn.People.removeFrom(group: "\(group.shownName)"), role: .destructive) {
                     Task { await model.changePeople(Words.People.removeFromGroup(who: "\(person?.label ?? member.subject)", group: "\(group.shownName)")) { try await $0.removeGroupMember(group.id, subject: member.subject) } }
                 }
             }
@@ -195,7 +195,7 @@ struct GroupNameSheet: View {
             }
             .scrollContentBackground(.hidden)
             .screenBackground()
-            .navigationTitle(naming.group == nil ? Words.People.newGroup : Words.People.renameGroupTitle(group: naming.group?.shownName ?? ""))
+            .navigationTitle(naming.group == nil ? Words.People.newGroup : Words.Drawn.People.renameGroupTitle(group: naming.group?.shownName ?? ""))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(Words.Common.cancel) { dismiss() } }
@@ -272,7 +272,7 @@ struct AddToGroupSheet: View {
             }
             .scrollContentBackground(.hidden)
             .screenBackground()
-            .navigationTitle(Words.People.addTo(group: "\(group.shownName)"))
+            .navigationTitle(Words.Drawn.People.addTo(group: "\(group.shownName)"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(Words.Common.cancel) { dismiss() } } }
         }

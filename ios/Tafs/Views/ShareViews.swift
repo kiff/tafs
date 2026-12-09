@@ -95,7 +95,7 @@ struct ShareTafSheet: View {
             .scrollContentBackground(.hidden)
             .pageColumn(PageWidth.list)
             .screenBackground()
-            .navigationTitle(Words.People.Share.title(taf: "\(taf.name)"))
+            .navigationTitle(Words.Drawn.People.Share.title(taf: "\(taf.name)"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -121,7 +121,7 @@ struct ShareTafSheet: View {
     @ViewBuilder private var whoUses: some View {
         Section {
             Text(Words.People.Share.step1).scaledFont(11, weight: .bold).foregroundColor(Theme.dim)
-            Text(Words.People.Share.whoUses(taf: "\(taf.name)")).scaledFont(20, weight: .bold).foregroundColor(Theme.ink)
+            Text(Words.Drawn.People.Share.whoUses(taf: "\(taf.name)")).scaledFont(20, weight: .bold).foregroundColor(Theme.ink)
         }
         .listRowBackground(Color.clear)
         if !model.groups.isEmpty {
@@ -152,7 +152,7 @@ struct ShareTafSheet: View {
     @ViewBuilder private var whatItMeans: some View {
         Section {
             Text(Words.People.Share.step2).scaledFont(11, weight: .bold).foregroundColor(Theme.dim)
-            Text(chosen.isEmpty ? Words.People.Share.notShared(taf: "\(taf.name)") : Words.People.Share.whoGets(taf: "\(taf.name)")).scaledFont(20, weight: .bold).foregroundColor(Theme.ink)
+            Text(chosen.isEmpty ? Words.Drawn.People.Share.notShared(taf: "\(taf.name)") : Words.Drawn.People.Share.whoGets(taf: "\(taf.name)")).scaledFont(20, weight: .bold).foregroundColor(Theme.ink)
         }
         .listRowBackground(Color.clear)
         Section {
@@ -317,7 +317,7 @@ struct OverviewView: View {
                             Circle().fill(Theme.amber).frame(width: 8, height: 8)
                             Text("\(taf.name) · \(call.proposed.summary)").scaledFont(14, weight: .semibold).foregroundColor(Theme.ink).oneLineUnlessLarge()
                             Spacer()
-                            Text(Words.NeedsYou.answerBy(time: "\(call.expiresAt.zonedShortTime)")).scaledFont(12).foregroundColor(Theme.soft)
+                            Text(Words.Drawn.NeedsYou.answerBy(time: "\(call.expiresAt.zonedShortTime)")).scaledFont(12).foregroundColor(Theme.soft)
                         }
                         .padding(12)
                         .background(RoundedRectangle(cornerRadius: 12).fill(Theme.raised))
@@ -387,7 +387,7 @@ struct OverviewView: View {
             }
             .buttonStyle(.drivablePlain)
             .accessibilityLabel([taf.name, taf.now, Self.cardLine(taf), lastResult(taf)].compactMap { $0 }.joined(separator: ", "))
-            .accessibilityHint(Words.People.opensTaf)
+            .accessibilityHint(Words.Drawn.People.opensTaf)
             Group {
                 Text(taf.now).scaledFont(13).foregroundColor(Theme.ink)
                 Text(Self.cardLine(taf) ?? "–").scaledFont(13).foregroundColor(Theme.ink)

@@ -41,7 +41,7 @@ struct APIDoorPanel: View {
                 let today = door.counts?.today ?? door.today
                 Eyebrow(text: Words.Door.Api.today)
                 Meter(fraction: Double(today) / Double(max(door.limit, 1)), color: Theme.tafColor(taf.colorIndex))
-                Text(Words.Door.Api.ofLimit(count: today, limit: Words.number(door.limit)))
+                Text(Words.Drawn.Door.Api.ofLimit(count: today, limit: Words.number(door.limit)))
                     .scaledFont(13, weight: .medium).foregroundColor(Theme.soft)
                 // Only in tafs cloud's words: the app never words a state itself, so none is drawn until they're sent.
                 if let last = door.lastRequest, let words = APIDoorText.lastRequestWords(last) {
@@ -80,7 +80,7 @@ struct APIDoorPanel: View {
                     .fixedSize(horizontal: false, vertical: true)
                 NavigationLink { APIInstructionsView(door: door, endpoint: doors.endpoint(door), taf: taf) } label: {
                     HStack {
-                        Text(Words.Door.Api.instructions).scaledFont(15, weight: .medium).foregroundColor(Theme.ink)
+                        Text(Words.Drawn.Door.Api.instructions).scaledFont(15, weight: .medium).foregroundColor(Theme.ink)
                         Spacer()
                         Image(systemName: "chevron.forward").scaledFont(12, weight: .semibold).foregroundColor(Theme.dim).accessibilityHidden(true)
                     }
@@ -100,7 +100,7 @@ struct APIDoorPanel: View {
             IssuedKeyView(key: box.key, door: door, endpoint: doors.endpoint(door)) { doors.keyShown() }
                 .interactiveDismissDisabled()
         }
-        .confirmationDialog(Words.Door.Api.revokeTitle(key: revoking.map(APIDoorText.name) ?? ""),
+        .confirmationDialog(Words.Drawn.Door.Api.revokeTitle(key: revoking.map(APIDoorText.name) ?? ""),
                             isPresented: Binding(get: { revoking != nil }, set: { if !$0 { revoking = nil } }),
                             titleVisibility: .visible, presenting: revoking) { key in
             Button(Words.Taf.revoke, role: .destructive) {
@@ -227,7 +227,7 @@ struct APIInstructionsView: View {
             .padding(.horizontal, 16).padding(.vertical, 12)
         }
         .screenBackground()
-        .navigationTitle(Words.Door.Api.instructions)
+        .navigationTitle(Words.Drawn.Door.Api.instructions)
     }
 }
 
@@ -357,9 +357,9 @@ struct DoorDraftCard: View {
             if let draft {
                 let d = draft.draft
                 Text(d.name).scaledFont(17, weight: .semibold).foregroundColor(Theme.ink)
-                Text(Words.Door.Api.draftScope(app: d.name, taf: tafName)).scaledFont(14).foregroundColor(Theme.soft)
+                Text(Words.Drawn.Door.Api.draftScope(app: d.name, taf: tafName)).scaledFont(14).foregroundColor(Theme.soft)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(Words.Door.Api.draftWill(taf: tafName, job: d.job)).scaledFont(15).foregroundColor(Theme.ink)
+                Text(Words.Drawn.Door.Api.draftWill(taf: tafName, job: d.job)).scaledFont(15).foregroundColor(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 if !d.fields.isEmpty {
                     Eyebrow(text: Words.Door.Api.draftSends)
@@ -372,7 +372,7 @@ struct DoorDraftCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if d.text {
-                    Text(Words.Door.Api.draftWords(taf: tafName)).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                    Text(Words.Drawn.Door.Api.draftWords(taf: tafName)).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
                     Text(Words.Door.Api.draftWordsRisk(taf: tafName, app: d.name)).scaledFont(13).foregroundColor(Theme.amber)
                         .fixedSize(horizontal: false, vertical: true)
                 }

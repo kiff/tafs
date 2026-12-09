@@ -95,7 +95,7 @@ struct BrowserWayRow: View {
                         .accessibilityIdentifier("connect.way.reason." + way.way)
                 }
                 if pairs {
-                    Text(Words.Chrome.pair).scaledFont(14, weight: .semibold).foregroundColor(Theme.amberText)
+                    Text(Words.Drawn.Chrome.pair).scaledFont(14, weight: .semibold).foregroundColor(Theme.amberText)
                         .padding(.top, 2)
                         .accessibilityIdentifier("connect.way.pair-chrome")
                 }

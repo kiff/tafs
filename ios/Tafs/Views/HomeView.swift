@@ -120,7 +120,7 @@ struct HomeView: View {
 
                 ForEach(model.unfinishedRemovals) { r in
                     Panel {
-                        Text(Words.Home.notFullyRemoved(name: "\(r.name)")).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                        Text(Words.Drawn.Home.notFullyRemoved(name: "\(r.name)")).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
                         Text(Words.Home.noLongerRunsTafsDeletes)
                             .scaledFont(14).foregroundColor(Theme.soft)
                     }
@@ -150,7 +150,7 @@ struct HomeView: View {
                                     // Not read yet, or a tafs cloud from before the line: the app's own.
                                     Text(Words.Home.noTafs).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
                                     // Setting one up is Coach's: someone who may not use it reads where shared tafs show.
-                                    Text(model.mayUseCoach ? Words.Home.Empty.coach : Words.Home.Empty.shared)
+                                    Text(model.mayUseCoach ? Words.Home.Empty.coach : Words.Drawn.Home.Empty.shared)
                                         .scaledFont(14).foregroundColor(Theme.soft)
                                 }
                             }
@@ -170,7 +170,7 @@ struct HomeView: View {
                         .scaledFont(12)
                         .foregroundColor(Theme.dim)
                 } else {
-                    Text(Words.Home.footer)
+                    Text(Words.Drawn.Home.footer)
                         .scaledFont(12)
                         .foregroundColor(Theme.dim)
                 }
@@ -366,7 +366,7 @@ struct HomeView: View {
                     .scaledFont(14, weight: .semibold)
                     .foregroundColor(Theme.ink)
                     .oneLineUnlessLarge()
-                Text(Words.Home.reasonAnswerBy(why: "\(call.reason)", time: "\(call.expiresAt.zonedShortTime)"))
+                Text(Words.Drawn.Home.reasonAnswerBy(why: "\(call.reason)", time: "\(call.expiresAt.zonedShortTime)"))
                     .scaledFont(13)
                     .foregroundColor(Theme.soft)
             }
@@ -474,7 +474,7 @@ struct FirstTafCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text(first.line).scaledFont(14).foregroundColor(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(Words.Home.firstTafCoach, action: setUp)
+            Button(Words.Drawn.Home.firstTafCoach, action: setUp)
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("home.firstTaf")
         }
@@ -495,10 +495,10 @@ struct FirstHome: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        Button(Words.Coach.ask) { model.startNewTaf() }
+        Button(Words.Drawn.Coach.ask) { model.startNewTaf() }
             .buttonStyle(PrimaryButtonStyle())
             .accessibilityIdentifier("home.askCoach")
-        Button(Words.Onboarding.howItWorks) { showingHowItWorks = true }
+        Button(Words.Drawn.Onboarding.howItWorks) { showingHowItWorks = true }
             .buttonStyle(OutlineButtonStyle())
             .accessibilityIdentifier("home.howItWorks")
     }

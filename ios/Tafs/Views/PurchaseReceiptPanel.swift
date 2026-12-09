@@ -24,9 +24,9 @@ struct PurchaseReceiptPanel: View {
                         ForEach(Array(read.receipt.words.lines.enumerated()), id: \.offset) { _, line in
                             Text(verbatim: line).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                         }
-                        Label(Words.Receipt.checkedOnDevice(device: "\(ThisDevice.kind)"), systemImage: "checkmark.seal.fill")
+                        Label(Words.Drawn.Receipt.checkedOnDevice(device: "\(ThisDevice.kind)"), systemImage: "checkmark.seal.fill")
                             .scaledFont(13, weight: .semibold).foregroundColor(Theme.ok)
-                        Text(Words.Receipt.checkedWhy).scaledFont(12).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        Text(Words.Drawn.Receipt.checkedWhy).scaledFont(12).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                     }
                 case .unknownKey:
                     Panel {
@@ -38,13 +38,13 @@ struct PurchaseReceiptPanel: View {
                     }
                 case .changed, .otherCase:
                     Panel {
-                        Text(Words.Receipt.doesntCheckOut).scaledFont(13, weight: .semibold).foregroundColor(Theme.no)
-                        Text(Words.Receipt.changed).scaledFont(12).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        Text(Words.Drawn.Receipt.doesntCheckOut).scaledFont(13, weight: .semibold).foregroundColor(Theme.no)
+                        Text(Words.Drawn.Receipt.changed).scaledFont(12).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             } else if model.mode == .kiff {
                 Panel {
-                    Text(problem ?? Words.Receipt.checkingOnDevice(device: "\(ThisDevice.kind)"))
+                    Text(problem ?? Words.Drawn.Receipt.checkingOnDevice(device: "\(ThisDevice.kind)"))
                         .scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                 }
             }

@@ -77,7 +77,7 @@ struct PlanCards: View {
                     if let perMonth = offering.words.perMonth {
                         Text(verbatim: perMonth)
                     } else if let period = product.subscription?.period {
-                        Text(Words.Billing.pricePer(price: product.displayPrice, period: period))
+                        Text(Words.Drawn.Billing.pricePer(price: product.displayPrice, period: period))
                     }
                 }
                 .scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
@@ -143,7 +143,7 @@ struct PlanCards: View {
         } else if slot == .notPriced {
             // KIFF sells it here, but the App Store hasn't priced it for this account: said in the button's place, never a
             // blank card or a price from anywhere else.
-            Text(Words.Plans.notAvailableAppStore(plan: plan.name)).scaledFont(13).foregroundColor(Theme.soft)
+            Text(Words.Drawn.Plans.notAvailableAppStore(plan: plan.name)).scaledFont(13).foregroundColor(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("plans.unavailable.\(plan.id)")
         } else {
@@ -153,7 +153,7 @@ struct PlanCards: View {
             }
             // One full-width filled button on every card, its whole title wrapped rather than cut.
             Button { choose(plan) } label: {
-                Text(Words.Plans.choose(plan: plan.name)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                Text(Words.Drawn.Plans.choose(plan: plan.name)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(PrimaryButtonStyle())

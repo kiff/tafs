@@ -107,11 +107,11 @@ struct ChromesView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(chrome.shownName).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
                             if let browser = chrome.browser, let os = chrome.os {
-                                Text(Words.Chrome.browserOn(browser: KIFFMapping.visible(browser), system: KIFFMapping.visible(os))).scaledFont(13).foregroundColor(Theme.dim)
+                                Text(Words.Drawn.Chrome.browserOn(browser: KIFFMapping.visible(browser), system: KIFFMapping.visible(os))).scaledFont(13).foregroundColor(Theme.dim)
                             }
                             let used = ChromeConnections.sites(of: chrome.connections ?? [])
                             if !used.isEmpty {
-                                Text(Words.Chrome.usedFor(sites: used)).scaledFont(13).foregroundColor(Theme.soft)
+                                Text(Words.Drawn.Chrome.usedFor(sites: used)).scaledFont(13).foregroundColor(Theme.soft)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -127,11 +127,11 @@ struct ChromesView: View {
                 Text(Words.Chrome.footer)
             }
             Section {
-                Button { pairing = true } label: { Label(Words.Chrome.pair, systemImage: "globe") }
+                Button { pairing = true } label: { Label(Words.Drawn.Chrome.pair, systemImage: "globe") }
                     .confirming()
                     .accessibilityIdentifier("chrome.pair")
             } footer: {
-                Text(Words.Chrome.profileNote)
+                Text(Words.Drawn.Chrome.profileNote)
             }
         }
         .scrollContentBackground(.hidden)
@@ -141,7 +141,7 @@ struct ChromesView: View {
         .task { await model.refreshChromes() }
         .refreshable { await model.refreshChromes() }
         .sheet(isPresented: $pairing, onDismiss: { Task { await model.refreshChromes() } }) { PairChromeView() }
-        .confirmationDialog(removing.map { Words.Chrome.removeNamed(name: $0.shownName) } ?? "",
+        .confirmationDialog(removing.map { Words.Drawn.Chrome.removeNamed(name: $0.shownName) } ?? "",
                             isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
                             titleVisibility: .visible) {
             Button(Words.Chrome.remove, role: .destructive) {
@@ -197,7 +197,7 @@ struct PairChromeView: View {
                     .frame(maxWidth: .infinity)
             }
             .screenBackground()
-            .navigationTitle(Words.Chrome.pair)
+            .navigationTitle(Words.Drawn.Chrome.pair)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -266,7 +266,7 @@ struct PairChromeView: View {
                 if let chromes = model.chromes, !chromes.isEmpty {
                     // Re-pairing replaces, never adds: the pick starts on the Chrome this one most likely replaces.
                     Picker(Words.Chrome.replaceTitle, selection: $replacingID) {
-                        Text(Words.Chrome.replaceNone).tag(String?.none)
+                        Text(Words.Drawn.Chrome.replaceNone).tag(String?.none)
                         ForEach(chromes) { chrome in Text(chrome.shownName).tag(Optional(chrome.id)) }
                     }
                     .accessibilityIdentifier("chrome.replace")
@@ -303,11 +303,11 @@ struct PairChromeView: View {
                 Button { Clipboard.copyPairingCode(pairing.code) } label: { Label(Words.Common.copy, systemImage: "doc.on.doc") }
                     .buttonStyle(OutlineButtonStyle())
                     .accessibilityIdentifier("chrome.code.copy")
-                Text(Words.Chrome.codeBody).scaledFont(15).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                Text(Words.Drawn.Chrome.codeBody).scaledFont(15).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                 Text(Words.Chrome.onlyYours).scaledFont(14).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     ProgressView()
-                    Text(Words.Chrome.waiting).scaledFont(14).foregroundColor(Theme.dim)
+                    Text(Words.Drawn.Chrome.waiting).scaledFont(14).foregroundColor(Theme.dim)
                 }
                 typedCode
             }

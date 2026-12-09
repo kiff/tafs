@@ -218,7 +218,7 @@ struct OnboardingPicture: View {
     private var held: some View {
         Panel {
             Eyebrow(text: Words.Sample.Deploys.name)
-            Text(Words.Sample.Deploys.deployApi).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
+            Text(Words.Drawn.Sample.Deploys.deployApi).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
             Text(Words.NeedsYou.nothingSent).scaledFont(13).foregroundColor(Theme.dim)
             // As Needs you marks it: a driven touch is refused, though the picture takes no taps at all.
             Button(Self.approveLabel) {}.buttonStyle(PrimaryButtonStyle()).confirming()
@@ -229,7 +229,7 @@ struct OnboardingPicture: View {
     /// Plan & usage's credits: the sample's Solo, its credits left this period, and its meter.
     private var credits: some View {
         Panel {
-            Text(Words.Sample.Credits.balanceWords).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
+            Text(Words.Drawn.Sample.Credits.balanceWords).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
             Meter(fraction: 260.0 / 500.0)
             Text(Words.Sample.Credits.note).scaledFont(13).foregroundColor(Theme.dim)
         }
@@ -295,12 +295,12 @@ struct HowTafsWorksView: View {
             // what the person can't use (as Account says nothing about Chrome until planque offers it).
             if model.chromes != nil {
                 Section {
-                    Text(Words.Help.chromeLead(needsYou: Words.NeedsYou.title)).scaledFont(15).foregroundColor(Theme.soft)
+                    Text(Words.Drawn.Help.chromeLead(needsYou: Words.NeedsYou.title)).scaledFont(15).foregroundColor(Theme.soft)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(Words.Help.chromeManage(account: Words.Settings.title, chrome: Words.Chrome.title)).scaledFont(14).foregroundColor(Theme.dim)
+                    Text(Words.Drawn.Help.chromeManage(account: Words.Settings.title, chrome: Words.Chrome.title)).scaledFont(14).foregroundColor(Theme.dim)
                         .fixedSize(horizontal: false, vertical: true)
                 } header: {
-                    Text(Words.Help.chromeTitle)
+                    Text(Words.Drawn.Help.chromeTitle)
                 }
                 .accessibilityIdentifier("howItWorks.chrome")
             }
@@ -321,7 +321,7 @@ struct HowTafsWorksView: View {
             }
         }
         .task { await model.loadCodeSignIn(); await model.refreshChromes() }
-        .navigationTitle(Words.Onboarding.howItWorks)
+        .navigationTitle(Words.Drawn.Onboarding.howItWorks)
         .sheet(item: $opened) { page in
             OnboardingCards(start: page) { opened = nil }
         }

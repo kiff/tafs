@@ -61,7 +61,7 @@ struct CoachPanel: View {
                         .onTapGesture { model.coachOpen = false }
                         .allowsHitTesting(!full)
                         .transition(.opacity)
-                        .accessibilityLabel(Words.Coach.closeCoachMode)
+                        .accessibilityLabel(Words.Drawn.Coach.closeCoachMode)
                         .accessibilityAddTraits(.isButton)
                     HStack(spacing: 0) {
                         handle(screen: screen)
@@ -108,7 +108,7 @@ struct CoachPanel: View {
                 full = chosen >= screen - 40
                 if !full { share = min(1, max(Self.narrowest, chosen / screen)) }
             })
-        .accessibilityLabel(Words.Coach.coachModeWidth)
+        .accessibilityLabel(Words.Drawn.Coach.coachModeWidth)
         .accessibilityHint(Words.Coach.dragMakeWiderNarrower)
     }
 }

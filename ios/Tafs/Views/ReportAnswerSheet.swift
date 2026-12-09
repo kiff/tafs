@@ -86,7 +86,7 @@ struct ReportAnswerSheet: View {
                     Text(Words.Report.noteMostCharacters).scaledFont(13).foregroundColor(Theme.no)
                 }
             } footer: {
-                Text(Words.Report.personKiffReadsYourReport)
+                Text(Words.Drawn.Report.personKiffReadsYourReport)
             }
             if let failed {
                 Text(Words.Report.notSentWhy(failed: "\(failed)"))

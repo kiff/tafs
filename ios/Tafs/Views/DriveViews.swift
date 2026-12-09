@@ -21,7 +21,7 @@ struct DriveCard: View {
                 Eyebrow(text: Words.Drive.needsYouLetCoachDrive, color: Theme.amber)
                 Text(task).scaledFont(20, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(Words.Drive.cardNoteScrollsPauses)
+                Text(Words.Drawn.Drive.cardNoteScrollsPauses)
                     .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10) {
                     Button(Words.Common.notNow) {
@@ -29,7 +29,7 @@ struct DriveCard: View {
                     }
                     .buttonStyle(OutlineButtonStyle())
                     ApprovalGate {
-                        Button(busy ? Words.Approval.approving : Words.Approval.approveWith(biometry: "\(Biometry.name)")) {
+                        Button(busy ? Words.Approval.approving : Words.Drawn.Approval.approveWith(biometry: "\(Biometry.name)")) {
                             busy = true
                             Task { await model.approveDrive(c); busy = false }
                         }

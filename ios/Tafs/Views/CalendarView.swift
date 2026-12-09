@@ -284,7 +284,7 @@ struct CalendarView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.drivablePlain)
-        .accessibilityLabel(count > 0 ? Words.Calendar.dayScheduled(count: count, day: CalendarMath.dayHeading(day)) : CalendarMath.dayHeading(day))
+        .accessibilityLabel(count > 0 ? Words.Drawn.Calendar.dayScheduled(count: count, day: CalendarMath.dayHeading(day)) : CalendarMath.dayHeading(day))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -410,7 +410,7 @@ struct CalendarView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 6).fill(Theme.tafColor(slot.color).opacity(0.16)))
         }
-        .accessibilityLabel(slot.count > 1 ? Words.Calendar.slotTimes(count: slot.count, name: slot.name, first: slot.first) : Words.Calendar.slotAt(name: slot.name, first: slot.first))
+        .accessibilityLabel(slot.count > 1 ? Words.Drawn.Calendar.slotTimes(count: slot.count, name: slot.name, first: slot.first) : Words.Drawn.Calendar.slotAt(name: slot.name, first: slot.first))
     }
 
     // MARK: Lists: the selected day (compact) and the agenda (wide)

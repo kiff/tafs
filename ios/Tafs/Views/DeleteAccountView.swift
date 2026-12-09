@@ -16,10 +16,10 @@ struct DeleteAccountView: View {
                         .scaledFont(15, weight: .semibold)
                 }
                 Section(Words.Settings.DeleteAccount.whatGoes) {
-                    Label(Words.Settings.DeleteAccount.goesTafs, systemImage: "person.2")
+                    Label(Words.Drawn.Settings.DeleteAccount.goesTafs, systemImage: "person.2")
                     Label(Words.Settings.DeleteAccount.goesSignIns, systemImage: "link")
-                    Label(Words.Settings.DeleteAccount.goesCards, systemImage: "creditcard")
-                    Label(Words.Settings.DeleteAccount.goesRecords, systemImage: "doc.text")
+                    Label(Words.Drawn.Settings.DeleteAccount.goesCards, systemImage: "creditcard")
+                    Label(Words.Drawn.Settings.DeleteAccount.goesRecords, systemImage: "doc.text")
                 }
                 .scaledFont(14)
                 if let why = model.deleteAccountError {

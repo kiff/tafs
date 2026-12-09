@@ -145,18 +145,18 @@ struct TafDetailView: View {
                 ScrollView { MemoryPanel(tafID: tafID, loadAll: true).padding(16) }.navigationTitle(Words.Taf.Memory.title)
                     .onDisappear { Task { await model.loadTafSetup(tafID) } }
             }
-            .confirmationDialog(Words.Taf.revokeTitle(taf: "\(taf.name)"), isPresented: $confirmRevoke, titleVisibility: .visible) {
+            .confirmationDialog(Words.Drawn.Taf.revokeTitle(taf: "\(taf.name)"), isPresented: $confirmRevoke, titleVisibility: .visible) {
                 Button(Words.Taf.revokeAndStop, role: .destructive) { Task { await model.revoke(tafID) } }
             } message: {
                 Text(Words.Taf.revokeBody)
             }
-            .confirmationDialog(Words.Taf.removeTitle(taf: "\(taf.name)"), isPresented: $confirmRemove, titleVisibility: .visible) {
+            .confirmationDialog(Words.Drawn.Taf.removeTitle(taf: "\(taf.name)"), isPresented: $confirmRemove, titleVisibility: .visible) {
                 Button(Words.Taf.Remove.button, role: .destructive) { Task { removal = await model.removeTaf(tafID) } }
             } message: {
                 // What goes with it, before Face ID: the apps only it used, in tafs cloud's words.
                 Text(AppModel.removeBody(Words.Taf.removeBody, goes: removalWords))
             }
-            .alert(Words.Taf.removeNamed(taf: "\(taf.name)"), isPresented: Binding(get: { removal != nil }, set: { if !$0 { removal = nil } })) {
+            .alert(Words.Drawn.Taf.removeNamed(taf: "\(taf.name)"), isPresented: Binding(get: { removal != nil }, set: { if !$0 { removal = nil } })) {
                 Button(Words.Common.ok, role: .cancel) {}
             } message: {
                 Text(removal ?? "")
@@ -263,7 +263,7 @@ struct TafDetailView: View {
                 .buttonStyle(.drivablePlain)
                 if let trial = model.openTrials[taf.id], let chat = model.trialChat(of: taf.id) {
                     OpenTrialLink(chatID: chat, tafID: taf.id) {
-                        Text(Words.Taf.tryingResume(n: "\(trial.n)")).scaledFont(13, weight: .semibold).foregroundColor(Theme.amber)
+                        Text(Words.Drawn.Taf.tryingResume(n: "\(trial.n)")).scaledFont(13, weight: .semibold).foregroundColor(Theme.amber)
                     }
                 }
             }
@@ -337,7 +337,7 @@ struct TafDetailView: View {
             Eyebrow(text: Words.Setup.job)
             Text(taf.job).scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
             if model.mode == .kiff, manages, model.mayUseCoach, cloud != nil {
-                Button(Words.Setup.improveInCoach) {
+                Button(Words.Drawn.Setup.improveInCoach) {
                     model.improveTaf(taf.id)
                     model.coachOpen = true
                 }
@@ -1394,7 +1394,7 @@ struct CardBar: View {
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.drivablePlain)
-        .accessibilityHint(Words.Taf.showsCards)
+        .accessibilityHint(Words.Drawn.Taf.showsCards)
     }
 
     /// "Refunds · 3 Cards": the Card's name, its environment when it isn't production, and the
@@ -1475,7 +1475,7 @@ struct CardStack: View {
                         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .fill(Color.black.opacity(Self.shade(depth: ordered.count - 1 - index))))
                         .shadow(color: .black.opacity(0.16), radius: 4, y: -2)
-                }.buttonStyle(.drivablePlain).accessibilityLabel(Words.Taf.showCard(title: "\(card.title)"))
+                }.buttonStyle(.drivablePlain).accessibilityLabel(Words.Drawn.Taf.showCard(title: "\(card.title)"))
             }
         }
         .frame(maxWidth: TafCardFace.width)

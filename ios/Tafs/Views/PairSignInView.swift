@@ -43,7 +43,7 @@ struct PairSignInView: View {
             Text(Words.SignIn.withPhone)
                 .scaledFont(30, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-            Label(Words.SignIn.scanWithTafs, systemImage: "viewfinder")
+            Label(Words.Drawn.SignIn.scanWithTafs, systemImage: "viewfinder")
                 .scaledFont(17).foregroundColor(Theme.soft)
             if let start {
                 VStack(alignment: .leading, spacing: 14) {

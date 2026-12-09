@@ -190,7 +190,7 @@ struct TafChatView: View {
                                 VStack(alignment: .trailing, spacing: 4) {
                                     ChatBubble(message: TafsCloud.ChatMessage(at: m.at, from: .owner, text: m.text, session: "steered"), taf: nil)
                                         .opacity(0.8)
-                                    Text(taf.map { steering.status == "PAUSED" ? Words.Chat.Steer.tafReadsPaused(taf: $0.name) : Words.Chat.Steer.tafReadsNext(taf: $0.name) } ?? (steering.status == "PAUSED" ? Words.Chat.Steer.itReadsPaused : Words.Chat.Steer.itReadsNext))
+                                    Text(taf.map { steering.status == "PAUSED" ? Words.Drawn.Chat.Steer.tafReadsPaused(taf: $0.name) : Words.Drawn.Chat.Steer.tafReadsNext(taf: $0.name) } ?? (steering.status == "PAUSED" ? Words.Chat.Steer.itReadsPaused : Words.Chat.Steer.itReadsNext))
                                         .scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -509,7 +509,7 @@ struct TafChatView: View {
                 .disabled(empty || held)
                 .accessibilityIdentifier("chat-send")
                 .shortcut(.send)
-                .accessibilityLabel(held ? (uploading ? Words.Chat.sendOnceFilesUp : Words.Chat.sendFilesOnceDone(taf: "\(name)"))
+                .accessibilityLabel(held ? (uploading ? Words.Chat.sendOnceFilesUp : Words.Drawn.Chat.sendFilesOnceDone(taf: "\(name)"))
                                     : thinking ? Words.Chat.sendWhileWorks(taf: "\(name)") : Words.Common.send)
             }
         }
@@ -726,7 +726,7 @@ struct TypingBubble: View {
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             Spacer()
         }
-        .accessibilityLabel(Words.Chat.tafIsAnswering(taf: taf?.name ?? Words.Chat.theTaf))
+        .accessibilityLabel(Words.Drawn.Chat.tafIsAnswering(taf: taf?.name ?? Words.Chat.theTaf))
     }
 }
 

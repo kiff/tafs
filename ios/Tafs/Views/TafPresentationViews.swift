@@ -56,7 +56,7 @@ struct ConnectedToolsRing: View {
                             }
                         }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
                     }
-                    if model.manages(taf.id) { Button(Words.Taf.Workflow.changeWithCoach) { coach() } }
+                    if model.manages(taf.id) { Button(Words.Drawn.Taf.Workflow.changeWithCoach) { coach() } }
                 } label: {
                     VStack(alignment: .leading) { Text(source.workflow.title); Text(source.workflow.summary).scaledFont(13).foregroundColor(Theme.soft) }
                 }
@@ -147,7 +147,7 @@ struct ConnectedToolsRing: View {
                 Button { job = true } label: {
                     Text(taf.initial).scaledFont(27, weight: .bold, design: .rounded).foregroundColor(.white)
                         .frame(width: 54, height: 54).background(Theme.tafColor(taf.colorIndex)).clipShape(RoundedRectangle(cornerRadius: 16))
-                }.accessibilityLabel(Words.Taf.jobLabel(taf: "\(taf.name)")).position(center)
+                }.accessibilityLabel(Words.Drawn.Taf.jobLabel(taf: "\(taf.name)")).position(center)
             }
         }.frame(height: 280)
     }
@@ -240,7 +240,7 @@ private struct ConnectedAppSheet: View {
                 }
                 if model.manages(tafID) {
                     Section {
-                        Button(Words.Taf.App.addActions) { dismiss(); model.improveTaf(tafID); model.coachOpen = true }
+                        Button(Words.Drawn.Taf.App.addActions) { dismiss(); model.improveTaf(tafID); model.coachOpen = true }
                         // Offered as unused: tafs cloud's button and confirmation, and tafs cloud checks again before planque
                         // disconnects it. Otherwise, today's Disconnect.
                         if let unused = app.unusedOffer {
@@ -281,7 +281,7 @@ private struct ConnectedAppSheet: View {
             .onChange(of: model.tafSetups[tafID]?.connections.map(\.id)) { ids in
                 if let ids, !ids.contains(app.id) { dismiss() }
             }
-            .confirmationDialog(Words.Connect.disconnectAppQuestion(app: "\(app.name)"), isPresented: $disconnect, titleVisibility: .visible) {
+            .confirmationDialog(Words.Drawn.Connect.disconnectAppQuestion(app: "\(app.name)"), isPresented: $disconnect, titleVisibility: .visible) {
                 Button(Words.Connect.disconnectButton, role: .destructive) {
                     busy = true
                     Task {
@@ -298,7 +298,7 @@ private struct ConnectedAppSheet: View {
                 Text(app.removalMessage(usual: Words.Connect.disconnectBody))
                     .accessibilityIdentifier("connection-removal-words")
             }
-            .confirmationDialog(Words.Connect.disconnectAppQuestion(app: "\(app.name)"),
+            .confirmationDialog(Words.Drawn.Connect.disconnectAppQuestion(app: "\(app.name)"),
                                 isPresented: Binding(get: { disconnectOther != nil }, set: { if !$0 { disconnectOther = nil } }),
                                 titleVisibility: .visible) {
                 Button(Words.Connect.disconnectButton, role: .destructive) {

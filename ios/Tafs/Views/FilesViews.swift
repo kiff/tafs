@@ -66,7 +66,7 @@ struct FilesView: View {
             case .loading:
                 ProgressView().frame(maxWidth: .infinity)
             case .failed:
-                Text(Words.Common.couldNotReadWhy(what: Words.Files.title, why: Words.Error.offline)).scaledFont(14).foregroundColor(Theme.no)
+                Text(Words.Drawn.Common.couldNotReadWhy(what: Words.Files.title, why: Words.Error.offline)).scaledFont(14).foregroundColor(Theme.no)
             case .loaded(let all) where all.isEmpty:
                 Text(Words.Files.empty).scaledFont(14).foregroundColor(Theme.soft)
             case .loaded(let all):
@@ -251,7 +251,7 @@ struct FileDetailView: View {
                     // No text start from tafs cloud: the system draws the file on the device.
                     FilePreview(url: copy).frame(height: 320)
                 case .unreachable:
-                    Text(Words.Common.couldNotReadWhy(what: Words.Files.title, why: Words.Error.offline)).scaledFont(14).foregroundColor(Theme.no)
+                    Text(Words.Drawn.Common.couldNotReadWhy(what: Words.Files.title, why: Words.Error.offline)).scaledFont(14).foregroundColor(Theme.no)
                 case .noPreview?:
                     // tafs cloud answered with no start for a text type: no preview, only the details and the buttons.
                     EmptyView()
@@ -273,7 +273,7 @@ struct FileDetailView: View {
                 LabeledContent(Words.Files.type, value: file.type)
                 LabeledContent(Words.Files.size, value: FileSize.words(file.bytes))
                 LabeledContent(Words.Files.whoSees, value: Words.Files.everyone)
-                LabeledContent(Words.Files.goesAway, value: Words.Files.goesOn(date: file.goesAt.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).inAppLanguage)))
+                LabeledContent(Words.Files.goesAway, value: Words.Drawn.Files.goesOn(date: file.goesAt.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).inAppLanguage)))
             }
             Section {
                 Button(Words.Files.deleteNow, role: .destructive) { confirming = true }
@@ -289,7 +289,7 @@ struct FileDetailView: View {
         .fileExporter(isPresented: $saving, document: local.map(FileForSaving.init), contentType: .data, defaultFilename: file.name) { result in
             if case .success = result { note = Words.Files.saved }
         }
-        .confirmationDialog(Words.Files.deleteQuestion(name: file.name), isPresented: $confirming, titleVisibility: .visible) {
+        .confirmationDialog(Words.Drawn.Files.deleteQuestion(name: file.name), isPresented: $confirming, titleVisibility: .visible) {
             Button(Words.Files.deleteNow, role: .destructive) {
                 Task {
                     if await files.delete(file.id) {

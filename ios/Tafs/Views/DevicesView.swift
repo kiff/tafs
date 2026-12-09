@@ -62,7 +62,7 @@ struct DevicesView: View {
             if phase == .active { Task { await model.refreshDevices() } }
         }
         .sheet(isPresented: $pairing, onDismiss: { Task { await model.refreshDevices() } }) { PairComputerView() }
-        .confirmationDialog(removing.map { $0.name.map { Words.Settings.Devices.signOutNamed(device: $0) } ?? Words.Settings.Devices.signOutThis } ?? "",
+        .confirmationDialog(removing.map { $0.name.map { Words.Drawn.Settings.Devices.signOutNamed(device: $0) } ?? Words.Settings.Devices.signOutThis } ?? "",
                             isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
                             titleVisibility: .visible) {
             Button(Words.Settings.Devices.signOut, role: .destructive) {
@@ -70,7 +70,7 @@ struct DevicesView: View {
                 removing = nil
             }
         }
-        .confirmationDialog(removingPasskey.map { Words.Settings.Devices.passkeyRemoveNamed(name: Self.passkeyName($0)) } ?? "",
+        .confirmationDialog(removingPasskey.map { Words.Drawn.Settings.Devices.passkeyRemoveNamed(name: Self.passkeyName($0)) } ?? "",
                             isPresented: Binding(get: { removingPasskey != nil }, set: { if !$0 { removingPasskey = nil } }),
                             titleVisibility: .visible) {
             Button(Words.Settings.Devices.passkeyRemove, role: .destructive) {

@@ -29,7 +29,7 @@ struct QuestionsCard: View {
                 HStack {
                     Eyebrow(text: component.title ?? Words.Coach.setupNeeds)
                     Spacer()
-                    Text(Words.Coach.Questions.answeredOf(answered: "\(answeredCount)", total: "\(questions.count)")).scaledFont(12, design: .monospaced).foregroundColor(Theme.dim)
+                    Text(Words.Drawn.Coach.Questions.answeredOf(answered: "\(answeredCount)", total: "\(questions.count)")).scaledFont(12, design: .monospaced).foregroundColor(Theme.dim)
                 }
                 ForEach(Array(questions.enumerated()), id: \.element.id) { i, q in
                     question(q, number: i + 1)

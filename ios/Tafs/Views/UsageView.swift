@@ -70,7 +70,7 @@ struct UsageView: View {
             if let mine = Self.waiting(u, managesBilling: false) {
                 Panel {
                     Eyebrow(text: Words.Usage.Requests.waiting)
-                    Text(Words.Usage.adminAnswers(detail: "\(Self.askedLine(mine, in: u))")).scaledFont(15).foregroundColor(Theme.ink)
+                    Text(Words.Drawn.Usage.adminAnswers(detail: "\(Self.askedLine(mine, in: u))")).scaledFont(15).foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(Words.Usage.Requests.withdraw) { Task { await model.withdrawRequest(mine) } }.buttonStyle(OutlineButtonStyle())
                 }
@@ -149,7 +149,7 @@ struct UsageView: View {
                             Text(renews).scaledFont(14).foregroundColor(Theme.soft)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 8)
-                            Button(Words.Usage.cancelSolo) { Task { await Purchases.manageSubscriptions() } }
+                            Button(Words.Drawn.Usage.cancelSolo) { Task { await Purchases.manageSubscriptions() } }
                                 .scaledFont(14, weight: .semibold).foregroundColor(Theme.amberText)
                         }
                     }

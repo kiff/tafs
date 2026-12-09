@@ -27,7 +27,7 @@ struct OnboardingView: View {
                 Text(Words.SignIn.Welcome.title)
                     .scaledFont(48, weight: .bold, design: .rounded, relativeTo: .title)
                     .foregroundColor(Theme.ink)
-                Text(Words.SignIn.Welcome.lead)
+                Text(Words.Drawn.SignIn.Welcome.lead)
                     .scaledFont(16)
                     .foregroundColor(Theme.soft)
                     .fixedSize(horizontal: false, vertical: true)
@@ -63,7 +63,7 @@ struct OnboardingView: View {
                             .accessibilityIdentifier("onboarding.withPhone")
                     }
                 } else {
-                    Button(Words.SignIn.withKiff) { signingIn = true }
+                    Button(Words.Drawn.SignIn.withKiff) { signingIn = true }
                         .buttonStyle(PrimaryButtonStyle())
                 }
 
@@ -156,7 +156,7 @@ struct OnboardingView: View {
                         .foregroundColor(tick.agreed ? Theme.amber : Theme.dim)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Words.Onboarding.consentTick(kiffTerms: Words.Onboarding.kiffTerms,
+                .accessibilityLabel(Words.Onboarding.consentTick(kiffTerms: Words.Drawn.Onboarding.kiffTerms,
                                                                  tafsTerms: Words.Onboarding.tafsTerms))
                 .accessibilityAddTraits(tick.agreed ? .isSelected : [])
                 .accessibilityIdentifier("onboarding.tick")

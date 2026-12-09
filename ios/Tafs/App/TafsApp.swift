@@ -313,11 +313,11 @@ struct RootView: View {
             AIConsentView(consent: consent).environmentObject(model)
         }
         // The device's time zone, asked once (kiff/tafs#206 6.11).
-        .alert(Words.Settings.TimeZoneOffer.title(zone: model.timeZoneOffer ?? ""), isPresented: Binding(
+        .alert(Words.Drawn.Settings.TimeZoneOffer.title(zone: model.timeZoneOffer ?? ""), isPresented: Binding(
             get: { model.timeZoneOffer != nil && model.lastError == nil && !celebrating && model.aiConsentAsked == nil },
             set: { _ in }
         )) {
-            Button(Words.Settings.TimeZoneOffer.use(zone: model.timeZoneOffer ?? "")) { Task { await model.answerTimeZoneOffer(use: true) } }
+            Button(Words.Drawn.Settings.TimeZoneOffer.use(zone: model.timeZoneOffer ?? "")) { Task { await model.answerTimeZoneOffer(use: true) } }
             Button(Words.Common.notNow, role: .cancel) { Task { await model.answerTimeZoneOffer(use: false) } }
         } message: {
             Text(Words.Settings.TimeZoneOffer.textDevice(device: ThisDevice.kind, zone: model.kiffAccount?.timeZone ?? "UTC"))

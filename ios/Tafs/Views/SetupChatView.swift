@@ -128,7 +128,7 @@ struct SetupChatView: View {
         .toolbar {
             ToolbarItemGroup(placement: .navigationBarTrailing) {
                 Button(action: newConversation) { Image(systemName: "square.and.pencil") }.accessibilityLabel(Words.Coach.newConversation)
-                Menu { Button(Words.Coach.Chats.previous) { showingChats = true } } label: { Image(systemName: "ellipsis") }.accessibilityLabel(Words.Coach.conversations)
+                Menu { Button(Words.Coach.Chats.previous) { showingChats = true } } label: { Image(systemName: "ellipsis") }.accessibilityLabel(Words.Drawn.Coach.conversations)
             }
         }
         .setupChrome(wide: sizeClass == .regular)
@@ -198,7 +198,7 @@ struct SetupChatView: View {
         Button { toolsOpen = true } label: {
             HStack(spacing: 8) {
                 Image(systemName: "lock.fill").scaledFont(13).foregroundColor(Theme.dim).accessibilityHidden(true)
-                Text(model.coachTools.map(CoachToolsRow.words) ?? Words.Coach.Tools.title)
+                Text(model.coachTools.map(CoachToolsRow.words) ?? Words.Drawn.Coach.Tools.title)
                     .scaledFont(15, weight: .semibold).foregroundColor(Theme.amberText)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -277,7 +277,7 @@ struct SetupChatView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     // Board 9, an iPad's or a Mac's first start (docs/ios-app.md › Illustrations).
                     if sizeClass == .regular { Illustration.coachStarting.frame(maxWidth: .infinity).padding(.bottom, 8) }
-                    Text(Words.Coach.coachMode).scaledFont(30, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.coach)
+                    Text(Words.Drawn.Coach.coachMode).scaledFont(30, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.coach)
                     Text(words.lead).scaledFont(16).foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     CoachToolsGiven(tools: start.tools, start: true)
@@ -314,7 +314,7 @@ struct SetupChatView: View {
             Spacer()
             // Board 9, an iPad's or a Mac's first start (docs/ios-app.md › Illustrations): Coach before its first message.
             if sizeClass == .regular { Illustration.coachStarting.frame(maxWidth: .infinity) }
-            Text(Words.Coach.coachMode).scaledFont(30, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.coach)
+            Text(Words.Drawn.Coach.coachMode).scaledFont(30, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.coach)
             Text(Words.Coach.nameToolTafShouldWork(biometry: "\(Biometry.name)"))
                 .scaledFont(16).foregroundColor(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -468,7 +468,7 @@ struct SetupChatView: View {
                             VStack(alignment: .trailing, spacing: 4) {
                                 ChatBubble(message: TafsCloud.ChatMessage(at: m.at, from: .owner, text: m.text, session: "steered"), taf: nil)
                                     .opacity(0.8)
-                                Text(steering.status == "PAUSED" ? Words.Chat.Steer.coachReadsPaused : Words.Chat.Steer.coachReadsNext)
+                                Text(steering.status == "PAUSED" ? Words.Drawn.Chat.Steer.coachReadsPaused : Words.Drawn.Chat.Steer.coachReadsNext)
                                     .scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                             }
                             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -692,7 +692,7 @@ struct SetupChatView: View {
         VStack(alignment: .leading, spacing: 12) {
             startSwitch
             if let taf = model.setupImproving {
-                Text(Words.Coach.improveTaf(taf: "\(taf.name)"))
+                Text(Words.Drawn.Coach.improveTaf(taf: "\(taf.name)"))
                     .scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
@@ -1229,7 +1229,7 @@ struct UnsentBubble: View {
             } else if let taf, Self.halted(message.why) {
                 HStack(spacing: 6) {
                     Image(systemName: "hand.raised.fill").foregroundColor(Theme.no)
-                    Text(Words.Coach.tafHalted(taf: "\(taf.name)")).foregroundColor(Theme.no)
+                    Text(Words.Drawn.Coach.tafHalted(taf: "\(taf.name)")).foregroundColor(Theme.no)
                     Text("·").foregroundColor(Theme.dim)
                     NavigationLink { HaltScreen(tafID: taf.id) } label: { Text(Words.Taf.resume).foregroundColor(Theme.ink).semibold() }.confirming()
                 }
@@ -1282,7 +1282,7 @@ struct QueuedBubble: View {
         VStack(alignment: .trailing, spacing: 6) {
             ChatBubble(message: TafsCloud.ChatMessage(at: Date(), from: .owner, text: text, session: "queued"), taf: nil)
                 .opacity(0.6)
-            Text(unqueue == nil ? Self.heldWords : Words.Chat.Queued.sendsWhenDone(who: "\(who)")).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
+            Text(unqueue == nil ? Self.heldWords : Words.Drawn.Chat.Queued.sendsWhenDone(who: "\(who)")).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
         .contextMenu {
@@ -1574,7 +1574,7 @@ struct SetupComponentView: View {
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(busy || (answered && !state.isFailure))
                 // Where it goes is always the app's own words, whatever the button says.
-                Text(Words.Coach.SignIn.opens(destination: "\(c.destination)"))
+                Text(Words.Drawn.Coach.SignIn.opens(destination: "\(c.destination)"))
                     .scaledFont(12, design: .monospaced, relativeTo: .caption).foregroundColor(Theme.dim)
                     .frame(maxWidth: .infinity)
                 if !state.isFailure {
@@ -1621,7 +1621,7 @@ struct SetupComponentView: View {
             case .failed(let why):
                 // tafs cloud told Coach, which hands it over again: no Try again here.
                 Text(SetupThread.notImproved(name, why)).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
-                Text(Words.Coach.coachKnows)
+                Text(Words.Drawn.Coach.coachKnows)
                     .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
             case .preparing:
                 Button {} label: {
@@ -1683,17 +1683,17 @@ struct SetupComponentView: View {
                     }
                 } else {
                     // Set up, and the list is being read again for it.
-                    Text(Words.Coach.settingUp(name: "\(name)")).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
+                    Text(Words.Drawn.Coach.settingUp(name: "\(name)")).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
                 }
             case .failed(let why):
                 // tafs cloud couldn't set it up, and told Coach, which hands it over again: no
                 // Try again here, the next result is the one to follow.
-                Text(Words.Coach.notSetUp(name: name, why: why.trimmingCharacters(in: CharacterSet(charactersIn: ". "))))
+                Text(Words.Drawn.Coach.notSetUp(name: name, why: why.trimmingCharacters(in: CharacterSet(charactersIn: ". "))))
                     .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
-                Text(Words.Coach.coachKnows)
+                Text(Words.Drawn.Coach.coachKnows)
                     .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
             case .settingUp:
-                Text(Words.Coach.settingUp(name: "\(name)")).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
+                Text(Words.Drawn.Coach.settingUp(name: "\(name)")).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
             }
         }
     }
@@ -1894,10 +1894,10 @@ struct SetupApproval: View {
                         .scaledFont(14, weight: .semibold).foregroundColor(Theme.ok)
                         .accessibilityIdentifier("approval.connection-done")
                 } else if connected {
-                    Label(Words.Coach.connectedKeysKeptSealed(vendor: "\(grant.vendor)"), systemImage: "checkmark.circle.fill")
+                    Label(Words.Drawn.Coach.connectedKeysKeptSealed(vendor: "\(grant.vendor)"), systemImage: "checkmark.circle.fill")
                         .scaledFont(14, weight: .semibold).foregroundColor(Theme.ok)
                 } else if listed {
-                    Label(Words.Coach.signedReadingWhatOffers(vendor: "\(grant.vendor)"), systemImage: "checkmark.circle.fill")
+                    Label(Words.Drawn.Coach.signedReadingWhatOffers(vendor: "\(grant.vendor)"), systemImage: "checkmark.circle.fill")
                         .scaledFont(14, weight: .semibold).foregroundColor(Theme.ok)
                 } else {
                     // planque's text says when the sign-in is already held (kiff/planque#7).
@@ -2242,7 +2242,7 @@ struct ProfileWordsView: View {
             } else if let error {
                 Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(Words.Coach.readingKiffWordsShort).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
+                Text(Words.Drawn.Coach.readingKiffWordsShort).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
             }
         }
         .padding(12)
@@ -2289,7 +2289,7 @@ struct KnobDraftCard: View {
                 }
                 if let tafID, model.manages(tafID) {
                     HStack(spacing: 8) {
-                        Button(busy ? Words.Common.confirming : Words.Knob.confirmWith(biometry: "\(Biometry.name)")) { confirm(tafID, draft.version) }
+                        Button(busy ? Words.Common.confirming : Words.Drawn.Knob.confirmWith(biometry: "\(Biometry.name)")) { confirm(tafID, draft.version) }
                             .buttonStyle(PrimaryButtonStyle()).disabled(busy)
                         Button(Words.Knob.change) { model.openCoach() }.buttonStyle(OutlineButtonStyle())
                     }

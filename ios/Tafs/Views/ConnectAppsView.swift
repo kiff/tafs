@@ -272,7 +272,7 @@ struct ConnectAppsView: View {
         } else {
             Button { connect(app) } label: {
                 // No taf needs it: Coach sets one up, never a guess.
-                Text(route(app) == .askCoach ? Words.Coach.ask : app.needsReconnect ? Words.Connect.signInAgain : Words.Connect.Apps.connect).padding(.horizontal, 16)
+                Text(route(app) == .askCoach ? Words.Drawn.Coach.ask : app.needsReconnect ? Words.Connect.signInAgain : Words.Connect.Apps.connect).padding(.horizontal, 16)
             }
                 .buttonStyle(OutlineButtonStyle())
                 .fixedSize(horizontal: true, vertical: false)
@@ -728,7 +728,7 @@ struct AppConnectionsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(g.name ?? app.displayName).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
                     if let used = g.usedBy, !used.isEmpty {
-                        Text(Words.Connect.Apps.usedBy(tafs: used.joined(separator: ", "))).scaledFont(13).foregroundColor(Theme.soft)
+                        Text(Words.Drawn.Connect.Apps.usedBy(tafs: used.joined(separator: ", "))).scaledFont(13).foregroundColor(Theme.soft)
                     }
                     holderLine(g)
                     if let health = g.health {
@@ -759,7 +759,7 @@ struct AppConnectionsView: View {
     /// removed (Remove access, here or in its detail), never kept without a word.
     @ViewBuilder private func misplacedNote(_ g: PlanqueClient.Grant) -> some View {
         if let wrong = app.misplaced.first(where: { $0.grant == g.id }) {
-            Text(Words.Connect.misplaced(taf: wrong.name, app: app.displayName)).scaledFont(13).foregroundColor(Theme.amberText)
+            Text(Words.Drawn.Connect.misplaced(taf: wrong.name, app: app.displayName)).scaledFont(13).foregroundColor(Theme.amberText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("connect.misplaced." + g.id)
         }
@@ -987,7 +987,7 @@ struct ConnectApprovalSheet: View {
         mismatch(grant)
         errorLine
         ApprovalGate {
-            Button(busy ? Words.Approval.approving : Words.Approval.approveWith(biometry: "\(Biometry.name)")) { approve(grant) }
+            Button(busy ? Words.Approval.approving : Words.Drawn.Approval.approveWith(biometry: "\(Biometry.name)")) { approve(grant) }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(busy || !ready(grant))
         }
@@ -1315,7 +1315,7 @@ struct ConnectionDetailView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if let used = g.usedBy, !used.isEmpty {
-                        Text(Words.Connect.Apps.usedBy(tafs: used.joined(separator: ", "))).scaledFont(14).foregroundColor(Theme.soft)
+                        Text(Words.Drawn.Connect.Apps.usedBy(tafs: used.joined(separator: ", "))).scaledFont(14).foregroundColor(Theme.soft)
                     }
                     if g.picksFiles, let files = g.picked {
                         Text(Words.Connect.Picked.reaches(files: PlanqueClient.Grant.shownTitles(files))).scaledFont(14).foregroundColor(Theme.soft)
@@ -1400,7 +1400,7 @@ struct ConnectionDetailView: View {
         if !name.isEmpty || (move != nil && !others.isEmpty) {
             Section {
                 if !name.isEmpty {
-                    Text(Words.Chrome.heldIn(name: name)).scaledFont(14).foregroundColor(Theme.soft)
+                    Text(Words.Drawn.Chrome.heldIn(name: name)).scaledFont(14).foregroundColor(Theme.soft)
                         .accessibilityIdentifier("connect.chrome")
                 }
                 if let move, !others.isEmpty {

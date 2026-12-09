@@ -28,7 +28,7 @@ struct HeldMailView: View {
             // Each file: the taf's own label, then the file it sends, whole. Never drawn as a checked file.
             ForEach(Array(mail.attachments.enumerated()), id: \.offset) { _, file in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(Words.NeedsYou.Mail.attachedByTaf(name: file.name)).scaledFont(13).foregroundColor(Theme.ink)
+                    Text(Words.Drawn.NeedsYou.Mail.attachedByTaf(name: file.name)).scaledFont(13).foregroundColor(Theme.ink)
                     if let sent = file.file {
                         Text(Self.withSize(Words.NeedsYou.Mail.attachedFile(file: sent), file.size))
                             .scaledFont(12).foregroundColor(Theme.soft)
@@ -87,7 +87,7 @@ struct ChangeSheet: View {
                         .frame(minHeight: 90)
                         .accessibilityIdentifier("held.change.field")
                 } header: {
-                    Text(Words.NeedsYou.changeLabel)
+                    Text(Words.Drawn.NeedsYou.changeLabel)
                 } footer: {
                     Text(tooLong ? Words.NeedsYou.changeTooLong : Words.NeedsYou.changeHint)
                         .foregroundColor(tooLong ? Theme.no : Theme.soft)
@@ -98,7 +98,7 @@ struct ChangeSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(Words.Common.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(Words.NeedsYou.changeSend) { confirming = note }
+                    Button(Words.Drawn.NeedsYou.changeSend) { confirming = note }
                         .disabled(note == nil)
                         .confirming()
                         .accessibilityIdentifier("held.change.send")
@@ -107,7 +107,7 @@ struct ChangeSheet: View {
             // The words shown back exactly as they'll be signed, before Face ID.
             .confirmationDialog(Words.NeedsYou.change, isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
                                 titleVisibility: .visible, presenting: confirming) { words in
-                Button(Words.NeedsYou.changeSend) { dismiss(); send(words) }.confirming()
+                Button(Words.Drawn.NeedsYou.changeSend) { dismiss(); send(words) }.confirming()
                 Button(Words.Common.cancel, role: .cancel) {}
             } message: { words in
                 Text(Words.NeedsYou.changeConfirm(words: words))

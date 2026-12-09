@@ -83,7 +83,7 @@ struct ConnectScreen: View {
         let tafs = model.connectableTafs(for: app)
         List {
             Section {
-                Text(Words.Connect.V2.pickTaf).scaledFont(15).foregroundColor(Theme.soft)
+                Text(Words.Drawn.Connect.V2.pickTaf).scaledFont(15).foregroundColor(Theme.soft)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section {
@@ -91,7 +91,7 @@ struct ConnectScreen: View {
                     // No taf needs it: Coach sets one up, never a guess.
                     Text(Words.Connect.appsConnectTafMakeOne).scaledFont(14).foregroundColor(Theme.soft)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button(Words.Coach.ask) { model.openCoach() }
+                    Button(Words.Drawn.Coach.ask) { model.openCoach() }
                         .buttonStyle(OutlineButtonStyle())
                         .fixedSize()
                         .accessibilityIdentifier("connect.screen.askCoach")
@@ -127,7 +127,7 @@ struct ConnectScreen: View {
         .pageColumn(PageWidth.reading)
         .screenBackground()
         // A connection that couldn't start is said in the app's own alert, as from the list.
-        .navigationTitle(Words.Connect.Prompt.connectApp(vendor: app.displayName))
+        .navigationTitle(Words.Drawn.Connect.Prompt.connectApp(vendor: app.displayName))
         .sheet(item: $askingLogin) { ask in
             ConnectAppsView.LoginSheet(vendor: ask.vendor) { email in begin(askingEntry ?? app.entry, for: ask.taf, login: email) }
         }

@@ -117,7 +117,7 @@ struct TafsBar: View {
         .buttonStyle(.plain)
         // In the drive's registry with no action: Coach can't use it, and the person's tap on it stops the drive.
         .drivable(Words.Coach.title, id: DriveSession.coachButtonID)
-        .accessibilityLabel(Words.Coach.coachMode)
+        .accessibilityLabel(Words.Drawn.Coach.coachMode)
         .accessibilityIdentifier("bar.Coach")
     }
 }

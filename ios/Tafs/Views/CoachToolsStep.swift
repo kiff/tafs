@@ -97,7 +97,7 @@ struct CoachToolsSheet: View {
             Button {
                 Task { if await model.giveCoachTools() { close() } }
             } label: {
-                Label(model.givingCoachTools ? Words.Coach.Tools.giving : Self.said(step?.give, Words.Coach.Tools.give),
+                Label(model.givingCoachTools ? Words.Coach.Tools.giving : Self.said(step?.give, Words.Drawn.Coach.Tools.give),
                       systemImage: Biometry.symbol)
             }
             .buttonStyle(PrimaryButtonStyle())

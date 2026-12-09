@@ -102,7 +102,7 @@ struct StepList: View {
                     if row.status == .notMade {
                         Text(Words.Chat.Work.notMadeReadFirst).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                     } else if row.tries > 1 {
-                        Text(Words.Chat.Work.tries(count: row.tries)).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
+                        Text(Words.Drawn.Chat.Work.tries(count: row.tries)).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -149,13 +149,13 @@ struct WorkSummary: View {
         VStack(alignment: .leading, spacing: 6) {
             Button { withMotion(.easeOut(duration: 0.25)) { open.toggle() } } label: {
                 HStack(spacing: 4) {
-                    Text(Words.Chat.Work.workedFor(ms: "\(WorkLog.duration(ms: work.ms))"))
+                    Text(Words.Drawn.Chat.Work.workedFor(ms: "\(WorkLog.duration(ms: work.ms))"))
                     Image(systemName: "chevron.forward").rotationEffect(.degrees(open ? (direction == .rightToLeft ? -90 : 90) : 0))
                 }
                 .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
             }
             .buttonStyle(.drivablePlain)
-            .accessibilityLabel(Words.Chat.Work.workedForSteps(count: rows.count, took: WorkLog.duration(ms: work.ms)))
+            .accessibilityLabel(Words.Drawn.Chat.Work.workedForSteps(count: rows.count, took: WorkLog.duration(ms: work.ms)))
             .accessibilityHint(open ? Words.Chat.Work.hidesSteps : Words.Chat.Work.showsSteps)
             if open { StepList(rows: rows).transition(.opacity) }
         }

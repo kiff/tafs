@@ -56,7 +56,7 @@ struct RecordView: View {
                 Button {
                     if openReads.contains(day.key) { openReads.remove(day.key) } else { openReads.insert(day.key) }
                 } label: {
-                    Text("· " + Words.Record.reads(count: day.reads.count) + " · " + (openReads.contains(day.key) ? Words.Record.hide : Words.Record.show))
+                    Text("· " + Words.Drawn.Record.reads(count: day.reads.count) + " · " + (openReads.contains(day.key) ? Words.Record.hide : Words.Record.show))
                         .scaledFont(13).foregroundColor(Theme.ok).padding(.horizontal, 4)
                 }
                 .buttonStyle(.drivablePlain)
@@ -300,7 +300,7 @@ struct RecordRow: View {
                 Text(detail).scaledFont(13).foregroundColor(Theme.soft)
                 if entry.receipt?.status == "signed" {
                     // KIFF says it's signed; the seal is for the sheet's own check.
-                    Label(Words.Receipt.kiffReceipt, systemImage: "doc.text")
+                    Label(Words.Drawn.Receipt.kiffReceipt, systemImage: "doc.text")
                         .scaledFont(12).foregroundColor(Theme.ok)
                 } else if entry.signature != nil {
                     Label(Words.Record.signedOnDevice(device: "\(ThisDevice.kind)"), systemImage: "checkmark.seal")
@@ -413,7 +413,7 @@ struct ReceiptView: View {
                         Panel(stroke: Theme.ok.opacity(0.4)) {
                             Label(Words.Record.signedOnDevice(device: "\(ThisDevice.kind)"), systemImage: "checkmark.seal.fill")
                                 .scaledFont(14, weight: .semibold).foregroundColor(Theme.ok)
-                            Text(Words.Receipt.signedOnDeviceWhy(biometry: "\(Biometry.name)"))
+                            Text(Words.Drawn.Receipt.signedOnDeviceWhy(biometry: "\(Biometry.name)"))
                                 .scaledFont(13).foregroundColor(Theme.soft)
                             Text(signature)
                                 .scaledFont(11, design: .monospaced).foregroundColor(Theme.dim)
@@ -445,7 +445,7 @@ struct ReceiptView: View {
                         model.requestedTaf = entry.tafID
                         dismiss()
                     } label: {
-                        Text(Words.Record.openTafChat).frame(maxWidth: .infinity)
+                        Text(Words.Drawn.Record.openTafChat).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(PrimaryButtonStyle())
                 }
@@ -501,9 +501,9 @@ struct ReceiptView: View {
             failedPanel(Words.Receipt.Check.answerMismatch)
         case .verified(let signer)?:
             Panel(stroke: Theme.ok.opacity(0.4)) {
-                Label(Words.Receipt.checkedOnDevice(device: "\(ThisDevice.kind)"), systemImage: "checkmark.seal.fill")
+                Label(Words.Drawn.Receipt.checkedOnDevice(device: "\(ThisDevice.kind)"), systemImage: "checkmark.seal.fill")
                     .scaledFont(14, weight: .semibold).foregroundColor(Theme.ok)
-                Text(Words.Receipt.checkedWhy)
+                Text(Words.Drawn.Receipt.checkedWhy)
                     .scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                 receiptFacts(signer: signer)
                 fullReceipt(signer: signer)
@@ -513,9 +513,9 @@ struct ReceiptView: View {
             Panel {
                 HStack(spacing: 8) {
                     Circle().fill(Theme.amber).frame(width: 9, height: 9)
-                    Text(Words.Receipt.notSignedYet).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                    Text(Words.Drawn.Receipt.notSignedYet).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
                 }
-                Text(Words.Receipt.signsWithin)
+                Text(Words.Drawn.Receipt.signsWithin)
                     .scaledFont(13).foregroundColor(Theme.soft)
                 if Date().timeIntervalSince(entry.at) > 10 * 60 {
                     Text(Words.Receipt.ifItStays).scaledFont(13).foregroundColor(Theme.soft)
@@ -532,7 +532,7 @@ struct ReceiptView: View {
                 } else {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small)
-                        Text(Words.Receipt.checkingOnDevice(device: "\(ThisDevice.kind)")).scaledFont(13).foregroundColor(Theme.soft)
+                        Text(Words.Drawn.Receipt.checkingOnDevice(device: "\(ThisDevice.kind)")).scaledFont(13).foregroundColor(Theme.soft)
                     }
                 }
             }
@@ -541,7 +541,7 @@ struct ReceiptView: View {
 
     private func failedPanel(_ why: String) -> some View {
         Panel(stroke: Theme.no.opacity(0.5)) {
-            Label(Words.Record.kiffReceiptDoesNotCheck, systemImage: "xmark.seal.fill")
+            Label(Words.Drawn.Record.kiffReceiptDoesNotCheck, systemImage: "xmark.seal.fill")
                 .scaledFont(14, weight: .semibold).foregroundColor(Theme.no)
             Text(why).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             receiptFacts(signer: nil)

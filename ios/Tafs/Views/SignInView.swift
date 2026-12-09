@@ -65,7 +65,7 @@ struct SignInView: View {
     private var kiffHalf: some View {
         VStack(spacing: 24) {
             SignInArt.kiff
-            Text(Words.SignIn.withKiff)
+            Text(Words.Drawn.SignIn.withKiff)
                 .scaledFont(30, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             if !continuing {
@@ -330,7 +330,7 @@ struct SettingsView: View {
                 Section(Words.Settings.yourAccount) {
                     LabeledContent(Words.Settings.mode, value: modeText)
                     if model.mode == .kiff, let account = model.kiffAccount {
-                        NavigationLink { AccountView(account: account, done: { dismiss() }).environmentObject(model) } label: { LabeledContent(Words.Settings.kiffAccount, value: account.name) }
+                        NavigationLink { AccountView(account: account, done: { dismiss() }).environmentObject(model) } label: { LabeledContent(Words.Drawn.Settings.kiffAccount, value: account.name) }
                         // Who is signed in, said once: an account named after its owner's email
                         // (a Solo account) has no second line. Its id is on the account's own screen.
                         if let email = AccountLines.signedInAs(account) { LabeledContent(Words.Settings.signedInAs, value: email) }
@@ -419,7 +419,7 @@ struct SettingsView: View {
                 }
                 Section(Words.Settings.accountActions) {
                     if model.mode == .sample {
-                        Button(Words.SignIn.withKiff) { signingIn = true }
+                        Button(Words.Drawn.SignIn.withKiff) { signingIn = true }
                         signInExplained
                     }
                     Button(model.mode == .kiff ? Words.Settings.signOut : Words.Settings.clearSample, role: .destructive) {
@@ -459,7 +459,7 @@ struct SettingsView: View {
 
     /// How a signed-in account's actions are checked, beside signing in: the sign-in section, or Sign in with KIFF.
     private var signInExplained: some View {
-        Text(Words.SignIn.everyActionTafTakesGoes(device: "\(ThisDevice.kind)"))
+        Text(Words.Drawn.SignIn.everyActionTafTakesGoes(device: "\(ThisDevice.kind)"))
             .scaledFont(14).foregroundColor(Theme.soft)
             .accessibilityIdentifier("settings.sign-in-explained")
     }
@@ -529,7 +529,7 @@ struct AccountView: View {
     var body: some View {
         List {
             Section {
-                LabeledContent(Words.Settings.kiffAccount, value: account.name)
+                LabeledContent(Words.Drawn.Settings.kiffAccount, value: account.name)
                 if account.name != account.slug {
                     LabeledContent(Words.Settings.accountId, value: account.slug)
                 }
@@ -563,7 +563,7 @@ struct AccountView: View {
         .scrollContentBackground(.hidden)
         .pageColumn(PageWidth.reading)
         .screenBackground()
-        .navigationTitle(Words.Settings.kiffAccount)
+        .navigationTitle(Words.Drawn.Settings.kiffAccount)
         .sheet(isPresented: $deletingAccount, onDismiss: { if model.mode != .kiff { done() } }) {
             DeleteAccountView().environmentObject(model)
         }

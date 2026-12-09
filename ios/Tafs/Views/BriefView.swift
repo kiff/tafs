@@ -310,7 +310,7 @@ struct MissionLogView: View {
                 }
                 Text(Words.Mission.readOnly).scaledFont(13).foregroundColor(Theme.dim)
                 if model.mayUseCoach || model.mode == .sample {
-                    Button { model.setupDraft = title; model.coachOpen = true } label: { Label(Words.Coach.ask, systemImage: "sparkle") }
+                    Button { model.setupDraft = title; model.coachOpen = true } label: { Label(Words.Drawn.Coach.ask, systemImage: "sparkle") }
                         .buttonStyle(OutlineButtonStyle(color: Theme.coach))
                         .accessibilityIdentifier("mission.ask-coach")
                 }

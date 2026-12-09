@@ -80,7 +80,7 @@ struct TafDialPanel<Details: View>: View {
             }
             Button { requests = true } label: {
                 HStack(spacing: 4) {
-                    Text(knob.rim.line ?? Words.Knob.doneToday(done: "\(knob.rim.done)")).scaledFont(12)
+                    Text(knob.rim.line ?? Words.Drawn.Knob.doneToday(done: "\(knob.rim.done)")).scaledFont(12)
                     Image(systemName: "chevron.forward").font(.caption2)
                 }.foregroundColor(Theme.dim).frame(minHeight: 44)
             }
@@ -210,7 +210,7 @@ struct KnobRequestDetail: View {
                 }
                 // A run's Ask Coach, only for someone who may use Coach and manages this taf (as the taf chat's card).
                 if Self.offersAskCoach(mode: model.mode, mayUseCoach: model.mayUseCoach, manages: model.manages(tafID)) {
-                    Button(Words.Coach.ask) { model.openCoach() }
+                    Button(Words.Drawn.Coach.ask) { model.openCoach() }
                 }
             } else if error == nil { ProgressView() }
             if let error {

@@ -25,7 +25,7 @@ struct MicButton: View {
                         .overlay(Capsule().stroke(Theme.line))
                 }
                 .frame(minWidth: 40, minHeight: 40)
-                .accessibilityLabel(Words.Voice.dictationIn(language: "\(dictation.language.name)"))
+                .accessibilityLabel(Words.Drawn.Voice.dictationIn(language: "\(dictation.language.name)"))
             }
             Button {
                 Task { await dictation.toggle(text: text, hints: model.dictationHints) { text = $0 } }
@@ -85,7 +85,7 @@ struct DictationBar: View {
                 Waveform(levels: dictation.levels)
                     .frame(height: 28)
                     .accessibilityElement()
-                    .accessibilityLabel(Words.Voice.listeningIn(name: "\(dictation.language.name)"))
+                    .accessibilityLabel(Words.Drawn.Voice.listeningIn(name: "\(dictation.language.name)"))
                 // One stop: the mic's, in the message bar (kiff/tafs#236, item 24).
             }
             .padding(.horizontal, 10).padding(.vertical, 6)

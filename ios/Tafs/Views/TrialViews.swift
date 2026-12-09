@@ -192,7 +192,7 @@ struct TrialScreen: View {
             Text(Words.Version.Guide.giveTask(name: "\(name)"))
                 .scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
         }
-        Text([Words.Version.Guide.keepsWorking(name: "\(name)"),
+        Text([Words.Drawn.Version.Guide.keepsWorking(name: "\(name)"),
               trial.ends.map { Words.Version.Guide.trialEnds(date: "\($0.shown(date: .abbreviated, time: .omitted))") },
               Words.Version.Guide.installOrBack].compactMap { $0 }.joined(separator: " "))
             .scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
@@ -224,7 +224,7 @@ struct TrialScreen: View {
                     .confirming()
                     .disabled(busy || model.approvalBlocked || model.approvalViewOnly)
                     .confirmationDialog(Words.Version.installTitle(version: "\(trial.n)"), isPresented: $confirmInstall, titleVisibility: .visible) {
-                        Button(Words.Version.installWith(biometry: "\(Biometry.name)")) { Task { if await model.installTrial(tafID) { ended() } } }
+                        Button(Words.Drawn.Version.installWith(biometry: "\(Biometry.name)")) { Task { if await model.installTrial(tafID) { ended() } } }
                     } message: {
                         // What its check will read once installed, when that moves onto a new connection (tafs cloud's
                         // words from its Try), read before Face ID.

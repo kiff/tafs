@@ -183,7 +183,7 @@ struct FileChip: View {
                     .foregroundColor(Theme.dim)
                     .frame(width: 28, height: 28)
             }
-            .accessibilityLabel(Words.Chat.File.remove(name: "\(name)"))
+            .accessibilityLabel(Words.Drawn.Chat.File.remove(name: "\(name)"))
         }
         .padding(.leading, 6).padding(.trailing, 2).padding(.vertical, 6)
         .background(Theme.panel)

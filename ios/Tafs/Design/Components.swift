@@ -443,7 +443,7 @@ struct UnreachableLine: View {
     var body: some View {
         HStack(spacing: 6) {
             Circle().fill(Theme.amber).frame(width: 7, height: 7)
-            Text(retrying ? Words.Home.statusRetrying(words: "\(words)") : words).scaledFont(12).foregroundColor(Theme.dim)
+            Text(retrying ? Words.Drawn.Home.statusRetrying(words: "\(words)") : words).scaledFont(12).foregroundColor(Theme.dim)
             Link(Words.Home.status, destination: Legal.status).scaledFont(12, weight: .semibold)
         }
         .accessibilityElement(children: .combine)
@@ -491,7 +491,7 @@ extension View {
             Button(Words.Alert.signOutAnyway, role: .destructive) { Task { if await model.signOut(anyway: true) { then() } } }
             Button(Words.Common.cancel, role: .cancel) {}
         } message: { why in
-            Text(Words.Alert.StillOnAfterSignOut.body(why: why))
+            Text(Words.Drawn.Alert.StillOnAfterSignOut.body(why: why))
         }
     }
 
@@ -528,7 +528,7 @@ struct PlanLine: View {
             }
             .buttonStyle(.drivablePlain)
             .accessibilityElement(children: .combine)
-            .accessibilityHint(Words.Home.opensPlan(title: "\(UsageView.title)"))
+            .accessibilityHint(Words.Drawn.Home.opensPlan(title: "\(UsageView.title)"))
             .accessibilityIdentifier("plan-line")
         }
     }
