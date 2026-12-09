@@ -1278,5 +1278,11 @@ export const lv: Words = {
     account_unread: "Konta ieraksta planque šajā lejupielādē nav: planque neizdevās nolasīt šai lejupielādei. Pieprasi lejupielādi vēlreiz.",
     pictures_unread: "Dažus attēlus neizdevās nolasīt, un šajā lejupielādē to nav.",
     pictures_truncated: "Šajā lejupielādē ir tikai jaunākie attēli; konta ierakstā ir uzskaitīti visi.",
+    kiff_mine: "aizturētie izsaukumi, uz kuriem atbildēji, un tavas apstiprināšanas ierīces, kā tās glabā KIFF",
+    kiff_account: "konta ieraksts KIFF, cilvēkiem, kuri drīkst eksportēt kontu",
+    kiff_mine_unread: "Tavu datu KIFF šajā lejupielādē nav: KIFF neizdevās nolasīt šai lejupielādei. Pieprasi lejupielādi vēlreiz.",
+    kiff_mine_too_big: "Tavu datu KIFF šajā lejupielādē nav: tie ir pārāk lieli, lai tos iekļautu.",
+    kiff_account_unread: "Konta ieraksta KIFF šajā lejupielādē nav: KIFF neizdevās nolasīt šai lejupielādei. Pieprasi lejupielādi vēlreiz.",
+    kiff_account_too_big: "Konta ieraksta KIFF šajā lejupielādē nav: tas ir pārāk liels, lai to iekļautu.",
   },
 };

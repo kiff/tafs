@@ -1278,5 +1278,11 @@ export const sl: Words = {
     account_unread: "Zapisa računa pri planque ni v tem prenosu: planque zanj ni bilo mogoče prebrati. Znova zahtevajte prenos.",
     pictures_unread: "Nekaterih slik ni bilo mogoče prebrati, zato jih ni v tem prenosu.",
     pictures_truncated: "V tem prenosu so le najnovejše slike; zapis računa navaja vse.",
+    kiff_mine: "zadržani klici, na katere ste odgovorili, in vaše naprave za odobritve, kot jih hrani KIFF",
+    kiff_account: "zapis računa pri KIFF, za ljudi, ki smejo izvoziti račun",
+    kiff_mine_unread: "Vaših podatkov pri KIFF ni v tem prenosu: KIFF zanje ni bilo mogoče prebrati. Znova zahtevajte prenos.",
+    kiff_mine_too_big: "Vaših podatkov pri KIFF ni v tem prenosu: preveliki so, da bi jih vključili.",
+    kiff_account_unread: "Zapisa računa pri KIFF ni v tem prenosu: KIFF zanj ni bilo mogoče prebrati. Znova zahtevajte prenos.",
+    kiff_account_too_big: "Zapisa računa pri KIFF ni v tem prenosu: prevelik je, da bi ga vključili.",
   },
 };

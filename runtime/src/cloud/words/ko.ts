@@ -1283,5 +1283,11 @@ export const ko: Words = {
     account_unread: "planque의 계정 기록은 이 다운로드에 없습니다: 이 다운로드를 위해 planque를 읽지 못했습니다. 다운로드를 다시 요청하세요.",
     pictures_unread: "일부 사진을 읽지 못해 이 다운로드에 없습니다.",
     pictures_truncated: "이 다운로드에는 최신 사진만 있습니다. 계정 기록에 모든 사진이 나와 있습니다.",
+    kiff_mine: "내가 응답한 보류된 호출과 승인 기기(KIFF가 보관하는 그대로)",
+    kiff_account: "KIFF의 계정 기록(계정을 내보낼 수 있는 사람용)",
+    kiff_mine_unread: "KIFF의 내 데이터는 이 다운로드에 없습니다: 이 다운로드를 위해 KIFF를 읽지 못했습니다. 다운로드를 다시 요청하세요.",
+    kiff_mine_too_big: "KIFF의 내 데이터는 이 다운로드에 없습니다: 너무 커서 포함할 수 없습니다.",
+    kiff_account_unread: "KIFF의 계정 기록은 이 다운로드에 없습니다: 이 다운로드를 위해 KIFF를 읽지 못했습니다. 다운로드를 다시 요청하세요.",
+    kiff_account_too_big: "KIFF의 계정 기록은 이 다운로드에 없습니다: 너무 커서 포함할 수 없습니다.",
   },
 };

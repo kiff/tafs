@@ -1278,5 +1278,11 @@ export const lt: Words = {
     account_unread: "Paskyros įrašo planque šiame atsisiuntime nėra: planque nepavyko perskaityti šiam atsisiuntimui. Paprašykite atsisiuntimo dar kartą.",
     pictures_unread: "Kai kurių vaizdų nepavyko perskaityti, todėl jų šiame atsisiuntime nėra.",
     pictures_truncated: "Šiame atsisiuntime yra tik naujausi vaizdai; paskyros įraše išvardyti visi.",
+    kiff_mine: "sulaikyti iškvietimai, į kuriuos atsakėte, ir jūsų patvirtinimo įrenginiai, kaip juos saugo KIFF",
+    kiff_account: "paskyros įrašas KIFF, žmonėms, kurie gali eksportuoti paskyrą",
+    kiff_mine_unread: "Jūsų duomenų KIFF šiame atsisiuntime nėra: KIFF nepavyko perskaityti šiam atsisiuntimui. Paprašykite atsisiuntimo dar kartą.",
+    kiff_mine_too_big: "Jūsų duomenų KIFF šiame atsisiuntime nėra: jie per dideli, kad būtų įtraukti.",
+    kiff_account_unread: "Paskyros įrašo KIFF šiame atsisiuntime nėra: KIFF nepavyko perskaityti šiam atsisiuntimui. Paprašykite atsisiuntimo dar kartą.",
+    kiff_account_too_big: "Paskyros įrašo KIFF šiame atsisiuntime nėra: jis per didelis, kad būtų įtrauktas.",
   },
 };

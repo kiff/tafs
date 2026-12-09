@@ -1287,5 +1287,11 @@ export const nl: Words = {
     account_unread: "Het overzicht van het account bij planque zit niet in deze download: planque kon er niet voor worden gelezen. Vraag de download opnieuw aan.",
     pictures_unread: "Sommige afbeeldingen konden niet worden gelezen en zitten niet in deze download.",
     pictures_truncated: "Alleen de nieuwste afbeeldingen zitten in deze download; het overzicht van het account noemt ze allemaal.",
+    kiff_mine: "de vastgehouden aanroepen die je hebt beantwoord en je apparaten voor goedkeuring, zoals KIFF ze bewaart",
+    kiff_account: "het overzicht van het account bij KIFF, voor de mensen die het account mogen exporteren",
+    kiff_mine_unread: "Je gegevens bij KIFF zitten niet in deze download: KIFF kon er niet voor worden gelezen. Vraag de download opnieuw aan.",
+    kiff_mine_too_big: "Je gegevens bij KIFF zitten niet in deze download: ze zijn te groot om op te nemen.",
+    kiff_account_unread: "Het overzicht van het account bij KIFF zit niet in deze download: KIFF kon er niet voor worden gelezen. Vraag de download opnieuw aan.",
+    kiff_account_too_big: "Het overzicht van het account bij KIFF zit niet in deze download: het is te groot om op te nemen.",
   },
 };

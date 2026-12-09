@@ -1278,5 +1278,11 @@ export const id: Words = {
     account_unread: "Catatan akun di planque tidak ada dalam unduhan ini: planque tidak dapat dibaca untuk unduhan ini. Minta unduhan lagi.",
     pictures_unread: "Beberapa gambar tidak dapat dibaca, dan tidak ada dalam unduhan ini.",
     pictures_truncated: "Hanya gambar terbaru yang ada dalam unduhan ini; catatan akun mencantumkan semuanya.",
+    kiff_mine: "panggilan tertahan yang Anda jawab dan perangkat persetujuan Anda, sebagaimana disimpan KIFF",
+    kiff_account: "catatan akun di KIFF, untuk orang yang boleh mengekspor akun",
+    kiff_mine_unread: "Data Anda di KIFF tidak ada dalam unduhan ini: KIFF tidak dapat dibaca untuk unduhan ini. Minta unduhan lagi.",
+    kiff_mine_too_big: "Data Anda di KIFF tidak ada dalam unduhan ini: datanya terlalu besar untuk disertakan.",
+    kiff_account_unread: "Catatan akun di KIFF tidak ada dalam unduhan ini: KIFF tidak dapat dibaca untuk unduhan ini. Minta unduhan lagi.",
+    kiff_account_too_big: "Catatan akun di KIFF tidak ada dalam unduhan ini: catatannya terlalu besar untuk disertakan.",
   },
 };

@@ -1278,5 +1278,11 @@ export const hr: Words = {
     account_unread: "Zapisa računa u planqueu nema u ovom preuzimanju: planque nije bilo moguće pročitati za njega. Ponovno zatražite preuzimanje.",
     pictures_unread: "Neke slike nije bilo moguće pročitati i nisu u ovom preuzimanju.",
     pictures_truncated: "U ovom preuzimanju su samo najnovije slike; zapis računa navodi sve.",
+    kiff_mine: "zadržani pozivi na koje ste odgovorili i vaši uređaji za odobravanje, kako ih KIFF čuva",
+    kiff_account: "zapis računa u KIFF-u, za osobe koje smiju izvesti račun",
+    kiff_mine_unread: "Vaših podataka u KIFF-u nema u ovom preuzimanju: KIFF nije bilo moguće pročitati za njih. Ponovno zatražite preuzimanje.",
+    kiff_mine_too_big: "Vaših podataka u KIFF-u nema u ovom preuzimanju: preveliki su da bi bili uključeni.",
+    kiff_account_unread: "Zapisa računa u KIFF-u nema u ovom preuzimanju: KIFF nije bilo moguće pročitati za njega. Ponovno zatražite preuzimanje.",
+    kiff_account_too_big: "Zapisa računa u KIFF-u nema u ovom preuzimanju: prevelik je da bi bio uključen.",
   },
 };

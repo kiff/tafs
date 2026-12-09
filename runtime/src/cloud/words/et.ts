@@ -1278,5 +1278,11 @@ export const et: Words = {
     account_unread: "Konto kirjet planque'is selles allalaadimises ei ole: planque'it ei õnnestunud selle jaoks lugeda. Küsi allalaadimist uuesti.",
     pictures_unread: "Mõnda pilti ei õnnestunud lugeda ja neid selles allalaadimises ei ole.",
     pictures_truncated: "Selles allalaadimises on ainult uusimad pildid; konto kirje loetleb need kõik.",
+    kiff_mine: "kinni peetud päringud, millele vastasid, ja sinu kinnitusseadmed, nii nagu KIFF neid hoiab",
+    kiff_account: "konto kirje KIFF-is, inimestele, kes tohivad kontot eksportida",
+    kiff_mine_unread: "Sinu andmeid KIFF-is selles allalaadimises ei ole: KIFF-i ei õnnestunud nende jaoks lugeda. Küsi allalaadimist uuesti.",
+    kiff_mine_too_big: "Sinu andmeid KIFF-is selles allalaadimises ei ole: need on lisamiseks liiga suured.",
+    kiff_account_unread: "Konto kirjet KIFF-is selles allalaadimises ei ole: KIFF-i ei õnnestunud selle jaoks lugeda. Küsi allalaadimist uuesti.",
+    kiff_account_too_big: "Konto kirjet KIFF-is selles allalaadimises ei ole: see on lisamiseks liiga suur.",
   },
 };

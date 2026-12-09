@@ -1287,5 +1287,11 @@ export const fr: Words = {
     account_unread: "Le registre du compte chez planque n'est pas dans ce téléchargement : planque n'a pas pu être lu pour lui. Demandez le téléchargement à nouveau.",
     pictures_unread: "Certaines images n'ont pas pu être lues et ne sont pas dans ce téléchargement.",
     pictures_truncated: "Seules les images les plus récentes sont dans ce téléchargement ; le registre du compte les liste toutes.",
+    kiff_mine: "les appels retenus auxquels vous avez répondu et vos appareils d'approbation, tels que KIFF les conserve",
+    kiff_account: "le registre du compte chez KIFF, pour les personnes qui peuvent exporter le compte",
+    kiff_mine_unread: "Vos données chez KIFF ne sont pas dans ce téléchargement : KIFF n'a pas pu être lu pour elles. Demandez le téléchargement à nouveau.",
+    kiff_mine_too_big: "Vos données chez KIFF ne sont pas dans ce téléchargement : elles sont trop volumineuses pour y figurer.",
+    kiff_account_unread: "Le registre du compte chez KIFF n'est pas dans ce téléchargement : KIFF n'a pas pu être lu pour lui. Demandez le téléchargement à nouveau.",
+    kiff_account_too_big: "Le registre du compte chez KIFF n'est pas dans ce téléchargement : il est trop volumineux pour y figurer.",
   },
 };

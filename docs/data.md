@@ -127,6 +127,14 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   `GET /v1/accounts/{t}/export/mine` and, only for an admin (KIFF's `account.export`), `GET /v1/accounts/{t}/export`
   (`PlanqueClient.exportReadProof`). No fingerprint is asked: a read proof grants nothing. Where this session holds no device
   key, none is sent, and README.txt says planque's part wasn't read. The phone itself never calls planque's export.
+- **KIFF's part is read at the tap,** by tafs cloud with the person's own session, which the job never keeps: their own
+  (`GET /v1/me/export/mine`, the held calls they answered and their approval devices, with no key or signature) as
+  `kiff/my-answers.json`, and, only when their session holds KIFF's `account.export`, the account's (`GET /v1/me/export`) as
+  `kiff/account.json`, each as KIFF wrote it. Until the job runs it's kept gzipped beside the job, under the account's prefix
+  (`tenant#data-export-kiff#job`, so deleting the account erases it), for at most 20 minutes (ttl), and the run removes it
+  when it claims the job, whether the zip is then made or not. No log line carries what it holds, only sizes and codes.
+  A part KIFF didn't answer, or one too large to keep there (about 300 KB gzipped for both), is left out whole, and
+  README.txt says which and why.
 - **The row says what tafs cloud says.** `preparing`: "Preparing your data…" and "You can leave this screen. It'll be here when
   it's ready.", read again every 5 seconds while the row is on screen. `ready` (with an https `url`): "Ready · {size}", "The
   download is kept for 24 hours. A new one replaces it.", **Save** and **Share**. `failed`, or `ready` with no usable link:

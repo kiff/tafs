@@ -1436,6 +1436,14 @@ export const en = {
     account_unread: "The account's record at planque isn't in this download: planque couldn't be read for it. Ask for the download again.",
     pictures_unread: "Some of the pictures couldn't be read, and aren't in this download.",
     pictures_truncated: "Only the newest pictures are in this download; the account's record lists every one.",
+    // KIFF's part (data-export.ts kiffEntries), read at the tap with the person's session: what each file holds, then what
+    // isn't there and why. README.txt's contact line says where to ask for a part too large to include.
+    kiff_mine: "the held calls you answered and your approval devices, as KIFF keeps them",
+    kiff_account: "the account's record at KIFF, for the people who may export the account",
+    kiff_mine_unread: "Your data at KIFF isn't in this download: KIFF couldn't be read for it. Ask for the download again.",
+    kiff_mine_too_big: "Your data at KIFF isn't in this download: it's too large to include.",
+    kiff_account_unread: "The account's record at KIFF isn't in this download: KIFF couldn't be read for it. Ask for the download again.",
+    kiff_account_too_big: "The account's record at KIFF isn't in this download: it's too large to include.",
   },
 };
 

@@ -1278,5 +1278,11 @@ export const ro: Words = {
     account_unread: "Registrul contului de la planque nu este în această descărcare: planque nu a putut fi citit pentru ea. Cereți din nou descărcarea.",
     pictures_unread: "Unele imagini nu au putut fi citite și nu sunt în această descărcare.",
     pictures_truncated: "În această descărcare sunt doar cele mai noi imagini; registrul contului le enumeră pe toate.",
+    kiff_mine: "apelurile reținute la care ați răspuns și dispozitivele dumneavoastră de aprobare, așa cum le păstrează KIFF",
+    kiff_account: "registrul contului de la KIFF, pentru persoanele care pot exporta contul",
+    kiff_mine_unread: "Datele dumneavoastră de la KIFF nu sunt în această descărcare: KIFF nu a putut fi citit pentru ele. Cereți din nou descărcarea.",
+    kiff_mine_too_big: "Datele dumneavoastră de la KIFF nu sunt în această descărcare: sunt prea mari pentru a fi incluse.",
+    kiff_account_unread: "Registrul contului de la KIFF nu este în această descărcare: KIFF nu a putut fi citit pentru el. Cereți din nou descărcarea.",
+    kiff_account_too_big: "Registrul contului de la KIFF nu este în această descărcare: este prea mare pentru a fi inclus.",
   },
 };

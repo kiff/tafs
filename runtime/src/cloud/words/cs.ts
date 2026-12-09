@@ -1278,5 +1278,11 @@ export const cs: Words = {
     account_unread: "Záznam účtu v planque v tomto stažení není: planque se pro ně nepodařilo přečíst. Požádejte o stažení znovu.",
     pictures_unread: "Některé obrázky se nepodařilo přečíst a v tomto stažení nejsou.",
     pictures_truncated: "V tomto stažení jsou jen nejnovější obrázky; záznam účtu uvádí všechny.",
+    kiff_mine: "zadržená volání, na která jste odpověděli, a vaše zařízení pro schvalování, jak je uchovává KIFF",
+    kiff_account: "záznam účtu v KIFF, pro lidi, kteří smějí účet exportovat",
+    kiff_mine_unread: "Vaše data v KIFF v tomto stažení nejsou: KIFF se pro ně nepodařilo přečíst. Požádejte o stažení znovu.",
+    kiff_mine_too_big: "Vaše data v KIFF v tomto stažení nejsou: jsou příliš velká, aby se do něj vešla.",
+    kiff_account_unread: "Záznam účtu v KIFF v tomto stažení není: KIFF se pro něj nepodařilo přečíst. Požádejte o stažení znovu.",
+    kiff_account_too_big: "Záznam účtu v KIFF v tomto stažení není: je příliš velký, aby se do něj vešel.",
   },
 };
