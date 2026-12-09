@@ -13,7 +13,7 @@
  * - sign-in is never opened, and a send or data leaving never goes ahead: each asks every time;
  * - no category has two lines.
  *
- * The words of a line are never read here: legal-i18n's line rules hold them, and the app draws the category's own
+ * The words of a line are never read here: the copy rules for card lines hold them, and the app draws the category's own
  * name beside each line by its id, so a line that understates what's enforced is caught by its label. A card that
  * fails is refused with the first reason found.
  */
