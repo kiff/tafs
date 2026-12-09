@@ -129,8 +129,10 @@ jobs:
           # otherwise it runs alone in ui-tests when one of these changes.
           walk='^(ios/Tafs/App/|ios/TafsUITests/RouteWalkUITests\.swift$|app/routes\.json$|app/map/)'
           # The words the generator writes from app/strings/ (Words.swift, Localizable.xcstrings): a change to them alone
-          # draws no new screen and changes no watch code, so it starts the unit tests (test) and nothing else on a Mac:
-          # no UI tests, no screenshots, no watch. A screen file, a UI test or the watch's own code still starts its job.
+          # starts the unit tests (test) and nothing else on a Mac: no UI tests, no screenshots, no watch. A screen file,
+          # a UI test or the watch's own code still starts its job. What a words change could still break there is
+          # checked on Linux instead (scripts/test_ios_words_used.py): every Words name the watch compiles is still
+          # generated, with its labels, and every line a UI test finds an element by is still drawn.
           generated='^ios/Tafs/(Design/Words\.swift|Localizable\.xcstrings)$'
           case "$EVENT" in
             workflow_dispatch) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "shots=$SHOTS" >> "$GITHUB_OUTPUT"; exit 0 ;;
