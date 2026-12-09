@@ -59,6 +59,7 @@
   "billing.play_couldnt_read": "Không thể đọc Google Play.",
   "billing.play_couldnt_sell": "Google Play không bán được.",
   "billing.play_couldnt_sell_code": "Google Play không bán được ({code}).",
+  "billing.play_didnt_confirm": "Google Play chưa xác nhận giao dịch mua này. Nếu bạn đã bị tính phí, hãy nhấn “Khôi phục giao dịch mua”.",
   "billing.play_doesnt_sell_this": "Google Play không bán thứ này ở đây.",
   "billing.play_unreachable": "Không kết nối được Google Play. Hãy thử lại.",
   "billing.price_per": "{price} / {period}",
@@ -79,7 +80,8 @@
   "billing.tafs_kiff_one_person_every": "Cho một người: 500 tín dụng mỗi tháng, kèm Coach.",
   "billing.team_on_web": "Đăng ký Company trên kiff.dev",
   "billing.terms_use": "Điều khoản sử dụng",
-  "billing.test_purchase_credits": "Giao dịch mua thử không cộng tín dụng vào tài khoản này.",
+  "billing.test_purchase_credits": "Đây là giao dịch mua thử nên không có tín dụng nào được cộng. Bạn không bị tính phí.",
+  "billing.test_purchase_plan": "Đây là giao dịch mua thử nên gói của bạn không thay đổi. Bạn không bị tính phí.",
   "billing.tier_on_web": "Đăng ký {plan} trên kiff.dev",
   "billing.try_free": "Dùng thử miễn phí {trial}",
   "billing.what_credits": "Tín dụng dùng để làm gì"

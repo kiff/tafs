@@ -63,6 +63,7 @@
   "billing.play_couldnt_read": "Google Play oxuna bilmədi.",
   "billing.play_couldnt_sell": "Google Play onu sata bilmədi.",
   "billing.play_couldnt_sell_code": "Google Play onu sata bilmədi ({code}).",
+  "billing.play_didnt_confirm": "Google Play bu alışı təsdiqləmədi. Sizdən ödəniş tutulubsa, «Alışları bərpa edin» düyməsinə toxunun.",
   "billing.play_doesnt_sell_this": "Google Play bunu burada satmır.",
   "billing.play_unreachable": "Google Play-ə çatmaq alınmadı. Yenidən cəhd edin.",
   "billing.price_per": "{price} {period} üçün",
@@ -83,7 +84,8 @@
   "billing.tafs_kiff_one_person_every": "Bir nəfər üçün: ayda 500 kredit, Coach daxil.",
   "billing.team_on_web": "Company-ni kiff.dev-də əldə edin",
   "billing.terms_use": "İstifadə şərtləri",
-  "billing.test_purchase_credits": "Sınaq alışları bu hesaba kredit əlavə etmir.",
+  "billing.test_purchase_credits": "Bu sınaq alışı idi, ona görə heç bir kredit əlavə olunmadı. Sizdən ödəniş tutulmadı.",
+  "billing.test_purchase_plan": "Bu sınaq alışı idi, ona görə planınız dəyişmədi. Sizdən ödəniş tutulmadı.",
   "billing.tier_on_web": "{plan} planını kiff.dev-də əldə edin",
   "billing.try_free": "Pulsuz sınayın: {trial}",
   "billing.what_credits": "Kreditlər nə üçündür"
