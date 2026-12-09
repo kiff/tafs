@@ -14,6 +14,10 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
  */
 export const ptBR: Words = {
   ...pt,
+  // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
+  refusal_closed_title: (site: string) => `Ele precisa preencher e clicar em ${site}`,
+  refusal_closed_body: "O Card dele ainda não permite. O Coach redige a mudança para você assinar.",
+  refusal_closed_add: "Adicionar ao Card dele",
   // A taf's needs in Brazil's own nouns.
   setup_card_not_approved: (taf: string) => `${taf} ainda não está configurado: o Card dele não foi aprovado. Aprove-o para terminar.`,
   setup_not_approved: (taf: string) => `${taf} ainda não está configurado: ele não foi aprovado. Aprove-o para terminar.`,

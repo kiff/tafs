@@ -26,6 +26,7 @@ import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as Improv
 import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
+import { type RefusalView, refusalOf, refusalRun } from "./refusals.js";
 import { accountHands, handsOf, heldSendsOf } from "./hands.js";
 import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
@@ -10094,6 +10095,8 @@ async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): P
   if (code === "switching") return { ...err.extra, words: wordsIn(langOf(event)).refusal_switching };
   if (code === "run_changed") return { ...err.extra, words: wordsIn(langOf(event)).refusal_run_changed };
   if (typeof code !== "string" || !CREDITS_CODES.includes(code)) return err.extra;
+  // A voice call's start says its own sentence for it (voice.ts, `line`): a call's no_plan is said as a call's, never as the runs'.
+  if (typeof err.extra?.line === "string") return { ...err.extra, words: err.extra.line };
   try {
     const b = await readBalance(bearer(event), deps.fetch, deps.kiffBase);
     return { ...err.extra, words: waitingWords({ ...b, why: code }, langOf(event)) };
@@ -11275,14 +11278,18 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // and none counts in their Needs you.
   const managed = (t: Taf) => me.capabilities.includes("cards.manage") && (t.kiffAgent ? access.get(t.kiffAgent)?.manage === true : true);
   const signIns = await homeSignIns(event, me, tafs.filter(managed), fired.filter((_, i) => managed(tafs[i]!)), deps, now);
+  // A fill and click KIFF refused because its class is closed on the taf's Card (refusals.ts): a card with its action, only
+  // for a taf this person manages, as opening its Card needs that. One session read per taf at most, and only when the taf's
+  // newest fill-and-click run shows every such call refused; a session or a list that can't be read shows none.
+  const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), conns, deps);
   // What Needs you lists, counted once here so Home, the tab badge and the lock screen agree with it
   // (kiff/tafs#469 item 1): held calls, "Did this happen?" calls, currency asks, and the tafs with a
   // knock at a door. A "Did this happen?" list KIFF can't give leaves the count out: the apps then
   // count what they have, rather than show a number that's short.
   const needsYou = unsure === undefined ? undefined : (() => {
     const parts = { held: kiff.held.filter((h) => (h.kind ?? "hold") !== "card_unit").length, unsure, unit: unitExceptions.length,
-      knocks: lights.filter((l) => l.some((d) => d.knocks > 0)).length, replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length };
-    const count = parts.held + parts.unsure + parts.unit + parts.knocks + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins;
+      knocks: lights.filter((l) => l.some((d) => d.knocks > 0)).length, replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length };
+    const count = parts.held + parts.unsure + parts.unit + parts.knocks + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals;
     // Its parts, counts only, so a count the list doesn't show names where it comes from.
     if (count > 0) console.log(JSON.stringify({ event: "needs_you", tenant: me.tenantID, count, ...parts }));
     // In the person's language, as every line of tafs cloud's (docs/api.md, The person's language).
@@ -11292,7 +11299,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   })();
   // Which tafs matter now (docs/api.md, Home): something of theirs in Needs you, or a run or change in the last 24 hours. Worked
   // out here from what Home already read, so the iPad's sidebar and every other app show the same tafs.
-  const stepTafs = new Set([...yourSteps, ...yourTurns, ...heldSends, ...signIns].map((s) => s.taf.id));
+  const stepTafs = new Set([...yourSteps, ...yourTurns, ...heldSends, ...signIns, ...refusals].map((s) => s.taf.id));
   const withRelevance = listed.map((v, i) => {
     const t = tafs[i]!;
     const why = relevantNow({ held: (waiting.get(t.kiffAgent) ?? 0) > 0, step: stepTafs.has(t.id), knock: lights[i]!.some((d) => d.knocks > 0),
@@ -11307,7 +11314,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // How every app moves the mascot, so it changes without an app release.
     look: { mascot_motion: deps.mascotMotion ?? "simple" },
     ...(labels.length ? { labels, labels_words: { all: wordsIn(langOf(event)).labels_all } } : {}), ...(doors.length ? { doors_offered: doors } : {}),
-    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
+    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
 }
 
 /**
@@ -11970,6 +11977,29 @@ async function syncSignIn(me: KIFFIdentity, tafs: ReadonlyArray<Taf>, grants: Re
         console.warn(JSON.stringify({ msg: "sign_in not kept on schedule", taf: taf.id, schedule: s.id, why: errorKind(err) })));
     }
   }));
+}
+
+/**
+ * Needs you's refusal cards (refusals.ts), oldest first: per taf, its newest run that used fill and click, read only when
+ * every such call of it was refused. The run's session is read as this person (a job's or their own chat; another
+ * person's chat answers none), or as the service for a door's. planque's list of the account's connections is the one
+ * Home already read when it has one; read here only when a card may show.
+ */
+async function homeRefusals(event: HTTPEvent, me: KIFFIdentity, tafs: Taf[], runs: ReadonlyArray<readonly Run[] | undefined>,
+  read: AccountConnection[], deps: Deps): Promise<RefusalView[]> {
+  const picked = tafs.map((_, i) => refusalRun(runs[i]));
+  if (!picked.some(Boolean) || !deps.planqueBase) return [];
+  const conns = read.length ? read : await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as AccountConnection[]);
+  if (!conns.length) return [];
+  const lang = langOf(event);
+  const cards = await Promise.all(tafs.map(async (t, i) => {
+    const p = picked[i];
+    if (!p) return undefined;
+    const reader = p.run.requester?.kind === "door" ? undefined : ownerKey(me);
+    const kept = await deps.agents.session(me.tenantID, p.run.session, reader).catch(() => undefined);
+    return kept ? refusalOf(t, p.run, p.tool, kept.events, conns, lang) : undefined;
+  }));
+  return cards.filter((c): c is RefusalView => c !== undefined).sort((a, b) => a.since.localeCompare(b.since));
 }
 
 /**
@@ -13159,16 +13189,23 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       // zone; one written with Z (KIFF's) is UTC.
       now: { zone, offset: offsetIn(now, zone), at: isoIn(now, zone) },
       tafs: await Promise.all(tafs.map(async (t) => {
-        const [state, schedule, runs, trial] = await Promise.all([
+        const [state, schedule, runs, trial, latest, doors] = await Promise.all([
           agentsCall(() => deps.agents.versions(call.tenant, t.id)),
           t.unscheduled ? Promise.resolve(undefined) : deps.agents.getSchedule(call.tenant, t.id).catch(() => undefined),
           agentsCall(() => deps.agents.runs(call.tenant, t.id, true)),
           // The version the owner is trying now: a fresh sign-in during it is for that version (repoints), never a new one.
           deps.agents.openedTrial(call.tenant, t.id).catch(() => undefined),
+          // Its latest run, ended or not: open_runs is only what runs this minute, so without it a run that ended
+          // yesterday had no id Coach could read with taf_run (the Coach testing's run 3, 8 Dec).
+          deps.agents.runs(call.tenant, t.id, false, 1).then((r) => r[0], () => undefined),
+          // Its doors: results are where what came in through a door is answered, so a taf with none has none.
+          deps.doors ? doorsOf(deps.doors.store, call.tenant, t.id).catch(() => undefined) : Promise.resolve(undefined),
         ]);
         const live = state.versions.find((v) => v.live);
         return {
-          id: t.id, name: t.name, job: t.job, kiff_agent: t.kiffAgent, results: placesOf(t),
+          // A taf with no door answers nothing through one: "results" would say it replies to whoever wrote, which it
+          // can't (the Coach testing's run 3: a chat-only taf "sends its results only as a reply through its door").
+          id: t.id, name: t.name, job: t.job, kiff_agent: t.kiffAgent, ...(doors && doors.length === 0 ? { no_door: true } : { results: placesOf(t) }),
           ...(t.labels?.length ? { labels: labels.filter((l) => t.labels!.includes(l.id)).map((l) => ({ id: l.id, name: l.name })) } : {}),
           ...(t.mission && missions.some((m) => m.id === t.mission) ? { mission: missions.find((m) => m.id === t.mission)!.name } : {}),
           ...(t.unscheduled ? { works_from_chat: true } : schedule
@@ -13186,12 +13223,15 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
           ...(state.switching ? { switching: { to: state.switching.n, waiting_for: state.switching.draft ? "the owner to confirm its Card in tafs" : "its runs to stop" } } : {}),
           // Another person's runs show only how they stand, never what they said or used.
           open_runs: runs.map((r) => readable(r, all ? all[t.kiffAgent]?.use === true : true) ? runSummary(r, zone) : runMeta(r, zone)),
+          // How it stands only, for anyone: taf_run reads it, with what the reader may see.
+          ...(latest ? { last_run: runMeta(latest, zone) } : {}),
         };
       })),
       cards: "Each taf's Cards aren't here: read them with kiff_card {agent: its kiff_agent}.",
       // As the home says it: a taf whose schedule is on is working, with its next run, though
       // nothing runs this minute; open_runs is only what runs now.
-      reading: "A taf with schedule.on true is working on its schedule: say its next run. open_runs lists only what runs this minute.",
+      reading: "A taf with schedule.on true is working on its schedule: say its next run. open_runs lists only what runs this minute; " +
+        "last_run is its latest run, ended or not, which taf_run reads. A taf with no_door has no door, so nothing it does is a reply through one.",
       // Whether the account keeps a buying profile (docs/buying.md), never a field of it: Coach asks for it before the
       // first taf that buys, and only whoever manages billing sets it, in Settings → Buying.
       buying: await buyingKept(deps, call.tenant),
