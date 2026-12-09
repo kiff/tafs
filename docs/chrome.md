@@ -439,7 +439,10 @@ error = {code, detail?}      // detail never carries page text
     a line break at the end of what is typed key by key into a one-line field is the Enter a person would press there
     (planque passes such a step with `submits: true`). It's pressed as `press Enter` is, with its key events (a search box
     with no form, run by the page's own script, searches on them) and the form's `requestSubmit`, under the same refusals
-    and the same fence. It's never typed as a character, which the field would drop. A line break anywhere else in a
+    and the same fence; on a checkout or payment page it is refused before anything is typed (`payment_step`, the guard),
+    and in the page any card field on it counts as paying, in the field's own form or in none (a typed Enter is
+    refused wherever `press Enter` would be, and on a page that takes a card). It's never typed as a character, which the
+    field would drop. A line break anywhere else in a
     one-line field is refused (`bad_step`). A text area keeps it as text.
   - `press` of one key on a ref: `Enter`, `Escape`, `ArrowDown` or `ArrowUp`, and nothing else (no Tab, no shortcuts). The
     keys reach the page as key events; `Enter` on a field in a form then submits the form as the browser would

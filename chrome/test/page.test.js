@@ -712,11 +712,10 @@ test("a fill with keys types one character at a time, with key events, and submi
   await page.close();
 });
 
-test("a fill with keys that ends in a line break presses Enter: a script's search box searches, a form is submitted, one that takes a card is refused", { skip: !playwright }, async () => {
+test("a fill with keys that ends in a line break presses Enter: a script's search box searches, a form is submitted", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body>
 <input id="js" aria-label="Find">
 <form id="s"><input id="q" aria-label="Search"></form>
-<form id="p"><input id="name" aria-label="Name on card"><input autocomplete="cc-number" aria-label="Card number"><button type="submit">Continue</button></form>
 <textarea id="note" aria-label="Note"></textarea>
 </body></html>`);
   await page.evaluate(() => {
@@ -734,14 +733,36 @@ test("a fill with keys that ends in a line break presses Enter: a script's searc
   assert.equal(await page.inputValue("#js"), "câble USB-C", "the line break isn't typed");
   assert.deepEqual(await page.evaluate(() => window.__searched), ["câble USB-C"], "the page's script got its Enter");
   assert.deepEqual(await fill("Search", "lamp\r\n"), { ok: true });
-  assert.deepEqual(await fill("Name on card", "Ana\n"), { ok: false, code: "payment_step" });
-  assert.equal(await page.inputValue("#name"), "", "nothing typed in a form that takes a card");
   assert.deepEqual(await fill("Search", "two\nlines"), { ok: false, code: "bad_step" }, "a line break a person can't type in a one-line field");
   assert.equal(await page.inputValue("#q"), "lamp");
   // A text area keeps its line break as text: Enter there is a new line, and nothing is sent.
   assert.deepEqual(await fill("Note", "Hello\n"), { ok: true });
   assert.equal(await page.inputValue("#note"), "Hello\n");
   assert.deepEqual(await page.evaluate(() => window.__sent), ["s:lamp"]);
+  await page.close();
+});
+
+test("a typed Enter on a page that takes a card is refused, in a box with no form or in the card's own form: nothing typed or sent", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<input id="js" aria-label="Find">
+<form id="p"><input id="name" aria-label="Name on card"><input autocomplete="cc-number" aria-label="Card number"><button type="submit">Continue</button></form>
+</body></html>`);
+  await page.evaluate(() => {
+    window.__searched = [];
+    document.querySelector("#js").addEventListener("keydown", (e) => e.key === "Enter" && window.__searched.push(e.target.value));
+    document.forms[0].addEventListener("submit", (e) => (e.preventDefault(), (window.__sent = true)));
+  });
+  const act = async (label, value) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const ref = read.fields.find((f) => f.label === label).ref;
+    return page.evaluate(([r, v, id]) => TafsPage.act({ kind: "fill", ref: r, value: v, keys: true }, id), [ref, value, read.read_id]);
+  };
+  assert.deepEqual(await act("Find", "gift card\n"), { ok: false, code: "payment_step" }, "a script's box, no form");
+  assert.deepEqual(await act("Name on card", "Ana\n"), { ok: false, code: "payment_step" }, "the card's own form");
+  assert.equal(await page.inputValue("#js"), "", "nothing typed");
+  assert.equal(await page.inputValue("#name"), "");
+  assert.deepEqual(await page.evaluate(() => window.__searched), [], "nothing searched");
+  assert.equal(await page.evaluate(() => !!window.__sent), false, "nothing sent");
   await page.close();
 });
 

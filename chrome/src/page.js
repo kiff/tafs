@@ -702,10 +702,14 @@
 
   /**
    * Whether Enter on [el] would submit a form whose button places an order or that takes a card: refused, as a click on that
-   * button is.
+   * button is. A typed Enter ([typed], a line break at the end of a key-by-key fill) is also refused on any page that takes a
+   * card (a card field anywhere on it, as the guard's `payment` reads a page), since a search box run by the page's own script
+   * has no form to check: the guard refuses it there first, and this is the page's own second check.
    */
-  function enterPays(el) {
-    if (!el.matches("input") || !el.form) return false;
+  function enterPays(el, typed = false) {
+    if (!el.matches("input")) return false;
+    if (typed && Array.from(document.querySelectorAll("input")).some((x) => kindOf(x) === "card")) return true;
+    if (!el.form) return false;
     const button = el.form.querySelector('button[type=submit], button:not([type]), input[type=submit]');
     return placesOrder(button || el, true);
   }
@@ -871,7 +875,7 @@
         if (typedEnter(el, a)) {
           const text = String(a.value).replace(/[\r\n]+$/, "");
           if (/[\r\n]/.test(text)) return { ok: false, code: "bad_step" };
-          if (enterPays(el)) return { ok: false, code: "payment_step" };
+          if (enterPays(el, true)) return { ok: false, code: "payment_step" };
           typeInto(el, text);
           enter(el);
         } else if (a.keys === true) typeInto(el, String(a.value));
