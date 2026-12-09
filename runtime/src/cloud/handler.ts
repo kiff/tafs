@@ -13,7 +13,7 @@ import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
-import { NotPausedYet, type ReadyRun } from "./forward.js";
+import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
@@ -254,6 +254,7 @@ import { heldMayDo, provedMayDo } from "./may-do.js";
  *   POST /v1/alerts                     {alert_target}: KIFF's alert target for the account, with no phone's alerts (kiff/tafs#206)
  *   GET  /v1/alerts                     whether tafs cloud holds KIFF's alert secret for the account
  *   POST /v1/kiff/alerts                KIFF's signed held-call alerts (no sign-in: the signature is the check)
+ *   POST /v1/planque/hands              planque's signed note that a hand-over was answered, handed to kiff/agents unread (no sign-in: kiff/agents checks the signature)
  *   POST /v1/mcp                        Coach's tools, through KIFF's gateway only (no sign-in: each call's KIFF permit is the check; kiff/tafs#206)
  *   POST /v1/doors/mcp                  a door's own send (door_answer, door_send), through KIFF's gateway only, the same way (doors/send.ts)
  *   POST /v1/runs/ended                 kiff/agents' note that a task Coach handed a taf, or a door's run, paused or ended (no sign-in: an unknown ref is dropped, and the run is read back)
@@ -361,6 +362,11 @@ export interface Deps {
   /** Hands a KIFF alert tafs cloud has checked to kiff/agents, as KIFF signed it, so a paused run goes on. */
   /** Hands KIFF's alert to kiff/agents; the run its answer left ready, if any (forward.ts). */
   forward: (signature: string, raw: string) => Promise<ReadyRun | undefined | void>;
+  /**
+   * Hands planque's signed note that a hand-over was answered to kiff/agents, its bytes and signature unchanged
+   * (forward.ts `forwardHand`). Missing: POST /v1/planque/hands is 404.
+   */
+  forwardHand?: (signature: string, body: Uint8Array<ArrayBuffer>) => Promise<HandOutcome>;
   /**
    * What Coach's tools keep (kiff/tafs#206): used permits, each operation's
    * answer, the tasks Coach handed over, and the lines it hasn't read yet.
@@ -819,7 +825,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures kiff-deletion erase voice redeem session check end consent").split(" "));
+  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures hands kiff-deletion erase voice redeem session check end consent").split(" "));
 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
@@ -865,6 +871,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (method === "POST" && parts.length === 3 && parts[1] === "runs" && parts[2] === "ended") {
     return runEnded(event, deps);
+  }
+  if (method === "POST" && parts.length === 3 && parts[1] === "planque" && parts[2] === "hands") {
+    return handAnswered(event, deps);
   }
   // planque's read of an account's picture yes: its own key, never a person's or a taf's.
   if (parts[1] === "planque" && parts[2] === "pictures") {
@@ -1729,6 +1738,43 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return out;
   }
   throw new HTTPError(502, "the alert didn't reach the tafs' runtime; send it again");
+}
+
+/** planque's note: its body's bytes and its signature's length at most, far above what a note needs. */
+export const HAND_NOTE = { bytes: 2048, signature: 512 } as const;
+const SIGNATURE_CHARS = /^[\x21-\x7e]+$/;
+
+/**
+ * planque's signed note that a hand-over was answered (the person finished it, skipped it, or planque's own clock ran
+ * out), handed to kiff/agents exactly as sent: the body's bytes and `Planque-Signature`. tafs cloud parses nothing in
+ * it and answers no hand-over itself; kiff/agents checks planque's key, the note's label and fields, its time, the
+ * tenant, the run and its pause, and answers the pause once. Only the run kiff/agents names in its answer, with its
+ * account, is continued here, at once, as for KIFF's alerts.
+ *
+ * Answers: 200 when kiff/agents took it; 409 when no run has paused on that hand-over yet (planque sends it again);
+ * kiff/agents' own 4xx, by status and typed code, when it refused it for good; 502 when it couldn't be handed on.
+ */
+async function handAnswered(event: HTTPEvent, deps: Deps): Promise<unknown> {
+  if (!deps.forwardHand) throw new HTTPError(404, "not found");
+  const signature = header(event, "planque-signature");
+  if (!signature || signature.length > HAND_NOTE.signature || !SIGNATURE_CHARS.test(signature)) throw new HTTPError(401, "not signed by planque");
+  const body = event.isBase64Encoded ? Buffer.from(event.body ?? "", "base64") : Buffer.from(event.body ?? "", "utf8");
+  if (body.length === 0) throw new HTTPError(400, "send planque's note");
+  if (body.length > HAND_NOTE.bytes) throw new HTTPError(413, `a note is ${HAND_NOTE.bytes} bytes at most`);
+  let out: HandOutcome;
+  try {
+    out = await deps.forwardHand(signature, new Uint8Array(body));
+  } catch (err) {
+    console.error(`hand: kiff/agents: ${errorKind(err)}`);
+    throw new HTTPError(502, "the note didn't reach the tafs' runtime; send it again");
+  }
+  // Its outcome and typed code only, never the note, its ids or its signature.
+  console.log(JSON.stringify({ event: "hand_note", outcome: out.kind, ...(out.kind === "refused" ? { status: out.status, ...(out.code ? { code: out.code } : {}) } : {}),
+    ...(out.kind === "taken" ? { ready: Boolean(out.ready) } : {}) }));
+  if (out.kind === "early") throw new HTTPError(409, "no run has paused on this hand-over yet; send it again");
+  if (out.kind === "refused") throw new HTTPError(out.status, "kiff/agents refused the note", out.code ? { code: out.code } : undefined);
+  if (out.ready) await continueReady(deps, out.ready.tenant, out.ready);
+  return { handed_on: true };
 }
 
 /**
