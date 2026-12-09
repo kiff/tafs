@@ -1,0 +1,1 @@
+- **Coach's page says what the first Send does when Coach talks first:** it enrols the phone with planque, and on an account's first phone makes planque's connector key, with nothing asked ([docs/coach.md](../docs/coach.md)).

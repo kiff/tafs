@@ -713,6 +713,60 @@ test("a fill with keys types one character at a time, with key events, and submi
   await page.close();
 });
 
+test("a fill with keys that ends in a line break presses Enter: a script's search box searches, a form is submitted", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<input id="js" aria-label="Find">
+<form id="s"><input id="q" aria-label="Search"></form>
+<textarea id="note" aria-label="Note"></textarea>
+</body></html>`);
+  await page.evaluate(() => {
+    window.__searched = [];
+    // A search box with no form, as many shops have: its own script searches on Enter.
+    document.querySelector("#js").addEventListener("keydown", (e) => e.key === "Enter" && e.keyCode === 13 && window.__searched.push(e.target.value));
+    for (const f of document.forms) f.addEventListener("submit", (e) => (e.preventDefault(), (window.__sent = (window.__sent || []).concat(f.id + ":" + f.elements[0].value))));
+  });
+  const fill = async (label, value) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const ref = read.fields.find((f) => f.label === label).ref;
+    return page.evaluate(([r, v, id]) => TafsPage.act({ kind: "fill", ref: r, value: v, keys: true }, id), [ref, value, read.read_id]);
+  };
+  assert.deepEqual(await fill("Find", "câble USB-C\n"), { ok: true });
+  assert.equal(await page.inputValue("#js"), "câble USB-C", "the line break isn't typed");
+  assert.deepEqual(await page.evaluate(() => window.__searched), ["câble USB-C"], "the page's script got its Enter");
+  assert.deepEqual(await fill("Search", "lamp\r\n"), { ok: true });
+  assert.deepEqual(await fill("Search", "two\nlines"), { ok: false, code: "bad_step" }, "a line break a person can't type in a one-line field");
+  assert.equal(await page.inputValue("#q"), "lamp");
+  // A text area keeps its line break as text: Enter there is a new line, and nothing is sent.
+  assert.deepEqual(await fill("Note", "Hello\n"), { ok: true });
+  assert.equal(await page.inputValue("#note"), "Hello\n");
+  assert.deepEqual(await page.evaluate(() => window.__sent), ["s:lamp"]);
+  await page.close();
+});
+
+test("a typed Enter on a page that takes a card is refused, in a box with no form or in the card's own form: nothing typed or sent", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<input id="js" aria-label="Find">
+<form id="p"><input id="name" aria-label="Name on card"><input autocomplete="cc-number" aria-label="Card number"><button type="submit">Continue</button></form>
+</body></html>`);
+  await page.evaluate(() => {
+    window.__searched = [];
+    document.querySelector("#js").addEventListener("keydown", (e) => e.key === "Enter" && window.__searched.push(e.target.value));
+    document.forms[0].addEventListener("submit", (e) => (e.preventDefault(), (window.__sent = true)));
+  });
+  const act = async (label, value) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const ref = read.fields.find((f) => f.label === label).ref;
+    return page.evaluate(([r, v, id]) => TafsPage.act({ kind: "fill", ref: r, value: v, keys: true }, id), [ref, value, read.read_id]);
+  };
+  assert.deepEqual(await act("Find", "gift card\n"), { ok: false, code: "payment_step" }, "a script's box, no form");
+  assert.deepEqual(await act("Name on card", "Ana\n"), { ok: false, code: "payment_step" }, "the card's own form");
+  assert.equal(await page.inputValue("#js"), "", "nothing typed");
+  assert.equal(await page.inputValue("#name"), "");
+  assert.deepEqual(await page.evaluate(() => window.__searched), [], "nothing searched");
+  assert.equal(await page.evaluate(() => !!window.__sent), false, "nothing sent");
+  await page.close();
+});
+
 test("scroll moves the page by most of a screen, or brings a ref into view", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body><div style="height:5000px">top</div><button id="far">Far</button></body></html>`);
   let read = await page.evaluate(() => TafsPage.read());
@@ -1090,6 +1144,7 @@ test("an act whose link or form would leave the run's sites is refused before it
   assert.deepEqual(await act({ kind: "click" }, "Ask elsewhere"), { ok: false, code: "site_not_listed", url: "https://elsewhere.example/ask" }, "a form's action");
   assert.deepEqual(await act({ kind: "click" }, "Over"), { ok: false, code: "site_not_listed", url: "https://elsewhere.example/over" }, "a button's own formaction");
   assert.deepEqual(await act({ kind: "press", value: "Enter" }, "Question"), { ok: false, code: "site_not_listed", url: "https://elsewhere.example/ask" }, "Enter in a field of a form that leaves");
+  assert.deepEqual(await act({ kind: "fill", value: "why?\n", keys: true }, "Question"), { ok: false, code: "site_not_listed", url: "https://elsewhere.example/ask" }, "a line break typed there is that Enter");
   // A sensitive site under a granted one, by its label or by name: refused as blocked, never clicked (0.2.19).
   assert.deepEqual(await act({ kind: "click" }, "Bank"), { ok: false, code: "site_blocked", url: "https://bank.shop.example/" });
   assert.deepEqual(await act({ kind: "click" }, "My bank"), { ok: false, code: "site_blocked", url: "https://my-bank.shop.example/" });

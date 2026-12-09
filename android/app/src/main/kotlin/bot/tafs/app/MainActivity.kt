@@ -383,7 +383,11 @@ fun RootView(model: AppModel) {
   // Whether this phone can approve, read again each time the app comes back (a fingerprint added in settings, say).
   val context = androidx.compose.ui.platform.LocalContext.current
   var readiness by remember { mutableStateOf(bot.tafs.app.views.approvalReadiness(context)) }
-  val recheck = { readiness = bot.tafs.app.views.approvalReadiness(context) }
+  // And a fingerprint added since sign-in registers this phone's approval key now (model.approvalsRechecked).
+  val recheck = {
+    readiness = bot.tafs.app.views.approvalReadiness(context)
+    model.approvalsRechecked()
+  }
   androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { recheck() }
   // Approvals are set up at Coach's Start, not before sign-in (docs/android-app.md): signing in never waits on a fingerprint.
 
@@ -1006,6 +1010,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val chatResults by model.chatResults.collectAsState()
   // A taf's items reach its Activity through LocalTafItems.
   val tafItems by model.tafItems.collectAsState()
+  val refusals by model.refusals.collectAsState()
   val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
   androidx.compose.runtime.CompositionLocalProvider(
     bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays,
@@ -1132,7 +1137,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
                   exit = androidx.compose.animation.slideOutHorizontally { bot.tafs.app.design.Directions.offEndX(it, rtl) },
                 ) {
                   Box(Modifier.fillMaxSize().background(Theme.background)) {
-                    CoachScreen(state, actions, loadCoach = model::loadCoach, onBack = { coachOpen = false }, chats = coachChats)
+                    CoachScreen(state, actions, loadCoach = model::loadCoach, onBack = { coachOpen = false }, chats = coachChats, talksFirst = model.coachTalksFirst.collectAsState().value)
                   }
                 }
               }
@@ -1175,7 +1180,10 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
                   bot.tafs.app.views.SignInAnswer.Skip -> model.skipHeldRun(item)
                 }
               }
-            }) else null)
+            }) else null,
+            // Closed on its Card: Coach opens with tafs cloud's ask written in, for the owner to send; the owner signs the change there.
+            refusals = refusals,
+            onRefusal = if (state.mode == Mode.kiff && state.mayUseCoach) ({ item -> model.askCoachAbout(item.ask.taf, item.ask.message) }) else null)
         }
         Tab.Record -> RecordView(
           state,
@@ -1403,7 +1411,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   // Coach on a tablet: a panel from the trailing edge over the whole app, as the iPad's (docs/android-app.md, Tablets).
   if (wide) bot.tafs.app.views.CoachPanel(open = coachOpen, onClose = { coachOpen = false }) { full, toggleFull ->
     Box(Modifier.fillMaxSize().imePadding()) {
-      CoachScreen(state, actions, loadCoach = model::loadCoach, onBack = { coachOpen = false }, chats = coachChats, full = full, onToggleFull = toggleFull)
+      CoachScreen(state, actions, loadCoach = model::loadCoach, onBack = { coachOpen = false }, chats = coachChats, full = full, onToggleFull = toggleFull, talksFirst = model.coachTalksFirst.collectAsState().value)
     }
   }
   // The three cards over the whole app, full screen; Skip and Get started end them, seen on this device from then on.

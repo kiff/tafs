@@ -736,6 +736,12 @@
     <string name="chrome_pair_type_body">Gapdal paneliň görkezýän 25 nyşanyny ýazyň.</string>
     <string name="chrome_pair_type_instead">Kody ýaz</string>
     <string name="chrome_paired">%1$s goşalandy.</string>
+    <string name="chrome_paired_setup">Chrome-yňyz goşaldy. tafs-laryňyz ol ýerde siziň tassyklan sahypalaryňyzda işläp biler. Chrome-da hiç zady üýtgetmegiňiz gerek däl.</string>
+    <string name="chrome_pictures_not_yet">tafs-laryňyz Chrome-da heniz surat almaýar.</string>
+    <string name="chrome_pictures_off">Sahypalaryň suratlary: ýapyk</string>
+    <string name="chrome_pictures_on">Sahypalaryň suratlary: açyk</string>
+    <string name="chrome_pictures_stop">Olary saklamak üçin %1$s bölüminde razylygyňyzy yzyna alyň. Bu emeli aňyň ähli ulanylyşyny hem saklaýar.</string>
+    <string name="chrome_pictures_turn_on">Olary açmak üçin %1$s bölümine geçiň.</string>
     <string name="chrome_profile_note">tafs öz Chrome profilinde işleýär. Diňe tafs-laryňyzyň ulanmagyny isleýän sahypalaryňyza şol ýerde giriň.</string>
     <string name="chrome_refused">Bu kody başga Chrome ulandy, şonuň üçin hiç zat goşalanmady. Täzeden başlaň.</string>
     <string name="chrome_release_allow">Bu doldurmaga rugsat beriň</string>
@@ -1013,6 +1019,7 @@
     <string name="common_show_the_list">Sanawy görkeziň</string>
     <string name="common_starting">Başlanýar…</string>
     <string name="common_try_again">Täzeden synanyşyň</string>
+    <string name="common_whats_next">Indiki ädimler:</string>
     <string name="common_you">Siz</string>
     <string name="common_you_signed_out">Siz çykdyňyz.</string>
     <string name="connect_another_approval">Başga tassyklama geçýär. Ol gutarandan soň muny tassyklaň.</string>
