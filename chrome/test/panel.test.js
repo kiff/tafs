@@ -143,6 +143,17 @@ test("every step the runner records reads in words, and a step with none reads a
   assert.doesNotMatch(line, /=> s\.op/, "never the op's code");
 });
 
+test("a view act reads as the act it is: a choice, a tick or a click", () => {
+  const src = js.slice(js.indexOf("const STEP_WORDS = {") + "const STEP_WORDS = ".length, js.indexOf("};", js.indexOf("const STEP_WORDS = {")) + 1);
+  const words = new Function("t", "return (" + src + ");")((key) => key);
+  assert.equal(words.view({ op: "view", kind: "select" }), "step_act_select");
+  assert.equal(words.view({ op: "view", kind: "check" }), "step_act_check");
+  assert.equal(words.view({ op: "view", kind: "click" }), "step_act_click");
+  assert.equal(words.view({ op: "view" }), "step_act_click", "a view act whose kind wasn't recorded reads as a click");
+  assert.equal(words.look({ op: "look" }), "step_look");
+  assert.equal(words.find({ op: "find" }), "step_find");
+});
+
 test("a refused step reads in words: the code's own line when it has one, else the code as it is", () => {
   const fn = js.slice(js.indexOf("function stepRefusedWords("), js.indexOf("function stepLine("));
   assert.match(fn, /chrome\.i18n\.getMessage\("step_refused_" \+ code\)/);
