@@ -137,6 +137,28 @@ export async function listItems(store: CoachStore, tenant: string, taf: string, 
   return { items: kept.map((k) => k.item), kept, ...(more ? { next: page.at(-1)!.id } : {}) };
 }
 
+/**
+ * Lifts the expiry of the taf's items that aren't done to the taf's life, and the index's with them: for the records
+ * written before open items were kept until done, when every record was kept its days whatever its state. It writes
+ * only the expiry (extend), and only on the version it read, so a write in between (the person crossing an item off)
+ * wins and keeps the expiry it set. A done item, a record already past its date (gone, however late the store erases
+ * it) and one already kept that long are left as they are, so running it twice changes nothing the second time.
+ * Returns how many records it lifted.
+ */
+export async function liftOpen(store: CoachStore, tenant: string, taf: string, now: Date): Promise<number> {
+  const idx = await readIndex(store, tenant, taf);
+  const open = idx.rows.filter((r) => !done(r.state));
+  let lifted = 0;
+  for (const r of open) {
+    const kept = await getItem(store, tenant, taf, r.id);
+    if (!kept || done(kept.item.fields.state.code)) continue;
+    if (await store.extend(itemKeys.item(tenant, taf, r.id), keepUntil(now, kept.item.fields.state.code), kept.version)) lifted++;
+  }
+  // The index is kept as long as its longest-kept row; one written since already is.
+  if (open.length && idx.version && await store.extend(itemKeys.index(tenant, taf), indexUntil(idx.rows, now), idx.version)) lifted++;
+  return lifted;
+}
+
 /** Every item of the taf, for the person's data export. */
 export async function allItems(store: CoachStore, tenant: string, taf: string, now: Date): Promise<KeptItem[]> {
   const rows = (await readIndex(store, tenant, taf)).rows.filter((r) => live(r, now));

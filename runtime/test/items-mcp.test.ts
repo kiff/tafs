@@ -1,13 +1,13 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { coachConnect, type CoachStore, OP_ARG, serveMCP, TOOLS as COACH_TOOLS } from "../src/cloud/coach.js";
-import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { coachConnect, type CoachStore, extendUpdate, OP_ARG, serveMCP, TOOLS as COACH_TOOLS } from "../src/cloud/coach.js";
+import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, sweepOpenItems, type Taf } from "../src/cloud/handler.js";
 import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
 import { itemCardsTaf } from "../src/cloud/handler.js";
 import { ITEM_CARD_BODIES, ITEM_CONNECTIONS, ITEM_TOOLS, itemCardsRefusal, itemConnectionOf, itemConnections, ITEM_LINES, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP, withItemConnections } from "../src/cloud/items-mcp.js";
 import { ITEM_TOOLS_LINE, withConnections } from "../src/cloud/connections.js";
-import { allItems, createItem, getItem, itemKeys, listItems, removeItems, updateItem } from "../src/cloud/items-store.js";
+import { allItems, createItem, getItem, itemKeys, liftOpen, listItems, removeItems, updateItem } from "../src/cloud/items-store.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -192,6 +192,26 @@ describe("a taf's item tools, through KIFF's permit", () => {
     expect(JSON.parse((await w.call("create_item", { key: "over", kind: "probe", title: { text: "t" } })).text)).toEqual({ refused: [{ path: "", reason: "limit" }] });
   });
 
+  it("refuses a taf's item past its 1000 kept with limit, open ones counting until they're done, whatever their age", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    const fields = (title: string, code = "in_progress") => ({ title: { text: title }, state: { code } }) as never;
+    for (let i = 0; i < ITEM_LIMITS.items; i++) {
+      const r = await createItem(w.store, TENANT, TAF.id, "run_1", { id: `probe:${i}`, key: `${i}`, kind: "probe", fields: fields(`${i}`, i % 2 ? "failed" : "in_progress") }, NOW);
+      expect("ok" in r).toBe(true);
+    }
+    const later = new Date(NOW.getTime() + (ITEM_LIMITS.keep_days + 1) * DAY);
+    const one = (at: Date) => createItem(w.store, TENANT, TAF.id, "run_2", { id: "probe:over", key: "over", kind: "probe", fields: fields("over") }, at);
+    expect(await one(NOW)).toEqual({ refused: "limit" });
+    // A month on, none of them done: still all kept, so still no room.
+    expect(await one(later)).toEqual({ refused: "limit" });
+    // One crossed off makes room once its days are up.
+    const first = (await getItem(w.store, TENANT, TAF.id, "probe:0"))!;
+    expect("ok" in await updateItem(w.store, TENANT, first, "run_2", fields("0", "done"), NOW)).toBe(true);
+    expect(await one(new Date(NOW.getTime() + (ITEM_LIMITS.keep_days - 1) * DAY))).toEqual({ refused: "limit" });
+    expect("ok" in await one(later)).toBe(true);
+  });
+
   it("gives every item back to a model inside a fence, as data: a title shaped like an instruction included", async () => {
     const w = world();
     const hostile = F.hostile.find((f: { name: string }) => f.name === "a title shaped like an instruction");
@@ -365,6 +385,80 @@ describe("a taf's items, round trip: tool call, store, then the apps' route", ()
     await w.call("update_item", { id: "probe:crossed", set: { state: { code: "in_progress" } } });
     expect(until(itemKeys.item(TENANT, TAF.id, "probe:crossed"))).toBeGreaterThan(NOW.getTime() + 365 * DAY);
     expect(await ids(later)).toEqual(["probe:crossed"]);
+  });
+
+  it("lifts the old expiry of items kept before open ones were kept until done, once per account, and never a done one's", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    for (const key of ["open", "failed", "crossed"]) await w.call("create_item", { key, kind: "probe", title: { text: key } });
+    await w.call("update_item", { id: "probe:failed", set: { state: { code: "failed" } } });
+    await w.call("update_item", { id: "probe:crossed", set: { state: { code: "done" } } });
+    // As the store held them before: every record, open or done, and the index, kept 30 days after its last write.
+    const old = NOW.getTime() + ITEM_LIMITS.keep_days * DAY;
+    const keys = [...["open", "failed", "crossed"].map((k) => itemKeys.item(TENANT, TAF.id, `probe:${k}`)), itemKeys.index(TENANT, TAF.id)];
+    for (const k of keys) w.store.held.get(k)!.until = old;
+    const before = keys.map((k) => JSON.stringify(w.store.held.get(k)!.value));
+    const until = (key: string) => w.store.held.get(key)!.until;
+    expect(await sweepOpenItems(w.deps())).toEqual([{ tenant: TENANT, lifted: 3 }]);
+    // The open and the failed item and the index are kept for the taf's life now; the done one keeps its date.
+    expect(until(keys[0]!)).toBeGreaterThan(NOW.getTime() + 365 * DAY);
+    expect(until(keys[1]!)).toBeGreaterThan(NOW.getTime() + 365 * DAY);
+    expect(until(keys[2]!)).toBe(old);
+    expect(until(keys[3]!)).toBeGreaterThan(NOW.getTime() + 365 * DAY);
+    // Only the expiry moved: every record reads as it did.
+    expect(keys.map((k) => JSON.stringify(w.store.held.get(k)!.value))).toEqual(before);
+    // The account is marked: the next tick passes it by, and a pass run again lifts nothing.
+    expect(await sweepOpenItems(w.deps())).toEqual([]);
+    expect(await liftOpen(w.store, TENANT, TAF.id, NOW)).toBe(0);
+  });
+
+  it("leaves an item the person changed while the expiry was lifted with the expiry their change set", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    await w.call("create_item", { key: "open", kind: "probe", title: { text: "open" } });
+    const key = itemKeys.item(TENANT, TAF.id, "probe:open");
+    w.store.held.get(key)!.until = NOW.getTime() + ITEM_LIMITS.keep_days * DAY;
+    // The person crosses it off just after the pass read it, before its write.
+    let crossed = false;
+    const racing: CoachStore = { ...w.store, get: async (k) => {
+      const read = await w.store.get(k);
+      if (k === key && !crossed) { crossed = true; await w.call("update_item", { id: "probe:open", set: { state: { code: "done" } } }); }
+      return read;
+    } };
+    expect(await liftOpen(racing, TENANT, TAF.id, NOW)).toBe(0);
+    expect((await getItem(w.store, TENANT, TAF.id, "probe:open"))!.item.fields.state.code).toBe("done");
+    expect(w.store.held.get(key)!.until).toBe(NOW.getTime() + ITEM_LIMITS.keep_days * DAY);
+  });
+
+  it("passes an account again next tick when its pass failed partway, and leaves a record already past its date", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    await w.call("create_item", { key: "open", kind: "probe", title: { text: "open" } });
+    const key = itemKeys.item(TENANT, TAF.id, "probe:open");
+    const deps = w.deps();
+    const list = deps.tafs.list.bind(deps.tafs);
+    deps.tafs.list = async () => { throw new Error("the table didn't answer"); };
+    expect(await sweepOpenItems(deps)).toEqual([]);
+    expect(await w.store.get(`${TENANT}#items-lifted`)).toBeUndefined();
+    // Before the next pass, the index is as the store held it before (30 days), and the item is past its date: gone,
+    // however late the store erases it, so nothing brings it back. Only the index is lifted.
+    w.store.held.get(key)!.until = NOW.getTime() - DAY;
+    w.store.held.get(itemKeys.index(TENANT, TAF.id))!.until = NOW.getTime() + ITEM_LIMITS.keep_days * DAY;
+    deps.tafs.list = list;
+    expect(await sweepOpenItems(deps)).toEqual([{ tenant: TENANT, lifted: 1 }]);
+    expect(w.store.held.get(key)!.until).toBe(NOW.getTime() - DAY);
+  });
+
+  it("lifts in DynamoDB only the ttl, only later, and only on the version read, of a record inside its ttl", () => {
+    const now = new Date("2026-12-09T12:00:00.000Z");
+    const u = extendUpdate("t", "k", new Date(now.getTime() + 3600_000), 4, now);
+    expect(u.UpdateExpression).toBe("SET #ttl = :ttl");
+    expect(u.ConditionExpression).toBe("attribute_exists(id) AND #ver = :from AND #ttl >= :now AND #ttl < :ttl");
+    expect(u.ExpressionAttributeNames).toEqual({ "#ttl": "ttl", "#ver": "ver" });
+    expect(u.ExpressionAttributeValues).toEqual({ ":ttl": { N: String(now.getTime() / 1000 + 3600) }, ":now": { N: String(now.getTime() / 1000) }, ":from": { N: "4" } });
+    const src = readFileSync(new URL("../src/cloud/lambda.ts", import.meta.url), "utf8");
+    const body = src.slice(src.indexOf("async extend("), src.indexOf("async append("));
+    expect(body).toContain("new UpdateItemCommand(extendUpdate(");
   });
 
   it("tells a raster file by its bytes, never its name", () => {

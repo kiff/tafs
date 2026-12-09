@@ -153,6 +153,7 @@ helpers' (a new sweep goes in the group of any sweep that writes what it does):
 | `tick-1` | handovers | Coach's hand-over items; a taf's entry, when a hand-over makes its new version |
 | `tick-1` | replies | a door's reply items |
 | `tick-1` | deliveries | a run's delivery records |
+| `tick-1` | open_items | the expiry (only) of a taf's items that aren't done, and of its items index; its own mark per account |
 | `tick-2` | failing | its own notice keys (once per schedule); phones' alerts |
 | `tick-2` | health | its own health keys per schedule; phones' alerts |
 | `tick-3` | late | its own notice keys; phones' alerts |
@@ -165,7 +166,8 @@ helpers' (a new sweep goes in the group of any sweep that writes what it does):
 | `tick-5` | mission_log | the mission log's delivered marks |
 | `tick-5` | briefs | its own notice keys (once per brief); phones' alerts |
 
-`held` and `consent` both replay held door messages, so they share `tick-4`. Only `handovers` writes a taf's entry. The hourly
+`held` and `consent` both replay held door messages, so they share `tick-4`. `open_items` lifts the expiry of the items
+`deletions` erases, so it shares `tick-1`; it can go 60 days after it's live, when no record kept the old way is left. Only `handovers` writes a taf's entry. The hourly
 check of the account index is claimed before its scan, so of the groups starting together one scans and the others read
 the index alone. A tick that grows toward the function's timeout shows which sweep grew; one that stops
 partway shows where. It never logs an account, a taf or an error's words.

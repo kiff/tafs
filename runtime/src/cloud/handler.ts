@@ -68,7 +68,7 @@ import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type Dele
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
-import { allItems, getItem, listItems, removeItems } from "./items-store.js";
+import { allItems, getItem, liftOpen, listItems, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION } from "./consent.js";
@@ -11722,6 +11722,36 @@ export async function sweepBriefs(deps: Deps): Promise<Array<{ tenant: string; a
  * Each mission's delivered entries (missionlog.ts): a member's run that completed since the mission began is logged
  * once, with the record's counts. One read of each member's latest runs a pass; an account with no mission reads nothing more.
  */
+/**
+ * How long an account's pass over its open items is remembered: past the 30 days a record written before open items were
+ * kept until done could still last, so every such record has been read by then. Passing again after it changes nothing.
+ */
+const OPEN_ITEMS_LIFTED_MS = 60 * 24 * 3600_000;
+
+/**
+ * Lifts the expiry of open items written before they were kept until done (liftOpen), once per account: each of its tafs,
+ * then a mark so later ticks skip it. An account whose pass failed partway isn't marked and is passed again next tick.
+ */
+export async function sweepOpenItems(deps: Deps): Promise<Array<{ tenant: string; lifted: number }>> {
+  const store = deps.coach;
+  if (!store) return [];
+  const now = deps.now?.() ?? new Date();
+  const passed: Array<{ tenant: string; lifted: number }> = [];
+  for (const tenant of await deps.tafs.tenants()) {
+    const mark = `${tenant}#items-lifted`;
+    try {
+      if (await store.get(mark) !== undefined) continue;
+      let lifted = 0;
+      for (const taf of await deps.tafs.list(tenant)) lifted += await liftOpen(store, tenant, taf.id, now);
+      await store.put(mark, true, new Date(now.getTime() + OPEN_ITEMS_LIFTED_MS));
+      passed.push({ tenant, lifted });
+    } catch {
+      // Not marked: the next tick passes this account again, and what this pass lifted stays lifted.
+    }
+  }
+  return passed;
+}
+
 export async function sweepMissionLog(deps: Deps): Promise<number> {
   if (!deps.coach) return 0;
   const now = deps.now?.() ?? new Date();

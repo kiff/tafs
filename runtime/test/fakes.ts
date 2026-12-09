@@ -968,6 +968,12 @@ export function memoryCoach(now: () => Date = () => new Date("2026-10-16T12:00:0
       held.set(key, { value: structuredClone(value), until: expiresAt.getTime(), ver: from + 1 } as { value: unknown; until: number });
       return true;
     },
+    async extend(key, expiresAt, from) {
+      const kept = live(key) as { until: number; ver?: number } | undefined;
+      if (!kept || kept.ver !== from || kept.until >= expiresAt.getTime()) return false;
+      kept.until = expiresAt.getTime();
+      return true;
+    },
     async append(key, item, expiresAt) {
       const list = (live(key)?.value as unknown[] | undefined) ?? [];
       held.set(key, { value: [...list, structuredClone(item)], until: expiresAt.getTime() });
