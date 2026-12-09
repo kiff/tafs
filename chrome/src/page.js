@@ -200,9 +200,21 @@
         field.value = M.maskText(clean(el.value, 500), field.label);
       }
       if (unusable(el)) field.disabled = true;
+      if (personalField(el)) field.personal = true;
       out.push(field);
     }
     return out;
+  }
+
+  // The person's own details, by the field's autocomplete token or its input type: an email, a phone, a name, a street address
+  // or a birthday (vectors/browser-acts.json `personal`). A fill into one counts as submitting (guard.js `submitting`): a page's
+  // suggest-as-you-type request would carry it. A search or filter box isn't one.
+  const PERSONAL_TYPES = ["email", "tel"];
+  const PERSONAL_AUTOCOMPLETE = ["email", "tel", "tel-country-code", "tel-national", "tel-area-code", "tel-local", "tel-extension", "name", "given-name", "additional-name", "family-name", "honorific-prefix", "honorific-suffix", "nickname", "street-address", "address-line1", "address-line2", "address-line3", "address-level1", "address-level2", "address-level3", "address-level4", "postal-code", "bday", "bday-day", "bday-month", "bday-year"];
+  function personalField(el) {
+    if (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA") return false;
+    if (PERSONAL_TYPES.includes((el.getAttribute("type") || "").toLowerCase())) return true;
+    return (el.getAttribute("autocomplete") || "").toLowerCase().split(/\s+/).some((w) => PERSONAL_AUTOCOMPLETE.includes(w));
   }
 
   const CONTROLS = "button, input[type=submit], input[type=button], input[type=image], [role=button]";
@@ -223,6 +235,16 @@
     return false;
   }
 
+  /**
+   * Whether a click on the control sends its form, as the browser decides: a `<button>` with no `type` or `type=submit`, an
+   * `<input type=submit>` or `type=image`. `el.form` also finds a form the control names by its `form=` attribute from outside it.
+   * A button needs a form to send; an input of those types is counted as submitting with or without one.
+   */
+  function formSubmits(el) {
+    if (el.tagName === "BUTTON") return (el.type || "submit") === "submit" && !!el.form;
+    return el.tagName === "INPUT" && (el.type === "submit" || el.type === "image");
+  }
+
   function controlsOf() {
     const out = [];
     for (const el of document.querySelectorAll(CONTROLS)) {
@@ -230,9 +252,12 @@
       if (!visible(el)) continue;
       const ref = bind("c", el);
       const label = clean(el.getAttribute("aria-label") || el.innerText || el.value || el.title || "");
-      const submits = (el.tagName === "BUTTON" && (el.type || "submit") === "submit" && !!el.form) || (el.tagName === "INPUT" && el.type === "submit");
+      const formSubmit = formSubmits(el);
+      // A control whose own words are a refused word or one that sends or books (delete, buy, sign in, send, book…) submits
+      // too, whatever its type: the page decides what submits, never the step.
+      const submits = formSubmit || submitsByName(label);
       const control = { ref, label: M.maskText(label), submits };
-      if (placesOrder(el, submits)) control.places_order = true;
+      if (placesOrder(el, formSubmit)) control.places_order = true;
       out.push(control);
     }
     return out;
@@ -262,7 +287,8 @@
       if (actsAsControl(el)) {
         if (controls.length >= MAX_CONTROLS) continue;
         const ref = bind("c", el);
-        const control = { ref, label: M.maskText(clean(el.innerText || el.getAttribute("aria-label") || el.title || "")), submits: false };
+        const named = clean(el.innerText || el.getAttribute("aria-label") || el.title || "");
+        const control = { ref, label: M.maskText(named), submits: submitsByName(named) };
         if (placesOrder(el, false)) control.places_order = true;
         controls.push(control);
         continue;
@@ -273,6 +299,29 @@
       out.push({ ref, label: M.maskText(clean(el.innerText || el.getAttribute("aria-label") || el.title || "")), url });
     }
     return out;
+  }
+
+  /**
+   * What kind of page this is, for a run deciding whether it may go on by itself after the person used its tab (runner.js
+   * `goOn`, docs/chrome.md "When you use its tab"): a sign-in (a password field), a payment (a card field or a payment
+   * provider's frame), a checkout, and whether a password field holds anything (never what). It names nothing and changes no
+   * read: the taf's next step still reads the page first.
+   */
+  function pageKind() {
+    let signIn = false;
+    let filledPassword = false;
+    let card = false;
+    for (const root of roots()) {
+      for (const el of root.querySelectorAll("input")) {
+        if (el.disabled || FIELD_SKIP.has((el.getAttribute("type") || "").toLowerCase())) continue;
+        const kind = kindOf(el);
+        if (kind === "password") {
+          signIn = true;
+          if (el.value) filledPassword = true;
+        } else if (kind === "card") card = true;
+      }
+    }
+    return { signIn, filledPassword, payment: card || paymentFrame(), checkout: !!checkoutOf() };
   }
 
   function paymentFrame() {
@@ -710,7 +759,9 @@
     if (!el.matches("input")) return false;
     if (typed && Array.from(document.querySelectorAll("input")).some((x) => kindOf(x) === "card")) return true;
     if (!el.form) return false;
-    const button = el.form.querySelector('button[type=submit], button:not([type]), input[type=submit]');
+    // The form's default button, as the browser picks it: the first control in tree order that sends this form, an image
+    // button or one outside it that names it by form= included (`form.elements` leaves out image buttons).
+    const button = Array.from(document.querySelectorAll(CONTROLS)).find((x) => x.form === el.form && formSubmits(x));
     return placesOrder(button || el, true);
   }
 
@@ -923,21 +974,43 @@
     return { ok: true };
   }
 
-  // The owner's own input in the run's tab pauses the run: a real keystroke, click or touch (`isTrusted`), never ours.
+  // The owner's own input in the run's tab pauses the run: a real keystroke, click or touch (`isTrusted`), never ours. It says
+  // what was typed into, never what was typed: a secret field (a password, card or code), a personal one (row 4's `personal`),
+  // and the field's ref when a read named it, so a run that goes on by itself (runner.js `goOn`) waits instead, or never
+  // touches that field (docs/chrome.md, "When you use its tab").
   let told = false;
+  let lastTyped = null;
+  function typedInto(e) {
+    if (e.type !== "keydown" && e.type !== "paste") return null;
+    const el = e.composedPath()[0];
+    return el && el.nodeType === 1 && (/^(input|textarea|select)$/.test(el.localName) || el.isContentEditable) ? el : null;
+  }
   function ownerInput(e) {
-    if (!e.isTrusted || told) return;
+    if (!e.isTrusted) return;
     // A press on the floating bar is the person answering the run, not using the page: its buttons say so themselves.
     if (e.composedPath().some(ourBar)) return;
+    const el = typedInto(e);
+    const info = {};
+    if (el) {
+      if (secretField(el)) info.secret = true;
+      if (personalField(el)) info.personal = true;
+      const had = named.get(el);
+      if (had && had.ref[0] === "f") info.field = had.ref;
+    }
+    // Each new field typed into is told at once, so none is missed; the rest at most every 2 s.
+    if (told && (!el || el === lastTyped)) return;
     told = true;
+    if (el) lastTyped = el;
     try {
-      chrome.runtime.sendMessage({ type: "owner_input" });
+      chrome.runtime.sendMessage({ type: "owner_input", ...info });
     } catch {
       // the extension is reloading: nothing to tell
     }
     setTimeout(() => (told = false), 2000);
   }
-  for (const type of ["keydown", "pointerdown", "wheel"]) addEventListener(type, ownerInput, { capture: true, passive: true });
+  // Never `input` or `change`: Chrome marks those trusted when the taf's own fill, check or select causes them, so the taf would
+  // pause itself. A person's typing comes as `keydown` (or `paste`), and says which field.
+  for (const type of ["keydown", "pointerdown", "wheel", "paste"]) addEventListener(type, ownerInput, { capture: true, passive: true });
 
   // The floating bar is bar.js's own element (docs/chrome.md, "While a taf works"): looked through, and a press on it isn't
   // the person using the page. Known by identity (bar.js holds it in this isolated world), never by its name: a page can make
@@ -1229,7 +1302,7 @@
     let placesOrderNow = false;
     for (const el of document.querySelectorAll(CONTROLS)) {
       if (!visible(el)) continue;
-      const submits = (el.tagName === "BUTTON" && (el.type || "submit") === "submit" && !!el.form) || (el.tagName === "INPUT" && el.type === "submit");
+      const submits = formSubmits(el);
       if (placesOrder(el, submits)) {
         placesOrderNow = true;
         break;
@@ -1516,6 +1589,20 @@
   /** A refused word in `text`; a sort phrase ("order by") isn't one. */
   function refusedIn(text) {
     return hasRefusedRaw(String(text || "").toLowerCase().replace(SORT_PHRASES, " "));
+  }
+  // Words that send or book, beside the refused ones: a control named by one submits (vectors/browser-acts.json
+  // `submit_words`). Only a control's `submits` mark reads them; a view act's refusals keep `REFUSED_WORDS`.
+  const SUBMIT_WORDS = {
+    en: ["send", "submit", "book", "book now", "reserve", "apply", "post", "publish", "share", "save"],
+    de: ["senden", "absenden", "abschicken", "buchen", "reservieren", "bewerben", "veröffentlichen", "teilen", "speichern"],
+    fr: ["envoyer", "soumettre", "réserver", "postuler", "publier", "partager", "enregistrer"],
+    es: ["enviar", "reservar", "solicitar", "publicar", "compartir", "guardar"],
+    ja: ["送信", "予約", "応募", "投稿", "公開", "共有", "保存"],
+  };
+  const hasSubmitWord = wordTest(SUBMIT_WORDS);
+  /** Whether a control named `text` submits by its own words: a refused word, or one that sends or books. */
+  function submitsByName(text) {
+    return refusedIn(text) || hasSubmitWord(text);
   }
 
   /** The text a target sits in: its own list item, tile or article. */
@@ -2080,6 +2167,7 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
-    viewWords: { refused: REFUSED_WORDS, sortFilter: SORT_FILTER_WORDS } };
+  root.TafsPage = { read, act, kindOf, pageKind, listen, maskForShot, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
+    viewWords: { refused: REFUSED_WORDS, sortFilter: SORT_FILTER_WORDS },
+    actWords: { submit: SUBMIT_WORDS, personalTypes: PERSONAL_TYPES, personalAutocomplete: PERSONAL_AUTOCOMPLETE } };
 })(globalThis);

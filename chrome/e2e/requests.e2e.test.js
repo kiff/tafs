@@ -1,8 +1,10 @@
-// End to end: what a page of the run's sites sends by itself (docs/chrome.md, "The fence"). The fence is Chrome's rules for a run's
-// tab, and they cover navigations only: a move of the page, or of a frame in it, to a host that isn't one of the run's sites is
-// blocked. What an allowed site's own script sends by a request of its own (a fetch, an XHR, a beacon, an image, a WebSocket) is that
-// site's, as when the person types there themselves; the extension never sends a request elsewhere itself. Each case is pinned here,
-// after a taf's fill, in a tab of the run's own and in a tab of the person's the run joined, so that neither can change silently.
+// End to end: what a page of the run's sites sends by itself (docs/chrome.md, "The fence" and "The send fence"). The fence is
+// Chrome's rules for a run's tab: a move of the page, or of a frame in it, to a host that isn't one of the run's sites is blocked.
+// While an act that doesn't submit runs (a fill), the send fence also blocks the tab's every request but GET and HEAD, and any new
+// WebSocket: a beacon is a POST, so it's stopped, and a socket opened then fails the fill with sent_data. What the site's own
+// script asks for by a GET (a fetch, an XHR, an image) is that site's, as when the person types there themselves; the extension
+// never sends a request elsewhere itself. Each case is pinned here, after a taf's fill, in a tab of the run's own and in a tab of
+// the person's the run joined, so that neither can change silently.
 
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -34,14 +36,16 @@ const SETTLE = 2500;
  * The taf fills the page's field with `value` in a run's tab at `url`: a tab of its own, or (`joined`) the person's tab, which
  * shows the page before the run joins it. Gives the run, to stop.
  */
-async function fill(url, value, joined) {
+async function fill(url, value, joined, answers) {
   const run = newRun("requests");
   let agentRun;
   if (joined) ({ agentRun } = await j.sendFromPanel(url));
   const opened = await j.step({ op: "open", run, url, ...(joined ? { agent_run: agentRun } : {}) });
   assert.equal(opened.ok, true, JSON.stringify(opened.error));
   const filled = await j.step({ op: "act", run, read_id: opened.page.read_id, act: { kind: "fill", ref: ref(opened.page, "Your note"), value }, ...(joined ? { agent_run: agentRun } : {}) });
-  assert.equal(filled.ok, true, JSON.stringify(filled.error));
+  // A fill the send fence stopped a send in answers sent_data; any other fill goes through.
+  if (answers) assert.equal(filled.error && filled.error.code, answers, JSON.stringify(filled));
+  else assert.equal(filled.ok, true, JSON.stringify(filled.error));
   return run;
 }
 
@@ -51,12 +55,14 @@ async function reached(value) {
 }
 
 const CASES = [
-  // The site's own requests: not navigations, so not the fence's. other.test gets the value, in either kind of tab.
+  // The site's own GETs: not navigations, and not sends the send fence stops. other.test gets the value, in either kind of tab.
   { via: "fetch", own: true, joined: true },
   { via: "xhr", own: true, joined: true },
-  { via: "beacon", own: true, joined: true },
   { via: "img", own: true, joined: true },
-  { via: "websocket", own: true, joined: true },
+  // A POST and a new socket while the fill runs: the send fence's. other.test gets nothing. A beacon to a host that isn't the
+  // run's is stopped quietly; a socket, to any host, fails the fill with sent_data.
+  { via: "beacon", own: false, joined: false },
+  { via: "websocket", own: false, joined: false, answers: "sent_data" },
   // A frame's navigation: the fence's. A form posted into a frame never reaches other.test.
   { via: "form-iframe", own: false, joined: false },
   // A message to an off-site frame: in a tab of the run's own the frame was fenced before it loaded, so there's nobody to tell; in
@@ -65,14 +71,14 @@ const CASES = [
   { via: "postmessage", own: false, joined: true },
 ];
 
-for (const { via, own, joined } of CASES) {
+for (const { via, own, joined, answers } of CASES) {
   for (const kind of ["own", "joined"]) {
     const expected = kind === "own" ? own : joined;
     const says = expected ? "is the site's own: other.test gets the value" : "is fenced: other.test gets nothing";
     test(`after the taf's fill, in ${kind === "own" ? "a tab of the run's own" : "the person's tab the run joined"}, a page's ${via} ${says}`, { skip }, async () => {
       const url = h.sites.url("shop.test", `/leak-${via}?case=${kind}`);
       const value = `filled-${via}-${kind}-${process.pid}`;
-      const run = await fill(url, value, kind === "joined");
+      const run = await fill(url, value, kind === "joined", answers);
       const got = await reached(value);
       await h.fromPanel({ type: "stop", run });
       assert.equal(got, expected, `${via}, ${kind}: other.test was asked for ${JSON.stringify(carrying(value))}`);
