@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The owner's override (upgrade-override.sh) on saved runs: Eval 44204192951,
 # red only in "Plan words, Google Sheets in English"; a run of the plan-words
-# suite at repeat 3 that passed it; and a run of the suites the core's change
+# suite at repeat 3 that passed it (the bar's repeat is 1, so 3 is above it); and a run of the suites the core's change
 # touches (connect, route, setup) at repeat 1, the owner's choice. It holds;
 # each way of breaking it is refused.
 set -euo pipefail
@@ -26,9 +26,24 @@ holds() {
 refused() {
   local got
   if got=$(run); then echo "FAIL: held ($1)"; fails=$((fails + 1)); return; fi
-  grep -qF "$1" <<<"$got" || { echo "FAIL: refused for another reason ($1): $got"; fails=$((fails + 1)); }
+  # Only the script's own refusal, its ::error:: line: a shell error that happens to quote the words doesn't count.
+  grep -F '::error::' <<<"$got" | grep -qF "$1" || { echo "FAIL: refused for another reason ($1): $got"; fails=$((fails + 1)); }
 }
 edit() { sed -E "$1" "$2" > "$tmp/$3"; echo "$tmp/$3"; }
+# A log whose suites run at -repeat "$<var>", kiff/agents' form, with "  <var>: <n>" in each step's env (none when n is
+# blank): envform LOG VAR N NAME.
+envform() {
+  awk -v v="$2" -v n="$3" '/##\[group\]Run go run/ { sub(/-repeat "[0-9]+"/, "-repeat \"$" v "\""); print; if (n != "") print "  " v ": " n; next } { print }' "$1" > "$tmp/$4"
+  echo "$tmp/$4"
+}
+# The same, each go run line among the body's ESC[36;1m lines under a header that starts with a check, as a step whose
+# script checks its definitions first writes it: bodyform LOG N NAME.
+bodyform() {
+  awk -v n="$2" '/##\[group\]Run go run/ { line = $0; sub(/^.*##\[group\]Run /, "", line); sub(/-repeat "[0-9]+"/, "-repeat \"$REPEAT\"", line)
+      print "##[group]Run if [ ! -f defs/setup.json ]; then"; printf "\033[36;1mif [ ! -f defs/setup.json ]; then exit 0; fi\033[0m\n"
+      printf "\033[36;1m%s\033[0m\n", line; print "  REPEAT: " n; next } { print }' "$1" > "$tmp/$3"
+  echo "$tmp/$3"
+}
 # Each case sets one thing, then the defaults come back.
 case_() { local saved_runs=$runs saved_base=$base saved_baselog=$baselog saved_check=$check saved_log=$log saved_touched=$touched saved_tlog=$tlog saved_chg=$chg
   eval "$1"; shift; "$@"
@@ -36,6 +51,7 @@ case_() { local saved_runs=$runs saved_base=$base saved_baselog=$baselog saved_c
 
 # Plan-words at repeat 3, connect, route and setup at repeat 1: it holds, and the record says so.
 holds "the owner's choice" "touched suites connect route setup at repeat 1 (Eval 101), the owner's choice: touched suites at repeat 1"
+holds "the check's own repeat" "suite plan-words at repeat 3 (Eval 100)"
 # Nothing else touched: the check alone holds.
 case_ "chg=$tmp/empty runs=\$(edit '/^touched /d' runs r00) touched=$tmp/empty tlog=$tmp/empty" holds "no other suite" "no other suite touched"
 
@@ -49,8 +65,27 @@ case_ "base=\$(edit 's/^18 success /18 failure /' eval-44204192951.steps b2)" re
 case_ "base=\$(edit 's/^17 failure /17 success /' eval-44204192951.steps b3)" refused "exactly one step"
 case_ "base=\$(edit 's/^55 success /55 failure /' eval-44204192951.steps b4)" refused "outside its steps"
 case_ "baselog=\$(edit 's/deployed: unchanged/deployed: changed (tafs-cloud)/' eval-44204192951.log bl)" refused "is mixed"
-# The check: the failed step's whole suite, at repeat 3, on the shipped model.
-case_ "log=\$(edit 's/-repeat \"3\"/-repeat \"1\"/' check-plan-words.log l1)" refused "below the bar's repeat of 3"
+# The check: the failed step's whole suite, at the bar's repeat of 1 or more, on the shipped model.
+case_ "log=\$(edit 's/-repeat \"3\"/-repeat \"1\"/' check-plan-words.log l1)" holds "at the bar's repeat" "suite plan-words at repeat 1 (Eval 100)"
+case_ "log=\$(edit 's/-repeat \"3\"/-repeat \"0\"/' check-plan-words.log l3)" refused "the check run's repeat can't be read: -repeat \"0\""
+case_ "log=\$(edit '0,/-repeat \"3\"/s//-repeat \"1\"/' check-plan-words.log l4)" holds "the lowest step's repeat" "suite plan-words at repeat 1 (Eval 100)"
+# kiff/agents' form: the repeat through env, read from each step's own part of the log.
+case_ "log=\$(envform check-plan-words.log REPEAT 1 l5)" holds "REPEAT from env" "suite plan-words at repeat 1 (Eval 100)"
+case_ "log=\$(envform check-plan-words.log QUALITY_REPEAT 3 l6)" holds "QUALITY_REPEAT from env" "suite plan-words at repeat 3 (Eval 100)"
+case_ "log=\$(envform check-plan-words.log REPEAT '' l7)" refused "the check run's repeat can't be read: -repeat \"\$REPEAT\""
+case_ "log=\$(envform check-plan-words.log REPEAT 0 l8)" refused "the check run's repeat can't be read"
+case_ "log=\$(envform check-plan-words.log REPEAT x l9)" refused "the check run's repeat can't be read"
+# The bar is said once, in the script: raised to 3, a check run at 1 is below it.
+sed 's/^bar=1$/bar=3/' "$script" > "$tmp/bar3.sh"; grep -qx 'bar=3' "$tmp/bar3.sh" || { echo "FAIL: the script's bar=1 line is gone"; fails=$((fails + 1)); }
+script=$tmp/bar3.sh
+case_ "log=\$(edit 's/-repeat \"3\"/-repeat \"1\"/' check-plan-words.log l11)" refused "below the bar's repeat of 3"
+holds "a check at 3 meets a bar of 3" "suite plan-words at repeat 3 (Eval 100)"
+script=../upgrade-override.sh
+case_ "log=\$(bodyform check-plan-words.log 1 l10)" holds "a go run among the body's lines" "suite plan-words at repeat 1 (Eval 100)"
+# Each step's own env: one step's "  REPEAT: 1" says nothing of another's.
+case_ "log=\$(envform check-plan-words.log REPEAT 1 l12 >/dev/null; awk 'BEGIN{k=0} /^  REPEAT: /{k++; if (k > 1) next} {print}' $tmp/l12 > $tmp/l13; echo $tmp/l13)" refused "the check run's repeat can't be read"
+case_ "tlog=\$(envform touched-connect-route-setup.log REPEAT '' t7)" refused "the touched run's repeat can't be read"
+case_ "tlog=\$(envform touched-connect-route-setup.log REPEAT 2 t8)" holds "touched at its env's repeat" "touched suites connect route setup at repeat 2 (Eval 101)"
 case_ "check=\$(edit 's/^17 success /17 failure /' check-plan-words.steps c1)" refused "the check run failed"
 case_ "check=\$(edit 's/^18 success /18 skipped /' check-plan-words.steps c2)" refused "(suite plan-words) didn't pass"
 case_ "check=\$(edit 's/^25 skipped /25 success /' check-plan-words.steps c3)" refused "the check run overrode the model"

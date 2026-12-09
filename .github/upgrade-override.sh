@@ -13,8 +13,9 @@
 #     suites), not mixed (its "deployed: unchanged" line: tafs cloud, planque
 #     and agents the same at its start and end), and exactly one of its steps
 #     failed;
-#   - the check run ran that step's whole suite at the bar's repeat of 3, on
-#     the shipped model, and every one of its steps passed;
+#   - the check run ran that step's whole suite at the bar's repeat (1: every
+#     suite of the Eval runs once, as kiff/agents' eval.yml sets it) or more,
+#     on the shipped model, and every one of its steps passed;
 #   - every other suite the definitions changed between the base and the check
 #     touch passed every step, in the check or in the touched run (TOUCHED_*,
 #     empty files when there's none): a run on the shipped model at any
@@ -57,7 +58,39 @@ refuse() { echo "::error::The owner's override doesn't hold: $1"; exit 1; }
 own() { grep -vE '^[0-9]+ [a-z_]+ (Set up job|Post .*|Complete job)$' "$1" || true; }
 named() { cut -d' ' -f3- <<<"$1"; }
 passed() { grep -qxF "success $2" <(cut -d' ' -f2- "$1"); }
-repeats() { sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //' "$1" | grep -E '^##\[group\]Run go run \./cmd/(e2e|eval) ' | grep -oE -- '-repeat "[^"]*"' | sort -u || true; }
+# The bar's repeat: every suite of the Eval runs once (kiff/agents' eval.yml, its repeat and "Can this run open the
+# gate?"). Said once, here.
+bar=1
+# How many times each suite in a log ran, one number a line, in the order the steps ran. Each step's part of the log
+# starts at its "##[group]Run" line; its go run line is that header, or among the body's ESC[36;1m lines when its script
+# starts with a check. Its -repeat is a number, or "$REPEAT" or "$QUALITY_REPEAT", read from that step's env as its part
+# of the log has it (kiff/agents' eval.yml passes the input through env, never into a script). A form that can't be read
+# as a whole number from 1 prints "? <form>", for the caller to refuse: never guessed.
+repeats() {
+  local parts f r v q
+  parts=$(mktemp -d)
+  sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //' "$1" | awk -v dir="$parts" '/^##\[group\]Run /{n++} n>0 {print > (dir "/" n)}'
+  for f in $(find "$parts" -type f -printf '%f\n' | sort -n); do
+    f=$parts/$f
+    r=$(grep -E '^(##\[group\]Run |.?\[36;1m)go run \./cmd/(e2e|eval) ' "$f" | grep -oE -- '-repeat "[^"]*"' | head -1 || true)
+    [ -n "$r" ] || continue
+    v=${r#-repeat \"} v=${v%\"}
+    case $v in
+      '$REPEAT' | '$QUALITY_REPEAT') q=$(grep -m1 -E "^  ${v#\$}: " "$f" | sed -E "s/^  ${v#\$}: //" || true) ;;
+      *) q=$v ;;
+    esac
+    if [[ "$q" =~ ^[1-9][0-9]*$ ]]; then echo "$q"; else echo "? $r"; fi
+  done
+}
+# The lowest repeat in a log ($1) of the run in role $2, or "! <why>" for a form it can't read or a log with no suite
+# run: the caller refuses it (a refusal inside $(…) would leave only that subshell).
+lowest() {
+  local r
+  r=$(repeats "$1")
+  if [ -z "$r" ]; then echo "! the $2 run's log shows no suite run"
+  elif grep -q '^?' <<<"$r"; then echo "! the $2 run's repeat can't be read: $(grep -m1 '^?' <<<"$r" | cut -c3-)"
+  else sort -n <<<"$r" | head -1; fi
+}
 # The later runs' steps files: the check, then each touched run.
 later_files() { echo "$check"; for f in "${tstep_a[@]}"; do echo "$f"; done; }
 # A later run: on the shipped model, no job failure, nothing red but its own carry step, or a step another later run
@@ -102,22 +135,22 @@ step=$(named "$failed")
 suite=$(jq -r --arg s "$step" '[.suites | to_entries[] | select(.value.steps | index($s)) | .key][0] // empty' "$suites")
 [ -n "$suite" ] || refuse "\"$step\" is in no suite"
 
-# The check: that step's whole suite at repeat 3.
+# The check: that step's whole suite, at the bar's repeat or more.
 later "$check" check
-r=$(repeats "$log")
-[ -n "$r" ] || refuse "the check run's log shows no suite run"
-[ "$r" = '-repeat "3"' ] || refuse "the check run ran below the bar's repeat of 3"
+crep=$(lowest "$log" check)
+[[ "$crep" != '!'* ]] || refuse "${crep#! }"
+[ "$crep" -ge "$bar" ] || refuse "the check run ran below the bar's repeat of $bar"
 while IFS= read -r name; do
   passed "$check" "$name" || refuse "\"$name\" (suite $suite) didn't pass in the check run"
 done < <(jq -r --arg s "$suite" '.suites[$s].steps[]' "$suites")
 
 # The touched runs, when there are any: the record's repeat is the lowest of them.
-trep=3
+trep=""
 for i in "${!tstep_a[@]}"; do
   later "${tstep_a[$i]}" touched
-  r=$(repeats "${tlog_a[$i]}" | grep -oE '[0-9]+' | sort -n | head -1)
-  [ -n "$r" ] || refuse "the touched run's log shows no suite run"
-  [ "$r" -lt "$trep" ] && trep=$r
+  r=$(lowest "${tlog_a[$i]}" touched)
+  [[ "$r" != '!'* ]] || refuse "${r#! }"
+  { [ -z "$trep" ] || [ "$r" -lt "$trep" ]; } && trep=$r
 done
 
 # Every suite the changed definitions touch passed every step, in one run or the other.
@@ -139,7 +172,7 @@ for t in $touched_suites; do
 done
 echo "$step"
 if [ -n "$others" ]; then
-  echo "suite $suite at repeat 3 (Eval $(field check 2)); touched suites${others} at repeat ${trep} (Eval $(awk '$1 == "touched" { print $2 }' "$runs" | paste -sd, -)), the owner's choice: touched suites at repeat 1"
+  echo "suite $suite at repeat $crep (Eval $(field check 2)); touched suites${others} at repeat ${trep} (Eval $(awk '$1 == "touched" { print $2 }' "$runs" | paste -sd, -)), the owner's choice: touched suites at repeat 1"
 else
-  echo "suite $suite at repeat 3 (Eval $(field check 2)); no other suite touched"
+  echo "suite $suite at repeat $crep (Eval $(field check 2)); no other suite touched"
 fi
