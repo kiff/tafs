@@ -63,6 +63,7 @@
   "billing.play_couldnt_read": "Google Play не можа да бъде прочетен.",
   "billing.play_couldnt_sell": "Google Play не можа да го продаде.",
   "billing.play_couldnt_sell_code": "Google Play не можа да го продаде ({code}).",
+  "billing.play_didnt_confirm": "Google Play не потвърди тази покупка. Ако сте таксувани, докоснете „Възстановяване на покупките“.",
   "billing.play_doesnt_sell_this": "Google Play не продава това тук.",
   "billing.play_unreachable": "Няма връзка с Google Play. Опитайте отново.",
   "billing.price_per": "{price} на {period}",
@@ -83,7 +84,8 @@
   "billing.tafs_kiff_one_person_every": "За един човек: 500 кредита на месец, Coach е включен.",
   "billing.team_on_web": "Вземете Company в kiff.dev",
   "billing.terms_use": "Условия за ползване",
-  "billing.test_purchase_credits": "Тестовите покупки не добавят кредити към този акаунт.",
+  "billing.test_purchase_credits": "Това беше тестова покупка, затова не бяха добавени кредити. Не бяхте таксувани.",
+  "billing.test_purchase_plan": "Това беше тестова покупка, затова планът ви не се промени. Не бяхте таксувани.",
   "billing.tier_on_web": "Вземете {plan} в kiff.dev",
   "billing.try_free": "Опитайте {trial} безплатно",
   "billing.what_credits": "За какво са кредитите"

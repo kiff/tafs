@@ -63,6 +63,7 @@
   "billing.play_couldnt_read": "Google Play konnte nicht gelesen werden.",
   "billing.play_couldnt_sell": "Google Play konnte es nicht verkaufen.",
   "billing.play_couldnt_sell_code": "Google Play konnte es nicht verkaufen ({code}).",
+  "billing.play_didnt_confirm": "Google Play hat diesen Kauf nicht bestätigt. Falls dir etwas berechnet wurde, tippe auf „Käufe wiederherstellen“.",
   "billing.play_doesnt_sell_this": "Google Play verkauft das hier nicht.",
   "billing.play_unreachable": "Google Play nicht erreichbar. Versuch es erneut.",
   "billing.price_per": "{price} pro {period}",
@@ -83,7 +84,8 @@
   "billing.tafs_kiff_one_person_every": "Für eine Person: 500 Credits im Monat, Coach inklusive.",
   "billing.team_on_web": "Company auf kiff.dev holen",
   "billing.terms_use": "Nutzungsbedingungen",
-  "billing.test_purchase_credits": "Testkäufe fügen diesem Konto keine Credits hinzu.",
+  "billing.test_purchase_credits": "Das war ein Testkauf, daher wurden keine Credits hinzugefügt. Dir wurde nichts berechnet.",
+  "billing.test_purchase_plan": "Das war ein Testkauf, daher hat sich dein Tarif nicht geändert. Dir wurde nichts berechnet.",
   "billing.tier_on_web": "{plan} auf kiff.dev holen",
   "billing.try_free": "{trial} kostenlos testen",
   "billing.what_credits": "Wofür die Credits sind"

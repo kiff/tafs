@@ -63,6 +63,7 @@
   "billing.play_couldnt_read": "Google Play پڑھا نہیں جا سکا۔",
   "billing.play_couldnt_sell": "Google Play اسے بیچ نہیں سکا۔",
   "billing.play_couldnt_sell_code": "Google Play اسے بیچ نہیں سکا ({code})۔",
+  "billing.play_didnt_confirm": "Google Play نے اس خریداری کی تصدیق نہیں کی۔ اگر آپ سے رقم لی گئی ہے تو «خریداریاں بحال کریں» پر ٹیپ کریں۔",
   "billing.play_doesnt_sell_this": "Google Play اسے یہاں نہیں بیچتا۔",
   "billing.play_unreachable": "Google Play تک نہیں پہنچ سکے۔ دوبارہ کوشش کریں۔",
   "billing.price_per": "{price} فی {period}",
@@ -83,7 +84,8 @@
   "billing.tafs_kiff_one_person_every": "ایک شخص کے لیے: ہر ماہ 500 کریڈٹس، Coach شامل۔",
   "billing.team_on_web": "kiff.dev پر Company حاصل کریں",
   "billing.terms_use": "استعمال کی شرائط",
-  "billing.test_purchase_credits": "ٹیسٹ خریداریاں اس اکاؤنٹ میں کریڈٹس شامل نہیں کرتیں۔",
+  "billing.test_purchase_credits": "یہ ایک ٹیسٹ خریداری تھی، اس لیے کوئی کریڈٹس شامل نہیں کیے گئے۔ آپ سے کوئی رقم نہیں لی گئی۔",
+  "billing.test_purchase_plan": "یہ ایک ٹیسٹ خریداری تھی، اس لیے آپ کا پلان تبدیل نہیں ہوا۔ آپ سے کوئی رقم نہیں لی گئی۔",
   "billing.tier_on_web": "kiff.dev پر {plan} حاصل کریں",
   "billing.try_free": "{trial} مفت آزمائیں",
   "billing.what_credits": "کریڈٹس کس لیے ہیں"

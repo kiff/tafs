@@ -67,6 +67,7 @@
   "billing.play_couldnt_read": "Nepavyko nuskaityti Google Play.",
   "billing.play_couldnt_sell": "Google Play nepavyko to parduoti.",
   "billing.play_couldnt_sell_code": "Google Play nepavyko to parduoti ({code}).",
+  "billing.play_didnt_confirm": "Google Play nepatvirtino šio pirkinio. Jei jums buvo nuskaičiuota, palieskite „Atkurti pirkinius“.",
   "billing.play_doesnt_sell_this": "Google Play to čia neparduoda.",
   "billing.play_unreachable": "Nepavyko pasiekti Google Play. Bandykite dar kartą.",
   "billing.price_per": "{price} per {period}",
@@ -87,7 +88,8 @@
   "billing.tafs_kiff_one_person_every": "Vienam asmeniui: 500 kreditų per mėnesį, Coach įskaičiuotas.",
   "billing.team_on_web": "Gauti Company svetainėje kiff.dev",
   "billing.terms_use": "Naudojimo sąlygos",
-  "billing.test_purchase_credits": "Bandomieji pirkiniai neprideda kreditų prie šios paskyros.",
+  "billing.test_purchase_credits": "Tai buvo bandomasis pirkinys, todėl kreditų nepridėta. Jums nieko nebuvo nuskaičiuota.",
+  "billing.test_purchase_plan": "Tai buvo bandomasis pirkinys, todėl jūsų planas nepasikeitė. Jums nieko nebuvo nuskaičiuota.",
   "billing.tier_on_web": "Gauti {plan} svetainėje kiff.dev",
   "billing.try_free": "Išbandyti nemokamai: {trial}",
   "billing.what_credits": "Kam skirti kreditai"
