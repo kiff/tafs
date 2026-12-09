@@ -699,6 +699,38 @@ test("Enter in a field is refused when its form's default button places an order
   await page.close();
 });
 
+test("a step that says what its form sends is held to it at the submit: a form the page changed after the read sends nothing", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<form id="s" action="/search"><input aria-label="Find"><button>Go</button></form>
+<form id="t" action="/list"><input aria-label="Colour"><button formaction="/filter">Show</button><button formaction="/other">Later</button></form>
+<form id="u" action="/x"><input aria-label="Size"><button disabled>Off</button></form>
+</body></html>`);
+  await page.evaluate(() => {
+    window.__sent = [];
+    for (const f of document.forms) f.addEventListener("submit", (e) => (e.preventDefault(), window.__sent.push(f.id + " " + (e.submitter ? e.submitter.formMethod || f.method : f.method) + " " + new URL(e.submitter && e.submitter.hasAttribute("formaction") ? e.submitter.formAction : f.action).pathname)));
+  });
+  const act = async (a, label) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const item = read.controls.find((c) => c.label === label) || read.fields.find((f) => f.label === label);
+    return page.evaluate(([x, id]) => TafsPage.act(x, id), [{ ...a, ref: item.ref, form: a.form === undefined ? item.form : a.form }, read.read_id]);
+  };
+  assert.deepEqual(await act({ kind: "click" }, "Go"), { ok: true });
+  // The page's script turns the GET into a POST after the read: the act's form is the read's, so the submit is stopped.
+  const read = await page.evaluate(() => TafsPage.read());
+  const go = read.controls.find((c) => c.label === "Go");
+  assert.deepEqual(go.form, { method: "get", action: "https://shop.example/search" });
+  await page.evaluate(() => document.forms.s.setAttribute("method", "post"));
+  assert.deepEqual(await page.evaluate(([r, f, id]) => TafsPage.act({ kind: "click", ref: r, form: f }, id), [go.ref, go.form, read.read_id]), { ok: false, code: "form_mismatch" });
+  // Enter sends its form as its default button does, the button's own formaction included, and its field's mark says so.
+  const colour = (await page.evaluate(() => TafsPage.read())).fields.find((f) => f.label === "Colour");
+  assert.deepEqual(colour.form, { method: "get", action: "https://shop.example/filter" });
+  assert.deepEqual(await act({ kind: "press", value: "Enter" }, "Colour"), { ok: true });
+  // A disabled default button: the browser's Enter submits nothing, and neither does the taf's.
+  assert.deepEqual(await act({ kind: "press", value: "Enter", form: undefined }, "Size"), { ok: true });
+  assert.deepEqual(await page.evaluate(() => window.__sent), ["s get /search", "t get /filter"]);
+  await page.close();
+});
+
 test("a page that handles Enter itself is left to it; ArrowDown and Escape reach the field as keys", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body><form id="s"><input id="q" aria-label="City"></form></body></html>`);
   await page.evaluate(() => {

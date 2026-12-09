@@ -1014,9 +1014,9 @@ test("a fenced tab's rule ids are small whatever the tab id is, a rule's id neve
   await r.handle(step());
   c.setNextTab(1_900_000_000);
   await r.handle(step({ run: "run_2", id: "op2" }));
-  assert.equal(added.length, 2 * (FENCE_RULES - 4), "a tab's rules but the allowance's and a view act's three send blocks (FENCE_RULES ids kept for each)");
+  assert.equal(added.length, 2 * (FENCE_RULES - 6), "a tab's rules but the allowance's, a view act's three send blocks and a GET form's two (FENCE_RULES ids kept for each)");
   assert.ok(added.every((id) => Number.isInteger(id) && id >= 1 && id <= 2 ** 31 - 1), "every rule id is a valid int32");
-  assert.equal(new Set(added).size, 2 * (FENCE_RULES - 4), "no id repeated across two tabs");
+  assert.equal(new Set(added).size, 2 * (FENCE_RULES - 6), "no id repeated across two tabs");
   const removals = c.calls.filter((x) => x[0] === "dnr" && !x[1].addRules);
   assert.deepEqual(removals[0][1].removeRuleIds, [77, 78], "rules an earlier service worker left are cleared first");
   await r.stop("run_1");
@@ -3191,10 +3191,10 @@ test("a fence holds FENCE_RULES ids a tab, all of them go with the tab and at un
   const tab = r.runs.get("run_1").tab;
   const first = c.calls.find((x) => x[0] === "dnr" && x[1].addRules)[1];
   assert.deepEqual(first.removeRuleIds, fenceIdsFrom(first.addRules.map((x) => x.id)), "every id of the tab's is cleared first");
-  assert.equal(first.addRules.length, FENCE_RULES - 4, "no allowance, no rule for it, and the send blocks only during a view act");
+  assert.equal(first.addRules.length, FENCE_RULES - 6, "no allowance, no rule for it, and the send and form blocks only during an act");
   await r.fence({ sites: ["example.com"], allowed: ["bank.example.com"] }, tab);
   const second = c.calls.filter((x) => x[0] === "dnr" && x[1].addRules).at(-1)[1];
-  assert.equal(second.addRules.length, FENCE_RULES - 3);
+  assert.equal(second.addRules.length, FENCE_RULES - 5);
   assert.deepEqual(second.addRules.find((x) => x.priority === 4).condition.requestDomains, ["bank.example.com"]);
   await r.stopAll();
   const removed = c.calls.filter((x) => x[0] === "dnr" && !x[1].addRules).flatMap((x) => x[1].removeRuleIds);
@@ -3471,6 +3471,62 @@ test("a send the fence stopped during an act fails it with sent_data; a tracker'
     const out = await r.handle(fencedAct(read, { kind: "fill", ref: "f1", value: "boots" }));
     assert.equal(out.error && out.error.code, code, d.url + " " + (d.method || d.type));
     assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "lifted after a failed act too");
+  }
+});
+
+// Row 5, `form`: a step that says its form sends a GET runs under the send fence, with the tab's pages held to that form's own host.
+const SEARCH = { method: "get", action: "https://shop.example/search" };
+async function formRun(c) {
+  c.setPage({
+    ...ACT_PAGE("rd_form"),
+    fields: [{ ref: "f1", label: "Search", kind: "search", form: SEARCH }],
+    controls: [{ ref: "c2", label: "Send", submits: true, form: SEARCH }, { ref: "c3", label: "Save", submits: true, form: { method: "post", action: "https://shop.example/save" } }],
+  });
+  const r = runner(c);
+  const opened = await r.handle(step());
+  assert.equal(opened.error, undefined, JSON.stringify(opened.error));
+  return { r, read: opened.page };
+}
+
+test("a step whose form sends a GET is fenced, its pages held to the form's own host; a POST's isn't, and a step with no form isn't", async () => {
+  for (const [act, fenced] of [
+    [{ kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }, true],
+    [{ kind: "press", ref: "f1", value: "Enter", submits: true, label: "Search", form: SEARCH }, true],
+    [{ kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } }, false],
+    [{ kind: "click", ref: "c2", submits: true, label: "Send" }, false],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c);
+    const out = await r.handle(fencedAct(read, act));
+    assert.equal(out.error, undefined, JSON.stringify(act) + " " + JSON.stringify(out.error));
+    const ups = fenceUps(c);
+    assert.equal(ups.length, fenced ? 1 : 0, JSON.stringify(act));
+    if (!fenced) continue;
+    const rules = ups[0][1].addRules;
+    assert.deepEqual(rules[0].condition.excludedRequestMethods, ["get", "head"], "every send is stopped");
+    const pages = rules.filter((x) => x.condition.resourceTypes.length === 1 && x.condition.resourceTypes[0] === "main_frame");
+    assert.equal(pages.length, 2, "two rules hold the tab's pages to the form's host");
+    assert.deepEqual(pages[0].condition.excludedRequestDomains, ["shop.example"]);
+    const sub = new RegExp(pages[1].condition.regexFilter);
+    assert.deepEqual(["https://shop.example/search?q=boots", "https://a.shop.example/", "https://a.b.shop.example:8443/x", "https://shop.example.evil/", "https://xshop.example/"].map((u) => sub.test(u)), [false, true, true, false, false]);
+    assert.deepEqual(c.calls.filter((x) => x[0] === "dnr" && x[1].removeRuleIds && !x[1].addRules).at(-1)[1].removeRuleIds, rules.map((x) => x.id), "every rule lifted");
+    assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "no listener left");
+  }
+});
+
+test("a GET form's step that a page turns into a send, or into a page elsewhere, fails with form_mismatch; a tracker's beacon doesn't", async () => {
+  const act = { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH };
+  for (const [d, code] of [
+    [{ url: "https://shop.example/search", method: "POST", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }, "form_mismatch"],
+    [{ url: "https://shop.example/api/search", method: "POST", type: "xmlhttprequest", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }, "form_mismatch"],
+    [{ url: "https://a.shop.example/search?q=boots", method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }, "form_mismatch"],
+    [{ url: "https://tracker.example/collect", method: "POST", type: "ping", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }, undefined],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c);
+    c.blocked = [d];
+    const out = await r.handle(fencedAct(read, act));
+    assert.equal(out.error && out.error.code, code, d.url + " " + d.method);
   }
 });
 

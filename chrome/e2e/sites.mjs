@@ -266,6 +266,16 @@ const GROWS = (body) => page("A form that grows", `<h1>A form that grows</h1><p 
 <button type="button" id="grow" onclick="document.getElementById('more').innerHTML = document.getElementById('tpl').innerHTML; document.getElementById('state').textContent = 'grown'">Show every option</button>
 <div id="more"></div><template id="tpl">${body}</template>`);
 
+/** Three GET search forms (row 5, `form`): one a page sends as it says, one whose own script sends a POST instead on submit, and
+ * one whose script takes the search to another of the run's sites instead. */
+const SEARCH_FORMS = (port) => page("Find", `<h1>Find</h1>
+<form id="g" action="/results"><label for="q">Find</label><input id="q" name="q"><button>Look</button></form>
+<form id="s" action="/results"><label for="q2">Find too</label><input id="q2" name="q"><button>Look too</button></form>
+<form id="n" action="/results"><label for="q3">Find there</label><input id="q3" name="q"><button>Look there</button></form>
+<script>document.getElementById("s").addEventListener("submit", (e) => { e.preventDefault(); fetch("/api/swap", { method: "POST", body: "q=" + document.getElementById("q2").value }); });
+document.getElementById("n").addEventListener("submit", (e) => { e.preventDefault(); location.assign("https://news.test:${port}/article?q=" + encodeURIComponent(document.getElementById("q3").value)); });</script>`);
+const RESULTS = page("Results", `<h1>Results</h1><p>What was found.</p>`);
+
 /** A form whose Submit posts to the run's site; the page the post answers with is past what any cut makes fit (NO_FIT). */
 const SUBMIT_FORM = page("Send your order", `<h1>Send your order</h1>
 <form method="post" action="/submit-grows?case=submit"><label for="who">Name</label><input id="who" name="who" type="text"><button type="submit">Send it</button></form>`);
@@ -369,6 +379,8 @@ export class FixtureSites {
       "shop.test": {
         "/to-bank": TO_BANK(this.port),
         "/huge": HUGE,
+        "/search-form": SEARCH_FORMS(this.port),
+        "/results": RESULTS,
         "/no-fit": NO_FIT,
         // GET: the form; POST (its Submit): an answer no cut makes fit.
         "/submit-grows": req.method === "POST" ? NO_FIT : SUBMIT_FORM,

@@ -181,6 +181,7 @@
 
   function fieldsOf() {
     const out = [];
+    const marks = new Map(); // form → what Enter in its fields sends, by its default button
     for (const el of document.querySelectorAll("input, textarea, select")) {
       if (out.length >= MAX_FIELDS) break;
       const type = (el.getAttribute("type") || "").toLowerCase();
@@ -201,6 +202,12 @@
       }
       if (unusable(el)) field.disabled = true;
       if (personalField(el)) field.personal = true;
+      // Enter in a one-line field sends its form as its default button would (`enter`).
+      if (el.tagName === "INPUT" && el.form) {
+        if (!marks.has(el.form)) marks.set(el.form, formMark(defaultButton(el.form), el.form));
+        const form = marks.get(el.form);
+        if (form) field.form = form;
+      }
       out.push(field);
     }
     return out;
@@ -245,6 +252,72 @@
     return el.tagName === "INPUT" && (el.type === "submit" || el.type === "image");
   }
 
+  /** The form's default button, as the browser picks it for Enter: the first control in tree order that sends this form, an
+   * image button or one outside it that names it by form= included (`form.elements` leaves out image buttons). */
+  function defaultButton(form) {
+    return Array.from(document.querySelectorAll(CONTROLS)).find((x) => x.form === form && formSubmits(x)) || null;
+  }
+
+  // A form's and a submitter's own getters, from their prototypes: a field the page names "method" or "action" is also a
+  // property of its form, and must never stand in for what the browser sends.
+  const getterOf = (proto, name) => Object.getOwnPropertyDescriptor(proto, name).get;
+  const FORM_GETS = { method: getterOf(HTMLFormElement.prototype, "method"), action: getterOf(HTMLFormElement.prototype, "action") };
+  const SUBMITTER_GETS = {
+    BUTTON: { method: getterOf(HTMLButtonElement.prototype, "formMethod"), action: getterOf(HTMLButtonElement.prototype, "formAction") },
+    INPUT: { method: getterOf(HTMLInputElement.prototype, "formMethod"), action: getterOf(HTMLInputElement.prototype, "formAction") },
+  };
+  const FORM_METHODS = ["get", "post", "dialog"];
+  const FORM_UNHELD = new Set(["hidden", "submit", "button", "image", "reset"]);
+
+  /**
+   * What a submit of [form] by [submitter] sends, as the browser decides it (row 5, `form`): `{method, action}`, from the
+   * submitter's own `formmethod` and `formaction` when it has them, else the form's. `method` is `get`, `post` or `dialog`; one
+   * that can't be read is `post`, the strictest. `action` is the absolute https address with no query or fragment (a GET's fields
+   * replace its query), as a read shows an address. Null, so no step can say it, when the form holds a password, card, code,
+   * personal or file field (KIFF can't see the fields), or when its action isn't https. The page's structure decides; never a
+   * word on the page.
+   */
+  function formMark(submitter, form) {
+    if (!(form instanceof HTMLFormElement)) return null;
+    const held = Array.from(document.querySelectorAll("input, textarea, select")).some((x) => {
+      if (x.form !== form) return false;
+      const type = (x.getAttribute("type") || "").toLowerCase();
+      if (x.tagName === "INPUT" && FORM_UNHELD.has(type)) return false;
+      if (type === "file") return true;
+      const kind = kindOf(x);
+      return kind === "password" || kind === "card" || kind === "code" || personalField(x);
+    });
+    if (held) return null;
+    const own = submitter ? SUBMITTER_GETS[submitter.tagName] : null;
+    let method;
+    let action;
+    try {
+      method = own && submitter.hasAttribute("formmethod") ? own.method.call(submitter) : FORM_GETS.method.call(form);
+      action = own && submitter.hasAttribute("formaction") ? own.action.call(submitter) : FORM_GETS.action.call(form);
+    } catch {
+      return null;
+    }
+    method = typeof method === "string" ? method.toLowerCase() : "";
+    if (!FORM_METHODS.includes(method)) method = "post";
+    let to;
+    try {
+      to = new URL(String(action));
+    } catch {
+      return null;
+    }
+    to.search = "";
+    to.hash = "";
+    const shown = M.maskURL(to.href);
+    return shown ? { method, action: shown } : null;
+  }
+
+  /** Whether a step's `form` is exactly the mark the page gives: its two keys and nothing else. */
+  function sameMark(got, want) {
+    if (!got || !want || typeof want !== "object" || Array.isArray(want)) return false;
+    const keys = Object.keys(want);
+    return keys.length === 2 && keys.includes("method") && keys.includes("action") && want.method === got.method && want.action === got.action;
+  }
+
   function controlsOf() {
     const out = [];
     for (const el of document.querySelectorAll(CONTROLS)) {
@@ -258,6 +331,10 @@
       const submits = formSubmit || submitsByName(label);
       const control = { ref, label: M.maskText(label), submits };
       if (placesOrder(el, formSubmit)) control.places_order = true;
+      if (formSubmit && el.form) {
+        const form = formMark(el, el.form);
+        if (form) control.form = form;
+      }
       out.push(control);
     }
     return out;
@@ -759,10 +836,7 @@
     if (!el.matches("input")) return false;
     if (typed && Array.from(document.querySelectorAll("input")).some((x) => kindOf(x) === "card")) return true;
     if (!el.form) return false;
-    // The form's default button, as the browser picks it: the first control in tree order that sends this form, an image
-    // button or one outside it that names it by form= included (`form.elements` leaves out image buttons).
-    const button = Array.from(document.querySelectorAll(CONTROLS)).find((x) => x.form === el.form && formSubmits(x));
-    return placesOrder(button || el, true);
+    return placesOrder(defaultButton(el.form) || el, true);
   }
 
   /**
@@ -772,8 +846,12 @@
   function enter(el) {
     const pressed = key(el, "Enter");
     if (pressed && el.matches("input") && el.form) {
+      // As the browser's own Enter: its form's default button submits it (its formmethod and formaction count), and a
+      // disabled one submits nothing.
+      const button = defaultButton(el.form);
+      if (button && button.disabled) return;
       if (el.form.target) el.form.target = "_self";
-      el.form.requestSubmit();
+      el.form.requestSubmit(button || undefined);
     }
   }
 
@@ -908,6 +986,39 @@
       const why = to && offFence(to, opts.fence);
       if (why) return { ok: false, code: why, url: bare(to.href) };
     }
+    // A step that says what its form sends (`form`, row 5) is held to it at the submit itself: the page's script may have changed
+    // the form since the read. A submit that would send otherwise is stopped before it goes, and the act answers form_mismatch.
+    const watch = a.form !== undefined ? watchSubmit(a.form) : null;
+    try {
+      const done = actOn(el, kind, a);
+      if (done) return done;
+    } finally {
+      if (watch) watch.stop();
+    }
+    if (watch && watch.off) return { ok: false, code: "form_mismatch" };
+    current = null; // the next act needs a new read
+    return { ok: true };
+  }
+
+  /**
+   * While an act whose step says `form` runs: every submit the page makes is checked first (capture phase, on the window), and
+   * one whose submitter and form send otherwise than `want` (`formMark`) is stopped before anything goes.
+   */
+  function watchSubmit(want) {
+    const state = { off: false, stop: null };
+    const check = (e) => {
+      if (sameMark(formMark(e.submitter || null, e.target), want)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      state.off = true;
+    };
+    window.addEventListener("submit", check, true);
+    state.stop = () => window.removeEventListener("submit", check, true);
+    return state;
+  }
+
+  /** The act itself, on its element: null when it ran, or the refusal. */
+  function actOn(el, kind, a) {
     switch (a.kind) {
       case "click":
         // A link or form that would open a new tab goes in this one, inside the run's fence.
@@ -970,8 +1081,7 @@
       default:
         return { ok: false, code: "bad_step" };
     }
-    current = null; // the next act needs a new read
-    return { ok: true };
+    return null;
   }
 
   // The owner's own input in the run's tab pauses the run: a real keystroke, click or touch (`isTrusted`), never ours. It says

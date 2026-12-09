@@ -1,0 +1,80 @@
+// End to end: a step that says what its form sends (`form`, row 5; docs/chrome.md, "The send fence"). In a real Chrome with the
+// extension: the read gives the mark, a GET search said with it runs and lands on its results, and a page whose own script sends a
+// POST instead on submit fails the step with form_mismatch, the POST stopped by Chrome's own rules before it left.
+
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { playwright, start, newRun, ref, runState, tabInfo } from "./harness.mjs";
+
+const skip = !playwright;
+let h;
+
+before(async () => {
+  if (!skip) h = await start();
+});
+
+after(async () => {
+  if (h) await h.close();
+});
+
+async function openFind(run) {
+  const r = await h.planque.sendStep({ op: "open", run, url: h.sites.url("shop.test", "/search-form") });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  return r.page;
+}
+
+const control = (page, label) => page.controls.find((c) => c.label === label);
+
+test("a read marks each search form's button and field with what its submit sends", { skip }, async () => {
+  const page = await openFind(newRun("form-read"));
+  const want = { method: "get", action: h.sites.url("shop.test", "/results") };
+  assert.deepEqual(control(page, "Look").form, want);
+  assert.deepEqual(page.fields.find((f) => f.label === "Find").form, want);
+});
+
+test("a GET search said with its form runs and lands on its results; nothing is posted", { skip }, async () => {
+  const run = newRun("form-get");
+  const page = await openFind(run);
+  const filled = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "fill", ref: ref(page, "Find"), value: "boots" } });
+  assert.equal(filled.ok, true, JSON.stringify(filled.error));
+  const look = control(filled.page, "Look");
+  const r = await h.planque.sendStep({ op: "act", run, read_id: filled.page.read_id, act: { kind: "click", ref: look.ref, label: "Look", submits: true, form: look.form } });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const s = await runState(h, run);
+  assert.equal(new URL((await tabInfo(h, s.tab)).url).pathname, "/results");
+  assert.equal(new URL((await tabInfo(h, s.tab)).url).searchParams.get("q"), "boots");
+  assert.deepEqual(h.sites.posts.filter((x) => x.includes("/api/swap")), []);
+});
+
+test("a page whose script sends a POST instead of the GET its form says fails the step with form_mismatch, and the POST never leaves", { skip }, async () => {
+  const run = newRun("form-swap");
+  const page = await openFind(run);
+  const look = control(page, "Look too");
+  assert.deepEqual(look.form, { method: "get", action: h.sites.url("shop.test", "/results") });
+  const r = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "click", ref: look.ref, label: "Look too", submits: true, form: look.form } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "form_mismatch");
+  assert.deepEqual(h.sites.posts.filter((x) => x.includes("/api/swap")), [], "the POST was stopped before it left");
+});
+
+test("a step whose form isn't the page's is refused before anything runs", { skip }, async () => {
+  const run = newRun("form-other");
+  const page = await openFind(run);
+  const look = control(page, "Look");
+  const hits = h.sites.hits.length;
+  const r = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "click", ref: look.ref, label: "Look", submits: true, form: { method: "get", action: h.sites.url("shop.test", "/elsewhere") } } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "form_mismatch");
+  assert.deepEqual(h.sites.hits.slice(hits).filter((x) => x.includes("/elsewhere") || x.includes("/results")), [], "nothing was sent");
+});
+
+test("a page whose script takes a GET search to another of the run's sites fails the step with form_mismatch, and that site is never asked", { skip }, async () => {
+  const run = newRun("form-there");
+  const page = await openFind(run);
+  const look = control(page, "Look there");
+  const hits = h.sites.hits.length;
+  const r = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "click", ref: look.ref, label: "Look there", submits: true, form: look.form } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "form_mismatch");
+  assert.deepEqual(h.sites.hits.slice(hits).filter((x) => x.startsWith("news.test ")), [], "news.test was never asked");
+});
