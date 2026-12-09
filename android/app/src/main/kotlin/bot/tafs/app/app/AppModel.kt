@@ -8779,8 +8779,14 @@ class AppModel(
         return false
       }
     }
-    // Answered meanwhile (the call went from the screen while the prompt was up): nothing to do.
-    if (_state.value.held.none { it.id == call.id }) return false
+    // Gone from the list meanwhile (a read of KIFF while the prompt was up, or KIFF's own news of the answer, landed first): nothing
+    // to apply here. A call KIFF took this answer for still goes on, or its run waits for a continue nobody sends.
+    if (_state.value.held.none { it.id == call.id }) {
+      if (kiffId == null) return false
+      goOn(call.tafId, kiffId)
+      refresh()
+      return true
+    }
     applyAnswer(call, answer, signature)
     if (kiffId != null) {
       goOn(call.tafId, kiffId)
