@@ -1019,9 +1019,10 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
 
 - **What submits is the page's to say, never the step's** (vectors/browser-acts.json, which planque's hosted browser reads
   too):
-  - a click on a control the read marks `submits: true`: a form's submit button, or a control whose own words are a
-    refused word or one that sends or books (the vector's `submit_words`: delete, buy, sign in, send, book…), whatever
-    its type;
+  - a click on a control the read marks `submits: true`: a form's submit button (a `<button>` with no `type` or
+    `type=submit`, an `<input type=submit>` or `type=image`, inside the form or naming it with `form=`), or a control
+    whose own words are a refused word or one that sends or books (the vector's `submit_words`: delete, buy, sign in,
+    send, book…), whatever its type;
   - any `press` of Enter, and a line break typed key by key;
   - a fill into a personal field, which the read marks `personal: true`: an email, a phone, a name, a street address or a
     birthday, by its input type or its `autocomplete` token (the vector's `personal`). A page's suggest-as-you-type request

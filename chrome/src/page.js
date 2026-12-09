@@ -235,6 +235,16 @@
     return false;
   }
 
+  /**
+   * Whether a click on the control sends its form, as the browser decides: a `<button>` with no `type` or `type=submit`, an
+   * `<input type=submit>` or `type=image`. `el.form` also finds a form the control names by its `form=` attribute from outside it.
+   * A button needs a form to send; an input of those types is counted as submitting with or without one.
+   */
+  function formSubmits(el) {
+    if (el.tagName === "BUTTON") return (el.type || "submit") === "submit" && !!el.form;
+    return el.tagName === "INPUT" && (el.type === "submit" || el.type === "image");
+  }
+
   function controlsOf() {
     const out = [];
     for (const el of document.querySelectorAll(CONTROLS)) {
@@ -242,7 +252,7 @@
       if (!visible(el)) continue;
       const ref = bind("c", el);
       const label = clean(el.getAttribute("aria-label") || el.innerText || el.value || el.title || "");
-      const formSubmit = (el.tagName === "BUTTON" && (el.type || "submit") === "submit" && !!el.form) || (el.tagName === "INPUT" && el.type === "submit");
+      const formSubmit = formSubmits(el);
       // A control whose own words are a refused word or one that sends or books (delete, buy, sign in, send, book…) submits
       // too, whatever its type: the page decides what submits, never the step.
       const submits = formSubmit || submitsByName(label);
@@ -1290,7 +1300,7 @@
     let placesOrderNow = false;
     for (const el of document.querySelectorAll(CONTROLS)) {
       if (!visible(el)) continue;
-      const submits = (el.tagName === "BUTTON" && (el.type || "submit") === "submit" && !!el.form) || (el.tagName === "INPUT" && el.type === "submit");
+      const submits = formSubmits(el);
       if (placesOrder(el, submits)) {
         placesOrderNow = true;
         break;
