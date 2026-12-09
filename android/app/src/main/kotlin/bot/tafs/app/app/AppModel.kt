@@ -3934,7 +3934,9 @@ class AppModel(
       val next = if (result.value == null) old else SourcePages(if (more) old.pages + result.value else listOf(result.value), if (more) old.firstEtag else result.etag)
       _state.update { it.copy(runPages = it.runPages + (key to next.copy(loading = false))) }
     } catch (e: CancellationException) {
-      if (gen == shownGeneration()) _state.update { it.copy(runPages = it.runPages + (key to old.copy(loading = false))) }
+      // Stopped before anything was read (its view went away): nothing is kept, so the next look reads it again rather than
+      // finding an empty list that isn't being read.
+      if (gen == shownGeneration()) _state.update { it.copy(runPages = if (old.pages.isEmpty()) it.runPages - key else it.runPages + (key to old.copy(loading = false))) }
       throw e
     } catch (e: Exception) { if (gen == shownGeneration()) _state.update { it.copy(runPages = it.runPages + (key to old.copy(error = ErrorWords.of(e)))) } }
   }
