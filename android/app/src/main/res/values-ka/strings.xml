@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s არის %2$s; მაქსიმუმია %3$s.</string>
     <string name="attachment_wrong_kind">%1$s ვერ მიმაგრდება. შეიძლება ფოტოების, PDF-ების, ტექსტის, CSV-ის, Markdown-ის, Word-ისა და Excel-ის ფაილების მიმაგრება.</string>
     <string name="billing_admin_adds_tasks">ამოცანებს მხოლოდ ანგარიშის ადმინისტრატორი ამატებს.</string>
+    <string name="billing_almost_app_store">App Store-მა მიიღო თქვენი გადახდა. თქვენი გეგმა დაიწყება, როგორც კი KIFF მას დაამატებს.</string>
+    <string name="billing_almost_play">Google Play-მ მიიღო თქვენი გადახდა. თქვენი გეგმა დაიწყება, როგორც კი KIFF მას დაამატებს.</string>
+    <string name="billing_almost_title">თითქმის მზადაა</string>
     <string name="billing_another_account">ეს შეძენა ეკუთვნის სხვა tafs ანგარიშს ამ Google ანგარიშზე, ამიტომ აქ არაფერი დამატებულა.</string>
     <string name="billing_another_account_apple_id">ეს შეძენა ეკუთვნის სხვა tafs ანგარიშს ამ Apple ID-ზე, ამიტომ აქ არაფერი დამატებულა.</string>
     <string name="billing_app_store_could_not_confirm">App Store-მა შეძენა ვერ დაადასტურა.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">ანგარიშს უწერს Google Play</string>
     <string name="billing_by_kiff">ანგარიშს უწერს KIFF</string>
     <string name="billing_cancel_any_time_least_day">გააუქმეთ ნებისმიერ დროს, განახლებამდე მინიმუმ ერთი დღით ადრე, თქვენი Apple ანგარიშის გამოწერებში.</string>
+    <string name="billing_confirmed_start">კრედიტები დღეს იწყება.</string>
+    <string name="billing_confirmed_title">ახლა თქვენ გაქვთ %1$s გეგმა</string>
     <string name="billing_confirming_purchase">შესყიდვა დასტურდება…</string>
     <string name="billing_contact_support">KIFF-ს ამ შეძენის ამ ანგარიშზე დამატება არ შეუძლია. თქვენ გადაიხადეთ, ამიტომ მიმართეთ მხარდაჭერას support@kiff.dev-ზე და გადავწყვეტთ.</string>
     <string name="billing_conversation_goes_plan_tools_being">საუბრის მიმდინარეობისას აქ ჩანს გეგმა, დასაკავშირებელი აპები და taf-ის Card.</string>
@@ -964,6 +969,7 @@
     <string name="coach_the_vendor">მომწოდებელი</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">მიეცით Coach-ს მისი ინსტრუმენტები</string>
+    <string name="coach_tools_give_elsewhere">მიეცით ისინი ტელეფონიდან</string>
     <string name="coach_tools_giving">ეძლევა…</string>
     <string name="coach_tools_title">Coach-ის ინსტრუმენტები</string>
     <string name="coach_tools_write_after">ჯერ დაამტკიცეთ Coach-ის ინსტრუმენტები, შემდეგ შეძლებთ წერას.</string>
@@ -1550,6 +1556,14 @@
     <string name="error_signed_out">KIFF-იდან გახვედით. შედით ხელახლა.</string>
     <string name="error_slow_down">KIFF-ს ძალიან ხშირად მოვთხოვეთ; ვანელებთ.</string>
     <string name="error_youre_signed_out">გამოხვედით. შედით ხელახლა.</string>
+    <string name="export_download_about">თქვენი ჩატები და ჩანაწერები, თქვენი დამტკიცებები და მოწყობილობები, და ის, რისი ნახვის უფლებასაც თქვენი როლი გაძლევთ ანგარიშის taf-ებიდან, Card-ებიდან და კავშირებიდან, ერთ ჩამოტვირთვაში.</string>
+    <string name="export_download_failed">თქვენი მონაცემების მომზადება ვერ მოხერხდა.</string>
+    <string name="export_download_kept">ჩამოტვირთვა ინახება 24 საათის განმავლობაში. ახალი ჩამოტვირთვა მას ცვლის.</string>
+    <string name="export_download_leave">შეგიძლიათ დატოვოთ ეს ეკრანი. როცა მზად იქნება, აქ იპოვით.</string>
+    <string name="export_download_preparing">თქვენი მონაცემები მზადდება…</string>
+    <string name="export_download_ready">მზადაა · %1$s</string>
+    <string name="export_download_row">ჩემი მონაცემების ჩამოტვირთვა</string>
+    <string name="export_kiff_export">Card-ები, გადაწყვეტილებები და ჩანაწერები KIFF-ის ექსპორტშია. ადმინისტრატორი მას %1$s-დან ჩამოტვირთავს.</string>
     <string name="export_not_exported">თქვენი ჩატები არ ექსპორტირდა. %1$s</string>
     <string name="export_not_offered">ფაილები ამ ტელეფონზე ვერ შეინახა. გაათავისუფლეთ ადგილი და სცადეთ ხელახლა.</string>
     <string name="export_own_chats_each_taf_coach">თქვენი საკუთარი ჩატები თითოეულ taf-თან, Coach-ის ჩათვლით, თქვენ მიერ მიმაგრებული ფაილების სახელები და თქვენი ჩანაწერები, წასაკითხი ფაილის სახით და JSON-ად. მათი ექსპორტი მხოლოდ თქვენ შეგიძლიათ.</string>
@@ -2483,6 +2497,8 @@
     <string name="settings_delete_account_confirm_with">ადასტურებთ: %1$s. სხვა მოწყობილობებიც გამოდის.</string>
     <string name="settings_delete_account_connections_left">თქვენი taf-ები წაიშალა, მაგრამ თქვენი კავშირები ჯერ არა. %1$s</string>
     <string name="settings_delete_account_deleting">იშლება…</string>
+    <string name="settings_delete_account_download_first">ანგარიშის წაშლის შემდეგ თქვენი მონაცემების ჩამოტვირთვა შეუძლებელია. ყველაფრისთვის, რაც ამ ჩამოტვირთვაში არ არის, მისწერეთ კონფიდენციალურობის კონტაქტს kiff.dev/privacy-ზე.</string>
+    <string name="settings_delete_account_export_first">ანგარიშის წაშლის შემდეგ თქვენი ჩატებისა და ჩანაწერების ექსპორტი შეუძლებელია.</string>
     <string name="settings_delete_account_goes_cards">Card-ები და გასაღებები</string>
     <string name="settings_delete_account_goes_records">KIFF-ის ჩანაწერები, 30 დღის შემდეგ</string>
     <string name="settings_delete_account_goes_sign_ins">აპების შესვლები</string>

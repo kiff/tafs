@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s fa %2$s; el màxim és %3$s.</string>
     <string name="attachment_wrong_kind">No es pot adjuntar %1$s. Es poden adjuntar fotos, PDF, text, CSV, Markdown i fitxers de Word i d\'Excel.</string>
     <string name="billing_admin_adds_tasks">Només l\'administrador del compte afegeix tasques.</string>
+    <string name="billing_almost_app_store">L\'App Store té el teu pagament. El teu pla comença tan bon punt KIFF l\'afegeixi.</string>
+    <string name="billing_almost_play">Google Play té el teu pagament. El teu pla comença tan bon punt KIFF l\'afegeixi.</string>
+    <string name="billing_almost_title">Gairebé a punt</string>
     <string name="billing_another_account">Aquesta compra pertany a un altre compte de tafs d\'aquest compte de Google, així que aquí no s\'ha afegit res.</string>
     <string name="billing_another_account_apple_id">Aquesta compra pertany a un altre compte de tafs d\'aquest Apple ID, així que aquí no s\'ha afegit res.</string>
     <string name="billing_app_store_could_not_confirm">L\'App Store no ha pogut confirmar la compra.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Factura Google Play</string>
     <string name="billing_by_kiff">Factura KIFF</string>
     <string name="billing_cancel_any_time_least_day">Cancel·la quan vulguis, almenys un dia abans de la renovació, a les Subscripcions del teu compte d\'Apple.</string>
+    <string name="billing_confirmed_start">Els crèdits comencen avui.</string>
+    <string name="billing_confirmed_title">Ara tens el pla %1$s</string>
     <string name="billing_confirming_purchase">S\'està confirmant la compra…</string>
     <string name="billing_contact_support">KIFF no pot afegir aquesta compra a aquest compte. L\'has pagada, així que contacta amb el suport a support@kiff.dev i ho resoldrem.</string>
     <string name="billing_conversation_goes_plan_tools_being">A mesura que avança la conversa, aquí es mostren el pla, les aplicacions que es connecten i el Card del taf.</string>
@@ -964,6 +969,7 @@
     <string name="coach_the_vendor">el proveïdor</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Dona a Coach les seves eines</string>
+    <string name="coach_tools_give_elsewhere">Dona-les des del telèfon</string>
     <string name="coach_tools_giving">Donant…</string>
     <string name="coach_tools_title">Eines de Coach</string>
     <string name="coach_tools_write_after">Aprova primer les eines de Coach i després podràs escriure.</string>
@@ -1550,6 +1556,14 @@
     <string name="error_signed_out">Has tancat la sessió de KIFF. Torna a iniciar-la.</string>
     <string name="error_slow_down">S\'ha demanat a KIFF massa vegades; ho prenem amb calma.</string>
     <string name="error_youre_signed_out">Has tancat la sessió. Torna a iniciar-la.</string>
+    <string name="export_download_about">Els teus xats i notes, les teves aprovacions i dispositius, i el que el teu rol et deixa veure dels taf, les Card i les connexions del compte, en una sola baixada.</string>
+    <string name="export_download_failed">No s\'han pogut preparar les teves dades.</string>
+    <string name="export_download_kept">La baixada es conserva 24 hores. Una de nova la substitueix.</string>
+    <string name="export_download_leave">Pots sortir d\'aquesta pantalla. Ho trobaràs aquí quan estigui a punt.</string>
+    <string name="export_download_preparing">Preparant les teves dades…</string>
+    <string name="export_download_ready">A punt · %1$s</string>
+    <string name="export_download_row">Baixa les meves dades</string>
+    <string name="export_kiff_export">Les Card, les decisions i els registres són a l\'exportació de KIFF. Un administrador la baixa a %1$s.</string>
     <string name="export_not_exported">No s\'han exportat els teus xats. %1$s</string>
     <string name="export_not_offered">No s\'han pogut desar els fitxers en aquest telèfon. Allibera una mica d\'espai i torna-ho a provar.</string>
     <string name="export_own_chats_each_taf_coach">Els teus propis xats amb cada taf, també els de Coach, els noms dels fitxers que has adjuntat i les teves notes, com a fitxer llegible i com a JSON. Només tu els pots exportar.</string>
@@ -2483,6 +2497,8 @@
     <string name="settings_delete_account_confirm_with">Confirmes amb %1$s. Els altres dispositius també tanquen la sessió.</string>
     <string name="settings_delete_account_connections_left">Els teus taf s\'han esborrat, però les teves connexions encara no. %1$s</string>
     <string name="settings_delete_account_deleting">Eliminant…</string>
+    <string name="settings_delete_account_download_first">Un cop eliminat el compte, les teves dades no es poden baixar. Per a qualsevol cosa que no sigui en aquesta baixada, escriu al contacte de privadesa de kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">Un cop eliminat el compte, els teus xats i notes no es poden exportar.</string>
     <string name="settings_delete_account_goes_cards">Card i claus</string>
     <string name="settings_delete_account_goes_records">Registres de KIFF, als 30 dies</string>
     <string name="settings_delete_account_goes_sign_ins">Inicis de sessió d\'aplicacions</string>

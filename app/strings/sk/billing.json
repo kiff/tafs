@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Úlohy pridáva len správca účtu.",
+  "billing.almost_app_store": "App Store má vašu platbu. Tarif začne, hneď ako ho KIFF pridá.",
+  "billing.almost_play": "Google Play má vašu platbu. Tarif začne, hneď ako ho KIFF pridá.",
+  "billing.almost_title": "Takmer hotovo",
   "billing.another_account": "Tento nákup patrí inému účtu tafs v tomto účte Google, takže sa sem nič nepridalo.",
   "billing.another_account_apple_id": "Tento nákup patrí inému účtu tafs v tomto Apple ID, takže sa sem nič nepridalo.",
   "billing.app_store_could_not_confirm": "App Store nemohol nákup potvrdiť.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Účtuje Google Play",
   "billing.by_kiff": "Účtuje KIFF",
   "billing.cancel_any_time_least_day": "Zrušiť môžete kedykoľvek, najneskôr deň pred obnovením, v Predplatnom svojho účtu Apple.",
+  "billing.confirmed_start": "Kredity začínajú dnes.",
+  "billing.confirmed_title": "Teraz máte tarif {plan}",
   "billing.confirming_purchase": "Nákup sa potvrdzuje…",
   "billing.contact_support": "KIFF nemôže tento nákup pridať k tomuto účtu. Zaplatili ste zaň, takže napíšte podpore na support@kiff.dev a vyriešime to.",
   "billing.conversation_goes_plan_tools_being": "Ako rozhovor pokračuje, zobrazuje sa tu plán, pripájané aplikácie a Card tafu.",

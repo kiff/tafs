@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Diňe hasabyň admini iş goşup biler.",
+  "billing.almost_app_store": "App Store tölegiňizi aldy. KIFF ony goşan badyna meýilnamaňyz başlaýar.",
+  "billing.almost_play": "Google Play tölegiňizi aldy. KIFF ony goşan badyna meýilnamaňyz başlaýar.",
+  "billing.almost_title": "Az galdy",
   "billing.another_account": "Bu satyn alma bu Google hasabyndaky başga tafs hasabyna degişli, şonuň üçin bu ýerde hiç zat goşulmady.",
   "billing.another_account_apple_id": "Bu satyn alma bu Apple ID-däki başga tafs hasabyna degişli, şonuň üçin bu ýerde hiç zat goşulmady.",
   "billing.app_store_could_not_confirm": "App Store satyn almany tassyklap bilmedi.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Google Play tarapyndan hasaba goýulýar",
   "billing.by_kiff": "KIFF tarapyndan hasaba goýulýar",
   "billing.cancel_any_time_least_day": "Islendik wagt, täzelenmeden azyndan bir gün öň, Apple hasabyňyzyň Abunalarynda ýatyryň.",
+  "billing.confirmed_start": "Kreditler şu gün başlaýar.",
+  "billing.confirmed_title": "Indi siz {plan} meýilnamasynda",
   "billing.confirming_purchase": "Satyn alyş tassyklanýar…",
   "billing.contact_support": "KIFF bu satyn almany bu hasaba goşup bilmeýär. Siz ony tölediňiz, şonuň üçin support@kiff.dev salgysynda goldaw bilen habarlaşyň, biz ony çözeris.",
   "billing.conversation_goes_plan_tools_being": "Gürrüň dowam edende, meýilnama, birikdirilýän programmalar we taf-yň Card-y bu ýerde görünýär.",

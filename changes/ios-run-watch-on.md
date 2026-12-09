@@ -1,0 +1,1 @@
+- **Watch the run is on** (iPhone and iPad). On a taf that uses the cloud browser, its setup offers Watch the run to whoever manages the taf: the covered picture of the latest step, never a payment page, nothing kept, as planque's watch is ([docs/ios-app.md](../docs/ios-app.md)).
