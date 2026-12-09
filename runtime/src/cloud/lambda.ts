@@ -20,7 +20,7 @@ import type { DeletionHalt, DeletionHalts } from "./kiffdeletion.js";
 import { fcmSender } from "./fcm.js";
 import { KIFF_API } from "./kiff.js";
 import { PLANQUE } from "./setupdef.js";
-import { forwardAlert, forwardHand, type ReadyRun } from "./forward.js";
+import { forwardAlert, forwardHand, handsAddress, type ReadyRun } from "./forward.js";
 import { type AccountData, type Accounts, dataExportDeps, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, type UpgradeOutcome, upgradeDefinitions, upgradeFailure, upgradeTenants } from "./handler.js";
 import { routing, silencing, type Device, type PushStore } from "./push.js";
 import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore, extendUpdate } from "./coach.js";
@@ -137,10 +137,12 @@ function forward(signature: string, raw: string): Promise<ReadyRun | undefined> 
 
 /**
  * planque's note that a hand-over was answered, handed to kiff/agents' alerts function at its own path
- * (AGENTS_HANDS_URL); with none set, POST /v1/planque/hands is 404.
+ * (AGENTS_HANDS_URL, https only); with none set, or one that isn't https, POST /v1/planque/hands is 404.
  */
-const forwardHandTo = process.env.AGENTS_HANDS_URL
-  ? (signature: string, body: Uint8Array<ArrayBuffer>) => forwardHand(fetch, process.env.AGENTS_HANDS_URL!, signature, body) : undefined;
+const handsURL = handsAddress(process.env.AGENTS_HANDS_URL);
+if (process.env.AGENTS_HANDS_URL && !handsURL) console.error("hand: AGENTS_HANDS_URL isn't an https address; the route stays off");
+const forwardHandTo = handsURL
+  ? (signature: string, body: Uint8Array<ArrayBuffer>) => forwardHand(fetch, handsURL, signature, body) : undefined;
 
 /**
  * Where tafs cloud keeps its data: its table and its push key. DATA_REGION
