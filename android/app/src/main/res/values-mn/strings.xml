@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s нь %2$s; дээд хэмжээ нь %3$s.</string>
     <string name="attachment_wrong_kind">%1$s-ийг хавсаргах боломжгүй. Зураг, PDF, текст, CSV, Markdown, Word болон Excel файлыг хавсаргаж болно.</string>
     <string name="billing_admin_adds_tasks">Зөвхөн бүртгэлийн админ даалгавар нэмнэ.</string>
+    <string name="billing_almost_app_store">App Store таны төлбөрийг авсан. KIFF нэмэнгүүт таны багц эхэлнэ.</string>
+    <string name="billing_almost_play">Google Play таны төлбөрийг авсан. KIFF нэмэнгүүт таны багц эхэлнэ.</string>
+    <string name="billing_almost_title">Бараг боллоо</string>
     <string name="billing_another_account">Энэ худалдан авалт энэ Google бүртгэл дээрх өөр tafs бүртгэлийнх тул энд юу ч нэмэгдсэнгүй.</string>
     <string name="billing_another_account_apple_id">Энэ худалдан авалт энэ Apple ID дээрх өөр tafs бүртгэлийнх тул энд юу ч нэмэгдсэнгүй.</string>
     <string name="billing_app_store_could_not_confirm">App Store худалдан авалтыг баталгаажуулж чадсангүй.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Google Play нэхэмжилдэг</string>
     <string name="billing_by_kiff">KIFF нэхэмжилдэг</string>
     <string name="billing_cancel_any_time_least_day">Сунгагдахаас дор хаяж нэг өдрийн өмнө Apple бүртгэлийнхээ Захиалгууд хэсгээс хэдийд ч цуцлаж болно.</string>
+    <string name="billing_confirmed_start">Кредит өнөөдрөөс эхэлнэ.</string>
+    <string name="billing_confirmed_title">Та одоо %1$s багцтай боллоо</string>
     <string name="billing_confirming_purchase">Худалдан авалтыг баталгаажуулж байна…</string>
     <string name="billing_contact_support">KIFF энэ худалдан авалтыг энэ бүртгэлд нэмж чадахгүй. Та үүний төлбөрийг төлсөн тул support@kiff.dev хаягаар дэмжлэгтэй холбогдоно уу, бид шийднэ.</string>
     <string name="billing_conversation_goes_plan_tools_being">Яриа үргэлжлэх тусам төлөвлөгөө, холбож буй аппууд болон taf-ын Card энд харагдана.</string>
@@ -965,6 +970,7 @@
     <string name="coach_the_vendor">үйлчилгээ үзүүлэгч</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Coach-д хэрэгслүүдийг нь өгөх</string>
+    <string name="coach_tools_give_elsewhere">Утсаасаа өгнө үү</string>
     <string name="coach_tools_giving">Өгч байна…</string>
     <string name="coach_tools_title">Coach-ийн хэрэгслүүд</string>
     <string name="coach_tools_write_after">Эхлээд Coach-ийн хэрэгслүүдийг зөвшөөрнө үү, дараа нь бичих боломжтой.</string>
@@ -1538,6 +1544,14 @@
     <string name="error_signed_out">KIFF-ээс гарсан. Дахин нэвтэрнэ үү.</string>
     <string name="error_slow_down">KIFF-ээс хэт олон удаа асуусан тул удаашруулж байна.</string>
     <string name="error_youre_signed_out">Та гарсан байна. Дахин нэвтэрнэ үү.</string>
+    <string name="export_download_about">Таны чат, тэмдэглэл, таны зөвшөөрөл, төхөөрөмж, мөн бүртгэлийн taf, Card, холболтоос таны үүрэг харахыг зөвшөөрсөн бүхнийг нэг таталтаар.</string>
+    <string name="export_download_failed">Таны өгөгдлийг бэлтгэж чадсангүй.</string>
+    <string name="export_download_kept">Татаж авсан файлыг 24 цаг хадгална. Шинээр татахад үүнийг солино.</string>
+    <string name="export_download_leave">Та энэ дэлгэцээс гарч болно. Бэлэн болмогц энд байх болно.</string>
+    <string name="export_download_preparing">Таны өгөгдлийг бэлтгэж байна…</string>
+    <string name="export_download_ready">Бэлэн · %1$s</string>
+    <string name="export_download_row">Миний өгөгдлийг татах</string>
+    <string name="export_kiff_export">Card, шийдвэр, бүртгэл нь KIFF-ийн экспортод байдаг. Админ үүнийг %1$s-аас татаж авна.</string>
     <string name="export_not_exported">Таны чатыг экспортолсонгүй. %1$s</string>
     <string name="export_not_offered">Файлуудыг энэ утсанд хадгалж чадсангүй. Зай чөлөөлөөд дахин оролдоно уу.</string>
     <string name="export_own_chats_each_taf_coach">Таны taf бүртэй, Coach-тай хийсэн өөрийн чат, хавсаргасан файлуудын нэр, таны тэмдэглэл, уншихад амар файл болон JSON хэлбэрээр. Зөвхөн та экспортолж чадна.</string>
@@ -2471,6 +2485,8 @@
     <string name="settings_delete_account_confirm_with">Та %1$s-ээр баталгаажуулна. Бусад төхөөрөмж ч гарна.</string>
     <string name="settings_delete_account_connections_left">Таны taf-ууд устсан боловч холболтууд хараахан устаагүй. %1$s</string>
     <string name="settings_delete_account_deleting">Устгаж байна…</string>
+    <string name="settings_delete_account_download_first">Бүртгэлийг устгасны дараа таны өгөгдлийг татах боломжгүй. Энэ таталтад ороогүй зүйлийн талаар kiff.dev/privacy дээрх нууцлалын холбоо барих хаягаар бичнэ үү.</string>
+    <string name="settings_delete_account_export_first">Бүртгэлийг устгасны дараа таны чат, тэмдэглэлийг экспортлох боломжгүй.</string>
     <string name="settings_delete_account_goes_cards">Card ба түлхүүрүүд</string>
     <string name="settings_delete_account_goes_records">KIFF-ийн бүртгэл, 30 хоногийн дараа</string>
     <string name="settings_delete_account_goes_sign_ins">Аппуудын нэвтрэлт</string>

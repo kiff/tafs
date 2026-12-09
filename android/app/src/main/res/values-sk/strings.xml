@@ -201,6 +201,9 @@
     <string name="attachment_too_large">%1$s má %2$s; najviac sa dá %3$s.</string>
     <string name="attachment_wrong_kind">%1$s sa nedá priložiť. Priložiť sa dajú fotky, PDF, text, CSV, Markdown a súbory Word a Excel.</string>
     <string name="billing_admin_adds_tasks">Úlohy pridáva len správca účtu.</string>
+    <string name="billing_almost_app_store">App Store má vašu platbu. Tarif začne, hneď ako ho KIFF pridá.</string>
+    <string name="billing_almost_play">Google Play má vašu platbu. Tarif začne, hneď ako ho KIFF pridá.</string>
+    <string name="billing_almost_title">Takmer hotovo</string>
     <string name="billing_another_account">Tento nákup patrí inému účtu tafs v tomto účte Google, takže sa sem nič nepridalo.</string>
     <string name="billing_another_account_apple_id">Tento nákup patrí inému účtu tafs v tomto Apple ID, takže sa sem nič nepridalo.</string>
     <string name="billing_app_store_could_not_confirm">App Store nemohol nákup potvrdiť.</string>
@@ -222,6 +225,8 @@
     <string name="billing_by_google_play">Účtuje Google Play</string>
     <string name="billing_by_kiff">Účtuje KIFF</string>
     <string name="billing_cancel_any_time_least_day">Zrušiť môžete kedykoľvek, najneskôr deň pred obnovením, v Predplatnom svojho účtu Apple.</string>
+    <string name="billing_confirmed_start">Kredity začínajú dnes.</string>
+    <string name="billing_confirmed_title">Teraz máte tarif %1$s</string>
     <string name="billing_confirming_purchase">Nákup sa potvrdzuje…</string>
     <string name="billing_contact_support">KIFF nemôže tento nákup pridať k tomuto účtu. Zaplatili ste zaň, takže napíšte podpore na support@kiff.dev a vyriešime to.</string>
     <string name="billing_conversation_goes_plan_tools_being">Ako rozhovor pokračuje, zobrazuje sa tu plán, pripájané aplikácie a Card tafu.</string>
@@ -1031,6 +1036,7 @@
     <string name="coach_the_vendor">dodávateľ</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Dať Coachovi jeho nástroje</string>
+    <string name="coach_tools_give_elsewhere">Dajte mu ich v telefóne</string>
     <string name="coach_tools_giving">Odovzdávam…</string>
     <string name="coach_tools_title">Nástroje Coacha</string>
     <string name="coach_tools_write_after">Najprv schváľte nástroje Coacha, potom môžete písať.</string>
@@ -1642,6 +1648,14 @@
     <string name="error_signed_out">Ste odhlásení z KIFF. Prihláste sa znova.</string>
     <string name="error_slow_down">KIFF dostal príliš veľa otázok; spomaľujeme.</string>
     <string name="error_youre_signed_out">Ste odhlásení. Prihláste sa znova.</string>
+    <string name="export_download_about">Vaše chaty a poznámky, vaše schválenia a zariadenia a to, čo vám vaša rola dovoľuje vidieť z tafov, Card a pripojení účtu, v jednom stiahnutí.</string>
+    <string name="export_download_failed">Vaše údaje sa nepodarilo pripraviť.</string>
+    <string name="export_download_kept">Stiahnutý súbor je k dispozícii 24 hodín. Nové stiahnutie ho nahradí.</string>
+    <string name="export_download_leave">Túto obrazovku môžete opustiť. Keď bude všetko pripravené, nájdete to tu.</string>
+    <string name="export_download_preparing">Pripravujem vaše údaje…</string>
+    <string name="export_download_ready">Pripravené · %1$s</string>
+    <string name="export_download_row">Stiahnuť moje údaje</string>
+    <string name="export_kiff_export">Card, rozhodnutia a záznamy sú v exporte KIFF. Stiahne ho správca na %1$s.</string>
     <string name="export_not_exported">Vaše chaty sa neexportovali. %1$s</string>
     <string name="export_not_offered">Súbory sa v tomto telefóne nepodarilo uložiť. Uvoľnite miesto a skúste to znova.</string>
     <string name="export_own_chats_each_taf_coach">Vaše vlastné chaty s každým tafom vrátane Coacha, názvy súborov, ktoré ste priložili, a vaše poznámky, ako čitateľný súbor a ako JSON. Exportovať ich môžete len vy.</string>
@@ -2615,6 +2629,8 @@
     <string name="settings_delete_account_confirm_with">Potvrdíte cez %1$s. Odhlásia sa aj ostatné zariadenia.</string>
     <string name="settings_delete_account_connections_left">Vaše tafy sú vymazané, ale vaše pripojenia zatiaľ nie. %1$s</string>
     <string name="settings_delete_account_deleting">Odstraňujem…</string>
+    <string name="settings_delete_account_download_first">Po odstránení účtu už údaje nemožno stiahnuť. S čímkoľvek, čo v tomto stiahnutí nie je, sa obráťte na kontakt pre ochranu súkromia na kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">Po odstránení účtu už chaty a poznámky nemožno exportovať.</string>
     <string name="settings_delete_account_goes_cards">Card a kľúče</string>
     <string name="settings_delete_account_goes_records">Záznamy KIFF, po 30 dňoch</string>
     <string name="settings_delete_account_goes_sign_ins">Prihlásenia do aplikácií</string>

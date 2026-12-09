@@ -1382,8 +1382,10 @@ struct CardBar: View {
                     Text(card.heroLine ?? card.title)
                         .scaledFont(15, weight: .semibold).monospacedDigit().foregroundColor(Theme.ink)
                         .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                    Text(details).scaledFont(12).foregroundColor(Theme.dim)
-                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    if let details = Self.details(card, count: count) {
+                        Text(details).scaledFont(12).foregroundColor(Theme.dim)
+                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.forward").scaledFont(13, weight: .semibold).foregroundColor(Theme.dim)
@@ -1397,13 +1399,16 @@ struct CardBar: View {
         .accessibilityHint(Words.Taf.showsCards)
     }
 
-    /// "Refunds · 3 Cards": the Card's name, its environment when it isn't production, and the
-    /// others.
-    private var details: String {
-        var parts = [card.title]
+    /// "Refunds · 3 Cards": the Card's name when the line above is what's left, its environment
+    /// when it isn't production, and the others. A Card with no figure already has its name
+    /// above, so it isn't said again ("Tea email replies" twice); nil when that leaves nothing,
+    /// and the bar is one line.
+    static func details(_ card: TafCard, count: Int) -> String? {
+        var parts: [String] = []
+        if card.heroLine != nil { parts.append(card.title) }
         if let environment = card.environmentLabel { parts.append(environment.capitalized) }
         if count > 1 { parts.append(Words.Card.count(count: count)) }
-        return parts.joined(separator: " · ")
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
 

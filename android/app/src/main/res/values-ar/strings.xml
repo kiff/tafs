@@ -207,6 +207,9 @@
     <string name="attachment_too_large">حجم %1$s هو %2$s؛ والحد الأقصى %3$s.</string>
     <string name="attachment_wrong_kind">تعذّر إرفاق %1$s. يمكن إرفاق الصور وملفات PDF والنصوص وCSV وMarkdown وملفات Word وExcel.</string>
     <string name="billing_admin_adds_tasks">لا يضيف المهام إلا مسؤول الحساب.</string>
+    <string name="billing_almost_app_store">استلم App Store دفعتك. تبدأ خطتك بمجرد أن يضيفها KIFF.</string>
+    <string name="billing_almost_play">استلم Google Play دفعتك. تبدأ خطتك بمجرد أن يضيفها KIFF.</string>
+    <string name="billing_almost_title">أوشكنا على الانتهاء</string>
     <string name="billing_another_account">هذه العملية تخص حساب tafs آخر على حساب Google هذا، لذا لم تتم إضافة شيء هنا.</string>
     <string name="billing_another_account_apple_id">هذه العملية تخص حساب tafs آخر على معرّف Apple هذا، لذا لم تتم إضافة شيء هنا.</string>
     <string name="billing_app_store_could_not_confirm">تعذّر على App Store تأكيد عملية الشراء.</string>
@@ -228,6 +231,8 @@
     <string name="billing_by_google_play">تتم المحاسبة عبر Google Play</string>
     <string name="billing_by_kiff">تتم المحاسبة عبر KIFF</string>
     <string name="billing_cancel_any_time_least_day">يمكنك الإلغاء في أي وقت، قبل التجديد بيوم على الأقل، من «الاشتراكات» في حساب Apple الخاص بك.</string>
+    <string name="billing_confirmed_start">تبدأ أرصدتك اليوم.</string>
+    <string name="billing_confirmed_title">أنت الآن على خطة %1$s</string>
     <string name="billing_confirming_purchase">جارٍ تأكيد عملية الشراء…</string>
     <string name="billing_contact_support">لا يستطيع KIFF إضافة هذه العملية إلى هذا الحساب. لقد دفعت ثمنها، فتواصل مع الدعم على support@kiff.dev وسنحل الأمر.</string>
     <string name="billing_conversation_goes_plan_tools_being">مع تقدّم المحادثة، تظهر هنا الخطة والتطبيقات التي يجري ربطها وCard الخاصة بالـ taf.</string>
@@ -1097,6 +1102,7 @@
     <string name="coach_the_vendor">المزوّد</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">منح Coach أدواته</string>
+    <string name="coach_tools_give_elsewhere">امنحها من هاتفك</string>
     <string name="coach_tools_giving">جارٍ المنح…</string>
     <string name="coach_tools_title">أدوات Coach</string>
     <string name="coach_tools_write_after">وافق على أدوات Coach أولاً، ثم يمكنك الكتابة.</string>
@@ -1746,6 +1752,14 @@
     <string name="error_signed_out">تم تسجيل الخروج من KIFF. سجّل الدخول مرة أخرى.</string>
     <string name="error_slow_down">تم سؤال KIFF كثيرًا؛ جارٍ التباطؤ.</string>
     <string name="error_youre_signed_out">لقد سجّلت الخروج. سجّل الدخول مرة أخرى.</string>
+    <string name="export_download_about">محادثاتك وملاحظاتك، وموافقاتك وأجهزتك، وما يتيح لك دورك رؤيته من tafs الحساب والـ Cards والاتصالات، في تنزيل واحد.</string>
+    <string name="export_download_failed">تعذّر تجهيز بياناتك.</string>
+    <string name="export_download_kept">يُحفظ التنزيل لمدة 24 ساعة، ويحلّ محلّه أي تنزيل جديد.</string>
+    <string name="export_download_leave">يمكنك مغادرة هذه الشاشة. ستجدها هنا عندما تصبح جاهزة.</string>
+    <string name="export_download_preparing">جارٍ تجهيز بياناتك…</string>
+    <string name="export_download_ready">جاهز · %1$s</string>
+    <string name="export_download_row">تنزيل بياناتي</string>
+    <string name="export_kiff_export">الـ Cards والقرارات والسجلات في تصدير KIFF. يحمّله مسؤول من %1$s.</string>
     <string name="export_not_exported">لم يتم تصدير محادثاتك. %1$s</string>
     <string name="export_not_offered">تعذّر حفظ الملفات على هذا الهاتف. حرّر بعض المساحة ثم حاول مرة أخرى.</string>
     <string name="export_own_chats_each_taf_coach">محادثاتك مع كل taf، بما فيها محادثات Coach، وأسماء الملفات التي أرفقتها، وملاحظاتك، كملف مقروء وبصيغة JSON. لا يستطيع تصديرها غيرك.</string>
@@ -2759,6 +2773,8 @@
     <string name="settings_delete_account_confirm_with">تؤكد بـ %1$s. وتُسجَّل الخروج من الأجهزة الأخرى أيضًا.</string>
     <string name="settings_delete_account_connections_left">حُذفت tafs لديك، لكن اتصالاتك لم تُحذف بعد. %1$s</string>
     <string name="settings_delete_account_deleting">جارٍ الحذف…</string>
+    <string name="settings_delete_account_download_first">لا يمكن تنزيل بياناتك بعد حذف الحساب. راسل جهة الاتصال الخاصة بالخصوصية على kiff.dev/privacy بشأن أي شيء ليس في هذا التنزيل.</string>
+    <string name="settings_delete_account_export_first">لا يمكن تصدير محادثاتك وملاحظاتك بعد حذف الحساب.</string>
     <string name="settings_delete_account_goes_cards">الـ Cards والمفاتيح</string>
     <string name="settings_delete_account_goes_records">سجلات KIFF، بعد 30 يومًا</string>
     <string name="settings_delete_account_goes_sign_ins">تسجيلات الدخول إلى التطبيقات</string>

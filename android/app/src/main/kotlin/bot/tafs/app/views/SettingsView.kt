@@ -92,6 +92,10 @@ fun SettingsSheet(
   onDeleteAccount: () -> Unit,
   /** The person's own chats, for their own copy: offered as two files through the share sheet. */
   onExport: suspend () -> bot.tafs.app.model.ExportResult = { bot.tafs.app.model.ExportResult.NotExported("") },
+  /** Download my data, as tafs cloud says it: null while unread or when tafs cloud offers none, and Export my chats stays. */
+  dataExport: bot.tafs.app.kiff.DataExportStatus? = null,
+  onReadDataExport: suspend () -> bot.tafs.app.kiff.DataExportStatus? = { null },
+  onStartDataExport: suspend () -> String? = { null },
   onClose: () -> Unit,
   onToggleAlerts: (Boolean) -> Unit = { if (it) onTurnOnAlerts() },
   onAlertKind: (String, Boolean) -> Unit = { _, _ -> },
@@ -295,7 +299,13 @@ fun SettingsSheet(
             // What the zone is for, under it, as the iPad's footer says it.
             Text(Words.Settings.TimeZone.usesThis, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(12.dp))
           }
-          if (state.mode == Mode.kiff) Section(Words.Settings.yourChats) { ExportChatsRow(onExport) }
+          if (state.mode == Mode.kiff) {
+            // Read once as Settings opens: tafs cloud says whether it offers Download my data, and how the last one stands.
+            LaunchedEffect(Unit) { onReadDataExport() }
+            Section(Words.Settings.yourChats) {
+              dataExport?.let { DataExportRow(it, onReadDataExport, onStartDataExport) } ?: ExportChatsRow(onExport)
+            }
+          }
           Section(Words.Settings.legal) {
             // How tafs works (docs/onboarding.md, off): the three cards again, and KIFF's and tafs's pages.
             if (onboarding && state.mode == Mode.kiff) Action(Words.Onboarding.howItWorks, Theme.amberText) { howItWorks = true }

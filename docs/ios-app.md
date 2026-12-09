@@ -1742,11 +1742,10 @@ and what's left out; `Views/BrowserWaysViews.swift` the screens; `App/AppModel+B
 - Every list is read item by item: one item that doesn't read is left out, never the rest, and a way this app doesn't know
   is never guessed. A tafs cloud without these fields draws as before.
 
-**Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): behind `RunWatch.on`, **off in every
-build** until the page masking is live for customers (hosted browser and the owner's Chrome), so 1.2 doesn't offer it.
-Once on, on a taf that uses the cloud browser, the connection on the taf's setup offers **Watch the run** to whoever
+**Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): behind `RunWatch.on`, **on** as planque's
+watch is (`PLANQUE_WATCH`: the covered picture of the latest step, never a payment page, nothing kept). On a taf that uses the cloud browser, the connection on the taf's setup offers **Watch the run** to whoever
 manages the taf. It opens a view-only sheet with the
-covered picture of the page the run's latest step ended on, refreshed every 1.5 s while it's open, and the step's words.
+covered picture of the page the run's latest step ended on, refreshed every 1.5 s while it's open, and the step's words. The picture is drawn only while the app is in front and the screen isn't captured: in the app switcher's snapshot, or while the screen is recorded, mirrored or on AirPlay, a plain cover takes its place, so nothing of the page is kept (`RunWatchView.showsPicture`).
 - **planque decides what's shown** (kiff/planque `internal/planque/watch.go`): only with the account's AI consent covering
   pictures, asked at every poll; only while a watch link is open; never a page that takes a payment; every password, card
   and code field and every other site's frame covered by the worker; nothing kept, the worker holds the latest picture in

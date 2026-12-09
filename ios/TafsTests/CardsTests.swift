@@ -194,6 +194,20 @@ final class CardsTests: XCTestCase {
         XCTAssertEqual(money.heroLine, "\(money.hero!.figure) \(money.hero!.words)")
     }
 
+    /// A Card bar says the Card's name once. With a figure, the figure is the first line and the
+    /// name the second; with none (a Card with no daily limit), the name is the first line, so the
+    /// second leaves it out, and is gone when nothing else is left ("Tea email replies" twice).
+    /// Fails when the second line starts with the name again (plant: `[card.title]` as the start of
+    /// `CardBar.details`).
+    func testACardBarSaysTheCardsNameOnce() {
+        let money = TafCard(id: "m", title: "Refunds", rules: [], total: CardTotal(limit: .usd(300), used: .usd(0), window: .day))
+        XCTAssertEqual(CardBar.details(money, count: 1), "Refunds")
+        let plain = TafCard(id: "t", title: "Tea email replies", rules: [])
+        XCTAssertNil(plain.heroLine)
+        XCTAssertNil(CardBar.details(plain, count: 1))
+        XCTAssertEqual(CardBar.details(plain, count: 3), Words.Card.count(count: 3))
+    }
+
     /// A calls Card's figures are written as the line's language writes numbers, the
     /// limit too, so a 10,000-call Card never reads "9,999 … of 10000".
     func testACallsCardsFiguresAreAllWrittenAsNumbers() {

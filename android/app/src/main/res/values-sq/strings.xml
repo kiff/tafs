@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s është %2$s; maksimumi është %3$s.</string>
     <string name="attachment_wrong_kind">%1$s nuk mund të bashkëngjitet. Mund të bashkëngjiten foto, PDF, tekst, CSV, Markdown, skedarë Word dhe Excel.</string>
     <string name="billing_admin_adds_tasks">Detyrat i shton vetëm administratori i llogarisë.</string>
+    <string name="billing_almost_app_store">App Store e ka pagesën tuaj. Plani juaj nis sapo KIFF ta shtojë.</string>
+    <string name="billing_almost_play">Google Play e ka pagesën tuaj. Plani juaj nis sapo KIFF ta shtojë.</string>
+    <string name="billing_almost_title">Pothuajse gati</string>
     <string name="billing_another_account">Kjo blerje i përket një llogarie tjetër tafs në këtë llogari Google, ndaj këtu nuk u shtua asgjë.</string>
     <string name="billing_another_account_apple_id">Kjo blerje i përket një llogarie tjetër tafs në këtë Apple ID, ndaj këtu nuk u shtua asgjë.</string>
     <string name="billing_app_store_could_not_confirm">App Store nuk mundi ta konfirmojë blerjen.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Faturohet nga Google Play</string>
     <string name="billing_by_kiff">Faturohet nga KIFF</string>
     <string name="billing_cancel_any_time_least_day">Anuloni në çdo kohë, të paktën një ditë para se të rinovohet, te Abonimet e llogarisë suaj Apple.</string>
+    <string name="billing_confirmed_start">Kreditet nisin sot.</string>
+    <string name="billing_confirmed_title">Tani keni planin %1$s</string>
     <string name="billing_confirming_purchase">Po konfirmohet blerja…</string>
     <string name="billing_contact_support">KIFF nuk mund ta shtojë këtë blerje në këtë llogari. Ju e keni paguar, ndaj kontaktoni mbështetjen te support@kiff.dev dhe do ta zgjidhim.</string>
     <string name="billing_conversation_goes_plan_tools_being">Gjatë bisedës, plani, aplikacionet që po lidhen dhe Card-i i taf-it shfaqen këtu.</string>
@@ -965,6 +970,7 @@
     <string name="coach_the_vendor">furnizuesi</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Jepini Coach mjetet e tij</string>
+    <string name="coach_tools_give_elsewhere">Jepini nga telefoni juaj</string>
     <string name="coach_tools_giving">Po jepen…</string>
     <string name="coach_tools_title">Mjetet e Coach</string>
     <string name="coach_tools_write_after">Miratoni fillimisht mjetet e Coach, pastaj mund të shkruani.</string>
@@ -1538,6 +1544,14 @@
     <string name="error_signed_out">Dolët nga KIFF. Hyni sërish.</string>
     <string name="error_slow_down">I kërkuat KIFF shumë shpesh; po ngadalësohet.</string>
     <string name="error_youre_signed_out">Keni dalë nga llogaria. Hyni sërish.</string>
+    <string name="export_download_about">Bisedat dhe shënimet tuaja, miratimet dhe pajisjet tuaja, dhe çfarë ju lejon roli juaj të shihni nga tafs-et, Card-et dhe lidhjet e llogarisë, në një shkarkim të vetëm.</string>
+    <string name="export_download_failed">Të dhënat tuaja nuk mund të përgatiteshin.</string>
+    <string name="export_download_kept">Shkarkimi ruhet për 24 orë. Një shkarkim i ri e zëvendëson.</string>
+    <string name="export_download_leave">Mund ta lini këtë ekran. Kur të jetë gati, do ta gjeni këtu.</string>
+    <string name="export_download_preparing">Po përgatiten të dhënat tuaja…</string>
+    <string name="export_download_ready">Gati · %1$s</string>
+    <string name="export_download_row">Shkarkoni të dhënat e mia</string>
+    <string name="export_kiff_export">Card-et, vendimet dhe regjistrat janë në eksportin e KIFF. Një administrator e shkarkon te %1$s.</string>
     <string name="export_not_exported">Bisedat tuaja nuk u eksportuan. %1$s</string>
     <string name="export_not_offered">Skedarët nuk u ruajtën dot në këtë telefon. Lironi pak hapësirë, pastaj provoni sërish.</string>
     <string name="export_own_chats_each_taf_coach">Bisedat tuaja me secilin taf, përfshirë ato të Coach, emrat e skedarëve që keni bashkëngjitur dhe shënimet tuaja, si skedar i lexueshëm dhe si JSON. Vetëm ju mund t\'i eksportoni.</string>
@@ -2471,6 +2485,8 @@
     <string name="settings_delete_account_confirm_with">Konfirmoni me: %1$s. Edhe pajisjet e tjera dalin.</string>
     <string name="settings_delete_account_connections_left">Tafs-et tuaj u fshinë, por lidhjet tuaja ende jo. %1$s</string>
     <string name="settings_delete_account_deleting">Po fshihet…</string>
+    <string name="settings_delete_account_download_first">Pasi llogaria fshihet, të dhënat tuaja nuk mund të shkarkohen më. Për çdo gjë që nuk është në këtë shkarkim, shkruani te kontakti i privatësisë në kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">Pasi llogaria fshihet, bisedat dhe shënimet tuaja nuk mund të eksportohen më.</string>
     <string name="settings_delete_account_goes_cards">Card-et dhe çelësat</string>
     <string name="settings_delete_account_goes_records">Regjistrat e KIFF, pas 30 ditësh</string>
     <string name="settings_delete_account_goes_sign_ins">Hyrjet e aplikacioneve</string>

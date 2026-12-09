@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s %2$s; iň köp %3$s.</string>
     <string name="attachment_wrong_kind">%1$s goşulyp bilinmeýär. Suratlar, PDF-ler, tekst, CSV, Markdown, Word we Excel faýllary goşulyp bilner.</string>
     <string name="billing_admin_adds_tasks">Diňe hasabyň admini iş goşup biler.</string>
+    <string name="billing_almost_app_store">App Store tölegiňizi aldy. KIFF ony goşan badyna meýilnamaňyz başlaýar.</string>
+    <string name="billing_almost_play">Google Play tölegiňizi aldy. KIFF ony goşan badyna meýilnamaňyz başlaýar.</string>
+    <string name="billing_almost_title">Az galdy</string>
     <string name="billing_another_account">Bu satyn alma bu Google hasabyndaky başga tafs hasabyna degişli, şonuň üçin bu ýerde hiç zat goşulmady.</string>
     <string name="billing_another_account_apple_id">Bu satyn alma bu Apple ID-däki başga tafs hasabyna degişli, şonuň üçin bu ýerde hiç zat goşulmady.</string>
     <string name="billing_app_store_could_not_confirm">App Store satyn almany tassyklap bilmedi.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Google Play tarapyndan hasaba goýulýar</string>
     <string name="billing_by_kiff">KIFF tarapyndan hasaba goýulýar</string>
     <string name="billing_cancel_any_time_least_day">Islendik wagt, täzelenmeden azyndan bir gün öň, Apple hasabyňyzyň Abunalarynda ýatyryň.</string>
+    <string name="billing_confirmed_start">Kreditler şu gün başlaýar.</string>
+    <string name="billing_confirmed_title">Indi siz %1$s meýilnamasynda</string>
     <string name="billing_confirming_purchase">Satyn alyş tassyklanýar…</string>
     <string name="billing_contact_support">KIFF bu satyn almany bu hasaba goşup bilmeýär. Siz ony tölediňiz, şonuň üçin support@kiff.dev salgysynda goldaw bilen habarlaşyň, biz ony çözeris.</string>
     <string name="billing_conversation_goes_plan_tools_being">Gürrüň dowam edende, meýilnama, birikdirilýän programmalar we taf-yň Card-y bu ýerde görünýär.</string>
@@ -965,6 +970,7 @@
     <string name="coach_the_vendor">üpjün ediji</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Coach-a gurallaryny beriň</string>
+    <string name="coach_tools_give_elsewhere">Olary telefonyňyzda beriň</string>
     <string name="coach_tools_giving">Berilýär…</string>
     <string name="coach_tools_title">Coach-yň gurallary</string>
     <string name="coach_tools_write_after">Ilki bilen Coach-yň gurallaryny tassyklaň, soňra ýazyp bilersiňiz.</string>
@@ -1538,6 +1544,14 @@
     <string name="error_signed_out">KIFF-den çykyldy. Täzeden giriň.</string>
     <string name="error_slow_down">KIFF-den gaty köp soraldy; haýallaşýar.</string>
     <string name="error_youre_signed_out">Siz çykdyňyz. Täzeden giriň.</string>
+    <string name="export_download_about">Söhbetdeşlikleriňiz we bellikleriňiz, tassyklamalaryňyz we enjamlaryňyz, şeýle hem rolüňiziň hasabyň tafs-laryndan, Card-laryndan we birikmelerinden görmäge rugsat berýän zatlary, bir ýüklemede.</string>
+    <string name="export_download_failed">Maglumatlaryňyzy taýýarlap bolmady.</string>
+    <string name="export_download_kept">Ýüklenen faýl 24 sagat saklanýar. Täze ýükleme ony çalyşýar.</string>
+    <string name="export_download_leave">Bu ekrandan çykyp bilersiňiz. Taýýar bolanda şu ýerde bolar.</string>
+    <string name="export_download_preparing">Maglumatlaryňyz taýýarlanýar…</string>
+    <string name="export_download_ready">Taýýar · %1$s</string>
+    <string name="export_download_row">Maglumatlarymy ýükläp al</string>
+    <string name="export_kiff_export">Card-lar, kararlar we ýazgylar KIFF-iň eksportynda. Ony admin %1$s salgysyndan ýükläp alýar.</string>
     <string name="export_not_exported">Söhbetdeşlikleriňiz eksport edilmedi. %1$s</string>
     <string name="export_not_offered">Faýllar bu telefonda saklanyp bilinmedi. Birneme ýer boşadyň, soňra täzeden synanyşyň.</string>
     <string name="export_own_chats_each_taf_coach">Her taf bilen, Coach bilen hem, öz söhbetdeşlikleriňiz, goşan faýllaryňyzyň atlary we bellikleriňiz, okalýan faýl we JSON görnüşinde. Olary diňe siz eksport edip bilersiňiz.</string>
@@ -2471,6 +2485,8 @@
     <string name="settings_delete_account_confirm_with">Siz %1$s bilen tassyklaýarsyňyz. Beýleki enjamlar hem çykýar.</string>
     <string name="settings_delete_account_connections_left">Tafs-laryňyz pozuldy, ýöne birikmeleriňiz heniz däl. %1$s</string>
     <string name="settings_delete_account_deleting">Pozulýar…</string>
+    <string name="settings_delete_account_download_first">Hasap pozulandan soň maglumatlaryňyzy ýükläp bolmaýar. Bu ýüklemede ýok zatlar üçin kiff.dev/privacy salgysyndaky gizlinlik boýunça aragatnaşyga ýazyň.</string>
+    <string name="settings_delete_account_export_first">Hasap pozulandan soň söhbetdeşlikleriňizi we bellikleriňizi eksport edip bolmaýar.</string>
     <string name="settings_delete_account_goes_cards">Card-lar we açarlar</string>
     <string name="settings_delete_account_goes_records">KIFF ýazgylary, 30 günden soň</string>
     <string name="settings_delete_account_goes_sign_ins">Programma girişleri</string>

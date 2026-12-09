@@ -201,6 +201,9 @@
     <string name="attachment_too_large">%1$s dydis – %2$s; daugiausia – %3$s.</string>
     <string name="attachment_wrong_kind">%1$s negalima pridėti. Galima pridėti nuotraukas, PDF, tekstą, CSV, Markdown, Word ir Excel failus.</string>
     <string name="billing_admin_adds_tasks">Užduotis prideda tik paskyros administratorius.</string>
+    <string name="billing_almost_app_store">App Store gavo jūsų mokėjimą. Jūsų planas prasidės, kai tik KIFF jį pridės.</string>
+    <string name="billing_almost_play">Google Play gavo jūsų mokėjimą. Jūsų planas prasidės, kai tik KIFF jį pridės.</string>
+    <string name="billing_almost_title">Beveik baigta</string>
     <string name="billing_another_account">Šis pirkinys priklauso kitai tafs paskyrai šioje Google paskyroje, todėl čia nieko nepridėta.</string>
     <string name="billing_another_account_apple_id">Šis pirkinys priklauso kitai tafs paskyrai su šiuo Apple ID, todėl čia nieko nepridėta.</string>
     <string name="billing_app_store_could_not_confirm">App Store nepavyko patvirtinti pirkinio.</string>
@@ -222,6 +225,8 @@
     <string name="billing_by_google_play">Apmokestina Google Play</string>
     <string name="billing_by_kiff">Apmokestina KIFF</string>
     <string name="billing_cancel_any_time_least_day">Atšaukite bet kada, ne vėliau kaip likus dienai iki atnaujinimo, savo Apple paskyros prenumeratose.</string>
+    <string name="billing_confirmed_start">Kreditai prasideda šiandien.</string>
+    <string name="billing_confirmed_title">Dabar turite planą %1$s</string>
     <string name="billing_confirming_purchase">Patvirtinamas pirkimas…</string>
     <string name="billing_contact_support">KIFF negali pridėti šio pirkinio prie šios paskyros. Už jį sumokėjote, todėl parašykite pagalbai adresu support@kiff.dev ir mes tai sutvarkysime.</string>
     <string name="billing_conversation_goes_plan_tools_being">Pokalbiui vykstant, čia rodomas planas, jungiamos programėlės ir taf Card.</string>
@@ -1031,6 +1036,7 @@
     <string name="coach_the_vendor">teikėjas</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Suteikti Coach jo įrankius</string>
+    <string name="coach_tools_give_elsewhere">Suteikite juos telefone</string>
     <string name="coach_tools_giving">Suteikiama…</string>
     <string name="coach_tools_title">Coach įrankiai</string>
     <string name="coach_tools_write_after">Pirmiausia patvirtinkite Coach įrankius, tada galėsite rašyti.</string>
@@ -1642,6 +1648,14 @@
     <string name="error_signed_out">Atsijungta nuo KIFF. Prisijunkite dar kartą.</string>
     <string name="error_slow_down">Per dažnai kreiptasi į KIFF; lėtinama.</string>
     <string name="error_youre_signed_out">Esate atsijungę. Prisijunkite dar kartą.</string>
+    <string name="export_download_about">Jūsų pokalbiai ir pastabos, jūsų patvirtinimai ir įrenginiai bei tai, ką jūsų vaidmuo leidžia matyti iš paskyros taf, Card ir ryšių, viename atsisiuntime.</string>
+    <string name="export_download_failed">Nepavyko paruošti jūsų duomenų.</string>
+    <string name="export_download_kept">Atsisiuntimas saugomas 24 valandas. Naujas atsisiuntimas jį pakeičia.</string>
+    <string name="export_download_leave">Galite išeiti iš šio ekrano. Kai bus paruošta, rasite tai čia.</string>
+    <string name="export_download_preparing">Ruošiami jūsų duomenys…</string>
+    <string name="export_download_ready">Paruošta · %1$s</string>
+    <string name="export_download_row">Atsisiųsti mano duomenis</string>
+    <string name="export_kiff_export">Card, sprendimai ir įrašai yra KIFF eksporte. Administratorius jį atsisiunčia %1$s.</string>
     <string name="export_not_exported">Jūsų pokalbiai neeksportuoti. %1$s</string>
     <string name="export_not_offered">Failų nepavyko išsaugoti šiame telefone. Atlaisvinkite vietos ir bandykite dar kartą.</string>
     <string name="export_own_chats_each_taf_coach">Jūsų pačių pokalbiai su kiekvienu taf, įskaitant Coach, pridėtų failų pavadinimai ir jūsų pastabos – kaip skaitomas failas ir kaip JSON. Juos eksportuoti galite tik jūs.</string>
@@ -2615,6 +2629,8 @@
     <string name="settings_delete_account_confirm_with">Patvirtinate: %1$s. Kiti įrenginiai taip pat atjungiami.</string>
     <string name="settings_delete_account_connections_left">Jūsų taf ištrinti, bet ryšiai dar ne. %1$s</string>
     <string name="settings_delete_account_deleting">Trinama…</string>
+    <string name="settings_delete_account_download_first">Ištrynus paskyrą, jūsų duomenų atsisiųsti nebegalima. Dėl visko, ko nėra šiame atsisiuntime, rašykite privatumo kontaktui, nurodytam kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">Ištrynus paskyrą, jūsų pokalbių ir pastabų eksportuoti nebegalima.</string>
     <string name="settings_delete_account_goes_cards">Card ir raktai</string>
     <string name="settings_delete_account_goes_records">KIFF įrašai, po 30 dienų</string>
     <string name="settings_delete_account_goes_sign_ins">Programėlių prisijungimai</string>
