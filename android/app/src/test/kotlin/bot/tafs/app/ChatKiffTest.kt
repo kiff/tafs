@@ -189,9 +189,7 @@ class ChatKiffTest {
     transport.answer(conversation, 200, """{"messages":[${owner("find my order", "2026-10-28T08:00:00Z")}],"components":[$question]}""")
     transport.answer(conversation, 200, """{"messages":[${owner("find my order", "2026-10-28T08:00:00Z")}],"components":[${question.dropLast(1)},"answer":{"state":"answered","words":"Fnac"}}]}""")
     transport.answer("POST /v1/tafs/taf_1/components/q1/answer", 200, """{"session":"s_q","run":"r1","status":"running"}""")
-    transport.answer("GET /v1/tafs/taf_1/runs/r1/stream", 200, "event: end
-data: {\"status\":\"COMPLETED\",\"stop\":\"end_turn\"}
-")
+    transport.answer("GET /v1/tafs/taf_1/runs/r1/stream", 200, "event: end\ndata: {\"status\":\"COMPLETED\",\"stop\":\"end_turn\"}\n")
     val m = model()
     m.loadChat("refunds-1")
     val cards = m.state.value.chatItems("refunds-1").filterIsInstance<ChatItem.Card>()
