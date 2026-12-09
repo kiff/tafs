@@ -142,6 +142,11 @@ export function refuse(page, act) {
   if (secret(field)) return { code: CODE.secretField, why: "a taf never types a password or a code" };
   if (act.kind === "fill" && typeof act.value !== "string") return { code: CODE.badStep, why: "a fill has a value" };
   if (act.kind === "fill" && act.keys !== undefined && act.keys !== true) return { code: CODE.badStep, why: "keys is true or absent" };
+  // A line break typed key by key into a one-line field is an Enter there (page.js `typedEnter`): it submits, so it's refused
+  // where a pressed Enter is, on a checkout or payment page.
+  if (act.kind === "fill" && act.keys === true && field.kind !== "textarea" && /[\r\n]/.test(act.value) && (page.checkout || payment(page))) {
+    return { code: CODE.paymentStep, why: "on a checkout or payment page a taf submits nothing" };
+  }
   if (act.kind === "select" && typeof act.value !== "string") return { code: CODE.badStep, why: "a select names its option" };
   return null;
 }
