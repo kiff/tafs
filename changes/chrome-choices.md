@@ -1,0 +1,1 @@
+- **A paired Chrome's choices are kept with the account (tafs cloud).** Refusing cookie banners and going on after you stop, per Chrome: read by the extension and the apps, turned off with the session alone, and turned on only with the phone's fingerprint. A Chrome with no yes keeps today's behaviour.
