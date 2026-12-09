@@ -1,6 +1,7 @@
-"""ios.yml's `changes` job picks which Mac jobs a change starts. The words the generator writes from app/strings/
-(ios/Tafs/Design/Words.swift, ios/Tafs/Localizable.xcstrings) start the unit tests alone: no UI tests, no screenshots,
-no watch. A screen file, a UI test or the watch's own code still starts its job.
+"""ios.yml's `changes` job picks which Mac jobs a change starts. A change to the words alone (app/strings/, and what
+the generator writes from it: ios/Tafs/Design/Words.swift, ios/Tafs/Localizable.xcstrings) starts none, the unit tests
+included: the Linux checks read it, and the next full iOS run draws it. A screen file, a UI test, the watch's own code
+or any other code still starts its jobs.
 
 The step is run here as it's written in ios.yml, with `git diff` answering from a file list, on a pull request's
 files: one that changes only words (as #3157 did on 9 Dec), and one that changes screens (as #3074 did)."""
@@ -10,7 +11,8 @@ import subprocess
 import tempfile
 import unittest
 
-WORKFLOW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows", "ios.yml")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+WORKFLOW = os.path.join(ROOT, ".github", "workflows", "ios.yml")
 
 # A words-only pull request: the shared words, Android's, and the two files the generator writes for the iPhone.
 WORDS = [
@@ -66,14 +68,15 @@ def outputs(files, event="pull_request"):
         open(out, "w").close()
         env = dict(os.environ, PATH=d + os.pathsep + os.environ["PATH"], FILES=listed, GITHUB_OUTPUT=out,
                    EVENT=event, REF="refs/pull/1/merge", SHOTS="full", BASE="b" * 40, HEAD="h" * 40)
-        subprocess.run(["bash", "-e", "-c", script], env=env, check=True)
+        subprocess.run(["bash", "-e", "-c", script], env=env, check=True, cwd=ROOT)
         with open(out, encoding="utf-8") as f:
             return dict(line.split("=", 1) for line in f.read().splitlines() if "=" in line)
 
 
 class GeneratedWordsStartOnlyTheUnitTests(unittest.TestCase):
-    def test_words_only_start_no_ui_tests_screenshots_or_watch(self):
+    def test_words_only_start_no_mac_job_not_even_the_unit_tests(self):
         got = outputs(WORDS)
+        self.assertEqual(got["code"], "false")
         self.assertEqual(got["ui"], "false")
         self.assertEqual(got["shots"], "none")
         self.assertEqual(got["watch"], "false")
@@ -85,6 +88,28 @@ class GeneratedWordsStartOnlyTheUnitTests(unittest.TestCase):
         self.assertEqual(got["shots"], "key")
         self.assertEqual(got["walk"], "true")
         self.assertEqual(got["watch"], "false")
+        self.assertEqual(got["code"], "true")
+
+    def test_any_other_code_still_starts_the_unit_tests(self):
+        for path in ("ios/Tafs/KIFF/TafsCloud.swift", "contracts/home.json", "app/routes.json", ".github/workflows/ios.yml",
+                     "vectors/chrome-pairing.json", "vectors/currency-digits.json"):
+            self.assertEqual(outputs(WORDS + [path])["code"], "true", path)
+
+    def test_a_vector_counts_only_when_the_iphone_names_it(self):
+        # By its path ("vectors/currency-digits.json"), its file name (vector("chrome-qr-pairing.json")) or its base
+        # name (vector("notion-pages")).
+        for path in ("vectors/currency-digits.json", "vectors/chrome-qr-pairing.json", "vectors/notion-pages.json"):
+            self.assertEqual(outputs([path])["code"], "true", path)
+        # Read only by Chrome: no Mac job.
+        for path in ("vectors/browser-read.json", "vectors/browser-acts.json"):
+            self.assertEqual(outputs(WORDS + [path])["code"], "false", path)
+
+    def test_the_unit_tests_job_waits_for_code(self):
+        with open(WORKFLOW, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        start = lines.index("  test:")
+        condition = next(l for l in lines[start:start + 6] if l.strip().startswith("if:"))
+        self.assertIn("needs.changes.outputs.code != 'false'", condition)
 
     def test_the_watchs_own_code_still_starts_the_watch(self):
         self.assertEqual(outputs(WORDS + ["ios/TafsWatch/ContentView.swift"])["watch"], "true")
@@ -92,7 +117,7 @@ class GeneratedWordsStartOnlyTheUnitTests(unittest.TestCase):
 
     def test_a_push_to_main_reads_the_same_way(self):
         got = outputs(WORDS, event="push")
-        self.assertEqual((got["ui"], got["watch"], got["shots"]), ("false", "false", "none"))
+        self.assertEqual((got["code"], got["ui"], got["watch"], got["shots"]), ("false", "false", "false", "none"))
 
     def test_the_rule_is_in_ios_yml(self):
         with open(WORKFLOW, encoding="utf-8") as f:

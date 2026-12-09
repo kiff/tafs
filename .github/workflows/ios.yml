@@ -97,6 +97,8 @@ jobs:
       ui: ${{ steps.tested.outputs.ui || steps.diff.outputs.ui }}
       # The route walk (RouteWalkUITests) alone in ui-tests, when the UI tests aren't due.
       walk: ${{ steps.diff.outputs.walk }}
+      # Anything but the words changed (the unit tests' job): false for a change to the words alone.
+      code: ${{ steps.diff.outputs.code }}
       tested: ${{ steps.tested.outputs.tested }}
       ipad_tested: ${{ steps.tested.outputs.ipad_tested }}
     steps:
@@ -128,38 +130,53 @@ jobs:
           # open(route:) and its hook, the routes and the map. With the UI tests it always runs;
           # otherwise it runs alone in ui-tests when one of these changes.
           walk='^(ios/Tafs/App/|ios/TafsUITests/RouteWalkUITests\.swift$|app/routes\.json$|app/map/)'
-          # The words the generator writes from app/strings/ (Words.swift, Localizable.xcstrings): a change to them alone
-          # starts the unit tests (test) and nothing else on a Mac: no UI tests, no screenshots, no watch. A screen file,
-          # a UI test or the watch's own code still starts its job. What a words change could still break there is
-          # checked on Linux instead (scripts/test_ios_words_used.py): every Words name the watch compiles is still
-          # generated, with its labels, and every line a UI test finds an element by is still drawn.
+          # A change to the words alone (app/strings/, and what the generator writes from it: Words.swift,
+          # Localizable.xcstrings) starts no job on a Mac, the unit tests included: the fast checks on Linux read it
+          # (strings, references, and scripts/test_ios_words_used.py: every Words name the watch compiles is still
+          # generated, with its labels, and every line a UI test finds an element by is still drawn), and the next full
+          # iOS run, which a code change starts anyway, draws it. A screen file, a UI test, the watch's own code or any
+          # other code still starts its jobs.
           generated='^ios/Tafs/(Design/Words\.swift|Localizable\.xcstrings)$'
+          # What the app is built or tested from besides the words: the unit tests' job (test) runs when one changes. A
+          # vector counts only when the iPhone's code names it (its path, its file name or its base name), so one only
+          # Chrome or tafs cloud reads (browser-read.json) starts no Mac job. A name matched by chance only runs more.
+          code='^(ios/|app/routes\.json$|app/map/|contracts/|\.github/workflows/ios\.yml$)'
+          code_changed() {
+            echo "$changed" | grep -Eq "$code" && return 0
+            for f in $(echo "$changed" | grep -E '^vectors/[^/]+\.json$' || true); do
+              b=${f#vectors/}; n=${b%.json}
+              grep -rqF -e "vectors/$b" -e "\"$b\"" -e "\"$n\"" ios/ && return 0
+            done
+            return 1
+          }
           case "$EVENT" in
-            workflow_dispatch) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "shots=$SHOTS" >> "$GITHUB_OUTPUT"; exit 0 ;;
+            workflow_dispatch) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"; echo "shots=$SHOTS" >> "$GITHUB_OUTPUT"; exit 0 ;;
             push) case "$REF" in
-                    refs/tags/v*) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "shots=full" >> "$GITHUB_OUTPUT"; exit 0 ;;
+                    refs/tags/v*) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"; echo "shots=full" >> "$GITHUB_OUTPUT"; exit 0 ;;
                   esac
                   # main: the iPad's and the iPhone's UI tests only when the push
                   # touches what they test, as on a pull request.
                   echo "shots=none" >> "$GITHUB_OUTPUT"
                   if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-                    echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; exit 0
+                    echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
                   fi
                   changed=$(git diff --name-only "$BASE" "$HEAD" | grep -Ev "$generated" || true)
                   if echo "$changed" | grep -Eq "$ipad"; then echo "ipad=true" >> "$GITHUB_OUTPUT"; else echo "ipad=false" >> "$GITHUB_OUTPUT"; fi
                   if echo "$changed" | grep -Eq "$uitests"; then echo "ui=true" >> "$GITHUB_OUTPUT"; else echo "ui=false" >> "$GITHUB_OUTPUT"; fi
                   if echo "$changed" | grep -Eq "$watch"; then echo "watch=true" >> "$GITHUB_OUTPUT"; else echo "watch=false" >> "$GITHUB_OUTPUT"; fi
                   if echo "$changed" | grep -Eq "$walk"; then echo "walk=true" >> "$GITHUB_OUTPUT"; else echo "walk=false" >> "$GITHUB_OUTPUT"; fi
+                  if code_changed; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
                   exit 0 ;;
           esac
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "shots=key" >> "$GITHUB_OUTPUT"   # nothing to compare with
+            echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"; echo "shots=key" >> "$GITHUB_OUTPUT"   # nothing to compare with
             exit 0
           fi
           changed=$(git diff --name-only "$BASE" "$HEAD" | grep -Ev "$generated" || true)
           if echo "$changed" | grep -Eq "$ipad"; then echo "ipad=true" >> "$GITHUB_OUTPUT"; else echo "ipad=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$changed" | grep -Eq "$uitests"; then echo "ui=true" >> "$GITHUB_OUTPUT"; else echo "ui=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$changed" | grep -Eq "$walk"; then echo "walk=true" >> "$GITHUB_OUTPUT"; else echo "walk=false" >> "$GITHUB_OUTPUT"; fi
+          if code_changed; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$changed" | grep -Eq "$ui"; then echo "shots=key" >> "$GITHUB_OUTPUT"; else echo "shots=none" >> "$GITHUB_OUTPUT"; fi
           if echo "$changed" | grep -Eq "$watch"; then echo "watch=true" >> "$GITHUB_OUTPUT"; else echo "watch=false" >> "$GITHUB_OUTPUT"; fi
 
@@ -238,7 +255,7 @@ jobs:
   # (changes.tested).
   test:
     needs: changes
-    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true'
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false'
     # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
     # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
     # "The cloud Mac"). Only pull_request, never pull_request_target.
