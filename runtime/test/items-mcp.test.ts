@@ -5,7 +5,7 @@ import { coachConnect, type CoachStore, extendUpdate, OP_ARG, serveMCP, TOOLS as
 import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, sweepOpenItems, type Taf } from "../src/cloud/handler.js";
 import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
 import { itemCardsTaf } from "../src/cloud/handler.js";
-import { ITEM_CARD_BODIES, ITEM_CONNECTIONS, ITEM_TOOLS, itemCardsRefusal, itemConnectionOf, itemConnections, ITEM_LINES, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP, withItemConnections } from "../src/cloud/items-mcp.js";
+import { ITEM_CARD_BODIES, ITEM_CARD_CHECKS, ITEM_CONNECTIONS, ITEM_TOOLS, itemCardsCheck, itemCardsRefusal, itemConnectionOf, itemConnections, ITEM_LINES, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP, withItemConnections } from "../src/cloud/items-mcp.js";
 import { ITEM_TOOLS_LINE, withConnections } from "../src/cloud/connections.js";
 import { allItems, createItem, getItem, itemKeys, liftOpen, listItems, removeItems, updateItem } from "../src/cloud/items-store.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -823,6 +823,51 @@ describe("the item tools' connection", () => {
     const [w, r] = view.cards as [Record<string, unknown>, Record<string, unknown>];
     expect(itemCardsRefusal([{ ...w, revises: "another-card" }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
     expect(itemCardsRefusal([{ ...w, unchanged: "yes" }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
+  });
+
+  // Each refusal names the check that made it (ITEM_CARD_CHECKS), read from KIFF's real view changed in one field: a Card
+  // KIFF changes in some field says which in the logs, never only "refused" (7 Dec: nothing said why).
+  it("names the check that refused an item Card, each one reached from KIFF's real view changed in one field", () => {
+    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown>> };
+    const rev = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-revision-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown>> };
+    const agent = view.agent_id;
+    const [w, r] = view.cards as [Record<string, unknown> & { grants: Array<Record<string, unknown>>; aggregates: Array<Record<string, unknown>> }, Record<string, unknown>];
+    const one = (change: Record<string, unknown>) => [{ ...w, ...change }, r];
+    const cases: Array<[string, unknown[], boolean?]> = [
+      ["items_not_ready", view.cards, false],
+      ["not_an_item_card", one({ id: "another-card" })],
+      ["twice", [w, w, r]],
+      ["revises", one({ revises: "another-card" })],
+      ["unchanged", one({ unchanged: "yes" })],
+      ["card_keys", one({ hold_expiry: "10m" })],
+      ["card_keys", one({ conditions: [] })],
+      ["subject", one({ subject: "another-taf" })],
+      ["domain", one({ domain: "web" })],
+      ["on_exceed", one({ on_exceed: "owner" })],
+      ["grant_keys", one({ grants: [{ ...w.grants[0], per_action_max: 1 }, w.grants[1]] })],
+      ["actions", one({ grants: [w.grants[0]] })],
+      ["actions", one({ grants: [...w.grants, { action: "tafs_read_item" }] })],
+      ["aggregates", one({ aggregates: [] })],
+      ["aggregates", one({ aggregates: [w.aggregates[0], w.aggregates[0]] })],
+      ["count_keys", one({ aggregates: [{ ...w.aggregates[0], per: "resource" }] })],
+      ["count_terms", one({ aggregates: [{ ...w.aggregates[0], window: "rolling_day" }] })],
+      ["count_terms", one({ aggregates: [{ ...w.aggregates[0], limit: 501 }] })],
+    ];
+    const reached = new Set<string>();
+    for (const [check, cards, ready] of cases) {
+      const got = itemCardsCheck(cards, agent, ready ?? true);
+      expect(got?.check, check).toBe(check);
+      // The words the model reads are itemCardsRefusal's, unchanged.
+      expect(got?.why, check).toBe(itemCardsRefusal(cards, agent, ready ?? true));
+      reached.add(check);
+    }
+    expect([...reached].sort()).toEqual([...ITEM_CARD_CHECKS].sort());
+    // KIFF's real views, the first draft and a revision, pass every check.
+    expect(itemCardsCheck(view.cards, agent, true)).toBeUndefined();
+    expect(itemCardsCheck(rev.cards, rev.agent_id, true)).toBeUndefined();
+    const [rw, rr] = rev.cards as [Record<string, unknown>, Record<string, unknown>];
+    expect(itemCardsCheck([{ ...rw, revises: "another-card" }, rr], rev.agent_id, true)?.check).toBe("revises");
+    expect(itemCardsCheck([{ ...rw, unchanged: "yes" }, rr], rev.agent_id, true)?.check).toBe("unchanged");
   });
 
   it("marks read_only on exactly the two reads, by name", () => {
