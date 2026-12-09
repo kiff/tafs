@@ -1,0 +1,1 @@
+- **A trial's chat says what trying does** (iPhone and iPad). With a Card of its own, the steps its Card allows really happen, and a step that would ask you first isn't done and says so in the chat; it no longer says an approval "shows here too", since nothing waits on it ([docs/ios-app.md](../docs/ios-app.md)).
