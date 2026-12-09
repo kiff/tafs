@@ -11,7 +11,7 @@ import { parseCode, offer, checkConfirmation, postOffer } from "./pairing.js";
 import { startQRPairing, readQRPairing, qrText, typedText } from "./qrpair.js";
 import { Runner } from "./runner.js";
 import { Relay, MAX_RESULT_BYTES } from "./relay.js";
-import { tafOfRun, tafsHere } from "./coachchat.js";
+import { tafOfRun, tafsHere, waitsForQuestion } from "./coachchat.js";
 import { signedSitesOf } from "./protocol.js";
 import { Coach, reusing } from "./coach.js";
 import { withBegan } from "./chatrow.js";
@@ -372,8 +372,7 @@ async function waitsOnPerson(run) {
   if (!run || !run.agentRun) return false;
   const taf = tafOfRun(run, await tafsOfThisChrome());
   if (!taf) return false;
-  const q = (await (await coach()).tafThread(taf.id)).question;
-  return !!q && q.run === run.agentRun;
+  return waitsForQuestion(run, await (await coach()).tafThread(taf.id));
 }
 
 /** The sites the paired phone signed for taf [taf]'s connections in this Chrome (protocol.signedSitesOf): never planque's list. */

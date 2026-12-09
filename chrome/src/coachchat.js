@@ -97,9 +97,18 @@ export function turnOver(tafId, thread, runs, tafs) {
  * (`agentRun`). Only the taf's own runs, by their grant. Empty when no question waits.
  */
 export function waitingRuns(tafId, thread, runs, tafs) {
+  if (!tafId) return [];
+  return (runs || []).filter((r) => r && !r.stopped && waitsForQuestion(r, thread) && (tafOfRun(r, tafs) || {}).id === tafId).map((r) => r.id);
+}
+
+/**
+ * Whether run [run]'s taf waits on the person's answer to its question, as its chat [thread] was just read: the chat's
+ * unanswered question was asked by the very kiff/agents run this run sends its steps under (`agentRun`), never by another run
+ * of the same taf. The panel (waitingRuns) and the sweep (sw.js waitsOnPerson) both decide by it.
+ */
+export function waitsForQuestion(run, thread) {
   const q = thread && thread.question;
-  if (!tafId || !q || !q.run) return [];
-  return (runs || []).filter((r) => r && !r.stopped && r.agentRun === q.run && (tafOfRun(r, tafs) || {}).id === tafId).map((r) => r.id);
+  return !!(run && typeof run.agentRun === "string" && run.agentRun && q && q.run === run.agentRun);
 }
 
 /** How long a message just sent stays on show at most, whatever the chat says: a pending copy never stays for good. */

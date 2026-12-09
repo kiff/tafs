@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, POLL_BUSY_MS, POLL_IDLE_MS, BUSY_AFTER_SEND_MS, tafsHere, idleDelay, IDLE_FIRST_MS, IDLE_MOST_MS, tafOfRun, runOfTab, tafOfTab, tafsAtWork, switchDraft, actionBadge, actionTitle, turnOver, waitingRuns, stillPending, PENDING_MAX_MS, consentWords, tafConsentWords } from "../src/coachchat.js";
+import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, POLL_BUSY_MS, POLL_IDLE_MS, BUSY_AFTER_SEND_MS, tafsHere, idleDelay, IDLE_FIRST_MS, IDLE_MOST_MS, tafOfRun, runOfTab, tafOfTab, tafsAtWork, switchDraft, actionBadge, actionTitle, turnOver, waitingRuns, waitsForQuestion, stillPending, PENDING_MAX_MS, consentWords, tafConsentWords } from "../src/coachchat.js";
 import { readdirSync, readFileSync } from "node:fs";
 
 test("the panel opens on a fresh conversation, whose first message starts a new chat", () => {
@@ -202,6 +202,17 @@ test("a taf's question waits for the runs of that taf here its kiff/agents run s
   assert.deepEqual(waitingRuns("t_wiki", null, runs, tafs), []);
   assert.deepEqual(waitingRuns(null, asks, runs, tafs), []);
   assert.deepEqual(waitingRuns("t_wiki", asks, undefined, tafs), []);
+});
+
+test("a run waits on its taf's question only when that very agents run asked it, never another run of the same taf", () => {
+  const asks = { question: { id: "size", run: "run_a", session: "s1", text: "Which size?", choices: [] } };
+  assert.equal(waitsForQuestion({ id: "r1", agentRun: "run_a" }, asks), true);
+  assert.equal(waitsForQuestion({ id: "r2", agentRun: "run_b" }, asks), false, "another agents run's question keeps no run of this one");
+  assert.equal(waitsForQuestion({ id: "r3" }, asks), false, "a run with no agents run");
+  assert.equal(waitsForQuestion({ id: "r4", agentRun: "" }, { question: { id: "q", run: "" } }), false, "no run on either side");
+  assert.equal(waitsForQuestion({ id: "r5", agentRun: "run_a" }, { question: null }), false, "no question");
+  assert.equal(waitsForQuestion({ id: "r6", agentRun: "run_a" }, null), false, "a chat that couldn't be read");
+  assert.equal(waitsForQuestion(null, asks), false);
 });
 
 test("a message just sent stays until the chat has it by its id, never by its words, and never for good", () => {
