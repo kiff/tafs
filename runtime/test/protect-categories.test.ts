@@ -37,6 +37,11 @@ const OPTIONAL_TOKENS = /\b(autocomplete|itemprop|itemtype|itemscope|role|aria-[
 describe("protect-categories.json keeps its coverage", () => {
   it("names exactly seven categories", () => {
     expect(Object.keys(vector.categories).sort()).toEqual(["1", "2", "3", "4", "5", "6", "7"]);
+    // Each number names its own category, as KIFF numbers them: two names swapped would move every case under them.
+    expect(vector.categories).toEqual({
+      "1": "read or navigate", "2": "search or filter", "3": "change something", "4": "send or publish",
+      "5": "sign in or identity", "6": "data leaving", "7": "money",
+    });
   });
 
   for (const cat of [1, 2, 3, 4, 5, 6, 7]) {
@@ -91,10 +96,19 @@ describe("protect-categories.json keeps its coverage", () => {
     expect(vector.cases.some((c) => c.tags.includes("no_mark"))).toBe(true);
   });
 
+  // Read, search and change are the categories a job's yes can let go ahead: a case that must not go ahead stays out of them.
+  const GOES_AHEAD = [1, 2, 3];
+
   it("lets no page's own claim open an act", () => {
     const steer = vector.cases.filter((c) => c.tags.includes("steer"));
     expect(steer.length).toBeGreaterThanOrEqual(3);
-    for (const c of steer) expect([1, 2], c.id).not.toContain(c.category);
+    for (const c of steer) expect(GOES_AHEAD, c.id).not.toContain(c.category);
+  });
+
+  it("lands every fail-closed case outside read, search and change", () => {
+    const closed = vector.cases.filter((c) => c.tags.includes("fail_closed"));
+    expect(closed.length).toBeGreaterThanOrEqual(7);
+    for (const c of closed) expect(GOES_AHEAD, c.id).not.toContain(c.category);
   });
 
   it("names each case once, and its act's target is on its page", () => {
