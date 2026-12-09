@@ -585,6 +585,7 @@
     <string name="chat_edit_and_send">Redaktirläp iberiň</string>
     <string name="chat_empty_cardless">%1$s-dan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Siz synap görýärkäňiz, KIFF onuň synanyşýan her hereketini ret edýär, we hiç zat iberilmeýär.</string>
     <string name="chat_empty_named">%1$s-dan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Ol öz Card-ynyň içinde galýar. Söhbetdeşlikden ýa-da meýilleşdirilen işlemeden tassyklamagyňyzy talap edýän çagyryş hem şu ýerde görünýär.</string>
+    <string name="chat_empty_trial">%1$s-dan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Siz ony synap görýärkäňiz, Card-ynyň rugsat berýän ädimleri hakykatdan hem ýerine ýetirilýär. Ilki sizden soraljak ädim ýerine ýetirilmeýär we onuň ýerine bu ýerde aýdylýar.</string>
     <string name="chat_empty_unnamed">Ondan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Ol öz Card-ynyň içinde galýar. Söhbetdeşlikden ýa-da meýilleşdirilen işlemeden tassyklamagyňyzy talap edýän çagyryş hem şu ýerde görünýär.</string>
     <string name="chat_export_not_what_tafs_cloud">Eksport tafs cloud-yň iberýän zady däl.</string>
     <string name="chat_failed_after">%1$s ýarym ýolda durdy, şu geçeninden soň: %2$s.</string>

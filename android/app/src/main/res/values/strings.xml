@@ -585,6 +585,7 @@
     <string name="chat_edit_and_send">Edit and send</string>
     <string name="chat_empty_cardless">Ask %1$s what it did, or tell it what to do differently. While you try it, KIFF refuses every action it tries, and nothing is sent.</string>
     <string name="chat_empty_named">Ask %1$s what it did, or tell it what to do differently. It stays inside its Card. A call it needs you to approve, from a chat or a scheduled run, shows here too.</string>
+    <string name="chat_empty_trial">Ask %1$s what it did, or tell it what to do differently. While you try it, the steps its Card allows really happen. A step that would ask you first isn\'t done, and it says so here instead.</string>
     <string name="chat_empty_unnamed">Ask it what it did, or tell it what to do differently. It stays inside its Card. A call it needs you to approve, from a chat or a scheduled run, shows here too.</string>
     <string name="chat_export_not_what_tafs_cloud">The export isn\'t what tafs cloud sends.</string>
     <string name="chat_failed_after">%1$s stopped part-way, after this went through: %2$s.</string>

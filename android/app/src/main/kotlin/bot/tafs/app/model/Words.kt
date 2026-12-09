@@ -603,6 +603,7 @@ object Words {
     val editAndSend: String get() = Res.s(R.string.chat_edit_and_send)
     fun emptyCardless(taf: String): String = Res.s(R.string.chat_empty_cardless, taf)
     fun emptyNamed(taf: String): String = Res.s(R.string.chat_empty_named, taf)
+    fun emptyTrial(taf: String): String = Res.s(R.string.chat_empty_trial, taf)
     val emptyUnnamed: String get() = Res.s(R.string.chat_empty_unnamed)
     val exportNotWhatTafsCloud: String get() = Res.s(R.string.chat_export_not_what_tafs_cloud)
     object Failed {

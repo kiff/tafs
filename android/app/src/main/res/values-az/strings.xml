@@ -585,6 +585,7 @@
     <string name="chat_edit_and_send">Redaktə edin və göndərin</string>
     <string name="chat_empty_cardless">%1$s-dan nə etdiyini soruşun və ya ona başqa cür nə edəcəyini deyin. Siz sınayarkən KIFF onun cəhd etdiyi hər əməliyyatı rədd edir və heç nə göndərilmir.</string>
     <string name="chat_empty_named">%1$s-dan nə etdiyini soruşun və ya ona başqa cür nə edəcəyini deyin. O, Card-ının daxilində qalır. Onun təsdiqinizi tələb etdiyi çağırış, söhbətdən və ya planlaşdırılmış işdən, burada da görünür.</string>
+    <string name="chat_empty_trial">%1$s-dan nə etdiyini soruşun və ya ona başqa cür nə edəcəyini deyin. Siz onu sınayarkən, Card-ının icazə verdiyi addımlar həqiqətən icra olunur. Əvvəlcə sizdən soruşacağı addım isə icra olunmur və bunun əvəzinə burada bildirilir.</string>
     <string name="chat_empty_unnamed">Ondan nə etdiyini soruşun və ya ona başqa cür nə edəcəyini deyin. O, Card-ının daxilində qalır. Onun təsdiqinizi tələb etdiyi çağırış, söhbətdən və ya planlaşdırılmış işdən, burada da görünür.</string>
     <string name="chat_export_not_what_tafs_cloud">İxrac tafs cloud-un göndərdiyi şey deyil.</string>
     <string name="chat_failed_after">%1$s yarıda dayandı, bu keçdikdən sonra: %2$s.</string>
