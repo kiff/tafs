@@ -157,6 +157,7 @@ What the owner sees is in [connect-apps.md](connect-apps.md#disconnecting).
 | `GET /v1/alerts` | a person | Whether tafs cloud holds KIFF's alert secret for the account |
 | `POST /v1/alerts` | `holds.answer` | `{alert_target}`: the account's alert target, with no phone's alerts |
 | `POST /v1/kiff/alerts` | KIFF, signed | A held call or its answer. The `KIFF-Signature` is checked against the account's secrets, the alert handed to kiff/agents, then pushed to the phones. 502 asks KIFF to send it again ([approvals.md](approvals.md#after-the-answer)) |
+| `POST /v1/planque/hands` | planque, signed | planque's note that a hand-over in the person's Chrome was answered (done, skipped, or planque's clock ran out). Handed to kiff/agents unread: the body's bytes (2,048 at most) and `Planque-Signature` as sent. kiff/agents checks planque's key, the note and the run's pause, and answers it once; the run it names is continued at once. `Planque-Signature` is planque's raw 64-byte P-256 signature, base64url without padding: anything but its 86 characters is 401 before kiff/agents is called. 409 `hand_early`: no run has paused on it yet, send it again; kiff/agents' 4xx by its code, final, its 409 (`hand_other_run`) as 422; 502: send it again. 404 until kiff/agents' https path for it is set |
 
 ### A taf
 
