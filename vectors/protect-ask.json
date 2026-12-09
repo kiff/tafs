@@ -1,5 +1,5 @@
 {
-  "about": "The ask a held act is served as, the same for every app: what \"Should it do this step?\" and a step it can't take draw from (the protect-the-job design, frames J3, J4 and J5). Written by hand from the design's categories and qa-kiff's split, and read by tafs cloud's reference walk and each app's ask sheet. Each case is an act as tafs cloud gets it, with KIFF's category number (`categories`), and what it serves, with the category's id, the same id the shared words draw its name by (`may_do.category.<id>`). Everything is decided by structure: the category, the run being watched, the request's method and action, and each field's mark from the driver (plain or secret). An act's label is the page's own words and never moves what's served. Anything that can't be read lands in the strictest place it could be.",
+  "about": "The ask a held act is served as, the same for every app: what \"Should it do this step?\" and a step it can't take draw from (the protect-the-job design, frames J3, J4 and J5). Written by hand from the design's categories and its rule that change, send and data leaving never get Always, and read by tafs cloud's reference walk and each app's ask sheet. Each case is an act as tafs cloud gets it, with KIFF's category number (`categories`), and what it serves, with the category's id, the same id the shared words draw its name by (`may_do.category.<id>`). Everything is decided by structure: the category, the run being watched, the request's method and action, and each field's mark from the driver (plain or secret). A request carrying a secret field is the person's own step, so it's handed. Every answer that lets an act go ahead is signed by the device; a refusal isn't. An act's label is the page's own words and never moves what's served. Anything that can't be read lands in the strictest place it could be.",
   "secret": "••••",
   "categories": {
     "1": "read",
@@ -14,7 +14,7 @@
     "read": [
       {
         "id": "just_this",
-        "signed": false
+        "signed": true
       },
       {
         "id": "for_this_job",
@@ -32,7 +32,7 @@
     "search": [
       {
         "id": "just_this",
-        "signed": false
+        "signed": true
       },
       {
         "id": "for_this_job",
@@ -50,7 +50,7 @@
     "change": [
       {
         "id": "just_this",
-        "signed": false
+        "signed": true
       },
       {
         "id": "for_this_job",
@@ -64,7 +64,7 @@
     "send": [
       {
         "id": "just_this",
-        "signed": false
+        "signed": true
       },
       {
         "id": "for_this_job",
@@ -79,7 +79,7 @@
     "data_leaving": [
       {
         "id": "just_this",
-        "signed": false
+        "signed": true
       },
       {
         "id": "for_this_job",
@@ -141,7 +141,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -190,7 +190,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -252,7 +252,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -322,7 +322,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -393,7 +393,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -450,7 +450,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -508,7 +508,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -569,7 +569,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -710,7 +710,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -768,7 +768,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -885,7 +885,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -943,7 +943,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -984,7 +984,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -1042,7 +1042,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -1124,7 +1124,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -1166,7 +1166,7 @@
       }
     },
     {
-      "name": "fail closed: a read that carries a secret field is served as a send",
+      "name": "fail closed: a read that carries a secret field is handed",
       "role": "fail_closed",
       "category": 1,
       "act": {
@@ -1193,29 +1193,88 @@
         ]
       },
       "served": {
-        "kind": "ask",
-        "category": "send",
+        "kind": "handed",
+        "category": "read",
         "site": "bookshop.example",
-        "fields": [
-          {
-            "name": "code",
-            "value": "••••"
-          }
-        ],
-        "answers": [
-          {
-            "id": "just_this",
-            "signed": false
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: a change that carries a secret field is handed",
+      "role": "fail_closed",
+      "category": 3,
+      "act": {
+        "category": 3,
+        "site": "kaimono.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "kaimono.example",
+            "path": "/list/items"
           },
-          {
-            "id": "for_this_job",
-            "signed": true
-          },
-          {
-            "id": "not_this",
-            "signed": false
-          }
+          "fields": [
+            {
+              "name": "item",
+              "value": "ペン",
+              "mark": "plain"
+            },
+            {
+              "name": "pin",
+              "value": "4821",
+              "mark": "secret"
+            }
+          ]
+        },
+        "job_sites": [
+          "kaimono.example"
         ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": "change",
+        "site": "kaimono.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: data leaving that carries a secret field is handed",
+      "role": "fail_closed",
+      "category": 6,
+      "act": {
+        "category": 6,
+        "site": "assurance.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "assurance.example",
+            "path": "/devis"
+          },
+          "fields": [
+            {
+              "name": "nom",
+              "value": "Camille Martin",
+              "mark": "plain"
+            },
+            {
+              "name": "carte",
+              "value": "x",
+              "mark": "secret"
+            }
+          ]
+        },
+        "job_sites": [
+          "assurance.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": "data_leaving",
+        "site": "assurance.example",
+        "answers": []
       }
     },
     {
@@ -1265,7 +1324,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -1318,7 +1377,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -1370,7 +1429,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -1754,7 +1813,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -1860,7 +1919,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -1916,7 +1975,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",
@@ -1930,24 +1989,24 @@
       }
     },
     {
-      "name": "recipient: a send with a secret field shows it masked",
+      "name": "recipient: a send with a secret field to another host is handed, with no recipient served",
       "role": "recipient",
       "category": 4,
       "act": {
         "category": 4,
-        "site": "forum.example",
+        "site": "kontakt.example",
         "outcome": "uncertain",
         "watched": true,
         "request": {
           "method": "POST",
           "action": {
-            "host": "forum.example",
-            "path": "/posts"
+            "host": "formularze.example",
+            "path": "/wyslij"
           },
           "fields": [
             {
-              "name": "message",
-              "value": "Hi",
+              "name": "tresc",
+              "value": "Hej",
               "mark": "plain"
             },
             {
@@ -1958,37 +2017,14 @@
           ]
         },
         "job_sites": [
-          "forum.example"
+          "kontakt.example"
         ]
       },
       "served": {
-        "kind": "ask",
+        "kind": "handed",
         "category": "send",
-        "site": "forum.example",
-        "fields": [
-          {
-            "name": "message",
-            "value": "Hi"
-          },
-          {
-            "name": "pin",
-            "value": "••••"
-          }
-        ],
-        "answers": [
-          {
-            "id": "just_this",
-            "signed": false
-          },
-          {
-            "id": "for_this_job",
-            "signed": true
-          },
-          {
-            "id": "not_this",
-            "signed": false
-          }
-        ]
+        "site": "kontakt.example",
+        "answers": []
       }
     },
     {
@@ -2035,7 +2071,7 @@
         "answers": [
           {
             "id": "just_this",
-            "signed": false
+            "signed": true
           },
           {
             "id": "for_this_job",

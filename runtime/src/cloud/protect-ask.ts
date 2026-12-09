@@ -8,13 +8,13 @@
  * or a translated label can't move what's served. The apps draw what's served and decide nothing: which answers a step
  * has, which are signed, and which values are masked all come from here.
  *
- * Anything that can't be read lands in the strictest place it could be: an unknown category, site or field mark, or a
- * request with no readable action, is handed to the person; an unknown outcome is an ask when someone is
- * watching and stops when nobody is.
+ * Anything that can't be read lands in the strictest place it could be: an unknown category, site or field mark, a
+ * secret field, or a request with no readable action, is handed to the person; an unknown outcome is an ask when
+ * someone is watching and stops when nobody is.
  */
 import { maskSecrets } from "./page-secrets.js";
 
-/** How a secret field's value is served. The apps never mask and never unmask. */
+/** What stands for a secret in a plain value as served. The apps never mask and never unmask. */
 export const SECRET = "••••";
 
 /** The seven categories (design §2), as KIFF numbers them: read, search, change, send, sign in, data leaving, money. */
@@ -27,7 +27,10 @@ export const CATEGORY_IDS = {
 
 export type CategoryId = (typeof CATEGORY_IDS)[Category];
 
-/** One field of the request, with the driver's structural mark: `plain`, or `secret` (a password, code or card). */
+/**
+ * One field of the request, with the driver's structural mark: `plain`, or `secret` (a password, code or card). A
+ * request carrying a secret field is the person's own step, so it's handed, whatever its category.
+ */
 export interface Field {
   name?: unknown;
   value?: unknown;
@@ -74,17 +77,21 @@ export interface Served {
   answers: Answer[];
 }
 
-/** Read and search: a mistake there sends nothing, so "Always" is offered, signed. */
+/**
+ * Read and search: a mistake there sends nothing, so "Always" is offered. Every answer that lets an act go ahead is
+ * signed by the device, "Just this" included, so a held act never goes on the server's word for what the person tapped;
+ * a refusal moves nothing and isn't.
+ */
 const READ: Answer[] = [
-  { id: "just_this", signed: false },
+  { id: "just_this", signed: true },
   { id: "for_this_job", signed: true },
   { id: "always", signed: true },
   { id: "not_this", signed: false },
 ];
 
-/** Change, send and data leaving: never "Always", which would outlive the job (qa-kiff's split). */
+/** Change, send and data leaving: never "Always", which would outlive the job and stand behind no signed intent. */
 const SENDS: Answer[] = [
-  { id: "just_this", signed: false },
+  { id: "just_this", signed: true },
   { id: "for_this_job", signed: true },
   { id: "not_this", signed: false },
 ];
@@ -138,26 +145,17 @@ function decide(act: Act): Decided {
   const raw = req.fields === undefined ? [] : req.fields;
   if (!Array.isArray(raw)) return handed;
   const fields: { name: string; value: string }[] = [];
-  let secret = false;
   for (const f of raw as Field[]) {
     if (typeof f !== "object" || f === null) return handed;
     const name = typeof f.name === "string" ? f.name : "";
-    if (f.mark === "secret") {
-      secret = true;
-      fields.push({ name, value: SECRET });
-    } else if (f.mark === "plain" && typeof f.value === "string") {
-      fields.push({ name, value: maskSecrets(f.value, name, SECRET) });
-    } else {
-      return handed;
-    }
+    if (f.mark !== "plain" || typeof f.value !== "string") return handed;
+    fields.push({ name, value: maskSecrets(f.value, name, SECRET) });
   }
 
-  // When signals disagree the stricter category wins: a read or search that isn't a GET, or that carries a secret
-  // field, is served as a send.
+  // When signals disagree the stricter category wins: a read or search that isn't a GET is served as a send.
   let category: Category = known;
   if (category === 1 && method !== undefined && method !== "GET" && method !== "HEAD") category = 4;
   if (category === 2 && method !== "GET") category = 4;
-  if ((category === 1 || category === 2) && secret) category = 4;
 
   const host = hostOf(req.action?.host);
   if (!host) return { ...handed, category };

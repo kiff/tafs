@@ -63,8 +63,9 @@ describe("the ask a held act is served as (vectors/protect-ask.json)", () => {
     for (const n of [3, 4, 6]) expect(vector.answers[id(n)]!.map((a) => a.id)).not.toContain("always");
     for (const n of [5, 7]) expect(vector.answers[id(n)]).toEqual([]);
     for (const n of CATEGORIES) {
-      for (const a of vector.answers[id(n)]!) expect(a.signed, `${a.id} on ${n}`).toBe(a.id === "for_this_job" || a.id === "always");
+      for (const a of vector.answers[id(n)]!) expect(a.signed, `${a.id} on ${n}`).toBe(a.id !== "not_this");
     }
+    expect(vector.past_the_job).toEqual([{ id: "carry_on", signed: true }, { id: "stop", signed: false }]);
     expect(SECRET).toBe(vector.secret);
   });
 
@@ -91,17 +92,29 @@ describe("the ask a held act is served as (vectors/protect-ask.json)", () => {
   });
 
   it("a plain value still has its secrets masked, and a secret field's value never leaves", () => {
-    const s = serveAsk({
+    const act = (fields: unknown[]): Act => ({
       category: 4, site: "forum.example", outcome: "uncertain", watched: true, job_sites: ["forum.example"],
-      request: {
-        method: "POST", action: { host: "forum.example", path: "/posts" },
-        fields: [{ name: "message", value: "my password=Hunter2Hunter2", mark: "plain" }, { name: "otp", value: "991204", mark: "secret" }],
-      },
+      request: { method: "POST", action: { host: "forum.example", path: "/posts" }, fields },
     });
-    expect(s.kind).toBe("ask");
-    expect(JSON.stringify(s)).not.toContain("Hunter2Hunter2");
-    expect(JSON.stringify(s)).not.toContain("991204");
-    expect(s.fields?.[1]).toEqual({ name: "otp", value: SECRET });
+    const plain = serveAsk(act([{ name: "message", value: "my password=Hunter2Hunter2", mark: "plain" }]));
+    expect(plain.kind).toBe("ask");
+    expect(JSON.stringify(plain)).not.toContain("Hunter2Hunter2");
+    const secret = serveAsk(act([{ name: "message", value: "hi", mark: "plain" }, { name: "otp", value: "991204", mark: "secret" }]));
+    expect(secret).toEqual({ kind: "handed", category: "send", site: "forum.example", answers: [] });
+    expect(JSON.stringify(secret)).not.toContain("991204");
+  });
+
+  it("every case that carries a secret field is handed, with no field and no answer served", () => {
+    const carriers = vector.cases.filter((c) => {
+      const fields = c.act.request?.fields;
+      return Array.isArray(fields) && fields.some((f) => (f as { mark?: unknown })?.mark === "secret");
+    });
+    expect(carriers.length).toBeGreaterThanOrEqual(4);
+    for (const c of carriers) {
+      expect(["handed", "refused_outside_job", "nobody_there"], c.name).toContain(c.served.kind);
+      expect(c.served.fields, c.name).toBeUndefined();
+      expect(c.served.answers, c.name).toEqual([]);
+    }
   });
 
   it("anything shaped wrong is never an ask with Always", () => {
