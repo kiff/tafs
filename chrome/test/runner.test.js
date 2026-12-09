@@ -3679,3 +3679,12 @@ test("the person's Done on a hand-over is read back even if the run was paused m
   assert.equal(answers[0].outcome, "done");
   assert.ok(answers[0].page, "Done answers the page: " + JSON.stringify(answers[0]));
 });
+
+test("a view act is recorded with its kind, so the step list can say a choice or a tick, not only a click", async () => {
+  const c = fakeChrome();
+  const { r, read } = await viewRun(c);
+  await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }));
+  await r.handle(view(read, { ref: "e1", kind: "link" }));
+  const views = r.state()[0].steps.filter((s) => s.op === "view");
+  assert.deepEqual(views.map((s) => s.kind), ["select", "link"]);
+});

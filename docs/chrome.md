@@ -645,7 +645,7 @@ was done.
   (`site_not_listed`), "it's paused until you resume it" (`paused_by_owner`), "no page is open for it" (`no_page`), "Chrome
   couldn't do it" (`browser_unavailable`), in each of the 43 languages. Any other code reads as before, "not done (<code>)".
 - **Every step reads in words, never as its code** (`panel.js` `STEP_WORDS`, `stepLine`). A structured read reads "Read the
-  page", as a read does; a find "Looked for something on the page"; a look "Took a picture of the page"; a view act as the act
+  page", as a read does; a find "Looked for something on the page"; a look "Looked at the page"; a view act as the act
   it is ("Clicked", "Chose an option", "Ticked a box"). A step the panel has no words of its own for reads "Worked on the
   page". Before this, such a step showed its op, and the step list once read "read_page" on the owner's screen.
 - **A run's new tab shows its blank page before the step's page goes into it** (`Runner.blankReady`, 10 s at most).
