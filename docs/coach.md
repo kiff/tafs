@@ -409,6 +409,10 @@ things (`runtime/src/cloud/approval.ts`):
   `redraft: true` on a refusal a new draft mends (below). It also says `checked_on_read`:
   whether the chat's read checks this card at all, by the rule below (`checkedOnReadFor`), with
   the `can` the caller sends, so the e2e takes the product's rule rather than a copy of it.
+  A taf with no app's approval (a draft and no grant) has its own:
+  `POST /v1/connect/drafts/{draft}/check` runs Approve's checks on that draft (no Card but the
+  item Cards, no planque grant for its agent, the version shown, the rules agreed), on the
+  approval card the caller's conversation shows for it, with nothing signed.
   The same checks run as the phone reads the chat, before an approval card over a draft is
   drawn (a connected app's Card alone, or the Card signed with added tools or a key, `tools_and_cards` and
   `key_and_cards`), with the grants that read has, read with the phone's proof. A refusal a new draft mends (no Card, a vendor name, a tool on no Card or a stray one,
