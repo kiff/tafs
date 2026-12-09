@@ -155,6 +155,15 @@ describe("kiff/agents client", () => {
     }
   });
 
+  it("sends a taf's question's answer with the chat it's answered from, and no other answer with one", async () => {
+    const { agents, sent } = server(() => new Response(JSON.stringify({ id: "r1" }), { status: 202 }));
+    const ana = { kind: "member" as const, id: "u_ana" };
+    await agents.answerCard("t_acme", "taf1", "r1", "size", "m", ana, "s1");
+    await agents.answerCard("t_acme", "taf1", "r1", "which", "yes", ana);
+    expect(JSON.parse(sent[0]!.body!)).toEqual({ answer: "m", requester: ana, background: true, session_id: "s1" });
+    expect(JSON.parse(sent[1]!.body!)).toEqual({ answer: "yes", requester: ana, background: true });
+  });
+
   it("names the person on a person's content, or says the service acts, never neither nor both", async () => {
     const { agents, sent } = server((s) => new Response(JSON.stringify({ id: "r1", sessions: [], session: { id: "s1" }, events: [], memories: [], runs: [] }), { status: 200 }));
     const ana = { kind: "member" as const, id: "u_ana" };
