@@ -7,8 +7,9 @@ A pull request merges by itself only when all of this holds:
   - its author is one of the listed accounts;
   - every file it touches is in one lane's paths (.github/automerge.json), or is the
     one changelog fragment named after its branch;
-  - it touches no file a release starts from (`release`: an Android app's build file, whose
-    raised versionCode sends a build to Play on its merge);
+  - it touches no file a release starts from or runs (`release`: an Android app's build file,
+    whose raised versionCode sends a build to Play on its merge; Gradle's own build files and
+    wrapper; the Play scripts and the release's shell scripts, which run with its keys);
   - it carries no hold label, and merging isn't on hold for the repository;
   - two listed reviewers other than its author (`approvals`, each its own login) approved
     its latest commit after its first check suite started, and so did every reviewer it
@@ -51,9 +52,9 @@ def lane_of(files, branch, config):
     for name in files:
         if name == own:
             continue
-        # A file a merge to main can start a release from: that merge is a maintainer's.
+        # A file a merge to main can start a release from, or that a release runs with its keys: a maintainer's.
         if any(fnmatch.fnmatchcase(name, pattern) for pattern in config["release"]):
-            return None, False, f"{name} can start a release when it changes"
+            return None, False, f"{name} can start or change a release"
         found = [(lane, p) for lane, paths in config["lanes"].items() for p in paths
                  if name == p or (p.endswith("/") and name.startswith(p))]
         if not found:
