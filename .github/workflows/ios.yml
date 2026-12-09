@@ -984,11 +984,14 @@ jobs:
             for state in none preparing ready failed; do
               shoot "download-$state" -screenshots YES -screen download -download "$state"
             done
+            # A product search's picks, beside design/product-cards-mockup frame 2.
+            shoot products-picks -screenshots YES -screen products
             xcrun simctl ui "$DEVICE_ID" appearance dark
             shoot dark-tab-tafs -screenshots YES -tab tafs
             shoot dark-taf -screenshots YES -tab tafs -screen taf
             shoot dark-setup -screenshots YES -tab tafs -screen setup
             shoot dark-tab-account -screenshots YES -tab account
+            shoot dark-products-picks -screenshots YES -screen products
             xcrun simctl ui "$DEVICE_ID" appearance light
             small_pass
             ls -la "$RUNNER_TEMP/shots"

@@ -147,6 +147,39 @@ struct TafItemCardView: View {
         case .picture(_, let alt):
             // The picture's bytes come through tafs cloud's preview route; until it's read here, its words stand for it.
             Label(KIFFMapping.visible(alt), systemImage: "photo").scaledFont(13).foregroundColor(Theme.soft)
+        case .products(let picks, let how):
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(Array(picks.enumerated()), id: \.offset) { _, pick in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            // Its place, as frame 2 numbers the picks, written as each language writes one; a late find has none.
+                            if let rank = pick.rank {
+                                Text(verbatim: Words.Commerce.rank(rank: String(rank))).scaledFont(13, weight: .bold).foregroundColor(Theme.dim)
+                            }
+                            // The shop's own title, as frame 2 draws it: plain bold, no quotation bar (the shop is named under it).
+                            Text(verbatim: KIFFMapping.visible(pick.title.text)).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                        }
+                        HStack(spacing: 6) {
+                            Text(verbatim: pick.from ? Words.Commerce.priceFrom(price: pick.price) : pick.price)
+                                .scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                            Text(verbatim: KIFFMapping.visible(pick.shop)).scaledFont(13).foregroundColor(Theme.soft)
+                        }
+                        if let was = pick.was {
+                            Text(verbatim: Words.Commerce.priceWas(price: was)).scaledFont(12).foregroundColor(Theme.dim)
+                        }
+                    }
+                    // Each pick its own rounded card, as frame 2 draws them (the picture comes once tafs cloud's
+                    // thumbnails are read here).
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Panel with a line, as frame 2: the secondary lines keep their 4.5:1 on it, light and dark.
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Theme.panel))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line))
+                    .accessibilityElement(children: .combine)
+                }
+                if let how { said(how, size: 12, weight: .regular, color: Theme.dim) }
+            }
+            .accessibilityIdentifier("item-products")
         case .unknown:
             EmptyView()
         }

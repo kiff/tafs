@@ -1028,12 +1028,29 @@ object Words {
   }
   object Commerce {
     val approveOnYourPhone: String get() = Res.s(R.string.commerce_approve_on_your_phone)
+    object Compare {
+      val delivery: String get() = Res.s(R.string.commerce_compare_delivery)
+      val price: String get() = Res.s(R.string.commerce_compare_price)
+      val returns: String get() = Res.s(R.string.commerce_compare_returns)
+      val shop: String get() = Res.s(R.string.commerce_compare_shop)
+    }
+    fun found(count: String): String = Res.s(R.string.commerce_found, count)
+    val noAnswer: String get() = Res.s(R.string.commerce_no_answer)
+    val notStated: String get() = Res.s(R.string.commerce_not_stated)
+    object PayInChrome {
+      val body: String get() = Res.s(R.string.commerce_pay_in_chrome_body)
+      val go: String get() = Res.s(R.string.commerce_pay_in_chrome_go)
+      fun title(shop: String): String = Res.s(R.string.commerce_pay_in_chrome_title, shop)
+    }
     val photoChoose: String get() = Res.s(R.string.commerce_photo_choose)
     val photoPaste: String get() = Res.s(R.string.commerce_photo_paste)
     val photoTake: String get() = Res.s(R.string.commerce_photo_take)
+    val pickedHow: String get() = Res.s(R.string.commerce_picked_how)
     fun priceFrom(price: String): String = Res.s(R.string.commerce_price_from, price)
     fun priceWas(price: String): String = Res.s(R.string.commerce_price_was, price)
+    fun rank(rank: String): String = Res.s(R.string.commerce_rank, rank)
     val sellerUnstated: String get() = Res.s(R.string.commerce_seller_unstated)
+    fun shopLate(shop: String): String = Res.s(R.string.commerce_shop_late, shop)
     fun showMore(count: String): String = Res.s(R.string.commerce_show_more, count)
     fun stillChecking(shops: String): String = Res.s(R.string.commerce_still_checking, shops)
     object Unit {
