@@ -220,6 +220,26 @@ class SharedWords(unittest.TestCase):
             with self.assertRaises(ValueError):
                 generate.load("en", folder)
 
+    def test_a_line_with_a_control_character_is_refused(self):
+        # A line breaks with \n only: a carriage return, a tab, a NUL or a Unicode line separator would end a generated
+        # comment early, so loading refuses it, in a plain line and in a count's form alike.
+        for bad in ("Chat\r", "Chat\x00", "Ch\tat", "Chat\u2028", "Chat\u0085"):
+            for value in (bad, {"one": "Chat", "other": bad}):
+                with tempfile.TemporaryDirectory() as folder:
+                    generate.save("en", {"chat.title": value}, folder)
+                    with self.assertRaises(ValueError, msg=repr(value)):
+                        generate.load("en", folder)
+        with tempfile.TemporaryDirectory() as folder:
+            generate.save("en", {"chat.title": "One line\nand the next"}, folder)
+            self.assertEqual(generate.load("en", folder), {"chat.title": "One line\nand the next"})
+
+    def test_a_carriage_return_never_ends_the_swift_comment(self):
+        # Even handed one directly, the comment writes it escaped, so nothing after it compiles as Swift.
+        swift = generate.ios_swift({"a.b": "x\rstatic var injected = 1"})
+        self.assertNotIn("\r", swift)
+        self.assertNotIn("\nstatic var injected", swift)
+        self.assertIn("/// x\\rstatic var injected = 1", swift)
+
     def test_saving_writes_one_sorted_file_per_feature(self):
         with tempfile.TemporaryDirectory() as folder:
             generate.save("en", {"home.title": "Tafs", "chat.waiting": "Waiting", "chat.title": "Chat"}, folder)
