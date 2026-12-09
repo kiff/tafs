@@ -1752,6 +1752,11 @@ final class ChatTests: XCTestCase {
         var opened: [String] = []
         model.resumeOpener = { _, run in opened.append(run); return AsyncThrowingStream { _ in } }
         StubProtocol.responses["POST /v1/tafs/depl_1/components/q1/answer"] = (200, #"{"session":"s_q","run":"r_q","status":"running"}"#)
+        // The thread read again after the answer shows the run at work, as tafs cloud serves it (and as the loop card's test reads it).
+        StubProtocol.responses["GET /v1/tafs/depl_1/conversation"] = (200, """
+        {"messages":[{"at":"2026-10-14T09:01:00Z","from":"owner","kind":"message","text":"Find a USB-C cable","session":"s1"}],
+         "components":[\(question),\(words)],"working":{"session":"s_q","run":"r_q"}}
+        """)
         await model.answerTafQuestion(id, card: card, value: "fnac")
         let sent = StubProtocol.sent.filter { $0.httpMethod == "POST" && $0.url?.path == "/v1/tafs/depl_1/components/q1/answer" }
         XCTAssertEqual(sent.count, 1)
