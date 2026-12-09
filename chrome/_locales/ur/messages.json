@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "اپ لوڈ ہو رہا ہے…" },
   "bar_go": { "message": "اس کے ٹیب پر جائیں" },
   "bar_paused": { "message": "$TAF$ رکا ہوا ہے", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ آپ کے جواب کا انتظار کر رہا ہے", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "ur" },
   "chat_copied": { "message": "کاپی ہو گیا" },
   "chat_copy": { "message": "کاپی کریں" },

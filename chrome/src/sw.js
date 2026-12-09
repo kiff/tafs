@@ -11,7 +11,7 @@ import { parseCode, offer, checkConfirmation, postOffer } from "./pairing.js";
 import { startQRPairing, readQRPairing, qrText, typedText } from "./qrpair.js";
 import { Runner } from "./runner.js";
 import { Relay, MAX_RESULT_BYTES } from "./relay.js";
-import { tafsHere } from "./coachchat.js";
+import { tafOfRun, tafsHere } from "./coachchat.js";
 import { signedSitesOf } from "./protocol.js";
 import { Coach, reusing } from "./coach.js";
 import { withBegan } from "./chatrow.js";
@@ -87,7 +87,7 @@ const panel = {
   isOpen: (windowId) => panels.isOpen(windowId),
   off: () => asideOff(),
 };
-const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, looks, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}) });
+const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, looks, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}), waitsOnPerson });
 // A session cookie set on a run's sites while the person uses its tab: they may have signed in, so a pause their use caused
 // waits for Resume (condition 4, docs/chrome.md "When you use its tab"). Only the cookie's name, site and flags are read, never its value.
 if (chrome.cookies && chrome.cookies.onChanged) chrome.cookies.onChanged.addListener((change) => runner.cookieChanged(change));
@@ -363,6 +363,19 @@ async function tafsOfThisChrome(fresh = false, working = null) {
   return tafsHere(connections, tafs, working);
 }
 
+/**
+ * Whether [run]'s taf waits on the person's answer to its question (docs/chrome.md, "A taf's question"): the taf, by the grant
+ * its steps came under, has its unanswered question in its chat, asked by the kiff/agents run the steps came under. The
+ * runner's sweep keeps such a run and its tab. A run of no taf of this Chrome's, or of no agents run, never waits.
+ */
+async function waitsOnPerson(run) {
+  if (!run || !run.agentRun) return false;
+  const taf = tafOfRun(run, await tafsOfThisChrome());
+  if (!taf) return false;
+  const q = (await (await coach()).tafThread(taf.id)).question;
+  return !!q && q.run === run.agentRun;
+}
+
 /** The sites the paired phone signed for taf [taf]'s connections in this Chrome (protocol.signedSitesOf): never planque's list. */
 async function tafSites(taf) {
   const one = (await tafsOfThisChrome()).find((t) => t.id === taf);
@@ -525,6 +538,16 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     taf_thread: async () => {
       await onlyHere(m.taf);
       return { thread: await (await coach()).tafThread(m.taf) };
+    },
+    // The panel read the taf's chat and its question waits on the person for this run: the run is kept until it's answered.
+    taf_waiting: async () => runner.waitFor(String(m.run)),
+    // The person's choice for a taf's question, from the panel's card, sent from the chat the question waits in.
+    taf_answer: async () => {
+      await onlyHere(m.taf);
+      if (typeof m.card !== "string" || !m.card || typeof m.answer !== "string" || !m.answer || typeof m.session !== "string" || !m.session) {
+        throw Object.assign(new Error("not an answer"), { code: "bad_answer" });
+      }
+      return { answered: !!(await (await coach()).answerQuestion(m.taf, m.card, m.answer, m.session)) };
     },
     // A send from the panel marks the run tafs cloud starts for it (its answer's `run`), with the panel's window and the tab in
     // front: that run, and no other, may work in that tab (panels.js).

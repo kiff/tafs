@@ -6,8 +6,12 @@
 
 import { LABEL, sign } from "./crypto.js";
 
-/** What planque knows a run's state by. `paused_failures` and `paused_no_progress` are `paused` too. */
-export const RUN_STATES = Object.freeze({ pause: "paused", resume: "working", stop: "stopped" });
+/**
+ * What planque knows a run's state by. `paused_failures` and `paused_no_progress` are `paused` too. A run whose taf waits on
+ * the person's answer to its question is `waiting` (docs/chrome.md, "A taf's question"), and `working` again on the step
+ * after the answer (`carry_on`).
+ */
+export const RUN_STATES = Object.freeze({ pause: "paused", resume: "working", stop: "stopped", wait: "waiting", carry_on: "working" });
 
 /** The message for one run's state, signed by this Chrome's key over `{run, state, at}`. */
 export async function runStateMessage(privateKey, { run, state, at }) {

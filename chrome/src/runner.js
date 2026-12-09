@@ -135,6 +135,19 @@ export const RUN_IDLE_MS = 150_000;
  * run is never ended under it.
  */
 export const PAUSED_IDLE_MS = 15 * 60_000;
+/**
+ * A run whose taf waits on the person's answer to its question (docs/chrome.md, "A taf's question") is kept, its tab with it,
+ * this long past its last step: kiff/agents waits a day for the answer, then stops the run. Past it, the sweep ends it as Stop
+ * does.
+ */
+export const WAITING_MAX_MS = 24 * 60 * 60_000 + 5 * 60_000;
+/** How often the sweep asks tafs cloud whether a kept run's question still waits: the answer carries the run on by itself. */
+export const WAITING_CHECK_MS = 10 * 60_000;
+/**
+ * How long after its last step the sweep first asks tafs cloud whether a run's taf waits on the person: well under planque's
+ * own idle time for a run (chromeRunIdle, 2 minutes), so planque hears `waiting` before it would give the run up.
+ */
+export const WAITING_ASK_MS = 60_000;
 // A finished run's group turns grey ("· done") this long after it ends, unless the taf's next run starts first (greyLater).
 // A run someone ended (the person's Stop, the idle sweep, the taf's turn over) has no next call to wait for: it greys at once.
 const DONE_GRACE_MS = 15_000;
@@ -247,7 +260,7 @@ export class Runner {
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
    * `sleep` waits, so tests can run without real time.
    */
-  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, goOnAfterUse = async () => false, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent }) {
+  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, waitsOnPerson = async () => false, goOnAfterUse = async () => false, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent }) {
     /** Chrome's own User-Agent, for the KIFF-User rule (`agentUA`). */
     this.userAgent = userAgent;
     this.chrome = chrome;
@@ -265,6 +278,9 @@ export class Runner {
     // the person's yes, read from tafs cloud, and the `cookies` permission a sign-in is seen by. Off unless both say so.
     this.goOnAfterUse = goOnAfterUse;
     this.onRunState = onRunState; // a run's Pause, Resume or Stop ({run, state, at}), for planque (runstate.js); the service worker signs and keeps it
+    // Whether a run's taf waits on the person's answer to its question, read from tafs cloud by the service worker: the sweep
+    // keeps such a run, and its tab, until it's answered (docs/chrome.md, "A taf's question"). False when it can't be read.
+    this.waitsOnPerson = waitsOnPerson;
     this.onHandAnswer = onHandAnswer; // the person's answer to a hand-over, to give planque ({hand, outcome, page}); the service worker signs and keeps it
     this.now = now;
     this.runs = new Map(); // run id → {id, taf, sites, allowed, windowId, ownWindow, groupId, tabs: Set, joined: Set, tab, agentRun, follow, token, pages: Map, paused, stopped, failures, steps}
@@ -607,6 +623,10 @@ export class Runner {
       tabs: [...r.tabs],
       site: r.site,
       paused: r.paused,
+      // Kept while its taf waits on the person's answer to its question, since then (waitFor).
+      waiting: r.waiting || null,
+      // The kiff/agents run its steps come under (planque's signed `agent_run`): the panel matches a question's run to it.
+      agentRun: r.agentRun,
       // When a pause the person's use of the tab caused goes on by itself, while nothing holds it: the panel counts down too.
       going_on: this.goingOn(r) ? r.touch.at + TURN_QUIET_MS : null,
       stopped: r.stopped,
@@ -678,7 +698,7 @@ export class Runner {
       here,
       paused: !!run.paused,
       // On the run's own tab, at the top, where it works ("Rae is working here"); elsewhere, at the foot, who works.
-      words: run.paused ? say("bar_paused", [taf], taf) : here ? say("working_here", [taf], taf) : say("working", [taf], taf),
+      words: run.paused ? say("bar_paused", [taf], taf) : run.waiting ? say("bar_waiting", [taf], taf) : here ? say("working_here", [taf], taf) : say("working", [taf], taf),
       // A pause the person's use of the tab caused, that will go on by itself: the time it goes on, and the words with "{n}" for
       // the seconds left, which the bar counts down. Pause stops it (condition 6).
       soon: this.goingOn(run) ? { until: run.touch.at + TURN_QUIET_MS, words: say("bar_going_on", ["{n}"], "Going on in {n} s · Pause stops it") } : null,
@@ -984,7 +1004,8 @@ export class Runner {
   /**
    * The taf's turn is over, in tafs cloud's word (its chat says it isn't working, read by the panel): its run here stops saying it
    * works (the bar, the panel's card, the group, now "· done") instead of waiting for the idle sweep. Only a run with nothing
-   * under way: no step running, none for TURN_QUIET_MS, not paused, no step handed to the person.
+   * under way: no step running, none for TURN_QUIET_MS, no step handed to the person. A run the person paused, or one kept
+   * while the taf's question waited, ends with its turn too: nothing will resume it (docs/chrome.md, "A taf's question").
    *
    * It isn't a Stop: planque isn't told the run stopped, and the run is forgotten here, as after the worker restarts. planque
    * keeps a taf's run for its next call (chromeRunIdle), so the person's next message may come back to it: a call that opens a
@@ -993,7 +1014,7 @@ export class Runner {
    */
   async endTurn(runId) {
     const run = this.runs.get(runId);
-    if (!run || run.stopped || run.paused || this.tails.has(run.id) || this.handOpen(run)) return { ended: false };
+    if (!run || run.stopped || this.tails.has(run.id) || this.handOpen(run)) return { ended: false };
     // Too soon after its last step: the panel asks again once it's quiet that long, if tafs cloud still says so then.
     const quiet = this.now() - run.at;
     if (quiet < TURN_QUIET_MS) return { ended: false, retryIn: TURN_QUIET_MS - quiet };
@@ -1232,12 +1253,56 @@ export class Runner {
   async sweep() {
     for (const run of [...this.runs.values()]) {
       if (run.stopped || this.tails.has(run.id) || this.handOpen(run)) continue; // a person takes longer than the idle limit
-      if (this.now() - run.at > (run.paused ? PAUSED_IDLE_MS : RUN_IDLE_MS)) {
+      const idle = this.now() - run.at;
+      // Asked early, so planque keeps the run for the answer before its own idle time is up.
+      if (!run.paused && !run.waiting && idle > WAITING_ASK_MS && idle <= RUN_IDLE_MS) {
+        await this.stillWaiting(run);
+        continue;
+      }
+      if (idle > (run.paused ? PAUSED_IDLE_MS : RUN_IDLE_MS)) {
+        if (!run.paused && (await this.stillWaiting(run))) continue;
+        if (run.stopped) continue; // stopped while tafs cloud was asked
         run.stopped = true;
+        run.waiting = null;
         this.record(run, { op: "stop", by: "idle" });
         await this.closeRun(run, false, true);
       }
     }
+  }
+
+  /**
+   * Whether an idle run is kept because its taf waits on the person's answer to its question: within WAITING_MAX_MS of its
+   * last step, while tafs cloud says so (asked at most every WAITING_CHECK_MS for a run already kept). A run kept and then
+   * not read as waiting (answered, the question lapsed) ends as any idle run; one tafs cloud can't be read for meanwhile
+   * stays kept.
+   */
+  async stillWaiting(run) {
+    if (this.now() - run.at > WAITING_MAX_MS) return false;
+    if (run.waiting && this.now() - (run.waitChecked || 0) < WAITING_CHECK_MS) return true;
+    let waits;
+    try {
+      waits = (await this.waitsOnPerson({ id: run.id, taf: run.taf, grant: run.grant, agentRun: run.agentRun })) === true;
+    } catch {
+      return !!run.waiting;
+    }
+    run.waitChecked = this.now();
+    if (waits) this.waitFor(run.id);
+    return waits;
+  }
+
+  /**
+   * Run [runId]'s taf waits on the person's answer to its question (the panel or the sweep read it in tafs cloud's chat): the
+   * run and its tab are kept past the idle limit, the bar says the taf is waiting for the person, and planque hears `waiting`,
+   * so the step after the answer goes on in the same tab. Only a run with no step running and none handed to the person.
+   */
+  waitFor(runId) {
+    const run = this.runs.get(runId);
+    if (!run || run.stopped || run.paused || this.tails.has(run.id) || this.handOpen(run)) return { waiting: false };
+    if (!run.waiting) {
+      run.waiting = this.now();
+      this.record(run, { op: "wait" });
+    }
+    return { waiting: true };
   }
 
   async handleStep(step) {
@@ -1276,6 +1341,8 @@ export class Runner {
         pages: new Map(),
         paused: null,
         stopped: false,
+        waiting: null, // since when its taf waits on the person's answer to its question (waitFor)
+        waitChecked: 0, // when tafs cloud was last asked whether it still does (stillWaiting)
         failures: 0,
         last: null, // the last act, the read it was planned from and the page it answered with
         at: this.now(), // when its last step began or ended
@@ -1299,6 +1366,11 @@ export class Runner {
     if (run.joined.size && stepRun !== run.agentRun) await this.giveBackJoined(run, stepRun);
     if (run.stopped) return { error: { code: "stopped" } };
     if (run.paused) return { error: { code: PAUSE_CODES[run.paused] || "paused_by_owner" } };
+    // The step after the person's answer: the run goes on where it waited, and planque hears it's working again.
+    if (run.waiting) {
+      run.waiting = null;
+      this.record(run, { op: "carry_on" });
+    }
     const out = await this.dispatch(run, step).catch((e) => ({ error: { code: "browser_unavailable", detail: String(e && e.message || e).slice(0, 200) } }));
     this.record(run, { op: step.op, kind: step.act ? step.act.kind : step.view ? step.view.kind : undefined, url: out.page ? out.page.url : step.url ? bareURL(step.url) : undefined, error: out.error && out.error.code });
     if (out.error && step.op === "act") {

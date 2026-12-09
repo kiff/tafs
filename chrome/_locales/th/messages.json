@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "กำลังอัปโหลด…" },
   "bar_go": { "message": "ไปที่แท็บของมัน" },
   "bar_paused": { "message": "$TAF$ หยุดชั่วคราวแล้ว", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ กำลังรอคำตอบของคุณ", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "th" },
   "chat_copied": { "message": "คัดลอกแล้ว" },
   "chat_copy": { "message": "คัดลอก" },

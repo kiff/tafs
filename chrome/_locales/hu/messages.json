@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Feltöltés…" },
   "bar_go": { "message": "Ugrás a lapjára" },
   "bar_paused": { "message": "Szüneteltetve: $TAF$", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ a válaszodra vár", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "hu" },
   "chat_copied": { "message": "Másolva" },
   "chat_copy": { "message": "Másolás" },
