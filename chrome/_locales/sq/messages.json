@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Thatë «Jo tani»" },
   "step_hand_done": { "message": "E bëtë ju" },
   "step_handed": { "message": "Iu dorëzua juve" },
-  "step_look": { "message": "U bë një foto e faqes" },
+  "step_look": { "message": "U pa faqja" },
   "step_navigate": { "message": "U ndalua një kalim te $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "U hap $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "U punua në faqe" },

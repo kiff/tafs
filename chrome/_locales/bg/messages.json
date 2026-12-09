@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Казахте „Не сега“" },
   "step_hand_done": { "message": "Вие го направихте" },
   "step_handed": { "message": "Предадено на вас" },
-  "step_look": { "message": "Направена е снимка на страницата" },
+  "step_look": { "message": "Разгледана е страницата" },
   "step_navigate": { "message": "Спрян преход към $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "Отворен: $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Работено по страницата" },

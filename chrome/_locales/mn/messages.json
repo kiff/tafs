@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Та «Одоо биш» гэж хэлсэн" },
   "step_hand_done": { "message": "Та хийсэн" },
   "step_handed": { "message": "Танд шилжүүлсэн" },
-  "step_look": { "message": "Хуудасны зургийг авсан" },
+  "step_look": { "message": "Хуудсыг харсан" },
   "step_navigate": { "message": "$SITE$ руу шилжихийг зогсоосон", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "$SITE$-ыг нээсэн", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Хуудас дээр ажилласан" },

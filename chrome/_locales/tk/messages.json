@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Siz «Häzir däl» diýdiňiz" },
   "step_hand_done": { "message": "Siz etdiňiz" },
   "step_handed": { "message": "Size tabşyryldy" },
-  "step_look": { "message": "Sahypanyň suraty alyndy" },
+  "step_look": { "message": "Sahypa seredildi" },
   "step_navigate": { "message": "$SITE$ sahypasyna geçmek saklandy", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "$SITE$ açyldy", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Sahypa bilen işlenildi" },

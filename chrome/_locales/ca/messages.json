@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Has dit «Ara no»" },
   "step_hand_done": { "message": "Ho has fet" },
   "step_handed": { "message": "Te l'ha passat" },
-  "step_look": { "message": "S'ha fet una imatge de la pàgina" },
+  "step_look": { "message": "S'ha mirat la pàgina" },
   "step_navigate": { "message": "S'ha aturat un desplaçament a $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "S'ha obert $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "S'ha treballat a la pàgina" },

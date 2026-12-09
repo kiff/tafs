@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "ທ່ານເລືອກ “ບໍ່ແມ່ນດຽວນີ້”" },
   "step_hand_done": { "message": "ທ່ານເຮັດແລ້ວ" },
   "step_handed": { "message": "ມອບໃຫ້ທ່ານແລ້ວ" },
-  "step_look": { "message": "ຖ່າຍຮູບໜ້າແລ້ວ" },
+  "step_look": { "message": "ເບິ່ງໜ້າແລ້ວ" },
   "step_navigate": { "message": "ຢຸດການໄປທີ່ $SITE$ ແລ້ວ", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "ເປີດ $SITE$ ແລ້ວ", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "ເຮັດວຽກໃນໜ້າແລ້ວ" },

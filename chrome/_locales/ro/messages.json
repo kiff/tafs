@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Ați spus „Nu acum”" },
   "step_hand_done": { "message": "Ați făcut-o" },
   "step_handed": { "message": "Vi s-a predat" },
-  "step_look": { "message": "S-a făcut o imagine a paginii" },
+  "step_look": { "message": "S-a uitat la pagină" },
   "step_navigate": { "message": "S-a oprit o trecere la $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "Deschis: $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "S-a lucrat pe pagină" },

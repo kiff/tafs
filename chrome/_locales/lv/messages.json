@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Tu teici “Ne tagad”" },
   "step_hand_done": { "message": "Tu to izdarīji" },
   "step_handed": { "message": "Nodots tev" },
-  "step_look": { "message": "Uzņemts lapas attēls" },
+  "step_look": { "message": "Apskatīta lapa" },
   "step_navigate": { "message": "Apturēta pāreja uz $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "Atvērts: $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Strādāts ar lapu" },

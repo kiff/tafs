@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Դուք ասացիք «Ոչ հիմա»" },
   "step_hand_done": { "message": "Դուք արեցիք" },
   "step_handed": { "message": "Փոխանցվեց ձեզ" },
-  "step_look": { "message": "Էջի պատկերը վերցվեց" },
+  "step_look": { "message": "Էջը դիտվեց" },
   "step_navigate": { "message": "Կանգնեցվեց անցումը $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "Բացվեց $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Աշխատանք էջում" },

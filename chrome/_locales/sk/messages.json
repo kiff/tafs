@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Povedali ste „Teraz nie“" },
   "step_hand_done": { "message": "Urobili ste to" },
   "step_handed": { "message": "Odovzdané vám" },
-  "step_look": { "message": "Zhotovený snímok stránky" },
+  "step_look": { "message": "Prezretá stránka" },
   "step_navigate": { "message": "Zastavený prechod na $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "Otvorené: $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Práca so stránkou" },

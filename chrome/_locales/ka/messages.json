@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "თქვენ თქვით „ახლა არა“" },
   "step_hand_done": { "message": "თქვენ შეასრულეთ" },
   "step_handed": { "message": "გადმოგეცათ" },
-  "step_look": { "message": "გვერდის სურათი გადაიღო" },
+  "step_look": { "message": "გვერდს შეხედა" },
   "step_navigate": { "message": "შეჩერდა გადასვლა $SITE$-ზე", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "გაიხსნა $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "გვერდზე იმუშავა" },

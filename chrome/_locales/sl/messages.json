@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Rekli ste »Ne zdaj«" },
   "step_hand_done": { "message": "To ste naredili" },
   "step_handed": { "message": "Predano vam" },
-  "step_look": { "message": "Posneta slika strani" },
+  "step_look": { "message": "Ogledana stran" },
   "step_navigate": { "message": "Ustavljen prehod na $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "Odprto: $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Delo na strani" },

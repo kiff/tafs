@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Pasakėte „Ne dabar“" },
   "step_hand_done": { "message": "Jūs tai padarėte" },
   "step_handed": { "message": "Perduota jums" },
-  "step_look": { "message": "Padaryta puslapio nuotrauka" },
+  "step_look": { "message": "Peržiūrėtas puslapis" },
   "step_navigate": { "message": "Sustabdytas perėjimas į $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "Atidaryta: $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Dirbta su puslapiu" },

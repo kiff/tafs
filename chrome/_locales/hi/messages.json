@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "आपने “अभी नहीं” कहा" },
   "step_hand_done": { "message": "आपने कर दिया" },
   "step_handed": { "message": "आपको सौंपा गया" },
-  "step_look": { "message": "पेज की तस्वीर ली गई" },
+  "step_look": { "message": "पेज देखा गया" },
   "step_navigate": { "message": "$SITE$ पर जाना रोका गया", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "$SITE$ खोला गया", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "पेज पर काम किया गया" },

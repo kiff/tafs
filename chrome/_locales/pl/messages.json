@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Wybrano „Nie teraz”" },
   "step_hand_done": { "message": "Zrobione przez Ciebie" },
   "step_handed": { "message": "Przekazano Tobie" },
-  "step_look": { "message": "Zrobiono zdjęcie strony" },
+  "step_look": { "message": "Obejrzano stronę" },
   "step_navigate": { "message": "Zatrzymano przejście do $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "Otwarto $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Pracowano na stronie" },

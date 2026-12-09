@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "אמרת „לא עכשיו”" },
   "step_hand_done": { "message": "עשית את זה" },
   "step_handed": { "message": "הועבר אליך" },
-  "step_look": { "message": "צולמה תמונה של הדף" },
+  "step_look": { "message": "הדף נצפה" },
   "step_navigate": { "message": "נעצר מעבר אל $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "נפתח $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "בוצעה עבודה בדף" },

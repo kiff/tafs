@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Azt mondtad: „Most nem”" },
   "step_hand_done": { "message": "Megcsináltad" },
   "step_handed": { "message": "Átadva neked" },
-  "step_look": { "message": "Kép készült az oldalról" },
+  "step_look": { "message": "Az oldal megtekintve" },
   "step_navigate": { "message": "Megállítva az átlépés ide: $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "Megnyitva: $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Munka az oldalon" },

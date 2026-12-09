@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Siz «Indi yox» dediniz" },
   "step_hand_done": { "message": "Siz etdiniz" },
   "step_handed": { "message": "Sizə verildi" },
-  "step_look": { "message": "Səhifənin şəkli çəkildi" },
+  "step_look": { "message": "Səhifəyə baxıldı" },
   "step_navigate": { "message": "$SITE$ saytına keçid dayandırıldı", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "$SITE$ açıldı", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Səhifə üzərində işləndi" },

@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Bạn đã chọn “Không phải bây giờ”" },
   "step_hand_done": { "message": "Bạn đã làm xong" },
   "step_handed": { "message": "Đã giao cho bạn" },
-  "step_look": { "message": "Đã chụp ảnh trang" },
+  "step_look": { "message": "Đã xem trang" },
   "step_navigate": { "message": "Đã chặn việc chuyển sang $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "Đã mở $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Đã làm việc trên trang" },

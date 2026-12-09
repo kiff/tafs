@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "'지금은 안 함'을 선택함" },
   "step_hand_done": { "message": "내가 완료함" },
   "step_handed": { "message": "나에게 넘겨짐" },
-  "step_look": { "message": "페이지 사진 찍기" },
+  "step_look": { "message": "페이지 보기" },
   "step_navigate": { "message": "$SITE$(으)로 이동 차단", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "$SITE$ 열기", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "페이지 작업" },

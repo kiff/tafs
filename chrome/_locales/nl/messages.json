@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Je zei ‘Nu niet’" },
   "step_hand_done": { "message": "Jij hebt het gedaan" },
   "step_handed": { "message": "Aan jou overgedragen" },
-  "step_look": { "message": "Afbeelding van de pagina gemaakt" },
+  "step_look": { "message": "Naar de pagina gekeken" },
   "step_navigate": { "message": "Overstap naar $SITE$ gestopt", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "$SITE$ geopend", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Aan de pagina gewerkt" },

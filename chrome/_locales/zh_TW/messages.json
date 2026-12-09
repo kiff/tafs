@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "您選了「暫時不要」" },
   "step_hand_done": { "message": "您已完成" },
   "step_handed": { "message": "已交給您" },
-  "step_look": { "message": "已拍下頁面畫面" },
+  "step_look": { "message": "已查看頁面" },
   "step_navigate": { "message": "已阻止前往 $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "已開啟 $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "已處理頁面" },

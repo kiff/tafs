@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "قلتَ «ليس الآن»" },
   "step_hand_done": { "message": "قمتَ بها" },
   "step_handed": { "message": "سُلِّمت إليك" },
-  "step_look": { "message": "تم التقاط صورة للصفحة" },
+  "step_look": { "message": "تم النظر إلى الصفحة" },
   "step_navigate": { "message": "تم إيقاف الانتقال إلى $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "تم فتح $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "تم العمل على الصفحة" },

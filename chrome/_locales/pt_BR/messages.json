@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Você disse “Agora não”" },
   "step_hand_done": { "message": "Você fez" },
   "step_handed": { "message": "Passou para você" },
-  "step_look": { "message": "Tirou uma imagem da página" },
+  "step_look": { "message": "Olhou a página" },
   "step_navigate": { "message": "Impediu a ida para $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "Abriu $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Trabalhou na página" },

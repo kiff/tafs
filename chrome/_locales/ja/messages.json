@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "「今はしない」を選びました" },
   "step_hand_done": { "message": "あなたが行いました" },
   "step_handed": { "message": "あなたに任されました" },
-  "step_look": { "message": "ページの画像を撮りました" },
+  "step_look": { "message": "ページを見ました" },
   "step_navigate": { "message": "$SITE$への移動を止めました", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "$SITE$を開きました", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "ページで作業しました" },

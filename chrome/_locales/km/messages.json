@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "អ្នកបាននិយាយថា «មិនមែនឥឡូវនេះ»" },
   "step_hand_done": { "message": "អ្នកបានធ្វើរួច" },
   "step_handed": { "message": "បានប្រគល់ឱ្យអ្នក" },
-  "step_look": { "message": "បានថតរូបទំព័រ" },
+  "step_look": { "message": "បានមើលទំព័រ" },
   "step_navigate": { "message": "បានបញ្ឈប់ការផ្លាស់ទៅ $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "បានបើក $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "បានធ្វើការលើទំព័រ" },

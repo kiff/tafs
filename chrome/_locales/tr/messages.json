@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "«Şimdi değil» dediniz" },
   "step_hand_done": { "message": "Siz yaptınız" },
   "step_handed": { "message": "Size devredildi" },
-  "step_look": { "message": "Sayfanın görüntüsü alındı" },
+  "step_look": { "message": "Sayfaya bakıldı" },
   "step_navigate": { "message": "$SITE$ sitesine geçiş durduruldu", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "$SITE$ açıldı", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Sayfada çalışıldı" },

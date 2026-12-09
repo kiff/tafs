@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "คุณเลือก “ไม่ใช่ตอนนี้”" },
   "step_hand_done": { "message": "คุณทำแล้ว" },
   "step_handed": { "message": "ส่งต่อให้คุณแล้ว" },
-  "step_look": { "message": "ถ่ายภาพหน้านี้แล้ว" },
+  "step_look": { "message": "ดูหน้านี้แล้ว" },
   "step_navigate": { "message": "หยุดการไปที่ $SITE$ แล้ว", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "เปิด $SITE$ แล้ว", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "ทำงานในหน้านี้แล้ว" },

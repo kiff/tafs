@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "Du hast „Nicht jetzt“ gesagt" },
   "step_hand_done": { "message": "Du hast es erledigt" },
   "step_handed": { "message": "An dich übergeben" },
-  "step_look": { "message": "Bild der Seite aufgenommen" },
+  "step_look": { "message": "Seite angesehen" },
   "step_navigate": { "message": "Wechsel zu $SITE$ gestoppt", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "$SITE$ geöffnet", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "An der Seite gearbeitet" },
