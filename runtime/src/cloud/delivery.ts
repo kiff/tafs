@@ -168,7 +168,8 @@ export const DELIVERY_WORDS = {
   circle: "that taf already had this work",
   /**
    * The hand-off made from the run's record when its words said there was nothing to hand over: what went through, each
-   * call's tool and what it acted on, as kiff/agents keeps them (\`done\`), never the model's words.
+   * call's tool, what it acted on and the app's own status for it, as kiff/agents keeps them (\`done\`), never the
+   * model's words.
    */
   fromRecord: (lines: string[]) =>
     `The taf said there was nothing to hand over, but its record shows these calls went through:\n${lines.join("\n")}`,
@@ -421,10 +422,25 @@ export function recordLines(r: Pick<Run, "done">): string[] {
   const clean = (x: string, n = 120) => x.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, n);
   // The tool's name as cleaned, before it's kept: a name of control characters alone would write "- ".
   return (r.done ?? []).filter((d) => typeof d.tool === "string" && clean(d.tool)).slice(0, 50).map((d) => {
-    if (typeof d.resource === "string" && clean(d.resource)) return `- ${clean(d.tool!)} on ${clean(d.resource)}`;
+    if (typeof d.resource === "string" && clean(d.resource)) return `- ${clean(d.tool!)} on ${clean(d.resource)}${statusWords(d.status)}`;
     const ids = idArgs(d.input).map(([k, v]) => `${clean(k, 40)}: ${clean(v, 60)}`);
-    return `- ${clean(d.tool!)}${ids.length ? ` (${ids.join(", ")})` : ""}`;
+    return `- ${clean(d.tool!)}${ids.length ? ` (${ids.join(", ")})` : ""}${statusWords(d.status)}`;
   });
+}
+
+/**
+ * A status as kiff/agents keeps one (\`run.StatusOf\`): the top-level \`status\` of the app's own answer, a short
+ * lower-case token. Checked again here: it goes into another taf's task, so the app's free text never does.
+ */
+const STATUS_TOKEN = /^[a-z][a-z0-9_]{0,39}$/;
+
+/**
+ * What a record line adds for where the thing a call acted on stands, as the app's own answer said it, "" when it
+ * said nothing or something that isn't a token. The same for every app: no word list and no per-app rule.
+ * kiff/agents' \`statusWords\` (eval/cases/record.go), word for word.
+ */
+function statusWords(status: unknown): string {
+  return typeof status === "string" && STATUS_TOKEN.test(status) ? ` · the app's status: ${status}` : "";
 }
 
 /**
