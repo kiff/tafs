@@ -1010,6 +1010,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val chatResults by model.chatResults.collectAsState()
   // A taf's items reach its Activity through LocalTafItems.
   val tafItems by model.tafItems.collectAsState()
+  val refusals by model.refusals.collectAsState()
   val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
   androidx.compose.runtime.CompositionLocalProvider(
     bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays,
@@ -1179,7 +1180,10 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
                   bot.tafs.app.views.SignInAnswer.Skip -> model.skipHeldRun(item)
                 }
               }
-            }) else null)
+            }) else null,
+            // Closed on its Card: Coach opens with tafs cloud's ask written in, for the owner to send; the owner signs the change there.
+            refusals = refusals,
+            onRefusal = if (state.mode == Mode.kiff && state.mayUseCoach) ({ item -> model.askCoachAbout(item.ask.taf, item.ask.message) }) else null)
         }
         Tab.Record -> RecordView(
           state,

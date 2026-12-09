@@ -1274,6 +1274,13 @@ class AppModel(
   val mascotMotion: StateFlow<bot.tafs.app.design.MascotMotion> = _mascotMotion
 
   /**
+   * Needs you's refusal cards, as tafs cloud's Home lists them (docs/android-app.md › Needs you). Kept apart from [AppState], which
+   * is at the JVM's class-size limit; set with each Home read, and emptied when the account changes.
+   */
+  private val _refusals = MutableStateFlow<List<bot.tafs.app.kiff.RefusalItem>>(emptyList())
+  val refusals: StateFlow<List<bot.tafs.app.kiff.RefusalItem>> = _refusals
+
+  /**
    * tafs cloud served Coach's talks-first start ([bot.tafs.app.kiff.CoachStart.talksFirstAlone]) and Coach isn't there yet: Coach's
    * chat shows its box with no fingerprint asked, and the first Send starts Coach with the device key alone (docs/coach.md,
    * "Coach talks first"). Its own flow, not an [AppState] field: AppState's constructor is at the JVM's limit.
@@ -1721,6 +1728,8 @@ class AppModel(
     cloud.token = token
     kiff.tenant = tenant
     accountGeneration += 1
+    // Another session's refusal cards are never shown to this one.
+    _refusals.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
     talksFirstServed = false; _coachTalksFirst.value = false
@@ -1991,6 +2000,7 @@ class AppModel(
     val held = read.held.exceptions.filter { it.kind != "card_unit" }.map { KiffMapping.held(it, coach) }
     _heldUnread.value = read.held.unread
     read.home.look?.let { _mascotMotion.value = bot.tafs.app.design.MascotMotion.of(it.mascotMotion) }
+    _refusals.value = read.home.refusals.orEmpty()
     _state.update { s ->
       s.copy(
         tafs = tafs,
@@ -2337,6 +2347,7 @@ class AppModel(
     kiffTenant = null
     accountGeneration += 1
     _welcome.value = Welcome.Unread
+    _refusals.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
@@ -8756,8 +8767,14 @@ class AppModel(
         return false
       }
     }
-    // Answered meanwhile (the call went from the screen while the prompt was up): nothing to do.
-    if (_state.value.held.none { it.id == call.id }) return false
+    // Gone from the list meanwhile (a read of KIFF while the prompt was up, or KIFF's own news of the answer, landed first): nothing
+    // to apply here. A call KIFF took this answer for still goes on, or its run waits for a continue nobody sends.
+    if (_state.value.held.none { it.id == call.id }) {
+      if (kiffId == null) return false
+      goOn(call.tafId, kiffId)
+      refresh()
+      return true
+    }
     applyAnswer(call, answer, signature)
     if (kiffId != null) {
       goOn(call.tafId, kiffId)

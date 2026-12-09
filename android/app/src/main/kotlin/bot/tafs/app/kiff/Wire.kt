@@ -286,6 +286,50 @@ internal object EachSignInItem : EachReadable<SignInItem>(SignInItem.serializer(
     }.distinctBy { it.key }
 }
 
+/**
+ * A taf's fill and click that KIFF refused because it's closed on its Card (docs/api.md › Needs you, refusals), as tafs cloud
+ * serves it: its words, and the message the button writes in Coach for the owner to send. Every word is tafs cloud's.
+ */
+@Serializable
+data class RefusalItem(
+  val id: String,
+  val kind: String,
+  val code: String = "",
+  val action: String,
+  val taf: YourTurnTaf? = null,
+  val site: String = "",
+  val since: String = "",
+  val ask: RefusalAsk,
+  val words: RefusalWords,
+) {
+  companion object {
+    const val KIND = "refusal"
+    /** Opens Coach with [RefusalAsk.message] written in, for the owner to send: Coach drafts the Card's change, the owner signs. */
+    const val OPEN_CARD = "open_card"
+  }
+}
+
+/** What the button asks: Coach about [taf], with [message] in its box. */
+@Serializable
+data class RefusalAsk(val taf: String = "", val message: String = "")
+
+/** tafs cloud's words for a refusal card: its title, its line, and the button's. */
+@Serializable
+data class RefusalWords(val title: String = "", val body: String = "", val add: String = "")
+
+/**
+ * Home's refusals, one at a time: one of a kind or action this build doesn't know, or without the words and ask its button
+ * needs, is left out, and so is a repeat of an id already read.
+ */
+internal object EachRefusal : EachReadable<RefusalItem>(RefusalItem.serializer()) {
+  override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): List<RefusalItem> =
+    super.deserialize(decoder).filter {
+      it.kind == RefusalItem.KIND && it.action == RefusalItem.OPEN_CARD && it.id.isNotBlank() &&
+        it.ask.taf.isNotBlank() && it.ask.message.isNotBlank() &&
+        it.words.title.isNotBlank() && it.words.body.isNotBlank() && it.words.add.isNotBlank()
+    }.distinctBy { it.id }
+}
+
 /** tafs cloud's words: "Your turn on {site}", the taf's ask in quotes, "Open until {HH:MM}", Open and Not now. */
 @Serializable
 data class YourTurnWords(
@@ -351,6 +395,8 @@ data class Home(
   @SerialName("your_turns") @Serializable(with = EachYourTurn::class) val yourTurns: List<YourTurn>? = null,
   /** A cloud browser sign-in that needs the owner, or holds a run (docs/api.md, "Needs you, and the run that waits"). */
   @SerialName("sign_ins") @Serializable(with = EachSignInItem::class) val signIns: List<SignInItem>? = null,
+  /** A taf's fill and click refused because it's closed on its Card, with its one action (docs/api.md): Needs you draws them. */
+  @Serializable(with = EachRefusal::class) val refusals: List<RefusalItem>? = null,
   /** Steps a taf handed its owner, oldest first (docs/api.md › Your step): Needs you draws them. */
   @SerialName("your_steps") val yourSteps: List<YourStep>? = null,
   /** Coach's chats waiting on this person for an answer or approval, oldest first (docs/api.md › Coach waiting): Needs you draws them. */
