@@ -1,1 +1,0 @@
-- **iPhone and iPad: a taf's question.** A taf that needs a word or a choice from you asks it in its chat, with its own choices, and Needs you lists it with a way in. A choice, or a reply typed in that chat, answers it. It stays off until tafs cloud turns it on.
