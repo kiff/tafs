@@ -87,6 +87,12 @@ script=../upgrade-override.sh
 case_ "log=\$(bodyform check-plan-words.log 1 l10)" holds "a go run among the body's lines" "suite plan-words at repeat 1 (Eval 100)"
 # Each step's own env: one step's "  REPEAT: 1" says nothing of another's.
 case_ "log=\$(envform check-plan-words.log REPEAT 1 l12 >/dev/null; awk 'BEGIN{k=0} /^  REPEAT: /{k++; if (k > 1) next} {print}' $tmp/l12 > $tmp/l13; echo $tmp/l13)" refused "the check run's repeat can't be read"
+# A step's env is its first "  REPEAT:" line: its own output printing one later says nothing of its repeat.
+case_ "log=\$(envform check-plan-words.log REPEAT 1 l15 >/dev/null; awk '{print} /^  REPEAT: 1\$/{print \"  REPEAT: 3\"}' $tmp/l15 > $tmp/l16; echo $tmp/l16)" holds "the env's first line" "suite plan-words at repeat 1 (Eval 100)"
+# A -repeat that isn't quoted can't be read; a go run with none (the sweep, the seed's close) runs no suite.
+case_ "log=\$(edit 's/-repeat \"3\"/-repeat 1/' check-plan-words.log l17)" refused "the check run's repeat can't be read: -repeat 1"
+case_ "log=\$(edit '0,/-repeat \"3\"/s//-repeat=1/' check-plan-words.log l18)" refused "the check run's repeat can't be read: -repeat=1"
+case_ "log=\$(printf '##[group]Run go run ./cmd/e2e -sweep\\nswept\\n' | cat - $tmp/check-at-1 > $tmp/l19; echo $tmp/l19)" holds "a go run with no suite" "suite plan-words at repeat 1 (Eval 100)"
 case_ "tlog=\$(envform touched-connect-route-setup.log REPEAT 1 t10)" holds "touched at its env's repeat" "touched suites connect route setup at repeat 1 (Eval 101)"
 case_ "tlog=\$(envform touched-connect-route-setup.log REPEAT '' t7)" refused "the touched run's repeat can't be read"
 case_ "tlog=\$(envform touched-connect-route-setup.log REPEAT 2 t8)" refused "the touched run ran at repeat 2, not the bar's 1"

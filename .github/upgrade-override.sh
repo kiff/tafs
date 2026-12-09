@@ -70,13 +70,18 @@ bar=1
 # of the log has it (kiff/agents' eval.yml passes the input through env, never into a script). A form that can't be read
 # as a whole number from 1 prints "? <form>", for the caller to refuse: never guessed.
 repeats() {
-  local parts f r v q
+  local parts f g r v q
   parts=$(mktemp -d)
   sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //' "$1" | awk -v dir="$parts" '/^##\[group\]Run /{n++} n>0 {print > (dir "/" n)}'
   for f in $(find "$parts" -type f -printf '%f\n' | sort -n); do
     f=$parts/$f
-    r=$(grep -E '^(##\[group\]Run |.?\[36;1m)go run \./cmd/(e2e|eval) ' "$f" | grep -oE -- '-repeat "[^"]*"' | head -1 || true)
-    [ -n "$r" ] || continue
+    g=$(grep -E '^(##\[group\]Run |.?\[36;1m)go run \./cmd/(e2e|eval) ' "$f" | head -1 || true)
+    r=$(grep -oE -- '-repeat "[^"]*"' <<<"$g" | head -1 || true)
+    if [ -z "$r" ]; then
+      # A go run with no -repeat runs no suite (the sweep, the seed's close); one whose -repeat isn't quoted can't be read.
+      ! grep -qE -- '(^| )-repeat( |=|$)' <<<"$g" || echo "? $(grep -oE -- '-repeat[ =][^ ]*' <<<"$g" | head -1)"
+      continue
+    fi
     v=${r#-repeat \"} v=${v%\"}
     case $v in
       '$REPEAT' | '$QUALITY_REPEAT') q=$(grep -m1 -E "^  ${v#\$}: " "$f" | sed -E "s/^  ${v#\$}: //" || true) ;;
