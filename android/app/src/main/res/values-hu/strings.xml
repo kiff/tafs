@@ -2040,11 +2040,9 @@
     <string name="protect_stuck_back_and_forth">Megállt: két lépés között járt oda-vissza.</string>
     <string name="protect_stuck_repeating">Megállt: ugyanaz a lépés újra és újra ugyanazt az eredményt adta.</string>
     <string name="protect_stuck_same_failure">Megállt: ugyanaz a lépés ismét ugyanúgy hibázott.</string>
-    <string name="protect_wall_carried_on">Ott folytatta, ahol megállt.</string>
     <string name="protect_wall_carried_on_without">Folytatta %1$s nélkül.</string>
     <string name="protect_wall_carry_on_without">Folytatás %1$s nélkül</string>
     <string name="protect_wall_change_job">A feladat módosítása</string>
-    <string name="protect_wall_done_came">Koppintottál a Kész gombra ehhez: %1$s.</string>
     <string name="protect_wall_heading">Ez a lépés megállt</string>
     <string name="protect_wall_payment">%1$s fizetési lépéshez ért, és az nálad marad.</string>
     <string name="protect_wall_refused">%1$s elutasította a kérést.</string>

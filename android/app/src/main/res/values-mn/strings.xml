@@ -2040,11 +2040,9 @@
     <string name="protect_stuck_back_and_forth">Зогслоо: хоёр алхмын хооронд нааш цааш явж байлаа.</string>
     <string name="protect_stuck_repeating">Зогслоо: нэг алхам адилхан үр дүн өгсөөр байлаа.</string>
     <string name="protect_stuck_same_failure">Зогслоо: нэг алхам дахин адилхан байдлаар бүтэлгүйтлээ.</string>
-    <string name="protect_wall_carried_on">Зогссон газраасаа үргэлжлүүллээ.</string>
     <string name="protect_wall_carried_on_without">%1$s-гүйгээр үргэлжлүүллээ.</string>
     <string name="protect_wall_carry_on_without">%1$s-гүйгээр үргэлжлүүлэх</string>
     <string name="protect_wall_change_job">Ажлыг өөрчлөх</string>
-    <string name="protect_wall_done_came">Та %1$s-д Болсон дээр дарлаа.</string>
     <string name="protect_wall_heading">Энэ алхам зогслоо</string>
     <string name="protect_wall_payment">%1$s төлбөрийн алхамд хүрлээ, тэр алхам танд үлдэнэ.</string>
     <string name="protect_wall_refused">%1$s хүсэлтийг татгалзлаа.</string>

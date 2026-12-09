@@ -2040,11 +2040,9 @@
     <string name="protect_stuck_back_and_forth">Ta peatus: ta käis kahe sammu vahel edasi-tagasi.</string>
     <string name="protect_stuck_repeating">Ta peatus: sama samm andis ikka sama tulemuse.</string>
     <string name="protect_stuck_same_failure">Ta peatus: sama samm ebaõnnestus jälle samal moel.</string>
-    <string name="protect_wall_carried_on">Ta jätkas sealt, kus peatus.</string>
     <string name="protect_wall_carried_on_without">Ta jätkas ilma saidita %1$s.</string>
     <string name="protect_wall_carry_on_without">Jätka ilma saidita %1$s</string>
     <string name="protect_wall_change_job">Muuda tööd</string>
-    <string name="protect_wall_done_came">Puudutasid saidi %1$s jaoks Valmis.</string>
     <string name="protect_wall_heading">See samm peatus</string>
     <string name="protect_wall_payment">%1$s jõudis maksesammuni ja see jääb sinule.</string>
     <string name="protect_wall_refused">%1$s lükkas päringu tagasi.</string>

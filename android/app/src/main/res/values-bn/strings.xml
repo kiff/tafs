@@ -2040,11 +2040,9 @@
     <string name="protect_stuck_back_and_forth">থেমেছে: এটি দুটি ধাপের মধ্যে আসা-যাওয়া করছিল।</string>
     <string name="protect_stuck_repeating">থেমেছে: একই ধাপ বারবার একই ফল দিচ্ছিল।</string>
     <string name="protect_stuck_same_failure">থেমেছে: একই ধাপ আবার একইভাবে ব্যর্থ হয়েছে।</string>
-    <string name="protect_wall_carried_on">যেখানে থেমেছিল সেখান থেকে চালিয়ে গেছে।</string>
     <string name="protect_wall_carried_on_without">%1$s ছাড়াই চালিয়ে গেছে।</string>
     <string name="protect_wall_carry_on_without">%1$s ছাড়াই চালিয়ে যান</string>
     <string name="protect_wall_change_job">কাজটি বদলান</string>
-    <string name="protect_wall_done_came">আপনি %1$s-এর জন্য সম্পন্ন-এ ট্যাপ করেছেন।</string>
     <string name="protect_wall_heading">এই ধাপটি থেমেছে</string>
     <string name="protect_wall_payment">%1$s একটি পেমেন্টের ধাপে পৌঁছেছে, আর সেটি আপনার হাতেই থাকে।</string>
     <string name="protect_wall_refused">%1$s অনুরোধটি ফিরিয়ে দিয়েছে।</string>

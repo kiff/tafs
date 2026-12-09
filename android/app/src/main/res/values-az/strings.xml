@@ -2040,11 +2040,9 @@
     <string name="protect_stuck_back_and_forth">Dayandı: iki addım arasında gedib-gəlirdi.</string>
     <string name="protect_stuck_repeating">Dayandı: eyni addım hey eyni nəticəni verirdi.</string>
     <string name="protect_stuck_same_failure">Dayandı: eyni addım yenə eyni şəkildə uğursuz oldu.</string>
-    <string name="protect_wall_carried_on">Dayandığı yerdən davam etdi.</string>
     <string name="protect_wall_carried_on_without">%1$s olmadan davam etdi.</string>
     <string name="protect_wall_carry_on_without">%1$s olmadan davam et</string>
     <string name="protect_wall_change_job">İşi dəyiş</string>
-    <string name="protect_wall_done_came">%1$s üçün Hazırdır düyməsinə toxundunuz.</string>
     <string name="protect_wall_heading">Bu addım dayandı</string>
     <string name="protect_wall_payment">%1$s ödəniş addımına çatdı və o addım sizdə qalır.</string>
     <string name="protect_wall_refused">%1$s sorğunu rədd etdi.</string>

@@ -2040,11 +2040,9 @@
     <string name="protect_stuck_back_and_forth">Կանգ առավ․ այն գնում-գալիս էր երկու քայլի միջև։</string>
     <string name="protect_stuck_repeating">Կանգ առավ․ նույն քայլը շարունակ տալիս էր նույն արդյունքը։</string>
     <string name="protect_stuck_same_failure">Կանգ առավ․ նույն քայլը կրկին ձախողվեց նույն կերպ։</string>
-    <string name="protect_wall_carried_on">Շարունակեց այնտեղից, որտեղ կանգ էր առել։</string>
     <string name="protect_wall_carried_on_without">Շարունակեց առանց %1$s-ի։</string>
     <string name="protect_wall_carry_on_without">Շարունակել առանց %1$s-ի</string>
     <string name="protect_wall_change_job">Փոխել աշխատանքը</string>
-    <string name="protect_wall_done_came">Դուք հպեցիք «Պատրաստ է» %1$s-ի համար։</string>
     <string name="protect_wall_heading">Այս քայլը կանգ առավ</string>
     <string name="protect_wall_payment">%1$s-ը հասավ վճարման քայլին, և այն մնում է ձեզ։</string>
     <string name="protect_wall_refused">%1$s-ը մերժեց հարցումը։</string>

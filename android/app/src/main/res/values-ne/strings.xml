@@ -2040,11 +2040,9 @@
     <string name="protect_stuck_back_and_forth">रोकियो: यो दुई चरणबीच यता-उता गरिरहेको थियो।</string>
     <string name="protect_stuck_repeating">रोकियो: उही चरणले बारम्बार उही नतिजा दिइरह्यो।</string>
     <string name="protect_stuck_same_failure">रोकियो: उही चरण फेरि उसैगरी असफल भयो।</string>
-    <string name="protect_wall_carried_on">यो जहाँ रोकिएको थियो त्यहीँबाट जारी रह्यो।</string>
     <string name="protect_wall_carried_on_without">यो %1$s बिना जारी रह्यो।</string>
     <string name="protect_wall_carry_on_without">%1$s बिना जारी राख्नुहोस्</string>
     <string name="protect_wall_change_job">काम बदल्नुहोस्</string>
-    <string name="protect_wall_done_came">तपाईंले %1$s का लागि भयो मा ट्याप गर्नुभयो।</string>
     <string name="protect_wall_heading">यो चरण रोकियो</string>
     <string name="protect_wall_payment">%1$s भुक्तानीको चरणमा पुग्यो, र त्यो तपाईंकै जिम्मामा रहन्छ।</string>
     <string name="protect_wall_refused">%1$s ले अनुरोध फिर्ता गर्‍यो।</string>

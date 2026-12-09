@@ -2133,11 +2133,9 @@ object Words {
       val sameFailure: String get() = Res.s(R.string.protect_stuck_same_failure)
     }
     object Wall {
-      val carriedOn: String get() = Res.s(R.string.protect_wall_carried_on)
       fun carriedOnWithout(site: String): String = Res.s(R.string.protect_wall_carried_on_without, site)
       fun carryOnWithout(site: String): String = Res.s(R.string.protect_wall_carry_on_without, site)
       val changeJob: String get() = Res.s(R.string.protect_wall_change_job)
-      fun doneCame(site: String): String = Res.s(R.string.protect_wall_done_came, site)
       val heading: String get() = Res.s(R.string.protect_wall_heading)
       fun payment(site: String): String = Res.s(R.string.protect_wall_payment, site)
       fun refused(site: String): String = Res.s(R.string.protect_wall_refused, site)

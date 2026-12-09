@@ -2040,11 +2040,9 @@
     <string name="protect_stuck_back_and_forth">यह रुक गया: यह दो चरणों के बीच आगे-पीछे हो रहा था।</string>
     <string name="protect_stuck_repeating">यह रुक गया: वही चरण बार-बार वही नतीजा दे रहा था।</string>
     <string name="protect_stuck_same_failure">यह रुक गया: वही चरण फिर उसी तरह विफल हुआ।</string>
-    <string name="protect_wall_carried_on">यह वहीं से जारी रहा जहाँ रुका था।</string>
     <string name="protect_wall_carried_on_without">यह %1$s के बिना जारी रहा।</string>
     <string name="protect_wall_carry_on_without">%1$s के बिना जारी रखें</string>
     <string name="protect_wall_change_job">काम बदलें</string>
-    <string name="protect_wall_done_came">आपने %1$s के लिए हो गया पर टैप किया।</string>
     <string name="protect_wall_heading">यह चरण रुक गया</string>
     <string name="protect_wall_payment">%1$s भुगतान के चरण पर पहुँचा, और वह आपके ही पास रहता है।</string>
     <string name="protect_wall_refused">%1$s ने अनुरोध लौटा दिया।</string>

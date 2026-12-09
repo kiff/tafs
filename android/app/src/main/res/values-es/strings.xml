@@ -2040,11 +2040,9 @@
     <string name="protect_stuck_back_and_forth">Se detuvo: iba y venía entre dos pasos.</string>
     <string name="protect_stuck_repeating">Se detuvo: el mismo paso seguía dando el mismo resultado.</string>
     <string name="protect_stuck_same_failure">Se detuvo: el mismo paso volvió a fallar de la misma forma.</string>
-    <string name="protect_wall_carried_on">Siguió donde se había detenido.</string>
     <string name="protect_wall_carried_on_without">Siguió sin %1$s.</string>
     <string name="protect_wall_carry_on_without">Seguir sin %1$s</string>
     <string name="protect_wall_change_job">Cambiar la tarea</string>
-    <string name="protect_wall_done_came">Tocaste Hecho para %1$s.</string>
     <string name="protect_wall_heading">Este paso se detuvo</string>
     <string name="protect_wall_payment">%1$s llegó a un paso de pago, y ese paso queda en tus manos.</string>
     <string name="protect_wall_refused">%1$s rechazó la petición.</string>

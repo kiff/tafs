@@ -2040,11 +2040,9 @@
     <string name="protect_stuck_back_and_forth">Si è fermato: andava avanti e indietro tra due passaggi.</string>
     <string name="protect_stuck_repeating">Si è fermato: lo stesso passaggio continuava a dare lo stesso risultato.</string>
     <string name="protect_stuck_same_failure">Si è fermato: lo stesso passaggio è fallito di nuovo nello stesso modo.</string>
-    <string name="protect_wall_carried_on">Ha ripreso da dove si era fermato.</string>
     <string name="protect_wall_carried_on_without">Ha continuato senza %1$s.</string>
     <string name="protect_wall_carry_on_without">Continua senza %1$s</string>
     <string name="protect_wall_change_job">Cambia il lavoro</string>
-    <string name="protect_wall_done_came">Hai toccato Fatto per %1$s.</string>
     <string name="protect_wall_heading">Questo passaggio si è fermato</string>
     <string name="protect_wall_payment">%1$s è arrivato a un passaggio di pagamento, che resta a te.</string>
     <string name="protect_wall_refused">%1$s ha respinto la richiesta.</string>

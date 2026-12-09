@@ -2104,11 +2104,9 @@
     <string name="protect_stuck_back_and_forth">נעצר: הוא הלך הלוך ושוב בין שני שלבים.</string>
     <string name="protect_stuck_repeating">נעצר: אותו שלב המשיך לתת את אותה תוצאה.</string>
     <string name="protect_stuck_same_failure">נעצר: אותו שלב נכשל שוב באותה דרך.</string>
-    <string name="protect_wall_carried_on">הוא המשיך מהמקום שבו נעצר.</string>
     <string name="protect_wall_carried_on_without">הוא המשיך בלי %1$s.</string>
     <string name="protect_wall_carry_on_without">להמשיך בלי %1$s</string>
     <string name="protect_wall_change_job">לשנות את העבודה</string>
-    <string name="protect_wall_done_came">הקשת על בוצע עבור %1$s.</string>
     <string name="protect_wall_heading">השלב הזה נעצר</string>
     <string name="protect_wall_payment">%1$s הגיע לשלב תשלום, והשלב הזה נשאר אצלך.</string>
     <string name="protect_wall_refused">%1$s דחה את הבקשה.</string>

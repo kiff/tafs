@@ -2040,11 +2040,9 @@
     <string name="protect_stuck_back_and_forth">Er hat angehalten: Er ging zwischen zwei Schritten hin und her.</string>
     <string name="protect_stuck_repeating">Er hat angehalten: Derselbe Schritt brachte immer wieder dasselbe Ergebnis.</string>
     <string name="protect_stuck_same_failure">Er hat angehalten: Derselbe Schritt ist wieder auf dieselbe Weise gescheitert.</string>
-    <string name="protect_wall_carried_on">Er hat dort weitergemacht, wo er angehalten hat.</string>
     <string name="protect_wall_carried_on_without">Er hat ohne %1$s weitergemacht.</string>
     <string name="protect_wall_carry_on_without">Ohne %1$s weitermachen</string>
     <string name="protect_wall_change_job">Den Auftrag ändern</string>
-    <string name="protect_wall_done_came">Du hast für %1$s auf Erledigt getippt.</string>
     <string name="protect_wall_heading">Dieser Schritt hat angehalten</string>
     <string name="protect_wall_payment">%1$s ist bei einem Zahlungsschritt angekommen, und der bleibt bei dir.</string>
     <string name="protect_wall_refused">%1$s hat die Anfrage abgewiesen.</string>

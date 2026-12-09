@@ -2296,11 +2296,9 @@
     <string name="protect_stuck_back_and_forth">توقف: كان يتنقل ذهابًا وإيابًا بين خطوتين.</string>
     <string name="protect_stuck_repeating">توقف: ظلت الخطوة نفسها تعطي النتيجة نفسها.</string>
     <string name="protect_stuck_same_failure">توقف: فشلت الخطوة نفسها مرة أخرى بالطريقة نفسها.</string>
-    <string name="protect_wall_carried_on">تابع من حيث توقف.</string>
     <string name="protect_wall_carried_on_without">تابع من دون %1$s.</string>
     <string name="protect_wall_carry_on_without">المتابعة من دون %1$s</string>
     <string name="protect_wall_change_job">تغيير المهمة</string>
-    <string name="protect_wall_done_came">نقرت على تم لـ %1$s.</string>
     <string name="protect_wall_heading">توقفت هذه الخطوة</string>
     <string name="protect_wall_payment">وصل %1$s إلى خطوة دفع، وتبقى هذه الخطوة لك.</string>
     <string name="protect_wall_refused">رفض %1$s الطلب.</string>

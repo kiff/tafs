@@ -1976,11 +1976,9 @@
     <string name="protect_stuck_back_and_forth">止まりました：二つのステップの間を行ったり来たりしていました。</string>
     <string name="protect_stuck_repeating">止まりました：同じステップが同じ結果を繰り返していました。</string>
     <string name="protect_stuck_same_failure">止まりました：同じステップが、また同じように失敗しました。</string>
-    <string name="protect_wall_carried_on">止まったところから続けました。</string>
     <string name="protect_wall_carried_on_without">%1$s なしで続けました。</string>
     <string name="protect_wall_carry_on_without">%1$s なしで続ける</string>
     <string name="protect_wall_change_job">ジョブを変更する</string>
-    <string name="protect_wall_done_came">%1$s の完了をタップしました。</string>
     <string name="protect_wall_heading">このステップは止まりました</string>
     <string name="protect_wall_payment">%1$s が支払いのステップに来ました。そこはあなたが行います。</string>
     <string name="protect_wall_refused">%1$s がリクエストを断りました。</string>

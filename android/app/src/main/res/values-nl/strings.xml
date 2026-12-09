@@ -2040,11 +2040,9 @@
     <string name="protect_stuck_back_and_forth">Hij is gestopt: hij ging heen en weer tussen twee stappen.</string>
     <string name="protect_stuck_repeating">Hij is gestopt: dezelfde stap gaf steeds hetzelfde resultaat.</string>
     <string name="protect_stuck_same_failure">Hij is gestopt: dezelfde stap mislukte opnieuw op dezelfde manier.</string>
-    <string name="protect_wall_carried_on">Hij ging verder waar hij was gestopt.</string>
     <string name="protect_wall_carried_on_without">Hij ging verder zonder %1$s.</string>
     <string name="protect_wall_carry_on_without">Doorgaan zonder %1$s</string>
     <string name="protect_wall_change_job">De taak wijzigen</string>
-    <string name="protect_wall_done_came">Je tikte op Klaar voor %1$s.</string>
     <string name="protect_wall_heading">Deze stap is gestopt</string>
     <string name="protect_wall_payment">%1$s kwam bij een betaalstap, en die blijft bij jou.</string>
     <string name="protect_wall_refused">%1$s heeft het verzoek geweigerd.</string>

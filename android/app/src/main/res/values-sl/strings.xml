@@ -2168,11 +2168,9 @@
     <string name="protect_stuck_back_and_forth">Ustavil se je: hodil je sem in tja med dvema korakoma.</string>
     <string name="protect_stuck_repeating">Ustavil se je: isti korak je vedno znova dal enak rezultat.</string>
     <string name="protect_stuck_same_failure">Ustavil se je: isti korak je spet spodletel na enak način.</string>
-    <string name="protect_wall_carried_on">Nadaljeval je tam, kjer se je ustavil.</string>
     <string name="protect_wall_carried_on_without">Nadaljeval je brez %1$s.</string>
     <string name="protect_wall_carry_on_without">Nadaljuj brez %1$s</string>
     <string name="protect_wall_change_job">Spremeni opravilo</string>
-    <string name="protect_wall_done_came">Tapnili ste Končano za %1$s.</string>
     <string name="protect_wall_heading">Ta korak se je ustavil</string>
     <string name="protect_wall_payment">%1$s je prišel do koraka plačila, ta pa ostane vam.</string>
     <string name="protect_wall_refused">%1$s je zavrnil zahtevo.</string>

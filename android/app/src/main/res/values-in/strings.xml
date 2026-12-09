@@ -1976,11 +1976,9 @@
     <string name="protect_stuck_back_and_forth">Ia berhenti: ia bolak-balik di antara dua langkah.</string>
     <string name="protect_stuck_repeating">Ia berhenti: langkah yang sama terus memberi hasil yang sama.</string>
     <string name="protect_stuck_same_failure">Ia berhenti: langkah yang sama gagal lagi dengan cara yang sama.</string>
-    <string name="protect_wall_carried_on">Ia lanjut dari tempat ia berhenti.</string>
     <string name="protect_wall_carried_on_without">Ia lanjut tanpa %1$s.</string>
     <string name="protect_wall_carry_on_without">Lanjutkan tanpa %1$s</string>
     <string name="protect_wall_change_job">Ubah tugas</string>
-    <string name="protect_wall_done_came">Anda mengetuk Selesai untuk %1$s.</string>
     <string name="protect_wall_heading">Langkah ini berhenti</string>
     <string name="protect_wall_payment">%1$s sampai di langkah pembayaran, dan langkah itu tetap di tangan Anda.</string>
     <string name="protect_wall_refused">%1$s menolak permintaan.</string>

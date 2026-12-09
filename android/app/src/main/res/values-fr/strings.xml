@@ -2040,11 +2040,9 @@
     <string name="protect_stuck_back_and_forth">Il s\'est arrêté : il faisait des allers-retours entre deux étapes.</string>
     <string name="protect_stuck_repeating">Il s\'est arrêté : la même étape donnait sans cesse le même résultat.</string>
     <string name="protect_stuck_same_failure">Il s\'est arrêté : la même étape a de nouveau échoué de la même façon.</string>
-    <string name="protect_wall_carried_on">Il a repris là où il s\'était arrêté.</string>
     <string name="protect_wall_carried_on_without">Il a continué sans %1$s.</string>
     <string name="protect_wall_carry_on_without">Continuer sans %1$s</string>
     <string name="protect_wall_change_job">Modifier la tâche</string>
-    <string name="protect_wall_done_came">Vous avez touché Terminé pour %1$s.</string>
     <string name="protect_wall_heading">Cette étape s\'est arrêtée</string>
     <string name="protect_wall_payment">%1$s est arrivé à une étape de paiement, et celle-ci vous revient.</string>
     <string name="protect_wall_refused">%1$s a refusé la demande.</string>
