@@ -9,3 +9,5 @@
   The picks' reasons and the offer to buy stay the taf's own words. The order screen stays KIFF's.
 
 - Android: a taf's product search now shows its picks in the Activity card: each with its title, its price as the shop gives it, the shop, and the earlier price only where the shop states one. There's still no buy button.
+
+- **A trial's chat says what trying does** (Android, iPhone and iPad). With a Card of its own, the steps its Card allows really happen, and a step that would ask you first isn't done and says so in the chat. It no longer says that an approval "shows here too", since nothing in a trial waits on one ([android-app.md](../docs/android-app.md), [ios-app.md](../docs/ios-app.md)).
