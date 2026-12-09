@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { jobKey } from "../src/cloud/data-export.js";
+import { contract } from "./contract.js";
 import { fakeAgents, memoryCoach, memoryAccounts, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const NOW = new Date("2026-10-16T12:00:00Z");
@@ -123,7 +125,7 @@ describe("a person exports their own chats", () => {
 describe("Download my data: the routes", () => {
   async function call(w: World, token: string, method: "GET" | "POST", extra: { dataExport?: boolean; body?: string; lang?: string } = {}) {
     const invoked: unknown[] = [];
-    const exportDownload = async (tenant: string, subject: string, id: string) => ({ url: `https://s3.example/${tenant}/${subject}/${id}` });
+    const exportDownload = async (tenant: string, subject: string, id: string) => ({ url: `https://s3.example/${tenant}/${subject}/${id}`, url_expires: new Date(NOW.getTime() + 60_000).toISOString() });
     const createExport = async () => ({ export: { id: "exp_1" }, upload: { url: "https://s3.example/put" } });
     const event: HTTPEvent = { rawPath: "/v1/me/data-export", requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...(extra.lang ? { "Accept-Language": extra.lang } : {}) }, ...(extra.body ? { body: extra.body } : {}) };
     const r = await handle(event, {
@@ -165,6 +167,26 @@ describe("Download my data: the routes", () => {
     store = memoryCoach(() => NOW);
     expect((await call(world(), "ana", "POST")).status).toBe(200);
     expect(await store.get("t_acme#data-export#u_ana")).toMatchObject({ lang: "en" });
+  });
+
+  // contracts/data-export.json: every answer an app's row draws from, as the routes give them. The apps' tests read it, so
+  // a changed status or field fails there, not first on a phone.
+  it("answers the apps' row as contracts/data-export.json has it: off, none, preparing, ready and failed", async () => {
+    const w = world();
+    store = memoryCoach(() => NOW);
+    const off = await call(w, "ana", "GET", { dataExport: false });
+    const none = await call(w, "ana", "GET");
+    const preparing = await call(w, "ana", "POST", { body: JSON.stringify({}) });
+    const kept = await store.get(jobKey("t_acme", "u_ana")) as { version: number };
+    await store.put(jobKey("t_acme", "u_ana"), { ...kept, status: "ready", export: "exp_1", size: 48_213_504, version: kept.version + 1 }, new Date(NOW.getTime() + 24 * 3600_000));
+    const ready = await call(w, "ana", "GET");
+    await store.put(jobKey("t_acme", "u_ana"), { ...kept, status: "failed", failed: "read", version: kept.version + 2 }, new Date(NOW.getTime() + 24 * 3600_000));
+    const failed = await call(w, "ana", "GET");
+    expect([off.status, none.status, preparing.status, ready.status, failed.status]).toEqual([404, 200, 200, 200, 200]);
+    expect(ready.body).toMatchObject({ status: "ready", size: 48_213_504, url: expect.stringMatching(/^https:\/\//), expires: expect.any(String) });
+    contract("data-export", "Download my data, as the routes answer an app's row. `off`: 404 `data_export_off`, where tafs cloud offers none (the app keeps Export my chats). `none`: GET before any tap, or once the download's 24 hours are over. `preparing`: POST /v1/me/data-export (the tap: `{planque_signatures: {mine, account?}}`, each a `Planque-Device-Signature` by the device key over planque's own GET of `…/export/mine` and, for `account.export` only, `…/export`), and GET while the job runs. `ready`: `size` in bytes, `url` a minute's link only this session gets, read again before each Save or Share, and `expires` that link's end. `failed`: the job couldn't make the zip; a new tap starts again. Any other status reads as `none`.",
+      { off: { status: off.status, body: off.body }, none: { status: none.status, body: none.body }, preparing: { status: preparing.status, body: preparing.body },
+        ready: { status: ready.status, body: ready.body }, failed: { status: failed.status, body: failed.body } });
   });
 
   it("never answers an agent key, even one naming the person: only a person's own session", async () => {

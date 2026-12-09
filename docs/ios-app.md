@@ -1559,7 +1559,13 @@ as the Mac keeps them (`RunResult.unique`).
   own button (Not Now, Cancel, Later or Close, else the last one), since XCTest's default
   handler can't and holds the test for minutes; then a tap on the status bar lets it run.
   `typeInto(_:text:)` types once the field has the keyboard, tapping it once more if the
-  monitor took the first tap.
+  monitor took the first tap. Springboard itself is never queried: each check of its alerts
+  took up to 31 s on a fresh CI simulator, over half the UI tests' time, so the monitor gets
+  its turn before each tap instead (`TypeIntoUITests` pins that a field without the keyboard
+  still fails before any typing). The screenshot sample, which every UI test launches,
+  starts no App Store listener (`Purchases.startAtLaunch`), so a simulator with no Apple
+  Account doesn't raise that alert from the app; a shipped app always listens, since only a
+  launch argument turns the sample on.
 - **CI** (`.github/workflows/ios.yml`) builds and tests, on a simulator, every pull request
   and push to main that changes what the app is built from (`ios/`, `app/strings/`, the
   workflow); a tafs cloud or Android change doesn't take a macOS runner. It builds once, then
