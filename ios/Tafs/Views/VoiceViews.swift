@@ -144,6 +144,10 @@ struct VoiceCallScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var about = false
 
+    /// Whether the app's scene going to `phase` ends the call and closes its screen: only the background, so no microphone
+    /// keeps listening while the app isn't seen. Inactive (a notification pulled down, the app switcher) keeps the call.
+    static func endsCall(on phase: ScenePhase) -> Bool { phase == .background }
+
     /// The call's own dark, in every theme, as the design draws it.
     static let ground = Color(hex: 0x11131A)
     static let text = Color(hex: 0xE9ECF3)
@@ -213,7 +217,7 @@ struct VoiceCallScreen: View {
             .environment(\.colorScheme, .dark)
             // No call runs unseen: the app leaving the screen ends it, and the chat is what's there on return.
             .onChange(of: scenePhase) { phase in
-                if phase == .background { voice.hangUp(); voice.close() }
+                if Self.endsCall(on: phase) { voice.hangUp(); voice.close() }
             }
             .sheet(isPresented: $about) { VoiceAboutSheet(voice: voice) { about = false } }
         } else {

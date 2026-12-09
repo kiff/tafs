@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Tafs
 
@@ -216,6 +217,18 @@ final class VoiceCallTests: XCTestCase {
         // The app sets it from its scene phase.
         let app = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/TafsApp.swift"), encoding: .utf8)
         XCTAssertTrue(app.contains("model.voice.onScreen = phase == .active"))
+    }
+
+    /// Going to the background ends the call and closes its screen, so no microphone listens while the app isn't seen; the
+    /// app switcher or a pulled-down notification (inactive) keeps it.
+    func testTheBackgroundEndsTheCallAndClosesItsScreen() throws {
+        XCTAssertTrue(VoiceCallScreen.endsCall(on: .background))
+        XCTAssertFalse(VoiceCallScreen.endsCall(on: .inactive))
+        XCTAssertFalse(VoiceCallScreen.endsCall(on: .active))
+        // The call screen follows the scene phase through it: hang up, then close.
+        let screen = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
+        XCTAssertTrue(screen.contains(".onChange(of: scenePhase) { phase in"), "the screen watches the scene phase")
+        XCTAssertTrue(screen.contains("if Self.endsCall(on: phase) { voice.hangUp(); voice.close() }"), "and ends the call on it")
     }
 
     func testAMicrophoneRefusedStartsNothing() async throws {
