@@ -1976,9 +1976,11 @@
     <string name="protect_stuck_back_and_forth">Đã dừng: nó cứ qua lại giữa hai bước.</string>
     <string name="protect_stuck_repeating">Đã dừng: cùng một bước cứ cho ra cùng một kết quả.</string>
     <string name="protect_stuck_same_failure">Đã dừng: cùng một bước lại thất bại theo cùng một cách.</string>
+    <string name="protect_wall_carried_on">Đã tiếp tục từ chỗ đã dừng.</string>
     <string name="protect_wall_carried_on_without">Đã tiếp tục mà không có %1$s.</string>
     <string name="protect_wall_carry_on_without">Tiếp tục mà không có %1$s</string>
     <string name="protect_wall_change_job">Thay đổi công việc</string>
+    <string name="protect_wall_done_came">Bạn đã nhấn Xong cho %1$s.</string>
     <string name="protect_wall_heading">Bước này đã dừng</string>
     <string name="protect_wall_payment">%1$s đã đến bước thanh toán, và bước đó vẫn do bạn làm.</string>
     <string name="protect_wall_refused">%1$s đã từ chối yêu cầu.</string>

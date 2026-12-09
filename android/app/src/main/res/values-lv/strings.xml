@@ -2104,9 +2104,11 @@
     <string name="protect_stuck_back_and_forth">Tas apstājās: tas gāja turp un atpakaļ starp diviem soļiem.</string>
     <string name="protect_stuck_repeating">Tas apstājās: tas pats solis atkal un atkal deva to pašu rezultātu.</string>
     <string name="protect_stuck_same_failure">Tas apstājās: tas pats solis atkal neizdevās tādā pašā veidā.</string>
+    <string name="protect_wall_carried_on">Tas turpināja no vietas, kur apstājās.</string>
     <string name="protect_wall_carried_on_without">Tas turpināja bez %1$s.</string>
     <string name="protect_wall_carry_on_without">Turpināt bez %1$s</string>
     <string name="protect_wall_change_job">Mainīt darbu</string>
+    <string name="protect_wall_done_came">Jūs pieskārāties Gatavs vietnei %1$s.</string>
     <string name="protect_wall_heading">Šis solis apstājās</string>
     <string name="protect_wall_payment">%1$s nonāca līdz maksājuma solim, un tas paliek jums.</string>
     <string name="protect_wall_refused">%1$s noraidīja pieprasījumu.</string>

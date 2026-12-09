@@ -3976,12 +3976,16 @@ enum Words {
             static var sameFailure: String { Words.line("protect.stuck.same_failure") }
         }
         enum Wall {
+            /// It carried on where it stopped.
+            static var carriedOn: String { Words.line("protect.wall.carried_on") }
             /// It carried on without {site}.
             static func carriedOnWithout(site: String) -> String { Words.line("protect.wall.carried_on_without", site) }
             /// Carry on without {site}
             static func carryOnWithout(site: String) -> String { Words.line("protect.wall.carry_on_without", site) }
             /// Change the job
             static var changeJob: String { Words.line("protect.wall.change_job") }
+            /// You tapped Done for {site}.
+            static func doneCame(site: String) -> String { Words.line("protect.wall.done_came", site) }
             /// This step stopped
             static var heading: String { Words.line("protect.wall.heading") }
             /// {site} reached a payment step, and that stays with you.

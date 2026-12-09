@@ -2168,9 +2168,11 @@
     <string name="protect_stuck_back_and_forth">Zatrzymał się: krążył tam i z powrotem między dwoma krokami.</string>
     <string name="protect_stuck_repeating">Zatrzymał się: ten sam krok wciąż dawał ten sam wynik.</string>
     <string name="protect_stuck_same_failure">Zatrzymał się: ten sam krok znów zawiódł w ten sam sposób.</string>
+    <string name="protect_wall_carried_on">Kontynuował tam, gdzie się zatrzymał.</string>
     <string name="protect_wall_carried_on_without">Kontynuował bez %1$s.</string>
     <string name="protect_wall_carry_on_without">Kontynuuj bez %1$s</string>
     <string name="protect_wall_change_job">Zmień zadanie</string>
+    <string name="protect_wall_done_came">Stuknięto Gotowe dla %1$s.</string>
     <string name="protect_wall_heading">Ten krok się zatrzymał</string>
     <string name="protect_wall_payment">%1$s doszła do kroku płatności, a ten zostaje przy Tobie.</string>
     <string name="protect_wall_refused">%1$s odrzuciła prośbę.</string>

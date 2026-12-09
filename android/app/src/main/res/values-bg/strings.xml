@@ -2040,9 +2040,11 @@
     <string name="protect_stuck_back_and_forth">Спря: местеше се напред-назад между две стъпки.</string>
     <string name="protect_stuck_repeating">Спря: същата стъпка все даваше същия резултат.</string>
     <string name="protect_stuck_same_failure">Спря: същата стъпка отново се провали по същия начин.</string>
+    <string name="protect_wall_carried_on">Продължи оттам, където спря.</string>
     <string name="protect_wall_carried_on_without">Продължи без %1$s.</string>
     <string name="protect_wall_carry_on_without">Продължаване без %1$s</string>
     <string name="protect_wall_change_job">Промяна на задачата</string>
+    <string name="protect_wall_done_came">Докоснахте Готово за %1$s.</string>
     <string name="protect_wall_heading">Тази стъпка спря</string>
     <string name="protect_wall_payment">%1$s стигна до стъпка за плащане и тя остава при вас.</string>
     <string name="protect_wall_refused">%1$s отхвърли заявката.</string>

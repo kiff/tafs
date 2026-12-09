@@ -1976,9 +1976,11 @@
     <string name="protect_stuck_back_and_forth">ຢຸດແລ້ວ: ມັນໄປມາລະຫວ່າງສອງຂັ້ນຕອນ.</string>
     <string name="protect_stuck_repeating">ຢຸດແລ້ວ: ຂັ້ນຕອນດຽວກັນໃຫ້ຜົນດຽວກັນຊ້ຳໆ.</string>
     <string name="protect_stuck_same_failure">ຢຸດແລ້ວ: ຂັ້ນຕອນດຽວກັນລົ້ມເຫຼວແບບດຽວກັນອີກ.</string>
+    <string name="protect_wall_carried_on">ມັນສືບຕໍ່ຈາກບ່ອນທີ່ມັນຢຸດ.</string>
     <string name="protect_wall_carried_on_without">ມັນສືບຕໍ່ໂດຍບໍ່ມີ %1$s.</string>
     <string name="protect_wall_carry_on_without">ສືບຕໍ່ໂດຍບໍ່ມີ %1$s</string>
     <string name="protect_wall_change_job">ປ່ຽນວຽກ</string>
+    <string name="protect_wall_done_came">ທ່ານໄດ້ແຕະ ສຳເລັດ ສຳລັບ %1$s.</string>
     <string name="protect_wall_heading">ຂັ້ນຕອນນີ້ຢຸດແລ້ວ</string>
     <string name="protect_wall_payment">%1$s ມາຮອດຂັ້ນຕອນການຈ່າຍເງິນ, ແລະ ຂັ້ນຕອນນັ້ນຍັງເປັນຂອງທ່ານ.</string>
     <string name="protect_wall_refused">%1$s ປະຕິເສດຄຳຂໍ.</string>

@@ -2168,9 +2168,11 @@
     <string name="protect_stuck_back_and_forth">Zastavil se: přecházel tam a zpět mezi dvěma kroky.</string>
     <string name="protect_stuck_repeating">Zastavil se: stejný krok dával stále stejný výsledek.</string>
     <string name="protect_stuck_same_failure">Zastavil se: stejný krok znovu selhal stejným způsobem.</string>
+    <string name="protect_wall_carried_on">Pokračoval tam, kde se zastavil.</string>
     <string name="protect_wall_carried_on_without">Pokračoval bez %1$s.</string>
     <string name="protect_wall_carry_on_without">Pokračovat bez %1$s</string>
     <string name="protect_wall_change_job">Změnit úlohu</string>
+    <string name="protect_wall_done_came">Klepli jste na Hotovo pro %1$s.</string>
     <string name="protect_wall_heading">Tento krok se zastavil</string>
     <string name="protect_wall_payment">%1$s došel ke kroku platby a ten zůstává na vás.</string>
     <string name="protect_wall_refused">%1$s žádost odmítl.</string>

@@ -2040,9 +2040,11 @@
     <string name="protect_stuck_back_and_forth">გაჩერდა: ორ ნაბიჯს შორის წინ და უკან დადიოდა.</string>
     <string name="protect_stuck_repeating">გაჩერდა: იგივე ნაბიჯი ისევ და ისევ იმავე შედეგს იძლეოდა.</string>
     <string name="protect_stuck_same_failure">გაჩერდა: იგივე ნაბიჯი ისევ იმავენაირად ჩავარდა.</string>
+    <string name="protect_wall_carried_on">გააგრძელა იქიდან, სადაც გაჩერდა.</string>
     <string name="protect_wall_carried_on_without">გააგრძელა %1$s-ის გარეშე.</string>
     <string name="protect_wall_carry_on_without">გაგრძელება %1$s-ის გარეშე</string>
     <string name="protect_wall_change_job">სამუშაოს შეცვლა</string>
+    <string name="protect_wall_done_came">თქვენ შეეხეთ „მზადაა“ %1$s-ისთვის.</string>
     <string name="protect_wall_heading">ეს ნაბიჯი გაჩერდა</string>
     <string name="protect_wall_payment">%1$s გადახდის ნაბიჯამდე მივიდა და ის თქვენთან რჩება.</string>
     <string name="protect_wall_refused">%1$s-მა მოთხოვნა უარყო.</string>

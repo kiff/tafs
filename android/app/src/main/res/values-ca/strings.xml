@@ -2040,9 +2040,11 @@
     <string name="protect_stuck_back_and_forth">S\'ha aturat: anava amunt i avall entre dos passos.</string>
     <string name="protect_stuck_repeating">S\'ha aturat: el mateix pas continuava donant el mateix resultat.</string>
     <string name="protect_stuck_same_failure">S\'ha aturat: el mateix pas ha tornat a fallar de la mateixa manera.</string>
+    <string name="protect_wall_carried_on">Ha continuat on s\'havia aturat.</string>
     <string name="protect_wall_carried_on_without">Ha continuat sense %1$s.</string>
     <string name="protect_wall_carry_on_without">Continuar sense %1$s</string>
     <string name="protect_wall_change_job">Canviar la tasca</string>
+    <string name="protect_wall_done_came">Has tocat Fet per a %1$s.</string>
     <string name="protect_wall_heading">Aquest pas s\'ha aturat</string>
     <string name="protect_wall_payment">%1$s ha arribat a un pas de pagament, i aquest queda a les teves mans.</string>
     <string name="protect_wall_refused">%1$s ha rebutjat la petició.</string>

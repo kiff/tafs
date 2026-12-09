@@ -2104,9 +2104,11 @@
     <string name="protect_stuck_back_and_forth">S-a oprit: mergea înainte și înapoi între doi pași.</string>
     <string name="protect_stuck_repeating">S-a oprit: același pas dădea mereu același rezultat.</string>
     <string name="protect_stuck_same_failure">S-a oprit: același pas a eșuat din nou în același fel.</string>
+    <string name="protect_wall_carried_on">A continuat de unde se oprise.</string>
     <string name="protect_wall_carried_on_without">A continuat fără %1$s.</string>
     <string name="protect_wall_carry_on_without">Continuă fără %1$s</string>
     <string name="protect_wall_change_job">Schimbă sarcina</string>
+    <string name="protect_wall_done_came">Ai atins Gata pentru %1$s.</string>
     <string name="protect_wall_heading">Acest pas s-a oprit</string>
     <string name="protect_wall_payment">%1$s a ajuns la un pas de plată, iar acela rămâne la tine.</string>
     <string name="protect_wall_refused">%1$s a respins cererea.</string>

@@ -2040,9 +2040,11 @@
     <string name="protect_stuck_back_and_forth">Durdu: iki adım arasında gidip geliyordu.</string>
     <string name="protect_stuck_repeating">Durdu: aynı adım hep aynı sonucu veriyordu.</string>
     <string name="protect_stuck_same_failure">Durdu: aynı adım yine aynı şekilde başarısız oldu.</string>
+    <string name="protect_wall_carried_on">Durduğu yerden devam etti.</string>
     <string name="protect_wall_carried_on_without">%1$s olmadan devam etti.</string>
     <string name="protect_wall_carry_on_without">%1$s olmadan devam et</string>
     <string name="protect_wall_change_job">İşi değiştir</string>
+    <string name="protect_wall_done_came">%1$s için Tamam\'a dokundunuz.</string>
     <string name="protect_wall_heading">Bu adım durdu</string>
     <string name="protect_wall_payment">%1$s bir ödeme adımına geldi ve o adım sizde kalır.</string>
     <string name="protect_wall_refused">%1$s isteği geri çevirdi.</string>

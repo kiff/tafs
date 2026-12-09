@@ -2040,9 +2040,11 @@
     <string name="protect_stuck_back_and_forth">It stopped: it was going back and forth between two steps.</string>
     <string name="protect_stuck_repeating">It stopped: the same step kept giving the same result.</string>
     <string name="protect_stuck_same_failure">It stopped: the same step failed the same way again.</string>
+    <string name="protect_wall_carried_on">It carried on where it stopped.</string>
     <string name="protect_wall_carried_on_without">It carried on without %1$s.</string>
     <string name="protect_wall_carry_on_without">Carry on without %1$s</string>
     <string name="protect_wall_change_job">Change the job</string>
+    <string name="protect_wall_done_came">You tapped Done for %1$s.</string>
     <string name="protect_wall_heading">This step stopped</string>
     <string name="protect_wall_payment">%1$s reached a payment step, and that stays with you.</string>
     <string name="protect_wall_refused">%1$s turned the request away.</string>

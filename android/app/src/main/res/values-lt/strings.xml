@@ -2168,9 +2168,11 @@
     <string name="protect_stuck_back_and_forth">Jis sustojo: jis blaškėsi pirmyn ir atgal tarp dviejų žingsnių.</string>
     <string name="protect_stuck_repeating">Jis sustojo: tas pats žingsnis vis davė tą patį rezultatą.</string>
     <string name="protect_stuck_same_failure">Jis sustojo: tas pats žingsnis vėl nepavyko tuo pačiu būdu.</string>
+    <string name="protect_wall_carried_on">Jis tęsė nuo ten, kur sustojo.</string>
     <string name="protect_wall_carried_on_without">Jis tęsė be %1$s.</string>
     <string name="protect_wall_carry_on_without">Tęsti be %1$s</string>
     <string name="protect_wall_change_job">Pakeisti darbą</string>
+    <string name="protect_wall_done_came">Bakstelėjote Atlikta svetainei %1$s.</string>
     <string name="protect_wall_heading">Šis žingsnis sustojo</string>
     <string name="protect_wall_payment">%1$s pasiekė mokėjimo žingsnį, ir jis lieka jums.</string>
     <string name="protect_wall_refused">%1$s atmetė užklausą.</string>

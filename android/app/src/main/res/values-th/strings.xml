@@ -1976,9 +1976,11 @@
     <string name="protect_stuck_back_and_forth">หยุดแล้ว: วนไปมาระหว่างสองขั้นตอน</string>
     <string name="protect_stuck_repeating">หยุดแล้ว: ขั้นตอนเดิมให้ผลลัพธ์เดิมซ้ำไปเรื่อย ๆ</string>
     <string name="protect_stuck_same_failure">หยุดแล้ว: ขั้นตอนเดิมล้มเหลวแบบเดิมอีกครั้ง</string>
+    <string name="protect_wall_carried_on">ทำต่อจากจุดที่หยุดไว้แล้ว</string>
     <string name="protect_wall_carried_on_without">ทำต่อโดยไม่มี %1$s แล้ว</string>
     <string name="protect_wall_carry_on_without">ทำต่อโดยไม่มี %1$s</string>
     <string name="protect_wall_change_job">เปลี่ยนงาน</string>
+    <string name="protect_wall_done_came">คุณแตะ เสร็จแล้ว สำหรับ %1$s</string>
     <string name="protect_wall_heading">ขั้นตอนนี้หยุดแล้ว</string>
     <string name="protect_wall_payment">%1$s มาถึงขั้นตอนการชำระเงิน และขั้นตอนนั้นยังเป็นของคุณ</string>
     <string name="protect_wall_refused">%1$s ปฏิเสธคำขอ</string>

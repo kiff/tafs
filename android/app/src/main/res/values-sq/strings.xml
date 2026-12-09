@@ -2040,9 +2040,11 @@
     <string name="protect_stuck_back_and_forth">U ndal: po shkonte para e mbrapa mes dy hapave.</string>
     <string name="protect_stuck_repeating">U ndal: i njëjti hap jepte vazhdimisht të njëjtin rezultat.</string>
     <string name="protect_stuck_same_failure">U ndal: i njëjti hap dështoi sërish në të njëjtën mënyrë.</string>
+    <string name="protect_wall_carried_on">Vazhdoi nga aty ku u ndal.</string>
     <string name="protect_wall_carried_on_without">Vazhdoi pa %1$s.</string>
     <string name="protect_wall_carry_on_without">Vazhdo pa %1$s</string>
     <string name="protect_wall_change_job">Ndrysho punën</string>
+    <string name="protect_wall_done_came">Prekët U krye për %1$s.</string>
     <string name="protect_wall_heading">Ky hap u ndal</string>
     <string name="protect_wall_payment">%1$s arriti në një hap pagese, dhe ai mbetet te ti.</string>
     <string name="protect_wall_refused">%1$s e refuzoi kërkesën.</string>

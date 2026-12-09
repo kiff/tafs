@@ -2104,9 +2104,11 @@
     <string name="protect_stuck_back_and_forth">Zaustavio se: išao je naprijed-natrag između dva koraka.</string>
     <string name="protect_stuck_repeating">Zaustavio se: isti korak stalno je davao isti rezultat.</string>
     <string name="protect_stuck_same_failure">Zaustavio se: isti korak opet nije uspio na isti način.</string>
+    <string name="protect_wall_carried_on">Nastavio je ondje gdje je stao.</string>
     <string name="protect_wall_carried_on_without">Nastavio je bez %1$s.</string>
     <string name="protect_wall_carry_on_without">Nastavi bez %1$s</string>
     <string name="protect_wall_change_job">Promijeni posao</string>
+    <string name="protect_wall_done_came">Dodirnuli ste Gotovo za %1$s.</string>
     <string name="protect_wall_heading">Ovaj korak se zaustavio</string>
     <string name="protect_wall_payment">%1$s je došao do koraka plaćanja, a on ostaje vama.</string>
     <string name="protect_wall_refused">%1$s je odbio zahtjev.</string>
