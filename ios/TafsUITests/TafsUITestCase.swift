@@ -54,8 +54,13 @@ class TafsUITestCase: XCTestCase {
     /// Apple Account" can come up at any moment: closing it, at the test's next interaction, takes the
     /// keyboard from the field. When it came between the focus check and the typing, `typeText` found no
     /// focus and the test failed after minutes of waiting (ReportAnswerUITests, ChatPinUITests in CI).
-    /// So an alert already up is closed first, and the field is tapped again until it has the keyboard
-    /// with none up, three times at most.
+    /// So the monitor gets its turn first (`letTheMonitorRun`, which closes an alert already up), and the field is
+    /// tapped again until it has the keyboard, three times at most.
+    ///
+    /// Springboard itself is never queried: each `springboard.alerts.firstMatch.exists` snapshots springboard, which
+    /// took 16 s on average and up to 31 s on a fresh CI simulator, and those checks were over half of the UI tests'
+    /// time (tafs#3105's run, 1,364 s of 2,448 s), past the job's 45 minutes. An alert in the last instant is still
+    /// handled: `typeText` runs the monitor itself, and `tolerateLostKeyboard` callers read back and type again.
     ///
     /// `tolerateLostKeyboard`: the alert can also come in the last instant, inside `typeText`'s own check for interruptions:
     /// XCTest closes it, its Cancel takes the keyboard, and the event fails with "Neither element nor any descendant has keyboard
@@ -63,11 +68,10 @@ class TafsUITestCase: XCTestCase {
     /// again when it isn't whole, passes true: that one failure is then expected, and a persistent one still fails the caller.
     @MainActor
     func typeInto(_ field: XCUIElement, text: String, tolerateLostKeyboard: Bool = false) {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         for _ in 0..<3 {
-            if springboard.alerts.firstMatch.exists { letTheMonitorRun(XCUIApplication()) }
+            letTheMonitorRun(XCUIApplication())
             field.tap()
-            if hasFocus(field), !springboard.alerts.firstMatch.exists { break }
+            if hasFocus(field) { break }
         }
         XCTAssertTrue(hasFocus(field), "the field has the keyboard")
         guard tolerateLostKeyboard else {
