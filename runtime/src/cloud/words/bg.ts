@@ -47,6 +47,7 @@ export const bg: Words = {
   coach_waiting_open: "Отваряне на Coach",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: Coach чака вашето одобрение от ${day}.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach чака вашия отговор от ${day}.`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} чака вашия отговор от ${day}.`,
   coach_waiting_set_aside: "Отлагане",
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Отложено. Ще го намерите в Предишни разговори." : `${n} чата са отложени. Ще ги намерите в Предишни разговори.`),
   coach_waiting_clear: "Отлагане на всички",

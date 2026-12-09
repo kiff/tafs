@@ -51,6 +51,7 @@ export const ko: Words = {
   coach_waiting_open: "Coach 열기",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: Coach가 ${day}부터 내 승인을 기다리고 있습니다.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach가 ${day}부터 내 답변을 기다리고 있습니다.`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf}이(가) ${day}부터 내 답변을 기다리고 있습니다.`,
   coach_waiting_set_aside: "따로 두기",
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "따로 두었습니다. 이전 대화에서 찾을 수 있습니다." : `채팅 ${n}개를 따로 두었습니다. 이전 대화에서 찾을 수 있습니다.`),
   coach_waiting_clear: "모두 따로 두기",

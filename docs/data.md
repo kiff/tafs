@@ -114,6 +114,31 @@ Settings → *Export my chats* (`GET /v1/me/chats/export`) gives a person their 
 
 On Android, the row (`ExportChatsRow`, `AppModel.exportChats`) says "Preparing your chats…" while it waits, then offers two files through the system's share sheet, where the person saves or sends them: `tafs-chats.json` (the answer without `readable`) and `tafs-chats.txt` (`readable`). They're written to the app's own cache (`exports/`, shared only through its FileProvider), replaced at each export, and deleted when the person signs out. If it fails, whether reading the export or writing and sharing the files (a full disk, no app to share to), the row says why and offers Try again.
 
+### Download my data (Android)
+
+Where tafs cloud offers it (`GET /v1/me/data-export` answers; a 404, `data_export_off` or a tafs cloud from before it, keeps
+*Export my chats*), Settings shows **Download my data** in its place (`DataExportRow`, `AppModel.readDataExport`,
+`AppModel.startDataExport`, `kiff/DataExport.kt`), and Delete account offers the same row first, with "Your data can't be
+downloaded once the account is deleted…" (`YourCopyFirst`). Without tafs cloud's offer, Delete account offers *Export my
+chats* first, with "Your chats and notes can't be exported once the account is deleted."
+
+- **The tap** (`POST /v1/me/data-export`) carries planque's export read proofs, `{planque_signatures: {mine, account?}}`: each a
+  `Planque-Device-Signature` value by the device's key over planque's own request message, for
+  `GET /v1/accounts/{t}/export/mine` and, only for an admin (KIFF's `account.export`), `GET /v1/accounts/{t}/export`
+  (`PlanqueClient.exportReadProof`). No fingerprint is asked: a read proof grants nothing. Where this session holds no device
+  key, none is sent, and README.txt says planque's part wasn't read. The phone itself never calls planque's export.
+- **The row says what tafs cloud says.** `preparing`: "Preparing your data…" and "You can leave this screen. It'll be here when
+  it's ready.", read again every 5 seconds while the row is on screen. `ready` (with an https `url`): "Ready · {size}", "The
+  download is kept for 24 hours. A new one replaces it.", **Save** and **Share**. `failed`, or `ready` with no usable link:
+  "Your data couldn't be prepared. Try again." A status the app doesn't know reads as `none`, and the tap is offered again.
+- **Save and Share** read the status again first, for a fresh link (each lasts a minute), then stream the .zip to the app's
+  cache (`exports/tafs-data-<day>.zip`, the day tafs cloud dated the tap) with no token of the person's, https only and no
+  redirect followed, so a large download never sits in the phone's memory. Save opens the system's save dialog; Share, the
+  share sheet through the app's FileProvider. Only one download stays on the phone: an earlier one, or a stream that stopped
+  halfway, is deleted before each download and after a failed one (`clearDownloads`), and a saved one once it's copied.
+- The status is cleared on sign-out and on a change of account, and so is `exports/`, so another account never sees, or finds
+  in the cache, the last one's download.
+
 ## Deleting the account (#185)
 
 Settings → *Delete account*, behind Face ID, deletes everything above that is the account's. A step that fails stops the rest, and asking again goes on from there:

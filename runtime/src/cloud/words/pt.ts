@@ -51,6 +51,7 @@ export const pt: Words = {
   coach_waiting_open: "Abrir o Coach",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: o Coach está à espera da sua aprovação desde ${day}.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: o Coach está à espera da sua resposta desde ${day}.`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} está à espera da sua resposta desde ${day}.`,
   coach_waiting_set_aside: "Pôr de parte",
   coach_waiting_set_aside_done: (n, form) => (form === "one" ? "Posta de parte. Encontra-a em «Conversas anteriores»." : `${n} conversas postas de parte. Encontra-as em «Conversas anteriores».`),
   coach_waiting_clear: "Pôr tudo de parte",

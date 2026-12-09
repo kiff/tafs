@@ -192,6 +192,9 @@
     <string name="attachment_too_large">%1$s 大小為 %2$s；上限為 %3$s。</string>
     <string name="attachment_wrong_kind">無法附加 %1$s。可附加照片、PDF、文字、CSV、Markdown、Word 和 Excel 檔案。</string>
     <string name="billing_admin_adds_tasks">只有帳號管理員可以新增任務。</string>
+    <string name="billing_almost_app_store">App Store 已收到您的付款。KIFF 加入方案後就會立即開始。</string>
+    <string name="billing_almost_play">Google Play 已收到您的付款。KIFF 加入方案後就會立即開始。</string>
+    <string name="billing_almost_title">快好了</string>
     <string name="billing_another_account">此購買屬於此 Google 帳號上的另一個 tafs 帳號，因此這裡尚未新增任何內容。</string>
     <string name="billing_another_account_apple_id">此購買屬於此 Apple ID 上的另一個 tafs 帳號，因此這裡尚未新增任何內容。</string>
     <string name="billing_app_store_could_not_confirm">App Store 無法確認此購買。</string>
@@ -213,6 +216,8 @@
     <string name="billing_by_google_play">由 Google Play 計費</string>
     <string name="billing_by_kiff">由 KIFF 計費</string>
     <string name="billing_cancel_any_time_least_day">可隨時取消，請至少在續訂前一天，於您的 Apple 帳號的「訂閱」中取消。</string>
+    <string name="billing_confirmed_start">點數今天開始可用。</string>
+    <string name="billing_confirmed_title">您已使用 %1$s 方案</string>
     <string name="billing_confirming_purchase">正在確認購買…</string>
     <string name="billing_contact_support">KIFF 無法將此購買加入此帳號。您已完成付款，請聯絡 support@kiff.dev，我們會為您處理。</string>
     <string name="billing_conversation_goes_plan_tools_being">隨著對話進行，方案、正在連接的 App 以及 taf 的 Card 會顯示在這裡。</string>
@@ -931,6 +936,7 @@
     <string name="coach_the_vendor">服務供應商</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">發給 Coach 它的工具</string>
+    <string name="coach_tools_give_elsewhere">請在手機上發給它</string>
     <string name="coach_tools_giving">發給中…</string>
     <string name="coach_tools_title">Coach 的工具</string>
     <string name="coach_tools_write_after">請先核准 Coach 的工具，之後就能輸入訊息。</string>
@@ -1485,6 +1491,14 @@
     <string name="error_signed_out">已登出 KIFF。請重新登入。</string>
     <string name="error_slow_down">向 KIFF 詢問過於頻繁；正在放慢速度。</string>
     <string name="error_youre_signed_out">您已登出。請重新登入。</string>
+    <string name="export_download_about">您的對話和備註，您的核准和裝置，以及您的角色可查看的帳號 taf、Card 和連線，一次下載。</string>
+    <string name="export_download_failed">無法準備您的資料。</string>
+    <string name="export_download_kept">下載內容會保留 24 小時，新的下載會取代它。</string>
+    <string name="export_download_leave">您可以離開這個畫面。準備好後會顯示在這裡。</string>
+    <string name="export_download_preparing">正在準備您的資料…</string>
+    <string name="export_download_ready">已就緒 · %1$s</string>
+    <string name="export_download_row">下載我的資料</string>
+    <string name="export_kiff_export">Card、決策和紀錄都在 KIFF 的匯出內容中。管理員可在 %1$s 下載。</string>
     <string name="export_not_exported">未能匯出您的對話。%1$s</string>
     <string name="export_not_offered">無法將檔案儲存在這部手機上。請釋出一些空間，然後再試一次。</string>
     <string name="export_own_chats_each_taf_coach">您與每個 taf（包含 Coach）的對話、您附加的檔案名稱，以及您的備註，以可讀檔案和 JSON 格式提供。只有您能匯出。</string>
@@ -2456,6 +2470,8 @@
     <string name="settings_delete_account_confirm_with">您用%1$s確認。其他裝置也會登出。</string>
     <string name="settings_delete_account_connections_left">您的 taf 已清除，但您的連線尚未清除。%1$s</string>
     <string name="settings_delete_account_deleting">刪除中…</string>
+    <string name="settings_delete_account_download_first">帳號刪除後，就無法再下載您的資料。如有任何不在此下載中的內容，請寫信給 kiff.dev/privacy 上列出的隱私聯絡窗口。</string>
+    <string name="settings_delete_account_export_first">帳號刪除後，就無法再匯出您的對話和備註。</string>
     <string name="settings_delete_account_goes_cards">Card 和金鑰</string>
     <string name="settings_delete_account_goes_records">KIFF 紀錄，30 天後</string>
     <string name="settings_delete_account_goes_sign_ins">App 登入資訊</string>

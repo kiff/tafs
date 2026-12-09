@@ -411,6 +411,12 @@ enum Words {
     enum Billing {
         /// Only the account's admin adds tasks.
         static var adminAddsTasks: String { Words.line("billing.admin_adds_tasks") }
+        /// The App Store has your payment. Your plan starts as soon as KIFF adds it.
+        static var almostAppStore: String { Words.line("billing.almost_app_store") }
+        /// Google Play has your payment. Your plan starts as soon as KIFF adds it.
+        static var almostPlay: String { Words.line("billing.almost_play") }
+        /// Almost there
+        static var almostTitle: String { Words.line("billing.almost_title") }
         /// This purchase belongs to another tafs account on this Google account, so nothing was added here.
         static var anotherAccount: String { Words.line("billing.another_account") }
         /// This purchase belongs to another tafs account on this Apple ID, so nothing was added here.
@@ -455,6 +461,10 @@ enum Words {
         static var byKiff: String { Words.line("billing.by_kiff") }
         /// Cancel any time, at least a day before it renews, in your Apple account's Subscriptions.
         static var cancelAnyTimeLeastDay: String { Words.line("billing.cancel_any_time_least_day") }
+        /// They start today.
+        static var confirmedStart: String { Words.line("billing.confirmed_start") }
+        /// You're on {plan}
+        static func confirmedTitle(plan: String) -> String { Words.line("billing.confirmed_title", plan) }
         /// Confirming the purchase…
         static var confirmingPurchase: String { Words.line("billing.confirming_purchase") }
         /// KIFF can't add this purchase to this account. You paid for it, so contact support at support@kiff.dev and we'll sort it out.
@@ -1866,6 +1876,8 @@ enum Words {
         enum Tools {
             /// Give Coach its tools
             static var give: String { Words.line("coach.tools.give") }
+            /// Give them on your phone
+            static var giveElsewhere: String { Words.line("coach.tools.give_elsewhere") }
             /// Giving…
             static var giving: String { Words.line("coach.tools.giving") }
             /// Coach's tools
@@ -2969,6 +2981,22 @@ enum Words {
         static var youreSignedOut: String { Words.line("error.youre_signed_out") }
     }
     enum Export {
+        /// Your chats and notes, your approvals and devices, and what your role lets you see of the account's tafs, Cards and connections, in one download.
+        static var downloadAbout: String { Words.line("export.download_about") }
+        /// Your data couldn't be prepared.
+        static var downloadFailed: String { Words.line("export.download_failed") }
+        /// The download is kept for 24 hours. A new one replaces it.
+        static var downloadKept: String { Words.line("export.download_kept") }
+        /// You can leave this screen. It'll be here when it's ready.
+        static var downloadLeave: String { Words.line("export.download_leave") }
+        /// Preparing your data…
+        static var downloadPreparing: String { Words.line("export.download_preparing") }
+        /// Ready · {size}
+        static func downloadReady(size: String) -> String { Words.line("export.download_ready", size) }
+        /// Download my data
+        static var downloadRow: String { Words.line("export.download_row") }
+        /// Cards, decisions and records are in KIFF's export. An admin downloads it at {page}.
+        static func kiffExport(page: String) -> String { Words.line("export.kiff_export", page) }
         /// Your chats weren't exported. {why}
         static func notExported(why: String) -> String { Words.line("export.not_exported", why) }
         /// The files couldn't be saved on this phone. Free up some space, then try again.
@@ -5026,6 +5054,10 @@ enum Words {
             static func connectionsLeft(why: String) -> String { Words.line("settings.delete_account.connections_left", why) }
             /// Deleting…
             static var deleting: String { Words.line("settings.delete_account.deleting") }
+            /// Your data can't be downloaded once the account is deleted. For anything not in this download, write to the privacy contact on kiff.dev/privacy.
+            static var downloadFirst: String { Words.line("settings.delete_account.download_first") }
+            /// Your chats and notes can't be exported once the account is deleted.
+            static var exportFirst: String { Words.line("settings.delete_account.export_first") }
             /// Cards and keys
             static var goesCards: String { Words.line("settings.delete_account.goes_cards") }
             /// KIFF records, after 30 days

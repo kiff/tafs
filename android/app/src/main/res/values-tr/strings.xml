@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s dosyası %2$s; en fazla %3$s olabilir.</string>
     <string name="attachment_wrong_kind">%1$s eklenemiyor. Fotoğraflar, PDF\'ler, metin, CSV, Markdown, Word ve Excel dosyaları eklenebilir.</string>
     <string name="billing_admin_adds_tasks">Görevleri yalnızca hesabın yöneticisi ekler.</string>
+    <string name="billing_almost_app_store">Ödemeniz App Store\'da. KIFF ekler eklemez planınız başlar.</string>
+    <string name="billing_almost_play">Ödemeniz Google Play\'de. KIFF ekler eklemez planınız başlar.</string>
+    <string name="billing_almost_title">Neredeyse bitti</string>
     <string name="billing_another_account">Bu satın alma, bu Google hesabındaki başka bir tafs hesabına ait, bu yüzden buraya hiçbir şey eklenmedi.</string>
     <string name="billing_another_account_apple_id">Bu satın alma, bu Apple Kimliği\'ndeki başka bir tafs hesabına ait, bu yüzden buraya hiçbir şey eklenmedi.</string>
     <string name="billing_app_store_could_not_confirm">App Store satın almayı onaylayamadı.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Google Play tarafından faturalanır</string>
     <string name="billing_by_kiff">KIFF tarafından faturalanır</string>
     <string name="billing_cancel_any_time_least_day">Yenilenmesinden en az bir gün önce, Apple hesabınızın Abonelikler bölümünden istediğiniz zaman iptal edin.</string>
+    <string name="billing_confirmed_start">Krediler bugün başlıyor.</string>
+    <string name="billing_confirmed_title">Artık %1$s planındasınız</string>
     <string name="billing_confirming_purchase">Satın alma onaylanıyor…</string>
     <string name="billing_contact_support">KIFF bu satın almayı bu hesaba ekleyemiyor. Ödemeyi yaptınız, bu yüzden support@kiff.dev adresinden destekle iletişime geçin, çözelim.</string>
     <string name="billing_conversation_goes_plan_tools_being">Sohbet ilerledikçe plan, bağlanan uygulamalar ve taf\'ın Card\'ı burada görünür.</string>
@@ -964,6 +969,7 @@
     <string name="coach_the_vendor">sağlayıcı</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Coach\'a araçlarını ver</string>
+    <string name="coach_tools_give_elsewhere">Telefonunuzdan verin</string>
     <string name="coach_tools_giving">Veriliyor…</string>
     <string name="coach_tools_title">Coach\'un araçları</string>
     <string name="coach_tools_write_after">Önce Coach\'un araçlarını onaylayın, sonra yazabilirsiniz.</string>
@@ -1537,6 +1543,14 @@
     <string name="error_signed_out">KIFF\'te oturum kapatıldı. Tekrar oturum açın.</string>
     <string name="error_slow_down">KIFF\'e çok sık soruldu; yavaşlanıyor.</string>
     <string name="error_youre_signed_out">Oturumunuz kapalı. Tekrar oturum açın.</string>
+    <string name="export_download_about">Sohbetleriniz ve notlarınız, onaylarınız ve cihazlarınız, ayrıca rolünüzün hesabın tafs\'larından, Card\'larından ve bağlantılarından görmenize izin verdikleri, tek bir indirmede.</string>
+    <string name="export_download_failed">Verileriniz hazırlanamadı.</string>
+    <string name="export_download_kept">İndirme 24 saat saklanır. Yeni bir indirme onun yerini alır.</string>
+    <string name="export_download_leave">Bu ekrandan çıkabilirsiniz. Hazır olduğunda burada olacak.</string>
+    <string name="export_download_preparing">Verileriniz hazırlanıyor…</string>
+    <string name="export_download_ready">Hazır · %1$s</string>
+    <string name="export_download_row">Verilerimi indir</string>
+    <string name="export_kiff_export">Card\'lar, kararlar ve kayıtlar KIFF\'in dışa aktarımındadır. Bir yönetici bunu %1$s üzerinden indirir.</string>
     <string name="export_not_exported">Sohbetleriniz dışa aktarılmadı. %1$s</string>
     <string name="export_not_offered">Dosyalar bu telefona kaydedilemedi. Biraz yer açıp tekrar deneyin.</string>
     <string name="export_own_chats_each_taf_coach">Her taf\'la olan kendi sohbetleriniz (Coach\'unkiler dahil), eklediğiniz dosyaların adları ve notlarınız; okunabilir bir dosya ve JSON olarak. Bunları yalnızca siz dışa aktarabilirsiniz.</string>
@@ -2528,6 +2542,8 @@
     <string name="settings_delete_account_confirm_with">Onaylarsınız: %1$s. Diğer cihazların oturumu da kapanır.</string>
     <string name="settings_delete_account_connections_left">tafs\'larınız silindi ama bağlantılarınız henüz silinmedi. %1$s</string>
     <string name="settings_delete_account_deleting">Siliniyor…</string>
+    <string name="settings_delete_account_download_first">Hesap silindikten sonra verileriniz indirilemez. Bu indirmede olmayan her şey için kiff.dev/privacy adresindeki gizlilik iletişim adresine yazın.</string>
+    <string name="settings_delete_account_export_first">Hesap silindikten sonra sohbetleriniz ve notlarınız dışa aktarılamaz.</string>
     <string name="settings_delete_account_goes_cards">Card\'lar ve anahtarlar</string>
     <string name="settings_delete_account_goes_records">KIFF kayıtları, 30 gün sonra</string>
     <string name="settings_delete_account_goes_sign_ins">Uygulama oturum bilgileri</string>

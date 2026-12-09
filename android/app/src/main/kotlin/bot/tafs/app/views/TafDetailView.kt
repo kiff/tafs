@@ -182,6 +182,9 @@ fun TafDetailView(
   /** Open on Activity, once: a door's knock alert opened the taf, and its knocks are answered there. */
   openActivity: Boolean = false,
   onActivityOpened: () -> Unit = {},
+  /** Opens on Chat whatever section was last kept (a taf's question in Needs you): its question waits there. */
+  openChat: Boolean = false,
+  onChatOpened: () -> Unit = {},
   /** Remove for good was tapped: what's open stays on this taf, even where it's shown only as the list's first. */
   onRemoving: (String) -> Unit = {},
   modifier: Modifier = Modifier,
@@ -215,6 +218,13 @@ fun TafDetailView(
       if (openActivity) {
         section = Section.Activity
         onActivityOpened()
+      }
+    }
+    // A question from Needs you opens Chat, never the section kept from the last visit.
+    LaunchedEffect(openChat) {
+      if (openChat) {
+        if (canChat) section = Section.Chat
+        onChatOpened()
       }
     }
     // A screen asked for by its route (AppModel.open): its section here; a sheet on it (Starts when, Results go to, the workflow,

@@ -232,6 +232,12 @@ describe("starting a voice call", () => {
     await off.allow();
     expect((await off.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_off");
     expect((await off.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {}, voice: false })).body.code).toBe("voice_off");
+    // The relay's own routes too: with voice not set up, a redemption and an end are refused as off.
+    for (const path of ["/v1/voice/redeem", "/v1/voice/calls/vc_1/end"]) {
+      const r = await off.call("POST", path, { token: relayToken({}, {}, off.now()), body: {}, voice: false });
+      expect(r.status, path).toBe(403);
+      expect(r.body.code, path).toBe("voice_off");
+    }
     const elsewhere = world({ tenants: ["t_other"] });
     await elsewhere.allow();
     expect((await elsewhere.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_off");

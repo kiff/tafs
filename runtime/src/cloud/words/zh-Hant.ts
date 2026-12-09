@@ -47,6 +47,7 @@ export const zhHant: Words = {
   coach_waiting_open: "開啟 Coach",
   coach_waiting_named_approval: (title: string, day: string) => `${title}：Coach 從 ${day} 起一直在等您核准。`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}：Coach 從 ${day} 起一直在等您回覆。`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}：${taf} 從 ${day} 起一直在等您回覆。`,
   coach_waiting_set_aside: "先擱置",
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "已擱置。您可以在「先前的對話」中找到。" : `已擱置 ${n} 個對話。您可以在「先前的對話」中找到。`),
   coach_waiting_clear: "全部擱置",

@@ -192,6 +192,9 @@
     <string name="attachment_too_large">%1$s มีขนาด %2$s ใหญ่สุดคือ %3$s</string>
     <string name="attachment_wrong_kind">แนบ %1$s ไม่ได้ แนบได้เฉพาะรูปภาพ PDF ข้อความ CSV Markdown ไฟล์ Word และ Excel</string>
     <string name="billing_admin_adds_tasks">เฉพาะผู้ดูแลระบบของบัญชีเท่านั้นที่เพิ่มงานได้</string>
+    <string name="billing_almost_app_store">App Store ได้รับการชำระเงินของคุณแล้ว แพ็กเกจของคุณจะเริ่มทันทีที่ KIFF เพิ่มให้</string>
+    <string name="billing_almost_play">Google Play ได้รับการชำระเงินของคุณแล้ว แพ็กเกจของคุณจะเริ่มทันทีที่ KIFF เพิ่มให้</string>
+    <string name="billing_almost_title">ใกล้เสร็จแล้ว</string>
     <string name="billing_another_account">การซื้อนี้เป็นของบัญชี tafs อื่นบนบัญชี Google นี้ จึงยังไม่มีอะไรถูกเพิ่มที่นี่</string>
     <string name="billing_another_account_apple_id">การซื้อนี้เป็นของบัญชี tafs อื่นบน Apple ID นี้ จึงยังไม่มีอะไรถูกเพิ่มที่นี่</string>
     <string name="billing_app_store_could_not_confirm">App Store ยืนยันการซื้อไม่ได้</string>
@@ -213,6 +216,8 @@
     <string name="billing_by_google_play">เรียกเก็บโดย Google Play</string>
     <string name="billing_by_kiff">เรียกเก็บโดย KIFF</string>
     <string name="billing_cancel_any_time_least_day">ยกเลิกได้ทุกเมื่ออย่างน้อยหนึ่งวันก่อนต่ออายุ ในการสมัครใช้งานของบัญชี Apple ของคุณ</string>
+    <string name="billing_confirmed_start">เครดิตเริ่มวันนี้</string>
+    <string name="billing_confirmed_title">ตอนนี้คุณใช้แพ็กเกจ %1$s แล้ว</string>
     <string name="billing_confirming_purchase">กำลังยืนยันการซื้อ…</string>
     <string name="billing_contact_support">KIFF เพิ่มการซื้อนี้ในบัญชีนี้ไม่ได้ คุณชำระเงินแล้ว โปรดติดต่อฝ่ายสนับสนุนที่ support@kiff.dev แล้วเราจะแก้ไขให้</string>
     <string name="billing_conversation_goes_plan_tools_being">เมื่อการสนทนาดำเนินไป แพ็กเกจ แอปที่กำลังเชื่อมต่อ และ Card ของ taf จะแสดงที่นี่</string>
@@ -931,6 +936,7 @@
     <string name="coach_the_vendor">ผู้ให้บริการ</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">มอบเครื่องมือให้ Coach</string>
+    <string name="coach_tools_give_elsewhere">มอบให้จากโทรศัพท์ของคุณ</string>
     <string name="coach_tools_giving">กำลังมอบ…</string>
     <string name="coach_tools_title">เครื่องมือของ Coach</string>
     <string name="coach_tools_write_after">อนุมัติเครื่องมือของ Coach ก่อน แล้วจึงพิมพ์ได้</string>
@@ -1485,6 +1491,14 @@
     <string name="error_signed_out">ออกจากระบบ KIFF แล้ว เข้าสู่ระบบอีกครั้ง</string>
     <string name="error_slow_down">ถาม KIFF บ่อยเกินไป กำลังชะลอ</string>
     <string name="error_youre_signed_out">คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้ง</string>
+    <string name="export_download_about">แชตและบันทึกของคุณ การอนุมัติและอุปกรณ์ของคุณ และสิ่งที่บทบาทของคุณให้ดูได้จาก taf, Card และการเชื่อมต่อของบัญชี ในการดาวน์โหลดครั้งเดียว</string>
+    <string name="export_download_failed">เตรียมข้อมูลของคุณไม่สำเร็จ</string>
+    <string name="export_download_kept">ไฟล์ดาวน์โหลดจะเก็บไว้ 24 ชั่วโมง การดาวน์โหลดใหม่จะแทนที่ไฟล์นี้</string>
+    <string name="export_download_leave">คุณออกจากหน้าจอนี้ได้ เมื่อพร้อมแล้วจะอยู่ที่นี่</string>
+    <string name="export_download_preparing">กำลังเตรียมข้อมูลของคุณ…</string>
+    <string name="export_download_ready">พร้อมแล้ว · %1$s</string>
+    <string name="export_download_row">ดาวน์โหลดข้อมูลของฉัน</string>
+    <string name="export_kiff_export">Card การตัดสินใจ และบันทึก อยู่ในข้อมูลส่งออกของ KIFF ผู้ดูแลระบบดาวน์โหลดได้ที่ %1$s</string>
     <string name="export_not_exported">ยังไม่ได้ส่งออกแชตของคุณ %1$s</string>
     <string name="export_not_offered">บันทึกไฟล์บนโทรศัพท์เครื่องนี้ไม่ได้ ลองเพิ่มพื้นที่ว่างแล้วลองอีกครั้ง</string>
     <string name="export_own_chats_each_taf_coach">แชตของคุณเองกับแต่ละ taf รวมถึง Coach ชื่อไฟล์ที่คุณแนบ และบันทึกของคุณ ในรูปแบบไฟล์ที่อ่านได้และ JSON มีเพียงคุณเท่านั้นที่ส่งออกได้</string>
@@ -2456,6 +2470,8 @@
     <string name="settings_delete_account_confirm_with">คุณยืนยันด้วย %1$s อุปกรณ์อื่นจะออกจากระบบด้วย</string>
     <string name="settings_delete_account_connections_left">ลบ taf ของคุณแล้ว แต่ยังไม่ได้ลบการเชื่อมต่อ %1$s</string>
     <string name="settings_delete_account_deleting">กำลังลบ…</string>
+    <string name="settings_delete_account_download_first">เมื่อลบบัญชีแล้ว จะดาวน์โหลดข้อมูลของคุณไม่ได้ หากต้องการสิ่งที่ไม่อยู่ในการดาวน์โหลดนี้ ให้เขียนถึงผู้ติดต่อด้านความเป็นส่วนตัวที่ kiff.dev/privacy</string>
+    <string name="settings_delete_account_export_first">เมื่อลบบัญชีแล้ว จะส่งออกแชตและบันทึกของคุณไม่ได้</string>
     <string name="settings_delete_account_goes_cards">Card และกุญแจ</string>
     <string name="settings_delete_account_goes_records">บันทึกของ KIFF หลังจาก 30 วัน</string>
     <string name="settings_delete_account_goes_sign_ins">การเข้าสู่ระบบของแอป</string>

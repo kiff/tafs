@@ -47,6 +47,7 @@ export const th: Words = {
   coach_waiting_open: "เปิด Coach",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: Coach รอให้คุณอนุมัติมาตั้งแต่ ${day}`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach รอคำตอบของคุณมาตั้งแต่ ${day}`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} รอคำตอบของคุณมาตั้งแต่ ${day}`,
   coach_waiting_set_aside: "พักไว้",
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "พักไว้แล้ว คุณจะพบได้ในการสนทนาก่อนหน้า." : `พักแชต ${n} รายการไว้แล้ว คุณจะพบได้ในการสนทนาก่อนหน้า.`),
   coach_waiting_clear: "พักทั้งหมดไว้",

@@ -47,6 +47,7 @@ export const ro: Words = {
   coach_waiting_open: "Deschideți Coach",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: Coach așteaptă aprobarea dvs. din ${day}.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach așteaptă răspunsul dvs. din ${day}.`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} așteaptă răspunsul dvs. din ${day}.`,
   coach_waiting_set_aside: "Puneți deoparte",
   coach_waiting_set_aside_done: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? "Pusă deoparte. O găsiți în Conversații anterioare." : form === "few" ? `${n} conversații puse deoparte. Le găsiți în Conversații anterioare.` : `${n} de conversații puse deoparte. Le găsiți în Conversații anterioare.`),
   coach_waiting_clear: "Puneți-le pe toate deoparte",

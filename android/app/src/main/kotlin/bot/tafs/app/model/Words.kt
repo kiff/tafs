@@ -230,6 +230,9 @@ object Words {
   }
   object Billing {
     val adminAddsTasks: String get() = Res.s(R.string.billing_admin_adds_tasks)
+    val almostAppStore: String get() = Res.s(R.string.billing_almost_app_store)
+    val almostPlay: String get() = Res.s(R.string.billing_almost_play)
+    val almostTitle: String get() = Res.s(R.string.billing_almost_title)
     val anotherAccount: String get() = Res.s(R.string.billing_another_account)
     val anotherAccountAppleId: String get() = Res.s(R.string.billing_another_account_apple_id)
     val appStoreCouldNotConfirm: String get() = Res.s(R.string.billing_app_store_could_not_confirm)
@@ -253,6 +256,8 @@ object Words {
     val byGooglePlay: String get() = Res.s(R.string.billing_by_google_play)
     val byKiff: String get() = Res.s(R.string.billing_by_kiff)
     val cancelAnyTimeLeastDay: String get() = Res.s(R.string.billing_cancel_any_time_least_day)
+    val confirmedStart: String get() = Res.s(R.string.billing_confirmed_start)
+    fun confirmedTitle(plan: String): String = Res.s(R.string.billing_confirmed_title, plan)
     val confirmingPurchase: String get() = Res.s(R.string.billing_confirming_purchase)
     val contactSupport: String get() = Res.s(R.string.billing_contact_support)
     val conversationGoesPlanToolsBeing: String get() = Res.s(R.string.billing_conversation_goes_plan_tools_being)
@@ -1006,6 +1011,7 @@ object Words {
     val title: String get() = Res.s(R.string.coach_title)
     object Tools {
       val give: String get() = Res.s(R.string.coach_tools_give)
+      val giveElsewhere: String get() = Res.s(R.string.coach_tools_give_elsewhere)
       val giving: String get() = Res.s(R.string.coach_tools_giving)
       val title: String get() = Res.s(R.string.coach_tools_title)
       val writeAfter: String get() = Res.s(R.string.coach_tools_write_after)
@@ -1593,6 +1599,14 @@ object Words {
     val youreSignedOut: String get() = Res.s(R.string.error_youre_signed_out)
   }
   object Export {
+    val downloadAbout: String get() = Res.s(R.string.export_download_about)
+    val downloadFailed: String get() = Res.s(R.string.export_download_failed)
+    val downloadKept: String get() = Res.s(R.string.export_download_kept)
+    val downloadLeave: String get() = Res.s(R.string.export_download_leave)
+    val downloadPreparing: String get() = Res.s(R.string.export_download_preparing)
+    fun downloadReady(size: String): String = Res.s(R.string.export_download_ready, size)
+    val downloadRow: String get() = Res.s(R.string.export_download_row)
+    fun kiffExport(page: String): String = Res.s(R.string.export_kiff_export, page)
     fun notExported(why: String): String = Res.s(R.string.export_not_exported, why)
     val notOffered: String get() = Res.s(R.string.export_not_offered)
     val ownChatsEachTafCoach: String get() = Res.s(R.string.export_own_chats_each_taf_coach)
@@ -2719,6 +2733,8 @@ object Words {
       fun confirmWith(biometry: String): String = Res.s(R.string.settings_delete_account_confirm_with, biometry)
       fun connectionsLeft(why: String): String = Res.s(R.string.settings_delete_account_connections_left, why)
       val deleting: String get() = Res.s(R.string.settings_delete_account_deleting)
+      val downloadFirst: String get() = Res.s(R.string.settings_delete_account_download_first)
+      val exportFirst: String get() = Res.s(R.string.settings_delete_account_export_first)
       val goesCards: String get() = Res.s(R.string.settings_delete_account_goes_cards)
       val goesRecords: String get() = Res.s(R.string.settings_delete_account_goes_records)
       val goesSignIns: String get() = Res.s(R.string.settings_delete_account_goes_sign_ins)

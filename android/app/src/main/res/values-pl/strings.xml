@@ -201,6 +201,9 @@
     <string name="attachment_too_large">%1$s ma %2$s; maksimum to %3$s.</string>
     <string name="attachment_wrong_kind">Nie można załączyć: %1$s. Można załączać zdjęcia, pliki PDF, tekst, CSV, Markdown, Word i Excel.</string>
     <string name="billing_admin_adds_tasks">Zadania dodaje tylko administrator konta.</string>
+    <string name="billing_almost_app_store">App Store ma Twoją płatność. Twój plan zacznie działać, gdy tylko KIFF go doda.</string>
+    <string name="billing_almost_play">Google Play ma Twoją płatność. Twój plan zacznie działać, gdy tylko KIFF go doda.</string>
+    <string name="billing_almost_title">Prawie gotowe</string>
     <string name="billing_another_account">Ten zakup należy do innego konta tafs na tym koncie Google, więc nic tu nie dodano.</string>
     <string name="billing_another_account_apple_id">Ten zakup należy do innego konta tafs na tym Apple ID, więc nic tu nie dodano.</string>
     <string name="billing_app_store_could_not_confirm">App Store nie mógł potwierdzić zakupu.</string>
@@ -222,6 +225,8 @@
     <string name="billing_by_google_play">Rozliczane przez Google Play</string>
     <string name="billing_by_kiff">Rozliczane przez KIFF</string>
     <string name="billing_cancel_any_time_least_day">Anuluj w dowolnym momencie, co najmniej dzień przed odnowieniem, w Subskrypcjach swojego konta Apple.</string>
+    <string name="billing_confirmed_start">Kredyty startują dziś.</string>
+    <string name="billing_confirmed_title">Masz teraz plan %1$s</string>
     <string name="billing_confirming_purchase">Potwierdzanie zakupu…</string>
     <string name="billing_contact_support">KIFF nie może dodać tego zakupu do tego konta. Zapłacono za niego, więc skontaktuj się z pomocą pod adresem support@kiff.dev, a my to rozwiążemy.</string>
     <string name="billing_conversation_goes_plan_tools_being">W miarę rozmowy pojawią się tu plan, łączone aplikacje i Card tafa.</string>
@@ -1030,6 +1035,7 @@
     <string name="coach_the_vendor">dostawca</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Daj Coachowi jego narzędzia</string>
+    <string name="coach_tools_give_elsewhere">Daj je na telefonie</string>
     <string name="coach_tools_giving">Przekazywanie…</string>
     <string name="coach_tools_title">Narzędzia Coacha</string>
     <string name="coach_tools_write_after">Najpierw zatwierdź narzędzia Coacha, potem możesz pisać.</string>
@@ -1641,6 +1647,14 @@
     <string name="error_signed_out">Wylogowano z KIFF. Zaloguj się ponownie.</string>
     <string name="error_slow_down">Zbyt częste zapytania do KIFF; zwalniamy.</string>
     <string name="error_youre_signed_out">Nastąpiło wylogowanie. Zaloguj się ponownie.</string>
+    <string name="export_download_about">Twoje czaty i notatki, Twoje zatwierdzenia i urządzenia oraz to, co Twoja rola pozwala Ci widzieć z tafs, Card i połączeń konta, w jednym pobraniu.</string>
+    <string name="export_download_failed">Nie udało się przygotować Twoich danych.</string>
+    <string name="export_download_kept">Pobrany plik jest przechowywany przez 24 godziny. Nowe pobranie go zastępuje.</string>
+    <string name="export_download_leave">Możesz opuścić ten ekran. Gdy będzie gotowe, znajdziesz to tutaj.</string>
+    <string name="export_download_preparing">Przygotowywanie Twoich danych…</string>
+    <string name="export_download_ready">Gotowe · %1$s</string>
+    <string name="export_download_row">Pobierz moje dane</string>
+    <string name="export_kiff_export">Card, decyzje i rejestry są w eksporcie KIFF. Pobiera go administrator na %1$s.</string>
     <string name="export_not_exported">Twoje czaty nie zostały wyeksportowane. %1$s</string>
     <string name="export_not_offered">Nie udało się zapisać plików na tym telefonie. Zwolnij trochę miejsca, a potem spróbuj ponownie.</string>
     <string name="export_own_chats_each_taf_coach">Twoje własne czaty z każdym tafem, w tym z Coachem, nazwy załączonych plików i Twoje notatki, jako czytelny plik i jako JSON. Tylko Ty możesz je wyeksportować.</string>
@@ -2672,6 +2686,8 @@
     <string name="settings_delete_account_confirm_with">Potwierdzasz przez %1$s. Inne urządzenia też zostaną wylogowane.</string>
     <string name="settings_delete_account_connections_left">Twoje tafs zostały usunięte, ale Twoje połączenia jeszcze nie. %1$s</string>
     <string name="settings_delete_account_deleting">Usuwanie…</string>
+    <string name="settings_delete_account_download_first">Po usunięciu konta nie można już pobrać Twoich danych. W sprawie wszystkiego, czego nie ma w tym pobraniu, napisz do kontaktu ds. prywatności podanego na kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">Po usunięciu konta nie można już wyeksportować Twoich czatów i notatek.</string>
     <string name="settings_delete_account_goes_cards">Card i klucze</string>
     <string name="settings_delete_account_goes_records">Rejestry KIFF, po 30 dniach</string>
     <string name="settings_delete_account_goes_sign_ins">Logowania aplikacji</string>

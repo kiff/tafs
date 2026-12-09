@@ -47,6 +47,7 @@ export const hu: Words = {
   coach_waiting_open: "Coach megnyitása",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: a Coach ${day} óta a jóváhagyásodra vár.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: a Coach ${day} óta a válaszodra vár.`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} ${day} óta a válaszodra vár.`,
   coach_waiting_set_aside: "Félretétel",
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Félretéve. A Korábbi beszélgetések között találod." : `${n} csevegés félretéve. A Korábbi beszélgetések között találod őket.`),
   coach_waiting_clear: "Mind félretétele",
