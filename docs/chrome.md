@@ -1012,8 +1012,13 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
     A page on another host, a subdomain included, answers `off_site`; the same host at another path `not_a_view` (an action
     behind a GET, `/logout` or `/orders/123/cancel`, changes the path; a sort or a filter changes the query). Two session
     rules do it: a block on every page of the tab, and above it an allow for that GET alone, which no block of the run's
-    fence can differ from (those are by host, scheme and user info); the tab's agent header is above both. A link goes
-    where it says, on the grant's sites, as before.
+    fence can differ from (those are by host, scheme and user info); the tab's agent header is above both. A frame of the
+    page's own host is held the same way: a third rule stops it at any other path, and the act answers `not_a_view` (a
+    frame or a form aimed at one is a GET at another path as much as the page's own). A frame on another host of the
+    grant's sites loads as before, as in the hosted browser; the run's fence still holds every frame off them. The page's
+    own history moves the address with no request (`pushState`, `replaceState`): an act that ends at another host or
+    path answers `not_a_view` too. The vector's `fence` cases run in the real extension (`e2e/vector.e2e.test.js`). A link
+    goes where it says, on the grant's sites, as before.
   - **What makes a menu item a view is what it does, never its words.** A `menuitem` or `menuitemcheckbox` inside any
     `menu` or `menubar` is a `select` act, in any language, whatever its menu or the button that opens it is called; one
     outside a menu is refused (`not_a_view`). The refused words still refuse (a "Log out" item stays `refused_word`), as
