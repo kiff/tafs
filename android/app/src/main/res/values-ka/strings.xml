@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">აგრძელებს შეკითხვის გარეშე</string>
     <string name="may_do_hands_to_you">გადმოგცემთ</string>
     <string name="may_do_heading">რისი გაკეთება შეუძლია ამ taf-ს</string>
+    <string name="may_do_one_approval">ერთი დადასტურება. იმის შესაცვლელად, რისი გაკეთებაც შეუძლია, ნებისმიერ დროს უთხარით Coach-ს თქვენი სიტყვებით.</string>
     <string name="may_do_unclear_step">თუ ვერ ხვდება, რას გააკეთებს ნაბიჯი, თქვენ გარეშე არ აკეთებს.</string>
     <string name="mission_log">ჩანაწერი</string>
     <string name="mission_read_only">მხოლოდ წასაკითხი · ახალი პირველი</string>

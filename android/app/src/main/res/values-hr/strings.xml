@@ -1813,6 +1813,7 @@
     <string name="may_do_goes_ahead">Nastavlja bez pitanja</string>
     <string name="may_do_hands_to_you">Prepušta vama</string>
     <string name="may_do_heading">Što ovaj taf smije raditi</string>
+    <string name="may_do_one_approval">Jedno odobrenje. Da biste promijenili što smije raditi, recite to Coachu svojim riječima, bilo kada.</string>
     <string name="may_do_unclear_step">Ako ne može utvrditi što bi neki korak učinio, ne čini ga bez vas.</string>
     <string name="mission_log">Povijest</string>
     <string name="mission_read_only">Samo za čitanje · najnovije prvo</string>

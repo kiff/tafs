@@ -1873,6 +1873,7 @@
     <string name="may_do_goes_ahead">Veikia neklausdamas</string>
     <string name="may_do_hands_to_you">Perduoda jums</string>
     <string name="may_do_heading">Ką šis taf gali daryti</string>
+    <string name="may_do_one_approval">Vienas patvirtinimas. Norėdami pakeisti, ką jis gali daryti, bet kada pasakykite Coach savais žodžiais.</string>
     <string name="may_do_unclear_step">Jei negali nustatyti, ką padarytų žingsnis, be jūsų jo nedaro.</string>
     <string name="mission_log">Istorija</string>
     <string name="mission_read_only">Tik skaityti · naujausi viršuje</string>

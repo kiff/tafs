@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">না জিজ্ঞেস করে এগিয়ে যায়</string>
     <string name="may_do_hands_to_you">আপনার হাতে দেয়</string>
     <string name="may_do_heading">এই taf যা করতে পারে</string>
+    <string name="may_do_one_approval">একবারের অনুমোদন। এটি কী করতে পারে তা বদলাতে, যেকোনো সময় নিজের ভাষায় Coach-কে বলুন।</string>
     <string name="may_do_unclear_step">কোনো ধাপ কী করবে তা বুঝতে না পারলে, আপনাকে ছাড়া সেটি করে না।</string>
     <string name="mission_log">লগ</string>
     <string name="mission_read_only">শুধু পড়ার জন্য · নতুনটি আগে</string>

@@ -1873,6 +1873,7 @@
     <string name="may_do_goes_ahead">Nadaljuje brez vprašanja</string>
     <string name="may_do_hands_to_you">Preda vam</string>
     <string name="may_do_heading">Kaj sme ta taf početi</string>
+    <string name="may_do_one_approval">Ena odobritev. Če želite spremeniti, kaj sme početi, to kadar koli povejte Coachu s svojimi besedami.</string>
     <string name="may_do_unclear_step">Če ne more ugotoviti, kaj bi korak naredil, ga ne naredi brez vas.</string>
     <string name="mission_log">Dnevnik</string>
     <string name="mission_read_only">Samo za branje · najnovejše na vrhu</string>

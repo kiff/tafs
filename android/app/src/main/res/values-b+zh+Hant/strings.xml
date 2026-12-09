@@ -1693,6 +1693,7 @@
     <string name="may_do_goes_ahead">直接進行，不詢問</string>
     <string name="may_do_hands_to_you">交給您</string>
     <string name="may_do_heading">這個 taf 可以做的事</string>
+    <string name="may_do_one_approval">只需核准一次。想更改它能做的事，隨時用您自己的話告訴 Coach。</string>
     <string name="may_do_unclear_step">如果無法判斷某個步驟會做什麼，沒有您就不會進行。</string>
     <string name="mission_log">日誌</string>
     <string name="mission_read_only">唯讀 · 最新在前</string>

@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">Tegutseb küsimata</string>
     <string name="may_do_hands_to_you">Annab sinu kätte</string>
     <string name="may_do_heading">Mida see taf teha tohib</string>
+    <string name="may_do_one_approval">Üks kinnitus. Et muuta, mida ta teha tohib, ütle seda Coachile oma sõnadega, millal tahes.</string>
     <string name="may_do_unclear_step">Kui ta ei tea, mida mingi samm teeks, ei tee ta seda ilma sinuta.</string>
     <string name="mission_log">Ajalugu</string>
     <string name="mission_read_only">Ainult lugemiseks · uusimad eespool</string>

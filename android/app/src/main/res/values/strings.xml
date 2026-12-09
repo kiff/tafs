@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">Goes ahead</string>
     <string name="may_do_hands_to_you">Hands to you</string>
     <string name="may_do_heading">What this taf may do</string>
+    <string name="may_do_one_approval">One approval. To change what it may do, tell Coach in your own words, any time.</string>
     <string name="may_do_unclear_step">If it can\'t tell what a step would do, it doesn\'t do it without you.</string>
     <string name="mission_log">Log</string>
     <string name="mission_read_only">Read only · newest first</string>

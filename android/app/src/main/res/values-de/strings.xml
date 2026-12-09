@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">Läuft ohne Rückfrage</string>
     <string name="may_do_hands_to_you">Übergibt an dich</string>
     <string name="may_do_heading">Was dieser taf tun darf</string>
+    <string name="may_do_one_approval">Eine Zustimmung. Um zu ändern, was er tun darf, sag es Coach jederzeit in deinen eigenen Worten.</string>
     <string name="may_do_unclear_step">Wenn er nicht erkennen kann, was ein Schritt bewirken würde, tut er ihn nicht ohne dich.</string>
     <string name="mission_log">Verlauf</string>
     <string name="mission_read_only">Nur lesen · neueste zuerst</string>

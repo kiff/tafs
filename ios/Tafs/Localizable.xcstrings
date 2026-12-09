@@ -434124,6 +434124,269 @@
         }
       }
     },
+    "may_do.one_approval": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موافقة واحدة. لتغيير ما يمكنه فعله، أخبر Coach بكلماتك الخاصة في أي وقت."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir təsdiq. Onun nə edə biləcəyini dəyişmək üçün istənilən vaxt Coach-a öz sözlərinizlə deyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Едно одобрение. За да промените какво може да прави, кажете на Coach със свои думи, по всяко време."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একবারের অনুমোদন। এটি কী করতে পারে তা বদলাতে, যেকোনো সময় নিজের ভাষায় Coach-কে বলুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sola aprovació. Per canviar què pot fer, digues-ho a Coach amb les teves paraules, quan vulguis."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedno schválení. Chcete-li změnit, co smí dělat, řekněte to kdykoli Coachovi vlastními slovy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Zustimmung. Um zu ändern, was er tun darf, sag es Coach jederzeit in deinen eigenen Worten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One approval. To change what it may do, tell Coach in your own words, any time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sola aprobación. Para cambiar lo que puede hacer, díselo a Coach con tus palabras, cuando quieras."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üks kinnitus. Et muuta, mida ta teha tohib, ütle seda Coachile oma sõnadega, millal tahes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une seule approbation. Pour changer ce qu'il peut faire, dites-le à Coach avec vos mots, à tout moment."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אישור אחד. כדי לשנות מה הוא רשאי לעשות, אמור ל-Coach במילים שלך, בכל עת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक बार की मंज़ूरी। यह क्या कर सकता है, इसे बदलने के लिए कभी भी Coach को अपने शब्दों में बताएँ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedno odobrenje. Da biste promijenili što smije raditi, recite to Coachu svojim riječima, bilo kada."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egyetlen jóváhagyás. Ha módosítanád, mit tehet, mondd el Coachnak a saját szavaiddal, bármikor."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մեկ հաստատում։ Որպեսզի փոխեք, թե ինչ կարող է անել, ցանկացած պահի ասեք Coach-ին ձեր բառերով։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satu persetujuan. Untuk mengubah apa yang boleh dilakukannya, beri tahu Coach dengan kata-kata Anda sendiri, kapan saja."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sola approvazione. Per cambiare cosa può fare, dillo a Coach con parole tue, quando vuoi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認は一度だけです。できることを変えたいときは、いつでもあなたの言葉でCoachに伝えてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ერთი დადასტურება. იმის შესაცვლელად, რისი გაკეთებაც შეუძლია, ნებისმიერ დროს უთხარით Coach-ს თქვენი სიტყვებით."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការយល់ព្រមតែម្តង។ ដើម្បីប្តូរអ្វីដែលវាអាចធ្វើបាន សូមប្រាប់ Coach ជាពាក្យរបស់អ្នកផ្ទាល់ នៅពេលណាក៏បាន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "승인은 한 번입니다. 할 수 있는 일을 바꾸려면 언제든 Coach에게 원하는 말로 알려 주세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການອະນຸມັດດຽວ. ເພື່ອປ່ຽນສິ່ງທີ່ມັນເຮັດໄດ້, ບອກ Coach ດ້ວຍຄຳເວົ້າຂອງທ່ານເອງ ໄດ້ທຸກເວລາ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vienas patvirtinimas. Norėdami pakeisti, ką jis gali daryti, bet kada pasakykite Coach savais žodžiais."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viens apstiprinājums. Lai mainītu, ko tas drīkst darīt, jebkurā laikā pasaki to Coach saviem vārdiem."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Едно одобрување. За да смениш што смее да прави, кажи му на Coach со свои зборови, во секое време."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нэг удаагийн зөвшөөрөл. Юу хийж болохыг өөрчлөхийн тулд хүссэн үедээ Coach-д өөрийн үгээр хэлээрэй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक पटकको स्वीकृति। यसले के गर्न सक्छ भन्ने बदल्न, जुनसुकै बेला Coach लाई आफ्नै शब्दमा भन्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eén goedkeuring. Wil je veranderen wat het mag doen, zeg het Coach dan in je eigen woorden, wanneer je wilt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedna zgoda. Aby zmienić, co może robić, powiedz Coachowi własnymi słowami, w dowolnej chwili."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma única aprovação. Para mudar o que pode fazer, diga ao Coach por palavras suas, a qualquer momento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma única aprovação. Para mudar o que ele pode fazer, diga ao Coach com suas palavras, quando quiser."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O singură aprobare. Ca să schimbați ce poate face, spuneți-i lui Coach cu propriile cuvinte, oricând."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedno schválenie. Ak chcete zmeniť, čo smie robiť, povedzte to kedykoľvek Coachovi vlastnými slovami."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ena odobritev. Če želite spremeniti, kaj sme početi, to kadar koli povejte Coachu s svojimi besedami."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një miratim i vetëm. Për të ndryshuar se çfarë mund të bëjë, ia thoni Coach me fjalët tuaja, në çdo kohë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedno odobrenje. Da biste promenili šta sme da radi, recite to Coachu svojim rečima, bilo kada."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุมัติครั้งเดียว หากต้องการเปลี่ยนสิ่งที่ทำได้ บอก Coach ด้วยคำพูดของคุณเองได้ทุกเมื่อ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir tassyklama. Onuň näme edip biljegini üýtgetmek üçin islän wagtyňyz Coach-a öz sözleriňiz bilen aýdyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tek bir onay. Neler yapabileceğini değiştirmek için istediğiniz zaman Coach'a kendi sözlerinizle söyleyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایک ہی منظوری۔ یہ کیا کر سکتا ہے، اسے بدلنے کے لیے کسی بھی وقت Coach کو اپنے الفاظ میں بتائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ một lần phê duyệt. Để thay đổi những gì nó được làm, hãy nói với Coach bằng lời của bạn, bất cứ lúc nào."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只需核准一次。想更改它能做的事，隨時用您自己的話告訴 Coach。"
+          }
+        }
+      }
+    },
     "may_do.unclear_step": {
       "extractionState": "manual",
       "localizations": {

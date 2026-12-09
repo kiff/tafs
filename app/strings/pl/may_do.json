@@ -11,5 +11,6 @@
   "may_do.goes_ahead": "Działa bez pytania",
   "may_do.hands_to_you": "Przekazuje Tobie",
   "may_do.heading": "Co ten taf może robić",
+  "may_do.one_approval": "Jedna zgoda. Aby zmienić, co może robić, powiedz Coachowi własnymi słowami, w dowolnej chwili.",
   "may_do.unclear_step": "Jeśli nie potrafi rozpoznać, co zrobiłby dany krok, nie robi go bez Ciebie."
 }

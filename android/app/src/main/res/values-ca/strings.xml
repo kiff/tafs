@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">Continua sense preguntar</string>
     <string name="may_do_hands_to_you">T\'ho passa a tu</string>
     <string name="may_do_heading">Què pot fer aquest taf</string>
+    <string name="may_do_one_approval">Una sola aprovació. Per canviar què pot fer, digues-ho a Coach amb les teves paraules, quan vulguis.</string>
     <string name="may_do_unclear_step">Si no pot saber què faria un pas, no el fa sense tu.</string>
     <string name="mission_log">Registre</string>
     <string name="mission_read_only">Només lectura · primer el més recent</string>

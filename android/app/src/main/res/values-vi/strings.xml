@@ -1693,6 +1693,7 @@
     <string name="may_do_goes_ahead">Làm tiếp mà không hỏi</string>
     <string name="may_do_hands_to_you">Giao cho bạn</string>
     <string name="may_do_heading">Những gì taf này được phép làm</string>
+    <string name="may_do_one_approval">Chỉ một lần phê duyệt. Để thay đổi những gì nó được làm, hãy nói với Coach bằng lời của bạn, bất cứ lúc nào.</string>
     <string name="may_do_unclear_step">Nếu không biết một bước sẽ làm gì, nó không làm bước đó khi chưa có bạn.</string>
     <string name="mission_log">Nhật ký</string>
     <string name="mission_read_only">Chỉ đọc · mới nhất trước</string>

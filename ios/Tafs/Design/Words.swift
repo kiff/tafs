@@ -3379,6 +3379,8 @@ enum Words {
         static var handsToYou: String { Words.line("may_do.hands_to_you") }
         /// What this taf may do
         static var heading: String { Words.line("may_do.heading") }
+        /// One approval. To change what it may do, tell Coach in your own words, any time.
+        static var oneApproval: String { Words.line("may_do.one_approval") }
         /// If it can't tell what a step would do, it doesn't do it without you.
         static var unclearStep: String { Words.line("may_do.unclear_step") }
     }

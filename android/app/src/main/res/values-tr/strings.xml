@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">Sormadan devam eder</string>
     <string name="may_do_hands_to_you">Size bırakır</string>
     <string name="may_do_heading">Bu taf\'ın yapabilecekleri</string>
+    <string name="may_do_one_approval">Tek bir onay. Neler yapabileceğini değiştirmek için istediğiniz zaman Coach\'a kendi sözlerinizle söyleyin.</string>
     <string name="may_do_unclear_step">Bir adımın ne yapacağını anlayamazsa, onu sizsiz yapmaz.</string>
     <string name="mission_log">Geçmiş</string>
     <string name="mission_read_only">Salt okunur · en yeni önce</string>

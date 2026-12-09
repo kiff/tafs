@@ -1693,6 +1693,7 @@
     <string name="may_do_goes_ahead">Lanjut tanpa bertanya</string>
     <string name="may_do_hands_to_you">Diserahkan kepada Anda</string>
     <string name="may_do_heading">Yang boleh dilakukan taf ini</string>
+    <string name="may_do_one_approval">Satu persetujuan. Untuk mengubah apa yang boleh dilakukannya, beri tahu Coach dengan kata-kata Anda sendiri, kapan saja.</string>
     <string name="may_do_unclear_step">Jika tidak bisa memastikan apa yang akan dilakukan suatu langkah, langkah itu tidak dilakukan tanpa Anda.</string>
     <string name="mission_log">Riwayat</string>
     <string name="mission_read_only">Hanya baca · terbaru dulu</string>

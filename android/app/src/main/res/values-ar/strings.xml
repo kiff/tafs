@@ -1993,6 +1993,7 @@
     <string name="may_do_goes_ahead">يمضي دون أن يسأل</string>
     <string name="may_do_hands_to_you">يتركه لك</string>
     <string name="may_do_heading">ما يُسمح لهذا الـ taf بفعله</string>
+    <string name="may_do_one_approval">موافقة واحدة. لتغيير ما يمكنه فعله، أخبر Coach بكلماتك الخاصة في أي وقت.</string>
     <string name="may_do_unclear_step">إذا لم يستطع معرفة ما ستفعله خطوة ما، فلا يفعلها من دونك.</string>
     <string name="mission_log">السجل</string>
     <string name="mission_read_only">للقراءة فقط · الأحدث أولًا</string>

@@ -1813,6 +1813,7 @@
     <string name="may_do_goes_ahead">Continuă fără să întrebe</string>
     <string name="may_do_hands_to_you">Vă lasă pe dumneavoastră</string>
     <string name="may_do_heading">Ce are voie să facă acest taf</string>
+    <string name="may_do_one_approval">O singură aprobare. Ca să schimbați ce poate face, spuneți-i lui Coach cu propriile cuvinte, oricând.</string>
     <string name="may_do_unclear_step">Dacă nu își poate da seama ce ar face un pas, nu îl face fără dumneavoastră.</string>
     <string name="mission_log">Jurnal</string>
     <string name="mission_read_only">Doar citire · cele mai noi primele</string>

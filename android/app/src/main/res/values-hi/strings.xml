@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">बिना पूछे आगे बढ़ता है</string>
     <string name="may_do_hands_to_you">आपको सौंपता है</string>
     <string name="may_do_heading">यह taf क्या कर सकता है</string>
+    <string name="may_do_one_approval">एक बार की मंज़ूरी। यह क्या कर सकता है, इसे बदलने के लिए कभी भी Coach को अपने शब्दों में बताएँ।</string>
     <string name="may_do_unclear_step">अगर वह यह न समझ पाए कि कोई चरण क्या करेगा, तो वह उसे आपके बिना नहीं करता।</string>
     <string name="mission_log">लॉग</string>
     <string name="mission_read_only">केवल पढ़ने के लिए · नया पहले</string>

@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">Асуулгүй үргэлжилнэ</string>
     <string name="may_do_hands_to_you">Танд шилжүүлнэ</string>
     <string name="may_do_heading">Энэ taf юу хийж болох</string>
+    <string name="may_do_one_approval">Нэг удаагийн зөвшөөрөл. Юу хийж болохыг өөрчлөхийн тулд хүссэн үедээ Coach-д өөрийн үгээр хэлээрэй.</string>
     <string name="may_do_unclear_step">Алхам юу хийхийг тодорхойлж чадахгүй бол таныг оролцуулахгүйгээр хийхгүй.</string>
     <string name="mission_log">Бүртгэл</string>
     <string name="mission_read_only">Зөвхөн унших · хамгийн шинэ нь эхэнд</string>

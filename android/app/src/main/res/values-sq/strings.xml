@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">Vazhdon pa pyetur</string>
     <string name="may_do_hands_to_you">Jua lë juve</string>
     <string name="may_do_heading">Çfarë lejohet të bëjë ky taf</string>
+    <string name="may_do_one_approval">Një miratim i vetëm. Për të ndryshuar se çfarë mund të bëjë, ia thoni Coach me fjalët tuaja, në çdo kohë.</string>
     <string name="may_do_unclear_step">Nëse nuk e kupton se çfarë do të bënte një hap, nuk e bën pa ju.</string>
     <string name="mission_log">Regjistri</string>
     <string name="mission_read_only">Vetëm lexim · më të rejat së pari</string>

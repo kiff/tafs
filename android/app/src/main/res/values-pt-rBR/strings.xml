@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">Avança sem perguntar</string>
     <string name="may_do_hands_to_you">Passa para você</string>
     <string name="may_do_heading">O que este taf pode fazer</string>
+    <string name="may_do_one_approval">Uma única aprovação. Para mudar o que ele pode fazer, diga ao Coach com suas palavras, quando quiser.</string>
     <string name="may_do_unclear_step">Se não conseguir saber o que uma etapa faria, não a faz sem você.</string>
     <string name="mission_log">Histórico</string>
     <string name="mission_read_only">Só leitura · mais recente primeiro</string>

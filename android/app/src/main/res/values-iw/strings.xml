@@ -1813,6 +1813,7 @@
     <string name="may_do_goes_ahead">ממשיך בלי לשאול</string>
     <string name="may_do_hands_to_you">מעביר אליך</string>
     <string name="may_do_heading">מה ה-taf הזה רשאי לעשות</string>
+    <string name="may_do_one_approval">אישור אחד. כדי לשנות מה הוא רשאי לעשות, אמור ל-Coach במילים שלך, בכל עת.</string>
     <string name="may_do_unclear_step">אם הוא לא יכול לדעת מה צעד יעשה, הוא לא עושה אותו בלעדיך.</string>
     <string name="mission_log">יומן</string>
     <string name="mission_read_only">לקריאה בלבד · החדש ראשון</string>

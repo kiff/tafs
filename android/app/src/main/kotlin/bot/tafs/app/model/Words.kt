@@ -1811,6 +1811,7 @@ object Words {
     val goesAhead: String get() = Res.s(R.string.may_do_goes_ahead)
     val handsToYou: String get() = Res.s(R.string.may_do_hands_to_you)
     val heading: String get() = Res.s(R.string.may_do_heading)
+    val oneApproval: String get() = Res.s(R.string.may_do_one_approval)
     val unclearStep: String get() = Res.s(R.string.may_do_unclear_step)
   }
   object Mission {

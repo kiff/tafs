@@ -1813,6 +1813,7 @@
     <string name="may_do_goes_ahead">Turpina bez jautāšanas</string>
     <string name="may_do_hands_to_you">Nodod tev</string>
     <string name="may_do_heading">Ko šis taf drīkst darīt</string>
+    <string name="may_do_one_approval">Viens apstiprinājums. Lai mainītu, ko tas drīkst darīt, jebkurā laikā pasaki to Coach saviem vārdiem.</string>
     <string name="may_do_unclear_step">Ja tas nevar noteikt, ko darītu kāds solis, tas to nedara bez tevis.</string>
     <string name="mission_log">Vēsture</string>
     <string name="mission_read_only">Tikai lasīšanai · jaunākie vispirms</string>

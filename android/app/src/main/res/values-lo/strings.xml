@@ -1693,6 +1693,7 @@
     <string name="may_do_goes_ahead">ດຳເນີນຕໍ່ໂດຍບໍ່ຖາມ</string>
     <string name="may_do_hands_to_you">ມອບໃຫ້ທ່ານ</string>
     <string name="may_do_heading">ສິ່ງທີ່ taf ນີ້ເຮັດໄດ້</string>
+    <string name="may_do_one_approval">ການອະນຸມັດດຽວ. ເພື່ອປ່ຽນສິ່ງທີ່ມັນເຮັດໄດ້, ບອກ Coach ດ້ວຍຄຳເວົ້າຂອງທ່ານເອງ ໄດ້ທຸກເວລາ.</string>
     <string name="may_do_unclear_step">ຖ້າບອກບໍ່ໄດ້ວ່າຂັ້ນຕອນໃດຈະເຮັດຫຍັງ, ມັນຈະບໍ່ເຮັດໂດຍບໍ່ມີທ່ານ.</string>
     <string name="mission_log">ບັນທຶກ</string>
     <string name="mission_read_only">ອ່ານໄດ້ຢ່າງດຽວ · ໃໝ່ສຸດກ່ອນ</string>

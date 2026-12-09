@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">Продължава, без да пита</string>
     <string name="may_do_hands_to_you">Предава на вас</string>
     <string name="may_do_heading">Какво може да прави този taf</string>
+    <string name="may_do_one_approval">Едно одобрение. За да промените какво може да прави, кажете на Coach със свои думи, по всяко време.</string>
     <string name="may_do_unclear_step">Ако не може да разбере какво би направила една стъпка, не я прави без вас.</string>
     <string name="mission_log">Дневник</string>
     <string name="mission_read_only">Само за четене · най-новите първи</string>

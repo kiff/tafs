@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">Շարունակում է առանց հարցնելու</string>
     <string name="may_do_hands_to_you">Հանձնում է ձեզ</string>
     <string name="may_do_heading">Ինչ կարող է անել այս taf-ը</string>
+    <string name="may_do_one_approval">Մեկ հաստատում։ Որպեսզի փոխեք, թե ինչ կարող է անել, ցանկացած պահի ասեք Coach-ին ձեր բառերով։</string>
     <string name="may_do_unclear_step">Եթե չի կարող հասկանալ, թե ինչ կանի քայլը, առանց ձեզ այն չի անում։</string>
     <string name="mission_log">Գրանցամատյան</string>
     <string name="mission_read_only">Միայն կարդալու համար · նորերը առաջինը</string>

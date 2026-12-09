@@ -11,5 +11,6 @@
   "may_do.goes_ahead": "Pokračuje bez pýtania",
   "may_do.hands_to_you": "Odovzdá to vám",
   "may_do.heading": "Čo tento taf smie robiť",
+  "may_do.one_approval": "Jedno schválenie. Ak chcete zmeniť, čo smie robiť, povedzte to kedykoľvek Coachovi vlastnými slovami.",
   "may_do.unclear_step": "Keď nevie rozpoznať, čo by krok urobil, neurobí ho bez vás."
 }

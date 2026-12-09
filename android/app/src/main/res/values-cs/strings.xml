@@ -1873,6 +1873,7 @@
     <string name="may_do_goes_ahead">Pokračuje bez ptaní</string>
     <string name="may_do_hands_to_you">Předá to vám</string>
     <string name="may_do_heading">Co tento taf smí dělat</string>
+    <string name="may_do_one_approval">Jedno schválení. Chcete-li změnit, co smí dělat, řekněte to kdykoli Coachovi vlastními slovy.</string>
     <string name="may_do_unclear_step">Když nedokáže poznat, co by krok udělal, neudělá ho bez vás.</string>
     <string name="mission_log">Záznam</string>
     <string name="mission_read_only">Jen ke čtení · nejnovější nahoře</string>

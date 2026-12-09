@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">Gaat door zonder te vragen</string>
     <string name="may_do_hands_to_you">Geeft het aan jou</string>
     <string name="may_do_heading">Wat dit taf mag doen</string>
+    <string name="may_do_one_approval">Eén goedkeuring. Wil je veranderen wat het mag doen, zeg het Coach dan in je eigen woorden, wanneer je wilt.</string>
     <string name="may_do_unclear_step">Als het niet kan zien wat een stap zou doen, doet het die niet zonder jou.</string>
     <string name="mission_log">Geschiedenis</string>
     <string name="mission_read_only">Alleen lezen · nieuwste eerst</string>

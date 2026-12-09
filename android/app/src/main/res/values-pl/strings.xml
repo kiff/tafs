@@ -1873,6 +1873,7 @@
     <string name="may_do_goes_ahead">Działa bez pytania</string>
     <string name="may_do_hands_to_you">Przekazuje Tobie</string>
     <string name="may_do_heading">Co ten taf może robić</string>
+    <string name="may_do_one_approval">Jedna zgoda. Aby zmienić, co może robić, powiedz Coachowi własnymi słowami, w dowolnej chwili.</string>
     <string name="may_do_unclear_step">Jeśli nie potrafi rozpoznać, co zrobiłby dany krok, nie robi go bez Ciebie.</string>
     <string name="mission_log">Historia</string>
     <string name="mission_read_only">Tylko do odczytu · najnowsze najpierw</string>

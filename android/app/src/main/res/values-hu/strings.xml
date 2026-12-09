@@ -1753,6 +1753,7 @@
     <string name="may_do_goes_ahead">Kérdés nélkül halad</string>
     <string name="may_do_hands_to_you">Rád bízza</string>
     <string name="may_do_heading">Mit tehet ez a taf</string>
+    <string name="may_do_one_approval">Egyetlen jóváhagyás. Ha módosítanád, mit tehet, mondd el Coachnak a saját szavaiddal, bármikor.</string>
     <string name="may_do_unclear_step">Ha nem tudja megállapítani, mit tenne egy lépés, nem teszi meg nélküled.</string>
     <string name="mission_log">Napló</string>
     <string name="mission_read_only">Csak olvasható · legújabb felül</string>

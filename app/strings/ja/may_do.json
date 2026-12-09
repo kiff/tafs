@@ -11,5 +11,6 @@
   "may_do.goes_ahead": "確認せずに進めます",
   "may_do.hands_to_you": "あなたに任せます",
   "may_do.heading": "このtafに許可されていること",
+  "may_do.one_approval": "承認は一度だけです。できることを変えたいときは、いつでもあなたの言葉でCoachに伝えてください。",
   "may_do.unclear_step": "ステップの結果を判断できないときは、あなたなしでは行いません。"
 }
