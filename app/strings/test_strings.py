@@ -656,6 +656,89 @@ class FormalRegister(unittest.TestCase):
             with self.subTest(lang=lang, line=line):
                 self.assertEqual(informal_lines(lang, {"k": line}), [])
 
+# Catalan, Estonian and Latvian address the person informally, and Hebrew as one reader (docs/languages.md): tu, sina,
+# tu, and the masculine singular or an impersonal "יש ל…". These are the formal and plural forms, which the extension's
+# own lines (`extension.*`) mixed in until all four read one way: "your" and "you" in the formal or plural, and the
+# verb forms only that "you" takes. The phones' lines follow in their own batch.
+_CA, _ET, _LV = "a-zàèéíïòóúüç·A-ZÀÈÉÍÏÒÓÚÜÇ", "a-zäöõüšžA-ZÄÖÕÜŠŽ", "a-zāčēģīķļņšūžA-ZĀČĒĢĪĶĻŅŠŪŽ"
+FORMAL = {
+    "ca": [
+        _word("[Vv]ostr[ea]s?|[Vv]ostè|[Vv]ós|us"),
+        _word("[Pp]odeu|[Vv]oleu|[Vv]ulgueu|[Ff]eu|[Ss]ou|[Hh]eu|[Hh]àgiu|[Tt]eniu|[Vv]eieu"),
+        _imperative("envieu escriviu inicieu deixeu fixeu torneu aproveu obriu toqueu"),
+    ],
+    "et": [
+        _word("[Tt]eie|[Tt]eil|[Tt]eid|[Tt]eile|[Tt]eilt|[Tt]e"),
+        _word(f"[{_ET}]+(?:ate|ete|ite|ute)"),
+        _imperative("saatke lubage kinnitage klõpsake proovige vaadake avage sisestage"),
+    ],
+    "lv": [
+        _word("[Jj]ūs|[Jj]ums|[Jj]ūsu|[Jj]ūs[uaā][ms]?"),
+        _word(f"[{_LV}]+(?:at|iet|siet)"),
+        # "-āt" is also every infinitive ("strādāt", "apstiprināt"), so the formal forms in "-āt" and "-aties" are named.
+        _word("[Ss]ūtāt|[Rr]akstāt|[Ll]asāt|[Gg]aidāt|[Mm]ēģināt|[Vv]ēlaties|[Gg]ribat|[Zz]ināt|[Rr]edzat|[Dd]arāt"),
+    ],
+    "he": [
+        re.compile("שלכם|שלכן|אתם|אתן|לכם|אתכם|אתכן"),
+        re.compile(r"(?:^|\s)(?:[ושלבכ]|כש)?(?:בדקו|נסו|הקלידו|לחצו|שלחו|פתחו|אשרו|תרצו|כיביתם|כתבתם|שלחתם)(?=$|[\s.,:;!?])"),
+    ],
+}
+# Words that look formal but aren't: Estonian plural genitives in "-ate"/"-ete"/"-ite"/"-ute", and Latvian words in
+# "-at"/"-iet" that aren't verbs in the formal "you" (an infinitive "pāriet", "tāpat").
+NOT_FORMAL = {
+    "et": _word("täiskasvanute|ebaõnnestumiste|korduvate|vahekaartide|kaardinumbrite|saitide|lehtede|sõnumite|väljade|"
+                "paroolide|numbrite|tafide|failide|sammude|piltide|kiirete|pikkade|lühikeste|ülejäänute|tööriistade|"
+                "rakenduste|ühenduste|seadete|kontode|teadete|tegevuste|vastuste|küsimuste|vigade|minutite|sekundite|"
+                "katsete|lubade|nõuete|reeglite|hinnete|kuupäevade|summade|maksete|kaartide|aadresside|"
+                "salasõnade|koodide|õiguste|näite|lõpute|algusete"),
+    "lv": _word("[Pp]āriet|aiziet|neaiziet|tāpat|[Kk]at"),
+}
+
+
+def formal_lines(lang, lines):
+    """The (key, form) of each line in the formal or plural register; values like {sites} are taken out first."""
+    found = []
+    for key, text in sorted(lines.items()):
+        if not isinstance(text, str):
+            continue
+        text = re.sub(r"\{[^}]*\}", " ", text)
+        if lang in NOT_FORMAL:
+            text = NOT_FORMAL[lang].sub(" ", text)
+        for pattern in FORMAL[lang]:
+            m = pattern.search(text)
+            if m:
+                found.append((key, m.group(0)))
+                break
+    return found
+
+
+class InformalRegister(unittest.TestCase):
+    def test_the_extension_speaks_to_you_one_way_in_catalan_estonian_latvian_and_hebrew(self):
+        for lang in FORMAL:
+            with open(os.path.join(HERE, lang, "extension.json"), encoding="utf-8") as f:
+                lines = json.load(f)
+            with self.subTest(lang=lang):
+                self.assertEqual(formal_lines(lang, lines), [])
+
+    def test_the_check_still_finds_a_formal_line(self):
+        for lang, line in [("ca", "Podeu enviar un missatge sense la pàgina."), ("ca", "Opcional: envieu la pàgina on sou."),
+                           ("ca", "Coach i els vostres tafs llegeixen la pàgina."),
+                           ("et", "See leht läheb teie sõnumiga kaasa."), ("et", "Valikuline: saatke leht Coachile."),
+                           ("et", "Kui saadate siin sõnumi Coachile."),
+                           ("lv", "Šī lapa aiziet līdzi jūsu ziņai."), ("lv", "Katru palaišanu redzat šeit."),
+                           ("lv", "Kad šeit sūtāt ziņu Coach."), ("he", "ולהפסיק את זה כאן מתי שתרצו."), ("he", "הודעה וכתבתם אותה."),
+                           ("he", "הדף שאתם נמצאים בו לא נשלח."), ("he", "בדקו את הסכום הכולל בדף.")]:
+            with self.subTest(lang=lang, line=line):
+                self.assertNotEqual(formal_lines(lang, {"k": line}), [])
+        for lang, line in [("ca", "Pots enviar un missatge sense la pàgina."), ("ca", "Opcional: envia la pàgina on ets."),
+                           ("et", "See leht läheb sinu sõnumiga kaasa."), ("et", "Pausil korduvate ebaõnnestumiste järel"),
+                           ("lv", "Šī lapa aiziet līdzi tavai ziņai."), ("lv", "Pāriet uz tā cilni"), ("lv", "Kad šeit sūti ziņu, tafs var strādāt."),
+                           ("he", "ולהפסיק את זה כאן מתי שתרצה."),
+                           ("he", "הדף שאתה נמצא בו לא נשלח עם ההודעות שלך."), ("he", "בדוק את הסכום הכולל בדף.")]:
+            with self.subTest(lang=lang, line=line):
+                self.assertEqual(formal_lines(lang, {"k": line}), [])
+
+
 class Generator(unittest.TestCase):
     """What the generator writes, over a small set of its own."""
 
