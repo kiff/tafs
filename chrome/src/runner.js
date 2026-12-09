@@ -1254,9 +1254,9 @@ export class Runner {
     for (const run of [...this.runs.values()]) {
       if (run.stopped || this.tails.has(run.id) || this.handOpen(run)) continue; // a person takes longer than the idle limit
       const idle = this.now() - run.at;
-      // Asked early, so planque keeps the run for the answer before its own idle time is up.
+      // Asked early, once since its last step, so planque keeps the run for the answer before its own idle time is up.
       if (!run.paused && !run.waiting && idle > WAITING_ASK_MS && idle <= RUN_IDLE_MS) {
-        await this.stillWaiting(run);
+        if ((run.waitChecked || 0) <= run.at) await this.stillWaiting(run);
         continue;
       }
       if (idle > (run.paused ? PAUSED_IDLE_MS : RUN_IDLE_MS)) {
@@ -1272,7 +1272,8 @@ export class Runner {
 
   /**
    * Whether an idle run is kept because its taf waits on the person's answer to its question: within WAITING_MAX_MS of its
-   * last step, while tafs cloud says so (asked at most every WAITING_CHECK_MS for a run already kept). A run kept and then
+   * last step, while tafs cloud says so (asked at most every WAITING_CHECK_MS for a run already kept, whether or not the
+   * read worked; a run not kept is asked once early, WAITING_ASK_MS after its last step, and once at the idle limit). A run kept and then
    * not read as waiting (answered, the question lapsed) ends as any idle run; one tafs cloud can't be read for meanwhile
    * stays kept.
    */
@@ -1283,6 +1284,8 @@ export class Runner {
     try {
       waits = (await this.waitsOnPerson({ id: run.id, taf: run.taf, grant: run.grant, agentRun: run.agentRun })) === true;
     } catch {
+      // Unread, a kept run stays kept and is asked again after WAITING_CHECK_MS, never on every sweep.
+      run.waitChecked = this.now();
       return !!run.waiting;
     }
     run.waitChecked = this.now();

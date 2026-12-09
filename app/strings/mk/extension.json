@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Се прикачува…",
   "extension.bar_go": "Оди на неговото јазиче",
   "extension.bar_paused": "{taf} е паузиран",
+  "extension.bar_waiting": "{taf} го чека вашиот одговор",
   "extension.chat_work_tries": {
     "one": "{count} обид",
     "other": "{count} обиди"

@@ -1600,9 +1600,14 @@ and its page across the wait, so the answer carries on where the taf stopped.
 - **The run is kept** (`Runner.waitFor`, `Runner.stillWaiting`): the run its question's kiff/agents run sends steps under
   (`agentRun`) is marked waiting and sends `run_state` `waiting`, which planque keeps for a day so the taf's next step comes
   back to the same run. The panel open on that chat marks it at once (`taf_waiting`, `waitingRuns`). Otherwise the minute
-  sweep asks tafs cloud about a run 60 s after its last step (`WAITING_ASK_MS`), inside planque's 2 minutes, and again every
-  10 minutes (`WAITING_CHECK_MS`) while it's kept. A paused run, one with a step handed to the person, or one stopped is
-  never marked. If tafs cloud can't be read, a run already waiting stays waiting.
+  sweep asks tafs cloud about a run once 60 s after its last step (`WAITING_ASK_MS`), inside planque's 2 minutes, once more
+  at the idle limit if it wasn't kept, and every 10 minutes (`WAITING_CHECK_MS`) while it's kept. A paused run, one with a
+  step handed to the person, or one stopped is never marked. If tafs cloud can't be read, a run already waiting stays
+  waiting and is asked again 10 minutes later, never on every sweep. The question rides on the chat read the panel already
+  makes: it adds no request of its own.
+- **One run per grant still holds** (planque): another agents run of the same taf that calls the browser during the wait
+  takes the grant's run over, so the waiting run reads as stopped here, and the step after the answer opens a new run in
+  a new tab.
 - **The answer carries on**: the run's next step clears the wait and sends `working` before it runs (`carry_on`). With no
   answer, the run ends as idle once tafs cloud no longer shows the question, or a day and 5 minutes after its last step
   (`WAITING_MAX_MS`), whichever comes first. A closed tab is still the person's Stop.

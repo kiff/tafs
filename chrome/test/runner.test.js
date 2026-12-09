@@ -4628,3 +4628,44 @@ test("a run is asked about a minute after its last step, so planque hears waitin
   assert.deepEqual(said.map((x) => x.state), ["waiting"], "said within planque's two minutes");
   assert.equal(r.runs.get("run_1").stopped, false);
 });
+
+test("tafs cloud is asked about a run with no question once early and once at the idle limit, and a kept run at most every ten minutes, a failed read too", async () => {
+  let clock = 1_000_000;
+  let asked = 0;
+  let waits = false;
+  let fail = false;
+  const c = fakeChrome();
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => clock, waitsOnPerson: async () => {
+    asked++;
+    if (fail) throw new Error("tafs cloud didn't answer");
+    return waits;
+  } });
+  await r.handle(step({ agent_run: "run_ask" }));
+  await new Promise((go) => setImmediate(go));
+  for (const at of [WAITING_ASK_MS + 1_000, WAITING_ASK_MS + 31_000, WAITING_ASK_MS + 61_000, RUN_IDLE_MS]) {
+    clock = 1_000_000 + at;
+    await r.sweep();
+  }
+  assert.equal(asked, 1, "once early, on the minute sweeps before the idle limit");
+  clock = 1_000_000 + RUN_IDLE_MS + 1_000;
+  await r.sweep();
+  assert.equal(asked, 2, "once more at the idle limit");
+  assert.equal(r.runs.get("run_1").stopped, true, "no question: it ends");
+
+  // A run that's kept, then tafs cloud fails: asked again only after WAITING_CHECK_MS each time.
+  waits = true;
+  await r.handle(step({ run: "run_2", agent_run: "run_b" }));
+  await new Promise((go) => setImmediate(go));
+  const from = clock;
+  asked = 0;
+  clock = from + WAITING_ASK_MS + 1_000;
+  await r.sweep();
+  assert.equal(r.runs.get("run_2").waiting !== null, true, "kept");
+  fail = true;
+  for (let m = 1; m <= 25; m++) {
+    clock += 60_000;
+    await r.sweep();
+  }
+  assert.equal(r.runs.get("run_2").stopped, false, "a failed read keeps it");
+  assert.equal(asked, 1 + Math.floor((25 * 60_000) / WAITING_CHECK_MS), "every ten minutes, never every sweep");
+});

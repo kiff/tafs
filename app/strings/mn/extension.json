@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Байршуулж байна…",
   "extension.bar_go": "Түүний таб руу очих",
   "extension.bar_paused": "{taf} түр зогссон",
+  "extension.bar_waiting": "{taf} таны хариултыг хүлээж байна",
   "extension.chat_work_tries": {
     "one": "{count} оролдлого",
     "other": "{count} оролдлого"
