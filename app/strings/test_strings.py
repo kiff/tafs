@@ -35,6 +35,13 @@ LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z'’]*")
 PROTECT_PREFIXES = ("protect.", "may_do.")
 NO_COUNT_EN = re.compile(r"\b(retry|retries|retried|tries|tried again|attempts?|times)\b", re.IGNORECASE)
 
+# The categories whose act can be asked about (sign-in and money are handed to the person), as tafs cloud serves them.
+ASKING_CATEGORIES = {"read", "search", "change", "send", "data_leaving"}
+
+
+def action_names(lines):
+    return {key.removeprefix("protect.action.") for key in lines if key.startswith("protect.action.")}
+
 
 def latin_words(text):
     return set(LATIN_WORD.findall(re.sub(r"\{[^}]*\}", "", text)))
@@ -128,6 +135,18 @@ class SharedWords(unittest.TestCase):
         for planted in ("It stopped after 3 tries.", "It retried the step.", "It stopped: the step failed five times."):
             self.assertTrue(re.search(r"\d", planted) or NO_COUNT_EN.search(planted), planted)
         self.assertIsNone(NO_COUNT_EN.search("It stopped: the same step failed the same way again."))
+
+    def test_an_acts_name_is_one_of_the_categories_that_ask(self):
+        # protect.ask.what names the act by the category tafs cloud serves, never by a word of its own, so each
+        # protect.action.* key is one of the categories that ask (read, search, change, send, data leaving): an extra
+        # name could let an app call an act something milder than the category it was held under.
+        self.assertEqual(action_names(self.source), ASKING_CATEGORIES)
+
+    def test_the_category_check_still_finds_a_planted_name(self):
+        planted = dict(self.source, **{"protect.action.fill": "Fill in a form"})
+        self.assertNotEqual(action_names(planted), ASKING_CATEGORIES)
+        missing = {k: v for k, v in self.source.items() if k != "protect.action.send"}
+        self.assertNotEqual(action_names(missing), ASKING_CATEGORIES)
 
     def test_the_age_table_is_a_default_and_countries_that_ask_more(self):
         # 16 by default (the GDPR's ceiling), and a country only where its law asks for more.

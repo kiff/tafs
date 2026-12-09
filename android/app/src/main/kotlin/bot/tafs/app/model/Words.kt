@@ -2088,7 +2088,6 @@ object Words {
     object Action {
       val change: String get() = Res.s(R.string.protect_action_change)
       val dataLeaving: String get() = Res.s(R.string.protect_action_data_leaving)
-      val fill: String get() = Res.s(R.string.protect_action_fill)
       val read: String get() = Res.s(R.string.protect_action_read)
       val search: String get() = Res.s(R.string.protect_action_search)
       val send: String get() = Res.s(R.string.protect_action_send)

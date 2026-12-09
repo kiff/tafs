@@ -3898,8 +3898,6 @@ enum Words {
             static var change: String { Words.line("protect.action.change") }
             /// Send your details
             static var dataLeaving: String { Words.line("protect.action.data_leaving") }
-            /// Fill in a form
-            static var fill: String { Words.line("protect.action.fill") }
             /// Open a page
             static var read: String { Words.line("protect.action.read") }
             /// Search
