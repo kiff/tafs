@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%1$s saidil %2$s.</string>
     <string name="protect_before_heading">Enne esimest käivitust</string>
     <string name="protect_before_sign_in_now">Logi nüüd sisse</string>
+    <string name="protect_end_done">Tehtud.</string>
+    <string name="protect_end_heading">Kuidas läks</string>
+    <string name="protect_end_not_done">Tegemata.</string>
+    <string name="protect_end_page_said">Leht ütles:</string>
+    <string name="protect_end_steered">Saidi %1$s leht püüdis teda tööst kõrvale juhtida. Väljaspool tööd ei tehtud midagi.</string>
+    <string name="protect_end_wall">Ta jõudis saidil %1$s takistuseni.</string>
     <string name="protect_refused_outside_job">Ta ei teinud seda sammu: see ei kuulu selle töö juurde.</string>
     <string name="protect_stuck_app_down">Ta peatus: %1$s ebaõnnestub samal moel, mida iganes temalt küsitakse, nii et see võib olla maas.</string>
     <string name="protect_stuck_back_and_forth">Ta peatus: ta käis kahe sammu vahel edasi-tagasi.</string>

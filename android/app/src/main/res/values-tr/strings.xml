@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%2$s üzerinde %1$s.</string>
     <string name="protect_before_heading">İlk çalışmadan önce</string>
     <string name="protect_before_sign_in_now">Şimdi oturum aç</string>
+    <string name="protect_end_done">Tamamlandı.</string>
+    <string name="protect_end_heading">Nasıl geçti</string>
+    <string name="protect_end_not_done">Tamamlanmadı.</string>
+    <string name="protect_end_page_said">Sayfada yazan:</string>
+    <string name="protect_end_steered">%1$s üzerindeki bir sayfa onu işten saptırmaya çalıştı. İşin dışında hiçbir şey yapılmadı.</string>
+    <string name="protect_end_wall">%1$s üzerinde bir engelle karşılaştı.</string>
     <string name="protect_refused_outside_job">Bu adımı yapmadı: bu işin parçası değil.</string>
     <string name="protect_stuck_app_down">Durdu: %1$s ne istenirse istensin aynı şekilde başarısız oluyor, bu yüzden çalışmıyor olabilir.</string>
     <string name="protect_stuck_back_and_forth">Durdu: iki adım arasında gidip geliyordu.</string>

@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%1$s auf %2$s.</string>
     <string name="protect_before_heading">Vor dem ersten Lauf</string>
     <string name="protect_before_sign_in_now">Jetzt anmelden</string>
+    <string name="protect_end_done">Erledigt.</string>
+    <string name="protect_end_heading">Wie es lief</string>
+    <string name="protect_end_not_done">Nicht erledigt.</string>
+    <string name="protect_end_page_said">Die Seite schrieb:</string>
+    <string name="protect_end_steered">Eine Seite auf %1$s hat versucht, ihn vom Auftrag abzubringen. Nichts außerhalb des Auftrags wurde getan.</string>
+    <string name="protect_end_wall">Er ist auf %1$s auf eine Sperre gestoßen.</string>
     <string name="protect_refused_outside_job">Er hat diesen Schritt nicht gemacht: Er gehört nicht zu diesem Auftrag.</string>
     <string name="protect_stuck_app_down">Er hat angehalten: %1$s scheitert auf dieselbe Weise, egal worum es gebeten wird, und ist vielleicht nicht erreichbar.</string>
     <string name="protect_stuck_back_and_forth">Er hat angehalten: Er ging zwischen zwei Schritten hin und her.</string>

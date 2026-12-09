@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%2$s-এ %1$s।</string>
     <string name="protect_before_heading">প্রথম রানের আগে</string>
     <string name="protect_before_sign_in_now">এখনই সাইন ইন করুন</string>
+    <string name="protect_end_done">সম্পন্ন।</string>
+    <string name="protect_end_heading">কেমন হলো</string>
+    <string name="protect_end_not_done">সম্পন্ন হয়নি।</string>
+    <string name="protect_end_page_said">পেজে লেখা ছিল:</string>
+    <string name="protect_end_steered">%1$s-এর একটি পেজ এটিকে কাজ থেকে সরিয়ে নিতে চেয়েছিল। কাজের বাইরে কিছুই করা হয়নি।</string>
+    <string name="protect_end_wall">%1$s-এ একটি বাধার মুখে পড়েছে।</string>
     <string name="protect_refused_outside_job">এই ধাপটি করেনি: এটি এই কাজের অংশ নয়।</string>
     <string name="protect_stuck_app_down">থেমেছে: যা-ই চাওয়া হোক, %1$s একইভাবে ব্যর্থ হচ্ছে, তাই এটি হয়তো বন্ধ আছে।</string>
     <string name="protect_stuck_back_and_forth">থেমেছে: এটি দুটি ধাপের মধ্যে আসা-যাওয়া করছিল।</string>

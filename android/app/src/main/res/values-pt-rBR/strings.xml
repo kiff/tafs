@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%1$s em %2$s.</string>
     <string name="protect_before_heading">Antes da primeira execução</string>
     <string name="protect_before_sign_in_now">Fazer login agora</string>
+    <string name="protect_end_done">Feito.</string>
+    <string name="protect_end_heading">Como correu</string>
+    <string name="protect_end_not_done">Não feito.</string>
+    <string name="protect_end_page_said">A página dizia:</string>
+    <string name="protect_end_steered">Uma página de %1$s tentou desviá-lo da tarefa. Nada foi feito fora da tarefa.</string>
+    <string name="protect_end_wall">Encontrou um bloqueio em %1$s.</string>
     <string name="protect_refused_outside_job">Não fez este passo: não faz parte desta tarefa.</string>
     <string name="protect_stuck_app_down">Parou: %1$s falha do mesmo jeito, seja o que for pedido, então pode estar fora do ar.</string>
     <string name="protect_stuck_back_and_forth">Parou: estava indo e voltando entre dois passos.</string>

@@ -2143,6 +2143,12 @@
     <string name="protect_ask_what_no_fields">%1$s na %2$s.</string>
     <string name="protect_before_heading">Pred prvim zagonom</string>
     <string name="protect_before_sign_in_now">Prijava zdaj</string>
+    <string name="protect_end_done">Opravljeno.</string>
+    <string name="protect_end_heading">Kako je šlo</string>
+    <string name="protect_end_not_done">Ni opravljeno.</string>
+    <string name="protect_end_page_said">Stran je navajala:</string>
+    <string name="protect_end_steered">Stran na %1$s ga je poskušala odvrniti od opravila. Nič zunaj opravila ni bilo storjeno.</string>
+    <string name="protect_end_wall">Na %1$s je naletel na oviro.</string>
     <string name="protect_refused_outside_job">Tega koraka ni naredil: ni del tega opravila.</string>
     <string name="protect_stuck_app_down">Ustavil se je: %1$s spodleti na enak način, karkoli jo prosimo, zato morda ne deluje.</string>
     <string name="protect_stuck_back_and_forth">Ustavil se je: hodil je sem in tja med dvema korakoma.</string>

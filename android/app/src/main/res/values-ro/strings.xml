@@ -2079,6 +2079,12 @@
     <string name="protect_ask_what_no_fields">%1$s pe %2$s.</string>
     <string name="protect_before_heading">Înainte de prima rulare</string>
     <string name="protect_before_sign_in_now">Conectează-te acum</string>
+    <string name="protect_end_done">Gata.</string>
+    <string name="protect_end_heading">Cum a mers</string>
+    <string name="protect_end_not_done">Nefăcut.</string>
+    <string name="protect_end_page_said">Pagina spunea:</string>
+    <string name="protect_end_steered">O pagină de pe %1$s a încercat să-l abată de la sarcină. Nu s-a făcut nimic în afara sarcinii.</string>
+    <string name="protect_end_wall">A întâlnit un blocaj pe %1$s.</string>
     <string name="protect_refused_outside_job">Nu a făcut acest pas: nu face parte din această sarcină.</string>
     <string name="protect_stuck_app_down">S-a oprit: %1$s eșuează în același fel orice i s-ar cere, deci poate nu funcționează.</string>
     <string name="protect_stuck_back_and_forth">S-a oprit: mergea înainte și înapoi între doi pași.</string>

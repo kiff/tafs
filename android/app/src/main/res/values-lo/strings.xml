@@ -1951,6 +1951,12 @@
     <string name="protect_ask_what_no_fields">%1$s ຢູ່ %2$s.</string>
     <string name="protect_before_heading">ກ່ອນການແລ່ນຄັ້ງທຳອິດ</string>
     <string name="protect_before_sign_in_now">ເຂົ້າສູ່ລະບົບດຽວນີ້</string>
+    <string name="protect_end_done">ສຳເລັດ.</string>
+    <string name="protect_end_heading">ເປັນແນວໃດ</string>
+    <string name="protect_end_not_done">ບໍ່ສຳເລັດ.</string>
+    <string name="protect_end_page_said">ໜ້າເວັບຂຽນວ່າ:</string>
+    <string name="protect_end_steered">ໜ້າໜຶ່ງຢູ່ %1$s ພະຍາຍາມດຶງມັນອອກຈາກວຽກ. ບໍ່ມີຫຍັງນອກວຽກຖືກເຮັດ.</string>
+    <string name="protect_end_wall">ມັນພົບສິ່ງກີດຂວາງຢູ່ %1$s.</string>
     <string name="protect_refused_outside_job">ມັນບໍ່ໄດ້ເຮັດຂັ້ນຕອນນີ້: ມັນບໍ່ແມ່ນສ່ວນໜຶ່ງຂອງວຽກນີ້.</string>
     <string name="protect_stuck_app_down">ຢຸດແລ້ວ: %1$s ລົ້ມເຫຼວແບບດຽວກັນບໍ່ວ່າຈະຂໍຫຍັງ, ສະນັ້ນມັນອາດຈະໃຊ້ງານບໍ່ໄດ້.</string>
     <string name="protect_stuck_back_and_forth">ຢຸດແລ້ວ: ມັນໄປມາລະຫວ່າງສອງຂັ້ນຕອນ.</string>

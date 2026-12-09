@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%1$s itt: %2$s.</string>
     <string name="protect_before_heading">Az első futás előtt</string>
     <string name="protect_before_sign_in_now">Bejelentkezés most</string>
+    <string name="protect_end_done">Kész.</string>
+    <string name="protect_end_heading">Hogyan ment</string>
+    <string name="protect_end_not_done">Nincs kész.</string>
+    <string name="protect_end_page_said">Az oldalon ez állt:</string>
+    <string name="protect_end_steered">Egy oldal itt: %1$s megpróbálta eltéríteni a feladattól. A feladaton kívül semmi sem történt.</string>
+    <string name="protect_end_wall">Akadályba ütközött itt: %1$s.</string>
     <string name="protect_refused_outside_job">Ezt a lépést nem végezte el: nem része ennek a feladatnak.</string>
     <string name="protect_stuck_app_down">Megállt: %1$s ugyanúgy hibázik, bármit kérnek tőle, így lehet, hogy nem működik.</string>
     <string name="protect_stuck_back_and_forth">Megállt: két lépés között járt oda-vissza.</string>

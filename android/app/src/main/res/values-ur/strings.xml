@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%2$s پر %1$s۔</string>
     <string name="protect_before_heading">پہلے رن سے پہلے</string>
     <string name="protect_before_sign_in_now">ابھی سائن اِن کریں</string>
+    <string name="protect_end_done">ہو گیا۔</string>
+    <string name="protect_end_heading">کیسا رہا</string>
+    <string name="protect_end_not_done">نہیں ہوا۔</string>
+    <string name="protect_end_page_said">صفحے پر لکھا تھا:</string>
+    <string name="protect_end_steered">%1$s کے ایک صفحے نے اسے کام سے ہٹانے کی کوشش کی۔ کام سے باہر کچھ نہیں کیا گیا۔</string>
+    <string name="protect_end_wall">%1$s پر ایک رکاوٹ آئی۔</string>
     <string name="protect_refused_outside_job">یہ قدم نہیں اٹھایا: یہ اس کام کا حصہ نہیں ہے۔</string>
     <string name="protect_stuck_app_down">یہ رک گیا: کچھ بھی مانگا جائے، %1$s اسی طرح ناکام ہوتا ہے، اس لیے شاید یہ بند ہے۔</string>
     <string name="protect_stuck_back_and_forth">یہ رک گیا: یہ دو قدموں کے درمیان آگے پیچھے ہو رہا تھا۔</string>

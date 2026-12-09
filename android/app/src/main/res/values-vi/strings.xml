@@ -1951,6 +1951,12 @@
     <string name="protect_ask_what_no_fields">%1$s trên %2$s.</string>
     <string name="protect_before_heading">Trước lần chạy đầu tiên</string>
     <string name="protect_before_sign_in_now">Đăng nhập ngay</string>
+    <string name="protect_end_done">Đã xong.</string>
+    <string name="protect_end_heading">Kết quả ra sao</string>
+    <string name="protect_end_not_done">Chưa xong.</string>
+    <string name="protect_end_page_said">Trang ghi:</string>
+    <string name="protect_end_steered">Một trang trên %1$s đã cố kéo nó ra khỏi công việc. Không có gì ngoài công việc được thực hiện.</string>
+    <string name="protect_end_wall">Đã gặp rào cản trên %1$s.</string>
     <string name="protect_refused_outside_job">Đã không làm bước này: bước này không thuộc công việc này.</string>
     <string name="protect_stuck_app_down">Đã dừng: %1$s thất bại theo cùng một cách dù được yêu cầu gì, nên có thể đang ngừng hoạt động.</string>
     <string name="protect_stuck_back_and_forth">Đã dừng: nó cứ qua lại giữa hai bước.</string>

@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%2$s saýtynda %1$s.</string>
     <string name="protect_before_heading">Ilkinji işledilişden öň</string>
     <string name="protect_before_sign_in_now">Häzir gir</string>
+    <string name="protect_end_done">Taýýar.</string>
+    <string name="protect_end_heading">Nähili geçdi</string>
+    <string name="protect_end_not_done">Taýýar däl.</string>
+    <string name="protect_end_page_said">Sahypada ýazylypdy:</string>
+    <string name="protect_end_steered">%1$s saýtyndaky bir sahypa ony işden sowmaga synanyşdy. Işden daşary hiç zat edilmedi.</string>
+    <string name="protect_end_wall">%1$s saýtynda päsgelçilige uçrady.</string>
     <string name="protect_refused_outside_job">Bu ädimi etmedi: ol bu işiň bir bölegi däl.</string>
     <string name="protect_stuck_app_down">Durdy: %1$s näme soralsa-da şol bir görnüşde şowsuz bolýar, şonuň üçin işlemeýän bolmagy mümkin.</string>
     <string name="protect_stuck_back_and_forth">Durdy: iki ädimiň arasynda öňe-yza gatnaýardy.</string>

@@ -2101,6 +2101,14 @@ object Words {
       val heading: String get() = Res.s(R.string.protect_before_heading)
       val signInNow: String get() = Res.s(R.string.protect_before_sign_in_now)
     }
+    object End {
+      val done: String get() = Res.s(R.string.protect_end_done)
+      val heading: String get() = Res.s(R.string.protect_end_heading)
+      val notDone: String get() = Res.s(R.string.protect_end_not_done)
+      val pageSaid: String get() = Res.s(R.string.protect_end_page_said)
+      fun steered(site: String): String = Res.s(R.string.protect_end_steered, site)
+      fun wall(site: String): String = Res.s(R.string.protect_end_wall, site)
+    }
     object Refused {
       val outsideJob: String get() = Res.s(R.string.protect_refused_outside_job)
     }

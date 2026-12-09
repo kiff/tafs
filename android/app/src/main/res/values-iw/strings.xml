@@ -2079,6 +2079,12 @@
     <string name="protect_ask_what_no_fields">%1$s ב-%2$s.</string>
     <string name="protect_before_heading">לפני ההרצה הראשונה</string>
     <string name="protect_before_sign_in_now">להתחבר עכשיו</string>
+    <string name="protect_end_done">בוצע.</string>
+    <string name="protect_end_heading">איך זה הלך</string>
+    <string name="protect_end_not_done">לא בוצע.</string>
+    <string name="protect_end_page_said">בדף נכתב:</string>
+    <string name="protect_end_steered">דף ב-%1$s ניסה להסיט אותו מהעבודה. שום דבר מחוץ לעבודה לא נעשה.</string>
+    <string name="protect_end_wall">הוא נתקל בחסימה ב-%1$s.</string>
     <string name="protect_refused_outside_job">לא ביצע את השלב הזה: הוא אינו חלק מהעבודה הזו.</string>
     <string name="protect_stuck_app_down">נעצר: %1$s נכשל באותה דרך לא משנה מה מבקשים, ולכן אולי אינו פועל.</string>
     <string name="protect_stuck_back_and_forth">נעצר: הוא הלך הלוך ושוב בין שני שלבים.</string>

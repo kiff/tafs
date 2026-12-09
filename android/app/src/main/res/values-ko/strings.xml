@@ -1951,6 +1951,12 @@
     <string name="protect_ask_what_no_fields">%2$s에서 %1$s.</string>
     <string name="protect_before_heading">첫 실행 전에</string>
     <string name="protect_before_sign_in_now">지금 로그인</string>
+    <string name="protect_end_done">완료했습니다.</string>
+    <string name="protect_end_heading">진행 결과</string>
+    <string name="protect_end_not_done">완료하지 못했습니다.</string>
+    <string name="protect_end_page_said">페이지 내용:</string>
+    <string name="protect_end_steered">%1$s의 한 페이지가 작업에서 벗어나게 하려고 했습니다. 작업 밖의 일은 하지 않았습니다.</string>
+    <string name="protect_end_wall">%1$s에서 차단에 막혔습니다.</string>
     <string name="protect_refused_outside_job">이 단계는 하지 않았습니다. 이 작업에 속하지 않습니다.</string>
     <string name="protect_stuck_app_down">멈췄습니다: %1$s이(가) 무엇을 요청해도 같은 방식으로 실패해서, 중단되었을 수 있습니다.</string>
     <string name="protect_stuck_back_and_forth">멈췄습니다: 두 단계 사이를 오가고 있었습니다.</string>

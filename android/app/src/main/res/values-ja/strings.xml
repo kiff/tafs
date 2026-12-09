@@ -1951,6 +1951,12 @@
     <string name="protect_ask_what_no_fields">%2$s で%1$s。</string>
     <string name="protect_before_heading">最初の実行の前に</string>
     <string name="protect_before_sign_in_now">今すぐサインイン</string>
+    <string name="protect_end_done">完了しました。</string>
+    <string name="protect_end_heading">結果</string>
+    <string name="protect_end_not_done">完了していません。</string>
+    <string name="protect_end_page_said">ページの記載：</string>
+    <string name="protect_end_steered">%1$s のページがジョブから逸らそうとしました。ジョブ以外のことは何も行っていません。</string>
+    <string name="protect_end_wall">%1$s でブロックに当たりました。</string>
     <string name="protect_refused_outside_job">このステップは行いませんでした。このジョブに含まれないためです。</string>
     <string name="protect_stuck_app_down">止まりました：%1$s は何を頼んでも同じように失敗するため、停止している可能性があります。</string>
     <string name="protect_stuck_back_and_forth">止まりました：二つのステップの間を行ったり来たりしていました。</string>

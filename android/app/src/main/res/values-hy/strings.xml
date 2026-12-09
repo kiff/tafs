@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%1$s %2$s-ում։</string>
     <string name="protect_before_heading">Առաջին գործարկումից առաջ</string>
     <string name="protect_before_sign_in_now">Մուտք գործել հիմա</string>
+    <string name="protect_end_done">Արված է։</string>
+    <string name="protect_end_heading">Ինչպես անցավ</string>
+    <string name="protect_end_not_done">Արված չէ։</string>
+    <string name="protect_end_page_said">Էջում գրված էր՝</string>
+    <string name="protect_end_steered">%1$s-ի էջերից մեկը փորձեց շեղել այն աշխատանքից։ Աշխատանքից դուրս ոչինչ չի արվել։</string>
+    <string name="protect_end_wall">%1$s-ում խոչընդոտի հանդիպեց։</string>
     <string name="protect_refused_outside_job">Այս քայլը չկատարեց․ այն այս աշխատանքի մաս չէ։</string>
     <string name="protect_stuck_app_down">Կանգ առավ․ %1$s-ը ձախողվում է նույն կերպ, ինչ էլ խնդրեն, ուստի գուցե չի աշխատում։</string>
     <string name="protect_stuck_back_and_forth">Կանգ առավ․ այն գնում-գալիս էր երկու քայլի միջև։</string>

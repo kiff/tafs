@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%2$s üzərində %1$s.</string>
     <string name="protect_before_heading">İlk icradan əvvəl</string>
     <string name="protect_before_sign_in_now">İndi daxil ol</string>
+    <string name="protect_end_done">Hazırdır.</string>
+    <string name="protect_end_heading">Necə keçdi</string>
+    <string name="protect_end_not_done">Hazır deyil.</string>
+    <string name="protect_end_page_said">Səhifədə yazılmışdı:</string>
+    <string name="protect_end_steered">%1$s üzərindəki bir səhifə onu işdən yayındırmağa çalışdı. İşdən kənar heç nə edilmədi.</string>
+    <string name="protect_end_wall">%1$s üzərində maneəyə rast gəldi.</string>
     <string name="protect_refused_outside_job">Bu addımı atmadı: o, bu işin bir hissəsi deyil.</string>
     <string name="protect_stuck_app_down">Dayandı: %1$s nə istənilsə də eyni şəkildə uğursuz olur, ona görə də işləmir ola bilər.</string>
     <string name="protect_stuck_back_and_forth">Dayandı: iki addım arasında gedib-gəlirdi.</string>

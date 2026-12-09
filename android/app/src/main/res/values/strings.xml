@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%1$s on %2$s.</string>
     <string name="protect_before_heading">Before the first run</string>
     <string name="protect_before_sign_in_now">Sign in now</string>
+    <string name="protect_end_done">Done.</string>
+    <string name="protect_end_heading">How it went</string>
+    <string name="protect_end_not_done">Not done.</string>
+    <string name="protect_end_page_said">The page said:</string>
+    <string name="protect_end_steered">A page on %1$s tried to steer it away from the job. Nothing outside the job was done.</string>
+    <string name="protect_end_wall">It met a wall on %1$s.</string>
     <string name="protect_refused_outside_job">It didn\'t do this step: it isn\'t part of this job.</string>
     <string name="protect_stuck_app_down">It stopped: %1$s fails the same way whatever it\'s asked, so it may be down.</string>
     <string name="protect_stuck_back_and_forth">It stopped: it was going back and forth between two steps.</string>

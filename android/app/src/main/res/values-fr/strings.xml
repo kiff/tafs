@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%1$s sur %2$s.</string>
     <string name="protect_before_heading">Avant la première exécution</string>
     <string name="protect_before_sign_in_now">Se connecter maintenant</string>
+    <string name="protect_end_done">Fait.</string>
+    <string name="protect_end_heading">Comment ça s\'est passé</string>
+    <string name="protect_end_not_done">Pas fait.</string>
+    <string name="protect_end_page_said">La page disait :</string>
+    <string name="protect_end_steered">Une page de %1$s a tenté de le détourner de la tâche. Rien n\'a été fait en dehors de la tâche.</string>
+    <string name="protect_end_wall">Il a rencontré un blocage sur %1$s.</string>
     <string name="protect_refused_outside_job">Il n\'a pas fait cette étape : elle ne fait pas partie de cette tâche.</string>
     <string name="protect_stuck_app_down">Il s\'est arrêté : %1$s échoue de la même façon quoi qu\'on lui demande, il est peut-être indisponible.</string>
     <string name="protect_stuck_back_and_forth">Il s\'est arrêté : il faisait des allers-retours entre deux étapes.</string>

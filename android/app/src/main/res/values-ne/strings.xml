@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%2$s मा %1$s।</string>
     <string name="protect_before_heading">पहिलो रनअघि</string>
     <string name="protect_before_sign_in_now">अहिले साइन इन गर्नुहोस्</string>
+    <string name="protect_end_done">भयो।</string>
+    <string name="protect_end_heading">कस्तो भयो</string>
+    <string name="protect_end_not_done">भएन।</string>
+    <string name="protect_end_page_said">पेजमा लेखिएको थियो:</string>
+    <string name="protect_end_steered">%1$s को एउटा पेजले यसलाई कामबाट बहकाउन खोज्यो। कामबाहिर केही पनि गरिएन।</string>
+    <string name="protect_end_wall">%1$s मा अवरोध आयो।</string>
     <string name="protect_refused_outside_job">यो चरण गरेन: यो यो कामको भाग होइन।</string>
     <string name="protect_stuck_app_down">रोकियो: जे मागे पनि %1$s उसैगरी असफल हुन्छ, त्यसैले यो बन्द हुन सक्छ।</string>
     <string name="protect_stuck_back_and_forth">रोकियो: यो दुई चरणबीच यता-उता गरिरहेको थियो।</string>

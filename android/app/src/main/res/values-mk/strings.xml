@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%1$s на %2$s.</string>
     <string name="protect_before_heading">Пред првото извршување</string>
     <string name="protect_before_sign_in_now">Најави се сега</string>
+    <string name="protect_end_done">Готово.</string>
+    <string name="protect_end_heading">Како помина</string>
+    <string name="protect_end_not_done">Не е готово.</string>
+    <string name="protect_end_page_said">Страницата велеше:</string>
+    <string name="protect_end_steered">Страница на %1$s се обиде да го оттргне од задачата. Ништо надвор од задачата не е направено.</string>
+    <string name="protect_end_wall">Наиде на пречка на %1$s.</string>
     <string name="protect_refused_outside_job">Не го направи овој чекор: тој не е дел од оваа задача.</string>
     <string name="protect_stuck_app_down">Застана: %1$s не успева на ист начин што и да се побара, па можеби не работи.</string>
     <string name="protect_stuck_back_and_forth">Застана: одеше напред-назад меѓу два чекори.</string>

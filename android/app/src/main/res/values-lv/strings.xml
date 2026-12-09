@@ -2079,6 +2079,12 @@
     <string name="protect_ask_what_no_fields">%1$s vietnē %2$s.</string>
     <string name="protect_before_heading">Pirms pirmās palaišanas</string>
     <string name="protect_before_sign_in_now">Pierakstīties tagad</string>
+    <string name="protect_end_done">Izdarīts.</string>
+    <string name="protect_end_heading">Kā gāja</string>
+    <string name="protect_end_not_done">Nav izdarīts.</string>
+    <string name="protect_end_page_said">Lapā bija rakstīts:</string>
+    <string name="protect_end_steered">Lapa vietnē %1$s mēģināja novirzīt to no darba. Nekas ārpus darba netika izdarīts.</string>
+    <string name="protect_end_wall">Vietnē %1$s tas sastapa šķērsli.</string>
     <string name="protect_refused_outside_job">Tas neveica šo soli: tas nav daļa no šī darba.</string>
     <string name="protect_stuck_app_down">Tas apstājās: %1$s neizdodas tādā pašā veidā, lai ko tam lūgtu, tāpēc tas, iespējams, nedarbojas.</string>
     <string name="protect_stuck_back_and_forth">Tas apstājās: tas gāja turp un atpakaļ starp diviem soļiem.</string>

@@ -2143,6 +2143,12 @@
     <string name="protect_ask_what_no_fields">%1$s na %2$s.</string>
     <string name="protect_before_heading">Przed pierwszym uruchomieniem</string>
     <string name="protect_before_sign_in_now">Zaloguj się teraz</string>
+    <string name="protect_end_done">Zrobione.</string>
+    <string name="protect_end_heading">Jak poszło</string>
+    <string name="protect_end_not_done">Niezrobione.</string>
+    <string name="protect_end_page_said">Strona napisała:</string>
+    <string name="protect_end_steered">Strona na %1$s próbowała odwieść go od zadania. Nic poza zadaniem nie zostało zrobione.</string>
+    <string name="protect_end_wall">Napotkał blokadę na %1$s.</string>
     <string name="protect_refused_outside_job">Nie wykonał tego kroku: nie należy on do tego zadania.</string>
     <string name="protect_stuck_app_down">Zatrzymał się: %1$s zawodzi w ten sam sposób, o cokolwiek jest proszona, więc może nie działać.</string>
     <string name="protect_stuck_back_and_forth">Zatrzymał się: krążył tam i z powrotem między dwoma krokami.</string>

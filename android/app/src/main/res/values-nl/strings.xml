@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%1$s op %2$s.</string>
     <string name="protect_before_heading">Voor de eerste run</string>
     <string name="protect_before_sign_in_now">Nu inloggen</string>
+    <string name="protect_end_done">Klaar.</string>
+    <string name="protect_end_heading">Hoe het ging</string>
+    <string name="protect_end_not_done">Niet klaar.</string>
+    <string name="protect_end_page_said">De pagina zei:</string>
+    <string name="protect_end_steered">Een pagina op %1$s probeerde hem van de taak af te brengen. Er is niets buiten de taak gedaan.</string>
+    <string name="protect_end_wall">Hij liep tegen een blokkade aan op %1$s.</string>
     <string name="protect_refused_outside_job">Hij heeft deze stap niet gedaan: die hoort niet bij deze taak.</string>
     <string name="protect_stuck_app_down">Hij is gestopt: %1$s mislukt op dezelfde manier, wat er ook gevraagd wordt, dus het ligt misschien plat.</string>
     <string name="protect_stuck_back_and_forth">Hij is gestopt: hij ging heen en weer tussen twee stappen.</string>

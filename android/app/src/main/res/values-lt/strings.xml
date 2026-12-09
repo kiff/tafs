@@ -2143,6 +2143,12 @@
     <string name="protect_ask_what_no_fields">%1$s svetainėje %2$s.</string>
     <string name="protect_before_heading">Prieš pirmą vykdymą</string>
     <string name="protect_before_sign_in_now">Prisijungti dabar</string>
+    <string name="protect_end_done">Atlikta.</string>
+    <string name="protect_end_heading">Kaip sekėsi</string>
+    <string name="protect_end_not_done">Neatlikta.</string>
+    <string name="protect_end_page_said">Puslapyje buvo parašyta:</string>
+    <string name="protect_end_steered">Puslapis svetainėje %1$s bandė nukreipti jį nuo darbo. Nieko, kas nėra darbo dalis, nebuvo padaryta.</string>
+    <string name="protect_end_wall">Svetainėje %1$s jis susidūrė su kliūtimi.</string>
     <string name="protect_refused_outside_job">Jis neatliko šio žingsnio: jis nėra šio darbo dalis.</string>
     <string name="protect_stuck_app_down">Jis sustojo: %1$s nepavyksta tuo pačiu būdu, nesvarbu, ko prašoma, tad galbūt neveikia.</string>
     <string name="protect_stuck_back_and_forth">Jis sustojo: jis blaškėsi pirmyn ir atgal tarp dviejų žingsnių.</string>

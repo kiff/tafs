@@ -2079,6 +2079,12 @@
     <string name="protect_ask_what_no_fields">%1$s na %2$s.</string>
     <string name="protect_before_heading">Prije prvog pokretanja</string>
     <string name="protect_before_sign_in_now">Prijavi se sada</string>
+    <string name="protect_end_done">Gotovo.</string>
+    <string name="protect_end_heading">Kako je prošlo</string>
+    <string name="protect_end_not_done">Nije gotovo.</string>
+    <string name="protect_end_page_said">Stranica je navodila:</string>
+    <string name="protect_end_steered">Stranica na %1$s pokušala ga je skrenuti s posla. Ništa izvan posla nije učinjeno.</string>
+    <string name="protect_end_wall">Naišao je na prepreku na %1$s.</string>
     <string name="protect_refused_outside_job">Nije napravio ovaj korak: nije dio ovog posla.</string>
     <string name="protect_stuck_app_down">Zaustavio se: %1$s ne uspijeva na isti način što god je se zamoli, pa možda ne radi.</string>
     <string name="protect_stuck_back_and_forth">Zaustavio se: išao je naprijed-natrag između dva koraka.</string>

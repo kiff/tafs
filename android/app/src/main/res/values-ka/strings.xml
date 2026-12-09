@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%1$s %2$s-ზე.</string>
     <string name="protect_before_heading">პირველ გაშვებამდე</string>
     <string name="protect_before_sign_in_now">შესვლა ახლა</string>
+    <string name="protect_end_done">შესრულდა.</string>
+    <string name="protect_end_heading">როგორ წავიდა</string>
+    <string name="protect_end_not_done">არ შესრულდა.</string>
+    <string name="protect_end_page_said">გვერდზე ეწერა:</string>
+    <string name="protect_end_steered">%1$s-ის გვერდმა სცადა მისი სამუშაოდან გადახვევა. სამუშაოს გარეთ არაფერი გაკეთებულა.</string>
+    <string name="protect_end_wall">%1$s-ზე დაბრკოლებას წააწყდა.</string>
     <string name="protect_refused_outside_job">ეს ნაბიჯი არ გადადგა: ის ამ სამუშაოს ნაწილი არ არის.</string>
     <string name="protect_stuck_app_down">გაჩერდა: %1$s იმავენაირად ვერ ახერხებს, რაც არ უნდა სთხოვონ, ამიტომ შესაძლოა არ მუშაობს.</string>
     <string name="protect_stuck_back_and_forth">გაჩერდა: ორ ნაბიჯს შორის წინ და უკან დადიოდა.</string>

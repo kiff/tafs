@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%1$s su %2$s.</string>
     <string name="protect_before_heading">Prima della prima esecuzione</string>
     <string name="protect_before_sign_in_now">Accedi ora</string>
+    <string name="protect_end_done">Fatto.</string>
+    <string name="protect_end_heading">Com\'è andata</string>
+    <string name="protect_end_not_done">Non fatto.</string>
+    <string name="protect_end_page_said">La pagina diceva:</string>
+    <string name="protect_end_steered">Una pagina di %1$s ha cercato di distoglierlo dal lavoro. Non è stato fatto nulla al di fuori del lavoro.</string>
+    <string name="protect_end_wall">Ha trovato un blocco su %1$s.</string>
     <string name="protect_refused_outside_job">Non ha fatto questo passaggio: non fa parte di questo lavoro.</string>
     <string name="protect_stuck_app_down">Si è fermato: %1$s fallisce nello stesso modo qualunque cosa gli si chieda, quindi potrebbe non essere disponibile.</string>
     <string name="protect_stuck_back_and_forth">Si è fermato: andava avanti e indietro tra due passaggi.</string>

@@ -1951,6 +1951,12 @@
     <string name="protect_ask_what_no_fields">%1$s di %2$s.</string>
     <string name="protect_before_heading">Sebelum proses pertama</string>
     <string name="protect_before_sign_in_now">Masuk sekarang</string>
+    <string name="protect_end_done">Selesai.</string>
+    <string name="protect_end_heading">Bagaimana hasilnya</string>
+    <string name="protect_end_not_done">Belum selesai.</string>
+    <string name="protect_end_page_said">Halaman itu menulis:</string>
+    <string name="protect_end_steered">Sebuah halaman di %1$s mencoba membelokkannya dari tugas. Tidak ada yang dilakukan di luar tugas.</string>
+    <string name="protect_end_wall">Ia menemui hambatan di %1$s.</string>
     <string name="protect_refused_outside_job">Ia tidak melakukan langkah ini: langkah ini bukan bagian dari tugas ini.</string>
     <string name="protect_stuck_app_down">Ia berhenti: %1$s gagal dengan cara yang sama apa pun permintaannya, jadi mungkin sedang tidak berjalan.</string>
     <string name="protect_stuck_back_and_forth">Ia berhenti: ia bolak-balik di antara dua langkah.</string>

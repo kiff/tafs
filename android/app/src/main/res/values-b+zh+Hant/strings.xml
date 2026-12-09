@@ -1951,6 +1951,12 @@
     <string name="protect_ask_what_no_fields">在 %2$s 上%1$s。</string>
     <string name="protect_before_heading">第一次執行之前</string>
     <string name="protect_before_sign_in_now">立即登入</string>
+    <string name="protect_end_done">已完成。</string>
+    <string name="protect_end_heading">執行情況</string>
+    <string name="protect_end_not_done">未完成。</string>
+    <string name="protect_end_page_said">網頁上寫著：</string>
+    <string name="protect_end_steered">%1$s 上的一個網頁試圖讓它偏離這項工作。沒有執行這項工作以外的任何事。</string>
+    <string name="protect_end_wall">在 %1$s 遇到阻擋。</string>
     <string name="protect_refused_outside_job">沒有執行這個步驟：它不屬於這項工作。</string>
     <string name="protect_stuck_app_down">已停止：無論要求什麼，%1$s 都以同樣的方式失敗，可能暫時無法使用。</string>
     <string name="protect_stuck_back_and_forth">已停止：在兩個步驟之間來回反覆。</string>

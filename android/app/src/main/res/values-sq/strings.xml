@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%1$s në %2$s.</string>
     <string name="protect_before_heading">Para ekzekutimit të parë</string>
     <string name="protect_before_sign_in_now">Identifikohu tani</string>
+    <string name="protect_end_done">U krye.</string>
+    <string name="protect_end_heading">Si shkoi</string>
+    <string name="protect_end_not_done">Nuk u krye.</string>
+    <string name="protect_end_page_said">Faqja thoshte:</string>
+    <string name="protect_end_steered">Një faqe në %1$s u përpoq ta largonte nga puna. Asgjë jashtë punës nuk u bë.</string>
+    <string name="protect_end_wall">Hasi një pengesë në %1$s.</string>
     <string name="protect_refused_outside_job">Nuk e bëri këtë hap: nuk është pjesë e kësaj pune.</string>
     <string name="protect_stuck_app_down">U ndal: %1$s dështon në të njëjtën mënyrë, çfarëdo që t\'i kërkohet, ndaj mund të mos funksionojë.</string>
     <string name="protect_stuck_back_and_forth">U ndal: po shkonte para e mbrapa mes dy hapave.</string>

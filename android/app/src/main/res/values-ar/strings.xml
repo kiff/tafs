@@ -2271,6 +2271,12 @@
     <string name="protect_ask_what_no_fields">%1$s على %2$s.</string>
     <string name="protect_before_heading">قبل التشغيل الأول</string>
     <string name="protect_before_sign_in_now">تسجيل الدخول الآن</string>
+    <string name="protect_end_done">تم.</string>
+    <string name="protect_end_heading">كيف سار الأمر</string>
+    <string name="protect_end_not_done">لم يتم.</string>
+    <string name="protect_end_page_said">قالت الصفحة:</string>
+    <string name="protect_end_steered">حاولت صفحة على %1$s صرفه عن المهمة. لم يُنفَّذ أي شيء خارج المهمة.</string>
+    <string name="protect_end_wall">واجه عائقًا على %1$s.</string>
     <string name="protect_refused_outside_job">لم ينفّذ هذه الخطوة: فهي ليست جزءًا من هذه المهمة.</string>
     <string name="protect_stuck_app_down">توقف: يفشل %1$s بالطريقة نفسها مهما طُلب منه، لذا قد يكون متوقفًا.</string>
     <string name="protect_stuck_back_and_forth">توقف: كان يتنقل ذهابًا وإيابًا بين خطوتين.</string>

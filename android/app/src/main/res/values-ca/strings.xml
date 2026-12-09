@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%1$s a %2$s.</string>
     <string name="protect_before_heading">Abans de la primera execució</string>
     <string name="protect_before_sign_in_now">Inicia la sessió ara</string>
+    <string name="protect_end_done">Fet.</string>
+    <string name="protect_end_heading">Com ha anat</string>
+    <string name="protect_end_not_done">No fet.</string>
+    <string name="protect_end_page_said">La pàgina deia:</string>
+    <string name="protect_end_steered">Una pàgina de %1$s ha intentat desviar-lo de la tasca. No s\'ha fet res fora de la tasca.</string>
+    <string name="protect_end_wall">S\'ha trobat amb un bloqueig a %1$s.</string>
     <string name="protect_refused_outside_job">No ha fet aquest pas: no forma part d\'aquesta tasca.</string>
     <string name="protect_stuck_app_down">S\'ha aturat: %1$s falla de la mateixa manera li demanin el que li demanin, així que potser no funciona.</string>
     <string name="protect_stuck_back_and_forth">S\'ha aturat: anava amunt i avall entre dos passos.</string>

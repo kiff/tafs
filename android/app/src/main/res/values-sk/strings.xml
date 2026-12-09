@@ -2143,6 +2143,12 @@
     <string name="protect_ask_what_no_fields">%1$s na %2$s.</string>
     <string name="protect_before_heading">Pred prvým behom</string>
     <string name="protect_before_sign_in_now">Prihlásiť sa teraz</string>
+    <string name="protect_end_done">Hotovo.</string>
+    <string name="protect_end_heading">Ako to išlo</string>
+    <string name="protect_end_not_done">Nehotovo.</string>
+    <string name="protect_end_page_said">Stránka uvádzala:</string>
+    <string name="protect_end_steered">Stránka na %1$s sa ho pokúsila odviesť od úlohy. Nič mimo úlohy sa neurobilo.</string>
+    <string name="protect_end_wall">Na %1$s narazil na prekážku.</string>
     <string name="protect_refused_outside_job">Tento krok neurobil: nepatrí k tejto úlohe.</string>
     <string name="protect_stuck_app_down">Zastavil sa: %1$s zlyháva rovnako, nech ju požiadate o čokoľvek, takže možno nefunguje.</string>
     <string name="protect_stuck_back_and_forth">Zastavil sa: prechádzal tam a späť medzi dvoma krokmi.</string>

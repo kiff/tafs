@@ -3919,6 +3919,20 @@ enum Words {
             /// Sign in now
             static var signInNow: String { Words.line("protect.before.sign_in_now") }
         }
+        enum End {
+            /// Done.
+            static var done: String { Words.line("protect.end.done") }
+            /// How it went
+            static var heading: String { Words.line("protect.end.heading") }
+            /// Not done.
+            static var notDone: String { Words.line("protect.end.not_done") }
+            /// The page said:
+            static var pageSaid: String { Words.line("protect.end.page_said") }
+            /// A page on {site} tried to steer it away from the job. Nothing outside the job was done.
+            static func steered(site: String) -> String { Words.line("protect.end.steered", site) }
+            /// It met a wall on {site}.
+            static func wall(site: String) -> String { Words.line("protect.end.wall", site) }
+        }
         enum Refused {
             /// It didn't do this step: it isn't part of this job.
             static var outsideJob: String { Words.line("protect.refused.outside_job") }

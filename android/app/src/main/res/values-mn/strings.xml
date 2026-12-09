@@ -2015,6 +2015,12 @@
     <string name="protect_ask_what_no_fields">%2$s дээр %1$s.</string>
     <string name="protect_before_heading">Эхний ажиллагааны өмнө</string>
     <string name="protect_before_sign_in_now">Одоо нэвтрэх</string>
+    <string name="protect_end_done">Болсон.</string>
+    <string name="protect_end_heading">Хэрхэн болсон</string>
+    <string name="protect_end_not_done">Болоогүй.</string>
+    <string name="protect_end_page_said">Хуудсанд бичсэн нь:</string>
+    <string name="protect_end_steered">%1$s дээрх нэг хуудас үүнийг ажлаас нь хазайлгахыг оролдлоо. Ажлаас гадуур юу ч хийгээгүй.</string>
+    <string name="protect_end_wall">%1$s дээр саад тулгарлаа.</string>
     <string name="protect_refused_outside_job">Энэ алхмыг хийгээгүй: энэ нь энэ ажлын нэг хэсэг биш.</string>
     <string name="protect_stuck_app_down">Зогслоо: %1$s юу ч хүссэн адилхан байдлаар бүтэлгүйтэж байгаа тул ажиллахгүй байж магадгүй.</string>
     <string name="protect_stuck_back_and_forth">Зогслоо: хоёр алхмын хооронд нааш цааш явж байлаа.</string>
