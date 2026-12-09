@@ -1,4 +1,12 @@
 {
+  "export.download_about": "השיחות וההערות שלך, האישורים וההתקנים שלך, ומה שהתפקיד שלך מאפשר לך לראות מה-taf, ה-Card והחיבורים של החשבון, בהורדה אחת.",
+  "export.download_failed": "לא ניתן היה להכין את הנתונים שלך.",
+  "export.download_kept": "ההורדה נשמרת 24 שעות. הורדה חדשה מחליפה אותה.",
+  "export.download_leave": "אפשר לצאת מהמסך הזה. כשזה יהיה מוכן, זה יחכה כאן.",
+  "export.download_preparing": "מכין את הנתונים שלך…",
+  "export.download_ready": "מוכן · {size}",
+  "export.download_row": "הורדת הנתונים שלי",
+  "export.kiff_export": "ה-Card, ההחלטות והרשומות נמצאים בייצוא של KIFF. מנהל מוריד אותו ב-{page}.",
   "export.not_exported": "השיחות שלך לא יוצאו. {why}",
   "export.not_offered": "לא ניתן היה לשמור את הקבצים בטלפון הזה. יש לפנות קצת מקום ולנסות שוב.",
   "export.own_chats_each_taf_coach": "השיחות שלך עם כל taf, כולל Coach, שמות הקבצים שצירפת וההערות שלך, כקובץ קריא וכ-JSON. רק אתה יכול לייצא אותן.",

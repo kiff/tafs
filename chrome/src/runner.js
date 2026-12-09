@@ -588,6 +588,8 @@ export class Runner {
       // When a pause the person's use of the tab caused goes on by itself, while nothing holds it: the panel counts down too.
       going_on: this.goingOn(r) ? r.touch.at + TURN_QUIET_MS : null,
       stopped: r.stopped,
+      // Started from a side panel here (its send's mark, `frontTab`): the panel words its page banner for it (coachchat.js).
+      fromPanel: r.follow != null,
       hand: this.handOpen(r) ? { id: r.hand.id, words: r.hand.words, ref: r.hand.ref !== undefined, checkout: r.hand.checkout || null } : null,
       steps: r.steps.slice(-50),
       sent_data: { ...r.sentData },
@@ -1276,7 +1278,7 @@ export class Runner {
     if (run.stopped) return { error: { code: "stopped" } };
     if (run.paused) return { error: { code: PAUSE_CODES[run.paused] || "paused_by_owner" } };
     const out = await this.dispatch(run, step).catch((e) => ({ error: { code: "browser_unavailable", detail: String(e && e.message || e).slice(0, 200) } }));
-    this.record(run, { op: step.op, kind: step.act && step.act.kind, url: out.page ? out.page.url : step.url ? bareURL(step.url) : undefined, error: out.error && out.error.code });
+    this.record(run, { op: step.op, kind: step.act ? step.act.kind : step.view ? step.view.kind : undefined, url: out.page ? out.page.url : step.url ? bareURL(step.url) : undefined, error: out.error && out.error.code });
     if (out.error && step.op === "act") {
       run.failures += 1;
       if (run.failures >= FAILURES_TO_PAUSE) {

@@ -198,6 +198,9 @@
     <string name="attachment_too_large">%1$s הוא %2$s; המקסימום הוא %3$s.</string>
     <string name="attachment_wrong_kind">לא ניתן לצרף את %1$s. אפשר לצרף תמונות, קובצי PDF, טקסט, CSV, Markdown, Word ו-Excel.</string>
     <string name="billing_admin_adds_tasks">רק מנהל החשבון מוסיף משימות.</string>
+    <string name="billing_almost_app_store">App Store קיבל את התשלום שלך. התוכנית שלך תתחיל ברגע ש-KIFF יוסיף אותה.</string>
+    <string name="billing_almost_play">Google Play קיבל את התשלום שלך. התוכנית שלך תתחיל ברגע ש-KIFF יוסיף אותה.</string>
+    <string name="billing_almost_title">כמעט סיימנו</string>
     <string name="billing_another_account">הרכישה הזו שייכת לחשבון tafs אחר בחשבון Google הזה, ולכן שום דבר לא נוסף כאן.</string>
     <string name="billing_another_account_apple_id">הרכישה הזו שייכת לחשבון tafs אחר ב-Apple ID הזה, ולכן שום דבר לא נוסף כאן.</string>
     <string name="billing_app_store_could_not_confirm">ה-App Store לא הצליח לאשר את הרכישה.</string>
@@ -219,6 +222,8 @@
     <string name="billing_by_google_play">החיוב דרך Google Play</string>
     <string name="billing_by_kiff">החיוב דרך KIFF</string>
     <string name="billing_cancel_any_time_least_day">אפשר לבטל בכל עת, לפחות יום לפני החידוש, במנויים של חשבון Apple שלך.</string>
+    <string name="billing_confirmed_start">הקרדיטים מתחילים היום.</string>
+    <string name="billing_confirmed_title">עכשיו יש לך את %1$s</string>
     <string name="billing_confirming_purchase">מאשרים את הרכישה…</string>
     <string name="billing_contact_support">KIFF לא יכול להוסיף את הרכישה הזו לחשבון הזה. שילמת עליה, ולכן יש לפנות לתמיכה ב-support@kiff.dev ונסדר את זה.</string>
     <string name="billing_conversation_goes_plan_tools_being">ככל שהשיחה מתקדמת, התוכנית, האפליקציות שמתחברות וה-Card של ה-taf מוצגים כאן.</string>
@@ -997,6 +1002,7 @@
     <string name="coach_the_vendor">הספק</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">מתן הכלים ל-Coach</string>
+    <string name="coach_tools_give_elsewhere">אפשר לתת אותם בטלפון</string>
     <string name="coach_tools_giving">נותן…</string>
     <string name="coach_tools_title">הכלים של Coach</string>
     <string name="coach_tools_write_after">יש לאשר קודם את הכלים של Coach, ואז אפשר לכתוב.</string>
@@ -1589,6 +1595,14 @@
     <string name="error_signed_out">יצאת מ-KIFF. יש להיכנס שוב.</string>
     <string name="error_slow_down">פנינו ל-KIFF יותר מדי פעמים; מאטים.</string>
     <string name="error_youre_signed_out">יצאת מהחשבון. יש להיכנס שוב.</string>
+    <string name="export_download_about">השיחות וההערות שלך, האישורים וההתקנים שלך, ומה שהתפקיד שלך מאפשר לך לראות מה-taf, ה-Card והחיבורים של החשבון, בהורדה אחת.</string>
+    <string name="export_download_failed">לא ניתן היה להכין את הנתונים שלך.</string>
+    <string name="export_download_kept">ההורדה נשמרת 24 שעות. הורדה חדשה מחליפה אותה.</string>
+    <string name="export_download_leave">אפשר לצאת מהמסך הזה. כשזה יהיה מוכן, זה יחכה כאן.</string>
+    <string name="export_download_preparing">מכין את הנתונים שלך…</string>
+    <string name="export_download_ready">מוכן · %1$s</string>
+    <string name="export_download_row">הורדת הנתונים שלי</string>
+    <string name="export_kiff_export">ה-Card, ההחלטות והרשומות נמצאים בייצוא של KIFF. מנהל מוריד אותו ב-%1$s.</string>
     <string name="export_not_exported">השיחות שלך לא יוצאו. %1$s</string>
     <string name="export_not_offered">לא ניתן היה לשמור את הקבצים בטלפון הזה. יש לפנות קצת מקום ולנסות שוב.</string>
     <string name="export_own_chats_each_taf_coach">השיחות שלך עם כל taf, כולל Coach, שמות הקבצים שצירפת וההערות שלך, כקובץ קריא וכ-JSON. רק אתה יכול לייצא אותן.</string>
@@ -2542,6 +2556,8 @@
     <string name="settings_delete_account_confirm_with">אתה מאשר באמצעות %1$s. התקנים אחרים יוצאים גם הם.</string>
     <string name="settings_delete_account_connections_left">ה-taf שלך נמחקו, אבל החיבורים שלך עדיין לא. %1$s</string>
     <string name="settings_delete_account_deleting">מוחק…</string>
+    <string name="settings_delete_account_download_first">אחרי מחיקת החשבון אי אפשר להוריד את הנתונים שלך. בכל דבר שאינו בהורדה הזו, יש לכתוב לאיש הקשר לפרטיות שב-kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">אחרי מחיקת החשבון אי אפשר לייצא את השיחות וההערות שלך.</string>
     <string name="settings_delete_account_goes_cards">Card ומפתחות</string>
     <string name="settings_delete_account_goes_records">רשומות KIFF, אחרי 30 יום</string>
     <string name="settings_delete_account_goes_sign_ins">כניסות לאפליקציות</string>

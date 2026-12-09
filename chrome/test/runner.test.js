@@ -2024,6 +2024,7 @@ test("a run the person started from the side panel works in the tab in front: it
   assert.ok(c.calls.some((x) => ranInPage(x) && x[1] === "src/mask.js,src/signs.js,src/page.js" && x[2] === THEIRS));
   assert.ok(c.calls.some((x) => x[0] === "page" && x[1] === "read"));
   assert.deepEqual(r.state()[0].tabs, [THEIRS]);
+  assert.equal(r.state()[0].fromPanel, true, "the panel words its page banner for a run started there");
 });
 
 test("the tab in front already at the asked address is read in place, not loaded again", async () => {
@@ -2042,6 +2043,7 @@ test("a scheduled run with the panel open and an allowed tab in front gets its o
     assert.ok(!c.looked.includes(THEIRS), what + ": nor even looked at");
     assert.equal(asked.consent, 0, what + ": no mark, nothing asked");
     assert.equal(c.calls.find((x) => x[0] === "tabs.update" && x[2].url)[2].active, undefined, what + ": Chrome doesn't follow a run nobody started from the panel");
+    assert.equal(r.state()[0].fromPanel, false, what + ": not a run started from the panel");
   }
 });
 
@@ -3863,6 +3865,15 @@ test("the person's Done on a hand-over is read back even if the run was paused m
   assert.equal(answers.length, 1);
   assert.equal(answers[0].outcome, "done");
   assert.ok(answers[0].page, "Done answers the page: " + JSON.stringify(answers[0]));
+});
+
+test("a view act is recorded with its kind, so the step list can say a choice or a tick, not only a click", async () => {
+  const c = fakeChrome();
+  const { r, read } = await viewRun(c);
+  await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }));
+  await r.handle(view(read, { ref: "e1", kind: "link" }));
+  const views = r.state()[0].steps.filter((s) => s.op === "view");
+  assert.deepEqual(views.map((s) => s.kind), ["select", "link"]);
 });
 
 // ---- A pause the person's use of the tab caused goes on by itself (docs/chrome.md "When you use its tab").
