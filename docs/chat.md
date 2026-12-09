@@ -175,14 +175,17 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   so the thread says which site went with it: `reading` on the person's message (`"shop.example"`), and on the
   plain send's `message`. Its address, title and text are kept nowhere in tafs cloud, and the log says
   `coach_page_read` with the run and the host alone. Coach's answer is a message like any other, and can say what
-  was on the page. The hosts are one item per person (`pageReadsKey`), their last 200 page messages, each with its
-  own time: a host is shown and kept only for 30 days from its own message, however often pages are sent since. A
-  page send reads and writes it once, dropping hosts past their 30 days, and a thread read reads it once, whatever
-  the thread's length (none when no message in view started a run). A host past its 30 days stays stored, unused, until
-  the next write drops it, or until the item ends, 30 days after the newest host it keeps. Deleting a chat removes its
-  hosts at once (`forgetPageReads`), and their other chats' stay; a delete never moves the item's end later. A page send
-  and a delete each write over the version they read (`changePageReads`, a conditional write, read again and retried
-  when another went first), so neither undoes the other. Deleting the account removes the item.
+  was on the page. Each message's host is its own item (`pageReadKey`, by the person and the run), ending 30 days after
+  that message, so no host is stored past its own 30 days, however often pages are sent since. A page send writes its
+  own item once, and nothing else writes it. A thread read reads one item per run in view (none when no message in view
+  started a run), and a host past its 30 days is never shown. Hosts kept before each had its own item stay in one list
+  per person (`pageReadsKey`), which nothing adds to: it's read so older messages keep their `reading`, a thread read
+  writes it again without a host past its 30 days, and it ends by itself 30 days after its newest host, so 30 days after
+  this change at the latest. Deleting a chat
+  removes its hosts at once (`forgetPageReads`), its runs' own items and its rows in that list, and their other chats'
+  stay. A change to the list writes over the version it read (`changePageReads`, a conditional write, read again and
+  retried when another went first), so a delete and a thread read never undo each other, and it never moves the list's
+  end later. Deleting the account removes every one of them.
 - **Coach's answers from a page turn carry `page_turn: true`**, in the thread and on the stream's `session` event while
   the answer is still coming, from the same kept record as `reading` (so for 30 days from the page message). A link in
   such an answer may come from the page, so the apps show its full address and ask before opening it. It's never the

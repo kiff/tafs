@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readEvents } from "../src/cloud/agents.js";
 import { PAGE_TOOLS, TOOLS } from "../src/cloud/coach.js";
-import { handle, handleStream, type HTTPEvent, PAGE, pageReadsKey, SETUP_JOB, TAF_PAGE_TOOLS, type Taf } from "../src/cloud/handler.js";
+import { handle, handleStream, type HTTPEvent, PAGE, pageReadKey, pageReadsKey, SETUP_JOB, TAF_PAGE_TOOLS, type Taf } from "../src/cloud/handler.js";
 import { givePageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION, pageConsentKey } from "../src/cloud/consent.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -70,10 +70,23 @@ async function thread(w: World) {
 
 afterEach(() => vi.restoreAllMocks());
 
-/** The host tafs cloud keeps for `run`'s page, from the person's one item: none when it keeps none. */
+/** The host tafs cloud keeps for `run`'s page, from its own item or the old list: none when it keeps none. */
 async function keptHost(w: World, run: string): Promise<string | undefined> {
+  const own = (await w.coach.get(pageReadKey("t_acme", "u_ana", run))) as { host?: string } | undefined;
+  if (own?.host) return own.host;
   const kept = (await w.coach.get(pageReadsKey("t_acme", "u_ana"))) as { reads?: Array<{ run: string; host: string }> } | undefined;
   return kept?.reads?.find((r) => r.run === run)?.host;
+}
+
+/** Every page host stored for Ana, whatever its item, as its raw text: what a delete must leave nothing of. */
+function storedHosts(w: World): string {
+  return JSON.stringify([...w.coach.held].filter(([key]) => key.startsWith("t_acme#page-reads#u_ana")));
+}
+
+/** The old list as it was kept before each host had its own item: with no version, or at version 1 when `versioned`. */
+async function oldList(w: World, reads: Array<{ run: string; host: string; at: string }>, until: Date, versioned = false) {
+  if (versioned) expect(await w.coach.putAt(pageReadsKey("t_acme", "u_ana"), { reads, version: 1 }, until, 0)).toBe(true);
+  else await w.coach.put(pageReadsKey("t_acme", "u_ana"), { reads }, until);
 }
 
 describe("Coach reads the page the person has open, with their message", () => {
@@ -229,119 +242,173 @@ describe("Coach reads the page the person has open, with their message", () => {
     expect((await thread(w)).find((m) => m.id === `${waiting.id}.in`)?.reading).toBeUndefined();
   });
 
-  // Invariant: a Coach thread read costs one read of the page hosts, however many messages it shows, and the kept hosts stay bounded
-  it("a thread of many messages reads the page hosts once, and a person keeps at most PAGE.kept of them", async () => {
+  // Invariant: a page's host is stored in its run's own item, ending PAGE.keptMs after that message, however many pages are sent since
+  it("each page message's host has its own item, ending 30 days after that message, and a thread reads one item per run in view", async () => {
     const w = await world();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     const first = await send(w, COACH, { text: "What's this?", page: PAGE_SENT });
+    expect(w.coach.held.get(pageReadKey("t_acme", "u_ana", String(first.body.run)))?.until).toBe(NOW.getTime() + PAGE.keptMs);
+    expect(w.coach.held.get(pageReadsKey("t_acme", "u_ana"))).toBeUndefined();
     // Nine messages, under the ten in ten minutes a person may send.
     for (let i = 0; i < 8; i++) await send(w, COACH, { text: `And ${i}?`, session: first.body.session });
     const get = vi.spyOn(w.coach, "get");
     const messages = await thread(w);
     expect(messages.filter((m) => m.from === "owner")).toHaveLength(9);
-    expect(get.mock.calls.filter(([key]) => String(key).includes("#page-reads#"))).toHaveLength(1);
+    // Nine runs in view, and the old list once.
+    expect(get.mock.calls.filter(([key]) => String(key).includes("#page-reads#"))).toHaveLength(10);
     expect(messages.find((m) => m.id === `${first.body.run}.in`)?.reading).toBe("shop.example");
     get.mockRestore();
-
-    // Already PAGE.kept kept: the next page message's host goes in, and the oldest goes out.
-    const full = Array.from({ length: PAGE.kept }, (_, i) => ({ run: `run_old${i}`, host: "old.example", at: NOW.toISOString() }));
-    await w.coach.put(pageReadsKey("t_acme", "u_ana"), { reads: full }, new Date(NOW.getTime() + PAGE.keptMs));
-    const last = await send(w, COACH, { text: "And this one?", session: first.body.session, page: PAGE_SENT });
-    expect(last.status).toBe(200);
-    const kept = (await w.coach.get(pageReadsKey("t_acme", "u_ana"))) as { reads: Array<{ run: string }> };
-    expect(kept.reads).toHaveLength(PAGE.kept);
-    expect(kept.reads[0]!.run).toBe("run_old1");
-    expect(await keptHost(w, last.body.run as string)).toBe("shop.example");
+    // A later page send writes its own item, and never moves the first one's end.
+    const later = await send(w, COACH, { text: "And this one?", session: first.body.session, page: { ...PAGE_SENT, url: "https://books.example/item/9" } });
+    expect(await keptHost(w, String(later.body.run))).toBe("books.example");
+    expect(w.coach.held.get(pageReadKey("t_acme", "u_ana", String(first.body.run)))?.until).toBe(NOW.getTime() + PAGE.keptMs);
   });
 
-  // Invariant: a page's host is kept PAGE.keptMs from its own message, however often the person sends pages since
-  it("a host older than PAGE.keptMs is neither shown nor kept by the next page message, whenever the item was last written", async () => {
+  // Invariant: a host past its own 30 days is never shown, and the old list doesn't keep one stored past it
+  it("a host older than PAGE.keptMs is never shown, and a thread read writes the old list again without it", async () => {
     const w = await world();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     const first = await send(w, COACH, { text: "What's this?", page: PAGE_SENT });
+    const second = await send(w, COACH, { text: "And this?", session: first.body.session });
     const old = new Date(NOW.getTime() - PAGE.keptMs - 86_400_000).toISOString();
-    // That message's host, as if it had gone 31 days ago, beside one from today; the item itself written just now.
-    await w.coach.put(pageReadsKey("t_acme", "u_ana"), { reads: [{ run: first.body.run, host: "shop.example", at: old },
-      { run: "run_today", host: "news.example", at: NOW.toISOString() }] }, new Date(NOW.getTime() + PAGE.keptMs));
-    expect((await thread(w)).find((m) => m.id === `${first.body.run}.in`)?.reading).toBeUndefined();
-    const next = await send(w, COACH, { text: "And this?", session: first.body.session, page: PAGE_SENT });
-    const kept = (await w.coach.get(pageReadsKey("t_acme", "u_ana"))) as { reads: Array<{ run: string }> };
-    expect(kept.reads.map((r) => r.run)).toEqual(["run_today", next.body.run]);
+    // The first message's own item as if from 31 days ago, and the second's host in the old list, past its time too,
+    // beside one from today.
+    await w.coach.put(pageReadKey("t_acme", "u_ana", String(first.body.run)), { host: "shop.example", at: old }, new Date(NOW.getTime() + 60_000));
+    await oldList(w, [{ run: String(second.body.run), host: "past.example", at: old }, { run: "run_today", host: "news.example", at: NOW.toISOString() }],
+      new Date(NOW.getTime() + PAGE.keptMs));
+    const messages = await thread(w);
+    expect(messages.find((m) => m.id === `${first.body.run}.in`)?.reading).toBeUndefined();
+    expect(messages.find((m) => m.id === `${second.body.run}.in`)?.reading).toBeUndefined();
+    expect(storedHosts(w)).not.toContain("past.example");
+    expect(await keptHost(w, "run_today")).toBe("news.example");
   });
 
-  it("a deleted chat's page hosts go with it at once, and another chat's stay", async () => {
+  // Invariant: a message from before each host had its own item keeps its host, from the old list
+  it("a message from before keeps its reading from the old list, and a new page send adds nothing to it", async () => {
+    const w = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const first = await send(w, COACH, { text: "What's this?", session: undefined });
+    await oldList(w, [{ run: String(first.body.run), host: "shop.example", at: NOW.toISOString() }], new Date(NOW.getTime() + PAGE.keptMs));
+    const before = JSON.stringify(w.coach.held.get(pageReadsKey("t_acme", "u_ana")));
+    const next = await send(w, COACH, { text: "And this?", session: first.body.session, page: { ...PAGE_SENT, url: "https://books.example/item/9" } });
+    const messages = await thread(w);
+    expect(messages.find((m) => m.id === `${first.body.run}.in`)?.reading).toBe("shop.example");
+    expect(messages.find((m) => m.id === `${next.body.run}.in`)?.reading).toBe("books.example");
+    expect(JSON.stringify(w.coach.held.get(pageReadsKey("t_acme", "u_ana")))).toBe(before);
+  });
+
+  it("a deleted chat's page hosts go with it at once, every run's own item and its rows in the old list, and another chat's stay", async () => {
     const w = await world();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     const one = await send(w, COACH, { text: "What does this say?", page: PAGE_SENT });
+    // A second page message in chat one, on a run and a site of its own.
+    const oneAgain = await send(w, COACH, { text: "And this page?", session: one.body.session, page: { ...PAGE_SENT, url: "https://maps.example/place/7" } });
+    const older = await send(w, COACH, { text: "And before?", session: one.body.session });
     const two = await send(w, COACH, { text: "And this one?", page: { ...PAGE_SENT, url: "https://books.example/item/9" }, new_chat: true });
     expect(one.body.session).not.toBe(two.body.session);
+    expect(oneAgain.body.run).not.toBe(one.body.run);
     for (const r of w.agents.runs) r.status = "COMPLETED";
+    // A message of chat one from before each host had its own item, in the old list, beside one of another chat.
+    await oldList(w, [{ run: String(older.body.run), host: "past.example", at: NOW.toISOString() }, { run: "run_elsewhere", host: "news.example", at: NOW.toISOString() }],
+      new Date(NOW.getTime() + PAGE.keptMs));
     expect(await keptHost(w, String(one.body.run))).toBe("shop.example");
+    expect(await keptHost(w, String(oneAgain.body.run))).toBe("maps.example");
     expect(await keptHost(w, String(two.body.run))).toBe("books.example");
     const del = await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(one.body.session)}`), deps(w));
     expect(del.statusCode).toBe(200);
     expect(await keptHost(w, String(one.body.run))).toBeUndefined();
+    expect(await keptHost(w, String(oneAgain.body.run))).toBeUndefined();
+    expect(await keptHost(w, String(older.body.run))).toBeUndefined();
     expect(await keptHost(w, String(two.body.run))).toBe("books.example");
-    expect(JSON.stringify(w.coach.held.get(pageReadsKey("t_acme", "u_ana")))).not.toContain("shop.example");
+    expect(await keptHost(w, "run_elsewhere")).toBe("news.example");
+    expect(storedHosts(w)).not.toContain("shop.example");
+    expect(storedHosts(w)).not.toContain("maps.example");
+    expect(storedHosts(w)).not.toContain("past.example");
     expect((await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(two.body.session)}`), deps(w))).statusCode).toBe(200);
-    expect(await w.coach.get(pageReadsKey("t_acme", "u_ana"))).toBeUndefined();
+    expect(storedHosts(w)).not.toContain("books.example");
   });
 
-  it("a delete never moves the item's end later: it ends 30 days after the newest host it keeps", async () => {
+  // Invariant: a page host is kept per person: another person's item, even under the same run id, is never shown or removed
+  it("two people's hosts under the same run id stay apart: a thread read shows only the person's own, and their delete leaves the other's", async () => {
     const w = await world();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     const one = await send(w, COACH, { text: "What does this say?", page: PAGE_SENT });
-    const two = await send(w, COACH, { text: "And this one?", page: { ...PAGE_SENT, url: "https://books.example/item/9" }, new_chat: true });
+    const run = String(one.body.run);
     for (const r of w.agents.runs) r.status = "COMPLETED";
-    // Both hosts from ten days ago, as kept then.
-    const key = pageReadsKey("t_acme", "u_ana");
-    const kept = (await w.coach.get(key)) as { reads: Array<{ run: string; host: string; at: string }>; version: number };
-    const tenDaysAgo = NOW.getTime() - 10 * 24 * 3600_000;
-    expect(await w.coach.putAt(key, { reads: kept.reads.map((r) => ({ ...r, at: new Date(tenDaysAgo).toISOString() })), version: kept.version + 1 }, new Date(tenDaysAgo + PAGE.keptMs), kept.version)).toBe(true);
+    // Ben's host under the same run id, as if his message had had it.
+    const ben = pageReadKey("t_acme", "u_ben", run);
+    await w.coach.put(ben, { host: "ben.example", at: NOW.toISOString() }, new Date(NOW.getTime() + PAGE.keptMs));
+    expect((await thread(w)).find((m) => m.id === `${run}.in`)?.reading).toBe("shop.example");
+    // With Ana's own item gone, her thread shows no host, never Ben's.
+    await w.coach.remove(pageReadKey("t_acme", "u_ana", run));
+    expect((await thread(w)).find((m) => m.id === `${run}.in`)?.reading).toBeUndefined();
     expect((await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(one.body.session)}`), deps(w))).statusCode).toBe(200);
-    expect(w.coach.held.get(key)?.until).toBe(tenDaysAgo + PAGE.keptMs);
-    expect(await keptHost(w, String(two.body.run))).toBe("books.example");
+    expect(await w.coach.get(ben)).toEqual({ host: "ben.example", at: NOW.toISOString() });
   });
 
-  it("a page send and a chat's delete never undo each other: each writes over the version it read, or reads again", async () => {
+  it("a delete never moves the old list's end later: it ends 30 days after the newest host it keeps", async () => {
+    const w = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const one = await send(w, COACH, { text: "What does this say?" });
+    for (const r of w.agents.runs) r.status = "COMPLETED";
+    const tenDaysAgo = new Date(NOW.getTime() - 10 * 24 * 3600_000).toISOString();
+    await oldList(w, [{ run: String(one.body.run), host: "shop.example", at: tenDaysAgo }, { run: "run_elsewhere", host: "books.example", at: tenDaysAgo }],
+      new Date(NOW.getTime() + PAGE.keptMs));
+    expect((await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(one.body.session)}`), deps(w))).statusCode).toBe(200);
+    expect(w.coach.held.get(pageReadsKey("t_acme", "u_ana"))?.until).toBe(Date.parse(tenDaysAgo) + PAGE.keptMs);
+    expect(await keptHost(w, "run_elsewhere")).toBe("books.example");
+    expect(await keptHost(w, String(one.body.run))).toBeUndefined();
+  });
+
+  it("a thread read that trims the old list never writes back a host a delete removed: each writes over the version it read, or reads again", async () => {
     const w = await world();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     const key = pageReadsKey("t_acme", "u_ana");
-    const one = await send(w, COACH, { text: "What does this say?", page: PAGE_SENT });
+    const one = await send(w, COACH, { text: "What does this say?" });
+    const two = await send(w, COACH, { text: "And this one?", new_chat: true });
     for (const r of w.agents.runs) r.status = "COMPLETED";
-    // A page send in another chat lands between the delete's read and its write.
+    const old = new Date(NOW.getTime() - PAGE.keptMs - 86_400_000).toISOString();
+    await oldList(w, [{ run: String(one.body.run), host: "shop.example", at: NOW.toISOString() }, { run: "run_past", host: "past.example", at: old },
+      { run: String(two.body.run), host: "books.example", at: NOW.toISOString() }], new Date(NOW.getTime() + PAGE.keptMs), true);
+    // A delete lands between a thread read's read of the old list and its trim's write.
     const putAt = w.coach.putAt.bind(w.coach);
-    let raced: Record<string, unknown> | undefined;
+    let deleted = false;
     w.coach.putAt = async (k, value, until, from) => {
-      if (k === key && !raced) {
+      if (k === key && !deleted) {
         w.coach.putAt = putAt;
-        raced = await send(w, COACH, { text: "And this one?", page: { ...PAGE_SENT, url: "https://books.example/item/9" }, new_chat: true }).then((r) => r.body);
-        for (const r of w.agents.runs) if (r.id === raced.run) r.status = "COMPLETED";
+        deleted = (await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(one.body.session)}`), deps(w))).statusCode === 200;
       }
       return putAt(k, value, until, from);
     };
-    expect((await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(one.body.session)}`), deps(w))).statusCode).toBe(200);
-    expect(raced).toBeDefined();
-    expect(await keptHost(w, String(one.body.run))).toBeUndefined();
-    expect(await keptHost(w, String(raced!.run))).toBe("books.example");
-    // And the other way round: a delete lands between a page send's read and its write; the send never writes the deleted host back.
+    await thread(w);
+    expect(deleted).toBe(true);
+    expect(storedHosts(w)).not.toContain("shop.example");
+    expect(storedHosts(w)).not.toContain("past.example");
+    expect(await keptHost(w, String(two.body.run))).toBe("books.example");
+    // And the other way round: a trim lands between a delete's read and its write, and the delete reads again.
     const v = await world();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
-    const first = await send(v, COACH, { text: "What does this say?", page: PAGE_SENT });
+    const three = await send(v, COACH, { text: "What does this say?" });
+    // Another chat, which the thread read shows once the deleted one is gone.
+    await send(v, COACH, { text: "And elsewhere?", new_chat: true });
     for (const r of v.agents.runs) r.status = "COMPLETED";
+    await oldList(v, [{ run: String(three.body.run), host: "shop.example", at: NOW.toISOString() }, { run: "run_past", host: "past.example", at: old },
+      { run: "run_elsewhere", host: "books.example", at: NOW.toISOString() }], new Date(NOW.getTime() + PAGE.keptMs), true);
     const vPutAt = v.coach.putAt.bind(v.coach);
-    let deleted = false;
+    let trimmed = false;
     v.coach.putAt = async (k, value, until, from) => {
-      if (k === key && !deleted) {
+      if (k === key && !trimmed) {
         v.coach.putAt = vPutAt;
-        deleted = (await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(first.body.session)}`), deps(v))).statusCode === 200;
+        await thread(v);
+        trimmed = (v.coach.held.get(key) as { ver?: number } | undefined)?.ver === 2;
       }
       return vPutAt(k, value, until, from);
     };
-    const second = await send(v, COACH, { text: "And this one?", page: { ...PAGE_SENT, url: "https://books.example/item/9" }, new_chat: true });
-    expect(deleted).toBe(true);
-    expect(await keptHost(v, String(first.body.run))).toBeUndefined();
-    expect(await keptHost(v, String(second.body.run))).toBe("books.example");
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect((await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(three.body.session)}`), deps(v))).statusCode).toBe(200);
+    expect(trimmed).toBe(true);
+    expect(storedHosts(v)).not.toContain("shop.example");
+    expect(await keptHost(v, "run_elsewhere")).toBe("books.example");
   });
 
   it("an ordinary host's other forms are read, and kept as the extension reads it", async () => {
