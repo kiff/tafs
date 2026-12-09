@@ -101,7 +101,7 @@ import { tafPurpose } from "./taf-purpose.js";
 import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
-import { CARD_NEXT, ApprovalError, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { CARD_NEXT, ApprovalError, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -946,6 +946,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (parts[1] === "connect" && parts[2] === "grants" && parts.length === 5 && parts[4] === "check" && method === "POST") {
     return draftCheckRoute(event, decodeURIComponent(parts[3] ?? ""), await person(event, deps), deps);
+  }
+  if (parts[1] === "connect" && parts[2] === "drafts" && parts.length === 5 && parts[4] === "check" && method === "POST") {
+    return noAppCheckRoute(event, decodeURIComponent(parts[3] ?? ""), await person(event, deps), deps);
   }
   if (parts[1] === "connect" && parts[2] === "grants" && parts.length === 5 && parts[4] === "sheet" && method === "GET") {
     return grantSheet(event, decodeURIComponent(parts[3] ?? ""), await person(event, deps), deps);
@@ -5804,6 +5807,46 @@ async function draftCheckRoute(event: HTTPEvent, grant: string, me: KIFFIdentity
   // for "the rules hold".
   const answered = out.outcome === "answered" && REDRAFT_CODES.has(out.code) ? { ...out, redraft: true } : out;
   return { ...answered, checked_on_read: checkedOnRead, ...(conversation ? {} : { rules_unchecked: true }) };
+}
+
+/**
+ * POST /v1/connect/drafts/{draft}/check {shown_draft, conversation}: the checks Approve makes on a taf with no app's draft
+ * before it asks for a signature (approval.ts checkNoApp, decideNoApp's own), for a caller that confirms the draft itself:
+ * the e2e, whose `approve` stopped on every approval with no grant (a no-app taf's, after the owner declined an app's
+ * sign-in). It only checks: nothing is signed, confirmed, kept or told to Coach. The card is the one the conversation
+ * sent shows: an approval with no grant whose draft is this one (its latest), or the check is refused as Approve refuses
+ * another card's draft (`other_draft`); a caller that sends other events only misleads its own check, as on the grant's
+ * route. planque's grants are read with the caller's own phone proof, the draft with the caller's KIFF session. The log
+ * has the outcome's reason code, never the draft or its Cards.
+ */
+async function noAppCheckRoute(event: HTTPEvent, draft: string, me: KIFFIdentity, deps: Deps): Promise<unknown> {
+  need(me, "cards.manage");
+  if (!deps.planqueBase) throw new HTTPError(503, "Connect apps isn't set up here");
+  if (!event.headers?.["planque-device-signature"]) throw new HTTPError(503, "send the phone's Planque-Device-Signature");
+  const body = parseBody(event);
+  const shown = str(body.shown_draft).trim();
+  const conversation = body.conversation;
+  if (!/^[A-Za-z0-9_.:-]{1,128}$/.test(draft) || !shown || shown.length > 256) throw new HTTPError(400, "send the draft and the version you read");
+  if (!Array.isArray(conversation) || conversation.length > CHECK_EVENTS_MAX || !conversation.every((e) => e && typeof e === "object" && !Array.isArray(e))) {
+    throw new HTTPError(400, `conversation is the card's conversation: its events in order, at most ${CHECK_EVENTS_MAX}`);
+  }
+  const events = conversation as Array<{ kind?: string; run?: string; body?: unknown }>;
+  const card = noAppCard(events, draft);
+  const ctx = { ...withShownRules(checkContext(event, me, deps), events), itemsReady: (agent: string) => itemsReadyForAgent(event, me, agent, deps) };
+  const out = await checkNoApp({ draft, shown_draft: shown, ...(card ? { card } : {}) }, ctx).catch(approvalFailure);
+  console.log(`approval check: ${out.outcome === "ok" ? "ok" : out.code}`);
+  return out.outcome === "answered" && REDRAFT_CODES.has(out.code) ? { ...out, redraft: true } : out;
+}
+
+/** The latest approval card in events whose draft is draft, as Approve reads the tapped card (`ask.card`): its draft and grant. */
+export function noAppCard(events: ReadonlyArray<{ kind?: string; body?: unknown }>, draft: string): { draft: string; grant?: string } | undefined {
+  const card = events.findLast((e) => {
+    const b = (e.body ?? {}) as Record<string, unknown>;
+    return e.kind === "component" && b.type === "approval" && b.draft === draft;
+  });
+  if (!card) return undefined;
+  const grant = str(((card.body ?? {}) as Record<string, unknown>).grant).trim();
+  return { draft, ...(grant ? { grant } : {}) };
 }
 
 /**
