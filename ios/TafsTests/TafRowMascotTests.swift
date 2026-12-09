@@ -38,7 +38,9 @@ final class TafRowMascotTests: XCTestCase {
         XCTAssertTrue(split.contains("TafRowMascot(taf: taf, size: 34)"), "the iPad's sidebar row")
         let components = try source("ios/Tafs/Design/Components.swift")
         let view = try XCTUnwrap(components.range(of: "struct TafRowMascot: View {"))
-        let body = String(components[view.upperBound...].prefix(900))
+        // The view's own lines, up to its closing brace: a fixed window would read the next view's modifiers.
+        let rest = components[view.upperBound...]
+        let body = String(rest[..<(rest.range(of: "\n}\n")?.lowerBound ?? rest.endIndex)])
         XCTAssertTrue(body.contains("motion: .still"), "nothing in the list moves")
         // Bare, as the validated frame: the still alone, no tile or line; the doors' served rim stays.
         for decoration in [".background(", ".clipShape(", ".stroke("] {
