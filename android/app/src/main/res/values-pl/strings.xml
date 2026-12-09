@@ -2126,6 +2126,7 @@
     <string name="protect_action_send">Coś wysłać</string>
     <string name="protect_ask_always">Zawsze</string>
     <string name="protect_ask_always_hint">Ten rodzaj kroku na %1$s, w każdym zadaniu. Możesz to wyłączyć w dowolnej chwili.</string>
+    <string name="protect_ask_carry_on">Kontynuuj</string>
     <string name="protect_ask_for_this_job">Dla tego zadania</string>
     <string name="protect_ask_for_this_job_hint">Ten rodzaj kroku na stronach tego zadania, dopóki zadanie się nie skończy lub jego strony się nie zmienią. Wysyłanie danych z Twojej poczty lub plików albo do kogoś nowego nadal wymaga pytania.</string>
     <string name="protect_ask_heading">Czy ma wykonać ten krok?</string>
@@ -2135,6 +2136,7 @@
     <string name="protect_ask_nobody_there">Zatrzymał się na tym kroku: krok wymagał Twojej odpowiedzi, a bez niej nie idzie dalej.</string>
     <string name="protect_ask_not_this">Nie to</string>
     <string name="protect_ask_past_the_job">To uruchomienie zaszło dalej, niż wskazywało zadanie. Czy ma kontynuować?</string>
+    <string name="protect_ask_stop">Zatrzymaj</string>
     <string name="protect_ask_what">%1$s na %2$s, wysyłając %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s na %2$s.</string>
     <string name="protect_before_heading">Przed pierwszym uruchomieniem</string>

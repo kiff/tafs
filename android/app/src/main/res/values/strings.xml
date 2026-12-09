@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">Send something</string>
     <string name="protect_ask_always">Always</string>
     <string name="protect_ask_always_hint">This kind of step on %1$s, on every job. You can turn it off at any time.</string>
+    <string name="protect_ask_carry_on">Carry on</string>
     <string name="protect_ask_for_this_job">For this job</string>
     <string name="protect_ask_for_this_job_hint">This kind of step on this job\'s sites, until the job ends or its sites change. Sending details from your mail or files, or to someone new, still asks.</string>
     <string name="protect_ask_heading">Should it do this step?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">It stopped at this step: the step needed your answer, and it doesn\'t go ahead without one.</string>
     <string name="protect_ask_not_this">Not this</string>
     <string name="protect_ask_past_the_job">This run has gone further than the job looked like it would. Should it carry on?</string>
+    <string name="protect_ask_stop">Stop</string>
     <string name="protect_ask_what">%1$s on %2$s, sending %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s on %2$s.</string>
     <string name="protect_before_heading">Before the first run</string>

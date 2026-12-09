@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">Enviar algo</string>
     <string name="protect_ask_always">Sempre</string>
     <string name="protect_ask_always_hint">Este tipo de passo em %1$s, em todas as tarefas. Pode desativá-lo a qualquer momento.</string>
+    <string name="protect_ask_carry_on">Continuar</string>
     <string name="protect_ask_for_this_job">Para esta tarefa</string>
     <string name="protect_ask_for_this_job_hint">Este tipo de passo nos sites desta tarefa, até a tarefa terminar ou os seus sites mudarem. Enviar dados do seu e-mail ou ficheiros, ou para alguém novo, continua a perguntar.</string>
     <string name="protect_ask_heading">Deve fazer este passo?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Parou neste passo: o passo precisava da sua resposta, e não avança sem ela.</string>
     <string name="protect_ask_not_this">Isto não</string>
     <string name="protect_ask_past_the_job">Esta execução foi mais longe do que a tarefa fazia prever. Deve continuar?</string>
+    <string name="protect_ask_stop">Parar</string>
     <string name="protect_ask_what">%1$s em %2$s, a enviar %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s em %2$s.</string>
     <string name="protect_before_heading">Antes da primeira execução</string>

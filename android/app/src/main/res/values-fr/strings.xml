@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">Envoyer quelque chose</string>
     <string name="protect_ask_always">Toujours</string>
     <string name="protect_ask_always_hint">Ce type d\'étape sur %1$s, pour chaque tâche. Vous pouvez le désactiver à tout moment.</string>
+    <string name="protect_ask_carry_on">Continuer</string>
     <string name="protect_ask_for_this_job">Pour cette tâche</string>
     <string name="protect_ask_for_this_job_hint">Ce type d\'étape sur les sites de cette tâche, jusqu\'à la fin de la tâche ou un changement de ses sites. Envoyer des informations de vos e-mails ou fichiers, ou à quelqu\'un de nouveau, demande toujours.</string>
     <string name="protect_ask_heading">Doit-il faire cette étape ?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Il s\'est arrêté à cette étape : elle demandait votre réponse, et il ne continue pas sans elle.</string>
     <string name="protect_ask_not_this">Pas ceci</string>
     <string name="protect_ask_past_the_job">Cette exécution est allée plus loin que ce que la tâche laissait prévoir. Doit-elle continuer ?</string>
+    <string name="protect_ask_stop">Arrêter</string>
     <string name="protect_ask_what">%1$s sur %2$s, en envoyant %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s sur %2$s.</string>
     <string name="protect_before_heading">Avant la première exécution</string>

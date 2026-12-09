@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">Nəyisə göndərmək</string>
     <string name="protect_ask_always">Həmişə</string>
     <string name="protect_ask_always_hint">%1$s üzərində bu növ addım, hər işdə. İstənilən vaxt söndürə bilərsiniz.</string>
+    <string name="protect_ask_carry_on">Davam et</string>
     <string name="protect_ask_for_this_job">Bu iş üçün</string>
     <string name="protect_ask_for_this_job_hint">Bu işin saytlarında bu növ addım, iş bitənə və ya saytları dəyişənə qədər. E-poçtunuzdan və ya fayllarınızdan məlumat göndərmək, ya da yeni birinə göndərmək yenə soruşur.</string>
     <string name="protect_ask_heading">Bu addımı atsın?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Bu addımda dayandı: addımın sizin cavabınıza ehtiyacı var idi və cavabsız davam etmir.</string>
     <string name="protect_ask_not_this">Bu yox</string>
     <string name="protect_ask_past_the_job">Bu icra işin göründüyündən daha irəli getdi. Davam etsin?</string>
+    <string name="protect_ask_stop">Dayandır</string>
     <string name="protect_ask_what">%2$s üzərində %1$s, %3$s göndərilir.</string>
     <string name="protect_ask_what_no_fields">%2$s üzərində %1$s.</string>
     <string name="protect_before_heading">İlk icradan əvvəl</string>

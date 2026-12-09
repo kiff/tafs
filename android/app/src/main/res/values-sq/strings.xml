@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">Dërgo diçka</string>
     <string name="protect_ask_always">Gjithmonë</string>
     <string name="protect_ask_always_hint">Ky lloj hapi në %1$s, në çdo punë. Mund ta çaktivizosh në çdo kohë.</string>
+    <string name="protect_ask_carry_on">Vazhdo</string>
     <string name="protect_ask_for_this_job">Për këtë punë</string>
     <string name="protect_ask_for_this_job_hint">Ky lloj hapi në faqet e kësaj pune, derisa puna të mbarojë ose faqet e saj të ndryshojnë. Dërgimi i të dhënave nga posta ose skedarët e tu, ose te dikush i ri, vazhdon të pyesë.</string>
     <string name="protect_ask_heading">A ta bëjë këtë hap?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">U ndal te ky hap: hapi kishte nevojë për përgjigjen tënde dhe pa të nuk vazhdon.</string>
     <string name="protect_ask_not_this">Jo këtë</string>
     <string name="protect_ask_past_the_job">Ky ekzekutim shkoi më larg sesa dukej puna. Të vazhdojë?</string>
+    <string name="protect_ask_stop">Ndalo</string>
     <string name="protect_ask_what">%1$s në %2$s, duke dërguar %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s në %2$s.</string>
     <string name="protect_before_heading">Para ekzekutimit të parë</string>

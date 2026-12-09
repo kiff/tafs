@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">Iets versturen</string>
     <string name="protect_ask_always">Altijd</string>
     <string name="protect_ask_always_hint">Dit soort stap op %1$s, bij elke taak. Je kunt het op elk moment uitzetten.</string>
+    <string name="protect_ask_carry_on">Doorgaan</string>
     <string name="protect_ask_for_this_job">Voor deze taak</string>
     <string name="protect_ask_for_this_job_hint">Dit soort stap op de sites van deze taak, tot de taak eindigt of de sites veranderen. Gegevens uit je mail of bestanden versturen, of naar iemand nieuws, vraagt nog steeds.</string>
     <string name="protect_ask_heading">Moet hij deze stap doen?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Hij is bij deze stap gestopt: de stap had jouw antwoord nodig, en zonder gaat hij niet verder.</string>
     <string name="protect_ask_not_this">Dit niet</string>
     <string name="protect_ask_past_the_job">Deze run is verder gegaan dan de taak deed verwachten. Moet hij doorgaan?</string>
+    <string name="protect_ask_stop">Stoppen</string>
     <string name="protect_ask_what">%1$s op %2$s, met %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s op %2$s.</string>
     <string name="protect_before_heading">Voor de eerste run</string>

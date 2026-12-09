@@ -1934,6 +1934,7 @@
     <string name="protect_action_send">ផ្ញើអ្វីមួយ</string>
     <string name="protect_ask_always">ជានិច្ច</string>
     <string name="protect_ask_always_hint">ជំហានប្រភេទនេះនៅលើ %1$s ក្នុងការងារទាំងអស់។ អ្នកអាចបិទវាបានគ្រប់ពេល។</string>
+    <string name="protect_ask_carry_on">បន្ត</string>
     <string name="protect_ask_for_this_job">សម្រាប់ការងារនេះ</string>
     <string name="protect_ask_for_this_job_hint">ជំហានប្រភេទនេះនៅលើគេហទំព័ររបស់ការងារនេះ រហូតដល់ការងារបញ្ចប់ ឬគេហទំព័ររបស់វាផ្លាស់ប្តូរ។ ការផ្ញើព័ត៌មានពីអ៊ីមែល ឬឯកសាររបស់អ្នក ឬផ្ញើទៅអ្នកថ្មី នៅតែសួរ។</string>
     <string name="protect_ask_heading">គួរធ្វើជំហាននេះទេ?</string>
@@ -1943,6 +1944,7 @@
     <string name="protect_ask_nobody_there">វាបានឈប់នៅជំហាននេះ៖ ជំហាននេះត្រូវការចម្លើយរបស់អ្នក ហើយវាមិនបន្តដោយគ្មានចម្លើយទេ។</string>
     <string name="protect_ask_not_this">មិនមែននេះទេ</string>
     <string name="protect_ask_past_the_job">ការដំណើរការនេះបានទៅឆ្ងាយជាងការងារហាក់ដូចជាត្រូវការ។ បន្តទេ?</string>
+    <string name="protect_ask_stop">បញ្ឈប់</string>
     <string name="protect_ask_what">%1$s នៅលើ %2$s ដោយផ្ញើ %3$s។</string>
     <string name="protect_ask_what_no_fields">%1$s នៅលើ %2$s។</string>
     <string name="protect_before_heading">មុនការដំណើរការលើកដំបូង</string>

@@ -2126,6 +2126,7 @@
     <string name="protect_action_send">Ką nors išsiųsti</string>
     <string name="protect_ask_always">Visada</string>
     <string name="protect_ask_always_hint">Tokio tipo žingsnis svetainėje %1$s, kiekviename darbe. Galite tai išjungti bet kada.</string>
+    <string name="protect_ask_carry_on">Tęsti</string>
     <string name="protect_ask_for_this_job">Šiam darbui</string>
     <string name="protect_ask_for_this_job_hint">Tokio tipo žingsnis šio darbo svetainėse, kol darbas baigsis arba pasikeis jo svetainės. Siunčiant duomenis iš jūsų pašto ar failų arba kam nors naujam, vis tiek klausiama.</string>
     <string name="protect_ask_heading">Ar jis turėtų atlikti šį žingsnį?</string>
@@ -2135,6 +2136,7 @@
     <string name="protect_ask_nobody_there">Jis sustojo ties šiuo žingsniu: žingsniui reikėjo jūsų atsakymo, o be jo jis nevyksta toliau.</string>
     <string name="protect_ask_not_this">Ne tai</string>
     <string name="protect_ask_past_the_job">Šis vykdymas nuėjo toliau, nei atrodė darbas. Ar tęsti?</string>
+    <string name="protect_ask_stop">Sustabdyti</string>
     <string name="protect_ask_what">%1$s svetainėje %2$s, siunčiant %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s svetainėje %2$s.</string>
     <string name="protect_before_heading">Prieš pirmą vykdymą</string>

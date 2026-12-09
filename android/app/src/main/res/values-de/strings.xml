@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">Etwas senden</string>
     <string name="protect_ask_always">Immer</string>
     <string name="protect_ask_always_hint">Diese Art Schritt auf %1$s, bei jedem Auftrag. Du kannst das jederzeit ausschalten.</string>
+    <string name="protect_ask_carry_on">Weitermachen</string>
     <string name="protect_ask_for_this_job">Für diesen Auftrag</string>
     <string name="protect_ask_for_this_job_hint">Diese Art Schritt auf den Seiten dieses Auftrags, bis der Auftrag endet oder sich seine Seiten ändern. Angaben aus deinen Mails oder Dateien zu senden oder an jemand Neuen, fragt weiterhin.</string>
     <string name="protect_ask_heading">Soll er diesen Schritt machen?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Er hat bei diesem Schritt angehalten: Der Schritt brauchte deine Antwort, und ohne sie macht er nicht weiter.</string>
     <string name="protect_ask_not_this">Das nicht</string>
     <string name="protect_ask_past_the_job">Dieser Lauf ist weiter gegangen, als der Auftrag aussah. Soll er weitermachen?</string>
+    <string name="protect_ask_stop">Anhalten</string>
     <string name="protect_ask_what">%1$s auf %2$s, sendet %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s auf %2$s.</string>
     <string name="protect_before_heading">Vor dem ersten Lauf</string>

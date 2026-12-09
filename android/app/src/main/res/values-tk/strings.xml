@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">Bir zat ibermek</string>
     <string name="protect_ask_always">Hemişe</string>
     <string name="protect_ask_always_hint">%1$s saýtynda şu görnüşli ädim, her işde. Islän wagtyňyz öçürip bilersiňiz.</string>
+    <string name="protect_ask_carry_on">Dowam et</string>
     <string name="protect_ask_for_this_job">Bu iş üçin</string>
     <string name="protect_ask_for_this_job_hint">Bu işiň saýtlarynda şu görnüşli ädim, iş gutarýança ýa-da saýtlary üýtgeýänçä. Poçtaňyzdan ýa-da faýllaryňyzdan maglumat ibermek, ýa-da täze birine ibermek henizem soraýar.</string>
     <string name="protect_ask_heading">Bu ädimi etsinmi?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Şu ädimde durdy: ädime siziň jogabyňyz gerekdi we jogapsyz dowam etmeýär.</string>
     <string name="protect_ask_not_this">Şu däl</string>
     <string name="protect_ask_past_the_job">Bu işledilişi işiň görnüşinden has daşa gitdi. Dowam etsinmi?</string>
+    <string name="protect_ask_stop">Togta</string>
     <string name="protect_ask_what">%2$s saýtynda %1$s, %3$s iberilýär.</string>
     <string name="protect_ask_what_no_fields">%2$s saýtynda %1$s.</string>
     <string name="protect_before_heading">Ilkinji işledilişden öň</string>

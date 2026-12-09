@@ -2062,6 +2062,7 @@
     <string name="protect_action_send">שליחה של משהו</string>
     <string name="protect_ask_always">תמיד</string>
     <string name="protect_ask_always_hint">סוג השלב הזה ב-%1$s, בכל עבודה. אפשר לכבות את זה בכל עת.</string>
+    <string name="protect_ask_carry_on">להמשיך</string>
     <string name="protect_ask_for_this_job">לעבודה הזו</string>
     <string name="protect_ask_for_this_job_hint">סוג השלב הזה באתרים של העבודה הזו, עד שהעבודה מסתיימת או שהאתרים שלה משתנים. שליחת פרטים מהדואר או מהקבצים שלך, או למישהו חדש, עדיין תשאל.</string>
     <string name="protect_ask_heading">לבצע את השלב הזה?</string>
@@ -2071,6 +2072,7 @@
     <string name="protect_ask_nobody_there">נעצר בשלב הזה: השלב היה צריך את תשובתך, ובלעדיה הוא לא ממשיך.</string>
     <string name="protect_ask_not_this">לא את זה</string>
     <string name="protect_ask_past_the_job">ההרצה הזו הגיעה רחוק יותר ממה שהעבודה נראתה. להמשיך?</string>
+    <string name="protect_ask_stop">לעצור</string>
     <string name="protect_ask_what">%1$s ב-%2$s, עם שליחת %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s ב-%2$s.</string>
     <string name="protect_before_heading">לפני ההרצה הראשונה</string>

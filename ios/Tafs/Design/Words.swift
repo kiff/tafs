@@ -3882,6 +3882,8 @@ enum Words {
             static var always: String { Words.line("protect.ask.always") }
             /// This kind of step on {site}, on every job. You can turn it off at any time.
             static func alwaysHint(site: String) -> String { Words.line("protect.ask.always_hint", site) }
+            /// Carry on
+            static var carryOn: String { Words.line("protect.ask.carry_on") }
             /// For this job
             static var forThisJob: String { Words.line("protect.ask.for_this_job") }
             /// This kind of step on this job's sites, until the job ends or its sites change. Sending details from your mail or files, or to someone new, still asks.
@@ -3900,6 +3902,8 @@ enum Words {
             static var notThis: String { Words.line("protect.ask.not_this") }
             /// This run has gone further than the job looked like it would. Should it carry on?
             static var pastTheJob: String { Words.line("protect.ask.past_the_job") }
+            /// Stop
+            static var stop: String { Words.line("protect.ask.stop") }
             /// {action} on {site}, sending {fields}.
             static func what(action: String, site: String, fields: String) -> String { Words.line("protect.ask.what", action, site, fields) }
             /// {action} on {site}.

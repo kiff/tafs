@@ -1934,6 +1934,7 @@
     <string name="protect_action_send">傳送某項內容</string>
     <string name="protect_ask_always">一律</string>
     <string name="protect_ask_always_hint">%1$s 上的這類步驟，在每項工作中。你可以隨時關閉。</string>
+    <string name="protect_ask_carry_on">繼續</string>
     <string name="protect_ask_for_this_job">在這項工作期間</string>
     <string name="protect_ask_for_this_job_hint">這項工作的網站上的這類步驟，直到工作結束或網站變更為止。傳送你郵件或檔案中的資料，或傳給新的對象，仍會先詢問。</string>
     <string name="protect_ask_heading">要執行這個步驟嗎？</string>
@@ -1943,6 +1944,7 @@
     <string name="protect_ask_nobody_there">在這個步驟停下了：這個步驟需要你的回答，沒有回答就不會繼續。</string>
     <string name="protect_ask_not_this">不要這個</string>
     <string name="protect_ask_past_the_job">這次執行已超出這項工作看起來需要的範圍。要繼續嗎？</string>
+    <string name="protect_ask_stop">停止</string>
     <string name="protect_ask_what">在 %2$s 上%1$s，傳送 %3$s。</string>
     <string name="protect_ask_what_no_fields">在 %2$s 上%1$s。</string>
     <string name="protect_before_heading">第一次執行之前</string>

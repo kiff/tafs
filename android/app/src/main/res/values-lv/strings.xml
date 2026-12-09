@@ -2062,6 +2062,7 @@
     <string name="protect_action_send">Kaut ko nosūtīt</string>
     <string name="protect_ask_always">Vienmēr</string>
     <string name="protect_ask_always_hint">Šāda veida solis vietnē %1$s, katrā darbā. Varat to izslēgt jebkurā laikā.</string>
+    <string name="protect_ask_carry_on">Turpināt</string>
     <string name="protect_ask_for_this_job">Šim darbam</string>
     <string name="protect_ask_for_this_job_hint">Šāda veida solis šī darba vietnēs, līdz darbs beidzas vai tā vietnes mainās. Sūtot datus no jūsu pasta vai failiem vai kādam jaunam, tas joprojām jautā.</string>
     <string name="protect_ask_heading">Vai tam veikt šo soli?</string>
@@ -2071,6 +2072,7 @@
     <string name="protect_ask_nobody_there">Tas apstājās pie šī soļa: solim bija vajadzīga jūsu atbilde, un bez tās tas neturpina.</string>
     <string name="protect_ask_not_this">Ne šo</string>
     <string name="protect_ask_past_the_job">Šī palaišana ir aizgājusi tālāk, nekā izskatījās darbs. Vai turpināt?</string>
+    <string name="protect_ask_stop">Apturēt</string>
     <string name="protect_ask_what">%1$s vietnē %2$s, sūtot %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s vietnē %2$s.</string>
     <string name="protect_before_heading">Pirms pirmās palaišanas</string>

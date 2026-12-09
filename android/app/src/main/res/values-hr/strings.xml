@@ -2062,6 +2062,7 @@
     <string name="protect_action_send">Nešto poslati</string>
     <string name="protect_ask_always">Uvijek</string>
     <string name="protect_ask_always_hint">Ova vrsta koraka na %1$s, u svakom poslu. Možete to isključiti u bilo kojem trenutku.</string>
+    <string name="protect_ask_carry_on">Nastavi</string>
     <string name="protect_ask_for_this_job">Za ovaj posao</string>
     <string name="protect_ask_for_this_job_hint">Ova vrsta koraka na stranicama ovog posla, dok posao ne završi ili mu se stranice ne promijene. Slanje podataka iz vaše pošte ili datoteka, ili nekome novom, i dalje pita.</string>
     <string name="protect_ask_heading">Treba li napraviti ovaj korak?</string>
@@ -2071,6 +2072,7 @@
     <string name="protect_ask_nobody_there">Zaustavio se na ovom koraku: korak je trebao vaš odgovor i bez njega ne nastavlja.</string>
     <string name="protect_ask_not_this">Ne ovo</string>
     <string name="protect_ask_past_the_job">Ovo pokretanje otišlo je dalje nego što je posao izgledao. Treba li nastaviti?</string>
+    <string name="protect_ask_stop">Zaustavi</string>
     <string name="protect_ask_what">%1$s na %2$s, šalje %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s na %2$s.</string>
     <string name="protect_before_heading">Prije prvog pokretanja</string>

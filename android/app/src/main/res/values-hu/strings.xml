@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">Valaminek az elküldése</string>
     <string name="protect_ask_always">Mindig</string>
     <string name="protect_ask_always_hint">Ilyen fajta lépés itt: %1$s, minden feladatban. Bármikor kikapcsolhatod.</string>
+    <string name="protect_ask_carry_on">Folytatás</string>
     <string name="protect_ask_for_this_job">Erre a feladatra</string>
     <string name="protect_ask_for_this_job_hint">Ilyen fajta lépés a feladat oldalain, amíg a feladat véget nem ér, vagy az oldalai nem változnak. Az e-mailjeidből vagy fájljaidból származó adatok küldése, vagy küldés valaki újnak, továbbra is rákérdez.</string>
     <string name="protect_ask_heading">Elvégezze ezt a lépést?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Megállt ennél a lépésnél: a lépéshez a válaszod kellett, és nélküle nem halad tovább.</string>
     <string name="protect_ask_not_this">Ezt ne</string>
     <string name="protect_ask_past_the_job">Ez a futás tovább ment, mint amilyennek a feladat látszott. Folytassa?</string>
+    <string name="protect_ask_stop">Leállítás</string>
     <string name="protect_ask_what">%1$s itt: %2$s, küldve: %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s itt: %2$s.</string>
     <string name="protect_before_heading">Az első futás előtt</string>

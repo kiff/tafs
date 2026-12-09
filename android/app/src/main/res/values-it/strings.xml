@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">Inviare qualcosa</string>
     <string name="protect_ask_always">Sempre</string>
     <string name="protect_ask_always_hint">Questo tipo di passaggio su %1$s, in ogni lavoro. Puoi disattivarlo in qualsiasi momento.</string>
+    <string name="protect_ask_carry_on">Continua</string>
     <string name="protect_ask_for_this_job">Per questo lavoro</string>
     <string name="protect_ask_for_this_job_hint">Questo tipo di passaggio sui siti di questo lavoro, finché il lavoro non finisce o i suoi siti non cambiano. Inviare dati dalla tua posta o dai tuoi file, o a qualcuno di nuovo, chiede ancora.</string>
     <string name="protect_ask_heading">Deve fare questo passaggio?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Si è fermato a questo passaggio: serviva la tua risposta, e senza non va avanti.</string>
     <string name="protect_ask_not_this">Questo no</string>
     <string name="protect_ask_past_the_job">Questa esecuzione è andata oltre ciò che il lavoro faceva pensare. Deve continuare?</string>
+    <string name="protect_ask_stop">Fermati</string>
     <string name="protect_ask_what">%1$s su %2$s, inviando %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s su %2$s.</string>
     <string name="protect_before_heading">Prima della prima esecuzione</string>

@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">Ինչ-որ բան ուղարկել</string>
     <string name="protect_ask_always">Միշտ</string>
     <string name="protect_ask_always_hint">Այս տեսակի քայլը %1$s-ում, յուրաքանչյուր աշխատանքում։ Կարող եք անջատել ցանկացած պահի։</string>
+    <string name="protect_ask_carry_on">Շարունակել</string>
     <string name="protect_ask_for_this_job">Այս աշխատանքի համար</string>
     <string name="protect_ask_for_this_job_hint">Այս տեսակի քայլը այս աշխատանքի կայքերում, մինչև աշխատանքի ավարտը կամ կայքերի փոփոխությունը։ Ձեր փոստից կամ ֆայլերից տվյալներ ուղարկելը, կամ նոր մեկին ուղարկելը, դեռ հարցնում է։</string>
     <string name="protect_ask_heading">Կատարի՞ այս քայլը։</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Կանգ առավ այս քայլում․ քայլին պետք էր ձեր պատասխանը, և առանց դրա այն չի շարունակում։</string>
     <string name="protect_ask_not_this">Ոչ սա</string>
     <string name="protect_ask_past_the_job">Այս գործարկումը գնաց ավելի հեռու, քան թվում էր աշխատանքից։ Շարունակի՞։</string>
+    <string name="protect_ask_stop">Կանգնեցնել</string>
     <string name="protect_ask_what">%1$s %2$s-ում, ուղարկելով %3$s։</string>
     <string name="protect_ask_what_no_fields">%1$s %2$s-ում։</string>
     <string name="protect_before_heading">Առաջին գործարկումից առաջ</string>

@@ -2254,6 +2254,7 @@
     <string name="protect_action_send">إرسال شيء ما</string>
     <string name="protect_ask_always">دائمًا</string>
     <string name="protect_ask_always_hint">هذا النوع من الخطوات على %1$s، في كل مهمة. يمكنك إيقافه في أي وقت.</string>
+    <string name="protect_ask_carry_on">المتابعة</string>
     <string name="protect_ask_for_this_job">لهذه المهمة</string>
     <string name="protect_ask_for_this_job_hint">هذا النوع من الخطوات على مواقع هذه المهمة، حتى تنتهي المهمة أو تتغير مواقعها. إرسال بيانات من بريدك أو ملفاتك، أو إلى شخص جديد، يظل يسألك أولًا.</string>
     <string name="protect_ask_heading">هل ينفّذ هذه الخطوة؟</string>
@@ -2263,6 +2264,7 @@
     <string name="protect_ask_nobody_there">توقف عند هذه الخطوة: احتاجت الخطوة إلى إجابتك، ولا يتابع من دونها.</string>
     <string name="protect_ask_not_this">ليس هذا</string>
     <string name="protect_ask_past_the_job">ذهب هذا التشغيل أبعد مما بدت عليه المهمة. هل يواصل؟</string>
+    <string name="protect_ask_stop">إيقاف</string>
     <string name="protect_ask_what">%1$s على %2$s، مع إرسال %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s على %2$s.</string>
     <string name="protect_before_heading">قبل التشغيل الأول</string>

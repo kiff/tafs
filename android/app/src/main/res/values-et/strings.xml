@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">Midagi saata</string>
     <string name="protect_ask_always">Alati</string>
     <string name="protect_ask_always_hint">Seda liiki samm saidil %1$s, igas töös. Saad selle igal ajal välja lülitada.</string>
+    <string name="protect_ask_carry_on">Jätka</string>
     <string name="protect_ask_for_this_job">Selle töö jaoks</string>
     <string name="protect_ask_for_this_job_hint">Seda liiki samm selle töö saitidel, kuni töö lõpeb või saidid muutuvad. Andmete saatmine sinu e-kirjadest või failidest või kellelegi uuele küsib endiselt.</string>
     <string name="protect_ask_heading">Kas ta peaks selle sammu tegema?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Ta peatus selle sammu juures: samm vajas sinu vastust ja ilma selleta ta edasi ei lähe.</string>
     <string name="protect_ask_not_this">Mitte seda</string>
     <string name="protect_ask_past_the_job">See käivitus on läinud kaugemale, kui töö paistis. Kas jätkata?</string>
+    <string name="protect_ask_stop">Peata</string>
     <string name="protect_ask_what">%1$s saidil %2$s, saadab %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s saidil %2$s.</string>
     <string name="protect_before_heading">Enne esimest käivitust</string>

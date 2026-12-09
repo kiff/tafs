@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">რაღაცის გაგზავნა</string>
     <string name="protect_ask_always">ყოველთვის</string>
     <string name="protect_ask_always_hint">ამ ტიპის ნაბიჯი %1$s-ზე, ყველა სამუშაოში. შეგიძლიათ ნებისმიერ დროს გამორთოთ.</string>
+    <string name="protect_ask_carry_on">გაგრძელება</string>
     <string name="protect_ask_for_this_job">ამ სამუშაოსთვის</string>
     <string name="protect_ask_for_this_job_hint">ამ ტიპის ნაბიჯი ამ სამუშაოს საიტებზე, სანამ სამუშაო არ დასრულდება ან მისი საიტები არ შეიცვლება. თქვენი ფოსტიდან ან ფაილებიდან მონაცემების გაგზავნა, ან ახალი ადრესატისთვის გაგზავნა, კვლავ გკითხავთ.</string>
     <string name="protect_ask_heading">გადადგას ეს ნაბიჯი?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">ამ ნაბიჯზე გაჩერდა: ნაბიჯს თქვენი პასუხი სჭირდებოდა და მის გარეშე არ აგრძელებს.</string>
     <string name="protect_ask_not_this">ეს არა</string>
     <string name="protect_ask_past_the_job">ეს გაშვება უფრო შორს წავიდა, ვიდრე სამუშაო ჩანდა. გააგრძელოს?</string>
+    <string name="protect_ask_stop">შეჩერება</string>
     <string name="protect_ask_what">%1$s %2$s-ზე, იგზავნება %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s %2$s-ზე.</string>
     <string name="protect_before_heading">პირველ გაშვებამდე</string>

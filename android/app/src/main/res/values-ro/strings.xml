@@ -2062,6 +2062,7 @@
     <string name="protect_action_send">Trimite ceva</string>
     <string name="protect_ask_always">Întotdeauna</string>
     <string name="protect_ask_always_hint">Acest tip de pas pe %1$s, la fiecare sarcină. Îl poți dezactiva oricând.</string>
+    <string name="protect_ask_carry_on">Continuă</string>
     <string name="protect_ask_for_this_job">Pentru această sarcină</string>
     <string name="protect_ask_for_this_job_hint">Acest tip de pas pe site-urile acestei sarcini, până se încheie sarcina sau i se schimbă site-urile. Trimiterea datelor din e-mailul sau fișierele tale, ori către cineva nou, întreabă în continuare.</string>
     <string name="protect_ask_heading">Să facă acest pas?</string>
@@ -2071,6 +2072,7 @@
     <string name="protect_ask_nobody_there">S-a oprit la acest pas: pasul avea nevoie de răspunsul tău și nu merge mai departe fără el.</string>
     <string name="protect_ask_not_this">Nu asta</string>
     <string name="protect_ask_past_the_job">Această rulare a mers mai departe decât lăsa sarcina să se vadă. Să continue?</string>
+    <string name="protect_ask_stop">Oprește</string>
     <string name="protect_ask_what">%1$s pe %2$s, trimițând %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s pe %2$s.</string>
     <string name="protect_before_heading">Înainte de prima rulare</string>

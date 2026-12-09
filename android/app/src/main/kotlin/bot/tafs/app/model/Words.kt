@@ -2081,6 +2081,7 @@ object Words {
     object Ask {
       val always: String get() = Res.s(R.string.protect_ask_always)
       fun alwaysHint(site: String): String = Res.s(R.string.protect_ask_always_hint, site)
+      val carryOn: String get() = Res.s(R.string.protect_ask_carry_on)
       val forThisJob: String get() = Res.s(R.string.protect_ask_for_this_job)
       val forThisJobHint: String get() = Res.s(R.string.protect_ask_for_this_job_hint)
       val heading: String get() = Res.s(R.string.protect_ask_heading)
@@ -2090,6 +2091,7 @@ object Words {
       val nobodyThere: String get() = Res.s(R.string.protect_ask_nobody_there)
       val notThis: String get() = Res.s(R.string.protect_ask_not_this)
       val pastTheJob: String get() = Res.s(R.string.protect_ask_past_the_job)
+      val stop: String get() = Res.s(R.string.protect_ask_stop)
       fun what(action: String, site: String, fields: String): String = Res.s(R.string.protect_ask_what, action, site, fields)
       fun whatNoFields(action: String, site: String): String = Res.s(R.string.protect_ask_what_no_fields, action, site)
     }

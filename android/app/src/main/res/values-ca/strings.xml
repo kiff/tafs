@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">Enviar alguna cosa</string>
     <string name="protect_ask_always">Sempre</string>
     <string name="protect_ask_always_hint">Aquest tipus de pas a %1$s, en cada tasca. Pots desactivar-ho en qualsevol moment.</string>
+    <string name="protect_ask_carry_on">Continua</string>
     <string name="protect_ask_for_this_job">Per a aquesta tasca</string>
     <string name="protect_ask_for_this_job_hint">Aquest tipus de pas als llocs d\'aquesta tasca, fins que la tasca acabi o en canviïn els llocs. Enviar dades del teu correu o els teus fitxers, o a algú nou, continua preguntant.</string>
     <string name="protect_ask_heading">Ha de fer aquest pas?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">S\'ha aturat en aquest pas: el pas necessitava la teva resposta, i sense ella no continua.</string>
     <string name="protect_ask_not_this">Això no</string>
     <string name="protect_ask_past_the_job">Aquesta execució ha anat més lluny del que semblava la tasca. Ha de continuar?</string>
+    <string name="protect_ask_stop">Atura</string>
     <string name="protect_ask_what">%1$s a %2$s, enviant %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s a %2$s.</string>
     <string name="protect_before_heading">Abans de la primera execució</string>

@@ -1934,6 +1934,7 @@
     <string name="protect_action_send">Gửi điều gì đó</string>
     <string name="protect_ask_always">Luôn luôn</string>
     <string name="protect_ask_always_hint">Loại bước này trên %1$s, trong mọi công việc. Bạn có thể tắt bất cứ lúc nào.</string>
+    <string name="protect_ask_carry_on">Tiếp tục</string>
     <string name="protect_ask_for_this_job">Cho công việc này</string>
     <string name="protect_ask_for_this_job_hint">Loại bước này trên các trang của công việc này, cho đến khi công việc kết thúc hoặc các trang thay đổi. Gửi thông tin từ email hay tệp của bạn, hoặc gửi cho người mới, vẫn sẽ hỏi.</string>
     <string name="protect_ask_heading">Có nên làm bước này không?</string>
@@ -1943,6 +1944,7 @@
     <string name="protect_ask_nobody_there">Đã dừng ở bước này: bước này cần câu trả lời của bạn, và không tiếp tục nếu không có.</string>
     <string name="protect_ask_not_this">Không làm bước này</string>
     <string name="protect_ask_past_the_job">Lần chạy này đã đi xa hơn so với công việc dự kiến. Có tiếp tục không?</string>
+    <string name="protect_ask_stop">Dừng</string>
     <string name="protect_ask_what">%1$s trên %2$s, gửi %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s trên %2$s.</string>
     <string name="protect_before_heading">Trước lần chạy đầu tiên</string>

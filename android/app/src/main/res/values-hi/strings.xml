@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">कुछ भेजना</string>
     <string name="protect_ask_always">हमेशा</string>
     <string name="protect_ask_always_hint">%1$s पर इस तरह का चरण, हर काम में। आप इसे कभी भी बंद कर सकते हैं।</string>
+    <string name="protect_ask_carry_on">जारी रखें</string>
     <string name="protect_ask_for_this_job">इस काम के लिए</string>
     <string name="protect_ask_for_this_job_hint">इस काम की साइटों पर इस तरह का चरण, जब तक काम ख़त्म न हो या उसकी साइटें न बदलें। आपके मेल या फ़ाइलों से जानकारी भेजना, या किसी नए को भेजना, अब भी पूछता है।</string>
     <string name="protect_ask_heading">क्या यह चरण करे?</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">यह इस चरण पर रुक गया: चरण को आपके जवाब की ज़रूरत थी, और जवाब के बिना यह आगे नहीं बढ़ता।</string>
     <string name="protect_ask_not_this">यह नहीं</string>
     <string name="protect_ask_past_the_job">यह रन काम से जितना लगा था उससे आगे चला गया है। क्या जारी रखे?</string>
+    <string name="protect_ask_stop">रोकें</string>
     <string name="protect_ask_what">%2$s पर %1$s, %3$s भेजते हुए।</string>
     <string name="protect_ask_what_no_fields">%2$s पर %1$s।</string>
     <string name="protect_before_heading">पहले रन से पहले</string>

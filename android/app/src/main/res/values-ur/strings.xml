@@ -1998,6 +1998,7 @@
     <string name="protect_action_send">کچھ بھیجنا</string>
     <string name="protect_ask_always">ہمیشہ</string>
     <string name="protect_ask_always_hint">%1$s پر اس قسم کا قدم، ہر کام میں۔ آپ اسے کسی بھی وقت بند کر سکتے ہیں۔</string>
+    <string name="protect_ask_carry_on">جاری رکھیں</string>
     <string name="protect_ask_for_this_job">اس کام کے لیے</string>
     <string name="protect_ask_for_this_job_hint">اس کام کی سائٹس پر اس قسم کا قدم، جب تک کام ختم نہ ہو یا اس کی سائٹس نہ بدلیں۔ آپ کی میل یا فائلوں سے تفصیلات بھیجنا، یا کسی نئے کو بھیجنا، اب بھی پوچھتا ہے۔</string>
     <string name="protect_ask_heading">کیا یہ قدم اٹھائے؟</string>
@@ -2007,6 +2008,7 @@
     <string name="protect_ask_nobody_there">یہ اس قدم پر رک گیا: اس قدم کو آپ کے جواب کی ضرورت تھی، اور جواب کے بغیر یہ آگے نہیں بڑھتا۔</string>
     <string name="protect_ask_not_this">یہ نہیں</string>
     <string name="protect_ask_past_the_job">یہ رن کام کے اندازے سے آگے نکل گیا ہے۔ کیا جاری رکھے؟</string>
+    <string name="protect_ask_stop">روکیں</string>
     <string name="protect_ask_what">%2$s پر %1$s، %3$s بھیجتے ہوئے۔</string>
     <string name="protect_ask_what_no_fields">%2$s پر %1$s۔</string>
     <string name="protect_before_heading">پہلے رن سے پہلے</string>

@@ -2126,6 +2126,7 @@
     <string name="protect_action_send">Niečo odoslať</string>
     <string name="protect_ask_always">Vždy</string>
     <string name="protect_ask_always_hint">Tento druh kroku na %1$s, pri každej úlohe. Môžete to kedykoľvek vypnúť.</string>
+    <string name="protect_ask_carry_on">Pokračovať</string>
     <string name="protect_ask_for_this_job">Pre túto úlohu</string>
     <string name="protect_ask_for_this_job_hint">Tento druh kroku na weboch tejto úlohy, kým úloha neskončí alebo sa jej weby nezmenia. Odoslanie údajov z vášho e-mailu alebo súborov, alebo niekomu novému, sa naďalej pýta.</string>
     <string name="protect_ask_heading">Má urobiť tento krok?</string>
@@ -2135,6 +2136,7 @@
     <string name="protect_ask_nobody_there">Zastavil sa pri tomto kroku: krok potreboval vašu odpoveď a bez nej nepokračuje.</string>
     <string name="protect_ask_not_this">Toto nie</string>
     <string name="protect_ask_past_the_job">Tento beh zašiel ďalej, než podľa úlohy vyzeralo. Má pokračovať?</string>
+    <string name="protect_ask_stop">Zastaviť</string>
     <string name="protect_ask_what">%1$s na %2$s, odosiela %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s na %2$s.</string>
     <string name="protect_before_heading">Pred prvým behom</string>
