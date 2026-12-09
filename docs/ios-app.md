@@ -942,6 +942,9 @@ is one the phone can't read, never taken for a trial with no Card (`TafsCloud.tr
   trial with none, and one that showed none reads again when Try now names a Card: nothing is signed that wasn't shown.
 - **The open trial** says `cardless: true` (or has an empty `draft`, `OpenTrial.isCardless`). Its guide is tafs cloud's
   `words`, and the chat's empty hint is `chat.empty_cardless`, never "It stays inside its Card".
+- **A trial with a Card** has its own empty hint, `chat.empty_trial`: what its Card allows really happens, and a step
+  that would ask you first isn't done and says so in the chat. A trial never waits on the owner, so it never shows the
+  live taf's "shows here too" (`TafChatView.emptyLine(trial:taf:)`, `TrialTests.testTheEmptyChatSaysWhatATrialDoes`).
 - **Install** is `…/live`'s rule for a version with no Card draft: the approval key signs the POST to `/trial/install`
   (`kiff.request.v1` over the method, the path and the exact body bytes, with the check's `{tool, grant}` when Try named
   one), behind Face ID, sent as `KIFF-Device-Signature`. tafs cloud asks KIFF whether this phone signed it, and ignores
