@@ -1039,8 +1039,12 @@ day"), and asks only what it can't decide.
 
 A taf keeps its own records (`set-up-a-taf@8`). When it works from the owner's sheet or list, Coach
 proposes that it adds and updates its own columns there (who it wrote to, replies, do not contact), with a
-tool that writes to the sheet on its Card. Coach asks only what only the owner knows, never how they
-track the work: the owner talks to Coach and never types into the sheet.
+tool that writes to the sheet on its Card. Coach asks for that write only once planque lists it in the grant's
+catalog (`set-up-a-taf@23`): planque holds a write it has no reviewed row for on that server, and doesn't list
+it. Where it isn't listed, or planque refuses it as not served, the taf keeps the same record as its own items
+(where the account's item tools are connected), and Coach never asks the owner to change planque for it. Coach
+asks only what only the owner knows, never how they track the work: the owner talks to Coach and never types
+into the sheet.
 
 A taf finds things by id, never by name (`set-up-a-taf@10`, `the-dial@5`). What it makes and uses
 again, such as a sheet, it keeps by the id the call gives back; an app's guide names those (its
