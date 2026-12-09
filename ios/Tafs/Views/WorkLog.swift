@@ -9,6 +9,19 @@ enum WorkLog {
         let words: String
         let status: AppModel.LiveStep.Status
         let tries: Int
+        /// Why it failed or wasn't made, in tafs cloud's words, drawn under it; nil for a step that was done or has none.
+        var why: String? = nil
+    }
+
+    /// The rows with their whys: a row that failed or wasn't made takes the `why` of its last try, as tafs cloud sent it.
+    /// A done row never carries one.
+    static func withWhys(_ rows: [Row], _ steps: [(words: String, why: String?)]) -> [Row] {
+        rows.map { row in
+            guard row.status != .done else { return row }
+            var out = row
+            out.why = steps.last { $0.words == row.words && $0.why != nil }?.why
+            return out
+        }
     }
 
     /// The steps as rows. Tries of the same step after a failed or unmade one are one row,
@@ -98,13 +111,20 @@ struct StepList: View {
                         .frame(width: 14)
                     Text(Self.past(row.words)).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft)
                         .fixedSize(horizontal: false, vertical: true)
-                    if row.status == .notMade {
+                    if row.status == .notMade, row.why == nil {
                         Text(Words.Chat.Work.notMadeReadFirst).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                     } else if row.tries > 1 {
                         Text(Words.Chat.Work.tries(count: row.tries)).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                     }
                 }
                 .accessibilityElement(children: .combine)
+                // Why it failed or wasn't made, tafs cloud's words, on the line under it (as Android's `TafChatView`).
+                if let why = row.why {
+                    Text(why).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 22)
+                        .accessibilityIdentifier("work.step.why")
+                }
             }
         }
         .padding(.leading, 6)
@@ -142,9 +162,10 @@ struct WorkSummary: View {
     var body: some View {
         // Each step in its words, tafs cloud's (`words`) else the app's for the tool; one with none is left out, never named
         // by its tool (docs/chat.md).
-        let rows = WorkLog.rows(work.steps.compactMap { step in
-            Self.words(step, coach: coach, model).map { (words: $0, status: step.notMade ? .notMade : step.error ? .error : .done) }
-        }, running: false)
+        let shown = work.steps.compactMap { step in Self.words(step, coach: coach, model).map { (step: step, words: $0) } }
+        let rows = WorkLog.withWhys(WorkLog.rows(shown.map { (words: $0.words, status: $0.step.notMade ? .notMade : $0.step.error ? .error : .done) },
+                                                 running: false),
+                                    shown.map { (words: $0.words, why: $0.step.why) })
         VStack(alignment: .leading, spacing: 6) {
             Button { withMotion(.easeOut(duration: 0.25)) { open.toggle() } } label: {
                 HStack(spacing: 4) {

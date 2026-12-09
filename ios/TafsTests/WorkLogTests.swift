@@ -180,4 +180,17 @@ final class WorkLogTests: XCTestCase {
         let work = try JSONDecoder().decode(TafsCloud.Work.self, from: Data(json.utf8))
         XCTAssertEqual(work.steps.map(\.words), ["Read the orders sheet", nil])
     }
+
+    /// A step that failed or wasn't made carries tafs cloud's `why` under it (a trial's "would ask you first", the owner's
+    /// (A)); a done one never does, and a blank why is none.
+    func testAStepThatWasntMadeShowsWhy() throws {
+        let json = #"{"ms":900,"steps":[{"tool":"browse_open","words":"Opened decathlon.fr"},{"tool":"browse_act","words":"Typed in the search box","not_made":true,"why":"Your Card would ask you first, so nothing was sent while you try it."},{"tool":"browse_read","words":"Read the page","why":"   "}]}"#
+        let work = try JSONDecoder().decode(TafsCloud.Work.self, from: Data(json.utf8))
+        XCTAssertEqual(work.steps.map(\.why), [nil, "Your Card would ask you first, so nothing was sent while you try it.", nil])
+        let steps = work.steps.map { (words: $0.words ?? "", status: $0.notMade ? AppModel.LiveStep.Status.notMade : $0.error ? .error : .done) }
+        let rows = WorkLog.withWhys(WorkLog.rows(steps, running: false), work.steps.map { (words: $0.words ?? "", why: $0.why) })
+        XCTAssertEqual(rows.map(\.why), [nil, "Your Card would ask you first, so nothing was sent while you try it.", nil])
+        // A done row never carries a why, even one sent beside it.
+        XCTAssertNil(WorkLog.withWhys([WorkLog.Row(words: "Read", status: .done, tries: 1)], [(words: "Read", why: "x")])[0].why)
+    }
 }
