@@ -1,0 +1,254 @@
+{
+  "about": "A paired Chrome's choices, kept by tafs cloud with the account (docs/chrome.md \"Its choices\"; work#604, frame 6). `GET /v1/me/chromes/choices` answers one entry per Chrome planque pairs with the account, by its planque id. An entry with `answered: false` hasn't been given a yes to the current words: the extension keeps today's behaviour there (Resume after a touch, cookie banners left alone), whatever `choices` reads. `PUT /v1/me/chromes/{chrome_id}/choices` with `{choices, version, after}` turns choices on or off, where `after` is the entry's `changed_at` as read (null for a Chrome with no record): a change since refuses it (409 `choices_changed`), so a signed yes can't be sent again after a later change. Only a PUT the phone's approval key signed writes `answered_at`; a narrowing with the session alone keeps the last signed yes. A Chrome with no signed yes to the current words counts as all off, so a first PUT with anything on takes the fingerprint. Turning any on takes the phone's approval key behind its fingerprint (KIFF-Device-Signature, or a computer's KIFF-Passkey-Assertion), turning them off takes the session alone. tafs cloud's tests read this file (runtime/test/cloud.test.ts); the extension and the apps test their readers against the same bytes.",
+  "version": "1",
+  "planque_chromes": [
+    {
+      "chrome_id": "chr_work0001",
+      "name": "Work Mac"
+    },
+    {
+      "chrome_id": "chr_home0002",
+      "name": "Home PC"
+    },
+    {
+      "chrome_id": "chr_new00003",
+      "name": "Laptop"
+    }
+  ],
+  "kept": {
+    "chr_work0001": {
+      "choices": {
+        "refuse_cookies": true,
+        "go_on_after_you": true
+      },
+      "changed_at": "2026-12-08T16:00:00.000Z",
+      "at": "2026-12-08T16:00:00.000Z",
+      "version": "1"
+    },
+    "chr_home0002": {
+      "choices": {
+        "refuse_cookies": true,
+        "go_on_after_you": false
+      },
+      "changed_at": "2026-12-08T16:05:00.000Z",
+      "at": "2026-12-08T16:00:00.000Z",
+      "version": "1"
+    }
+  },
+  "get": {
+    "chromes": [
+      {
+        "chrome_id": "chr_work0001",
+        "name": "Work Mac",
+        "answered": true,
+        "answered_at": "2026-12-08T16:00:00.000Z",
+        "version": "1",
+        "changed_at": "2026-12-08T16:00:00.000Z",
+        "choices": {
+          "refuse_cookies": true,
+          "go_on_after_you": true
+        }
+      },
+      {
+        "chrome_id": "chr_home0002",
+        "name": "Home PC",
+        "answered": true,
+        "answered_at": "2026-12-08T16:00:00.000Z",
+        "version": "1",
+        "changed_at": "2026-12-08T16:05:00.000Z",
+        "choices": {
+          "refuse_cookies": true,
+          "go_on_after_you": false
+        }
+      },
+      {
+        "chrome_id": "chr_new00003",
+        "name": "Laptop",
+        "answered": false,
+        "version": "1",
+        "changed_at": null,
+        "choices": {
+          "refuse_cookies": false,
+          "go_on_after_you": false
+        }
+      }
+    ]
+  },
+  "put": [
+    {
+      "case": "narrowing needs no fingerprint, and keeps the last signed yes",
+      "chrome_id": "chr_work0001",
+      "body": {
+        "choices": {
+          "refuse_cookies": true,
+          "go_on_after_you": false
+        },
+        "version": "1",
+        "after": "2026-12-08T16:00:00.000Z"
+      },
+      "signed": false,
+      "status": 200,
+      "answered_at": "2026-12-08T16:00:00.000Z"
+    },
+    {
+      "case": "widening without a fingerprint is refused",
+      "chrome_id": "chr_home0002",
+      "body": {
+        "choices": {
+          "refuse_cookies": true,
+          "go_on_after_you": true
+        },
+        "version": "1",
+        "after": "2026-12-08T16:05:00.000Z"
+      },
+      "signed": false,
+      "status": 403,
+      "code": "fingerprint_needed"
+    },
+    {
+      "case": "widening with the phone's approval key records the yes",
+      "chrome_id": "chr_home0002",
+      "body": {
+        "choices": {
+          "refuse_cookies": true,
+          "go_on_after_you": true
+        },
+        "version": "1",
+        "after": "2026-12-08T16:05:00.000Z"
+      },
+      "signed": true,
+      "status": 200,
+      "answered_at": "now"
+    },
+    {
+      "case": "a signed yes sent again after a later change is refused",
+      "chrome_id": "chr_home0002",
+      "body": {
+        "choices": {
+          "refuse_cookies": true,
+          "go_on_after_you": true
+        },
+        "version": "1",
+        "after": "2026-12-08T16:00:00.000Z"
+      },
+      "signed": true,
+      "status": 409,
+      "code": "choices_changed"
+    },
+    {
+      "case": "a first PUT with anything on takes the fingerprint, even at the defaults",
+      "chrome_id": "chr_new00003",
+      "body": {
+        "choices": {
+          "refuse_cookies": true,
+          "go_on_after_you": true
+        },
+        "version": "1",
+        "after": null
+      },
+      "signed": false,
+      "status": 403,
+      "code": "fingerprint_needed"
+    },
+    {
+      "case": "a first yes, signed",
+      "chrome_id": "chr_new00003",
+      "body": {
+        "choices": {
+          "refuse_cookies": true,
+          "go_on_after_you": true
+        },
+        "version": "1",
+        "after": null
+      },
+      "signed": true,
+      "status": 200,
+      "answered_at": "now"
+    },
+    {
+      "case": "all off on an unanswered Chrome narrows, and records no yes",
+      "chrome_id": "chr_new00003",
+      "body": {
+        "choices": {
+          "refuse_cookies": false,
+          "go_on_after_you": false
+        },
+        "version": "1",
+        "after": null
+      },
+      "signed": false,
+      "status": 200,
+      "answered": false
+    },
+    {
+      "case": "after missing",
+      "chrome_id": "chr_work0001",
+      "body": {
+        "choices": {
+          "refuse_cookies": false,
+          "go_on_after_you": false
+        },
+        "version": "1"
+      },
+      "signed": false,
+      "status": 400
+    },
+    {
+      "case": "other words",
+      "chrome_id": "chr_work0001",
+      "body": {
+        "choices": {
+          "refuse_cookies": false,
+          "go_on_after_you": false
+        },
+        "version": "0",
+        "after": "2026-12-08T16:00:00.000Z"
+      },
+      "signed": false,
+      "status": 409
+    },
+    {
+      "case": "a choice missing",
+      "chrome_id": "chr_work0001",
+      "body": {
+        "choices": {
+          "refuse_cookies": false
+        },
+        "version": "1",
+        "after": "2026-12-08T16:00:00.000Z"
+      },
+      "signed": false,
+      "status": 400
+    },
+    {
+      "case": "a choice not known",
+      "chrome_id": "chr_work0001",
+      "body": {
+        "choices": {
+          "refuse_cookies": false,
+          "go_on_after_you": false,
+          "accept_cookies": true
+        },
+        "version": "1",
+        "after": "2026-12-08T16:00:00.000Z"
+      },
+      "signed": false,
+      "status": 400
+    },
+    {
+      "case": "another account's Chrome",
+      "chrome_id": "chr_other999",
+      "body": {
+        "choices": {
+          "refuse_cookies": false,
+          "go_on_after_you": false
+        },
+        "version": "1",
+        "after": null
+      },
+      "signed": false,
+      "status": 404,
+      "code": "chrome_not_paired"
+    }
+  ]
+}

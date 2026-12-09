@@ -302,7 +302,8 @@ export function activityEntry(c: ActivityCall, zone: string, now: Date, taf?: st
   // The app's own words for why, as KIFF recorded them, quoted as the app's only when they're a short plain sentence and the
   // reader manages the taf: never read for whether anything was done, which the outcome says (kiff/tafs#476, gap 10).
   const details = { done: w.act_done, approved: w.act_approved, held: w.act_held,
-    refused: w.act_refused(worded(c.reason)), not_done: connection
+    // A trial's call that would ask the owner first: KIFF's code, never its words, says so (kiff/cloud trial_cards.go).
+    refused: c.reasons?.includes("trial_would_ask") ? w.act_trial_would_ask : w.act_refused(worded(c.reason)), not_done: connection
       ? worded(c.detail) ?? connection : c.tool_outcome?.status === "refused_by_tool" ? appRefused(c.tool_outcome?.message, manages, lang) : w.act_not_reached,
     sending: w.act_sending, unknown: w.act_unknown };
   const raw = hash(c.proposal_id).slice(0, 32);

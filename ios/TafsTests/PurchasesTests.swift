@@ -36,8 +36,12 @@ final class FakeStore: StoreFront {
         return (bought, pending)
     }
 
+    /// How many times the app started listening to the App Store's updates.
+    var listened = 0
+
     func updates() -> AsyncStream<StorePurchase> {
-        AsyncStream { self.stream = $0 }
+        listened += 1
+        return AsyncStream { self.stream = $0 }
     }
 
     func report(_ p: StorePurchase) { stream?.yield(p) }
@@ -165,6 +169,27 @@ final class PurchasesTests: XCTestCase {
         await p.sendUnfinished()
         XCTAssertEqual(log.lines.suffix(2), ["kiff jws-6 -", "finish 6"])
         p.stop()
+    }
+
+    /// A real launch listens to the App Store, so a buyer's renewals and refunds reach KIFF; the screenshot sample, which
+    /// every UI test launches, doesn't, so a simulator with no Apple Account raises no "Sign in to Apple Account" mid-test.
+    func testARealLaunchListensToTheAppStoreAndTheSampleDoesnt() async {
+        let log = StoreLog()
+        let (real, realStore) = purchases(recording: log)
+        real.startAtLaunch(screenshots: false)
+        XCTAssertEqual(realStore.listened, 1, "a real launch listens")
+        realStore.report(realStore.purchaseNamed(7))
+        for _ in 0..<100 where log.lines.count < 2 { await Task.yield() }
+        XCTAssertEqual(log.lines, ["kiff jws-7 -", "finish 7"], "and what the App Store reports reaches KIFF")
+        real.stop()
+        let (sample, sampleStore) = purchases(recording: StoreLog())
+        sample.startAtLaunch(screenshots: true)
+        XCTAssertEqual(sampleStore.listened, 0, "the sample doesn't")
+        // The app's launch goes through it, with the sample's flag.
+        let app = try? String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/TafsApp.swift"), encoding: .utf8)
+        XCTAssertTrue(app?.contains("model.purchases.startAtLaunch(screenshots: Screenshots.enabled)") == true)
+        XCTAssertFalse(app?.contains("model.purchases.start()") == true, "no launch path around it")
     }
 
     // MARK: Prices, always the storefront's that sells
