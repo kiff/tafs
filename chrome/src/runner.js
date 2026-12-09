@@ -2295,9 +2295,11 @@ export class Runner {
       throw e;
     }
     return {
-      /** The act's first page request was the mark's own, and nothing else was let go or stopped while the hold was up. */
+      /** The act's first page request was the mark's own, and nothing else was let go or stopped while the hold was up. A dialog's
+       * submit sends nothing, so for a dialog mark it's held when no page request was made at all. */
       get held() {
-        return state.own && !state.off;
+        if (state.off) return false;
+        return method === "dialog" ? state.first === null : state.own;
       },
       lift,
     };

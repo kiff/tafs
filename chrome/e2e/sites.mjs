@@ -289,6 +289,7 @@ const SEARCH_FORMS = (port) => page("Find", `<h1>Find</h1>
 <form id="n" action="/results"><label for="q3">Find there</label><input id="q3" name="q"><button>Look there</button></form>
 <script>document.getElementById("s").addEventListener("submit", (e) => { e.preventDefault(); fetch("/api/swap", { method: "POST", body: "q=" + document.getElementById("q2").value }); });
 document.getElementById("n").addEventListener("submit", (e) => { e.preventDefault(); location.assign("https://news.test:${port}/article?q=" + encodeURIComponent(document.getElementById("q3").value)); });</script>
+<form id="m" action="/search-moved"><label for="q5">Find moved</label><input id="q5" name="q"><button>Look moved</button></form>
 <form id="a" action="/results"><label for="q4">Find away</label><input id="q4" name="q"><button id="ab">Look away</button></form>
 <form id="p" method="post" action="/save"><label for="n1">Note</label><input id="n1" name="note"><button id="pb">Keep it</button></form>
 <form id="pa" method="post" action="/save"><label for="n2">Note too</label><input id="n2" name="note"><button id="pab">Keep it there</button></form>
@@ -389,6 +390,11 @@ export class FixtureSites {
     }
     if (host === "shop.test" && (path === "/ws-worker.js" || path === "/ws-shared.js")) {
       res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" }).end(WS_WORKER(this.port, path === "/ws-worker.js" ? "/live-worker" : "/live-shared"));
+      return;
+    }
+    // A search whose server answers with a redirect to its results, on the same site (row 5's hold lets the redirect through).
+    if (host === "shop.test" && path === "/search-moved") {
+      res.writeHead(302, { location: "/results" + new URL(req.url, "https://x").search, "cache-control": "no-store" }).end();
       return;
     }
     if (host === "shop.test" && path === "/redirect") {

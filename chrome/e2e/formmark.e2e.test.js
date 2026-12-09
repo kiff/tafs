@@ -112,3 +112,17 @@ test("a page whose own form.submit() sends the step's POST to another path of th
   assert.equal(r.error.code, "form_mismatch");
   assert.deepEqual(h.sites.hits.slice(hits).filter((x) => x.includes("/account/close")), [], "the other path was never asked");
 });
+
+test("a GET search whose server redirects it to its results on the same site runs, the redirect let through", { skip }, async () => {
+  // Five runs, since the hold comes down after the first request: a redirect that met it would fail one of them.
+  for (let i = 0; i < 5; i++) {
+    const run = newRun("form-moved-" + i);
+    const page = await openFind(run);
+    const look = control(page, "Look moved");
+    assert.deepEqual(look.form, { method: "get", action: h.sites.url("shop.test", "/search-moved") });
+    const r = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "click", ref: look.ref, label: "Look moved", submits: true, form: look.form } });
+    assert.equal(r.ok, true, "try " + i + ": " + JSON.stringify(r.error));
+    const s = await runState(h, run);
+    assert.equal(new URL((await tabInfo(h, s.tab)).url).pathname, "/results", "try " + i);
+  }
+});

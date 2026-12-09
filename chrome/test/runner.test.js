@@ -3778,6 +3778,24 @@ test("a page that sends the step's form elsewhere, or sends nothing, or sends tw
   assert.equal((await r.handle(fencedAct(read, post))).error.code, "form_mismatch", "a page the hold stopped");
 });
 
+test("a dialog's mark holds when the act makes no page request, and fails when a page request goes", async () => {
+  const DIALOG = { method: "dialog", action: "https://shop.example/search" };
+  for (const [requests, code, why] of [
+    [[], undefined, "the dialog closes, nothing sent"],
+    [[{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots" }], "form_mismatch", "a page request instead"],
+  ]) {
+    const c = fakeChrome();
+    c.setPage({ ...ACT_PAGE("rd_form"), fields: [], controls: [{ ref: "c2", label: "Close", submits: true, form: DIALOG }] });
+    const r = runner(c);
+    const opened = await r.handle(step());
+    c.requests = requests;
+    const out = await r.handle(fencedAct(opened.page, { kind: "click", ref: "c2", submits: true, label: "Close", form: DIALOG }));
+    assert.equal(out.error && out.error.code, code, why + " " + JSON.stringify(out.error));
+    const [up] = holdUps(c);
+    assert.deepEqual(up[1].addRules.map((x) => x.action.type), ["block"], why + ": every page held, none let through");
+  }
+});
+
 test("a form's mark whose action the run's fence wouldn't open is refused before anything runs", async () => {
   const OFF = { method: "get", action: "https://other.example/search" };
   const c = fakeChrome();
