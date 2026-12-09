@@ -47,6 +47,20 @@ describe("a taf's definition on kiff/agents", () => {
     }
   });
 
+  it("lets a taf ask its person a question it waits on (ask_owner) only once TAFS_ASK_OWNER is on, for every job alike", () => {
+    const before = process.env.TAFS_ASK_OWNER;
+    try {
+      for (const flag of [undefined, "off", "yes"]) {
+        if (flag === undefined) delete process.env.TAFS_ASK_OWNER; else process.env.TAFS_ASK_OWNER = flag;
+        for (const job of JOBS) expect(definition(ID, job).show_types, `${job.id} ${flag}`).toEqual(["ask_coach"]);
+      }
+      process.env.TAFS_ASK_OWNER = "on";
+      for (const job of JOBS) expect(definition(ID, job).show_types, job.id).toEqual(["ask_coach", "ask_owner"]);
+    } finally {
+      if (before === undefined) delete process.env.TAFS_ASK_OWNER; else process.env.TAFS_ASK_OWNER = before;
+    }
+  });
+
   // Eval 42193895936: a dispute's evidence reached the card network with no word that an AI agent wrote it.
   it("has kiff/agents put the AI disclosure in a dispute's evidence, never leaving it to the model", () => {
     expect(definition(ID, jobById("chargebacks")).disclose).toEqual({

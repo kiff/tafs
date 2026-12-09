@@ -65,6 +65,14 @@ describe("Activity pages from the source", () => {
     const closed = await activityPage({ ...nextInput, unitExceptions: [] }, s.net);
     expect(closed.entries).toHaveLength(10); expect(closed.revision).toBe(page.revision); expect(closed.card_unit_exceptions).toEqual([]);
   });
+  it("says a trial's call that would ask the owner first by KIFF's code, never \"Not sent\" alone, and keeps it refused", () => {
+    const trial = { ...call(0), outcome: "blocked", reasons: ["trial_would_ask"], reason: "Refused by KIFF (blocked: trial_would_ask). Nothing was sent to the tool." };
+    const entry = activityEntry(trial, "UTC", now);
+    expect(entry.kind).toBe("refused");
+    expect(entry.detail).toBe("Would ask you first, not done in a trial");
+    // Another refusal, even worded as a trial's, keeps its own line.
+    expect(activityEntry({ ...trial, reasons: ["mandate_category_closed"] }, "UTC", now).detail).not.toBe(entry.detail);
+  });
   it("attributes a typed connection refusal without parsing vendor text or changing status, evidence or what counts", () => {
     const original = { ...call(0, "refused_by_tool"), held: true, amount: { value: "12.30", unit: "EUR" },
       tool_outcome: { status: "refused_by_tool", refused_by: "connection", code: "halt_unknown", message: "arbitrary text" } };

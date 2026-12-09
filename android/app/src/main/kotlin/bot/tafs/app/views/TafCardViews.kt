@@ -237,7 +237,7 @@ fun CardBar(card: TafCard, count: Int, color: Color, revoked: Boolean = false, o
         style = scaled(15, FontWeight.SemiBold, Theme.ink).copy(fontFeatureSettings = "tnum"),
         maxLines = 2, overflow = TextOverflow.Ellipsis,
       )
-      Text(details(card, count), style = scaled(12, color = Theme.dim), maxLines = 2, overflow = TextOverflow.Ellipsis)
+      cardBarDetails(card, count)?.let { Text(it, style = scaled(12, color = Theme.dim), maxLines = 2, overflow = TextOverflow.Ellipsis) }
     }
     // The same text caret as every row's, not the auto-mirrored drawable (the version line's "›" on an Arabic phone).
     bot.tafs.app.design.Caret(bot.tafs.app.design.forward(), scaled(18, FontWeight.SemiBold, Theme.dim), Modifier.testTag(CARD_BAR_CARET))
@@ -250,12 +250,17 @@ internal const val CARD_BAR_CARET = "card-bar-caret"
 /** The mark on a Card bar's small Card. */
 internal const val CARD_BAR_MARK = "card.bar.mark"
 
-/** "Refunds · 3 Cards": the Card's name, its environment when it isn't production, and the others. */
-private fun details(card: TafCard, count: Int): String {
-  val parts = mutableListOf(card.title)
+/**
+ * "Refunds · 3 Cards": the Card's name when the line above is what's left, its environment when it isn't production, and the
+ * others. A Card with no figure already has its name above, so it isn't said again ("Tea email replies" twice); null when that
+ * leaves nothing, and the bar is one line.
+ */
+internal fun cardBarDetails(card: TafCard, count: Int): String? {
+  val parts = mutableListOf<String>()
+  if (card.heroLine != null) parts += card.title
   card.environmentLabel?.let { parts += it.lowercase().replaceFirstChar(Char::uppercase) }
   if (count > 1) parts += Words.Card.count(count = count)
-  return parts.joinToString(" · ")
+  return parts.joinToString(" · ").ifEmpty { null }
 }
 
 /**

@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -226,6 +227,23 @@ class TabletAccessibilityTest {
     compose.waitForIdle()
     compose.onNode(hasTestTag(bot.tafs.app.views.CARD_BAR_MARK), useUnmergedTree = true).assertExists()
     compose.onNode(hasText(long.title, substring = true), useUnmergedTree = true).assertExists()
+  }
+
+  /**
+   * A Card bar says the Card's name once. With a figure, the figure is the first line and the name the second; with none (a Card
+   * with no daily limit), the name is the first line, so the second leaves it out, and is gone when nothing else is left. Fails
+   * when the second line starts with the name again (plant: `parts += card.title` unconditionally in `cardBarDetails`).
+   */
+  @Test fun aCardBarSaysTheCardsNameOnce() {
+    words()
+    assertEquals("Refunds", bot.tafs.app.views.cardBarDetails(card, 1))
+    val plain = card.copy(title = "Tea email replies", total = null)
+    assertEquals(null, plain.heroLine)
+    assertEquals(null, bot.tafs.app.views.cardBarDetails(plain, 1))
+    assertEquals(Words.Card.count(count = 3), bot.tafs.app.views.cardBarDetails(plain, 3))
+    compose.setContent { Column(Modifier.width(320.dp)) { bot.tafs.app.views.CardBar(plain, 1, androidx.compose.ui.graphics.Color.Blue) {} } }
+    compose.waitForIdle()
+    compose.onAllNodes(hasText(plain.title, substring = true), useUnmergedTree = true).assertCountEquals(1)
   }
 
   /**

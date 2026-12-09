@@ -409,6 +409,10 @@ things (`runtime/src/cloud/approval.ts`):
   `redraft: true` on a refusal a new draft mends (below). It also says `checked_on_read`:
   whether the chat's read checks this card at all, by the rule below (`checkedOnReadFor`), with
   the `can` the caller sends, so the e2e takes the product's rule rather than a copy of it.
+  A taf with no app's approval (a draft and no grant) has its own:
+  `POST /v1/connect/drafts/{draft}/check` runs Approve's checks on that draft (no Card but the
+  item Cards, no planque grant for its agent, the version shown, the rules agreed), on the
+  approval card the caller's conversation shows for it, with nothing signed.
   The same checks run as the phone reads the chat, before an approval card over a draft is
   drawn (a connected app's Card alone, or the Card signed with added tools or a key, `tools_and_cards` and
   `key_and_cards`), with the grants that read has, read with the phone's proof. A refusal a new draft mends (no Card, a vendor name, a tool on no Card or a stray one,
@@ -1035,8 +1039,12 @@ day"), and asks only what it can't decide.
 
 A taf keeps its own records (`set-up-a-taf@8`). When it works from the owner's sheet or list, Coach
 proposes that it adds and updates its own columns there (who it wrote to, replies, do not contact), with a
-tool that writes to the sheet on its Card. Coach asks only what only the owner knows, never how they
-track the work: the owner talks to Coach and never types into the sheet.
+tool that writes to the sheet on its Card. Coach asks for that write only once planque lists it in the grant's
+catalog (`set-up-a-taf@23`): planque holds a write it has no reviewed row for on that server, and doesn't list
+it. Where it isn't listed, or planque refuses it as not served, the taf keeps the same record as its own items
+(where the account's item tools are connected), and Coach never asks the owner to change planque for it. Coach
+asks only what only the owner knows, never how they track the work: the owner talks to Coach and never types
+into the sheet.
 
 A taf finds things by id, never by name (`set-up-a-taf@10`, `the-dial@5`). What it makes and uses
 again, such as a sheet, it keeps by the id the call gives back; an app's guide names those (its

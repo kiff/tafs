@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canCapture, encode, Shots, signScreenshot, sha256Hex, MAX_BYTES, MAX_WIDTH } from "../src/shot.js";
+import { canCapture, encode, Shots, signScreenshot, sha256Hex, sameBoxes, MAX_BYTES, MAX_WIDTH } from "../src/shot.js";
 import { LABEL, verify, newKeyPair, publicSPKI, b64u } from "../src/crypto.js";
 
 test("only an https site that isn't sensitive, a checkout or a payment frame is pictured", () => {
@@ -15,7 +15,7 @@ test("only an https site that isn't sensitive, a checkout or a payment frame is 
 
 /** Stands in for the browser's own image tools: a bitmap of `w` by `h`, and a canvas that answers sizes per quality. */
 function fakeDeps({ w = 2560, h = 1440, sizes = { 0.6: 50_000, 0.4: 30_000 }, type = "image/webp" } = {}) {
-  const log = { canvas: null, qualities: [], closed: false };
+  const log = { canvas: null, qualities: [], closed: false, fills: [] };
   return {
     log,
     createImageBitmap: async () => ({ width: w, height: h, close: () => (log.closed = true) }),
@@ -24,7 +24,8 @@ function fakeDeps({ w = 2560, h = 1440, sizes = { 0.6: 50_000, 0.4: 30_000 }, ty
         log.canvas = { width, height };
       }
       getContext() {
-        return { drawImage: () => {} };
+        const ctx = { drawImage: () => {}, fillStyle: null, fillRect: (...r) => log.fills.push([ctx.fillStyle, ...r]) };
+        return ctx;
       }
       async convertToBlob({ type: t, quality }) {
         log.qualities.push([t, quality]);
@@ -68,7 +69,9 @@ test("anything that isn't WebP is dropped", async () => {
 });
 
 /** A paired Chrome with a front tab at `url`, and the page's mask answering `maskOk`. */
-async function rig({ url = "https://shop.example/orders", active = true, windowOf = 9, after = null, maskOk = true, capture = async () => "data:image/png;base64,AAAA", deps, fetchOk = true } = {}) {
+const BOXES = [{ x: 100, y: 50, w: 200, h: 30 }];
+
+async function rig({ url = "https://shop.example/orders", active = true, windowOf = 9, after = null, maskOk = true, capture = async () => "data:image/png;base64,AAAA", deps, fetchOk = true, mask = null, again = null } = {}) {
   const key = await newKeyPair();
   const calls = [];
   const chrome = {
@@ -76,7 +79,8 @@ async function rig({ url = "https://shop.example/orders", active = true, windowO
   };
   const inTab = async (tab, func) => {
     const src = String(func);
-    if (src.includes("maskForShot")) return calls.push(["mask"]) && { ok: maskOk, masked: 1 };
+    if (src.includes("maskForShot")) return calls.push(["mask"]) && (mask || { ok: maskOk, masked: 1, boxes: BOXES, cssWidth: 1280 });
+    if (src.includes("shotCovers")) return calls.push(["covers"]) && (again || { boxes: BOXES.map((b) => ({ ...b })), cssWidth: 1280 });
     if (src.includes("unmaskShot")) return calls.push(["unmask"]) && true;
     return undefined;
   };
@@ -94,7 +98,9 @@ test("a picture is taken with the secret fields covered, and the covers come off
   const { shots, calls } = await rig();
   const got = await shots.capture({ tabId: 7, windowId: 9, page: {} });
   assert.ok(got.png);
-  assert.deepEqual(calls.map((c) => c[0]), ["mask", "capture", "unmask"]);
+  assert.deepEqual(got.boxes, BOXES, "the covers' boxes go with the picture, to be painted onto it");
+  assert.equal(got.cssWidth, 1280);
+  assert.deepEqual(calls.map((c) => c[0]), ["mask", "capture", "covers", "unmask"], "measured again after the capture, before they come off");
   assert.deepEqual(calls[1], ["capture", 9, { format: "png" }]);
 });
 
@@ -133,6 +139,44 @@ test("no picture when a secret field can't be confirmed covered, on a sensitive 
   assert.equal((await back.shots.capture({ tabId: 7, windowId: 9, page: {} })).why, "hidden");
   const pay = await rig();
   assert.equal((await pay.shots.capture({ tabId: 7, windowId: 9, page: { payment_frame: true } })).why, "site");
+});
+
+test("no picture is kept when a cover moved during the capture, or the page gave no boxes to paint", async () => {
+  for (const [what, again] of [
+    ["a box moved by 2 px", { boxes: [{ ...BOXES[0], y: 52 }], cssWidth: 1280 }],
+    ["a box more", { boxes: [...BOXES, { x: 0, y: 0, w: 10, h: 10 }], cssWidth: 1280 }],
+    ["the viewport resized", { boxes: BOXES, cssWidth: 1000 }],
+    ["no answer", null],
+  ]) {
+    const r = await rig({ again: again === null ? undefined : again });
+    if (again === null) r.shots.inTab = async (tab, func) => (String(func).includes("shotCovers") ? undefined : { ok: true, masked: 1, boxes: BOXES, cssWidth: 1280 });
+    const out = await r.shots.capture({ tabId: 7, windowId: 9, page: {} });
+    assert.equal(out.why, "mask", what);
+    assert.equal(out.png, undefined, what);
+  }
+  const moved = await rig({ again: { boxes: [{ ...BOXES[0], x: 101 }], cssWidth: 1280 } });
+  assert.ok((await moved.shots.capture({ tabId: 7, windowId: 9, page: {} })).png, "a pixel's drift is the same box");
+  for (const mask of [{ ok: true, masked: 1 }, { ok: true, masked: 1, boxes: BOXES, cssWidth: 0 }]) {
+    const r = await rig({ mask });
+    assert.equal((await r.shots.capture({ tabId: 7, windowId: 9, page: {} })).why, "mask", "a page that gave no boxes to paint");
+    assert.ok(!r.calls.some((c) => c[0] === "capture"), "never taken");
+  }
+  assert.equal(sameBoxes(BOXES, BOXES), true);
+  assert.equal(sameBoxes(BOXES, []), false);
+  assert.equal(sameBoxes(null, BOXES), false);
+});
+
+test("the covers are painted black onto the picture where they were measured, 2 CSS px past each box", async () => {
+  const deps = fakeDeps({ w: 2560, h: 1440 });
+  const { shots } = await rig({ deps });
+  const got = await shots.capture({ tabId: 7, windowId: 9, page: {} });
+  assert.equal(await shots.send(got.png, "S1", got), "sent");
+  // 2560 px captured, 1280 kept: one CSS px is one pixel of the kept picture at a 1280 px viewport.
+  assert.deepEqual(deps.log.fills, [["#000", 98, 48, 204, 34]]);
+  const bare = fakeDeps();
+  const plain = await rig({ deps: bare });
+  await plain.shots.send("data:image/png;base64,AAAA", "S2");
+  assert.deepEqual(bare.log.fills, [], "nothing to paint without boxes");
 });
 
 test("the picture is posted for its step as JSON with the WebP in base64url, signed by the extension's key over the step and its hash", async () => {
