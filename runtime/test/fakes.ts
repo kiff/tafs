@@ -739,14 +739,16 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       q.result = payload;
       return { ...r };
     },
-    async answerCard(tenant, agent, id, card, answer, requester) {
-      calls.push(`answerCard ${agent} ${id} ${card} ${JSON.stringify(answer)}`);
+    async answerCard(tenant, agent, id, card, answer, requester, session) {
+      calls.push(`answerCard ${agent} ${id} ${card} ${JSON.stringify(answer)}${session ? ` session=${session}` : ""}`);
       failing("answerCard");
       const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.id === id);
       if (!r || !r.requester || r.requester.kind !== requester.kind || r.requester.id !== requester.id) throw gone();
       const q = r.status === "PAUSED" ? (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && (x.input as { id?: string })?.id === card) : undefined;
       if (!q) throw new AgentsError(409, "no card of this run waits for an answer by that id");
       const shown = q.input as { type?: string; options?: Array<{ value: string; label: string }> };
+      // A taf's question is answered only from its run's own chat, as kiff/agents checks it (other_session).
+      if (shown.type === "ask_owner" && session !== r.session) throw new AgentsError(409, "a question is answered from its own chat", undefined, "other_session");
       const option = shown.options?.find((o) => o.value === answer);
       if (shown.type === "confirm" && !option) throw new AgentsError(400, `${JSON.stringify(answer)} isn't one of the card's options`);
       const words = option?.label ?? (typeof answer === "string" ? answer : JSON.stringify(answer));

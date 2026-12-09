@@ -51,6 +51,7 @@ export const es: Words = {
   coach_waiting_open: "Abrir Coach",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: Coach espera tu aprobación desde el ${day}.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach espera tu respuesta desde el ${day}.`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} espera tu respuesta desde el ${day}.`,
   coach_waiting_set_aside: "Dejar de lado",
   coach_waiting_set_aside_done: (n, form) => (form === "one" ? "Dejado de lado. Lo encontrarás en «Conversaciones anteriores»." : `${n} chats dejados de lado. Los encontrarás en «Conversaciones anteriores».`),
   coach_waiting_clear: "Dejar todo de lado",

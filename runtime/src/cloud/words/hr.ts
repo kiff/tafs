@@ -47,6 +47,7 @@ export const hr: Words = {
   coach_waiting_open: "Otvorite Coach",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: Coach čeka vaše odobrenje od ${day}.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach čeka vaš odgovor od ${day}.`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} čeka vaš odgovor od ${day}.`,
   coach_waiting_set_aside: "Odložite",
   coach_waiting_set_aside_done: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? "Odloženo. Pronaći ćete ga u Prethodni razgovori." : form === "few" ? `Odložena su ${n} razgovora. Pronaći ćete ih u Prethodni razgovori.` : `Odloženo je ${n} razgovora. Pronaći ćete ih u Prethodni razgovori.`),
   coach_waiting_clear: "Odložite sve",

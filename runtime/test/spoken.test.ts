@@ -239,12 +239,58 @@ describe("a spoken card answer", () => {
   });
 });
 
+// A taf's question (kiff/agents' ask_owner) waits in its chat for the person its run acts for: a reply, typed or spoken, is
+// their message, which kiff/agents gives the question, and the run goes on. Decided by the card's type and the run's own
+// pause, never by what the question or the reply says, so two unrelated questions, one from a page in French, go the same.
+const ASK = { type: "ask_owner", id: "size", text: "Which size should I order?", options: [{ value: "m", label: "Medium" }, { value: "l", label: "Large" }] };
+const ASK_FR = { type: "ask_owner", id: "creneau", text: "Quel créneau dois-je réserver sur la page du coiffeur ?", options: [{ value: "9h", label: "9 h" }, { value: "14h", label: "14 h" }] };
+
+describe("a reply to a taf's question", () => {
+  it("goes to the chat it waits in, typed or spoken, as two unrelated questions, one from a page in French, go the same", async () => {
+    for (const [card, words] of [[ASK, ["Medium, please", "Large"]], [ASK_FR, ["Plutôt 14 h", "9 h"]]] as const) {
+      for (const spoken of [false, true]) {
+        for (const path of [`/v1/tafs/${RAE}/messages`, `/v1/tafs/${RAE}/messages/stream`]) {
+          const w = world();
+          const run = await waitingOn(w, card);
+          w.agents.calls.length = 0;
+          const r = await call(w, path, { text: words[0], spoken, session: run.session });
+          expect(r.status, `${card.id} ${path} spoken=${spoken}`).toBe(200);
+          // Sent into its chat, where kiff/agents gives it to the question: never refused as a gate, never another chat.
+          const how = path.endsWith("/stream") ? "streamRun" : "startRun";
+          expect(w.agents.calls.filter((c) => /^(startRun|streamRun|answerCard|steerRun) /.test(c)), `${card.id} ${path}`).toEqual([`${how} ${RAE} ${run.session}`]);
+        }
+      }
+    }
+  });
+
+  it("answers by a choice from its own chat only, typed or spoken: the chat goes with the answer", async () => {
+    for (const card of [ASK, ASK_FR]) {
+      for (const spoken of [false, true]) {
+        const w = world();
+        const run = await waitingOn(w, card);
+        w.agents.calls.length = 0;
+        const r = await call(w, `/v1/tafs/${RAE}/components/${card.id}/answer`, { answer: card.options[1]!.value, spoken, session: run.session });
+        expect(r.status, `${card.id} spoken=${spoken}`).toBe(200);
+        expect(w.agents.calls, card.id).toEqual([`answerCard ${RAE} ${run.id} ${card.id} ${JSON.stringify(card.options[1]!.value)} session=${run.session}`]);
+      }
+    }
+    // Any other card's answer names no chat, as before.
+    const x = world();
+    await waitingOn(x, CONFIRM);
+    x.agents.calls.length = 0;
+    expect((await call(x, `/v1/tafs/${RAE}/components/which/answer`, { answer: "yes" })).status).toBe(200);
+    expect(x.agents.calls).toEqual([`answerCard ${RAE} ${x.agents.runs[0]!.id} which "yes"`]);
+  });
+});
+
 describe("what gates", () => {
   const run = (requirements: Run["requirements"], status = "PAUSED") => ({ id: "r", status, requirements } as Run);
   const card = (type: string, extra = {}) => ({ call_id: "c", tool: "show", input: { type, id: "x" }, operation: "", expires: "2026-10-23T12:00:00Z", kind: "card", ...extra });
   it("a held call or any card but questions, unanswered and not expired, in a paused run", () => {
     expect(waitsOnAGate(run([card("confirm")]), NOW)).toBe(true);
     expect(waitsOnAGate(run([card("questions")]), NOW)).toBe(false);
+    // A taf's question is answered in words, never an approval, as plain questions are.
+    expect(waitsOnAGate(run([card("ask_owner")]), NOW)).toBe(false);
     expect(waitsOnAGate(run([{ call_id: "c", tool: "pay", input: {}, operation: "op", expires: "2026-10-23T12:00:00Z" }]), NOW)).toBe(true);
     expect(waitsOnAGate(run([{ call_id: "c", tool: "pay", input: {}, operation: "op", expires: "2026-10-23T12:00:00Z", kind: "event" }]), NOW)).toBe(false);
     expect(waitsOnAGate(run([card("confirm", { answered: "2026-10-16T11:00:00Z" })]), NOW)).toBe(false);

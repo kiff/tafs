@@ -30,6 +30,7 @@ import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { type RefusalView, refusalOf, refusalRun } from "./refusals.js";
 import { accountHands, handsOf, heldSendsOf } from "./hands.js";
 import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
+import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
 import { baseLanguage, brandWordsIn, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
@@ -5148,8 +5149,14 @@ function spokenOf(body: Record<string, unknown>): boolean {
 export const SPOKEN_RUNS_READ = 100;
 
 /**
- * What a run waits on from its person that gates an action: a call KIFF holds (no kind), or a card that isn't plain
- * `questions` (a confirm, an approval, a sign-in, a drive, a type tafs doesn't know). A run that waits for a vendor's
+ * The cards a person answers in words alone, never an approval: plain `questions`, and a taf's own question (`ask_owner`),
+ * whose answer goes in as the person's message. Decided by the card's type, never by what it says.
+ */
+const WORDS_ONLY = new Set(["questions", "ask_owner"]);
+
+/**
+ * What a run waits on from its person that gates an action: a call KIFF holds (no kind), or a card not answered in words
+ * alone (WORDS_ONLY: a confirm, an approval, a sign-in, a drive, a type tafs doesn't know). A run that waits for a vendor's
  * event asks nothing. Answered or expired, nothing waits; a run that isn't paused waits on nothing.
  */
 function gatesOf(r: Run, now: Date): Requirement[] {
@@ -5159,7 +5166,7 @@ function gatesOf(r: Run, now: Date): Requirement[] {
     const expires = Date.parse(q.expires);
     if (!Number.isNaN(expires) && expires <= now.getTime()) return false;
     if (q.kind === "event") return false;
-    if (q.kind === "card") return cardType(q) !== "questions";
+    if (q.kind === "card") return !WORDS_ONLY.has(String(cardType(q)));
     return true;
   });
 }
@@ -5499,8 +5506,8 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   await spokenOnlyOnACall(me, spoken, deps);
   const card = await shownCard(me, taf, component, undefined, str(body.session).trim(), deps);
   if (!card) throw new HTTPError(404, "no card of yours by that id");
-  // Spoken, only plain questions are answered: any other card gates an action, and needs the phone.
-  if (spoken && !await shownCard(me, taf, component, "questions", card.session, deps)) throw needsYourPhone("card");
+  // Spoken, only a card answered in words is answered (WORDS_ONLY): any other card gates an action, and needs the phone.
+  if (spoken && !WORDS_ONLY.has(card.type ?? "")) throw needsYourPhone("card");
   // A drive card is approved only with the approval key (POST /v1/coach/drive); declining is an answer.
   if (body.answer !== "declined" && await shownCard(me, taf, component, "drive", card.session, deps)) {
     throw new HTTPError(400, "a drive is approved with your fingerprint: POST /v1/coach/drive, signed with the approval key");
@@ -5536,7 +5543,8 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   if (drive) throw answerIsYours();
   if (await blindRulesAgree(me, card, body.answer, deps)) throw blindRulesRefusal();
   try {
-    const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me));
+    // A taf's question is answered only from the chat it waits in: kiff/agents checks the session it's sent from.
+    const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me), card.type === "ask_owner" ? card.session : undefined);
     return { session: card.session, run: run.id, status: run.status };
   } catch (err) {
     if (refused(err, "card_not_waiting")) throw new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation", { code: "card_not_waiting" });
@@ -11363,6 +11371,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     ? await accountHands(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [])
     : [];
   const yourTurns = handsOf(hands, tafs, langOf(event), me.timeZone ?? "UTC", now);
+  // A taf's question its run waits on this person with (replies.ts), from the runs read above: Needs you lists each, oldest
+  // first, with its chat to open, where a reply goes to it. Only the person the run acts for sees it.
+  const repliesWaiting = repliesWaitingOf(tafs, recent, me.subject, now, langOf(event), me.timeZone ?? "UTC");
   // A send the hosted browser held, in the same list from planque, in its own field (hands.ts).
   const heldSends = heldSendsOf(hands, tafs, langOf(event), me.timeZone ?? "UTC", now);
   // A hosted-browser connection's saved sign-in that needs the owner soon, or stopped and held a run (browser batch 2).
@@ -11380,8 +11391,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // count what they have, rather than show a number that's short.
   const needsYou = unsure === undefined ? undefined : (() => {
     const parts = { held: kiff.held.filter((h) => (h.kind ?? "hold") !== "card_unit").length, unsure, unit: unitExceptions.length,
-      knocks: lights.filter((l) => l.some((d) => d.knocks > 0)).length, replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length };
-    const count = parts.held + parts.unsure + parts.unit + parts.knocks + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals;
+      knocks: lights.filter((l) => l.some((d) => d.knocks > 0)).length, replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length, questions: repliesWaiting.length };
+    const count = parts.held + parts.unsure + parts.unit + parts.knocks + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals + parts.questions;
     // Its parts, counts only, so a count the list doesn't show names where it comes from.
     if (count > 0) console.log(JSON.stringify({ event: "needs_you", tenant: me.tenantID, count, ...parts }));
     // In the person's language, as every line of tafs cloud's (docs/api.md, The person's language).
@@ -11391,7 +11402,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   })();
   // Which tafs matter now (docs/api.md, Home): something of theirs in Needs you, or a run or change in the last 24 hours. Worked
   // out here from what Home already read, so the iPad's sidebar and every other app show the same tafs.
-  const stepTafs = new Set([...yourSteps, ...yourTurns, ...heldSends, ...signIns, ...refusals].map((s) => s.taf.id));
+  const stepTafs = new Set([...yourSteps, ...yourTurns, ...heldSends, ...signIns, ...refusals, ...repliesWaiting].map((s) => s.taf.id));
   const withRelevance = listed.map((v, i) => {
     const t = tafs[i]!;
     const why = relevantNow({ held: (waiting.get(t.kiffAgent) ?? 0) > 0, step: stepTafs.has(t.id), knock: lights[i]!.some((d) => d.knocks > 0),
@@ -11406,7 +11417,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // How every app moves the mascot, so it changes without an app release.
     look: { mascot_motion: deps.mascotMotion ?? "simple" },
     ...(labels.length ? { labels, labels_words: { all: wordsIn(langOf(event)).labels_all } } : {}), ...(doors.length ? { doors_offered: doors } : {}),
-    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
+    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
 }
 
 /**

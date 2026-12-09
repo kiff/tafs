@@ -51,6 +51,7 @@ export const pl: Words = {
   coach_waiting_open: "Otwórz Coacha",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: Coach czeka na Twoją zgodę od ${day}.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach czeka na Twoją odpowiedź od ${day}.`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} czeka na Twoją odpowiedź od ${day}.`,
   coach_waiting_set_aside: "Odłóż",
   coach_waiting_set_aside_done: (n, form) => (form === "one" ? "Odłożono. Znajdziesz ją w „Poprzednie rozmowy”." : form === "few" ? `Odłożono ${n} rozmowy. Znajdziesz je w „Poprzednie rozmowy”.` : `Odłożono ${n} rozmów. Znajdziesz je w „Poprzednie rozmowy”.`),
   coach_waiting_clear: "Odłóż wszystkie",
