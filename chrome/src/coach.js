@@ -45,6 +45,42 @@ export function failedOf(t) {
   return { run: f.run, code: typeof f.code === "string" ? f.code : "", words: f.words, retry: f.retry === true, ...(label ? { retryLabel: label } : {}) };
 }
 
+/**
+ * A card of the chat, as tafs cloud sends it: `{at, session, run, seq, component, answer?}`, the card's own fields in
+ * `component` and its answer beside them (docs/chat.md, "Cards that wait for an answer"). A flat card is read as it is.
+ */
+function cardOf(c) {
+  return c && typeof c.component === "object" && c.component ? c.component : c || {};
+}
+
+/** Whether a card of the chat waits on the person's phone: an approval or a sign-in with no answer yet. */
+export function waitsOnPhoneOf(components) {
+  return Array.isArray(components) && components.some((c) => c && !c.answer && ["approval", "sign_in"].includes(cardOf(c).type));
+}
+
+/** A taf's question shows at most this many choices, as kiff/agents' `ask_owner` offers. */
+const QUESTION_CHOICES = 4;
+
+/**
+ * The taf's question its run waits on the person with, if any (docs/chat.md, "A taf's question"): its newest `ask_owner`
+ * card with no answer. `{id, run, session, title, text, choices: [{label, value}]}`, every word the taf's own; `session` is
+ * the chat it waits in, which a choice is answered from. Null when none waits, or one with no words or no chat.
+ */
+export function questionOf(components) {
+  if (!Array.isArray(components)) return null;
+  const c = components.findLast((x) => x && cardOf(x).type === "ask_owner");
+  if (!c || c.answer) return null;
+  const card = cardOf(c);
+  const text = typeof card.text === "string" ? card.text.trim() : "";
+  if (typeof card.id !== "string" || !card.id || !text || typeof c.session !== "string" || !c.session) return null;
+  const choices = (Array.isArray(card.options) ? card.options : [])
+    .filter((o) => o && typeof o.label === "string" && o.label.trim() && typeof o.value === "string" && o.value)
+    .slice(0, QUESTION_CHOICES)
+    .map((o) => ({ label: o.label.trim(), value: o.value }));
+  const title = typeof card.title === "string" ? card.title.trim() : "";
+  return { id: card.id, run: typeof c.run === "string" ? c.run : "", session: c.session, ...(title ? { title } : {}), text, choices };
+}
+
 export class Coach {
   constructor({ token, fetch = globalThis.fetch.bind(globalThis), base = CLOUD, lang = "en" }) {
     Object.assign(this, { token, fetch, base, lang });
@@ -85,7 +121,7 @@ export class Coach {
       working: t.working ? t.working.session : null,
       failed: failedOf(t),
       // A card that waits on the owner (an approval, a sign-in) is answered on the phone, never here.
-      waitsOnPhone: Array.isArray(t.components) && t.components.some((c) => c && (c.type === "approval" || c.type === "sign_in") && !c.answer),
+      waitsOnPhone: waitsOnPhoneOf(t.components),
     };
   }
 
@@ -121,8 +157,18 @@ export class Coach {
       messages: chatMessages(t.messages),
       working: t.working ? t.working.session : null,
       failed: failedOf(t),
-      waitsOnPhone: Array.isArray(t.components) && t.components.some((c) => c && (c.type === "approval" || c.type === "sign_in") && !c.answer),
+      waitsOnPhone: waitsOnPhoneOf(t.components),
+      // The taf's question its run waits on the person with: answered here, by a choice or by a message typed in this chat.
+      question: questionOf(t.components),
     };
+  }
+
+  /**
+   * The person's choice for the taf's question (`POST /v1/tafs/{id}/components/{card}/answer {answer, session}`), sent from
+   * the chat it waits in, as the phones send it: words, never an approval. A card that doesn't wait any more answers 409.
+   */
+  async answerQuestion(id, card, answer, session) {
+    return this.call("POST", "/v1/tafs/" + encodeURIComponent(id) + "/components/" + encodeURIComponent(card) + "/answer", { answer, session });
   }
 
   /**

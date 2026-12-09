@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import subprocess
 import unittest
 from unittest import mock
@@ -28,24 +29,42 @@ def pr(**over):
 
 
 FILES = ["ios/Tafs/Views/TafsBar.swift", "ios/TafsTests/BarTests.swift", "docs/ios-app.md", "changes/claude-ios-line.md"]
-APPROVAL = [{"user": {"login": "agentgabo"}, "state": "APPROVED", "commit_id": HEAD}]
+# When the latest commit's first check suite was made, and a time after it.
+SUITE, AFTER, BEFORE = "2026-01-05T10:00:00Z", "2026-01-05T10:20:00Z", "2026-01-05T09:50:00Z"
+APPROVAL = [{"user": {"login": "agentgabo"}, "state": "APPROVED", "commit_id": HEAD, "submitted_at": AFTER}]
+# A second listed reviewer, by the config's own list: the rule needs two approvals.
+SECOND = CONFIG["reviewers"][-1]
+FIRST, AUTHOR, THIRD = APPROVAL[0]["user"]["login"], pr()["user"]["login"], CONFIG["reviewers"][1]
+APPROVALS = APPROVAL + [{"user": {"login": SECOND}, "state": "APPROVED", "commit_id": HEAD, "submitted_at": AFTER}]
+
+
+def run(name, workflow="iOS", conclusion="success", status="completed"):
+    """A check run on the latest commit, as `read` gives it: with its workflow and its suite's time."""
+    return {"name": name, "status": status, "conclusion": conclusion, "workflow": workflow, "suite_created_at": SUITE}
+
+
+def yes(who, at=AFTER, commit=HEAD):
+    return {"user": {"login": who}, "state": "APPROVED", "commit_id": commit, "submitted_at": at}
+
+
 CHECKS = [
-    {"name": "test", "status": "completed", "conclusion": "success"},
-    {"name": "ipad", "status": "completed", "conclusion": "skipped"},
-    {"name": "references", "status": "completed", "conclusion": "success"},
+    run("test"),
+    run("ui-tests (host-blocked)"),
+    run("ipad", conclusion="skipped"),
+    run("references", workflow="References"),
 ]
+ANDROID_CHECKS = [run("test", "Android"), run("ui", "Android"), run("references", workflow="References")]
 
 
 class Decide(unittest.TestCase):
-    def decide(self, p=None, files=FILES, reviews=APPROVAL, checks=CHECKS, hold="", events=()):
+    def decide(self, p=None, files=FILES, reviews=APPROVALS, checks=CHECKS, hold="", events=()):
         return automerge.decide(p or pr(), files, reviews, checks, CONFIG, hold, events)
 
     def test_a_green_approved_pull_request_in_one_lane_merges(self):
         self.assertEqual(self.decide(), (True, "ios", ""))
         android = ["android/app/src/main/kotlin/A.kt", "docs/android-app.md"]
-        qa = [{"user": {"login": "kiff-qa"}, "state": "APPROVED", "commit_id": HEAD}]
-        ran = CHECKS + [{"name": "ui", "status": "completed", "conclusion": "success"}]
-        self.assertEqual(self.decide(pr(user={"login": "gabosarmiento"}), files=android, reviews=qa, checks=ran), (True, "android", ""))
+        qa = [yes(AUTHOR), yes(SECOND)]
+        self.assertEqual(self.decide(pr(user={"login": "gabosarmiento"}), files=android, reviews=qa, checks=ANDROID_CHECKS), (True, "android", ""))
 
     def test_a_file_outside_the_lanes_waits(self):
         for name in ["runtime/src/cloud/handler.ts", "app/strings/en.json", ".github/workflows/ios.yml", ".github/automerge.json",
@@ -69,38 +88,69 @@ class Decide(unittest.TestCase):
 
     def test_it_needs_an_approval_of_its_latest_commit(self):
         self.assertFalse(self.decide(reviews=[])[0])
-        stale = [{"user": {"login": "agentgabo"}, "state": "APPROVED", "commit_id": "b" * 40}]
-        self.assertEqual(self.decide(reviews=stale)[2], "no listed reviewer approved its latest commit")
-        commented = [{"user": {"login": "agentgabo"}, "state": "COMMENTED", "commit_id": HEAD}]
-        self.assertFalse(self.decide(reviews=commented)[0])
+        stale = [yes(FIRST, commit="b" * 40), yes(SECOND, commit="b" * 40)]
+        self.assertEqual(self.decide(reviews=stale)[2], "no listed reviewer approved its latest commit after its checks started")
+        commented = [{"user": {"login": "agentgabo"}, "state": "COMMENTED", "commit_id": HEAD, "submitted_at": AFTER}]
+        self.assertFalse(self.decide(reviews=commented + APPROVALS[1:])[0])
+
+    def test_it_needs_two_listed_reviewers_each_its_own_login(self):
+        self.assertEqual(CONFIG["approvals"], 2)
+        self.assertEqual(self.decide(reviews=APPROVAL), (False, "ios", "1 of the 2 listed reviewers it needs approved its latest commit"))
+        # The same login twice is one approval.
+        self.assertFalse(self.decide(reviews=APPROVAL + [yes(FIRST)])[0])
+        # The author's own approval and a stranger's add none.
+        self.assertFalse(self.decide(reviews=APPROVAL + [yes(AUTHOR)])[0])
+        self.assertFalse(self.decide(reviews=APPROVAL + [yes("someone-else")])[0])
+        # One of the two on an earlier commit: one is left.
+        self.assertFalse(self.decide(reviews=APPROVAL + [yes(SECOND, commit="b" * 40)])[0])
+        self.assertTrue(self.decide(reviews=APPROVALS)[0])
+
+    def test_an_approval_counts_only_after_its_latest_commits_checks_started(self):
+        early = [yes(FIRST), yes(SECOND, at=BEFORE)]
+        self.assertEqual(self.decide(reviews=early)[2], "1 of the 2 listed reviewers it needs approved its latest commit")
+        self.assertFalse(self.decide(reviews=[yes(FIRST, at=BEFORE), yes(SECOND, at=BEFORE)])[0])
+        # One given right as the suite was made counts; one with no time doesn't.
+        self.assertTrue(self.decide(reviews=[yes(FIRST), yes(SECOND, at=SUITE)])[0])
+        untimed = [yes(FIRST), {"user": {"login": SECOND}, "state": "APPROVED", "commit_id": HEAD}]
+        self.assertFalse(self.decide(reviews=untimed)[0])
+        # Checks with no suite's time (none of them from a workflow): no approval can be placed after them.
+        bare = [{k: v for k, v in c.items() if k != "suite_created_at"} for c in CHECKS]
+        self.assertEqual(self.decide(checks=bare)[2], "no listed reviewer approved its latest commit after its checks started")
+        # The earliest suite is the one: a later workflow's suite doesn't move it.
+        late = CHECKS + [dict(run("strings", workflow="Strings"), suite_created_at="2026-01-05T11:00:00Z")]
+        self.assertTrue(self.decide(checks=late)[0])
+        # A named reviewer's approval from before the checks started doesn't count either.
+        asked = pr(requested_reviewers=[{"login": "kiff-admin"}])
+        self.assertFalse(self.decide(asked, reviews=APPROVALS + [yes("kiff-admin", at=BEFORE)])[0])
+        self.assertTrue(self.decide(asked, reviews=APPROVALS + [yes("kiff-admin")])[0])
 
     def test_the_author_and_strangers_dont_approve_it(self):
-        own = [{"user": {"login": "kiff-qa"}, "state": "APPROVED", "commit_id": HEAD}]
+        own = [yes(AUTHOR), yes(SECOND)]
         self.assertFalse(self.decide(reviews=own)[0], "the author's own account")
-        stranger = [{"user": {"login": "someone-else"}, "state": "APPROVED", "commit_id": HEAD}]
+        stranger = [yes("someone-else"), yes(SECOND)]
         self.assertFalse(self.decide(reviews=stranger)[0])
 
     def test_changes_requested_stops_it_until_that_reviewer_approves(self):
-        asked = APPROVAL + [{"user": {"login": "gabosarmiento"}, "state": "CHANGES_REQUESTED", "commit_id": HEAD}]
+        asked = APPROVALS + [{"user": {"login": "gabosarmiento"}, "state": "CHANGES_REQUESTED", "commit_id": HEAD}]
         self.assertEqual(self.decide(reviews=asked)[2], "a reviewer asked for changes")
-        settled = asked + [{"user": {"login": "gabosarmiento"}, "state": "APPROVED", "commit_id": HEAD}]
+        settled = asked + [yes(THIRD)]
         self.assertTrue(self.decide(reviews=settled)[0])
         # A later comment from the one who approved doesn't take the approval back.
-        self.assertTrue(self.decide(reviews=APPROVAL + [{"user": {"login": "agentgabo"}, "state": "COMMENTED", "commit_id": HEAD}])[0])
+        self.assertTrue(self.decide(reviews=APPROVALS + [{"user": {"login": "agentgabo"}, "state": "COMMENTED", "commit_id": HEAD}])[0])
 
     def test_every_reviewer_still_asked_must_approve_its_latest_commit(self):
         # Two asked, one approved: the other is still asked, and it waits for them.
         asked = pr(requested_reviewers=[{"login": "kiff-qa"}], user={"login": "build-qa"})
         self.assertEqual(self.decide(asked)[2], "it waits for kiff-qa to approve its latest commit")
-        both = APPROVAL + [{"user": {"login": "kiff-qa"}, "state": "APPROVED", "commit_id": HEAD}]
+        both = APPROVALS + [yes(AUTHOR)]
         self.assertTrue(self.decide(asked, reviews=both)[0])
         # Someone asked who isn't a listed reviewer is waited for too, though their approval
         # alone never merges it.
         other = pr(requested_reviewers=[{"login": "kiff-admin"}])
         self.assertEqual(self.decide(other)[2], "it waits for kiff-admin to approve its latest commit")
-        theirs = [{"user": {"login": "kiff-admin"}, "state": "APPROVED", "commit_id": HEAD}]
-        self.assertEqual(self.decide(other, reviews=theirs)[2], "no listed reviewer approved its latest commit")
-        self.assertTrue(self.decide(other, reviews=APPROVAL + theirs)[0])
+        theirs = [yes("kiff-admin")]
+        self.assertEqual(self.decide(other, reviews=theirs)[2], "no listed reviewer approved its latest commit after its checks started")
+        self.assertTrue(self.decide(other, reviews=APPROVALS + theirs)[0])
 
     def test_a_reviewer_asked_before_who_only_commented_is_still_waited_for(self):
         # GitHub stops listing a reviewer as asked once they leave any review, a comment too:
@@ -108,38 +158,38 @@ class Decide(unittest.TestCase):
         asked = [{"event": "review_requested", "requested_reviewer": {"login": "agentgabo"}},
                  {"event": "review_requested", "requested_reviewer": {"login": "kiff-qa"}}]
         p = pr(user={"login": "build-qa"})
-        commented = APPROVAL + [{"user": {"login": "kiff-qa"}, "state": "COMMENTED", "commit_id": HEAD}]
+        commented = APPROVALS + [{"user": {"login": "kiff-qa"}, "state": "COMMENTED", "commit_id": HEAD}]
         self.assertEqual(self.decide(p, reviews=commented, events=asked)[2], "it waits for kiff-qa to approve its latest commit")
         # Their approval of an earlier commit isn't one of the latest.
-        stale = APPROVAL + [{"user": {"login": "kiff-qa"}, "state": "APPROVED", "commit_id": "b" * 40}]
+        stale = APPROVALS + [yes(AUTHOR, commit="b" * 40)]
         self.assertFalse(self.decide(p, reviews=stale, events=asked)[0])
         # A dismissed approval is no approval.
-        dismissed = stale[:1] + [{"user": {"login": "kiff-qa"}, "state": "DISMISSED", "commit_id": HEAD}]
+        dismissed = stale[:2] + [{"user": {"login": "kiff-qa"}, "state": "DISMISSED", "commit_id": HEAD}]
         self.assertFalse(self.decide(p, reviews=dismissed, events=asked)[0])
-        self.assertTrue(self.decide(p, reviews=commented + [{"user": {"login": "kiff-qa"}, "state": "APPROVED", "commit_id": HEAD}], events=asked)[0])
+        self.assertTrue(self.decide(p, reviews=commented + [yes(AUTHOR)], events=asked)[0])
         # A request taken back names them no more, and asking again names them again.
         removed = asked + [{"event": "review_request_removed", "requested_reviewer": {"login": "kiff-qa"}}]
-        self.assertTrue(self.decide(p, reviews=APPROVAL, events=removed)[0])
+        self.assertTrue(self.decide(p, reviews=APPROVALS, events=removed)[0])
         again = removed + [{"event": "review_requested", "requested_reviewer": {"login": "kiff-qa"}}]
-        self.assertFalse(self.decide(p, reviews=APPROVAL, events=again)[0])
+        self.assertFalse(self.decide(p, reviews=APPROVALS, events=again)[0])
         # Other events, and a team's request (no reviewer in it), name no one.
         noise = [{"event": "labeled"}, {"event": "review_requested", "requested_team": {"slug": "x"}}]
         self.assertTrue(self.decide(p, events=noise)[0])
 
     def test_a_listed_reviewer_who_reviewed_is_waited_for_and_a_stranger_isnt(self):
-        commented = APPROVAL + [{"user": {"login": "gabosarmiento"}, "state": "COMMENTED", "commit_id": HEAD}]
+        commented = APPROVALS + [{"user": {"login": "gabosarmiento"}, "state": "COMMENTED", "commit_id": HEAD}]
         self.assertEqual(self.decide(reviews=commented)[2], "it waits for gabosarmiento to approve its latest commit")
         # Anyone can leave a review on a public repository: a stranger's names no one.
-        stranger = APPROVAL + [{"user": {"login": "someone-else"}, "state": "COMMENTED", "commit_id": HEAD}]
+        stranger = APPROVALS + [{"user": {"login": "someone-else"}, "state": "COMMENTED", "commit_id": HEAD}]
         self.assertTrue(self.decide(reviews=stranger)[0])
-        self.assertTrue(self.decide(reviews=APPROVAL + [{"user": {"login": "someone-else"}, "state": "CHANGES_REQUESTED", "commit_id": HEAD}])[0])
+        self.assertTrue(self.decide(reviews=APPROVALS + [{"user": {"login": "someone-else"}, "state": "CHANGES_REQUESTED", "commit_id": HEAD}])[0])
         # The author's own comment names no one either.
-        own = APPROVAL + [{"user": {"login": "kiff-qa"}, "state": "COMMENTED", "commit_id": HEAD}]
+        own = APPROVALS + [{"user": {"login": "kiff-qa"}, "state": "COMMENTED", "commit_id": HEAD}]
         self.assertTrue(self.decide(reviews=own)[0])
 
     def test_a_named_reviewer_asking_for_changes_stops_it(self):
         asked = pr(requested_reviewers=[{"login": "kiff-admin"}])
-        changes = APPROVAL + [{"user": {"login": "kiff-admin"}, "state": "CHANGES_REQUESTED", "commit_id": HEAD}]
+        changes = APPROVALS + [{"user": {"login": "kiff-admin"}, "state": "CHANGES_REQUESTED", "commit_id": HEAD}]
         self.assertEqual(self.decide(asked, reviews=changes)[2], "a reviewer asked for changes")
 
     def test_a_team_asked_or_events_that_cant_be_read_wait(self):
@@ -149,28 +199,27 @@ class Decide(unittest.TestCase):
 
     def test_every_check_must_have_finished_and_passed(self):
         self.assertFalse(self.decide(checks=[])[0])
-        running = CHECKS + [{"name": "ui", "status": "in_progress", "conclusion": None}]
+        running = CHECKS + [run("ui", status="in_progress", conclusion=None)]
         self.assertEqual(self.decide(checks=running)[2], "ui hasn't finished")
         for bad in ["failure", "cancelled", "timed_out", "action_required", None]:
-            failed = CHECKS + [{"name": "ui", "status": "completed", "conclusion": bad}]
+            failed = CHECKS + [run("ui", conclusion=bad)]
             self.assertFalse(self.decide(checks=failed)[0], bad)
 
     def test_the_lanes_own_tests_must_have_run_not_only_the_quick_checks(self):
         # Right after a push, the quick checks finish before the app's tests have even started.
-        quick = [{"name": "references", "status": "completed", "conclusion": "success"},
-                 {"name": "strings", "status": "completed", "conclusion": "success"},
-                 {"name": "changelog", "status": "completed", "conclusion": "success"}]
-        self.assertEqual(self.decide(checks=quick), (False, "ios", "its lane's test hasn't run on its latest commit"))
+        quick = [run("references", workflow="References"), run("strings", workflow="Strings"),
+                 run("changelog", workflow="References")]
+        self.assertEqual(self.decide(checks=quick), (False, "ios", "its lane's iOS/test hasn't run on its latest commit"))
         # Skipped isn't run.
-        skipped = quick + [{"name": "test", "status": "completed", "conclusion": "skipped"}]
+        skipped = quick + [run("test", conclusion="skipped"), run("ui-tests (host-blocked)")]
         self.assertFalse(self.decide(checks=skipped)[0])
-        self.assertTrue(self.decide(checks=quick + [{"name": "test", "status": "completed", "conclusion": "success"}])[0])
+        self.assertTrue(self.decide(checks=quick + [run("test"), run("ui-tests (host-blocked)")])[0])
         # Android's are its unit tests and its screens' tests: both.
-        android, qa = ["android/app/src/main/kotlin/A.kt"], [{"user": {"login": "agentgabo"}, "state": "APPROVED", "commit_id": HEAD}]
+        android, qa = ["android/app/src/main/kotlin/A.kt"], APPROVALS
         author = pr(user={"login": "gabosarmiento"})
-        unit = quick + [{"name": "test", "status": "completed", "conclusion": "success"}]
-        self.assertEqual(self.decide(author, files=android, reviews=qa, checks=unit)[2], "its lane's ui hasn't run on its latest commit")
-        self.assertTrue(self.decide(author, files=android, reviews=qa, checks=unit + [{"name": "ui", "status": "completed", "conclusion": "success"}])[0])
+        unit = quick + [run("test", "Android")]
+        self.assertEqual(self.decide(author, files=android, reviews=qa, checks=unit)[2], "its lane's Android/ui hasn't run on its latest commit")
+        self.assertTrue(self.decide(author, files=android, reviews=qa, checks=unit + [run("ui", "Android")])[0])
         # A change to the app's page in docs/ alone starts no app tests, and waits for none.
         self.assertTrue(self.decide(files=["docs/ios-app.md", "changes/claude-ios-line.md"], checks=quick)[0])
 
@@ -178,6 +227,51 @@ class Decide(unittest.TestCase):
         self.assertEqual(self.decide(hold="the evals are running")[2], "merging is on hold: the evals are running")
         labelled = pr(labels=[{"name": "hold-merge"}])
         self.assertFalse(self.decide(labelled)[0])
+
+    def test_the_hold_label_refuses_a_pull_request_that_would_otherwise_merge(self):
+        # A maintainer holding a pull request puts this label on it: the label is the stop, by this name.
+        self.assertEqual(CONFIG["hold_label"], "hold-merge")
+        self.assertTrue(self.decide()[0])
+        for labels in ([{"name": "hold-merge"}], [{"name": "ios"}, {"name": "hold-merge"}]):
+            self.assertEqual(self.decide(pr(labels=labels)), (False, None, "it carries the hold-merge label"))
+        # Android's lane the same, with its own tests green.
+        android = ["android/app/src/main/kotlin/A.kt"]
+        self.assertTrue(self.decide(pr(user={"login": THIRD}), files=android, checks=ANDROID_CHECKS)[0])
+        held = pr(user={"login": THIRD}, labels=[{"name": "hold-merge"}])
+        self.assertEqual(self.decide(held, files=android, checks=ANDROID_CHECKS), (False, None, "it carries the hold-merge label"))
+        # Another label isn't the hold.
+        self.assertTrue(self.decide(pr(labels=[{"name": "hold"}, {"name": "merge"}]))[0])
+
+    def test_a_file_a_release_starts_from_waits_for_a_maintainer(self):
+        author, code = pr(user={"login": THIRD}), "android/app/src/main/kotlin/A.kt"
+        self.assertTrue(self.decide(author, files=[code], checks=ANDROID_CHECKS)[0])
+        for build in ["android/app/build.gradle.kts", "android/wear/build.gradle.kts", "android/watchlink/build.gradle.kts"]:
+            self.assertEqual(self.decide(author, files=[code, build], checks=ANDROID_CHECKS),
+                             (False, None, f"{build} can start a release when it changes"))
+            # Alone, or listed before the app's code: the same.
+            self.assertFalse(self.decide(author, files=[build, code], checks=ANDROID_CHECKS)[0])
+            self.assertFalse(self.decide(author, files=[build], checks=ANDROID_CHECKS)[0])
+
+    def test_every_build_file_that_sets_a_versioncode_is_a_release_file(self):
+        # Android's version job sends a build to Play when a merge raises a form's versionCode: each file
+        # that sets one must be in `release`, or a merge by itself could start a release.
+        root = os.path.dirname(automerge.HERE)
+        setters = []
+        for folder, _, names in os.walk(os.path.join(root, "android")):
+            for name in names:
+                if name.endswith((".kts", ".gradle")):
+                    path = os.path.join(folder, name)
+                    with open(path, encoding="utf-8") as f:
+                        if re.search(r"^\s*versionCode\s*=", f.read(), re.M):
+                            setters.append(os.path.relpath(path, root).replace(os.sep, "/"))
+        self.assertIn("android/app/build.gradle.kts", setters)
+        self.assertIn("android/wear/build.gradle.kts", setters)
+        with open(os.path.join(root, ".github", "workflows", "android.yml"), encoding="utf-8") as f:
+            forms = re.findall(r"\$\(raised (\w+)\)", f.read())
+        self.assertEqual(sorted(forms), ["app", "wear"])
+        for path in setters + [f"android/{form}/build.gradle.kts" for form in forms]:
+            with self.subTest(path=path):
+                self.assertEqual(automerge.lane_of([path], "claude/x", CONFIG)[2], f"{path} can start a release when it changes")
 
     def test_only_an_open_ready_pull_request_of_this_repository_against_main(self):
         for change in [{"state": "closed"}, {"draft": True}, {"mergeable": False}, {"mergeable": None},
@@ -190,7 +284,30 @@ class Decide(unittest.TestCase):
         self.assertEqual(sorted(CONFIG["lanes"]), ["android", "ios"])
         self.assertEqual(CONFIG["lanes"]["ios"], ["ios/", "docs/ios-app.md"])
         self.assertEqual(CONFIG["lanes"]["android"], ["android/", "docs/android-app.md"])
-        self.assertEqual(CONFIG["required"], {"ios": ["test"], "android": ["test", "ui"]})
+        self.assertEqual(CONFIG["required"], {"ios": ["iOS/test", "iOS/ui-tests (host-blocked)"], "android": ["Android/test", "Android/ui"]})
+        self.assertEqual(CONFIG["release"], ["android/*/build.gradle.kts"])
+
+    def test_the_ui_tests_are_required_and_a_skipped_or_missing_one_waits(self):
+        # The iPhone's screens' tests, skipped (no screen changed, or the change couldn't be told) or not
+        # there at all: the change hasn't had them, and it waits for a maintainer.
+        unit = [c for c in CHECKS if c["name"] != "ui-tests (host-blocked)"]
+        self.assertEqual(self.decide(checks=unit)[2], "its lane's iOS/ui-tests (host-blocked) hasn't run on its latest commit")
+        self.assertEqual(self.decide(checks=unit + [run("ui-tests (host-blocked)", conclusion="skipped")])[2],
+                         "its lane's iOS/ui-tests (host-blocked) hasn't run on its latest commit")
+        # Android's screens' tests, the same.
+        author, files = pr(user={"login": THIRD}), ["android/app/src/main/kotlin/A.kt"]
+        no_ui = [c for c in ANDROID_CHECKS if c["name"] != "ui"]
+        self.assertFalse(self.decide(author, files=files, checks=no_ui)[0])
+        self.assertFalse(self.decide(author, files=files, checks=no_ui + [run("ui", "Android", conclusion="skipped")])[0])
+
+    def test_a_required_job_is_its_own_workflows_never_another_of_the_same_name(self):
+        # Chrome's, tafs cloud's and Android's jobs are named "test" too.
+        others = [c for c in CHECKS if c["name"] != "test"] + [run("test", "Chrome"), run("test", "Android")]
+        self.assertEqual(self.decide(checks=others)[2], "its lane's iOS/test hasn't run on its latest commit")
+        # A check with no workflow (another app's, or one whose run couldn't be matched) is none of them.
+        bare = [c for c in CHECKS if c["name"] != "test"] + [dict(name="test", status="completed", conclusion="success", suite_created_at=SUITE)]
+        self.assertFalse(self.decide(checks=bare)[0])
+        self.assertTrue(self.decide(checks=CHECKS)[0])
 
 
 class Pass(unittest.TestCase):
@@ -227,11 +344,35 @@ class Pass(unittest.TestCase):
         out = {"repos/kiff/tafs/pulls?state=open": [{"number": n} for n in numbers]}
         for n in numbers:
             out[f"repos/kiff/tafs/pulls/{n}/files"] = [{"filename": f} for f in FILES]
-            out[f"repos/kiff/tafs/pulls/{n}/reviews"] = APPROVAL
+            out[f"repos/kiff/tafs/pulls/{n}/reviews"] = APPROVALS
             out[f"repos/kiff/tafs/issues/{n}/events"] = []
             out[f"repos/kiff/tafs/pulls/{n}"] = failed if n in broken else pr()
-        out[f"repos/kiff/tafs/commits/{HEAD}/check-runs"] = {"check_runs": CHECKS}
+        out[f"repos/kiff/tafs/commits/{HEAD}/check-runs"] = {"check_runs": self.github_checks()}
+        out[f"repos/kiff/tafs/actions/runs?head_sha={HEAD}"] = {"workflow_runs": [
+            {"check_suite_id": 11, "name": "iOS", "created_at": SUITE},
+            {"check_suite_id": 12, "name": "References", "created_at": "2026-01-05T10:00:05Z"}]}
         return out
+
+    @staticmethod
+    def github_checks():
+        """The check runs as GitHub gives them: each names its suite, never its workflow."""
+        suite = {"iOS": 11, "References": 12}
+        return [{"name": c["name"], "status": c["status"], "conclusion": c["conclusion"], "check_suite": {"id": suite[c["workflow"]]}}
+                for c in CHECKS]
+
+    def test_each_check_is_read_with_its_workflow_and_its_suites_time(self):
+        answers = self.answers([772])
+        with mock.patch.object(automerge, "gh", lambda path: next(a for s, a in answers.items() if path.startswith(s))):
+            _, _, _, _, checks = automerge.read("kiff/tafs", 772)
+        self.assertEqual([(c["name"], c["workflow"], c["suite_created_at"]) for c in checks],
+                         [("test", "iOS", SUITE), ("ui-tests (host-blocked)", "iOS", SUITE), ("ipad", "iOS", SUITE),
+                          ("references", "References", "2026-01-05T10:00:05Z")])
+        # A check whose suite is no workflow's (another app's) gets neither.
+        answers[f"repos/kiff/tafs/commits/{HEAD}/check-runs"] = {"check_runs": [{"name": "deploy", "status": "completed", "conclusion": "success", "check_suite": {"id": 99}}]}
+        with mock.patch.object(automerge, "gh", lambda path: next(a for s, a in answers.items() if path.startswith(s))):
+            _, _, _, _, checks = automerge.read("kiff/tafs", 772)
+        self.assertNotIn("workflow", checks[0])
+        self.assertNotIn("suite_created_at", checks[0])
 
     def test_a_pull_request_that_cant_be_read_is_skipped_and_the_next_still_merges(self):
         code, lines, merged = self.run_pass(self.answers([772, 773], broken=[772]))
@@ -264,7 +405,7 @@ class Pass(unittest.TestCase):
     def test_a_reviewer_asked_who_only_commented_holds_the_merge(self):
         answers = self.answers([772])
         answers["repos/kiff/tafs/issues/772/events"] = [{"event": "review_requested", "requested_reviewer": {"login": "build-qa"}}]
-        answers["repos/kiff/tafs/pulls/772/reviews"] = APPROVAL + [{"user": {"login": "build-qa"}, "state": "COMMENTED", "commit_id": HEAD}]
+        answers["repos/kiff/tafs/pulls/772/reviews"] = APPROVALS + [{"user": {"login": "build-qa"}, "state": "COMMENTED", "commit_id": HEAD}]
         code, lines, merged = self.run_pass(answers)
         self.assertEqual(lines, ["#772: waits for a maintainer: it waits for build-qa to approve its latest commit"])
         self.assertEqual((code, merged), (0, []))
@@ -304,7 +445,7 @@ class Pass(unittest.TestCase):
         answers["PUT repos/kiff/tafs/pulls/772/merge"] = subprocess.CalledProcessError(1, ["gh", "api"], stderr="HTTP 409")
         answers["repos/kiff/tafs/pulls/773/reviews"] = []
         code, lines, merged = self.run_pass(answers)
-        self.assertEqual(lines, ["#772: couldn't be merged, skipped (HTTP 409)", "#773: waits for a maintainer: no listed reviewer approved its latest commit"])
+        self.assertEqual(lines, ["#772: couldn't be merged, skipped (HTTP 409)", "#773: waits for a maintainer: no listed reviewer approved its latest commit after its checks started"])
         self.assertEqual(code, 0)
 
     def test_a_run_with_every_pull_request_read_passes_as_before(self):

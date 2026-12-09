@@ -59,6 +59,7 @@
   "billing.play_couldnt_read": "Google Playを読み込めませんでした。",
   "billing.play_couldnt_sell": "Google Playで販売できませんでした。",
   "billing.play_couldnt_sell_code": "Google Playで販売できませんでした（{code}）。",
+  "billing.play_didnt_confirm": "Google Play でこの購入が確認されませんでした。料金が請求された場合は、「購入を復元」をタップしてください。",
   "billing.play_doesnt_sell_this": "この地域ではGoogle Playでこれを販売していません。",
   "billing.play_unreachable": "Google Playに接続できませんでした。もう一度お試しください。",
   "billing.price_per": "{price}/{period}",
@@ -79,7 +80,8 @@
   "billing.tafs_kiff_one_person_every": "1人用：毎月500クレジット、Coach付き。",
   "billing.team_on_web": "kiff.devでCompanyを始める",
   "billing.terms_use": "利用規約",
-  "billing.test_purchase_credits": "テスト購入ではこのアカウントにクレジットは追加されません。",
+  "billing.test_purchase_credits": "テスト購入のため、クレジットは追加されていません。料金は請求されていません。",
+  "billing.test_purchase_plan": "テスト購入のため、プランは変更されていません。料金は請求されていません。",
   "billing.tier_on_web": "kiff.devで{plan}を始める",
   "billing.try_free": "{trial}無料で試す",
   "billing.what_credits": "クレジットの用途"

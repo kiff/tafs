@@ -15,6 +15,7 @@
   "extension.attach_uploading": "আপলোড হচ্ছে…",
   "extension.bar_go": "এর ট্যাবে যান",
   "extension.bar_paused": "{taf} বিরতিতে আছে",
+  "extension.bar_waiting": "{taf} আপনার উত্তরের অপেক্ষায় আছে",
   "extension.chat_work_tries": {
     "one": "{count}টি চেষ্টা",
     "other": "{count}টি চেষ্টা"

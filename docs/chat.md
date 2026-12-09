@@ -97,6 +97,23 @@ recognizer offers but hasn't downloaded is fetched (`triggerModelDownload`) and 
 says so; a phone with nothing in its language says the mic doesn't work there, and that
 typing does. The microphone isn't required to install the app.
 
+### What you typed, apart from what's added
+
+The input tafs cloud sends with a message carries more than the person's words: Coach's unread lines, the reply's
+language, Coach's skills and chat notes, the page marker. kiff/agents counts a value a taf types on a site as the
+person's request only when it's in what they typed (its provenance mark, kiff/agents' `said`). So tafs cloud sends
+those words apart, as `said`, beside the input or the steer's text (`saidOf`):
+
+- **Only the person's own typed message.** A plain send, the stream, a message written to a run at work, and a
+  message typed while an approval waits each carry it. Nothing else does: a door's or a case's message (`say`),
+  Coach's handed task, Coach's own lines, a trial's message, Coach's continue, and a message held to be sent once
+  the taf is done (a steered message its run never read is kept with Coach's lines in it). A message with no words
+  that count has none.
+- **Masked as page text is** (`maskedCodes(maskSecrets(…))`), on the whole message, so a code is hidden by the
+  words beside it ("my code is 482193") and is never counted as the person's.
+- **Taken before anything is added**, so a Coach line, a skill's text or the page marker never counts as theirs.
+  kiff/agents keeps it only on a member's run and ignores it on any other.
+
 ### Coach reads the page you're on
 
 A message to **Coach** may carry the page the person had in front as they wrote it: the Chrome side panel sends
@@ -158,10 +175,17 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   so the thread says which site went with it: `reading` on the person's message (`"shop.example"`), and on the
   plain send's `message`. Its address, title and text are kept nowhere in tafs cloud, and the log says
   `coach_page_read` with the run and the host alone. Coach's answer is a message like any other, and can say what
-  was on the page. The hosts are one item per person (`pageReadsKey`), their last 200 page messages, each with its
-  own time: a host is shown and kept only for 30 days from its own message, however often pages are sent since. A
-  page send reads and writes it once, dropping hosts past their 30 days, and a thread read reads it once, whatever
-  the thread's length (none when no message in view started a run).
+  was on the page. Each message's host is its own item (`pageReadKey`, by the person and the run), ending 30 days after
+  that message, so no host is stored past its own 30 days, however often pages are sent since. A page send writes its
+  own item once, and nothing else writes it. A thread read reads one item per run in view (none when no message in view
+  started a run), and a host past its 30 days is never shown. Hosts kept before each had its own item stay in one list
+  per person (`pageReadsKey`), which nothing adds to: it's read so older messages keep their `reading`, a thread read
+  writes it again without a host past its 30 days, and it ends by itself 30 days after its newest host, so 30 days after
+  this change at the latest. Deleting a chat
+  removes its hosts at once (`forgetPageReads`), its runs' own items and its rows in that list, and their other chats'
+  stay. A change to the list writes over the version it read (`changePageReads`, a conditional write, read again and
+  retried when another went first), so a delete and a thread read never undo each other, and it never moves the list's
+  end later. Deleting the account removes every one of them.
 - **Coach's answers from a page turn carry `page_turn: true`**, in the thread and on the stream's `session` event while
   the answer is still coming, from the same kept record as `reading` (so for 30 days from the page message). A link in
   such an answer may come from the page, so the apps show its full address and ask before opening it. It's never the
@@ -750,6 +774,28 @@ only use the tools allowed on its Card. tafs enforces those limits and blocks ev
 (`contracts/coach-wider.json`). It's read with the same grants as `signs`, so only with the phone's proof
 (`markWider`). It's planque's data, the same for every app: Coach is told nothing about it, and never describes a
 sign-in's access itself (`connect-an-app@29`).
+
+**"What this taf may do" goes on the card only when it's the person's and the grant's** (the protect-the-job design,
+section 3; behind `TAFS_MAY_DO`, off until the apps draw it). Coach's approval card may carry `may_do: {opened, sites,
+lines}`: the categories the job opened, each with the person's own words for it; the grant's sites, each read-only
+(`read`) or act-on (`act`); and the card's lines, each `{kind, category, text}`, checked by category id, never by their
+words (`mayDoOff`). It never reaches an app as read: tafs cloud holds it off the card (`heldMayDo`) and puts it back only
+on a read with the phone's proof, once planque's grants are in (`markMayDo`, `provedMayDo`), when every one of these
+holds, and drops it otherwise:
+
+- the block's shape: exactly those three fields, 1 to 20 sites that are hosts, each once, a job that acts (change, send,
+  data leaving, money) with a site to act on, bounded words, and its lines against what it opened;
+- each category's `words` were typed by the person in that chat before the card, whole on token edges, with case and
+  spacing folded, the way kiff/agents matches a typed value. A door's sender's words, a job run's instruction and Coach's
+  words don't count (`typedBefore`, `may_do_words_unsaid`);
+- its `sites` are the grant's `request.browser.sites` exactly, each with the grant's mode: a plain host on a grant is
+  act-on, and a grant's site object with no mode, or another mode, is refused, never defaulted. So a site the card shows
+  as read-only is read-only in what planque enforces (`may_do_sites_grant`).
+
+A dropped block is logged by its code (`may_do_refused`), never by its words, and the card is drawn as before. It's
+drawn only while the card waits. The apps draw each line under its kind's heading (`may_do.<kind>`), with the
+category's name from the shared words (`may_do.category.<id>`), and `may_do.unclear_step` after them
+(`contracts/approval-may-do.json`).
 
 **Whether Approve is a tap is on the card too:** `signs.takes`, `"tap"` or `"fingerprint"`, from the key `decideCoded`
 then asks with (`takesOf`). Connecting an app (`connect`) is a tap inside an open approval window. The key or added

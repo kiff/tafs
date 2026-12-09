@@ -181,14 +181,37 @@ function sameWords(a, b) {
   return fold(a) === fold(b);
 }
 
+/** Whether a step's `form` is exactly the mark the read gave: its two keys and nothing else (page.js `sameMark`). */
+function sameForm(read, step) {
+  if (!read || !step || typeof step !== "object" || Array.isArray(step)) return false;
+  const keys = Object.keys(step);
+  return keys.length === 2 && keys.includes("method") && keys.includes("action") && step.method === read.method && step.action === read.action;
+}
+
+/**
+ * Why a step's `form` (row 5: what the submit sends, `{method, action}`) isn't the page's: `{code: "form_mismatch", why}`, or
+ * null. Only an act that sends a form says it: a click on a control that submits, or Enter. The read's mark decides (page.js
+ * `formMark`); a form it gives no mark (one holding a personal, secret or file field, or with an action that isn't https)
+ * takes none, and the page checks it again at the submit itself.
+ */
+function formOff(act, item, sends) {
+  if (act.form === undefined) return null;
+  const off = (why) => ({ code: "form_mismatch", why });
+  if (!sends) return off(act.ref + " sends no form here: form goes with the act that submits one");
+  if (!item || !item.form) return off(act.ref + " has no form a step may name");
+  if (!sameForm(item.form, act.form)) return off(act.ref + " sends " + JSON.stringify(item.form) + ", not " + JSON.stringify(act.form));
+  return null;
+}
+
 /**
  * Why a step's own words don't match the page it acts on: `{code: "label_mismatch", why}`, or null. A signed step names the
  * `label` the read gave its ref, says `submits` when it submits, and `to` (a host) when it follows a link; the page decides, as
  * planque's `Matches` does. A step that declares none of the three is checked by planque alone.
  */
 export function mismatch(page, act) {
+  if (act && act.form !== undefined && (!act.ref || act.kind === "scroll")) return { code: "form_mismatch", why: "back and a scroll send no form: form goes with the act that submits one" };
   if (!act || !act.ref || act.kind === "scroll") return null;
-  if (act.label === undefined && act.submits === undefined && act.to === undefined) return null;
+  if (act.label === undefined && act.submits === undefined && act.to === undefined && act.form === undefined) return null;
   const off = (why) => ({ code: "label_mismatch", why });
   const label = (kind, want) => (sameWords(act.label, want) ? null : off(act.ref + " is the " + kind + " " + JSON.stringify(want) + " on this page, not " + JSON.stringify(act.label ?? "")));
   const submits = act.submits === true;
@@ -198,6 +221,8 @@ export function mismatch(page, act) {
     if (act.to !== undefined) return off(act.ref + " is a field: to goes with a link");
     if (sends && !submits) return off(act.ref + " (" + JSON.stringify(field.label) + ") sends what's in it: say submits: true");
     if (!sends && submits) return off(act.ref + " is a field: submits goes with a control, Enter, or a personal field's fill");
+    const form = formOff(act, field, enters(act));
+    if (form) return form;
     return label("field", field.label);
   }
   const control = (page.controls || []).find((c) => c.ref === act.ref);
@@ -210,6 +235,8 @@ export function mismatch(page, act) {
     const sends = (act.kind === "click" && control.submits === true) || enters(act);
     if (sends && !submits) return off(act.ref + " (" + JSON.stringify(control.label) + ") submits: say submits: true");
     if (!sends && submits) return off(act.ref + " (" + JSON.stringify(control.label) + ") submits nothing: leave submits out");
+    const form = formOff(act, control, sends);
+    if (form) return form;
     return label("control", control.label);
   }
   const link = (page.links || []).find((l) => l.ref === act.ref);
@@ -223,6 +250,7 @@ export function mismatch(page, act) {
     if (!String(link.label || "").trim()) return off(act.ref + " has no words on the page: a step never names it");
     if (enters(act) && !submits) return off("Enter on " + act.ref + " counts as submitting: say submits: true");
     if (submits && !enters(act)) return off(act.ref + " is a link: submits goes with a control");
+    if (act.form !== undefined) return { code: "form_mismatch", why: act.ref + " is a link: form goes with the act that submits one" };
     if (String(act.to ?? "").trim().toLowerCase() !== host) return off(act.ref + " (" + JSON.stringify(link.label) + ") goes to " + host + ": say to: " + JSON.stringify(host));
     return label("link", link.label);
   }

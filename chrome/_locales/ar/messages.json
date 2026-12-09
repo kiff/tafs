@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "جارٍ الرفع…" },
   "bar_go": { "message": "الانتقال إلى علامة تبويبه" },
   "bar_paused": { "message": "$TAF$ متوقف مؤقتًا", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ ينتظر إجابتك", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "ar" },
   "chat_copied": { "message": "تم النسخ" },
   "chat_copy": { "message": "نسخ" },

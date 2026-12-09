@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "ກຳລັງອັບໂຫຼດ…" },
   "bar_go": { "message": "ໄປທີ່ແທັບຂອງມັນ" },
   "bar_paused": { "message": "$TAF$ ຢຸດຊົ່ວຄາວແລ້ວ", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ ກຳລັງລໍຖ້າຄຳຕອບຂອງທ່ານ", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "lo" },
   "chat_copied": { "message": "ສຳເນົາແລ້ວ" },
   "chat_copy": { "message": "ສຳເນົາ" },

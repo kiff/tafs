@@ -1,9 +1,9 @@
 name: Merge by itself
 
 # A pull request that needs no judgment merges by itself (docs/maintaining.md,
-# "Merging by itself"): green, approved on its latest commit by a listed
-# reviewer other than its author and by every reviewer it names, and touching only one app's own paths
-# (.github/automerge.json). Everything else waits for a maintainer, as before.
+# "Merging by itself"): green, approved on its latest commit, after its checks
+# started, by two listed reviewers other than its author and by every reviewer it names, and touching only one app's own paths
+# and no file a release starts from (.github/automerge.json). Everything else waits for a maintainer, as before.
 #
 # The rule is scripts/automerge.py, with its tests. This workflow only runs it:
 # every ten minutes, and when a check workflow finishes. It always runs main's

@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Otpremanje…",
   "extension.bar_go": "Idi na njegovu karticu",
   "extension.bar_paused": "Pauzirano: {taf}",
+  "extension.bar_waiting": "{taf} čeka vaš odgovor",
   "extension.chat_work_tries": {
     "one": "{count} pokušaj",
     "few": "{count} pokušaja",

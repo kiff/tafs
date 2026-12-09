@@ -59,6 +59,7 @@
   "billing.play_couldnt_read": "อ่าน Google Play ไม่ได้",
   "billing.play_couldnt_sell": "Google Play ขายไม่ได้",
   "billing.play_couldnt_sell_code": "Google Play ขายไม่ได้ ({code})",
+  "billing.play_didnt_confirm": "Google Play ไม่ได้ยืนยันการซื้อนี้ หากคุณถูกเรียกเก็บเงิน ให้แตะ “กู้คืนการซื้อ”",
   "billing.play_doesnt_sell_this": "Google Play ไม่ขายสิ่งนี้ที่นี่",
   "billing.play_unreachable": "เชื่อมต่อ Google Play ไม่ได้ ลองอีกครั้ง",
   "billing.price_per": "{price} / {period}",
@@ -79,7 +80,8 @@
   "billing.tafs_kiff_one_person_every": "สำหรับหนึ่งคน: 500 เครดิตต่อเดือน รวม Coach",
   "billing.team_on_web": "รับ Company ที่ kiff.dev",
   "billing.terms_use": "ข้อกำหนดการใช้งาน",
-  "billing.test_purchase_credits": "การซื้อทดสอบไม่เพิ่มเครดิตให้บัญชีนี้",
+  "billing.test_purchase_credits": "นี่เป็นการซื้อทดสอบ จึงไม่มีการเพิ่มเครดิต คุณไม่ได้ถูกเรียกเก็บเงิน",
+  "billing.test_purchase_plan": "นี่เป็นการซื้อทดสอบ แพ็กเกจของคุณจึงไม่เปลี่ยนแปลง คุณไม่ได้ถูกเรียกเก็บเงิน",
   "billing.tier_on_web": "รับ {plan} ที่ kiff.dev",
   "billing.try_free": "ลองใช้ฟรี {trial}",
   "billing.what_credits": "เครดิตใช้ทำอะไร"
