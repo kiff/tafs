@@ -667,6 +667,10 @@ was done.
   "the page changed first" (`page_changed`), "there's no page to go back to" (`no_back`), "that site isn't one of this taf's"
   (`site_not_listed`), "it's paused until you resume it" (`paused_by_owner`), "no page is open for it" (`no_page`), "Chrome
   couldn't do it" (`browser_unavailable`), in each of the 43 languages. Any other code reads as before, "not done (<code>)".
+- **Every step reads in words, never as its code** (`panel.js` `STEP_WORDS`, `stepLine`). A structured read reads "Read the
+  page", as a read does; a find "Looked for something on the page"; a look "Looked at the page"; a view act as the act
+  it is ("Clicked", "Chose an option", "Ticked a box"). A step the panel has no words of its own for reads "Worked on the
+  page". Before this, such a step showed its op, and the step list once read "read_page" on the owner's screen.
 - **A run's new tab shows its blank page before the step's page goes into it** (`Runner.blankReady`, 10 s at most).
   Navigating a tab whose `about:blank` hadn't committed yet raced it: under load the blank page committed after the
   navigation began and aborted it (`net::ERR_ABORTED`), and the open waited 30 s, then answered `bad_url`. The end-to-end
@@ -1438,7 +1442,12 @@ computer's passkey, which this Chrome has neither of.
   - **The page consent's banner sits right above the box** (0.2.22, `#tafConsentOff`, the same banner as Coach's
     `#pageConsentOff`): while the consent isn't given and a page the taf could read is in front (on its own sites), before
     anything is sent, it says "The page you're on doesn't go with your messages." with **Let Coach and your tafs read the
-    page…**, which opens the consent's screen. It follows the tab in front (`aside_status` with the taf: the worker checks
+    page…**, which opens the consent's screen. While a run nobody started from a panel here (the phone, a schedule) is on
+    show, in the tab in front or as the taf on show, it says instead "Optional: send the page you're on with your messages
+    to Coach. Your tafs don't need this to work." (`page_send_optional`, `coachchat.js` `consentWords`, by the run's
+    `fromPanel`): that run never waits on the consent, and the banner must not read as a step asking the person. In a
+    taf's chat, where the page would go to that taf, it says "Optional: send the page you're on with your messages. Rae
+    doesn't need it to work." with the taf's name (`page_send_optional_taf`, `coachchat.js` `tafConsentWords`), never "to Coach". It follows the tab in front (`aside_status` with the taf: the worker checks
     the taf's sites) and goes once the consent is given. On a taf's chat the screen never comes up by itself: the banner is
     the way there.
 - **The chat's failed run is its last line** (0.2.22, `coach.js` `failedOf`, `panel.js` `failedLine`), in Coach's chat and a
