@@ -1,12 +1,11 @@
 name: iOS
 
 # A pull request, once it's ready for review (a draft runs nothing here): the
-# unit tests on a simulator (test); in a job of their own (ui-tests), the
+# unit tests on a simulator (test) when anything but the words changed; in a job of their own (ui-tests), the
 # iPhone's UI tests when the change touches the screens or the UI tests, and the
-# route walk alone when it touches only what the walk depends on; the iPad's
-# list tests when it touches the iPad's layout; and, when it touches the screens, a key set of screenshots (a few
-# screens, light and dark), beside the tests. main: the same tests on the same
-# rules, and no screenshots. Only a change to what the app
+# route walk alone when it touches only what the walk depends on. The iPad's list tests, the watch and a key set of
+# screenshots run on a pull request only with the ios-full label. main: the tests on the same rules, the iPad's
+# and the watch's included, and no screenshots. Only a change to what the app
 # is built from runs here (the paths below): a tafs cloud or Android merge
 # doesn't wait for a macOS runner.
 # A version tag (v0.1.0) or a manual run, which is how a release is built:
@@ -30,7 +29,8 @@ on:
     # doesn't apply paths to a tag push, so a tag always runs.
     paths: ["ios/**", "app/strings/**", "app/routes.json", "app/map/**", "contracts/**", "vectors/**", ".github/workflows/ios.yml"]
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    # labeled: the ios-full label asks a pull request for the watch, the iPad and the screenshots (see changes).
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     # Only a change to the Apple app, its strings or this workflow: a change to
     # tafs cloud or to Android doesn't wait for a macOS runner.
     paths: ["ios/**", "app/strings/**", "app/routes.json", "app/map/**", "contracts/**", "vectors/**", ".github/workflows/ios.yml"]
@@ -68,7 +68,9 @@ on:
 # by its run id: GitHub replaces a pending run when another joins its group, so
 # a shared group would drop runs even without cancel-in-progress.
 concurrency:
-  group: ios-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  # A label other than ios-full gets a group of its own: its run starts nothing, and it mustn't cancel the run at
+  # the pull request's head.
+  group: ios-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || github.event.label.name == 'ios-full') && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The token reads the repo only; a job that needs more says so itself.
@@ -84,6 +86,8 @@ jobs:
   # (tested) and the iPad's when main already passed them on a commit whose
   # app is the same as this one's.
   changes:
+    # Another label starts nothing: only ios-full, which asks for the full set, runs again.
+    if: github.event.action != 'labeled' || github.event.label.name == 'ios-full'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -97,6 +101,8 @@ jobs:
       ui: ${{ steps.tested.outputs.ui || steps.diff.outputs.ui }}
       # The route walk (RouteWalkUITests) alone in ui-tests, when the UI tests aren't due.
       walk: ${{ steps.diff.outputs.walk }}
+      # Anything but the words changed (the unit tests' job): false for a change to the words alone.
+      code: ${{ steps.diff.outputs.code }}
       tested: ${{ steps.tested.outputs.tested }}
       ipad_tested: ${{ steps.tested.outputs.ipad_tested }}
     steps:
@@ -109,6 +115,11 @@ jobs:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           SHOTS: ${{ inputs.screenshots || 'full' }}
+          # A pull request runs the unit tests and, for a screen change, the UI tests. The watch, the iPad and the
+          # screenshots (three more Mac jobs each) run on main, on a tag, on a manual run, or on a pull request with
+          # the ios-full label. What still guards a pull request without them: the unit tests, the UI tests, and the
+          # Linux checks (strings, references, scripts/test_ios_words_used.py); main's run after the merge draws the rest.
+          FULL: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ios-full') }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.sha }}
         run: |
@@ -128,34 +139,57 @@ jobs:
           # open(route:) and its hook, the routes and the map. With the UI tests it always runs;
           # otherwise it runs alone in ui-tests when one of these changes.
           walk='^(ios/Tafs/App/|ios/TafsUITests/RouteWalkUITests\.swift$|app/routes\.json$|app/map/)'
+          # A change to the words alone (app/strings/, and what the generator writes from it: Words.swift,
+          # Localizable.xcstrings) starts no job on a Mac, the unit tests included: the fast checks on Linux read it
+          # (strings, references, and scripts/test_ios_words_used.py: every Words name the watch compiles is still
+          # generated, with its labels, and every line a UI test finds an element by is still drawn), and the next full
+          # iOS run, which a code change starts anyway, draws it. A screen file, a UI test, the watch's own code or any
+          # other code still starts its jobs.
+          generated='^ios/Tafs/(Design/Words\.swift|Localizable\.xcstrings)$'
+          # What the app is built or tested from besides the words: the unit tests' job (test) runs when one changes. A
+          # vector counts only when the iPhone's code names it (its path, its file name or its base name), so one only
+          # Chrome or tafs cloud reads (browser-read.json) starts no Mac job. A name matched by chance only runs more.
+          code='^(ios/|app/routes\.json$|app/map/|contracts/|\.github/workflows/ios\.yml$)'
+          code_changed() {
+            echo "$changed" | grep -Eq "$code" && return 0
+            for f in $(echo "$changed" | grep -E '^vectors/[^/]+\.json$' || true); do
+              b=${f#vectors/}; n=${b%.json}
+              grep -rqF -e "vectors/$b" -e "\"$b\"" -e "\"$n\"" ios/ && return 0
+            done
+            return 1
+          }
           case "$EVENT" in
-            workflow_dispatch) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "shots=$SHOTS" >> "$GITHUB_OUTPUT"; exit 0 ;;
+            workflow_dispatch) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"; echo "shots=$SHOTS" >> "$GITHUB_OUTPUT"; exit 0 ;;
             push) case "$REF" in
-                    refs/tags/v*) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "shots=full" >> "$GITHUB_OUTPUT"; exit 0 ;;
+                    refs/tags/v*) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"; echo "shots=full" >> "$GITHUB_OUTPUT"; exit 0 ;;
                   esac
                   # main: the iPad's and the iPhone's UI tests only when the push
                   # touches what they test, as on a pull request.
                   echo "shots=none" >> "$GITHUB_OUTPUT"
                   if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-                    echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; exit 0
+                    echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
                   fi
-                  changed=$(git diff --name-only "$BASE" "$HEAD")
+                  changed=$(git diff --name-only "$BASE" "$HEAD" | grep -Ev "$generated" || true)
                   if echo "$changed" | grep -Eq "$ipad"; then echo "ipad=true" >> "$GITHUB_OUTPUT"; else echo "ipad=false" >> "$GITHUB_OUTPUT"; fi
                   if echo "$changed" | grep -Eq "$uitests"; then echo "ui=true" >> "$GITHUB_OUTPUT"; else echo "ui=false" >> "$GITHUB_OUTPUT"; fi
                   if echo "$changed" | grep -Eq "$watch"; then echo "watch=true" >> "$GITHUB_OUTPUT"; else echo "watch=false" >> "$GITHUB_OUTPUT"; fi
                   if echo "$changed" | grep -Eq "$walk"; then echo "walk=true" >> "$GITHUB_OUTPUT"; else echo "walk=false" >> "$GITHUB_OUTPUT"; fi
+                  if code_changed; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
                   exit 0 ;;
           esac
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "shots=key" >> "$GITHUB_OUTPUT"   # nothing to compare with
+            echo "ui=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"   # nothing to compare with
+            if [ "$FULL" = true ]; then echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "shots=key" >> "$GITHUB_OUTPUT"
+            else echo "ipad=false" >> "$GITHUB_OUTPUT"; echo "watch=false" >> "$GITHUB_OUTPUT"; echo "shots=none" >> "$GITHUB_OUTPUT"; fi
             exit 0
           fi
-          changed=$(git diff --name-only "$BASE" "$HEAD")
-          if echo "$changed" | grep -Eq "$ipad"; then echo "ipad=true" >> "$GITHUB_OUTPUT"; else echo "ipad=false" >> "$GITHUB_OUTPUT"; fi
+          changed=$(git diff --name-only "$BASE" "$HEAD" | grep -Ev "$generated" || true)
+          if [ "$FULL" = true ] && echo "$changed" | grep -Eq "$ipad"; then echo "ipad=true" >> "$GITHUB_OUTPUT"; else echo "ipad=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$changed" | grep -Eq "$uitests"; then echo "ui=true" >> "$GITHUB_OUTPUT"; else echo "ui=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$changed" | grep -Eq "$walk"; then echo "walk=true" >> "$GITHUB_OUTPUT"; else echo "walk=false" >> "$GITHUB_OUTPUT"; fi
-          if echo "$changed" | grep -Eq "$ui"; then echo "shots=key" >> "$GITHUB_OUTPUT"; else echo "shots=none" >> "$GITHUB_OUTPUT"; fi
-          if echo "$changed" | grep -Eq "$watch"; then echo "watch=true" >> "$GITHUB_OUTPUT"; else echo "watch=false" >> "$GITHUB_OUTPUT"; fi
+          if code_changed; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
+          if [ "$FULL" = true ] && echo "$changed" | grep -Eq "$ui"; then echo "shots=key" >> "$GITHUB_OUTPUT"; else echo "shots=none" >> "$GITHUB_OUTPUT"; fi
+          if [ "$FULL" = true ] && echo "$changed" | grep -Eq "$watch"; then echo "watch=true" >> "$GITHUB_OUTPUT"; else echo "watch=false" >> "$GITHUB_OUTPUT"; fi
 
       # A manual run (an upload, or screenshots): has main already passed what
       # it would test, on a commit with the same app? Then it's skipped, and an
@@ -232,7 +266,7 @@ jobs:
   # (changes.tested).
   test:
     needs: changes
-    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true'
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false'
     # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
     # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
     # "The cloud Mac"). Only pull_request, never pull_request_target.
