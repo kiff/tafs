@@ -432,12 +432,21 @@ describe("a taf's items, round trip: tool call, store, then the apps' route", ()
     try {
       expect(await sweepOpenItems(deps)).toEqual([{ tenant: TENANT, lifted: 1 }]);
       expect(await sweepOpenItems(deps)).toEqual([]);
+      // The table answers again: the account is passed, and a clean tick still logs its line.
+      w.store.extend = extend;
+      expect(await sweepOpenItems(deps)).toEqual([{ tenant: OTHER, lifted: 0 }]);
+      expect(await sweepOpenItems(deps)).toEqual([]);
     } finally {
       spy.mockRestore();
     }
     const logged = lines.map((l) => JSON.parse(l)).filter((l) => l.event === "open_items");
     // The failing account comes back every tick, and is counted every tick.
-    expect(logged).toEqual([{ event: "open_items", passed: 1, lifted: 1, failed: 1 }, { event: "open_items", passed: 0, lifted: 0, failed: 1 }]);
+    expect(logged).toEqual([
+      { event: "open_items", passed: 1, lifted: 1, failed: 1 },
+      { event: "open_items", passed: 0, lifted: 0, failed: 1 },
+      { event: "open_items", passed: 1, lifted: 0, failed: 0 },
+      { event: "open_items", passed: 0, lifted: 0, failed: 0 },
+    ]);
     expect(lines.join("\n")).not.toContain(OTHER);
     expect(lines.join("\n")).not.toContain(TENANT);
   });
