@@ -5,4 +5,4 @@ Cosa fa tafs:
 Novità:
 • Scarica i miei dati, in Account: le tue chat, le note e altro in un unico file.
 • Un'impronta lenta non fa più fallire un'approvazione.
-• Parla appare solo dove una chiamata può iniziare.
+• Una chiamata che non è potuta iniziare lo segnala solo nella chat di quel taf.

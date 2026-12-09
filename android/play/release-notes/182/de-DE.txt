@@ -5,4 +5,4 @@ Was tafs macht:
 Neu:
 • Meine Daten herunterladen, unter Konto: deine Chats, Notizen und mehr in einer Datei.
 • Ein langsamer Fingerabdruck lässt eine Genehmigung nicht mehr scheitern.
-• Sprechen erscheint nur dort, wo ein Anruf starten kann.
+• Startet ein Anruf nicht, steht das nur im Chat dieses tafs.

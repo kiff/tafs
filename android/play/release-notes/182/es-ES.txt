@@ -5,4 +5,4 @@ Qué hace tafs:
 Novedades:
 • Descargar mis datos, en Cuenta: tus chats, notas y más en un solo archivo.
 • Una huella lenta ya no hace fallar una aprobación.
-• Hablar solo aparece donde se puede iniciar una llamada.
+• Si una llamada no pudo iniciarse, solo se indica en el chat de ese taf.
