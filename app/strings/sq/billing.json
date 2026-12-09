@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Detyrat i shton vetëm administratori i llogarisë.",
+  "billing.almost_app_store": "App Store e ka pagesën tuaj. Plani juaj nis sapo KIFF ta shtojë.",
+  "billing.almost_play": "Google Play e ka pagesën tuaj. Plani juaj nis sapo KIFF ta shtojë.",
+  "billing.almost_title": "Pothuajse gati",
   "billing.another_account": "Kjo blerje i përket një llogarie tjetër tafs në këtë llogari Google, ndaj këtu nuk u shtua asgjë.",
   "billing.another_account_apple_id": "Kjo blerje i përket një llogarie tjetër tafs në këtë Apple ID, ndaj këtu nuk u shtua asgjë.",
   "billing.app_store_could_not_confirm": "App Store nuk mundi ta konfirmojë blerjen.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Faturohet nga Google Play",
   "billing.by_kiff": "Faturohet nga KIFF",
   "billing.cancel_any_time_least_day": "Anuloni në çdo kohë, të paktën një ditë para se të rinovohet, te Abonimet e llogarisë suaj Apple.",
+  "billing.confirmed_start": "Kreditet nisin sot.",
+  "billing.confirmed_title": "Tani keni planin {plan}",
   "billing.confirming_purchase": "Po konfirmohet blerja…",
   "billing.contact_support": "KIFF nuk mund ta shtojë këtë blerje në këtë llogari. Ju e keni paguar, ndaj kontaktoni mbështetjen te support@kiff.dev dhe do ta zgjidhim.",
   "billing.conversation_goes_plan_tools_being": "Gjatë bisedës, plani, aplikacionet që po lidhen dhe Card-i i taf-it shfaqen këtu.",

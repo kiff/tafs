@@ -42,7 +42,7 @@ export async function until(check, what, timeout = 10_000) {
  * `cloud`: the fake tafs cloud and KIFF answer the extension too (planque.mjs `FakeCloud`), so the side panel can send to the
  * taf and a run can join the person's tab. Without it, both names fail to resolve, and the extension has no Coach.
  */
-export async function start({ pair = true, cloud = false, args = [], bfcache = false, lang = "en-US", pictures = false } = {}) {
+export async function start({ pair = true, cloud = false, args = [], bfcache = false, lang = "en-US", pictures = false, realViewport = false } = {}) {
   const h = { dialogs: [], cleanup: [] };
   h.sites = await new FixtureSites().start();
   h.cleanup.push(() => h.sites.stop());
@@ -67,6 +67,9 @@ export async function start({ pair = true, cloud = false, args = [], bfcache = f
     env: { ...process.env, LANGUAGE: lang.replace("-", "_"), LANG: lang.replace("-", "_") + ".UTF-8" },
     // Playwright turns Chrome's back/forward cache off (`--disable-back-forward-cache`); `bfcache` leaves it on, as people have it.
     ...(bfcache ? { ignoreDefaultArgs: ["--disable-back-forward-cache"] } : {}),
+    // Playwright emulates a 1280×720 page, while Chrome captures the real window: `realViewport` leaves the page its window's
+    // size, as people have it, so a picture's pixels and the page's boxes line up.
+    ...(realViewport ? { viewport: null } : {}),
     args: [
       "--disable-extensions-except=" + h.dir,
       "--load-extension=" + h.dir,

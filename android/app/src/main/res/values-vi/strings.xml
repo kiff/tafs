@@ -192,6 +192,9 @@
     <string name="attachment_too_large">%1$s nặng %2$s; tối đa là %3$s.</string>
     <string name="attachment_wrong_kind">Không thể đính kèm %1$s. Có thể đính kèm ảnh, PDF, văn bản, CSV, Markdown, tệp Word và Excel.</string>
     <string name="billing_admin_adds_tasks">Chỉ quản trị viên của tài khoản mới thêm được nhiệm vụ.</string>
+    <string name="billing_almost_app_store">App Store đã nhận thanh toán của bạn. Gói của bạn bắt đầu ngay khi KIFF thêm gói.</string>
+    <string name="billing_almost_play">Google Play đã nhận thanh toán của bạn. Gói của bạn bắt đầu ngay khi KIFF thêm gói.</string>
+    <string name="billing_almost_title">Sắp xong rồi</string>
     <string name="billing_another_account">Giao dịch mua này thuộc về một tài khoản tafs khác trên tài khoản Google này nên chưa có gì được thêm vào đây.</string>
     <string name="billing_another_account_apple_id">Giao dịch mua này thuộc về một tài khoản tafs khác trên Apple ID này nên chưa có gì được thêm vào đây.</string>
     <string name="billing_app_store_could_not_confirm">App Store không thể xác nhận giao dịch mua.</string>
@@ -213,6 +216,8 @@
     <string name="billing_by_google_play">Google Play thanh toán</string>
     <string name="billing_by_kiff">KIFF thanh toán</string>
     <string name="billing_cancel_any_time_least_day">Hủy bất cứ lúc nào, ít nhất một ngày trước khi gia hạn, trong mục Gói đăng ký của tài khoản Apple của bạn.</string>
+    <string name="billing_confirmed_start">Tín dụng bắt đầu từ hôm nay.</string>
+    <string name="billing_confirmed_title">Bạn đang dùng gói %1$s</string>
     <string name="billing_confirming_purchase">Đang xác nhận giao dịch mua…</string>
     <string name="billing_contact_support">KIFF không thể thêm giao dịch mua này vào tài khoản này. Bạn đã thanh toán, vì vậy hãy liên hệ bộ phận hỗ trợ tại support@kiff.dev và chúng tôi sẽ giải quyết.</string>
     <string name="billing_conversation_goes_plan_tools_being">Khi cuộc trò chuyện tiến triển, gói, các ứng dụng đang được kết nối và Card của taf hiện ở đây.</string>
@@ -931,6 +936,7 @@
     <string name="coach_the_vendor">nhà cung cấp</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Cấp công cụ cho Coach</string>
+    <string name="coach_tools_give_elsewhere">Cấp trên điện thoại của bạn</string>
     <string name="coach_tools_giving">Đang cấp…</string>
     <string name="coach_tools_title">Công cụ của Coach</string>
     <string name="coach_tools_write_after">Hãy phê duyệt công cụ của Coach trước, sau đó bạn có thể viết.</string>
@@ -1485,6 +1491,14 @@
     <string name="error_signed_out">Đã đăng xuất khỏi KIFF. Hãy đăng nhập lại.</string>
     <string name="error_slow_down">Đã hỏi KIFF quá thường xuyên; đang chậm lại.</string>
     <string name="error_youre_signed_out">Bạn đã đăng xuất. Hãy đăng nhập lại.</string>
+    <string name="export_download_about">Các cuộc trò chuyện và ghi chú của bạn, các phê duyệt và thiết bị của bạn, cùng những gì vai trò của bạn cho phép bạn xem về các taf, Card và kết nối của tài khoản, trong một lần tải xuống.</string>
+    <string name="export_download_failed">Không thể chuẩn bị dữ liệu của bạn.</string>
+    <string name="export_download_kept">Bản tải xuống được giữ trong 24 giờ. Bản tải xuống mới sẽ thay thế nó.</string>
+    <string name="export_download_leave">Bạn có thể rời màn hình này. Khi đã sẵn sàng, nó sẽ ở đây.</string>
+    <string name="export_download_preparing">Đang chuẩn bị dữ liệu của bạn…</string>
+    <string name="export_download_ready">Sẵn sàng · %1$s</string>
+    <string name="export_download_row">Tải xuống dữ liệu của tôi</string>
+    <string name="export_kiff_export">Card, quyết định và hồ sơ nằm trong bản xuất của KIFF. Quản trị viên tải xuống tại %1$s.</string>
     <string name="export_not_exported">Các cuộc trò chuyện của bạn chưa được xuất. %1$s</string>
     <string name="export_not_offered">Không thể lưu các tệp trên điện thoại này. Hãy giải phóng bớt dung lượng rồi thử lại.</string>
     <string name="export_own_chats_each_taf_coach">Các cuộc trò chuyện của riêng bạn với từng taf, kể cả với Coach, tên các tệp bạn đã đính kèm và ghi chú của bạn, dưới dạng tệp dễ đọc và JSON. Chỉ bạn mới xuất được chúng.</string>
@@ -2398,6 +2412,8 @@
     <string name="settings_delete_account_confirm_with">Bạn xác nhận bằng %1$s. Các thiết bị khác cũng sẽ đăng xuất.</string>
     <string name="settings_delete_account_connections_left">Các taf của bạn đã bị xóa, nhưng các kết nối của bạn thì chưa. %1$s</string>
     <string name="settings_delete_account_deleting">Đang xóa…</string>
+    <string name="settings_delete_account_download_first">Sau khi tài khoản bị xóa, bạn không thể tải xuống dữ liệu của mình nữa. Với bất cứ điều gì không có trong bản tải xuống này, hãy viết cho đầu mối liên hệ về quyền riêng tư tại kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">Sau khi tài khoản bị xóa, bạn không thể xuất các cuộc trò chuyện và ghi chú nữa.</string>
     <string name="settings_delete_account_goes_cards">Card và khóa</string>
     <string name="settings_delete_account_goes_records">Hồ sơ KIFF, sau 30 ngày</string>
     <string name="settings_delete_account_goes_sign_ins">Thông tin đăng nhập ứng dụng</string>

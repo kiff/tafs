@@ -1749,6 +1749,9 @@ class AppModel(
     // Another session's run results and items are never shown to this one.
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
+    _dataExport.value = null
+    // The last account's download (and its export of chats) never stays on the phone for the next one.
+    openedFiles.parentFile?.let { java.io.File(it, "exports").deleteRecursively() }
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install asked for the last account is answered Cancel: its dialog never stays over the next one.
@@ -2366,6 +2369,7 @@ class AppModel(
     talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
+    _dataExport.value = null
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
@@ -6879,6 +6883,10 @@ class AppModel(
               // The grant names no Chrome or no sites: nothing is signed over an open list.
               note(c.id, VersionWords.OUT_OF_DATE_CARD)
               return true
+            } catch (e: KiffError.Server) {
+              // KIFF didn't open the window behind the fingerprint: nothing was sent, and the card stays to approve again.
+              note(c.id, windowRefused(e))
+              return true
             }
             if (generation != accountGeneration) return true
             planque.signer = sign
@@ -6900,6 +6908,9 @@ class AppModel(
                 holdWindow(asked.reason, shownSetup, stepAgent(asked))
               } catch (e: SignerException) {
                 note(c.id, notSigned(e, Words.Common.notDoneUnconfirmed))
+                return true
+              } catch (e: KiffError.Server) {
+                note(c.id, windowRefused(e))
                 return true
               }
               if (generation != accountGeneration) return true
@@ -6941,6 +6952,8 @@ class AppModel(
       throw e
     } catch (e: Exception) {
       if (generation != accountGeneration) return true
+      // Which call threw, by kind and status only, so the next one names itself in the phone's log.
+      runCatching { android.util.Log.w(AnswerLog.TAG, AnswerLog.line(e)) }
       bot.tafs.app.design.Haptics.warning()
       // A sign-in planque holds but this phone hasn't confirmed yet: tafs cloud's own line, as it is (as on iPhone and iPad).
       val confirmFirst = when (e) {
@@ -7106,10 +7119,9 @@ class AppModel(
     approvalReason = reason
     // The approval key's prompt comes up as the window is opened, whatever KIFF answers.
     windowAsked = true
-    val expires = DateTimeFormatter.ISO_INSTANT.format(clock().plusSeconds(WINDOW_SECONDS).truncatedTo(ChronoUnit.SECONDS))
-    val nonce = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    val sign = kiff.approvalSigner ?: return false
     return try {
-      val opened = kiff.openWindow(expires, nonce, agent)
+      val opened = kiff.openWindow(WINDOW_SECONDS, agent, clock, sign)
       _state.update { it.copy(windowWords = opened.words, windowSetup = setup) }
       true
     } catch (e: KiffError.Server) {
@@ -7117,6 +7129,12 @@ class AppModel(
       if (e.status == 404 || e.status == 405) false else throw e
     }
   }
+
+  /**
+   * What a window KIFF wouldn't open says on the card: KIFF's own words where it sends them, else that it took too long and to try
+   * again. Nothing was sent, and the card stays answerable: never "didn't understand each other".
+   */
+  private fun windowRefused(e: KiffError.Server): String = e.words?.takeIf { it.isNotBlank() } ?: Words.Approval.nothingApprovedRequestKeptApprove
 
   /**
    * The KIFF agent of the taf whose step [asked] is: its planque grant's agent, else the agent of KIFF's draft it confirms (read
@@ -7599,6 +7617,57 @@ class AppModel(
       throw e
     } catch (e: Exception) {
       ExportResult.NotExported(ErrorWords.of(e))
+    }
+  }
+
+  /**
+   * Download my data (docs/data.md): tafs cloud's word on the person's download, null while unread or when tafs cloud offers
+   * none (Settings then keeps Export my chats). A StateFlow of its own: AppState is at the JVM's size limit.
+   */
+  private val _dataExport = MutableStateFlow<bot.tafs.app.kiff.DataExportStatus?>(null)
+  val dataExport: StateFlow<bot.tafs.app.kiff.DataExportStatus?> = _dataExport
+
+  /** Reads the download's status again, and answers it; a read that fails keeps what was shown. */
+  suspend fun readDataExport(): bot.tafs.app.kiff.DataExportStatus? {
+    if (_state.value.mode != Mode.kiff) return null
+    val generation = accountGeneration
+    val read = try {
+      cloud.dataExport()
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      return _dataExport.value
+    }
+    if (generation != accountGeneration) return null
+    _dataExport.value = read
+    return read
+  }
+
+  /**
+   * The person's tap on Download my data: tafs cloud builds the one .zip. The phone signs planque's export reads for tafs cloud
+   * to pass on: the person's own part always, the account's only for an admin (KIFF's `account.export`), as planque gives it to
+   * no one else. A proof that can't be made is left out, and README.txt says that part wasn't read. Null when it started, else
+   * why not, in the app's words.
+   */
+  suspend fun startDataExport(): String? {
+    if (_state.value.mode != Mode.kiff) return ErrorWords.CHANGED
+    val generation = accountGeneration
+    // As every read proof: this account's planque, and only where this session holds the device's key.
+    val keyed = kiffTenant?.takeIf { _state.value.sessionHasKey }?.also { planque.tenant = it; planque.deviceLoader = { kiff.thisDeviceId() } } != null
+    suspend fun proof(account: Boolean): String? = if (keyed) runCatching { planque.exportReadProof(account) { signer.signConfirmed(it) } }.getOrNull() else null
+    val mine = proof(account = false)
+    val admin = _state.value.kiffAccount?.capabilities?.contains("account.export") == true
+    val account = if (admin) proof(account = true) else null
+    // The account changed while the proofs were made: they never go out under the next account's session.
+    if (generation != accountGeneration) return ErrorWords.CHANGED
+    return try {
+      val started = cloud.startDataExport(mine, account)
+      if (generation == accountGeneration) _dataExport.value = started
+      null
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      ErrorWords.of(e)
     }
   }
 
