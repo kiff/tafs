@@ -1172,7 +1172,7 @@ export const zhHant: Words = {
   // The lines a yes at version 2 agreed to, shown to whoever gave it until they answer version 3.
   ai_consent_lines_v2: ["tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。","Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。","Coach 與您的 taf 是 AI 代理：它們寫的內容由 AI 產生，可能有誤。taf 傳送到貴公司外部的訊息，會註明是由 AI 代理撰寫。","傳送給它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您已連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時您螢幕上的內容。","絕不會傳送的內容：您已連接的應用程式所使用的密碼與金鑰，或您的指紋。","運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。","在您允許之前不會傳送任何東西。您可以在「帳號」中撤回。"],
   // Shown once to whoever gave a yes at version 2, with Allow and Not now: Not now keeps their yes at 2.
-  ai_consent_whats_new: "新功能：tafs 可將網站畫面傳送給 AI，讓它像您一樣看到頁面。若您選擇「現在不要」，您的 taf 會在沒有畫面的情況下繼續運作。AI 原本就會讀取 taf 或 Coach 為您開啟的網站文字，現在「傳送的內容」那一行也寫明了。",
+  ai_consent_whats_new: "新功能：tafs 可將網站畫面傳送給 AI，讓它看到頁面的樣子。若您選擇「現在不要」，您的 taf 會在沒有畫面的情況下繼續運作。AI 原本就會讀取 taf 或 Coach 為您開啟的網站文字，現在「傳送的內容」那一行也寫明了。",
   ai_consent_whats_new_v3: "說得更清楚：AI 會讀取 taf 或 Coach 為您開啟的網站文字，以及網站畫面。傳送的內容與先前相同，沒有增加。",
   ai_consent_now_anthropic: "目前：由 Anthropic 直接執行，位於美國及其他國家。",
   ai_consent_now_bedrock: "目前：Amazon Web Services，位於歐盟。",
