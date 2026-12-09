@@ -142,4 +142,6 @@ was stuck, and the step before the first run.
 - `{action}` is one of the `protect.action.*` words, picked by the act's category; `{fields}` each field the request
   sends with its value, from the request itself, secret fields as `••••`. A message too long for the line is behind
   `protect.ask.see_sent`, which opens the request as it would go: the host, the message, each field and its value.
+- `{fields}` joins its items with the platform's own list formatter (Android and iOS `ListFormatter`, `Intl.ListFormat`
+  on the web), and quotes each value with the language's own marks from the same locale data: never an English ", … and".
 - No line carries a count, a cap of tries or a retry, in any language (`test_no_protect_line_carries_a_count_or_a_retry`).
