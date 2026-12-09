@@ -93,9 +93,11 @@ class TafQuestionTest {
     transport.hold("GET /v1/home")
     val switching = launch { n.useSession("at_2", "t_02") }
     testScheduler.runCurrent()
-    assertTrue("a new session never shows the last one's", n.repliesWaiting.value.isEmpty())
+    // Read while the new Home is held, then let it go before any assert: a failed assert never leaves the switch waiting.
+    val emptyWhileSwitching = n.repliesWaiting.value.isEmpty()
     transport.release("GET /v1/home")
     switching.join()
+    assertTrue("a new session never shows the last one's", emptyWhileSwitching)
     assertTrue("and its own Home has none", n.repliesWaiting.value.isEmpty())
   }
 
