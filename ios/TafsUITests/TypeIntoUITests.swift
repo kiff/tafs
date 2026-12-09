@@ -12,10 +12,10 @@ final class TypeIntoUITests: TafsUITestCase {
         // The chat's thread: on screen, and never a text field.
         let thread = app.descendants(matching: .any)["chat-thread"]
         XCTAssertTrue(thread.waitForExistence(timeout: 30), "the chat's thread")
-        let options = XCTExpectFailure.Options()
+        let options = XCTExpectedFailure.Options()
         // Only `typeInto`'s own check: typing anyway would fail with XCTest's "keyboard focus" instead, which isn't
         // matched, so that plant fails this test.
-        options.issueMatcher = { $0.compactDescription.contains("the field has the keyboard") }
+        options.issueMatcher = { issue in issue.compactDescription.contains("the field has the keyboard") }
         XCTExpectFailure("an element that never takes the keyboard", options: options) {
             typeInto(thread, text: "x")
         }
