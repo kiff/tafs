@@ -44,6 +44,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const breakFirst: { err?: Error } = {};
   /** What each run that read a page was sent with it (kiff/agents' aside and aside_tools), by run: never on the run. */
   const asides = new Map<string, { aside: string; tools: string[] }>();
+  /** What each start and steer sent as the person's words (kiff/agents' `said`), in order: none when it sent none. */
+  const saids: Array<{ how: "start" | "stream" | "steer"; run: string; text: string; said?: string }> = [];
   /**
    * A card of the person's waiting in the chat, when set: kiff/agents answers it with the next message's words and goes
    * on in its run (wroteInstead), returning that run, which reads no aside; then it's cleared.
@@ -500,6 +502,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (at.source && at.dedupKey) run.source = at.source;
       if (at.outcomes?.length) (run as { outcomes?: string[] }).outcomes = [...at.outcomes];
       if (at.aside) asides.set(run.id, { aside: at.aside, tools: [...(at.asideTools ?? [])] });
+      saids.push({ how: "start", run: run.id, text: input, ...(at.said ? { said: at.said } : {}) });
       if (at.dedupKey) requests.set(`${tenant}#${agent}#${at.dedupKey}`, run);
       if (at.dedupKey) byKey.set(`${tenant}#${agent}#${at.dedupKey}`, { run, input, requester: at.requester ? `${at.requester.kind}:${at.requester.id}` : undefined });
       if (notify) notified.set(run.id, notify);
@@ -538,6 +541,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (at.requester) r.requester = { ...at.requester };
       if (at.source && at.dedupKey) r.source = at.source;
       if (at.aside) asides.set(r.id, { aside: at.aside, tools: [...(at.asideTools ?? [])] });
+      saids.push({ how: "stream", run: r.id, text: input, ...(at.said ? { said: at.said } : {}) });
       if (at.dedupKey) byKey.set(`${tenant}#${agent}#${at.dedupKey}`, { run: r, input, requester: at.requester ? `${at.requester.kind}:${at.requester.id}` : undefined });
       if (notify) notified.set(r.id, notify);
       if (breakFirst.err) { const err = breakFirst.err; breakFirst.err = undefined; throw err; }
@@ -705,7 +709,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       }
       return undefined;
     },
-    async steerRun(tenant, agent, id, text, requester, dedupKey) {
+    async steerRun(tenant, agent, id, text, requester, dedupKey, said) {
       calls.push(`steerRun ${agent} ${id}`);
       failing("steerRun");
       const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.id === id);
@@ -719,6 +723,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       }
       if (r.status !== "PENDING" && r.status !== "RUNNING" && r.status !== "PAUSED") throw new AgentsError(409, "the run has ended, or was asked to stop");
       r.steering = [...(r.steering ?? []), { text, at: now().toISOString() }];
+      saids.push({ how: "steer", run: id, text, ...(said ? { said } : {}) });
       if (dedupKey) steeredKeys.set(`${tenant}#${agent}#${dedupKey}`, { run: id, text });
       if (steerLost.err) { const err = steerLost.err; steerLost.err = undefined; throw err; }
       return r;
@@ -843,7 +848,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     run.status = "PAUSED";
     run.requirements = [...(run.requirements ?? []), { call_id: `call_${component.id}`, tool: "show", input: component, operation: "", expires: "2026-10-23T12:00:00Z", kind: "card" }];
   };
-  return { api, calls, deliver, delivered, breakFirst, asides, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, inForce };
+  return { api, calls, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, inForce };
 }
 
 /** Names claimed atomically for an owner; released only by that owner, or by anyone for a claim without one. */
