@@ -199,7 +199,10 @@ Coach talks before its own Cards, on a session KIFF lets start it.
   design's frame 2 (no fingerprint) stays the target.
 - **Coach's screen shows its box at once:** no wall asking for a fingerprint first.
 - **The first Send starts Coach with nothing asked.** The phone signs its own `no_tools` draft with the device key alone, since
-  it grants no Card, and tafs cloud claims its key as ever. A session KIFF no longer holds the approval key for isn't offered
+  it grants no Card, and tafs cloud claims its key as ever. Talking first also skips the setup yes (`tafs.setup.v1`). So that
+  first Send also enrols this phone with planque, and on an account's first phone it mints planque's connector key in KIFF
+  (`POST /v1/keys`, on planque's `409 needs_key`), with nothing asked. The key holds no Card: what Coach may do is still asked
+  when its plan first needs a tool (Android: `startCoach`'s `asksNothing`, `enrolForCoach`). A session KIFF no longer holds the approval key for isn't offered
   it, and its Start stops as any start does.
 - **The tools aren't asked at the end of the start.** While they're still to give, tafs cloud's `tools.talks_first: true` keeps
   Coach's box open (without it, the box stays locked as before). They're asked when Coach's plan first needs one, as the
@@ -406,6 +409,10 @@ things (`runtime/src/cloud/approval.ts`):
   `redraft: true` on a refusal a new draft mends (below). It also says `checked_on_read`:
   whether the chat's read checks this card at all, by the rule below (`checkedOnReadFor`), with
   the `can` the caller sends, so the e2e takes the product's rule rather than a copy of it.
+  A taf with no app's approval (a draft and no grant) has its own:
+  `POST /v1/connect/drafts/{draft}/check` runs Approve's checks on that draft (no Card but the
+  item Cards, no planque grant for its agent, the version shown, the rules agreed), on the
+  approval card the caller's conversation shows for it, with nothing signed.
   The same checks run as the phone reads the chat, before an approval card over a draft is
   drawn (a connected app's Card alone, or the Card signed with added tools or a key, `tools_and_cards` and
   `key_and_cards`), with the grants that read has, read with the phone's proof. A refusal a new draft mends (no Card, a vendor name, a tool on no Card or a stray one,
@@ -1284,6 +1291,13 @@ is not the site's permission (`a-browser-taf@22`). A browser taf's Site access i
 Full access isn't offered yet: Coach never proposes it, and asked for any site or for Full it says "For now, a
 taf works only on the sites you list." and asks which ones. The Full lines, where a taf may pay under it, and a new
 list waiting for approval on the phone come with the change that offers each (`a-browser-taf@23`).
+In the owner's Chrome a search is the site's own box, a fill then Enter, whether or not the owner says "box": the
+Chrome opens only the start page and the links a read gives, so a search address is written into a taf's instructions
+only in the hosted browser. A refused page is told in the owner's terms ("I couldn't use the shop's search box") with
+one way on, never an address, a tool or a Card line to allow; a change asked in a taf's words (its card's "let it open
+<address>") is drafted from the job, and Coach says what a taf can do only as its Card with that version allows
+(`a-browser-taf@28`). The tafs' shared instructions (`runtime/src/jobs.ts`) say the same to every taf: a refused search
+address falls back to the site's search field, and its ask_coach card asks for what the job needs, never to allow an address.
 Nothing in tafs moves a taf's way on its own: the way is the grant's (`browse.ts`). A request from the watch
 opens a conversation of its own with one skill, `ask-a-taf`, named-only: only tafs cloud's signed
 watch route loads it, never a message's text, Coach's map doesn't list it, and that conversation reads

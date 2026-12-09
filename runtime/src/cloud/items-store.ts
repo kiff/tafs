@@ -1,7 +1,8 @@
 /**
  * Where a taf's items are kept: one record per item, with its last versions, and one index per taf, newest change first.
- * Every key is under the account's prefix, so deleting the account erases them. An item is kept for its days after its
- * last change; the index drops what's past them.
+ * Every key is under the account's prefix, so deleting the account erases them. An item that isn't done is kept until
+ * the person crosses it off, or the taf or the account is removed; a done one is kept for its days after its last change,
+ * and the index drops what's past them.
  *
  * Writes are conditional on the version read (putAt), so two writers never lose each other's change: the loser reads
  * again. The index holds no words of the taf's, only ids, codes and times, so a thousand items stay one small record.
@@ -24,8 +25,15 @@ export interface IndexRow { id: string; kind: string; state: ItemStateCode; at: 
 interface KeptIndex { version: number; rows: IndexRow[] }
 
 const DAY_MS = 24 * 3600_000;
-const keepUntil = (now: Date) => new Date(now.getTime() + ITEM_LIMITS.keep_days * DAY_MS);
-const live = (r: { updated_at: string }, now: Date) => Date.parse(r.updated_at) + ITEM_LIMITS.keep_days * DAY_MS > now.getTime();
+/** How long a record that must last as long as the account is kept: removing the taf or the account erases it first. */
+const ACCOUNT_LIFE_MS = 100 * 365 * DAY_MS;
+const done = (state: ItemStateCode | undefined) => state === "done";
+/** When a record holding an item in this state may go: a done item after its days, any other only with the taf. */
+const keepUntil = (now: Date, state: ItemStateCode | undefined) => new Date(now.getTime() + (done(state) ? ITEM_LIMITS.keep_days * DAY_MS : ACCOUNT_LIFE_MS));
+/** An index row is listed while its item is: always when it isn't done, else for its days after its last change. */
+const live = (r: { state?: ItemStateCode; updated_at: string }, now: Date) => !done(r.state) || Date.parse(r.updated_at) + ITEM_LIMITS.keep_days * DAY_MS > now.getTime();
+/** The index is kept as long as the longest-kept row it lists. */
+const indexUntil = (rows: readonly IndexRow[], now: Date) => keepUntil(now, rows.every((r) => done(r.state)) ? "done" : undefined);
 /** How many times a conditional write is tried again after another writer changed the record first. */
 const TRIES = 8;
 
@@ -41,7 +49,7 @@ async function indexed(store: CoachStore, tenant: string, taf: string, row: Inde
   for (let i = 0; i < TRIES; i++) {
     const idx = await readIndex(store, tenant, taf);
     const rows = [row, ...idx.rows.filter((r) => r.id !== row.id && live(r, now))];
-    if (await store.putAt(itemKeys.index(tenant, taf), { version: idx.version + 1, rows }, keepUntil(now), idx.version)) return;
+    if (await store.putAt(itemKeys.index(tenant, taf), { version: idx.version + 1, rows }, indexUntil(rows, now), idx.version)) return;
   }
   throw new Error("items index: too many writers at once");
 }
@@ -81,7 +89,7 @@ async function keptReach(store: CoachStore, tenant: string, taf: string, now: Re
     && (await store.get(itemKeys.outside(tenant, taf)).catch(() => true)) === undefined;
   if (inside) return "inside";
   // Kept for as long as the account, so an item that expires or is removed doesn't take its reach with it.
-  await store.put(itemKeys.outside(tenant, taf), { outside: true }, new Date(at.getTime() + 100 * 365 * DAY_MS));
+  await store.put(itemKeys.outside(tenant, taf), { outside: true }, new Date(at.getTime() + ACCOUNT_LIFE_MS));
   return "outside";
 }
 
@@ -96,7 +104,7 @@ export async function createItem(store: CoachStore, tenant: string, taf: string,
   // The index row first, then the item: removing the taf finds every item it ever kept. A row whose item never came
   // reads as nothing and is removed with the rest.
   await indexed(store, tenant, taf, rowOf(item), now);
-  if (!(await store.putAt(itemKeys.item(tenant, taf, made.id), kept, keepUntil(now), 0))) {
+  if (!(await store.putAt(itemKeys.item(tenant, taf, made.id), kept, keepUntil(now, item.fields.state.code), 0))) {
     // Another call kept the same id in between: its row, not this one, describes it.
     const other = await getItem(store, tenant, taf, made.id);
     if (other) await indexed(store, tenant, taf, rowOf(other.item), now);
@@ -110,7 +118,7 @@ export async function updateItem(store: CoachStore, tenant: string, from: KeptIt
   const rows = (await readIndex(store, tenant, from.item.taf)).rows;
   const item: StoredItem = { ...from.item, fields, version: from.version + 1, run, reach: await keptReach(store, tenant, from.item.taf, reach, rows, now), updated_at: now.toISOString() };
   const kept: KeptItem = { version: item.version, item, earlier: [...from.earlier, from.item].slice(-(ITEM_LIMITS.versions - 1)) };
-  if (!(await store.putAt(itemKeys.item(tenant, from.item.taf, item.id), kept, keepUntil(now), from.version))) return { refused: "changed" };
+  if (!(await store.putAt(itemKeys.item(tenant, from.item.taf, item.id), kept, keepUntil(now, item.fields.state.code), from.version))) return { refused: "changed" };
   await indexed(store, tenant, from.item.taf, rowOf(item), now);
   return { ok: kept };
 }
@@ -127,6 +135,28 @@ export async function listItems(store: CoachStore, tenant: string, taf: string, 
   const kept = (await Promise.all(page.map((r) => getItem(store, tenant, taf, r.id)))).flatMap((k) => (k ? [k] : []));
   const more = start + limit < rows.length && page.length === limit;
   return { items: kept.map((k) => k.item), kept, ...(more ? { next: page.at(-1)!.id } : {}) };
+}
+
+/**
+ * Lifts the expiry of the taf's items that aren't done to the taf's life, and the index's with them: for the records
+ * written before open items were kept until done, when every record was kept its days whatever its state. It writes
+ * only the expiry (extend), and only on the version it read, so a write in between (the person crossing an item off)
+ * wins and keeps the expiry it set. A done item, a record already past its date (gone, however late the store erases
+ * it) and one already kept that long are left as they are, so running it twice changes nothing the second time.
+ * Returns how many records it lifted.
+ */
+export async function liftOpen(store: CoachStore, tenant: string, taf: string, now: Date): Promise<number> {
+  const idx = await readIndex(store, tenant, taf);
+  const open = idx.rows.filter((r) => !done(r.state));
+  let lifted = 0;
+  for (const r of open) {
+    const kept = await getItem(store, tenant, taf, r.id);
+    if (!kept || done(kept.item.fields.state.code)) continue;
+    if (await store.extend(itemKeys.item(tenant, taf, r.id), keepUntil(now, kept.item.fields.state.code), kept.version)) lifted++;
+  }
+  // The index is kept as long as its longest-kept row; one written since already is.
+  if (open.length && idx.version && await store.extend(itemKeys.index(tenant, taf), indexUntil(idx.rows, now), idx.version)) lifted++;
+  return lifted;
 }
 
 /** Every item of the taf, for the person's data export. */

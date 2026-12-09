@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import type http from "node:http";
 import { liveConfig, type LiveConfig } from "../../src/voice/live.js";
 import { contract } from "../contract.js";
-import { audioFrames, MAX_AUDIO, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
+import { audioFrames, managedIdentityToken, MAX_AUDIO, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
 import type { LiveEvent } from "../../src/voice/responses.js";
 
 const live = liveConfig({ host: "kiff-voice.services.ai.azure.com" }) as LiveConfig;
@@ -118,6 +118,38 @@ test("a ticket tafs cloud won't redeem never reaches Azure", async () => {
   assert.equal(r.voice.opened.length, 0);
 });
 
+test("a relay token that never comes ends the call with identity_timeout and a close frame, before any redeem", async () => {
+  const r = await relay({ relayToken: () => new Promise<string>(() => undefined), timing: { helloMs: 200, upstreamMs: 50 } });
+  r.ws.send(hello);
+  await until(() => r.closed() !== null);
+  assert.equal(r.closed(), 1008);
+  assert.equal(r.apis.calls.length, 0);
+  assert.deepEqual(r.logs.map((l) => [l.event, l.code]), [["hello", undefined], ["refused", "identity_timeout"]]);
+});
+
+test("a redeem that never answers ends the call with redeem_timeout and a close frame, never a socket left waiting", async () => {
+  const hung = (async (url: string | URL, init: RequestInit = {}) => {
+    if (new URL(String(url)).pathname !== "/v1/voice/redeem") return new Response("{}", { status: 200 });
+    return new Promise<Response>((_, no) => init.signal?.addEventListener("abort", () => no(init.signal!.reason)));
+  }) as typeof fetch;
+  const r = await relay({ fetch: hung, timing: { helloMs: 200, upstreamMs: 50 } });
+  r.ws.send(hello);
+  await until(() => r.closed() !== null);
+  assert.equal(r.closed(), 1008);
+  assert.equal(r.voice.opened.length, 0);
+  assert.deepEqual(r.logs.map((l) => [l.event, l.code]), [["hello", undefined], ["refused", "redeem_timeout"]]);
+});
+
+test("the managed identity's token gives up with identity_timeout, and an unreachable endpoint says so, never its error's text", async () => {
+  const env = { IDENTITY_ENDPOINT: "http://identity.test/token", IDENTITY_HEADER: "h" };
+  const never = ((_u: string | URL, init: RequestInit = {}) => new Promise<Response>((_, no) => init.signal?.addEventListener("abort", () => no(init.signal!.reason)))) as typeof fetch;
+  await assert.rejects(managedIdentityToken("api://relay", env, never, 30), { message: "identity_timeout" });
+  const down = (async () => { throw new TypeError("connect ECONNREFUSED 169.254.0.1:42356"); }) as typeof fetch;
+  await assert.rejects(managedIdentityToken("api://relay", env, down, 30), { message: "identity_unreachable" });
+  const refused = (async () => new Response("{}", { status: 403 })) as typeof fetch;
+  await assert.rejects(managedIdentityToken("api://relay", env, refused, 30), { message: "identity_403" });
+});
+
 test("a call: redeemed with the relay's token, Voice Live opened with its own, the session set, audio through, a spoken send with the call's credential, then the hang-up", async () => {
   // The call's own send window, so the contract shows what an app gets.
   const r = await relay({ timing: { helloMs: 200, checkMs: 100 } });
@@ -127,6 +159,9 @@ test("a call: redeemed with the relay's token, Voice Live opened with its own, t
   assert.equal(r.voice.opened[0]!.token, "voice-token");
   assert.match(r.voice.opened[0]!.url, /^wss:\/\/kiff-voice\.services\.ai\.azure\.com\/voice-live\/realtime\?/);
   await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+  // Each step before the call opened is in the log, in order, with no ticket, session or token.
+  assert.deepEqual(r.logs.slice(0, 3).map((l) => l.event), ["hello", "redeemed", "open"]);
+  assert.doesNotMatch(JSON.stringify(r.logs), /tk|relay-token|voice-token|"vs"/);
 
   r.ws.send(new Uint8Array(960));
   await until(() => r.voice.sent.some((e) => e.type === "input_audio_buffer.append"));
