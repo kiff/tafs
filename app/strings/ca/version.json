@@ -20,7 +20,7 @@
   "version.go_back_body": "El Card de prova de la versió {version} s'atura a l'instant i aquest xat s'elimina. {taf} continua funcionant tal com és.",
   "version.go_back_body_cardless": "La prova de la versió {version} s'atura a l'instant i aquest xat s'elimina. {taf} continua funcionant tal com és.",
   "version.go_back_title": "Tornar a la versió activa?",
-  "version.guide.give_task": "Dona-li una tasca que faci servir el canvi, com ho faries amb el {name} actiu.",
+  "version.guide.give_task": "Dona-li una tasca que faci servir el canvi, del tipus que rep el {name} actiu.",
   "version.guide.install_or_back": "Instal·la la converteix en la versió activa; Torna enrere acaba la prova.",
   "version.guide.keeps_working": "{name} continua funcionant tal com és. El que fa aquesta versió és real, sota el seu propi Card.",
   "version.guide.trial_ends": "La prova acaba el {date} si no la fas servir.",

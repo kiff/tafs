@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "Σε ρωτά πρώτα",
+  "may_do.cant": "Δεν μπορεί",
+  "may_do.category.change": "Αλλαγή κάποιου στοιχείου",
+  "may_do.category.data_leaving": "Έξοδος δεδομένων",
+  "may_do.category.money": "Χρήματα",
+  "may_do.category.read": "Ανάγνωση ή πλοήγηση",
+  "may_do.category.search": "Αναζήτηση ή φιλτράρισμα",
+  "may_do.category.send": "Αποστολή ή δημοσίευση",
+  "may_do.category.sign_in": "Σύνδεση ή ταυτότητα",
+  "may_do.goes_ahead": "Προχωρά χωρίς να ρωτήσει",
+  "may_do.hands_to_you": "Το αφήνει σε σένα",
+  "may_do.heading": "Τι επιτρέπεται να κάνει αυτό το taf",
+  "may_do.one_approval": "Μία έγκριση. Για να αλλάξεις τι μπορεί να κάνει, πες το στον Coach με δικά σου λόγια, όποτε θέλεις.",
+  "may_do.unclear_step": "Αν δεν μπορεί να καταλάβει τι θα έκανε ένα βήμα, δεν το κάνει χωρίς εσένα."
+}

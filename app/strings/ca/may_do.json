@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "Et pregunta primer",
+  "may_do.cant": "No pot",
+  "may_do.category.change": "Canviar alguna cosa",
+  "may_do.category.data_leaving": "Dades que surten",
+  "may_do.category.money": "Diners",
+  "may_do.category.read": "Llegir o navegar",
+  "may_do.category.search": "Cercar o filtrar",
+  "may_do.category.send": "Enviar o publicar",
+  "may_do.category.sign_in": "Inici de sessió o identitat",
+  "may_do.goes_ahead": "Continua sense preguntar",
+  "may_do.hands_to_you": "T'ho passa a tu",
+  "may_do.heading": "Què pot fer aquest taf",
+  "may_do.one_approval": "Una sola aprovació. Per canviar què pot fer, digues-ho a Coach amb les teves paraules, quan vulguis.",
+  "may_do.unclear_step": "Si no pot saber què faria un pas, no el fa sense tu."
+}

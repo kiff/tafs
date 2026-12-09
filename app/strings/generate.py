@@ -26,6 +26,10 @@ KEY = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
 # A value: `{name}`; `{name|possessive}` for the name's possessive in the line's language; `{name|this}`
 # for "this name" (`{name|This}` to open a sentence with it).
 PLACEHOLDER = re.compile(r"\{([a-z][a-z0-9_]*)(?:\|(possessive|this|This))?\}")
+# A line breaks with \n and nothing else. A carriage return, any other control character, or a Unicode line or paragraph
+# separator would end a generated comment early (Swift's ///, the catalogs' own escapes) and read differently in each
+# catalog, so a line holding one is refused when it's loaded.
+CONTROL = re.compile(r"[\x00-\x09\x0b-\x1f\x7f-\x9f\u2028\u2029]")
 
 # How a language makes a name's possessive, for `{name|possessive}`: a name ending in one of these
 # letters takes the first suffix, any other the second ("Refunds'", "Rae's"; "Klaus'", "Raes").
@@ -82,6 +86,10 @@ def load(lang, folder=HERE):
                 raise ValueError(f"{os.path.relpath(path, REPO)}: {key} belongs in {area(key)}.json")
             if key in lines:
                 raise ValueError(f"{os.path.relpath(path, REPO)}: {key} is in two files")
+            for text in forms_of(value):
+                found = CONTROL.search(text)
+                if found:
+                    raise ValueError(f"{os.path.relpath(path, REPO)}: {key} holds {found.group()!r}: a line breaks with \\n only")
             lines[key] = value
     return dict(sorted(lines.items()))
 
@@ -345,8 +353,9 @@ def ios_swift(source, lines=None, shipped=("en",)):
                 continue
             key = value
             english = source[key]["other"] if isinstance(source[key], dict) else source[key]
-            # One comment line: a line's own line breaks are written as \n.
-            out.append(f"{pad}/// {english}".replace("\n", "\\n"))
+            # One comment line: a line's own line breaks are written as \n (load refuses any other control character,
+            # and a carriage return is escaped here too, so no value can end the comment).
+            out.append(f"{pad}/// {english}".replace("\n", "\\n").replace("\r", "\\r"))
             names = arguments(key, source)
             if not names:
                 out.append(f'{pad}static var {camel(name)}: String {{ Words.line("{key}") }}')
