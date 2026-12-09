@@ -116,6 +116,10 @@ final class RightToLeftLinesFlowTests: XCTestCase {
         func source(_ path: String) throws -> String { try String(contentsOf: tafs.appendingPathComponent(path), encoding: .utf8) }
         XCTAssertTrue(try source("Views/WorkLog.swift").contains("Text(Words.shown(Self.past(row.words), direction))"), "a step's words")
         XCTAssertTrue(try source("Views/CoachToolsStep.swift").contains("Text(Words.shown(tool.does, direction))"), "a card's tool line")
+        let tools = try source("Views/CoachToolsStep.swift")
+        XCTAssertTrue(tools.contains("Text(Words.shown(tool.name, direction))"), "a card's tool name")
+        XCTAssertTrue(tools.contains("Text(Words.shown(group.name, direction))"), "a card's group name")
+        XCTAssertEqual(tools.components(separatedBy: "Text(Words.shown(words, direction))").count - 1, 2, "both line helpers (tool names, does and why on the tools sheets)")
         let held = try source("Views/NeedsYouView.swift")
         XCTAssertTrue(held.contains("Text(Words.shown(call.proposed.summary, direction))"), "a held call's summary")
         XCTAssertTrue(held.contains("Text(Words.shown(call.proposed.context, direction))"), "a held call's context")
