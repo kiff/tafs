@@ -114,6 +114,7 @@ import { briefDue, briefLaterKey, briefZoneKey, buildBrief, checkDecision, conne
 import { logDelivered, logPage, readLog } from "./missionlog.js";
 import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, markChromeChat } from "./chrome-chats.js";
 import { errorKind } from "./logsafe.js";
+import { heldMayDo, provedMayDo } from "./may-do.js";
 
 /**
  * tafs cloud: the few routes the phone needs that act for the person signed
@@ -1266,7 +1267,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         // Only the turns of the runs that worked here: the message that started each, its steps and its answer.
         const [only, titles] = await Promise.all([ownChat(me, taf, id, deps), titlesOf(event, me, taf, deps)]);
         const { messages, components, held, drives, sessions, agreements } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs);
-        await markSigns(event, me, taf, components, deps, agreements);
+        await markSigns(event, me, taf, components, deps, agreements, messages);
         lineForOldIPhones(event, components, messages);
         const latest = await latestRun(me, taf, sessions, deps, langOf(event), seen.runs);
         return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: null, ...(latest.failed ? { failed: latest.failed } : {}) };
@@ -1543,7 +1544,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const [doors, titles, posted] = await Promise.all([managing, titlesOf(event, me, taf, deps), weekOne]);
     const { messages, components, held, drives, sessions, usage, agreements, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
-    await markSigns(event, me, taf, components, deps, agreements);
+    await markSigns(event, me, taf, components, deps, agreements, messages);
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
@@ -1556,7 +1557,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const [only, titles] = await Promise.all([ownChat(me, taf, parts[4] ?? "", deps), titlesOf(event, me, taf, deps)]);
     const { messages, components, held, drives, sessions, usage, agreements, results } = await conversation(me, taf, deps, only, false, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
-    await markSigns(event, me, taf, components, deps, agreements);
+    await markSigns(event, me, taf, components, deps, agreements, messages);
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
@@ -4177,6 +4178,9 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   if (c && typeof c === "object" && !("waits" in c) && waitsOf(c)) return withLine({ ...c, waits: waitsOf(c) }, lang, titles, appOf);
   const loop = loopCardWords(component, lang, titles);
   if (loop) return loop;
+  // An approval card's "What this taf may do" never goes out as read: it's held off the card, when it's on and its shape
+  // holds, until its chat and its grant are read (markSteps, provedMayDo), and dropped otherwise (may-do.ts).
+  if (c && c.type === "approval" && "may_do" in c) return heldMayDo(c as Record<string, unknown>, process.env.TAFS_MAY_DO === "on");
   // A sign-in card's buttons are the app's chrome, in the app's language (Accept-Language), whatever language
   // Coach wrote the card in; its title, text and note are Coach's message, as written.
   // Its service is the app the person signs in to ("Google Sheets"), as planque named it in the run, never a
@@ -4389,7 +4393,7 @@ const SIGNS_READ_MS = 1500;
  * planque refuses the read, the cards are left as they were. A read that's late marks them from the grants this
  * person's cards were last marked from (`grantsForMarks`), when there are any from the last 10 minutes.
  */
-async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>): Promise<void> {
+async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>, messages: ThreadMessage[] = []): Promise<void> {
   // A no-app approval card draws only tafs cloud's checked words (markNoApp): whatever it came with goes on every read,
   // with the phone's proof or without.
   for (const c of components) {
@@ -4398,7 +4402,7 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     const { title: _title, text: _text, ...rest } = card;
     c.component = rest as ThreadComponent["component"];
   }
-  await markSteps(event, me, taf, components, deps, agreements);
+  await markSteps(event, me, taf, components, deps, agreements, messages);
   // After the marks: a precheck on this read may have kept a waiting app's note (other_app_first), and that app's card,
   // shown without the draft, is answered on this same read rather than the next (two cards drawn in one second).
   await refuseSplitApprovals(event, me, taf, components, deps).catch((err) => console.error(`split approval: ${errorKind(err)}`));
@@ -4491,7 +4495,7 @@ async function grantsForMarks(me: KIFFIdentity, proof: string, deps: Deps): Prom
   return undefined;
 }
 
-async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>): Promise<void> {
+async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>, messages: ThreadMessage[] = []): Promise<void> {
   const proof = event.headers?.["planque-device-signature"] ?? "";
   if (!proof || !deps.planqueBase) return;
   const naming = (type: string) => components.filter((c) => !c.answer && (c.component as { type?: unknown; grant?: unknown } | undefined)?.type === type &&
@@ -4515,6 +4519,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   // Each connected grant's note takes its words now (planque's, as the cards name the app), so a stale one heals.
   if (deps.coach) await refreshConnected(deps.coach, me.tenantID, grants.filter((g) => [...waiting, ...signIns].some((c) => (c.component as { grant: string }).grant === g.id)), deps.now?.() ?? new Date());
   await markNoApp(event, me, noApp, grants, deps);
+  markMayDo(waiting, grants, messages);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const flags = readFlags();
@@ -4690,6 +4695,32 @@ function shownLabel(label: string | undefined): string {
  * over its buttons (contracts/coach-wider.json). It's planque's data, the same for every app: Coach is told nothing about it,
  * and never describes a sign-in's access itself (connect-an-app@29).
  */
+/**
+ * What the person typed in a card's chat up to the card: their own messages in its session, never a door's (a sender's
+ * words) nor a job run's instruction (a kickoff), and none after it.
+ */
+export function typedBefore(messages: readonly ThreadMessage[], c: Pick<ThreadComponent, "at" | "session">): string[] {
+  const at = Date.parse(c.at);
+  return messages.filter((m) => m.from === "owner" && m.kind === "message" && !m.door && m.session === c.session && Date.parse(m.at) <= at).map((m) => m.text);
+}
+
+/**
+ * Each waiting approval's "What this taf may do", held off it as read (withLine), goes back on only when it holds with
+ * this chat and this grant (provedMayDo): each category's words typed by the person in the card's chat before it, never
+ * a door's sender's words nor a job's instruction, and its sites the grant's, with the grant's modes. A card read with
+ * no phone proof, or no grants, never gets here and stays without it.
+ */
+function markMayDo(cards: ThreadComponent[], grants: ApprovalGrant[], messages: ThreadMessage[]): void {
+  for (const c of cards) {
+    const card = c.component as Record<string | symbol, unknown> & { grant: string };
+    const said = typedBefore(messages, c);
+    const grant = grants.find((g) => g.id === card.grant);
+    const { card: shown, off } = provedMayDo(card, said, grant?.request.browser?.sites);
+    if (off) console.log(JSON.stringify({ event: "may_do_refused", ...off }));
+    c.component = shown;
+  }
+}
+
 function markWider(cards: ThreadComponent[], grants: ApprovalGrant[], lang: Lang): void {
   for (const c of cards) {
     const card = c.component as { grant: string };
