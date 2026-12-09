@@ -2716,6 +2716,9 @@ final class TafsCloud {
         var taken: String? = nil
         /// nil from a tafs cloud from before them, or without a line or a button: the step opens as before.
         var words: Words? = nil
+        /// Coach talks before its own Cards (`talks_first`, behind tafs cloud's `TAFS_COACH_TALKS_FIRST`): the start is Coach's
+        /// agent alone, a draft with no Cards, signed by the device key with no Face ID, so a person writes to Coach at once.
+        var talksFirst = false
 
         var connect: Request? { requests.first { $0.id == "connect" } }
         var draft: Request? { requests.first { $0.id == "draft" } }
@@ -2731,6 +2734,20 @@ final class TafsCloud {
             guard !KIFFClient.cardsUnworded(body: draft.body, drawn: draft.cards.map(\.lines)) else { return false }
             if let connect { return together && connect.method == "POST" && connect.path == "/v1/connections/batch" && connect.gateway }
             return scheme == "kiff.request.v1"
+        }
+
+        /// A talks-first start the phone may send with the device key alone: exactly one `kiff.request.v1` draft for Coach's
+        /// own agent, `POST /v1/me/agent-drafts` to KIFF's API, whose body asks for an agent with no Card (`no_tools: true`)
+        /// and carries none. Anything more (a Card, a batch, another agent) needs the fingerprint, so it isn't this.
+        func talksFirstStartable(coachAgent: String) -> Bool {
+            guard talksFirst, state == "to_give", scheme == "kiff.request.v1", requests.count == 1, let draft,
+                  draft.method == "POST", draft.path == "/v1/me/agent-drafts", !draft.gateway, draft.cards.isEmpty,
+                  agentID == coachAgent,
+                  let body = (try? JSONSerialization.jsonObject(with: draft.body)) as? [String: Any] else { return false }
+            // A JSON `true`, never a `1` (`isTrue`).
+            guard Set(body.keys).isSubset(of: ["agent_id", "label", "no_tools"]), body["agent_id"] as? String == coachAgent,
+                  TafsCloud.isTrue(body["no_tools"]) else { return false }
+            return true
         }
 
         /// Start on its own screen, in tafs cloud's words, with what's signed drawn under them:
@@ -2782,6 +2799,7 @@ final class TafsCloud {
             s.scheme = fields["scheme"] as? String ?? ""
             s.agentID = fields["agent_id"] as? String ?? ""
             s.taken = fields["taken"] as? String
+            s.talksFirst = TafsCloud.isTrue(fields["talks_first"])
             if let list = RawJSON.value(of: "requests", in: raw), let items = RawJSON.elements(of: list) {
                 s.requests = items.compactMap { item in
                     guard let f = (try? JSONSerialization.jsonObject(with: item)) as? [String: Any],
@@ -3041,6 +3059,9 @@ final class TafsCloud {
         var connect: Connect? = nil
         var card: CardDraft? = nil
         var step: Step? = nil
+        /// Coach talks first (`talks_first`): while its tools are to give, its message box stays open. Only on this read,
+        /// never on a start the app remembers.
+        var talksFirst = false
 
         var toGive: Bool { state == "to_give" }
         var given: Bool { state == "given" }
@@ -3077,6 +3098,7 @@ final class TafsCloud {
             var tools = CoachTools()
             tools.state = fields["state"] as? String ?? "unknown"
             tools.taken = fields["taken"] as? String
+            tools.talksFirst = TafsCloud.isTrue(fields["talks_first"])
             if let connect = RawJSON.value(of: "connect", in: raw), let body = RawJSON.value(of: "body", in: connect) {
                 let lines = ((fields["connect"] as? [String: Any])?["lines"] as? [Any])?.compactMap { $0 as? String } ?? []
                 tools.connect = Connect(body: body, lines: lines)

@@ -81,7 +81,9 @@ struct SetupChatView: View {
                             .padding(.horizontal, 16).padding(.vertical, 12)
                             .background(Theme.panel)
                             .accessibilityIdentifier("coach-composer-locked")
-                    } else if model.setupHanded && !model.approvalBlocked && !cardStepShown {
+                    } else if talksFirst || (model.setupHanded && !model.approvalBlocked && !cardStepShown) {
+                        // Coach talks first: the box is there from the start on a session that isn't view-only; Send starts Coach's
+                        // agent alone, with no prompt, then sends.
                         // Words first (docs/ios-app.md): what was handed over waits in the
                         // box, and Send starts Coach behind its one prompt, then sends. A
                         // phone that can't approve yet gets no box: the intro says why, and
@@ -178,13 +180,18 @@ struct SetupChatView: View {
         }
     }
 
+    /// Coach talks first: tafs cloud's start is Coach's agent alone, which this phone sends with no Face ID prompt,
+    /// on a session that isn't view-only (`coachTalksFirst`).
+    private var talksFirst: Bool { model.coachTalksFirst && !model.setupStarted }
+
     /// Start's screen is the Card step (tafs#2091's words, sent by tafs cloud).
     private var cardStepShown: Bool { model.coachStart?.cardStep(face: Biometry.isFace) == true && !model.setupStarted }
 
     /// Coach takes no typing until its tools are approved (docs/ios-app.md, "The Card step"): while the tools themselves are
     /// still to give, the box is one line that opens the step, in tafs cloud's words.
     private var composerLocked: Bool {
-        guard let tools = model.coachTools, tools.toGive else { return false }
+        // Coach talks first (`tools.talks_first`): its box stays open while its tools are to give.
+        guard let tools = model.coachTools, tools.toGive, !tools.talksFirst else { return false }
         return tools.connect != nil || tools.together?.connect != nil
     }
 
@@ -318,7 +325,7 @@ struct SetupChatView: View {
             Text(Words.Coach.nameToolTafShouldWork(biometry: "\(Biometry.name)"))
                 .scaledFont(16).foregroundColor(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
-            if model.tafs.isEmpty, model.approvalBlocked {
+            if model.tafs.isEmpty, model.approvalBlocked, !talksFirst {
                 // Before the first taf (kiff/tafs#423), on a phone that can't approve yet: finishing
                 // it takes approvals. Otherwise the line above says it already (as on Android).
                 Text(Words.Coach.approvingNeededFinishYourFirst)
@@ -330,8 +337,9 @@ struct SetupChatView: View {
             }
             Spacer()
             // With words handed over the box's Send starts Coach, so there's no Start button;
-            // on a phone that can't approve yet the gate stays, for its words.
-            if !model.setupHanded || model.approvalBlocked {
+            // on a phone that can't approve yet the gate stays, for its words. Coach talking first needs neither: the box is
+            // there, and its Send starts Coach.
+            if (!model.setupHanded || model.approvalBlocked) && !talksFirst {
                 ApprovalGate {
                     // With tafs cloud's first start, Start opens what Coach is given, and its one
                     // button starts Coach and gives it, under one Face ID; else Start as before.

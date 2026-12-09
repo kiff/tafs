@@ -353,8 +353,9 @@ final class SetupTests: XCTestCase {
         let chat = try String(contentsOf: views.appendingPathComponent("SetupChatView.swift"), encoding: .utf8)
         XCTAssertTrue(chat.contains("if let start = model.coachStart, start.oneScreen, let words = start.words {"))
         XCTAssertTrue(chat.contains("CoachToolsGiven(tools: start.tools, start: true)"), "what's signed, drawn on Start's screen as Android draws it")
-        // The intro's second line only where it adds something: a phone that can't approve yet.
-        XCTAssertTrue(chat.contains("if model.tafs.isEmpty, model.approvalBlocked {\n                // Before the first taf"))
+        // The intro's second line only where it adds something: a phone that can't approve yet, and not while Coach talks
+        // first (its box is there, so approving isn't needed to begin).
+        XCTAssertTrue(chat.contains("if model.tafs.isEmpty, model.approvalBlocked, !talksFirst {\n                // Before the first taf"))
         let tools = try String(contentsOf: views.appendingPathComponent("CoachToolsStep.swift"), encoding: .utf8)
         let start = try XCTUnwrap(tools.range(of: "private var startBody: some View {"))
         let rest = tools[start.upperBound...]
