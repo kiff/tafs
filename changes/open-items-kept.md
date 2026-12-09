@@ -1,0 +1,1 @@
+- **tafs cloud:** a taf's item that isn't done is kept until it's marked done, or the taf is removed, where it used to go 30 days after its last change. A done item still goes 30 days after its last change. ([data.md](docs/data.md))

@@ -7,7 +7,7 @@ import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/
 import { itemCardsTaf } from "../src/cloud/handler.js";
 import { ITEM_CARD_BODIES, ITEM_CONNECTIONS, ITEM_TOOLS, itemCardsRefusal, itemConnectionOf, itemConnections, ITEM_LINES, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP, withItemConnections } from "../src/cloud/items-mcp.js";
 import { ITEM_TOOLS_LINE, withConnections } from "../src/cloud/connections.js";
-import { allItems, createItem, getItem, itemKeys, removeItems, updateItem } from "../src/cloud/items-store.js";
+import { allItems, createItem, getItem, itemKeys, listItems, removeItems, updateItem } from "../src/cloud/items-store.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -340,11 +340,31 @@ describe("a taf's items, round trip: tool call, store, then the apps' route", ()
     expect(await w.store.get(itemKeys.item(TENANT, TAF.id, trip.served.id))).toBeUndefined();
   });
 
-  it("keeps an item for its days after its last change, then lists it no more", async () => {
+  it("keeps an item that isn't done until it is, and a done one for its days after its last change", async () => {
     const w = world();
-    await w.call("create_item", { key: "old", kind: "probe", title: { text: "t" } });
-    const later = new Date(NOW.getTime() + ITEM_LIMITS.keep_days * 24 * 3600_000 + 1);
-    expect(await allItems(w.store, TENANT, TAF.id, later)).toEqual([]);
+    const DAY = 24 * 3600_000;
+    for (const key of ["open", "failed", "crossed"]) await w.call("create_item", { key, kind: "probe", title: { text: key } });
+    await w.call("update_item", { id: "probe:failed", set: { state: { code: "failed" } } });
+    await w.call("update_item", { id: "probe:crossed", set: { state: { code: "done" } } });
+    const ids = async (at: Date) => (await allItems(w.store, TENANT, TAF.id, at)).map((k) => k.item.id).sort();
+    // A day before a done item's days are up, all three are listed.
+    expect(await ids(new Date(NOW.getTime() + (ITEM_LIMITS.keep_days - 1) * DAY))).toEqual(["probe:crossed", "probe:failed", "probe:open"]);
+    // Untouched 31 days: the open and the failed one are still listed, the done one is gone.
+    const later = new Date(NOW.getTime() + (ITEM_LIMITS.keep_days + 1) * DAY);
+    expect(await ids(later)).toEqual(["probe:failed", "probe:open"]);
+    expect((await listItems(w.store, TENANT, TAF.id, {}, later)).items.map((i) => i.id).sort()).toEqual(["probe:failed", "probe:open"]);
+    // What the store keeps follows the state: a done item's record goes after its days, an open one's and the index's only with the taf.
+    const until = (key: string) => w.store.held.get(key)!.until;
+    expect(until(itemKeys.item(TENANT, TAF.id, "probe:crossed"))).toBe(NOW.getTime() + ITEM_LIMITS.keep_days * DAY);
+    expect(until(itemKeys.item(TENANT, TAF.id, "probe:open"))).toBeGreaterThan(NOW.getTime() + 365 * DAY);
+    expect(until(itemKeys.index(TENANT, TAF.id))).toBeGreaterThan(NOW.getTime() + 365 * DAY);
+    // Crossing off the last open ones lets the index go with them, and reopening a done item keeps it again.
+    await w.call("update_item", { id: "probe:open", set: { state: { code: "done" } } });
+    await w.call("update_item", { id: "probe:failed", set: { state: { code: "done" } } });
+    expect(until(itemKeys.index(TENANT, TAF.id))).toBe(NOW.getTime() + ITEM_LIMITS.keep_days * DAY);
+    await w.call("update_item", { id: "probe:crossed", set: { state: { code: "in_progress" } } });
+    expect(until(itemKeys.item(TENANT, TAF.id, "probe:crossed"))).toBeGreaterThan(NOW.getTime() + 365 * DAY);
+    expect(await ids(later)).toEqual(["probe:crossed"]);
   });
 
   it("tells a raster file by its bytes, never its name", () => {
@@ -425,9 +445,9 @@ describe("who sees a taf's items: default-deny for who doesn't manage it", () =>
   it("stays outside once any write was, after the outside item has expired", async () => {
     const store = memoryCoach(() => NOW);
     const later = new Date(NOW.getTime() + (ITEM_LIMITS.keep_days + 1) * 24 * 3600_000);
-    const made = { id: "probe:a", key: "a", kind: "probe", fields: { title: { text: "t" }, state: { code: "open" } } } as never;
+    const made = { id: "probe:a", key: "a", kind: "probe", fields: { title: { text: "t" }, state: { code: "done" } } } as never;
     await createItem(store, TENANT, TAF.id, "r1", made, NOW, "outside");
-    expect(await allItems(store, TENANT, TAF.id, later)).toEqual([]); // the outside item is past its days
+    expect(await allItems(store, TENANT, TAF.id, later)).toEqual([]); // the outside item is done and past its days
     const again = { id: "probe:b", key: "b", kind: "probe", fields: { title: { text: "t" }, state: { code: "open" } } } as never;
     const kept = await createItem(store, TENANT, TAF.id, "r2", again, later, "inside");
     expect("ok" in kept && kept.ok.item.reach).toBe("outside");
