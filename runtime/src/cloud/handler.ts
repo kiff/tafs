@@ -11727,12 +11727,15 @@ const OPEN_ITEMS_LIFTED_MS = 60 * 24 * 3600_000;
 /**
  * Lifts the expiry of open items written before they were kept until done (liftOpen), once per account: each of its tafs,
  * then a mark so later ticks skip it. An account whose pass failed partway isn't marked and is passed again next tick.
+ * Each tick logs one line, `{"event":"open_items","passed","lifted","failed"}`: the accounts passed, the records lifted,
+ * and the accounts whose pass threw, never which, so a failure that comes back every tick shows.
  */
 export async function sweepOpenItems(deps: Deps): Promise<Array<{ tenant: string; lifted: number }>> {
   const store = deps.coach;
   if (!store) return [];
   const now = deps.now?.() ?? new Date();
   const passed: Array<{ tenant: string; lifted: number }> = [];
+  let failed = 0;
   for (const tenant of await deps.tafs.tenants()) {
     const mark = `${tenant}#items-lifted`;
     try {
@@ -11743,8 +11746,10 @@ export async function sweepOpenItems(deps: Deps): Promise<Array<{ tenant: string
       passed.push({ tenant, lifted });
     } catch {
       // Not marked: the next tick passes this account again, and what this pass lifted stays lifted.
+      failed++;
     }
   }
+  console.log(JSON.stringify({ event: "open_items", passed: passed.length, lifted: passed.reduce((n, p) => n + p.lifted, 0), failed }));
   return passed;
 }
 
