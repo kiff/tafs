@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { handle, HAND_NOTE, type Deps, type HTTPEvent } from "../src/cloud/handler.js";
-import { forwardHand, type HandOutcome } from "../src/cloud/forward.js";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { forwardHand, handsAddress, type HandOutcome } from "../src/cloud/forward.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 /**
@@ -11,7 +13,8 @@ import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, 
  */
 
 const NOW = new Date("2026-12-09T21:00:00Z");
-const SIG = "MEUCIQDsyntheticsignatureAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
+// planque's shape: a raw 64-byte P-256 r‖s, base64url without padding, 86 characters.
+const SIG = "synthetic-signature_" + "A".repeat(66);
 // A note as planque would send it, with a byte past ASCII, so a re-encoding would show.
 const NOTE = '{"answer":"done","at":"2026-12-09T20:59:58Z","hand":"h_1","run":"run_1","tenant":"t_acme","x":"é"}';
 
@@ -38,6 +41,13 @@ describe("handing planque's note to kiff/agents", () => {
     }
   });
 
+  it("hands notes on only to an https address, so a note and its signature never go out in the clear", () => {
+    expect(handsAddress("https://agents.example/hands")).toBe("https://agents.example/hands");
+    for (const url of [undefined, "", "http://agents.example/hands", "agents.example/hands", "ftp://agents.example/hands", "not a url"]) {
+      expect(handsAddress(url)).toBeUndefined();
+    }
+  });
+
   it("tells an early note apart, takes any other 4xx as final by its code, and fails on a 5xx", async () => {
     await expect(forwardHand(answering(404, [], "no run has paused on this hold yet\n"), "https://a.example/h", SIG, new Uint8Array())).resolves.toEqual({ kind: "early" });
     await expect(forwardHand(answering(404, [], "no such route"), "https://a.example/h", SIG, new Uint8Array())).resolves.toEqual({ kind: "refused", status: 404 });
@@ -45,6 +55,28 @@ describe("handing planque's note to kiff/agents", () => {
     // A code that isn't a typed code is never passed on: it could quote the note.
     await expect(forwardHand(answering(400, [], '{"error":"run run_1 is not paused"}'), "https://a.example/h", SIG, new Uint8Array())).resolves.toEqual({ kind: "refused", status: 400 });
     await expect(forwardHand(answering(503), "https://a.example/h", SIG, new Uint8Array())).rejects.toThrow(/503/);
+  });
+
+  it("never follows a redirect: the note and its signature stay with kiff/agents' address, and planque sends it again", async () => {
+    const sent: Array<{ url: string; init?: RequestInit }> = [];
+    await forwardHand(answering(200, sent), "https://a.example/h", SIG, new Uint8Array());
+    expect(sent[0]!.init?.redirect).toBe("manual");
+    for (const status of [301, 302, 303, 307, 308]) {
+      await expect(forwardHand(answering(status), "https://a.example/h", SIG, new Uint8Array())).rejects.toThrow(/redirect/);
+    }
+    // Node's own fetch, against two local servers: the first answers 307 to the second, which must never be asked.
+    const reached: string[] = [];
+    const elsewhere = createServer((req, res) => { reached.push(String(req.headers["planque-signature"])); res.end("{}"); });
+    await new Promise<void>((ok) => elsewhere.listen(0, "127.0.0.1", ok));
+    const to = `http://127.0.0.1:${(elsewhere.address() as AddressInfo).port}/h`;
+    const agents = createServer((_req, res) => { res.writeHead(307, { location: to }); res.end(); });
+    await new Promise<void>((ok) => agents.listen(0, "127.0.0.1", ok));
+    try {
+      await expect(forwardHand(fetch, `http://127.0.0.1:${(agents.address() as AddressInfo).port}/h`, SIG, new TextEncoder().encode(NOTE))).rejects.toThrow(/redirect/);
+      expect(reached).toEqual([]);
+    } finally {
+      await Promise.all([agents, elsewhere].map((s) => new Promise((ok) => s.close(ok))));
+    }
   });
 });
 
@@ -105,9 +137,20 @@ describe("POST /v1/planque/hands", () => {
     expect(n.handed).toHaveLength(1);
   });
 
-  it("refuses with no signature, an oversized one or one with spaces or control characters, before handing anything on", async () => {
+  it("refuses any signature not of planque's shape before handing anything on, so junk never costs kiff/agents a call", async () => {
+    expect(SIG).toHaveLength(HAND_NOTE.signature);
+    // planque's own: the shared vector, made with stepkey.SignBody under a test-only key, is let through.
+    const vector = world(async () => ({ kind: "taken" }));
+    expect((await vector.call('{"answer":"done","at":"2026-12-09T20:30:00Z","hand":"hnd_4kq7","run":"run_9f2c","tenant":"t1"}',
+      { "planque-signature": "JdvHiR03rOFwgl_lRUvRsVCZs7-6QG1LTpxN_Cwa8F4wiJV1D39iLrHqczwtVwtB54bfCw7aViqlkmskewDT9Q" })).status).toBe(200);
+    expect(vector.handed).toHaveLength(1);
+    expect(Buffer.from(SIG, "base64url")).toHaveLength(64);
     const w = world(async () => ({ kind: "taken" }));
-    for (const headers of [{}, { "planque-signature": "" }, { "planque-signature": "a".repeat(HAND_NOTE.signature + 1) }, { "planque-signature": "a b" }, { "planque-signature": "a\u0000b" }, { "kiff-signature": SIG }]) {
+    const off = [{}, { "planque-signature": "" }, { "planque-signature": SIG.slice(1) }, { "planque-signature": SIG + "A" },
+      // standard base64 with padding, DER as KMS returns it, spaces and control characters
+      { "planque-signature": SIG.slice(0, 84) + "==" }, { "planque-signature": SIG.slice(0, 85) + "+" }, { "planque-signature": "MEUCIQ" + "A".repeat(90) },
+      { "planque-signature": SIG.slice(0, 85) + " " }, { "planque-signature": SIG.slice(0, 85) + "\u0000" }, { "kiff-signature": SIG }];
+    for (const headers of off) {
       expect((await w.call(NOTE, headers)).status).toBe(401);
     }
     expect(w.handed).toHaveLength(0);
@@ -124,12 +167,15 @@ describe("POST /v1/planque/hands", () => {
 
   it("answers an early note 409, a refused one by kiff/agents' status and code, and a failed hand-on 502, continuing nothing", async () => {
     const early = world(async () => ({ kind: "early" }));
-    expect((await early.call(NOTE)).status).toBe(409);
+    expect(await early.call(NOTE)).toEqual({ status: 409, body: { error: "no run has paused on this hand-over yet; send it again", code: "hand_early" } });
+    // kiff/agents' 409 is final (another run is paused on that hand-over): never the 409 planque sends again on.
+    const other = world(async () => ({ kind: "refused", status: 409, code: "hand_other_run" }));
+    expect(await other.call(NOTE)).toEqual({ status: 422, body: { error: "kiff/agents refused the note", code: "hand_other_run" } });
     const stale = world(async () => ({ kind: "refused", status: 401, code: "hand_stale" }));
     expect(await stale.call(NOTE)).toEqual({ status: 401, body: { error: "kiff/agents refused the note", code: "hand_stale" } });
     const down = world(async () => { throw new Error("kiff/agents answered 503"); });
     expect((await down.call(NOTE)).status).toBe(502);
-    for (const w of [early, stale, down]) expect(w.continued).toEqual([]);
+    for (const w of [early, other, stale, down]) expect(w.continued).toEqual([]);
   });
 
   it("logs its outcome and code only, never the note, its ids or its signature", async () => {
