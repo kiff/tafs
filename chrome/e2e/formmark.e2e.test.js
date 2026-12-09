@@ -126,3 +126,30 @@ test("a GET search whose server redirects it to its results on the same site run
     assert.equal(new URL((await tabInfo(h, s.tab)).url).pathname, "/results", "try " + i);
   }
 });
+
+test("a GET search whose button says formtarget into a frame runs in the tab, held to its mark, and lands on its results", { skip }, async () => {
+  const run = newRun("form-framed");
+  const page = await openFind(run);
+  const filled = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "fill", ref: ref(page, "Find framed"), value: "framed" } });
+  assert.equal(filled.ok, true, JSON.stringify(filled.error));
+  const look = control(filled.page, "Look framed");
+  assert.deepEqual(look.form, { method: "get", action: h.sites.url("shop.test", "/results") });
+  const r = await h.planque.sendStep({ op: "act", run, read_id: filled.page.read_id, act: { kind: "click", ref: look.ref, label: "Look framed", submits: true, form: look.form } });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const s = await runState(h, run);
+  assert.equal(new URL((await tabInfo(h, s.tab)).url).pathname, "/results");
+  assert.equal(new URL((await tabInfo(h, s.tab)).url).searchParams.get("q"), "framed");
+});
+
+test("a page whose own script sends the step's GET into a frame fails with form_mismatch, and the frame's request never leaves", { skip }, async () => {
+  const run = newRun("form-hidden");
+  const page = await openFind(run);
+  const filled = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "fill", ref: ref(page, "Find hidden"), value: "hidden" } });
+  assert.equal(filled.ok, true, JSON.stringify(filled.error));
+  const look = control(filled.page, "Look hidden");
+  const hits = h.sites.hits.length;
+  const r = await h.planque.sendStep({ op: "act", run, read_id: filled.page.read_id, act: { kind: "click", ref: look.ref, label: "Look hidden", submits: true, form: look.form } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "form_mismatch");
+  assert.deepEqual(h.sites.hits.slice(hits).filter((x) => x.includes("q=hidden")), [], "the frame's request was never sent");
+});

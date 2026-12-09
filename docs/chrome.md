@@ -1085,7 +1085,9 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
     another path, another port or by another method is stopped before it leaves, and so is a second one while the hold
     is up. No page request at all fails too: a page that sends the form by its own script, with no page load, sends
     what its script says, not what the mark says. A `dialog` mark is the one exception: its submit sends nothing, so
-    every page stays held and it passes only when no page request was made. The mark's action must be one the run's fence would open itself
+    every page stays held and it passes only when no page request was made. The tab's frames' pages are held too while the
+    hold is up, and none is let through: a form sent into a frame (a `target` or a submitter's `formtarget` the page sets
+    after the click sets both to `_self`) sends nothing, and with no page request in the tab the step fails. The mark's action must be one the run's fence would open itself
     (`refuseURL`), or the step is refused with the fence's own answer before anything runs.
   - **While the act and its load run**, for a `get` mark. The send fence is up although the act submits, and two more
     session rules hold the tab's pages to exactly the form's own host: no other host, and none of its subdomains. A page elsewhere

@@ -869,6 +869,8 @@
       const button = defaultButton(el.form);
       if (button && button.disabled) return;
       if (el.form.target) el.form.target = "_self";
+      // A default button's own formtarget wins over its form's target: it goes in this tab too.
+      if (button && button.formTarget) button.formTarget = "_self";
       el.form.requestSubmit(button || undefined);
     }
   }
@@ -1042,6 +1044,8 @@
         // A link or form that would open a new tab goes in this one, inside the run's fence.
         if (el.closest("a[target], form[target]")) el.closest("a[target], form[target]").target = "_self";
         if (el.form && el.form.target) el.form.target = "_self";
+        // A submitter's own formtarget wins over its form's target: it goes in this tab too.
+        if (el.form && el.formTarget) el.formTarget = "_self";
         press(el);
         break;
       case "fill":
