@@ -328,6 +328,24 @@ describe("Coach reads the page the person has open, with their message", () => {
     expect(storedHosts(w)).not.toContain("books.example");
   });
 
+  // Invariant: a page host is kept per person: another person's item, even under the same run id, is never shown or removed
+  it("two people's hosts under the same run id stay apart: a thread read shows only the person's own, and their delete leaves the other's", async () => {
+    const w = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const one = await send(w, COACH, { text: "What does this say?", page: PAGE_SENT });
+    const run = String(one.body.run);
+    for (const r of w.agents.runs) r.status = "COMPLETED";
+    // Ben's host under the same run id, as if his message had had it.
+    const ben = pageReadKey("t_acme", "u_ben", run);
+    await w.coach.put(ben, { host: "ben.example", at: NOW.toISOString() }, new Date(NOW.getTime() + PAGE.keptMs));
+    expect((await thread(w)).find((m) => m.id === `${run}.in`)?.reading).toBe("shop.example");
+    // With Ana's own item gone, her thread shows no host, never Ben's.
+    await w.coach.remove(pageReadKey("t_acme", "u_ana", run));
+    expect((await thread(w)).find((m) => m.id === `${run}.in`)?.reading).toBeUndefined();
+    expect((await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(one.body.session)}`), deps(w))).statusCode).toBe(200);
+    expect(await w.coach.get(ben)).toEqual({ host: "ben.example", at: NOW.toISOString() });
+  });
+
   it("a delete never moves the old list's end later: it ends 30 days after the newest host it keeps", async () => {
     const w = await world();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
