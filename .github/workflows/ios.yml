@@ -1,12 +1,11 @@
 name: iOS
 
 # A pull request, once it's ready for review (a draft runs nothing here): the
-# unit tests on a simulator (test); in a job of their own (ui-tests), the
+# unit tests on a simulator (test) when anything but the words changed; in a job of their own (ui-tests), the
 # iPhone's UI tests when the change touches the screens or the UI tests, and the
-# route walk alone when it touches only what the walk depends on; the iPad's
-# list tests when it touches the iPad's layout; and, when it touches the screens, a key set of screenshots (a few
-# screens, light and dark), beside the tests. main: the same tests on the same
-# rules, and no screenshots. Only a change to what the app
+# route walk alone when it touches only what the walk depends on. The iPad's list tests, the watch and a key set of
+# screenshots run on a pull request only with the ios-full label. main: the tests on the same rules, the iPad's
+# and the watch's included, and no screenshots. Only a change to what the app
 # is built from runs here (the paths below): a tafs cloud or Android merge
 # doesn't wait for a macOS runner.
 # A version tag (v0.1.0) or a manual run, which is how a release is built:
@@ -69,7 +68,9 @@ on:
 # by its run id: GitHub replaces a pending run when another joins its group, so
 # a shared group would drop runs even without cancel-in-progress.
 concurrency:
-  group: ios-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  # A label other than ios-full gets a group of its own: its run starts nothing, and it mustn't cancel the run at
+  # the pull request's head.
+  group: ios-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || github.event.label.name == 'ios-full') && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The token reads the repo only; a job that needs more says so itself.

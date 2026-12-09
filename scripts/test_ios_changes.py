@@ -51,7 +51,7 @@ def diff_step(text):
     return "\n".join(body)
 
 
-def outputs(files, event="pull_request", full=False):
+def outputs(files, event="pull_request", full=False, base=True):
     """What the step writes to GITHUB_OUTPUT for these changed files, with `git` answering from them."""
     with open(WORKFLOW, encoding="utf-8") as f:
         script = diff_step(f.read())
@@ -62,7 +62,7 @@ def outputs(files, event="pull_request", full=False):
         git = os.path.join(d, "git")
         with open(git, "w", encoding="utf-8") as f:
             # `git cat-file -e` finds the base; `git diff --name-only` answers with the list.
-            f.write('#!/bin/sh\ncase "$1" in\n  cat-file) exit 0 ;;\n  diff) cat "$FILES" ;;\nesac\n')
+            f.write('#!/bin/sh\ncase "$1" in\n  cat-file) exit %d ;;\n  diff) cat "$FILES" ;;\nesac\n' % (0 if base else 1))
         os.chmod(git, 0o755)
         out = os.path.join(d, "out")
         open(out, "w").close()
@@ -101,6 +101,19 @@ class GeneratedWordsStartOnlyTheUnitTests(unittest.TestCase):
             text = f.read()
         self.assertIn("types: [opened, synchronize, reopened, ready_for_review, labeled]", text)
         self.assertIn("if: github.event.action != 'labeled' || github.event.label.name == 'ios-full'", text)
+        # Another label's run has a group of its own, so it can't cancel the run at the pull request's head.
+        self.assertIn("group: ios-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || "
+                      "github.event.label.name == 'ios-full') && github.ref || github.run_id }}", text)
+        # FULL is the label on a pull request, and true for every other event.
+        self.assertIn("FULL: ${{ github.event_name != 'pull_request' || "
+                      "contains(github.event.pull_request.labels.*.name, 'ios-full') }}", text)
+
+    def test_with_no_base_a_pull_request_still_waits_for_the_label(self):
+        got = outputs(SCREENS, base=False)
+        self.assertEqual((got["code"], got["ui"]), ("true", "true"))
+        self.assertEqual((got["ipad"], got["watch"], got["shots"]), ("false", "false", "none"))
+        got = outputs(SCREENS, base=False, full=True)
+        self.assertEqual((got["ipad"], got["watch"], got["shots"]), ("true", "true", "key"))
 
     def test_a_screen_change_still_starts_ui_tests_and_screenshots(self):
         got = outputs(SCREENS, full=True)
