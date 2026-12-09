@@ -1740,43 +1740,6 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
   throw new HTTPError(502, "the alert didn't reach the tafs' runtime; send it again");
 }
 
-/** planque's note: its body's bytes and its signature's length at most, far above what a note needs. */
-export const HAND_NOTE = { bytes: 2048, signature: 512 } as const;
-const SIGNATURE_CHARS = /^[\x21-\x7e]+$/;
-
-/**
- * planque's signed note that a hand-over was answered (the person finished it, skipped it, or planque's own clock ran
- * out), handed to kiff/agents exactly as sent: the body's bytes and `Planque-Signature`. tafs cloud parses nothing in
- * it and answers no hand-over itself; kiff/agents checks planque's key, the note's label and fields, its time, the
- * tenant, the run and its pause, and answers the pause once. Only the run kiff/agents names in its answer, with its
- * account, is continued here, at once, as for KIFF's alerts.
- *
- * Answers: 200 when kiff/agents took it; 409 when no run has paused on that hand-over yet (planque sends it again);
- * kiff/agents' own 4xx, by status and typed code, when it refused it for good; 502 when it couldn't be handed on.
- */
-async function handAnswered(event: HTTPEvent, deps: Deps): Promise<unknown> {
-  if (!deps.forwardHand) throw new HTTPError(404, "not found");
-  const signature = header(event, "planque-signature");
-  if (!signature || signature.length > HAND_NOTE.signature || !SIGNATURE_CHARS.test(signature)) throw new HTTPError(401, "not signed by planque");
-  const body = event.isBase64Encoded ? Buffer.from(event.body ?? "", "base64") : Buffer.from(event.body ?? "", "utf8");
-  if (body.length === 0) throw new HTTPError(400, "send planque's note");
-  if (body.length > HAND_NOTE.bytes) throw new HTTPError(413, `a note is ${HAND_NOTE.bytes} bytes at most`);
-  let out: HandOutcome;
-  try {
-    out = await deps.forwardHand(signature, new Uint8Array(body));
-  } catch (err) {
-    console.error(`hand: kiff/agents: ${errorKind(err)}`);
-    throw new HTTPError(502, "the note didn't reach the tafs' runtime; send it again");
-  }
-  // Its outcome and typed code only, never the note, its ids or its signature.
-  console.log(JSON.stringify({ event: "hand_note", outcome: out.kind, ...(out.kind === "refused" ? { status: out.status, ...(out.code ? { code: out.code } : {}) } : {}),
-    ...(out.kind === "taken" ? { ready: Boolean(out.ready) } : {}) }));
-  if (out.kind === "early") throw new HTTPError(409, "no run has paused on this hand-over yet; send it again");
-  if (out.kind === "refused") throw new HTTPError(out.status, "kiff/agents refused the note", out.code ? { code: out.code } : undefined);
-  if (out.ready) await continueReady(deps, out.ready.tenant, out.ready);
-  return { handed_on: true };
-}
-
 /**
  * planque's note: its body's bytes at most, far above what a note needs, and its signature's exact length. planque signs
  * with a P-256 key and sends the raw 64-byte r‖s, base64url without padding: 86 characters, no more and no fewer.
