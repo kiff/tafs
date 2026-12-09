@@ -272,6 +272,7 @@
     <string name="billing_play_couldnt_read">Google Play ni bilo mogoče prebrati.</string>
     <string name="billing_play_couldnt_sell">Google Play tega ni mogel prodati.</string>
     <string name="billing_play_couldnt_sell_code">Google Play tega ni mogel prodati (%1$s).</string>
+    <string name="billing_play_didnt_confirm">Google Play tega nakupa ni potrdil. Če vam je bilo kaj zaračunano, tapnite »Obnovi nakupe«.</string>
     <string name="billing_play_doesnt_sell_this">Google Play tega tukaj ne prodaja.</string>
     <string name="billing_play_unreachable">Google Play ni dosegljiv. Poskusite znova.</string>
     <string name="billing_price_per">%1$s na %2$s</string>
@@ -292,7 +293,8 @@
     <string name="billing_tafs_kiff_one_person_every">Za eno osebo: 500 kreditov na mesec, Coach vključen.</string>
     <string name="billing_team_on_web">Pridobi Company na kiff.dev</string>
     <string name="billing_terms_use">Pogoji uporabe</string>
-    <string name="billing_test_purchase_credits">Testni nakupi temu računu ne dodajo kreditov.</string>
+    <string name="billing_test_purchase_credits">To je bil testni nakup, zato krediti niso bili dodani. Nič vam ni bilo zaračunano.</string>
+    <string name="billing_test_purchase_plan">To je bil testni nakup, zato se vaš paket ni spremenil. Nič vam ni bilo zaračunano.</string>
     <string name="billing_tier_on_web">Pridobi %1$s na kiff.dev</string>
     <string name="billing_try_free">Preizkusi %1$s brezplačno</string>
     <string name="billing_what_credits">Za kaj so krediti</string>

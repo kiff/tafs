@@ -59,6 +59,7 @@
   "billing.play_couldnt_read": "Google Play tidak dapat dibaca.",
   "billing.play_couldnt_sell": "Google Play tidak dapat menjualnya.",
   "billing.play_couldnt_sell_code": "Google Play tidak dapat menjualnya ({code}).",
+  "billing.play_didnt_confirm": "Google Play tidak mengonfirmasi pembelian ini. Jika Anda dikenai biaya, ketuk “Pulihkan pembelian”.",
   "billing.play_doesnt_sell_this": "Google Play tidak menjual ini di sini.",
   "billing.play_unreachable": "Tidak dapat menghubungi Google Play. Coba lagi.",
   "billing.price_per": "{price} / {period}",
@@ -79,7 +80,8 @@
   "billing.tafs_kiff_one_person_every": "Untuk satu orang: 500 kredit sebulan, termasuk Coach.",
   "billing.team_on_web": "Dapatkan Company di kiff.dev",
   "billing.terms_use": "Ketentuan Penggunaan",
-  "billing.test_purchase_credits": "Pembelian uji coba tidak menambahkan kredit ke akun ini.",
+  "billing.test_purchase_credits": "Ini pembelian uji coba, jadi tidak ada kredit yang ditambahkan. Anda tidak dikenai biaya.",
+  "billing.test_purchase_plan": "Ini pembelian uji coba, jadi paket Anda tidak berubah. Anda tidak dikenai biaya.",
   "billing.tier_on_web": "Dapatkan {plan} di kiff.dev",
   "billing.try_free": "Coba gratis {trial}",
   "billing.what_credits": "Kegunaan kredit"

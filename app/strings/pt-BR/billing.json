@@ -15,10 +15,13 @@
   "billing.pack_adds_credits_once_never": "Os pacotes são para quando os créditos de um mês acabam. Um pacote adiciona créditos uma vez, e eles nunca expiram. Os créditos de cada mês são usados primeiro, depois os dos pacotes.",
   "billing.pending_credits": "A compra está aguardando aprovação. Os seus créditos são adicionados quando ela for concluída.",
   "billing.plan_subscription_one_charged_your": "O {plan} é uma assinatura por {period}, a {price}, cobrada na sua conta Apple. É renovada a cada {period_2} até você cancelar.",
+  "billing.play_didnt_confirm": "O Google Play não confirmou esta compra. Se você foi cobrado, toque em “Restaurar compras”.",
   "billing.play_unreachable": "Não foi possível contatar o Google Play. Tente novamente.",
   "billing.solo_on": "O Solo está ativo: 500 créditos todo mês para as execuções dos seus tafs, Coach incluído.",
   "billing.solo_subscription_one_charged_your": "O Solo é uma assinatura por {period}, a {price}, cobrada na sua conta Apple. É renovada a cada {period_2} até você cancelar.",
   "billing.tafs_kiff_one_person_every": "Para uma pessoa: 500 créditos por mês, Coach incluído.",
   "billing.team_on_web": "Assinar o Company em kiff.dev",
+  "billing.test_purchase_credits": "Esta foi uma compra de teste, então nenhum crédito foi adicionado. Você não foi cobrado.",
+  "billing.test_purchase_plan": "Esta foi uma compra de teste, então seu plano não mudou. Você não foi cobrado.",
   "billing.tier_on_web": "Assinar o {plan} em kiff.dev"
 }

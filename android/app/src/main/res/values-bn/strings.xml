@@ -258,6 +258,7 @@
     <string name="billing_play_couldnt_read">Google Play পড়া যায়নি।</string>
     <string name="billing_play_couldnt_sell">Google Play এটি বিক্রি করতে পারেনি।</string>
     <string name="billing_play_couldnt_sell_code">Google Play এটি বিক্রি করতে পারেনি (%1$s)।</string>
+    <string name="billing_play_didnt_confirm">Google Play এই কেনাকাটা নিশ্চিত করেনি। আপনার কাছ থেকে টাকা নেওয়া হয়ে থাকলে «কেনাকাটা পুনরুদ্ধার করুন»-এ ট্যাপ করুন।</string>
     <string name="billing_play_doesnt_sell_this">Google Play এখানে এটি বিক্রি করে না।</string>
     <string name="billing_play_unreachable">Google Play-তে পৌঁছানো যায়নি। আবার চেষ্টা করুন।</string>
     <string name="billing_price_per">প্রতি %2$s %1$s</string>
@@ -278,7 +279,8 @@
     <string name="billing_tafs_kiff_one_person_every">একজন ব্যক্তির জন্য: মাসে ৫০০ ক্রেডিট, Coach সহ।</string>
     <string name="billing_team_on_web">kiff.dev-এ Company নিন</string>
     <string name="billing_terms_use">ব্যবহারের শর্তাবলী</string>
-    <string name="billing_test_purchase_credits">পরীক্ষামূলক কেনাকাটা এই অ্যাকাউন্টে ক্রেডিট যোগ করে না।</string>
+    <string name="billing_test_purchase_credits">এটি একটি পরীক্ষামূলক কেনাকাটা ছিল, তাই কোনো ক্রেডিট যোগ হয়নি। আপনার কাছ থেকে কোনো টাকা নেওয়া হয়নি।</string>
+    <string name="billing_test_purchase_plan">এটি একটি পরীক্ষামূলক কেনাকাটা ছিল, তাই আপনার পরিকল্পনা বদলায়নি। আপনার কাছ থেকে কোনো টাকা নেওয়া হয়নি।</string>
     <string name="billing_tier_on_web">kiff.dev-এ %1$s নিন</string>
     <string name="billing_try_free">%1$s বিনামূল্যে চেষ্টা করুন</string>
     <string name="billing_what_credits">ক্রেডিট কীসের জন্য</string>

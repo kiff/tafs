@@ -198,6 +198,7 @@
   function fieldsOf(opts) {
     const bare = !!(opts && opts.withoutValues);
     const out = [];
+    const marks = new Map(); // form → what Enter in its fields sends, by its default button
     for (const el of document.querySelectorAll("input, textarea, select")) {
       if (out.length >= MAX_FIELDS) break;
       const type = (el.getAttribute("type") || "").toLowerCase();
@@ -219,6 +220,12 @@
       if (bare || autofilled(el)) delete field.value;
       if (unusable(el)) field.disabled = true;
       if (personalField(el)) field.personal = true;
+      // Enter in a one-line field sends its form as its default button would (`enter`).
+      if (el.tagName === "INPUT" && el.form) {
+        if (!marks.has(el.form)) marks.set(el.form, formMark(defaultButton(el.form), el.form));
+        const form = marks.get(el.form);
+        if (form) field.form = form;
+      }
       out.push(field);
     }
     return out;
@@ -263,6 +270,72 @@
     return el.tagName === "INPUT" && (el.type === "submit" || el.type === "image");
   }
 
+  /** The form's default button, as the browser picks it for Enter: the first control in tree order that sends this form, an
+   * image button or one outside it that names it by form= included (`form.elements` leaves out image buttons). */
+  function defaultButton(form) {
+    return Array.from(document.querySelectorAll(CONTROLS)).find((x) => x.form === form && formSubmits(x)) || null;
+  }
+
+  // A form's and a submitter's own getters, from their prototypes: a field the page names "method" or "action" is also a
+  // property of its form, and must never stand in for what the browser sends.
+  const getterOf = (proto, name) => Object.getOwnPropertyDescriptor(proto, name).get;
+  const FORM_GETS = { method: getterOf(HTMLFormElement.prototype, "method"), action: getterOf(HTMLFormElement.prototype, "action") };
+  const SUBMITTER_GETS = {
+    BUTTON: { method: getterOf(HTMLButtonElement.prototype, "formMethod"), action: getterOf(HTMLButtonElement.prototype, "formAction") },
+    INPUT: { method: getterOf(HTMLInputElement.prototype, "formMethod"), action: getterOf(HTMLInputElement.prototype, "formAction") },
+  };
+  const FORM_METHODS = ["get", "post", "dialog"];
+  const FORM_UNHELD = new Set(["hidden", "submit", "button", "image", "reset"]);
+
+  /**
+   * What a submit of [form] by [submitter] sends, as the browser decides it (row 5, `form`): `{method, action}`, from the
+   * submitter's own `formmethod` and `formaction` when it has them, else the form's. `method` is `get`, `post` or `dialog`; one
+   * that can't be read is `post`, the strictest. `action` is the absolute https address with no query or fragment (a GET's fields
+   * replace its query), as a read shows an address. Null, so no step can say it, when the form holds a password, card, code,
+   * personal or file field (KIFF can't see the fields), or when its action isn't https. The page's structure decides; never a
+   * word on the page.
+   */
+  function formMark(submitter, form) {
+    if (!(form instanceof HTMLFormElement)) return null;
+    const held = Array.from(document.querySelectorAll("input, textarea, select")).some((x) => {
+      if (x.form !== form) return false;
+      const type = (x.getAttribute("type") || "").toLowerCase();
+      if (x.tagName === "INPUT" && FORM_UNHELD.has(type)) return false;
+      if (type === "file") return true;
+      const kind = kindOf(x);
+      return kind === "password" || kind === "card" || kind === "code" || personalField(x);
+    });
+    if (held) return null;
+    const own = submitter ? SUBMITTER_GETS[submitter.tagName] : null;
+    let method;
+    let action;
+    try {
+      method = own && submitter.hasAttribute("formmethod") ? own.method.call(submitter) : FORM_GETS.method.call(form);
+      action = own && submitter.hasAttribute("formaction") ? own.action.call(submitter) : FORM_GETS.action.call(form);
+    } catch {
+      return null;
+    }
+    method = typeof method === "string" ? method.toLowerCase() : "";
+    if (!FORM_METHODS.includes(method)) method = "post";
+    let to;
+    try {
+      to = new URL(String(action));
+    } catch {
+      return null;
+    }
+    to.search = "";
+    to.hash = "";
+    const shown = M.maskURL(to.href);
+    return shown ? { method, action: shown } : null;
+  }
+
+  /** Whether a step's `form` is exactly the mark the page gives: its two keys and nothing else. */
+  function sameMark(got, want) {
+    if (!got || !want || typeof want !== "object" || Array.isArray(want)) return false;
+    const keys = Object.keys(want);
+    return keys.length === 2 && keys.includes("method") && keys.includes("action") && want.method === got.method && want.action === got.action;
+  }
+
   function controlsOf() {
     const out = [];
     for (const el of document.querySelectorAll(CONTROLS)) {
@@ -276,6 +349,10 @@
       const submits = formSubmit || submitsByName(label);
       const control = { ref, label: M.maskText(label), submits };
       if (placesOrder(el, formSubmit)) control.places_order = true;
+      if (formSubmit && el.form) {
+        const form = formMark(el, el.form);
+        if (form) control.form = form;
+      }
       out.push(control);
     }
     return out;
@@ -777,10 +854,7 @@
     if (!el.matches("input")) return false;
     if (typed && Array.from(document.querySelectorAll("input")).some((x) => kindOf(x) === "card")) return true;
     if (!el.form) return false;
-    // The form's default button, as the browser picks it: the first control in tree order that sends this form, an image
-    // button or one outside it that names it by form= included (`form.elements` leaves out image buttons).
-    const button = Array.from(document.querySelectorAll(CONTROLS)).find((x) => x.form === el.form && formSubmits(x));
-    return placesOrder(button || el, true);
+    return placesOrder(defaultButton(el.form) || el, true);
   }
 
   /**
@@ -790,8 +864,14 @@
   function enter(el) {
     const pressed = key(el, "Enter");
     if (pressed && el.matches("input") && el.form) {
+      // As the browser's own Enter: its form's default button submits it (its formmethod and formaction count), and a
+      // disabled one submits nothing.
+      const button = defaultButton(el.form);
+      if (button && button.disabled) return;
       if (el.form.target) el.form.target = "_self";
-      el.form.requestSubmit();
+      // A default button's own formtarget wins over its form's target: it goes in this tab too.
+      if (button && button.formTarget) button.formTarget = "_self";
+      el.form.requestSubmit(button || undefined);
     }
   }
 
@@ -926,11 +1006,46 @@
       const why = to && offFence(to, opts.fence);
       if (why) return { ok: false, code: why, url: bare(to.href) };
     }
+    // A step that says what its form sends (`form`, row 5) is held to it at the submit itself: the page's script may have changed
+    // the form since the read. A submit that would send otherwise is stopped before it goes, and the act answers form_mismatch.
+    const watch = a.form !== undefined ? watchSubmit(a.form) : null;
+    try {
+      const done = actOn(el, kind, a);
+      if (done) return done;
+    } finally {
+      if (watch) watch.stop();
+    }
+    if (watch && watch.off) return { ok: false, code: "form_mismatch" };
+    current = null; // the next act needs a new read
+    return { ok: true };
+  }
+
+  /**
+   * While an act whose step says `form` runs: every submit the page makes is checked first (capture phase, on the window), and
+   * one whose submitter and form send otherwise than `want` (`formMark`) is stopped before anything goes.
+   */
+  function watchSubmit(want) {
+    const state = { off: false, stop: null };
+    const check = (e) => {
+      if (sameMark(formMark(e.submitter || null, e.target), want)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      state.off = true;
+    };
+    window.addEventListener("submit", check, true);
+    state.stop = () => window.removeEventListener("submit", check, true);
+    return state;
+  }
+
+  /** The act itself, on its element: null when it ran, or the refusal. */
+  function actOn(el, kind, a) {
     switch (a.kind) {
       case "click":
         // A link or form that would open a new tab goes in this one, inside the run's fence.
         if (el.closest("a[target], form[target]")) el.closest("a[target], form[target]").target = "_self";
         if (el.form && el.form.target) el.form.target = "_self";
+        // A submitter's own formtarget wins over its form's target: it goes in this tab too.
+        if (el.form && el.formTarget) el.formTarget = "_self";
         press(el);
         break;
       case "fill":
@@ -988,8 +1103,7 @@
       default:
         return { ok: false, code: "bad_step" };
     }
-    current = null; // the next act needs a new read
-    return { ok: true };
+    return null;
   }
 
   // The owner's own input in the run's tab pauses the run: a real keystroke, click or touch (`isTrusted`), never ours. It says
@@ -1628,21 +1742,14 @@
     return node === document.body ? path : null;
   }
 
-  // The words that refuse a view act, and those that make a menu a sort or filter one (vectors/browser-read.json, the
-  // same lists planque runs), lower case.
+  // The words that refuse a view act (vectors/browser-read.json `refused_words`, the same list planque runs), lower case.
+  // They only ever refuse: what makes a click a view is what it does while it runs (runner.js `view`), never its words.
   const REFUSED_WORDS = {
     en: ["buy", "add to cart", "add to basket", "checkout", "pay", "order", "subscribe", "sign up", "sign in", "log in", "log out", "delete", "remove", "confirm", "accept"],
     de: ["kaufen", "in den warenkorb", "zur kasse", "bezahlen", "bestellen", "abonnieren", "registrieren", "anmelden", "abmelden", "löschen", "entfernen", "bestätigen", "akzeptieren"],
     fr: ["acheter", "ajouter au panier", "commander", "payer", "s'abonner", "s'inscrire", "se connecter", "se déconnecter", "supprimer", "confirmer", "accepter"],
     es: ["comprar", "añadir al carrito", "pagar", "pedido", "suscribirse", "registrarse", "iniciar sesión", "cerrar sesión", "eliminar", "confirmar", "aceptar"],
     ja: ["カートに入れる", "購入", "購入する", "注文", "レジに進む", "支払", "ログイン", "ログアウト", "登録", "削除", "同意"],
-  };
-  const SORT_FILTER_WORDS = {
-    en: ["sort", "sort by", "filter", "filters", "price", "order by"],
-    de: ["sortieren", "sortierung", "filter", "preis"],
-    fr: ["trier", "tri", "filtrer", "filtres", "prix"],
-    es: ["ordenar", "filtrar", "filtros", "precio"],
-    ja: ["並び替え", "絞り込み", "価格"],
   };
   const escapeRe = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   /** A word list as one test: a whole word in scripts written with spaces, anywhere in those written without. */
@@ -1656,13 +1763,7 @@
       return re.test(t) || unspaced.some((w) => t.includes(w));
     };
   }
-  const hasSortWord = wordTest(SORT_FILTER_WORDS);
-  const hasRefusedRaw = wordTest(REFUSED_WORDS);
-  const SORT_PHRASES = new RegExp("(" + Object.values(SORT_FILTER_WORDS).flat().filter((w) => w.includes(" ")).map(escapeRe).join("|") + ")", "giu");
-  /** A refused word in `text`; a sort phrase ("order by") isn't one. */
-  function refusedIn(text) {
-    return hasRefusedRaw(String(text || "").toLowerCase().replace(SORT_PHRASES, " "));
-  }
+  const refusedIn = wordTest(REFUSED_WORDS);
   // Words that send or book, beside the refused ones: a control named by one submits (vectors/browser-acts.json
   // `submit_words`). Only a control's `submits` mark reads them; a view act's refusals keep `REFUSED_WORDS`.
   const SUBMIT_WORDS = {
@@ -1779,15 +1880,6 @@
       if (h) name = h.textContent;
     }
     return M.maskText(clean(name, 80));
-  }
-
-  /** A sort or filter menu: the menu's, or the button that opens it, named with a sort or filter word. */
-  function sortMenu(el) {
-    const menu = el.closest("[role=menu], [role=listbox], [role=menubar]");
-    if (!menu) return false;
-    const names = [nameOf(menu, roleOf(menu))];
-    if (menu.id) for (const b of document.querySelectorAll(`[aria-controls="${CSS.escape(menu.id)}"], [aria-owns="${CSS.escape(menu.id)}"]`)) names.push(nameOf(b, "button"));
-    return hasSortWord(names.join(" "));
   }
 
   /** The address a link goes to, when it's a real https one, else null. */
@@ -1972,7 +2064,8 @@
     if (el.localName === "select") return { act: "select" };
     if (role === "button" && /^(listbox|menu|true)$/.test(popup)) return popupOnly(el, role) ? { act: "select" } : { why: "not_a_view" };
     if ((role === "option" || role === "menuitemradio") && el.closest("[role=listbox], [role=menu]")) return { act: "select" };
-    if (role === "menuitem" || role === "menuitemcheckbox") return sortMenu(el) ? { act: "select" } : { why: "not_a_view" };
+    // A menu's item, in any menu: a view by what it does, held while it runs to no send and to the page's own host.
+    if (role === "menuitem" || role === "menuitemcheckbox") return el.closest("[role=menu], [role=menubar]") ? { act: "select" } : { why: "not_a_view" };
     if (role === "checkbox" || role === "radio") return filterCheck(el, form) ? { act: "check" } : { why: "not_a_view" };
     if ((role === "button" || role === "tab") && !form) return viewEvidence(el, role) ? { act: "page" } : { why: "not_a_view" };
     return { why: "not_a_view" };
@@ -2241,6 +2334,6 @@
   }
 
   root.TafsPage = { read, act, kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
-    viewWords: { refused: REFUSED_WORDS, sortFilter: SORT_FILTER_WORDS },
+    viewWords: { refused: REFUSED_WORDS },
     actWords: { submit: SUBMIT_WORDS, personalTypes: PERSONAL_TYPES, personalAutocomplete: PERSONAL_AUTOCOMPLETE } };
 })(globalThis);
