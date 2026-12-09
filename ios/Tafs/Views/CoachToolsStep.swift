@@ -40,6 +40,7 @@ struct CoachToolsRow: View {
 /// tafs cloud from before the step.
 struct CoachToolsSheet: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.layoutDirection) private var direction
     let close: () -> Void
 
     var body: some View {
@@ -107,7 +108,7 @@ struct CoachToolsSheet: View {
     }
 
     private func line(_ words: String, _ size: CGFloat, _ color: Color, _ weight: Font.Weight = .regular) -> some View {
-        Text(words).scaledFont(size, weight: weight).foregroundColor(color)
+        Text(Words.shown(words, direction)).scaledFont(size, weight: weight).foregroundColor(color)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -126,6 +127,7 @@ struct CoachToolsSheet: View {
 /// tafs cloud's or KIFF's.
 struct CoachToolsGiven: View {
     let tools: TafsCloud.CoachTools
+    @Environment(\.layoutDirection) private var direction
     /// Start's own screen draws it as Android does: Coach's Cards in KIFF's words first, then
     /// every group and tool folded under the step's details, with no group lines up front.
     var start = false
@@ -245,7 +247,7 @@ struct CoachToolsGiven: View {
     }
 
     private func line(_ words: String, _ size: CGFloat, _ color: Color, _ weight: Font.Weight = .regular) -> some View {
-        Text(words).scaledFont(size, weight: weight).foregroundColor(color)
+        Text(Words.shown(words, direction)).scaledFont(size, weight: weight).foregroundColor(color)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -265,11 +267,11 @@ struct CardStepList: View {
             if let step = start.step {
                 ForEach(Array(step.groups.enumerated()), id: \.offset) { _, group in
                     if !group.tools.isEmpty {
-                        Text(group.name).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink).padding(.top, 4)
+                        Text(Words.shown(group.name, direction)).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink).padding(.top, 4)
                             .fixedSize(horizontal: false, vertical: true)
                         ForEach(Array(group.tools.enumerated()), id: \.offset) { _, tool in
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(tool.name).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                                Text(Words.shown(tool.name, direction)).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
                                 if !tool.does.isEmpty { Text(Words.shown(tool.does, direction)).scaledFont(13).foregroundColor(Theme.soft) }
                             }
                             .fixedSize(horizontal: false, vertical: true)
@@ -280,7 +282,7 @@ struct CardStepList: View {
             }
             Button { folded.toggle() } label: {
                 HStack(spacing: 6) {
-                    Text(exact).scaledFont(14, weight: .semibold).foregroundColor(Theme.amberText)
+                    Text(Words.shown(exact, direction)).scaledFont(14, weight: .semibold).foregroundColor(Theme.amberText)
                     Image(systemName: folded ? "chevron.down" : "chevron.up").scaledFont(12).foregroundColor(Theme.amberText)
                         .accessibilityHidden(true)
                 }
@@ -291,13 +293,13 @@ struct CardStepList: View {
             .accessibilityIdentifier("coach-card-step-exact")
             if !folded, let draft = start.draft {
                 if let title = draft.cardTitle, !title.isEmpty {
-                    Text(title).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    Text(Words.shown(title, direction)).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 }
                 ForEach(Array(draft.cards.enumerated()), id: \.offset) { _, words in
                     VStack(alignment: .leading, spacing: 2) {
-                        if !words.title.isEmpty { Text(words.title).scaledFont(13, weight: .semibold).foregroundColor(Theme.ink) }
+                        if !words.title.isEmpty { Text(Words.shown(words.title, direction)).scaledFont(13, weight: .semibold).foregroundColor(Theme.ink) }
                         ForEach(Array(words.lines.enumerated()), id: \.offset) { _, said in
-                            Text(said).scaledFont(13).foregroundColor(Theme.soft)
+                            Text(Words.shown(said, direction)).scaledFont(13).foregroundColor(Theme.soft)
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
