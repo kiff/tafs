@@ -73,7 +73,12 @@ class TafsUITestCase: XCTestCase {
             field.tap()
             if hasFocus(field) { break }
         }
-        XCTAssertTrue(hasFocus(field), "the field has the keyboard")
+        // Never typed into a field without the keyboard: the check fails, and nothing more is done, whether or not
+        // XCTest stops the test at that failure (an expected one, in `TypeIntoUITests`).
+        guard hasFocus(field) else {
+            XCTFail("the field has the keyboard")
+            return
+        }
         guard tolerateLostKeyboard else {
             field.typeText(text)
             return
