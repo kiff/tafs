@@ -788,10 +788,15 @@ holds, and drops it otherwise:
   act-on, and a grant's site object with no mode, or another mode, is refused, never defaulted. So a site the card shows
   as read-only is read-only in what planque enforces (`may_do_sites_grant`).
 
-**The typed mark** is the message's run and a hash of its masked words (`typedMark`), never the words, kept per taf
-(`typedKey`) for as long as the chat's messages (`TYPED.keptMs`, 30 days), and the taf's last 200. It's removed with its
-chat, with its taf and with the account (under the account's prefix), never logged, and never sent to kiff/agents, the
-apps or the data export. A message whose mark wasn't kept doesn't count, so the block needing it is dropped.
+**The typed mark** is the message's run and a keyed hash of its masked words (`typedMark`: HMAC-SHA256 under the account's
+own key, derived with HKDF from tafs cloud's `may_do_marks` key), never the words. That key is a part of tafs cloud's one
+secret, which no other service holds and the store never keeps, so a mark can't be guessed back from likely phrases by
+anyone who reads the store, and one account's marks never match another's. With no key set, no message is marked, so no
+block is served. The marks are kept per taf in one item (`typedKey`), the taf's last 200. Each counts for 30 days from its
+send (`TYPED.keptMs`, as long as the chat's messages). One past that is stored unused until the taf's next send drops
+it, or until the item ends, 30 days after the taf's latest send. They're removed with their chat, with their taf and
+with the account (under the account's prefix), never logged, and never sent to kiff/agents, the apps or the data export.
+A message whose mark wasn't kept doesn't count, so the block needing it is dropped.
 
 A dropped block is logged by its code (`may_do_refused`), never by its words, and the card is drawn as before. It's
 drawn only while the card waits. The apps draw each line under its kind's heading (`may_do.<kind>`), with the

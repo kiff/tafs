@@ -19,7 +19,7 @@
  * name beside each line by its id, so a line that understates what's enforced is caught by its label. A card that
  * fails is refused with the first reason found.
  */
-import { createHash } from "node:crypto";
+import { createHmac, hkdfSync } from "node:crypto";
 import { CATEGORY_IDS, type CategoryId } from "./protect-ask.js";
 
 export type LineKind = "goes_ahead" | "asks_first" | "hands_to_you" | "cant";
@@ -221,11 +221,15 @@ function wordChars(words: string): number {
 }
 
 /**
- * The mark tafs cloud keeps for a message the person typed: a hash of its `said` (the masked text kiff/agents gets), folded,
- * never the words. A thread message counts as the person's typed words only when its masked text has its run's mark.
+ * The mark tafs cloud keeps for a message the person typed: a keyed hash (HMAC-SHA256) of its `said` (the masked text
+ * kiff/agents gets), folded, never the words. Its key is the account's own, derived (HKDF) from tafs cloud's
+ * `may_do_marks` key, which no other service holds and the store never keeps, so a mark can't be guessed back from a list
+ * of likely phrases by anyone reading the store, and an account's marks never match another's. A thread message counts as
+ * the person's typed words only when its masked text has its run's mark.
  */
-export function typedMark(said: string): string {
-  return createHash("sha256").update(fold(said)).digest("hex");
+export function typedMark(said: string, key: string, tenant: string): string {
+  const own = Buffer.from(hkdfSync("sha256", key, "tafs may_do typed marks", tenant, 32));
+  return createHmac("sha256", own).update(fold(said)).digest("hex");
 }
 
 /** Case and spacing folded, as kiff/agents folds a typed value (`agent/provenance.go` `fold`). */

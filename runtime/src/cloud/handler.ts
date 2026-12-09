@@ -368,6 +368,11 @@ export interface Deps {
    */
   coach?: CoachStore;
   /**
+   * tafs cloud's key for marking a person's typed messages (its one secret's `may_do_marks`, may-do.ts typedMark). With
+   * none, no message is marked, so no card's "What this taf may do" is served.
+   */
+  marksKey?: () => Promise<string | undefined>;
+  /**
    * "Download my data" (TAFS_DATA_EXPORT, data-export-job.ts): how the job starts, Lambda's invoke of this same function.
    * Missing, or without Coach's store or kiff/agents' exports: /v1/me/data-export is 404 `data_export_off`.
    */
@@ -4731,11 +4736,19 @@ async function typedMarks(store: CoachStore, tenant: string, taf: string, now: D
 async function markTyped(me: KIFFIdentity, taf: Taf, run: { id?: unknown; session?: unknown } | undefined, said: string | undefined, deps: Deps): Promise<void> {
   const store = deps.coach;
   if (!store || !said || typeof run?.id !== "string" || typeof run.session !== "string") return;
+  const key = await marksKey(deps);
+  if (!key) return;
   const now = deps.now?.() ?? new Date();
-  const row: TypedMarkRow = { person: me.subject, session: run.session, run: run.id, mark: typedMark(said), at: now.toISOString() };
+  const row: TypedMarkRow = { person: me.subject, session: run.session, run: run.id, mark: typedMark(said, key, me.tenantID), at: now.toISOString() };
   await typedMarks(store, me.tenantID, taf.id, now)
     .then((rows) => store.put(typedKey(me.tenantID, taf.id), { marks: [...rows, row].slice(-TYPED.kept) }, new Date(now.getTime() + TYPED.keptMs)))
     .catch(() => undefined);
+}
+
+/** The marks' key, or none when it isn't set or can't be read now (never a reason a send or a read fails). */
+async function marksKey(deps: Deps): Promise<string | undefined> {
+  const key = await deps.marksKey?.().catch(() => undefined);
+  return typeof key === "string" && key !== "" ? key : undefined;
 }
 
 /** A chat's marks go with it; the taf's others stay. */
@@ -4755,7 +4768,8 @@ async function forgetTyped(store: CoachStore, tenant: string, taf: string, sessi
 async function markMayDo(me: KIFFIdentity, taf: Taf, cards: ThreadComponent[], grants: ApprovalGrant[], messages: ThreadMessage[], deps: Deps): Promise<void> {
   const held = cards.filter((c) => typeof c.component === "object" && c.component !== null && HELD_MAY_DO in c.component);
   if (!held.length) return;
-  const rows = deps.coach ? await typedMarks(deps.coach, me.tenantID, taf.id, deps.now?.() ?? new Date()) : [];
+  const key = await marksKey(deps);
+  const rows = deps.coach && key ? await typedMarks(deps.coach, me.tenantID, taf.id, deps.now?.() ?? new Date()) : [];
   const marked = new Set(rows.map((r) => `${r.run}\n${r.mark}`));
   for (const c of held) {
     const card = c.component as Record<string | symbol, unknown> & { grant: string };
@@ -4763,7 +4777,7 @@ async function markMayDo(me: KIFFIdentity, taf: Taf, cards: ThreadComponent[], g
     const said = typedBefore(messages, c).flatMap((m) => {
       const masked = saidOf(m.text);
       const run = m.id.slice(0, Math.max(0, m.id.lastIndexOf(".")));
-      return masked && run && marked.has(`${run}\n${typedMark(masked)}`) ? [masked] : [];
+      return masked && run && key && marked.has(`${run}\n${typedMark(masked, key, me.tenantID)}`) ? [masked] : [];
     });
     const grant = grants.find((g) => g.id === card.grant);
     const { card: shown, off } = provedMayDo(card, said, grant?.request.browser?.sites);

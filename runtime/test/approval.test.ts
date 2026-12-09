@@ -32,6 +32,8 @@ const COACH = "taf-cccc0000000000000000";
 const ANA = { requester: { kind: "member" as const, id: "u_ana" } };
 const PROOF = "t=2026-10-16T12:00:00Z,v1=synthetic,d=dev_1";
 const PROFILE = { kind: "kiff.profile.v1", tools: { refund: { unit: "cents" } } };
+/** tafs cloud's key for marking typed messages (its one secret's `may_do_marks`). */
+const MARKS_KEY = "test-may-do-marks-key-0123456789abcdef";
 
 /** A draft's Cards where a test is about something else: KIFF never shows a draft without them that Approve signs. */
 const ONE_CARD = [{ id: "c1", subject: "refunds-x", grants: [], aggregates: [] }];
@@ -162,7 +164,7 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
       removals: memoryRemovals(), archived: memoryArchived(),
       push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
       apns: { send: async () => "sent" as const }, forward: async () => undefined,
-      fetch: net(s), now: () => clock, coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent,
+      fetch: net(s), now: () => clock, coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent, marksKey: async () => MARKS_KEY,
       ...(opts.items ? { items: { on: true }, publicURL: "https://tafs.test" } : {}),
     });
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
@@ -3250,13 +3252,13 @@ describe("an approval card's \"What this taf may do\" is served with the person'
     if (saved === undefined) delete process.env.TAFS_MAY_DO;
     else process.env.TAFS_MAY_DO = saved;
   });
-  async function read(sites: unknown[], block: unknown, said: string, headers: Record<string, string> = {}, typed: boolean | "another run" = true) {
+  async function read(sites: unknown[], block: unknown, said: string, headers: Record<string, string> = {}, typed: boolean | "another run" | "another key" = true) {
     const s = services();
     s.grants = [browser(sites)];
     const w = await world(s, { may_do: block }, { said });
     // The mark tafs cloud keeps when the person's send goes out with its said (markTyped): here the run's first message.
     if (typed) {
-      const mark = { person: "u_ana", session: w.stored.session, run: typed === true ? w.stored.id : "run_other", mark: typedMark(maskedCodes(maskSecrets(said))), at: NOW.toISOString() };
+      const mark = { person: "u_ana", session: w.stored.session, run: typed === "another run" ? "run_other" : w.stored.id, mark: typedMark(maskedCodes(maskSecrets(said)), typed === "another key" ? "a-key-tafs-cloud-never-had-0123456789" : MARKS_KEY, "t_acme"), at: NOW.toISOString() };
       await w.coach.put(typedKey("t_acme", COACH), { marks: [mark] }, new Date(NOW.getTime() + TYPED.keptMs));
     }
     return comp(await w.call("GET", CHAT, undefined, headers));
@@ -3279,6 +3281,8 @@ describe("an approval card's \"What this taf may do\" is served with the person'
     expect(untyped?.may_do).toBeUndefined();
     // A mark counts only for its own run: the same words typed in another run don't make this message typed.
     expect((await read(GRANTED, CABLE, CABLE_SAID, {}, "another run"))?.may_do).toBeUndefined();
+    // A mark made without tafs cloud's key never matches.
+    expect((await read(GRANTED, CABLE, CABLE_SAID, {}, "another key"))?.may_do).toBeUndefined();
     // The card shows compare.example read-only; the grant's plain host is act-on.
     const wider = await read(["shop.example", "compare.example"], CABLE, CABLE_SAID);
     expect(wider).toBeDefined();
@@ -3287,6 +3291,7 @@ describe("an approval card's \"What this taf may do\" is served with the person'
     logs.mockRestore();
     expect(codes).toEqual([
       JSON.stringify({ event: "may_do_refused", code: "may_do_words_unsaid", category: "change" }),
+      JSON.stringify({ event: "may_do_refused", code: "may_do_words_unsaid", category: "read" }),
       JSON.stringify({ event: "may_do_refused", code: "may_do_words_unsaid", category: "read" }),
       JSON.stringify({ event: "may_do_refused", code: "may_do_words_unsaid", category: "read" }),
       JSON.stringify({ event: "may_do_refused", code: "may_do_sites_grant", site: 1 }),
