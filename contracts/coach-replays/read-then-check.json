@@ -52,7 +52,7 @@
               }
             ],
             "cards": "Each taf's Cards aren't here: read them with kiff_card {agent: its kiff_agent}.",
-            "reading": "A taf with schedule.on true is working on its schedule: say its next run. open_runs lists only what runs this minute.",
+            "reading": "A taf with schedule.on true is working on its schedule: say its next run. open_runs lists only what runs this minute; last_run is its latest run, ended or not, which taf_run reads. A taf with no_door has no door, so nothing it does is a reply through one.",
             "buying": {
               "kept": false,
               "ask": "Before drafting a taf that buys, ask for the buying profile: who orders are in the name of, the email shops write to, where they're delivered, what invoices say and where the shop's documents go. Whoever manages billing sets it in Settings → Buying; you never type it."

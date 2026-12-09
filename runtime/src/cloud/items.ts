@@ -38,7 +38,7 @@ export const ITEM_LIMITS = {
   items: 1000,
   /** Versions kept per item. */
   versions: 10,
-  /** Days an item is kept after its last change. */
+  /** Days a done item is kept after its last change; an item that isn't done is kept until it is, or its taf is removed. */
   keep_days: 30,
   /** A whole item, as kept, in UTF-8 bytes. */
   item_bytes: 16 * 1024,

@@ -554,6 +554,7 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
       ConfirmCard(c, answered, error, actions.answer, agreeable = bot.tafs.app.kiff.agreedNoticeShown(shown, thread), onTryAgain = actions.rereadThread)
     }
     "questions" -> QuestionsCard(c, answered, error, actions.answer)
+    bot.tafs.app.app.ASK_OWNER -> AskOwnerCard(c, answered, error, actions.answer)
     "approval" -> ApprovalCard(c, shown.session.ifEmpty { null } ?: state.coachChat, state, answered, error, actions, settled = shown.answer?.answer)
     "sign_in" -> SignInCard(c, state, answered, error, actions)
     "knob" -> KnobDraftCard(c, state, answered, error, actions)
@@ -763,6 +764,30 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
     }
   }
 }
+
+/**
+ * A taf's own question for the person its run acts for (kiff/agents' `ask_owner`, docs/chat.md "A taf's question"): its words and
+ * its choices are the taf's. A choice answers it; with choices or none, a message typed in this chat answers it too, and the run
+ * goes on where it stopped. It's words, never an approval: nothing here signs, and answering it widens nothing.
+ */
+@Composable
+internal fun AskOwnerCard(c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit) {
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(ASK_OWNER_CARD + c.id)) {
+    c.title?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
+    c.text?.let { Text(it, style = scaled(14, color = Theme.ink)) }
+    error?.let { Text(it, style = scaled(13, color = Theme.no)) }
+    if (answered != null) {
+      Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim))
+    } else {
+      c.options.orEmpty().forEach { option ->
+        OutlineButton(option.label, { onAnswer(bot.tafs.app.app.ASK_OWNER, c.id, option.value) }, Modifier.fillMaxWidth().testTag(askOwnerOptionTag(option.value)))
+      }
+    }
+  }
+}
+
+internal const val ASK_OWNER_CARD = "ask-owner-"
+internal fun askOwnerOptionTag(value: String) = "ask-owner-option-$value"
 
 /** Several questions at once: every word is Coach's, and the owner may answer any in their own words. */
 @OptIn(ExperimentalLayoutApi::class)

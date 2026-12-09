@@ -49,7 +49,6 @@ final class ReportAnswerUITests: TafsUITestCase {
         // the monitor's Cancel closes the menu with it, and the tap lands on nothing (main at
         // ada9c47). So an alert already up is closed first, and the menu is opened and its item
         // tapped again until the sheet shows, three times at most.
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let item = app.buttons["Report this answer"]
         let send = app.buttons["report-send"]
         // No assertion inside the loop: with continueAfterFailure off, a failed attempt would end
@@ -57,7 +56,8 @@ final class ReportAnswerUITests: TafsUITestCase {
         var menuShown = false
         var sheet = false
         for _ in 0..<3 where !sheet {
-            if springboard.alerts.firstMatch.exists { letTheMonitorRun(app) }
+            // The monitor's turn, which closes an alert already up: springboard is never queried (`typeInto`).
+            letTheMonitorRun(app)
             var shown = false
             // The last report's sheet can still be sliding away after Done, covering the answer, and a
             // press then fails the test (tafs#1611's run): wait until the sheet's Send is gone. Never
@@ -83,7 +83,8 @@ final class ReportAnswerUITests: TafsUITestCase {
         let pick = app.buttons["report-reason-\(reason)"]
         var picked = false
         for _ in 0..<3 where !picked {
-            if springboard.alerts.firstMatch.exists { letTheMonitorRun(app) }
+            // The monitor's turn, which closes an alert already up: springboard is never queried (`typeInto`).
+            letTheMonitorRun(app)
             pick.tap()
             picked = waitUntilEnabled(send, timeout: 5)
         }
