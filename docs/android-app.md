@@ -1515,16 +1515,17 @@ cloud turns it on with `TAFS_ASK_OWNER`, once every app draws both halves below.
   kiff/agents takes it only from there. With no choices it's the question alone: a message typed in that chat is the
   answer. Answered, it shows the answer and no buttons. It's words, never an approval: nothing is signed.
 - **In Needs you:** Home's `replies_waiting` (docs/api.md, A taf's question), oldest first, one per run, each a panel
-  (`ReplyWaitingPanel`, `views/NeedsYouView.kt`) with tafs cloud's `words.line` and `words.open`. Open opens the taf,
-  whose screen shows its chat. A row with no taf, run, chat or words is left out, and a second for the same run too
+  (`ReplyWaitingPanel`, `views/NeedsYouView.kt`) with tafs cloud's `words.line` and `words.open`. Open opens the taf
+  on Chat (`openChat`), whatever section its screen kept from the last visit. A row with no taf, run, chat or words is left out, and a second for the same run too
   (`EachReplyWaiting`). A question alone still waits on the person, so Needs you never says nothing does.
 - **Its own state:** the list is a `StateFlow` of its own (`AppModel.repliesWaiting`), as `refusals` is, since AppState
   is at the JVM's class-size limit. It's set with each Home read and emptied on a sign-out or an account switch.
 - **Tests:** `TafQuestionTest` (Home's rows and the ones left out; a sign-out empties them; which cards a taf's chat
   draws) and `TafQuestionCardTest` (a choice answers as `ask_owner`; an answered card has no buttons; a question with no
-  choices; the Needs-you row, its Open, and no "nothing waits" while it's there). Each guard has a planted fault its
+  choices; the Needs-you row, its Open, and no "nothing waits" while it's there) and `TafQuestionOpensChatTest` (Open lands
+  on Chat after the screen was left on Activity). Each guard has a planted fault its
   test catches: `ask_owner` left out of `isTafCard`; a row with no chat kept; a choice sent as a `confirm`; the empty
-  line drawn beside a question; a sign-out that keeps the last account's rows.
+  line drawn beside a question; a sign-out that keeps the last account's rows; an `openChat` that leaves the section kept.
 
 ## A newer version
 
