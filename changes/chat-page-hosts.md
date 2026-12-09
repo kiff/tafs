@@ -1,0 +1,1 @@
+- **Deleting a chat removes the site names its messages showed as "Reading:"** at once, as the Privacy page says; the person's other chats keep theirs ([chat.md](docs/chat.md)).

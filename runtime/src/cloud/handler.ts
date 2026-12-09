@@ -4046,11 +4046,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   await markPlanNeeded(me.tenantID, shown, deps, lang);
   const last = messages.slice(-CHAT.maxThread);
   // The site each of the person's messages to Coach or a taf went with (PAGE), and which answers came from a turn that read
-  // a page (`page_turn`): tafs cloud's record of the host, never the page. One read for the whole thread, and none when no
-  // message in view is a run's.
+  // a page (`page_turn`): tafs cloud's record of the host, never the page. One read per run in view and one of the old
+  // list, and none when no message in view is a run's.
   const ofRuns = deps.coach ? last.filter((m) => m.id.endsWith(".in") || m.from === "taf") : [];
   if (ofRuns.length) {
-    const hosts = new Map((await pageReads(deps.coach!, me.tenantID, me.subject, deps.now?.() ?? new Date())).map((r) => [r.run, r.host]));
+    const runIDs = new Set(ofRuns.map((m) => m.id.slice(0, m.id.lastIndexOf("."))));
+    const hosts = await pageHosts(deps.coach!, me.tenantID, me.subject, runIDs, deps.now?.() ?? new Date());
     for (const m of ofRuns) {
       const host = hosts.get(m.id.slice(0, m.id.lastIndexOf(".")));
       if (!host) continue;
@@ -9359,13 +9360,22 @@ export const ATTACHMENTS = { perMessage: 5 };
  * A page Coach reads with one message (docs/chat.md, "Coach reads the page you're on"): at most `bytes` as the run
  * reads it, kiff/agents' bound (`server.MaxAside`), and a title of at most `title` characters. Its host is kept
  * `keptMs` from that message, as long as the chat's messages, so each message says which site went with it; its text
- * never is. Each person's last `kept` page messages are kept, more than a thread shows (`CHAT.maxThread`).
+ * never is.
  */
-export const PAGE = { bytes: 24_000, title: 300, keptMs: 30 * 24 * 3600_000, kept: 200 } as const;
+export const PAGE = { bytes: 24_000, title: 300, keptMs: 30 * 24 * 3600_000 } as const;
 
 /**
- * Where a person's page hosts are kept: one item for all their messages to Coach that carried a page, `{run, host, at}`
- * each, newest last. A thread read reads it once, whatever its length.
+ * Where the host of the page one run's message carried is kept: one item per run, `{host, at}`, ending `PAGE.keptMs`
+ * after that message, so no host is stored past its own 30 days.
+ */
+export function pageReadKey(tenant: string, person: string, run: string): string {
+  return `${tenant}#page-reads#${person}#${run}`;
+}
+
+/**
+ * Where a person's page hosts were kept before each had its own item: one list for all their page messages, `{run, host,
+ * at}` each. Nothing is added to it any more. It's still read, so a message from before keeps its `reading` and its
+ * answer its `page_turn`, and it ends by itself 30 days after its newest host, at the latest 30 days after this change.
  */
 export function pageReadsKey(tenant: string, person: string): string {
   return `${tenant}#page-reads#${person}`;
@@ -9373,18 +9383,84 @@ export function pageReadsKey(tenant: string, person: string): string {
 
 type PageRead = { run: string; host: string; at: string };
 
-/**
- * A person's kept page hosts, by the run whose message carried each: only those from the last `PAGE.keptMs`, each kept
- * for its own message's time, however recently the item was written. None when nothing is kept.
- */
+/** Whether `at` is within a host's 30 days of `now`. */
+function pageReadLive(at: unknown, now: Date): at is string {
+  return typeof at === "string" && Date.parse(at) > now.getTime() - PAGE.keptMs;
+}
+
+/** The rows of the old list as kept (`reads`) still within their own 30 days. */
+function liveReads(reads: unknown, now: Date): PageRead[] {
+  return Array.isArray(reads)
+    ? reads.filter((r): r is PageRead => typeof r?.run === "string" && typeof r?.host === "string" && pageReadLive(r?.at, now))
+    : [];
+}
+
+/** The old list's hosts still within their own 30 days. None when nothing is kept. */
 async function pageReads(store: CoachStore, tenant: string, person: string, now: Date): Promise<PageRead[]> {
   const kept = await store.get(pageReadsKey(tenant, person)).catch(() => undefined);
-  const reads = (kept as { reads?: unknown } | undefined)?.reads;
-  const since = now.getTime() - PAGE.keptMs;
-  return Array.isArray(reads)
-    ? reads.filter((r): r is PageRead => typeof r?.run === "string" && typeof r?.host === "string" && typeof r?.at === "string" &&
-      Date.parse(r.at) > since)
-    : [];
+  return liveReads((kept as { reads?: unknown } | undefined)?.reads, now);
+}
+
+/**
+ * The host each of `runs` went with, from its own item, or from the old list for a message from before: one read per run
+ * and one of the old list. A host past its 30 days is never returned. When the old list still holds one, it's written
+ * again without it, so it isn't stored past its time either.
+ */
+async function pageHosts(store: CoachStore, tenant: string, person: string, runs: ReadonlySet<string>, now: Date): Promise<Map<string, string>> {
+  const hosts = new Map<string, string>();
+  const [old, own] = await Promise.all([
+    store.get(pageReadsKey(tenant, person)).catch(() => undefined) as Promise<{ reads?: unknown } | undefined>,
+    Promise.all([...runs].map(async (run) => [run, await store.get(pageReadKey(tenant, person, run)).catch(() => undefined)] as const)),
+  ]);
+  if (Array.isArray(old?.reads)) {
+    const live = liveReads(old.reads, now);
+    for (const r of live) if (runs.has(r.run)) hosts.set(r.run, r.host);
+    if (live.length < old.reads.length) await changePageReads(store, tenant, person, now, (reads) => reads).catch(() => false);
+  }
+  for (const [run, kept] of own) {
+    const r = kept as { host?: unknown; at?: unknown } | undefined;
+    if (typeof r?.host === "string" && pageReadLive(r.at, now)) hosts.set(run, r.host);
+  }
+  return hosts;
+}
+
+/** How many times a change to the old list is tried again when another write to it went first. */
+const PAGE_READS_TRIES = 4;
+
+/**
+ * Changes the old list in one conditional write on the version it read (putAt), read again and tried again when another
+ * write went first, so two changes never undo each other. Rows past their own 30 days are dropped as it writes. The item
+ * ends 30 days after the newest row it keeps, never later; with none left it's written empty, ending now. An item from
+ * before it had a version is replaced once. False when every try lost.
+ */
+async function changePageReads(store: CoachStore, tenant: string, person: string, now: Date, change: (reads: PageRead[]) => PageRead[] | undefined): Promise<boolean> {
+  const key = pageReadsKey(tenant, person);
+  for (let i = 0; i < PAGE_READS_TRIES; i++) {
+    const kept = (await store.get(key)) as { reads?: unknown; version?: unknown } | undefined | null;
+    if (!kept) return true;
+    const versioned = typeof kept.version === "number";
+    const from = versioned ? kept.version as number : 0;
+    const next = change(await pageReads(store, tenant, person, now));
+    if (!next) return true;
+    if (!versioned) await store.remove(key);
+    const newest = Math.max(now.getTime() - PAGE.keptMs, ...next.map((r) => Date.parse(r.at)).filter((t) => !Number.isNaN(t)));
+    const until = new Date(next.length ? newest + PAGE.keptMs : now.getTime());
+    if (await store.putAt(key, { reads: next, version: from + 1 }, until, from)) return true;
+  }
+  return false;
+}
+
+/**
+ * A deleted chat's page hosts go with it, at once: each of its runs' own items, and its rows in the old list. Their other
+ * chats' stay.
+ */
+async function forgetPageReads(store: CoachStore, tenant: string, person: string, runs: ReadonlySet<string>, now: Date): Promise<void> {
+  await Promise.all([...runs].map((run) => store.remove(pageReadKey(tenant, person, run))));
+  const done = await changePageReads(store, tenant, person, now, (reads) => {
+    const left = reads.filter((r) => !runs.has(r.run));
+    return left.length === reads.length ? undefined : left;
+  });
+  if (!done) throw new Error("page hosts changed under every try");
 }
 
 /**
@@ -9484,18 +9560,14 @@ function startedBy(run: { created?: unknown }, began: Date): boolean {
 }
 
 /**
- * Keeps the host of the page `run` read, beside the person's others: one read and one write, on a send that carried a page
- * (one at a time from a person's panel). Two at once could keep one host fewer: the one message would say no `reading`.
+ * Keeps the host of the page `run` read, in that run's own item, ending 30 days after this message: one write, which no
+ * other send or delete can undo, since none writes the same item.
  */
 async function keepPageRead(me: KIFFIdentity, run: string, host: string, deps: Deps): Promise<void> {
   console.log(JSON.stringify({ event: "coach_page_read", tenant: me.tenantID, run }));
   if (!deps.coach) return;
   const now = deps.now?.() ?? new Date();
-  const store = deps.coach;
-  // Those past their own time are dropped as this one goes in.
-  await pageReads(store, me.tenantID, me.subject, now)
-    .then((reads) => store.put(pageReadsKey(me.tenantID, me.subject),
-      { reads: [...reads, { run, host, at: now.toISOString() }].slice(-PAGE.kept) }, new Date(now.getTime() + PAGE.keptMs)))
+  await deps.coach.put(pageReadKey(me.tenantID, me.subject, run), { host, at: now.toISOString() }, new Date(now.getTime() + PAGE.keptMs))
     .catch(() => undefined);
 }
 
@@ -9787,6 +9859,9 @@ async function deleteChat(me: KIFFIdentity, taf: Taf, session: string, deps: Dep
       ...[...approvals].map((id) => approvalNoteKey(me.tenantID, chat.id, id)), steer.held, steer.steered,
       ...drives.flatMap((d) => [driveKeys.recap(me.tenantID, d), driveKeys.steps(me.tenantID, d)]), driveKeys.recaps(me.tenantID, chat.id)];
     await Promise.all(kept.map((key) => coach.remove(key).catch((err) => console.error(`delete chat: a kept note stays until it ends: ${errorKind(err)}`))));
+    // The hosts of the pages its messages carried, which the Privacy page says go with the chat.
+    const runs = new Set(events.map((e) => e.run).filter((r): r is string => typeof r === "string" && r !== ""));
+    await forgetPageReads(coach, me.tenantID, me.subject, runs, deps.now?.() ?? new Date()).catch((err) => console.error(`delete chat: its page hosts stay until they end: ${errorKind(err)}`));
   }
   await endChatConnections(me, chat.id, chat.started, agents, deps, token);
   return { session: chat.id, deleted: true };

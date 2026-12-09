@@ -306,6 +306,11 @@ const SEARCH_FORMS = (port) => page("Find", `<h1>Find</h1>
 document.getElementById("n").addEventListener("submit", (e) => { e.preventDefault(); location.assign("https://news.test:${port}/article?q=" + encodeURIComponent(document.getElementById("q3").value)); });</script>
 <form id="m" action="/search-moved"><label for="q5">Find moved</label><input id="q5" name="q"><button>Look moved</button></form>
 <form id="a" action="/results"><label for="q4">Find away</label><input id="q4" name="q"><button id="ab">Look away</button></form>
+<iframe name="fr" title="Framed"></iframe>
+<form id="ft" action="/results"><label for="q6">Find framed</label><input id="q6" name="q"><button formtarget="fr">Look framed</button></form>
+<form id="fs" action="/results"><label for="q7">Find hidden</label><input id="q7" name="q"><button id="fsb">Look hidden</button></form>
+<script>// The page's own script sends the form into the frame after the click: its target set, then form.submit().
+document.getElementById("fsb").addEventListener("click", (e) => { e.preventDefault(); const form = document.getElementById("fs"); form.target = "fr"; form.submit(); });</script>
 <form id="p" method="post" action="/save"><label for="n1">Note</label><input id="n1" name="note"><button id="pb">Keep it</button></form>
 <form id="pa" method="post" action="/save"><label for="n2">Note too</label><input id="n2" name="note"><button id="pab">Keep it there</button></form>
 <script>// The page's own form.submit() fires no submit event: each sends its form to another path of this site instead.
