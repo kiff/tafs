@@ -269,6 +269,81 @@ describe("Coach reads the page the person has open, with their message", () => {
     expect(kept.reads.map((r) => r.run)).toEqual(["run_today", next.body.run]);
   });
 
+  it("a deleted chat's page hosts go with it at once, and another chat's stay", async () => {
+    const w = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const one = await send(w, COACH, { text: "What does this say?", page: PAGE_SENT });
+    const two = await send(w, COACH, { text: "And this one?", page: { ...PAGE_SENT, url: "https://books.example/item/9" }, new_chat: true });
+    expect(one.body.session).not.toBe(two.body.session);
+    for (const r of w.agents.runs) r.status = "COMPLETED";
+    expect(await keptHost(w, String(one.body.run))).toBe("shop.example");
+    expect(await keptHost(w, String(two.body.run))).toBe("books.example");
+    const del = await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(one.body.session)}`), deps(w));
+    expect(del.statusCode).toBe(200);
+    expect(await keptHost(w, String(one.body.run))).toBeUndefined();
+    expect(await keptHost(w, String(two.body.run))).toBe("books.example");
+    expect(JSON.stringify(w.coach.held.get(pageReadsKey("t_acme", "u_ana")))).not.toContain("shop.example");
+    expect((await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(two.body.session)}`), deps(w))).statusCode).toBe(200);
+    expect(await w.coach.get(pageReadsKey("t_acme", "u_ana"))).toBeUndefined();
+  });
+
+  it("a delete never moves the item's end later: it ends 30 days after the newest host it keeps", async () => {
+    const w = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const one = await send(w, COACH, { text: "What does this say?", page: PAGE_SENT });
+    const two = await send(w, COACH, { text: "And this one?", page: { ...PAGE_SENT, url: "https://books.example/item/9" }, new_chat: true });
+    for (const r of w.agents.runs) r.status = "COMPLETED";
+    // Both hosts from ten days ago, as kept then.
+    const key = pageReadsKey("t_acme", "u_ana");
+    const kept = (await w.coach.get(key)) as { reads: Array<{ run: string; host: string; at: string }>; version: number };
+    const tenDaysAgo = NOW.getTime() - 10 * 24 * 3600_000;
+    expect(await w.coach.putAt(key, { reads: kept.reads.map((r) => ({ ...r, at: new Date(tenDaysAgo).toISOString() })), version: kept.version + 1 }, new Date(tenDaysAgo + PAGE.keptMs), kept.version)).toBe(true);
+    expect((await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(one.body.session)}`), deps(w))).statusCode).toBe(200);
+    expect(w.coach.held.get(key)?.until).toBe(tenDaysAgo + PAGE.keptMs);
+    expect(await keptHost(w, String(two.body.run))).toBe("books.example");
+  });
+
+  it("a page send and a chat's delete never undo each other: each writes over the version it read, or reads again", async () => {
+    const w = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const key = pageReadsKey("t_acme", "u_ana");
+    const one = await send(w, COACH, { text: "What does this say?", page: PAGE_SENT });
+    for (const r of w.agents.runs) r.status = "COMPLETED";
+    // A page send in another chat lands between the delete's read and its write.
+    const putAt = w.coach.putAt.bind(w.coach);
+    let raced: Record<string, unknown> | undefined;
+    w.coach.putAt = async (k, value, until, from) => {
+      if (k === key && !raced) {
+        w.coach.putAt = putAt;
+        raced = await send(w, COACH, { text: "And this one?", page: { ...PAGE_SENT, url: "https://books.example/item/9" }, new_chat: true }).then((r) => r.body);
+        for (const r of w.agents.runs) if (r.id === raced.run) r.status = "COMPLETED";
+      }
+      return putAt(k, value, until, from);
+    };
+    expect((await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(one.body.session)}`), deps(w))).statusCode).toBe(200);
+    expect(raced).toBeDefined();
+    expect(await keptHost(w, String(one.body.run))).toBeUndefined();
+    expect(await keptHost(w, String(raced!.run))).toBe("books.example");
+    // And the other way round: a delete lands between a page send's read and its write; the send never writes the deleted host back.
+    const v = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const first = await send(v, COACH, { text: "What does this say?", page: PAGE_SENT });
+    for (const r of v.agents.runs) r.status = "COMPLETED";
+    const vPutAt = v.coach.putAt.bind(v.coach);
+    let deleted = false;
+    v.coach.putAt = async (k, value, until, from) => {
+      if (k === key && !deleted) {
+        v.coach.putAt = vPutAt;
+        deleted = (await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(first.body.session)}`), deps(v))).statusCode === 200;
+      }
+      return vPutAt(k, value, until, from);
+    };
+    const second = await send(v, COACH, { text: "And this one?", page: { ...PAGE_SENT, url: "https://books.example/item/9" }, new_chat: true });
+    expect(deleted).toBe(true);
+    expect(await keptHost(v, String(first.body.run))).toBeUndefined();
+    expect(await keptHost(v, String(second.body.run))).toBe("books.example");
+  });
+
   it("an ordinary host's other forms are read, and kept as the extension reads it", async () => {
     const w = await world();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
