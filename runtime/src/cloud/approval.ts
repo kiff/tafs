@@ -1,4 +1,4 @@
-import { hasItemCards, ITEM_ACTIONS, itemCardsRefusal, onlyItemCards } from "./items-mcp.js";
+import { hasItemCards, ITEM_ACTIONS, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
 import { grantSuffix, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
@@ -255,7 +255,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     const ready = await itemsReadyOf(ctx, draft.agent, draft.cards);
     if (ready === ITEMS_UNREAD) return itemsUnread(W);
     const itemsReady = ready;
-    const items = itemCardsRefusal(draft.cards, draft.agent, itemsReady);
+    const items = itemCardsCheck(draft.cards, draft.agent, itemsReady);
     if (items) return itemCardsRefused(items, W);
     const stray = strayAction(grant, others, draft.cards, itemsReady ? new Set([...inForce, ...ITEM_ACTIONS]) : inForce);
     if (stray) {
@@ -1600,7 +1600,9 @@ function itemsUnread(W: ReturnType<typeof approvalWords>): Decision {
   return { outcome: "answered", answer: "failed: tafs cloud couldn't read whether the account's item tools are ready, so the item Cards aren't signed and nothing was approved. Show the same approval again in a moment; never draft it again without the item Cards.", note: W.cardsUnread, code: "items_unread" };
 }
 
-function itemCardsRefused(why: string, W: ReturnType<typeof approvalWords>): Decision {
+function itemCardsRefused({ check, why }: { check: string; why: string }, W: ReturnType<typeof approvalWords>): Decision {
+  // Which check refused, by name only (ITEM_CARD_CHECKS): the decision's code stays the one the logs and apps know.
+  console.log(JSON.stringify({ event: "item_cards_refused", check }));
   return { outcome: "answered", answer: `failed: ${why}, so the draft isn't signed. Draft it again with the item Cards exactly as tafs cloud gives them; never without them while the agreed rules say the taf keeps something. If it can't have them yet, say so and show no approval.`, note: W.stray(ITEM_ACTIONS[0]!), code: "item_cards" };
 }
 
@@ -1667,7 +1669,7 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
     }
     const ready = await itemsReadyOf(ctx, draft.agent, draft.cards);
     if (ready === ITEMS_UNREAD) return itemsUnread(W);
-    const items = itemCardsRefusal(draft.cards, draft.agent, ready);
+    const items = itemCardsCheck(draft.cards, draft.agent, ready);
     if (items) return itemCardsRefused(items, W);
   }
   // A taf with an app is approved with its grant: an agent planque holds a grant for is never approved with no app.

@@ -24,6 +24,7 @@ import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -61,20 +62,19 @@ fun TafAvatar(taf: Taf, size: Dp = 40.dp) {
   }
 }
 
+/** Test tag on [TafFace]: this prefix and the face's key (`taf-face-working`), so a test can tell a row draws the mascot. */
+const val TAF_FACE = "taf-face-"
+
 /**
- * A taf in a list (Home's rows): the mascot's still for its state ([mascotFace]) on a soft round surface that reads in both themes,
- * with its doors' rim as [TafAvatar] draws it. Never moving: in a list, at most nothing moves, and the open taf's chat or the call
- * is the one mascot that does (the voice design's "Home, ten tafs").
+ * A taf in a list (Home's rows): the mascot's still for its state ([mascotFace]), bare and filling its frame, as the validated
+ * "Home, ten tafs" frame draws it: no tile, panel or line behind it, on every app. Its doors' rim, drawn only while a door is
+ * open, goes around it as it goes around [TafAvatar]. Never moving: in a list nothing moves.
  */
 @Composable
 fun TafFace(taf: Taf, size: Dp = 40.dp) {
-  Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-    Box(
-      Modifier.size(size).clip(CircleShape).background(Theme.panel).border(BorderStroke(1.dp, Theme.line), CircleShape),
-      contentAlignment = Alignment.Center,
-    ) {
-      Mascot(mascotFace(taf.state), frame = size, face = size * (MascotTiming.BUTTON_FACE / MascotTiming.BUTTON_FRAME), motion = MascotMotion.still)
-    }
+  val face = mascotFace(taf.state)
+  Box(Modifier.size(size).testTag(TAF_FACE + face.key), contentAlignment = Alignment.Center) {
+    Mascot(face, frame = size, face = size, motion = MascotMotion.still)
     AvatarDoorRim(taf.avatarRim, Theme.tafColor(taf.colorIndex), Modifier.size(size))
   }
 }

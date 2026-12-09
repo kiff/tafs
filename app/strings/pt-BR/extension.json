@@ -10,6 +10,7 @@
   "extension.attach_type": "Não é possível anexar este tipo de arquivo. Só fotos, PDF, texto, CSV, Markdown, Word ou Excel.",
   "extension.attach_uploading": "Enviando…",
   "extension.bar_go": "Ir para a guia dele",
+  "extension.bar_waiting": "{taf} está esperando sua resposta",
   "extension.coach_archive_error": "Não deu certo. Tente de novo.",
   "extension.coach_archive_named": "Arquivar “{title}”",
   "extension.coach_archived_body": "Cada mensagem fica guardada por 30 dias a partir de quando foi escrita, arquivada ou não.",

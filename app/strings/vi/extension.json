@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Đang tải lên…",
   "extension.bar_go": "Đi tới thẻ của nó",
   "extension.bar_paused": "{taf} đã tạm dừng",
+  "extension.bar_waiting": "{taf} đang chờ câu trả lời của bạn",
   "extension.chat_work_tries": {
     "other": "{count} lần thử"
   },

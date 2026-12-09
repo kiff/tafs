@@ -1,7 +1,7 @@
 // The side panel: pairing by the phone's code, and while a taf works, what it's doing, with Pause, Resume and Stop. It
 // shows only what the service worker reports; it decides nothing.
 
-import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, idleDelay, tafOfTab, runOfTab, tafsAtWork, switchDraft, turnOver, stillPending, lapsed, turnFailed, retryOf, failedKey, whyLine, consentWords, tafConsentWords } from "../src/coachchat.js";
+import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, idleDelay, tafOfTab, runOfTab, tafsAtWork, switchDraft, turnOver, waitingRuns, stillPending, lapsed, turnFailed, retryOf, failedKey, whyLine, consentWords, tafConsentWords } from "../src/coachchat.js";
 import { render as renderWords } from "../src/chatmd.js";
 import { appendParagraphs, paragraphDir, setWords } from "../src/paragraphs.js";
 import { groupCode } from "../src/pairing.js";
@@ -933,6 +933,9 @@ async function readTaf() {
       session: null,
       taf: id,
     });
+    // The taf's question its run waits on the person with: its words and choices, under the chat it waits in.
+    const question = r.thread.question || null;
+    if (question) list.append(questionCard(question, id));
     $("tafPhone").hidden = !r.thread.waitsOnPhone;
     // A failed turn ends the turn: no working line under it, whatever the chat still says.
     tafWorking = !!r.thread.working && !turnFailed(r.thread);
@@ -944,7 +947,9 @@ async function readTaf() {
     if (tafLapsed === id) note.textContent = t("taf_error", tafName());
     const pending = tafPending && tafPending.taf === id ? tafPending.words : null;
     if (pending) showPending(list, pending);
-    if (pending || tafWorking) list.append(workingLine(t("working", tafName())));
+    // While its question waits, the taf is waiting for the person, never at work.
+    if (question && !pending) list.append(workingLine(t("bar_waiting", tafName())));
+    else if (pending || tafWorking) list.append(workingLine(t("working", tafName())));
     refocus(list, focused);
     if (atEnd) toEnd();
     // The taf's turn is over, in tafs cloud's word: its run here stops saying it works, rather than until the idle sweep, and its
@@ -957,6 +962,8 @@ async function readTaf() {
       overRuns.set(run, steps.length);
     }
     if (hidden && lastState && lastState.paired) draw(lastState);
+    // The run the taf's question waits for is kept, its tab with it, until the person answers (docs/chrome.md, "A taf's question").
+    for (const run of waitingRuns(id, r.thread, (lastState && lastState.runs) || [], tafs)) quietly({ type: "taf_waiting", run });
     for (const run of over) {
       quietly({ type: "turn_over", run }).then((out) => {
         // Its last step was a moment ago: the chat is read again once the run has been quiet long enough.
@@ -965,6 +972,56 @@ async function readTaf() {
     }
   }
   scheduleTaf();
+}
+
+// The questions whose choice is on its way to tafs cloud, by card: their choices stay disabled across the chat's redraws.
+const answering = new Set();
+
+/**
+ * A taf's question its run waits on the person with (docs/chrome.md, "A taf's question"): its words and its choices are the
+ * taf's, drawn as its message is, never as the extension's or KIFF's. A choice answers it, from the chat it waits in; a message
+ * typed in this chat answers it too. It's words, never an approval: nothing here signs, and answering it widens nothing.
+ */
+function questionCard(q, id) {
+  const li = document.createElement("li");
+  li.className = "taf question";
+  if (q.title) {
+    const title = document.createElement("p");
+    title.className = "qtitle";
+    title.dir = "auto";
+    title.textContent = q.title;
+    li.append(title);
+  }
+  const text = document.createElement("p");
+  text.dir = "auto";
+  text.textContent = q.text;
+  li.append(text);
+  if (q.choices.length) {
+    const row = document.createElement("div");
+    row.className = "choices";
+    const all = () => [...row.querySelectorAll("button")];
+    for (const c of q.choices) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice";
+      b.textContent = c.label;
+      b.dataset.key = "question:" + q.id + ":" + c.value;
+      b.dir = "auto";
+      b.disabled = answering.has(q.id);
+      b.onclick = async () => {
+        answering.add(q.id);
+        for (const x of all()) x.disabled = true;
+        const out = await send({ type: "taf_answer", taf: id, card: q.id, answer: c.value, session: q.session });
+        answering.delete(q.id);
+        // A card that waits no more (answered elsewhere, or past its day) is read again as it is, with nothing said.
+        if (out && out.error && out.status !== 409 && id === tafId) $("tafNote").textContent = t("taf_error", tafName());
+        if (id === tafId) readTaf();
+      };
+      row.append(b);
+    }
+    li.append(row);
+  }
+  return li;
 }
 
 function scheduleTaf() {

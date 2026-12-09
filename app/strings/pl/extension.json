@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Przesyłanie…",
   "extension.bar_go": "Przejdź do jego karty",
   "extension.bar_paused": "{taf} jest wstrzymany",
+  "extension.bar_waiting": "{taf} czeka na twoją odpowiedź",
   "extension.chat_work_tries": {
     "one": "{count} próba",
     "few": "{count} próby",

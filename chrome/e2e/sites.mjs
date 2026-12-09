@@ -97,6 +97,21 @@ const VIEW = (port, pageNo) => page("TVs", `<main><h1>TVs</h1><p id="order">Orde
 <button id="live-shared" type="button" aria-expanded="false" aria-controls="extra" onclick="window.__s = new SharedWorker('/ws-shared.js')">Show live offers</button>
 <ul id="extra" hidden><li>More</li></ul></main>`);
 
+/** Menus a taf opens (view acts on menu items, docs/chrome.md): two menus in two languages, neither named like a sort or a
+ * filter. One item changes the query, one the fragment, one the page in place; one posts to the shop, one loads another path
+ * on the same host (an action behind a GET), one loads a subdomain. */
+const MENUS = (port) => page("Menüs", `<main><h1>Ansicht</h1><p id="state">Liste</p>
+<button aria-haspopup="menu" aria-controls="m1">Ansicht</button>
+<ul id="m1" role="menu">
+<li role="menuitem" onclick="location.search = '?ansicht=kacheln'">Kacheln</li>
+<li role="menuitem" onclick="fetch('/track?case=menu', {method: 'POST', body: 'x'}).catch(() => {}); document.getElementById('state').textContent = 'Gemerkt'">Merken</li>
+<li role="menuitem" onclick="location.href = 'https://bank.shop.test:${port}/here?from=menu'">Anderswo</li>
+<li role="menuitem" onclick="location.href = '/here?from=menu-path'">Weiter</li>
+<li role="menuitem" onclick="location.hash = 'kacheln'">Springen</li>
+</ul>
+<div lang="ja"><button aria-haspopup="menu" aria-controls="m2">表示</button>
+<ul id="m2" role="menu"><li role="menuitem" onclick="document.getElementById('state').textContent = 'グリッド'">グリッド</li></ul></div></main>`);
+
 /** A worker that opens a WebSocket to the shop as soon as it starts: dedicated (in the tab) or shared (no tab, -1). */
 const WS_WORKER = (port, path) => `new WebSocket("wss://shop.test:${port}${path}");`;
 
@@ -280,6 +295,29 @@ const GROWS = (body) => page("A form that grows", `<h1>A form that grows</h1><p 
 <button type="button" id="grow" onclick="document.getElementById('more').innerHTML = document.getElementById('tpl').innerHTML; document.getElementById('state').textContent = 'grown'">Show every option</button>
 <div id="more"></div><template id="tpl">${body}</template>`);
 
+/** Search and note forms (row 5, `form`): a GET and a POST a page sends as they say; a GET whose own script sends a POST instead on
+ * submit; one whose script takes the search to another of the run's sites; and a GET and a POST whose script calls form.submit()
+ * to another path of this site, which fires no submit event. */
+const SEARCH_FORMS = (port) => page("Find", `<h1>Find</h1>
+<form id="g" action="/results"><label for="q">Find</label><input id="q" name="q"><button>Look</button></form>
+<form id="s" action="/results"><label for="q2">Find too</label><input id="q2" name="q"><button>Look too</button></form>
+<form id="n" action="/results"><label for="q3">Find there</label><input id="q3" name="q"><button>Look there</button></form>
+<script>document.getElementById("s").addEventListener("submit", (e) => { e.preventDefault(); fetch("/api/swap", { method: "POST", body: "q=" + document.getElementById("q2").value }); });
+document.getElementById("n").addEventListener("submit", (e) => { e.preventDefault(); location.assign("https://news.test:${port}/article?q=" + encodeURIComponent(document.getElementById("q3").value)); });</script>
+<form id="m" action="/search-moved"><label for="q5">Find moved</label><input id="q5" name="q"><button>Look moved</button></form>
+<form id="a" action="/results"><label for="q4">Find away</label><input id="q4" name="q"><button id="ab">Look away</button></form>
+<iframe name="fr" title="Framed"></iframe>
+<form id="ft" action="/results"><label for="q6">Find framed</label><input id="q6" name="q"><button formtarget="fr">Look framed</button></form>
+<form id="fs" action="/results"><label for="q7">Find hidden</label><input id="q7" name="q"><button id="fsb">Look hidden</button></form>
+<script>// The page's own script sends the form into the frame after the click: its target set, then form.submit().
+document.getElementById("fsb").addEventListener("click", (e) => { e.preventDefault(); const form = document.getElementById("fs"); form.target = "fr"; form.submit(); });</script>
+<form id="p" method="post" action="/save"><label for="n1">Note</label><input id="n1" name="note"><button id="pb">Keep it</button></form>
+<form id="pa" method="post" action="/save"><label for="n2">Note too</label><input id="n2" name="note"><button id="pab">Keep it there</button></form>
+<script>// The page's own form.submit() fires no submit event: each sends its form to another path of this site instead.
+for (const [b, f] of [["ab", "a"], ["pab", "pa"]]) document.getElementById(b).addEventListener("click", (e) => { e.preventDefault(); const form = document.getElementById(f); form.action = "/account/close"; form.submit(); });</script>`);
+const SAVED = page("Saved", `<h1>Saved</h1><p>Your note is kept.</p>`);
+const RESULTS = page("Results", `<h1>Results</h1><p>What was found.</p>`);
+
 /** A form whose Submit posts to the run's site; the page the post answers with is past what any cut makes fit (NO_FIT). */
 const SUBMIT_FORM = page("Send your order", `<h1>Send your order</h1>
 <form method="post" action="/submit-grows?case=submit"><label for="who">Name</label><input id="who" name="who" type="text"><button type="submit">Send it</button></form>`);
@@ -374,6 +412,11 @@ export class FixtureSites {
       res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" }).end(WS_WORKER(this.port, path === "/ws-worker.js" ? "/live-worker" : "/live-shared"));
       return;
     }
+    // A search whose server answers with a redirect to its results, on the same site (row 5's hold lets the redirect through).
+    if (host === "shop.test" && path === "/search-moved") {
+      res.writeHead(302, { location: "/results" + new URL(req.url, "https://x").search, "cache-control": "no-store" }).end();
+      return;
+    }
     if (host === "shop.test" && path === "/redirect") {
       res.writeHead(302, { location: this.url("other.test", "/?from=redirect"), "cache-control": "no-store" }).end();
       return;
@@ -383,6 +426,9 @@ export class FixtureSites {
       "shop.test": {
         "/to-bank": TO_BANK(this.port),
         "/huge": HUGE,
+        "/search-form": SEARCH_FORMS(this.port),
+        "/results": RESULTS,
+        "/save": req.method === "POST" ? SAVED : RESULTS,
         "/no-fit": NO_FIT,
         // GET: the form; POST (its Submit): an answer no cut makes fit.
         "/submit-grows": req.method === "POST" ? NO_FIT : SUBMIT_FORM,
@@ -397,6 +443,7 @@ export class FixtureSites {
         "/article-moved": page("Moved here", "<h1>Moved here</h1>"),
         ...Object.fromEntries(Object.entries(AT_LOAD).map(([name, body]) => ["/at-load-" + name, body])),
         ...Object.fromEntries(Object.entries(ORDERS).map(([name, body]) => ["/order-" + name, body])),
+        "/menus": MENUS(this.port),
         "/view": VIEW(this.port, Number(new URL(req.url, "https://x").searchParams.get("page") || 1)),
         "/track": OTHER,
         "/hand-checkout": HAND_CHECKOUT, "/thank-you": HAND_THANKS,

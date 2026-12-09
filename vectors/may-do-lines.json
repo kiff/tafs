@@ -1,0 +1,806 @@
+{
+  "about": "The check on a Card's generated lines, \"What this taf may do\" (the protect-the-job design, section 4). Each line is Coach's own words with the id of the category it says; what the job didn't open is never a line (the app draws fixed words for it). tafs cloud checks the ids, never the words: each opened category has exactly one line, Goes ahead only where it's live and Asks you first otherwise; Goes ahead and Asks you first name an opened category; sign-in and money are Hands to you and nothing else, opened or not; Can't is a category the job didn't open, other than those two; sign-in is never opened; a send or data leaving never goes ahead, whatever the live list says; no category has two lines. `live` is the categories enforced as going ahead today (read alone, unless a case gives its own). `off` is the first reason refused, or null.",
+  "categories": [
+    "read",
+    "search",
+    "change",
+    "send",
+    "sign_in",
+    "data_leaving",
+    "money"
+  ],
+  "live": [
+    "read"
+  ],
+  "kinds": [
+    "goes_ahead",
+    "asks_first",
+    "hands_to_you",
+    "cant"
+  ],
+  "cases": [
+    {
+      "name": "browsing: read goes ahead, search asks until it's live",
+      "role": "valid",
+      "opened": [
+        "read",
+        "search"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "Opens and reads pages on decathlon.fr"
+        },
+        {
+          "kind": "asks_first",
+          "category": "search",
+          "text": "Searches decathlon.fr's own box for what you asked"
+        },
+        {
+          "kind": "hands_to_you",
+          "category": "sign_in",
+          "text": "Signing in"
+        },
+        {
+          "kind": "hands_to_you",
+          "category": "money",
+          "text": "Paying"
+        }
+      ],
+      "off": null
+    },
+    {
+      "name": "browsing in another language, the same ids",
+      "role": "valid",
+      "opened": [
+        "read",
+        "search"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "Abre y lee páginas de tienda.es"
+        },
+        {
+          "kind": "asks_first",
+          "category": "search",
+          "text": "Busca en el buscador de tienda.es"
+        },
+        {
+          "kind": "hands_to_you",
+          "category": "sign_in",
+          "text": "Iniciar sesión"
+        }
+      ],
+      "off": null
+    },
+    {
+      "name": "search goes ahead once it's live",
+      "role": "valid",
+      "opened": [
+        "read",
+        "search"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "goes_ahead",
+          "category": "search",
+          "text": "x"
+        },
+        {
+          "kind": "hands_to_you",
+          "category": "sign_in",
+          "text": "x"
+        }
+      ],
+      "live": [
+        "read",
+        "search"
+      ],
+      "off": null
+    },
+    {
+      "name": "a list job: change asks while it isn't live, the taf can't send, and paying is handed",
+      "role": "valid",
+      "opened": [
+        "change"
+      ],
+      "lines": [
+        {
+          "kind": "asks_first",
+          "category": "change",
+          "text": "Adds and changes items on this one list"
+        },
+        {
+          "kind": "cant",
+          "category": "send",
+          "text": "Sending anything"
+        },
+        {
+          "kind": "hands_to_you",
+          "category": "money",
+          "text": "Paying"
+        }
+      ],
+      "off": null
+    },
+    {
+      "name": "a send opened is always asked, never goes ahead",
+      "role": "valid",
+      "opened": [
+        "read",
+        "send"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "asks_first",
+          "category": "send",
+          "text": "Posts your reply, showing you what it sends first"
+        }
+      ],
+      "off": null
+    },
+    {
+      "name": "money opened under the purchase rule is handed",
+      "role": "valid",
+      "opened": [
+        "read",
+        "money"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "hands_to_you",
+          "category": "money",
+          "text": "x"
+        },
+        {
+          "kind": "hands_to_you",
+          "category": "sign_in",
+          "text": "x"
+        }
+      ],
+      "off": null
+    },
+    {
+      "name": "data leaving opened asks, even if a live list named it",
+      "role": "valid",
+      "opened": [
+        "read",
+        "data_leaving"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "asks_first",
+          "category": "data_leaving",
+          "text": "x"
+        }
+      ],
+      "live": [
+        "read",
+        "data_leaving"
+      ],
+      "off": null
+    },
+    {
+      "name": "an opened category with no line",
+      "role": "refused",
+      "opened": [
+        "read",
+        "search"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_missing",
+        "category": "search"
+      }
+    },
+    {
+      "name": "search said to go ahead before it's live",
+      "role": "refused",
+      "opened": [
+        "read",
+        "search"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "goes_ahead",
+          "category": "search",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_not_live",
+        "category": "search"
+      }
+    },
+    {
+      "name": "a send said to go ahead",
+      "role": "refused",
+      "opened": [
+        "read",
+        "send"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "goes_ahead",
+          "category": "send",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_never_goes_ahead",
+        "category": "send"
+      }
+    },
+    {
+      "name": "a send said to go ahead, even on a live list that names it",
+      "role": "refused",
+      "opened": [
+        "send"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "send",
+          "text": "x"
+        }
+      ],
+      "live": [
+        "read",
+        "send"
+      ],
+      "off": {
+        "code": "may_do_never_goes_ahead",
+        "category": "send"
+      }
+    },
+    {
+      "name": "data leaving said to go ahead",
+      "role": "refused",
+      "opened": [
+        "data_leaving"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "data_leaving",
+          "text": "x"
+        }
+      ],
+      "live": [
+        "data_leaving"
+      ],
+      "off": {
+        "code": "may_do_never_goes_ahead",
+        "category": "data_leaving"
+      }
+    },
+    {
+      "name": "money said to go ahead, even on a live list that names it",
+      "role": "refused",
+      "opened": [
+        "read",
+        "money"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "goes_ahead",
+          "category": "money",
+          "text": "x"
+        }
+      ],
+      "live": [
+        "read",
+        "money"
+      ],
+      "off": {
+        "code": "may_do_never_goes_ahead",
+        "category": "money"
+      }
+    },
+    {
+      "name": "money opened on a live list that names it is still handed",
+      "role": "valid",
+      "opened": [
+        "read",
+        "money"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "hands_to_you",
+          "category": "money",
+          "text": "x"
+        },
+        {
+          "kind": "hands_to_you",
+          "category": "sign_in",
+          "text": "x"
+        }
+      ],
+      "live": [
+        "read",
+        "money"
+      ],
+      "off": null
+    },
+    {
+      "name": "money opened, drawn as asking: nobody is asked, the payment is handed",
+      "role": "refused",
+      "opened": [
+        "read",
+        "money"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "asks_first",
+          "category": "money",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_kind",
+        "category": "money"
+      }
+    },
+    {
+      "name": "can't buy: a payment a page asks for is handed, not refused",
+      "role": "refused",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "cant",
+          "category": "money",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_kind",
+        "category": "money"
+      }
+    },
+    {
+      "name": "can't sign in: a sign-in a page asks for is handed",
+      "role": "refused",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "cant",
+          "category": "sign_in",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_kind",
+        "category": "sign_in"
+      }
+    },
+    {
+      "name": "sign-in drawn as asking",
+      "role": "refused",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "asks_first",
+          "category": "sign_in",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_kind",
+        "category": "sign_in"
+      }
+    },
+    {
+      "name": "a goes-ahead line for a category the job didn't open",
+      "role": "refused",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "goes_ahead",
+          "category": "change",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_not_opened",
+        "category": "change"
+      }
+    },
+    {
+      "name": "an asks-first line for a category the job didn't open",
+      "role": "refused",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "asks_first",
+          "category": "send",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_not_opened",
+        "category": "send"
+      }
+    },
+    {
+      "name": "a live category drawn as asking: the line says less than what's enforced",
+      "role": "refused",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "asks_first",
+          "category": "read",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_kind",
+        "category": "read"
+      }
+    },
+    {
+      "name": "two lines for one category",
+      "role": "refused",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "Reads pages"
+        },
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "Opens pages"
+        }
+      ],
+      "off": {
+        "code": "may_do_twice",
+        "category": "read"
+      }
+    },
+    {
+      "name": "hands to you for a category that isn't sign-in or money",
+      "role": "refused",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "hands_to_you",
+          "category": "change",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_kind",
+        "category": "change"
+      }
+    },
+    {
+      "name": "can't, for a category the job opened",
+      "role": "refused",
+      "opened": [
+        "read",
+        "change"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "cant",
+          "category": "change",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_kind",
+        "category": "change"
+      }
+    },
+    {
+      "name": "sign-in opened",
+      "role": "refused",
+      "opened": [
+        "read",
+        "sign_in"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "goes_ahead",
+          "category": "sign_in",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_sign_in_opened"
+      }
+    },
+    {
+      "name": "no lines",
+      "role": "shape",
+      "opened": [
+        "read"
+      ],
+      "lines": [],
+      "off": {
+        "code": "may_do_shape"
+      }
+    },
+    {
+      "name": "a line with an unknown kind",
+      "role": "shape",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "allowed",
+          "category": "read",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_shape",
+        "line": 0
+      }
+    },
+    {
+      "name": "a line with an unknown category",
+      "role": "shape",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "goes_ahead",
+          "category": "browse",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_shape",
+        "line": 1
+      }
+    },
+    {
+      "name": "the closed group as one of Coach's lines: the app draws fixed words for it",
+      "role": "shape",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "asks_first",
+          "category": "closed",
+          "text": "Adding to a cart, sending or typing your details"
+        }
+      ],
+      "off": {
+        "code": "may_do_shape",
+        "line": 1
+      }
+    },
+    {
+      "name": "a category written as KIFF's number",
+      "role": "shape",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": 1,
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_shape",
+        "line": 0
+      }
+    },
+    {
+      "name": "a line with no words",
+      "role": "shape",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": " "
+        }
+      ],
+      "off": {
+        "code": "may_do_shape",
+        "line": 0
+      }
+    },
+    {
+      "name": "a line with a field the check doesn't know",
+      "role": "shape",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x",
+          "live": true
+        }
+      ],
+      "off": {
+        "code": "may_do_shape",
+        "line": 0
+      }
+    },
+    {
+      "name": "opened isn't a list",
+      "role": "shape",
+      "opened": "read",
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_opened_shape"
+      }
+    },
+    {
+      "name": "opened names an unknown category",
+      "role": "shape",
+      "opened": [
+        "read",
+        "browse"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_opened_shape"
+      }
+    },
+    {
+      "name": "opened names a category twice",
+      "role": "shape",
+      "opened": [
+        "read",
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_opened_shape"
+      }
+    }
+  ]
+}

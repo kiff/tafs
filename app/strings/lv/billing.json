@@ -67,6 +67,7 @@
   "billing.play_couldnt_read": "Google Play nevarēja nolasīt.",
   "billing.play_couldnt_sell": "Google Play nevarēja to pārdot.",
   "billing.play_couldnt_sell_code": "Google Play nevarēja to pārdot ({code}).",
+  "billing.play_didnt_confirm": "Google Play neapstiprināja šo pirkumu. Ja no tevis tika iekasēta maksa, pieskaries „Atjaunot pirkumus”.",
   "billing.play_doesnt_sell_this": "Google Play šeit to nepārdod.",
   "billing.play_unreachable": "Neizdevās sazināties ar Google Play. Mēģini vēlreiz.",
   "billing.price_per": "{price} {period}",
@@ -87,7 +88,8 @@
   "billing.tafs_kiff_one_person_every": "Vienai personai: 500 kredītu mēnesī, Coach iekļauts.",
   "billing.team_on_web": "Iegūt Company vietnē kiff.dev",
   "billing.terms_use": "Lietošanas noteikumi",
-  "billing.test_purchase_credits": "Testa pirkumi šim kontam kredītus nepievieno.",
+  "billing.test_purchase_credits": "Tas bija testa pirkums, tāpēc kredīti netika pievienoti. No tevis nekas netika iekasēts.",
+  "billing.test_purchase_plan": "Tas bija testa pirkums, tāpēc tavs plāns nemainījās. No tevis nekas netika iekasēts.",
   "billing.tier_on_web": "Iegūt {plan} vietnē kiff.dev",
   "billing.try_free": "Izmēģināt bez maksas: {trial}",
   "billing.what_credits": "Kam paredzēti kredīti"

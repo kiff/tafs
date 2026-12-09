@@ -1,0 +1,1 @@
+- Android: a purchase Google Play answers without confirming is no longer read as a cancel. What Play holds of it is sent to KIFF, and with nothing held the purchase says Play didn't confirm it, with Restore purchases beside it. A test purchase now says whether a plan or credits weren't added ([docs/android-app.md](docs/android-app.md)).

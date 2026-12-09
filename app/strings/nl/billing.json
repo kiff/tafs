@@ -63,6 +63,7 @@
   "billing.play_couldnt_read": "Google Play kon niet worden gelezen.",
   "billing.play_couldnt_sell": "Google Play kon het niet verkopen.",
   "billing.play_couldnt_sell_code": "Google Play kon het niet verkopen ({code}).",
+  "billing.play_didnt_confirm": "Google Play heeft deze aankoop niet bevestigd. Is er iets in rekening gebracht? Tik dan op 'Aankopen herstellen'.",
   "billing.play_doesnt_sell_this": "Google Play verkoopt dit hier niet.",
   "billing.play_unreachable": "Google Play is niet bereikbaar. Probeer het opnieuw.",
   "billing.price_per": "{price} per {period}",
@@ -83,7 +84,8 @@
   "billing.tafs_kiff_one_person_every": "Voor één persoon: 500 credits per maand, Coach inbegrepen.",
   "billing.team_on_web": "Company nemen op kiff.dev",
   "billing.terms_use": "Gebruiksvoorwaarden",
-  "billing.test_purchase_credits": "Testaankopen voegen geen credits toe aan dit account.",
+  "billing.test_purchase_credits": "Dit was een testaankoop, dus er zijn geen credits toegevoegd. Er is niets in rekening gebracht.",
+  "billing.test_purchase_plan": "Dit was een testaankoop, dus je abonnement is niet gewijzigd. Er is niets in rekening gebracht.",
   "billing.tier_on_web": "{plan} nemen op kiff.dev",
   "billing.try_free": "Probeer {trial} gratis",
   "billing.what_credits": "Waar de credits voor zijn"
