@@ -852,12 +852,11 @@
       "fence": true
     },
     {
-      "about": "a show-more whose handler goes to the cart: the address after it holds a cart word",
+      "about": "a show-more whose handler goes to the cart: another path of the page's host, so the page is stopped before it loads and the act refused",
       "html": "<button id=\"t\" type=\"button\" aria-expanded=\"false\" aria-controls=\"more\" onclick=\"location.href='/cart?added=1'\">Show more</button><ul id=\"more\" hidden><li>More</li></ul>",
       "target": "#t",
-      "final_url": "https://shop.example/cart?added=1",
       "runs": false,
-      "reason": "refused_word",
+      "reason": "not_a_view",
       "fence": true
     },
     {
