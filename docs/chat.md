@@ -775,6 +775,28 @@ only use the tools allowed on its Card. tafs enforces those limits and blocks ev
 (`markWider`). It's planque's data, the same for every app: Coach is told nothing about it, and never describes a
 sign-in's access itself (`connect-an-app@29`).
 
+**"What this taf may do" goes on the card only when it's the person's and the grant's** (the protect-the-job design,
+section 3; behind `TAFS_MAY_DO`, off until the apps draw it). Coach's approval card may carry `may_do: {opened, sites,
+lines}`: the categories the job opened, each with the person's own words for it; the grant's sites, each read-only
+(`read`) or act-on (`act`); and the card's lines, each `{kind, category, text}`, checked by category id, never by their
+words (`mayDoOff`). It never reaches an app as read: tafs cloud holds it off the card (`heldMayDo`) and puts it back only
+on a read with the phone's proof, once planque's grants are in (`markMayDo`, `provedMayDo`), when every one of these
+holds, and drops it otherwise:
+
+- the block's shape: exactly those three fields, 1 to 20 sites that are hosts, each once, a job that acts (change, send,
+  data leaving, money) with a site to act on, bounded words, and its lines against what it opened;
+- each category's `words` were typed by the person in that chat before the card, whole on token edges, with case and
+  spacing folded, the way kiff/agents matches a typed value. A door's sender's words, a job run's instruction and Coach's
+  words don't count (`typedBefore`, `may_do_words_unsaid`);
+- its `sites` are the grant's `request.browser.sites` exactly, each with the grant's mode: a plain host on a grant is
+  act-on, and a grant's site object with no mode, or another mode, is refused, never defaulted. So a site the card shows
+  as read-only is read-only in what planque enforces (`may_do_sites_grant`).
+
+A dropped block is logged by its code (`may_do_refused`), never by its words, and the card is drawn as before. It's
+drawn only while the card waits. The apps draw each line under its kind's heading (`may_do.<kind>`), with the
+category's name from the shared words (`may_do.category.<id>`), and `may_do.unclear_step` after them
+(`contracts/approval-may-do.json`).
+
 **Whether Approve is a tap is on the card too:** `signs.takes`, `"tap"` or `"fingerprint"`, from the key `decideCoded`
 then asks with (`takesOf`). Connecting an app (`connect`) is a tap inside an open approval window. The key or added
 tools signed with their Card (`key_and_cards`, `tools_and_cards`) always take the fingerprint. A Card alone (`cards`)
