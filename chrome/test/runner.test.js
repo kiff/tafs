@@ -3758,7 +3758,7 @@ test("a GET form's step that a page turns into a send, or into a page elsewhere,
 
 // A page's own `form.submit()` fires no submit event, and a page's capture-phase listener can stop the content script's, so a step
 // that says its form is held at the request too: the act's first page request must be the mark's method to its exact address.
-const holdUps = (c) => c.calls.filter((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.action.type === "block" && !r.condition.excludedRequestDomains && !r.condition.regexFilter && r.condition.resourceTypes.length === 1 && r.condition.resourceTypes[0] === "main_frame"));
+const holdUps = (c) => c.calls.filter((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.action.type === "block" && r.priority === 10 && Object.keys(r.condition).join() === "tabIds,resourceTypes" && r.condition.resourceTypes.join() === "main_frame,sub_frame"));
 
 test("a step that says its form holds the tab's pages to the mark's own request: its method, exact origin and path, and the agent's header", async () => {
   for (const [act, method, own] of [
@@ -3774,7 +3774,8 @@ test("a step that says its form holds the tab's pages to the mark's own request:
     assert.ok(up, method + ": the hold went up");
     const [block, allow, header] = up[1].addRules;
     assert.deepEqual([block.priority, allow.priority, header.priority], [10, 10, 11]);
-    assert.deepEqual(block.condition, { tabIds: [100], resourceTypes: ["main_frame"] }, "every page of the tab");
+    assert.deepEqual(block.condition, { tabIds: [100], resourceTypes: ["main_frame", "sub_frame"] }, "every page of the tab and of its frames");
+    assert.deepEqual(allow.condition.resourceTypes, ["main_frame"], "only the tab's own page is let through, never a frame's");
     assert.equal(allow.action.type, "allow");
     assert.deepEqual(allow.condition.requestMethods, [method], "only the mark's method");
     assert.deepEqual(allow.condition.requestDomains, ["shop.example"]);

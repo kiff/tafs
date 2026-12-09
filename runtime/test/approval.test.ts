@@ -129,7 +129,7 @@ function net(s: Services) {
 }
 
 /** Coach (t_acme) paused on an approval card `a1` for grant g_1, with a draft when named. */
-async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string } = {}) {
+async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
   const tafs = memoryTafs();
@@ -141,6 +141,8 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
   agents.access.set("u_ana", { cards_manage: true });
   const run = await agents.api.startRun("t_acme", COACH, opts.said ?? "Set up refunds", ANA);
   const stored = agents.runs.find((r) => r.id === run.id)!;
+  // Coach's own message in the chat before its card, when a test gives one.
+  if (opts.coachSaid) agents.say(stored, opts.coachSaid);
   agents.ask(stored, { type: "approval", id: "a1", grant: "g_1", ...card });
   // Bo, on another account, has a Coach by the same id paused on a card by the same id.
   tafs.held.set(`t_other#${COACH}`, { ...taf });
@@ -3310,6 +3312,27 @@ describe("an approval card's \"What this taf may do\" is served with the person'
     expect((await read(GRANTED, CABLE, typed))?.may_do).toEqual(CABLE);
     const coded = { ...CABLE, opened: CABLE.opened.map((o, i) => (i === 0 ? { ...o, words: "verification code is 482193" } : o)) };
     expect((await read(GRANTED, coded, typed))?.may_do).toBeUndefined();
+  });
+
+  // Attack: Coach writes the opened words in its own message before the card, so the person seems to have asked for them
+  it("never counts Coach's own message as the person's words: the block is dropped as unsaid", async () => {
+    process.env.TAFS_MAY_DO = "on";
+    const logs = vi.spyOn(console, "log");
+    const s = services();
+    s.grants = [browser(GRANTED)];
+    const said = "Can you find a USB-C cable for my laptop? Tell me the three best.";
+    const w = await world(s, { may_do: CABLE }, { said, coachSaid: CABLE_SAID });
+    // The person's own message is typed (its mark kept, as read() keeps it); Coach's line before the card has none.
+    const mark = { person: "u_ana", session: w.stored.session, run: w.stored.id, mark: typedMark(maskedCodes(maskSecrets(said)), MARKS_KEY, "t_acme"), at: NOW.toISOString() };
+    await w.coach.put(typedKey("t_acme", COACH), { marks: [mark] }, new Date(NOW.getTime() + TYPED.keptMs));
+    const card = comp(await w.call("GET", CHAT));
+    expect(card).toBeDefined();
+    expect(card?.may_do).toBeUndefined();
+    const codes = logs.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("may_do_refused"));
+    logs.mockRestore();
+    expect(codes).toEqual([JSON.stringify({ event: "may_do_refused", code: "may_do_words_unsaid", category: "change" })]);
+    // The same words typed by the person serve it.
+    expect((await read(GRANTED, CABLE, CABLE_SAID))?.may_do).toEqual(CABLE);
   });
 
   it("never serves it with the flag off, or on a read without the phone's proof", async () => {

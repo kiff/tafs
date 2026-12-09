@@ -2246,7 +2246,10 @@ export class Runner {
     const pages = { tabIds: [tabId], resourceTypes: ["main_frame"] };
     const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const own = { ...pages, requestDomains: [host], requestMethods: [method], regexFilter: "^https://" + esc(host) + (port ? ":" + port : "(:443)?") + esc(path) + "([?#].*)?$" };
-    const rules = [{ id: ids[0], priority: 10, action: { type: "block" }, condition: pages }];
+    // The tab's frames' pages are held too, and none is let through: a form a page's script sends into a frame (its target, or
+    // its submitter's formtarget, set after the click reset them) sends nothing. A frame stopped isn't the act's page request, so
+    // it doesn't fail the step by itself; with no page request in the tab, the step isn't held (`held`), and sent nothing.
+    const rules = [{ id: ids[0], priority: 10, action: { type: "block" }, condition: { ...pages, resourceTypes: ["main_frame", "sub_frame"] } }];
     // A dialog's submit sends nothing: every page is held, and none is let through.
     if (method !== "dialog") {
       rules.push({ id: ids[1], priority: 10, action: { type: "allow" }, condition: own });
