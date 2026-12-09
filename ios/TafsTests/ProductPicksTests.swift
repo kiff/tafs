@@ -17,7 +17,7 @@ final class ProductPicksTests: XCTestCase {
         try JSONDecoder().decode(TafsCloud.TafItem.self, from: JSONSerialization.data(withJSONObject: served))
     }
 
-    private func picks(_ items: [[String: Any]], how: Any? = nil) throws -> [TafsCloud.TafItem.Pick]? {
+    private func picks(_ items: [[String: Any]], how: Any? = ["text": "Picked by price, from the shops that answered.", "by": "tafs"]) throws -> [TafsCloud.TafItem.Pick]? {
         var s = try served()
         var preview: [String: Any] = ["type": "products", "by": "tafs", "items": items]
         if let how { preview["how"] = how }
@@ -91,6 +91,19 @@ final class ProductPicksTests: XCTestCase {
     }
 
     /// At most 12 picks are drawn, as Android draws them: the ranked first, then the late finds.
+    /// The line on how the picks were made is always served; without it, or empty, nothing is drawn, as on Android.
+    func testNoHowLineDrawsNothing() throws {
+        XCTAssertNil(try picks([pick("a", rank: 1)], how: nil))
+        XCTAssertNil(try picks([pick("a", rank: 1)], how: ["text": "", "by": "tafs"]))
+        XCTAssertNotNil(try picks([pick("a", rank: 1)]))
+    }
+
+    /// Each rank is drawn once: the first pick served with it, as on Android.
+    func testARankIsDrawnOnce() throws {
+        let got = try XCTUnwrap(picks([pick("first", rank: 1), pick("second", rank: 1), pick("third", rank: 2)]))
+        XCTAssertEqual(got.map(\.product), ["first", "third"])
+    }
+
     func testAtMostTwelvePicks() throws {
         let ranked = (1...8).map { pick("r\($0)", rank: $0) }
         let late = (1...7).map { pick("l\($0)", late: true) }

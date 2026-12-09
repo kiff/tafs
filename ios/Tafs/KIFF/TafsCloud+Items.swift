@@ -137,7 +137,10 @@ extension TafsCloud {
         /// The picks drawn: ranked by rank, then the late finds as served, at most `picksDrawn`. Nil when none is left.
         static func picks(_ raw: [RawPick?]) -> [Pick]? {
             let all = raw.compactMap { $0?.pick }
-            let ranked = all.filter { $0.rank != nil }.sorted { ($0.rank ?? 0) < ($1.rank ?? 0) }
+            // Each rank drawn once: the first pick served with it, as on Android.
+            var seen = Set<Int>()
+            let ranked = all.filter { pick in pick.rank.map { seen.insert($0).inserted } ?? false }
+                .sorted { ($0.rank ?? 0) < ($1.rank ?? 0) }
             let late = all.filter { $0.rank == nil }
             let picks = Array((ranked + late).prefix(picksDrawn))
             return picks.isEmpty ? nil : picks
@@ -210,8 +213,10 @@ extension TafsCloud {
                     if let text = raw.text, !text.isEmpty { preview = .text(Said(text: text, by: by)) } else { preview = .unknown }
                 case "table": preview = .table(columns: (raw.columns ?? []).map(\.text), rows: (raw.rows ?? []).map { $0.map(\.text) }, by: by)
                 case "products":
-                    if let picks = Self.picks((raw.items ?? []).map(\.value)) {
-                        preview = .products(picks: picks, how: raw.how.flatMap { $0.text.isEmpty ? nil : $0 })
+                    // The line on how the picks were made is always there (contracts/taf-item.json): it would say if a
+                    // shop paid to be placed. Without it nothing is drawn, as on Android.
+                    if let how = raw.how, !how.text.isEmpty, let picks = Self.picks((raw.items ?? []).map(\.value)) {
+                        preview = .products(picks: picks, how: how)
                     } else { preview = .unknown }
                 case "image", "chart":
                     if let src = raw.src, !src.isEmpty, let alt = raw.alt, !alt.isEmpty { preview = .picture(src: src, alt: alt) } else { preview = .unknown }
