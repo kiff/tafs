@@ -14,18 +14,21 @@
 #     and agents the same at its start and end), and exactly one of its steps
 #     failed;
 #   - the check run ran that step's whole suite at the bar's repeat (1: every
-#     suite of the Eval runs once, as kiff/agents' eval.yml sets it) or more,
-#     on the shipped model, and every one of its steps passed;
+#     suite of the Eval runs once, as kiff/agents' eval.yml sets it), on the
+#     shipped model, and every one of its steps passed. Another repeat never
+#     counts, more runs included: kiff/agents holds a quality check on most of
+#     a suite's runs, so a pass at 3 may hold a miss, and the bar is never
+#     averaged;
 #   - every other suite the definitions changed between the base and the check
 #     touch passed every step, in the check or in the touched run (TOUCHED_*,
-#     empty files when there's none): a run on the shipped model at any
-#     repeat, as the owner chose (its repeat goes on the record). CHANGED lists
+#     empty files when there's none): a run on the shipped model at the
+#     bar's repeat too. CHANGED lists
 #     those paths in kiff/tafs, mapped as kiff/agents maps them (SUITES, its
 #     eval/suites.json at the check run's commit: a path's first matching
 #     prefix, and one that matches none touches every suite);
 #   - in each later run, every other step passed or was skipped, but for its
 #     own "A run of some suites counts only on earlier passes", which a run of
-#     some suites ends red when nothing carries or below the bar's repeat, and
+#     some suites ends red when nothing carries or at another repeat than the bar's, and
 #     for a step another later run passed (a case one run couldn't grade, run
 #     again alone).
 #
@@ -82,14 +85,16 @@ repeats() {
     if [[ "$q" =~ ^[1-9][0-9]*$ ]]; then echo "$q"; else echo "? $r"; fi
   done
 }
-# The lowest repeat in a log ($1) of the run in role $2, or "! <why>" for a form it can't read or a log with no suite
-# run: the caller refuses it (a refusal inside $(…) would leave only that subshell).
-lowest() {
+# Why the run in role $2 isn't at the bar, from its log ($1): a form it can't read, a log with no suite run, or a step
+# at another repeat; nothing when every suite in it ran at the bar's repeat. The caller refuses what it prints (a
+# refusal inside $(…) would leave only that subshell).
+off_bar() {
   local r
   r=$(repeats "$1")
-  if [ -z "$r" ]; then echo "! the $2 run's log shows no suite run"
-  elif grep -q '^?' <<<"$r"; then echo "! the $2 run's repeat can't be read: $(grep -m1 '^?' <<<"$r" | cut -c3-)"
-  else sort -n <<<"$r" | head -1; fi
+  if [ -z "$r" ]; then echo "the $2 run's log shows no suite run"
+  elif grep -q '^?' <<<"$r"; then echo "the $2 run's repeat can't be read: $(grep -m1 '^?' <<<"$r" | cut -c3-)"
+  elif grep -vqx "$bar" <<<"$r"; then echo "the $2 run ran at repeat $(grep -vx "$bar" <<<"$r" | head -1), not the bar's $bar"
+  fi
 }
 # The later runs' steps files: the check, then each touched run.
 later_files() { echo "$check"; for f in "${tstep_a[@]}"; do echo "$f"; done; }
@@ -135,22 +140,19 @@ step=$(named "$failed")
 suite=$(jq -r --arg s "$step" '[.suites | to_entries[] | select(.value.steps | index($s)) | .key][0] // empty' "$suites")
 [ -n "$suite" ] || refuse "\"$step\" is in no suite"
 
-# The check: that step's whole suite, at the bar's repeat or more.
+# The check: that step's whole suite, at the bar's repeat.
 later "$check" check
-crep=$(lowest "$log" check)
-[[ "$crep" != '!'* ]] || refuse "${crep#! }"
-[ "$crep" -ge "$bar" ] || refuse "the check run ran below the bar's repeat of $bar"
+why=$(off_bar "$log" check)
+[ -z "$why" ] || refuse "$why"
 while IFS= read -r name; do
   passed "$check" "$name" || refuse "\"$name\" (suite $suite) didn't pass in the check run"
 done < <(jq -r --arg s "$suite" '.suites[$s].steps[]' "$suites")
 
-# The touched runs, when there are any: the record's repeat is the lowest of them.
-trep=""
+# The touched runs, when there are any, at the bar's repeat too.
 for i in "${!tstep_a[@]}"; do
   later "${tstep_a[$i]}" touched
-  r=$(lowest "${tlog_a[$i]}" touched)
-  [[ "$r" != '!'* ]] || refuse "${r#! }"
-  { [ -z "$trep" ] || [ "$r" -lt "$trep" ]; } && trep=$r
+  why=$(off_bar "${tlog_a[$i]}" touched)
+  [ -z "$why" ] || refuse "$why"
 done
 
 # Every suite the changed definitions touch passed every step, in one run or the other.
@@ -172,7 +174,7 @@ for t in $touched_suites; do
 done
 echo "$step"
 if [ -n "$others" ]; then
-  echo "suite $suite at repeat $crep (Eval $(field check 2)); touched suites${others} at repeat ${trep} (Eval $(awk '$1 == "touched" { print $2 }' "$runs" | paste -sd, -)), the owner's choice: touched suites at repeat 1"
+  echo "suite $suite at repeat $bar (Eval $(field check 2)); touched suites${others} at repeat $bar (Eval $(awk '$1 == "touched" { print $2 }' "$runs" | paste -sd, -))"
 else
-  echo "suite $suite at repeat $crep (Eval $(field check 2)); no other suite touched"
+  echo "suite $suite at repeat $bar (Eval $(field check 2)); no other suite touched"
 fi
