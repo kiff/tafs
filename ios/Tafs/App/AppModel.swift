@@ -43,6 +43,8 @@ final class AppModel: ObservableObject {
     @Published var unusedRefused: [String: String] = [:]
     /// Coach's chats waiting on the owner, as Home lists them (docs/api.md › Coach waiting).
     @Published private(set) var coachWaitingListed: [TafsCloud.CoachWaiting] = []
+    /// The runs waiting on their taf's question, as Home lists them (`replies_waiting`): each opens its taf's chat.
+    @Published private(set) var repliesWaiting: [TafsCloud.ReplyWaiting] = []
     /// Coach's waiting chats as Needs you draws them: Home's, less the chat open in Coach now (the
     /// person is in it), and less those being set aside, so a swipe that took never springs back
     /// while tafs cloud answers (as Android 94 does). Neither shows as a row nor counts; a refusal
@@ -84,7 +86,7 @@ final class AppModel: ObservableObject {
     /// count of held calls, currency requests, steps and "Did this happen?" calls.
     var needsYouCount: Int {
         homeNeedsYou.map { max(0, $0.count - answeredStillCounted - coachWaitingHidden) }
-            ?? held.count + cardUnitExceptions.count + yourSteps.count + unproven.count + coachWaiting.count
+            ?? held.count + cardUnitExceptions.count + yourSteps.count + unproven.count + coachWaiting.count + repliesWaiting.count
     }
 
     /// Home's line under the working count, in tafs cloud's words when it sent them.
@@ -817,7 +819,7 @@ final class AppModel: ObservableObject {
             recordTyping?.cancel(); recordTyping = nil
             cardUnitExceptions = []; dismissingCardUnits = []; setupContextTafID = nil; homeNeedsYou = nil; homeHeadline = nil
             homeLabels = []; homeLabelsAll = nil; listLabel = nil
-            yourSteps = []; answeredSteps = []; answeringSteps = []; requestedStep = nil; answeredStillCounted = 0; coachWaitingListed = []
+            yourSteps = []; answeredSteps = []; answeringSteps = []; requestedStep = nil; answeredStillCounted = 0; coachWaitingListed = []; repliesWaiting = []
             signInNeeds = []; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
             coachWaitingClear = nil; settingAside = []; setAsideChats = []
             haltErrors = [:]
@@ -2249,6 +2251,20 @@ final class AppModel: ObservableObject {
     /// "Allow this from now on", open on a held call (docs/allow-from-now-on.md).
     @Published var allow: AllowSheet?
 
+    /// The taf a question waits on, as this phone lists it (by tafs cloud's id); nil when it doesn't list that taf.
+    func replyWaitingTaf(_ waiting: TafsCloud.ReplyWaiting) -> UUID? {
+        cloudTafs.first(where: { $0.value.id == waiting.taf }).flatMap { holderIDs[$0.key] }
+    }
+
+    /// Needs you's Open on a taf's question, as Android's: the taf's page, on its chat, where the run waits and a reply goes
+    /// to the question. A taf this phone doesn't list opens nothing.
+    func openReplyWaiting(_ waiting: TafsCloud.ReplyWaiting) {
+        guard let id = replyWaitingTaf(waiting) else { return }
+        // As a route opens a taf's page (`openTaf`): Home pushes it, or the sidebar selects it, on the chat.
+        requestedTab = .tafs
+        requestedTafPage = TafPageRequest(taf: id, page: .chat)
+    }
+
     /// Opens where a tapped alert points.
     func open(_ destination: String) {
         switch destination {
@@ -3079,6 +3095,7 @@ final class AppModel: ObservableObject {
         // leaves it out until tafs cloud answers, and a refusal brings it back.
         coachWaitingListed = (home.coachWaiting ?? []).filter { $0.usable }
         coachWaitingClear = home.coachWaitingClear.flatMap { $0.usable ? $0 : nil }
+        repliesWaiting = home.repliesWaiting?.items ?? []
         homeNeedsYou = home.needsYou
         signInNeeds = home.signIns?.items ?? []
         homeHeadline = home.headlineWords
@@ -6230,6 +6247,7 @@ final class AppModel: ObservableObject {
             chatStates[tafID]?.steering = thread.steering
             chatStates[tafID]?.askCoach = thread.askCoach
             chatStates[tafID]?.loopCards = thread.loopCards
+            chatStates[tafID]?.questions = thread.questions
             chatStates[tafID]?.runFailed = thread.failed
             chatStates[tafID]?.results = thread.results
             // The thread is the source: tafs cloud says when the latest run stopped at a cap, and a
@@ -6577,6 +6595,10 @@ final class AppModel: ObservableObject {
         var loopCards: [TafsCloud.LoopCard] = []
         /// Loop cards answered here, by id: they show as answered at once, until the thread's words for it come.
         var loopTaken: Set<String> = []
+        /// The taf's own questions (`ask_owner`), as the thread has them.
+        var questions: [TafsCloud.TafQuestionCard] = []
+        /// Questions answered here with a choice, by id: they take no second tap until the thread's words for it come.
+        var questionTaken: Set<String> = []
         /// What runs no person's chat started found, one card per run, as the thread has them (`results`).
         var results: [TafsCloud.RunResult] = []
         /// The latest run ended without an answer, as the thread says (`failed`): tafs cloud's words,
@@ -7084,6 +7106,8 @@ final class AppModel: ObservableObject {
         case askCoach(TafsCloud.AskCoachCard)
         /// A run that read page after page of one list asks whether to read on (the loop card), at its time.
         case loopCard(TafsCloud.LoopCard)
+        /// The taf's own question to the person its run acts for (`ask_owner`), at its time, where the run waits.
+        case question(TafsCloud.TafQuestionCard)
         /// What a run no person's chat started found (an app's event, its timetable, Run now), at the run's start: one card,
         /// replaced in place by its id as the run goes on.
         case result(TafsCloud.RunResult)
@@ -7098,6 +7122,7 @@ final class AppModel: ObservableObject {
             case .knock(let k): return "d|" + k.id
             case .askCoach(let c): return "a|" + c.id
             case .loopCard(let c): return "l|" + c.id
+            case .question(let c): return "q|" + c.id
             case .result(let r): return "r|" + r.id
             }
         }
@@ -7113,6 +7138,7 @@ final class AppModel: ObservableObject {
             case .knock(let k): return k.at
             case .askCoach(let c): return c.at
             case .loopCard(let c): return c.at
+            case .question(let c): return c.at
             case .result(let r): return r.at
             }
         }
@@ -7139,6 +7165,8 @@ final class AppModel: ObservableObject {
         if mode == .kiff { items += (chatStates[tafID]?.askCoach ?? []).map(ChatItem.askCoach) }
         // A run asking whether to read on, at its time, where it waits.
         if mode == .kiff { items += (chatStates[tafID]?.loopCards ?? []).map(ChatItem.loopCard) }
+        // The taf's own questions, each at its time, where its run waits for the person.
+        if mode == .kiff { items += (chatStates[tafID]?.questions ?? []).map(ChatItem.question) }
         // What runs no person's chat started found, each at its run's start; a done run with nothing to show has no card.
         if mode == .kiff {
             items += (chatStates[tafID]?.results ?? []).filter { TafsCloud.ResultCard($0) != nil }.map(ChatItem.result)
@@ -7378,6 +7406,35 @@ final class AppModel: ObservableObject {
             guard gen == accountGeneration else { return }
             chatStates[tafID]?.loopTaken.remove(card.id)
             chatErrors[tafID] = Words.Common.didntGoThrough(what: card.title.isEmpty ? card.text : card.title, why: error.localizedDescription)
+        }
+    }
+
+    /// A choice on a taf's question (`ask_owner`, docs/chat.md › A taf's question), as Android's: the option's value goes to the
+    /// taf's own card route (`POST /v1/tafs/{id}/components/{component}/answer`) with the question's own chat, which
+    /// kiff/agents requires (409 `other_session` from any other), and the run that waited goes on and is followed. A question
+    /// with no choices is answered by a message typed in its chat instead. A card that doesn't wait any more (409) is read again.
+    func answerTafQuestion(_ tafID: UUID, card: TafsCloud.TafQuestionCard, value: String) async {
+        guard mode == .kiff, card.answered == nil, card.options.contains(where: { $0.value == value }),
+              !chatState(tafID).questionTaken.contains(card.id), let c = cloudTaf(for: tafID) else { return }
+        let gen = accountGeneration
+        chatStates[tafID, default: ChatState()].questionTaken.insert(card.id)
+        chatErrors[tafID] = nil
+        do {
+            let r = try await cloud.answerCard(c.id, component: card.id, answer: .text(value), session: card.session.isEmpty ? nil : card.session)
+            guard gen == accountGeneration else { return }
+            chatStates[tafID]?.awaiting = clock()
+            chatStates[tafID]?.ended = nil
+            await loadChat(tafID)
+            resumedRuns.remove(r.run)
+            await resumeChat(tafID)
+        } catch let e as TafsCloud.CloudError where e.status == 409 {
+            guard gen == accountGeneration else { return }
+            chatStates[tafID]?.questionTaken.remove(card.id)
+            await loadChat(tafID)
+        } catch {
+            guard gen == accountGeneration else { return }
+            chatStates[tafID]?.questionTaken.remove(card.id)
+            chatErrors[tafID] = Words.Common.didntGoThrough(what: card.text, why: error.localizedDescription)
         }
     }
 

@@ -16,7 +16,11 @@ struct NeedsYouView: View {
                 // Coach waits on the owner in a chat (an approval, a sign-in, an answer): tafs cloud's words, and its way in.
                 // "Set all aside", tafs cloud's, above them: only with two or more, and one ask that names the count.
                 if let clear = model.setAllAside { SetAllAsideButton(clear: clear) }
-                ForEach(model.coachWaiting) { waiting in CoachWaitingCard(waiting: waiting).id(waiting.id) }
+                Group {
+                    ForEach(model.coachWaiting) { waiting in CoachWaitingCard(waiting: waiting).id(waiting.id) }
+                    // A taf's question waits on its person in its chat, oldest first: tafs cloud's line, and its way in (Open).
+                    ForEach(model.repliesWaiting) { waiting in ReplyWaitingCard(waiting: waiting).id("reply|" + waiting.id) }
+                }
                 // A saved sign-in that needs the owner, soon or stopped and holding a run (docs/api.md, "Needs you, and the
                 // run that waits"), in tafs cloud's words, as on the Mac and Android.
                 ForEach(model.signInNeeds) { need in SignInNeedCard(need: need).id(need.id) }
@@ -27,7 +31,7 @@ struct NeedsYouView: View {
                 ForEach(model.unproven) { call in DidThisHappenCard(call: call) }
                 ForEach(model.cardUnitExceptions) { ask in CardUnitExceptionPanel(ask: ask).id(ask.id) }
                 // A held call that couldn't be read still waits: never "Nothing is waiting" while one does.
-                if model.held.isEmpty && model.heldUnread == 0 && knocked.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.signInNeeds.isEmpty && model.coachWaiting.isEmpty {
+                if model.held.isEmpty && model.heldUnread == 0 && knocked.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.signInNeeds.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
                     // Board 6, nothing waiting (docs/ios-app.md › Illustrations), above its words.
                     Illustration.nothingWaiting.frame(maxWidth: .infinity)
                     Panel {
@@ -821,5 +825,22 @@ struct BrowserStepBlock: View {
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.soft.opacity(0.08)))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("held.browser")
+    }
+}
+
+/// A taf's question waiting on its person (`replies_waiting`), as Android's `ReplyWaitingPanel`: tafs cloud's line and its way
+/// in, which opens the taf on its chat, where a reply or a choice answers it.
+struct ReplyWaitingCard: View {
+    @EnvironmentObject private var model: AppModel
+    let waiting: TafsCloud.ReplyWaiting
+
+    var body: some View {
+        Panel(stroke: Theme.amber.opacity(0.4)) {
+            Text(waiting.words.line).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+            Button(waiting.words.open) { model.openReplyWaiting(waiting) }
+                .buttonStyle(PrimaryButtonStyle())
+                .accessibilityIdentifier("needs-you.reply-waiting." + waiting.run)
+        }
     }
 }

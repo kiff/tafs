@@ -155,6 +155,10 @@ struct TafChatView: View {
                                     LoopCardView(card: card, taken: state.loopTaken.contains(card.id)) { value in
                                         Task { await model.answerLoopCard(tafID, card: card, value: value) }
                                     }
+                                case .question(let card):
+                                    TafQuestionCardView(card: card, taken: state.questionTaken.contains(card.id)) { value in
+                                        Task { await model.answerTafQuestion(tafID, card: card, value: value) }
+                                    }
                                 case .result(let run):
                                     // What a run no person's chat started found: its card, replaced in place as the run goes on.
                                     if let card = TafsCloud.ResultCard(run) {
@@ -879,6 +883,31 @@ struct LoopCardView: View {
                 }
             }
         }
+    }
+}
+
+/// A taf's own question to the person its run acts for (`ask_owner`, docs/chat.md › A taf's question), as Android's
+/// `AskOwnerCard`: the taf's words, then one button per choice with the taf's own label. With no choices, the reply typed in
+/// this chat answers it. Answered, it says how and offers nothing more.
+struct TafQuestionCardView: View {
+    let card: TafsCloud.TafQuestionCard
+    let taken: Bool
+    let answer: (String) -> Void
+
+    var body: some View {
+        Panel(stroke: Theme.amber.opacity(0.45)) {
+            Text(card.text).scaledFont(15).foregroundColor(Theme.ink)
+                .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+            if let answered = card.answered {
+                Text(LoopCardView.answeredLine(answered)).scaledFont(13).foregroundColor(Theme.dim)
+            } else {
+                ForEach(Array(card.options.enumerated()), id: \.offset) { _, option in
+                    Button(option.label) { answer(option.value) }.buttonStyle(OutlineButtonStyle()).disabled(taken)
+                        .accessibilityIdentifier("taf-question.option." + option.value)
+                }
+            }
+        }
+        .accessibilityIdentifier("taf-question." + card.id)
     }
 }
 

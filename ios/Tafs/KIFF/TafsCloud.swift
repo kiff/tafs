@@ -440,6 +440,8 @@ final class TafsCloud {
         var coachWaiting: [CoachWaiting]? = nil
         /// "Set all aside" (`coach_waiting_clear`), for two or more waiting chats; absent, none.
         var coachWaitingClear: CoachWaitingClear? = nil
+        /// The runs waiting on their taf's question (`replies_waiting`), oldest first, one per run; absent, none.
+        var repliesWaiting: RepliesWaiting? = nil
         /// Everything that waits for the person, counted by tafs cloud with its words; absent
         /// when KIFF's "Did this happen?" can't be read, and the app counts what it has.
         var needsYou: NeedsYou? = nil
@@ -552,6 +554,7 @@ final class TafsCloud {
             case yourSteps = "your_steps"
             case coachWaiting = "coach_waiting"
             case coachWaitingClear = "coach_waiting_clear"
+            case repliesWaiting = "replies_waiting"
             case needsYou = "needs_you"
             case headline, labels
             case labelsWords = "labels_words"
@@ -1316,6 +1319,8 @@ final class TafsCloud {
         var askCoach: [AskCoachCard] = []
         /// The loop cards a run waits on in the taf's own chat ("Still reading": Read on / Stop here), in tafs cloud's words.
         var loopCards: [LoopCard] = []
+        /// The taf's own questions (`ask_owner`, docs/chat.md › A taf's question), each where its run waits.
+        var questions: [TafQuestionCard] = []
         /// The latest run ended without an answer (`ai_unavailable`, or an uncoded `ERROR`): tafs
         /// cloud's words for it, drawn as the chat's last line. As Android's `Thread.failed`.
         var failed: RunFailed? = nil
@@ -1422,9 +1427,12 @@ final class TafsCloud {
     struct ThreadCard: Decodable {
         let askCoach: AskCoachCard?
         let loop: LoopCard?
+        /// A taf's question: a card the app keeps from the thread by its type, `ask_owner` (else it would never draw).
+        let question: TafQuestionCard?
         init(from decoder: Decoder) throws {
             askCoach = (try? AskCoachCard.Lenient(from: decoder))?.card
             loop = (try? LoopCard.Lenient(from: decoder))?.card
+            question = (try? TafQuestionCard.Lenient(from: decoder))?.card
         }
     }
 
@@ -1512,7 +1520,8 @@ final class TafsCloud {
         let r: Response = try await send("GET", path)
         return Thread(messages: r.messages, working: r.working?.session, workingRun: r.working?.run, steering: r.steering?.steering,
                       capped: r.stopped?.capped ?? r.capped?.capped, askCoach: (r.components ?? []).compactMap(\.askCoach),
-                      loopCards: (r.components ?? []).compactMap(\.loop), failed: r.failed?.failed,
+                      loopCards: (r.components ?? []).compactMap(\.loop), questions: (r.components ?? []).compactMap(\.question),
+                      failed: r.failed?.failed,
                       results: RunResult.unique((r.results ?? []).compactMap(RunResult.read)))
     }
 
