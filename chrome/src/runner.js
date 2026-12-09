@@ -163,6 +163,20 @@ function stillPaying(handed, page) {
   return bare(page.url) === bare(handed.url) || takesPayment(page);
 }
 
+/**
+ * Whether two addresses are the same page for the reads and looks after a hand-over (`handedFields`): the same origin and path.
+ * A query or a fragment change (a same-page app's pushState) is still that page; a different origin or path isn't.
+ */
+function samePage(a, b) {
+  try {
+    const x = new URL(a);
+    const y = new URL(b);
+    return x.origin === y.origin && x.pathname === y.pathname;
+  } catch {
+    return String(a || "") === String(b || "");
+  }
+}
+
 /** The most documents of a tab whose records are kept for a back/forward-cache restore. */
 const KEPT_DOCUMENTS = 20;
 
@@ -1318,6 +1332,21 @@ export class Runner {
       if (stillPaying(run.handedPayment, out.page)) return { ...out, page: checkoutOnly(out.page) };
       if (!out.error) run.handedPayment = null;
     }
+    // After a hand-over, any page read at the address the person filled goes back without what is in its fields (`read` asks the
+    // page for none already: this is for a page that moved to it while it was read). A page that worked at another address ends it.
+    if (run.handedFields && out && out.page && typeof out.page === "object" && typeof out.page.url === "string" && Array.isArray(out.page.fields)) {
+      if (samePage(run.handedFields.url, out.page.url)) {
+        if (run.readBare) return { ...out, page: withoutValues(out.page) };
+        // A read that began at another address and landed on the filled page wasn't asked to leave out the text of its editable
+        // regions: it never goes. A read is answered `page_changed` (the taf reads again, and that read asks for neither); an
+        // act that already ran gets its page read again, asked for neither.
+        if (step.op === "read") return { error: { code: "page_changed" } };
+        const again = await this.read(run, 0, { withoutEditable: true, withoutValues: true, ran: true }).catch(() => null);
+        if (again && again.page && run.readBare && samePage(run.handedFields.url, again.page.url)) return { ...out, page: withoutValues(again.page) };
+        return { error: { code: "page_changed" } };
+      }
+      if (!out.error) run.handedFields = null;
+    }
     return out;
   }
 
@@ -1351,7 +1380,10 @@ export class Runner {
         run.handedPayment = null;
       }
     }
-    if (step.op === "open") run.taken.clear();
+    if (step.op === "open") {
+      run.taken.clear();
+      run.handedFields = null; // a page the run opens is a fresh one: what the person filled isn't on it
+    }
     // A view act is planned from a structured read of the page as it is: an open, an act or a hand-over can move or change
     // it, so the latest one is forgotten and a view act needs a read of the page first (page_changed until then).
     if (["open", "act", "hand"].includes(step.op)) {
@@ -1455,6 +1487,8 @@ export class Runner {
     const run = this.runs.get(runId);
     if (!run || !this.handOpen(run) || (outcome !== "done" && outcome !== "declined")) return { error: { code: "no_hand" } };
     if (outcome === "declined") {
+      // Not now may come after the person typed: the reads and looks after it treat the page as filled, as after Done.
+      this.filled(run, await this.handedAddress(run));
       this.endHand(run, "declined");
       this.record(run, { op: "hand", kind: "declined" });
       this.onChange(this.state());
@@ -1479,7 +1513,11 @@ export class Runner {
         run.handedPayment = { url: read.page.url };
       } else if (read.page) page = { ...withoutValues(read.page), page_says: pageSays(read.page) };
       else if (takesPayment(handedOn)) run.handedPayment = { url: handedOn.url };
+      // What the person typed may still be in the page's fields: until the tab leaves this address, every read leaves the
+      // fields' values out and every look covers every field (`read`, `look`).
+      this.filled(run, read.page && read.page.url ? { url: read.page.url } : await this.handedAddress(run, handedOn));
     } catch {
+      this.filled(run, await this.handedAddress(run, handedOn));
       // The page couldn't be read back: Done still goes to the taf, with no page, and it reads again. A hand-over that began
       // on a page taking a payment keeps the reads after it to that page's facts all the same.
       if (takesPayment(handedOn)) run.handedPayment = { url: handedOn.url };
@@ -1488,6 +1526,31 @@ export class Runner {
     this.record(run, { op: "hand", kind: "done" });
     this.onChange(this.state());
     return { ok: true };
+  }
+
+  /**
+   * The page the person filled (`at`, or null when its address isn't known): the reads and looks after it are as after Done
+   * (`handedFields`), and the run remembers it, for a back to it later (`back`).
+   */
+  filled(run, at) {
+    run.handedFields = at;
+    if (at) (run.filledPages ||= new Set()).add(at.url);
+  }
+
+  /**
+   * The address a hand-over was answered at, for the reads and looks after it (`handedFields`): the tab's, else the address of the
+   * read the hand-over was planned from. Null when neither is known.
+   */
+  async handedAddress(run, handedOn = run.hand ? run.pages.get(run.hand.readId) : null) {
+    let url = "";
+    try {
+      const tab = run.tab == null ? null : await this.chrome.tabs.get(run.tab);
+      url = (tab && tab.url) || "";
+    } catch {
+      url = "";
+    }
+    if (!url && handedOn && handedOn.url) url = handedOn.url;
+    return url ? { url } : null;
   }
 
   /**
@@ -1834,6 +1897,10 @@ export class Runner {
     if (refused) return { error: { code: refused.code } };
     const theirs = await this.joinedNow(run, run.tab);
     if (theirs) return { error: { code: theirs } };
+    // After a hand-over, at the address the person filled (or one the tab doesn't say), the page is read without the fields'
+    // values and without the text of an editable region, as Done's own read. Whether it ends is the read's own address (dispatch).
+    if (run.handedFields && (!tab.url || samePage(run.handedFields.url, tab.url))) opts = { ...opts, withoutEditable: true, withoutValues: true };
+    run.readBare = !!opts.withoutValues; // what this read asked of the page (dispatch)
     await this.inject(run.tab, run);
     // While it works, the page shows it: the glow, and the pointer saying it reads (a page it just loaded has neither yet).
     if (!run.paused && !run.stopped) {
@@ -1879,10 +1946,25 @@ export class Runner {
     if (run.tab == null) return { error: { code: "no_page" } };
     // `ref`, when sent, is a field, control or link of the latest read (planque's look takes the same refs).
     if (step.ref !== undefined && (typeof step.ref !== "string" || !/^[fcl][0-9]{1,6}$/.test(step.ref))) return { error: { code: "bad_step", detail: "ref" } };
-    const got = await this.looks.take({ tabId: run.tab, windowId: run.windowId, stepId: step.id, ref: step.ref, lookKey: step.look_key });
+    // After a hand-over, at the address the person filled (or one the tab doesn't say), every field is covered; the tab at
+    // another address ends it.
+    const coverFields = await this.coverFields(run, true);
+    const got = await this.looks.take({ tabId: run.tab, windowId: run.windowId, stepId: step.id, ref: step.ref, lookKey: step.look_key, coverFields });
     if (got.error) return { error: got.error };
     // The answer goes in the signed `page`, where planque reads it: {look: why} or {look: "", sha256, url}.
     return { page: got };
+  }
+
+  /**
+   * Whether a picture of the run's tab covers every field: after a hand-over, while the tab is at the address the person filled
+   * (or one it doesn't say). `end`: the tab at another address ends the rule (a look; an act's picture leaves that to its read).
+   */
+  async coverFields(run, end = false) {
+    if (!run.handedFields) return false;
+    const tab = await this.chrome.tabs.get(run.tab).catch(() => null);
+    if (!tab || !tab.url || samePage(run.handedFields.url, tab.url)) return true;
+    if (end) run.handedFields = null;
+    return false;
   }
 
   /**
@@ -1892,8 +1974,8 @@ export class Runner {
   async pictureOf(run, step, page) {
     if (!this.shots) return;
     try {
-      const got = await this.shots.capture({ tabId: run.tab, windowId: run.windowId, page });
-      if (got && got.png) this.shots.send(got.png, step.id).catch(() => {});
+      const got = await this.shots.capture({ tabId: run.tab, windowId: run.windowId, page, coverFields: await this.coverFields(run) });
+      if (got && got.png) this.shots.send(got.png, step.id, got).catch(() => {});
     } catch {
       // A picture that couldn't be taken is no reason to hold an act.
     }
@@ -1929,6 +2011,9 @@ export class Runner {
     } finally {
       run.backing = null;
     }
+    // Back to a page the person filled in this run: Chrome may show it as they left it (its back/forward cache, or the form
+    // restored), so the reads and looks after it are as after Done, until the tab leaves it again.
+    if (run.filledPages && [...run.filledPages].some((u) => samePage(u, want))) run.handedFields = { url: want };
     return this.read(run, 0, { ran: true });
   }
 
