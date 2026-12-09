@@ -37,10 +37,12 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         for name in ("test", "screenshots"):
             self.assertNotIn("ui-ax", runs_on(job(self.text, name)), name)
 
-    def test_unit_watch_ipad_and_screenshots_run_on_githubs_macs(self):
+    def test_unit_watch_and_screenshots_run_on_githubs_macs(self):
         # GitHub's macOS runners: free on this public repository and several at once. None of these needs Xcode 27.
-        for name in ("test", "watch", "ipad", "screenshots"):
+        for name in ("test", "watch", "screenshots"):
             self.assertEqual(runs_on(job(self.text, name)), "runs-on: macos-26", name)
+        # The iPad's list tests stay on the cloud Mac for now: macos-26 (Xcode 26.6) lists only a placeholder iPad.
+        self.assertIn("vars.CLOUD_MAC == 'on'", runs_on(job(self.text, "ipad")))
 
     def test_the_ui_tests_and_the_release_stay_on_the_cloud_mac(self):
         # The UI tests pass only on the ui-ax cloud Macs, and the release needs Xcode 27 and the signing keychain.
