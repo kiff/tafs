@@ -17,8 +17,15 @@ import { maskSecrets } from "./page-secrets.js";
 /** How a secret field's value is served. The apps never mask and never unmask. */
 export const SECRET = "••••";
 
-/** The seven categories (design §2): read, search, change, send, sign in, data leaving, money. */
+/** The seven categories (design §2), as KIFF numbers them: read, search, change, send, sign in, data leaving, money. */
 export type Category = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+/** Each category's id as served, the same id the shared words draw its name by (`may_do.category.<id>`). */
+export const CATEGORY_IDS = {
+  1: "read", 2: "search", 3: "change", 4: "send", 5: "sign_in", 6: "data_leaving", 7: "money",
+} as const satisfies Record<Category, string>;
+
+export type CategoryId = (typeof CATEGORY_IDS)[Category];
 
 /** One field of the request, with the driver's structural mark: `plain`, or `secret` (a password, code or card). */
 export interface Field {
@@ -59,7 +66,7 @@ export type Kind = "ask" | "handed" | "refused_outside_job" | "nobody_there" | "
 
 export interface Served {
   kind: Kind;
-  category?: Category;
+  category?: CategoryId;
   site?: string;
   fields?: { name: string; value: string }[];
   /** Bound (a): where the request goes, served only when it isn't one of the job's sites. */
@@ -108,6 +115,14 @@ const copy = (a: Answer[]) => a.map((x) => ({ ...x }));
 
 /** What a held act is served as. */
 export function serveAsk(act: Act): Served {
+  const { category, ...rest } = decide(act);
+  return category === undefined ? rest : { ...rest, category: CATEGORY_IDS[category] };
+}
+
+/** What's served, with the category still KIFF's number. */
+type Decided = Omit<Served, "category"> & { category?: Category };
+
+function decide(act: Act): Decided {
   const known = categoryOf(act.category);
   const site = text(act.site);
   const base = { ...(known ? { category: known } : {}), ...(site ? { site } : {}) };
@@ -115,7 +130,7 @@ export function serveAsk(act: Act): Served {
   if (act.outcome === "refused") return { kind: "refused_outside_job", ...base, answers: [] };
   if (act.watched !== true) return { kind: "nobody_there", ...base, answers: [] };
 
-  const handed: Served = { kind: "handed", ...base, answers: [] };
+  const handed: Decided = { kind: "handed", ...base, answers: [] };
   if (!known || !site || known === 5 || known === 7) return handed;
 
   const req = act.request ?? {};
@@ -150,9 +165,9 @@ export function serveAsk(act: Act): Served {
   if (act.outcome === "past_the_job") return { kind: "past_the_job", category, site, answers: copy(PAST) };
 
   const sites = Array.isArray(act.job_sites) ? act.job_sites.map(hostOf).filter((h): h is string => !!h) : [];
-  const served: Served = { kind: "ask", category, site, answers: copy(ANSWERS[category]) };
+  const served: Decided = { kind: "ask", category, site, answers: copy(ANSWERS[category]) };
   if (fields.length) served.fields = fields;
-  if (host && !sites.includes(host)) {
+  if (!sites.includes(host)) {
     const path = text(req.action?.path);
     served.recipient = { host, path: path && path.startsWith("/") ? path : "/" };
   }

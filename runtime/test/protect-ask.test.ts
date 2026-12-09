@@ -2,7 +2,7 @@
 // reference walk: each app's ask sheet runs the same cases, so a case that says the wrong thing fails here first.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { type Act, ANSWERS, SECRET, type Served, serveAsk } from "../src/cloud/protect-ask.js";
+import { type Act, ANSWERS, CATEGORY_IDS, SECRET, type Served, serveAsk } from "../src/cloud/protect-ask.js";
 
 interface Case {
   name: string;
@@ -15,6 +15,7 @@ interface Case {
 
 const vector = JSON.parse(readFileSync(new URL("../../vectors/protect-ask.json", import.meta.url), "utf8")) as {
   secret: string;
+  categories: Record<string, string>;
   answers: Record<string, Served["answers"]>;
   past_the_job: Served["answers"];
   kinds: string[];
@@ -56,11 +57,13 @@ describe("the ask a held act is served as (vectors/protect-ask.json)", () => {
   });
 
   it("the answers are the vector's, by category, and change, send and data leaving never offer Always", () => {
-    for (const n of CATEGORIES) expect(ANSWERS[n as keyof typeof ANSWERS], `category ${n}`).toEqual(vector.answers[String(n)]);
-    for (const n of [3, 4, 6]) expect(vector.answers[String(n)]!.map((a) => a.id)).not.toContain("always");
-    for (const n of [5, 7]) expect(vector.answers[String(n)]).toEqual([]);
+    expect(CATEGORY_IDS).toEqual(Object.fromEntries(Object.entries(vector.categories).map(([k, v]) => [Number(k), v])));
+    const id = (n: number) => vector.categories[String(n)]!;
+    for (const n of CATEGORIES) expect(ANSWERS[n as keyof typeof ANSWERS], `category ${n}`).toEqual(vector.answers[id(n)]);
+    for (const n of [3, 4, 6]) expect(vector.answers[id(n)]!.map((a) => a.id)).not.toContain("always");
+    for (const n of [5, 7]) expect(vector.answers[id(n)]).toEqual([]);
     for (const n of CATEGORIES) {
-      for (const a of vector.answers[String(n)]!) expect(a.signed, `${a.id} on ${n}`).toBe(a.id === "for_this_job" || a.id === "always");
+      for (const a of vector.answers[id(n)]!) expect(a.signed, `${a.id} on ${n}`).toBe(a.id === "for_this_job" || a.id === "always");
     }
     expect(SECRET).toBe(vector.secret);
   });
