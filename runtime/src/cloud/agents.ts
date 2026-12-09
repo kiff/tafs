@@ -246,7 +246,7 @@ export interface Run {
    * The calls that acted and went through, as kiff/agents keeps them from the calls' results, never the
    * model's words: only a write KIFF allowed and the vendor didn't fail. Absent when there are none.
    */
-  done?: Array<{ call_id?: string; tool?: string; resource?: string; input?: unknown; invocation?: string }>;
+  done?: Array<{ call_id?: string; tool?: string; resource?: string; input?: unknown; invocation?: string; status?: string }>;
   /** The outcome the run answered its request with, as request_outcome accepted it (RunAt.outcomes); absent when none. */
   outcome?: string;
   /**
