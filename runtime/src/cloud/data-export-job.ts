@@ -11,11 +11,12 @@
  *      (the run), never from what a request carries, and kiff/agents answers no one else.
  */
 import { createHash, randomUUID } from "node:crypto";
+import { gunzipSync, gzipSync } from "node:zlib";
 import type { KIFFIdentity } from "./kiff.js";
 import type { CoachStore } from "./coach.js";
 import type { Access } from "./home.js";
 import type { ExportData } from "./handler.js";
-import { asAtTap, type PlanqueParts, DATA_EXPORT_KEPT_MS, DATA_EXPORT_STALE_MS, DATA_EXPORT_START_MS, type DataExportJob, exportEntries, jobIdKey, jobKey, jobRunKey, readmeLang } from "./data-export.js";
+import { asAtTap, type KiffLeftOut, type KiffParts, type PlanqueParts, DATA_EXPORT_KEPT_MS, DATA_EXPORT_STALE_MS, DATA_EXPORT_START_MS, type DataExportJob, exportEntries, jobIdKey, jobKey, jobKiffKey, jobRunKey, readmeLang } from "./data-export.js";
 import type { Lang } from "./words/index.js";
 import { zip } from "./zip.js";
 
@@ -103,16 +104,19 @@ const isJob = (v: unknown): v is DataExportJob =>
  * is answered again rather than started twice; otherwise a new job, which replaces the earlier download when it's done.
  * `lang` is the tap's language (the app's Accept-Language), which the job keeps for README.txt.
  */
-export async function startDataExport(me: KIFFIdentity, access: Map<string, Access>, deps: DataExportDeps, lang: Lang = "en", planque?: { mine?: string; account?: string }): Promise<DataExportStatus> {
+export async function startDataExport(me: KIFFIdentity, access: Map<string, Access>, deps: DataExportDeps, lang: Lang = "en", planque?: { mine?: string; account?: string },
+  kiff?: () => Promise<KiffParts>): Promise<DataExportStatus> {
   const now = deps.now?.() ?? new Date();
   const key = jobKey(me.tenantID, me.subject);
   const kept = await deps.store.get(key);
   if (isJob(kept) && kept.status === "preparing" && now.getTime() - Date.parse(kept.at) < DATA_EXPORT_STALE_MS) return { status: "preparing", at: kept.at };
   const from = isJob(kept) ? kept.version : 0;
+  // KIFF's part, read now with the person's session, which the job never keeps: only for a job about to be written.
+  const kiffKept = kiff ? packKiff(await kiff()) : undefined;
   const job: DataExportJob = {
     id: randomUUID(), tenant: me.tenantID, subject: me.subject, capabilities: [...me.capabilities],
     access: [...access].map(([agent, a]) => [agent, { use: a.use === true, oversee: a.oversee === true, manage: a.manage === true }]),
-    at: now.toISOString(), lang, status: "preparing", version: from + 1, ...(planque ? { planque } : {}),
+    at: now.toISOString(), lang, status: "preparing", version: from + 1, ...(planque ? { planque } : {}), ...(kiffKept ? { kiff: true as const } : {}),
   };
   const until = new Date(now.getTime() + DATA_EXPORT_KEPT_MS);
   // One job per person: of two taps at once, one writes the record and the other answers that one.
@@ -122,8 +126,17 @@ export async function startDataExport(me: KIFFIdentity, access: Map<string, Acce
   }
   await deps.store.put(jobIdKey(job.tenant, job.id), { subject: job.subject }, until);
   try {
+    if (kiffKept) {
+      // Kept no longer than the job may start: an unclaimed job's part goes with its ttl.
+      await deps.store.put(jobKiffKey(job.tenant, job.id), { subject: job.subject, ...kiffKept.kept }, new Date(now.getTime() + DATA_EXPORT_STALE_MS));
+      (deps.log ?? ((l) => console.log(JSON.stringify(l))))({ event: "data_export_kiff", ...kiffKept.sizes, left_out: kiffKept.kept.leftOut });
+    }
     await deps.invoke({ data_export_job: { tenant: job.tenant, id: job.id } });
   } catch (err) {
+    // No run will claim this job, so nothing will read KIFF's part: it goes now, not at its ttl.
+    if (kiffKept) {
+      try { await deps.store.remove(jobKiffKey(job.tenant, job.id)); } catch { (deps.log ?? ((l) => console.log(JSON.stringify(l))))({ event: "data_export_kiff_kept" }); }
+    }
     await deps.store.putAt(key, { ...job, status: "failed", failed: "read", version: job.version + 1 }, until, job.version);
     throw err;
   }
@@ -160,6 +173,12 @@ export async function runDataExport(payload: DataExportPayload, deps: DataExport
   if (now.getTime() - Date.parse(job.at) > DATA_EXPORT_START_MS) return refuse("stale");
   const until = new Date(Date.parse(job.at) + DATA_EXPORT_KEPT_MS);
   if (!await deps.store.once(jobRunKey(tenant, id), until)) return refuse("ran");
+  // KIFF's part leaves the store as the run claims the job, before anything else, whether the run then succeeds or fails.
+  let kiffKept: unknown;
+  if (job.kiff) {
+    try { kiffKept = await deps.store.get(jobKiffKey(tenant, id)); } catch { kiffKept = undefined; }
+    try { await deps.store.remove(jobKiffKey(tenant, id)); } catch { log({ event: "data_export_kiff_kept" }); }
+  }
   // The phone's signatures leave the record before anything reads planque: the run holds them in memory alone.
   const signatures = job.planque;
   let held: DataExportJob = job;
@@ -179,7 +198,8 @@ export async function runDataExport(payload: DataExportPayload, deps: DataExport
     const access = new Map<string, Access>(job.access);
     const data = asAtTap(await deps.exportData(me, async () => access), job.at);
     const planque = deps.planque ? await planqueParts(deps.planque.base, tenant, signatures, deps.fetch ?? fetch, log, deps.now?.() ?? new Date()) : undefined;
-    bytes = zip(exportEntries({ ...data, exported_at: job.at }, deps.readable, readmeLang(job), planque), new Date(job.at));
+    const kiff = job.kiff ? unpackKiff(kiffKept, job) : undefined;
+    bytes = zip(exportEntries({ ...data, exported_at: job.at }, deps.readable, readmeLang(job), planque, kiff), new Date(job.at));
   } catch {
     return fail("read");
   }
@@ -275,5 +295,105 @@ export async function planqueParts(base: string, tenant: string, signatures: { m
   }
   log({ event: "data_export_planque", mine: parts.mine !== undefined, account: parts.account !== undefined, pictures: parts.pictures.length, left_out: parts.leftOut,
     ...(expired.length ? { expired } : {}), ...(Object.keys(unread).length ? { unread } : {}) });
+  return parts;
+}
+
+/** One KIFF answer's most text: past it, the part is left out as too big (README.txt says so). */
+export const KIFF_ANSWER_MAX = 16 * 1024 ** 2;
+/** How long one of KIFF's reads may take at the tap; past it, that part is left out as not read. */
+export const KIFF_READ_MS = 10_000;
+/**
+ * The most KIFF's parts may take, gzipped and in base64, together, kept beside the job: under the store's 400 KB a
+ * record, with room for the rest. A part that doesn't fit is left out whole and README.txt says so, never kept in half.
+ */
+export const KIFF_KEPT_MAX = 300_000;
+
+/** The capability whose session may export the account (KIFF's CapExport); KIFF checks it again on its own read. */
+export const KIFF_EXPORT_CAPABILITY = "account.export";
+
+type KiffRead = { text: string; value: unknown } | { why: "unread" | "too_big" };
+
+/** One KIFF export read with the person's session, as JSON text. Redirects are never followed: the session would go along. */
+async function kiffJSON(net: typeof fetch, url: string, token: string, limitMs: number): Promise<KiffRead> {
+  let res: Response;
+  // The limit covers the body too: a KIFF that stops mid-answer leaves the part out, it never holds the tap.
+  const signal = AbortSignal.timeout(limitMs);
+  try { res = await net(url, { headers: { authorization: `Bearer ${token}`, accept: "application/json" }, redirect: "manual", signal }); } catch { return { why: "unread" }; }
+  if (!res.ok) return { why: "unread" };
+  let text: string;
+  try { text = await res.text(); } catch { return { why: "unread" }; }
+  if (text.length > KIFF_ANSWER_MAX) return { why: "too_big" };
+  let value: unknown;
+  try { value = JSON.parse(text); } catch { return { why: "unread" }; }
+  return { text, value };
+}
+
+/**
+ * KIFF's part, at the person's tap with their own session: their own, and the account's only when that session may
+ * export it. Never throws: what can't be read is left out with its code.
+ */
+export async function readKiffParts(token: string, capabilities: readonly string[], net: typeof fetch, base: string, limitMs = KIFF_READ_MS): Promise<KiffParts> {
+  const root = base.replace(/\/$/, "");
+  const parts: KiffParts = { leftOut: [] };
+  const mine = await kiffJSON(net, `${root}/v1/me/export/mine`, token, limitMs);
+  if ("text" in mine) {
+    parts.mine = mine.text;
+    // KIFF stops a person's answers at its cap and says so: the README says only the newest are here.
+    const cut = (mine.value as { truncated?: { answers?: unknown } } | null)?.truncated;
+    if (typeof cut === "object" && cut !== null && cut.answers === true) parts.leftOut.push("kiff_mine_truncated");
+  } else parts.leftOut.push(mine.why === "too_big" ? "kiff_mine_too_big" : "kiff_mine_unread");
+  if (capabilities.includes(KIFF_EXPORT_CAPABILITY)) {
+    const account = await kiffJSON(net, `${root}/v1/me/export`, token, limitMs);
+    if ("text" in account) parts.account = account.text; else parts.leftOut.push(account.why === "too_big" ? "kiff_account_too_big" : "kiff_account_unread");
+  }
+  return parts;
+}
+
+interface KiffKept { mine?: string; account?: string; leftOut: KiffLeftOut[] }
+
+const gz = (text: string) => gzipSync(Buffer.from(text, "utf8")).toString("base64");
+
+/** KIFF's parts as they're kept beside the job: each gzipped in base64; one that doesn't fit is left out whole. */
+export function packKiff(parts: KiffParts, max = KIFF_KEPT_MAX): { kept: KiffKept; sizes: { mine?: number; account?: number } } {
+  const kept: KiffKept = { leftOut: [...parts.leftOut] };
+  const sizes: { mine?: number; account?: number } = {};
+  let used = 0;
+  if (parts.mine !== undefined) {
+    const z = gz(parts.mine);
+    if (z.length <= max) { kept.mine = z; used += z.length; sizes.mine = parts.mine.length; } else {
+      kept.leftOut = kept.leftOut.filter((c) => c !== "kiff_mine_truncated");
+      kept.leftOut.push("kiff_mine_too_big");
+    }
+  }
+  if (parts.account !== undefined) {
+    const z = gz(parts.account);
+    if (used + z.length <= max) { kept.account = z; sizes.account = parts.account.length; } else kept.leftOut.push("kiff_account_too_big");
+  }
+  return { kept, sizes };
+}
+
+/** KIFF's parts back from what the run took: anything missing, someone else's or unreadable is left out as not read. */
+export function unpackKiff(kept: unknown, job: Pick<DataExportJob, "subject" | "capabilities">): KiffParts {
+  const k = (typeof kept === "object" && kept !== null ? kept : {}) as { subject?: unknown; mine?: unknown; account?: unknown; leftOut?: unknown };
+  const canAccount = job.capabilities.includes(KIFF_EXPORT_CAPABILITY);
+  if (k.subject !== job.subject) return { leftOut: canAccount ? ["kiff_mine_unread", "kiff_account_unread"] : ["kiff_mine_unread"] };
+  const codes: readonly KiffLeftOut[] = ["kiff_mine_unread", "kiff_mine_too_big", "kiff_mine_truncated", "kiff_account_unread", "kiff_account_too_big"];
+  const parts: KiffParts = { leftOut: Array.isArray(k.leftOut) ? k.leftOut.filter((c): c is KiffLeftOut => codes.includes(c as KiffLeftOut)) : [] };
+  const open = (z: unknown): string | undefined => {
+    if (typeof z !== "string") return undefined;
+    try { return gunzipSync(Buffer.from(z, "base64")).toString("utf8"); } catch { return undefined; }
+  };
+  const said = (part: "mine" | "account") => parts.leftOut.some((c) => c === `kiff_${part}_unread` || c === `kiff_${part}_too_big`);
+  const mine = open(k.mine);
+  if (mine !== undefined) parts.mine = mine;
+  else {
+    // "Only your newest answers" is about a part that's here; without it the README says why it's missing.
+    parts.leftOut = parts.leftOut.filter((c) => c !== "kiff_mine_truncated");
+    if (!said("mine")) parts.leftOut.push("kiff_mine_unread");
+  }
+  if (canAccount) {
+    const account = open(k.account);
+    if (account !== undefined) parts.account = account; else if (!said("account")) parts.leftOut.push("kiff_account_unread");
+  }
   return parts;
 }
