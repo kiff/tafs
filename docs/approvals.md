@@ -247,8 +247,14 @@ never the app's. On Android (`KiffClient.window`, `AppModel.holdWindow`) and on 
 - **Opening.** Only on tafs cloud's hint: an approval card's ask with `key: window`
   (connecting an app; a draft KIFF says widens nothing). The approval key signs KIFF's
   `kiff.window.v1` (`POST /v1/me/window`, `{message, expires, nonce}`, five minutes at most),
-  behind one fingerprint in the card's words. The app opens none on its own guess, and a KIFF
-  without the route (404) leaves the step signing as it did. **One exception, on Android, iPhone
+  behind one fingerprint in the card's words. `expires` and `nonce` are set once the person
+  approved, inside the prompt's success (`KiffClient.openWindow`), so a slow touch still opens a
+  whole window: a prompt left up five minutes sent one already past, and KIFF refused it. A
+  window KIFF won't open says KIFF's words, else "Nothing was approved. The request is kept:
+  approve again when you're ready.", and the card stays to approve again. A KIFF that no longer
+  takes the phone's approval key (403 `approval_key_required`) is told to the app as on every
+  other request, so the person is asked to sign in again (`AppModel.windowRefused`), never "didn't understand each other". The
+  app opens none on its own guess, and a KIFF without the route (404) leaves the step signing as it did. **One exception, on Android, iPhone
   and iPad:** a connection approved outside Coach's step (Connect apps, a taf's Connect again, an
   approval card's Connect: `AppModel.connect` on Android, `AppModel.connect(grantID:)` on iOS) has
   no ask from tafs cloud, so the connection's own

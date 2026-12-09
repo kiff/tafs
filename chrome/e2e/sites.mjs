@@ -37,6 +37,20 @@ const FORM = page("Delivery details", `<h1>Delivery details</h1>
   <button type="submit" id="save">Save details</button>
 </form>`);
 
+// A contact form the person fills during a hand-over, or Chrome autofills: plain fields (no password, no card), an editable
+// region, and a city the page itself fills in (what a fresh page shows). White boxes, big enough to find on a picture.
+const BOX = "display:block;width:320px;height:36px;margin:6px 0 12px;background:#fff;border:1px solid #ccc";
+const CONTACT = page("Contact us", `<h1>Contact us</h1>
+<form id="contact" method="post" action="/contact-thanks">
+  <label for="name">Full name</label><input id="name" name="name" autocomplete="name" style="${BOX}">
+  <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" style="${BOX}">
+  <label for="city">City</label><input id="city" name="city" value="Lyon" style="${BOX}">
+  <div id="note" contenteditable="true" aria-label="Note" style="${BOX}"></div>
+  <button type="submit" id="send">Send</button>
+</form>
+<a id="thanks" href="/contact-thanks">Thanks page</a>`);
+const CONTACT_THANKS = page("Thank you", `<h1>Thank you</h1><p>We'll write back.</p><a id="back" href="/contact">Write again</a>`);
+
 // The look reads inside a frame of the page's own origin (an iframe's srcdoc is one): a password there is covered on the
 // picture, a card field there stops the look. And past its text cap, the look is never sure, so it takes no picture.
 const srcdoc = (html) => html.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
@@ -386,6 +400,7 @@ export class FixtureSites {
         "/view": VIEW(this.port, Number(new URL(req.url, "https://x").searchParams.get("page") || 1)),
         "/track": OTHER,
         "/hand-checkout": HAND_CHECKOUT, "/thank-you": HAND_THANKS,
+        "/contact": CONTACT, "/contact-thanks": CONTACT_THANKS,
         "/form": FORM, "/look-frame-pw": LOOK_FRAME_PW, "/look-frame-card": LOOK_FRAME_CARD, "/look-frame-pad": LOOK_FRAME_PAD, "/look-many": LOOK_MANY, "/look-few": LOOK_MANY.replace(/<span>item (\d{3,4})<\/span>/g, ""), "/confirm": CONFIRM, "/account": ACCOUNT, "/links": LINKS(this.port), "/frames": FRAMES(this.port), "/inner": INNER(FRAME_PASSWORD),
         ...Object.fromEntries(Object.entries(LEAVE).map(([name, make]) => ["/leave-" + name, make(this.port)])),
         ...Object.fromEntries(LEAK_VIAS.map((via) => ["/leak-" + via, LEAK(this.port, via)])),

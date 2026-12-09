@@ -130,6 +130,30 @@ test("a taf's chat shows the page that went with a message, and says when the pa
   assert.equal((js.match(/drawMessages\(list, r\.thread, /g) || []).length, 2, "Coach's chat and a taf's");
 });
 
+test("every step the runner records reads in words, and a step with none reads as work on the page, never its code", () => {
+  const en = JSON.parse(readFileSync(new URL("../_locales/en/messages.json", import.meta.url), "utf8"));
+  const protocol = readFileSync(new URL("../src/protocol.js", import.meta.url), "utf8");
+  const ops = JSON.parse(protocol.match(/const OPS = new Set\((\[[^\]]*\])\)/)[1]);
+  const words = js.slice(js.indexOf("const STEP_WORDS = {"), js.indexOf("};", js.indexOf("const STEP_WORDS = {")));
+  // Every op planque can send, and the runner's own entries (a refused move, Pause, Resume and Stop).
+  for (const op of [...ops, "navigate", "pause", "resume", "stop"]) assert.match(words, new RegExp("\\n  " + op + ": "), op + " has words");
+  for (const key of words.matchAll(/"(step_[a-z_]+)"\)/g)) assert.ok(en[key[1]], key[1]);
+  const line = js.slice(js.indexOf("function stepLine("), js.indexOf("let lastConnections"));
+  assert.match(line, /: \(\) => t\("step_other"\)\)\(s\)/, "the fallback is words");
+  assert.doesNotMatch(line, /=> s\.op/, "never the op's code");
+});
+
+test("a view act reads as the act it is: a choice, a tick or a click", () => {
+  const src = js.slice(js.indexOf("const STEP_WORDS = {") + "const STEP_WORDS = ".length, js.indexOf("};", js.indexOf("const STEP_WORDS = {")) + 1);
+  const words = new Function("t", "return (" + src + ");")((key) => key);
+  assert.equal(words.view({ op: "view", kind: "select" }), "step_act_select");
+  assert.equal(words.view({ op: "view", kind: "check" }), "step_act_check");
+  assert.equal(words.view({ op: "view", kind: "click" }), "step_act_click");
+  assert.equal(words.view({ op: "view" }), "step_act_click", "a view act whose kind wasn't recorded reads as a click");
+  assert.equal(words.look({ op: "look" }), "step_look");
+  assert.equal(words.find({ op: "find" }), "step_find");
+});
+
 test("a refused step reads in words: the code's own line when it has one, else the code as it is", () => {
   const fn = js.slice(js.indexOf("function stepRefusedWords("), js.indexOf("function stepLine("));
   assert.match(fn, /chrome\.i18n\.getMessage\("step_refused_" \+ code\)/);
@@ -175,6 +199,12 @@ test("the page consent's banner sits right above the box, in Coach's chat and a 
   assert.match(reads, /type: "aside_status", tabId: activeTab, windowId: panelWindow, \.\.\.\(forTaf \? \{ taf: forTaf \} : \{\}\)/, "the taf's own sites are checked");
   assert.match(reads, /const ask = Boolean\(r\) && !consent && Boolean\(readsHost\) && !r\.why;/, "only while a page that could go is in front, and consent isn't given");
   assert.match(reads, /\$\("pageConsentOff"\)\.hidden = !ask;\n\s*\$\("tafConsentOff"\)\.hidden = !ask \|\| !forTaf;/);
+  // Both banners carry consentWords's answer: optional while a run from the phone or a schedule is on show (coachchat.js).
+  assert.match(reads, /const words = consentWords\(activeTab, \(lastState && lastState\.runs\) \|\| \[\], forTaf, tafs\);/);
+  assert.match(reads, /\$\("pageConsentOff"\)\.querySelector\("p"\)\.textContent = t\(words\);/);
+  // The taf's banner takes the taf's own line, with its name: a taf's chat never says the page goes to Coach.
+  assert.match(reads, /\$\("tafConsentOff"\)\.querySelector\("p"\)\.textContent = t\(tafConsentWords\(words\), tafName\(\)\);/);
+  assert.doesNotMatch(reads, /\$\("tafConsentOff"\)\.querySelector\("p"\)\.textContent = t\(words\)/, "never Coach's line in the taf's chat");
   // The screen comes up by itself on Coach's chat only; on a taf's, the banner is there instead.
   assert.match(reads, /if \(current === "coach" && ask && !askedOnce\(\)\) openConsent\(\);/);
   assert.match(js, /\$\("tafConsentOpen"\)\.onclick = \(\) => openConsent\(\);/);
