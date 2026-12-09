@@ -86,3 +86,31 @@ for (const s of VECTOR.steps) {
     assert.equal(off ? off.code : null, s.answer);
   });
 }
+
+// Row 5, `form`: what a submit sends, read from the page's structure only. Each page's marks are the same whatever its words or
+// language; a form no step may name gives none.
+test("the form pages are two unrelated pages in two languages, a rename, and forms that take no mark", () => {
+  assert.ok(VECTOR.forms.length >= 4);
+  assert.ok(VECTOR.forms.some((f) => f.marks.some((m) => m.form === null)) && VECTOR.forms.some((f) => f.marks.some((m) => m.form && m.form.method === "get")));
+  assert.ok(VECTOR.form_steps.some((s) => s.answer === null) && VECTOR.form_steps.some((s) => s.answer === "form_mismatch"));
+});
+
+for (const f of VECTOR.forms) {
+  test("a read gives the form mark: " + f.name, { skip: !playwright }, async () => {
+    const page = await open(f.html);
+    const read = await page.evaluate(() => TafsPage.read());
+    for (const m of f.marks) {
+      const item = m.control !== undefined ? read.controls.find((c) => c.label === m.control) : read.fields.find((x) => x.label === m.field);
+      assert.ok(item, "no " + (m.control ?? m.field) + " in " + JSON.stringify(read));
+      assert.deepEqual(item.form ?? null, m.form, m.control ?? m.field);
+    }
+    await page.close();
+  });
+}
+
+for (const s of VECTOR.form_steps) {
+  test("a step's form: " + s.name, () => {
+    const off = mismatch(VECTOR.form_page, s.act);
+    assert.equal(off ? off.code : null, s.answer, off && off.why);
+  });
+}

@@ -1043,6 +1043,50 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
   Enter or a personal field's fill without `submits`; `submits` on an act that sends nothing (Escape or an arrow key on a
   submitting control included, which activates nothing and runs fenced); another element's words; a link to another
   host. Spaces are folded, and case is kept. A step that names none of the three is checked by planque alone.
+- **What a form sends (`form`, row 5).** A read marks each control that sends a form, and each one-line field in a form
+  (where Enter sends it), with `form: {method, action}`: what that submit sends, as the browser decides it. That's the
+  submitter's own `formmethod` and `formaction` when it has them, else the form's; for a field, its form's default button
+  is the submitter, and Enter submits with it (a disabled one submits nothing, as the browser's own Enter).
+  - `method` is `get`, `post` or `dialog`. One that can't be read is `post`, the strictest.
+  - `action` is the https address with no query or fragment (a GET's fields replace its query), masked as a read masks any
+    address.
+  - Both are read with the form's and the button's own getters, so a field the page names `method` or `action` can't
+    stand in for them.
+  - **No mark** on a form that holds a password, card, code, personal or file field (KIFF can't see the fields), or whose
+    action isn't https. No step can name one.
+
+  **The page's structure decides; never a word on it.** A renamed or translated button gives the same mark (the vector's
+  `forms`: two unrelated pages in Czech and Japanese with no tokens, and a rename).
+
+  A step that says `form` is held to it four times, and anything else answers `form_mismatch`:
+  - **Before anything runs**, against the read (guard.js `mismatch`, the vector's `form_steps`). The step must be a click
+    on a control that submits, or Enter. Its `form` must be the read's mark exactly: lower-case `get`, the same action,
+    and no other key.
+  - **At the submit itself**, in the page. A capture-phase listener on the window reads the submit's own submitter and
+    form. A submit that would send otherwise (the page's script changed the form after the read) is stopped before
+    anything goes.
+  - **At the request**, for any mark (runner.js `formHold`). The submit event alone isn't proof: a page's own
+    `form.submit()` fires none, and a page's listener can stop the content script's. So while the act runs, three session
+    rules hold every page of the tab, and let through only the mark's own method to the mark's exact origin (port
+    included) and path, with any query. The act's first page request must be that one, read before any redirect. Then
+    the hold comes down, so the server's redirect and the page it lands on load as any page does. A first request to
+    another path, another port or by another method is stopped before it leaves, and so is a second one while the hold
+    is up. No page request at all fails too: a page that sends the form by its own script, with no page load, sends
+    what its script says, not what the mark says. A `dialog` mark is the one exception: its submit sends nothing, so
+    every page stays held and it passes only when no page request was made. The mark's action must be one the run's fence would open itself
+    (`refuseURL`), or the step is refused with the fence's own answer before anything runs.
+  - **While the act and its load run**, for a `get` mark. The send fence is up although the act submits, and two more
+    session rules hold the tab's pages to exactly the form's own host: no other host, and none of its subdomains. A page elsewhere
+    that the fence stops, or a send it stops to the run's sites or a payment host, fails the step. A tracker's beacon
+    doesn't.
+
+  **What it costs:** a search page that answers by its own script, with no page load, fails a step that says `form`. So
+  does a redirect that comes back before Chrome has taken the hold down (it fails closed; a same-site redirect from a
+  local server, the fastest there is, came through in 15 runs of 15). The taf then reads the page as
+  it is, or hands it over.
+
+  A step with no `form` runs as before. KIFF's step condition opens a same-host GET search as a write only with the mark
+  and its checks, in both browsers. planque's hosted browser gives the same mark for the same form.
 - **What it costs:** a page that loads more of itself with a send (a list that posts to its own site as you scroll, a
   search that suggests by POST) fails the act with `sent_data`. The taf then reads the page as it is, or hands it over.
   Every act kind stays fenced, scroll and back too: a send while you scroll can carry what was filled before it. The run
