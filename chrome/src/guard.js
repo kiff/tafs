@@ -142,6 +142,89 @@ export function refuse(page, act) {
   if (secret(field)) return { code: CODE.secretField, why: "a taf never types a password or a code" };
   if (act.kind === "fill" && typeof act.value !== "string") return { code: CODE.badStep, why: "a fill has a value" };
   if (act.kind === "fill" && act.keys !== undefined && act.keys !== true) return { code: CODE.badStep, why: "keys is true or absent" };
+  // A line break typed key by key into a one-line field is an Enter there (page.js `typedEnter`): it submits, so it's refused
+  // where a pressed Enter is, on a checkout or payment page.
+  if (act.kind === "fill" && act.keys === true && field.kind !== "textarea" && /[\r\n]/.test(act.value) && (page.checkout || payment(page))) {
+    return { code: CODE.paymentStep, why: "on a checkout or payment page a taf submits nothing" };
+  }
   if (act.kind === "select" && typeof act.value !== "string") return { code: CODE.badStep, why: "a select names its option" };
+  return null;
+}
+
+/** Whether a field holds the person's own details (`personal: true` in a read): an email, a phone, a name, a street address or a
+ * birthday. A fill into one counts as submitting, since a page's suggest-as-you-type request would carry it. */
+export function personal(field) {
+  return !!field && field.personal === true;
+}
+
+/** Whether a press sends a line: Enter, or a value typed key by key that carries a line break. */
+function enters(act) {
+  return (act.kind === "press" && act.value === "Enter") || (act.kind === "fill" && act.keys === true && /[\r\n]/.test(act.value || ""));
+}
+
+/**
+ * Whether `act` submits, as the page says, never as the step declares: a click on a control the read marks `submits` (a form's
+ * submit, or a control whose own words are a refused word), any Enter, or a fill into a personal field. An act that doesn't
+ * submit runs under the send fence (runner.js `fenced`).
+ */
+export function submitting(page, act) {
+  if (!act || !act.ref) return false;
+  if (enters(act)) return true;
+  if (act.kind === "click") return (page.controls || []).some((c) => c.ref === act.ref && c.submits === true);
+  if (act.kind === "fill") return personal((page.fields || []).find((f) => f.ref === act.ref));
+  return false;
+}
+
+/** The same words: spaces folded, case kept (planque's `sameWords`). */
+function sameWords(a, b) {
+  const fold = (s) => String(s || "").split(/\s+/).filter(Boolean).join(" ");
+  return fold(a) === fold(b);
+}
+
+/**
+ * Why a step's own words don't match the page it acts on: `{code: "label_mismatch", why}`, or null. A signed step names the
+ * `label` the read gave its ref, says `submits` when it submits, and `to` (a host) when it follows a link; the page decides, as
+ * planque's `Matches` does. A step that declares none of the three is checked by planque alone.
+ */
+export function mismatch(page, act) {
+  if (!act || !act.ref || act.kind === "scroll") return null;
+  if (act.label === undefined && act.submits === undefined && act.to === undefined) return null;
+  const off = (why) => ({ code: "label_mismatch", why });
+  const label = (kind, want) => (sameWords(act.label, want) ? null : off(act.ref + " is the " + kind + " " + JSON.stringify(want) + " on this page, not " + JSON.stringify(act.label ?? "")));
+  const submits = act.submits === true;
+  const field = (page.fields || []).find((f) => f.ref === act.ref);
+  if (field) {
+    const sends = enters(act) || (act.kind === "fill" && personal(field));
+    if (act.to !== undefined) return off(act.ref + " is a field: to goes with a link");
+    if (sends && !submits) return off(act.ref + " (" + JSON.stringify(field.label) + ") sends what's in it: say submits: true");
+    if (!sends && submits) return off(act.ref + " is a field: submits goes with a control, Enter, or a personal field's fill");
+    return label("field", field.label);
+  }
+  const control = (page.controls || []).find((c) => c.ref === act.ref);
+  if (control) {
+    if (!String(control.label || "").trim()) return off(act.ref + " has no words on the page: a step never names it");
+    if (act.to !== undefined) return off(act.ref + " is a control: to goes with a link");
+    // As `submitting` says: a control sends on a click when the read marks it, or on Enter. Escape or an arrow on "Send"
+    // activates nothing, so it's a fenced act that leaves submits out. A key that activates a button as a click does (a
+    // space) would go in `enters`, with Enter.
+    const sends = (act.kind === "click" && control.submits === true) || enters(act);
+    if (sends && !submits) return off(act.ref + " (" + JSON.stringify(control.label) + ") submits: say submits: true");
+    if (!sends && submits) return off(act.ref + " (" + JSON.stringify(control.label) + ") submits nothing: leave submits out");
+    return label("control", control.label);
+  }
+  const link = (page.links || []).find((l) => l.ref === act.ref);
+  if (link) {
+    let host = "";
+    try {
+      host = new URL(link.url).hostname.toLowerCase();
+    } catch {
+      host = "";
+    }
+    if (!String(link.label || "").trim()) return off(act.ref + " has no words on the page: a step never names it");
+    if (enters(act) && !submits) return off("Enter on " + act.ref + " counts as submitting: say submits: true");
+    if (submits && !enters(act)) return off(act.ref + " is a link: submits goes with a control");
+    if (String(act.to ?? "").trim().toLowerCase() !== host) return off(act.ref + " (" + JSON.stringify(link.label) + ") goes to " + host + ": say to: " + JSON.stringify(host));
+    return label("link", link.label);
+  }
   return null;
 }

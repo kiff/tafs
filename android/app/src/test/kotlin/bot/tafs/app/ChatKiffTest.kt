@@ -178,6 +178,33 @@ class ChatKiffTest {
   }
 
   /**
+   * A taf's own question (`ask_owner`, docs/chat.md "A taf's question") is in its chat, and a choice goes to its run as the card's
+   * answer with the question's own chat (its `session`), through the taf's route, never Coach's and never as a message: kiff/agents
+   * takes it only from the chat the question waits in.
+   */
+  @Test fun aChoiceOnTheTafsQuestionGoesWithTheQuestionsOwnChat() = runTest {
+    readsOf()
+    val question = """{"at":"2026-10-28T08:00:06Z","session":"s_q","run":"r1","component":{"type":"ask_owner","id":"q1","waits":"owner",""" +
+      """"text":"Which shop should I search?","options":[{"label":"Decathlon","value":"decathlon"},{"label":"Fnac","value":"fnac"}]}}"""
+    transport.answer(conversation, 200, """{"messages":[${owner("find my order", "2026-10-28T08:00:00Z")}],"components":[$question]}""")
+    transport.answer(conversation, 200, """{"messages":[${owner("find my order", "2026-10-28T08:00:00Z")}],"components":[${question.dropLast(1)},"answer":{"state":"answered","words":"Fnac"}}]}""")
+    transport.answer("POST /v1/tafs/taf_1/components/q1/answer", 200, """{"session":"s_q","run":"r1","status":"running"}""")
+    transport.answer("GET /v1/tafs/taf_1/runs/r1/stream", 200, "event: end\ndata: {\"status\":\"COMPLETED\",\"stop\":\"end_turn\"}\n")
+    val m = model()
+    m.loadChat("refunds-1")
+    val cards = m.state.value.chatItems("refunds-1").filterIsInstance<ChatItem.Card>()
+    assertEquals(listOf("q1"), cards.map { it.shown.component.id })
+    assertTrue(m.answerCard(bot.tafs.app.app.ASK_OWNER, "q1", "fnac", chat = "refunds-1"))
+    repeat(20) { testScheduler.advanceTimeBy(100); testScheduler.runCurrent() }
+    assertEquals(
+      """{"answer":"fnac","session":"s_q"}""",
+      String(transport.requestsTo("POST /v1/tafs/taf_1/components/q1/answer").single().body!!),
+    )
+    assertTrue("never Coach's route", transport.requests.none { it.url.contains("/setup") && it.url.contains("/components/") })
+    assertTrue("never sent as a message", transport.requestsTo("POST /v1/tafs/taf_1/messages").isEmpty())
+  }
+
+  /**
    * A run shows its Ask Coach card while it works, then writes the reply that names it ("I've shown a card that opens Coach…"). The
    * card sits under that reply, so the words lead to it, never above it, off screen, and never under a later run's report in the
    * same session; a card no reply came with stays at its time.
