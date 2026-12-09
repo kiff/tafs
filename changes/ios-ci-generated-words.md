@@ -1,0 +1,1 @@
+- **CI: a change to the generated words alone starts the iPhone's unit tests and nothing else on a Mac.** `ios/Tafs/Design/Words.swift` and `ios/Tafs/Localizable.xcstrings`, which the generator rewrites whenever `app/strings/` changes, no longer start the UI tests, the screenshots or the watch. A screen file, a UI test or the watch's own code still does.
