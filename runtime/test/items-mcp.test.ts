@@ -1,6 +1,6 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { coachConnect, type CoachStore, extendUpdate, OP_ARG, serveMCP, TOOLS as COACH_TOOLS } from "../src/cloud/coach.js";
 import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, sweepOpenItems, type Taf } from "../src/cloud/handler.js";
 import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
@@ -410,6 +410,45 @@ describe("a taf's items, round trip: tool call, store, then the apps' route", ()
     // The account is marked: the next tick passes it by, and a pass run again lifts nothing.
     expect(await sweepOpenItems(w.deps())).toEqual([]);
     expect(await liftOpen(w.store, TENANT, TAF.id, NOW)).toBe(0);
+  });
+
+  it("logs each tick's accounts passed, records lifted and accounts whose pass threw, naming none", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    const OTHER = "t_other";
+    await w.call("create_item", { key: "open", kind: "probe", title: { text: "open" } });
+    w.store.held.get(itemKeys.item(TENANT, TAF.id, "probe:open"))!.until = NOW.getTime() + ITEM_LIMITS.keep_days * DAY;
+    // A second account whose store answer throws on every lift.
+    const deps = w.deps();
+    (deps.tafs as unknown as { held: Map<string, Taf> }).held.set(`${OTHER}#${TAF.id}`, TAF);
+    await createItem(w.store, OTHER, TAF.id, "run_1", { id: "probe:x", key: "x", kind: "probe", fields: { title: { text: "x" }, state: { code: "in_progress" } } as never }, NOW);
+    const extend = w.store.extend.bind(w.store);
+    w.store.extend = async (key, until, from) => {
+      if (key.startsWith(`${OTHER}#`)) throw new Error("the table didn't answer");
+      return extend(key, until, from);
+    };
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: string) => { lines.push(line); });
+    try {
+      expect(await sweepOpenItems(deps)).toEqual([{ tenant: TENANT, lifted: 1 }]);
+      expect(await sweepOpenItems(deps)).toEqual([]);
+      // The table answers again: the account is passed, and a clean tick still logs its line.
+      w.store.extend = extend;
+      expect(await sweepOpenItems(deps)).toEqual([{ tenant: OTHER, lifted: 0 }]);
+      expect(await sweepOpenItems(deps)).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
+    const logged = lines.map((l) => JSON.parse(l)).filter((l) => l.event === "open_items");
+    // The failing account comes back every tick, and is counted every tick.
+    expect(logged).toEqual([
+      { event: "open_items", passed: 1, lifted: 1, failed: 1 },
+      { event: "open_items", passed: 0, lifted: 0, failed: 1 },
+      { event: "open_items", passed: 1, lifted: 0, failed: 0 },
+      { event: "open_items", passed: 0, lifted: 0, failed: 0 },
+    ]);
+    expect(lines.join("\n")).not.toContain(OTHER);
+    expect(lines.join("\n")).not.toContain(TENANT);
   });
 
   it("leaves the index of a taf whose items are all done at its own date, however late the pass", async () => {
