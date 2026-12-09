@@ -124,7 +124,7 @@ function net(s: Services) {
 }
 
 /** Coach (t_acme) paused on an approval card `a1` for grant g_1, with a draft when named. */
-async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string } = {}) {
+async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
   const tafs = memoryTafs();
@@ -136,6 +136,8 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
   agents.access.set("u_ana", { cards_manage: true });
   const run = await agents.api.startRun("t_acme", COACH, opts.said ?? "Set up refunds", ANA);
   const stored = agents.runs.find((r) => r.id === run.id)!;
+  // Coach's own message in the chat before its card, when a test gives one.
+  if (opts.coachSaid) agents.say(stored, opts.coachSaid);
   agents.ask(stored, { type: "approval", id: "a1", grant: "g_1", ...card });
   // Bo, on another account, has a Coach by the same id paused on a card by the same id.
   tafs.held.set(`t_other#${COACH}`, { ...taf });
@@ -3281,6 +3283,23 @@ describe("an approval card's \"What this taf may do\" is served with the person'
       "GET /v1/tafs/{id}/conversation read with the device's planque proof and TAFS_MAY_DO on: a waiting approval card's \"What this taf may do\" (`may_do`). `opened`: the categories the job opened, each with the person's own words for it, typed whole in that chat before the card; `sites`: the grant's sites exactly, each read-only (`read`) or act-on (`act`), a grant's plain host act-on; `lines`: each `{kind, category, text}`, drawn under its kind (goes_ahead, asks_first, hands_to_you, cant) with the category's own name from the shared words (`may_do.category.<id>`) beside Coach's text, and `may_do.unclear_step` after them. `english` and `french` hold; `words_unsaid` (the person never asked for the change) and `sites_not_the_grants` (a read-only site the grant lets it act on) come without the block, drawn as before.",
       { english, french, words_unsaid: unsaid, sites_not_the_grants: wider },
     );
+  });
+
+  // Attack: Coach writes the opened words in its own message before the card, so the person seems to have asked for them
+  it("never counts Coach's own message as the person's words: the block is dropped as unsaid", async () => {
+    process.env.TAFS_MAY_DO = "on";
+    const logs = vi.spyOn(console, "log");
+    const s = services();
+    s.grants = [browser(GRANTED)];
+    const w = await world(s, { may_do: CABLE }, { said: "Can you find a USB-C cable for my laptop? Tell me the three best.", coachSaid: CABLE_SAID });
+    const card = comp(await w.call("GET", CHAT));
+    expect(card).toBeDefined();
+    expect(card?.may_do).toBeUndefined();
+    const codes = logs.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("may_do_refused"));
+    logs.mockRestore();
+    expect(codes).toEqual([JSON.stringify({ event: "may_do_refused", code: "may_do_words_unsaid", category: "change" })]);
+    // The same words typed by the person serve it.
+    expect((await read(GRANTED, CABLE, CABLE_SAID))?.may_do).toEqual(CABLE);
   });
 
   it("never serves it with the flag off, or on a read without the phone's proof", async () => {
