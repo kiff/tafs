@@ -1518,6 +1518,22 @@ word stays the screen's own shared key. Every drawing is hidden from VoiceOver (
 | 9. Coach starting | `Illustration.coachStarting` | Coach's start, before its first message (`SetupChatView`'s intro), at a regular width only. |
 | 10. Overview | `Illustration.overview` | The Overview's header (`OverviewView`), at a regular width only. |
 
+## A taf's question
+
+As Android's (docs/chat.md › A taf's question): a taf that can't go on without a word or a choice from the person its run
+acts for asks with kiff/agents' `ask_owner` card, and its run waits in its chat for a day at most. tafs cloud turns it on
+with `TAFS_ASK_OWNER`.
+
+- **The thread keeps it** by its type (`TafsCloud.TafQuestionCard`, `ThreadCard.question`): a reader that keeps only the
+  kinds it names would drop it, and the card would never draw.
+- **In the taf's chat** (`TafQuestionCardView`): the taf's own words, then one button per choice with the taf's own label.
+  A choice is `AppModel.answerTafQuestion`: the option's value to `POST /v1/tafs/{id}/components/{id}/answer`, with the
+  question's own chat (`session`), and the run that goes on is followed again. With no choices, the reply typed in that
+  chat answers it. Answered, it says how and offers nothing.
+- **In Needs you** (`ReplyWaitingCard`): Home's `replies_waiting`, read leniently, only rows with their taf, run, chat and
+  both of tafs cloud's lines, one per run. Open (`openReplyWaiting`) opens the taf's page on its chat; a taf this phone
+  doesn't list opens nothing. The list empties at every sign-in and sign-out.
+
 ## A run's result in the taf's chat
 
 A run that no person's chat, agent or door started (an app's event, its timetable, Run now) brings its result back to the

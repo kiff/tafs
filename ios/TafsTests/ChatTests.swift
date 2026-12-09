@@ -1724,4 +1724,74 @@ final class ChatTests: XCTestCase {
         XCTAssertTrue(d)
         XCTAssertEqual(model.memories[id]?.map(\.id), ["mem_2"])
     }
+
+    // MARK: A taf's question (docs/chat.md › A taf's question)
+
+    /// The thread keeps a taf's `ask_owner` card, read from the thread response (never built by hand), and draws it in the
+    /// taf's chat. A choice goes to the taf's own card route with the question's own chat (not the thread's), as data, and
+    /// the run that goes on is followed again. A second tap, or a value the card doesn't offer, sends nothing.
+    func testATafsQuestionIsKeptFromTheThreadAndAChoiceGoesWithItsOwnChat() async throws {
+        let (model, id) = await kiffModel()
+        let question = #"{"at":"2026-10-14T09:02:00Z","session":"s_q","component":{"type":"ask_owner","id":"q1","text":"Which shop should I search?","options":[{"value":"decathlon","label":"Decathlon"},{"value":"fnac","label":"Fnac"},{"label":"No value"}]}}"#
+        let words = #"{"at":"2026-10-14T09:03:00Z","session":"s_q","component":{"type":"ask_owner","id":"q2","text":"Anything to add?"}}"#
+        StubProtocol.responses["GET /v1/tafs/depl_1/conversation"] = (200, """
+        {"messages":[{"at":"2026-10-14T09:01:00Z","from":"owner","kind":"message","text":"Find a USB-C cable","session":"s1"}],
+         "components":[\(question),\(words)]}
+        """)
+        await model.loadChat(id)
+        let questions = model.chatState(id).questions
+        XCTAssertEqual(questions.map(\.id), ["q1", "q2"], "the thread keeps the taf's questions")
+        let card = try XCTUnwrap(questions.first)
+        XCTAssertEqual(card.text, "Which shop should I search?")
+        XCTAssertEqual(card.options.map(\.label), ["Decathlon", "Fnac"], "an option with no value is left out")
+        XCTAssertEqual(card.session, "s_q")
+        XCTAssertNil(card.answered)
+        XCTAssertEqual(questions[1].options, [], "a question answered in words has no choices")
+        XCTAssertTrue(model.chatItems(id).contains { $0.id == "q|q1" }, "drawn in the taf's chat")
+
+        var opened: [String] = []
+        model.resumeOpener = { _, run in opened.append(run); return AsyncThrowingStream { _ in } }
+        StubProtocol.responses["POST /v1/tafs/depl_1/components/q1/answer"] = (200, #"{"session":"s_q","run":"r_q","status":"running"}"#)
+        await model.answerTafQuestion(id, card: card, value: "fnac")
+        let sent = StubProtocol.sent.filter { $0.httpMethod == "POST" && $0.url?.path == "/v1/tafs/depl_1/components/q1/answer" }
+        XCTAssertEqual(sent.count, 1)
+        let body = try XCTUnwrap(try JSONSerialization.jsonObject(with: try XCTUnwrap(sent.first?.httpBody)) as? [String: Any])
+        XCTAssertEqual(body["answer"] as? String, "fnac", "the option's value")
+        XCTAssertEqual(body["session"] as? String, "s_q", "the question's own chat")
+        XCTAssertEqual(opened, ["r_q"], "the run that goes on is followed again")
+
+        await model.answerTafQuestion(id, card: card, value: "decathlon")
+        await model.answerTafQuestion(id, card: card, value: "amazon")
+        XCTAssertEqual(StubProtocol.sent.filter { $0.url?.path == "/v1/tafs/depl_1/components/q1/answer" }.count, 1)
+        // Coach's route never takes it, and it's never sent as a message.
+        XCTAssertEqual(StubProtocol.sent.filter { $0.url?.path.contains("/v1/coach") == true }.count, 0)
+    }
+
+    /// Needs you lists Home's `replies_waiting`: only rows it can open, one per run. Open goes to the question's taf on its
+    /// chat; a taf this phone doesn't list opens nothing. A sign-out leaves none of the last account's rows.
+    func testNeedsYouListsATafsQuestionAndOpenGoesToItsChat() async throws {
+        let (model, id) = await kiffModel()
+        let rows = #""replies_waiting":[{"taf":{"id":"depl_1","name":"Rae"},"run":"r1","session":"s_q","card":"q1","words":{"line":"Which shop?: Rae is waiting for your answer since 9 Dec.","open":"Open"}},{"taf":{"id":"depl_1"},"run":"r1","session":"s_q","words":{"line":"The same run.","open":"Open"}},{"taf":{"id":"depl_1"},"run":"r2","words":{"line":"No chat.","open":"Open"}},{"run":"r3","session":"s3","words":{"line":"No taf.","open":"Open"}},{"taf":{"id":"depl_9"},"run":"r4","session":"s4","words":{"line":"Elsewhere.","open":"Open"}},7]"#
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([Self.raeCard]).replacingOccurrences(of: #"{"tafs":"#, with: "{" + rows + #","tafs":"#))
+        await model.refresh()
+        XCTAssertEqual(model.repliesWaiting.map(\.run), ["r1", "r4"])
+        XCTAssertEqual(model.repliesWaiting.first?.words.line, "Which shop?: Rae is waiting for your answer since 9 Dec.")
+
+        model.openReplyWaiting(model.repliesWaiting[0])
+        XCTAssertEqual(model.requestedTab, .tafs)
+        XCTAssertEqual(model.requestedTafPage, AppModel.TafPageRequest(taf: id, page: .chat))
+        model.requestedTafPage = nil
+        model.openReplyWaiting(model.repliesWaiting[1])
+        XCTAssertNil(model.requestedTafPage, "a taf this phone doesn't list opens nothing")
+
+        model.forgetSession()
+        XCTAssertEqual(model.repliesWaiting, [], "another account never sees the last one's questions")
+    }
+
+    /// A Home whose `replies_waiting` isn't a list still reads, with none.
+    func testAHomeWithAnOddRepliesWaitingStillReads() throws {
+        let data = Data(#"{"tafs":[],"others":[],"removing":[],"replies_waiting":{"run":"r"}}"#.utf8)
+        let home = try JSONDecoder().decode(TafsCloud.Home.self, from: data)
+        XCTAssertEqual(home.repliesWaiting?.items ?? [], [])
+    }
 }
