@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readEvents } from "../src/cloud/agents.js";
 import { handle, handleStream, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { keys as coachKeys } from "../src/cloud/coach.js";
 import { givePageConsent, PAGE_CONSENT_VERSION } from "../src/cloud/consent.js";
 import { maskedCodes } from "../src/cloud/page-codes.js";
 import { maskSecrets } from "../src/cloud/page-secrets.js";
@@ -138,6 +139,53 @@ describe("what a person typed goes to kiff/agents as their own words, masked, ap
     expect(sent.said).toContain("search for dune");
     expect(await stream(w, RAE, { text: KEYED })).toBe(200);
     expect(w.agents.saids.at(-1)!.said).not.toContain("sk_live_51Habcdefghijklmnop");
+  });
+
+  it("Coach's unread lines go into the input, never into said: on a send, the stream, a steer and an approval hold", async () => {
+    const w = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    // A line about a taf Coach hasn't read yet, queued for this person: tafs cloud adds it to the next message's input.
+    const LINE = "Rae: Refunded $20 to order 42.";
+    const queue = () => w.coach.put(coachKeys.notes("t_acme", "u_ana"),
+      [{ at: NOW.toISOString(), taf: "Rae", taf_id: RAE, said: "Refunded $20 to order 42.", text: LINE }], new Date(NOW.getTime() + 3_600_000));
+    const apart = (sent: { text: string; said?: string } | undefined) => {
+      expect(sent?.text).toContain(LINE);
+      expect(sent?.said).toBe(masked(TYPED));
+      expect(sent?.said).not.toContain("Refunded");
+    };
+
+    await queue();
+    const r = await call(w, `/v1/tafs/${COACH}/messages`, { text: TYPED });
+    expect(r.status).toBe(200);
+    apart(w.agents.saids.find((x) => x.run === r.body.run));
+
+    await queue();
+    expect(await stream(w, COACH, { text: TYPED })).toBe(200);
+    apart(w.agents.saids.at(-1));
+
+    const run = w.agents.runs.find((x) => x.id === r.body.run)!;
+    run.status = "RUNNING";
+    await queue();
+    const s = await call(w, `/v1/tafs/${COACH}/steer`, { run: run.id, text: TYPED });
+    expect(s.status).toBe(200);
+    expect(w.agents.saids.at(-1)?.how).toBe("steer");
+    apart(w.agents.saids.at(-1));
+
+    run.status = "PAUSED";
+    await w.coach.put(`t_acme#${COACH}#u_ana#approval-waiting`, { session: run.session, run: run.id, component: "c1" }, new Date(NOW.getTime() + 3_600_000));
+    await queue();
+    const held = await call(w, `/v1/tafs/${COACH}/messages`, { text: TYPED, session: run.session });
+    expect(held.status).toBe(200);
+    expect(held.body.held).toBe("approval");
+    apart(w.agents.saids.at(-1));
+
+    // The stream's own hold, the same way.
+    await queue();
+    const before = w.agents.saids.length;
+    expect(await stream(w, COACH, { text: TYPED, session: run.session })).toBe(200);
+    expect(w.agents.saids.length).toBe(before + 1);
+    expect(w.agents.saids.at(-1)?.how).toBe("steer");
+    apart(w.agents.saids.at(-1));
   });
 
   it("a blank message is refused before any run: nothing is sent, said or not", async () => {
