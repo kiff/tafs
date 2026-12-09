@@ -1,0 +1,1 @@
+- **iPhone and iPad UI tests run faster.** The tests no longer ask the simulator's home screen for alerts before every typed field, and the screenshot sample no longer starts the App Store's listeners, which raised a sign-in alert on test machines. Shipped apps are unchanged: they still listen for purchases from launch.

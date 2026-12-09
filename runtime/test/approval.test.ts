@@ -94,7 +94,9 @@ function net(s: Services) {
     }
     const token = String(headers.authorization ?? "").replace("Bearer ", "");
     // ana-ro: Ana on a session whose role can't manage Cards (view only).
-    const me = token === "ana" ? ME : token === "ana-ro" ? { ...ME, capabilities: ["read"] } : token === "bo" ? BO : token === "cy" ? CY : undefined;
+    // taf-key: a taf's own agent key, with every capability its account has.
+    const me = token === "ana" ? ME : token === "ana-ro" ? { ...ME, capabilities: ["read"] } : token === "bo" ? BO : token === "cy" ? CY
+      : token === "taf-key" ? { ...ME, subject: "mail-echo", api_key: true, agent_id: "mail-echo" } : undefined;
     if (!me) return new Response("{}", { status: 401 });
     if (url.endsWith("/v1/me/access")) return new Response(JSON.stringify({ agents: { "setup-acme": { use: true, oversee: false, manage: true } } }), { status: 200 });
     if (url.endsWith("/v1/me")) return new Response(JSON.stringify(me), { status: 200 });
@@ -1773,6 +1775,12 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     // Still waiting: a signed report after KIFF is back goes through.
     s.signed = true;
     expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+  });
+
+  // KIFF refuses a signed time more than 5 minutes off. A slow touch and a wrong clock look the same to it, so the words
+  // name the 5 minutes, say both, and give the way on.
+  it("a signed time KIFF refuses as out of range says it took too long or the clock is off, and to approve again", () => {
+    expect(WORDS.signClock).toBe("This approval took more than 5 minutes, or this device's clock is off, so nothing was done. Approve again. If it happens again, set this device's date and time to update automatically.");
   });
 
   it("KIFF's refusal of a signature reaches the app with its code and words for this device, never 'this phone'", async () => {
@@ -4348,6 +4356,154 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     // Without a grant, the draft and the version it showed are both needed: anything less is the old 400.
     expect((await asked(services(), { draft: "drf_door" })).r.status).toBe(400);
     expect((await asked(services(), { grant: "", draft: "drf_door", shown_draft: "v1" })).r.status).toBe(400);
+  });
+});
+
+// Connect, Eval part 1: after the owner declined an app's sign-in, Coach drafted the taf with no app and showed its
+// approval with the draft alone, and the e2e stopped there: it confirms drafts itself through the check route, which
+// needs a grant. The no-app check route runs Approve's own checks on such a draft (decideNoApp's), and only checks.
+describe("the no-app check route: Approve's checks on a taf with no app's draft, with nothing signed (POST /v1/connect/drafts/{draft}/check)", () => {
+  const CHECK = "/v1/connect/drafts/drf_door/check";
+  const DOOR = { status: "draft", version: "v1", agent_id: "mail-echo", label: "Mail echo", cards: [] as unknown[] };
+  // The conversation the caller shows: the approval card with the draft and no grant, unless a test says otherwise.
+  const shown = (card: Record<string, unknown> = { draft: "drf_door" }, before: Array<Record<string, unknown>> = []) =>
+    [...before, { kind: "component", run: "r1", body: { type: "approval", id: "a1", ...card } }];
+  // null: KIFF has no such draft.
+  const setUp = async (draft: Services["drafts"][string] | null = { ...DOOR }) => {
+    const s = services();
+    s.grants = [];
+    if (draft) s.drafts.drf_door = draft;
+    return { s, w: await world(s) };
+  };
+
+  it("answers ok with the version for a draft Approve would sign, and signs, keeps and tells nothing", async () => {
+    const { s, w } = await setUp();
+    const put = vi.spyOn(w.coach, "put");
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { logged.push(a.join(" ")); });
+    try {
+      const r = await w.call("POST", CHECK, { shown_draft: "v1", conversation: shown() });
+      expect(r.status).toBe(200);
+      expect(r.body).toEqual({ outcome: "ok", version: "v1" });
+      // The log has the reason code only, never the draft.
+      expect(logged.filter((l) => l.startsWith("approval check:"))).toEqual(["approval check: ok"]);
+      expect(logged.join("\n")).not.toMatch(/drf_door|mail-echo/);
+    } finally {
+      spy.mockRestore();
+    }
+    // Nothing signed (KIFF's signature check never asked), nothing kept, no run or event, and the draft as it was in KIFF.
+    expect(s.checks).toEqual([]);
+    expect(put).not.toHaveBeenCalled();
+    expect(w.agents.calls).toEqual([]);
+    expect(s.drafts.drf_door).toEqual(DOOR);
+    expect(w.told()).toBeUndefined();
+    // planque's grants were read with the caller's own phone proof.
+    expect(s.proofs.length).toBeGreaterThan(0);
+    expect(s.proofs.every((p) => p === PROOF)).toBe(true);
+  });
+
+  it("refuses with Approve's code: a taf with an app, another version, a confirmed draft, a removed taf, no draft at KIFF", async () => {
+    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    const cases: Array<[string, Services["drafts"][string] | null, unknown[], Record<string, unknown>]> = [
+      ["a draft with a Card", { ...DOOR, cards: [card] }, [], { outcome: "answered", code: "no_app_has_cards" }],
+      // A declined app's grant still pending under the same taf's agent: a taf with an app, approved with its grant.
+      ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()], { outcome: "answered", code: "no_app_has_grant" }],
+      ["another version than read", { ...DOOR, version: "v2" }, [], { outcome: "read_again", code: "out_of_date" }],
+      ["its Cards unread", { ...DOOR, cards: undefined as unknown as unknown[] }, [], { outcome: "read_again", code: "cards_unread" }],
+      ["a draft already confirmed", { ...DOOR, status: "confirmed" }, [], { outcome: "answered", code: "already_approved" }],
+      ["no agent", { ...DOOR, agent_id: undefined as unknown as string }, [], { outcome: "answered", code: "no_agent" }],
+      ["no draft at KIFF", null, [], { outcome: "answered", code: "no_draft" }],
+    ];
+    for (const [name, draft, grants, want] of cases) {
+      const { s, w } = await setUp(draft);
+      s.grants = [...grants] as typeof s.grants;
+      const r = await w.call("POST", CHECK, { shown_draft: "v1", conversation: shown() });
+      expect(r.body, name).toMatchObject(want);
+      expect(s.checks, name).toEqual([]);
+    }
+    const removed = await setUp();
+    removed.s.agents = [{ id: "mail-echo", archived_at: "2026-11-13T20:26:00Z" }];
+    expect((await removed.w.call("POST", CHECK, { shown_draft: "v1", conversation: shown() })).body).toMatchObject({ outcome: "answered", code: "removed_taf" });
+  });
+
+  // The draft the owner agreed to: the approval the conversation shows for it, with no grant. Anything else is refused as
+  // Approve refuses another card's draft, whatever KIFF holds for the draft.
+  it("passes only the draft of an approval with no grant in the conversation shown (other_draft)", async () => {
+    for (const [name, conversation] of [
+      ["no approval for this draft", shown({ draft: "drf_other" })],
+      ["its approval carries a grant", shown({ draft: "drf_door", grant: "g_1" })],
+      ["an empty conversation", []],
+      // The latest approval for the draft is the one read: an earlier one with no grant doesn't stand for a later one with a grant.
+      ["its latest approval carries a grant", shown({ draft: "drf_door", grant: "g_1" }, [{ kind: "component", run: "r1", body: { type: "approval", id: "a0", draft: "drf_door" } }])],
+      ["a notice, not an approval", [{ kind: "component", run: "r1", body: { type: "notice", id: "n1", draft: "drf_door" } }]],
+    ] as const) {
+      const { w } = await setUp();
+      expect((await w.call("POST", CHECK, { shown_draft: "v1", conversation })).body, name).toMatchObject({ outcome: "answered", code: "other_draft" });
+    }
+  });
+
+  it("checks the rules agreed in the conversation shown, as Approve does", async () => {
+    const notice = { kind: "component", run: "r1", body: { type: "notice", id: "n1", text: "Sends mail: asks you first.", rules: [{ tool: "send_mail", over: "ask" }] } };
+    const { w } = await setUp();
+    expect((await w.call("POST", CHECK, { shown_draft: "v1", conversation: shown(undefined, [notice]) })).body).toMatchObject({ outcome: "answered", code: "rules_unagreed", redraft: true });
+  });
+
+  // One set of checks: each refusal is the route's and Approve's, with the same code (Approve's is in its log line).
+  it("refuses each draft with the code Approve refuses it with", async () => {
+    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    const cases: Array<[string, Services["drafts"][string] | null, unknown[], string]> = [
+      ["a draft with a Card", { ...DOOR, cards: [card] }, [], "no_app_has_cards"],
+      ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()], "no_app_has_grant"],
+      ["another version than read", { ...DOOR, version: "v2" }, [], "out_of_date"],
+      ["its Cards unread", { ...DOOR, cards: undefined as unknown as unknown[] }, [], "cards_unread"],
+      ["a draft already confirmed", { ...DOOR, status: "confirmed" }, [], "already_approved"],
+      ["no agent", { ...DOOR, agent_id: undefined as unknown as string }, [], "no_agent"],
+      ["no draft at KIFF", null, [], "no_draft"],
+    ];
+    for (const [name, draft, grants, code] of cases) {
+      const routed = await setUp(draft);
+      routed.s.grants = [...grants] as typeof routed.s.grants;
+      expect((await routed.w.call("POST", CHECK, { shown_draft: "v1", conversation: shown() })).body.code, name).toBe(code);
+      const s = services();
+      s.grants = [...grants] as typeof s.grants;
+      if (draft) s.drafts.drf_door = draft;
+      const w = await world(s, { grant: undefined, draft: "drf_door" });
+      const logged: string[] = [];
+      const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { logged.push(a.join(" ")); });
+      try {
+        await w.call("POST", ASK, { draft: "drf_door", shown_draft: "v1" });
+      } finally {
+        spy.mockRestore();
+      }
+      const line = logged.map((l) => { try { return JSON.parse(l) as Record<string, unknown>; } catch { return {}; } }).find((l) => l.event === "approval_ask");
+      expect(line?.code, name).toBe(code);
+    }
+  });
+
+  // A taf must never check, then confirm, its own draft: only a person whose role manages Cards may call.
+  it("is a person's whose role manages Cards: a taf's own key and a view-only role get 403, and nothing is read", async () => {
+    const { s, w } = await setUp();
+    for (const token of ["taf-key", "ana-ro"]) {
+      const r = await w.call("POST", CHECK, { shown_draft: "v1", conversation: shown() }, {}, undefined, token);
+      expect(r.status, token).toBe(403);
+      expect(r.body, token).not.toHaveProperty("outcome");
+    }
+    expect(s.proofs).toEqual([]);
+  });
+
+  it("needs the version read and the conversation: anything less is a 400, and nothing is checked", async () => {
+    const { s, w } = await setUp();
+    for (const [name, body] of [
+      ["no version", { conversation: shown() }],
+      ["no conversation", { shown_draft: "v1" }],
+      ["a conversation that isn't events", { shown_draft: "v1", conversation: "a1" }],
+    ] as const) {
+      const r = await w.call("POST", CHECK, body);
+      expect(r.status, name).toBe(400);
+      expect(r.body, name).not.toHaveProperty("outcome");
+    }
+    expect((await w.call("POST", "/v1/connect/drafts/a%20b/check", { shown_draft: "v1", conversation: shown() })).status).toBe(400);
+    expect(s.proofs).toEqual([]);
   });
 });
 

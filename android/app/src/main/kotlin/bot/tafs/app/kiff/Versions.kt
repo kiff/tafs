@@ -437,6 +437,8 @@ data class AgentDraft(
   @SerialName("from_hold") val fromHold: String? = null,
   /** An agent drafted with no tools (Coach's own start): confirming it issues no Card to name. */
   @SerialName("no_tools") val noTools: Boolean? = null,
+  /** [cards] as KIFF sent them, every key kept ([KiffClient.draft]): what a no-app draft's item Cards are checked on. */
+  @kotlinx.serialization.Transient val rawCards: kotlinx.serialization.json.JsonArray? = null,
 ) {
   val confirmed: Boolean get() = status == "confirmed"
 

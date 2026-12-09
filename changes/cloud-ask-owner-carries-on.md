@@ -1,0 +1,1 @@
+- **tafs cloud: a taf can ask you a question and wait for your answer, then carry on where it stopped.** The run waits in its chat for a day: a reply typed or spoken there goes to it, a choice is answered from that chat only, and Needs you lists it as `replies_waiting` to open the chat. Off until `TAFS_ASK_OWNER=on`, once the apps draw it (docs/chat.md).
