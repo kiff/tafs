@@ -51,7 +51,7 @@ def diff_step(text):
     return "\n".join(body)
 
 
-def outputs(files, event="pull_request", full=False, base=True):
+def outputs(files, event="pull_request", full=False, base=True, diff_fails=False):
     """What the step writes to GITHUB_OUTPUT for these changed files, with `git` answering from them."""
     with open(WORKFLOW, encoding="utf-8") as f:
         script = diff_step(f.read())
@@ -62,7 +62,7 @@ def outputs(files, event="pull_request", full=False, base=True):
         git = os.path.join(d, "git")
         with open(git, "w", encoding="utf-8") as f:
             # `git cat-file -e` finds the base; `git diff --name-only` answers with the list.
-            f.write('#!/bin/sh\ncase "$1" in\n  cat-file) exit %d ;;\n  diff) cat "$FILES" ;;\nesac\n' % (0 if base else 1))
+            f.write('#!/bin/sh\ncase "$1" in\n  cat-file) exit %d ;;\n  diff) %s ;;\nesac\n' % (0 if base else 1, "exit 128" if diff_fails else 'cat "$FILES"'))
         os.chmod(git, 0o755)
         out = os.path.join(d, "out")
         open(out, "w").close()
@@ -87,7 +87,10 @@ class GeneratedWordsStartOnlyTheUnitTests(unittest.TestCase):
         # The watch, the iPad and the screenshots wait for main, a tag, a manual run or the ios-full label.
         got = outputs(SCREENS + ["ios/Tafs/Views/HomeSplitView.swift", "ios/TafsWatch/ContentView.swift"])
         self.assertEqual((got["code"], got["ui"], got["walk"]), ("true", "true", "true"))
-        self.assertEqual((got["ipad"], got["watch"], got["shots"]), ("false", "false", "none"))
+        # The watch and the iPad start on their own files, label or not; the screenshots wait for ios-full.
+        self.assertEqual((got["ipad"], got["watch"], got["shots"]), ("true", "true", "none"))
+        got = outputs(SCREENS)
+        self.assertEqual((got["ipad"], got["watch"]), ("false", "false"), "a screen change alone starts neither")
 
     def test_the_ios_full_label_and_main_run_the_whole_set(self):
         for got in (outputs(SCREENS + ["ios/Tafs/Views/HomeSplitView.swift", "ios/TafsWatch/ContentView.swift"], full=True),
@@ -110,8 +113,8 @@ class GeneratedWordsStartOnlyTheUnitTests(unittest.TestCase):
 
     def test_with_no_base_a_pull_request_still_waits_for_the_label(self):
         got = outputs(SCREENS, base=False)
-        self.assertEqual((got["code"], got["ui"]), ("true", "true"))
-        self.assertEqual((got["ipad"], got["watch"], got["shots"]), ("false", "false", "none"))
+        self.assertEqual((got["code"], got["ui"], got["ipad"], got["watch"]), ("true", "true", "true", "true"))
+        self.assertEqual(got["shots"], "none", "the screenshots still wait for ios-full")
         got = outputs(SCREENS, base=False, full=True)
         self.assertEqual((got["ipad"], got["watch"], got["shots"]), ("true", "true", "key"))
 
@@ -131,11 +134,47 @@ class GeneratedWordsStartOnlyTheUnitTests(unittest.TestCase):
     def test_a_vector_counts_only_when_the_iphone_names_it(self):
         # By its path ("vectors/currency-digits.json"), its file name (vector("chrome-qr-pairing.json")) or its base
         # name (vector("notion-pages")).
-        for path in ("vectors/currency-digits.json", "vectors/chrome-qr-pairing.json", "vectors/notion-pages.json"):
+        for path in ("vectors/currency-digits.json", "vectors/chrome-qr-pairing.json", "vectors/taf-result.json"):
             self.assertEqual(outputs([path])["code"], "true", path)
-        # Read only by Chrome: no Mac job.
+        # Read only by Chrome: no Mac job. (A name matched by chance, like a vector that isn't in vectors/, never counts.)
         for path in ("vectors/browser-read.json", "vectors/browser-acts.json"):
             self.assertEqual(outputs(WORDS + [path])["code"], "false", path)
+
+    def test_the_vector_map_is_what_the_iphone_reads(self):
+        # ios/vectors-used.txt is exactly the vectors/ files the iPhone's code names, by path, file name or base name.
+        names = sorted(f for f in os.listdir(os.path.join(ROOT, "vectors")) if f.endswith(".json"))
+        text = ""
+        for dirpath, _, files in os.walk(os.path.join(ROOT, "ios")):
+            for f in files:
+                if f == "vectors-used.txt":
+                    continue
+                try:
+                    with open(os.path.join(dirpath, f), encoding="utf-8") as h:
+                        text += h.read()
+                except (UnicodeDecodeError, OSError):
+                    pass
+        used = [v for v in names if f"vectors/{v}" in text or f'"{v}"' in text or f'"{v[:-5]}"' in text]
+        with open(os.path.join(ROOT, "ios", "vectors-used.txt"), encoding="utf-8") as f:
+            self.assertEqual(f.read().split(), used, "ios/vectors-used.txt drifted from what ios/ reads")
+
+    def test_a_failed_diff_stops_the_job(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            outputs(SCREENS, diff_fails=True)
+        with self.assertRaises(subprocess.CalledProcessError):
+            outputs(SCREENS, event="push", diff_fails=True)
+
+    def test_a_rename_or_a_deletion_counts_its_old_path(self):
+        with open(WORKFLOW, encoding="utf-8") as f:
+            text = f.read()
+        self.assertEqual(text.count('git diff --no-renames --name-only "$BASE" "$HEAD"'), 2)
+        # --no-renames lists a moved watch file's old path: moving it out, or deleting it, starts the watch.
+        self.assertEqual(outputs(["ios/TafsWatch/Old.swift", "docs/old.swift"])["watch"], "true")
+        self.assertEqual(outputs(["ios/Tafs/Views/HomeSplitView.swift"])["ipad"], "true", "a deleted iPad view")
+
+    def test_a_labeled_run_never_cancels(self):
+        with open(WORKFLOW, encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'labeled' }}", text)
 
     def test_the_unit_tests_job_waits_for_code(self):
         with open(WORKFLOW, encoding="utf-8") as f:
@@ -156,7 +195,7 @@ class GeneratedWordsStartOnlyTheUnitTests(unittest.TestCase):
         with open(WORKFLOW, encoding="utf-8") as f:
             text = f.read()
         self.assertIn("generated='^ios/Tafs/(Design/Words\\.swift|Localizable\\.xcstrings)$'", text)
-        self.assertEqual(len(re.findall(r'changed=\$\(git diff --name-only "\$BASE" "\$HEAD" \| grep -Ev "\$generated" \|\| true\)', text)), 2)
+        self.assertEqual(text.count('changed=$(printf \'%s\\n\' "$all" | grep -Ev "$generated" || true)'), 2)
 
 
 if __name__ == "__main__":

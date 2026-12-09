@@ -71,7 +71,8 @@ concurrency:
   # A label other than ios-full gets a group of its own: its run starts nothing, and it mustn't cancel the run at
   # the pull request's head.
   group: ios-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || github.event.label.name == 'ios-full') && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A newer push cancels the older run; a label never cancels one (it only adds the screenshots).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'labeled' }}
 
 # The token reads the repo only; a job that needs more says so itself.
 permissions:
@@ -147,14 +148,13 @@ jobs:
           # other code still starts its jobs.
           generated='^ios/Tafs/(Design/Words\.swift|Localizable\.xcstrings)$'
           # What the app is built or tested from besides the words: the unit tests' job (test) runs when one changes. A
-          # vector counts only when the iPhone's code names it (its path, its file name or its base name), so one only
-          # Chrome or tafs cloud reads (browser-read.json) starts no Mac job. A name matched by chance only runs more.
+          # vector counts only when it's in ios/vectors-used.txt, the vectors the iPhone's code reads (a test keeps that
+          # list equal to what ios/ names), so one only Chrome or tafs cloud reads (browser-read.json) starts no Mac job.
           code='^(ios/|app/routes\.json$|app/map/|contracts/|\.github/workflows/ios\.yml$)'
           code_changed() {
             echo "$changed" | grep -Eq "$code" && return 0
             for f in $(echo "$changed" | grep -E '^vectors/[^/]+\.json$' || true); do
-              b=${f#vectors/}; n=${b%.json}
-              grep -rqF -e "vectors/$b" -e "\"$b\"" -e "\"$n\"" ios/ && return 0
+              grep -qxF "${f#vectors/}" ios/vectors-used.txt && return 0
             done
             return 1
           }
@@ -169,7 +169,10 @@ jobs:
                   if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
                     echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
                   fi
-                  changed=$(git diff --name-only "$BASE" "$HEAD" | grep -Ev "$generated" || true)
+                  # Read the change, or stop: a diff that fails never reads as "nothing changed". --no-renames lists a renamed
+                  # file's old path too, so moving a watch or iPad file out still starts its job.
+                  all=$(git diff --no-renames --name-only "$BASE" "$HEAD") || { echo "::error::git diff $BASE $HEAD failed: the change can't be read, so no job is skipped on it"; exit 1; }
+                  changed=$(printf '%s\n' "$all" | grep -Ev "$generated" || true)
                   if echo "$changed" | grep -Eq "$ipad"; then echo "ipad=true" >> "$GITHUB_OUTPUT"; else echo "ipad=false" >> "$GITHUB_OUTPUT"; fi
                   if echo "$changed" | grep -Eq "$uitests"; then echo "ui=true" >> "$GITHUB_OUTPUT"; else echo "ui=false" >> "$GITHUB_OUTPUT"; fi
                   if echo "$changed" | grep -Eq "$watch"; then echo "watch=true" >> "$GITHUB_OUTPUT"; else echo "watch=false" >> "$GITHUB_OUTPUT"; fi
@@ -179,17 +182,20 @@ jobs:
           esac
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "ui=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"   # nothing to compare with
-            if [ "$FULL" = true ]; then echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "shots=key" >> "$GITHUB_OUTPUT"
-            else echo "ipad=false" >> "$GITHUB_OUTPUT"; echo "watch=false" >> "$GITHUB_OUTPUT"; echo "shots=none" >> "$GITHUB_OUTPUT"; fi
+            echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"
+            if [ "$FULL" = true ]; then echo "shots=key" >> "$GITHUB_OUTPUT"; else echo "shots=none" >> "$GITHUB_OUTPUT"; fi
             exit 0
           fi
-          changed=$(git diff --name-only "$BASE" "$HEAD" | grep -Ev "$generated" || true)
-          if [ "$FULL" = true ] && echo "$changed" | grep -Eq "$ipad"; then echo "ipad=true" >> "$GITHUB_OUTPUT"; else echo "ipad=false" >> "$GITHUB_OUTPUT"; fi
+          # Read the change, or stop: a diff that fails never reads as "nothing changed". --no-renames lists a renamed
+          # file's old path too, so moving a watch or iPad file out still starts its job.
+          all=$(git diff --no-renames --name-only "$BASE" "$HEAD") || { echo "::error::git diff $BASE $HEAD failed: the change can't be read, so no job is skipped on it"; exit 1; }
+          changed=$(printf '%s\n' "$all" | grep -Ev "$generated" || true)
+          if echo "$changed" | grep -Eq "$ipad"; then echo "ipad=true" >> "$GITHUB_OUTPUT"; else echo "ipad=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$changed" | grep -Eq "$uitests"; then echo "ui=true" >> "$GITHUB_OUTPUT"; else echo "ui=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$changed" | grep -Eq "$walk"; then echo "walk=true" >> "$GITHUB_OUTPUT"; else echo "walk=false" >> "$GITHUB_OUTPUT"; fi
           if code_changed; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
           if [ "$FULL" = true ] && echo "$changed" | grep -Eq "$ui"; then echo "shots=key" >> "$GITHUB_OUTPUT"; else echo "shots=none" >> "$GITHUB_OUTPUT"; fi
-          if [ "$FULL" = true ] && echo "$changed" | grep -Eq "$watch"; then echo "watch=true" >> "$GITHUB_OUTPUT"; else echo "watch=false" >> "$GITHUB_OUTPUT"; fi
+          if echo "$changed" | grep -Eq "$watch"; then echo "watch=true" >> "$GITHUB_OUTPUT"; else echo "watch=false" >> "$GITHUB_OUTPUT"; fi
 
       # A manual run (an upload, or screenshots): has main already passed what
       # it would test, on a commit with the same app? Then it's skipped, and an
@@ -267,10 +273,10 @@ jobs:
   test:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false'
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
+    # With CLOUD_MAC on, on a cloud Mac's general CI runner (ios-general: its own macOS user, no signing keychain),
     # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
     # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'ios-general' || 'macos-26' }}
     # The unit and UI tests took 20 to 29 minutes together on GitHub's macOS runners, so 30 cancelled a
     # slow runner's whole release dispatch with nothing failing. 45 leaves room without hiding a hang for long.
     timeout-minutes: 45
@@ -363,8 +369,11 @@ jobs:
     # The same runner as test (its comment says why), on a cloud Mac that also carries `ui-ax`: hosts 2 and 4 only. Every
     # ui-tests run on hosts 1 and 3 timed out waiting for the simulator's accessibility ("Timed out waiting for AX loaded
     # notification"), 9 of 9 on 9 Dec, with no test run, booted or not, while every run on hosts 2 and 4 reached the tests.
-    # Their setup reads the same. Remove `ui-ax` here when hosts 1 and 3 pass a ui-tests run.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["cloud-mac-ci", "ui-ax"]') || 'macos-26' }}
+    # Their setup reads the same. It asks for `ui-ax` alone, so a host whose loop registers a `ui-ax`-only runner while a UI
+    # job waits takes the UI tests first (a runner that carries `ui-ax` with other labels still matches). Back to
+    # ["ios-general"] when hosts 1 and 3 pass a ui-tests run. The other Mac jobs ask for `ios-general`, so the two kinds
+    # never wait on each other's runner.
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["ui-ax"]') || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -456,10 +465,10 @@ jobs:
   watch:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.watch == 'true'
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
+    # With CLOUD_MAC on, on a cloud Mac's general CI runner (ios-general: its own macOS user, no signing keychain),
     # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
     # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'ios-general' || 'macos-26' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -549,10 +558,10 @@ jobs:
   ipad:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.ipad == 'true' && needs.changes.outputs.ipad_tested != 'true'
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
+    # With CLOUD_MAC on, on a cloud Mac's general CI runner (ios-general: its own macOS user, no signing keychain),
     # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
     # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'ios-general' || 'macos-26' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -625,10 +634,10 @@ jobs:
   screenshots:
     needs: changes
     if: needs.changes.outputs.shots != 'none' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
+    # With CLOUD_MAC on, on a cloud Mac's general CI runner (ios-general: its own macOS user, no signing keychain),
     # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
     # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'ios-general' || 'macos-26' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1159,10 +1168,10 @@ jobs:
   # to App Store Connect, and no secret is read.
   watch-store-shots:
     if: github.event_name == 'workflow_dispatch' && inputs.watch_shots
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
+    # With CLOUD_MAC on, on a cloud Mac's general CI runner (ios-general: its own macOS user, no signing keychain),
     # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
     # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'ios-general' || 'macos-26' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -1,0 +1,4 @@
+- **CI: the iPhone's change detector fails closed.** A `git diff` that fails stops the run with an error instead of reading as "nothing changed", and a renamed or deleted file counts by its old path too.
+- **CI: the watch and the iPad start on their own files on a pull request**, with or without the `ios-full` label (the screenshots still wait for it), and a label never cancels a running iOS run.
+- **CI: a vector counts for the iPhone only when it's in `ios/vectors-used.txt`**, which a test keeps equal to what `ios/` reads.
+- **CI: the UI tests ask for `ui-ax` alone, and the other Mac jobs for `ios-general`**, so each kind waits only for its own hosts.
