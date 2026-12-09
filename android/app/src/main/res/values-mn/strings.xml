@@ -3016,7 +3016,7 @@
     <string name="version_go_back_body">%1$s-р хувилбарын туршилтын Card шууд зогсож, энэ чат устна. %2$s одоогийнхоороо үргэлжлэн ажиллана.</string>
     <string name="version_go_back_body_cardless">%1$s-р хувилбарын туршилт шууд зогсож, энэ чат устна. %2$s одоогийнхоороо үргэлжлэн ажиллана.</string>
     <string name="version_go_back_title">Идэвхтэй хувилбар руу буцах уу?</string>
-    <string name="version_guide_give_task">Идэвхтэй %1$s-д өгдөг шигээ өөрчлөлтийг ашигладаг даалгавар өгнө үү.</string>
+    <string name="version_guide_give_task">Идэвхтэй %1$s-д ирдэг төрлийн, өөрчлөлтийг ашигладаг даалгавар өгнө үү.</string>
     <string name="version_guide_install_or_back">Суулгах нь үүнийг идэвхтэй хувилбар болгоно; Буцах нь туршилтыг дуусгана.</string>
     <string name="version_guide_keeps_working">%1$s одоогийнхоороо үргэлжлэн ажиллана. Энэ хувилбарын хийдэг зүйл бодит бөгөөд өөрийн Card-ын дор явагдана.</string>
     <string name="version_guide_trial_ends">Хэрэв ашиглахгүй бол туршилт %1$s-д дуусна.</string>

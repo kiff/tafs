@@ -758513,259 +758513,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أعطه مهمة تستخدم التغيير، كما كنت ستعطي %1$@ الفعّال."
+            "value": "أعطه مهمة تستخدم التغيير، من النوع الذي يتلقاه %1$@ الفعّال."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ona dəyişikliyi istifadə edən tapşırıq verin, işləyən %1$@ taf-ına verdiyiniz kimi."
+            "value": "Ona dəyişikliyi istifadə edən tapşırıq verin, işləyən %1$@ taf-ının aldığı növdən."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дайте му задача, която използва промяната, както бихте дали на активния %1$@."
+            "value": "Дайте му задача, която използва промяната, от вида, който получава активният %1$@."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "পরিবর্তনটি ব্যবহার করে এমন একটি কাজ দিন, যেমন চালু %1$@-কে দিতেন।"
+            "value": "পরিবর্তনটি ব্যবহার করে এমন একটি কাজ দিন, চালু %1$@ যে ধরনের কাজ পায়।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dona-li una tasca que faci servir el canvi, com ho faries amb el %1$@ actiu."
+            "value": "Dona-li una tasca que faci servir el canvi, del tipus que rep el %1$@ actiu."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dejte mu úkol, který využije změnu, jako byste ho dali aktivnímu %1$@."
+            "value": "Dejte mu úkol, který využije změnu, takový, jaký dostává aktivní %1$@."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gib ihr eine Aufgabe, die die Änderung nutzt, so wie du es beim Live-%1$@ tun würdest."
+            "value": "Gib ihr eine Aufgabe, die die Änderung nutzt, wie sie auch der Live-%1$@ bekommt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Give it a task that uses the change, as you would the live %1$@."
+            "value": "Give it a task that uses the change, the kind the live %1$@ gets."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dale una tarea que use el cambio, como harías con %1$@ en su versión activa."
+            "value": "Dale una tarea que use el cambio, del tipo que recibe %1$@ en su versión activa."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anna sellele ülesanne, mis kasutab muudatust, nagu annaksid kasutusel olevale tafile %1$@."
+            "value": "Anna sellele ülesanne, mis kasutab muudatust, sellist, mida saab kasutusel olev taf %1$@."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Donnez-lui une tâche qui utilise le changement, comme vous le feriez avec %1$@ en service."
+            "value": "Donnez-lui une tâche qui utilise le changement, du type que reçoit %1$@ en service."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "יש לתת לה משימה שמשתמשת בשינוי, כמו שהיית נותן ל-%1$@ הפעיל."
+            "value": "יש לתת לה משימה שמשתמשת בשינוי, מהסוג ש-%1$@ הפעיל מקבל."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इसे ऐसा काम दें जो बदलाव का उपयोग करे, जैसे आप चालू %1$@ को देते।"
+            "value": "इसे ऐसा काम दें जो बदलाव का उपयोग करे, उसी तरह का जो चालू %1$@ को मिलता है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zadajte mu zadatak koji koristi promjenu, kao što biste zadali verziji u radu: %1$@."
+            "value": "Zadajte mu zadatak koji koristi promjenu, onakav kakav dobiva verzija u radu: %1$@."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adj neki egy feladatot, amely használja a változást, ahogy az élő %1$@ tafnak adnál."
+            "value": "Adj neki egy feladatot, amely használja a változást, olyat, amilyet az élő %1$@ taf kap."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Տվեք նրան առաջադրանք, որը օգտագործում է փոփոխությունը, ինչպես կտայիք ակտիվ %1$@-ին։"
+            "value": "Տվեք նրան առաջադրանք, որը օգտագործում է փոփոխությունը, այնպիսին, ինչպիսին ստանում է ակտիվ %1$@-ը։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beri tugas yang memakai perubahan itu, seperti yang Anda berikan kepada %1$@ yang aktif."
+            "value": "Beri tugas yang memakai perubahan itu, jenis tugas yang diterima %1$@ yang aktif."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dagli un'attività che usi la modifica, come faresti con %1$@ attivo."
+            "value": "Dagli un'attività che usi la modifica, del tipo che riceve %1$@ attivo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "適用中の%1$@と同じように、変更を使うタスクを渡してください。"
+            "value": "適用中の%1$@が受けるような、変更を使うタスクを渡してください。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "მიეცით მას ამოცანა, რომელიც ცვლილებას იყენებს, ისე როგორც აქტიურ %1$@-ს მისცემდით."
+            "value": "მიეცით მას ამოცანა, რომელიც ცვლილებას იყენებს, ისეთი, როგორსაც აქტიური %1$@ იღებს."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ឱ្យវានូវកិច្ចការដែលប្រើការផ្លាស់ប្តូរ ដូចអ្នកឱ្យ %1$@ ដែលកំពុងដំណើរការ។"
+            "value": "ឱ្យវានូវកិច្ចការដែលប្រើការផ្លាស់ប្តូរ ប្រភេទដែល %1$@ ដែលកំពុងដំណើរការទទួល។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "적용된 %1$@에게 하듯이, 변경 내용을 쓰는 작업을 맡겨 보세요."
+            "value": "적용된 %1$@에게 가는 것과 같은 종류의, 변경 내용을 쓰는 작업을 맡겨 보세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ໃຫ້ວຽກທີ່ໃຊ້ການປ່ຽນແປງນັ້ນ ຄືກັບທີ່ທ່ານໃຫ້ %1$@ ທີ່ໃຊ້ງານຢູ່."
+            "value": "ໃຫ້ວຽກທີ່ໃຊ້ການປ່ຽນແປງນັ້ນ ແບບທີ່ %1$@ ທີ່ໃຊ້ງານຢູ່ໄດ້ຮັບ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Duokite jai užduotį, kurioje naudojamas pakeitimas, kaip duotumėte aktyviam %1$@."
+            "value": "Duokite jai užduotį, kurioje naudojamas pakeitimas, tokią, kokią gauna aktyvus %1$@."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dod tam uzdevumu, kas izmanto izmaiņu, kā to darītu ar darbā esošo %1$@."
+            "value": "Dod tam uzdevumu, kas izmanto izmaiņu, tādu, kādu saņem darbā esošais %1$@."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дај му задача што ја користи промената, како што би го дал на активниот %1$@."
+            "value": "Дај му задача што ја користи промената, од видот што го добива активниот %1$@."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Идэвхтэй %1$@-д өгдөг шигээ өөрчлөлтийг ашигладаг даалгавар өгнө үү."
+            "value": "Идэвхтэй %1$@-д ирдэг төрлийн, өөрчлөлтийг ашигладаг даалгавар өгнө үү."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "सक्रिय %1$@ लाई जस्तै यसलाई परिवर्तन प्रयोग गर्ने कार्य दिनुहोस्।"
+            "value": "सक्रिय %1$@ ले पाउने किसिमको, परिवर्तन प्रयोग गर्ने कार्य यसलाई दिनुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geef het een taak die de wijziging gebruikt, zoals je de live %1$@ zou doen."
+            "value": "Geef het een taak die de wijziging gebruikt, het soort dat de live %1$@ krijgt."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daj mu zadanie, które korzysta ze zmiany, tak jak działającemu na żywo %1$@."
+            "value": "Daj mu zadanie, które korzysta ze zmiany, takie, jakie dostaje działający na żywo %1$@."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dê-lhe uma tarefa que use a alteração, como faria com %1$@ em produção."
+            "value": "Dê-lhe uma tarefa que use a alteração, do tipo que %1$@ em produção recebe."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dê a ele uma tarefa que use a alteração, como faria com %1$@ em produção."
+            "value": "Dê a ele uma tarefa que use a alteração, do tipo que %1$@ em produção recebe."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dați-i o sarcină care folosește schimbarea, așa cum i-ați da versiunii active %1$@."
+            "value": "Dați-i o sarcină care folosește schimbarea, de felul celor pe care le primește versiunea activă %1$@."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dajte mu úlohu, ktorá využije zmenu, ako by ste ju dali aktívnemu %1$@."
+            "value": "Dajte mu úlohu, ktorá využije zmenu, takú, akú dostáva aktívny %1$@."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dajte mu opravilo, ki uporabi spremembo, kot bi ga dali aktivnemu %1$@."
+            "value": "Dajte mu opravilo, ki uporabi spremembo, takšno, kot ga dobi aktivni %1$@."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jepini një detyrë që përdor ndryshimin, siç do ta bënit me %1$@ aktiv."
+            "value": "Jepini një detyrë që përdor ndryshimin, të llojit që merr %1$@ aktiv."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zadajte mu zadatak koji koristi promenu, kao šta biste zadali verziji u radu: %1$@."
+            "value": "Zadajte mu zadatak koji koristi promenu, onakav kakav dobija verzija u radu: %1$@."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "มอบงานที่ใช้การเปลี่ยนแปลงนี้ เหมือนที่คุณทำกับ %1$@ ที่ใช้งานอยู่"
+            "value": "มอบงานที่ใช้การเปลี่ยนแปลงนี้ แบบเดียวกับที่ %1$@ ที่ใช้งานอยู่ได้รับ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oňa üýtgetmäni ulanýan iş beriň, işjeň %1$@-a berşiňiz ýaly."
+            "value": "Oňa üýtgetmäni ulanýan iş beriň, işjeň %1$@-yň alýan görnüşinde."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Değişikliği kullanan bir görev verin, yayındaki %1$@ taf'ına vereceğiniz gibi."
+            "value": "Değişikliği kullanan bir görev verin, yayındaki %1$@ taf'ının aldığı türden."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اسے ایسا کام دیں جو اس تبدیلی کو استعمال کرے، جیسے آپ لائیو %1$@ کو دیتے۔"
+            "value": "اسے ایسا کام دیں جو اس تبدیلی کو استعمال کرے، اسی قسم کا جو لائیو %1$@ کو ملتا ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy giao cho nó một nhiệm vụ dùng đến thay đổi, như bạn làm với %1$@ đang chạy."
+            "value": "Hãy giao cho nó một nhiệm vụ dùng đến thay đổi, loại việc mà %1$@ đang chạy vẫn nhận."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請給它一項會用到這項變更的任務，就像您對目前生效的 %1$@ 那樣。"
+            "value": "請給它一項會用到這項變更的任務，就是目前生效的 %1$@ 會收到的那類任務。"
           }
         }
       }

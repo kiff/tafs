@@ -3016,7 +3016,7 @@
     <string name="version_go_back_body">Card-i provë i versionit %1$s ndalon menjëherë, dhe kjo bisedë fshihet. %2$s vazhdon të punojë siç është.</string>
     <string name="version_go_back_body_cardless">Prova e versionit %1$s ndalon menjëherë, dhe kjo bisedë fshihet. %2$s vazhdon të punojë siç është.</string>
     <string name="version_go_back_title">Të ktheheni te versioni aktiv?</string>
-    <string name="version_guide_give_task">Jepini një detyrë që përdor ndryshimin, siç do ta bënit me %1$s aktiv.</string>
+    <string name="version_guide_give_task">Jepini një detyrë që përdor ndryshimin, të llojit që merr %1$s aktiv.</string>
     <string name="version_guide_install_or_back">Instalimi e bën versionin aktiv; Kthimi mbyll provën.</string>
     <string name="version_guide_keeps_working">%1$s vazhdon të punojë siç është. Ajo që bën ky version është e vërtetë, nën Card-in e vet.</string>
     <string name="version_guide_trial_ends">Prova përfundon më %1$s nëse nuk e përdorni.</string>

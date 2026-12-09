@@ -3324,7 +3324,7 @@
     <string name="version_go_back_body">تتوقف Card التجربة للنسخة %1$s فورًا، وتُحذف هذه المحادثة. ويواصل %2$s عمله كما هو.</string>
     <string name="version_go_back_body_cardless">تتوقف تجربة النسخة %1$s فورًا، وتُحذف هذه المحادثة. ويواصل %2$s عمله كما هو.</string>
     <string name="version_go_back_title">الرجوع إلى النسخة الفعّالة؟</string>
-    <string name="version_guide_give_task">أعطه مهمة تستخدم التغيير، كما كنت ستعطي %1$s الفعّال.</string>
+    <string name="version_guide_give_task">أعطه مهمة تستخدم التغيير، من النوع الذي يتلقاه %1$s الفعّال.</string>
     <string name="version_guide_install_or_back">«تثبيت» يجعلها النسخة الفعّالة؛ و«رجوع» ينهي التجربة.</string>
     <string name="version_guide_keeps_working">يواصل %1$s عمله كما هو. وما تفعله هذه النسخة حقيقي، تحت Card خاصة بها.</string>
     <string name="version_guide_trial_ends">تنتهي التجربة في %1$s إن لم تستخدمها.</string>

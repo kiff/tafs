@@ -3170,7 +3170,7 @@
     <string name="version_go_back_body">Zkušební Card verze %1$s hned skončí a tento chat se smaže. %2$s dál pracuje jako dosud.</string>
     <string name="version_go_back_body_cardless">Zkouška verze %1$s hned skončí a tento chat se smaže. %2$s dál pracuje jako dosud.</string>
     <string name="version_go_back_title">Vrátit se k aktivní verzi?</string>
-    <string name="version_guide_give_task">Dejte mu úkol, který využije změnu, jako byste ho dali aktivnímu %1$s.</string>
+    <string name="version_guide_give_task">Dejte mu úkol, který využije změnu, takový, jaký dostává aktivní %1$s.</string>
     <string name="version_guide_install_or_back">Instalovat z ní udělá aktivní verzi; Vrátit se ukončí zkoušku.</string>
     <string name="version_guide_keeps_working">%1$s dál pracuje jako dosud. Co dělá tato verze, je skutečné, pod její vlastní Card.</string>
     <string name="version_guide_trial_ends">Zkouška skončí %1$s, pokud ji nepoužijete.</string>

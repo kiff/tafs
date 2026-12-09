@@ -2939,7 +2939,7 @@
     <string name="version_go_back_body">Card ทดลองของเวอร์ชัน %1$s จะหยุดทันที และแชตนี้จะถูกลบ %2$s ทำงานต่อตามที่เป็นอยู่</string>
     <string name="version_go_back_body_cardless">การทดลองเวอร์ชัน %1$s จะหยุดทันที และแชตนี้จะถูกลบ %2$s ทำงานต่อตามที่เป็นอยู่</string>
     <string name="version_go_back_title">ย้อนกลับไปเวอร์ชันที่ใช้งานอยู่หรือไม่</string>
-    <string name="version_guide_give_task">มอบงานที่ใช้การเปลี่ยนแปลงนี้ เหมือนที่คุณทำกับ %1$s ที่ใช้งานอยู่</string>
+    <string name="version_guide_give_task">มอบงานที่ใช้การเปลี่ยนแปลงนี้ แบบเดียวกับที่ %1$s ที่ใช้งานอยู่ได้รับ</string>
     <string name="version_guide_install_or_back">ติดตั้งทำให้เป็นเวอร์ชันที่ใช้งาน ย้อนกลับสิ้นสุดการทดลอง</string>
     <string name="version_guide_keeps_working">%1$s ทำงานต่อตามที่เป็นอยู่ สิ่งที่เวอร์ชันนี้ทำเป็นของจริง ภายใต้ Card ของมันเอง</string>
     <string name="version_guide_trial_ends">การทดลองสิ้นสุดวันที่ %1$s หากคุณไม่ใช้</string>

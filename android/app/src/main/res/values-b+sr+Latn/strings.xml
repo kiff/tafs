@@ -3093,7 +3093,7 @@
     <string name="version_go_back_body">Probni Card verzije %1$s odmah prestaje, a ovaj razgovor se briše. Taf %2$s nastavlja raditi kakav jeste.</string>
     <string name="version_go_back_body_cardless">Proba verzije %1$s odmah prestaje, a ovaj razgovor se briše. Taf %2$s nastavlja raditi kakav jeste.</string>
     <string name="version_go_back_title">Vratiti se na verziju u radu?</string>
-    <string name="version_guide_give_task">Zadajte mu zadatak koji koristi promenu, kao šta biste zadali verziji u radu: %1$s.</string>
+    <string name="version_guide_give_task">Zadajte mu zadatak koji koristi promenu, onakav kakav dobija verzija u radu: %1$s.</string>
     <string name="version_guide_install_or_back">Instalacija je čini verzijom u radu; Vratite se završava probu.</string>
     <string name="version_guide_keeps_working">%1$s nastavlja raditi kakav jeste. Ono šta ova verzija radi je stvarno, pod njenim vlastitim Cardom.</string>
     <string name="version_guide_trial_ends">Proba završava %1$s ako je ne koristite.</string>

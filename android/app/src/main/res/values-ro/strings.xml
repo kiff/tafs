@@ -3093,7 +3093,7 @@
     <string name="version_go_back_body">Cardul de probă al versiunii %1$s se oprește imediat, iar această conversație se șterge. %2$s continuă să lucreze ca acum.</string>
     <string name="version_go_back_body_cardless">Încercarea versiunii %1$s se oprește imediat, iar această conversație se șterge. %2$s continuă să lucreze ca acum.</string>
     <string name="version_go_back_title">Reveniți la versiunea activă?</string>
-    <string name="version_guide_give_task">Dați-i o sarcină care folosește schimbarea, așa cum i-ați da versiunii active %1$s.</string>
+    <string name="version_guide_give_task">Dați-i o sarcină care folosește schimbarea, de felul celor pe care le primește versiunea activă %1$s.</string>
     <string name="version_guide_install_or_back">Instalați o face versiunea activă; Reveniți încheie proba.</string>
     <string name="version_guide_keeps_working">%1$s continuă să lucreze ca acum. Ce face această versiune este real, sub propriul Card.</string>
     <string name="version_guide_trial_ends">Proba se încheie pe %1$s dacă nu o folosiți.</string>

@@ -3016,7 +3016,7 @@
     <string name="version_go_back_body">%1$s versiyasının sınaq Card-ı dərhal dayanır və bu söhbət silinir. %2$s olduğu kimi işləməyə davam edir.</string>
     <string name="version_go_back_body_cardless">%1$s versiyasının sınağı dərhal dayanır və bu söhbət silinir. %2$s olduğu kimi işləməyə davam edir.</string>
     <string name="version_go_back_title">İşləyən versiyaya qayıdılsın?</string>
-    <string name="version_guide_give_task">Ona dəyişikliyi istifadə edən tapşırıq verin, işləyən %1$s taf-ına verdiyiniz kimi.</string>
+    <string name="version_guide_give_task">Ona dəyişikliyi istifadə edən tapşırıq verin, işləyən %1$s taf-ının aldığı növdən.</string>
     <string name="version_guide_install_or_back">«Quraşdırın» onu işləyən versiya edir; «Geri qayıdın» sınağı bitirir.</string>
     <string name="version_guide_keeps_working">%1$s olduğu kimi işləməyə davam edir. Bu versiyanın etdikləri həqiqidir, öz Card-ı altında.</string>
     <string name="version_guide_trial_ends">İstifadə etməsəniz, sınaq %1$s tarixində bitir.</string>

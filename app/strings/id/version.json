@@ -20,7 +20,7 @@
   "version.go_back_body": "Card uji coba versi {version} langsung berhenti, dan obrolan ini dihapus. {taf} tetap bekerja seperti sekarang.",
   "version.go_back_body_cardless": "Uji coba versi {version} langsung berhenti, dan obrolan ini dihapus. {taf} tetap bekerja seperti sekarang.",
   "version.go_back_title": "Kembali ke versi yang aktif?",
-  "version.guide.give_task": "Beri tugas yang memakai perubahan itu, seperti yang Anda berikan kepada {name} yang aktif.",
+  "version.guide.give_task": "Beri tugas yang memakai perubahan itu, jenis tugas yang diterima {name} yang aktif.",
   "version.guide.install_or_back": "Pasang menjadikannya versi aktif; Kembali mengakhiri uji coba.",
   "version.guide.keeps_working": "{name} tetap bekerja seperti sekarang. Yang dilakukan versi ini nyata, di bawah Card miliknya sendiri.",
   "version.guide.trial_ends": "Uji coba berakhir {date} jika Anda tidak memakainya.",

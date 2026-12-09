@@ -3016,7 +3016,7 @@
     <string name="version_go_back_body">%1$s. sürümün deneme Card\'ı hemen durur ve bu sohbet silinir. %2$s olduğu gibi çalışmaya devam eder.</string>
     <string name="version_go_back_body_cardless">%1$s. sürümün denemesi hemen durur ve bu sohbet silinir. %2$s olduğu gibi çalışmaya devam eder.</string>
     <string name="version_go_back_title">Yayındaki sürüme dönülsün mü?</string>
-    <string name="version_guide_give_task">Değişikliği kullanan bir görev verin, yayındaki %1$s taf\'ına vereceğiniz gibi.</string>
+    <string name="version_guide_give_task">Değişikliği kullanan bir görev verin, yayındaki %1$s taf\'ının aldığı türden.</string>
     <string name="version_guide_install_or_back">Kur, onu yayındaki sürüm yapar; Geri dön, denemeyi bitirir.</string>
     <string name="version_guide_keeps_working">%1$s olduğu gibi çalışmaya devam eder. Bu sürümün yaptığı gerçektir, kendi Card\'ı altında.</string>
     <string name="version_guide_trial_ends">Kullanmazsanız deneme %1$s tarihinde biter.</string>

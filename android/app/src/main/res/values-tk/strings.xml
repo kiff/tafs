@@ -3016,7 +3016,7 @@
     <string name="version_go_back_body">%1$s wersiýanyň synag Card-y derrew durýar, we bu söhbetdeşlik pozulýar. %2$s häzirki ýaly işlemegini dowam etdirýär.</string>
     <string name="version_go_back_body_cardless">%1$s wersiýanyň synagy derrew durýar, we bu söhbetdeşlik pozulýar. %2$s häzirki ýaly işlemegini dowam etdirýär.</string>
     <string name="version_go_back_title">Işjeň wersiýa gaýdýarsyňyzmy?</string>
-    <string name="version_guide_give_task">Oňa üýtgetmäni ulanýan iş beriň, işjeň %1$s-a berşiňiz ýaly.</string>
+    <string name="version_guide_give_task">Oňa üýtgetmäni ulanýan iş beriň, işjeň %1$s-yň alýan görnüşinde.</string>
     <string name="version_guide_install_or_back">Gurmak ony işjeň wersiýa edýär; Yzyna gaýdyň synagy gutarýar.</string>
     <string name="version_guide_keeps_working">%1$s häzirki ýaly işlemegini dowam etdirýär. Bu wersiýanyň edýän zady hakyky, öz Card-y astynda.</string>
     <string name="version_guide_trial_ends">Eger ulanmasaňyz, synag %1$s gutarýar.</string>

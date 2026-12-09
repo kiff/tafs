@@ -20,7 +20,7 @@
   "version.go_back_body": "O Card de experiência da versão {version} para de imediato, e este chat é eliminado. {taf} continua a funcionar como está.",
   "version.go_back_body_cardless": "A experiência da versão {version} para de imediato, e este chat é eliminado. {taf} continua a funcionar como está.",
   "version.go_back_title": "Voltar à versão em produção?",
-  "version.guide.give_task": "Dê-lhe uma tarefa que use a alteração, como faria com {name} em produção.",
+  "version.guide.give_task": "Dê-lhe uma tarefa que use a alteração, do tipo que {name} em produção recebe.",
   "version.guide.install_or_back": "Instalar torna-a a versão em produção; Voltar atrás termina a experiência.",
   "version.guide.keeps_working": "{name} continua a funcionar como está. O que esta versão faz é real, ao abrigo do seu próprio Card.",
   "version.guide.trial_ends": "A experiência termina a {date} se não a usar.",

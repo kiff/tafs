@@ -3170,7 +3170,7 @@
     <string name="version_go_back_body">Poskusna Card različice %1$s se takoj ustavi in ta klepet se izbriše. %2$s še naprej dela, kot dela.</string>
     <string name="version_go_back_body_cardless">Preizkus različice %1$s se takoj ustavi in ta klepet se izbriše. %2$s še naprej dela, kot dela.</string>
     <string name="version_go_back_title">Se vrnem na aktivno različico?</string>
-    <string name="version_guide_give_task">Dajte mu opravilo, ki uporabi spremembo, kot bi ga dali aktivnemu %1$s.</string>
+    <string name="version_guide_give_task">Dajte mu opravilo, ki uporabi spremembo, takšno, kot ga dobi aktivni %1$s.</string>
     <string name="version_guide_install_or_back">Namesti jo naredi za aktivno različico; Vrni se konča preizkus.</string>
     <string name="version_guide_keeps_working">%1$s še naprej dela, kot dela. Kar naredi ta različica, je resnično, pod njeno lastno Card.</string>
     <string name="version_guide_trial_ends">Preizkus se konča %1$s, če ga ne uporabite.</string>

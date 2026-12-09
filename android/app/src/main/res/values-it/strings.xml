@@ -3016,7 +3016,7 @@
     <string name="version_go_back_body">La Card di prova della versione %1$s si ferma subito, e questa chat viene eliminata. %2$s continua a lavorare com\'è.</string>
     <string name="version_go_back_body_cardless">La prova della versione %1$s si ferma subito, e questa chat viene eliminata. %2$s continua a lavorare com\'è.</string>
     <string name="version_go_back_title">Tornare alla versione attiva?</string>
-    <string name="version_guide_give_task">Dagli un\'attività che usi la modifica, come faresti con %1$s attivo.</string>
+    <string name="version_guide_give_task">Dagli un\'attività che usi la modifica, del tipo che riceve %1$s attivo.</string>
     <string name="version_guide_install_or_back">Installa la rende la versione attiva; Torna indietro termina la prova.</string>
     <string name="version_guide_keeps_working">%1$s continua a lavorare com\'è. Ciò che fa questa versione è reale, con la sua Card.</string>
     <string name="version_guide_trial_ends">La prova termina il %1$s se non la usi.</string>
