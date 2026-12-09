@@ -354,6 +354,17 @@ tools: [] alone", a missing grant id, a request that names none of server, api, 
 nothing was made, and Coach asks again. A reread of the thread says the same (the kept reason is marked
 `not_made`).
 
+**A trial's step that would ask you first.** In a trial, a call that outside it would ask the owner
+first is refused by KIFF unsent (`trial_would_ask`): a trial never waits on anyone. It isn't a failure,
+so the step ends `not_made`, never red and never counted as failed, and carries its own `why` in tafs
+cloud's words: "Not done in this trial: outside it, this step asks you first. Nothing was sent." Never
+KIFF's "Refused by KIFF". It's read from KIFF's own refusal alone (`trialWouldAsk`): the call's state is
+`refused`, which only KIFF's gateway gives, and its text starts in KIFF's fixed form, "Refused by KIFF
+(blocked: trial_would_ask).". The code mentioned anywhere else, such as in a tool's own error, is never
+read: that step stays failed, since something may have been sent. A reread
+of the thread says the same (the kept reason is marked `would_ask`), and Activity's line for it is
+"Would ask you first, not done in a trial".
+
 **A run that paused on a held call** has its work in parts, one for each stretch between
 pauses. Each part's work goes on the first message written in it, and its time leaves out
 the wait for the owner: the answer that asked for approval keeps what was done before it,
