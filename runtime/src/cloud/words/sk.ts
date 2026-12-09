@@ -1282,6 +1282,7 @@ export const sk: Words = {
     kiff_account: "záznam účtu v KIFF, pre ľudí, ktorí smú účet exportovať",
     kiff_mine_unread: "Vaše údaje v KIFF v tomto stiahnutí nie sú: KIFF sa pre ne nepodarilo prečítať. Požiadajte o stiahnutie znova.",
     kiff_mine_too_big: "Vaše údaje v KIFF v tomto stiahnutí nie sú: sú príliš veľké na to, aby boli zahrnuté.",
+    kiff_mine_truncated: "V tomto stiahnutí sú len vaše najnovšie odpovede v KIFF.",
     kiff_account_unread: "Záznam účtu v KIFF v tomto stiahnutí nie je: KIFF sa preň nepodarilo prečítať. Požiadajte o stiahnutie znova.",
     kiff_account_too_big: "Záznam účtu v KIFF v tomto stiahnutí nie je: je príliš veľký na to, aby bol zahrnutý.",
   },

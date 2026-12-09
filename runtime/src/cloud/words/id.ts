@@ -1282,6 +1282,7 @@ export const id: Words = {
     kiff_account: "catatan akun di KIFF, untuk orang yang boleh mengekspor akun",
     kiff_mine_unread: "Data Anda di KIFF tidak ada dalam unduhan ini: KIFF tidak dapat dibaca untuk unduhan ini. Minta unduhan lagi.",
     kiff_mine_too_big: "Data Anda di KIFF tidak ada dalam unduhan ini: datanya terlalu besar untuk disertakan.",
+    kiff_mine_truncated: "Hanya jawaban terbaru Anda di KIFF yang ada dalam unduhan ini.",
     kiff_account_unread: "Catatan akun di KIFF tidak ada dalam unduhan ini: KIFF tidak dapat dibaca untuk unduhan ini. Minta unduhan lagi.",
     kiff_account_too_big: "Catatan akun di KIFF tidak ada dalam unduhan ini: catatannya terlalu besar untuk disertakan.",
   },

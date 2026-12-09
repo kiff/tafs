@@ -1282,6 +1282,7 @@ export const lv: Words = {
     kiff_account: "konta ieraksts KIFF, cilvēkiem, kuri drīkst eksportēt kontu",
     kiff_mine_unread: "Tavu datu KIFF šajā lejupielādē nav: KIFF neizdevās nolasīt šai lejupielādei. Pieprasi lejupielādi vēlreiz.",
     kiff_mine_too_big: "Tavu datu KIFF šajā lejupielādē nav: tie ir pārāk lieli, lai tos iekļautu.",
+    kiff_mine_truncated: "Šajā lejupielādē ir tikai tavas jaunākās atbildes KIFF.",
     kiff_account_unread: "Konta ieraksta KIFF šajā lejupielādē nav: KIFF neizdevās nolasīt šai lejupielādei. Pieprasi lejupielādi vēlreiz.",
     kiff_account_too_big: "Konta ieraksta KIFF šajā lejupielādē nav: tas ir pārāk liels, lai to iekļautu.",
   },

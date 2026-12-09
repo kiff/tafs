@@ -1282,6 +1282,7 @@ export const hr: Words = {
     kiff_account: "zapis računa u KIFF-u, za osobe koje smiju izvesti račun",
     kiff_mine_unread: "Vaših podataka u KIFF-u nema u ovom preuzimanju: KIFF nije bilo moguće pročitati za njih. Ponovno zatražite preuzimanje.",
     kiff_mine_too_big: "Vaših podataka u KIFF-u nema u ovom preuzimanju: preveliki su da bi bili uključeni.",
+    kiff_mine_truncated: "U ovom preuzimanju su samo vaši najnoviji odgovori u KIFF-u.",
     kiff_account_unread: "Zapisa računa u KIFF-u nema u ovom preuzimanju: KIFF nije bilo moguće pročitati za njega. Ponovno zatražite preuzimanje.",
     kiff_account_too_big: "Zapisa računa u KIFF-u nema u ovom preuzimanju: prevelik je da bi bio uključen.",
   },

@@ -410,6 +410,16 @@ describe("Download my data: KIFF's part", () => {
     expect(await idle.store.get(jobKiffKey("t_acme", left))).toBeUndefined();
   });
 
+  it("is removed at once when the job can't be started, since no run will read it", async () => {
+    const t = setup();
+    t.deps.invoke = async () => { throw new Error("invoke refused"); };
+    await expect(startDataExport(ana, new Map(), t.deps, "en", undefined, async () => ({ mine: MINE, leftOut: [] }))).rejects.toThrow("invoke refused");
+    const job = await t.store.get(jobKey("t_acme", "u_ana")) as { id: string; status: string };
+    expect(job.status).toBe("failed");
+    expect(await t.store.get(jobKiffKey("t_acme", job.id))).toBeUndefined();
+    expect([...t.store.held.keys()].some((k) => k.includes("#data-export-kiff#"))).toBe(false);
+  });
+
   it("isn't read for a tap while a download is being made", async () => {
     const t = setup();
     const read = vi.fn(async (): Promise<KiffParts> => ({ mine: MINE, leftOut: [] }));
@@ -444,6 +454,28 @@ describe("Download my data: KIFF's part", () => {
     expect(both.mine).toBeDefined();
     expect(both.account).toBeUndefined();
     expect(both.leftOut).toEqual(["kiff_account_too_big"]);
+  });
+
+  it("says when KIFF stopped the person's answers at its cap, and only when their part is in the zip", async () => {
+    const CUT = JSON.stringify({ answers: [{ hold_id: "h1" }], devices: [], truncated: { answers: true, limit: 1 } });
+    const net = (async (url: string) => new Response(new URL(url).pathname === "/v1/me/export/mine" ? CUT : "{}")) as unknown as typeof fetch;
+    const read = await readKiffParts("tok", ["read"], net, "https://api.example");
+    expect(read).toEqual({ mine: CUT, leftOut: ["kiff_mine_truncated"] });
+    // A `truncated` that isn't KIFF's answers being cut says nothing.
+    for (const other of [{ truncated: { answers: false } }, { truncated: true }, { truncated: { devices: true } }, null]) {
+      const n = (async () => new Response(JSON.stringify(other))) as unknown as typeof fetch;
+      expect((await readKiffParts("tok", ["read"], n, "https://api.example")).leftOut).toEqual([]);
+    }
+    const t = setup();
+    await startDataExport(ana, new Map(), t.deps, "en", undefined, async () => read);
+    await runDataExport(t.invoked[0] as never, t.deps);
+    const zip = files(t.puts[0]!.body);
+    expect(zip.get("kiff/my-answers.json")).toBe(CUT);
+    expect(zip.get("README.txt")).toContain("Only your newest answers at KIFF are in this download.");
+    // Left out whole, the part's README line says why, not that only the newest are here.
+    expect(packKiff(read, 10).kept).toEqual({ leftOut: ["kiff_mine_too_big"] });
+    expect(unpackKiff({ subject: "u_ana", leftOut: ["kiff_mine_truncated"] }, ana)).toEqual({ leftOut: ["kiff_mine_unread"] });
+    expect(unpackKiff({ subject: "u_ana", ...packKiff(read).kept }, ana)).toEqual(read);
   });
 
   it("takes back only what was kept for that person, and says the rest wasn't read", () => {

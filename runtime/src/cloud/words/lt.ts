@@ -1282,6 +1282,7 @@ export const lt: Words = {
     kiff_account: "paskyros įrašas KIFF, žmonėms, kurie gali eksportuoti paskyrą",
     kiff_mine_unread: "Jūsų duomenų KIFF šiame atsisiuntime nėra: KIFF nepavyko perskaityti šiam atsisiuntimui. Paprašykite atsisiuntimo dar kartą.",
     kiff_mine_too_big: "Jūsų duomenų KIFF šiame atsisiuntime nėra: jie per dideli, kad būtų įtraukti.",
+    kiff_mine_truncated: "Šiame atsisiuntime yra tik naujausi jūsų atsakymai KIFF.",
     kiff_account_unread: "Paskyros įrašo KIFF šiame atsisiuntime nėra: KIFF nepavyko perskaityti šiam atsisiuntimui. Paprašykite atsisiuntimo dar kartą.",
     kiff_account_too_big: "Paskyros įrašo KIFF šiame atsisiuntime nėra: jis per didelis, kad būtų įtrauktas.",
   },

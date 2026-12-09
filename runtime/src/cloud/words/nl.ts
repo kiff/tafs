@@ -1291,6 +1291,7 @@ export const nl: Words = {
     kiff_account: "het overzicht van het account bij KIFF, voor de mensen die het account mogen exporteren",
     kiff_mine_unread: "Je gegevens bij KIFF zitten niet in deze download: KIFF kon er niet voor worden gelezen. Vraag de download opnieuw aan.",
     kiff_mine_too_big: "Je gegevens bij KIFF zitten niet in deze download: ze zijn te groot om op te nemen.",
+    kiff_mine_truncated: "Alleen je nieuwste antwoorden bij KIFF zitten in deze download.",
     kiff_account_unread: "Het overzicht van het account bij KIFF zit niet in deze download: KIFF kon er niet voor worden gelezen. Vraag de download opnieuw aan.",
     kiff_account_too_big: "Het overzicht van het account bij KIFF zit niet in deze download: het is te groot om op te nemen.",
   },

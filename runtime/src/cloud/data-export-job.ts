@@ -133,6 +133,10 @@ export async function startDataExport(me: KIFFIdentity, access: Map<string, Acce
     }
     await deps.invoke({ data_export_job: { tenant: job.tenant, id: job.id } });
   } catch (err) {
+    // No run will claim this job, so nothing will read KIFF's part: it goes now, not at its ttl.
+    if (kiffKept) {
+      try { await deps.store.remove(jobKiffKey(job.tenant, job.id)); } catch { (deps.log ?? ((l) => console.log(JSON.stringify(l))))({ event: "data_export_kiff_kept" }); }
+    }
     await deps.store.putAt(key, { ...job, status: "failed", failed: "read", version: job.version + 1 }, until, job.version);
     throw err;
   }
@@ -305,7 +309,7 @@ export const KIFF_KEPT_MAX = 300_000;
 /** The capability whose session may export the account (KIFF's CapExport); KIFF checks it again on its own read. */
 export const KIFF_EXPORT_CAPABILITY = "account.export";
 
-type KiffRead = { text: string } | { why: "unread" | "too_big" };
+type KiffRead = { text: string; value: unknown } | { why: "unread" | "too_big" };
 
 /** One KIFF export read with the person's session, as JSON text. Redirects are never followed: the session would go along. */
 async function kiffJSON(net: typeof fetch, url: string, token: string): Promise<KiffRead> {
@@ -315,8 +319,9 @@ async function kiffJSON(net: typeof fetch, url: string, token: string): Promise<
   let text: string;
   try { text = await res.text(); } catch { return { why: "unread" }; }
   if (text.length > KIFF_ANSWER_MAX) return { why: "too_big" };
-  try { JSON.parse(text); } catch { return { why: "unread" }; }
-  return { text };
+  let value: unknown;
+  try { value = JSON.parse(text); } catch { return { why: "unread" }; }
+  return { text, value };
 }
 
 /**
@@ -327,7 +332,12 @@ export async function readKiffParts(token: string, capabilities: readonly string
   const root = base.replace(/\/$/, "");
   const parts: KiffParts = { leftOut: [] };
   const mine = await kiffJSON(net, `${root}/v1/me/export/mine`, token);
-  if ("text" in mine) parts.mine = mine.text; else parts.leftOut.push(mine.why === "too_big" ? "kiff_mine_too_big" : "kiff_mine_unread");
+  if ("text" in mine) {
+    parts.mine = mine.text;
+    // KIFF stops a person's answers at its cap and says so: the README says only the newest are here.
+    const cut = (mine.value as { truncated?: { answers?: unknown } } | null)?.truncated;
+    if (typeof cut === "object" && cut !== null && cut.answers === true) parts.leftOut.push("kiff_mine_truncated");
+  } else parts.leftOut.push(mine.why === "too_big" ? "kiff_mine_too_big" : "kiff_mine_unread");
   if (capabilities.includes(KIFF_EXPORT_CAPABILITY)) {
     const account = await kiffJSON(net, `${root}/v1/me/export`, token);
     if ("text" in account) parts.account = account.text; else parts.leftOut.push(account.why === "too_big" ? "kiff_account_too_big" : "kiff_account_unread");
@@ -346,7 +356,10 @@ export function packKiff(parts: KiffParts, max = KIFF_KEPT_MAX): { kept: KiffKep
   let used = 0;
   if (parts.mine !== undefined) {
     const z = gz(parts.mine);
-    if (z.length <= max) { kept.mine = z; used += z.length; sizes.mine = parts.mine.length; } else kept.leftOut.push("kiff_mine_too_big");
+    if (z.length <= max) { kept.mine = z; used += z.length; sizes.mine = parts.mine.length; } else {
+      kept.leftOut = kept.leftOut.filter((c) => c !== "kiff_mine_truncated");
+      kept.leftOut.push("kiff_mine_too_big");
+    }
   }
   if (parts.account !== undefined) {
     const z = gz(parts.account);
@@ -360,15 +373,20 @@ export function unpackKiff(kept: unknown, job: Pick<DataExportJob, "subject" | "
   const k = (typeof kept === "object" && kept !== null ? kept : {}) as { subject?: unknown; mine?: unknown; account?: unknown; leftOut?: unknown };
   const canAccount = job.capabilities.includes(KIFF_EXPORT_CAPABILITY);
   if (k.subject !== job.subject) return { leftOut: canAccount ? ["kiff_mine_unread", "kiff_account_unread"] : ["kiff_mine_unread"] };
-  const codes: readonly KiffLeftOut[] = ["kiff_mine_unread", "kiff_mine_too_big", "kiff_account_unread", "kiff_account_too_big"];
+  const codes: readonly KiffLeftOut[] = ["kiff_mine_unread", "kiff_mine_too_big", "kiff_mine_truncated", "kiff_account_unread", "kiff_account_too_big"];
   const parts: KiffParts = { leftOut: Array.isArray(k.leftOut) ? k.leftOut.filter((c): c is KiffLeftOut => codes.includes(c as KiffLeftOut)) : [] };
   const open = (z: unknown): string | undefined => {
     if (typeof z !== "string") return undefined;
     try { return gunzipSync(Buffer.from(z, "base64")).toString("utf8"); } catch { return undefined; }
   };
-  const said = (part: "mine" | "account") => parts.leftOut.some((c) => c.startsWith(`kiff_${part}_`));
+  const said = (part: "mine" | "account") => parts.leftOut.some((c) => c === `kiff_${part}_unread` || c === `kiff_${part}_too_big`);
   const mine = open(k.mine);
-  if (mine !== undefined) parts.mine = mine; else if (!said("mine")) parts.leftOut.push("kiff_mine_unread");
+  if (mine !== undefined) parts.mine = mine;
+  else {
+    // "Only your newest answers" is about a part that's here; without it the README says why it's missing.
+    parts.leftOut = parts.leftOut.filter((c) => c !== "kiff_mine_truncated");
+    if (!said("mine")) parts.leftOut.push("kiff_mine_unread");
+  }
   if (canAccount) {
     const account = open(k.account);
     if (account !== undefined) parts.account = account; else if (!said("account")) parts.leftOut.push("kiff_account_unread");

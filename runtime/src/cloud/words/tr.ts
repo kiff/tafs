@@ -1282,6 +1282,7 @@ export const tr: Words = {
     kiff_account: "hesabın KIFF'teki kaydı, hesabı dışa aktarabilecek kişiler için",
     kiff_mine_unread: "KIFF'teki verileriniz bu indirmede yok: KIFF bu indirme için okunamadı. İndirmeyi yeniden isteyin.",
     kiff_mine_too_big: "KIFF'teki verileriniz bu indirmede yok: eklenemeyecek kadar büyük.",
+    kiff_mine_truncated: "Bu indirmede yalnızca KIFF'teki en yeni yanıtlarınız var.",
     kiff_account_unread: "Hesabın KIFF'teki kaydı bu indirmede yok: KIFF bu indirme için okunamadı. İndirmeyi yeniden isteyin.",
     kiff_account_too_big: "Hesabın KIFF'teki kaydı bu indirmede yok: eklenemeyecek kadar büyük.",
   },

@@ -1282,6 +1282,7 @@ export const hu: Words = {
     kiff_account: "a fiók KIFF-nél lévő nyilvántartása, azoknak, akik exportálhatják a fiókot",
     kiff_mine_unread: "A KIFF-nél lévő adataid nincsenek ebben a letöltésben: a KIFF-et nem sikerült beolvasni hozzájuk. Kérd újra a letöltést.",
     kiff_mine_too_big: "A KIFF-nél lévő adataid nincsenek ebben a letöltésben: túl nagyok ahhoz, hogy bekerüljenek.",
+    kiff_mine_truncated: "Ebben a letöltésben csak a legújabb válaszaid vannak a KIFF-nél.",
     kiff_account_unread: "A fiók KIFF-nél lévő nyilvántartása nincs ebben a letöltésben: a KIFF-et nem sikerült beolvasni hozzá. Kérd újra a letöltést.",
     kiff_account_too_big: "A fiók KIFF-nél lévő nyilvántartása nincs ebben a letöltésben: túl nagy ahhoz, hogy bekerüljön.",
   },

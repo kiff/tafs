@@ -1442,6 +1442,7 @@ export const en = {
     kiff_account: "the account's record at KIFF, for the people who may export the account",
     kiff_mine_unread: "Your data at KIFF isn't in this download: KIFF couldn't be read for it. Ask for the download again.",
     kiff_mine_too_big: "Your data at KIFF isn't in this download: it's too large to include.",
+    kiff_mine_truncated: "Only your newest answers at KIFF are in this download.",
     kiff_account_unread: "The account's record at KIFF isn't in this download: KIFF couldn't be read for it. Ask for the download again.",
     kiff_account_too_big: "The account's record at KIFF isn't in this download: it's too large to include.",
   },

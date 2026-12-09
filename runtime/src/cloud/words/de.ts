@@ -1291,6 +1291,7 @@ export const de: Words = {
     kiff_account: "der Eintrag des Kontos bei KIFF, für die Personen, die das Konto exportieren dürfen",
     kiff_mine_unread: "Deine Daten bei KIFF sind nicht in diesem Download: KIFF konnte dafür nicht gelesen werden. Fordere den Download erneut an.",
     kiff_mine_too_big: "Deine Daten bei KIFF sind nicht in diesem Download: Sie sind zu groß, um sie aufzunehmen.",
+    kiff_mine_truncated: "Nur deine neuesten Antworten bei KIFF sind in diesem Download.",
     kiff_account_unread: "Der Eintrag des Kontos bei KIFF ist nicht in diesem Download: KIFF konnte dafür nicht gelesen werden. Fordere den Download erneut an.",
     kiff_account_too_big: "Der Eintrag des Kontos bei KIFF ist nicht in diesem Download: Er ist zu groß, um ihn aufzunehmen.",
   },

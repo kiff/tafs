@@ -1282,6 +1282,7 @@ export const vi: Words = {
     kiff_account: "hồ sơ tài khoản tại KIFF, dành cho những người được phép xuất tài khoản",
     kiff_mine_unread: "Dữ liệu của bạn tại KIFF không có trong bản tải xuống này: không đọc được KIFF cho bản tải xuống này. Hãy yêu cầu tải xuống lại.",
     kiff_mine_too_big: "Dữ liệu của bạn tại KIFF không có trong bản tải xuống này: dữ liệu quá lớn để đưa vào.",
+    kiff_mine_truncated: "Bản tải xuống này chỉ có các câu trả lời mới nhất của bạn tại KIFF.",
     kiff_account_unread: "Hồ sơ tài khoản tại KIFF không có trong bản tải xuống này: không đọc được KIFF cho bản tải xuống này. Hãy yêu cầu tải xuống lại.",
     kiff_account_too_big: "Hồ sơ tài khoản tại KIFF không có trong bản tải xuống này: hồ sơ quá lớn để đưa vào.",
   },
