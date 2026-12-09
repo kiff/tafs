@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Opravila dodaja samo skrbnik računa.",
+  "billing.almost_app_store": "App Store ima vaše plačilo. Vaš paket začne veljati, takoj ko ga KIFF doda.",
+  "billing.almost_play": "Google Play ima vaše plačilo. Vaš paket začne veljati, takoj ko ga KIFF doda.",
+  "billing.almost_title": "Skoraj končano",
   "billing.another_account": "Ta nakup pripada drugemu računu tafs v tem Googlovem računu, zato tu ni bilo nič dodano.",
   "billing.another_account_apple_id": "Ta nakup pripada drugemu računu tafs v tem Apple ID-ju, zato tu ni bilo nič dodano.",
   "billing.app_store_could_not_confirm": "App Store nakupa ni mogel potrditi.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Zaračunava Google Play",
   "billing.by_kiff": "Zaračunava KIFF",
   "billing.cancel_any_time_least_day": "Prekličete lahko kadar koli, vsaj dan pred podaljšanjem, v Naročninah svojega računa Apple.",
+  "billing.confirmed_start": "Krediti začnejo veljati danes.",
+  "billing.confirmed_title": "Zdaj imate paket {plan}",
   "billing.confirming_purchase": "Nakup se potrjuje…",
   "billing.contact_support": "KIFF tega nakupa ne more dodati temu računu. Plačali ste zanj, zato pišite podpori na support@kiff.dev in uredili bomo.",
   "billing.conversation_goes_plan_tools_being": "Med pogovorom se tu prikažejo načrt, aplikacije, ki se povezujejo, in Card tafa.",

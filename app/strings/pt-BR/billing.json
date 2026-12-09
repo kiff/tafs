@@ -1,6 +1,10 @@
 {
+  "billing.almost_app_store": "A App Store recebeu o seu pagamento. O seu plano começa assim que o KIFF o adicionar.",
+  "billing.almost_play": "O Google Play recebeu o seu pagamento. O seu plano começa assim que o KIFF o adicionar.",
+  "billing.almost_title": "Quase lá",
   "billing.buy_on_phone": "Compre o Solo ou créditos no app tafs do seu celular.",
   "billing.cancel_any_time_least_day": "Cancele quando quiser, pelo menos um dia antes da renovação, em Assinaturas na sua conta Apple.",
+  "billing.confirmed_title": "Agora você está no plano {plan}",
   "billing.confirming_purchase": "Confirmando a compra…",
   "billing.contact_support": "O KIFF não consegue adicionar esta compra a esta conta. Você pagou por ela, então entre em contato com o suporte em support@kiff.dev e resolveremos isso.",
   "billing.conversation_goes_plan_tools_being": "À medida que a conversa avança, o plano, os apps a conectar e o Card do taf aparecem aqui.",

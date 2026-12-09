@@ -15,6 +15,8 @@
   "settings.delete_account.confirm_with": "Потврдуваш со {biometry}. Другите уреди исто така се одјавуваат.",
   "settings.delete_account.connections_left": "Твоите tafови се избришани, но твоите врски сè уште не. {why}",
   "settings.delete_account.deleting": "Се брише…",
+  "settings.delete_account.download_first": "Откако сметката ќе се избрише, твоите податоци не можат да се преземат. За сè што не е во ова преземање, пиши до контактот за приватност на kiff.dev/privacy.",
+  "settings.delete_account.export_first": "Откако сметката ќе се избрише, твоите разговори и белешки не можат да се извезат.",
   "settings.delete_account.goes_cards": "Card и клучеви",
   "settings.delete_account.goes_records": "Записи на KIFF, по 30 дена",
   "settings.delete_account.goes_sign_ins": "Најави во апликации",

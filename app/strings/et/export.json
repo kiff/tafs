@@ -1,4 +1,12 @@
 {
+  "export.download_about": "Sinu vestlused ja märkmed, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.",
+  "export.download_failed": "Sinu andmeid ei õnnestunud ette valmistada.",
+  "export.download_kept": "Allalaadimist hoitakse 24 tundi. Uus allalaadimine asendab selle.",
+  "export.download_leave": "Võid sellelt ekraanilt lahkuda. Kui see on valmis, leiad selle siit.",
+  "export.download_preparing": "Andmete ettevalmistamine…",
+  "export.download_ready": "Valmis · {size}",
+  "export.download_row": "Laadi minu andmed alla",
+  "export.kiff_export": "Cardid, otsused ja kirjed on KIFFi ekspordis. Administraator laadib selle alla aadressilt {page}.",
   "export.not_exported": "Sinu vestlusi ei eksporditud. {why}",
   "export.not_offered": "Faile ei õnnestunud selles telefonis salvestada. Vabasta ruumi ja proovi uuesti.",
   "export.own_chats_each_taf_coach": "Sinu enda vestlused iga tafiga, ka Coachiga, sinu lisatud failide nimed ja sinu märkmed, loetava failina ja JSON-ina. Eksportida saad neid ainult sina.",

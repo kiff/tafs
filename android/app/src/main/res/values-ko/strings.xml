@@ -192,6 +192,9 @@
     <string name="attachment_too_large">%1$s의 크기는 %2$s이며, 최대 크기는 %3$s입니다.</string>
     <string name="attachment_wrong_kind">%1$s을(를) 첨부할 수 없습니다. 사진, PDF, 텍스트, CSV, Markdown, Word, Excel 파일을 첨부할 수 있습니다.</string>
     <string name="billing_admin_adds_tasks">계정의 관리자만 작업을 추가할 수 있습니다.</string>
+    <string name="billing_almost_app_store">App Store에서 결제가 완료되었습니다. KIFF가 요금제를 추가하면 바로 시작됩니다.</string>
+    <string name="billing_almost_play">Google Play에서 결제가 완료되었습니다. KIFF가 요금제를 추가하면 바로 시작됩니다.</string>
+    <string name="billing_almost_title">거의 다 됐습니다</string>
     <string name="billing_another_account">이 구매는 이 Google 계정의 다른 tafs 계정에 속하므로 여기에는 아무것도 추가되지 않았습니다.</string>
     <string name="billing_another_account_apple_id">이 구매는 이 Apple ID의 다른 tafs 계정에 속하므로 여기에는 아무것도 추가되지 않았습니다.</string>
     <string name="billing_app_store_could_not_confirm">App Store에서 구매를 확인하지 못했습니다.</string>
@@ -213,6 +216,8 @@
     <string name="billing_by_google_play">Google Play가 청구</string>
     <string name="billing_by_kiff">KIFF가 청구</string>
     <string name="billing_cancel_any_time_least_day">갱신 최소 하루 전까지 Apple 계정의 구독에서 언제든지 취소할 수 있습니다.</string>
+    <string name="billing_confirmed_start">크레딧은 오늘부터 시작됩니다.</string>
+    <string name="billing_confirmed_title">이제 %1$s 요금제입니다</string>
     <string name="billing_confirming_purchase">구매를 확인하는 중…</string>
     <string name="billing_contact_support">KIFF가 이 구매를 이 계정에 추가할 수 없습니다. 이미 결제하셨으니 support@kiff.dev로 지원팀에 문의해 주시면 해결해 드리겠습니다.</string>
     <string name="billing_conversation_goes_plan_tools_being">대화가 진행되면서 계획, 연결 중인 앱, taf의 Card가 여기에 표시됩니다.</string>
@@ -931,6 +936,7 @@
     <string name="coach_the_vendor">서비스</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Coach에게 도구 주기</string>
+    <string name="coach_tools_give_elsewhere">휴대전화에서 주세요</string>
     <string name="coach_tools_giving">주는 중…</string>
     <string name="coach_tools_title">Coach의 도구</string>
     <string name="coach_tools_write_after">먼저 Coach의 도구를 승인하면 메시지를 쓸 수 있습니다.</string>
@@ -1485,6 +1491,14 @@
     <string name="error_signed_out">KIFF에서 로그아웃되었습니다. 다시 로그인하세요.</string>
     <string name="error_slow_down">KIFF에 너무 자주 요청해 속도를 줄이는 중입니다.</string>
     <string name="error_youre_signed_out">로그아웃되었습니다. 다시 로그인하세요.</string>
+    <string name="export_download_about">채팅과 메모, 승인과 기기, 그리고 계정의 tafs, Card, 연결 중 내 역할로 볼 수 있는 내용을 한 번에 다운로드합니다.</string>
+    <string name="export_download_failed">데이터를 준비하지 못했습니다.</string>
+    <string name="export_download_kept">다운로드는 24시간 동안 보관됩니다. 새로 다운로드하면 대체됩니다.</string>
+    <string name="export_download_leave">이 화면을 나가도 됩니다. 준비되면 여기에 표시됩니다.</string>
+    <string name="export_download_preparing">데이터를 준비하는 중…</string>
+    <string name="export_download_ready">준비 완료 · %1$s</string>
+    <string name="export_download_row">내 데이터 다운로드</string>
+    <string name="export_kiff_export">Card, 결정, 기록은 KIFF의 내보내기에 있습니다. 관리자가 %1$s에서 다운로드합니다.</string>
     <string name="export_not_exported">채팅을 내보내지 못했습니다. %1$s</string>
     <string name="export_not_offered">이 휴대폰에 파일을 저장할 수 없습니다. 공간을 확보한 후 다시 시도하세요.</string>
     <string name="export_own_chats_each_taf_coach">각 taf와 나눈 내 채팅(Coach 포함), 첨부한 파일의 이름, 내 메모를 읽을 수 있는 파일과 JSON으로 내보냅니다. 나만 내보낼 수 있습니다.</string>
@@ -2398,6 +2412,8 @@
     <string name="settings_delete_account_confirm_with">%1$s(으)로 확인합니다. 다른 기기도 로그아웃됩니다.</string>
     <string name="settings_delete_account_connections_left">tafs는 삭제되었지만 연결은 아직 삭제되지 않았습니다. %1$s</string>
     <string name="settings_delete_account_deleting">삭제하는 중…</string>
+    <string name="settings_delete_account_download_first">계정을 삭제하면 데이터를 다운로드할 수 없습니다. 이 다운로드에 없는 내용은 kiff.dev/privacy에 안내된 개인정보 담당 연락처로 문의하세요.</string>
+    <string name="settings_delete_account_export_first">계정을 삭제하면 채팅과 메모를 내보낼 수 없습니다.</string>
     <string name="settings_delete_account_goes_cards">Card와 키</string>
     <string name="settings_delete_account_goes_records">KIFF 기록(30일 후)</string>
     <string name="settings_delete_account_goes_sign_ins">앱 로그인 정보</string>
