@@ -297,26 +297,32 @@ describe("Coach reads the page the person has open, with their message", () => {
     expect(JSON.stringify(w.coach.held.get(pageReadsKey("t_acme", "u_ana")))).toBe(before);
   });
 
-  it("a deleted chat's page hosts go with it at once, its own items and its rows in the old list, and another chat's stay", async () => {
+  it("a deleted chat's page hosts go with it at once, every run's own item and its rows in the old list, and another chat's stay", async () => {
     const w = await world();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     const one = await send(w, COACH, { text: "What does this say?", page: PAGE_SENT });
+    // A second page message in chat one, on a run and a site of its own.
+    const oneAgain = await send(w, COACH, { text: "And this page?", session: one.body.session, page: { ...PAGE_SENT, url: "https://maps.example/place/7" } });
     const older = await send(w, COACH, { text: "And before?", session: one.body.session });
     const two = await send(w, COACH, { text: "And this one?", page: { ...PAGE_SENT, url: "https://books.example/item/9" }, new_chat: true });
     expect(one.body.session).not.toBe(two.body.session);
+    expect(oneAgain.body.run).not.toBe(one.body.run);
     for (const r of w.agents.runs) r.status = "COMPLETED";
     // A message of chat one from before each host had its own item, in the old list, beside one of another chat.
     await oldList(w, [{ run: String(older.body.run), host: "past.example", at: NOW.toISOString() }, { run: "run_elsewhere", host: "news.example", at: NOW.toISOString() }],
       new Date(NOW.getTime() + PAGE.keptMs));
     expect(await keptHost(w, String(one.body.run))).toBe("shop.example");
+    expect(await keptHost(w, String(oneAgain.body.run))).toBe("maps.example");
     expect(await keptHost(w, String(two.body.run))).toBe("books.example");
     const del = await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(one.body.session)}`), deps(w));
     expect(del.statusCode).toBe(200);
     expect(await keptHost(w, String(one.body.run))).toBeUndefined();
+    expect(await keptHost(w, String(oneAgain.body.run))).toBeUndefined();
     expect(await keptHost(w, String(older.body.run))).toBeUndefined();
     expect(await keptHost(w, String(two.body.run))).toBe("books.example");
     expect(await keptHost(w, "run_elsewhere")).toBe("news.example");
     expect(storedHosts(w)).not.toContain("shop.example");
+    expect(storedHosts(w)).not.toContain("maps.example");
     expect(storedHosts(w)).not.toContain("past.example");
     expect((await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(two.body.session)}`), deps(w))).statusCode).toBe(200);
     expect(storedHosts(w)).not.toContain("books.example");
