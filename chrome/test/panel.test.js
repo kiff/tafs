@@ -130,6 +130,19 @@ test("a taf's chat shows the page that went with a message, and says when the pa
   assert.equal((js.match(/drawMessages\(list, r\.thread, /g) || []).length, 2, "Coach's chat and a taf's");
 });
 
+test("every step the runner records reads in words, and a step with none reads as work on the page, never its code", () => {
+  const en = JSON.parse(readFileSync(new URL("../_locales/en/messages.json", import.meta.url), "utf8"));
+  const protocol = readFileSync(new URL("../src/protocol.js", import.meta.url), "utf8");
+  const ops = JSON.parse(protocol.match(/const OPS = new Set\((\[[^\]]*\])\)/)[1]);
+  const words = js.slice(js.indexOf("const STEP_WORDS = {"), js.indexOf("};", js.indexOf("const STEP_WORDS = {")));
+  // Every op planque can send, and the runner's own entries (a refused move, Pause, Resume and Stop).
+  for (const op of [...ops, "navigate", "pause", "resume", "stop"]) assert.match(words, new RegExp("\\n  " + op + ": "), op + " has words");
+  for (const key of words.matchAll(/"(step_[a-z_]+)"\)/g)) assert.ok(en[key[1]], key[1]);
+  const line = js.slice(js.indexOf("function stepLine("), js.indexOf("let lastConnections"));
+  assert.match(line, /: \(\) => t\("step_other"\)\)\(s\)/, "the fallback is words");
+  assert.doesNotMatch(line, /=> s\.op/, "never the op's code");
+});
+
 test("a refused step reads in words: the code's own line when it has one, else the code as it is", () => {
   const fn = js.slice(js.indexOf("function stepRefusedWords("), js.indexOf("function stepLine("));
   assert.match(fn, /chrome\.i18n\.getMessage\("step_refused_" \+ code\)/);

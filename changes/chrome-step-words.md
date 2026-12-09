@@ -1,0 +1,1 @@
+- **tafs in Chrome: every step in a run's list is in words.** A structured read, a find, a look and a view act each have their own line in every app language, and a step with no words of its own reads "Worked on the page", never its code ([docs/chrome.md](docs/chrome.md)).

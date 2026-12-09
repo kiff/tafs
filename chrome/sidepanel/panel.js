@@ -131,6 +131,11 @@ let lastState = {};
 const STEP_WORDS = {
   open: (s) => t("step_open", hostOf(s.url)),
   read: () => t("step_read"),
+  // The structured read and its find read the page too; a look takes a picture of it. A view act is a click, a choice or a tick.
+  read_page: () => t("step_read"),
+  find: () => t("step_find"),
+  look: () => t("step_look"),
+  view: (s) => t(s.kind === "select" ? "step_act_select" : s.kind === "check" ? "step_act_check" : "step_act_click"),
   act: (s) => t("step_act_" + (s.kind || "click")),
   navigate: (s) => t("step_navigate", hostOf(s.url)),
   pause: (s) => t(s.by === "failures" ? "step_paused_failures" : s.by === "no_progress" ? "step_paused_no_progress" : "step_paused"),
@@ -150,8 +155,9 @@ function stepRefusedWords(code) {
   return own || t("step_refused", code);
 }
 
+/** A step in words: its op's own line, else "Worked on the page", never the op's code (`read_page` on the owner's screen). */
 function stepLine(s) {
-  const words = (STEP_WORDS[s.op] || (() => s.op))(s);
+  const words = (Object.hasOwn(STEP_WORDS, s.op) ? STEP_WORDS[s.op] : () => t("step_other"))(s);
   return s.error ? words + " · " + stepRefusedWords(s.error) : words;
 }
 
