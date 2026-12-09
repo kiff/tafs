@@ -4680,6 +4680,35 @@ describe("a taf with no app and its item Cards", () => {
     expect(await ask(revised())).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
   });
 
+  // KIFF's real view with one field changed (a Card naming another domain): the card has nothing to sign, and both the
+  // card's line and the tap's name the check that refused it, never only "item_cards_refused".
+  it("logs which item Card check refused the draft, on the card and on the tap, by name only", async () => {
+    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; version: string; label: string; cards: Array<Record<string, unknown>> };
+    const changed = () => {
+      const s = services();
+      s.drafts.drf_items = { status: "draft", version: "v1", agent_id: view.agent_id, label: view.label, cards: [{ ...view.cards[0], domain: "web" }, view.cards[1]] };
+      s.connections = OURS;
+      return s;
+    };
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const w = await world(changed(), CARD, { items: true });
+      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      expect((chat.body.components as Array<{ component: Record<string, unknown> }>).find((x) => x.component.id === "a1")!.component).toMatchObject({ signs: { card: false } });
+      expect(await ask(changed())).toMatchObject({ outcome: "answered" });
+      const lines = log.mock.calls.map((c) => String(c[0]));
+      expect(lines).toContain(JSON.stringify({ event: "no_app_card_unsigned", why: "item_cards_refused", check: "domain" }));
+      expect(lines).toContain(JSON.stringify({ event: "item_cards_refused", check: "domain" }));
+      // Names only: neither line carries the Card's id, the agent or the value that was refused.
+      for (const l of lines.filter((x) => x.includes("item_cards_refused"))) {
+        expect(l).not.toContain(view.agent_id);
+        expect(l).not.toContain("web");
+      }
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it("marks its card signable from the same read, with what the item Cards let it do, and never the no-Card words", async () => {
     const w = await world(ready(), CARD, { items: true });
     const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
