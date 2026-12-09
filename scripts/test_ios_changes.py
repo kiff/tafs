@@ -51,7 +51,7 @@ def diff_step(text):
     return "\n".join(body)
 
 
-def outputs(files, event="pull_request"):
+def outputs(files, event="pull_request", full=False):
     """What the step writes to GITHUB_OUTPUT for these changed files, with `git` answering from them."""
     with open(WORKFLOW, encoding="utf-8") as f:
         script = diff_step(f.read())
@@ -67,7 +67,8 @@ def outputs(files, event="pull_request"):
         out = os.path.join(d, "out")
         open(out, "w").close()
         env = dict(os.environ, PATH=d + os.pathsep + os.environ["PATH"], FILES=listed, GITHUB_OUTPUT=out,
-                   EVENT=event, REF="refs/pull/1/merge", SHOTS="full", BASE="b" * 40, HEAD="h" * 40)
+                   EVENT=event, REF="refs/pull/1/merge", SHOTS="full", BASE="b" * 40, HEAD="h" * 40,
+                   FULL="true" if full or event != "pull_request" else "false")
         subprocess.run(["bash", "-e", "-c", script], env=env, check=True, cwd=ROOT)
         with open(out, encoding="utf-8") as f:
             return dict(line.split("=", 1) for line in f.read().splitlines() if "=" in line)
@@ -82,8 +83,27 @@ class GeneratedWordsStartOnlyTheUnitTests(unittest.TestCase):
         self.assertEqual(got["watch"], "false")
         self.assertEqual(got["ipad"], "false")
 
+    def test_a_pull_request_runs_the_unit_and_ui_tests_and_nothing_more(self):
+        # The watch, the iPad and the screenshots wait for main, a tag, a manual run or the ios-full label.
+        got = outputs(SCREENS + ["ios/Tafs/Views/HomeSplitView.swift", "ios/TafsWatch/ContentView.swift"])
+        self.assertEqual((got["code"], got["ui"], got["walk"]), ("true", "true", "true"))
+        self.assertEqual((got["ipad"], got["watch"], got["shots"]), ("false", "false", "none"))
+
+    def test_the_ios_full_label_and_main_run_the_whole_set(self):
+        for got in (outputs(SCREENS + ["ios/Tafs/Views/HomeSplitView.swift", "ios/TafsWatch/ContentView.swift"], full=True),
+                    outputs(SCREENS + ["ios/Tafs/Views/HomeSplitView.swift", "ios/TafsWatch/ContentView.swift"], event="push")):
+            self.assertEqual((got["ipad"], got["watch"]), ("true", "true"))
+            self.assertIn(got["shots"], ("key", "none"))
+        self.assertEqual(outputs(SCREENS, full=True)["shots"], "key")
+
+    def test_only_the_ios_full_label_starts_a_run(self):
+        with open(WORKFLOW, encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("types: [opened, synchronize, reopened, ready_for_review, labeled]", text)
+        self.assertIn("if: github.event.action != 'labeled' || github.event.label.name == 'ios-full'", text)
+
     def test_a_screen_change_still_starts_ui_tests_and_screenshots(self):
-        got = outputs(SCREENS)
+        got = outputs(SCREENS, full=True)
         self.assertEqual(got["ui"], "true")
         self.assertEqual(got["shots"], "key")
         self.assertEqual(got["walk"], "true")
@@ -112,8 +132,8 @@ class GeneratedWordsStartOnlyTheUnitTests(unittest.TestCase):
         self.assertIn("needs.changes.outputs.code != 'false'", condition)
 
     def test_the_watchs_own_code_still_starts_the_watch(self):
-        self.assertEqual(outputs(WORDS + ["ios/TafsWatch/ContentView.swift"])["watch"], "true")
-        self.assertEqual(outputs(WORDS + ["ios/WatchShared/Relay.swift"])["watch"], "true")
+        self.assertEqual(outputs(WORDS + ["ios/TafsWatch/ContentView.swift"], full=True)["watch"], "true")
+        self.assertEqual(outputs(WORDS + ["ios/WatchShared/Relay.swift"], event="push")["watch"], "true")
 
     def test_a_push_to_main_reads_the_same_way(self):
         got = outputs(WORDS, event="push")

@@ -30,7 +30,8 @@ on:
     # doesn't apply paths to a tag push, so a tag always runs.
     paths: ["ios/**", "app/strings/**", "app/routes.json", "app/map/**", "contracts/**", "vectors/**", ".github/workflows/ios.yml"]
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    # labeled: the ios-full label asks a pull request for the watch, the iPad and the screenshots (see changes).
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     # Only a change to the Apple app, its strings or this workflow: a change to
     # tafs cloud or to Android doesn't wait for a macOS runner.
     paths: ["ios/**", "app/strings/**", "app/routes.json", "app/map/**", "contracts/**", "vectors/**", ".github/workflows/ios.yml"]
@@ -84,6 +85,8 @@ jobs:
   # (tested) and the iPad's when main already passed them on a commit whose
   # app is the same as this one's.
   changes:
+    # Another label starts nothing: only ios-full, which asks for the full set, runs again.
+    if: github.event.action != 'labeled' || github.event.label.name == 'ios-full'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -111,6 +114,11 @@ jobs:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           SHOTS: ${{ inputs.screenshots || 'full' }}
+          # A pull request runs the unit tests and, for a screen change, the UI tests. The watch, the iPad and the
+          # screenshots (three more Mac jobs each) run on main, on a tag, on a manual run, or on a pull request with
+          # the ios-full label. What still guards a pull request without them: the unit tests, the UI tests, and the
+          # Linux checks (strings, references, scripts/test_ios_words_used.py); main's run after the merge draws the rest.
+          FULL: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ios-full') }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.sha }}
         run: |
@@ -169,16 +177,18 @@ jobs:
                   exit 0 ;;
           esac
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"; echo "shots=key" >> "$GITHUB_OUTPUT"   # nothing to compare with
+            echo "ui=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"   # nothing to compare with
+            if [ "$FULL" = true ]; then echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "shots=key" >> "$GITHUB_OUTPUT"
+            else echo "ipad=false" >> "$GITHUB_OUTPUT"; echo "watch=false" >> "$GITHUB_OUTPUT"; echo "shots=none" >> "$GITHUB_OUTPUT"; fi
             exit 0
           fi
           changed=$(git diff --name-only "$BASE" "$HEAD" | grep -Ev "$generated" || true)
-          if echo "$changed" | grep -Eq "$ipad"; then echo "ipad=true" >> "$GITHUB_OUTPUT"; else echo "ipad=false" >> "$GITHUB_OUTPUT"; fi
+          if [ "$FULL" = true ] && echo "$changed" | grep -Eq "$ipad"; then echo "ipad=true" >> "$GITHUB_OUTPUT"; else echo "ipad=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$changed" | grep -Eq "$uitests"; then echo "ui=true" >> "$GITHUB_OUTPUT"; else echo "ui=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$changed" | grep -Eq "$walk"; then echo "walk=true" >> "$GITHUB_OUTPUT"; else echo "walk=false" >> "$GITHUB_OUTPUT"; fi
           if code_changed; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
-          if echo "$changed" | grep -Eq "$ui"; then echo "shots=key" >> "$GITHUB_OUTPUT"; else echo "shots=none" >> "$GITHUB_OUTPUT"; fi
-          if echo "$changed" | grep -Eq "$watch"; then echo "watch=true" >> "$GITHUB_OUTPUT"; else echo "watch=false" >> "$GITHUB_OUTPUT"; fi
+          if [ "$FULL" = true ] && echo "$changed" | grep -Eq "$ui"; then echo "shots=key" >> "$GITHUB_OUTPUT"; else echo "shots=none" >> "$GITHUB_OUTPUT"; fi
+          if [ "$FULL" = true ] && echo "$changed" | grep -Eq "$watch"; then echo "watch=true" >> "$GITHUB_OUTPUT"; else echo "watch=false" >> "$GITHUB_OUTPUT"; fi
 
       # A manual run (an upload, or screenshots): has main already passed what
       # it would test, on a commit with the same app? Then it's skipped, and an
