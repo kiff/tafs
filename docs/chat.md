@@ -788,9 +788,10 @@ holds, and drops it otherwise:
 - each category's `words`, at least 6 letters or digits (`MIN_WORDS`, by length alone), are found in a message the person
   typed in that chat before the card, whole on token edges, with case and spacing folded, the way kiff/agents matches a
   typed value, and in its masked text, as kiff/agents' `said` is, so no code the masker took out counts. A message counts
-  only when tafs cloud marked it as typed as it went out with its `said` (a send, the stream, a steer, a message held for
-  an approval): a line tafs cloud started itself, whatever its words, a door's sender's words, a job run's instruction
-  and Coach's words never count (`typedBefore`, `may_do_words_unsaid`);
+  only when tafs cloud marked it as typed as it went out with its `said` (a send, typed or spoken, since spoken words are
+  the person's own too; the stream; a steer; a message held for an approval): a line tafs cloud started itself, whatever
+  its words, a run a door's knock or a case's Do it started, a door's sender's words, a job run's instruction and Coach's
+  words never count (`typedBefore`, `may_do_words_unsaid`);
 - its `sites` are the grant's `request.browser.sites` exactly, each with the grant's mode: a plain host on a grant is
   act-on, and a grant's site object with no mode, or another mode, is refused, never defaulted. So a site the card shows
   as read-only is read-only in what planque enforces (`may_do_sites_grant`).
