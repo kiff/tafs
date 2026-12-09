@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "S'ha aturat en aquest pas: el pas necessitava la teva resposta, i sense ella no continua.",
   "protect.ask.not_this": "Això no",
   "protect.ask.past_the_job": "Aquesta execució ha anat més lluny del que semblava la tasca. Ha de continuar?",
+  "protect.ask.see_sent": "Mira què envia",
   "protect.ask.stop": "Atura",
   "protect.ask.what": "{action} a {site}, enviant {fields}.",
   "protect.ask.what_no_fields": "{action} a {site}.",

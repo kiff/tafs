@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Ia berhenti di langkah ini: langkah ini membutuhkan jawaban Anda, dan ia tidak melanjutkan tanpanya.",
   "protect.ask.not_this": "Bukan ini",
   "protect.ask.past_the_job": "Proses ini sudah melangkah lebih jauh daripada yang terlihat dari tugasnya. Lanjutkan?",
+  "protect.ask.see_sent": "Lihat yang dikirim",
   "protect.ask.stop": "Hentikan",
   "protect.ask.what": "{action} di {site}, mengirim {fields}.",
   "protect.ask.what_no_fields": "{action} di {site}.",

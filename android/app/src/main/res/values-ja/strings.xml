@@ -1944,6 +1944,7 @@
     <string name="protect_ask_nobody_there">このステップで止まりました。あなたの答えが必要なステップで、答えがないまま進むことはありません。</string>
     <string name="protect_ask_not_this">これはしない</string>
     <string name="protect_ask_past_the_job">この実行は、ジョブから想定されるより先まで進みました。続けますか？</string>
+    <string name="protect_ask_see_sent">送信内容を見る</string>
     <string name="protect_ask_stop">止める</string>
     <string name="protect_ask_what">%2$s で%1$s（%3$s を送信）。</string>
     <string name="protect_ask_what_no_fields">%2$s で%1$s。</string>

@@ -2008,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Bu adımda durdu: adımın yanıtınıza ihtiyacı vardı ve yanıt olmadan ilerlemez.</string>
     <string name="protect_ask_not_this">Bu değil</string>
     <string name="protect_ask_past_the_job">Bu çalışma, işin göründüğünden daha ileri gitti. Devam etsin mi?</string>
+    <string name="protect_ask_see_sent">Ne gönderdiğini gör</string>
     <string name="protect_ask_stop">Durdur</string>
     <string name="protect_ask_what">%2$s üzerinde %1$s, %3$s gönderiliyor.</string>
     <string name="protect_ask_what_no_fields">%2$s üzerinde %1$s.</string>

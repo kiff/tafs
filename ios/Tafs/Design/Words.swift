@@ -3902,6 +3902,8 @@ enum Words {
             static var notThis: String { Words.line("protect.ask.not_this") }
             /// This run has gone further than the job looked like it would. Should it carry on?
             static var pastTheJob: String { Words.line("protect.ask.past_the_job") }
+            /// See what it sends
+            static var seeSent: String { Words.line("protect.ask.see_sent") }
             /// Stop
             static var stop: String { Words.line("protect.ask.stop") }
             /// {action} on {site}, sending {fields}.

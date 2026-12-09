@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Спря на тази стъпка: стъпката се нуждаеше от вашия отговор и без него не продължава.",
   "protect.ask.not_this": "Не това",
   "protect.ask.past_the_job": "Това изпълнение стигна по-далеч, отколкото изглеждаше задачата. Да продължи ли?",
+  "protect.ask.see_sent": "Вижте какво изпраща",
   "protect.ask.stop": "Спиране",
   "protect.ask.what": "{action} в {site}, като изпраща {fields}.",
   "protect.ask.what_no_fields": "{action} в {site}.",

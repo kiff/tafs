@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Er hat bei diesem Schritt angehalten: Der Schritt brauchte deine Antwort, und ohne sie macht er nicht weiter.",
   "protect.ask.not_this": "Das nicht",
   "protect.ask.past_the_job": "Dieser Lauf ist weiter gegangen, als der Auftrag aussah. Soll er weitermachen?",
+  "protect.ask.see_sent": "Ansehen, was gesendet wird",
   "protect.ask.stop": "Anhalten",
   "protect.ask.what": "{action} auf {site}, sendet {fields}.",
   "protect.ask.what_no_fields": "{action} auf {site}.",

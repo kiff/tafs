@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "এই ধাপে থেমেছে: ধাপটির আপনার উত্তর দরকার ছিল, আর উত্তর ছাড়া এটি এগোয় না।",
   "protect.ask.not_this": "এটি নয়",
   "protect.ask.past_the_job": "এই রানটি কাজটি যতটা মনে হয়েছিল তার চেয়ে বেশি দূর গেছে। চালিয়ে যাবে?",
+  "protect.ask.see_sent": "কী পাঠাচ্ছে দেখুন",
   "protect.ask.stop": "থামান",
   "protect.ask.what": "{site}-এ {action}, {fields} পাঠিয়ে।",
   "protect.ask.what_no_fields": "{site}-এ {action}।",

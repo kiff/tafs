@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Hij is bij deze stap gestopt: de stap had jouw antwoord nodig, en zonder gaat hij niet verder.",
   "protect.ask.not_this": "Dit niet",
   "protect.ask.past_the_job": "Deze run is verder gegaan dan de taak deed verwachten. Moet hij doorgaan?",
+  "protect.ask.see_sent": "Bekijk wat er wordt verstuurd",
   "protect.ask.stop": "Stoppen",
   "protect.ask.what": "{action} op {site}, met {fields}.",
   "protect.ask.what_no_fields": "{action} op {site}.",

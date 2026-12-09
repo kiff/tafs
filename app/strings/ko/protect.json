@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "이 단계에서 멈췄습니다. 답이 필요한 단계였고, 답 없이는 진행하지 않습니다.",
   "protect.ask.not_this": "이건 하지 않기",
   "protect.ask.past_the_job": "이번 실행이 작업에서 예상한 것보다 더 나아갔습니다. 계속할까요?",
+  "protect.ask.see_sent": "보내는 내용 보기",
   "protect.ask.stop": "멈추기",
   "protect.ask.what": "{site}에서 {action}, {fields} 보내기.",
   "protect.ask.what_no_fields": "{site}에서 {action}.",

@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Parou neste passo: o passo precisava da sua resposta, e não avança sem ela.",
   "protect.ask.not_this": "Isto não",
   "protect.ask.past_the_job": "Esta execução foi mais longe do que a tarefa fazia prever. Deve continuar?",
+  "protect.ask.see_sent": "Ver o que envia",
   "protect.ask.stop": "Parar",
   "protect.ask.what": "{action} em {site}, a enviar {fields}.",
   "protect.ask.what_no_fields": "{action} em {site}.",

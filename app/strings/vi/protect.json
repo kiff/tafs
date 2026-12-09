@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Đã dừng ở bước này: bước này cần câu trả lời của bạn, và không tiếp tục nếu không có.",
   "protect.ask.not_this": "Không làm bước này",
   "protect.ask.past_the_job": "Lần chạy này đã đi xa hơn so với công việc dự kiến. Có tiếp tục không?",
+  "protect.ask.see_sent": "Xem nội dung được gửi",
   "protect.ask.stop": "Dừng",
   "protect.ask.what": "{action} trên {site}, gửi {fields}.",
   "protect.ask.what_no_fields": "{action} trên {site}.",

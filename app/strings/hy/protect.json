@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Կանգ առավ այս քայլում․ քայլին պետք էր ձեր պատասխանը, և առանց դրա այն չի շարունակում։",
   "protect.ask.not_this": "Ոչ սա",
   "protect.ask.past_the_job": "Այս գործարկումը գնաց ավելի հեռու, քան թվում էր աշխատանքից։ Շարունակի՞։",
+  "protect.ask.see_sent": "Տեսնել, թե ինչ է ուղարկում",
   "protect.ask.stop": "Կանգնեցնել",
   "protect.ask.what": "{action} {site}-ում, ուղարկելով {fields}։",
   "protect.ask.what_no_fields": "{action} {site}-ում։",

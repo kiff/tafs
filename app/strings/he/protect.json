@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "נעצר בשלב הזה: השלב היה צריך את תשובתך, ובלעדיה הוא לא ממשיך.",
   "protect.ask.not_this": "לא את זה",
   "protect.ask.past_the_job": "ההרצה הזו הגיעה רחוק יותר ממה שהעבודה נראתה. להמשיך?",
+  "protect.ask.see_sent": "לראות מה נשלח",
   "protect.ask.stop": "לעצור",
   "protect.ask.what": "{action} ב-{site}, עם שליחת {fields}.",
   "protect.ask.what_no_fields": "{action} ב-{site}.",

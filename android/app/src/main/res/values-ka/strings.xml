@@ -2008,6 +2008,7 @@
     <string name="protect_ask_nobody_there">ამ ნაბიჯზე გაჩერდა: ნაბიჯს თქვენი პასუხი სჭირდებოდა და მის გარეშე არ აგრძელებს.</string>
     <string name="protect_ask_not_this">ეს არა</string>
     <string name="protect_ask_past_the_job">ეს გაშვება უფრო შორს წავიდა, ვიდრე სამუშაო ჩანდა. გააგრძელოს?</string>
+    <string name="protect_ask_see_sent">ნახეთ, რას აგზავნის</string>
     <string name="protect_ask_stop">შეჩერება</string>
     <string name="protect_ask_what">%1$s %2$s-ზე, იგზავნება %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s %2$s-ზე.</string>

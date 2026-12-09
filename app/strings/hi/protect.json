@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "यह इस चरण पर रुक गया: चरण को आपके जवाब की ज़रूरत थी, और जवाब के बिना यह आगे नहीं बढ़ता।",
   "protect.ask.not_this": "यह नहीं",
   "protect.ask.past_the_job": "यह रन काम से जितना लगा था उससे आगे चला गया है। क्या जारी रखे?",
+  "protect.ask.see_sent": "देखें क्या भेजा जा रहा है",
   "protect.ask.stop": "रोकें",
   "protect.ask.what": "{site} पर {action}, {fields} भेजते हुए।",
   "protect.ask.what_no_fields": "{site} पर {action}।",

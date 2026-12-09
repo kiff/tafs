@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Σταμάτησε σε αυτό το βήμα: το βήμα χρειαζόταν την απάντησή σας και χωρίς αυτήν δεν προχωρά.",
   "protect.ask.not_this": "Όχι αυτό",
   "protect.ask.past_the_job": "Αυτή η εκτέλεση έχει πάει πιο μακριά απ' όσο έδειχνε η δουλειά. Να συνεχίσει;",
+  "protect.ask.see_sent": "Δείτε τι στέλνει",
   "protect.ask.stop": "Διακοπή",
   "protect.ask.what": "{action} στο {site}, με αποστολή {fields}.",
   "protect.ask.what_no_fields": "{action} στο {site}.",

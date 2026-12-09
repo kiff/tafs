@@ -2072,6 +2072,7 @@
     <string name="protect_ask_nobody_there">נעצר בשלב הזה: השלב היה צריך את תשובתך, ובלעדיה הוא לא ממשיך.</string>
     <string name="protect_ask_not_this">לא את זה</string>
     <string name="protect_ask_past_the_job">ההרצה הזו הגיעה רחוק יותר ממה שהעבודה נראתה. להמשיך?</string>
+    <string name="protect_ask_see_sent">לראות מה נשלח</string>
     <string name="protect_ask_stop">לעצור</string>
     <string name="protect_ask_what">%1$s ב-%2$s, עם שליחת %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s ב-%2$s.</string>

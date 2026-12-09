@@ -2008,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Застана на овој чекор: чекорот бараше ваш одговор и без него не продолжува.</string>
     <string name="protect_ask_not_this">Не ова</string>
     <string name="protect_ask_past_the_job">Ова извршување отиде подалеку отколку што изгледаше задачата. Да продолжи ли?</string>
+    <string name="protect_ask_see_sent">Погледнете што испраќа</string>
     <string name="protect_ask_stop">Запри</string>
     <string name="protect_ask_what">%1$s на %2$s, испраќајќи %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s на %2$s.</string>

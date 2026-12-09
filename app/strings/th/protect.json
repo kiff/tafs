@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "หยุดที่ขั้นตอนนี้ ขั้นตอนนี้ต้องการคำตอบของคุณ และจะไม่ทำต่อหากไม่มีคำตอบ",
   "protect.ask.not_this": "ไม่ทำขั้นตอนนี้",
   "protect.ask.past_the_job": "การทำงานรอบนี้ไปไกลกว่าที่งานดูเหมือนจะต้องใช้ ควรทำต่อไหม",
+  "protect.ask.see_sent": "ดูสิ่งที่ส่ง",
   "protect.ask.stop": "หยุด",
   "protect.ask.what": "{action} บน {site} โดยส่ง {fields}",
   "protect.ask.what_no_fields": "{action} บน {site}",

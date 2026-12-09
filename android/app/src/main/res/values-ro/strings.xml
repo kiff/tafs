@@ -2072,6 +2072,7 @@
     <string name="protect_ask_nobody_there">S-a oprit la acest pas: pasul avea nevoie de răspunsul tău și nu merge mai departe fără el.</string>
     <string name="protect_ask_not_this">Nu asta</string>
     <string name="protect_ask_past_the_job">Această rulare a mers mai departe decât lăsa sarcina să se vadă. Să continue?</string>
+    <string name="protect_ask_see_sent">Vezi ce trimite</string>
     <string name="protect_ask_stop">Oprește</string>
     <string name="protect_ask_what">%1$s pe %2$s, trimițând %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s pe %2$s.</string>

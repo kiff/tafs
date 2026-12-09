@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Zatrzymał się na tym kroku: krok wymagał Twojej odpowiedzi, a bez niej nie idzie dalej.",
   "protect.ask.not_this": "Nie to",
   "protect.ask.past_the_job": "To uruchomienie zaszło dalej, niż wskazywało zadanie. Czy ma kontynuować?",
+  "protect.ask.see_sent": "Zobacz, co wysyła",
   "protect.ask.stop": "Zatrzymaj",
   "protect.ask.what": "{action} na {site}, wysyłając {fields}.",
   "protect.ask.what_no_fields": "{action} na {site}.",

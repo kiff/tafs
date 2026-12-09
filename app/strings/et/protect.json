@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Ta peatus selle sammu juures: samm vajas sinu vastust ja ilma selleta ta edasi ei lähe.",
   "protect.ask.not_this": "Mitte seda",
   "protect.ask.past_the_job": "See käivitus on läinud kaugemale, kui töö paistis. Kas jätkata?",
+  "protect.ask.see_sent": "Vaata, mida saadetakse",
   "protect.ask.stop": "Peata",
   "protect.ask.what": "{action} saidil {site}, saadab {fields}.",
   "protect.ask.what_no_fields": "{action} saidil {site}.",

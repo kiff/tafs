@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "यो चरणमा रोकियो: चरणलाई तपाईंको जवाफ चाहिएको थियो, र जवाफबिना यो अगाडि बढ्दैन।",
   "protect.ask.not_this": "यो होइन",
   "protect.ask.past_the_job": "यो रन कामले देखाएभन्दा अझ अगाडि गयो। जारी राख्ने?",
+  "protect.ask.see_sent": "के पठाउँछ हेर्नुहोस्",
   "protect.ask.stop": "रोक्नुहोस्",
   "protect.ask.what": "{site} मा {action}, {fields} पठाउँदै।",
   "protect.ask.what_no_fields": "{site} मा {action}।",

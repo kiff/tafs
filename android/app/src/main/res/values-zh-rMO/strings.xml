@@ -1944,6 +1944,7 @@
     <string name="protect_ask_nobody_there">在這個步驟停下了：這個步驟需要你的回答，沒有回答就不會繼續。</string>
     <string name="protect_ask_not_this">不要這個</string>
     <string name="protect_ask_past_the_job">這次執行已超出這項工作看起來需要的範圍。要繼續嗎？</string>
+    <string name="protect_ask_see_sent">查看傳送的內容</string>
     <string name="protect_ask_stop">停止</string>
     <string name="protect_ask_what">在 %2$s 上%1$s，傳送 %3$s。</string>
     <string name="protect_ask_what_no_fields">在 %2$s 上%1$s。</string>

@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "在這個步驟停下了：這個步驟需要你的回答，沒有回答就不會繼續。",
   "protect.ask.not_this": "不要這個",
   "protect.ask.past_the_job": "這次執行已超出這項工作看起來需要的範圍。要繼續嗎？",
+  "protect.ask.see_sent": "查看傳送的內容",
   "protect.ask.stop": "停止",
   "protect.ask.what": "在 {site} 上{action}，傳送 {fields}。",
   "protect.ask.what_no_fields": "在 {site} 上{action}。",

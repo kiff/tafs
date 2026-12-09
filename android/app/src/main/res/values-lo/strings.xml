@@ -1944,6 +1944,7 @@
     <string name="protect_ask_nobody_there">ມັນຢຸດຢູ່ຂັ້ນຕອນນີ້: ຂັ້ນຕອນນີ້ຕ້ອງການຄຳຕອບຂອງທ່ານ, ແລະ ມັນບໍ່ສືບຕໍ່ຖ້າບໍ່ມີຄຳຕອບ.</string>
     <string name="protect_ask_not_this">ບໍ່ແມ່ນອັນນີ້</string>
     <string name="protect_ask_past_the_job">ການແລ່ນຄັ້ງນີ້ໄປໄກກວ່າທີ່ວຽກເບິ່ງຄືວ່າຈະຕ້ອງການ. ສືບຕໍ່ບໍ?</string>
+    <string name="protect_ask_see_sent">ເບິ່ງສິ່ງທີ່ສົ່ງ</string>
     <string name="protect_ask_stop">ຢຸດ</string>
     <string name="protect_ask_what">%1$s ຢູ່ %2$s, ໂດຍສົ່ງ %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s ຢູ່ %2$s.</string>

@@ -1944,6 +1944,7 @@
     <string name="protect_ask_nobody_there">หยุดที่ขั้นตอนนี้ ขั้นตอนนี้ต้องการคำตอบของคุณ และจะไม่ทำต่อหากไม่มีคำตอบ</string>
     <string name="protect_ask_not_this">ไม่ทำขั้นตอนนี้</string>
     <string name="protect_ask_past_the_job">การทำงานรอบนี้ไปไกลกว่าที่งานดูเหมือนจะต้องใช้ ควรทำต่อไหม</string>
+    <string name="protect_ask_see_sent">ดูสิ่งที่ส่ง</string>
     <string name="protect_ask_stop">หยุด</string>
     <string name="protect_ask_what">%1$s บน %2$s โดยส่ง %3$s</string>
     <string name="protect_ask_what_no_fields">%1$s บน %2$s</string>

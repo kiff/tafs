@@ -2091,6 +2091,7 @@ object Words {
       val nobodyThere: String get() = Res.s(R.string.protect_ask_nobody_there)
       val notThis: String get() = Res.s(R.string.protect_ask_not_this)
       val pastTheJob: String get() = Res.s(R.string.protect_ask_past_the_job)
+      val seeSent: String get() = Res.s(R.string.protect_ask_see_sent)
       val stop: String get() = Res.s(R.string.protect_ask_stop)
       fun what(action: String, site: String, fields: String): String = Res.s(R.string.protect_ask_what, action, site, fields)
       fun whatNoFields(action: String, site: String): String = Res.s(R.string.protect_ask_what_no_fields, action, site)

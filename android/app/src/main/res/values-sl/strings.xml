@@ -2136,6 +2136,7 @@
     <string name="protect_ask_nobody_there">Ustavil se je pri tem koraku: korak je potreboval vaš odgovor in brez njega ne nadaljuje.</string>
     <string name="protect_ask_not_this">Tega ne</string>
     <string name="protect_ask_past_the_job">Ta zagon je šel dlje, kot je kazalo opravilo. Naj nadaljuje?</string>
+    <string name="protect_ask_see_sent">Poglejte, kaj pošilja</string>
     <string name="protect_ask_stop">Ustavi</string>
     <string name="protect_ask_what">%1$s na %2$s, pošilja %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s na %2$s.</string>

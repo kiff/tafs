@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Zastavil se u tohoto kroku: krok potřeboval vaši odpověď a bez ní nepokračuje.",
   "protect.ask.not_this": "Tohle ne",
   "protect.ask.past_the_job": "Tento běh zašel dál, než podle úlohy vypadalo. Má pokračovat?",
+  "protect.ask.see_sent": "Zobrazit, co odesílá",
   "protect.ask.stop": "Zastavit",
   "protect.ask.what": "{action} na {site}, odesílá {fields}.",
   "protect.ask.what_no_fields": "{action} na {site}.",

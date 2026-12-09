@@ -2008,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Спря на тази стъпка: стъпката се нуждаеше от вашия отговор и без него не продължава.</string>
     <string name="protect_ask_not_this">Не това</string>
     <string name="protect_ask_past_the_job">Това изпълнение стигна по-далеч, отколкото изглеждаше задачата. Да продължи ли?</string>
+    <string name="protect_ask_see_sent">Вижте какво изпраща</string>
     <string name="protect_ask_stop">Спиране</string>
     <string name="protect_ask_what">%1$s в %2$s, като изпраща %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s в %2$s.</string>

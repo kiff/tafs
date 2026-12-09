@@ -1944,6 +1944,7 @@
     <string name="protect_ask_nobody_there">Ia berhenti di langkah ini: langkah ini membutuhkan jawaban Anda, dan ia tidak melanjutkan tanpanya.</string>
     <string name="protect_ask_not_this">Bukan ini</string>
     <string name="protect_ask_past_the_job">Proses ini sudah melangkah lebih jauh daripada yang terlihat dari tugasnya. Lanjutkan?</string>
+    <string name="protect_ask_see_sent">Lihat yang dikirim</string>
     <string name="protect_ask_stop">Hentikan</string>
     <string name="protect_ask_what">%1$s di %2$s, mengirim %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s di %2$s.</string>

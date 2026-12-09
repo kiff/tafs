@@ -139,6 +139,7 @@ was stuck, and the step before the first run.
 - **Where each value comes from:** `{site}` is the act's host as the grant lists it; `{recipient}` the address or host the
   send goes to; `{app}` the connection's name as the person connected it; `{time}` the `Retry-After` header in the person's
   time zone. Never a page's title, a name a page shows, a time in a page's text, or the taf's own words.
-- `{action}` is one of the `protect.action.*` words, picked by the act's category; `{fields}` the field names, masked, and
-  secret fields are never shown.
+- `{action}` is one of the `protect.action.*` words, picked by the act's category; `{fields}` each field the request
+  sends with its value, from the request itself, secret fields as `••••`. A message too long for the line is behind
+  `protect.ask.see_sent`, which opens the request as it would go: the host, the message, each field and its value.
 - No line carries a count, a cap of tries or a retry, in any language (`test_no_protect_line_carries_a_count_or_a_retry`).

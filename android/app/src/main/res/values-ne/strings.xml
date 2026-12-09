@@ -2008,6 +2008,7 @@
     <string name="protect_ask_nobody_there">यो चरणमा रोकियो: चरणलाई तपाईंको जवाफ चाहिएको थियो, र जवाफबिना यो अगाडि बढ्दैन।</string>
     <string name="protect_ask_not_this">यो होइन</string>
     <string name="protect_ask_past_the_job">यो रन कामले देखाएभन्दा अझ अगाडि गयो। जारी राख्ने?</string>
+    <string name="protect_ask_see_sent">के पठाउँछ हेर्नुहोस्</string>
     <string name="protect_ask_stop">रोक्नुहोस्</string>
     <string name="protect_ask_what">%2$s मा %1$s, %3$s पठाउँदै।</string>
     <string name="protect_ask_what_no_fields">%2$s मा %1$s।</string>

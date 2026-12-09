@@ -2136,6 +2136,7 @@
     <string name="protect_ask_nobody_there">Zastavil sa pri tomto kroku: krok potreboval vašu odpoveď a bez nej nepokračuje.</string>
     <string name="protect_ask_not_this">Toto nie</string>
     <string name="protect_ask_past_the_job">Tento beh zašiel ďalej, než podľa úlohy vyzeralo. Má pokračovať?</string>
+    <string name="protect_ask_see_sent">Zobraziť, čo odosiela</string>
     <string name="protect_ask_stop">Zastaviť</string>
     <string name="protect_ask_what">%1$s na %2$s, odosiela %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s na %2$s.</string>

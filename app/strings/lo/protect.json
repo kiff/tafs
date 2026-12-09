@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "ມັນຢຸດຢູ່ຂັ້ນຕອນນີ້: ຂັ້ນຕອນນີ້ຕ້ອງການຄຳຕອບຂອງທ່ານ, ແລະ ມັນບໍ່ສືບຕໍ່ຖ້າບໍ່ມີຄຳຕອບ.",
   "protect.ask.not_this": "ບໍ່ແມ່ນອັນນີ້",
   "protect.ask.past_the_job": "ການແລ່ນຄັ້ງນີ້ໄປໄກກວ່າທີ່ວຽກເບິ່ງຄືວ່າຈະຕ້ອງການ. ສືບຕໍ່ບໍ?",
+  "protect.ask.see_sent": "ເບິ່ງສິ່ງທີ່ສົ່ງ",
   "protect.ask.stop": "ຢຸດ",
   "protect.ask.what": "{action} ຢູ່ {site}, ໂດຍສົ່ງ {fields}.",
   "protect.ask.what_no_fields": "{action} ຢູ່ {site}.",

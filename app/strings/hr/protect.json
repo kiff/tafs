@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Zaustavio se na ovom koraku: korak je trebao vaš odgovor i bez njega ne nastavlja.",
   "protect.ask.not_this": "Ne ovo",
   "protect.ask.past_the_job": "Ovo pokretanje otišlo je dalje nego što je posao izgledao. Treba li nastaviti?",
+  "protect.ask.see_sent": "Pogledajte što šalje",
   "protect.ask.stop": "Zaustavi",
   "protect.ask.what": "{action} na {site}, šalje {fields}.",
   "protect.ask.what_no_fields": "{action} na {site}.",

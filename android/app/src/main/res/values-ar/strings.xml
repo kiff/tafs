@@ -2264,6 +2264,7 @@
     <string name="protect_ask_nobody_there">توقف عند هذه الخطوة: احتاجت الخطوة إلى إجابتك، ولا يتابع من دونها.</string>
     <string name="protect_ask_not_this">ليس هذا</string>
     <string name="protect_ask_past_the_job">ذهب هذا التشغيل أبعد مما بدت عليه المهمة. هل يواصل؟</string>
+    <string name="protect_ask_see_sent">عرض ما يرسله</string>
     <string name="protect_ask_stop">إيقاف</string>
     <string name="protect_ask_what">%1$s على %2$s، مع إرسال %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s على %2$s.</string>

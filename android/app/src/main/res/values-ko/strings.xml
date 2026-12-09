@@ -1944,6 +1944,7 @@
     <string name="protect_ask_nobody_there">이 단계에서 멈췄습니다. 답이 필요한 단계였고, 답 없이는 진행하지 않습니다.</string>
     <string name="protect_ask_not_this">이건 하지 않기</string>
     <string name="protect_ask_past_the_job">이번 실행이 작업에서 예상한 것보다 더 나아갔습니다. 계속할까요?</string>
+    <string name="protect_ask_see_sent">보내는 내용 보기</string>
     <string name="protect_ask_stop">멈추기</string>
     <string name="protect_ask_what">%2$s에서 %1$s, %3$s 보내기.</string>
     <string name="protect_ask_what_no_fields">%2$s에서 %1$s.</string>

@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Bu addımda dayandı: addımın sizin cavabınıza ehtiyacı var idi və cavabsız davam etmir.",
   "protect.ask.not_this": "Bu yox",
   "protect.ask.past_the_job": "Bu icra işin göründüyündən daha irəli getdi. Davam etsin?",
+  "protect.ask.see_sent": "Nə göndərdiyinə baxın",
   "protect.ask.stop": "Dayandır",
   "protect.ask.what": "{site} üzərində {action}, {fields} göndərilir.",
   "protect.ask.what_no_fields": "{site} üzərində {action}.",

@@ -2008,6 +2008,7 @@
     <string name="protect_ask_nobody_there">S\'ha aturat en aquest pas: el pas necessitava la teva resposta, i sense ella no continua.</string>
     <string name="protect_ask_not_this">Això no</string>
     <string name="protect_ask_past_the_job">Aquesta execució ha anat més lluny del que semblava la tasca. Ha de continuar?</string>
+    <string name="protect_ask_see_sent">Mira què envia</string>
     <string name="protect_ask_stop">Atura</string>
     <string name="protect_ask_what">%1$s a %2$s, enviant %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s a %2$s.</string>

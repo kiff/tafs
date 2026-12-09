@@ -2008,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Bu addımda dayandı: addımın sizin cavabınıza ehtiyacı var idi və cavabsız davam etmir.</string>
     <string name="protect_ask_not_this">Bu yox</string>
     <string name="protect_ask_past_the_job">Bu icra işin göründüyündən daha irəli getdi. Davam etsin?</string>
+    <string name="protect_ask_see_sent">Nə göndərdiyinə baxın</string>
     <string name="protect_ask_stop">Dayandır</string>
     <string name="protect_ask_what">%2$s üzərində %1$s, %3$s göndərilir.</string>
     <string name="protect_ask_what_no_fields">%2$s üzərində %1$s.</string>

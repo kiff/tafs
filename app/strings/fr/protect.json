@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Il s'est arrêté à cette étape : elle demandait votre réponse, et il ne continue pas sans elle.",
   "protect.ask.not_this": "Pas ceci",
   "protect.ask.past_the_job": "Cette exécution est allée plus loin que ce que la tâche laissait prévoir. Doit-elle continuer ?",
+  "protect.ask.see_sent": "Voir ce qui est envoyé",
   "protect.ask.stop": "Arrêter",
   "protect.ask.what": "{action} sur {site}, en envoyant {fields}.",
   "protect.ask.what_no_fields": "{action} sur {site}.",

@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "S-a oprit la acest pas: pasul avea nevoie de răspunsul tău și nu merge mai departe fără el.",
   "protect.ask.not_this": "Nu asta",
   "protect.ask.past_the_job": "Această rulare a mers mai departe decât lăsa sarcina să se vadă. Să continue?",
+  "protect.ask.see_sent": "Vezi ce trimite",
   "protect.ask.stop": "Oprește",
   "protect.ask.what": "{action} pe {site}, trimițând {fields}.",
   "protect.ask.what_no_fields": "{action} pe {site}.",

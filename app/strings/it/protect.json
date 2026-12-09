@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Si è fermato a questo passaggio: serviva la tua risposta, e senza non va avanti.",
   "protect.ask.not_this": "Questo no",
   "protect.ask.past_the_job": "Questa esecuzione è andata oltre ciò che il lavoro faceva pensare. Deve continuare?",
+  "protect.ask.see_sent": "Vedi cosa invia",
   "protect.ask.stop": "Fermati",
   "protect.ask.what": "{action} su {site}, inviando {fields}.",
   "protect.ask.what_no_fields": "{action} su {site}.",

@@ -2008,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Er hat bei diesem Schritt angehalten: Der Schritt brauchte deine Antwort, und ohne sie macht er nicht weiter.</string>
     <string name="protect_ask_not_this">Das nicht</string>
     <string name="protect_ask_past_the_job">Dieser Lauf ist weiter gegangen, als der Auftrag aussah. Soll er weitermachen?</string>
+    <string name="protect_ask_see_sent">Ansehen, was gesendet wird</string>
     <string name="protect_ask_stop">Anhalten</string>
     <string name="protect_ask_what">%1$s auf %2$s, sendet %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s auf %2$s.</string>

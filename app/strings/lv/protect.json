@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "Tas apstājās pie šī soļa: solim bija vajadzīga jūsu atbilde, un bez tās tas neturpina.",
   "protect.ask.not_this": "Ne šo",
   "protect.ask.past_the_job": "Šī palaišana ir aizgājusi tālāk, nekā izskatījās darbs. Vai turpināt?",
+  "protect.ask.see_sent": "Skatīt, ko tas sūta",
   "protect.ask.stop": "Apturēt",
   "protect.ask.what": "{action} vietnē {site}, sūtot {fields}.",
   "protect.ask.what_no_fields": "{action} vietnē {site}.",

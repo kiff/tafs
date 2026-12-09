@@ -2072,6 +2072,7 @@
     <string name="protect_ask_nobody_there">Zaustavio se na ovom koraku: korak je tražio vaš odgovor i bez njega ne nastavlja.</string>
     <string name="protect_ask_not_this">Ne ovo</string>
     <string name="protect_ask_past_the_job">Ovo pokretanje je otišlo dalje nego što je posao izgledao. Da li da nastavi?</string>
+    <string name="protect_ask_see_sent">Pogledajte šta šalje</string>
     <string name="protect_ask_stop">Zaustavi</string>
     <string name="protect_ask_what">%1$s na %2$s, šalje %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s na %2$s.</string>

@@ -17,6 +17,7 @@
   "protect.ask.nobody_there": "توقف عند هذه الخطوة: احتاجت الخطوة إلى إجابتك، ولا يتابع من دونها.",
   "protect.ask.not_this": "ليس هذا",
   "protect.ask.past_the_job": "ذهب هذا التشغيل أبعد مما بدت عليه المهمة. هل يواصل؟",
+  "protect.ask.see_sent": "عرض ما يرسله",
   "protect.ask.stop": "إيقاف",
   "protect.ask.what": "{action} على {site}، مع إرسال {fields}.",
   "protect.ask.what_no_fields": "{action} على {site}.",

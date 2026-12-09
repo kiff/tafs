@@ -2008,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Энэ алхам дээр зогслоо: алхамд таны хариулт хэрэгтэй байсан бөгөөд хариултгүйгээр үргэлжлэхгүй.</string>
     <string name="protect_ask_not_this">Үүнийг биш</string>
     <string name="protect_ask_past_the_job">Энэ ажиллагаа ажлын харагдаж байснаас цааш явлаа. Үргэлжлүүлэх үү?</string>
+    <string name="protect_ask_see_sent">Юу илгээж байгааг харах</string>
     <string name="protect_ask_stop">Зогсоох</string>
     <string name="protect_ask_what">%2$s дээр %1$s, %3$s илгээнэ.</string>
     <string name="protect_ask_what_no_fields">%2$s дээр %1$s.</string>

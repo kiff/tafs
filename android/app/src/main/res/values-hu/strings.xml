@@ -2008,6 +2008,7 @@
     <string name="protect_ask_nobody_there">Megállt ennél a lépésnél: a lépéshez a válaszod kellett, és nélküle nem halad tovább.</string>
     <string name="protect_ask_not_this">Ezt ne</string>
     <string name="protect_ask_past_the_job">Ez a futás tovább ment, mint amilyennek a feladat látszott. Folytassa?</string>
+    <string name="protect_ask_see_sent">A küldött tartalom megtekintése</string>
     <string name="protect_ask_stop">Leállítás</string>
     <string name="protect_ask_what">%1$s itt: %2$s, küldve: %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s itt: %2$s.</string>

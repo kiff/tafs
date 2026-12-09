@@ -2136,6 +2136,7 @@
     <string name="protect_ask_nobody_there">Zatrzymał się na tym kroku: krok wymagał Twojej odpowiedzi, a bez niej nie idzie dalej.</string>
     <string name="protect_ask_not_this">Nie to</string>
     <string name="protect_ask_past_the_job">To uruchomienie zaszło dalej, niż wskazywało zadanie. Czy ma kontynuować?</string>
+    <string name="protect_ask_see_sent">Zobacz, co wysyła</string>
     <string name="protect_ask_stop">Zatrzymaj</string>
     <string name="protect_ask_what">%1$s na %2$s, wysyłając %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s na %2$s.</string>
