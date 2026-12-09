@@ -23,7 +23,7 @@ import { PLANQUE } from "./setupdef.js";
 import { forwardAlert, type ReadyRun } from "./forward.js";
 import { type AccountData, type Accounts, dataExportDeps, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, type UpgradeOutcome, upgradeDefinitions, upgradeFailure, upgradeTenants } from "./handler.js";
 import { routing, silencing, type Device, type PushStore } from "./push.js";
-import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore } from "./coach.js";
+import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore, extendUpdate } from "./coach.js";
 import type { DoorsConfig, DoorsDeps } from "./doors/doors.js";
 import { emailAPIBase, emailProvider } from "./doors/email.js";
 import type { DoorSecrets, DoorStore } from "./doors/model.js";
@@ -536,6 +536,15 @@ const coach: CoachStore = {
             ExpressionAttributeValues: { ":from": { N: String(from) }, ":now": now } }),
         ...(from === 0 ? { ExpressionAttributeNames: { "#ttl": "ttl" } } : {}),
       }));
+      return true;
+    } catch (err) {
+      if (err instanceof ConditionalCheckFailedException) return false;
+      throw err;
+    }
+  },
+  async extend(key, expiresAt, from) {
+    try {
+      await dynamo.send(new UpdateItemCommand(extendUpdate(TABLE, key, expiresAt, from, new Date())));
       return true;
     } catch (err) {
       if (err instanceof ConditionalCheckFailedException) return false;

@@ -637,7 +637,7 @@ leaves the app's own count of the tafs at work.
 words, covering held calls, "Did this happen?" calls, currency requests and tafs with a knock). When
 tafs cloud leaves it out (it couldn't read all of it), the app counts what it has (`needsYouCount`). It shows as soon as
 Home answers, before KIFF's held calls and activity come back (`refreshNow`), so a row answered or set aside and
-the count it was in drop together. The app never subtracts from tafs cloud's count itself. **A taf with a knock** at one of its doors is listed too, as on iOS: its name and how many knocks wait (`needs_you.knocks`), from Home's `doors[].knocks`, and the row opens the taf on Activity, where the knock is answered (`KnockedRow`).
+the count it was in drop together. The app never subtracts from tafs cloud's count itself. **A taf's fill and click that KIFF refused because it's closed on its Card** (Home's `refusals`, contract `contracts/home-refusals.json`) is a card of its own, as design/refusal-actions-mockup's frame 4 draws it (`RefusalPanel`): Needs you above it, then tafs cloud's `words.title`, `words.body` and `words.add`, every word tafs cloud's. Its one button opens Coach on that taf with `ask.message` written in its box (`askCoachAbout`), for the owner to send: Coach drafts the Card's change and the owner signs it there; the card changes nothing itself. One with another kind or action, or without the words or ask its button needs, is left out, and so is a repeat of an id (`EachRefusal`). The list is kept apart from `AppState` (`AppModel.refusals`), set with each Home read and emptied when the account changes, so another session's cards are never shown. There's no Not now yet: tafs cloud sends no word or route for one, and a card hidden only on the phone would leave tafs cloud's count saying something waits. A refusal, or a cloud sign-in, alone still keeps Needs you from saying nothing waits (`RefusalCardsTest`, `RefusalCardScreenshot`; [screenshot](screenshots/android/refusal-card.png)). **A taf with a knock** at one of its doors is listed too, as on iOS: its name and how many knocks wait (`needs_you.knocks`), from Home's `doors[].knocks`, and the row opens the taf on Activity, where the knock is answered (`KnockedRow`).
 Android shows each alert on the lock screen as it comes, with no count of its own there. Locked, the phone, and any watch it bridges alerts to, show only **A taf needs you** (`alert.needs_you`): every alert is private, with that as its public version (`Alert.Show.locked`), so an amount, a merchant or a person's name waits for the unlock, as iOS's hidden previews do (`LockedAlertTest`). An app's
 sheet with no saved workflow says so once, under a Workflow line of its own (`workflow_words`).
 
@@ -1196,6 +1196,8 @@ answered:
 - **The Card bar** (`CardBar`, on the taf's main tab) is the Cards in one line: a small Card in the taf's colour **with the Card's
   mark on it** (`ic_card`, never an empty coloured block: the owner's phone, 19 Nov), the front Card's balance and its name, each
   on up to two lines, as iOS's (`aCardBarsSmallCardHasItsMark`). A tap opens the Card tab.
+  The line under it names the Card only when the line above is what's left, and is left out when nothing else is in it, so a
+  Card with no figure never reads its name twice (`aCardBarSaysTheCardsNameOnce`, iOS's `testACardBarSaysTheCardsNameOnce`).
   What's left reads as one line in the language's own order (`TafCard.heroLine`): with a calls total, `card.calls_left_line`
   ("180 calls left today of 200"; Korean puts the count last), else the figure then its words. TalkBack reads the Card the same way.
 - **Card:** only what's on its Card: the clock its times are in, above it, then the Card, its limits and how they're counted, then, in the
@@ -1502,6 +1504,33 @@ the taf's name, what to do, and why. Needs you counts each once, as tafs cloud d
 - **The vector:** `YourStepTest` pins KIFF's `kiff.handoff.v1` message and its sha256, and checks
   KIFF's vector signature verifies with the key derived from its seed, and for no other answer,
   hand-off, account or version.
+
+## A taf's question
+
+A taf that can't go on without a word or a choice from the person its run acts for asks with kiff/agents'
+`ask_owner` card, and its run waits on it in its chat for a day at most ([chat.md](chat.md#a-tafs-question)). tafs
+cloud turns it on with `TAFS_ASK_OWNER`, once every app draws both halves below. The app decides nothing about it.
+
+- **In the taf's chat:** `ask_owner` is a card kind the thread keeps (`SetupComponent.KINDS`; a kind left out never reaches
+  the chat), and one of the taf's own (`isTafCard`, `ASK_OWNER`), drawn by `AskOwnerCard`
+  (`views/CoachViews.kt`): the taf's own words, then one button per choice, each the taf's own label. A choice
+  answers it through the card answer route with the question's own chat (`AppModel.answerCard`, its `session`), so
+  kiff/agents takes it only from there. With no choices it's the question alone: a message typed in that chat is the
+  answer. Answered, it shows the answer and no buttons. It's words, never an approval: nothing is signed.
+- **In Needs you:** Home's `replies_waiting` (docs/api.md, A taf's question), oldest first, one per run, each a panel
+  (`ReplyWaitingPanel`, `views/NeedsYouView.kt`) with tafs cloud's `words.line` and `words.open`. Open opens the taf
+  on Chat (`openChat`), whatever section its screen kept from the last visit. A row with no taf, run, chat or words is left out, and a second for the same run too
+  (`EachReplyWaiting`). A question alone still waits on the person, so Needs you never says nothing does.
+- **Its own state:** the list is a `StateFlow` of its own (`AppModel.repliesWaiting`), as `refusals` is, since AppState
+  is at the JVM's class-size limit. It's set with each Home read and emptied on a sign-out or an account switch.
+- **Tests:** `TafQuestionTest` (Home's rows and the ones left out, a row with no taf among them; a sign-out and an account
+  switch empty them; which cards a taf's chat draws), `ChatKiffTest` (a choice goes to the taf's route with the question's
+  own chat, never Coach's and never as a message) and `TafQuestionCardTest` (a choice answers as `ask_owner`; an answered card has no buttons; a question with no
+  choices; the Needs-you row, its Open, and no "nothing waits" while it's there) and `TafQuestionOpensChatTest` (Open lands
+  on Chat after the screen was left on Activity). Each guard has a planted fault its
+  test catches: `ask_owner` left out of `isTafCard`; a row with no chat kept; a choice sent as a `confirm`; the empty
+  line drawn beside a question; a sign-out, or an account switch, that keeps the last account's rows; the taf id dropped from the row filter; a choice
+  sent without its chat; `ask_owner` left out of the kinds the thread keeps; an `openChat` that leaves the section kept.
 
 ## A newer version
 
@@ -2104,8 +2133,10 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   button. A `refused` in any shape but null takes the switch away, even one sent beside it, and even one with no words to
   draw (`LenientBrowsing`). A site that isn't text or is blank is left out, and direction marks are taken out of the rest.
   As the iPhone and the Mac do.
-- **Watching a run** (`views/RunWatchViews.kt`, as the iPhone's `RunWatchView`): behind `RunWatch.ON`, **off in every
-  build**, as on the iPhone, until the page masking is live for customers. Once on, a `cloud` connection's sheet on the taf's
+- **Watching a run** (`views/RunWatchViews.kt`, as the iPhone's `RunWatchView`): behind `RunWatch.ON`, **on from Android
+  182**, on the owner's yes; iPhone and iPad follow (their `RunWatch.on` is still off). The sheet is a secure window, and so
+  is the activity behind it while it's open (`FLAG_SECURE`): the watched page is never in the recents snapshot, a
+  screenshot or a shared screen. A `cloud` connection's sheet on the taf's
   setup offers **Watch the run** (`taf.site.watch`) on KIFF to whoever manages the taf (`RunWatch.offered`). It opens a
   view-only sheet with the covered picture of the page the run's latest step ended on, polled every 1.5 s while it's open,
   and the step's words as planque sends them. planque decides what's shown (consent, payment pages, covered fields, its

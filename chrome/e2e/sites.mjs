@@ -37,6 +37,20 @@ const FORM = page("Delivery details", `<h1>Delivery details</h1>
   <button type="submit" id="save">Save details</button>
 </form>`);
 
+// A contact form the person fills during a hand-over, or Chrome autofills: plain fields (no password, no card), an editable
+// region, and a city the page itself fills in (what a fresh page shows). White boxes, big enough to find on a picture.
+const BOX = "display:block;width:320px;height:36px;margin:6px 0 12px;background:#fff;border:1px solid #ccc";
+const CONTACT = page("Contact us", `<h1>Contact us</h1>
+<form id="contact" method="post" action="/contact-thanks">
+  <label for="name">Full name</label><input id="name" name="name" autocomplete="name" style="${BOX}">
+  <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" style="${BOX}">
+  <label for="city">City</label><input id="city" name="city" value="Lyon" style="${BOX}">
+  <div id="note" contenteditable="true" aria-label="Note" style="${BOX}"></div>
+  <button type="submit" id="send">Send</button>
+</form>
+<a id="thanks" href="/contact-thanks">Thanks page</a>`);
+const CONTACT_THANKS = page("Thank you", `<h1>Thank you</h1><p>We'll write back.</p><a id="back" href="/contact">Write again</a>`);
+
 // The look reads inside a frame of the page's own origin (an iframe's srcdoc is one): a password there is covered on the
 // picture, a card field there stops the look. And past its text cap, the look is never sure, so it takes no picture.
 const srcdoc = (html) => html.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
@@ -266,6 +280,24 @@ const GROWS = (body) => page("A form that grows", `<h1>A form that grows</h1><p 
 <button type="button" id="grow" onclick="document.getElementById('more').innerHTML = document.getElementById('tpl').innerHTML; document.getElementById('state').textContent = 'grown'">Show every option</button>
 <div id="more"></div><template id="tpl">${body}</template>`);
 
+/** Search and note forms (row 5, `form`): a GET and a POST a page sends as they say; a GET whose own script sends a POST instead on
+ * submit; one whose script takes the search to another of the run's sites; and a GET and a POST whose script calls form.submit()
+ * to another path of this site, which fires no submit event. */
+const SEARCH_FORMS = (port) => page("Find", `<h1>Find</h1>
+<form id="g" action="/results"><label for="q">Find</label><input id="q" name="q"><button>Look</button></form>
+<form id="s" action="/results"><label for="q2">Find too</label><input id="q2" name="q"><button>Look too</button></form>
+<form id="n" action="/results"><label for="q3">Find there</label><input id="q3" name="q"><button>Look there</button></form>
+<script>document.getElementById("s").addEventListener("submit", (e) => { e.preventDefault(); fetch("/api/swap", { method: "POST", body: "q=" + document.getElementById("q2").value }); });
+document.getElementById("n").addEventListener("submit", (e) => { e.preventDefault(); location.assign("https://news.test:${port}/article?q=" + encodeURIComponent(document.getElementById("q3").value)); });</script>
+<form id="m" action="/search-moved"><label for="q5">Find moved</label><input id="q5" name="q"><button>Look moved</button></form>
+<form id="a" action="/results"><label for="q4">Find away</label><input id="q4" name="q"><button id="ab">Look away</button></form>
+<form id="p" method="post" action="/save"><label for="n1">Note</label><input id="n1" name="note"><button id="pb">Keep it</button></form>
+<form id="pa" method="post" action="/save"><label for="n2">Note too</label><input id="n2" name="note"><button id="pab">Keep it there</button></form>
+<script>// The page's own form.submit() fires no submit event: each sends its form to another path of this site instead.
+for (const [b, f] of [["ab", "a"], ["pab", "pa"]]) document.getElementById(b).addEventListener("click", (e) => { e.preventDefault(); const form = document.getElementById(f); form.action = "/account/close"; form.submit(); });</script>`);
+const SAVED = page("Saved", `<h1>Saved</h1><p>Your note is kept.</p>`);
+const RESULTS = page("Results", `<h1>Results</h1><p>What was found.</p>`);
+
 /** A form whose Submit posts to the run's site; the page the post answers with is past what any cut makes fit (NO_FIT). */
 const SUBMIT_FORM = page("Send your order", `<h1>Send your order</h1>
 <form method="post" action="/submit-grows?case=submit"><label for="who">Name</label><input id="who" name="who" type="text"><button type="submit">Send it</button></form>`);
@@ -360,6 +392,11 @@ export class FixtureSites {
       res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" }).end(WS_WORKER(this.port, path === "/ws-worker.js" ? "/live-worker" : "/live-shared"));
       return;
     }
+    // A search whose server answers with a redirect to its results, on the same site (row 5's hold lets the redirect through).
+    if (host === "shop.test" && path === "/search-moved") {
+      res.writeHead(302, { location: "/results" + new URL(req.url, "https://x").search, "cache-control": "no-store" }).end();
+      return;
+    }
     if (host === "shop.test" && path === "/redirect") {
       res.writeHead(302, { location: this.url("other.test", "/?from=redirect"), "cache-control": "no-store" }).end();
       return;
@@ -369,6 +406,9 @@ export class FixtureSites {
       "shop.test": {
         "/to-bank": TO_BANK(this.port),
         "/huge": HUGE,
+        "/search-form": SEARCH_FORMS(this.port),
+        "/results": RESULTS,
+        "/save": req.method === "POST" ? SAVED : RESULTS,
         "/no-fit": NO_FIT,
         // GET: the form; POST (its Submit): an answer no cut makes fit.
         "/submit-grows": req.method === "POST" ? NO_FIT : SUBMIT_FORM,
@@ -386,6 +426,7 @@ export class FixtureSites {
         "/view": VIEW(this.port, Number(new URL(req.url, "https://x").searchParams.get("page") || 1)),
         "/track": OTHER,
         "/hand-checkout": HAND_CHECKOUT, "/thank-you": HAND_THANKS,
+        "/contact": CONTACT, "/contact-thanks": CONTACT_THANKS,
         "/form": FORM, "/look-frame-pw": LOOK_FRAME_PW, "/look-frame-card": LOOK_FRAME_CARD, "/look-frame-pad": LOOK_FRAME_PAD, "/look-many": LOOK_MANY, "/look-few": LOOK_MANY.replace(/<span>item (\d{3,4})<\/span>/g, ""), "/confirm": CONFIRM, "/account": ACCOUNT, "/links": LINKS(this.port), "/frames": FRAMES(this.port), "/inner": INNER(FRAME_PASSWORD),
         ...Object.fromEntries(Object.entries(LEAVE).map(([name, make]) => ["/leave-" + name, make(this.port)])),
         ...Object.fromEntries(LEAK_VIAS.map((via) => ["/leak-" + via, LEAK(this.port, via)])),

@@ -64,6 +64,17 @@ class PublicText(unittest.TestCase):
         self.assertIsNone(public_text.named(f"--ids {service} "))
         self.assertTrue(public_text.in_text([f"Thanks {service} for the read"]))
 
+    def test_a_bare_planning_item_is_found_in_a_pull_requests_text(self):
+        """A planning item by its bare number fails a pull request's text; a longer word that ends in "work" doesn't."""
+        item = "work" + "#658"
+        for line in [f"Design: {item}, frames J1 to J5", f"(see {item})", f"{item}'s frames"]:
+            self.assertEqual(public_text.named(line, in_text=True), item, line)
+            self.assertTrue(public_text.in_text(["## Change", line]), line)
+        for line in ["network#12", "framework#3 is a tag", "homework#4", "Work#5", "work #6", "work#"]:
+            self.assertIsNone(public_text.named(line, in_text=True), line)
+        # The code isn't read for it yet: older comments still cite one.
+        self.assertIsNone(public_text.named(f"// as {item} has it"))
+
     def test_ordinary_words_are_left(self):
         for line in ["2:05 PM", "AM/PM", "var lane: UInt64 = 0", "the owner's rule: approve on your phone",
                      "dashlane.com", "a PM2.5 reading", "a read on the same connection)"]:

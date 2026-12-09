@@ -57,6 +57,8 @@ export const en = {
   coach_waiting_open: "Open Coach",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: Coach is waiting for your approval since ${day}.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach is waiting for your answer since ${day}.`,
+  /** Needs you's row for a taf's question that waits on the person (replies.ts): its words, its taf, since when. */
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} is waiting for your answer since ${day}.`,
   coach_waiting_set_aside: "Set aside",
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Set aside. You'll find it in Previous conversations." : `${n} chats set aside. You'll find them in Previous conversations.`),
   coach_waiting_clear: "Set all aside",
@@ -288,6 +290,10 @@ export const en = {
   // KIFF refuses a signed time more than 5 minutes off (signed_at_out_of_range): a touch that came long after the prompt
   // opened, or a clock that's off. KIFF can't tell which, so both are said, with the way on.
   approval_sign_clock: "This approval took more than 5 minutes, or this device's clock is off, so nothing was done. Approve again. If it happens again, set this device's date and time to update automatically.",
+  // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
+  refusal_closed_title: (site: string) => `It needs to fill in and click on ${site}`,
+  refusal_closed_body: "Its Card doesn't allow it yet. Coach drafts the change for you to sign.",
+  refusal_closed_add: "Add it to its Card",
   approval_sign_taken: "This was already signed and taken once, so nothing more was done.",
   approval_sign_unchecked: "KIFF couldn't check this device's signature just now, so nothing was done. Try again in a moment.",
   approval_sign_in_closed: "The sign-in was closed. Nothing was connected.",
@@ -797,6 +803,8 @@ export const en = {
   step_received: "Received",
   step_worked: "Worked on it",
   step_not_made: (t: string) => `Not made · ${t}`,
+  /** A trial's step that would ask the owner first (KIFF's trial_would_ask): not done, never "Refused by KIFF". */
+  step_trial_would_ask: "Not done in this trial: outside it, this step asks you first. Nothing was sent.",
   step_call_failed: (t: string) => `Didn't go through · ${t}`,
   step_held: "Held for your approval",
   step_held_line: (t: string) => `Over its Card · ${t}`,
@@ -822,6 +830,8 @@ export const en = {
   act_held: "Waiting for you",
   act_not_sent: "Not sent",
   act_refused: (reason?: string) => (reason ? `Not sent · ${reason}` : "Not sent"),
+  /** Activity's line for a trial's call that would ask the owner first (KIFF's trial_would_ask), never "Not sent" alone. */
+  act_trial_would_ask: "Would ask you first, not done in a trial",
   act_app_refused: (said: string) => `The app refused it: "${said}"`,
   act_app_refused_none: "The app refused it and gave no reason",
   act_app_refused_access: "The app refused it: the connected account has no access to this",
