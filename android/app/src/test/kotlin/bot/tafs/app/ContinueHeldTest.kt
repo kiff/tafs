@@ -6,6 +6,7 @@ import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.model.Answer
 import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
@@ -145,6 +146,32 @@ class ContinueHeldTest {
     runCurrent()
     assertTrue(transport.requestsTo(goOn).isEmpty())
     assertFalse(m.state.value.thinking("billing-x"))
+  }
+
+  /**
+   * The card left the list while KIFF was taking the yes (a read of KIFF, or KIFF's own news of the answer, landed first): the answer
+   * stands at KIFF, so its run is still asked to go on. Before, the app stopped there and no continue was ever sent.
+   */
+  @Test fun aYesKiffTookStillGoesOnWhenItsCardLeftTheListMeanwhile() = runTest {
+    reads()
+    transport.answer(goOn, 200, """{"run":"r1","status":"PAUSED"}""")
+    val m = model()
+    val call = m.state.value.held.single()
+    val approve = "POST /v1/me/card-exceptions/ce_1/approve-once"
+    transport.hold(approve)
+    val answered = backgroundScope.async { m.answer(call, Answer.ApproveOnce) }
+    runCurrent()
+    // KIFF no longer lists the call, and the list is read again before KIFF's answer comes back.
+    transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
+    m.refresh()
+    runCurrent()
+    assertTrue("the card left the list", m.state.value.held.isEmpty())
+    transport.release(approve)
+    runCurrent()
+    assertTrue(answered.await())
+    assertEquals("KIFF took the yes", 1, transport.requestsTo(approve).size)
+    assertEquals("its run is asked to go on, once", 1, transport.requestsTo(goOn).size)
+    assertTrue(m.state.value.thinking("refunds-1"))
   }
 
   @Test fun aCallNobodyConfirmedAsksNothing() = runTest {
