@@ -1,4 +1,12 @@
 {
+  "export.download_about": "Vos chats et vos notes, vos approbations et vos appareils, et ce que votre rôle vous permet de voir des tafs, des Cards et des connexions du compte, en un seul téléchargement.",
+  "export.download_failed": "Vos données n'ont pas pu être préparées.",
+  "export.download_kept": "Le téléchargement est conservé 24 heures. Un nouveau le remplace.",
+  "export.download_leave": "Vous pouvez quitter cet écran. Vous le retrouverez ici quand ce sera prêt.",
+  "export.download_preparing": "Préparation de vos données…",
+  "export.download_ready": "Prêt · {size}",
+  "export.download_row": "Télécharger mes données",
+  "export.kiff_export": "Les Cards, les décisions et les registres sont dans l'export de KIFF. Un administrateur le télécharge sur {page}.",
   "export.not_exported": "Vos chats n'ont pas été exportés. {why}",
   "export.not_offered": "Les fichiers n'ont pas pu être enregistrés sur ce téléphone. Libérez de l'espace, puis réessayez.",
   "export.own_chats_each_taf_coach": "Vos propres chats avec chaque taf, y compris Coach, les noms des fichiers que vous avez joints et vos notes, sous forme de fichier lisible et en JSON. Vous seul pouvez les exporter.",

@@ -88,7 +88,7 @@ Each cell is the device's state; "Missing" lines below the table name what a par
 | RecordView | The Record, its rows, filters and receipts | done | done | done | done | partial | done |
 | ReportAnswerSheet | Report an answer | done | done | done | done | done | done |
 | ReportPaymentSheet | "Report this payment" from a receipt: KIFF marks it and the taf is halted | done | done | done | done | done | done |
-| RunWatchView | Watching a cloud-browser run as it goes, from the taf's setup: the covered picture of the latest step, payment pages never shown, nothing kept; behind `RunWatch.on`, off until the page masking is live | done | done | not started | not started | not started | done |
+| RunWatchView | Watching a cloud-browser run as it goes, from the taf's setup: the covered picture of the latest step, payment pages never shown, nothing kept; behind `RunWatch.on`, on with planque's `PLANQUE_WATCH` | done | done | not started | not started | not started | done |
 | SetupChatView | Coach's conversation | done | done | done | done | partial | done |
 | SetupShapePanel | What Coach has made so far | done | done | done | done | done | done |
 | ShareViews | Sharing a taf (`ShareLine`, `ShareTafSheet`), and the Overview (`OverviewView`) | done | done | done | done | partial | done |

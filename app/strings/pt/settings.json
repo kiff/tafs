@@ -15,6 +15,8 @@
   "settings.delete_account.confirm_with": "Confirma com {biometry}. A sessão também é terminada noutros dispositivos.",
   "settings.delete_account.connections_left": "Os seus tafs foram apagados, mas as suas ligações ainda não. {why}",
   "settings.delete_account.deleting": "A eliminar…",
+  "settings.delete_account.download_first": "Depois de eliminar a conta, os seus dados já não podem ser transferidos. Para tudo o que não estiver nesta transferência, escreva para o contacto de privacidade indicado em kiff.dev/privacy.",
+  "settings.delete_account.export_first": "Depois de eliminar a conta, os seus chats e notas já não podem ser exportados.",
   "settings.delete_account.goes_cards": "Cards e chaves",
   "settings.delete_account.goes_records": "Registos do KIFF, após 30 dias",
   "settings.delete_account.goes_sign_ins": "Inícios de sessão das apps",

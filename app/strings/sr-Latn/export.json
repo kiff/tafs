@@ -1,4 +1,12 @@
 {
+  "export.download_about": "Vaši razgovori i beleške, vaša odobrenja i uređaji i ono što vam vaša uloga dozvoljava da vidite od tafova, Cardova i veza naloga, u jednom preuzimanju.",
+  "export.download_failed": "Vaši podaci nisu mogli da se pripreme.",
+  "export.download_kept": "Preuzimanje se čuva 24 sata. Novo preuzimanje ga zamenjuje.",
+  "export.download_leave": "Možete da napustite ovaj ekran. Kada bude spremno, naći ćete ga ovde.",
+  "export.download_preparing": "Priprema vaših podataka…",
+  "export.download_ready": "Spremno · {size}",
+  "export.download_row": "Preuzmi moje podatke",
+  "export.kiff_export": "Cardovi, odluke i zapisi nalaze se u KIFF-ovom izvozu. Administrator ga preuzima na {page}.",
   "export.not_exported": "Vaši razgovori nisu izvezeni. {why}",
   "export.not_offered": "Datoteke nije bilo moguće sačuvati na ovaj telefon. Oslobodite malo prostora pa pokušajte ponovo.",
   "export.own_chats_each_taf_coach": "Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše beleške, kao čitljiva datoteka i kao JSON. Samo ih vi možete izvesti.",

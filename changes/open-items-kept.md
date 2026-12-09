@@ -1,0 +1,1 @@
+- **tafs cloud:** a taf's item that isn't done is kept until it's marked done, or the taf is removed, where it used to go 30 days after its last change. A done item still goes 30 days after its last change. Items kept before this change that aren't done have their old expiry lifted by the scheduled sweep, once per account. ([data.md](docs/data.md))

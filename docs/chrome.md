@@ -373,6 +373,8 @@ error = {code, detail?}      // detail never carries page text
 - **This is planque's `browser.Page`,** plus `read_id`.
   - `fields[].kind` is planque's set: `text, email, tel, number, search, select, checkbox, textarea, password, card, code,
     other`. Card and code come from `autocomplete` (`cc-*`, `one-time-code`) and the field's name.
+  - `fields[].value` is left out of a field **Chrome autofilled** (its `:autofill` state, as when the person picks one of their
+    saved addresses): that's the person's data, with or without a hand-over (0.2.38). The field and its label are still read.
   - `controls[].places_order` comes from the page's semantics, in no language: a payment provider's button, the submit of
     a form with a card field, or a submit inside an order's structured data. The words are planque's fallback.
   - `payment_frame` is a payment provider's frame on the page.
@@ -667,6 +669,10 @@ was done.
   "the page changed first" (`page_changed`), "there's no page to go back to" (`no_back`), "that site isn't one of this taf's"
   (`site_not_listed`), "it's paused until you resume it" (`paused_by_owner`), "no page is open for it" (`no_page`), "Chrome
   couldn't do it" (`browser_unavailable`), in each of the 43 languages. Any other code reads as before, "not done (<code>)".
+- **Every step reads in words, never as its code** (`panel.js` `STEP_WORDS`, `stepLine`). A structured read reads "Read the
+  page", as a read does; a find "Looked for something on the page"; a look "Looked at the page"; a view act as the act
+  it is ("Clicked", "Chose an option", "Ticked a box"). A step the panel has no words of its own for reads "Worked on the
+  page". Before this, such a step showed its op, and the step list once read "read_page" on the owner's screen.
 - **A run's new tab shows its blank page before the step's page goes into it** (`Runner.blankReady`, 10 s at most).
   Navigating a tab whose `about:blank` hadn't committed yet raced it: under load the blank page committed after the
   navigation began and aborted it (`net::ERR_ABORTED`), and the open waited 30 s, then answered `bad_url`. The end-to-end
@@ -1064,17 +1070,32 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
   **The page's structure decides; never a word on it.** A renamed or translated button gives the same mark (the vector's
   `forms`: two unrelated pages in Czech and Japanese with no tokens, and a rename).
 
-  A step that says `form` is held to it three times, and anything else answers `form_mismatch`:
+  A step that says `form` is held to it four times, and anything else answers `form_mismatch`:
   - **Before anything runs**, against the read (guard.js `mismatch`, the vector's `form_steps`). The step must be a click
     on a control that submits, or Enter. Its `form` must be the read's mark exactly: lower-case `get`, the same action,
     and no other key.
   - **At the submit itself**, in the page. A capture-phase listener on the window reads the submit's own submitter and
     form. A submit that would send otherwise (the page's script changed the form after the read) is stopped before
     anything goes.
+  - **At the request**, for any mark (runner.js `formHold`). The submit event alone isn't proof: a page's own
+    `form.submit()` fires none, and a page's listener can stop the content script's. So while the act runs, three session
+    rules hold every page of the tab, and let through only the mark's own method to the mark's exact origin (port
+    included) and path, with any query. The act's first page request must be that one, read before any redirect. Then
+    the hold comes down, so the server's redirect and the page it lands on load as any page does. A first request to
+    another path, another port or by another method is stopped before it leaves, and so is a second one while the hold
+    is up. No page request at all fails too: a page that sends the form by its own script, with no page load, sends
+    what its script says, not what the mark says. A `dialog` mark is the one exception: its submit sends nothing, so
+    every page stays held and it passes only when no page request was made. The mark's action must be one the run's fence would open itself
+    (`refuseURL`), or the step is refused with the fence's own answer before anything runs.
   - **While the act and its load run**, for a `get` mark. The send fence is up although the act submits, and two more
     session rules hold the tab's pages to exactly the form's own host: no other host, and none of its subdomains. A page elsewhere
     that the fence stops, or a send it stops to the run's sites or a payment host, fails the step. A tracker's beacon
     doesn't.
+
+  **What it costs:** a search page that answers by its own script, with no page load, fails a step that says `form`. So
+  does a redirect that comes back before Chrome has taken the hold down (it fails closed; a same-site redirect from a
+  local server, the fastest there is, came through in 15 runs of 15). The taf then reads the page as
+  it is, or hands it over.
 
   A step with no `form` runs as before. KIFF's step condition opens a same-host GET search as a write only with the mark
   and its checks, in both browsers. planque's hosted browser gives the same mark for the same form.
@@ -1342,6 +1363,19 @@ on that Chrome, never a sensitive site, the op, read and field present), and a r
   (`TolerantBrowser`): a `release_fields`, `sealed_fill` or `fill` that isn't null, or a block that isn't an object. So a fill whose block can't be
   drawn (no site, say) still can't be allowed, and one bad block never hides the other held calls. Tests: `SealedFillCardTest`.
 
+## Its choices
+
+A paired Chrome's choices are kept by tafs cloud with the account, one record per Chrome (`runtime/src/cloud/chrome-choices.ts`). The extension, the apps, Coach and a run's start read them. They are the Chrome's, for every taf; a taf's own part stays on its Card, and reading the page you're on stays each person's own (`/v1/me/page-consent`). The shapes and cases are [vectors/chrome-choices.json](../vectors/chrome-choices.json).
+
+- **The choices:** `refuse_cookies` (refuse a site's cookie banner when it asks, never accept) and `go_on_after_you` (a pause your touch caused goes on by itself, under the conditions in "While a taf works on a page").
+- **`GET /v1/me/chromes/choices`** answers each Chrome planque pairs with the account, by its planque id, read from planque with the caller's own session. While planque names the Chromes without ids it answers `503 chromes_unread`, so no id is ever taken on trust.
+- **Not answered:** a Chrome with no signed yes to the current words reads `answered: false`, and the extension keeps today's behaviour there (Resume after a touch, cookie banners left alone), whatever `choices` says. A yes to older words isn't carried over.
+- **`PUT /v1/me/chromes/{chrome_id}/choices`** takes `{choices, version, after}`. `after` is the record's `changed_at` as read (`null` for none); a change since answers `409 choices_changed`, so a signed yes can't be sent again after a later narrowing.
+  - **Turning a choice on widens** what runs may do there: it takes the phone's approval key behind its fingerprint (KIFF-Device-Signature, or a computer's KIFF-Passkey-Assertion), checked with KIFF as a removal is. Without one it's `403 fingerprint_needed`; the device key or an approval window is `403 critical_key_required`. With no signed yes, every choice counts as off, so a first yes always takes the fingerprint.
+  - **They're the account's Chrome's,** for every taf, as planque's pairing is the account's: turning a choice on is for someone who manages the account's tafs (`403 manage_needed` otherwise).
+  - **Turning one off narrows,** and takes the session alone, from anyone on the account. Only a signed PUT records the yes (`answered_at`, `version`); a narrowing keeps the last one.
+  - The record keeps what was given before, as proof.
+
 ## A consent wall
 
 A cookie or consent banner is the person's to answer, never a taf's, whichever button it is: accepting, refusing or
@@ -1391,6 +1425,19 @@ step over: `op: "hand"`, `hand: {words, ref?}`, `read_id`, signed like every ste
   was typed) is left out of that read too (`TafsPage.read(offset, {withoutEditable: true})`). **A residual, said plainly:** a page that echoes what
   was typed into its own, non-editable text (a summary, "your card ends 4242") is still read as text, masked only by pattern, as any read is.
   **Not now** gives no page.
+- **And so do the reads and looks after it, at that page** (0.2.38). After Done or Not now, until the tab leaves the address
+  the hand-over was answered at, every read leaves every field's value out and the text of editable regions with it, as Done's
+  own read does, and every look covers every field the person could have filled: each drawn `input` (not hidden, submit,
+  button, image, reset or file), `textarea` and `select`, and each editable region (`contenteditable`, `role=textbox`). The page
+  is asked for none (`TafsPage.read(offset, {withoutValues: true})`, `TafsPage.lookFacts({coverFields: true})`), and a read
+  that comes back at that address is stripped again (`runner.js` `handedFields`). **Leaving** is a different origin or path: a
+  query or a fragment change (a same-page app's `pushState`) is still that page. A page the run opens ends it, as a read that
+  worked at another address does; the page the tab comes back to after that is a fresh load, read as usual. **A `back` to a
+  page the person filled in this run** puts the rule back for it, since Chrome may show it as they left it (its back/forward
+  cache, or the form restored).
+  A read that began at another address and **came back at the filled one** (a redirect back) was asked for its values: it never
+  goes, and is answered `page_changed`, so the taf reads again. An act whose page comes back there has already run: its page is
+  read again, asked for no values, and that page goes with the act's answer (`runner.js` `dispatch`).
 - **The answer is its own message,** `{type: "hand_result", hand, outcome: "done" | "declined", page?, sig}`, `sig` this Chrome's key over
   `tafs-chrome/hand/v1` and `{hand, outcome, page?}` (a new label, so a step's result can never stand for it). planque takes the first and
   answers `{type: "hand_kept", hand}`, or `{type: "hand_refused", hand, code}` with `unknown_hand`, `expired`, `unsigned`, `too_large` or `not_kept`.
@@ -1466,7 +1513,12 @@ computer's passkey, which this Chrome has neither of.
   - **The page consent's banner sits right above the box** (0.2.22, `#tafConsentOff`, the same banner as Coach's
     `#pageConsentOff`): while the consent isn't given and a page the taf could read is in front (on its own sites), before
     anything is sent, it says "The page you're on doesn't go with your messages." with **Let Coach and your tafs read the
-    page…**, which opens the consent's screen. It follows the tab in front (`aside_status` with the taf: the worker checks
+    page…**, which opens the consent's screen. While a run nobody started from a panel here (the phone, a schedule) is on
+    show, in the tab in front or as the taf on show, it says instead "Optional: send the page you're on with your messages
+    to Coach. Your tafs don't need this to work." (`page_send_optional`, `coachchat.js` `consentWords`, by the run's
+    `fromPanel`): that run never waits on the consent, and the banner must not read as a step asking the person. In a
+    taf's chat, where the page would go to that taf, it says "Optional: send the page you're on with your messages. Rae
+    doesn't need it to work." with the taf's name (`page_send_optional_taf`, `coachchat.js` `tafConsentWords`), never "to Coach". It follows the tab in front (`aside_status` with the taf: the worker checks
     the taf's sites) and goes once the consent is given. On a taf's chat the screen never comes up by itself: the banner is
     the way there.
 - **The chat's failed run is its last line** (0.2.22, `coach.js` `failedOf`, `panel.js` `failedLine`), in Coach's chat and a
@@ -1676,7 +1728,7 @@ From 0.2.10 a message from the side panel, to Coach or to a taf, can carry files
 
 A taf's Chrome steps are kept as pictures for the record: one WebP (quality 0.6, at most 1280 px wide and 8000 px high, about 50 KB, never over 120 KB) for each step that acts, taken just before the act (`src/shot.js`, called from `Runner.pictureOf`). Reads and opens take none.
 
-- **Covered first.** `TafsPage.maskForShot()` puts an opaque box over every password, one-time code and card field, and every field whose value the masking would change. It also covers **text in the page** that looks like a card number (13 to 19 digits that pass the Luhn check, as the masking above finds them) or a secret: keys by shape (`sk_`/`pk_`/`rk_`, `AKIA…`, `ghp_`/`github_pat_`, JWTs and the like), labelled values (`api_key=…`, `Bearer …`), and runs of 32 or more hex characters or base64 characters with a digit in them (`TafsMask.secretSpans`). It covers **every visible frame whole** (`iframe`, `frame`, `embed`, `object`): what a frame from another site holds, a login widget or a bank's form, can't be read by the page's script, so none of it is trusted to be hidden. Fields and text inside **open shadow roots** are found and covered like any other (a closed shadow root can't be seen from the page, so a secret in one is not covered: a limit). It checks with `elementFromPoint` that each box is on top; if one is not, no picture is taken. The boxes come off straight after the capture, also when it fails or times out.
+- **Covered first.** `TafsPage.maskForShot()` puts an opaque box over every password, one-time code and card field, and every field whose value the masking would change. It also covers **text in the page** that looks like a card number (13 to 19 digits that pass the Luhn check, as the masking above finds them) or a secret: keys by shape (`sk_`/`pk_`/`rk_`, `AKIA…`, `ghp_`/`github_pat_`, JWTs and the like), labelled values (`api_key=…`, `Bearer …`), and runs of 32 or more hex characters or base64 characters with a digit in them (`TafsMask.secretSpans`). It covers **every visible frame whole** (`iframe`, `frame`, `embed`, `object`): what a frame from another site holds, a login widget or a bank's form, can't be read by the page's script, so none of it is trusted to be hidden. Fields and text inside **open shadow roots** are found and covered like any other (a closed shadow root can't be seen from the page, so a secret in one is not covered: a limit). Every field **Chrome autofilled** (`:autofill`) is covered too, and after a hand-over at the page the person filled, every field and editable region they could have filled (`coverFields`, as a look covers them, below). It checks with `elementFromPoint` that each box is on top; if one is not, no picture is taken. **The capture waits for the boxes to be painted**: `maskForShot` answers only after two animation frames (or 150 ms in a tab that draws none), since `captureVisibleTab` can otherwise take the frame painted before them. The boxes come off straight after the capture, also when it fails or times out. **The covers are also painted onto the picture, and measured again**: `maskForShot` answers where each box sits, and the encoder paints those boxes black onto the image itself (`encode`, `shot.js`), so a box the page drew late or moved still leaves the field black in what is kept. Straight after the capture, before the boxes come off, `TafsPage.shotCovers()` measures them again: a box that moved more than 1 px, one more or one fewer, or a window of another width means the page moved under the covers, and the picture is dropped (`sameBoxes`).
 - **No picture when it can't be sure.** The tab, its window and its address are read again once the picture is back: a tab switched to, moved to another window, or sent to another page during the covers or the capture means the picture may show what was never covered or never allowed, and it is dropped. The search for secrets is capped (200 shadow roots, 6000 text nodes); a page past a cap gets no picture, never a partial cover. A page with a one-time-code field to fill gets none either: it may be an authenticator's setup, whose QR code and seed are the second factor and look like nothing the covers know.
 - **Never taken** on a sensitive site, on a checkout or a payment frame, over plain http, or when the run's tab isn't in front of its window (a run in the owner's window is a background tab, so it has no pictures there while it stays in the background; one in a window of its own is in front, so it does): the browser takes the picture of a window, not of a tab, so a tab the person dragged into another window is not pictured (it would be the old window's front tab, which was never covered). A picture that can't be taken never holds the act.
 - **Sent over HTTPS, not the relay** (the relay's message limits are too small for a picture): `POST /v1/extension/steps/<step>/screenshot` with the JSON `{chrome_id, image, sig}`, `image` being the WebP bytes in unpadded base64url. `sig` is the extension's key over `tafs-chrome/screenshot/v1` and `{chrome_id, step, sha256}` (`sha256` the lower-case hex of the image bytes), so planque can tell the picture is this extension's, for this step, unaltered.
@@ -1703,7 +1755,8 @@ its half). It is not one of the kept screenshots above: nothing of it is kept bu
   card field or a payment frame), `look_code` (a one-time-code field), and `look_secret_text` (a card number or a secret in the
   page's text, read through invisible characters, full-width digits and spaced IBANs: `TafsMask.secretInText`). A stop sends no
   picture.
-- **Covered on the image, never in the page.** `TafsPage.lookFacts()` measures every password field and every frame from
+- **Covered on the image, never in the page.** `TafsPage.lookFacts()` measures every password field, every field Chrome
+  autofilled (`:autofill`), after a hand-over every field the person could have filled (above), and every frame from
   another origin, through same-origin frames and shadow roots (closed ones too, through `chrome.dom`); the picture is taken,
   then each box is painted black onto the image, 2 CSS pixels past its edge (`shot.js` `encode`). The page itself never
   changes, so the person's tab never flickers.

@@ -1,4 +1,9 @@
 {
+  "app/AnswerLog.kt": {
+    "CoachAnswer": "a log tag",
+    "answer not reached: ${e.javaClass.simpleName} ${status ?: \"-\"} ${code ?: \"-\"}": "diagnostics, for the logs: the error's kind, status and code, never its words",
+    "-": "diagnostics, for the logs: none"
+  },
   "app/AppModel.kt": {
     "#trial": "a link's fragment",
     "#coach": "a link's fragment",
