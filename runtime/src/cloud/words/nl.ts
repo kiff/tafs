@@ -51,6 +51,7 @@ export const nl: Words = {
   coach_waiting_open: "Coach openen",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: Coach wacht sinds ${day} op je goedkeuring.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach wacht sinds ${day} op je antwoord.`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} wacht sinds ${day} op je antwoord.`,
   coach_waiting_set_aside: "Opzijzetten",
   coach_waiting_set_aside_done: (n, form) => (form === "one" ? "Opzijgezet. Je vindt het in ‘Eerdere gesprekken’." : `${n} chats opzijgezet. Je vindt ze in ‘Eerdere gesprekken’.`),
   coach_waiting_clear: "Alles opzijzetten",

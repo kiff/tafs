@@ -10976,6 +10976,80 @@ describe("the secure connection sheet's route (docs/secure-connection.md)", () =
   });
 });
 
+describe("a taf's question that waits on its person", () => {
+  const AT = new Date("2026-11-11T17:00:00Z");
+  const ago = (m: number) => new Date(AT.getTime() - m * 60_000).toISOString();
+  const ASK = { type: "ask_owner", id: "size", text: "Which size should I order?", options: [{ value: "m", label: "Medium" }, { value: "l", label: "Large" }] };
+  const ASK_FR = { type: "ask_owner", id: "creneau", text: "Quel créneau dois-je réserver sur la page du coiffeur ?" };
+  const pausedOn = (id: string, card: Record<string, unknown>, opts: { requester?: string | null; since?: number; expires?: number; answered?: boolean; trigger?: string } = {}) => {
+    const since = opts.since ?? 30;
+    return { tenant: "t_acme", id, agent: RAE, session: `sess_${id}`, trigger: opts.trigger ?? "owner", status: "PAUSED" as const, cost_micro_usd: 0, turns: 2,
+      created: ago(since + 1), updated: ago(since),
+      ...(opts.requester === null ? {} : { requester: { kind: "member" as const, id: opts.requester ?? "u_ana" } }),
+      requirements: [{ call_id: `call_${id}`, tool: "show", operation: "", kind: "card", input: card,
+        expires: ago(opts.expires ?? since - 24 * 60), ...(opts.answered ? { answered: ago(1) } : {}) }] };
+  };
+  type Home = { needs_you?: { count: number; words: string }; replies_waiting?: Array<Record<string, unknown>> };
+  const home = async (w: World, token = "ana") => JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
+    headers: { Authorization: `Bearer ${token}` } }, { ...depsOf(w), coach: memoryCoach(() => w.now) })).body) as Home;
+
+  it("lists each one its person's own runs wait on, oldest first, counted once, opening its own chat: two unrelated questions, one in French, the same", async () => {
+    const w = world();
+    w.now = AT;
+    w.agents.runs.unshift(pausedOn("run_size", ASK, { since: 20 }), pausedOn("run_fr", ASK_FR, { since: 90 }));
+    const h = await home(w);
+    expect(h.replies_waiting).toEqual([
+      { taf: { id: RAE, name: "Rae" }, run: "run_fr", session: "sess_run_fr", card: "creneau", question: ASK_FR.text, choices: [], since: ago(90), until: ago(90 - 24 * 60),
+        words: { line: "Quel créneau dois-je réserver sur la page du coiffeur: Rae is waiting for your answer since 11 Nov.", open: "Open" } },
+      { taf: { id: RAE, name: "Rae" }, run: "run_size", session: "sess_run_size", card: "size", question: ASK.text, choices: ["Medium", "Large"], since: ago(20), until: ago(20 - 24 * 60),
+        words: { line: "Which size should I order: Rae is waiting for your answer since 11 Nov.", open: "Open" } },
+    ]);
+    expect(h.needs_you).toEqual({ count: 2, words: "2 need you." });
+    // In the person's language, the taf's own words as it wrote them.
+    const fr = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
+      headers: { Authorization: "Bearer ana", "Accept-Language": "fr" } }, { ...depsOf(w), coach: memoryCoach(() => w.now) })).body) as Home;
+    expect(fr.replies_waiting?.[1]?.words).toEqual({ line: "Which size should I order : Rae attend votre réponse depuis le 11 nov.", open: "Ouvrir" });
+  });
+
+  it("lists none that someone else's run, a run with no person, an answered or a lapsed question, or another card waits on", async () => {
+    for (const [what, run] of [
+      ["another person's run", pausedOn("r1", ASK, { requester: "u_bo" })],
+      ["a schedule's run, with no person", pausedOn("r1", ASK, { requester: null, trigger: "schedule" })],
+      ["an answered question", pausedOn("r1", ASK, { answered: true })],
+      ["a question past its day", pausedOn("r1", ASK, { since: 25 * 60 })],
+      ["plain questions", pausedOn("r1", { type: "questions", id: "q1", questions: [{ text: "Which size?" }] })],
+      ["a confirm", pausedOn("r1", { type: "confirm", id: "c1", text: "Order it?", options: [{ value: "yes", label: "Yes" }] })],
+    ] as const) {
+      const w = world();
+      w.now = AT;
+      w.agents.runs.unshift(run);
+      const h = await home(w);
+      expect(h.replies_waiting, what).toBeUndefined();
+      expect(h.needs_you, what).toEqual({ count: 0, words: expect.any(String) });
+    }
+  });
+
+  it("isn't waited on once its run went on: Needs you is as before", async () => {
+    const w = world();
+    w.now = AT;
+    w.agents.runs.unshift({ ...pausedOn("r1", ASK), status: "RUNNING" });
+    expect((await home(w)).replies_waiting).toBeUndefined();
+  });
+
+  it("stops with the chat's Stop, as any paused run: kiff/agents ends it and withdraws its holds", async () => {
+    const w = world();
+    w.now = AT;
+    // kiff/agents as it is now: a run paused on cards alone is cancelled (agents#465).
+    w.agents.old.refusesCards = false;
+    const run = await w.agents.api.startRun("t_acme", RAE, "Order the shirt", { requester: { kind: "member", id: "u_ana" } });
+    w.agents.ask(w.agents.runs.find((r) => r.id === run.id)!, ASK);
+    w.agents.calls.length = 0;
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/stop`, { token: "ana", body: { session: run.session } });
+    expect(r.body).toMatchObject({ stopped: true, run: run.id });
+    expect(w.agents.calls.filter((c) => c.startsWith("cancelRun"))).toHaveLength(1);
+  });
+});
+
 describe("a step a taf handed its owner", () => {
   const AT = new Date("2026-11-11T17:00:00Z");
   const ago = (m: number) => new Date(AT.getTime() - m * 60_000).toISOString();

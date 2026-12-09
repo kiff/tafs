@@ -26,6 +26,7 @@ export const ar: Partial<Words> = {
   coach_waiting_open: "فتح Coach",
   coach_waiting_named_approval: (title, day) => `${title}: Coach بانتظار موافقتك منذ ${day}.`,
   coach_waiting_named_answer: (title, day) => `${title}: Coach بانتظار ردّك منذ ${day}.`,
+  reply_waiting: (question, taf, day) => `${question}: ${taf} بانتظار ردّك منذ ${day}.`,
   coach_waiting_set_aside: "وضعها جانبًا",
   coach_waiting_set_aside_done: (n, form) => (form === "one" ? "وُضعت جانبًا. ستجدها في المحادثات السابقة." : `وُضعت ${n} محادثات جانبًا. ستجدها في المحادثات السابقة.`),
   coach_waiting_clear: "وضع الكل جانبًا",
