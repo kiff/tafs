@@ -83,17 +83,59 @@ def english_lines():
     return lines
 
 
+def code(text):
+    """Swift source with its comments taken out (`//` to the end of a line, and `/* … */`), strings kept."""
+    out, i, n = [], 0, len(text)
+    in_string = False
+    while i < n:
+        c = text[i]
+        if in_string:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+                continue
+            if c == '"' or c == "\n":
+                in_string = False
+        elif text.startswith("//", i):
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            i = n if end < 0 else end + 2
+            continue
+        else:
+            out.append(c)
+            if c == '"':
+                in_string = True
+        i += 1
+    return "".join(out)
+
+
 def app_source():
-    return "\n".join(open(p, encoding="utf-8").read() for p in glob.glob(os.path.join(ROOT, "ios", "Tafs", "**", "*.swift"), recursive=True))
+    """The app's own code, comments taken out, as {path: code}."""
+    return {p: code(open(p, encoding="utf-8").read()) for p in glob.glob(os.path.join(ROOT, "ios", "Tafs", "**", "*.swift"), recursive=True)}
 
 
 def drawn(literal, english, source):
-    """An English line, a name written in the app's source, or one the source builds from a prefix and an id."""
-    if literal in english or f'"{literal}"' in source:
+    """Whether a UI test's literal is still something the app draws:
+    - an English line: decided by app/strings/en/ alone, never by a quote of it somewhere in the source;
+    - a name the app's code gives an element: `.accessibilityIdentifier("…")` or `.accessibilityLabel("…")`, or one built
+      there from a fixed start ending in `.` or `-` and an id (`"plans.buy.\\(plan.id)"`, `"bar." + item.title`);
+    - the app's own sample data (a `*Sample.swift` file's `words:` or `label:`), which the screens draw in a UI test."""
+    if literal in english:
         return True
-    # Built in the source from a fixed start and an id: "plans.buy.\(id)", or "bar." + item.title.
-    prefixes = re.findall(r'"([^"\\]+)\\\(', source) + re.findall(r'"([^"\\]+)"\s*\+', source)
-    return any(literal.startswith(prefix) for prefix in prefixes)
+    q = re.escape(literal)
+    for path, text in source.items():
+        if re.search(r'\.accessibility(?:Identifier|Label)\("' + q + r'"\)', text):
+            return True
+        for start in re.findall(r'\.accessibilityIdentifier\("([^"\\]*[.-])(?:\\\(|"\s*\+)', text):
+            if literal.startswith(start) and len(literal) > len(start):
+                return True
+        if os.path.basename(path).endswith("Sample.swift") and re.search(r'\b(?:words|label):\s*"' + q + '"', text):
+            return True
+    return False
 
 
 class TheWatchsWordsStillExist(unittest.TestCase):
@@ -143,11 +185,25 @@ class TheUITestsFindWhatTheAppDraws(unittest.TestCase):
         lost = sorted(l for l in self.literals if not drawn(l, self.english, self.source))
         self.assertEqual(lost, [], "a UI test finds an element by words the app no longer draws")
 
-    def test_a_reworded_line_is_caught(self):
-        used = sorted(l for l in self.literals if l in self.english and f'"{l}"' not in self.source)
-        self.assertTrue(used, "the plant needs an English line a UI test finds")
-        reworded = (self.english - {used[0]}) | {used[0] + " now"}
-        self.assertFalse(drawn(used[0], reworded, self.source))
+    def test_every_reworded_english_line_is_caught(self):
+        # Each English line a UI test finds, taken out of the strings in turn: none is still counted as drawn, not even
+        # one quoted in a comment ("Open this link?") or matching an unrelated string in code ("Done", "Open").
+        used = sorted(l for l in self.literals if l in self.english)
+        self.assertGreater(len(used), 10)
+        for line in used:
+            self.assertFalse(drawn(line, self.english - {line}, self.source), line)
+
+    def test_a_line_only_quoted_in_a_comment_isnt_drawn(self):
+        self.assertIn("Open this link?", self.literals)
+        self.assertFalse(drawn("Open this link?", self.english - {"Open this link?"}, self.source))
+
+    def test_comments_are_taken_out_and_strings_kept(self):
+        self.assertEqual(code('let a = "x // y" // gone\n/* "Open" */ b'), 'let a = "x // y" \n b')
+
+    def test_a_built_name_needs_its_start_to_end_in_a_dot_or_dash(self):
+        source = {"V.swift": '.accessibilityIdentifier("bar." + item.title)\n.accessibilityIdentifier("a\\(x)")'}
+        self.assertTrue(drawn("bar.Record", set(), source))
+        self.assertFalse(drawn("all", set(), source))
 
 
 if __name__ == "__main__":
