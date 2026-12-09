@@ -11952,6 +11952,159 @@ describe("an account deleted from KIFF's dashboard", () => {
   });
 });
 
+describe("a paired Chrome's choices, kept with the account (vectors/chrome-choices.json)", () => {
+  const V = JSON.parse(readFileSync(new URL("../../vectors/chrome-choices.json", import.meta.url), "utf8")) as {
+    planque_chromes: Array<{ chrome_id: string; name: string }>; kept: Record<string, unknown>; get: unknown;
+    put: Array<{ case: string; chrome_id: string; body: unknown; signed: boolean; status: number; code?: string; answered_at?: string; answered?: boolean }>;
+  };
+  const NOW = new Date("2026-12-08T16:10:00Z");
+  /** A world whose planque lists `chromes` (the connections answer, names and ids) and whose KIFF checks one signature. */
+  async function setup(chromes: unknown = V.planque_chromes, offered = true) {
+    const w = world();
+    const coach = memoryCoach(() => NOW);
+    for (const [id, kept] of Object.entries(V.kept)) await coach.putAt(`t_acme#chrome-choices#${id}`, { ...(kept as object), rev: 1 }, new Date("2036-01-01T00:00:00Z"), 0);
+    const signed: Array<Record<string, unknown>> = [];
+    const planque: string[] = [];
+    const base = depsOf(w);
+    const deps: Deps = { ...base, coach, now: () => NOW, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) {
+        signed.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+        return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      }
+      if (String(url).startsWith("https://planque.test/")) {
+        planque.push(`${url} as ${(init?.headers as Record<string, string>).authorization}`);
+        return new Response(JSON.stringify({ connections: [], ...(offered ? { chromes } : {}) }), { status: 200 });
+      }
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const get = async () => handle({ rawPath: "/v1/me/chromes/choices", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    const put = async (id: string, body: unknown, sign: boolean) => handle({ rawPath: `/v1/me/chromes/${id}/choices`, requestContext: { http: { method: "PUT" } },
+      headers: { Authorization: "Bearer ana", ...(sign ? { "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" } : {}) }, body: JSON.stringify(body) }, deps);
+    return { get, put, coach, signed, planque };
+  }
+
+  it("answers each of the account's Chromes as the vector does, read from planque with the person's own session", async () => {
+    const s = await setup();
+    const r = await s.get();
+    expect(r.statusCode).toBe(200);
+    expect(JSON.parse(r.body)).toEqual(V.get);
+    expect(s.planque).toEqual(["https://planque.test/v1/accounts/t_acme/connections as Bearer ana"]);
+  });
+
+  it("takes each PUT as the vector says: off with the session alone, on only with the phone's approval key", async () => {
+    for (const c of V.put) {
+      const s = await setup();
+      const r = await s.put(c.chrome_id, c.body, c.signed);
+      expect(r.statusCode, c.case).toBe(c.status);
+      if (c.code) expect(JSON.parse(r.body).code, c.case).toBe(c.code);
+      const kept = await s.coach.get(`t_acme#chrome-choices#${c.chrome_id}`) as { choices?: unknown; earlier?: unknown[] } | undefined;
+      if (c.status === 200) {
+        const view = JSON.parse(r.body).chrome;
+        expect(view, c.case).toMatchObject({ chrome_id: c.chrome_id, changed_at: NOW.toISOString(), choices: c.answered === false ? { refuse_cookies: false, go_on_after_you: false } : (c.body as { choices: unknown }).choices });
+        if (c.answered === false) expect(view.answered, c.case).toBe(false);
+        else expect(view.answered_at, c.case).toBe(c.answered_at === "now" ? NOW.toISOString() : c.answered_at);
+        expect(kept?.choices, c.case).toEqual((c.body as { choices: unknown }).choices);
+        // What was given before stays in the record, as proof.
+        if (V.kept[c.chrome_id]) expect(kept?.earlier?.[0], c.case).toEqual(V.kept[c.chrome_id]);
+        expect((kept as { rev?: number }).rev, c.case).toBe(V.kept[c.chrome_id] ? 2 : 1);
+        // KIFF is asked about exactly this request, only when it widens.
+        expect(s.signed.length, c.case).toBe(c.signed ? 1 : 0);
+        if (c.signed) expect(s.signed[0], c.case).toMatchObject({ method: "PUT", uri: `/v1/me/chromes/${c.chrome_id}/choices`, signature: "t=2026-12-08T16:10:00Z,v1=sig" });
+      } else {
+        // Nothing changes on a refusal.
+        expect(kept, c.case).toEqual(V.kept[c.chrome_id] ? { ...(V.kept[c.chrome_id] as object), rev: 1 } : undefined);
+      }
+    }
+  });
+
+  it("refuses a widening the phone's device key signed: the approval key only, behind the fingerprint", async () => {
+    const w = world();
+    const coach = memoryCoach(() => NOW);
+    const base = depsOf(w);
+    const deps: Deps = { ...base, coach, now: () => NOW, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "device" }), { status: 200 });
+      if (String(url).startsWith("https://planque.test/")) return new Response(JSON.stringify({ connections: [], chromes: V.planque_chromes }), { status: 200 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const r = await handle({ rawPath: "/v1/me/chromes/chr_new00003/choices", requestContext: { http: { method: "PUT" } },
+      headers: { Authorization: "Bearer ana", "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" }, body: JSON.stringify({ choices: { refuse_cookies: true, go_on_after_you: false }, version: "1", after: null }) }, deps);
+    expect(r.statusCode).toBe(403);
+    expect(JSON.parse(r.body).code).toBe("critical_key_required");
+    expect(await coach.get("t_acme#chrome-choices#chr_new00003")).toBeUndefined();
+  });
+
+  it("trusts no id while planque names the Chromes without one, and lists none while it offers no Chrome", async () => {
+    // planque's answer today: names only (planque grants.go). An id can't be checked against the account, so nothing is set.
+    const named = await setup([{ name: "Work Mac" }]);
+    expect((await named.get()).statusCode).toBe(503);
+    const put = await named.put("chr_work0001", { choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: null }, false);
+    expect(put.statusCode).toBe(503);
+    expect(JSON.parse(put.body).code).toBe("chromes_unread");
+    // One row without an id is enough: the ids aren't taken from the rest.
+    const mixed = await setup([{ chrome_id: "chr_work0001", name: "Work Mac" }, { name: "Home PC" }]);
+    expect((await mixed.get()).statusCode).toBe(503);
+    // The ids are the same rows as the names: a Chrome planque lists with no name is in neither, and both stop at ten.
+    const many = Array.from({ length: 12 }, (_, i) => ({ chrome_id: `chr_m${String(i).padStart(4, "0")}`, name: `Mac ${i}` }));
+    const capped = await setup([{ chrome_id: "chr_noname01", name: "" }, ...many]);
+    const listed = JSON.parse((await capped.get()).body).chromes as Array<{ chrome_id: string }>;
+    expect(listed.map((c) => c.chrome_id)).toEqual(many.slice(0, 10).map((c) => c.chrome_id));
+    // Chrome not offered to the account: no Chromes, and none to set.
+    const none = await setup(undefined, false);
+    expect(JSON.parse((await none.get()).body)).toEqual({ chromes: [] });
+    expect((await none.put("chr_work0001", { choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: null }, false)).statusCode).toBe(404);
+  });
+
+  it("lets only someone who manages the account's tafs turn a choice on; anyone may turn one off", async () => {
+    const w = world();
+    const coach = memoryCoach(() => NOW);
+    for (const [id, kept] of Object.entries(V.kept)) await coach.putAt(`t_acme#chrome-choices#${id}`, { ...(kept as object), rev: 1 }, new Date("2036-01-01T00:00:00Z"), 0);
+    const base = depsOf(w);
+    const signed: unknown[] = [];
+    const deps: Deps = { ...base, coach, now: () => NOW, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) { signed.push(init?.body); return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 }); }
+      if (String(url).startsWith("https://planque.test/")) return new Response(JSON.stringify({ connections: [], chromes: V.planque_chromes }), { status: 200 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const put = (body: unknown) => handle({ rawPath: "/v1/me/chromes/chr_home0002/choices", requestContext: { http: { method: "PUT" } },
+      headers: { Authorization: "Bearer viewer", "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" }, body: JSON.stringify(body) }, deps);
+    const on = await put({ choices: { refuse_cookies: true, go_on_after_you: true }, version: "1", after: "2026-12-08T16:05:00.000Z" });
+    expect(on.statusCode).toBe(403);
+    expect(JSON.parse(on.body).code).toBe("manage_needed");
+    expect(signed).toEqual([]);
+    const off = await put({ choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: "2026-12-08T16:05:00.000Z" });
+    expect(off.statusCode).toBe(200);
+  });
+
+  it("writes only over the record it read: of two PUTs that read the same record, the second is refused", async () => {
+    const s = await setup();
+    // Both read chr_work0001 at its changed_at; the narrowing lands between the other's read and its write.
+    const putAt = s.coach.putAt.bind(s.coach);
+    let raced = false;
+    s.coach.putAt = async (k: string, v: unknown, until: Date, from: number) => {
+      if (!raced && k === "t_acme#chrome-choices#chr_work0001") {
+        raced = true;
+        await putAt(k, { choices: { refuse_cookies: false, go_on_after_you: false }, changed_at: "2026-12-08T16:09:00.000Z", at: "2026-12-08T16:00:00.000Z", version: "1", rev: 2 }, until, 1);
+      }
+      return putAt(k, v, until, from);
+    };
+    const r = await s.put("chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: false }, version: "1", after: "2026-12-08T16:00:00.000Z" }, false);
+    expect(r.statusCode).toBe(409);
+    expect(JSON.parse(r.body)).toMatchObject({ code: "choices_changed", chrome: { changed_at: "2026-12-08T16:09:00.000Z", choices: { refuse_cookies: false, go_on_after_you: false } } });
+    // The narrowing stands.
+    expect(await s.coach.get("t_acme#chrome-choices#chr_work0001")).toMatchObject({ choices: { refuse_cookies: false, go_on_after_you: false }, rev: 2 });
+  });
+
+  it("reads a yes given to other words as not answered, so the person is asked again", async () => {
+    const s = await setup();
+    await s.coach.putAt("t_acme#chrome-choices#chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: true }, changed_at: "2026-11-01T00:00:00.000Z", at: "2026-11-01T00:00:00.000Z", version: "0", rev: 2 }, new Date("2036-01-01T00:00:00Z"), 1);
+    const work = (JSON.parse((await s.get()).body).chromes as Array<{ chrome_id: string; answered: boolean; choices: unknown }>).find((c) => c.chrome_id === "chr_work0001");
+    expect(work).toMatchObject({ answered: false, choices: { refuse_cookies: false, go_on_after_you: false } });
+    // And turning anything on from there widens: the old yes isn't carried over.
+    const r = await s.put("chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: false }, version: "1", after: "2026-11-01T00:00:00.000Z" }, false);
+    expect(r.statusCode).toBe(403);
+  });
+});
+
 describe("Needs you: a fill and click closed on the taf's Card", () => {
   const withBrowser = (w: World, sites: string[], read: string[] = []) => ({ ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
     if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
