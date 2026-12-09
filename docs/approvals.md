@@ -440,7 +440,10 @@ them as they are.
 1. The answer goes to KIFF: `POST /v1/me/card-exceptions/{id}/approve-once`, `reject` or `change-card`, with its signature.
 2. The app asks tafs cloud to continue the paused run at once
    (`POST /v1/tafs/{id}/holds/{exception}/continue`). kiff/agents asks KIFF for the
-   answer itself, so this only asks sooner; it vouches for nothing.
+   answer itself, so this only asks sooner; it vouches for nothing. It's asked whenever
+   KIFF took the answer, even when the card left the list while the answer was on its way
+   (a read of KIFF, or KIFF's own news of the answer, came first). On Android before
+   1.82, that case sent no continue (`AppModel.answer`, `ContinueHeldTest`).
 3. KIFF's signed alert also reaches tafs cloud, which hands it to kiff/agents as KIFF
    signed it. kiff/agents checks it again and the run goes on with the approved call,
    sent once. If kiff/agents doesn't take it, tafs cloud answers 502 so KIFF delivers it

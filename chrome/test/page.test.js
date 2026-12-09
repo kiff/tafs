@@ -117,7 +117,8 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   assert.match(read.text, /Order 1234567890123/);
   assert.match(read.text, /api_key=\[masked\]/);
   const byLabel = Object.fromEntries(read.fields.map((f) => [f.label, f]));
-  assert.deepEqual(byLabel.Email, { ref: "f1", label: "Email", kind: "email", value: "ana@shop.example" });
+  // An email field holds the person's own details: a fill into it counts as submitting (guard.js `submitting`).
+  assert.deepEqual(byLabel.Email, { ref: "f1", label: "Email", kind: "email", value: "ana@shop.example", personal: true });
   assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true });
   assert.equal(byLabel.Code.kind, "code");
   assert.equal(byLabel.Code.value, undefined, "a one-time code is never read");
@@ -677,6 +678,27 @@ test("Enter submits a field's form as the browser would; on a form that takes a 
   await page.close();
 });
 
+test("Enter in a field is refused when its form's default button places an order, an image button or one outside the form naming it by form=", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<form id="a"><input aria-label="Coupon A"><input type="image" class="paypal-button" alt="Pay" src="data:,"></form>
+<form id="b"><input aria-label="Coupon B"></form><button form="b" class="gpay-button">Pay</button>
+<form id="c"><input aria-label="Coupon C"><input type="image" alt="Go" src="data:,"></form><button form="c" class="gpay-button">Pay</button>
+</body></html>`);
+  await page.evaluate(() => {
+    for (const f of document.forms) f.addEventListener("submit", (e) => (e.preventDefault(), (window.__sent = (window.__sent || []).concat(f.id))));
+  });
+  const press = async (label) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const r = read.fields.find((f) => f.label === label).ref;
+    return page.evaluate(([r, id]) => TafsPage.act({ kind: "press", ref: r, value: "Enter" }, id), [r, read.read_id]);
+  };
+  assert.deepEqual(await press("Coupon A"), { ok: false, code: "payment_step" }, "an image button is the default");
+  assert.deepEqual(await press("Coupon B"), { ok: false, code: "payment_step" }, "a button outside the form that names it");
+  assert.deepEqual(await press("Coupon C"), { ok: true }, "the first in tree order is the default, not a later order button");
+  assert.deepEqual(await page.evaluate(() => window.__sent), ["c"]);
+  await page.close();
+});
+
 test("a page that handles Enter itself is left to it; ArrowDown and Escape reach the field as keys", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body><form id="s"><input id="q" aria-label="City"></form></body></html>`);
   await page.evaluate(() => {
@@ -709,6 +731,60 @@ test("a fill with keys types one character at a time, with key events, and submi
   assert.equal(await page.inputValue("#q"), "Lyon");
   assert.deepEqual(await page.evaluate(() => window.__seen), ["", "L", "Ly", "Lyo", "Lyon"]);
   assert.equal(await page.evaluate(() => !!window.__sent), false);
+  await page.close();
+});
+
+test("a fill with keys that ends in a line break presses Enter: a script's search box searches, a form is submitted", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<input id="js" aria-label="Find">
+<form id="s"><input id="q" aria-label="Search"></form>
+<textarea id="note" aria-label="Note"></textarea>
+</body></html>`);
+  await page.evaluate(() => {
+    window.__searched = [];
+    // A search box with no form, as many shops have: its own script searches on Enter.
+    document.querySelector("#js").addEventListener("keydown", (e) => e.key === "Enter" && e.keyCode === 13 && window.__searched.push(e.target.value));
+    for (const f of document.forms) f.addEventListener("submit", (e) => (e.preventDefault(), (window.__sent = (window.__sent || []).concat(f.id + ":" + f.elements[0].value))));
+  });
+  const fill = async (label, value) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const ref = read.fields.find((f) => f.label === label).ref;
+    return page.evaluate(([r, v, id]) => TafsPage.act({ kind: "fill", ref: r, value: v, keys: true }, id), [ref, value, read.read_id]);
+  };
+  assert.deepEqual(await fill("Find", "câble USB-C\n"), { ok: true });
+  assert.equal(await page.inputValue("#js"), "câble USB-C", "the line break isn't typed");
+  assert.deepEqual(await page.evaluate(() => window.__searched), ["câble USB-C"], "the page's script got its Enter");
+  assert.deepEqual(await fill("Search", "lamp\r\n"), { ok: true });
+  assert.deepEqual(await fill("Search", "two\nlines"), { ok: false, code: "bad_step" }, "a line break a person can't type in a one-line field");
+  assert.equal(await page.inputValue("#q"), "lamp");
+  // A text area keeps its line break as text: Enter there is a new line, and nothing is sent.
+  assert.deepEqual(await fill("Note", "Hello\n"), { ok: true });
+  assert.equal(await page.inputValue("#note"), "Hello\n");
+  assert.deepEqual(await page.evaluate(() => window.__sent), ["s:lamp"]);
+  await page.close();
+});
+
+test("a typed Enter on a page that takes a card is refused, in a box with no form or in the card's own form: nothing typed or sent", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<input id="js" aria-label="Find">
+<form id="p"><input id="name" aria-label="Name on card"><input autocomplete="cc-number" aria-label="Card number"><button type="submit">Continue</button></form>
+</body></html>`);
+  await page.evaluate(() => {
+    window.__searched = [];
+    document.querySelector("#js").addEventListener("keydown", (e) => e.key === "Enter" && window.__searched.push(e.target.value));
+    document.forms[0].addEventListener("submit", (e) => (e.preventDefault(), (window.__sent = true)));
+  });
+  const act = async (label, value) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const ref = read.fields.find((f) => f.label === label).ref;
+    return page.evaluate(([r, v, id]) => TafsPage.act({ kind: "fill", ref: r, value: v, keys: true }, id), [ref, value, read.read_id]);
+  };
+  assert.deepEqual(await act("Find", "gift card\n"), { ok: false, code: "payment_step" }, "a script's box, no form");
+  assert.deepEqual(await act("Name on card", "Ana\n"), { ok: false, code: "payment_step" }, "the card's own form");
+  assert.equal(await page.inputValue("#js"), "", "nothing typed");
+  assert.equal(await page.inputValue("#name"), "");
+  assert.deepEqual(await page.evaluate(() => window.__searched), [], "nothing searched");
+  assert.equal(await page.evaluate(() => !!window.__sent), false, "nothing sent");
   await page.close();
 });
 
@@ -1089,6 +1165,7 @@ test("an act whose link or form would leave the run's sites is refused before it
   assert.deepEqual(await act({ kind: "click" }, "Ask elsewhere"), { ok: false, code: "site_not_listed", url: "https://elsewhere.example/ask" }, "a form's action");
   assert.deepEqual(await act({ kind: "click" }, "Over"), { ok: false, code: "site_not_listed", url: "https://elsewhere.example/over" }, "a button's own formaction");
   assert.deepEqual(await act({ kind: "press", value: "Enter" }, "Question"), { ok: false, code: "site_not_listed", url: "https://elsewhere.example/ask" }, "Enter in a field of a form that leaves");
+  assert.deepEqual(await act({ kind: "fill", value: "why?\n", keys: true }, "Question"), { ok: false, code: "site_not_listed", url: "https://elsewhere.example/ask" }, "a line break typed there is that Enter");
   // A sensitive site under a granted one, by its label or by name: refused as blocked, never clicked (0.2.19).
   assert.deepEqual(await act({ kind: "click" }, "Bank"), { ok: false, code: "site_blocked", url: "https://bank.shop.example/" });
   assert.deepEqual(await act({ kind: "click" }, "My bank"), { ok: false, code: "site_blocked", url: "https://my-bank.shop.example/" });
@@ -1332,5 +1409,40 @@ test("a password inside a custom element upgraded after injection, then shown as
   assert.deepEqual(kinds, ["password", "text"], "the field drawn and toggled inside an upgraded element stays a password; its twin isn't one");
   const after = await page.evaluate(() => TafsPage.read());
   assert.ok(!JSON.stringify(after).includes("hunter77"), "a password drawn and toggled inside an upgraded element is never read");
+  await page.close();
+});
+
+test("every control that sends a form is marked submits, inside its form or naming it by form=, and a step that says otherwise is refused", { skip: !playwright }, async () => {
+  const { mismatch } = await import("../src/guard.js");
+  const page = await openHTML(`<!doctype html><html><body>
+    <form id="f" action="/search" method="get">
+      <input name="q" aria-label="Search for">
+      <button aria-label="No type">No type</button>
+      <button type="submit">Submit button</button>
+      <input type="submit" value="Submit input">
+      <input type="image" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" title="Image input" width="20" height="20">
+      <button type="button">Plain button</button>
+      <button type="reset">Reset</button>
+    </form>
+    <button form="f">Outside no type</button>
+    <button form="f" type="submit">Outside submit button</button>
+    <input form="f" type="submit" value="Outside submit input">
+    <input form="f" type="image" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" title="Outside image input" width="20" height="20">
+    <button form="f" type="button">Outside plain button</button>
+    <button>Loose button</button>
+  </body></html>`);
+  const read = await page.evaluate(() => TafsPage.read());
+  const byLabel = Object.fromEntries(read.controls.map((c) => [c.label, c]));
+  for (const label of ["No type", "Submit button", "Submit input", "Image input", "Outside no type", "Outside submit button", "Outside submit input", "Outside image input"]) {
+    assert.ok(byLabel[label], label + " is read");
+    assert.equal(byLabel[label].submits, true, label + " submits");
+    const said = mismatch(read, { kind: "click", ref: byLabel[label].ref, label, submits: false });
+    assert.equal(said && said.code, "label_mismatch", label + ": a step saying it submits nothing is refused");
+    assert.equal(mismatch(read, { kind: "click", ref: byLabel[label].ref, label, submits: true }), null, label + ": said as submitting, it matches");
+  }
+  for (const label of ["Plain button", "Reset", "Outside plain button", "Loose button"]) {
+    assert.ok(byLabel[label], label + " is read");
+    assert.equal(byLabel[label].submits, false, label + " sends no form");
+  }
   await page.close();
 });
