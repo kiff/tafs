@@ -1,0 +1,1 @@
+- **tafs cloud:** a taf with no app's draft has its own check route, `POST /v1/connect/drafts/{draft}/check`. It runs the checks Approve makes before it asks for a signature, with nothing signed, so a caller that confirms the draft itself can check it first. ([api.md](docs/api.md))

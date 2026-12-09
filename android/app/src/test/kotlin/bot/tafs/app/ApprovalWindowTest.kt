@@ -11,6 +11,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
 
 /**
@@ -21,6 +23,64 @@ class ApprovalWindowTest {
   private val transport = FakeTransport()
   private val window = "win_abcdefghijklmnopqrstuvwxyz"
   private fun client() = KiffClient(transport, token = "tok").also { it.tenant = "t_01" }
+  /** The phone's clock: 11:00 unless a test moves it, as a slow touch does. */
+  private var now = java.time.Instant.parse("2026-11-05T11:00:00Z")
+  private val at: () -> java.time.Instant = { now }
+  /** A window's body with its fresh nonce (32 hex characters, new each time) read as N. */
+  private fun noNonce(body: String): String {
+    val nonce = Regex(""""nonce":"([0-9a-f]{32})"""").find(body)?.groupValues?.get(1) ?: error("no 32-hex nonce in $body")
+    return body.replace(nonce, "N")
+  }
+
+  /**
+   * A fingerprint prompt left up five minutes (the 8 Dec Card at 17:24): the window's `expires` counts from the touch, so KIFF gets
+   * one still five minutes ahead, never one already past.
+   */
+  @Test fun aSlowTouchStillOpensAWholeWindow() = runTest {
+    val c = client().also {
+      it.setupSigner = { "dev" }
+      // The prompt comes up at 11:00; the person touches at 11:05:02, and only then is the body built.
+      it.approvalSigner = { built -> now = java.time.Instant.parse("2026-11-05T11:05:02Z"); built(); "app" }
+    }
+    transport.answer("POST /v1/me/window", 201, """{"window":{"id":"$window","open":true}}""")
+    c.openWindow(300, null, at, c.approvalSigner!!)
+    val body = String(transport.requestsTo("POST /v1/me/window").single().body!!)
+    assertTrue(body, body.contains(""""expires":"2026-11-05T11:10:02Z""""))
+  }
+
+  /** Each opening draws its own nonce, inside the signer's builder: two opens never send the same one, so KIFF can't take one for a replay. */
+  @Test fun eachOpeningDrawsItsOwnNonce() = runTest {
+    val c = client().also { it.setupSigner = { "dev" }; it.approvalSigner = { built -> built(); "app" } }
+    transport.answer("POST /v1/me/window", 201, """{"window":{"id":"$window","open":true}}""")
+    c.openWindow(300, null, at, c.approvalSigner!!)
+    c.openWindow(300, null, at, c.approvalSigner!!)
+    val nonces = transport.requestsTo("POST /v1/me/window").map {
+      KiffClient.json.parseToJsonElement(String(it.body!!)).jsonObject.getValue("nonce").jsonPrimitive.content
+    }
+    assertEquals(2, nonces.size)
+    assertEquals(32, nonces[0].length)
+    assertTrue(nonces.toString(), nonces[0] != nonces[1])
+  }
+
+  /**
+   * KIFF no longer takes this phone's approval key: the window's opening (sent as signed, like a request sent together) tells the
+   * app, as every other request does, so the person is asked to sign in again, never told their touch was too slow.
+   */
+  @Test fun aWindowRefusedForALostApprovalKeyTellsTheApp() = runTest {
+    for (body in listOf("""{"error":"approval_key_required"}""", """{"error":"forbidden","reason":"approval_key_required"}""")) {
+      transport.reset()
+      var told = 0
+      val c = client().also { it.setupSigner = { "dev" }; it.approvalSigner = { built -> built(); "app" }; it.approvalKeyRequired = { told++ } }
+      transport.answer("POST /v1/me/window", 403, body)
+      try {
+        c.openWindow(300, null, at, c.approvalSigner!!)
+        fail("opened")
+      } catch (e: KiffError.ApprovalKeyRequired) {
+      }
+      assertEquals(body, 1, told)
+      assertNull(c.window)
+    }
+  }
 
   @Test fun theWindowMessageIsKiffsRequestWithTheWindowLast() {
     val message = String(KiffClient.requestMessageWindow("t_01", "POST", "/v1/me/mandates", "{}".toByteArray(), "2026-11-05T11:00:00Z", window))
@@ -43,15 +103,16 @@ class ApprovalWindowTest {
   @Test fun theOpeningNamesTheTafWhoseStepOpensIt() = runTest {
     val c = client().also {
       it.setupSigner = { "dev" }
-      it.approvalSigner = { "app" }
+      // The approval key signs what the builder makes once the person approved, as the phone's signer does.
+      it.approvalSigner = { built -> built(); "app" }
     }
     transport.answer("POST /v1/me/window", 201, """{"window":{"id":"$window","open":true}}""")
     transport.answer("POST /v1/me/window", 201, """{"window":{"id":"$window","open":true}}""")
-    c.openWindow("2026-11-05T11:05:00Z", "0123456789abcdef0123456789abcdef", agent = "refunds-1")
-    c.openWindow("2026-11-05T11:05:00Z", "0123456789abcdef0123456789abcdef", agent = " ")
-    val (named, blank) = transport.requestsTo("POST /v1/me/window").map { String(it.body!!) }
-    assertEquals("""{"message":"kiff.window.v1","expires":"2026-11-05T11:05:00Z","nonce":"0123456789abcdef0123456789abcdef","agent":"refunds-1"}""", named)
-    assertEquals("""{"message":"kiff.window.v1","expires":"2026-11-05T11:05:00Z","nonce":"0123456789abcdef0123456789abcdef"}""", blank)
+    c.openWindow(300, "refunds-1", at, c.approvalSigner!!)
+    c.openWindow(300, " ", at, c.approvalSigner!!)
+    val (named, blank) = transport.requestsTo("POST /v1/me/window").map { noNonce(String(it.body!!)) }
+    assertEquals("""{"message":"kiff.window.v1","expires":"2026-11-05T11:05:00Z","nonce":"N","agent":"refunds-1"}""", named)
+    assertEquals("""{"message":"kiff.window.v1","expires":"2026-11-05T11:05:00Z","nonce":"N"}""", blank)
   }
 
   @Test fun openingIsSignedByTheApprovalKeyWithKiffsMessageAndHoldsTheWindow() = runTest {
@@ -61,11 +122,11 @@ class ApprovalWindowTest {
       it.approvalSigner = { built -> signed += String(built()).lines()[3]; "app" }
     }
     transport.answer("POST /v1/me/window", 201, """{"window":{"id":"$window","expires":"2026-11-05T11:05:00Z","open":true,"words":"No fingerprint for the next 4 minutes"}}""")
-    val opened = c.openWindow("2026-11-05T11:05:00Z", "0123456789abcdef0123456789abcdef")
+    val opened = c.openWindow(300, null, at, c.approvalSigner!!)
     assertEquals(listOf("/v1/me/window"), signed)
     val request = transport.requestsTo("POST /v1/me/window").single()
     assertTrue(request.headers["KIFF-Device-Signature"]!!.contains(",v1=app"))
-    assertEquals("""{"message":"kiff.window.v1","expires":"2026-11-05T11:05:00Z","nonce":"0123456789abcdef0123456789abcdef"}""", String(request.body!!))
+    assertEquals("""{"message":"kiff.window.v1","expires":"2026-11-05T11:05:00Z","nonce":"N"}""", noNonce(String(request.body!!)))
     assertEquals(window, opened.id)
     assertEquals(window, c.window?.id)
   }
