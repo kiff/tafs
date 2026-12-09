@@ -192,6 +192,9 @@
     <string name="attachment_too_large">%1$s berukuran %2$s; batas maksimalnya %3$s.</string>
     <string name="attachment_wrong_kind">%1$s tidak dapat dilampirkan. Yang bisa dilampirkan: foto, PDF, teks, CSV, Markdown, serta file Word dan Excel.</string>
     <string name="billing_admin_adds_tasks">Hanya admin akun yang menambahkan tugas.</string>
+    <string name="billing_almost_app_store">App Store sudah menerima pembayaran Anda. Paket Anda mulai begitu KIFF menambahkannya.</string>
+    <string name="billing_almost_play">Google Play sudah menerima pembayaran Anda. Paket Anda mulai begitu KIFF menambahkannya.</string>
+    <string name="billing_almost_title">Hampir selesai</string>
     <string name="billing_another_account">Pembelian ini milik akun tafs lain di akun Google ini, jadi tidak ada yang ditambahkan di sini.</string>
     <string name="billing_another_account_apple_id">Pembelian ini milik akun tafs lain di Apple ID ini, jadi tidak ada yang ditambahkan di sini.</string>
     <string name="billing_app_store_could_not_confirm">App Store tidak dapat mengonfirmasi pembelian.</string>
@@ -213,6 +216,8 @@
     <string name="billing_by_google_play">Ditagih oleh Google Play</string>
     <string name="billing_by_kiff">Ditagih oleh KIFF</string>
     <string name="billing_cancel_any_time_least_day">Batalkan kapan saja, minimal sehari sebelum diperpanjang, di Langganan akun Apple Anda.</string>
+    <string name="billing_confirmed_start">Kredit mulai hari ini.</string>
+    <string name="billing_confirmed_title">Anda kini memakai paket %1$s</string>
     <string name="billing_confirming_purchase">Mengonfirmasi pembelian…</string>
     <string name="billing_contact_support">KIFF tidak dapat menambahkan pembelian ini ke akun ini. Anda sudah membayarnya, jadi hubungi dukungan di support@kiff.dev dan kami akan menyelesaikannya.</string>
     <string name="billing_conversation_goes_plan_tools_being">Seiring percakapan berjalan, paket, aplikasi yang sedang dihubungkan, dan Card taf muncul di sini.</string>
@@ -931,6 +936,7 @@
     <string name="coach_the_vendor">vendor</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Beri Coach alatnya</string>
+    <string name="coach_tools_give_elsewhere">Berikan di ponsel Anda</string>
     <string name="coach_tools_giving">Memberikan…</string>
     <string name="coach_tools_title">Alat Coach</string>
     <string name="coach_tools_write_after">Setujui alat Coach dulu, lalu Anda bisa menulis.</string>
@@ -1498,6 +1504,14 @@
     <string name="error_signed_out">Keluar dari KIFF. Masuk lagi.</string>
     <string name="error_slow_down">KIFF ditanya terlalu sering; melambat.</string>
     <string name="error_youre_signed_out">Anda sudah keluar. Masuk lagi.</string>
+    <string name="export_download_about">Obrolan dan catatan Anda, persetujuan dan perangkat Anda, serta apa yang boleh Anda lihat sesuai peran Anda dari tafs, Card, dan koneksi akun, dalam satu unduhan.</string>
+    <string name="export_download_failed">Data Anda tidak dapat disiapkan.</string>
+    <string name="export_download_kept">Unduhan disimpan selama 24 jam. Unduhan baru menggantikannya.</string>
+    <string name="export_download_leave">Anda boleh meninggalkan layar ini. Saat sudah siap, Anda akan menemukannya di sini.</string>
+    <string name="export_download_preparing">Menyiapkan data Anda…</string>
+    <string name="export_download_ready">Siap · %1$s</string>
+    <string name="export_download_row">Unduh data saya</string>
+    <string name="export_kiff_export">Card, keputusan, dan catatan ada di ekspor KIFF. Admin mengunduhnya di %1$s.</string>
     <string name="export_not_exported">Obrolan Anda tidak diekspor. %1$s</string>
     <string name="export_not_offered">File tidak dapat disimpan di ponsel ini. Kosongkan sedikit ruang, lalu coba lagi.</string>
     <string name="export_own_chats_each_taf_coach">Obrolan Anda sendiri dengan setiap taf, termasuk obrolan Coach, nama file yang Anda lampirkan, dan catatan Anda, sebagai file yang dapat dibaca dan sebagai JSON. Hanya Anda yang dapat mengekspornya.</string>
@@ -2411,6 +2425,8 @@
     <string name="settings_delete_account_confirm_with">Anda mengonfirmasi dengan %1$s. Perangkat lain juga keluar.</string>
     <string name="settings_delete_account_connections_left">tafs Anda dihapus, tetapi koneksi Anda belum. %1$s</string>
     <string name="settings_delete_account_deleting">Menghapus…</string>
+    <string name="settings_delete_account_download_first">Setelah akun dihapus, data Anda tidak dapat diunduh. Untuk apa pun yang tidak ada dalam unduhan ini, tulis ke kontak privasi di kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">Setelah akun dihapus, obrolan dan catatan Anda tidak dapat diekspor.</string>
     <string name="settings_delete_account_goes_cards">Card dan kunci</string>
     <string name="settings_delete_account_goes_records">Catatan KIFF, setelah 30 hari</string>
     <string name="settings_delete_account_goes_sign_ins">Proses masuk aplikasi</string>

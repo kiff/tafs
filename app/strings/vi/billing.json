@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Chỉ quản trị viên của tài khoản mới thêm được nhiệm vụ.",
+  "billing.almost_app_store": "App Store đã nhận thanh toán của bạn. Gói của bạn bắt đầu ngay khi KIFF thêm gói.",
+  "billing.almost_play": "Google Play đã nhận thanh toán của bạn. Gói của bạn bắt đầu ngay khi KIFF thêm gói.",
+  "billing.almost_title": "Sắp xong rồi",
   "billing.another_account": "Giao dịch mua này thuộc về một tài khoản tafs khác trên tài khoản Google này nên chưa có gì được thêm vào đây.",
   "billing.another_account_apple_id": "Giao dịch mua này thuộc về một tài khoản tafs khác trên Apple ID này nên chưa có gì được thêm vào đây.",
   "billing.app_store_could_not_confirm": "App Store không thể xác nhận giao dịch mua.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Google Play thanh toán",
   "billing.by_kiff": "KIFF thanh toán",
   "billing.cancel_any_time_least_day": "Hủy bất cứ lúc nào, ít nhất một ngày trước khi gia hạn, trong mục Gói đăng ký của tài khoản Apple của bạn.",
+  "billing.confirmed_start": "Tín dụng bắt đầu từ hôm nay.",
+  "billing.confirmed_title": "Bạn đang dùng gói {plan}",
   "billing.confirming_purchase": "Đang xác nhận giao dịch mua…",
   "billing.contact_support": "KIFF không thể thêm giao dịch mua này vào tài khoản này. Bạn đã thanh toán, vì vậy hãy liên hệ bộ phận hỗ trợ tại support@kiff.dev và chúng tôi sẽ giải quyết.",
   "billing.conversation_goes_plan_tools_being": "Khi cuộc trò chuyện tiến triển, gói, các ứng dụng đang được kết nối và Card của taf hiện ở đây.",

@@ -15,6 +15,8 @@
   "settings.delete_account.confirm_with": "Potvrdíte cez {biometry}. Odhlásia sa aj ostatné zariadenia.",
   "settings.delete_account.connections_left": "Vaše tafy sú vymazané, ale vaše pripojenia zatiaľ nie. {why}",
   "settings.delete_account.deleting": "Odstraňujem…",
+  "settings.delete_account.download_first": "Po odstránení účtu už údaje nemožno stiahnuť. S čímkoľvek, čo v tomto stiahnutí nie je, sa obráťte na kontakt pre ochranu súkromia na kiff.dev/privacy.",
+  "settings.delete_account.export_first": "Po odstránení účtu už chaty a poznámky nemožno exportovať.",
   "settings.delete_account.goes_cards": "Card a kľúče",
   "settings.delete_account.goes_records": "Záznamy KIFF, po 30 dňoch",
   "settings.delete_account.goes_sign_ins": "Prihlásenia do aplikácií",

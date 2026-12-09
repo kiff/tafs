@@ -30,7 +30,7 @@ npm run e2e                               # node --test e2e/*.e2e.test.js
 | `e2e/build.mjs` | The test build: a copy of `chrome/` in a temporary folder (without `test/`, `e2e/` and `store/`). Only the copy's `config.js` changes: it gains a `test` environment (the fake planque's `api` and `relay` on 127.0.0.1, its test step key, no push key, no screenshots) and `ENV = "test"`. The copy's manifest also lists `http://127.0.0.1/*`, so the service worker can reach the fake planque. |
 | `e2e/planque.mjs` | The fake planque: the pairing routes and the relay on one port of 127.0.0.1, and the paired phone. Also the fake tafs cloud and KIFF (`FakeCloud`), for the tests of a run started from the side panel. |
 | `e2e/sites.mjs` | The fixture sites: one HTTPS server, with a certificate made at the start, that answers by host name. |
-| `e2e/harness.mjs` | Starts all of it, opens the side panel, pairs, and gives the tests their helpers. `start({lang})` starts Chromium in another language (`--lang` and the environment's `LANGUAGE`), so the extension's words can be checked in it; English by default. |
+| `e2e/harness.mjs` | Starts all of it, opens the side panel, pairs, and gives the tests their helpers. `start({lang})` starts Chromium in another language (`--lang` and the environment's `LANGUAGE`), so the extension's words can be checked in it; English by default. `start({realViewport: true})` gives pages the window's own size (no viewport emulation): Chromium captures the real window, so a test that measures where a box falls on a picture needs it. Under the default 1280×720 emulation, a box measured in the page lands at another scale on the capture. |
 | `e2e/joining.mjs` | What the tests of a run that joins the person's tab share: the person's tab, a send to the taf from the side panel with it in front, the person's Stop, and a record of every move the extension makes of a tab (`watchMoves`). |
 | `e2e/*.e2e.test.js` | The tests, run with `node --test`. |
 
@@ -160,6 +160,10 @@ yes, and fail the test.
 | The panel's Pause holds the run's steps (`paused_by_owner`) until Resume, and planque hears both, signed | `runs.e2e.test.js` |
 | The person's own click in a run's tab pauses it, and the taf's next act doesn't reach the page | `runs.e2e.test.js` |
 | A hand-over is answered at once as `handed`; the panel shows the taf's words; the person's Done reaches planque signed, its page without any field's value | `runs.e2e.test.js` |
+| After Done, a read of the page the person filled carries no field's value and nothing they typed, an editable region's text included | `afterhand.e2e.test.js` |
+| After Done, a look at that page and an act's kept picture both cover every field and the editable region | `afterhand.e2e.test.js` |
+| Once the tab has left that page (another path), the page it comes back to is fresh: its own values are read, its fields aren't covered | `afterhand.e2e.test.js` |
+| A field Chrome autofilled (DevTools' `Autofill.trigger`), with no hand-over: it pauses the run as typing does; after Resume its value is in no read, every look and act picture covers it, and the page's own values are read as usual | `afterhand.e2e.test.js` |
 | In a run's own tab, the person's click on a link pauses the run, and its next read and act are `paused_by_owner`, with nothing of the page | `owntabs.e2e.test.js` |
 | The person drags the run's own tab out of its group: it stays the run's, fenced, its own page read, an open off the run's sites still `site_not_listed` | `owntabs.e2e.test.js` |
 | The person drags a tab of theirs into the run's group: it never becomes the run's (not in its tabs, not fenced), an open of its exact address goes to the run's own tab and nothing they typed in theirs is in a result; the run's Stop and the taf's next run leave it open | `owntabs.e2e.test.js` |

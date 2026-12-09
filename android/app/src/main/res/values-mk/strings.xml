@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s е %2$s; најмногу е %3$s.</string>
     <string name="attachment_wrong_kind">%1$s не може да се прикачи. Може фотографии, PDF, текст, CSV, Markdown, Word и Excel датотеки.</string>
     <string name="billing_admin_adds_tasks">Само администраторот на сметката додава задачи.</string>
+    <string name="billing_almost_app_store">App Store ја има твојата уплата. Твојот план почнува штом KIFF го додаде.</string>
+    <string name="billing_almost_play">Google Play ја има твојата уплата. Твојот план почнува штом KIFF го додаде.</string>
+    <string name="billing_almost_title">Речиси готово</string>
     <string name="billing_another_account">Ова купување припаѓа на друга сметка на tafs на овој Google профил, па тука ништо не е додадено.</string>
     <string name="billing_another_account_apple_id">Ова купување припаѓа на друга сметка на tafs на овој Apple ID, па тука ништо не е додадено.</string>
     <string name="billing_app_store_could_not_confirm">App Store не можеше да го потврди купувањето.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Наплатено од Google Play</string>
     <string name="billing_by_kiff">Наплатено од KIFF</string>
     <string name="billing_cancel_any_time_least_day">Откажи во кое било време, најмалку еден ден пред да се обнови, во Претплатите на твојата Apple сметка.</string>
+    <string name="billing_confirmed_start">Кредитите почнуваат денес.</string>
+    <string name="billing_confirmed_title">Сега го имаш планот %1$s</string>
     <string name="billing_confirming_purchase">Купувањето се потврдува…</string>
     <string name="billing_contact_support">KIFF не може да го додаде ова купување на оваа сметка. Го плати, па јави се на поддршката на support@kiff.dev и ќе го средиме.</string>
     <string name="billing_conversation_goes_plan_tools_being">Како тече разговорот, тука се прикажуваат планот, апликациите што се поврзуваат и Card на tafот.</string>
@@ -964,6 +969,7 @@
     <string name="coach_the_vendor">давателот</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Дај му на Coach неговите алатки</string>
+    <string name="coach_tools_give_elsewhere">Дај ги од телефонот</string>
     <string name="coach_tools_giving">Се дава…</string>
     <string name="coach_tools_title">Алатки на Coach</string>
     <string name="coach_tools_write_after">Прво одобри ги алатките на Coach, потоа ќе можеш да пишуваш.</string>
@@ -1550,6 +1556,14 @@
     <string name="error_signed_out">Одјавен од KIFF. Најави се повторно.</string>
     <string name="error_slow_down">Премногу често го прашав KIFF; успорувам.</string>
     <string name="error_youre_signed_out">Одјавен си. Најави се повторно.</string>
+    <string name="export_download_about">Твоите разговори и белешки, твоите одобрувања и уреди, и она што твојата улога ти дозволува да го гледаш од tafовите, Card и врските на сметката, во едно преземање.</string>
+    <string name="export_download_failed">Твоите податоци не можеа да се подготват.</string>
+    <string name="export_download_kept">Преземањето се чува 24 часа. Ново преземање го заменува.</string>
+    <string name="export_download_leave">Можеш да го напуштиш овој екран. Кога ќе биде подготвено, ќе го најдеш тука.</string>
+    <string name="export_download_preparing">Ги подготвувам твоите податоци…</string>
+    <string name="export_download_ready">Подготвено · %1$s</string>
+    <string name="export_download_row">Преземи ги моите податоци</string>
+    <string name="export_kiff_export">Card, одлуките и записите се во извозот на KIFF. Администратор го презема на %1$s.</string>
     <string name="export_not_exported">Твоите разговори не се извезени. %1$s</string>
     <string name="export_not_offered">Датотеките не можеа да се зачуваат на овој телефон. Ослободи малку простор, па обиди се повторно.</string>
     <string name="export_own_chats_each_taf_coach">Твоите разговори со секој taf, вклучувајќи ги и оние со Coach, имињата на датотеките што си ги прикачил и твоите белешки, како датотека за читање и како JSON. Само ти можеш да ги извезеш.</string>
@@ -2483,6 +2497,8 @@
     <string name="settings_delete_account_confirm_with">Потврдуваш со %1$s. Другите уреди исто така се одјавуваат.</string>
     <string name="settings_delete_account_connections_left">Твоите tafови се избришани, но твоите врски сè уште не. %1$s</string>
     <string name="settings_delete_account_deleting">Се брише…</string>
+    <string name="settings_delete_account_download_first">Откако сметката ќе се избрише, твоите податоци не можат да се преземат. За сè што не е во ова преземање, пиши до контактот за приватност на kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">Откако сметката ќе се избрише, твоите разговори и белешки не можат да се извезат.</string>
     <string name="settings_delete_account_goes_cards">Card и клучеви</string>
     <string name="settings_delete_account_goes_records">Записи на KIFF, по 30 дена</string>
     <string name="settings_delete_account_goes_sign_ins">Најави во апликации</string>

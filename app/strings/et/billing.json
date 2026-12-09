@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Ülesandeid lisab ainult konto administraator.",
+  "billing.almost_app_store": "App Store'il on sinu makse. Sinu pakett algab kohe, kui KIFF selle lisab.",
+  "billing.almost_play": "Google Play'l on sinu makse. Sinu pakett algab kohe, kui KIFF selle lisab.",
+  "billing.almost_title": "Peaaegu valmis",
   "billing.another_account": "See ost kuulub selle Google'i konto teisele tafsi kontole, seega siia ei lisatud midagi.",
   "billing.another_account_apple_id": "See ost kuulub selle Apple ID teisele tafsi kontole, seega siia ei lisatud midagi.",
   "billing.app_store_could_not_confirm": "App Store ei saanud ostu kinnitada.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Arveldab Google Play",
   "billing.by_kiff": "Arveldab KIFF",
   "billing.cancel_any_time_least_day": "Tühista igal ajal, vähemalt päev enne uuenemist, oma Apple'i konto tellimustes (Subscriptions).",
+  "billing.confirmed_start": "Krediidid algavad täna.",
+  "billing.confirmed_title": "Sul on nüüd pakett {plan}",
   "billing.confirming_purchase": "Ostu kinnitatakse…",
   "billing.contact_support": "KIFF ei saa seda ostu sellele kontole lisada. Sa maksid selle eest, seega kirjuta toele aadressil support@kiff.dev ja me lahendame selle.",
   "billing.conversation_goes_plan_tools_being": "Vestluse käigus kuvatakse siin plaan, ühendatavad rakendused ja tafi Card.",

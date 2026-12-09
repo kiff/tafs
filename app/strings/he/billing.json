@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "רק מנהל החשבון מוסיף משימות.",
+  "billing.almost_app_store": "App Store קיבל את התשלום שלך. התוכנית שלך תתחיל ברגע ש-KIFF יוסיף אותה.",
+  "billing.almost_play": "Google Play קיבל את התשלום שלך. התוכנית שלך תתחיל ברגע ש-KIFF יוסיף אותה.",
+  "billing.almost_title": "כמעט סיימנו",
   "billing.another_account": "הרכישה הזו שייכת לחשבון tafs אחר בחשבון Google הזה, ולכן שום דבר לא נוסף כאן.",
   "billing.another_account_apple_id": "הרכישה הזו שייכת לחשבון tafs אחר ב-Apple ID הזה, ולכן שום דבר לא נוסף כאן.",
   "billing.app_store_could_not_confirm": "ה-App Store לא הצליח לאשר את הרכישה.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "החיוב דרך Google Play",
   "billing.by_kiff": "החיוב דרך KIFF",
   "billing.cancel_any_time_least_day": "אפשר לבטל בכל עת, לפחות יום לפני החידוש, במנויים של חשבון Apple שלך.",
+  "billing.confirmed_start": "הקרדיטים מתחילים היום.",
+  "billing.confirmed_title": "עכשיו יש לך את {plan}",
   "billing.confirming_purchase": "מאשרים את הרכישה…",
   "billing.contact_support": "KIFF לא יכול להוסיף את הרכישה הזו לחשבון הזה. שילמת עליה, ולכן יש לפנות לתמיכה ב-support@kiff.dev ונסדר את זה.",
   "billing.conversation_goes_plan_tools_being": "ככל שהשיחה מתקדמת, התוכנית, האפליקציות שמתחברות וה-Card של ה-taf מוצגים כאן.",

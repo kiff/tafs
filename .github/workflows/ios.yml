@@ -326,8 +326,11 @@ jobs:
       && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
       && (needs.changes.outputs.ui == 'true' || needs.changes.outputs.walk == 'true')
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
-    # The same runner as test (its comment says why).
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    # The same runner as test (its comment says why), on a cloud Mac that also carries `ui-ax`: hosts 2 and 4 only. Every
+    # ui-tests run on hosts 1 and 3 timed out waiting for the simulator's accessibility ("Timed out waiting for AX loaded
+    # notification"), 9 of 9 on 9 Dec, with no test run, booted or not, while every run on hosts 2 and 4 reached the tests.
+    # Their setup reads the same. Remove `ui-ax` here when hosts 1 and 3 pass a ui-tests run.
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["cloud-mac-ci", "ui-ax"]') || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

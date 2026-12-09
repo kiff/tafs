@@ -15,6 +15,8 @@
   "settings.delete_account.confirm_with": "Je bevestigt met {biometry}. Andere apparaten worden ook uitgelogd.",
   "settings.delete_account.connections_left": "Je tafs zijn gewist, maar je koppelingen nog niet. {why}",
   "settings.delete_account.deleting": "Verwijderen…",
+  "settings.delete_account.download_first": "Als het account is verwijderd, kun je je gegevens niet meer downloaden. Voor alles wat niet in deze download zit, schrijf je naar het privacycontact op kiff.dev/privacy.",
+  "settings.delete_account.export_first": "Als het account is verwijderd, kun je je chats en notities niet meer exporteren.",
   "settings.delete_account.goes_cards": "Cards en sleutels",
   "settings.delete_account.goes_records": "Gegevens van KIFF, na 30 dagen",
   "settings.delete_account.goes_sign_ins": "App-logins",
