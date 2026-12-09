@@ -75,8 +75,9 @@ struct TafsApp: App {
                     push.onChange = { [weak model] change, taf in await model?.liveChange(change, cloudTafID: taf) }
                     push.onOpen = { [weak model] destination in model?.open(destination) }
                     Routes.shared.onOpen = { [weak model] destination in model?.open(destination) }
-                    // From launch: renewals, refunds and purchases made elsewhere reach KIFF.
-                    model.purchases.start()
+                    // From launch: renewals, refunds and purchases made elsewhere reach KIFF. Never in the screenshot
+                    // sample, which shows its own products and buys nothing (`Purchases.startAtLaunch`).
+                    model.purchases.startAtLaunch(screenshots: Screenshots.enabled)
                     await model.restore()
                     // A drive this phone left on when it closed is over (docs/drive.md).
                     await model.endLeftoverDrive()
