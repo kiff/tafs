@@ -179,7 +179,24 @@
 
   const FIELD_SKIP = new Set(["hidden", "submit", "button", "image", "reset", "file"]);
 
-  function fieldsOf() {
+  /** Whether Chrome's own autofill filled `el` (its `:autofill` state): the person's data, with or without a hand-over. */
+  function autofilled(el) {
+    for (const sel of [":autofill", ":-webkit-autofill"]) {
+      try {
+        if (el.matches(sel)) return true;
+      } catch {
+        // A browser without the selector: no field reads as autofilled by it.
+      }
+    }
+    return false;
+  }
+
+  /**
+   * The page's fields. `withoutValues` (a read after a hand-over, at the address the person filled) leaves every value out; a
+   * field Chrome autofilled never has its value read.
+   */
+  function fieldsOf(opts) {
+    const bare = !!(opts && opts.withoutValues);
     const out = [];
     for (const el of document.querySelectorAll("input, textarea, select")) {
       if (out.length >= MAX_FIELDS) break;
@@ -199,6 +216,7 @@
       } else {
         field.value = M.maskText(clean(el.value, 500), field.label);
       }
+      if (bare || autofilled(el)) delete field.value;
       if (unusable(el)) field.disabled = true;
       out.push(field);
     }
@@ -627,7 +645,7 @@
       url: bare(location.href),
       title: M.maskText(clean(document.title, 300)),
       text: text.slice(start, end),
-      fields: fieldsOf(),
+      fields: fieldsOf(opts),
       controls: controlsOf(),
     };
     if (start > 0) page.offset = start;
@@ -1136,8 +1154,11 @@
    * that places an order, a payment frame, a card field), shows a code field or secret text, and the boxes a picture covers (every
    * drawn password field and every frame of another origin), in the tab's viewport. Fields and text are read in the page, in every
    * shadow root, open or closed, and in every frame of the page's own origin; a frame of another origin is never read inside.
+   * A field Chrome autofilled is covered in every look. With `coverFields` (a look after a hand-over, at the address the person
+   * filled), every editable the person could have filled is covered: each drawn field, and each editable region.
    */
-  function lookFacts() {
+  function lookFacts(opts) {
+    const coverFields = !!(opts && opts.coverFields);
     lookCovers = [];
     const fields = [];
     const frames = [];
@@ -1159,8 +1180,13 @@
           if (!drawn(el)) continue;
           const kind = M.fieldKind(lookAttrs(el));
           fields.push({ kind });
-          if (kind === "password") lookCovers.push({ el, chain });
-          else if (el.tagName !== "SELECT" && el.value) texts.push(String(el.value));
+          if (kind === "password" || coverFields || autofilled(el)) lookCovers.push({ el, chain });
+          if (kind !== "password" && el.tagName !== "SELECT" && el.value) texts.push(String(el.value));
+        }
+        if (coverFields) {
+          for (const el of r.querySelectorAll('[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
+            if (drawn(el)) lookCovers.push({ el, chain });
+          }
         }
         for (const el of r.querySelectorAll("iframe, frame, embed, object")) {
           if (!drawn(el)) continue;

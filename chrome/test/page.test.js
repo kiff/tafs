@@ -107,6 +107,24 @@ test("a mail page read for Coach keeps passwords, codes and typed values out, as
   await page.close();
 });
 
+test("a read asked for no values (after a hand-over) names every field and carries none of their values", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><head><title>Contact</title></head><body><h1>Contact us</h1><form>
+<label for="n">Full name</label><input id="n" value="Ana Typed">
+<label for="m">Message</label><textarea id="m">Ring twice</textarea>
+<label for="s">Size</label><select id="s"><option>Small</option><option selected>Large</option></select>
+<label for="g">Gift</label><input id="g" type="checkbox" checked>
+<div contenteditable="true" aria-label="Note">A private note</div></form></body></html>`);
+  const plain = await page.evaluate(() => TafsPage.read());
+  assert.equal(plain.fields.find((f) => f.label === "Full name").value, "Ana Typed", "a plain read has the values");
+  const read = await page.evaluate(() => TafsPage.read(0, { withoutValues: true, withoutEditable: true }));
+  assert.deepEqual(read.fields.map((f) => f.label), ["Full name", "Message", "Size", "Gift"]);
+  for (const f of read.fields) assert.equal(f.value, undefined, f.label);
+  const all = JSON.stringify(read);
+  for (const typed of ["Ana Typed", "Ring twice", "A private note"]) assert.ok(!all.includes(typed), typed);
+  assert.ok(read.text.includes("Contact us"));
+  await page.close();
+});
+
 test("a read names fields, controls and links by ref, and masks every secret", { skip: !playwright }, async () => {
   const page = await open();
   const read = await page.evaluate(() => TafsPage.read());

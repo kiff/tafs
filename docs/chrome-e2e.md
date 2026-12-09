@@ -160,6 +160,10 @@ yes, and fail the test.
 | The panel's Pause holds the run's steps (`paused_by_owner`) until Resume, and planque hears both, signed | `runs.e2e.test.js` |
 | The person's own click in a run's tab pauses it, and the taf's next act doesn't reach the page | `runs.e2e.test.js` |
 | A hand-over is answered at once as `handed`; the panel shows the taf's words; the person's Done reaches planque signed, its page without any field's value | `runs.e2e.test.js` |
+| After Done, a read of the page the person filled carries no field's value and nothing they typed, an editable region's text included | `afterhand.e2e.test.js` |
+| After Done, a look at that page covers every field and the editable region on the picture | `afterhand.e2e.test.js` |
+| Once the tab has left that page (another path), the page it comes back to is fresh: its own values are read, its fields aren't covered | `afterhand.e2e.test.js` |
+| A field Chrome autofilled (DevTools' `Autofill.trigger`), with no hand-over: its value is in no read, every look covers it, and the page's own values are read as usual | `afterhand.e2e.test.js` |
 | In a run's own tab, the person's click on a link pauses the run, and its next read and act are `paused_by_owner`, with nothing of the page | `owntabs.e2e.test.js` |
 | The person drags the run's own tab out of its group: it stays the run's, fenced, its own page read, an open off the run's sites still `site_not_listed` | `owntabs.e2e.test.js` |
 | The person drags a tab of theirs into the run's group: it never becomes the run's (not in its tabs, not fenced), an open of its exact address goes to the run's own tab and nothing they typed in theirs is in a result; the run's Stop and the taf's next run leave it open | `owntabs.e2e.test.js` |

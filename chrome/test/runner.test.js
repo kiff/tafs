@@ -159,6 +159,7 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         }
         if (src.includes("TafsPage.read")) {
           calls.push(["page", "read"]);
+          c.readArgs = o.args; // what the page was asked to leave out (`withoutValues`, `withoutEditable`)
           if (shown === "unreadable") throw new Error("Frame with ID 0 was removed.");
           return [{ result: pageFor(tabs.get(o.target.tabId)) }];
         }
@@ -1193,6 +1194,106 @@ test("Done on a page that takes no payment reads it back without what is in its 
   assert.deepEqual(page.fields.map((f) => f.label), ["Message", "Name", "Gift"], "the taf learns the fields are there");
   assert.equal(page.checkout_only, undefined);
   assert.equal(page.text, FORM.text);
+});
+
+// After a hand-over on a page that takes no payment, what the person typed may still be in its fields: until the tab leaves that
+// origin and path, a read leaves the fields' values out and a look covers every field. A query or a fragment change is still the page.
+async function filledForm() {
+  const FORM = { ...FILLED, url: "https://shop.example/contact", title: "Contact", text: "Write to us", fields: [{ ref: "f1", label: "Message", kind: "text", value: "Hello" }, { ref: "f2", label: "Email", kind: "email", value: "ana@shop.example" }] };
+  const c = fakeChrome({ page: FORM });
+  const taken = [];
+  const looks = { take: async (o) => (taken.push(o), { look: "look_uncovered" }) };
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, looks, onHandAnswer: () => {} });
+  await r.handle(step({ url: "https://shop.example/contact" }));
+  const tab = [...c.tabsMap.keys()][0];
+  // The tab and the page it shows, moved together, as a navigation does.
+  const at = (url, page = {}) => {
+    c.tabsMap.set(tab, url);
+    c.setPage({ ...FORM, url: url.split(/[?#]/)[0], ...page });
+  };
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Write your message, then tap Done", ref: "f1" } }));
+  return { c, r, at, taken, FORM };
+}
+
+const valuesOf = (out) => out.page.fields.filter((f) => "value" in f).map((f) => f.value);
+
+test("after Done, reads at the address the person filled leave the fields' values out, until the tab leaves it", async () => {
+  const { c, r, at } = await filledForm();
+  await r.answerHand("run_1", "done");
+  const read = await r.handle(step({ id: "s1", op: "read" }));
+  assert.deepEqual(valuesOf(read), [], JSON.stringify(read.page.fields));
+  assert.deepEqual(read.page.fields.map((f) => f.label), ["Message", "Email"], "the taf still learns the fields are there");
+  assert.equal(read.page.text, "Write to us", "the page's own text still goes");
+  assert.equal(c.readArgs[1].withoutValues, true, "the page is asked for no values, not only stripped after");
+  assert.equal(c.readArgs[1].withoutEditable, true, "nor the text of an editable region");
+  // A query or a fragment change (a same-page app's pushState) is still the page the person filled.
+  at("https://shop.example/contact?step=2#review");
+  assert.deepEqual(valuesOf(await r.handle(step({ id: "s2", op: "read" }))), [], "a query or a fragment ends nothing");
+  // An act at that address returns the page without values too.
+  const act = await r.handle(step({ id: "s3", op: "act", read_id: read.page.read_id, act: { kind: "scroll", direction: "down" } }));
+  assert.ok(act.page, JSON.stringify(act));
+  assert.deepEqual(valuesOf(act), [], "the read that ends an act");
+  // Another path ends it, and coming back to the filled address after that is a fresh page: read as usual.
+  at("https://shop.example/thanks", { fields: [{ ref: "f1", label: "Note", kind: "text", value: "Order 12" }] });
+  assert.deepEqual(valuesOf(await r.handle(step({ id: "s4", op: "read" }))), ["Order 12"], "another path: read as usual");
+  assert.ok(!c.readArgs[1].withoutValues);
+  at("https://shop.example/contact");
+  assert.deepEqual(valuesOf(await r.handle(step({ id: "s5", op: "read" }))), ["Hello", "ana@shop.example"], "a fresh page at the old address");
+});
+
+test("after Done, another origin ends the reads without values; an open does too", async () => {
+  const { r, at } = await filledForm();
+  await r.answerHand("run_1", "done");
+  at("https://help.shop.example/contact");
+  assert.deepEqual(valuesOf(await r.handle(step({ id: "s1", op: "read" }))), ["Hello", "ana@shop.example"], "another origin, same path");
+  const two = await filledForm();
+  await two.r.answerHand("run_1", "done");
+  await two.r.handle(step({ id: "o2", url: "https://shop.example/contact" }));
+  assert.deepEqual(valuesOf(await two.r.handle(step({ id: "s2", op: "read" }))), ["Hello", "ana@shop.example"], "a page the run opens is a fresh one");
+});
+
+test("after Not now, reads at that address leave the fields' values out too: the person may have typed before saying no", async () => {
+  const { r } = await filledForm();
+  await r.answerHand("run_1", "declined");
+  assert.deepEqual(valuesOf(await r.handle(step({ id: "s1", op: "read" }))), []);
+});
+
+test("a read that lands on the filled address while it is read goes back without values", async () => {
+  const { c, r } = await filledForm();
+  await r.answerHand("run_1", "done");
+  // The tab still said another address when the read began; the page it answers with is the filled one (a redirect back).
+  c.tabsMap.set([...c.tabsMap.keys()][0], "https://shop.example/elsewhere");
+  const read = await r.handle(step({ id: "s1", op: "read" }));
+  assert.ok(!c.readArgs[1].withoutValues, "the page wasn't asked to leave them out");
+  assert.deepEqual(valuesOf(read), [], "they're left out all the same");
+});
+
+test("after a hand-over, a look at the address the person filled covers every field, until the tab leaves it", async () => {
+  const { r, at, taken } = await filledForm();
+  await r.handle(step({ id: "k0", op: "look" })).catch(() => {});
+  assert.equal(taken.length, 0, "no look while the step is handed");
+  await r.answerHand("run_1", "done");
+  await r.handle(step({ id: "k1", op: "look" }));
+  assert.equal(taken.at(-1).coverFields, true, "every field covered");
+  at("https://shop.example/contact#more");
+  await r.handle(step({ id: "k2", op: "look" }));
+  assert.equal(taken.at(-1).coverFields, true, "a fragment ends nothing");
+  at("https://shop.example/thanks");
+  await r.handle(step({ id: "k3", op: "look" }));
+  assert.equal(taken.at(-1).coverFields, false, "another path: the usual covers");
+  at("https://shop.example/contact");
+  await r.handle(step({ id: "k4", op: "look" }));
+  assert.equal(taken.at(-1).coverFields, false, "and it stays ended");
+  assert.equal(taken.length, 4);
+});
+
+test("a look with no hand-over asks for the usual covers", async () => {
+  const c = fakeChrome({ page: FILLED });
+  const taken = [];
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, looks: { take: async (o) => (taken.push(o), { look: "look_uncovered" }) } });
+  await r.handle(step());
+  await r.handle(step({ id: "k1", op: "look" }));
+  assert.equal(taken[0].coverFields, false);
 });
 
 test("Done on a page with a card field and no single total answers its facts only (two totals, card field)", async () => {

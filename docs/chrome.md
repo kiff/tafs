@@ -373,6 +373,8 @@ error = {code, detail?}      // detail never carries page text
 - **This is planque's `browser.Page`,** plus `read_id`.
   - `fields[].kind` is planque's set: `text, email, tel, number, search, select, checkbox, textarea, password, card, code,
     other`. Card and code come from `autocomplete` (`cc-*`, `one-time-code`) and the field's name.
+  - `fields[].value` is left out of a field **Chrome autofilled** (its `:autofill` state, as when the person picks one of their
+    saved addresses): that's the person's data, with or without a hand-over (0.2.38). The field and its label are still read.
   - `controls[].places_order` comes from the page's semantics, in no language: a payment provider's button, the submit of
     a form with a card field, or a submit inside an order's structured data. The words are planque's fallback.
   - `payment_frame` is a payment provider's frame on the page.
@@ -1279,6 +1281,14 @@ step over: `op: "hand"`, `hand: {words, ref?}`, `read_id`, signed like every ste
   was typed) is left out of that read too (`TafsPage.read(offset, {withoutEditable: true})`). **A residual, said plainly:** a page that echoes what
   was typed into its own, non-editable text (a summary, "your card ends 4242") is still read as text, masked only by pattern, as any read is.
   **Not now** gives no page.
+- **And so do the reads and looks after it, at that page** (0.2.38). After Done or Not now, until the tab leaves the address
+  the hand-over was answered at, every read leaves every field's value out and the text of editable regions with it, as Done's
+  own read does, and every look covers every field the person could have filled: each drawn `input` (not hidden, submit,
+  button, image, reset or file), `textarea` and `select`, and each editable region (`contenteditable`, `role=textbox`). The page
+  is asked for none (`TafsPage.read(offset, {withoutValues: true})`, `TafsPage.lookFacts({coverFields: true})`), and a read
+  that comes back at that address is stripped again (`runner.js` `handedFields`). **Leaving** is a different origin or path: a
+  query or a fragment change (a same-page app's `pushState`) is still that page. A page the run opens ends it, as a read that
+  worked at another address does; the page the tab comes back to after that is a fresh load, read as usual.
 - **The answer is its own message,** `{type: "hand_result", hand, outcome: "done" | "declined", page?, sig}`, `sig` this Chrome's key over
   `tafs-chrome/hand/v1` and `{hand, outcome, page?}` (a new label, so a step's result can never stand for it). planque takes the first and
   answers `{type: "hand_kept", hand}`, or `{type: "hand_refused", hand, code}` with `unknown_hand`, `expired`, `unsigned`, `too_large` or `not_kept`.
@@ -1591,7 +1601,8 @@ its half). It is not one of the kept screenshots above: nothing of it is kept bu
   card field or a payment frame), `look_code` (a one-time-code field), and `look_secret_text` (a card number or a secret in the
   page's text, read through invisible characters, full-width digits and spaced IBANs: `TafsMask.secretInText`). A stop sends no
   picture.
-- **Covered on the image, never in the page.** `TafsPage.lookFacts()` measures every password field and every frame from
+- **Covered on the image, never in the page.** `TafsPage.lookFacts()` measures every password field, every field Chrome
+  autofilled (`:autofill`), after a hand-over every field the person could have filled (above), and every frame from
   another origin, through same-origin frames and shadow roots (closed ones too, through `chrome.dom`); the picture is taken,
   then each box is painted black onto the image, 2 CSS pixels past its edge (`shot.js` `encode`). The page itself never
   changes, so the person's tab never flickers.
