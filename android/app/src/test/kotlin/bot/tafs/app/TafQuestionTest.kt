@@ -10,6 +10,7 @@ import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.SetupComponent
 import bot.tafs.app.signing.ApprovalSigning
 import java.time.Instant
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,8 +67,9 @@ class TafQuestionTest {
   }
 
   @Test fun aRowItCantOpenIsLeftOutAndARunIsListedOnce() = runTest {
-    // No chat to open, no line, no button's words, no run, and the same run twice: only the first good one stays.
-    val bad = listOf(row(run = "run_2", session = ""), row(run = "run_3", line = ""), row(run = "run_4", open = ""), row(run = ""), "{}")
+    // No chat to open, no line, no button's words, no run, no taf, and the same run twice: only the first good one stays.
+    val noTaf = row(run = "run_5").replace("\"id\":\"taf-aaaa0000000000000000\"", "\"id\":\"\"")
+    val bad = listOf(row(run = "run_2", session = ""), row(run = "run_3", line = ""), row(run = "run_4", open = ""), row(run = ""), noTaf, "{}")
     reads("[" + (listOf(row()) + bad + row(line = "a second row for run_1")).joinToString(",") + "]")
     assertEquals(listOf("run_1"), model().repliesWaiting.value.map { it.run })
   }
@@ -83,6 +85,18 @@ class TafQuestionTest {
     assertEquals(1, m.repliesWaiting.value.size)
     m.signOut(tellKiff = false)
     assertTrue("a sign-out empties them", m.repliesWaiting.value.isEmpty())
+
+    val n = model()
+    assertEquals(1, n.repliesWaiting.value.size)
+    // The new account's Home has none: while its read is on its way, the last account's question is already gone.
+    transport.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[]}""")
+    transport.hold("GET /v1/home")
+    val switching = launch { n.useSession("at_2", "t_02") }
+    testScheduler.runCurrent()
+    assertTrue("a new session never shows the last one's", n.repliesWaiting.value.isEmpty())
+    transport.release("GET /v1/home")
+    switching.join()
+    assertTrue("and its own Home has none", n.repliesWaiting.value.isEmpty())
   }
 
   @Test fun aTafsChatDrawsItsOwnQuestionAndNoOtherAccountsCard() {
