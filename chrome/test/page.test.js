@@ -117,7 +117,8 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   assert.match(read.text, /Order 1234567890123/);
   assert.match(read.text, /api_key=\[masked\]/);
   const byLabel = Object.fromEntries(read.fields.map((f) => [f.label, f]));
-  assert.deepEqual(byLabel.Email, { ref: "f1", label: "Email", kind: "email", value: "ana@shop.example" });
+  // An email field holds the person's own details: a fill into it counts as submitting (guard.js `submitting`).
+  assert.deepEqual(byLabel.Email, { ref: "f1", label: "Email", kind: "email", value: "ana@shop.example", personal: true });
   assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true });
   assert.equal(byLabel.Code.kind, "code");
   assert.equal(byLabel.Code.value, undefined, "a one-time code is never read");
@@ -674,6 +675,27 @@ test("Enter submits a field's form as the browser would; on a form that takes a 
   read = await page.evaluate(() => TafsPage.read());
   assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.act({ kind: "press", ref: r, value: "Tab" }, id), [ref("Search"), read.read_id]), { ok: false, code: "bad_step" });
   assert.deepEqual(await page.evaluate(() => window.__sent), ["s"]);
+  await page.close();
+});
+
+test("Enter in a field is refused when its form's default button places an order, an image button or one outside the form naming it by form=", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<form id="a"><input aria-label="Coupon A"><input type="image" class="paypal-button" alt="Pay" src="data:,"></form>
+<form id="b"><input aria-label="Coupon B"></form><button form="b" class="gpay-button">Pay</button>
+<form id="c"><input aria-label="Coupon C"><input type="image" alt="Go" src="data:,"></form><button form="c" class="gpay-button">Pay</button>
+</body></html>`);
+  await page.evaluate(() => {
+    for (const f of document.forms) f.addEventListener("submit", (e) => (e.preventDefault(), (window.__sent = (window.__sent || []).concat(f.id))));
+  });
+  const press = async (label) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const r = read.fields.find((f) => f.label === label).ref;
+    return page.evaluate(([r, id]) => TafsPage.act({ kind: "press", ref: r, value: "Enter" }, id), [r, read.read_id]);
+  };
+  assert.deepEqual(await press("Coupon A"), { ok: false, code: "payment_step" }, "an image button is the default");
+  assert.deepEqual(await press("Coupon B"), { ok: false, code: "payment_step" }, "a button outside the form that names it");
+  assert.deepEqual(await press("Coupon C"), { ok: true }, "the first in tree order is the default, not a later order button");
+  assert.deepEqual(await page.evaluate(() => window.__sent), ["c"]);
   await page.close();
 });
 
@@ -1387,5 +1409,40 @@ test("a password inside a custom element upgraded after injection, then shown as
   assert.deepEqual(kinds, ["password", "text"], "the field drawn and toggled inside an upgraded element stays a password; its twin isn't one");
   const after = await page.evaluate(() => TafsPage.read());
   assert.ok(!JSON.stringify(after).includes("hunter77"), "a password drawn and toggled inside an upgraded element is never read");
+  await page.close();
+});
+
+test("every control that sends a form is marked submits, inside its form or naming it by form=, and a step that says otherwise is refused", { skip: !playwright }, async () => {
+  const { mismatch } = await import("../src/guard.js");
+  const page = await openHTML(`<!doctype html><html><body>
+    <form id="f" action="/search" method="get">
+      <input name="q" aria-label="Search for">
+      <button aria-label="No type">No type</button>
+      <button type="submit">Submit button</button>
+      <input type="submit" value="Submit input">
+      <input type="image" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" title="Image input" width="20" height="20">
+      <button type="button">Plain button</button>
+      <button type="reset">Reset</button>
+    </form>
+    <button form="f">Outside no type</button>
+    <button form="f" type="submit">Outside submit button</button>
+    <input form="f" type="submit" value="Outside submit input">
+    <input form="f" type="image" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" title="Outside image input" width="20" height="20">
+    <button form="f" type="button">Outside plain button</button>
+    <button>Loose button</button>
+  </body></html>`);
+  const read = await page.evaluate(() => TafsPage.read());
+  const byLabel = Object.fromEntries(read.controls.map((c) => [c.label, c]));
+  for (const label of ["No type", "Submit button", "Submit input", "Image input", "Outside no type", "Outside submit button", "Outside submit input", "Outside image input"]) {
+    assert.ok(byLabel[label], label + " is read");
+    assert.equal(byLabel[label].submits, true, label + " submits");
+    const said = mismatch(read, { kind: "click", ref: byLabel[label].ref, label, submits: false });
+    assert.equal(said && said.code, "label_mismatch", label + ": a step saying it submits nothing is refused");
+    assert.equal(mismatch(read, { kind: "click", ref: byLabel[label].ref, label, submits: true }), null, label + ": said as submitting, it matches");
+  }
+  for (const label of ["Plain button", "Reset", "Outside plain button", "Loose button"]) {
+    assert.ok(byLabel[label], label + " is read");
+    assert.equal(byLabel[label].submits, false, label + " sends no form");
+  }
   await page.close();
 });

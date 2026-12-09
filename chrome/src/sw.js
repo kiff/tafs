@@ -88,6 +88,9 @@ const panel = {
   off: () => asideOff(),
 };
 const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, looks, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}) });
+// A session cookie set on a run's sites while the person uses its tab: they may have signed in, so a pause their use caused
+// waits for Resume (condition 4, docs/chrome.md "When you use its tab"). Only the cookie's name, site and flags are read, never its value.
+if (chrome.cookies && chrome.cookies.onChanged) chrome.cookies.onChanged.addListener((change) => runner.cookieChanged(change));
 
 function publish(extra = {}) {
   const state = { paired: !!kept.pairing, name: kept.pairing ? kept.pairing.name : null, connected: !!(relay && relay.connected), runs: runner.state(),
@@ -474,7 +477,7 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
   if (!m || typeof m.type !== "string") return;
   // Only the extension's own pages speak to it, apart from a content script's "owner_input".
   if (m.type === "owner_input") {
-    if (sender.tab) runner.ownerInput(sender.tab.id);
+    if (sender.tab) runner.ownerInput(sender.tab.id, { secret: m.secret === true, personal: m.personal === true, field: typeof m.field === "string" ? m.field.slice(0, 16) : null });
     return;
   }
   // A press on the floating bar (bar.js): only from the extension's own content script in a tab, and only for a run it holds.

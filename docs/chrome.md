@@ -16,7 +16,7 @@ it changes all three.
 
 | File | What it does |
 |---|---|
-| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.28, the first store release with it; observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it). **`<all_urls>` at install** (`host_permissions: ["<all_urls>"]`, from 0.2.37; before, `["https://*/*", "wss://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). It is `<all_urls>` for the picture alone: `chrome.tabs.captureVisibleTab` needs it or `activeTab` (a click on the extension each time), and with `https://*/*` Chrome refuses every capture, so no act was pictured and no look could be taken (`chrome/e2e/pictures.e2e.test.js` takes one in real Chromium and fails on the old list). It widens no reach: runs open, read and act on https sites only (`sites.js`), a run's tab blocks plain http (the fence), and the webRequest listener still watches `https://*/*` and `wss://*/*` alone. No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking`, `nativeMessaging` or `notifications`. |
+| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.28, the first store release with it; observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it). **`<all_urls>` at install** (`host_permissions: ["<all_urls>"]`, from 0.2.37; before, `["https://*/*", "wss://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). It is `<all_urls>` for the picture alone: `chrome.tabs.captureVisibleTab` needs it or `activeTab` (a click on the extension each time), and with `https://*/*` Chrome refuses every capture, so no act was pictured and no look could be taken (`chrome/e2e/pictures.e2e.test.js` takes one in real Chromium and fails on the old list). It widens no reach: runs open, read and act on https sites only (`sites.js`), a run's tab blocks plain http (the fence), and the webRequest listener still watches `https://*/*` and `wss://*/*` alone. No `debugger`, `downloads`, `cookies` (yet: it comes with the release that reads the person's yes, below, "When you use its tab"), `history`, `webRequestBlocking`, `nativeMessaging` or `notifications`. |
 | `chrome/src/sw.js` | The service worker: keeps the pairing, connects to planque when paired, runs what planque sends, answers the side panel. |
 | `chrome/src/relay.js` | The one connection to planque, always opened by the extension. Nothing connects in. |
 | `chrome/src/protocol.js` | Checks each step as planque's and signs each answer. |
@@ -447,7 +447,9 @@ error = {code, detail?}      // detail never carries page text
   - `press` of one key on a ref: `Enter`, `Escape`, `ArrowDown` or `ArrowUp`, and nothing else (no Tab, no shortcuts). The
     keys reach the page as key events; `Enter` on a field in a form then submits the form as the browser would
     (`requestSubmit`), unless the page cancelled the key. `Enter` on a checkout or payment page, in a form that takes a card
-    or whose button places an order, and any key on a password, card or code field, are refused, as a click there is.
+    or whose default button places an order (the browser's: the first control in page order that sends that form, an image
+    button or one outside the form naming it by `form=` included), and any key on a password, card or code field, are
+    refused, as a click there is.
   - `scroll` of a ref (into view) or of the page (`value` `down`, the default, or `up`, by most of a screen).
   - `back`, with no ref, in a tab of the run's own: the tab goes back to the page before the last one the run's work took it to,
     and the page there is read and fenced as any page is; nothing is clicked (0.2.15, `Runner.back`). The runner keeps each run
@@ -553,9 +555,11 @@ was done.
   the same lists (`fenceOf`) in `refuseURL`'s order and gives its very code (`address_private` for an address or a local name,
   `bad_url` for user info), which a page test checks address by address. The agreement test runs over full addresses too: user
   info, ports, a trailing dot, a sensitive word only in the path, query or fragment (never blocked for that). **The fence covers navigations only** (`main_frame` and
-  `sub_frame`): what a page of the run's sites sends by a request of its own (a `fetch`, an XHR, a beacon, an image, a WebSocket),
-  or a frame the person's page already had open before a run joined it, is that site's own, as when the person types there
-  themselves; the extension itself never sends a request elsewhere (`requests.e2e.test.js` pins each case). A tab the run's page opens gets the same rules. The
+  `sub_frame`): what a page of the run's sites asks for by a GET of its own (a `fetch`, an XHR, an image), or a frame the person's
+  page already had open before a run joined it, is that site's own, as when the person types there themselves; the extension
+  itself never sends a request elsewhere. While an act that doesn't submit runs, the send fence ([The send fence](#the-send-fence))
+  also stops the tab's every request but GET and HEAD (a beacon is a POST) and any new WebSocket, which fails the act with
+  `sent_data` (`requests.e2e.test.js` pins each case). A tab the run's page opens gets the same rules. The
   rules go when the run ends, when the person closes the tab (`tabs.onRemoved`, whether or not the run still holds it), and all
   of them at unpairing (`unfenceAll`: the rules the runner knows and any session rule left in Chrome, as only the runner adds
   them), so no rule naming a closed tab piles up towards Chrome's cap on session rules (0.2.15). **A fence Chrome won't install
@@ -568,7 +572,26 @@ was done.
 - **No new window escapes the fence before it's in place:** in a run's tab, `window.open` opens nothing (it's reported as a
   dialog), and a link or form that would open a new tab is followed in the same tab.
 - **The owner's own keystroke, click or scroll in a run's tab pauses the run** (`isTrusted`). The side panel says
-  "Paused: you're using this tab", with Resume.
+  "Paused: you're using this tab", with Resume. With the person's yes, it goes on by itself once they stop (below,
+  "When you use its tab").
+- **When you use its tab** (the owner's choice, 8 Dec; being built, off). A pause the person's own use of the run's tab
+  caused goes on by itself `TURN_QUIET_MS` (10 s) after their last input in that tab, and only that pause: a Pause, a pause for
+  three failures or for no progress waits for Resume as always. It's off unless the person said yes in Coach's one card (the
+  choices tafs cloud keeps for this Chrome, read in the next batch: `Runner` `goOnAfterUse`, which answers no until then). The
+  bar counts down, "Going on in 8 s · Pause stops it", with Pause on every tab; Pause, Stop or any new input stops the count,
+  and the next step is fenced as any act is. It waits for Resume instead, the bar saying the taf is paused, when (the six
+  conditions):
+  1. they typed into a secret or personal field (`page.js` tells which field was typed into, never what);
+  2. (after it went on) a step would type into, clear or change a field they filled, or the first step would submit: the run
+     pauses again (`paused_by_owner`), and nothing runs in the page;
+  3. the tab is no longer at the address it was when they started, has left the run's sites, or is on a sensitive site; it never
+     navigates back for them;
+  4. they signed in: a filled password field (`TafsPage.pageKind`), or a session cookie set on the run's sites while they used it
+     (`chrome.cookies.onChanged`; the cookie's name, site and flags are read, never its value). Chrome's `cookies` permission
+     is added in the release that reads the person's yes, never before, so no release asks for a permission it doesn't use;
+     until then nothing goes on by itself. A sign-in, payment or checkout page also waits;
+  5. a step is handed to the person: their typing there is what was asked, and pauses nothing;
+  6. the page can't be read.
 - **Three failed acts in a row pause the run,** with what it read so far.
 - **The same act on the same page that answers with the same page twice in a row pauses the run** (`paused_no_progress`), with
   what it read: a click that did nothing, done again, would do nothing a third time. A different act, a different page or
@@ -986,6 +1009,46 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
 - **The page budget per site** isn't enforced yet, in the extension or in planque. Once it lands, opens, reads and view
   acts count toward it; a view act that loads a new address is a page, and a read with `from` is a read of the same page,
   not a new one.
+
+## The send fence
+
+Every act that doesn't submit runs under the send fence a view act runs under ([View acts](#view-acts): the tab's requests
+but GET and HEAD, its site's service worker's, and any new WebSocket are blocked while it runs, and a send it stopped to the
+run's sites or a payment host answers `sent_data`). So filling a search box, picking an option, ticking a box, scrolling,
+going back, or pressing an arrow key or Escape can't send, while the act and its load run, anything a page's own script
+would send on `input` or `change`. A step the fence fails is never run again as one that submits. The fence is lifted when
+the act's page has loaded: about 1.6 seconds after an act that stays on its page (a view act's after its page is read back).
+
+- **What submits is the page's to say, never the step's** (vectors/browser-acts.json, which planque's hosted browser reads
+  too):
+  - a click on a control the read marks `submits: true`: a form's submit button (a `<button>` with no `type` or
+    `type=submit`, an `<input type=submit>` or `type=image`, inside the form or naming it with `form=`), or a control
+    whose own words are a refused word or one that sends or books (the vector's `submit_words`: delete, buy, sign in,
+    send, book…), whatever its type;
+  - any `press` of Enter, and a line break typed key by key;
+  - a fill into a personal field, which the read marks `personal: true`: an email, a phone, a name, a street address or a
+    birthday, by its input type or its `autocomplete` token (the vector's `personal`). A page's suggest-as-you-type request
+    would carry it. A search or filter box isn't one.
+
+  An act that submits runs without the fence: it's the owner's to open, and asks them each time.
+- **A step's own words.** A signed step names the `label` the read gave its ref, says `submits: true` when it submits, and
+  names the host (`to`) when it follows a link. The extension checks each against the page before anything runs, as
+  planque does, and refuses a step whose words aren't the page's with `label_mismatch`: a click on a submitting control,
+  Enter or a personal field's fill without `submits`; `submits` on an act that sends nothing (Escape or an arrow key on a
+  submitting control included, which activates nothing and runs fenced); another element's words; a link to another
+  host. Spaces are folded, and case is kept. A step that names none of the three is checked by planque alone.
+- **What it costs:** a page that loads more of itself with a send (a list that posts to its own site as you scroll, a
+  search that suggests by POST) fails the act with `sent_data`. The taf then reads the page as it is, or hands it over.
+  Every act kind stays fenced, scroll and back too: a send while you scroll can carry what was filled before it. The run
+  counts the steps that failed this way by act kind (`sent_data` in the run's state, for the whole run, where the step
+  log keeps its last 50), so a site where the fence hurts shows. An exception would be for that site's read, never for
+  a whole act kind.
+- **What it doesn't catch:** the submit words are English, German, French, Spanish and Japanese only. A control named
+  only in another language ("Odeslat", "Wyślij") that isn't a form's submit and sends by a script's GET reads as not
+  submitting, and runs fenced as a write. The fence still stops any POST, body or websocket it makes; a GET with the data
+  in its address gets through. And the fence covers an act and its load, not the time between steps: a page that sends
+  later, on a timer or with a delayed save of what a fill typed, isn't stopped, and the step isn't failed. The vector's
+  `notes` say both.
 
 ## Masking
 
