@@ -66,20 +66,15 @@ fun TafAvatar(taf: Taf, size: Dp = 40.dp) {
 const val TAF_FACE = "taf-face-"
 
 /**
- * A taf in a list (Home's rows): the mascot's still for its state ([mascotFace]) on the avatar's own rounded square, which reads in
- * both themes, so its doors' rim fits it as it fits [TafAvatar] (as iPhone and iPad draw the row). Never moving: in a list, at most nothing moves, and the open taf's chat or the call
- * is the one mascot that does (the voice design's "Home, ten tafs").
+ * A taf in a list (Home's rows): the mascot's still for its state ([mascotFace]), bare and filling its frame, as the validated
+ * "Home, ten tafs" frame draws it: no tile, panel or line behind it, on every app. Its doors' rim, drawn only while a door is
+ * open, goes around it as it goes around [TafAvatar]. Never moving: in a list nothing moves.
  */
 @Composable
 fun TafFace(taf: Taf, size: Dp = 40.dp) {
   val face = mascotFace(taf.state)
   Box(Modifier.size(size).testTag(TAF_FACE + face.key), contentAlignment = Alignment.Center) {
-    Box(
-      Modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(Theme.panel).border(BorderStroke(1.dp, Theme.line), RoundedCornerShape(size * 0.3f)),
-      contentAlignment = Alignment.Center,
-    ) {
-      Mascot(face, frame = size, face = size * (MascotTiming.BUTTON_FACE / MascotTiming.BUTTON_FRAME), motion = MascotMotion.still)
-    }
+    Mascot(face, frame = size, face = size, motion = MascotMotion.still)
     AvatarDoorRim(taf.avatarRim, Theme.tafColor(taf.colorIndex), Modifier.size(size))
   }
 }
