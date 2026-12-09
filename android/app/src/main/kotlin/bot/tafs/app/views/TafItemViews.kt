@@ -12,6 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import bot.tafs.app.drive.DriveSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -69,6 +71,7 @@ internal const val ITEM_OPENED = "item-opened"
 internal const val ITEM_HEADLINE = "item-headline"
 internal const val ITEM_STEPS_BAR = "item-steps-bar"
 internal const val ITEM_FACTS = "item-facts"
+internal const val ITEM_READ_ROW = "item-read-row"
 
 /**
  * What a taf made and keeps up to date, on its Activity: one generic card each ([TafItemCardView]), newest change first, drawn
@@ -119,7 +122,7 @@ internal fun TafItemCardView(card: TafItemCard) {
 /** The whole item, opened from its card (frame 3): every step with its time and every fact, then its links and its source. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ItemOpened(card: TafItemCard, onDismiss: () -> Unit) {
+internal fun ItemOpened(card: TafItemCard, onDismiss: () -> Unit) {
   DriveSheet(
     onDismissRequest = onDismiss,
     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -173,6 +176,35 @@ private fun ItemParts(card: TafItemCard, opened: Boolean) {
   if (facts.isNotEmpty()) ItemFacts(facts)
   card.links.forEach { link -> ItemLinkRow(link) }
   Text(KiffMapping.visible(card.source), style = scaled(12, color = Theme.dim))
+}
+
+/**
+ * An item an answer read, as a row under it (frame 4): its icon, its title, and at the end its state while it's under way or
+ * waiting, else its headline ("€1,250.00"), else its state. Tapping it opens the whole item ([ItemOpened]).
+ */
+@Composable
+internal fun ItemReadRow(card: TafItemCard) {
+  var open by remember { mutableStateOf(false) }
+  val tone = toneColor(card.tone)
+  val headline = card.headline?.takeIf { card.tone == "done" || card.tone == "neutral" || card.stateLabel == null }
+  Row(
+    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Theme.panel).border(BorderStroke(1.dp, Theme.line), RoundedCornerShape(14.dp))
+      .testTag(ITEM_READ_ROW).tapping { open = true }.sizeIn(minHeight = 48.dp).padding(horizontal = 12.dp, vertical = 10.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Icon(painterResource(iconOf(card.icon)), contentDescription = null, tint = tone, modifier = Modifier.size(16.dp))
+    Box(Modifier.weight(1f)) { ItemSaid(card.title, size = 15, weight = FontWeight.SemiBold) }
+    when {
+      headline != null -> Text(headline.display, style = scaled(15, FontWeight.Bold, Theme.ink))
+      card.stateLabel != null -> Text(
+        KiffMapping.visible(card.stateLabel),
+        style = scaled(12, FontWeight.SemiBold, tone),
+        modifier = Modifier.background(tone.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 3.dp),
+      )
+    }
+  }
+  if (open) ItemOpened(card) { open = false }
 }
 
 /** On the card, the steps fold into a bar, one segment each in its tone, with `steps_line` and the current step's words. */

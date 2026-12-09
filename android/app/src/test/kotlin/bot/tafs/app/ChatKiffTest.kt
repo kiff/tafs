@@ -105,6 +105,21 @@ class ChatKiffTest {
   }
 
   /**
+   * The items an answer read (`read_items`, docs/chat.md) come with the taf's words, each read as the items route serves it: one
+   * the app can't read is left out, never the message, and an owner's message never carries any.
+   */
+  @Test fun anAnswerCarriesTheItemsItsRunRead() = runTest {
+    readsOf()
+    val item = """{"schema":1,"id":"purchase:shoes","kind":"purchase","kind_label":{"text":"Purchase","by":"tafs"},"icon":"cart","taf":"taf_1","title":{"text":"Trail shoes","by":"taf"},"state":{"code":"on_its_way","label":"On its way","tone":"in_progress"},"source":{"line":"Bought by the taf"}}"""
+    transport.answer(conversation, 200, thread(owner("what did we buy?", "2026-10-28T08:00:00Z"),
+      taf("The shoes are on their way.", "2026-10-28T08:00:05Z", work = ",\"read_items\":[$item,{\"id\":\"broken\"}]"),
+      taf("Hi!", "2026-10-28T08:00:06Z")))
+    val m = model()
+    m.loadChat("refunds-1")
+    assertEquals(listOf(emptyList(), listOf("Trail shoes"), emptyList()), m.messages().map { msg -> msg.readItems.map { it.title.text } })
+  }
+
+  /**
    * tafs cloud's own line in the thread (`note: true`: "Continued after a break: …" where a chat that went quiet carries on, the
    * week-one note) is a note, whatever its kind: never the taf's words, so it never ends the wait for the taf's answer.
    */

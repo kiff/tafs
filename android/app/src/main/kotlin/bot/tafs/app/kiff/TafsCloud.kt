@@ -254,6 +254,9 @@ class TafsCloud(
             else -> ChatMessage.Kind.message
           },
           pageTurn = m.pageTurn == true,
+          // The items the run read, only on the taf's words: one the app can't read is left out.
+          readItems = if (from != ChatMessage.From.taf) emptyList()
+          else (m.readItems as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { TafItem.read(it) },
           work = m.work?.let { w -> Work(w.ms, w.steps.map { WorkStep(it.tool, it.error == true || it.failed == true, it.notMade == true, it.words?.trim()?.ifEmpty { null }, it.why) }) },
           // A mark the app can't read leaves the message as a plain one.
           door = m.door?.let { mark ->

@@ -747,6 +747,14 @@ private fun MessageRow(
     }
     return
   }
+  // The items the answer read, as rows right under its words; each opens the whole item (design/typed-items-mockup, frame 4).
+  if (message.readItems.isNotEmpty() && message.from == ChatMessage.From.taf) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      MessageRow(message.copy(readItems = emptyList()), tafId, files, onEdit, onResend, onReport)
+      message.readItems.forEach { bot.tafs.app.views.ItemReadRow(bot.tafs.app.kiff.TafItemCard.of(it)) }
+    }
+    return
+  }
   val door = message.door
   if (door != null && message.kind != ChatMessage.Kind.kickoff) {
     // A door's message, or its answer: marked with where it came from and how it went back.

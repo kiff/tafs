@@ -31,6 +31,8 @@ import bot.tafs.app.views.ITEM_HEADLINE
 import bot.tafs.app.views.ITEM_LINK
 import bot.tafs.app.views.ITEM_OPENED
 import bot.tafs.app.views.ITEM_QUOTE
+import bot.tafs.app.views.ITEM_READ_ROW
+import bot.tafs.app.views.ItemReadRow
 import bot.tafs.app.views.ITEM_STEPS_BAR
 import bot.tafs.app.views.ITEM_WAITING
 import bot.tafs.app.views.TafItemCardView
@@ -174,6 +176,31 @@ class ItemCardScreenshots(private val theme: String) {
     // Opened, the steps are a list, not the card's bar.
     assertEquals(1, count(ITEM_STEPS_BAR))
     captureScreenRoboImage(File(repo, "docs/screenshots/android/items/opened-$theme.png").path)
+  }
+
+  /**
+   * Frame 4: an item an answer read, as a row: its state while under way, else its headline; a tap opens the whole item.
+   */
+  @Test fun anAnswersReadItemIsARowThatOpensIt() {
+    setUp()
+    compose.setContent {
+      TafsTheme {
+        Column(Modifier.fillMaxSize().background(Theme.background).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+          ItemReadRow(card(purchase))
+          ItemReadRow(card(invoice))
+        }
+      }
+    }
+    compose.waitForIdle()
+    assertEquals(2, count(ITEM_READ_ROW))
+    assertEquals("under way: its state", 1, shown("On its way"))
+    assertEquals("done: its headline", 1, shown("€1,250.00"))
+    assertEquals(0, shown("€89.00"))
+    captureScreenRoboImage(File(repo, "docs/screenshots/android/items/read-rows-$theme.png").path)
+    compose.onAllNodesWithTag(ITEM_READ_ROW)[1].performClick()
+    compose.waitForIdle()
+    compose.onAllNodesWithTag(ITEM_OPENED, useUnmergedTree = true).assertCountEquals(1)
+    assertEquals("opened: its steps", 1, shown("PDF made"))
   }
 
   /** A card without each field: nothing in that field's place, and everything else still drawn. */
