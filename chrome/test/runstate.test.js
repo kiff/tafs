@@ -19,7 +19,8 @@ test("a run's state is signed by this Chrome's key over {run, state, at}, under 
   assert.equal(await verify(key, LABEL.runState, { ...body, state: "working" }, m.sig), false, "another state");
   assert.equal(await verify(key, LABEL.runState, { ...body, run: "run_2" }, m.sig), false, "another run");
   assert.equal(await verify(key, LABEL.hand, body, m.sig), false, "a hand-over's answer can never stand for it");
-  assert.deepEqual(RUN_STATES, { pause: "paused", resume: "working", stop: "stopped" });
+  // planque's states: a run whose taf waits on the person's answer is waiting, and working again on the step after it.
+  assert.deepEqual(RUN_STATES, { pause: "paused", resume: "working", stop: "stopped", wait: "waiting", carry_on: "working" });
 });
 
 test("only each run's newest state waits; planque's answer drops the state it answers, never a newer one", async () => {

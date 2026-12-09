@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "上傳中…" },
   "bar_go": { "message": "前往它的分頁" },
   "bar_paused": { "message": "$TAF$ 已暫停", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ 正在等你回答", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "zh-Hant" },
   "chat_copied": { "message": "已拷貝" },
   "chat_copy": { "message": "拷貝" },

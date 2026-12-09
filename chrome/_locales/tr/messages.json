@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Yükleniyor…" },
   "bar_go": { "message": "Sekmesine git" },
   "bar_paused": { "message": "$TAF$ duraklatıldı", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ yanıtınızı bekliyor", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "tr" },
   "chat_copied": { "message": "Kopyalandı" },
   "chat_copy": { "message": "Kopyala" },

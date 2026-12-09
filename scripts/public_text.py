@@ -45,11 +45,14 @@ SKIP_DIRS = ("changes/",)
 
 # Names a pull request's text must not carry, though the code may: a service's name that is also an infrastructure id here.
 TEXT_NAMES = {"6661e32e60209123"}
+# A private planning item named by its bare number, without its owner ("work#12"): a pull request's text can't carry it.
+# The code isn't read for it yet, since older comments still cite one; the full form (owner/work#12) is caught everywhere.
+TEXT_SAID = re.compile(r"\bwork#[0-9]+")
 
 
 def named(line, in_text=False):
     """What in a line names a thread, a lane, its manager or a dated rule; None when nothing does."""
-    said = SAID.search(line)
+    said = SAID.search(line) or (in_text and TEXT_SAID.search(line))
     if said:
         return said.group()
     for w in WORD.finditer(line.lower()):

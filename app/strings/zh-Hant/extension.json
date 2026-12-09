@@ -15,6 +15,7 @@
   "extension.attach_uploading": "上傳中…",
   "extension.bar_go": "前往它的分頁",
   "extension.bar_paused": "{taf} 已暫停",
+  "extension.bar_waiting": "{taf} 正在等你回答",
   "extension.chat_work_tries": {
     "other": "{count} 次嘗試"
   },

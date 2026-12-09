@@ -114,6 +114,7 @@ import { briefDue, briefLaterKey, briefZoneKey, buildBrief, checkDecision, conne
 import { logDelivered, logPage, readLog } from "./missionlog.js";
 import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, markChromeChat } from "./chrome-chats.js";
 import { errorKind } from "./logsafe.js";
+import { heldMayDo, provedMayDo } from "./may-do.js";
 
 /**
  * tafs cloud: the few routes the phone needs that act for the person signed
@@ -1266,7 +1267,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         // Only the turns of the runs that worked here: the message that started each, its steps and its answer.
         const [only, titles] = await Promise.all([ownChat(me, taf, id, deps), titlesOf(event, me, taf, deps)]);
         const { messages, components, held, drives, sessions, agreements } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs);
-        await markSigns(event, me, taf, components, deps, agreements);
+        await markSigns(event, me, taf, components, deps, agreements, messages);
         lineForOldIPhones(event, components, messages);
         const latest = await latestRun(me, taf, sessions, deps, langOf(event), seen.runs);
         return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: null, ...(latest.failed ? { failed: latest.failed } : {}) };
@@ -1543,7 +1544,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const [doors, titles, posted] = await Promise.all([managing, titlesOf(event, me, taf, deps), weekOne]);
     const { messages, components, held, drives, sessions, usage, agreements, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
-    await markSigns(event, me, taf, components, deps, agreements);
+    await markSigns(event, me, taf, components, deps, agreements, messages);
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
@@ -1556,7 +1557,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const [only, titles] = await Promise.all([ownChat(me, taf, parts[4] ?? "", deps), titlesOf(event, me, taf, deps)]);
     const { messages, components, held, drives, sessions, usage, agreements, results } = await conversation(me, taf, deps, only, false, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
-    await markSigns(event, me, taf, components, deps, agreements);
+    await markSigns(event, me, taf, components, deps, agreements, messages);
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
@@ -4045,11 +4046,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   await markPlanNeeded(me.tenantID, shown, deps, lang);
   const last = messages.slice(-CHAT.maxThread);
   // The site each of the person's messages to Coach or a taf went with (PAGE), and which answers came from a turn that read
-  // a page (`page_turn`): tafs cloud's record of the host, never the page. One read for the whole thread, and none when no
-  // message in view is a run's.
+  // a page (`page_turn`): tafs cloud's record of the host, never the page. One read per run in view and one of the old
+  // list, and none when no message in view is a run's.
   const ofRuns = deps.coach ? last.filter((m) => m.id.endsWith(".in") || m.from === "taf") : [];
   if (ofRuns.length) {
-    const hosts = new Map((await pageReads(deps.coach!, me.tenantID, me.subject, deps.now?.() ?? new Date())).map((r) => [r.run, r.host]));
+    const runIDs = new Set(ofRuns.map((m) => m.id.slice(0, m.id.lastIndexOf("."))));
+    const hosts = await pageHosts(deps.coach!, me.tenantID, me.subject, runIDs, deps.now?.() ?? new Date());
     for (const m of ofRuns) {
       const host = hosts.get(m.id.slice(0, m.id.lastIndexOf(".")));
       if (!host) continue;
@@ -4177,6 +4179,9 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   if (c && typeof c === "object" && !("waits" in c) && waitsOf(c)) return withLine({ ...c, waits: waitsOf(c) }, lang, titles, appOf);
   const loop = loopCardWords(component, lang, titles);
   if (loop) return loop;
+  // An approval card's "What this taf may do" never goes out as read: it's held off the card, when it's on and its shape
+  // holds, until its chat and its grant are read (markSteps, provedMayDo), and dropped otherwise (may-do.ts).
+  if (c && c.type === "approval" && "may_do" in c) return heldMayDo(c as Record<string, unknown>, process.env.TAFS_MAY_DO === "on");
   // A sign-in card's buttons are the app's chrome, in the app's language (Accept-Language), whatever language
   // Coach wrote the card in; its title, text and note are Coach's message, as written.
   // Its service is the app the person signs in to ("Google Sheets"), as planque named it in the run, never a
@@ -4389,7 +4394,7 @@ const SIGNS_READ_MS = 1500;
  * planque refuses the read, the cards are left as they were. A read that's late marks them from the grants this
  * person's cards were last marked from (`grantsForMarks`), when there are any from the last 10 minutes.
  */
-async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>): Promise<void> {
+async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>, messages: ThreadMessage[] = []): Promise<void> {
   // A no-app approval card draws only tafs cloud's checked words (markNoApp): whatever it came with goes on every read,
   // with the phone's proof or without.
   for (const c of components) {
@@ -4398,7 +4403,7 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     const { title: _title, text: _text, ...rest } = card;
     c.component = rest as ThreadComponent["component"];
   }
-  await markSteps(event, me, taf, components, deps, agreements);
+  await markSteps(event, me, taf, components, deps, agreements, messages);
   // After the marks: a precheck on this read may have kept a waiting app's note (other_app_first), and that app's card,
   // shown without the draft, is answered on this same read rather than the next (two cards drawn in one second).
   await refuseSplitApprovals(event, me, taf, components, deps).catch((err) => console.error(`split approval: ${errorKind(err)}`));
@@ -4491,7 +4496,7 @@ async function grantsForMarks(me: KIFFIdentity, proof: string, deps: Deps): Prom
   return undefined;
 }
 
-async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>): Promise<void> {
+async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>, messages: ThreadMessage[] = []): Promise<void> {
   const proof = event.headers?.["planque-device-signature"] ?? "";
   if (!proof || !deps.planqueBase) return;
   const naming = (type: string) => components.filter((c) => !c.answer && (c.component as { type?: unknown; grant?: unknown } | undefined)?.type === type &&
@@ -4515,6 +4520,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   // Each connected grant's note takes its words now (planque's, as the cards name the app), so a stale one heals.
   if (deps.coach) await refreshConnected(deps.coach, me.tenantID, grants.filter((g) => [...waiting, ...signIns].some((c) => (c.component as { grant: string }).grant === g.id)), deps.now?.() ?? new Date());
   await markNoApp(event, me, noApp, grants, deps);
+  markMayDo(waiting, grants, messages);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const flags = readFlags();
@@ -4690,6 +4696,32 @@ function shownLabel(label: string | undefined): string {
  * over its buttons (contracts/coach-wider.json). It's planque's data, the same for every app: Coach is told nothing about it,
  * and never describes a sign-in's access itself (connect-an-app@29).
  */
+/**
+ * What the person typed in a card's chat up to the card: their own messages in its session, never a door's (a sender's
+ * words) nor a job run's instruction (a kickoff), and none after it.
+ */
+export function typedBefore(messages: readonly ThreadMessage[], c: Pick<ThreadComponent, "at" | "session">): string[] {
+  const at = Date.parse(c.at);
+  return messages.filter((m) => m.from === "owner" && m.kind === "message" && !m.door && m.session === c.session && Date.parse(m.at) <= at).map((m) => m.text);
+}
+
+/**
+ * Each waiting approval's "What this taf may do", held off it as read (withLine), goes back on only when it holds with
+ * this chat and this grant (provedMayDo): each category's words typed by the person in the card's chat before it, never
+ * a door's sender's words nor a job's instruction, and its sites the grant's, with the grant's modes. A card read with
+ * no phone proof, or no grants, never gets here and stays without it.
+ */
+function markMayDo(cards: ThreadComponent[], grants: ApprovalGrant[], messages: ThreadMessage[]): void {
+  for (const c of cards) {
+    const card = c.component as Record<string | symbol, unknown> & { grant: string };
+    const said = typedBefore(messages, c);
+    const grant = grants.find((g) => g.id === card.grant);
+    const { card: shown, off } = provedMayDo(card, said, grant?.request.browser?.sites);
+    if (off) console.log(JSON.stringify({ event: "may_do_refused", ...off }));
+    c.component = shown;
+  }
+}
+
 function markWider(cards: ThreadComponent[], grants: ApprovalGrant[], lang: Lang): void {
   for (const c of cards) {
     const card = c.component as { grant: string };
@@ -5272,10 +5304,10 @@ async function message(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps,
   try {
     const waiting = await approvalWaiting(event, me, taf, deps);
     steering = waiting !== undefined;
-    const held = waiting ? await holdForApproval(me, taf, waiting, lines.text(owner), deps, key) : undefined;
+    const held = waiting ? await holdForApproval(me, taf, waiting, lines.text(owner), deps, key, saidOf(owner)) : undefined;
     steering = false;
     if (held) return { session: held.session, new_session: false, run: held.id, held: "approval" };
-    return await startMessage(event, me, taf, lines.text(owner), deps, key, notify);
+    return await startMessage(event, me, taf, lines.text(owner), deps, key, notify, saidOf(owner));
   } catch (err) {
     // The message didn't start: Coach reads its lines with the next one. With the app's id, only when
     // nothing was made of it: otherwise the lines are that message's, and go with it when it's sent again.
@@ -6077,9 +6109,9 @@ async function approvalWaiting(event: HTTPEvent, me: KIFFIdentity, taf: Taf, dep
  * sends as the next message once the run is over, as for any held message. Undefined when the run went on or
  * ended (the approval is over): the message then starts as usual.
  */
-async function holdForApproval(me: KIFFIdentity, taf: Taf, w: ApprovalWaiting, text: string, deps: Deps, key?: string): Promise<Run | undefined> {
+async function holdForApproval(me: KIFFIdentity, taf: Taf, w: ApprovalWaiting, text: string, deps: Deps, key?: string, said?: string): Promise<Run | undefined> {
   try {
-    const out = await deps.agents.steerRun(me.tenantID, taf.id, w.run, text, member(me), key);
+    const out = await deps.agents.steerRun(me.tenantID, taf.id, w.run, text, member(me), key, said);
     // The app's message went into the approval's run: sent again, it's answered from here (sentBefore).
     if (key) await keepKeyed(me, key, { steered: { run: out.id, session: out.session } }, deps);
     await deps.coach!.put(steerKeys.run(me.tenantID, out.id), { person: me.subject, session: out.session } satisfies SteeredRun, steerKept(deps));
@@ -6949,9 +6981,10 @@ export async function sweepConsent(deps: Deps): Promise<Array<{ tenant: string; 
   return out;
 }
 
-async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps, key?: string, notify?: Notify): Promise<unknown> {
+async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps, key?: string, notify?: Notify, typed?: string): Promise<unknown> {
   await requireAIConsent(event, me, deps);
   const [at, ai] = await Promise.all([chatAt(event, me, taf, deps), aiBound(event, deps)]);
+  if (typed) at.said = typed;
   const attached = files(event);
   if (attached.length) at.attachments = attached;
   if (key) Object.assign(at, { dedupKey: key, source: APP_SOURCE });
@@ -8956,7 +8989,7 @@ async function steer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): 
   // (paused on an approval) would otherwise never read them, and they'd stay under every later message.
   const lines = await takeCoachLines(me, taf, deps, key);
   try {
-    const out = await deps.agents.steerRun(me.tenantID, taf.id, run, lines.text(text), member(me), key);
+    const out = await deps.agents.steerRun(me.tenantID, taf.id, run, lines.text(text), member(me), key, saidOf(text));
     if (key) await keepKeyed(me, key, { steered: { run: out.id, session: out.session } }, deps);
     // What this run doesn't read, tafs cloud deals with once it's over: its chat says to look.
     if (hold) {
@@ -9092,6 +9125,18 @@ async function heldFor(me: KIFFIdentity, taf: Taf, session: string, deps: Deps):
 /** Messages that go as one, in the order written: a second message written while one waits joins it. Never cut. */
 function joinHeld(texts: string[]): string {
   return texts.join("\n\n");
+}
+
+/**
+ * The words a person typed in their own chat message, as the shared masker leaves them (kiff/agents' `said`): the
+ * masker page text gets, run on the whole message so a code is masked by the words beside it. Taken from what they
+ * typed alone, before Coach's lines, the reply's language, skills or the page marker are added, so none of those
+ * counts as theirs. A message held for later sends none: a steered message the run never read is kept with
+ * Coach's lines in it. Undefined when nothing typed is left.
+ */
+function saidOf(typed: string): string | undefined {
+  const said = maskedCodes(maskSecrets(typed));
+  return said.trim() ? said : undefined;
 }
 
 /** How many of these messages, in order, go as one message: whole ones, as many as fit CHAT.maxText, at least one. */
@@ -9315,13 +9360,22 @@ export const ATTACHMENTS = { perMessage: 5 };
  * A page Coach reads with one message (docs/chat.md, "Coach reads the page you're on"): at most `bytes` as the run
  * reads it, kiff/agents' bound (`server.MaxAside`), and a title of at most `title` characters. Its host is kept
  * `keptMs` from that message, as long as the chat's messages, so each message says which site went with it; its text
- * never is. Each person's last `kept` page messages are kept, more than a thread shows (`CHAT.maxThread`).
+ * never is.
  */
-export const PAGE = { bytes: 24_000, title: 300, keptMs: 30 * 24 * 3600_000, kept: 200 } as const;
+export const PAGE = { bytes: 24_000, title: 300, keptMs: 30 * 24 * 3600_000 } as const;
 
 /**
- * Where a person's page hosts are kept: one item for all their messages to Coach that carried a page, `{run, host, at}`
- * each, newest last. A thread read reads it once, whatever its length.
+ * Where the host of the page one run's message carried is kept: one item per run, `{host, at}`, ending `PAGE.keptMs`
+ * after that message, so no host is stored past its own 30 days.
+ */
+export function pageReadKey(tenant: string, person: string, run: string): string {
+  return `${tenant}#page-reads#${person}#${run}`;
+}
+
+/**
+ * Where a person's page hosts were kept before each had its own item: one list for all their page messages, `{run, host,
+ * at}` each. Nothing is added to it any more. It's still read, so a message from before keeps its `reading` and its
+ * answer its `page_turn`, and it ends by itself 30 days after its newest host, at the latest 30 days after this change.
  */
 export function pageReadsKey(tenant: string, person: string): string {
   return `${tenant}#page-reads#${person}`;
@@ -9329,18 +9383,84 @@ export function pageReadsKey(tenant: string, person: string): string {
 
 type PageRead = { run: string; host: string; at: string };
 
-/**
- * A person's kept page hosts, by the run whose message carried each: only those from the last `PAGE.keptMs`, each kept
- * for its own message's time, however recently the item was written. None when nothing is kept.
- */
+/** Whether `at` is within a host's 30 days of `now`. */
+function pageReadLive(at: unknown, now: Date): at is string {
+  return typeof at === "string" && Date.parse(at) > now.getTime() - PAGE.keptMs;
+}
+
+/** The rows of the old list as kept (`reads`) still within their own 30 days. */
+function liveReads(reads: unknown, now: Date): PageRead[] {
+  return Array.isArray(reads)
+    ? reads.filter((r): r is PageRead => typeof r?.run === "string" && typeof r?.host === "string" && pageReadLive(r?.at, now))
+    : [];
+}
+
+/** The old list's hosts still within their own 30 days. None when nothing is kept. */
 async function pageReads(store: CoachStore, tenant: string, person: string, now: Date): Promise<PageRead[]> {
   const kept = await store.get(pageReadsKey(tenant, person)).catch(() => undefined);
-  const reads = (kept as { reads?: unknown } | undefined)?.reads;
-  const since = now.getTime() - PAGE.keptMs;
-  return Array.isArray(reads)
-    ? reads.filter((r): r is PageRead => typeof r?.run === "string" && typeof r?.host === "string" && typeof r?.at === "string" &&
-      Date.parse(r.at) > since)
-    : [];
+  return liveReads((kept as { reads?: unknown } | undefined)?.reads, now);
+}
+
+/**
+ * The host each of `runs` went with, from its own item, or from the old list for a message from before: one read per run
+ * and one of the old list. A host past its 30 days is never returned. When the old list still holds one, it's written
+ * again without it, so it isn't stored past its time either.
+ */
+async function pageHosts(store: CoachStore, tenant: string, person: string, runs: ReadonlySet<string>, now: Date): Promise<Map<string, string>> {
+  const hosts = new Map<string, string>();
+  const [old, own] = await Promise.all([
+    store.get(pageReadsKey(tenant, person)).catch(() => undefined) as Promise<{ reads?: unknown } | undefined>,
+    Promise.all([...runs].map(async (run) => [run, await store.get(pageReadKey(tenant, person, run)).catch(() => undefined)] as const)),
+  ]);
+  if (Array.isArray(old?.reads)) {
+    const live = liveReads(old.reads, now);
+    for (const r of live) if (runs.has(r.run)) hosts.set(r.run, r.host);
+    if (live.length < old.reads.length) await changePageReads(store, tenant, person, now, (reads) => reads).catch(() => false);
+  }
+  for (const [run, kept] of own) {
+    const r = kept as { host?: unknown; at?: unknown } | undefined;
+    if (typeof r?.host === "string" && pageReadLive(r.at, now)) hosts.set(run, r.host);
+  }
+  return hosts;
+}
+
+/** How many times a change to the old list is tried again when another write to it went first. */
+const PAGE_READS_TRIES = 4;
+
+/**
+ * Changes the old list in one conditional write on the version it read (putAt), read again and tried again when another
+ * write went first, so two changes never undo each other. Rows past their own 30 days are dropped as it writes. The item
+ * ends 30 days after the newest row it keeps, never later; with none left it's written empty, ending now. An item from
+ * before it had a version is replaced once. False when every try lost.
+ */
+async function changePageReads(store: CoachStore, tenant: string, person: string, now: Date, change: (reads: PageRead[]) => PageRead[] | undefined): Promise<boolean> {
+  const key = pageReadsKey(tenant, person);
+  for (let i = 0; i < PAGE_READS_TRIES; i++) {
+    const kept = (await store.get(key)) as { reads?: unknown; version?: unknown } | undefined | null;
+    if (!kept) return true;
+    const versioned = typeof kept.version === "number";
+    const from = versioned ? kept.version as number : 0;
+    const next = change(await pageReads(store, tenant, person, now));
+    if (!next) return true;
+    if (!versioned) await store.remove(key);
+    const newest = Math.max(now.getTime() - PAGE.keptMs, ...next.map((r) => Date.parse(r.at)).filter((t) => !Number.isNaN(t)));
+    const until = new Date(next.length ? newest + PAGE.keptMs : now.getTime());
+    if (await store.putAt(key, { reads: next, version: from + 1 }, until, from)) return true;
+  }
+  return false;
+}
+
+/**
+ * A deleted chat's page hosts go with it, at once: each of its runs' own items, and its rows in the old list. Their other
+ * chats' stay.
+ */
+async function forgetPageReads(store: CoachStore, tenant: string, person: string, runs: ReadonlySet<string>, now: Date): Promise<void> {
+  await Promise.all([...runs].map((run) => store.remove(pageReadKey(tenant, person, run))));
+  const done = await changePageReads(store, tenant, person, now, (reads) => {
+    const left = reads.filter((r) => !runs.has(r.run));
+    return left.length === reads.length ? undefined : left;
+  });
+  if (!done) throw new Error("page hosts changed under every try");
 }
 
 /**
@@ -9440,18 +9560,14 @@ function startedBy(run: { created?: unknown }, began: Date): boolean {
 }
 
 /**
- * Keeps the host of the page `run` read, beside the person's others: one read and one write, on a send that carried a page
- * (one at a time from a person's panel). Two at once could keep one host fewer: the one message would say no `reading`.
+ * Keeps the host of the page `run` read, in that run's own item, ending 30 days after this message: one write, which no
+ * other send or delete can undo, since none writes the same item.
  */
 async function keepPageRead(me: KIFFIdentity, run: string, host: string, deps: Deps): Promise<void> {
   console.log(JSON.stringify({ event: "coach_page_read", tenant: me.tenantID, run }));
   if (!deps.coach) return;
   const now = deps.now?.() ?? new Date();
-  const store = deps.coach;
-  // Those past their own time are dropped as this one goes in.
-  await pageReads(store, me.tenantID, me.subject, now)
-    .then((reads) => store.put(pageReadsKey(me.tenantID, me.subject),
-      { reads: [...reads, { run, host, at: now.toISOString() }].slice(-PAGE.kept) }, new Date(now.getTime() + PAGE.keptMs)))
+  await deps.coach.put(pageReadKey(me.tenantID, me.subject, run), { host, at: now.toISOString() }, new Date(now.getTime() + PAGE.keptMs))
     .catch(() => undefined);
 }
 
@@ -9743,6 +9859,9 @@ async function deleteChat(me: KIFFIdentity, taf: Taf, session: string, deps: Dep
       ...[...approvals].map((id) => approvalNoteKey(me.tenantID, chat.id, id)), steer.held, steer.steered,
       ...drives.flatMap((d) => [driveKeys.recap(me.tenantID, d), driveKeys.steps(me.tenantID, d)]), driveKeys.recaps(me.tenantID, chat.id)];
     await Promise.all(kept.map((key) => coach.remove(key).catch((err) => console.error(`delete chat: a kept note stays until it ends: ${errorKind(err)}`))));
+    // The hosts of the pages its messages carried, which the Privacy page says go with the chat.
+    const runs = new Set(events.map((e) => e.run).filter((r): r is string => typeof r === "string" && r !== ""));
+    await forgetPageReads(coach, me.tenantID, me.subject, runs, deps.now?.() ?? new Date()).catch((err) => console.error(`delete chat: its page hosts stay until they end: ${errorKind(err)}`));
   }
   await endChatConnections(me, chat.id, chat.started, agents, deps, token);
   return { session: chat.id, deleted: true };
@@ -10054,7 +10173,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     timing.mark("lines");
     // A message sent while the person approves waits in the approval's run: no new run voids the card.
     const waiting = await approvalWaiting(event, me, taf, deps);
-    const held = waiting ? await holdForApproval(me, taf, waiting, lines.text(owner), deps, key).catch(async (err) => { await lines.afterFailure(err, true, async () => undefined); throw err; }) : undefined;
+    const held = waiting ? await holdForApproval(me, taf, waiting, lines.text(owner), deps, key, saidOf(owner)).catch(async (err) => { await lines.afterFailure(err, true, async () => undefined); throw err; }) : undefined;
     if (held) {
       return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body: (async function* () {
         yield sse("session", { session: held.session, new_session: false, run: held.id, held: "approval" });
@@ -10076,6 +10195,8 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
       if (attached.length) at.attachments = attached;
       if (key) Object.assign(at, { dedupKey: key, source: APP_SOURCE });
       withPage(at, page, taf);
+      const typed = saidOf(owner);
+      if (typed) at.said = typed;
       try {
         // Coach's runs are announced when they pause, so a result it shows is
         // handed over by tafs cloud with no phone needed (handOver).

@@ -11,13 +11,24 @@
   },
   "required": {
     "ios": [
-      "test"
+      "iOS/test",
+      "iOS/ui-tests (host-blocked)"
     ],
     "android": [
-      "test",
-      "ui"
+      "Android/test",
+      "Android/ui"
     ]
   },
+  "release": [
+    "android/*/build.gradle.kts",
+    "android/*.gradle.kts",
+    "android/gradle.properties",
+    "android/gradle/*",
+    "android/gradlew*",
+    "android/play/*",
+    "android/*.sh"
+  ],
+  "approvals": 2,
   "fragments": "changes/",
   "authors": [
     "kiff-qa",

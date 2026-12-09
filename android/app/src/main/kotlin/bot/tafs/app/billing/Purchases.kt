@@ -34,6 +34,8 @@ class StorePurchase(
    * unacknowledged, and it stays owned, where that account's Restore and KIFF can still find it.
    */
   val keep: suspend () -> Unit = {},
+  /** A plan (Play's subscription), not credits: what a line about this purchase names. */
+  val subscription: Boolean = false,
 )
 
 /** How a purchase ended. */
@@ -55,7 +57,15 @@ sealed interface PurchaseOutcome {
   data class Failed(val why: String) : PurchaseOutcome
   /** Restore found nothing unfinished on this Google account: nothing came back. */
   data object NothingToRestore : PurchaseOutcome
+  /**
+   * Play answered the purchase without confirming it (no purchase of this product in its answer, or one in a state it doesn't
+   * name), and holds none of it unfinished either: nothing was sent to KIFF. Said, with Restore purchases, never read as a cancel.
+   */
+  data object NotConfirmed : PurchaseOutcome
 }
+
+/** Whether Restore purchases is offered beside the line this outcome says: what was bought may still come in from Play. */
+val PurchaseOutcome.offersRestore: Boolean get() = this is PurchaseOutcome.NotRecorded || this == PurchaseOutcome.NotConfirmed
 
 /** Google Play, as the app uses it. [PlayBillingStore] is the Billing Library's; tests use their own. */
 interface PlayStore {
@@ -79,7 +89,11 @@ interface PlayStore {
   /** Purchases not finished yet, such as one KIFF didn't record before the app closed: also what Restore brings back. */
   suspend fun unfinished(): List<StorePurchase>
 
-  data class Bought(val purchase: StorePurchase?, val pending: Boolean = false, val scheduled: Boolean = false)
+  /**
+   * What Play answered: the purchase, or none. [unconfirmed]: Play answered OK without confirming a purchase of this product,
+   * unlike a cancel, which is none with nothing else said.
+   */
+  data class Bought(val purchase: StorePurchase?, val pending: Boolean = false, val scheduled: Boolean = false, val unconfirmed: Boolean = false)
 }
 
 /** A change of plan: the current subscription's token, and the replacement mode, Play's own constant for KIFF's word. */
@@ -152,6 +166,7 @@ class Purchases(private val store: PlayStore) {
     try {
       val bought = store.purchase(id, accountToken, change)
       if (bought.scheduled) return PurchaseOutcome.Scheduled
+      if (bought.unconfirmed && bought.purchase == null) return unconfirmed(id, requestId)
       val purchase = bought.purchase ?: return if (bought.pending) PurchaseOutcome.Pending else PurchaseOutcome.Cancelled
       return deliver(purchase, requestId)
     } catch (e: CancellationException) {
@@ -161,6 +176,21 @@ class Purchases(private val store: PlayStore) {
     } finally {
       _buying.value = null
     }
+  }
+
+  /**
+   * Play said OK without confirming the purchase: what it holds unfinished of this product goes to KIFF, as a purchase Play says
+   * is owned already does. None held, or Play not saying: [PurchaseOutcome.NotConfirmed].
+   */
+  private suspend fun unconfirmed(id: String, requestId: String?): PurchaseOutcome {
+    val held = try {
+      store.unfinished().firstOrNull { it.productId == id }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      null
+    }
+    return held?.let { deliver(it, requestId) } ?: PurchaseOutcome.NotConfirmed
   }
 
   /** This account's current subscription to [productId], as Play lists it: none when Play lists none, or couldn't say. */
@@ -220,7 +250,7 @@ class Purchases(private val store: PlayStore) {
       return when {
         // A test purchase (license testers) on an account that takes only real ones: KIFF adds nothing, now or on a retry,
         // so it's finished.
-        e.status == 403 && code == "test_purchase" -> { p.finish(); PurchaseOutcome.NotAdded(TEST_PURCHASE) }
+        e.status == 403 && code == "test_purchase" -> { p.finish(); PurchaseOutcome.NotAdded(if (p.subscription) TEST_PURCHASE_PLAN else TEST_PURCHASE) }
         // Another tafs account's purchase on this Google account: that account gets it from Play's own notice, and KIFF
         // reconciles it if the notice never comes. It's never finished here, so a pack isn't consumed on a phone signed in to
         // another account: it stays with Play, owned, where Restore and KIFF can still find it.
@@ -249,6 +279,8 @@ class Purchases(private val store: PlayStore) {
 
   companion object {
     val TEST_PURCHASE: String get() = Words.Billing.testPurchaseCredits
+    /** A test purchase of a plan: its line names the plan, not credits. */
+    val TEST_PURCHASE_PLAN: String get() = Words.Billing.testPurchasePlan
     /** Play couldn't be read just now: no network, or its service down. Not "doesn't sell this". */
     val PLAY_UNREACHABLE: String get() = Words.Billing.playUnreachable
     /** Play answered, but sells none of it to this app on this phone (Play billing off here, or nothing listed for this account). */

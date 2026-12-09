@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, POLL_BUSY_MS, POLL_IDLE_MS, BUSY_AFTER_SEND_MS, tafsHere, idleDelay, IDLE_FIRST_MS, IDLE_MOST_MS, tafOfRun, runOfTab, tafOfTab, tafsAtWork, switchDraft, actionBadge, actionTitle, turnOver, stillPending, PENDING_MAX_MS, consentWords, tafConsentWords } from "../src/coachchat.js";
+import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, POLL_BUSY_MS, POLL_IDLE_MS, BUSY_AFTER_SEND_MS, tafsHere, idleDelay, IDLE_FIRST_MS, IDLE_MOST_MS, tafOfRun, runOfTab, tafOfTab, tafsAtWork, switchDraft, actionBadge, actionTitle, turnOver, waitingRuns, waitsForQuestion, stillPending, PENDING_MAX_MS, consentWords, tafConsentWords } from "../src/coachchat.js";
 import { readdirSync, readFileSync } from "node:fs";
 
 test("the panel opens on a fresh conversation, whose first message starts a new chat", () => {
@@ -161,7 +161,7 @@ test("the toolbar says a taf is at work: a mark while one works, ! when one wait
   assert.equal(actionTitle([{ taf: "Rae" }, { taf: "Rae" }, { taf: "Bo" }], say), "Rae is working · Bo is working");
 });
 
-test("a taf's turn is over, in tafs cloud's word, only for its own live runs, and never while it works or waits on the phone", () => {
+test("a taf's turn is over, in tafs cloud's word, only for its own live runs, a paused one included, and never while it works, waits on the phone or asks the person", () => {
   const tafs = [{ id: "t_wiki", name: "Wiki lookup", grants: ["g_w"] }, { id: "t_rae", name: "Rae", grants: ["g_r"] }];
   const runs = [
     { id: "r1", grant: "g_w" },
@@ -171,13 +171,48 @@ test("a taf's turn is over, in tafs cloud's word, only for its own live runs, an
     { id: "r5", grant: "g_r" },
     { id: "r6", grant: "" },
   ];
-  assert.deepEqual(turnOver("t_wiki", { working: false }, runs, tafs), ["r1"]);
+  // A paused run ends with its turn (nothing will resume it); a hand-over open stays, its Done still reaches the page.
+  assert.deepEqual(turnOver("t_wiki", { working: false }, runs, tafs), ["r1", "r3"]);
   assert.deepEqual(turnOver("t_wiki", { working: true }, runs, tafs), [], "it works");
   assert.deepEqual(turnOver("t_wiki", { working: false, waitsOnPhone: true }, runs, tafs), [], "a step waits on the person's phone");
+  assert.deepEqual(turnOver("t_wiki", { working: false, question: { id: "size", run: "run_a" } }, runs, tafs), [], "its question waits on the person");
   assert.deepEqual(turnOver("t_wiki", {}, runs, tafs), [], "a chat that doesn't say isn't over");
   assert.deepEqual(turnOver("t_wiki", null, runs, tafs), [], "a chat that couldn't be read");
   assert.deepEqual(turnOver(null, { working: false }, runs, tafs), []);
   assert.deepEqual(turnOver("t_rae", { working: false }, runs, tafs), ["r5"], "never another taf's run");
+});
+
+test("a taf's question waits for the runs of that taf here its kiff/agents run sends its steps under, and no other", () => {
+  const tafs = [{ id: "t_wiki", name: "Wiki lookup", grants: ["g_w"] }, { id: "t_rae", name: "Rae", grants: ["g_r"] }];
+  const runs = [
+    { id: "r1", grant: "g_w", agentRun: "run_a" },
+    { id: "r2", grant: "g_w", agentRun: "run_b" },
+    { id: "r3", grant: "g_w", agentRun: "run_a", stopped: true },
+    { id: "r4", grant: "g_r", agentRun: "run_a" },
+    { id: "r5", grant: "g_w" },
+    { id: "r6", grant: "g_w", agentRun: "run_a", paused: "owner" },
+    null,
+  ];
+  const asks = { working: true, question: { id: "size", run: "run_a", session: "s1", text: "Which size?", choices: [] } };
+  // A paused run is listed too: the runner's waitFor refuses it (a pause is the person's, never a wait).
+  assert.deepEqual(waitingRuns("t_wiki", asks, runs, tafs), ["r1", "r6"]);
+  assert.deepEqual(waitingRuns("t_rae", asks, runs, tafs), ["r4"], "never another taf's run");
+  assert.deepEqual(waitingRuns("t_wiki", { working: false }, runs, tafs), [], "no question");
+  assert.deepEqual(waitingRuns("t_wiki", { question: { id: "size", run: "" } }, runs, tafs), [], "a question with no run waits for none here");
+  assert.deepEqual(waitingRuns("t_wiki", null, runs, tafs), []);
+  assert.deepEqual(waitingRuns(null, asks, runs, tafs), []);
+  assert.deepEqual(waitingRuns("t_wiki", asks, undefined, tafs), []);
+});
+
+test("a run waits on its taf's question only when that very agents run asked it, never another run of the same taf", () => {
+  const asks = { question: { id: "size", run: "run_a", session: "s1", text: "Which size?", choices: [] } };
+  assert.equal(waitsForQuestion({ id: "r1", agentRun: "run_a" }, asks), true);
+  assert.equal(waitsForQuestion({ id: "r2", agentRun: "run_b" }, asks), false, "another agents run's question keeps no run of this one");
+  assert.equal(waitsForQuestion({ id: "r3" }, asks), false, "a run with no agents run");
+  assert.equal(waitsForQuestion({ id: "r4", agentRun: "" }, { question: { id: "q", run: "" } }), false, "no run on either side");
+  assert.equal(waitsForQuestion({ id: "r5", agentRun: "run_a" }, { question: null }), false, "no question");
+  assert.equal(waitsForQuestion({ id: "r6", agentRun: "run_a" }, null), false, "a chat that couldn't be read");
+  assert.equal(waitsForQuestion(null, asks), false);
 });
 
 test("a message just sent stays until the chat has it by its id, never by its words, and never for good", () => {

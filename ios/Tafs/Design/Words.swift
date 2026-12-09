@@ -517,6 +517,8 @@ enum Words {
         static var playCouldntSell: String { Words.line("billing.play_couldnt_sell") }
         /// Google Play couldn't sell it ({code}).
         static func playCouldntSellCode(code: String) -> String { Words.line("billing.play_couldnt_sell_code", code) }
+        /// Google Play didn't confirm this purchase. If you were charged, tap Restore purchases.
+        static var playDidntConfirm: String { Words.line("billing.play_didnt_confirm") }
         /// Google Play doesn't sell this here.
         static var playDoesntSellThis: String { Words.line("billing.play_doesnt_sell_this") }
         /// Couldn't reach Google Play. Try again.
@@ -561,8 +563,10 @@ enum Words {
         static var teamOnWeb: String { Words.line("billing.team_on_web") }
         /// Terms of Use
         static var termsUse: String { Words.line("billing.terms_use") }
-        /// Test purchases don't add credits to this account.
+        /// This was a test purchase, so no credits were added. You weren't charged.
         static var testPurchaseCredits: String { Words.line("billing.test_purchase_credits") }
+        /// This was a test purchase, so your plan didn't change. You weren't charged.
+        static var testPurchasePlan: String { Words.line("billing.test_purchase_plan") }
         /// Get {plan} on kiff.dev
         static func tierOnWeb(plan: String) -> String { Words.line("billing.tier_on_web", plan) }
         /// Try {trial} free

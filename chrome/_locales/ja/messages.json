@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "アップロード中…" },
   "bar_go": { "message": "そのタブへ移動" },
   "bar_paused": { "message": "$TAF$は一時停止中", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$があなたの回答を待っています", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "ja" },
   "chat_copied": { "message": "コピーしました" },
   "chat_copy": { "message": "コピー" },

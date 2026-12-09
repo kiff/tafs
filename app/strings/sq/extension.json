@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Po ngarkohet…",
   "extension.bar_go": "Shko te skeda e tij",
   "extension.bar_paused": "{taf} është pezulluar",
+  "extension.bar_waiting": "{taf} po pret përgjigjen tuaj",
   "extension.chat_work_tries": {
     "one": "{count} përpjekje",
     "other": "{count} përpjekje"

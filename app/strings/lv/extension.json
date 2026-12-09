@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Augšupielādē…",
   "extension.bar_go": "Pāriet uz tā cilni",
   "extension.bar_paused": "{taf} ir iepauzēts",
+  "extension.bar_waiting": "{taf} gaida tavu atbildi",
   "extension.chat_work_tries": {
     "zero": "{count} mēģinājumi",
     "one": "{count} mēģinājums",

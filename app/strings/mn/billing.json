@@ -63,6 +63,7 @@
   "billing.play_couldnt_read": "Google Play-ийг унших боломжгүй байлаа.",
   "billing.play_couldnt_sell": "Google Play үүнийг зарж чадсангүй.",
   "billing.play_couldnt_sell_code": "Google Play үүнийг зарж чадсангүй ({code}).",
+  "billing.play_didnt_confirm": "Google Play энэ худалдан авалтыг баталгаажуулаагүй. Хэрэв танаас төлбөр авсан бол “Худалдан авалтыг сэргээх”-ийг товшино уу.",
   "billing.play_doesnt_sell_this": "Google Play үүнийг энд зардаггүй.",
   "billing.play_unreachable": "Google Play-д хүрч чадсангүй. Дахин оролдоно уу.",
   "billing.price_per": "{period}-д {price}",
@@ -83,7 +84,8 @@
   "billing.tafs_kiff_one_person_every": "Нэг хүнд: сард 500 кредит, Coach багтсан.",
   "billing.team_on_web": "kiff.dev дээр Company авах",
   "billing.terms_use": "Ашиглалтын нөхцөл",
-  "billing.test_purchase_credits": "Туршилтын худалдан авалт энэ бүртгэлд кредит нэмэхгүй.",
+  "billing.test_purchase_credits": "Энэ туршилтын худалдан авалт байсан тул кредит нэмэгдээгүй. Танаас төлбөр аваагүй.",
+  "billing.test_purchase_plan": "Энэ туршилтын худалдан авалт байсан тул таны багц өөрчлөгдөөгүй. Танаас төлбөр аваагүй.",
   "billing.tier_on_web": "kiff.dev дээр {plan} авах",
   "billing.try_free": "{trial} үнэгүй туршаад үзэх",
   "billing.what_credits": "Кредит юунд зориулагдсан бэ"

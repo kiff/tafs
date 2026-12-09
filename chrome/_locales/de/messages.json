@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Wird hochgeladen…" },
   "bar_go": { "message": "Zu seinem Tab" },
   "bar_paused": { "message": "$TAF$ pausiert", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ wartet auf deine Antwort", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "de" },
   "chat_copied": { "message": "Kopiert" },
   "chat_copy": { "message": "Kopieren" },

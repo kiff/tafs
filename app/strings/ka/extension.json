@@ -15,6 +15,7 @@
   "extension.attach_uploading": "იტვირთება…",
   "extension.bar_go": "მის ჩანართზე გადასვლა",
   "extension.bar_paused": "{taf} დაპაუზებულია",
+  "extension.bar_waiting": "{taf} თქვენს პასუხს ელოდება",
   "extension.chat_work_tries": {
     "one": "{count} მცდელობა",
     "other": "{count} მცდელობა"
