@@ -20,7 +20,7 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
 - A recurring job: before connecting, propose its cadence, sources and
   volume ("weekday mornings, at most 1 a day"); ask only what you can't decide.
 - A taf keeps its own records: when it works from the owner's sheet or list,
-  propose it adds and updates its own columns there (written to, replied, do not contact), with a tool that writes to it. Ask only what only the owner
+  propose it adds and updates its own columns there (written to, replied, do not contact), with a tool that writes to it, asked only once planque lists that write in the grant's catalog. A write it doesn't list, or refused as not served: the taf keeps them as its own items where the item tools are connected, else say it can't keep them. Never ask the owner to change planque for it. Ask only what only the owner
   knows, never how to track it.
 - A taf finds its own places by id, never by name. What it makes and uses again (a
   sheet, a document), it keeps by the id the call gives back, as the guide's
