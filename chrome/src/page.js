@@ -759,7 +759,9 @@
     if (!el.matches("input")) return false;
     if (typed && Array.from(document.querySelectorAll("input")).some((x) => kindOf(x) === "card")) return true;
     if (!el.form) return false;
-    const button = el.form.querySelector('button[type=submit], button:not([type]), input[type=submit]');
+    // The form's default button, as the browser picks it: the first control in tree order that sends this form, an image
+    // button or one outside it that names it by form= included (`form.elements` leaves out image buttons).
+    const button = Array.from(document.querySelectorAll(CONTROLS)).find((x) => x.form === el.form && formSubmits(x));
     return placesOrder(button || el, true);
   }
 

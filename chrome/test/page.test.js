@@ -678,6 +678,27 @@ test("Enter submits a field's form as the browser would; on a form that takes a 
   await page.close();
 });
 
+test("Enter in a field is refused when its form's default button places an order, an image button or one outside the form naming it by form=", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<form id="a"><input aria-label="Coupon A"><input type="image" class="paypal-button" alt="Pay" src="data:,"></form>
+<form id="b"><input aria-label="Coupon B"></form><button form="b" class="gpay-button">Pay</button>
+<form id="c"><input aria-label="Coupon C"><input type="image" alt="Go" src="data:,"></form><button form="c" class="gpay-button">Pay</button>
+</body></html>`);
+  await page.evaluate(() => {
+    for (const f of document.forms) f.addEventListener("submit", (e) => (e.preventDefault(), (window.__sent = (window.__sent || []).concat(f.id))));
+  });
+  const press = async (label) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const r = read.fields.find((f) => f.label === label).ref;
+    return page.evaluate(([r, id]) => TafsPage.act({ kind: "press", ref: r, value: "Enter" }, id), [r, read.read_id]);
+  };
+  assert.deepEqual(await press("Coupon A"), { ok: false, code: "payment_step" }, "an image button is the default");
+  assert.deepEqual(await press("Coupon B"), { ok: false, code: "payment_step" }, "a button outside the form that names it");
+  assert.deepEqual(await press("Coupon C"), { ok: true }, "the first in tree order is the default, not a later order button");
+  assert.deepEqual(await page.evaluate(() => window.__sent), ["c"]);
+  await page.close();
+});
+
 test("a page that handles Enter itself is left to it; ArrowDown and Escape reach the field as keys", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body><form id="s"><input id="q" aria-label="City"></form></body></html>`);
   await page.evaluate(() => {

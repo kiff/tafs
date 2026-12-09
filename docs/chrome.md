@@ -447,7 +447,9 @@ error = {code, detail?}      // detail never carries page text
   - `press` of one key on a ref: `Enter`, `Escape`, `ArrowDown` or `ArrowUp`, and nothing else (no Tab, no shortcuts). The
     keys reach the page as key events; `Enter` on a field in a form then submits the form as the browser would
     (`requestSubmit`), unless the page cancelled the key. `Enter` on a checkout or payment page, in a form that takes a card
-    or whose button places an order, and any key on a password, card or code field, are refused, as a click there is.
+    or whose default button places an order (the browser's: the first control in page order that sends that form, an image
+    button or one outside the form naming it by `form=` included), and any key on a password, card or code field, are
+    refused, as a click there is.
   - `scroll` of a ref (into view) or of the page (`value` `down`, the default, or `up`, by most of a screen).
   - `back`, with no ref, in a tab of the run's own: the tab goes back to the page before the last one the run's work took it to,
     and the page there is read and fenced as any page is; nothing is clicked (0.2.15, `Runner.back`). The runner keeps each run
