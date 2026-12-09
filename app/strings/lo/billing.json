@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "ມີແຕ່ຜູ້ດູແລບັນຊີທີ່ເພີ່ມໜ້າທີ່.",
+  "billing.almost_app_store": "App Store ໄດ້ຮັບການຊຳລະຂອງທ່ານແລ້ວ. ແຜນຂອງທ່ານເລີ່ມທັນທີທີ່ KIFF ເພີ່ມມັນ.",
+  "billing.almost_play": "Google Play ໄດ້ຮັບການຊຳລະຂອງທ່ານແລ້ວ. ແຜນຂອງທ່ານເລີ່ມທັນທີທີ່ KIFF ເພີ່ມມັນ.",
+  "billing.almost_title": "ເກືອບແລ້ວ",
   "billing.another_account": "ການຊື້ນີ້ເປັນຂອງບັນຊີ tafs ອື່ນໃນບັນຊີ Google ນີ້ ສະນັ້ນບໍ່ມີຫຍັງຖືກເພີ່ມຢູ່ນີ້.",
   "billing.another_account_apple_id": "ການຊື້ນີ້ເປັນຂອງບັນຊີ tafs ອື່ນໃນ Apple ID ນີ້ ສະນັ້ນບໍ່ມີຫຍັງຖືກເພີ່ມຢູ່ນີ້.",
   "billing.app_store_could_not_confirm": "App Store ຢືນຢັນການຊື້ບໍ່ໄດ້.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Google Play ເກັບເງິນ",
   "billing.by_kiff": "KIFF ເກັບເງິນ",
   "billing.cancel_any_time_least_day": "ຍົກເລີກໄດ້ທຸກເວລາ ຢ່າງໜ້ອຍໜຶ່ງມື້ກ່ອນມັນຕໍ່ອາຍຸ ໃນການສະໝັກຂອງບັນຊີ Apple ຂອງທ່ານ.",
+  "billing.confirmed_start": "ເຄຣດິດເລີ່ມມື້ນີ້.",
+  "billing.confirmed_title": "ຕອນນີ້ທ່ານໃຊ້ແຜນ {plan} ແລ້ວ",
   "billing.confirming_purchase": "ກຳລັງຢືນຢັນການຊື້…",
   "billing.contact_support": "KIFF ເພີ່ມການຊື້ນີ້ໃສ່ບັນຊີນີ້ບໍ່ໄດ້. ທ່ານໄດ້ຈ່າຍເງິນແລ້ວ ສະນັ້ນຕິດຕໍ່ຝ່າຍສະໜັບສະໜູນທີ່ support@kiff.dev ແລ້ວພວກເຮົາຈະແກ້ໄຂ.",
   "billing.conversation_goes_plan_tools_being": "ເມື່ອການສົນທະນາດຳເນີນໄປ ແຜນ, ແອັບທີ່ກຳລັງເຊື່ອມຕໍ່ ແລະ Card ຂອງ taf ຈະສະແດງຢູ່ທີ່ນີ້.",

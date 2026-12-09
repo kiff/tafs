@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s is %2$s; the most is %3$s.</string>
     <string name="attachment_wrong_kind">%1$s can\'t be attached. Photos, PDFs, text, CSV, Markdown, Word and Excel files can.</string>
     <string name="billing_admin_adds_tasks">Only the account\'s admin adds tasks.</string>
+    <string name="billing_almost_app_store">The App Store has your payment. Your plan starts as soon as KIFF adds it.</string>
+    <string name="billing_almost_play">Google Play has your payment. Your plan starts as soon as KIFF adds it.</string>
+    <string name="billing_almost_title">Almost there</string>
     <string name="billing_another_account">This purchase belongs to another tafs account on this Google account, so nothing was added here.</string>
     <string name="billing_another_account_apple_id">This purchase belongs to another tafs account on this Apple ID, so nothing was added here.</string>
     <string name="billing_app_store_could_not_confirm">The App Store couldn\'t confirm the purchase.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Billed by Google Play</string>
     <string name="billing_by_kiff">Billed by KIFF</string>
     <string name="billing_cancel_any_time_least_day">Cancel any time, at least a day before it renews, in your Apple account\'s Subscriptions.</string>
+    <string name="billing_confirmed_start">They start today.</string>
+    <string name="billing_confirmed_title">You\'re on %1$s</string>
     <string name="billing_confirming_purchase">Confirming the purchase…</string>
     <string name="billing_contact_support">KIFF can\'t add this purchase to this account. You paid for it, so contact support at support@kiff.dev and we\'ll sort it out.</string>
     <string name="billing_conversation_goes_plan_tools_being">As the conversation goes, the plan, the apps being connected and the taf\'s Card show here.</string>
@@ -966,6 +971,7 @@
     <string name="coach_the_vendor">the vendor</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Give Coach its tools</string>
+    <string name="coach_tools_give_elsewhere">Give them on your phone</string>
     <string name="coach_tools_giving">Giving…</string>
     <string name="coach_tools_title">Coach\'s tools</string>
     <string name="coach_tools_write_after">Approve Coach\'s tools first, then you can write.</string>
@@ -1539,6 +1545,14 @@
     <string name="error_signed_out">Signed out of KIFF. Sign in again.</string>
     <string name="error_slow_down">Asked KIFF too often; slowing down.</string>
     <string name="error_youre_signed_out">You\'re signed out. Sign in again.</string>
+    <string name="export_download_about">Your chats and notes, your approvals and devices, and what your role lets you see of the account\'s tafs, Cards and connections, in one download.</string>
+    <string name="export_download_failed">Your data couldn\'t be prepared.</string>
+    <string name="export_download_kept">The download is kept for 24 hours. A new one replaces it.</string>
+    <string name="export_download_leave">You can leave this screen. It\'ll be here when it\'s ready.</string>
+    <string name="export_download_preparing">Preparing your data…</string>
+    <string name="export_download_ready">Ready · %1$s</string>
+    <string name="export_download_row">Download my data</string>
+    <string name="export_kiff_export">Cards, decisions and records are in KIFF\'s export. An admin downloads it at %1$s.</string>
     <string name="export_not_exported">Your chats weren\'t exported. %1$s</string>
     <string name="export_not_offered">The files couldn\'t be saved on this phone. Free up some space, then try again.</string>
     <string name="export_own_chats_each_taf_coach">Your own chats with each taf, Coach\'s included, the names of the files you attached, and your notes, as a readable file and as JSON. Only you can export them.</string>
@@ -2472,6 +2486,8 @@
     <string name="settings_delete_account_confirm_with">You confirm with %1$s. Other devices sign out too.</string>
     <string name="settings_delete_account_connections_left">Your tafs are erased, but your connections aren\'t yet. %1$s</string>
     <string name="settings_delete_account_deleting">Deleting…</string>
+    <string name="settings_delete_account_download_first">Your data can\'t be downloaded once the account is deleted. For anything not in this download, write to the privacy contact on kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">Your chats and notes can\'t be exported once the account is deleted.</string>
     <string name="settings_delete_account_goes_cards">Cards and keys</string>
     <string name="settings_delete_account_goes_records">KIFF records, after 30 days</string>
     <string name="settings_delete_account_goes_sign_ins">App sign-ins</string>

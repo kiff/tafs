@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Doar administratorul contului adaugă sarcini.",
+  "billing.almost_app_store": "App Store are plata dvs. Planul dvs. începe imediat ce KIFF îl adaugă.",
+  "billing.almost_play": "Google Play are plata dvs. Planul dvs. începe imediat ce KIFF îl adaugă.",
+  "billing.almost_title": "Aproape gata",
   "billing.another_account": "Această achiziție aparține altui cont tafs de pe acest cont Google, așa că nu s-a adăugat nimic aici.",
   "billing.another_account_apple_id": "Această achiziție aparține altui cont tafs de pe acest ID Apple, așa că nu s-a adăugat nimic aici.",
   "billing.app_store_could_not_confirm": "App Store nu a putut confirma achiziția.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Facturat de Google Play",
   "billing.by_kiff": "Facturat de KIFF",
   "billing.cancel_any_time_least_day": "Puteți anula oricând, cu cel puțin o zi înainte de reînnoire, în Abonamentele contului Apple.",
+  "billing.confirmed_start": "Creditele încep astăzi.",
+  "billing.confirmed_title": "Acum aveți planul {plan}",
   "billing.confirming_purchase": "Se confirmă achiziția…",
   "billing.contact_support": "KIFF nu poate adăuga această achiziție la acest cont. Ați plătit-o, așa că scrieți-ne la support@kiff.dev și rezolvăm.",
   "billing.conversation_goes_plan_tools_being": "Pe măsură ce conversația avansează, aici apar planul, aplicațiile care se conectează și Cardul tafului.",

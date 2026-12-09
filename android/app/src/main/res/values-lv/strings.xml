@@ -198,6 +198,9 @@
     <string name="attachment_too_large">%1$s izmērs ir %2$s; maksimums ir %3$s.</string>
     <string name="attachment_wrong_kind">%1$s nevar pievienot. Var pievienot fotoattēlus, PDF, teksta, CSV, Markdown, Word un Excel failus.</string>
     <string name="billing_admin_adds_tasks">Uzdevumus pievieno tikai konta administrators.</string>
+    <string name="billing_almost_app_store">App Store ir saņēmis tavu maksājumu. Tavs plāns sāksies, tiklīdz KIFF to pievienos.</string>
+    <string name="billing_almost_play">Google Play ir saņēmis tavu maksājumu. Tavs plāns sāksies, tiklīdz KIFF to pievienos.</string>
+    <string name="billing_almost_title">Gandrīz gatavs</string>
     <string name="billing_another_account">Šis pirkums pieder citam tafs kontam šajā Google kontā, tāpēc šeit nekas netika pievienots.</string>
     <string name="billing_another_account_apple_id">Šis pirkums pieder citam tafs kontam šajā Apple ID, tāpēc šeit nekas netika pievienots.</string>
     <string name="billing_app_store_could_not_confirm">App Store nevarēja apstiprināt pirkumu.</string>
@@ -219,6 +222,8 @@
     <string name="billing_by_google_play">Rēķinu izraksta Google Play</string>
     <string name="billing_by_kiff">Rēķinu izraksta KIFF</string>
     <string name="billing_cancel_any_time_least_day">Atcel jebkurā laikā, vismaz dienu pirms atjaunošanas, sava Apple konta sadaļā Abonementi.</string>
+    <string name="billing_confirmed_start">Kredīti sākas šodien.</string>
+    <string name="billing_confirmed_title">Tagad tev ir plāns %1$s</string>
     <string name="billing_confirming_purchase">Pirkums tiek apstiprināts…</string>
     <string name="billing_contact_support">KIFF nevar pievienot šo pirkumu šim kontam. Tu par to samaksāji, tāpēc sazinies ar atbalstu: support@kiff.dev, un mēs to atrisināsim.</string>
     <string name="billing_conversation_goes_plan_tools_being">Sarunas gaitā šeit parādās plāns, pievienojamās lietotnes un taf Card.</string>
@@ -999,6 +1004,7 @@
     <string name="coach_the_vendor">nodrošinātājs</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Dot Coach tā rīkus</string>
+    <string name="coach_tools_give_elsewhere">Dod tos savā tālrunī</string>
     <string name="coach_tools_giving">Nodod…</string>
     <string name="coach_tools_title">Coach rīki</string>
     <string name="coach_tools_write_after">Vispirms apstiprini Coach rīkus, tad varēsi rakstīt.</string>
@@ -1591,6 +1597,14 @@
     <string name="error_signed_out">Izrakstīts no KIFF. Pieraksties vēlreiz.</string>
     <string name="error_slow_down">KIFF tika vaicāts pārāk bieži; palēninām.</string>
     <string name="error_youre_signed_out">Tu esi izrakstījies. Pieraksties vēlreiz.</string>
+    <string name="export_download_about">Tavas sarunas un piezīmes, tavi apstiprinājumi un ierīces, un tas, ko tava loma ļauj tev redzēt no konta taf, Card un savienojumiem, vienā lejupielādē.</string>
+    <string name="export_download_failed">Tavus datus neizdevās sagatavot.</string>
+    <string name="export_download_kept">Lejupielāde tiek glabāta 24 stundas. Jauna lejupielāde to aizstāj.</string>
+    <string name="export_download_leave">Vari pamest šo ekrānu. Kad tas būs gatavs, tu to atradīsi šeit.</string>
+    <string name="export_download_preparing">Sagatavo tavus datus…</string>
+    <string name="export_download_ready">Gatavs · %1$s</string>
+    <string name="export_download_row">Lejupielādēt manus datus</string>
+    <string name="export_kiff_export">Card, lēmumi un ieraksti ir KIFF eksportā. Administrators to lejupielādē %1$s.</string>
     <string name="export_not_exported">Tavas sarunas netika eksportētas. %1$s</string>
     <string name="export_not_offered">Failus nevarēja saglabāt šajā tālrunī. Atbrīvo vietu, tad mēģini vēlreiz.</string>
     <string name="export_own_chats_each_taf_coach">Tavas sarunas ar katru taf, arī ar Coach, tevis pievienoto failu nosaukumi un tavas piezīmes, kā lasāms fails un kā JSON. Tās vari eksportēt tikai tu.</string>
@@ -2544,6 +2558,8 @@
     <string name="settings_delete_account_confirm_with">Tu apstiprini ar %1$s. Arī citas ierīces tiek izrakstītas.</string>
     <string name="settings_delete_account_connections_left">Tavi taf ir izdzēsti, bet tavi savienojumi vēl ne. %1$s</string>
     <string name="settings_delete_account_deleting">Dzēš…</string>
+    <string name="settings_delete_account_download_first">Pēc konta dzēšanas tavus datus vairs nevar lejupielādēt. Par visu, kas nav šajā lejupielādē, raksti privātuma kontaktam vietnē kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">Pēc konta dzēšanas tavas sarunas un piezīmes vairs nevar eksportēt.</string>
     <string name="settings_delete_account_goes_cards">Card un atslēgas</string>
     <string name="settings_delete_account_goes_records">KIFF ieraksti, pēc 30 dienām</string>
     <string name="settings_delete_account_goes_sign_ins">Lietotņu pierakstīšanās dati</string>

@@ -50476,6 +50476,795 @@
         }
       }
     },
+    "billing.almost_app_store": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استلم App Store دفعتك. تبدأ خطتك بمجرد أن يضيفها KIFF."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödənişiniz App Store-dadır. KIFF onu əlavə edən kimi planınız başlayır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store има плащането ви. Планът ви започва, щом KIFF го добави."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store আপনার পেমেন্ট পেয়েছে। KIFF যোগ করলেই আপনার পরিকল্পনা শুরু হবে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'App Store té el teu pagament. El teu pla comença tan bon punt KIFF l'afegeixi."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store má vaši platbu. Tarif začne, jakmile ho KIFF přidá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der App Store hat deine Zahlung. Dein Tarif beginnt, sobald KIFF ihn hinzufügt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store has your payment. Your plan starts as soon as KIFF adds it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El App Store tiene tu pago. Tu plan empieza en cuanto KIFF lo añada."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store'il on sinu makse. Sinu pakett algab kohe, kui KIFF selle lisab."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'App Store a reçu votre paiement. Votre forfait commence dès que KIFF l'ajoute."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store קיבל את התשלום שלך. התוכנית שלך תתחיל ברגע ש-KIFF יוסיף אותה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store को आपका भुगतान मिल गया है। KIFF के जोड़ते ही आपका प्लान शुरू हो जाएगा।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store ima vašu uplatu. Vaš plan počinje čim ga KIFF doda."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az App Store-nál van a fizetésed. A csomagod akkor indul, amint a KIFF hozzáadja."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store-ն ստացել է ձեր վճարումը։ Ձեր պլանը կսկսվի, հենց KIFF-ն այն ավելացնի։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store sudah menerima pembayaran Anda. Paket Anda mulai begitu KIFF menambahkannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'App Store ha il tuo pagamento. Il tuo piano parte appena KIFF lo aggiunge."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Storeでのお支払いは完了しています。KIFFがプランを追加するとすぐに始まります。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store-მა მიიღო თქვენი გადახდა. თქვენი გეგმა დაიწყება, როგორც კი KIFF მას დაამატებს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store បានទទួលការបង់ប្រាក់របស់អ្នក។ គម្រោងរបស់អ្នកចាប់ផ្តើមភ្លាមៗ នៅពេល KIFF បន្ថែមវា។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store에서 결제가 완료되었습니다. KIFF가 요금제를 추가하면 바로 시작됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store ໄດ້ຮັບການຊຳລະຂອງທ່ານແລ້ວ. ແຜນຂອງທ່ານເລີ່ມທັນທີທີ່ KIFF ເພີ່ມມັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store gavo jūsų mokėjimą. Jūsų planas prasidės, kai tik KIFF jį pridės."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store ir saņēmis tavu maksājumu. Tavs plāns sāksies, tiklīdz KIFF to pievienos."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store ја има твојата уплата. Твојот план почнува штом KIFF го додаде."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store таны төлбөрийг авсан. KIFF нэмэнгүүт таны багц эхэлнэ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store ले तपाईंको भुक्तानी पाएको छ। KIFF ले थप्नेबित्तिकै तपाईंको योजना सुरु हुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De App Store heeft je betaling. Je abonnement gaat in zodra KIFF het toevoegt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store ma Twoją płatność. Twój plan zacznie działać, gdy tylko KIFF go doda."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A App Store tem o seu pagamento. O seu plano começa assim que o KIFF o adicionar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A App Store recebeu o seu pagamento. O seu plano começa assim que o KIFF o adicionar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store are plata dvs. Planul dvs. începe imediat ce KIFF îl adaugă."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store má vašu platbu. Tarif začne, hneď ako ho KIFF pridá."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store ima vaše plačilo. Vaš paket začne veljati, takoj ko ga KIFF doda."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store e ka pagesën tuaj. Plani juaj nis sapo KIFF ta shtojë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store ima vašu uplatu. Vaš plan počinje čim ga KIFF doda."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store ได้รับการชำระเงินของคุณแล้ว แพ็กเกจของคุณจะเริ่มทันทีที่ KIFF เพิ่มให้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store tölegiňizi aldy. KIFF ony goşan badyna meýilnamaňyz başlaýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödemeniz App Store'da. KIFF ekler eklemez planınız başlar."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store کو آپ کی ادائیگی مل گئی ہے۔ KIFF کے شامل کرتے ہی آپ کا پلان شروع ہو جائے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store đã nhận thanh toán của bạn. Gói của bạn bắt đầu ngay khi KIFF thêm gói."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store 已收到您的付款。KIFF 加入方案後就會立即開始。"
+          }
+        }
+      }
+    },
+    "billing.almost_play": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استلم Google Play دفعتك. تبدأ خطتك بمجرد أن يضيفها KIFF."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödənişiniz Google Play-dədir. KIFF onu əlavə edən kimi planınız başlayır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play има плащането ви. Планът ви започва, щом KIFF го добави."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play আপনার পেমেন্ট পেয়েছে। KIFF যোগ করলেই আপনার পরিকল্পনা শুরু হবে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play té el teu pagament. El teu pla comença tan bon punt KIFF l'afegeixi."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play má vaši platbu. Tarif začne, jakmile ho KIFF přidá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play hat deine Zahlung. Dein Tarif beginnt, sobald KIFF ihn hinzufügt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play has your payment. Your plan starts as soon as KIFF adds it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play tiene tu pago. Tu plan empieza en cuanto KIFF lo añada."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play'l on sinu makse. Sinu pakett algab kohe, kui KIFF selle lisab."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play a reçu votre paiement. Votre forfait commence dès que KIFF l'ajoute."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play קיבל את התשלום שלך. התוכנית שלך תתחיל ברגע ש-KIFF יוסיף אותה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play को आपका भुगतान मिल गया है। KIFF के जोड़ते ही आपका प्लान शुरू हो जाएगा।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ima vašu uplatu. Vaš plan počinje čim ga KIFF doda."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Google Playnél van a fizetésed. A csomagod akkor indul, amint a KIFF hozzáadja."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play-ն ստացել է ձեր վճարումը։ Ձեր պլանը կսկսվի, հենց KIFF-ն այն ավելացնի։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play sudah menerima pembayaran Anda. Paket Anda mulai begitu KIFF menambahkannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ha il tuo pagamento. Il tuo piano parte appena KIFF lo aggiunge."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Playでのお支払いは完了しています。KIFFがプランを追加するとすぐに始まります。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play-მ მიიღო თქვენი გადახდა. თქვენი გეგმა დაიწყება, როგორც კი KIFF მას დაამატებს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play បានទទួលការបង់ប្រាក់របស់អ្នក។ គម្រោងរបស់អ្នកចាប់ផ្តើមភ្លាមៗ នៅពេល KIFF បន្ថែមវា។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play에서 결제가 완료되었습니다. KIFF가 요금제를 추가하면 바로 시작됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ໄດ້ຮັບການຊຳລະຂອງທ່ານແລ້ວ. ແຜນຂອງທ່ານເລີ່ມທັນທີທີ່ KIFF ເພີ່ມມັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play gavo jūsų mokėjimą. Jūsų planas prasidės, kai tik KIFF jį pridės."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ir saņēmis tavu maksājumu. Tavs plāns sāksies, tiklīdz KIFF to pievienos."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ја има твојата уплата. Твојот план почнува штом KIFF го додаде."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play таны төлбөрийг авсан. KIFF нэмэнгүүт таны багц эхэлнэ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ले तपाईंको भुक्तानी पाएको छ। KIFF ले थप्नेबित्तिकै तपाईंको योजना सुरु हुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play heeft je betaling. Je abonnement gaat in zodra KIFF het toevoegt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ma Twoją płatność. Twój plan zacznie działać, gdy tylko KIFF go doda."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Google Play tem o seu pagamento. O seu plano começa assim que o KIFF o adicionar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Google Play recebeu o seu pagamento. O seu plano começa assim que o KIFF o adicionar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play are plata dvs. Planul dvs. începe imediat ce KIFF îl adaugă."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play má vašu platbu. Tarif začne, hneď ako ho KIFF pridá."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ima vaše plačilo. Vaš paket začne veljati, takoj ko ga KIFF doda."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play e ka pagesën tuaj. Plani juaj nis sapo KIFF ta shtojë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ima vašu uplatu. Vaš plan počinje čim ga KIFF doda."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play ได้รับการชำระเงินของคุณแล้ว แพ็กเกจของคุณจะเริ่มทันทีที่ KIFF เพิ่มให้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play tölegiňizi aldy. KIFF ony goşan badyna meýilnamaňyz başlaýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödemeniz Google Play'de. KIFF ekler eklemez planınız başlar."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play کو آپ کی ادائیگی مل گئی ہے۔ KIFF کے شامل کرتے ہی آپ کا پلان شروع ہو جائے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play đã nhận thanh toán của bạn. Gói của bạn bắt đầu ngay khi KIFF thêm gói."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Play 已收到您的付款。KIFF 加入方案後就會立即開始。"
+          }
+        }
+      }
+    },
+    "billing.almost_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوشكنا على الانتهاء"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az qaldı"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почти готово"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রায় হয়ে গেছে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gairebé a punt"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skoro hotovo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast geschafft"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almost there"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya casi está"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peaaegu valmis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presque fini"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כמעט סיימנו"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बस थोड़ा और"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gotovo je"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindjárt kész"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Գրեթե պատրաստ է"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hampir selesai"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci siamo quasi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう少しです"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თითქმის მზადაა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ជិតរួចហើយ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거의 다 됐습니다"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເກືອບແລ້ວ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beveik baigta"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gandrīz gatavs"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Речиси готово"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бараг боллоо"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लगभग भयो"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bijna klaar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prawie gotowe"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quase pronto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quase lá"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aproape gata"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takmer hotovo"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skoraj končano"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pothuajse gati"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skoro gotovo"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใกล้เสร็จแล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az galdy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neredeyse bitti"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بس تھوڑا سا باقی"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sắp xong rồi"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快好了"
+          }
+        }
+      }
+    },
     "billing.another_account": {
       "extractionState": "manual",
       "localizations": {
@@ -55995,6 +56784,532 @@
           "stringUnit": {
             "state": "translated",
             "value": "可隨時取消，請至少在續訂前一天，於您的 Apple 帳號的「訂閱」中取消。"
+          }
+        }
+      }
+    },
+    "billing.confirmed_start": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبدأ أرصدتك اليوم."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kreditləriniz bu gün başlayır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кредитите започват днес."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ক্রেডিট আজ থেকে শুরু।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Els crèdits comencen avui."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredity začínají dnes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Credits gelten ab heute."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They start today."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los créditos empiezan hoy."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krediidid algavad täna."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les crédits commencent aujourd'hui."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הקרדיטים מתחילים היום."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्रेडिट आज से शुरू।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krediti počinju danas."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A kreditek ma indulnak."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կրեդիտները սկսվում են այսօր։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredit mulai hari ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I crediti partono oggi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クレジットは今日から使えます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "კრედიტები დღეს იწყება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ក្រេឌីតចាប់ផ្តើមថ្ងៃនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "크레딧은 오늘부터 시작됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເຄຣດິດເລີ່ມມື້ນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kreditai prasideda šiandien."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredīti sākas šodien."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кредитите почнуваат денес."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кредит өнөөдрөөс эхэлнэ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्रेडिट आजबाट सुरु।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De credits gaan vandaag in."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredyty startują dziś."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os créditos começam hoje."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os créditos começam hoje."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creditele încep astăzi."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredity začínajú dnes."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krediti začnejo veljati danes."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kreditet nisin sot."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krediti počinju danas."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เครดิตเริ่มวันนี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kreditler şu gün başlaýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krediler bugün başlıyor."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کریڈٹس آج سے شروع۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tín dụng bắt đầu từ hôm nay."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點數今天開始可用。"
+          }
+        }
+      }
+    },
+    "billing.confirmed_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت الآن على خطة %1$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndi %1$@ planındasınız"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вече сте на плана %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি এখন %1$@ পরিকল্পনায় আছেন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ara tens el pla %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teď máte tarif %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast jetzt %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're on %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya tienes el plan %1$@"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sul on nüüd pakett %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez maintenant %1$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עכשיו יש לך את %1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अब आप %1$@ प्लान पर हैं"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sada imate plan %1$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most már a(z) %1$@ csomagod van"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այժմ դուք %1$@ պլանում եք"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda kini memakai paket %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ora hai il piano %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@になりました"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ახლა თქვენ გაქვთ %1$@ გეგმა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ឥឡូវអ្នកប្រើគម្រោង %1$@ ហើយ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이제 %1$@ 요금제입니다"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຕອນນີ້ທ່ານໃຊ້ແຜນ %1$@ ແລ້ວ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dabar turite planą %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagad tev ir plāns %1$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сега го имаш планот %1$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Та одоо %1$@ багцтай боллоо"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईं अब %1$@ योजनामा हुनुहुन्छ"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je hebt nu %1$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masz teraz plan %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está agora no plano %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agora você está no plano %1$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acum aveți planul %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teraz máte tarif %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zdaj imate paket %1$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tani keni planin %1$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sada imate plan %1$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตอนนี้คุณใช้แพ็กเกจ %1$@ แล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indi siz %1$@ meýilnamasynda"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artık %1$@ planındasınız"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اب آپ %1$@ پلان پر ہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đang dùng gói %1$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您已使用 %1$@ 方案"
           }
         }
       }
@@ -239509,6 +240824,269 @@
         }
       }
     },
+    "coach.tools.give_elsewhere": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "امنحها من هاتفك"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onları telefonunuzda verin"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайте ги от телефона си"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ফোন থেকে দিন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dona-les des del telèfon"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejte mu je v telefonu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib sie auf deinem Handy"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give them on your phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dáselas desde tu teléfono"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anna need oma telefonis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donnez-les depuis votre téléphone"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפשר לתת אותם בטלפון"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने फ़ोन से दें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dajte ih na telefonu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add meg őket a telefonodon"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Տվեք դրանք ձեր հեռախոսից"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berikan di ponsel Anda"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daglieli dal telefono"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンで渡してください"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მიეცით ისინი ტელეფონიდან"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ឱ្យវានៅលើទូរសព្ទរបស់អ្នក"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대전화에서 주세요"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໃຫ້ຢູ່ໃນໂທລະສັບຂອງທ່ານ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suteikite juos telefone"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dod tos savā tālrunī"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дај ги од телефонот"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Утсаасаа өгнө үү"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आफ्नो फोनबाट दिनुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geef ze op je telefoon"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daj je na telefonie"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dê-as no seu telemóvel"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dê-as pelo seu celular"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dați-le de pe telefon"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dajte mu ich v telefóne"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dajte jih v telefonu"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jepini nga telefoni juaj"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dajte ih na telefonu"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มอบให้จากโทรศัพท์ของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olary telefonyňyzda beriň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzdan verin"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپنے فون سے دیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cấp trên điện thoại của bạn"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在手機上發給它"
+          }
+        }
+      }
+    },
     "coach.tools.giving": {
       "extractionState": "manual",
       "localizations": {
@@ -381502,6 +383080,2110 @@
           "stringUnit": {
             "state": "translated",
             "value": "您已登出。請重新登入。"
+          }
+        }
+      }
+    },
+    "export.download_about": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محادثاتك وملاحظاتك، وموافقاتك وأجهزتك، وما يتيح لك دورك رؤيته من tafs الحساب والـ Cards والاتصالات، في تنزيل واحد."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söhbətləriniz və qeydləriniz, təsdiqləriniz və cihazlarınız, həmçinin rolunuzun hesabın taf-larından, Card-larından və qoşulmalarından görməyə imkan verdikləri, bir endirmədə."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашите чатове и бележки, вашите одобрения и устройства и това, което ролята ви позволява да виждате от tafs, Cards и връзките на акаунта, в едно изтегляне."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার চ্যাট ও নোট, আপনার অনুমোদন ও ডিভাইস, এবং অ্যাকাউন্টের taf, Card ও সংযোগের যতটুকু আপনার ভূমিকা আপনাকে দেখতে দেয়, সব এক ডাউনলোডে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Els teus xats i notes, les teves aprovacions i dispositius, i el que el teu rol et deixa veure dels taf, les Card i les connexions del compte, en una sola baixada."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše chaty a poznámky, vaše schválení a zařízení a to, co vám vaše role dovoluje vidět z tafů, Card a připojení účtu, v jednom stažení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Chats und Notizen, deine Genehmigungen und Geräte und das, was deine Rolle dich von den tafs, Cards und Verbindungen des Kontos sehen lässt, in einem Download."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your chats and notes, your approvals and devices, and what your role lets you see of the account's tafs, Cards and connections, in one download."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus chats y notas, tus aprobaciones y dispositivos, y lo que tu rol te deja ver de los tafs, las Cards y las conexiones de la cuenta, en una sola descarga."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu vestlused ja märkmed, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos chats et vos notes, vos approbations et vos appareils, et ce que votre rôle vous permet de voir des tafs, des Cards et des connexions du compte, en un seul téléchargement."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השיחות וההערות שלך, האישורים וההתקנים שלך, ומה שהתפקיד שלך מאפשר לך לראות מה-taf, ה-Card והחיבורים של החשבון, בהורדה אחת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपकी चैट और नोट, आपकी मंज़ूरियाँ और डिवाइस, और खाते के taf, Card और कनेक्शन में से जितना आपकी भूमिका आपको देखने देती है, सब एक डाउनलोड में।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši razgovori i bilješke, vaša odobrenja i uređaji te ono što vam vaša uloga dopušta vidjeti od tafova, Cardova i veza računa, u jednom preuzimanju."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A csevegéseid és jegyzeteid, a jóváhagyásaid és eszközeid, valamint mindaz, amit a szereped megenged látnod a fiók tafjaiból, Cardjaiból és kapcsolataiból, egyetlen letöltésben."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր զրույցներն ու նշումները, ձեր հաստատումներն ու սարքերը, և այն, ինչ ձեր դերը թույլ է տալիս տեսնել հաշվի taf-երից, Card-երից և կապերից, մեկ ներբեռնումով։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrolan dan catatan Anda, persetujuan dan perangkat Anda, serta apa yang boleh Anda lihat sesuai peran Anda dari tafs, Card, dan koneksi akun, dalam satu unduhan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue chat e note, le tue approvazioni e i tuoi dispositivi, e ciò che il tuo ruolo ti permette di vedere dei tafs, delle Card e dei collegamenti dell'account, in un unico download."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャットとメモ、承認とデバイス、そしてアカウントのtafs、Card、接続のうちあなたの役割で見られるものを、まとめて1つのダウンロードに。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი ჩატები და ჩანაწერები, თქვენი დამტკიცებები და მოწყობილობები, და ის, რისი ნახვის უფლებასაც თქვენი როლი გაძლევთ ანგარიშის taf-ებიდან, Card-ებიდან და კავშირებიდან, ერთ ჩამოტვირთვაში."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការសន្ទនា និងកំណត់ត្រារបស់អ្នក ការអនុម័ត និងឧបករណ៍របស់អ្នក និងអ្វីដែលតួនាទីរបស់អ្នកអនុញ្ញាតឱ្យអ្នកមើលពី taf, Card និងការតភ្ជាប់របស់គណនី ក្នុងការទាញយកតែមួយ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채팅과 메모, 승인과 기기, 그리고 계정의 tafs, Card, 연결 중 내 역할로 볼 수 있는 내용을 한 번에 다운로드합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການສົນທະນາ ແລະ ບັນທຶກຂອງທ່ານ, ການອະນຸມັດ ແລະ ອຸປະກອນຂອງທ່ານ, ແລະ ສິ່ງທີ່ບົດບາດຂອງທ່ານອະນຸຍາດໃຫ້ເຫັນຈາກ taf, Card ແລະ ການເຊື່ອມຕໍ່ຂອງບັນຊີ, ໃນການດາວໂຫຼດດຽວ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų pokalbiai ir pastabos, jūsų patvirtinimai ir įrenginiai bei tai, ką jūsų vaidmuo leidžia matyti iš paskyros taf, Card ir ryšių, viename atsisiuntime."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavas sarunas un piezīmes, tavi apstiprinājumi un ierīces, un tas, ko tava loma ļauj tev redzēt no konta taf, Card un savienojumiem, vienā lejupielādē."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твоите разговори и белешки, твоите одобрувања и уреди, и она што твојата улога ти дозволува да го гледаш од tafовите, Card и врските на сметката, во едно преземање."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны чат, тэмдэглэл, таны зөвшөөрөл, төхөөрөмж, мөн бүртгэлийн taf, Card, холболтоос таны үүрэг харахыг зөвшөөрсөн бүхнийг нэг таталтаар."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंका च्याट र टिपोट, तपाईंका स्वीकृति र उपकरणहरू, र खाताका taf, Card र जडानमध्ये तपाईंको भूमिकाले देख्न दिने सबै, एउटै डाउनलोडमा।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je chats en notities, je goedkeuringen en apparaten, en wat je rol je laat zien van de tafs, Cards en koppelingen van het account, in één download."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje czaty i notatki, Twoje zatwierdzenia i urządzenia oraz to, co Twoja rola pozwala Ci widzieć z tafs, Card i połączeń konta, w jednym pobraniu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus chats e notas, as suas aprovações e dispositivos, e o que a sua função lhe permite ver dos tafs, Cards e ligações da conta, numa só transferência."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus chats e notas, suas aprovações e dispositivos, e o que a sua função deixa você ver dos tafs, Cards e conexões da conta, em um só download."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversațiile și notițele dvs., aprobările și dispozitivele dvs., și ce vă lasă rolul să vedeți din tafurile, Cardurile și conexiunile contului, într-o singură descărcare."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše chaty a poznámky, vaše schválenia a zariadenia a to, čo vám vaša rola dovoľuje vidieť z tafov, Card a pripojení účtu, v jednom stiahnutí."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši klepeti in zapiski, vaše odobritve in naprave ter tisto, kar vam vaša vloga dovoli videti od tafov, Card in povezav računa, v enem prenosu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bisedat dhe shënimet tuaja, miratimet dhe pajisjet tuaja, dhe çfarë ju lejon roli juaj të shihni nga tafs-et, Card-et dhe lidhjet e llogarisë, në një shkarkim të vetëm."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši razgovori i beleške, vaša odobrenja i uređaji i ono što vam vaša uloga dozvoljava da vidite od tafova, Cardova i veza naloga, u jednom preuzimanju."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แชตและบันทึกของคุณ การอนุมัติและอุปกรณ์ของคุณ และสิ่งที่บทบาทของคุณให้ดูได้จาก taf, Card และการเชื่อมต่อของบัญชี ในการดาวน์โหลดครั้งเดียว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söhbetdeşlikleriňiz we bellikleriňiz, tassyklamalaryňyz we enjamlaryňyz, şeýle hem rolüňiziň hasabyň tafs-laryndan, Card-laryndan we birikmelerinden görmäge rugsat berýän zatlary, bir ýüklemede."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sohbetleriniz ve notlarınız, onaylarınız ve cihazlarınız, ayrıca rolünüzün hesabın tafs'larından, Card'larından ve bağlantılarından görmenize izin verdikleri, tek bir indirmede."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کی چیٹس اور نوٹس، آپ کی منظوریاں اور ڈیوائسز، اور اکاؤنٹ کے tafs، Cards اور کنکشنز میں سے جو کچھ آپ کا کردار آپ کو دیکھنے دیتا ہے، سب ایک ڈاؤن لوڈ میں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các cuộc trò chuyện và ghi chú của bạn, các phê duyệt và thiết bị của bạn, cùng những gì vai trò của bạn cho phép bạn xem về các taf, Card và kết nối của tài khoản, trong một lần tải xuống."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的對話和備註，您的核准和裝置，以及您的角色可查看的帳號 taf、Card 和連線，一次下載。"
+          }
+        }
+      }
+    },
+    "export.download_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تجهيز بياناتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Məlumatlarınızı hazırlamaq mümkün olmadı."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данните ви не можаха да бъдат подготвени."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ডেটা প্রস্তুত করা যায়নি।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No s'han pogut preparar les teves dades."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše data se nepodařilo připravit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Daten konnten nicht vorbereitet werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data couldn't be prepared."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han podido preparar tus datos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu andmeid ei õnnestunud ette valmistada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données n'ont pas pu être préparées."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה להכין את הנתונים שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका डेटा तैयार नहीं किया जा सका।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podaci nisu se mogli pripremiti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem sikerült előkészíteni az adataidat."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Չհաջողվեց պատրաստել ձեր տվյալները։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data Anda tidak dapat disiapkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile preparare i tuoi dati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データを準備できませんでした。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი მონაცემების მომზადება ვერ მოხერხდა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនអាចរៀបចំទិន្នន័យរបស់អ្នកបានទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데이터를 준비하지 못했습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ສາມາດກະກຽມຂໍ້ມູນຂອງທ່ານໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepavyko paruošti jūsų duomenų."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavus datus neizdevās sagatavot."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твоите податоци не можеа да се подготват."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны өгөгдлийг бэлтгэж чадсангүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको डेटा तयार गर्न सकिएन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je gegevens konden niet worden voorbereid."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się przygotować Twoich danych."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível preparar os seus dados."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível preparar os seus dados."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datele nu au putut fi pregătite."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše údaje sa nepodarilo pripraviť."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaših podatkov ni bilo mogoče pripraviti."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Të dhënat tuaja nuk mund të përgatiteshin."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podaci nisu mogli da se pripreme."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เตรียมข้อมูลของคุณไม่สำเร็จ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maglumatlaryňyzy taýýarlap bolmady."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verileriniz hazırlanamadı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کا ڈیٹا تیار نہیں کیا جا سکا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể chuẩn bị dữ liệu của bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法準備您的資料。"
+          }
+        }
+      }
+    },
+    "export.download_kept": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحفظ التنزيل لمدة 24 ساعة، ويحلّ محلّه أي تنزيل جديد."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endirmə 24 saat saxlanılır. Yeni endirmə onu əvəz edir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изтеглянето се пази 24 часа. Ново изтегляне го заменя."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ডাউনলোডটি ২৪ ঘণ্টা রাখা হয়। নতুন ডাউনলোড এটিকে প্রতিস্থাপন করে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La baixada es conserva 24 hores. Una de nova la substitueix."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stažený soubor je k dispozici 24 hodin. Nové stažení ho nahradí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Download wird 24 Stunden aufbewahrt. Ein neuer ersetzt ihn."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The download is kept for 24 hours. A new one replaces it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La descarga se guarda 24 horas. Una nueva la sustituye."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allalaadimist hoitakse 24 tundi. Uus allalaadimine asendab selle."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement est conservé 24 heures. Un nouveau le remplace."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההורדה נשמרת 24 שעות. הורדה חדשה מחליפה אותה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डाउनलोड 24 घंटे तक रखा जाता है। नया डाउनलोड इसकी जगह ले लेता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preuzimanje se čuva 24 sata. Novo preuzimanje ga zamjenjuje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A letöltést 24 óráig őrizzük meg. Egy új letöltés felváltja."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ներբեռնումը պահվում է 24 ժամ։ Նոր ներբեռնումը փոխարինում է այն։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduhan disimpan selama 24 jam. Unduhan baru menggantikannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il download viene conservato per 24 ore. Uno nuovo lo sostituisce."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードは24時間保存されます。新しいダウンロードで置き換わります。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჩამოტვირთვა ინახება 24 საათის განმავლობაში. ახალი ჩამოტვირთვა მას ცვლის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការទាញយកត្រូវបានរក្សាទុក 24 ម៉ោង។ ការទាញយកថ្មីនឹងជំនួសវា។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드는 24시간 동안 보관됩니다. 새로 다운로드하면 대체됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການດາວໂຫຼດຖືກເກັບໄວ້ 24 ຊົ່ວໂມງ. ການດາວໂຫຼດໃໝ່ຈະແທນທີ່ມັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atsisiuntimas saugomas 24 valandas. Naujas atsisiuntimas jį pakeičia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lejupielāde tiek glabāta 24 stundas. Jauna lejupielāde to aizstāj."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Преземањето се чува 24 часа. Ново преземање го заменува."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Татаж авсан файлыг 24 цаг хадгална. Шинээр татахад үүнийг солино."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डाउनलोड २४ घण्टा राखिन्छ। नयाँ डाउनलोडले यसलाई प्रतिस्थापन गर्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De download wordt 24 uur bewaard. Een nieuwe vervangt hem."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobrany plik jest przechowywany przez 24 godziny. Nowe pobranie go zastępuje."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A transferência é guardada durante 24 horas. Uma nova substitui-a."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O download fica guardado por 24 horas. Um novo download substitui o anterior."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descărcarea este păstrată 24 de ore. O descărcare nouă o înlocuiește."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stiahnutý súbor je k dispozícii 24 hodín. Nové stiahnutie ho nahradí."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prenos se hrani 24 ur. Nov prenos ga nadomesti."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shkarkimi ruhet për 24 orë. Një shkarkim i ri e zëvendëson."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preuzimanje se čuva 24 sata. Novo preuzimanje ga zamenjuje."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟล์ดาวน์โหลดจะเก็บไว้ 24 ชั่วโมง การดาวน์โหลดใหม่จะแทนที่ไฟล์นี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ýüklenen faýl 24 sagat saklanýar. Täze ýükleme ony çalyşýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirme 24 saat saklanır. Yeni bir indirme onun yerini alır."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڈاؤن لوڈ 24 گھنٹے تک رکھا جاتا ہے۔ نیا ڈاؤن لوڈ اس کی جگہ لے لیتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản tải xuống được giữ trong 24 giờ. Bản tải xuống mới sẽ thay thế nó."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載內容會保留 24 小時，新的下載會取代它。"
+          }
+        }
+      }
+    },
+    "export.download_leave": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك مغادرة هذه الشاشة. ستجدها هنا عندما تصبح جاهزة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ekranı tərk edə bilərsiniz. Hazır olanda burada olacaq."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можете да напуснете този екран. Ще бъде тук, когато е готово."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি এই স্ক্রিন ছেড়ে যেতে পারেন। প্রস্তুত হলে এটি এখানেই থাকবে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pots sortir d'aquesta pantalla. Ho trobaràs aquí quan estigui a punt."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuto obrazovku můžete opustit. Až bude vše připravené, najdete to tady."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst diesen Bildschirm verlassen. Sobald alles bereit ist, findest du es hier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can leave this screen. It'll be here when it's ready."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes salir de esta pantalla. Lo encontrarás aquí cuando esté listo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Võid sellelt ekraanilt lahkuda. Kui see on valmis, leiad selle siit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez quitter cet écran. Vous le retrouverez ici quand ce sera prêt."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפשר לצאת מהמסך הזה. כשזה יהיה מוכן, זה יחכה כאן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप यह स्क्रीन छोड़ सकते हैं। तैयार होने पर यह यहीं मिलेगा।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Možete napustiti ovaj zaslon. Kad bude spremno, naći ćete ga ovdje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elhagyhatod ezt a képernyőt. Amikor elkészül, itt találod."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կարող եք լքել այս էկրանը։ Երբ պատրաստ լինի, այն այստեղ կլինի։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda boleh meninggalkan layar ini. Saat sudah siap, Anda akan menemukannya di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi lasciare questa schermata. Quando sarà pronto, lo troverai qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この画面を離れてもかまいません。準備ができたら、ここに表示されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეგიძლიათ დატოვოთ ეს ეკრანი. როცა მზად იქნება, აქ იპოვით."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អ្នកអាចចាកចេញពីអេក្រង់នេះបាន។ នៅពេលវារួចរាល់ វានឹងនៅទីនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 화면을 나가도 됩니다. 준비되면 여기에 표시됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ທ່ານອອກຈາກໜ້າຈໍນີ້ໄດ້. ເມື່ອພ້ອມແລ້ວ ມັນຈະຢູ່ທີ່ນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galite išeiti iš šio ekrano. Kai bus paruošta, rasite tai čia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vari pamest šo ekrānu. Kad tas būs gatavs, tu to atradīsi šeit."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можеш да го напуштиш овој екран. Кога ќе биде подготвено, ќе го најдеш тука."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Та энэ дэлгэцээс гарч болно. Бэлэн болмогц энд байх болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईं यो स्क्रिन छोड्न सक्नुहुन्छ। तयार भएपछि यो यहीँ हुनेछ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je kunt dit scherm verlaten. Zodra het klaar is, vind je het hier."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Możesz opuścić ten ekran. Gdy będzie gotowe, znajdziesz to tutaj."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pode sair deste ecrã. Quando estiver pronto, vai encontrá-lo aqui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode sair desta tela. Quando estiver pronto, vai estar aqui."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puteți părăsi acest ecran. Când e gata, îl găsiți aici."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túto obrazovku môžete opustiť. Keď bude všetko pripravené, nájdete to tu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta zaslon lahko zapustite. Ko bo pripravljeno, ga boste našli tukaj."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mund ta lini këtë ekran. Kur të jetë gati, do ta gjeni këtu."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Možete da napustite ovaj ekran. Kada bude spremno, naći ćete ga ovde."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คุณออกจากหน้าจอนี้ได้ เมื่อพร้อมแล้วจะอยู่ที่นี่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ekrandan çykyp bilersiňiz. Taýýar bolanda şu ýerde bolar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ekrandan çıkabilirsiniz. Hazır olduğunda burada olacak."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ یہ اسکرین چھوڑ سکتے ہیں۔ تیار ہونے پر یہ یہیں ملے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn có thể rời màn hình này. Khi đã sẵn sàng, nó sẽ ở đây."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您可以離開這個畫面。準備好後會顯示在這裡。"
+          }
+        }
+      }
+    },
+    "export.download_preparing": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ تجهيز بياناتك…"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Məlumatlarınız hazırlanır…"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подготвяне на данните ви…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ডেটা প্রস্তুত করা হচ্ছে…"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparant les teves dades…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Připravuji vaše data…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Daten werden vorbereitet…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing your data…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando tus datos…"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andmete ettevalmistamine…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparation de vos données…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מכין את הנתונים שלך…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका डेटा तैयार हो रहा है…"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priprema vaših podataka…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az adataid előkészítése…"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր տվյալները պատրաստվում են…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menyiapkan data Anda…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparazione dei tuoi dati…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データを準備しています…"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი მონაცემები მზადდება…"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កំពុងរៀបចំទិន្នន័យរបស់អ្នក…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데이터를 준비하는 중…"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ກຳລັງກະກຽມຂໍ້ມູນຂອງທ່ານ…"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruošiami jūsų duomenys…"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sagatavo tavus datus…"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ги подготвувам твоите податоци…"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны өгөгдлийг бэлтгэж байна…"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको डेटा तयार हुँदैछ…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je gegevens voorbereiden…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przygotowywanie Twoich danych…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A preparar os seus dados…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando os seus dados…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se pregătesc datele…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripravujem vaše údaje…"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripravljam vaše podatke…"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po përgatiten të dhënat tuaja…"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priprema vaših podataka…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังเตรียมข้อมูลของคุณ…"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maglumatlaryňyz taýýarlanýar…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verileriniz hazırlanıyor…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کا ڈیٹا تیار ہو رہا ہے…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chuẩn bị dữ liệu của bạn…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在準備您的資料…"
+          }
+        }
+      }
+    },
+    "export.download_ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاهز · %1$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hazırdır · %1$@"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово · %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রস্তুত · %1$@"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A punt · %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Připraveno · %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit · %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready · %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo · %1$@"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valmis · %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt · %1$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מוכן · %1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तैयार · %1$@"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremno · %1$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kész · %1$@"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պատրաստ է · %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siap · %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto · %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備完了 · %1$@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მზადაა · %1$@"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រួចរាល់ · %1$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "준비 완료 · %1$@"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ພ້ອມແລ້ວ · %1$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paruošta · %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gatavs · %1$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подготвено · %1$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бэлэн · %1$@"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तयार · %1$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klaar · %1$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gotowe · %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto · %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto · %1$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gata · %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripravené · %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripravljeno · %1$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gati · %1$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremno · %1$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พร้อมแล้ว · %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taýýar · %1$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hazır · %1$@"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تیار · %1$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sẵn sàng · %1$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已就緒 · %1$@"
+          }
+        }
+      }
+    },
+    "export.download_row": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنزيل بياناتي"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Məlumatlarımı endir"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изтегляне на моите данни"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আমার ডেটা ডাউনলোড করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixa les meves dades"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stáhnout moje data"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Daten herunterladen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download my data"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar mis datos"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laadi minu andmed alla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger mes données"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הורדת הנתונים שלי"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेरा डेटा डाउनलोड करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preuzmi moje podatke"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adataim letöltése"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ներբեռնել իմ տվյալները"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduh data saya"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica i miei dati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データをダウンロード"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჩემი მონაცემების ჩამოტვირთვა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទាញយកទិន្នន័យរបស់ខ្ញុំ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 데이터 다운로드"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ດາວໂຫຼດຂໍ້ມູນຂອງຂ້ອຍ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atsisiųsti mano duomenis"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lejupielādēt manus datus"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Преземи ги моите податоци"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Миний өгөгдлийг татах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेरो डेटा डाउनलोड गर्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mijn gegevens downloaden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobierz moje dane"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transferir os meus dados"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixar meus dados"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descărcați datele mele"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stiahnuť moje údaje"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prenesi moje podatke"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shkarkoni të dhënat e mia"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preuzmi moje podatke"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดาวน์โหลดข้อมูลของฉัน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maglumatlarymy ýükläp al"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verilerimi indir"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "میرا ڈیٹا ڈاؤن لوڈ کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải xuống dữ liệu của tôi"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載我的資料"
+          }
+        }
+      }
+    },
+    "export.kiff_export": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الـ Cards والقرارات والسجلات في تصدير KIFF. يحمّله مسؤول من %1$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card-lar, qərarlar və qeydlər KIFF-in ixracındadır. Onu admin %1$@ ünvanından endirir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards, решенията и записите са в експорта на KIFF. Администратор го изтегля от %1$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, সিদ্ধান্ত ও রেকর্ড KIFF-এর এক্সপোর্টে থাকে। একজন অ্যাডমিন %1$@ থেকে এটি ডাউনলোড করেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les Card, les decisions i els registres són a l'exportació de KIFF. Un administrador la baixa a %1$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, rozhodnutí a záznamy jsou v exportu KIFF. Stáhne ho správce na %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards, Entscheidungen und Aufzeichnungen sind in KIFFs Export. Ein Admin lädt ihn unter %1$@ herunter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards, decisions and records are in KIFF's export. An admin downloads it at %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las Cards, las decisiones y los registros están en la exportación de KIFF. Un administrador la descarga en %1$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardid, otsused ja kirjed on KIFFi ekspordis. Administraator laadib selle alla aadressilt %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les Cards, les décisions et les registres sont dans l'export de KIFF. Un administrateur le télécharge sur %1$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ה-Card, ההחלטות והרשומות נמצאים בייצוא של KIFF. מנהל מוריד אותו ב-%1$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, फ़ैसले और रिकॉर्ड KIFF के निर्यात में हैं। कोई एडमिन इसे %1$@ पर डाउनलोड करता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardovi, odluke i zapisi nalaze se u KIFF-ovu izvozu. Administrator ga preuzima na %1$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Cardok, a döntések és a nyilvántartás a KIFF exportjában vannak. Egy adminisztrátor tölti le: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card-երը, որոշումները և գրառումները KIFF-ի արտահանման մեջ են։ Ադմինիստրատորն այն ներբեռնում է %1$@ էջից։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, keputusan, dan catatan ada di ekspor KIFF. Admin mengunduhnya di %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, decisioni e registri sono nell'esportazione di KIFF. Un amministratore la scarica su %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card、決定、記録はKIFFのエクスポートに含まれます。管理者が %1$@ からダウンロードします。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card-ები, გადაწყვეტილებები და ჩანაწერები KIFF-ის ექსპორტშია. ადმინისტრატორი მას %1$@-დან ჩამოტვირთავს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card ការសម្រេចចិត្ត និងកំណត់ត្រា មាននៅក្នុងការនាំចេញរបស់ KIFF។ អ្នកគ្រប់គ្រងទាញយកវានៅ %1$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, 결정, 기록은 KIFF의 내보내기에 있습니다. 관리자가 %1$@에서 다운로드합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, ການຕັດສິນໃຈ ແລະ ບັນທຶກ ຢູ່ໃນການສົ່ງອອກຂອງ KIFF. ຜູ້ດູແລຈະດາວໂຫຼດມັນທີ່ %1$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, sprendimai ir įrašai yra KIFF eksporte. Administratorius jį atsisiunčia %1$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, lēmumi un ieraksti ir KIFF eksportā. Administrators to lejupielādē %1$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, одлуките и записите се во извозот на KIFF. Администратор го презема на %1$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, шийдвэр, бүртгэл нь KIFF-ийн экспортод байдаг. Админ үүнийг %1$@-аас татаж авна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, निर्णय र अभिलेख KIFF को निर्यातमा छन्। एडमिनले यसलाई %1$@ मा डाउनलोड गर्छन्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards, beslissingen en gegevens staan in de export van KIFF. Een beheerder downloadt die op %1$@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, decyzje i rejestry są w eksporcie KIFF. Pobiera go administrator na %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os Cards, as decisões e os registos estão na exportação do KIFF. Um administrador descarrega-a em %1$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os Cards, as decisões e os registros estão na exportação do KIFF. Um administrador a baixa em %1$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardurile, deciziile și evidențele sunt în exportul KIFF. Un administrator îl descarcă din %1$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, rozhodnutia a záznamy sú v exporte KIFF. Stiahne ho správca na %1$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, odločitve in zapisi so v izvozu KIFF. Skrbnik ga prenese na %1$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card-et, vendimet dhe regjistrat janë në eksportin e KIFF. Një administrator e shkarkon te %1$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardovi, odluke i zapisi nalaze se u KIFF-ovom izvozu. Administrator ga preuzima na %1$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card การตัดสินใจ และบันทึก อยู่ในข้อมูลส่งออกของ KIFF ผู้ดูแลระบบดาวน์โหลดได้ที่ %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card-lar, kararlar we ýazgylar KIFF-iň eksportynda. Ony admin %1$@ salgysyndan ýükläp alýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card'lar, kararlar ve kayıtlar KIFF'in dışa aktarımındadır. Bir yönetici bunu %1$@ üzerinden indirir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards، فیصلے اور ریکارڈز KIFF کے ایکسپورٹ میں ہیں۔ کوئی ایڈمن اسے %1$@ سے ڈاؤن لوڈ کرتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card, quyết định và hồ sơ nằm trong bản xuất của KIFF. Quản trị viên tải xuống tại %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card、決策和紀錄都在 KIFF 的匯出內容中。管理員可在 %1$@ 下載。"
           }
         }
       }
@@ -617721,6 +621403,532 @@
           "stringUnit": {
             "state": "translated",
             "value": "刪除中…"
+          }
+        }
+      }
+    },
+    "settings.delete_account.download_first": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن تنزيل بياناتك بعد حذف الحساب. راسل جهة الاتصال الخاصة بالخصوصية على kiff.dev/privacy بشأن أي شيء ليس في هذا التنزيل."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesab silindikdən sonra məlumatlarınızı endirmək mümkün deyil. Bu endirmədə olmayan hər şey üçün kiff.dev/privacy ünvanındakı məxfilik əlaqəsinə yazın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "След като акаунтът бъде изтрит, данните ви не могат да се изтеглят. За всичко, което не е в това изтегляне, пишете на контакта за поверителност на kiff.dev/privacy."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অ্যাকাউন্ট মুছে ফেলার পরে আপনার ডেটা ডাউনলোড করা যায় না। এই ডাউনলোডে নেই এমন কিছুর জন্য kiff.dev/privacy-তে দেওয়া গোপনীয়তা যোগাযোগে লিখুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cop eliminat el compte, les teves dades no es poden baixar. Per a qualsevol cosa que no sigui en aquesta baixada, escriu al contacte de privadesa de kiff.dev/privacy."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po smazání účtu už data stáhnout nejde. S čímkoli, co v tomto stažení není, se obraťte na kontakt pro ochranu soukromí na kiff.dev/privacy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Löschen des Kontos können deine Daten nicht mehr heruntergeladen werden. Für alles, was nicht in diesem Download ist, schreib an den Datenschutzkontakt auf kiff.dev/privacy."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data can't be downloaded once the account is deleted. For anything not in this download, write to the privacy contact on kiff.dev/privacy."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vez eliminada la cuenta, tus datos ya no se pueden descargar. Para cualquier cosa que no esté en esta descarga, escribe al contacto de privacidad de kiff.dev/privacy."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pärast konto kustutamist ei saa sinu andmeid enam alla laadida. Kõige kohta, mida selles allalaadimises pole, kirjuta privaatsuskontaktile aadressil kiff.dev/privacy."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fois le compte supprimé, vos données ne peuvent plus être téléchargées. Pour tout ce qui n'est pas dans ce téléchargement, écrivez au contact confidentialité indiqué sur kiff.dev/privacy."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אחרי מחיקת החשבון אי אפשר להוריד את הנתונים שלך. בכל דבר שאינו בהורדה הזו, יש לכתוב לאיש הקשר לפרטיות שב-kiff.dev/privacy."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खाता हटाने के बाद आपका डेटा डाउनलोड नहीं किया जा सकता। जो कुछ इस डाउनलोड में नहीं है, उसके लिए kiff.dev/privacy पर दिए गोपनीयता संपर्क को लिखें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nakon brisanja računa vaši se podaci više ne mogu preuzeti. Za sve što nije u ovom preuzimanju pišite kontaktu za privatnost na kiff.dev/privacy."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A fiók törlése után az adataid már nem tölthetők le. Ha valami nincs ebben a letöltésben, írj a kiff.dev/privacy oldalon megadott adatvédelmi kapcsolattartónak."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հաշիվը ջնջելուց հետո ձեր տվյալները հնարավոր չէ ներբեռնել։ Այն ամենի համար, ինչ չկա այս ներբեռնման մեջ, գրեք kiff.dev/privacy էջում նշված գաղտնիության կոնտակտին։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setelah akun dihapus, data Anda tidak dapat diunduh. Untuk apa pun yang tidak ada dalam unduhan ini, tulis ke kontak privasi di kiff.dev/privacy."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo l'eliminazione dell'account, i tuoi dati non si possono più scaricare. Per tutto ciò che non è in questo download, scrivi al contatto per la privacy indicato su kiff.dev/privacy."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを削除すると、データはダウンロードできなくなります。このダウンロードに含まれないものについては、kiff.dev/privacy に記載のプライバシー窓口へご連絡ください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ანგარიშის წაშლის შემდეგ თქვენი მონაცემების ჩამოტვირთვა შეუძლებელია. ყველაფრისთვის, რაც ამ ჩამოტვირთვაში არ არის, მისწერეთ კონფიდენციალურობის კონტაქტს kiff.dev/privacy-ზე."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បន្ទាប់ពីលុបគណនី ទិន្នន័យរបស់អ្នកមិនអាចទាញយកបានទេ។ សម្រាប់អ្វីដែលមិនមានក្នុងការទាញយកនេះ សូមសរសេរទៅទំនាក់ទំនងឯកជនភាពនៅ kiff.dev/privacy។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정을 삭제하면 데이터를 다운로드할 수 없습니다. 이 다운로드에 없는 내용은 kiff.dev/privacy에 안내된 개인정보 담당 연락처로 문의하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຫຼັງຈາກລຶບບັນຊີແລ້ວ, ຂໍ້ມູນຂອງທ່ານຈະດາວໂຫຼດບໍ່ໄດ້. ສຳລັບສິ່ງໃດທີ່ບໍ່ມີໃນການດາວໂຫຼດນີ້, ໃຫ້ຂຽນຫາຜູ້ຕິດຕໍ່ດ້ານຄວາມເປັນສ່ວນຕົວທີ່ kiff.dev/privacy."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ištrynus paskyrą, jūsų duomenų atsisiųsti nebegalima. Dėl visko, ko nėra šiame atsisiuntime, rašykite privatumo kontaktui, nurodytam kiff.dev/privacy."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pēc konta dzēšanas tavus datus vairs nevar lejupielādēt. Par visu, kas nav šajā lejupielādē, raksti privātuma kontaktam vietnē kiff.dev/privacy."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откако сметката ќе се избрише, твоите податоци не можат да се преземат. За сè што не е во ова преземање, пиши до контактот за приватност на kiff.dev/privacy."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бүртгэлийг устгасны дараа таны өгөгдлийг татах боломжгүй. Энэ таталтад ороогүй зүйлийн талаар kiff.dev/privacy дээрх нууцлалын холбоо барих хаягаар бичнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खाता मेटाएपछि तपाईंको डेटा डाउनलोड गर्न सकिँदैन। यो डाउनलोडमा नभएको कुनै पनि कुराका लागि kiff.dev/privacy मा दिइएको गोपनीयता सम्पर्कलाई लेख्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als het account is verwijderd, kun je je gegevens niet meer downloaden. Voor alles wat niet in deze download zit, schrijf je naar het privacycontact op kiff.dev/privacy."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po usunięciu konta nie można już pobrać Twoich danych. W sprawie wszystkiego, czego nie ma w tym pobraniu, napisz do kontaktu ds. prywatności podanego na kiff.dev/privacy."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois de eliminar a conta, os seus dados já não podem ser transferidos. Para tudo o que não estiver nesta transferência, escreva para o contacto de privacidade indicado em kiff.dev/privacy."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois que a conta for excluída, seus dados não podem mais ser baixados. Para tudo o que não estiver neste download, escreva para o contato de privacidade indicado em kiff.dev/privacy."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "După ștergerea contului, datele dvs. nu mai pot fi descărcate. Pentru orice nu se află în această descărcare, scrieți persoanei de contact pentru confidențialitate de pe kiff.dev/privacy."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po odstránení účtu už údaje nemožno stiahnuť. S čímkoľvek, čo v tomto stiahnutí nie je, sa obráťte na kontakt pre ochranu súkromia na kiff.dev/privacy."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ko je račun izbrisan, podatkov ni več mogoče prenesti. Za vse, česar ni v tem prenosu, pišite kontaktu za zasebnost na kiff.dev/privacy."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasi llogaria fshihet, të dhënat tuaja nuk mund të shkarkohen më. Për çdo gjë që nuk është në këtë shkarkim, shkruani te kontakti i privatësisë në kiff.dev/privacy."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kada se nalog izbriše, vaši podaci više ne mogu da se preuzmu. Za sve što nije u ovom preuzimanju pišite kontaktu za privatnost na kiff.dev/privacy."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อลบบัญชีแล้ว จะดาวน์โหลดข้อมูลของคุณไม่ได้ หากต้องการสิ่งที่ไม่อยู่ในการดาวน์โหลดนี้ ให้เขียนถึงผู้ติดต่อด้านความเป็นส่วนตัวที่ kiff.dev/privacy"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasap pozulandan soň maglumatlaryňyzy ýükläp bolmaýar. Bu ýüklemede ýok zatlar üçin kiff.dev/privacy salgysyndaky gizlinlik boýunça aragatnaşyga ýazyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap silindikten sonra verileriniz indirilemez. Bu indirmede olmayan her şey için kiff.dev/privacy adresindeki gizlilik iletişim adresine yazın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اکاؤنٹ حذف ہونے کے بعد آپ کا ڈیٹا ڈاؤن لوڈ نہیں کیا جا سکتا۔ جو کچھ اس ڈاؤن لوڈ میں نہیں ہے، اس کے لیے kiff.dev/privacy پر دیے گئے پرائیویسی رابطے کو لکھیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sau khi tài khoản bị xóa, bạn không thể tải xuống dữ liệu của mình nữa. Với bất cứ điều gì không có trong bản tải xuống này, hãy viết cho đầu mối liên hệ về quyền riêng tư tại kiff.dev/privacy."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號刪除後，就無法再下載您的資料。如有任何不在此下載中的內容，請寫信給 kiff.dev/privacy 上列出的隱私聯絡窗口。"
+          }
+        }
+      }
+    },
+    "settings.delete_account.export_first": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن تصدير محادثاتك وملاحظاتك بعد حذف الحساب."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesab silindikdən sonra söhbətlərinizi və qeydlərinizi ixrac etmək mümkün deyil."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "След като акаунтът бъде изтрит, чатовете и бележките ви не могат да се експортират."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অ্যাকাউন্ট মুছে ফেলার পরে আপনার চ্যাট ও নোট এক্সপোর্ট করা যায় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cop eliminat el compte, els teus xats i notes no es poden exportar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po smazání účtu už chaty a poznámky exportovat nejde."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Löschen des Kontos können deine Chats und Notizen nicht mehr exportiert werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your chats and notes can't be exported once the account is deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vez eliminada la cuenta, tus chats y notas ya no se pueden exportar."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pärast konto kustutamist ei saa sinu vestlusi ja märkmeid enam eksportida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fois le compte supprimé, vos chats et vos notes ne peuvent plus être exportés."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אחרי מחיקת החשבון אי אפשר לייצא את השיחות וההערות שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खाता हटाने के बाद आपकी चैट और नोट निर्यात नहीं किए जा सकते।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nakon brisanja računa vaši se razgovori i bilješke više ne mogu izvesti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A fiók törlése után a csevegéseid és jegyzeteid már nem exportálhatók."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հաշիվը ջնջելուց հետո ձեր զրույցներն ու նշումները հնարավոր չէ արտահանել։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setelah akun dihapus, obrolan dan catatan Anda tidak dapat diekspor."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo l'eliminazione dell'account, le tue chat e note non si possono più esportare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントを削除すると、チャットとメモはエクスポートできなくなります。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ანგარიშის წაშლის შემდეგ თქვენი ჩატებისა და ჩანაწერების ექსპორტი შეუძლებელია."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បន្ទាប់ពីលុបគណនី ការសន្ទនា និងកំណត់ត្រារបស់អ្នកមិនអាចនាំចេញបានទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정을 삭제하면 채팅과 메모를 내보낼 수 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຫຼັງຈາກລຶບບັນຊີແລ້ວ, ການສົນທະນາ ແລະ ບັນທຶກຂອງທ່ານຈະສົ່ງອອກບໍ່ໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ištrynus paskyrą, jūsų pokalbių ir pastabų eksportuoti nebegalima."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pēc konta dzēšanas tavas sarunas un piezīmes vairs nevar eksportēt."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откако сметката ќе се избрише, твоите разговори и белешки не можат да се извезат."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бүртгэлийг устгасны дараа таны чат, тэмдэглэлийг экспортлох боломжгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खाता मेटाएपछि तपाईंका च्याट र टिपोट निर्यात गर्न सकिँदैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als het account is verwijderd, kun je je chats en notities niet meer exporteren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po usunięciu konta nie można już wyeksportować Twoich czatów i notatek."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois de eliminar a conta, os seus chats e notas já não podem ser exportados."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois que a conta for excluída, seus chats e notas não podem mais ser exportados."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "După ștergerea contului, conversațiile și notițele dvs. nu mai pot fi exportate."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po odstránení účtu už chaty a poznámky nemožno exportovať."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ko je račun izbrisan, klepetov in zapiskov ni več mogoče izvoziti."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasi llogaria fshihet, bisedat dhe shënimet tuaja nuk mund të eksportohen më."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kada se nalog izbriše, vaši razgovori i beleške više ne mogu da se izvezu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อลบบัญชีแล้ว จะส่งออกแชตและบันทึกของคุณไม่ได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasap pozulandan soň söhbetdeşlikleriňizi we bellikleriňizi eksport edip bolmaýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap silindikten sonra sohbetleriniz ve notlarınız dışa aktarılamaz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اکاؤنٹ حذف ہونے کے بعد آپ کی چیٹس اور نوٹس ایکسپورٹ نہیں کیے جا سکتے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sau khi tài khoản bị xóa, bạn không thể xuất các cuộc trò chuyện và ghi chú nữa."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號刪除後，就無法再匯出您的對話和備註。"
           }
         }
       }

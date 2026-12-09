@@ -198,6 +198,9 @@
     <string name="attachment_too_large">%1$s are %2$s; maximul este %3$s.</string>
     <string name="attachment_wrong_kind">%1$s nu poate fi atașat. Se pot atașa fotografii, PDF-uri, text, CSV, Markdown și fișiere Word și Excel.</string>
     <string name="billing_admin_adds_tasks">Doar administratorul contului adaugă sarcini.</string>
+    <string name="billing_almost_app_store">App Store are plata dvs. Planul dvs. începe imediat ce KIFF îl adaugă.</string>
+    <string name="billing_almost_play">Google Play are plata dvs. Planul dvs. începe imediat ce KIFF îl adaugă.</string>
+    <string name="billing_almost_title">Aproape gata</string>
     <string name="billing_another_account">Această achiziție aparține altui cont tafs de pe acest cont Google, așa că nu s-a adăugat nimic aici.</string>
     <string name="billing_another_account_apple_id">Această achiziție aparține altui cont tafs de pe acest ID Apple, așa că nu s-a adăugat nimic aici.</string>
     <string name="billing_app_store_could_not_confirm">App Store nu a putut confirma achiziția.</string>
@@ -219,6 +222,8 @@
     <string name="billing_by_google_play">Facturat de Google Play</string>
     <string name="billing_by_kiff">Facturat de KIFF</string>
     <string name="billing_cancel_any_time_least_day">Puteți anula oricând, cu cel puțin o zi înainte de reînnoire, în Abonamentele contului Apple.</string>
+    <string name="billing_confirmed_start">Creditele încep astăzi.</string>
+    <string name="billing_confirmed_title">Acum aveți planul %1$s</string>
     <string name="billing_confirming_purchase">Se confirmă achiziția…</string>
     <string name="billing_contact_support">KIFF nu poate adăuga această achiziție la acest cont. Ați plătit-o, așa că scrieți-ne la support@kiff.dev și rezolvăm.</string>
     <string name="billing_conversation_goes_plan_tools_being">Pe măsură ce conversația avansează, aici apar planul, aplicațiile care se conectează și Cardul tafului.</string>
@@ -999,6 +1004,7 @@
     <string name="coach_the_vendor">furnizorul</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Dați-i lui Coach instrumentele</string>
+    <string name="coach_tools_give_elsewhere">Dați-le de pe telefon</string>
     <string name="coach_tools_giving">Se dau…</string>
     <string name="coach_tools_title">Instrumentele lui Coach</string>
     <string name="coach_tools_write_after">Aprobați mai întâi instrumentele lui Coach, apoi puteți scrie.</string>
@@ -1591,6 +1597,14 @@
     <string name="error_signed_out">Deconectat de la KIFF. Conectați-vă din nou.</string>
     <string name="error_slow_down">KIFF a fost întrebat prea des; se încetinește.</string>
     <string name="error_youre_signed_out">Sunteți deconectat. Conectați-vă din nou.</string>
+    <string name="export_download_about">Conversațiile și notițele dvs., aprobările și dispozitivele dvs., și ce vă lasă rolul să vedeți din tafurile, Cardurile și conexiunile contului, într-o singură descărcare.</string>
+    <string name="export_download_failed">Datele nu au putut fi pregătite.</string>
+    <string name="export_download_kept">Descărcarea este păstrată 24 de ore. O descărcare nouă o înlocuiește.</string>
+    <string name="export_download_leave">Puteți părăsi acest ecran. Când e gata, îl găsiți aici.</string>
+    <string name="export_download_preparing">Se pregătesc datele…</string>
+    <string name="export_download_ready">Gata · %1$s</string>
+    <string name="export_download_row">Descărcați datele mele</string>
+    <string name="export_kiff_export">Cardurile, deciziile și evidențele sunt în exportul KIFF. Un administrator îl descarcă din %1$s.</string>
     <string name="export_not_exported">Conversațiile dvs. nu au fost exportate. %1$s</string>
     <string name="export_not_offered">Fișierele nu au putut fi salvate pe acest telefon. Eliberați spațiu, apoi încercați din nou.</string>
     <string name="export_own_chats_each_taf_coach">Propriile conversații cu fiecare taf, inclusiv cu Coach, numele fișierelor atașate și notițele dvs., ca fișier lizibil și ca JSON. Doar dvs. le puteți exporta.</string>
@@ -2544,6 +2558,8 @@
     <string name="settings_delete_account_confirm_with">Confirmați cu %1$s. Și celelalte dispozitive se deconectează.</string>
     <string name="settings_delete_account_connections_left">Tafurile dvs. sunt șterse, dar conexiunile încă nu. %1$s</string>
     <string name="settings_delete_account_deleting">Se șterge…</string>
+    <string name="settings_delete_account_download_first">După ștergerea contului, datele dvs. nu mai pot fi descărcate. Pentru orice nu se află în această descărcare, scrieți persoanei de contact pentru confidențialitate de pe kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">După ștergerea contului, conversațiile și notițele dvs. nu mai pot fi exportate.</string>
     <string name="settings_delete_account_goes_cards">Carduri și chei</string>
     <string name="settings_delete_account_goes_records">Evidențele KIFF, după 30 de zile</string>
     <string name="settings_delete_account_goes_sign_ins">Conectări la aplicații</string>

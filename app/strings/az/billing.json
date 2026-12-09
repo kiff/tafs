@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Tapşırıqları yalnız hesabın administratoru əlavə edir.",
+  "billing.almost_app_store": "Ödənişiniz App Store-dadır. KIFF onu əlavə edən kimi planınız başlayır.",
+  "billing.almost_play": "Ödənişiniz Google Play-dədir. KIFF onu əlavə edən kimi planınız başlayır.",
+  "billing.almost_title": "Az qaldı",
   "billing.another_account": "Bu alış bu Google hesabındakı başqa tafs hesabına aiddir, ona görə burada heç nə əlavə edilmədi.",
   "billing.another_account_apple_id": "Bu alış bu Apple ID-dəki başqa tafs hesabına aiddir, ona görə burada heç nə əlavə edilmədi.",
   "billing.app_store_could_not_confirm": "App Store alışı təsdiqləyə bilmədi.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Hesabı Google Play çıxarır",
   "billing.by_kiff": "Hesabı KIFF çıxarır",
   "billing.cancel_any_time_least_day": "İstənilən vaxt, yenilənmədən ən azı bir gün əvvəl, Apple hesabınızın Abunəliklərində ləğv edin.",
+  "billing.confirmed_start": "Kreditləriniz bu gün başlayır.",
+  "billing.confirmed_title": "İndi {plan} planındasınız",
   "billing.confirming_purchase": "Alış təsdiqlənir…",
   "billing.contact_support": "KIFF bu alışı bu hesaba əlavə edə bilmir. Siz onun üçün ödəmisiniz, ona görə support@kiff.dev ünvanında dəstəyə müraciət edin, biz həll edəcəyik.",
   "billing.conversation_goes_plan_tools_being": "Söhbət irəlilədikcə plan, qoşulan tətbiqlər və taf-ın Card-ı burada görünür.",

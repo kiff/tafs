@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s is %2$s; het maximum is %3$s.</string>
     <string name="attachment_wrong_kind">%1$s kan niet worden bijgevoegd. Foto\'s, pdf\'s, tekst, CSV, Markdown, Word- en Excel-bestanden wel.</string>
     <string name="billing_admin_adds_tasks">Alleen de beheerder van het account voegt taken toe.</string>
+    <string name="billing_almost_app_store">De App Store heeft je betaling. Je abonnement gaat in zodra KIFF het toevoegt.</string>
+    <string name="billing_almost_play">Google Play heeft je betaling. Je abonnement gaat in zodra KIFF het toevoegt.</string>
+    <string name="billing_almost_title">Bijna klaar</string>
     <string name="billing_another_account">Deze aankoop hoort bij een ander tafs-account op dit Google-account, dus hier is niets toegevoegd.</string>
     <string name="billing_another_account_apple_id">Deze aankoop hoort bij een ander tafs-account op deze Apple ID, dus hier is niets toegevoegd.</string>
     <string name="billing_app_store_could_not_confirm">De App Store kon de aankoop niet bevestigen.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Gefactureerd door Google Play</string>
     <string name="billing_by_kiff">Gefactureerd door KIFF</string>
     <string name="billing_cancel_any_time_least_day">Je kunt altijd opzeggen, minstens een dag voor de verlenging, in Abonnementen van je Apple-account.</string>
+    <string name="billing_confirmed_start">De credits gaan vandaag in.</string>
+    <string name="billing_confirmed_title">Je hebt nu %1$s</string>
     <string name="billing_confirming_purchase">De aankoop wordt bevestigd…</string>
     <string name="billing_contact_support">KIFF kan deze aankoop niet aan dit account toevoegen. Je hebt ervoor betaald, dus neem contact op met support via support@kiff.dev en we lossen het op.</string>
     <string name="billing_conversation_goes_plan_tools_being">Naarmate het gesprek vordert, verschijnen hier het plan, de apps die worden gekoppeld en de Card van het taf.</string>
@@ -966,6 +971,7 @@
     <string name="coach_the_vendor">de leverancier</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Coach zijn tools geven</string>
+    <string name="coach_tools_give_elsewhere">Geef ze op je telefoon</string>
     <string name="coach_tools_giving">Geven…</string>
     <string name="coach_tools_title">Tools van Coach</string>
     <string name="coach_tools_write_after">Keur eerst de tools van Coach goed, dan kun je schrijven.</string>
@@ -1539,6 +1545,14 @@
     <string name="error_signed_out">Uitgelogd bij KIFF. Je moet opnieuw inloggen.</string>
     <string name="error_slow_down">KIFF te vaak gevraagd; even rustiger aan.</string>
     <string name="error_youre_signed_out">Je bent uitgelogd. Je moet opnieuw inloggen.</string>
+    <string name="export_download_about">Je chats en notities, je goedkeuringen en apparaten, en wat je rol je laat zien van de tafs, Cards en koppelingen van het account, in één download.</string>
+    <string name="export_download_failed">Je gegevens konden niet worden voorbereid.</string>
+    <string name="export_download_kept">De download wordt 24 uur bewaard. Een nieuwe vervangt hem.</string>
+    <string name="export_download_leave">Je kunt dit scherm verlaten. Zodra het klaar is, vind je het hier.</string>
+    <string name="export_download_preparing">Je gegevens voorbereiden…</string>
+    <string name="export_download_ready">Klaar · %1$s</string>
+    <string name="export_download_row">Mijn gegevens downloaden</string>
+    <string name="export_kiff_export">Cards, beslissingen en gegevens staan in de export van KIFF. Een beheerder downloadt die op %1$s.</string>
     <string name="export_not_exported">Je chats zijn niet geëxporteerd. %1$s</string>
     <string name="export_not_offered">De bestanden konden niet op deze telefoon worden opgeslagen. Maak wat ruimte vrij en probeer het opnieuw.</string>
     <string name="export_own_chats_each_taf_coach">Je eigen chats met elk taf, die met Coach inbegrepen, de namen van de bestanden die je hebt bijgevoegd en je notities, als leesbaar bestand en als JSON. Alleen jij kunt ze exporteren.</string>
@@ -2472,6 +2486,8 @@
     <string name="settings_delete_account_confirm_with">Je bevestigt met %1$s. Andere apparaten worden ook uitgelogd.</string>
     <string name="settings_delete_account_connections_left">Je tafs zijn gewist, maar je koppelingen nog niet. %1$s</string>
     <string name="settings_delete_account_deleting">Verwijderen…</string>
+    <string name="settings_delete_account_download_first">Als het account is verwijderd, kun je je gegevens niet meer downloaden. Voor alles wat niet in deze download zit, schrijf je naar het privacycontact op kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">Als het account is verwijderd, kun je je chats en notities niet meer exporteren.</string>
     <string name="settings_delete_account_goes_cards">Cards en sleutels</string>
     <string name="settings_delete_account_goes_records">Gegevens van KIFF, na 30 dagen</string>
     <string name="settings_delete_account_goes_sign_ins">App-logins</string>

@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "صرف اکاؤنٹ کا ایڈمن کام شامل کر سکتا ہے۔",
+  "billing.almost_app_store": "App Store کو آپ کی ادائیگی مل گئی ہے۔ KIFF کے شامل کرتے ہی آپ کا پلان شروع ہو جائے گا۔",
+  "billing.almost_play": "Google Play کو آپ کی ادائیگی مل گئی ہے۔ KIFF کے شامل کرتے ہی آپ کا پلان شروع ہو جائے گا۔",
+  "billing.almost_title": "بس تھوڑا سا باقی",
   "billing.another_account": "یہ خریداری اس Google اکاؤنٹ پر کسی اور tafs اکاؤنٹ کی ہے، اس لیے یہاں کچھ شامل نہیں ہوا۔",
   "billing.another_account_apple_id": "یہ خریداری اس Apple ID پر کسی اور tafs اکاؤنٹ کی ہے، اس لیے یہاں کچھ شامل نہیں ہوا۔",
   "billing.app_store_could_not_confirm": "App Store خریداری کی تصدیق نہیں کر سکا۔",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Google Play کی طرف سے بل",
   "billing.by_kiff": "KIFF کی طرف سے بل",
   "billing.cancel_any_time_least_day": "کسی بھی وقت، تجدید سے کم از کم ایک دن پہلے، اپنے Apple اکاؤنٹ کی سبسکرپشنز میں منسوخ کریں۔",
+  "billing.confirmed_start": "کریڈٹس آج سے شروع۔",
+  "billing.confirmed_title": "اب آپ {plan} پلان پر ہیں",
   "billing.confirming_purchase": "خریداری کی تصدیق ہو رہی ہے…",
   "billing.contact_support": "KIFF اس خریداری کو اس اکاؤنٹ میں شامل نہیں کر سکتا۔ آپ نے اس کی ادائیگی کی ہے، اس لیے support@kiff.dev پر سپورٹ سے رابطہ کریں اور ہم اسے حل کریں گے۔",
   "billing.conversation_goes_plan_tools_being": "بات چیت کے ساتھ، پلان، جوڑی جانے والی ایپس اور taf کا Card یہاں دکھائی دیتے ہیں۔",

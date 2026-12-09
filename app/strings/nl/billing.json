@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Alleen de beheerder van het account voegt taken toe.",
+  "billing.almost_app_store": "De App Store heeft je betaling. Je abonnement gaat in zodra KIFF het toevoegt.",
+  "billing.almost_play": "Google Play heeft je betaling. Je abonnement gaat in zodra KIFF het toevoegt.",
+  "billing.almost_title": "Bijna klaar",
   "billing.another_account": "Deze aankoop hoort bij een ander tafs-account op dit Google-account, dus hier is niets toegevoegd.",
   "billing.another_account_apple_id": "Deze aankoop hoort bij een ander tafs-account op deze Apple ID, dus hier is niets toegevoegd.",
   "billing.app_store_could_not_confirm": "De App Store kon de aankoop niet bevestigen.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Gefactureerd door Google Play",
   "billing.by_kiff": "Gefactureerd door KIFF",
   "billing.cancel_any_time_least_day": "Je kunt altijd opzeggen, minstens een dag voor de verlenging, in Abonnementen van je Apple-account.",
+  "billing.confirmed_start": "De credits gaan vandaag in.",
+  "billing.confirmed_title": "Je hebt nu {plan}",
   "billing.confirming_purchase": "De aankoop wordt bevestigd…",
   "billing.contact_support": "KIFF kan deze aankoop niet aan dit account toevoegen. Je hebt ervoor betaald, dus neem contact op met support via support@kiff.dev en we lossen het op.",
   "billing.conversation_goes_plan_tools_being": "Naarmate het gesprek vordert, verschijnen hier het plan, de apps die worden gekoppeld en de Card van het taf.",

@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "ამოცანებს მხოლოდ ანგარიშის ადმინისტრატორი ამატებს.",
+  "billing.almost_app_store": "App Store-მა მიიღო თქვენი გადახდა. თქვენი გეგმა დაიწყება, როგორც კი KIFF მას დაამატებს.",
+  "billing.almost_play": "Google Play-მ მიიღო თქვენი გადახდა. თქვენი გეგმა დაიწყება, როგორც კი KIFF მას დაამატებს.",
+  "billing.almost_title": "თითქმის მზადაა",
   "billing.another_account": "ეს შეძენა ეკუთვნის სხვა tafs ანგარიშს ამ Google ანგარიშზე, ამიტომ აქ არაფერი დამატებულა.",
   "billing.another_account_apple_id": "ეს შეძენა ეკუთვნის სხვა tafs ანგარიშს ამ Apple ID-ზე, ამიტომ აქ არაფერი დამატებულა.",
   "billing.app_store_could_not_confirm": "App Store-მა შეძენა ვერ დაადასტურა.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "ანგარიშს უწერს Google Play",
   "billing.by_kiff": "ანგარიშს უწერს KIFF",
   "billing.cancel_any_time_least_day": "გააუქმეთ ნებისმიერ დროს, განახლებამდე მინიმუმ ერთი დღით ადრე, თქვენი Apple ანგარიშის გამოწერებში.",
+  "billing.confirmed_start": "კრედიტები დღეს იწყება.",
+  "billing.confirmed_title": "ახლა თქვენ გაქვთ {plan} გეგმა",
   "billing.confirming_purchase": "შესყიდვა დასტურდება…",
   "billing.contact_support": "KIFF-ს ამ შეძენის ამ ანგარიშზე დამატება არ შეუძლია. თქვენ გადაიხადეთ, ამიტომ მიმართეთ მხარდაჭერას support@kiff.dev-ზე და გადავწყვეტთ.",
   "billing.conversation_goes_plan_tools_being": "საუბრის მიმდინარეობისას აქ ჩანს გეგმა, დასაკავშირებელი აპები და taf-ის Card.",

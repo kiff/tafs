@@ -201,6 +201,9 @@
     <string name="attachment_too_large">%1$s ima %2$s; največ je %3$s.</string>
     <string name="attachment_wrong_kind">%1$s ni mogoče priložiti. Priložite lahko fotografije, PDF-je, besedilo, CSV, Markdown ter datoteke Word in Excel.</string>
     <string name="billing_admin_adds_tasks">Opravila dodaja samo skrbnik računa.</string>
+    <string name="billing_almost_app_store">App Store ima vaše plačilo. Vaš paket začne veljati, takoj ko ga KIFF doda.</string>
+    <string name="billing_almost_play">Google Play ima vaše plačilo. Vaš paket začne veljati, takoj ko ga KIFF doda.</string>
+    <string name="billing_almost_title">Skoraj končano</string>
     <string name="billing_another_account">Ta nakup pripada drugemu računu tafs v tem Googlovem računu, zato tu ni bilo nič dodano.</string>
     <string name="billing_another_account_apple_id">Ta nakup pripada drugemu računu tafs v tem Apple ID-ju, zato tu ni bilo nič dodano.</string>
     <string name="billing_app_store_could_not_confirm">App Store nakupa ni mogel potrditi.</string>
@@ -222,6 +225,8 @@
     <string name="billing_by_google_play">Zaračunava Google Play</string>
     <string name="billing_by_kiff">Zaračunava KIFF</string>
     <string name="billing_cancel_any_time_least_day">Prekličete lahko kadar koli, vsaj dan pred podaljšanjem, v Naročninah svojega računa Apple.</string>
+    <string name="billing_confirmed_start">Krediti začnejo veljati danes.</string>
+    <string name="billing_confirmed_title">Zdaj imate paket %1$s</string>
     <string name="billing_confirming_purchase">Nakup se potrjuje…</string>
     <string name="billing_contact_support">KIFF tega nakupa ne more dodati temu računu. Plačali ste zanj, zato pišite podpori na support@kiff.dev in uredili bomo.</string>
     <string name="billing_conversation_goes_plan_tools_being">Med pogovorom se tu prikažejo načrt, aplikacije, ki se povezujejo, in Card tafa.</string>
@@ -1032,6 +1037,7 @@
     <string name="coach_the_vendor">ponudnik</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Daj Coachu njegova orodja</string>
+    <string name="coach_tools_give_elsewhere">Dajte jih v telefonu</string>
     <string name="coach_tools_giving">Predajam…</string>
     <string name="coach_tools_title">Orodja Coacha</string>
     <string name="coach_tools_write_after">Najprej odobrite orodja Coacha, nato lahko pišete.</string>
@@ -1643,6 +1649,14 @@
     <string name="error_signed_out">Odjavljeni ste iz KIFF. Prijavite se znova.</string>
     <string name="error_slow_down">KIFF smo vprašali prepogosto; upočasnjujemo.</string>
     <string name="error_youre_signed_out">Odjavljeni ste. Prijavite se znova.</string>
+    <string name="export_download_about">Vaši klepeti in zapiski, vaše odobritve in naprave ter tisto, kar vam vaša vloga dovoli videti od tafov, Card in povezav računa, v enem prenosu.</string>
+    <string name="export_download_failed">Vaših podatkov ni bilo mogoče pripraviti.</string>
+    <string name="export_download_kept">Prenos se hrani 24 ur. Nov prenos ga nadomesti.</string>
+    <string name="export_download_leave">Ta zaslon lahko zapustite. Ko bo pripravljeno, ga boste našli tukaj.</string>
+    <string name="export_download_preparing">Pripravljam vaše podatke…</string>
+    <string name="export_download_ready">Pripravljeno · %1$s</string>
+    <string name="export_download_row">Prenesi moje podatke</string>
+    <string name="export_kiff_export">Card, odločitve in zapisi so v izvozu KIFF. Skrbnik ga prenese na %1$s.</string>
     <string name="export_not_exported">Vaši klepeti niso bili izvoženi. %1$s</string>
     <string name="export_not_offered">Datotek ni bilo mogoče shraniti v ta telefon. Sprostite nekaj prostora in poskusite znova.</string>
     <string name="export_own_chats_each_taf_coach">Vaši klepeti z vsakim tafom, vključno s Coachem, imena datotek, ki ste jih priložili, in vaši zapiski, kot berljiva datoteka in kot JSON. Izvozite jih lahko samo vi.</string>
@@ -2616,6 +2630,8 @@
     <string name="settings_delete_account_confirm_with">Potrdite z %1$s. Odjavijo se tudi druge naprave.</string>
     <string name="settings_delete_account_connections_left">Vaši tafi so izbrisani, vaše povezave pa še ne. %1$s</string>
     <string name="settings_delete_account_deleting">Brišem…</string>
+    <string name="settings_delete_account_download_first">Ko je račun izbrisan, podatkov ni več mogoče prenesti. Za vse, česar ni v tem prenosu, pišite kontaktu za zasebnost na kiff.dev/privacy.</string>
+    <string name="settings_delete_account_export_first">Ko je račun izbrisan, klepetov in zapiskov ni več mogoče izvoziti.</string>
     <string name="settings_delete_account_goes_cards">Card in ključi</string>
     <string name="settings_delete_account_goes_records">Zapisi KIFF, po 30 dneh</string>
     <string name="settings_delete_account_goes_sign_ins">Prijave v aplikacije</string>

@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Μόνο ο διαχειριστής του λογαριασμού προσθέτει εργασίες.",
+  "billing.almost_app_store": "Το App Store έχει την πληρωμή σου. Το πρόγραμμά σου ξεκινά μόλις το προσθέσει η KIFF.",
+  "billing.almost_play": "Το Google Play έχει την πληρωμή σου. Το πρόγραμμά σου ξεκινά μόλις το προσθέσει η KIFF.",
+  "billing.almost_title": "Σχεδόν έτοιμο",
   "billing.another_account": "Αυτή η αγορά ανήκει σε άλλον λογαριασμό tafs σε αυτόν τον λογαριασμό Google, οπότε δεν προστέθηκε τίποτα εδώ.",
   "billing.another_account_apple_id": "Αυτή η αγορά ανήκει σε άλλον λογαριασμό tafs σε αυτό το Apple ID, οπότε δεν προστέθηκε τίποτα εδώ.",
   "billing.app_store_could_not_confirm": "Το App Store δεν μπόρεσε να επιβεβαιώσει την αγορά.",
@@ -20,6 +23,8 @@
   "billing.by_google_play": "Χρέωση από το Google Play",
   "billing.by_kiff": "Χρέωση από την KIFF",
   "billing.cancel_any_time_least_day": "Ακύρωσε οποιαδήποτε στιγμή, τουλάχιστον μία ημέρα πριν την ανανέωση, στις Συνδρομές του λογαριασμού σου Apple.",
+  "billing.confirmed_start": "Οι μονάδες ξεκινούν σήμερα.",
+  "billing.confirmed_title": "Τώρα έχεις το πρόγραμμα {plan}",
   "billing.confirming_purchase": "Επιβεβαίωση της αγοράς…",
   "billing.contact_support": "Η KIFF δεν μπορεί να προσθέσει αυτή την αγορά σε αυτόν τον λογαριασμό. Την έχεις πληρώσει, οπότε επικοινώνησε με την υποστήριξη στο support@kiff.dev και θα το τακτοποιήσουμε.",
   "billing.conversation_goes_plan_tools_being": "Καθώς προχωρά η συζήτηση, εδώ εμφανίζονται το σχέδιο, οι εφαρμογές που συνδέονται και η Card του taf.",

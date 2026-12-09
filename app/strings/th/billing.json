@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "เฉพาะผู้ดูแลระบบของบัญชีเท่านั้นที่เพิ่มงานได้",
+  "billing.almost_app_store": "App Store ได้รับการชำระเงินของคุณแล้ว แพ็กเกจของคุณจะเริ่มทันทีที่ KIFF เพิ่มให้",
+  "billing.almost_play": "Google Play ได้รับการชำระเงินของคุณแล้ว แพ็กเกจของคุณจะเริ่มทันทีที่ KIFF เพิ่มให้",
+  "billing.almost_title": "ใกล้เสร็จแล้ว",
   "billing.another_account": "การซื้อนี้เป็นของบัญชี tafs อื่นบนบัญชี Google นี้ จึงยังไม่มีอะไรถูกเพิ่มที่นี่",
   "billing.another_account_apple_id": "การซื้อนี้เป็นของบัญชี tafs อื่นบน Apple ID นี้ จึงยังไม่มีอะไรถูกเพิ่มที่นี่",
   "billing.app_store_could_not_confirm": "App Store ยืนยันการซื้อไม่ได้",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "เรียกเก็บโดย Google Play",
   "billing.by_kiff": "เรียกเก็บโดย KIFF",
   "billing.cancel_any_time_least_day": "ยกเลิกได้ทุกเมื่ออย่างน้อยหนึ่งวันก่อนต่ออายุ ในการสมัครใช้งานของบัญชี Apple ของคุณ",
+  "billing.confirmed_start": "เครดิตเริ่มวันนี้",
+  "billing.confirmed_title": "ตอนนี้คุณใช้แพ็กเกจ {plan} แล้ว",
   "billing.confirming_purchase": "กำลังยืนยันการซื้อ…",
   "billing.contact_support": "KIFF เพิ่มการซื้อนี้ในบัญชีนี้ไม่ได้ คุณชำระเงินแล้ว โปรดติดต่อฝ่ายสนับสนุนที่ support@kiff.dev แล้วเราจะแก้ไขให้",
   "billing.conversation_goes_plan_tools_being": "เมื่อการสนทนาดำเนินไป แพ็กเกจ แอปที่กำลังเชื่อมต่อ และ Card ของ taf จะแสดงที่นี่",

@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Solo l'amministratore dell'account aggiunge attività.",
+  "billing.almost_app_store": "L'App Store ha il tuo pagamento. Il tuo piano parte appena KIFF lo aggiunge.",
+  "billing.almost_play": "Google Play ha il tuo pagamento. Il tuo piano parte appena KIFF lo aggiunge.",
+  "billing.almost_title": "Ci siamo quasi",
   "billing.another_account": "Questo acquisto appartiene a un altro account tafs su questo account Google, quindi qui non è stato aggiunto nulla.",
   "billing.another_account_apple_id": "Questo acquisto appartiene a un altro account tafs su questo ID Apple, quindi qui non è stato aggiunto nulla.",
   "billing.app_store_could_not_confirm": "L'App Store non ha potuto confermare l'acquisto.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Fatturato da Google Play",
   "billing.by_kiff": "Fatturato da KIFF",
   "billing.cancel_any_time_least_day": "Annulla quando vuoi, almeno un giorno prima del rinnovo, negli Abbonamenti del tuo account Apple.",
+  "billing.confirmed_start": "I crediti partono oggi.",
+  "billing.confirmed_title": "Ora hai il piano {plan}",
   "billing.confirming_purchase": "Conferma dell'acquisto in corso…",
   "billing.contact_support": "KIFF non può aggiungere questo acquisto a questo account. L'hai pagato, quindi contatta l'assistenza a support@kiff.dev e lo risolveremo.",
   "billing.conversation_goes_plan_tools_being": "Man mano che la conversazione procede, qui compaiono il piano, le app da collegare e la Card del taf.",

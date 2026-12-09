@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Užduotis prideda tik paskyros administratorius.",
+  "billing.almost_app_store": "App Store gavo jūsų mokėjimą. Jūsų planas prasidės, kai tik KIFF jį pridės.",
+  "billing.almost_play": "Google Play gavo jūsų mokėjimą. Jūsų planas prasidės, kai tik KIFF jį pridės.",
+  "billing.almost_title": "Beveik baigta",
   "billing.another_account": "Šis pirkinys priklauso kitai tafs paskyrai šioje Google paskyroje, todėl čia nieko nepridėta.",
   "billing.another_account_apple_id": "Šis pirkinys priklauso kitai tafs paskyrai su šiuo Apple ID, todėl čia nieko nepridėta.",
   "billing.app_store_could_not_confirm": "App Store nepavyko patvirtinti pirkinio.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Apmokestina Google Play",
   "billing.by_kiff": "Apmokestina KIFF",
   "billing.cancel_any_time_least_day": "Atšaukite bet kada, ne vėliau kaip likus dienai iki atnaujinimo, savo Apple paskyros prenumeratose.",
+  "billing.confirmed_start": "Kreditai prasideda šiandien.",
+  "billing.confirmed_title": "Dabar turite planą {plan}",
   "billing.confirming_purchase": "Patvirtinamas pirkimas…",
   "billing.contact_support": "KIFF negali pridėti šio pirkinio prie šios paskyros. Už jį sumokėjote, todėl parašykite pagalbai adresu support@kiff.dev ir mes tai sutvarkysime.",
   "billing.conversation_goes_plan_tools_being": "Pokalbiui vykstant, čia rodomas planas, jungiamos programėlės ir taf Card.",

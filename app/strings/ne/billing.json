@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "खाताका एडमिनले मात्र कार्य थप्छन्।",
+  "billing.almost_app_store": "App Store ले तपाईंको भुक्तानी पाएको छ। KIFF ले थप्नेबित्तिकै तपाईंको योजना सुरु हुन्छ।",
+  "billing.almost_play": "Google Play ले तपाईंको भुक्तानी पाएको छ। KIFF ले थप्नेबित्तिकै तपाईंको योजना सुरु हुन्छ।",
+  "billing.almost_title": "लगभग भयो",
   "billing.another_account": "यो खरिद यही Google खातामा रहेको अर्को tafs खाताको हो, त्यसैले यहाँ केही थपिएन।",
   "billing.another_account_apple_id": "यो खरिद यही Apple ID मा रहेको अर्को tafs खाताको हो, त्यसैले यहाँ केही थपिएन।",
   "billing.app_store_could_not_confirm": "App Store ले खरिद पुष्टि गर्न सकेन।",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Google Play ले बिल गर्छ",
   "billing.by_kiff": "KIFF ले बिल गर्छ",
   "billing.cancel_any_time_least_day": "नवीकरणभन्दा कम्तीमा एक दिन अघि, आफ्नो Apple खाताका सदस्यताहरूमा जुनसुकै बेला रद्द गर्नुहोस्।",
+  "billing.confirmed_start": "क्रेडिट आजबाट सुरु।",
+  "billing.confirmed_title": "तपाईं अब {plan} योजनामा हुनुहुन्छ",
   "billing.confirming_purchase": "खरिद पुष्टि हुँदैछ…",
   "billing.contact_support": "KIFF ले यो खरिद यस खातामा थप्न सक्दैन। तपाईंले यसको भुक्तानी गर्नुभएको छ, त्यसैले support@kiff.dev मा सहायतासँग सम्पर्क गर्नुहोस् र हामी मिलाउँछौँ।",
   "billing.conversation_goes_plan_tools_being": "कुराकानी अघि बढ्दै जाँदा योजना, जडान हुँदै गरेका एप र taf को Card यहाँ देखिन्छन्।",

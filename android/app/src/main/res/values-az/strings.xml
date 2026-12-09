@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s %2$s-dir; maksimum %3$s-dir.</string>
     <string name="attachment_wrong_kind">%1$s əlavə edilə bilmir. Foto, PDF, mətn, CSV, Markdown, Word və Excel faylları əlavə edilə bilər.</string>
     <string name="billing_admin_adds_tasks">Tapşırıqları yalnız hesabın administratoru əlavə edir.</string>
+    <string name="billing_almost_app_store">Ödənişiniz App Store-dadır. KIFF onu əlavə edən kimi planınız başlayır.</string>
+    <string name="billing_almost_play">Ödənişiniz Google Play-dədir. KIFF onu əlavə edən kimi planınız başlayır.</string>
+    <string name="billing_almost_title">Az qaldı</string>
     <string name="billing_another_account">Bu alış bu Google hesabındakı başqa tafs hesabına aiddir, ona görə burada heç nə əlavə edilmədi.</string>
     <string name="billing_another_account_apple_id">Bu alış bu Apple ID-dəki başqa tafs hesabına aiddir, ona görə burada heç nə əlavə edilmədi.</string>
     <string name="billing_app_store_could_not_confirm">App Store alışı təsdiqləyə bilmədi.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Hesabı Google Play çıxarır</string>
     <string name="billing_by_kiff">Hesabı KIFF çıxarır</string>
     <string name="billing_cancel_any_time_least_day">İstənilən vaxt, yenilənmədən ən azı bir gün əvvəl, Apple hesabınızın Abunəliklərində ləğv edin.</string>
+    <string name="billing_confirmed_start">Kreditləriniz bu gün başlayır.</string>
+    <string name="billing_confirmed_title">İndi %1$s planındasınız</string>
     <string name="billing_confirming_purchase">Alış təsdiqlənir…</string>
     <string name="billing_contact_support">KIFF bu alışı bu hesaba əlavə edə bilmir. Siz onun üçün ödəmisiniz, ona görə support@kiff.dev ünvanında dəstəyə müraciət edin, biz həll edəcəyik.</string>
     <string name="billing_conversation_goes_plan_tools_being">Söhbət irəlilədikcə plan, qoşulan tətbiqlər və taf-ın Card-ı burada görünür.</string>
@@ -966,6 +971,7 @@
     <string name="coach_the_vendor">təchizatçı</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Coach-a alətlərini verin</string>
+    <string name="coach_tools_give_elsewhere">Onları telefonunuzda verin</string>
     <string name="coach_tools_giving">Verilir…</string>
     <string name="coach_tools_title">Coach-un alətləri</string>
     <string name="coach_tools_write_after">Əvvəlcə Coach-un alətlərini təsdiq edin, sonra yaza bilərsiniz.</string>
@@ -1539,6 +1545,14 @@
     <string name="error_signed_out">KIFF-dən çıxış etdiniz. Yenidən daxil olun.</string>
     <string name="error_slow_down">KIFF-dən çox tez-tez soruşduq; yavaşlayırıq.</string>
     <string name="error_youre_signed_out">Çıxış etmisiniz. Yenidən daxil olun.</string>
+    <string name="export_download_about">Söhbətləriniz və qeydləriniz, təsdiqləriniz və cihazlarınız, həmçinin rolunuzun hesabın taf-larından, Card-larından və qoşulmalarından görməyə imkan verdikləri, bir endirmədə.</string>
+    <string name="export_download_failed">Məlumatlarınızı hazırlamaq mümkün olmadı.</string>
+    <string name="export_download_kept">Endirmə 24 saat saxlanılır. Yeni endirmə onu əvəz edir.</string>
+    <string name="export_download_leave">Bu ekranı tərk edə bilərsiniz. Hazır olanda burada olacaq.</string>
+    <string name="export_download_preparing">Məlumatlarınız hazırlanır…</string>
+    <string name="export_download_ready">Hazırdır · %1$s</string>
+    <string name="export_download_row">Məlumatlarımı endir</string>
+    <string name="export_kiff_export">Card-lar, qərarlar və qeydlər KIFF-in ixracındadır. Onu admin %1$s ünvanından endirir.</string>
     <string name="export_not_exported">Söhbətləriniz ixrac edilmədi. %1$s</string>
     <string name="export_not_offered">Fayllar bu telefonda saxlanıla bilmədi. Bir az yer boşaldın, sonra yenidən cəhd edin.</string>
     <string name="export_own_chats_each_taf_coach">Hər taf-la, o cümlədən Coach-la öz söhbətləriniz, əlavə etdiyiniz faylların adları və qeydləriniz, oxunaqlı fayl və JSON şəklində. Onları yalnız siz ixrac edə bilərsiniz.</string>
@@ -2472,6 +2486,8 @@
     <string name="settings_delete_account_confirm_with">Siz təsdiq edirsiniz: %1$s. Digər cihazlar da çıxış edir.</string>
     <string name="settings_delete_account_connections_left">Taf-larınız silindi, amma qoşulmalarınız hələ silinməyib. %1$s</string>
     <string name="settings_delete_account_deleting">Silinir…</string>
+    <string name="settings_delete_account_download_first">Hesab silindikdən sonra məlumatlarınızı endirmək mümkün deyil. Bu endirmədə olmayan hər şey üçün kiff.dev/privacy ünvanındakı məxfilik əlaqəsinə yazın.</string>
+    <string name="settings_delete_account_export_first">Hesab silindikdən sonra söhbətlərinizi və qeydlərinizi ixrac etmək mümkün deyil.</string>
     <string name="settings_delete_account_goes_cards">Card-lar və açarlar</string>
     <string name="settings_delete_account_goes_records">KIFF qeydləri, 30 gündən sonra</string>
     <string name="settings_delete_account_goes_sign_ins">Tətbiq girişləri</string>

@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Hanya admin akun yang menambahkan tugas.",
+  "billing.almost_app_store": "App Store sudah menerima pembayaran Anda. Paket Anda mulai begitu KIFF menambahkannya.",
+  "billing.almost_play": "Google Play sudah menerima pembayaran Anda. Paket Anda mulai begitu KIFF menambahkannya.",
+  "billing.almost_title": "Hampir selesai",
   "billing.another_account": "Pembelian ini milik akun tafs lain di akun Google ini, jadi tidak ada yang ditambahkan di sini.",
   "billing.another_account_apple_id": "Pembelian ini milik akun tafs lain di Apple ID ini, jadi tidak ada yang ditambahkan di sini.",
   "billing.app_store_could_not_confirm": "App Store tidak dapat mengonfirmasi pembelian.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Ditagih oleh Google Play",
   "billing.by_kiff": "Ditagih oleh KIFF",
   "billing.cancel_any_time_least_day": "Batalkan kapan saja, minimal sehari sebelum diperpanjang, di Langganan akun Apple Anda.",
+  "billing.confirmed_start": "Kredit mulai hari ini.",
+  "billing.confirmed_title": "Anda kini memakai paket {plan}",
   "billing.confirming_purchase": "Mengonfirmasi pembelian…",
   "billing.contact_support": "KIFF tidak dapat menambahkan pembelian ini ke akun ini. Anda sudah membayarnya, jadi hubungi dukungan di support@kiff.dev dan kami akan menyelesaikannya.",
   "billing.conversation_goes_plan_tools_being": "Seiring percakapan berjalan, paket, aplikasi yang sedang dihubungkan, dan Card taf muncul di sini.",

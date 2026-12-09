@@ -15,6 +15,8 @@
   "settings.delete_account.confirm_with": "आप {biometry} से पुष्टि करते हैं। बाकी डिवाइस भी साइन आउट हो जाते हैं।",
   "settings.delete_account.connections_left": "आपके taf मिटा दिए गए, पर आपके कनेक्शन अभी नहीं। {why}",
   "settings.delete_account.deleting": "हटाया जा रहा है…",
+  "settings.delete_account.download_first": "खाता हटाने के बाद आपका डेटा डाउनलोड नहीं किया जा सकता। जो कुछ इस डाउनलोड में नहीं है, उसके लिए kiff.dev/privacy पर दिए गोपनीयता संपर्क को लिखें।",
+  "settings.delete_account.export_first": "खाता हटाने के बाद आपकी चैट और नोट निर्यात नहीं किए जा सकते।",
   "settings.delete_account.goes_cards": "Card और कुंजियाँ",
   "settings.delete_account.goes_records": "KIFF रिकॉर्ड, 30 दिन बाद",
   "settings.delete_account.goes_sign_ins": "ऐप साइन-इन",

@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s %2$s की है; अधिकतम %3$s है।</string>
     <string name="attachment_wrong_kind">%1$s जोड़ा नहीं जा सकता। फ़ोटो, PDF, टेक्स्ट, CSV, Markdown, Word और Excel फ़ाइलें जोड़ी जा सकती हैं।</string>
     <string name="billing_admin_adds_tasks">केवल खाते का एडमिन काम जोड़ सकता है।</string>
+    <string name="billing_almost_app_store">App Store को आपका भुगतान मिल गया है। KIFF के जोड़ते ही आपका प्लान शुरू हो जाएगा।</string>
+    <string name="billing_almost_play">Google Play को आपका भुगतान मिल गया है। KIFF के जोड़ते ही आपका प्लान शुरू हो जाएगा।</string>
+    <string name="billing_almost_title">बस थोड़ा और</string>
     <string name="billing_another_account">यह खरीद इस Google खाते पर किसी और tafs खाते की है, इसलिए यहाँ कुछ नहीं जोड़ा गया।</string>
     <string name="billing_another_account_apple_id">यह खरीद इस Apple ID पर किसी और tafs खाते की है, इसलिए यहाँ कुछ नहीं जोड़ा गया।</string>
     <string name="billing_app_store_could_not_confirm">App Store खरीद की पुष्टि नहीं कर सका।</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Google Play द्वारा बिल</string>
     <string name="billing_by_kiff">KIFF द्वारा बिल</string>
     <string name="billing_cancel_any_time_least_day">किसी भी समय, नवीनीकरण से कम से कम एक दिन पहले, अपने Apple खाते की सदस्यताओं में रद्द करें।</string>
+    <string name="billing_confirmed_start">क्रेडिट आज से शुरू।</string>
+    <string name="billing_confirmed_title">अब आप %1$s प्लान पर हैं</string>
     <string name="billing_confirming_purchase">खरीदारी की पुष्टि हो रही है…</string>
     <string name="billing_contact_support">KIFF इस खरीद को इस खाते में नहीं जोड़ सकता। आपने इसका भुगतान किया है, इसलिए support@kiff.dev पर सपोर्ट से संपर्क करें और हम इसे सुलझाएँगे।</string>
     <string name="billing_conversation_goes_plan_tools_being">बातचीत के साथ, प्लान, जोड़े जा रहे ऐप और taf का Card यहाँ दिखते हैं।</string>
@@ -966,6 +971,7 @@
     <string name="coach_the_vendor">विक्रेता</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Coach को उसके टूल दें</string>
+    <string name="coach_tools_give_elsewhere">अपने फ़ोन से दें</string>
     <string name="coach_tools_giving">दिया जा रहा है…</string>
     <string name="coach_tools_title">Coach के टूल</string>
     <string name="coach_tools_write_after">पहले Coach के टूल मंज़ूर करें, फिर आप लिख सकते हैं।</string>
@@ -1539,6 +1545,14 @@
     <string name="error_signed_out">KIFF से साइन आउट हो गए। फिर साइन इन करें।</string>
     <string name="error_slow_down">KIFF से बहुत बार पूछा गया; धीमा हो रहा है।</string>
     <string name="error_youre_signed_out">आप साइन आउट हैं। फिर साइन इन करें।</string>
+    <string name="export_download_about">आपकी चैट और नोट, आपकी मंज़ूरियाँ और डिवाइस, और खाते के taf, Card और कनेक्शन में से जितना आपकी भूमिका आपको देखने देती है, सब एक डाउनलोड में।</string>
+    <string name="export_download_failed">आपका डेटा तैयार नहीं किया जा सका।</string>
+    <string name="export_download_kept">डाउनलोड 24 घंटे तक रखा जाता है। नया डाउनलोड इसकी जगह ले लेता है।</string>
+    <string name="export_download_leave">आप यह स्क्रीन छोड़ सकते हैं। तैयार होने पर यह यहीं मिलेगा।</string>
+    <string name="export_download_preparing">आपका डेटा तैयार हो रहा है…</string>
+    <string name="export_download_ready">तैयार · %1$s</string>
+    <string name="export_download_row">मेरा डेटा डाउनलोड करें</string>
+    <string name="export_kiff_export">Card, फ़ैसले और रिकॉर्ड KIFF के निर्यात में हैं। कोई एडमिन इसे %1$s पर डाउनलोड करता है।</string>
     <string name="export_not_exported">आपकी चैट निर्यात नहीं हुईं। %1$s</string>
     <string name="export_not_offered">फ़ाइलें इस फ़ोन में सहेजी नहीं जा सकीं। थोड़ी जगह खाली करें, फिर दोबारा कोशिश करें।</string>
     <string name="export_own_chats_each_taf_coach">हर taf के साथ, Coach सहित, आपकी अपनी चैट, आपकी जोड़ी फ़ाइलों के नाम और आपके नोट, पठनीय फ़ाइल और JSON के रूप में। इन्हें केवल आप निर्यात कर सकते हैं।</string>
@@ -2472,6 +2486,8 @@
     <string name="settings_delete_account_confirm_with">आप %1$s से पुष्टि करते हैं। बाकी डिवाइस भी साइन आउट हो जाते हैं।</string>
     <string name="settings_delete_account_connections_left">आपके taf मिटा दिए गए, पर आपके कनेक्शन अभी नहीं। %1$s</string>
     <string name="settings_delete_account_deleting">हटाया जा रहा है…</string>
+    <string name="settings_delete_account_download_first">खाता हटाने के बाद आपका डेटा डाउनलोड नहीं किया जा सकता। जो कुछ इस डाउनलोड में नहीं है, उसके लिए kiff.dev/privacy पर दिए गोपनीयता संपर्क को लिखें।</string>
+    <string name="settings_delete_account_export_first">खाता हटाने के बाद आपकी चैट और नोट निर्यात नहीं किए जा सकते।</string>
     <string name="settings_delete_account_goes_cards">Card और कुंजियाँ</string>
     <string name="settings_delete_account_goes_records">KIFF रिकॉर्ड, 30 दिन बाद</string>
     <string name="settings_delete_account_goes_sign_ins">ऐप साइन-इन</string>
