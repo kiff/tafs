@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Yüklənir…",
   "extension.bar_go": "Onun sekməsinə keçin",
   "extension.bar_paused": "{taf} fasilədədir",
+  "extension.bar_waiting": "{taf} cavabınızı gözləyir",
   "extension.chat_work_tries": {
     "one": "{count} cəhd",
     "other": "{count} cəhd"

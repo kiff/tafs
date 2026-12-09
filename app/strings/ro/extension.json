@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Se încarcă…",
   "extension.bar_go": "Accesați fila sa",
   "extension.bar_paused": "{taf} este întrerupt",
+  "extension.bar_waiting": "{taf} așteaptă răspunsul dvs.",
   "extension.chat_work_tries": {
     "one": "{count} încercare",
     "few": "{count} încercări",

@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Ýüklenýär…" },
   "bar_go": { "message": "Onuň goýmasyna geç" },
   "bar_paused": { "message": "$TAF$ bes edildi", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ jogabyňyza garaşýar", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "tk" },
   "chat_copied": { "message": "Göçürildi" },
   "chat_copy": { "message": "Göçüriň" },

@@ -15,6 +15,7 @@
   "extension.attach_uploading": "جارٍ الرفع…",
   "extension.bar_go": "الانتقال إلى علامة تبويبه",
   "extension.bar_paused": "{taf} متوقف مؤقتًا",
+  "extension.bar_waiting": "{taf} ينتظر إجابتك",
   "extension.chat_work_tries": {
     "zero": "{count} محاولة",
     "one": "{count} محاولة",

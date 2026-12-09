@@ -15,6 +15,7 @@
   "extension.attach_uploading": "מעלה…",
   "extension.bar_go": "מעבר ללשונית שלו",
   "extension.bar_paused": "{taf} מושהה",
+  "extension.bar_waiting": "{taf} מחכה לתשובה שלך",
   "extension.chat_work_tries": {
     "one": "{count} ניסיונות",
     "two": "{count} ניסיונות",
