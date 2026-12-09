@@ -1,0 +1,106 @@
+import Foundation
+
+/// Download my data (design/download-my-data-mockup): Settings' row reads the state, a tap starts it with this phone's
+/// device-key proofs for planque's part, a preparing download is read again while the row shows, and Save or Share
+/// fetch a fresh one-minute link and stream the .zip to a file (never into memory: it can be hundreds of MB).
+extension AppModel {
+    /// How often a preparing download is read again while its row is on screen.
+    nonisolated static let dataExportPoll: UInt64 = 5_000_000_000
+
+    /// Where the downloaded zip goes: inside `exportedFiles`, which sign-out removes.
+    static var dataExportFiles: URL { exportedFiles.appendingPathComponent("data", isDirectory: true) }
+
+    /// The session for the zip: it follows no redirect.
+    nonisolated static let exportSession = URLSession(configuration: .ephemeral, delegate: NoRedirects(), delegateQueue: nil)
+
+    /// How the zip is fetched to a temporary file: the no-redirect session; tests stand in for it.
+    static var exportDownload: (URL) async throws -> (URL, URLResponse) = { try await exportSession.download(from: $0) }
+
+    /// The zip's day for its name: the day of the tap that made it (tafs cloud's `at`), else today, in the phone's zone.
+    nonisolated static func exportDay(_ at: String?, now: Date = Date()) -> String {
+        let read = ISO8601DateFormatter()
+        let when = at.flatMap { read.date(from: $0) } ?? now
+        return ISO8601DateFormatter.string(from: when, timeZone: .current, formatOptions: [.withFullDate])
+    }
+
+    /// Whether this person also gets the account's part (KIFF's `account.export`, as KIFF's own export).
+    var exportsAccount: Bool { Self.allows(kiffAccount?.capabilities, "account.export") }
+
+    /// Reads the state. A failed read keeps what was shown.
+    func loadDataExport() async {
+        guard mode == .kiff else { return }
+        let gen = accountGeneration
+        do {
+            let read = try await cloud.dataExport()
+            guard gen == accountGeneration else { return }
+            dataExportOn = read != nil
+            dataExport = read
+        } catch {}
+    }
+
+    /// The tap: planque's proofs signed by the device key (none if planque can't be signed for; the zip says so), then
+    /// tafs cloud starts it, or answers the one already preparing. The why when it couldn't start.
+    func startDataExport() async -> String? {
+        guard mode == .kiff else { return nil }
+        let gen = accountGeneration
+        planque.tenant = kiffTenant
+        let proofs = try? await planque.exportProofs(account: exportsAccount, signedBy: planqueSigning())
+        // Signed out while the proofs were made: nothing is started for the person before.
+        guard gen == accountGeneration else { return nil }
+        do {
+            let started = try await cloud.startDataExport(mine: proofs?.mine, account: proofs?.account)
+            guard gen == accountGeneration else { return nil }
+            dataExportOn = started != nil
+            dataExport = started
+            return nil
+        } catch {
+            guard gen == accountGeneration else { return nil }
+            return (error as? TafsCloud.CloudError)?.words ?? Words.Export.downloadFailed
+        }
+    }
+
+    /// While the row shows a preparing download, it's read again every few seconds until it's ready or failed.
+    func followDataExport() async {
+        while dataExport?.status == .preparing, !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: Self.dataExportPoll)
+            guard !Task.isCancelled else { return }
+            await loadDataExport()
+        }
+    }
+
+    /// The zip as a file for Save or Share: a fresh link read first (each lasts a minute), then downloaded to a
+    /// temporary file named for the day. Nil, with the why, when it can't be had now.
+    func dataExportFile() async -> (file: URL?, why: String?) {
+        let gen = accountGeneration
+        await loadDataExport()
+        guard gen == accountGeneration, let link = dataExport?.url else { return (nil, Words.Export.downloadFailed) }
+        let tapped = dataExport?.at
+        do {
+            // Only the link tafs cloud gave: a redirect isn't followed (as Android's fetch), so it never leaves https.
+            let (temp, response) = try await Self.exportDownload(link)
+            // Signed out while it came, or not the zip: it's deleted, never kept or shown to the person after.
+            guard gen == accountGeneration, (response as? HTTPURLResponse)?.statusCode == 200 else {
+                try? FileManager.default.removeItem(at: temp)
+                return (nil, gen == accountGeneration ? Words.Export.downloadFailed : nil)
+            }
+            let day = Self.exportDay(tapped)
+            // Under the export folder, which both sign-outs remove (`removeOpenedFiles`): the person's data never stays
+            // on the phone after them.
+            try FileManager.default.createDirectory(at: Self.dataExportFiles, withIntermediateDirectories: true)
+            let named = Self.dataExportFiles.appendingPathComponent("tafs-data-\(day).zip")
+            try? FileManager.default.removeItem(at: named)
+            try FileManager.default.moveItem(at: temp, to: named)
+            return (named, nil)
+        } catch {
+            return (nil, Words.Export.downloadFailed)
+        }
+    }
+}
+
+/// Refuses every redirect: the download comes from the one link tafs cloud gave, or not at all.
+final class NoRedirects: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}

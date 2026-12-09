@@ -1,0 +1,167 @@
+import XCTest
+@testable import Tafs
+
+/// Download my data (design/download-my-data-mockup): the state as tafs cloud answers it, the tap with this phone's
+/// proofs for planque's part, and Settings' row taking Export my chats' place only where tafs cloud offers it.
+@MainActor
+final class DownloadMyDataTests: XCTestCase {
+    private static let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent()
+
+    private func stubbedCloud() -> TafsCloud {
+        StubProtocol.responses = [:]
+        StubProtocol.sent = []
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        return TafsCloud(baseURL: URL(string: "https://cloud.test")!, token: "kiff_dev_x", session: URLSession(configuration: config))
+    }
+
+    private func read(_ json: String) -> TafsCloud.DataExport { .read(Data(json.utf8)) }
+
+    /// Each state as the route answers it (runtime/src/cloud/data-export-job.ts, `dataExportStatus`).
+    func testEachStateReadsAsTafsCloudSendsIt() {
+        XCTAssertEqual(read(#"{"status":"none"}"#).status, .none)
+        XCTAssertEqual(read(#"{"status":"preparing","at":"2026-12-08T17:00:00Z"}"#), .init(status: .preparing, at: "2026-12-08T17:00:00Z"))
+        XCTAssertEqual(read(#"{"status":"failed","at":"2026-12-08T17:00:00Z"}"#).status, .failed)
+        let ready = read(#"{"status":"ready","at":"2026-12-08T17:00:00Z","size":12400000,"url":"https://exports.test/z?sig=1","expires":"2026-12-08T17:01:00Z"}"#)
+        XCTAssertEqual(ready.status, .ready)
+        XCTAssertEqual(ready.size, 12_400_000)
+        XCTAssertEqual(ready.url?.absoluteString, "https://exports.test/z?sig=1")
+    }
+
+    /// Read leniently, never into a wait that won't end: an unknown status is none, and ready counts only with an https
+    /// link (an http one, none at all, or a size that's a boolean, isn't taken).
+    func testAnUnknownStatusIsNoneAndReadyNeedsAnHttpsLink() {
+        XCTAssertEqual(read(#"{"status":"archived"}"#).status, .none)
+        XCTAssertEqual(read("not json").status, .none)
+        XCTAssertEqual(read(#"{"status":"ready","url":"http://exports.test/z"}"#).status, .failed)
+        XCTAssertEqual(read(#"{"status":"ready"}"#).status, .failed)
+        XCTAssertNil(read(#"{"status":"ready","size":true,"url":"https://exports.test/z"}"#).size)
+    }
+
+    /// Off (404, `data_export_off`) reads as nil, so Settings keeps Export my chats; on, the state.
+    func testOffIsNilAndOnIsTheState() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/data-export"] = (404, #"{"error":"data_export_off"}"#)
+        let off = try await cloud.dataExport()
+        XCTAssertNil(off)
+        StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"none"}"#)
+        let on = try await cloud.dataExport()
+        XCTAssertEqual(on?.status, TafsCloud.DataExport.Status.none)
+    }
+
+    /// The tap sends planque's proofs as `planque_signatures`, `account` only when there is one, and none at all when
+    /// planque couldn't be signed for (the zip's README then says its part is missing).
+    func testTheTapSendsPlanquesProofs() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["POST /v1/me/data-export"] = (200, #"{"status":"preparing","at":"2026-12-08T17:00:00Z"}"#)
+        let started = try await cloud.startDataExport(mine: "t=1,v1=m,d=dev", account: nil)
+        XCTAssertEqual(started?.status, .preparing)
+        let sent = try XCTUnwrap(StubProtocol.sent.last { $0.httpMethod == "POST" && $0.url?.path == "/v1/me/data-export" })
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(sent.httpBody)) as? [String: Any])
+        XCTAssertEqual(body["planque_signatures"] as? [String: String], ["mine": "t=1,v1=m,d=dev"])
+        _ = try await cloud.startDataExport(mine: nil, account: nil)
+        let bare = try XCTUnwrap(StubProtocol.sent.last { $0.httpMethod == "POST" && $0.url?.path == "/v1/me/data-export" })
+        let none = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(bare.httpBody)) as? [String: Any])
+        XCTAssertNil(none["planque_signatures"])
+    }
+
+    /// The proofs are for planque's own export reads, signed by the device key: the person's own, and the account's only
+    /// for an admin (KIFF's `account.export`).
+    func testTheProofsAreForPlanquesExportReadsAndTheAccountsOnlyForAnAdmin() throws {
+        let planque = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/KIFF/PlanqueClient.swift"), encoding: .utf8)
+        XCTAssertTrue(planque.contains(#"let base = "/v1/accounts/\(escaped(tenant))/export""#))
+        XCTAssertTrue(planque.contains(#"let mine = try await readProof(base + "/mine", signedBy: sign)"#))
+        XCTAssertTrue(planque.contains("return (mine, account ? try await readProof(base, signedBy: sign) : nil)"))
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel+DataExport.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains(#"Self.allows(kiffAccount?.capabilities, "account.export")"#))
+        XCTAssertTrue(model.contains("planque.exportProofs(account: exportsAccount, signedBy: planqueSigning())"))
+    }
+
+    /// Settings and Delete account show Download my data only where tafs cloud offers it; the zip goes to a file, never
+    /// into memory; the state goes with the session.
+    func testTheRowTakesExportMyChatsPlaceOnlyWhereOffered() throws {
+        let views = Self.repo.appendingPathComponent("ios/Tafs/Views")
+        let row = try String(contentsOf: views.appendingPathComponent("DownloadMyDataView.swift"), encoding: .utf8)
+        XCTAssertTrue(row.contains("if model.dataExportOn { DownloadMyDataSection() } else { ExportChatsSection() }"))
+        let settings = try String(contentsOf: views.appendingPathComponent("SignInView.swift"), encoding: .utf8)
+        XCTAssertFalse(settings.contains("ExportChatsSection()"), "Settings goes through YourDataSection")
+        let delete = try String(contentsOf: views.appendingPathComponent("DeleteAccountView.swift"), encoding: .utf8)
+        let first = try XCTUnwrap(delete.range(of: "YourDataSection()"))
+        let goes = try XCTUnwrap(delete.range(of: "Section(Words.Settings.DeleteAccount.whatGoes)"))
+        XCTAssertLessThan(first.lowerBound, goes.lowerBound, "first in Delete account, above what goes")
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel+DataExport.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("try await exportSession.download(from: $0)"), "streamed to a file, over the no-redirect session")
+        XCTAssertTrue(model.contains("completionHandler(nil)"), "no redirect is followed")
+        let app = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertEqual(app.components(separatedBy: "dataExport = nil; dataExportOn = false;").count - 1, 2, "both sign-outs forget it")
+    }
+
+    /// The zip lives under the export folder, so a sign-out (`removeOpenedFiles`) leaves no `tafs-data-*.zip` behind.
+    func testSignOutLeavesNoDownloadedZip() throws {
+        XCTAssertTrue(AppModel.dataExportFiles.path.hasPrefix(AppModel.exportedFiles.path))
+        try FileManager.default.createDirectory(at: AppModel.dataExportFiles, withIntermediateDirectories: true)
+        let zip = AppModel.dataExportFiles.appendingPathComponent("tafs-data-2026-12-08.zip")
+        try Data("PK".utf8).write(to: zip)
+        AppModel.removeOpenedFiles()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: zip.path))
+        let left = (try? FileManager.default.contentsOfDirectory(atPath: FileManager.default.temporaryDirectory.path)) ?? []
+        XCTAssertFalse(left.contains { $0.hasPrefix("tafs-data-") })
+    }
+
+    /// The zip is named for the day of the tap that made it, else today.
+    func testTheZipIsNamedForTheTapsDay() {
+        let noon = "2026-12-03T12:00:00Z"
+        let expected = ISO8601DateFormatter.string(from: ISO8601DateFormatter().date(from: noon)!, timeZone: .current, formatOptions: [.withFullDate])
+        XCTAssertEqual(AppModel.exportDay(noon), expected)
+        let now = Date()
+        XCTAssertEqual(AppModel.exportDay(nil, now: now), ISO8601DateFormatter.string(from: now, timeZone: .current, formatOptions: [.withFullDate]))
+        XCTAssertEqual(AppModel.exportDay("not a date", now: now), AppModel.exportDay(nil, now: now))
+    }
+
+    /// A sign-out while the proofs are made, or while the zip downloads, leaves nothing: no start for the person before,
+    /// and the downloaded file deleted, never moved or shown. A non-200 deletes it too.
+    func testASignOutMidwayKeepsNothingOfThePersonBefore() throws {
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel+DataExport.swift"), encoding: .utf8)
+        let start = try XCTUnwrap(model.range(of: "planque.exportProofs(account: exportsAccount, signedBy: planqueSigning())"))
+        let guardAt = try XCTUnwrap(model.range(of: "guard gen == accountGeneration else { return nil }", range: start.upperBound..<model.endIndex))
+        let post = try XCTUnwrap(model.range(of: "cloud.startDataExport(", range: start.upperBound..<model.endIndex))
+        XCTAssertLessThan(guardAt.lowerBound, post.lowerBound, "checked before the POST")
+        let download = try XCTUnwrap(model.range(of: "try await Self.exportDownload(link)"))
+        let after = String(model[download.upperBound...])
+        XCTAssertTrue(after.contains("guard gen == accountGeneration, (response as? HTTPURLResponse)?.statusCode == 200 else {\n                try? FileManager.default.removeItem(at: temp)"))
+        // Delete account's line follows what's offered.
+        let delete = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/DeleteAccountView.swift"), encoding: .utf8)
+        XCTAssertTrue(delete.contains("model.dataExportOn ? Words.Settings.DeleteAccount.downloadFirst : Words.Settings.DeleteAccount.exportFirst"))
+    }
+
+    /// A sign-out while the zip downloads, through the model: the download finishes for the person before, and nothing of
+    /// it is kept (no `tafs-data-*` file) or handed back.
+    func testASignOutWhileTheZipDownloadsKeepsNothing() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"ready","at":"2026-12-08T17:00:00Z","size":2,"url":"https://exports.test/z"}"#)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let session = URLSession(configuration: config)
+        let model = AppModel(signer: TwoKeySigner(), kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: session), cloud: cloud)
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        try? FileManager.default.removeItem(at: AppModel.exportedFiles)
+        let kept = AppModel.exportDownload
+        defer { AppModel.exportDownload = kept }
+        AppModel.exportDownload = { _ in
+            let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try Data("PK".utf8).write(to: temp)
+            // The person signs out while it comes.
+            await MainActor.run { model.forgetSession() }
+            return (temp, HTTPURLResponse(url: URL(string: "https://exports.test/z")!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        let got = await model.dataExportFile()
+        XCTAssertNil(got.file)
+        XCTAssertNil(got.why, "nothing is said to the next person")
+        let left = (try? FileManager.default.contentsOfDirectory(atPath: AppModel.dataExportFiles.path)) ?? []
+        XCTAssertFalse(left.contains { $0.hasPrefix("tafs-data-") })
+    }
+}

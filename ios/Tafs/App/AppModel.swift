@@ -498,6 +498,11 @@ final class AppModel: ObservableObject {
     var coachTalksFirst: Bool {
         sessionHasApprovalKey && !approvalViewOnly && coachStart?.talksFirstStartable(coachAgent: Self.setupAgent) == true
     }
+    /// Download my data as tafs cloud keeps it for this person; nil until read, or where tafs cloud has it off (then
+    /// Settings keeps Export my chats). Set by `AppModel+DataExport`.
+    @Published var dataExport: TafsCloud.DataExport?
+    /// Whether tafs cloud answered Download my data at all (`GET /v1/me/data-export` not 404).
+    @Published var dataExportOn = false
     /// KIFF holds an approval key for the session that isn't this phone's (it changed after
     /// registering, or another was registered): approving waits for a new sign-in.
     @Published private(set) var approvalKeyLost = false
@@ -1097,7 +1102,7 @@ final class AppModel: ObservableObject {
         grantsReadFor = []
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
-        setupTaf = nil; coachTalkedFirst = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
+        setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
@@ -2221,7 +2226,7 @@ final class AppModel: ObservableObject {
         grantsReadFor = []
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
-        setupTaf = nil; coachTalkedFirst = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
+        setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
@@ -11875,6 +11880,15 @@ enum Screenshots {
     /// and consent A is given (docs/voice.md). `-call YES` adds the call's screen, listening. Nothing is read or sent.
     static var voice: Bool { enabled && UserDefaults.standard.bool(forKey: "voice") }
     static var call: Bool { voice && UserDefaults.standard.bool(forKey: "call") }
+    /// `-screen download -download preparing|ready|failed|none`: Download my data's row in that state, over the sample
+    /// (no server), for its screenshots beside design/download-my-data-mockup.
+    static var download: TafsCloud.DataExport? {
+        guard enabled, let state = UserDefaults.standard.string(forKey: "download"),
+              let status = TafsCloud.DataExport.Status(rawValue: state) else { return nil }
+        return status == .ready
+            ? TafsCloud.DataExport(status: .ready, at: "2026-12-08T17:00:00Z", size: 12_400_000, url: URL(string: "https://exports.example/tafs-data.zip"))
+            : TafsCloud.DataExport(status: status, at: "2026-12-08T17:00:00Z")
+    }
     /// `-screen calendar` opens Calendar on today in Day mode, `-screen calendar-week` in Week mode on
     /// today's week: today is in what's shown, so the Today pill is in its "already today" state. An
     /// iPad's whole-app sidebar selects its Calendar item; the phone opens it as Home's button does.
