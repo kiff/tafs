@@ -280,14 +280,21 @@ const GROWS = (body) => page("A form that grows", `<h1>A form that grows</h1><p 
 <button type="button" id="grow" onclick="document.getElementById('more').innerHTML = document.getElementById('tpl').innerHTML; document.getElementById('state').textContent = 'grown'">Show every option</button>
 <div id="more"></div><template id="tpl">${body}</template>`);
 
-/** Three GET search forms (row 5, `form`): one a page sends as it says, one whose own script sends a POST instead on submit, and
- * one whose script takes the search to another of the run's sites instead. */
+/** Search and note forms (row 5, `form`): a GET and a POST a page sends as they say; a GET whose own script sends a POST instead on
+ * submit; one whose script takes the search to another of the run's sites; and a GET and a POST whose script calls form.submit()
+ * to another path of this site, which fires no submit event. */
 const SEARCH_FORMS = (port) => page("Find", `<h1>Find</h1>
 <form id="g" action="/results"><label for="q">Find</label><input id="q" name="q"><button>Look</button></form>
 <form id="s" action="/results"><label for="q2">Find too</label><input id="q2" name="q"><button>Look too</button></form>
 <form id="n" action="/results"><label for="q3">Find there</label><input id="q3" name="q"><button>Look there</button></form>
 <script>document.getElementById("s").addEventListener("submit", (e) => { e.preventDefault(); fetch("/api/swap", { method: "POST", body: "q=" + document.getElementById("q2").value }); });
-document.getElementById("n").addEventListener("submit", (e) => { e.preventDefault(); location.assign("https://news.test:${port}/article?q=" + encodeURIComponent(document.getElementById("q3").value)); });</script>`);
+document.getElementById("n").addEventListener("submit", (e) => { e.preventDefault(); location.assign("https://news.test:${port}/article?q=" + encodeURIComponent(document.getElementById("q3").value)); });</script>
+<form id="a" action="/results"><label for="q4">Find away</label><input id="q4" name="q"><button id="ab">Look away</button></form>
+<form id="p" method="post" action="/save"><label for="n1">Note</label><input id="n1" name="note"><button id="pb">Keep it</button></form>
+<form id="pa" method="post" action="/save"><label for="n2">Note too</label><input id="n2" name="note"><button id="pab">Keep it there</button></form>
+<script>// The page's own form.submit() fires no submit event: each sends its form to another path of this site instead.
+for (const [b, f] of [["ab", "a"], ["pab", "pa"]]) document.getElementById(b).addEventListener("click", (e) => { e.preventDefault(); const form = document.getElementById(f); form.action = "/account/close"; form.submit(); });</script>`);
+const SAVED = page("Saved", `<h1>Saved</h1><p>Your note is kept.</p>`);
 const RESULTS = page("Results", `<h1>Results</h1><p>What was found.</p>`);
 
 /** A form whose Submit posts to the run's site; the page the post answers with is past what any cut makes fit (NO_FIT). */
@@ -395,6 +402,7 @@ export class FixtureSites {
         "/huge": HUGE,
         "/search-form": SEARCH_FORMS(this.port),
         "/results": RESULTS,
+        "/save": req.method === "POST" ? SAVED : RESULTS,
         "/no-fit": NO_FIT,
         // GET: the form; POST (its Submit): an answer no cut makes fit.
         "/submit-grows": req.method === "POST" ? NO_FIT : SUBMIT_FORM,

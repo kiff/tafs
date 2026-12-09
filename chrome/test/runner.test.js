@@ -113,6 +113,9 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         addListener(f, ...rest) {
           this.added.push({ f, args: [f, ...rest] });
         },
+        removeListener(f) {
+          this.added = this.added.filter((x) => x.f !== f);
+        },
       },
       onHeadersReceived: {
         added: [],
@@ -172,7 +175,9 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         if (src.includes("TafsPage.aim")) return [{ result: { ok: true } }];
         if (src.includes("TafsPage.act")) {
           calls.push(["page", "act start"]);
-          // While the act runs, the page may try to send: under the fence, Chrome tells the listeners it blocked it.
+          // While the act runs, the tab's page requests start (`requests`, before any block), and under the fence, Chrome tells the
+          // listeners what it blocked.
+          for (const d of c.requests || []) for (const x of [...c.webRequest.onBeforeRequest.added]) x.f({ tabId: o.target.tabId, type: "main_frame", frameId: 0, ...d });
           for (const d of c.blocked || []) for (const x of c.webRequest.onErrorOccurred.added) x.f(d);
           if (c.gate) await c.gate;
           calls.push(["page", "act end"]);
@@ -1015,13 +1020,13 @@ test("a fenced tab's rule ids are small whatever the tab id is, a rule's id neve
   await r.handle(step());
   c.setNextTab(1_900_000_000);
   await r.handle(step({ run: "run_2", id: "op2" }));
-  assert.equal(added.length, 2 * (FENCE_RULES - 6), "a tab's rules but the allowance's, a view act's three send blocks and a GET form's two (FENCE_RULES ids kept for each)");
+  assert.equal(added.length, 2 * (FENCE_RULES - 9), "a tab's rules but the allowance's, a view act's three send blocks, a GET form's two and a form's held submit's three (FENCE_RULES ids kept for each)");
   assert.ok(added.every((id) => Number.isInteger(id) && id >= 1 && id <= 2 ** 31 - 1), "every rule id is a valid int32");
-  assert.equal(new Set(added).size, 2 * (FENCE_RULES - 6), "no id repeated across two tabs");
+  assert.equal(new Set(added).size, 2 * (FENCE_RULES - 9), "no id repeated across two tabs");
   const removals = c.calls.filter((x) => x[0] === "dnr" && !x[1].addRules);
   assert.deepEqual(removals[0][1].removeRuleIds, [77, 78], "rules an earlier service worker left are cleared first");
   await r.stop("run_1");
-  assert.deepEqual(c.calls.filter((x) => x[0] === "dnr").at(-1)[1].removeRuleIds, fenceIdsFrom(added.slice(0, FENCE_RULES - 4)), "its own rules, not the other run's");
+  assert.deepEqual(c.calls.filter((x) => x[0] === "dnr").at(-1)[1].removeRuleIds, fenceIdsFrom(added.slice(0, FENCE_RULES - 7)), "its own rules, not the other run's");
 });
 
 test("a window that can't be set up (the fence refuses) is closed, not left open and blank, and the step says why", async () => {
@@ -3365,10 +3370,10 @@ test("a fence holds FENCE_RULES ids a tab, all of them go with the tab and at un
   const tab = r.runs.get("run_1").tab;
   const first = c.calls.find((x) => x[0] === "dnr" && x[1].addRules)[1];
   assert.deepEqual(first.removeRuleIds, fenceIdsFrom(first.addRules.map((x) => x.id)), "every id of the tab's is cleared first");
-  assert.equal(first.addRules.length, FENCE_RULES - 6, "no allowance, no rule for it, and the send and form blocks only during an act");
+  assert.equal(first.addRules.length, FENCE_RULES - 9, "no allowance, no rule for it, and the send, form and hold rules only during an act");
   await r.fence({ sites: ["example.com"], allowed: ["bank.example.com"] }, tab);
   const second = c.calls.filter((x) => x[0] === "dnr" && x[1].addRules).at(-1)[1];
-  assert.equal(second.addRules.length, FENCE_RULES - 5);
+  assert.equal(second.addRules.length, FENCE_RULES - 8);
   assert.deepEqual(second.addRules.find((x) => x.priority === 4).condition.requestDomains, ["bank.example.com"]);
   await r.stopAll();
   const removed = c.calls.filter((x) => x[0] === "dnr" && !x[1].addRules).flatMap((x) => x[1].removeRuleIds);
@@ -3662,18 +3667,24 @@ async function formRun(c) {
   return { r, read: opened.page };
 }
 
+// What the page sends when a step's form is submitted as its mark says: the mark's method to its exact address.
+const OWN_SEARCH = { requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots" };
+const OWN_SAVE = { requestId: "r1", method: "POST", url: "https://shop.example/save" };
+const sendFenceUps = (c) => c.calls.filter((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.condition.excludedRequestMethods));
+
 test("a step whose form sends a GET is fenced, its pages held to the form's own host; a POST's isn't, and a step with no form isn't", async () => {
-  for (const [act, fenced] of [
-    [{ kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }, true],
-    [{ kind: "press", ref: "f1", value: "Enter", submits: true, label: "Search", form: SEARCH }, true],
-    [{ kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } }, false],
-    [{ kind: "click", ref: "c2", submits: true, label: "Send" }, false],
+  for (const [act, fenced, requests] of [
+    [{ kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }, true, [OWN_SEARCH]],
+    [{ kind: "press", ref: "f1", value: "Enter", submits: true, label: "Search", form: SEARCH }, true, [OWN_SEARCH]],
+    [{ kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } }, false, [OWN_SAVE]],
+    [{ kind: "click", ref: "c2", submits: true, label: "Send" }, false, []],
   ]) {
     const c = fakeChrome();
     const { r, read } = await formRun(c);
+    c.requests = requests;
     const out = await r.handle(fencedAct(read, act));
     assert.equal(out.error, undefined, JSON.stringify(act) + " " + JSON.stringify(out.error));
-    const ups = fenceUps(c);
+    const ups = sendFenceUps(c);
     assert.equal(ups.length, fenced ? 1 : 0, JSON.stringify(act));
     if (!fenced) continue;
     const rules = ups[0][1].addRules;
@@ -3698,10 +3709,85 @@ test("a GET form's step that a page turns into a send, or into a page elsewhere,
   ]) {
     const c = fakeChrome();
     const { r, read } = await formRun(c);
+    c.requests = [OWN_SEARCH];
     c.blocked = [d];
     const out = await r.handle(fencedAct(read, act));
     assert.equal(out.error && out.error.code, code, d.url + " " + d.method);
   }
+});
+
+// A page's own `form.submit()` fires no submit event, and a page's capture-phase listener can stop the content script's, so a step
+// that says its form is held at the request too: the act's first page request must be the mark's method to its exact address.
+const holdUps = (c) => c.calls.filter((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.action.type === "block" && !r.condition.excludedRequestDomains && !r.condition.regexFilter && r.condition.resourceTypes.length === 1 && r.condition.resourceTypes[0] === "main_frame"));
+
+test("a step that says its form holds the tab's pages to the mark's own request: its method, exact origin and path, and the agent's header", async () => {
+  for (const [act, method, own] of [
+    [{ kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }, "get", OWN_SEARCH],
+    [{ kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } }, "post", OWN_SAVE],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c);
+    c.requests = [own];
+    const out = await r.handle(fencedAct(read, act));
+    assert.equal(out.error, undefined, JSON.stringify(out.error));
+    const [up] = holdUps(c);
+    assert.ok(up, method + ": the hold went up");
+    const [block, allow, header] = up[1].addRules;
+    assert.deepEqual([block.priority, allow.priority, header.priority], [10, 10, 11]);
+    assert.deepEqual(block.condition, { tabIds: [100], resourceTypes: ["main_frame"] }, "every page of the tab");
+    assert.equal(allow.action.type, "allow");
+    assert.deepEqual(allow.condition.requestMethods, [method], "only the mark's method");
+    assert.deepEqual(allow.condition.requestDomains, ["shop.example"]);
+    assert.deepEqual(header.condition, allow.condition, "the request let through still says it's an agent");
+    assert.match(header.action.requestHeaders[0].value, /KIFF-User/);
+    const path = new URL(act.form.action).pathname;
+    const re = new RegExp(allow.condition.regexFilter);
+    assert.deepEqual(
+      ["https://shop.example" + path + "?q=boots", "https://shop.example:443" + path, "https://shop.example" + path + "/x", "https://shop.example" + path + "x", "https://shop.example/account/close?q=boots", "https://a.shop.example" + path, "http://shop.example" + path].map((u) => re.test(u)),
+      [true, true, false, false, false, false, false],
+      method,
+    );
+    assert.ok(c.calls.some((x) => x[0] === "dnr" && !x[1].addRules && x[1].removeRuleIds && x[1].removeRuleIds.length === 3 && up[1].addRules.every((y) => x[1].removeRuleIds.includes(y.id))), method + ": taken down");
+    assert.equal(c.webRequest.onBeforeRequest.added.length, 1, method + ": only the runner's standing listener is left");
+  }
+});
+
+test("a page that sends the step's form elsewhere, or sends nothing, or sends twice, fails with form_mismatch; a redirect of the mark's own request doesn't", async () => {
+  const get = { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH };
+  const post = { kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } };
+  for (const [act, requests, code, why] of [
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/account/close?q=boots" }], "form_mismatch", "GET: the page's form.submit() to another path"],
+    [post, [{ requestId: "r1", method: "POST", url: "https://shop.example/account/close" }], "form_mismatch", "POST: the page's form.submit() to another path"],
+    [post, [{ requestId: "r1", method: "GET", url: "https://shop.example/save" }], "form_mismatch", "POST: sent as a GET"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example:8443/search?q=boots" }], "form_mismatch", "GET: another port"],
+    [get, [], "form_mismatch", "a page whose listener stopped the submit watch, and no request went"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots" }, { requestId: "r1", method: "GET", url: "https://shop.example/results?q=boots" }], undefined, "the server's redirect of the mark's own request"],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c);
+    c.requests = requests;
+    const out = await r.handle(fencedAct(read, act));
+    assert.equal(out.error && out.error.code, code, why);
+    assert.equal(c.webRequest.onBeforeRequest.added.length, 1, why + ": the act's listener is removed");
+  }
+  // A page request the hold stopped while it was up is the step's failure, whatever came after.
+  const c = fakeChrome();
+  const { r, read } = await formRun(c);
+  c.requests = [];
+  c.blocked = [{ url: "https://shop.example/account/close?q=boots", method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
+  assert.equal((await r.handle(fencedAct(read, post))).error.code, "form_mismatch", "a page the hold stopped");
+});
+
+test("a form's mark whose action the run's fence wouldn't open is refused before anything runs", async () => {
+  const OFF = { method: "get", action: "https://other.example/search" };
+  const c = fakeChrome();
+  c.setPage({ ...ACT_PAGE("rd_form"), fields: [], controls: [{ ref: "c2", label: "Send", submits: true, form: OFF }] });
+  const r = runner(c);
+  const opened = await r.handle(step());
+  const out = await r.handle(fencedAct(opened.page, { kind: "click", ref: "c2", submits: true, label: "Send", form: OFF }));
+  assert.equal(out.error && out.error.code, "site_not_listed");
+  assert.ok(!c.calls.some((x) => x[0] === "page" && x[1] === "act start"), "the page was never touched");
+  assert.equal(holdUps(c).length, 0, "no hold went up");
 });
 
 test("an act's fence ends once its page has loaded: a send the page tries while it's read back, after the lift, isn't sent_data", async () => {

@@ -51,7 +51,7 @@ function doneKey(run) {
 }
 
 /** How many fence rules a tab takes (`Runner.fence`), and their ids from a tab's first. */
-export const FENCE_RULES = 13 + SENSITIVE_LABELS_URLS.length;
+export const FENCE_RULES = 16 + SENSITIVE_LABELS_URLS.length;
 
 /**
  * Every request type a tab makes, named, for a rule that must match them all. Named, never `excludedResourceTypes: []`:
@@ -72,6 +72,9 @@ const VIEW_RULES = [7, 8, 9];
 /** The ids, from a tab's first, of the two rules a step whose form sends a GET adds while it runs (`Runner.sendFence`, `form`):
  * the tab's pages held to that form's own host, after the KIFF-User rule. */
 const FORM_RULES = [11 + SENSITIVE_LABELS_URLS.length, 12 + SENSITIVE_LABELS_URLS.length];
+/** The ids, from a tab's first, of the three rules any step that says its form adds while its submit is held (`Runner.formHold`):
+ * every page of the tab blocked, the mark's own request allowed, and that request's KIFF-User header. */
+const HOLD_RULES = [13 + SENSITIVE_LABELS_URLS.length, 14 + SENSITIVE_LABELS_URLS.length, 15 + SENSITIVE_LABELS_URLS.length];
 /** Payment hosts: a blocked send to one fails a view act like a send to the shop (vectors/browser-read.json `payment_hosts`). */
 export const PAYMENT_HOSTS = ["stripe.com", "stripe.network", "paypal.com", "adyen.com", "braintreegateway.com", "checkout.com", "klarna.com", "pay.google.com", "mollie.com", "squareup.com", "apple-pay-gateway.apple.com", "pay.amazon.com", "payments.amazon.com", "pay-api.amazon.com"];
 /** Words in an address's path that mean a cart or checkout (vectors/browser-read.json `cart_paths`). */
@@ -496,7 +499,8 @@ export class Runner {
    *      worker, which sends with no tab, sends without it (marking those would mark the owner's own visits to that site).
    * Their ids, from the tab's first (`fenceRange`): 0 block all, 1 the grant, 2 the sensitive sites, 3 the allowance, 4 Chrome's
    * own pages, 5 http, 6 user info, 7 to 9 kept for a view act's send blocks (`view`), then one for each of the label patterns,
-   * then the KIFF-User rule, then two kept for a GET form's host (`sendFence`, `form`).
+   * then the KIFF-User rule, then two kept for a GET form's host (`sendFence`, `form`), then three kept for a form's held submit
+   * (`formHold`).
    * A domain matches a site and its subdomains, as `within` does, so a grant of example.com never lets bank.example.com through,
    * nor google.com accounts.google.com. A pattern Chrome can't hold fails the fence, so the tab is never left unfenced
    * (`fenceFailed`). onBeforeNavigate stays as the record of a refused move and a backstop, not the guard.
@@ -2088,7 +2092,13 @@ export class Runner {
     // submit) runs under the send fence too, with the tab's pages held to that form's own host: a script that sends anything
     // else instead, or takes the tab elsewhere, is stopped, and the step fails form_mismatch.
     const getForm = step.act.form && step.act.form.method === "get" ? step.act.form : null;
+    // And any step that says its form, GET or POST, has its submit held at the request (`formHold`): the tab's first page request
+    // in the act must be the mark's method to the mark's exact origin and path. A page's own `form.submit()` fires no submit
+    // event, and a page's listener can stop ours, so the event alone isn't proof of what was sent.
+    let hold = null;
     try {
+      if (step.act.form) hold = await this.formHold(run, tabId, step.act.form);
+      if (hold && hold.refused) return { error: hold.refused };
       if (!submitting(page, step.act) || getForm) fence = await this.sendFence(run, tabId, getForm);
       // In the person's tab, the run's sites go with the act: a link or a form's submit that would leave them is refused in the page
       // before it fires, so Chrome never puts its "blocked" page in place of theirs. A tab of the run's own is left to the fence,
@@ -2099,6 +2109,7 @@ export class Runner {
       if (!done || !done.ok) return { error: refusalOf(done && done.code, done) };
       // A click is never proof of its effect: the page is read back, after the navigation it started has begun and ended.
       await this.loaded(tabId, before ? before.url || "" : undefined);
+      if (hold && !hold.held) return { error: { code: "form_mismatch" } };
       if (getForm && fence && (fence.off || fence.sent)) return { error: { code: "form_mismatch" } };
       if (fence && fence.sent) return { error: { code: "sent_data" } };
       if (run.stepError) return { error: { code: run.stepError } };
@@ -2108,6 +2119,7 @@ export class Runner {
       run.stepping = null;
       run.stepError = null;
       if (fence) await fence.lift();
+      if (hold) await hold.lift();
     }
     return this.read(run, 0, { ran: true });
   }
@@ -2202,6 +2214,95 @@ export class Runner {
    * With [form], a GET form's mark, the tab's pages are also held to exactly the form's own host (no other host, and none of
    * its subdomains), and `off` says a page elsewhere was stopped.
    */
+  async formHold(run, tabId, form) {
+    const dnr = this.chrome.declarativeNetRequest;
+    const wr = this.chrome.webRequest;
+    // A mark that can't be held is refused as the step's answer, never thrown (a throw would read as Chrome being unavailable).
+    const refusal = (code) => ({ refused: { code }, held: false, lift: async () => {} });
+    if (!dnr || !wr || !wr.onBeforeRequest || !wr.onBeforeRequest.removeListener || !wr.onErrorOccurred) return refusal("browser_unavailable");
+    const method = String(form.method || "");
+    let u = null;
+    try {
+      u = new URL(form.action);
+    } catch {
+      u = null;
+    }
+    if (!u || u.protocol !== "https:" || u.username || u.password || !/^(get|post|dialog)$/.test(method)) return refusal("form_mismatch");
+    // The mark's own request is let through the hold at a priority above the tab's fence, so it must be one the fence lets through
+    // itself: refused as `refuseURL` refuses it, it's refused here, before anything runs.
+    const refused = refuseURL(u.href, run.sites, run.allowed);
+    if (refused) return refusal(refused.code);
+    const host = u.hostname.toLowerCase();
+    const port = u.port; // "" for https' own 443, as URL gives it
+    const path = u.pathname;
+    const ids = (await this.ruleIds(tabId)).filter((_, i) => HOLD_RULES.includes(i));
+    const pages = { tabIds: [tabId], resourceTypes: ["main_frame"] };
+    const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const own = { ...pages, requestDomains: [host], requestMethods: [method], regexFilter: "^https://" + esc(host) + (port ? ":" + port : "(:443)?") + esc(path) + "([?#].*)?$" };
+    const rules = [{ id: ids[0], priority: 10, action: { type: "block" }, condition: pages }];
+    // A dialog's submit sends nothing: every page is held, and none is let through.
+    if (method !== "dialog") {
+      rules.push({ id: ids[1], priority: 10, action: { type: "allow" }, condition: own });
+      // Chrome drops a header rule below a matching allow (`fence`), so the request let through says it's an agent at its own.
+      rules.push({ id: ids[2], priority: 11, action: { type: "modifyHeaders", requestHeaders: [{ header: "user-agent", operation: "set", value: agentUA(this.userAgent) }] }, condition: own });
+    }
+    const isOwn = (d) => {
+      let r = null;
+      try {
+        r = new URL(d.url);
+      } catch {
+        return false;
+      }
+      return String(d.method || "").toLowerCase() === method && r.protocol === "https:" && !r.username && !r.password && r.hostname.toLowerCase() === host && r.port === port && r.pathname === path;
+    };
+    // Observing only, and only while this act runs: the first page request's method and address, read before any redirect
+    // (a redirect is the same request, its id kept), and nothing kept but whether it was the mark's own.
+    const state = { first: null, own: false, off: false, up: true };
+    const takeDown = () => {
+      if (!state.up) return Promise.resolve();
+      state.up = false;
+      return dnr.updateSessionRules({ removeRuleIds: ids }).catch(() => {});
+    };
+    let down = Promise.resolve();
+    const onRequest = (d) => {
+      if (d.tabId !== tabId || d.type !== "main_frame") return;
+      if (state.first === null) {
+        state.first = d.requestId;
+        state.own = isOwn(d);
+        if (!state.own) state.off = true;
+        // The mark's own request is out: the hold comes down, so its redirects and the page it lands on load as any page does.
+        else down = takeDown();
+      } else if (d.requestId !== state.first && state.up) {
+        state.off = true;
+      }
+    };
+    // A page the hold stopped (any page request but the mark's own, or the own request's redirect before the hold came down).
+    const onBlocked = (d) => {
+      if (d.tabId === tabId && d.type === "main_frame" && state.up && /ERR_BLOCKED_BY_CLIENT/.test(String(d.error || ""))) state.off = true;
+    };
+    const lift = async () => {
+      wr.onBeforeRequest.removeListener(onRequest);
+      wr.onErrorOccurred.removeListener(onBlocked);
+      await down;
+      await takeDown();
+    };
+    wr.onBeforeRequest.addListener(onRequest, { urls: ["https://*/*", "http://*/*"], tabId, types: ["main_frame"] });
+    wr.onErrorOccurred.addListener(onBlocked, { urls: ["<all_urls>"], tabId, types: ["main_frame"] });
+    try {
+      await dnr.updateSessionRules({ removeRuleIds: ids, addRules: rules });
+    } catch (e) {
+      await lift();
+      throw e;
+    }
+    return {
+      /** The act's first page request was the mark's own, and nothing else was let go or stopped while the hold was up. */
+      get held() {
+        return state.own && !state.off;
+      },
+      lift,
+    };
+  }
+
   async sendFence(run, tabId, form = null) {
     const watch = this.chrome.webRequest.onErrorOccurred;
     const dnr = this.chrome.declarativeNetRequest;
