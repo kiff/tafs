@@ -1288,7 +1288,9 @@ step over: `op: "hand"`, `hand: {words, ref?}`, `read_id`, signed like every ste
   is asked for none (`TafsPage.read(offset, {withoutValues: true})`, `TafsPage.lookFacts({coverFields: true})`), and a read
   that comes back at that address is stripped again (`runner.js` `handedFields`). **Leaving** is a different origin or path: a
   query or a fragment change (a same-page app's `pushState`) is still that page. A page the run opens ends it, as a read that
-  worked at another address does; the page the tab comes back to after that is a fresh load, read as usual.
+  worked at another address does; the page the tab comes back to after that is a fresh load, read as usual. **A `back` to a
+  page the person filled in this run** puts the rule back for it, since Chrome may show it as they left it (its back/forward
+  cache, or the form restored).
 - **The answer is its own message,** `{type: "hand_result", hand, outcome: "done" | "declined", page?, sig}`, `sig` this Chrome's key over
   `tafs-chrome/hand/v1` and `{hand, outcome, page?}` (a new label, so a step's result can never stand for it). planque takes the first and
   answers `{type: "hand_kept", hand}`, or `{type: "hand_refused", hand, code}` with `unknown_hand`, `expired`, `unsigned`, `too_large` or `not_kept`.

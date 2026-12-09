@@ -1252,6 +1252,32 @@ test("after Done, another origin ends the reads without values; an open does too
   assert.deepEqual(valuesOf(await two.r.handle(step({ id: "s2", op: "read" }))), ["Hello", "ana@shop.example"], "a page the run opens is a fresh one");
 });
 
+test("a back to a page the person filled, after the tab left it, reads it without values again: Chrome may show it as they left it", async () => {
+  const { c, r, at } = await filledForm();
+  await r.answerHand("run_1", "done");
+  const tab = [...c.tabsMap.keys()][0];
+  // The taf's own click takes the tab to the thank-you page: that ends the rule there.
+  runCommit(r, c, tab, "https://shop.example/contact");
+  runCommit(r, c, tab, "https://shop.example/thanks");
+  at("https://shop.example/thanks", { fields: [] });
+  const thanks = await r.handle(step({ id: "s1", op: "read" }));
+  assert.equal(thanks.page.url, "https://shop.example/thanks");
+  // Chrome's back restores the form, values and all (its back/forward cache, or the form restored).
+  c.tabs.goBack = async (id) => {
+    c.calls.push(["tabs.goBack", id]);
+    at("https://shop.example/contact");
+  };
+  const back = await r.handle(step({ id: "s2", op: "act", read_id: thanks.page.read_id, act: { kind: "back" } }));
+  assert.ok(back.page, JSON.stringify(back));
+  assert.deepEqual(valuesOf(back), [], "the read that ends the back");
+  assert.equal(c.readArgs[1].withoutValues, true, "the page is asked for none");
+  assert.deepEqual(valuesOf(await r.handle(step({ id: "s3", op: "read" }))), [], "and the reads after it");
+  // A page the run opens is a fresh one: read as usual.
+  await r.handle(step({ id: "o4", url: "https://shop.example/contact" }));
+  at("https://shop.example/contact");
+  assert.deepEqual(valuesOf(await r.handle(step({ id: "s4", op: "read" }))), ["Hello", "ana@shop.example"]);
+});
+
 test("after Not now, reads at that address leave the fields' values out too: the person may have typed before saying no", async () => {
   const { r } = await filledForm();
   await r.answerHand("run_1", "declined");

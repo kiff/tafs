@@ -1337,7 +1337,7 @@ export class Runner {
     if (!run || !this.handOpen(run) || (outcome !== "done" && outcome !== "declined")) return { error: { code: "no_hand" } };
     if (outcome === "declined") {
       // Not now may come after the person typed: the reads and looks after it treat the page as filled, as after Done.
-      run.handedFields = await this.handedAddress(run);
+      this.filled(run, await this.handedAddress(run));
       this.endHand(run, "declined");
       this.record(run, { op: "hand", kind: "declined" });
       this.onChange(this.state());
@@ -1364,9 +1364,9 @@ export class Runner {
       else if (takesPayment(handedOn)) run.handedPayment = { url: handedOn.url };
       // What the person typed may still be in the page's fields: until the tab leaves this address, every read leaves the
       // fields' values out and every look covers every field (`read`, `look`).
-      run.handedFields = read.page && read.page.url ? { url: read.page.url } : await this.handedAddress(run, handedOn);
+      this.filled(run, read.page && read.page.url ? { url: read.page.url } : await this.handedAddress(run, handedOn));
     } catch {
-      run.handedFields = await this.handedAddress(run, handedOn);
+      this.filled(run, await this.handedAddress(run, handedOn));
       // The page couldn't be read back: Done still goes to the taf, with no page, and it reads again. A hand-over that began
       // on a page taking a payment keeps the reads after it to that page's facts all the same.
       if (takesPayment(handedOn)) run.handedPayment = { url: handedOn.url };
@@ -1375,6 +1375,15 @@ export class Runner {
     this.record(run, { op: "hand", kind: "done" });
     this.onChange(this.state());
     return { ok: true };
+  }
+
+  /**
+   * The page the person filled (`at`, or null when its address isn't known): the reads and looks after it are as after Done
+   * (`handedFields`), and the run remembers it, for a back to it later (`back`).
+   */
+  filled(run, at) {
+    run.handedFields = at;
+    if (at) (run.filledPages ||= new Set()).add(at.url);
   }
 
   /**
@@ -1843,6 +1852,9 @@ export class Runner {
     } finally {
       run.backing = null;
     }
+    // Back to a page the person filled in this run: Chrome may show it as they left it (its back/forward cache, or the form
+    // restored), so the reads and looks after it are as after Done, until the tab leaves it again.
+    if (run.filledPages && [...run.filledPages].some((u) => samePage(u, want))) run.handedFields = { url: want };
     return this.read(run, 0, { ran: true });
   }
 
