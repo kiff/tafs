@@ -441,7 +441,7 @@ fun TafRow(taf: Taf, signedOut: String? = null, onHalted: (() -> Unit)? = null, 
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-      TafAvatar(taf)
+      bot.tafs.app.design.TafFace(taf)
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
           Text(taf.name, style = scaled(15, FontWeight.SemiBold, Theme.ink))

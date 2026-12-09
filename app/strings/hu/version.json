@@ -20,7 +20,7 @@
   "version.go_back_body": "A(z) {version}. verzió próba-Cardja azonnal leáll, és ez a csevegés törlődik. {taf} úgy dolgozik tovább, ahogy eddig.",
   "version.go_back_body_cardless": "A(z) {version}. verzió próbája azonnal leáll, és ez a csevegés törlődik. {taf} úgy dolgozik tovább, ahogy eddig.",
   "version.go_back_title": "Visszatérsz az élő verzióhoz?",
-  "version.guide.give_task": "Adj neki egy feladatot, amely használja a változást, ahogy az élő {name} tafnak adnál.",
+  "version.guide.give_task": "Adj neki egy feladatot, amely használja a változást, olyat, amilyet az élő {name} taf kap.",
   "version.guide.install_or_back": "A Telepítés élő verzióvá teszi; a Vissza befejezi a próbát.",
   "version.guide.keeps_working": "{name} úgy dolgozik tovább, ahogy eddig. Amit ez a verzió tesz, az valódi, a saját Cardja alatt.",
   "version.guide.trial_ends": "A próba ekkor ér véget, ha nem használod: {date}.",
