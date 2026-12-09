@@ -1060,6 +1060,21 @@
    * every one is covered: `{ok, masked}`. `ok` is false when the middle of a covered spot shows something that isn't its box
    * (the picture would show it), and then nothing is captured.
    */
+  /** What an act's picture covers ([fields] the secret ones, `secretFields`), as the page's rects now. */
+  function shotRects(opts, fields = secretFields(opts)) {
+    return [...fields.map((el) => el.getBoundingClientRect()), ...(opts && opts.coverFields ? editableRects() : []), ...secretTextRects(), ...frameRects()];
+  }
+
+  const coverBox = (r) => ({ x: r.left, y: r.top, w: r.width, h: r.height });
+
+  /**
+   * The covers' boxes measured again, after the capture and before they come off: `{boxes, cssWidth}`. A box that moved means
+   * the picture may not have it where it was painted, and shot.js keeps no picture.
+   */
+  function shotCovers(opts) {
+    return { boxes: shotRects(opts).map(coverBox), cssWidth: innerWidth };
+  }
+
   function maskForShot(opts) {
     unmaskShot();
     // The signs (signs.js) aren't in the picture.
@@ -1069,7 +1084,7 @@
     // A page with a one-time-code field to fill may be an authenticator's setup, whose QR code and seed are the second
     // factor and look like nothing the covers know: no picture of it.
     if (fields.some((el) => kindOf(el) === "code")) return { ok: false, masked: 0, why: "code" };
-    const rects = [...fields.map((el) => el.getBoundingClientRect()), ...(opts && opts.coverFields ? editableRects() : []), ...secretTextRects(), ...frameRects()];
+    const rects = shotRects(opts, fields);
     for (const r of rects) addShotBox(r);
     let ok = !shotIncomplete;
     for (const r of rects) {
@@ -1083,7 +1098,9 @@
     // The answer waits for the covers to be painted: a capture right after a change to the page can take the frame before it,
     // the fields still showing. Two frames, so the one with the covers is on screen; a tab that paints none (hidden, never
     // captured) answers after 150 ms.
-    const out = { ok, masked: rects.length };
+    // The boxes go back with the answer, in CSS pixels with the viewport's width: they're also painted onto the picture
+    // (shot.js), so a frame captured before the covers were drawn still has them, and measured again after the capture.
+    const out = { ok, masked: rects.length, boxes: rects.map(coverBox), cssWidth: innerWidth };
     return new Promise((resolve) => {
       let done = false;
       const finish = () => {
@@ -2105,6 +2122,6 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, kindOf, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
     viewWords: { refused: REFUSED_WORDS, sortFilter: SORT_FILTER_WORDS } };
 })(globalThis);

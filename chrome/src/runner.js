@@ -1833,7 +1833,7 @@ export class Runner {
     if (!this.shots) return;
     try {
       const got = await this.shots.capture({ tabId: run.tab, windowId: run.windowId, page, coverFields: await this.coverFields(run) });
-      if (got && got.png) this.shots.send(got.png, step.id).catch(() => {});
+      if (got && got.png) this.shots.send(got.png, step.id, got).catch(() => {});
     } catch {
       // A picture that couldn't be taken is no reason to hold an act.
     }

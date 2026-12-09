@@ -471,6 +471,12 @@ test("the picture's covers sit over the password, card and saved-fill fields, an
   const got = await page.evaluate(() => globalThis.TafsPage.maskForShot());
   assert.equal(got.ok, true, "every secret field is covered");
   assert.ok(got.masked >= 2, "the password and the card field at least");
+  assert.equal(got.boxes.length, got.masked, "it says where each cover sits, to paint them onto the picture");
+  assert.ok(got.cssWidth > 0);
+  const pwBox = await page.evaluate(() => { const r = document.getElementById("pw").getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+  assert.ok(got.boxes.some((b) => Math.abs(b.x - pwBox.x) < 1 && Math.abs(b.y - pwBox.y) < 1 && Math.abs(b.w - pwBox.w) < 1 && Math.abs(b.h - pwBox.h) < 1), "the password's box is among them");
+  const again = await page.evaluate(() => globalThis.TafsPage.shotCovers({}));
+  assert.deepEqual(again, { boxes: got.boxes, cssWidth: got.cssWidth }, "measured again, the covers are where they were");
   const email = await page.evaluate(() => {
     const r = document.getElementById("email").getBoundingClientRect();
     return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).id;
