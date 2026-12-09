@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "សួរអ្នកជាមុន",
+  "may_do.cant": "មិនអាច",
+  "may_do.category.change": "ផ្លាស់ប្ដូរអ្វីមួយ",
+  "may_do.category.data_leaving": "ទិន្នន័យចេញទៅក្រៅ",
+  "may_do.category.money": "លុយ",
+  "may_do.category.read": "អាន ឬរុករក",
+  "may_do.category.search": "ស្វែងរក ឬតម្រង",
+  "may_do.category.send": "ផ្ញើ ឬផ្សព្វផ្សាយ",
+  "may_do.category.sign_in": "ចូល ឬអត្តសញ្ញាណ",
+  "may_do.goes_ahead": "បន្តដោយមិនសួរ",
+  "may_do.hands_to_you": "ប្រគល់ឲ្យអ្នក",
+  "may_do.heading": "អ្វីដែល taf នេះអាចធ្វើបាន",
+  "may_do.unclear_step": "បើវាមិនអាចដឹងថាជំហានមួយនឹងធ្វើអ្វី វាមិនធ្វើវាដោយគ្មានអ្នកទេ។"
+}

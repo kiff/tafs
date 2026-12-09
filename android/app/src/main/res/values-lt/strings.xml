@@ -1847,6 +1847,19 @@
         <item quantity="many">%2$s · %1$s sustojimų</item>
         <item quantity="other">%2$s · %1$s sustojimų</item>
     </plurals>
+    <string name="may_do_asks_first">Pirmiausia klausia jūsų</string>
+    <string name="may_do_cant">Negali</string>
+    <string name="may_do_category_change">Ko nors keitimas</string>
+    <string name="may_do_category_data_leaving">Duomenys išeina į išorę</string>
+    <string name="may_do_category_money">Pinigai</string>
+    <string name="may_do_category_read">Skaitymas ar naršymas</string>
+    <string name="may_do_category_search">Paieška ar filtravimas</string>
+    <string name="may_do_category_send">Siuntimas ar skelbimas</string>
+    <string name="may_do_category_sign_in">Prisijungimas ar tapatybė</string>
+    <string name="may_do_goes_ahead">Veikia neklausdamas</string>
+    <string name="may_do_hands_to_you">Perduoda jums</string>
+    <string name="may_do_heading">Ką šis taf gali daryti</string>
+    <string name="may_do_unclear_step">Jei negali nustatyti, ką padarytų žingsnis, be jūsų jo nedaro.</string>
     <string name="mission_log">Istorija</string>
     <string name="mission_read_only">Tik skaityti · naujausi viršuje</string>
     <string name="mission_removed">pašalinta</string>

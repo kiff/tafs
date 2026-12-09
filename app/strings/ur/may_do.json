@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "پہلے آپ سے پوچھتا ہے",
+  "may_do.cant": "نہیں کر سکتا",
+  "may_do.category.change": "کچھ بدلنا",
+  "may_do.category.data_leaving": "ڈیٹا کا باہر جانا",
+  "may_do.category.money": "پیسہ",
+  "may_do.category.read": "پڑھنا یا نیویگیٹ کرنا",
+  "may_do.category.search": "تلاش کرنا یا فلٹر کرنا",
+  "may_do.category.send": "بھیجنا یا شائع کرنا",
+  "may_do.category.sign_in": "سائن اِن یا شناخت",
+  "may_do.goes_ahead": "پوچھے بغیر آگے بڑھتا ہے",
+  "may_do.hands_to_you": "آپ کے حوالے کرتا ہے",
+  "may_do.heading": "یہ taf کیا کر سکتا ہے",
+  "may_do.unclear_step": "اگر وہ یہ نہ سمجھ سکے کہ کوئی قدم کیا کرے گا، تو وہ اسے آپ کے بغیر نہیں کرتا۔"
+}

@@ -1667,6 +1667,19 @@
     <plurals name="knob_with_stops">
         <item quantity="other">%2$s · 눈금 %1$s개</item>
     </plurals>
+    <string name="may_do_asks_first">먼저 나에게 묻습니다</string>
+    <string name="may_do_cant">할 수 없습니다</string>
+    <string name="may_do_category_change">무언가 변경</string>
+    <string name="may_do_category_data_leaving">데이터 외부 전송</string>
+    <string name="may_do_category_money">돈</string>
+    <string name="may_do_category_read">읽기 또는 이동</string>
+    <string name="may_do_category_search">검색 또는 필터</string>
+    <string name="may_do_category_send">보내기 또는 게시</string>
+    <string name="may_do_category_sign_in">로그인 또는 신원</string>
+    <string name="may_do_goes_ahead">묻지 않고 진행합니다</string>
+    <string name="may_do_hands_to_you">나에게 넘깁니다</string>
+    <string name="may_do_heading">이 taf가 할 수 있는 일</string>
+    <string name="may_do_unclear_step">단계가 무엇을 할지 알 수 없으면 나 없이는 하지 않습니다.</string>
     <string name="mission_log">로그</string>
     <string name="mission_read_only">읽기 전용 · 최신순</string>
     <string name="mission_removed">제거됨</string>

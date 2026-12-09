@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "Vous demande d'abord",
+  "may_do.cant": "Ne peut pas",
+  "may_do.category.change": "Modifier quelque chose",
+  "may_do.category.data_leaving": "Données qui sortent",
+  "may_do.category.money": "Argent",
+  "may_do.category.read": "Lire ou naviguer",
+  "may_do.category.search": "Rechercher ou filtrer",
+  "may_do.category.send": "Envoyer ou publier",
+  "may_do.category.sign_in": "Connexion ou identité",
+  "may_do.goes_ahead": "Agit sans demander",
+  "may_do.hands_to_you": "Vous le confie",
+  "may_do.heading": "Ce que ce taf peut faire",
+  "may_do.unclear_step": "S'il ne peut pas savoir ce que ferait une étape, il ne la fait pas sans vous."
+}

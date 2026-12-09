@@ -1667,6 +1667,19 @@
     <plurals name="knob_with_stops">
         <item quantity="other">%2$s · %1$s titik berhenti</item>
     </plurals>
+    <string name="may_do_asks_first">Bertanya kepada Anda lebih dulu</string>
+    <string name="may_do_cant">Tidak bisa</string>
+    <string name="may_do_category_change">Mengubah sesuatu</string>
+    <string name="may_do_category_data_leaving">Data keluar</string>
+    <string name="may_do_category_money">Uang</string>
+    <string name="may_do_category_read">Membaca atau menjelajah</string>
+    <string name="may_do_category_search">Mencari atau memfilter</string>
+    <string name="may_do_category_send">Mengirim atau memublikasikan</string>
+    <string name="may_do_category_sign_in">Masuk atau identitas</string>
+    <string name="may_do_goes_ahead">Lanjut tanpa bertanya</string>
+    <string name="may_do_hands_to_you">Diserahkan kepada Anda</string>
+    <string name="may_do_heading">Yang boleh dilakukan taf ini</string>
+    <string name="may_do_unclear_step">Jika tidak bisa memastikan apa yang akan dilakukan suatu langkah, langkah itu tidak dilakukan tanpa Anda.</string>
     <string name="mission_log">Riwayat</string>
     <string name="mission_read_only">Hanya baca · terbaru dulu</string>
     <string name="mission_removed">dihapus</string>

@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "שואל אותך קודם",
+  "may_do.cant": "לא יכול",
+  "may_do.category.change": "שינוי של משהו",
+  "may_do.category.data_leaving": "יציאת נתונים",
+  "may_do.category.money": "כסף",
+  "may_do.category.read": "קריאה או ניווט",
+  "may_do.category.search": "חיפוש או סינון",
+  "may_do.category.send": "שליחה או פרסום",
+  "may_do.category.sign_in": "כניסה או זהות",
+  "may_do.goes_ahead": "ממשיך בלי לשאול",
+  "may_do.hands_to_you": "מעביר אליך",
+  "may_do.heading": "מה ה-taf הזה רשאי לעשות",
+  "may_do.unclear_step": "אם הוא לא יכול לדעת מה צעד יעשה, הוא לא עושה אותו בלעדיך."
+}

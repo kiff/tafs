@@ -1727,6 +1727,19 @@
         <item quantity="one">%2$s · %1$s stand</item>
         <item quantity="other">%2$s · %1$s standen</item>
     </plurals>
+    <string name="may_do_asks_first">Vraagt het je eerst</string>
+    <string name="may_do_cant">Kan het niet</string>
+    <string name="may_do_category_change">Iets wijzigen</string>
+    <string name="may_do_category_data_leaving">Gegevens die naar buiten gaan</string>
+    <string name="may_do_category_money">Geld</string>
+    <string name="may_do_category_read">Lezen of navigeren</string>
+    <string name="may_do_category_search">Zoeken of filteren</string>
+    <string name="may_do_category_send">Verzenden of publiceren</string>
+    <string name="may_do_category_sign_in">Inloggen of identiteit</string>
+    <string name="may_do_goes_ahead">Gaat door zonder te vragen</string>
+    <string name="may_do_hands_to_you">Geeft het aan jou</string>
+    <string name="may_do_heading">Wat dit taf mag doen</string>
+    <string name="may_do_unclear_step">Als het niet kan zien wat een stap zou doen, doet het die niet zonder jou.</string>
     <string name="mission_log">Geschiedenis</string>
     <string name="mission_read_only">Alleen lezen · nieuwste eerst</string>
     <string name="mission_removed">verwijderd</string>

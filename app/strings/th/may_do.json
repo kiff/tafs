@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "ถามคุณก่อน",
+  "may_do.cant": "ทำไม่ได้",
+  "may_do.category.change": "เปลี่ยนแปลงบางอย่าง",
+  "may_do.category.data_leaving": "ข้อมูลออกไปภายนอก",
+  "may_do.category.money": "เงิน",
+  "may_do.category.read": "อ่านหรือไปยังหน้าต่างๆ",
+  "may_do.category.search": "ค้นหาหรือกรอง",
+  "may_do.category.send": "ส่งหรือเผยแพร่",
+  "may_do.category.sign_in": "เข้าสู่ระบบหรือตัวตน",
+  "may_do.goes_ahead": "ทำต่อโดยไม่ถาม",
+  "may_do.hands_to_you": "ส่งต่อให้คุณ",
+  "may_do.heading": "สิ่งที่ taf นี้ได้รับอนุญาตให้ทำ",
+  "may_do.unclear_step": "ถ้าบอกไม่ได้ว่าขั้นตอนหนึ่งจะทำอะไร ก็จะไม่ทำโดยไม่มีคุณ"
+}

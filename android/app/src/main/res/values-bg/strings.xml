@@ -1727,6 +1727,19 @@
         <item quantity="one">%2$s · %1$s спирка</item>
         <item quantity="other">%2$s · %1$s спирки</item>
     </plurals>
+    <string name="may_do_asks_first">Първо ви пита</string>
+    <string name="may_do_cant">Не може</string>
+    <string name="may_do_category_change">Промяна на нещо</string>
+    <string name="may_do_category_data_leaving">Данни, които излизат</string>
+    <string name="may_do_category_money">Пари</string>
+    <string name="may_do_category_read">Четене или навигация</string>
+    <string name="may_do_category_search">Търсене или филтриране</string>
+    <string name="may_do_category_send">Изпращане или публикуване</string>
+    <string name="may_do_category_sign_in">Вход или самоличност</string>
+    <string name="may_do_goes_ahead">Продължава, без да пита</string>
+    <string name="may_do_hands_to_you">Предава на вас</string>
+    <string name="may_do_heading">Какво може да прави този taf</string>
+    <string name="may_do_unclear_step">Ако не може да разбере какво би направила една стъпка, не я прави без вас.</string>
     <string name="mission_log">Дневник</string>
     <string name="mission_read_only">Само за четене · най-новите първи</string>
     <string name="mission_removed">премахнат</string>

@@ -1727,6 +1727,19 @@
         <item quantity="one">%2$s · %1$s duralga</item>
         <item quantity="other">%2$s · %1$s duralga</item>
     </plurals>
+    <string name="may_do_asks_first">Ilki sizden soraýar</string>
+    <string name="may_do_cant">Edip bilmeýär</string>
+    <string name="may_do_category_change">Bir zady üýtgetmek</string>
+    <string name="may_do_category_data_leaving">Maglumatlaryň daşary çykmagy</string>
+    <string name="may_do_category_money">Pul</string>
+    <string name="may_do_category_read">Okamak ýa-da geçmek</string>
+    <string name="may_do_category_search">Gözlemek ýa-da süzmek</string>
+    <string name="may_do_category_send">Ibermek ýa-da çap etmek</string>
+    <string name="may_do_category_sign_in">Giriş ýa-da şahsyýet</string>
+    <string name="may_do_goes_ahead">Soramazdan dowam edýär</string>
+    <string name="may_do_hands_to_you">Size tabşyrýar</string>
+    <string name="may_do_heading">Bu taf-yň näme etmäge rugsady bar</string>
+    <string name="may_do_unclear_step">Bir ädimiň näme etjegini anyklap bilmese, ony sizsiz etmeýär.</string>
     <string name="mission_log">Žurnal</string>
     <string name="mission_read_only">Diňe okamak · täzesi ilki</string>
     <string name="mission_removed">aýryldy</string>

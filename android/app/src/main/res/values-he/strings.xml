@@ -1787,6 +1787,19 @@
         <item quantity="two">%2$s · שתי עצירות</item>
         <item quantity="other">%2$s · %1$s עצירות</item>
     </plurals>
+    <string name="may_do_asks_first">שואל אותך קודם</string>
+    <string name="may_do_cant">לא יכול</string>
+    <string name="may_do_category_change">שינוי של משהו</string>
+    <string name="may_do_category_data_leaving">יציאת נתונים</string>
+    <string name="may_do_category_money">כסף</string>
+    <string name="may_do_category_read">קריאה או ניווט</string>
+    <string name="may_do_category_search">חיפוש או סינון</string>
+    <string name="may_do_category_send">שליחה או פרסום</string>
+    <string name="may_do_category_sign_in">כניסה או זהות</string>
+    <string name="may_do_goes_ahead">ממשיך בלי לשאול</string>
+    <string name="may_do_hands_to_you">מעביר אליך</string>
+    <string name="may_do_heading">מה ה-taf הזה רשאי לעשות</string>
+    <string name="may_do_unclear_step">אם הוא לא יכול לדעת מה צעד יעשה, הוא לא עושה אותו בלעדיך.</string>
     <string name="mission_log">יומן</string>
     <string name="mission_read_only">לקריאה בלבד · החדש ראשון</string>
     <string name="mission_removed">הוסר</string>

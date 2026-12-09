@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "Előbb téged kérdez",
+  "may_do.cant": "Nem teheti",
+  "may_do.category.change": "Valami módosítása",
+  "may_do.category.data_leaving": "Kimenő adatok",
+  "may_do.category.money": "Pénz",
+  "may_do.category.read": "Olvasás vagy navigálás",
+  "may_do.category.search": "Keresés vagy szűrés",
+  "may_do.category.send": "Küldés vagy közzététel",
+  "may_do.category.sign_in": "Bejelentkezés vagy személyazonosság",
+  "may_do.goes_ahead": "Kérdés nélkül halad",
+  "may_do.hands_to_you": "Rád bízza",
+  "may_do.heading": "Mit tehet ez a taf",
+  "may_do.unclear_step": "Ha nem tudja megállapítani, mit tenne egy lépés, nem teszi meg nélküled."
+}

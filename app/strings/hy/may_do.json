@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "Նախ հարցնում է ձեզ",
+  "may_do.cant": "Չի կարող",
+  "may_do.category.change": "Ինչ-որ բան փոխել",
+  "may_do.category.data_leaving": "Տվյալների դուրս գնալը",
+  "may_do.category.money": "Գումար",
+  "may_do.category.read": "Կարդալ կամ նավարկել",
+  "may_do.category.search": "Որոնել կամ զտել",
+  "may_do.category.send": "Ուղարկել կամ հրապարակել",
+  "may_do.category.sign_in": "Մուտք կամ ինքնություն",
+  "may_do.goes_ahead": "Շարունակում է առանց հարցնելու",
+  "may_do.hands_to_you": "Հանձնում է ձեզ",
+  "may_do.heading": "Ինչ կարող է անել այս taf-ը",
+  "may_do.unclear_step": "Եթե չի կարող հասկանալ, թե ինչ կանի քայլը, առանց ձեզ այն չի անում։"
+}

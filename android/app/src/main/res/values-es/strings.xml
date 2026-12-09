@@ -1727,6 +1727,19 @@
         <item quantity="one">%2$s · %1$s parada</item>
         <item quantity="other">%2$s · %1$s paradas</item>
     </plurals>
+    <string name="may_do_asks_first">Te pregunta primero</string>
+    <string name="may_do_cant">No puede</string>
+    <string name="may_do_category_change">Cambiar algo</string>
+    <string name="may_do_category_data_leaving">Datos que salen</string>
+    <string name="may_do_category_money">Dinero</string>
+    <string name="may_do_category_read">Leer o navegar</string>
+    <string name="may_do_category_search">Buscar o filtrar</string>
+    <string name="may_do_category_send">Enviar o publicar</string>
+    <string name="may_do_category_sign_in">Inicio de sesión o identidad</string>
+    <string name="may_do_goes_ahead">Sigue sin preguntar</string>
+    <string name="may_do_hands_to_you">Te lo pasa a ti</string>
+    <string name="may_do_heading">Lo que este taf puede hacer</string>
+    <string name="may_do_unclear_step">Si no sabe qué haría un paso, no lo hace sin ti.</string>
     <string name="mission_log">Historial</string>
     <string name="mission_read_only">Solo lectura · lo más reciente primero</string>
     <string name="mission_removed">quitado</string>

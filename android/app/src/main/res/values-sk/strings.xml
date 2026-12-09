@@ -1847,6 +1847,19 @@
         <item quantity="many">%2$s · %1$s zastávok</item>
         <item quantity="other">%2$s · %1$s zastávok</item>
     </plurals>
+    <string name="may_do_asks_first">Najprv sa vás opýta</string>
+    <string name="may_do_cant">Nemôže</string>
+    <string name="may_do_category_change">Zmena niečoho</string>
+    <string name="may_do_category_data_leaving">Dáta odchádzajúce von</string>
+    <string name="may_do_category_money">Peniaze</string>
+    <string name="may_do_category_read">Čítanie alebo prechádzanie</string>
+    <string name="may_do_category_search">Hľadanie alebo filtrovanie</string>
+    <string name="may_do_category_send">Odoslanie alebo zverejnenie</string>
+    <string name="may_do_category_sign_in">Prihlásenie alebo identita</string>
+    <string name="may_do_goes_ahead">Pokračuje bez pýtania</string>
+    <string name="may_do_hands_to_you">Odovzdá to vám</string>
+    <string name="may_do_heading">Čo tento taf smie robiť</string>
+    <string name="may_do_unclear_step">Keď nevie rozpoznať, čo by krok urobil, neurobí ho bez vás.</string>
     <string name="mission_log">Záznam</string>
     <string name="mission_read_only">Len na čítanie · najnovšie navrchu</string>
     <string name="mission_removed">odstránené</string>

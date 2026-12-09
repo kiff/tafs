@@ -1667,6 +1667,19 @@
     <plurals name="knob_with_stops">
         <item quantity="other">%2$s・目盛り%1$s</item>
     </plurals>
+    <string name="may_do_asks_first">まずあなたに確認します</string>
+    <string name="may_do_cant">できません</string>
+    <string name="may_do_category_change">何かを変更</string>
+    <string name="may_do_category_data_leaving">データの外部送信</string>
+    <string name="may_do_category_money">お金</string>
+    <string name="may_do_category_read">閲覧・移動</string>
+    <string name="may_do_category_search">検索・絞り込み</string>
+    <string name="may_do_category_send">送信・公開</string>
+    <string name="may_do_category_sign_in">サインイン・本人確認</string>
+    <string name="may_do_goes_ahead">確認せずに進めます</string>
+    <string name="may_do_hands_to_you">あなたに任せます</string>
+    <string name="may_do_heading">このtafに許可されていること</string>
+    <string name="may_do_unclear_step">ステップの結果を判断できないときは、あなたなしでは行いません。</string>
     <string name="mission_log">ログ</string>
     <string name="mission_read_only">読み取り専用・新しい順</string>
     <string name="mission_removed">削除済み</string>

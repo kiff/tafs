@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "Küsib kõigepealt sinult",
+  "may_do.cant": "Ei saa",
+  "may_do.category.change": "Millegi muutmine",
+  "may_do.category.data_leaving": "Andmete väljaminek",
+  "may_do.category.money": "Raha",
+  "may_do.category.read": "Lugemine või liikumine",
+  "may_do.category.search": "Otsing või filtreerimine",
+  "may_do.category.send": "Saatmine või avaldamine",
+  "may_do.category.sign_in": "Sisselogimine või identiteet",
+  "may_do.goes_ahead": "Tegutseb küsimata",
+  "may_do.hands_to_you": "Annab sinu kätte",
+  "may_do.heading": "Mida see taf teha tohib",
+  "may_do.unclear_step": "Kui ta ei tea, mida mingi samm teeks, ei tee ta seda ilma sinuta."
+}

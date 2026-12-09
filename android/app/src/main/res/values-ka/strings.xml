@@ -1727,6 +1727,19 @@
         <item quantity="one">%2$s · %1$s გაჩერება</item>
         <item quantity="other">%2$s · %1$s გაჩერება</item>
     </plurals>
+    <string name="may_do_asks_first">ჯერ გეკითხებათ</string>
+    <string name="may_do_cant">არ შეუძლია</string>
+    <string name="may_do_category_change">რაიმეს შეცვლა</string>
+    <string name="may_do_category_data_leaving">მონაცემების გასვლა</string>
+    <string name="may_do_category_money">ფული</string>
+    <string name="may_do_category_read">კითხვა ან ნავიგაცია</string>
+    <string name="may_do_category_search">ძიება ან ფილტრაცია</string>
+    <string name="may_do_category_send">გაგზავნა ან გამოქვეყნება</string>
+    <string name="may_do_category_sign_in">შესვლა ან ვინაობა</string>
+    <string name="may_do_goes_ahead">აგრძელებს შეკითხვის გარეშე</string>
+    <string name="may_do_hands_to_you">გადმოგცემთ</string>
+    <string name="may_do_heading">რისი გაკეთება შეუძლია ამ taf-ს</string>
+    <string name="may_do_unclear_step">თუ ვერ ხვდება, რას გააკეთებს ნაბიჯი, თქვენ გარეშე არ აკეთებს.</string>
     <string name="mission_log">ჩანაწერი</string>
     <string name="mission_read_only">მხოლოდ წასაკითხი · ახალი პირველი</string>
     <string name="mission_removed">წაშლილია</string>

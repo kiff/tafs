@@ -1727,6 +1727,19 @@
         <item quantity="one">%2$s · %1$sটি বিরতি</item>
         <item quantity="other">%2$s · %1$sটি বিরতি</item>
     </plurals>
+    <string name="may_do_asks_first">আগে আপনাকে জিজ্ঞেস করে</string>
+    <string name="may_do_cant">পারে না</string>
+    <string name="may_do_category_change">কিছু পরিবর্তন করা</string>
+    <string name="may_do_category_data_leaving">ডেটা বাইরে যাওয়া</string>
+    <string name="may_do_category_money">টাকা</string>
+    <string name="may_do_category_read">পড়া বা নেভিগেট করা</string>
+    <string name="may_do_category_search">খোঁজা বা ফিল্টার করা</string>
+    <string name="may_do_category_send">পাঠানো বা প্রকাশ করা</string>
+    <string name="may_do_category_sign_in">সাইন ইন বা পরিচয়</string>
+    <string name="may_do_goes_ahead">না জিজ্ঞেস করে এগিয়ে যায়</string>
+    <string name="may_do_hands_to_you">আপনার হাতে দেয়</string>
+    <string name="may_do_heading">এই taf যা করতে পারে</string>
+    <string name="may_do_unclear_step">কোনো ধাপ কী করবে তা বুঝতে না পারলে, আপনাকে ছাড়া সেটি করে না।</string>
     <string name="mission_log">লগ</string>
     <string name="mission_read_only">শুধু পড়ার জন্য · নতুনটি আগে</string>
     <string name="mission_removed">মুছে ফেলা হয়েছে</string>

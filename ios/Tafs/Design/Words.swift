@@ -3324,6 +3324,36 @@ enum Words {
         /// {name} · {count} stops
         static func withStops(count: Int, name: String) -> String { Words.count("knob.with_stops", count, name) }
     }
+    enum MayDo {
+        /// Asks you first
+        static var asksFirst: String { Words.line("may_do.asks_first") }
+        /// Can't
+        static var cant: String { Words.line("may_do.cant") }
+        enum Category {
+            /// Change something
+            static var change: String { Words.line("may_do.category.change") }
+            /// Data leaving
+            static var dataLeaving: String { Words.line("may_do.category.data_leaving") }
+            /// Money
+            static var money: String { Words.line("may_do.category.money") }
+            /// Read or navigate
+            static var read: String { Words.line("may_do.category.read") }
+            /// Search or filter
+            static var search: String { Words.line("may_do.category.search") }
+            /// Send or publish
+            static var send: String { Words.line("may_do.category.send") }
+            /// Sign in or identity
+            static var signIn: String { Words.line("may_do.category.sign_in") }
+        }
+        /// Goes ahead
+        static var goesAhead: String { Words.line("may_do.goes_ahead") }
+        /// Hands to you
+        static var handsToYou: String { Words.line("may_do.hands_to_you") }
+        /// What this taf may do
+        static var heading: String { Words.line("may_do.heading") }
+        /// If it can't tell what a step would do, it doesn't do it without you.
+        static var unclearStep: String { Words.line("may_do.unclear_step") }
+    }
     enum Mission {
         /// Log
         static var log: String { Words.line("mission.log") }

@@ -1787,6 +1787,19 @@
         <item quantity="few">%2$s · %1$s zaustavljanja</item>
         <item quantity="other">%2$s · %1$s zaustavljanja</item>
     </plurals>
+    <string name="may_do_asks_first">Najprije pita vas</string>
+    <string name="may_do_cant">Ne može</string>
+    <string name="may_do_category_change">Mijenjanje nečega</string>
+    <string name="may_do_category_data_leaving">Podaci koji izlaze</string>
+    <string name="may_do_category_money">Novac</string>
+    <string name="may_do_category_read">Čitanje ili kretanje</string>
+    <string name="may_do_category_search">Pretraživanje ili filtriranje</string>
+    <string name="may_do_category_send">Slanje ili objava</string>
+    <string name="may_do_category_sign_in">Prijava ili identitet</string>
+    <string name="may_do_goes_ahead">Nastavlja bez pitanja</string>
+    <string name="may_do_hands_to_you">Prepušta vama</string>
+    <string name="may_do_heading">Što ovaj taf smije raditi</string>
+    <string name="may_do_unclear_step">Ako ne može utvrditi što bi neki korak učinio, ne čini ga bez vas.</string>
     <string name="mission_log">Povijest</string>
     <string name="mission_read_only">Samo za čitanje · najnovije prvo</string>
     <string name="mission_removed">uklonjeno</string>

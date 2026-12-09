@@ -1727,6 +1727,19 @@
         <item quantity="one">%2$s · %1$s parada</item>
         <item quantity="other">%2$s · %1$s parades</item>
     </plurals>
+    <string name="may_do_asks_first">Et pregunta primer</string>
+    <string name="may_do_cant">No pot</string>
+    <string name="may_do_category_change">Canviar alguna cosa</string>
+    <string name="may_do_category_data_leaving">Dades que surten</string>
+    <string name="may_do_category_money">Diners</string>
+    <string name="may_do_category_read">Llegir o navegar</string>
+    <string name="may_do_category_search">Cercar o filtrar</string>
+    <string name="may_do_category_send">Enviar o publicar</string>
+    <string name="may_do_category_sign_in">Inici de sessió o identitat</string>
+    <string name="may_do_goes_ahead">Continua sense preguntar</string>
+    <string name="may_do_hands_to_you">T\'ho passa a tu</string>
+    <string name="may_do_heading">Què pot fer aquest taf</string>
+    <string name="may_do_unclear_step">Si no pot saber què faria un pas, no el fa sense tu.</string>
     <string name="mission_log">Registre</string>
     <string name="mission_read_only">Només lectura · primer el més recent</string>
     <string name="mission_removed">eliminat</string>

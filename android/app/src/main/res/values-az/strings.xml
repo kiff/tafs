@@ -1727,6 +1727,19 @@
         <item quantity="one">%2$s · %1$s dayanacaq</item>
         <item quantity="other">%2$s · %1$s dayanacaq</item>
     </plurals>
+    <string name="may_do_asks_first">Əvvəlcə sizdən soruşur</string>
+    <string name="may_do_cant">Edə bilməz</string>
+    <string name="may_do_category_change">Nəyisə dəyişmək</string>
+    <string name="may_do_category_data_leaving">Məlumatın çölə çıxması</string>
+    <string name="may_do_category_money">Pul</string>
+    <string name="may_do_category_read">Oxuma və ya keçid</string>
+    <string name="may_do_category_search">Axtarış və ya filtr</string>
+    <string name="may_do_category_send">Göndərmə və ya dərc</string>
+    <string name="may_do_category_sign_in">Giriş və ya şəxsiyyət</string>
+    <string name="may_do_goes_ahead">Soruşmadan davam edir</string>
+    <string name="may_do_hands_to_you">Sizə həvalə edir</string>
+    <string name="may_do_heading">Bu taf-ın nə etməyə icazəsi var</string>
+    <string name="may_do_unclear_step">Bir addımın nə edəcəyini müəyyən edə bilmirsə, onu sizsiz etmir.</string>
     <string name="mission_log">Qeydlər</string>
     <string name="mission_read_only">Yalnız oxumaq üçün · yenilər birinci</string>
     <string name="mission_removed">silinib</string>

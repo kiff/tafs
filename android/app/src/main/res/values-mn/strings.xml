@@ -1727,6 +1727,19 @@
         <item quantity="one">%2$s · %1$s зогсолт</item>
         <item quantity="other">%2$s · %1$s зогсолт</item>
     </plurals>
+    <string name="may_do_asks_first">Эхлээд танаас асууна</string>
+    <string name="may_do_cant">Чадахгүй</string>
+    <string name="may_do_category_change">Ямар нэг зүйл өөрчлөх</string>
+    <string name="may_do_category_data_leaving">Өгөгдөл гадагш гарах</string>
+    <string name="may_do_category_money">Мөнгө</string>
+    <string name="may_do_category_read">Унших эсвэл шилжих</string>
+    <string name="may_do_category_search">Хайх эсвэл шүүх</string>
+    <string name="may_do_category_send">Илгээх эсвэл нийтлэх</string>
+    <string name="may_do_category_sign_in">Нэвтрэлт эсвэл таних тэмдэг</string>
+    <string name="may_do_goes_ahead">Асуулгүй үргэлжилнэ</string>
+    <string name="may_do_hands_to_you">Танд шилжүүлнэ</string>
+    <string name="may_do_heading">Энэ taf юу хийж болох</string>
+    <string name="may_do_unclear_step">Алхам юу хийхийг тодорхойлж чадахгүй бол таныг оролцуулахгүйгээр хийхгүй.</string>
     <string name="mission_log">Бүртгэл</string>
     <string name="mission_read_only">Зөвхөн унших · хамгийн шинэ нь эхэнд</string>
     <string name="mission_removed">устгасан</string>

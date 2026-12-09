@@ -1787,6 +1787,19 @@
         <item quantity="few">%2$s · %1$s opriri</item>
         <item quantity="other">%2$s · %1$s de opriri</item>
     </plurals>
+    <string name="may_do_asks_first">Vă întreabă mai întâi</string>
+    <string name="may_do_cant">Nu poate</string>
+    <string name="may_do_category_change">Schimbarea unui lucru</string>
+    <string name="may_do_category_data_leaving">Date care ies</string>
+    <string name="may_do_category_money">Bani</string>
+    <string name="may_do_category_read">Citire sau navigare</string>
+    <string name="may_do_category_search">Căutare sau filtrare</string>
+    <string name="may_do_category_send">Trimitere sau publicare</string>
+    <string name="may_do_category_sign_in">Conectare sau identitate</string>
+    <string name="may_do_goes_ahead">Continuă fără să întrebe</string>
+    <string name="may_do_hands_to_you">Vă lasă pe dumneavoastră</string>
+    <string name="may_do_heading">Ce are voie să facă acest taf</string>
+    <string name="may_do_unclear_step">Dacă nu își poate da seama ce ar face un pas, nu îl face fără dumneavoastră.</string>
     <string name="mission_log">Jurnal</string>
     <string name="mission_read_only">Doar citire · cele mai noi primele</string>
     <string name="mission_removed">eliminat</string>

@@ -1667,6 +1667,19 @@
     <plurals name="knob_with_stops">
         <item quantity="other">%2$s · %1$s จุดหยุด</item>
     </plurals>
+    <string name="may_do_asks_first">ถามคุณก่อน</string>
+    <string name="may_do_cant">ทำไม่ได้</string>
+    <string name="may_do_category_change">เปลี่ยนแปลงบางอย่าง</string>
+    <string name="may_do_category_data_leaving">ข้อมูลออกไปภายนอก</string>
+    <string name="may_do_category_money">เงิน</string>
+    <string name="may_do_category_read">อ่านหรือไปยังหน้าต่างๆ</string>
+    <string name="may_do_category_search">ค้นหาหรือกรอง</string>
+    <string name="may_do_category_send">ส่งหรือเผยแพร่</string>
+    <string name="may_do_category_sign_in">เข้าสู่ระบบหรือตัวตน</string>
+    <string name="may_do_goes_ahead">ทำต่อโดยไม่ถาม</string>
+    <string name="may_do_hands_to_you">ส่งต่อให้คุณ</string>
+    <string name="may_do_heading">สิ่งที่ taf นี้ได้รับอนุญาตให้ทำ</string>
+    <string name="may_do_unclear_step">ถ้าบอกไม่ได้ว่าขั้นตอนหนึ่งจะทำอะไร ก็จะไม่ทำโดยไม่มีคุณ</string>
     <string name="mission_log">บันทึก</string>
     <string name="mission_read_only">อ่านอย่างเดียว · ใหม่สุดก่อน</string>
     <string name="mission_removed">ลบแล้ว</string>

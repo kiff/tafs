@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "Ju pyet më parë",
+  "may_do.cant": "Nuk mundet",
+  "may_do.category.change": "Ndryshim i diçkaje",
+  "may_do.category.data_leaving": "Të dhëna që dalin",
+  "may_do.category.money": "Para",
+  "may_do.category.read": "Lexim ose lundrim",
+  "may_do.category.search": "Kërkim ose filtrim",
+  "may_do.category.send": "Dërgim ose publikim",
+  "may_do.category.sign_in": "Hyrje ose identitet",
+  "may_do.goes_ahead": "Vazhdon pa pyetur",
+  "may_do.hands_to_you": "Jua lë juve",
+  "may_do.heading": "Çfarë lejohet të bëjë ky taf",
+  "may_do.unclear_step": "Nëse nuk e kupton se çfarë do të bënte një hap, nuk e bën pa ju."
+}

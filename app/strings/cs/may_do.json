@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "Nejdřív se vás zeptá",
+  "may_do.cant": "Nemůže",
+  "may_do.category.change": "Změna něčeho",
+  "may_do.category.data_leaving": "Data odcházející ven",
+  "may_do.category.money": "Peníze",
+  "may_do.category.read": "Čtení nebo procházení",
+  "may_do.category.search": "Hledání nebo filtrování",
+  "may_do.category.send": "Odeslání nebo zveřejnění",
+  "may_do.category.sign_in": "Přihlášení nebo identita",
+  "may_do.goes_ahead": "Pokračuje bez ptaní",
+  "may_do.hands_to_you": "Předá to vám",
+  "may_do.heading": "Co tento taf smí dělat",
+  "may_do.unclear_step": "Když nedokáže poznat, co by krok udělal, neudělá ho bez vás."
+}

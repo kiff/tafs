@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "Asks you first",
+  "may_do.cant": "Can't",
+  "may_do.category.change": "Change something",
+  "may_do.category.data_leaving": "Data leaving",
+  "may_do.category.money": "Money",
+  "may_do.category.read": "Read or navigate",
+  "may_do.category.search": "Search or filter",
+  "may_do.category.send": "Send or publish",
+  "may_do.category.sign_in": "Sign in or identity",
+  "may_do.goes_ahead": "Goes ahead",
+  "may_do.hands_to_you": "Hands to you",
+  "may_do.heading": "What this taf may do",
+  "may_do.unclear_step": "If it can't tell what a step would do, it doesn't do it without you."
+}

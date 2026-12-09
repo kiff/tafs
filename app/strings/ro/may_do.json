@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "Vă întreabă mai întâi",
+  "may_do.cant": "Nu poate",
+  "may_do.category.change": "Schimbarea unui lucru",
+  "may_do.category.data_leaving": "Date care ies",
+  "may_do.category.money": "Bani",
+  "may_do.category.read": "Citire sau navigare",
+  "may_do.category.search": "Căutare sau filtrare",
+  "may_do.category.send": "Trimitere sau publicare",
+  "may_do.category.sign_in": "Conectare sau identitate",
+  "may_do.goes_ahead": "Continuă fără să întrebe",
+  "may_do.hands_to_you": "Vă lasă pe dumneavoastră",
+  "may_do.heading": "Ce are voie să facă acest taf",
+  "may_do.unclear_step": "Dacă nu își poate da seama ce ar face un pas, nu îl face fără dumneavoastră."
+}

@@ -1727,6 +1727,19 @@
         <item quantity="one">%2$s · %1$s etapp</item>
         <item quantity="other">%2$s · %1$s etappi</item>
     </plurals>
+    <string name="may_do_asks_first">Küsib kõigepealt sinult</string>
+    <string name="may_do_cant">Ei saa</string>
+    <string name="may_do_category_change">Millegi muutmine</string>
+    <string name="may_do_category_data_leaving">Andmete väljaminek</string>
+    <string name="may_do_category_money">Raha</string>
+    <string name="may_do_category_read">Lugemine või liikumine</string>
+    <string name="may_do_category_search">Otsing või filtreerimine</string>
+    <string name="may_do_category_send">Saatmine või avaldamine</string>
+    <string name="may_do_category_sign_in">Sisselogimine või identiteet</string>
+    <string name="may_do_goes_ahead">Tegutseb küsimata</string>
+    <string name="may_do_hands_to_you">Annab sinu kätte</string>
+    <string name="may_do_heading">Mida see taf teha tohib</string>
+    <string name="may_do_unclear_step">Kui ta ei tea, mida mingi samm teeks, ei tee ta seda ilma sinuta.</string>
     <string name="mission_log">Ajalugu</string>
     <string name="mission_read_only">Ainult lugemiseks · uusimad eespool</string>
     <string name="mission_removed">eemaldatud</string>

@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "Първо ви пита",
+  "may_do.cant": "Не може",
+  "may_do.category.change": "Промяна на нещо",
+  "may_do.category.data_leaving": "Данни, които излизат",
+  "may_do.category.money": "Пари",
+  "may_do.category.read": "Четене или навигация",
+  "may_do.category.search": "Търсене или филтриране",
+  "may_do.category.send": "Изпращане или публикуване",
+  "may_do.category.sign_in": "Вход или самоличност",
+  "may_do.goes_ahead": "Продължава, без да пита",
+  "may_do.hands_to_you": "Предава на вас",
+  "may_do.heading": "Какво може да прави този taf",
+  "may_do.unclear_step": "Ако не може да разбере какво би направила една стъпка, не я прави без вас."
+}

@@ -1967,6 +1967,19 @@
         <item quantity="many">%2$s · %1$s توقفًا</item>
         <item quantity="other">%2$s · %1$s توقف</item>
     </plurals>
+    <string name="may_do_asks_first">يسألك أولًا</string>
+    <string name="may_do_cant">لا يستطيع</string>
+    <string name="may_do_category_change">تغيير شيء ما</string>
+    <string name="may_do_category_data_leaving">خروج البيانات</string>
+    <string name="may_do_category_money">المال</string>
+    <string name="may_do_category_read">القراءة أو التنقل</string>
+    <string name="may_do_category_search">البحث أو التصفية</string>
+    <string name="may_do_category_send">الإرسال أو النشر</string>
+    <string name="may_do_category_sign_in">تسجيل الدخول أو الهوية</string>
+    <string name="may_do_goes_ahead">يمضي دون أن يسأل</string>
+    <string name="may_do_hands_to_you">يتركه لك</string>
+    <string name="may_do_heading">ما يُسمح لهذا الـ taf بفعله</string>
+    <string name="may_do_unclear_step">إذا لم يستطع معرفة ما ستفعله خطوة ما، فلا يفعلها من دونك.</string>
     <string name="mission_log">السجل</string>
     <string name="mission_read_only">للقراءة فقط · الأحدث أولًا</string>
     <string name="mission_removed">تمت إزالته</string>

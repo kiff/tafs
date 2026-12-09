@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "पहिले तपाईंलाई सोध्छ",
+  "may_do.cant": "गर्न सक्दैन",
+  "may_do.category.change": "केही परिवर्तन गर्ने",
+  "may_do.category.data_leaving": "डेटा बाहिर जाने",
+  "may_do.category.money": "पैसा",
+  "may_do.category.read": "पढ्ने वा नेभिगेट गर्ने",
+  "may_do.category.search": "खोज्ने वा फिल्टर गर्ने",
+  "may_do.category.send": "पठाउने वा प्रकाशित गर्ने",
+  "may_do.category.sign_in": "साइन इन वा पहिचान",
+  "may_do.goes_ahead": "नसोधी अगाडि बढ्छ",
+  "may_do.hands_to_you": "तपाईंलाई सुम्पिन्छ",
+  "may_do.heading": "यो taf ले के गर्न पाउँछ",
+  "may_do.unclear_step": "कुनै चरणले के गर्छ भन्ने थाहा पाउन सकेन भने, तपाईंबिना त्यो गर्दैन।"
+}

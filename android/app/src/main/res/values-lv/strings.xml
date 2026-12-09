@@ -1787,6 +1787,19 @@
         <item quantity="one">%2$s · %1$s pietura</item>
         <item quantity="other">%2$s · %1$s pieturas</item>
     </plurals>
+    <string name="may_do_asks_first">Vispirms jautā tev</string>
+    <string name="may_do_cant">Nevar</string>
+    <string name="may_do_category_change">Kaut kā mainīšana</string>
+    <string name="may_do_category_data_leaving">Dati, kas aiziet ārā</string>
+    <string name="may_do_category_money">Nauda</string>
+    <string name="may_do_category_read">Lasīšana vai pārvietošanās</string>
+    <string name="may_do_category_search">Meklēšana vai filtrēšana</string>
+    <string name="may_do_category_send">Sūtīšana vai publicēšana</string>
+    <string name="may_do_category_sign_in">Pierakstīšanās vai identitāte</string>
+    <string name="may_do_goes_ahead">Turpina bez jautāšanas</string>
+    <string name="may_do_hands_to_you">Nodod tev</string>
+    <string name="may_do_heading">Ko šis taf drīkst darīt</string>
+    <string name="may_do_unclear_step">Ja tas nevar noteikt, ko darītu kāds solis, tas to nedara bez tevis.</string>
     <string name="mission_log">Vēsture</string>
     <string name="mission_read_only">Tikai lasīšanai · jaunākie vispirms</string>
     <string name="mission_removed">noņemts</string>

@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "Prvo pita vas",
+  "may_do.cant": "Ne može",
+  "may_do.category.change": "Menjanje nečega",
+  "may_do.category.data_leaving": "Podaci koji izlaze",
+  "may_do.category.money": "Novac",
+  "may_do.category.read": "Čitanje ili kretanje",
+  "may_do.category.search": "Pretraga ili filtriranje",
+  "may_do.category.send": "Slanje ili objavljivanje",
+  "may_do.category.sign_in": "Prijava ili identitet",
+  "may_do.goes_ahead": "Nastavlja bez pitanja",
+  "may_do.hands_to_you": "Prepušta vama",
+  "may_do.heading": "Šta ovaj taf sme da radi",
+  "may_do.unclear_step": "Ako ne može da utvrdi šta bi neki korak uradio, ne radi ga bez vas."
+}

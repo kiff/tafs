@@ -1782,6 +1782,23 @@ object Words {
     val why: String get() = Res.s(R.string.knob_why)
     fun withStops(count: Int, name: String): String = Res.p(R.plurals.knob_with_stops, count, Res.number(count), name)
   }
+  object MayDo {
+    val asksFirst: String get() = Res.s(R.string.may_do_asks_first)
+    val cant: String get() = Res.s(R.string.may_do_cant)
+    object Category {
+      val change: String get() = Res.s(R.string.may_do_category_change)
+      val dataLeaving: String get() = Res.s(R.string.may_do_category_data_leaving)
+      val money: String get() = Res.s(R.string.may_do_category_money)
+      val read: String get() = Res.s(R.string.may_do_category_read)
+      val search: String get() = Res.s(R.string.may_do_category_search)
+      val send: String get() = Res.s(R.string.may_do_category_send)
+      val signIn: String get() = Res.s(R.string.may_do_category_sign_in)
+    }
+    val goesAhead: String get() = Res.s(R.string.may_do_goes_ahead)
+    val handsToYou: String get() = Res.s(R.string.may_do_hands_to_you)
+    val heading: String get() = Res.s(R.string.may_do_heading)
+    val unclearStep: String get() = Res.s(R.string.may_do_unclear_step)
+  }
   object Mission {
     val log: String get() = Res.s(R.string.mission_log)
     val readOnly: String get() = Res.s(R.string.mission_read_only)

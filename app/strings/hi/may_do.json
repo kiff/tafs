@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "पहले आपसे पूछता है",
+  "may_do.cant": "नहीं कर सकता",
+  "may_do.category.change": "कुछ बदलना",
+  "may_do.category.data_leaving": "डेटा का बाहर जाना",
+  "may_do.category.money": "पैसा",
+  "may_do.category.read": "पढ़ना या नेविगेट करना",
+  "may_do.category.search": "खोजना या फ़िल्टर करना",
+  "may_do.category.send": "भेजना या प्रकाशित करना",
+  "may_do.category.sign_in": "साइन इन या पहचान",
+  "may_do.goes_ahead": "बिना पूछे आगे बढ़ता है",
+  "may_do.hands_to_you": "आपको सौंपता है",
+  "may_do.heading": "यह taf क्या कर सकता है",
+  "may_do.unclear_step": "अगर वह यह न समझ पाए कि कोई चरण क्या करेगा, तो वह उसे आपके बिना नहीं करता।"
+}

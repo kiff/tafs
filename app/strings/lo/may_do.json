@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "ຖາມທ່ານກ່ອນ",
+  "may_do.cant": "ເຮັດບໍ່ໄດ້",
+  "may_do.category.change": "ປ່ຽນແປງບາງຢ່າງ",
+  "may_do.category.data_leaving": "ຂໍ້ມູນອອກໄປພາຍນອກ",
+  "may_do.category.money": "ເງິນ",
+  "may_do.category.read": "ອ່ານ ຫຼື ໄປຫາໜ້າ",
+  "may_do.category.search": "ຄົ້ນຫາ ຫຼື ກັ່ນຕອງ",
+  "may_do.category.send": "ສົ່ງ ຫຼື ເຜີຍແຜ່",
+  "may_do.category.sign_in": "ເຂົ້າສູ່ລະບົບ ຫຼື ຕົວຕົນ",
+  "may_do.goes_ahead": "ດຳເນີນຕໍ່ໂດຍບໍ່ຖາມ",
+  "may_do.hands_to_you": "ມອບໃຫ້ທ່ານ",
+  "may_do.heading": "ສິ່ງທີ່ taf ນີ້ເຮັດໄດ້",
+  "may_do.unclear_step": "ຖ້າບອກບໍ່ໄດ້ວ່າຂັ້ນຕອນໃດຈະເຮັດຫຍັງ, ມັນຈະບໍ່ເຮັດໂດຍບໍ່ມີທ່ານ."
+}

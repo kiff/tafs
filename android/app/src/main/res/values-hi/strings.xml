@@ -1727,6 +1727,19 @@
         <item quantity="one">%2$s · %1$s पड़ाव</item>
         <item quantity="other">%2$s · %1$s पड़ाव</item>
     </plurals>
+    <string name="may_do_asks_first">पहले आपसे पूछता है</string>
+    <string name="may_do_cant">नहीं कर सकता</string>
+    <string name="may_do_category_change">कुछ बदलना</string>
+    <string name="may_do_category_data_leaving">डेटा का बाहर जाना</string>
+    <string name="may_do_category_money">पैसा</string>
+    <string name="may_do_category_read">पढ़ना या नेविगेट करना</string>
+    <string name="may_do_category_search">खोजना या फ़िल्टर करना</string>
+    <string name="may_do_category_send">भेजना या प्रकाशित करना</string>
+    <string name="may_do_category_sign_in">साइन इन या पहचान</string>
+    <string name="may_do_goes_ahead">बिना पूछे आगे बढ़ता है</string>
+    <string name="may_do_hands_to_you">आपको सौंपता है</string>
+    <string name="may_do_heading">यह taf क्या कर सकता है</string>
+    <string name="may_do_unclear_step">अगर वह यह न समझ पाए कि कोई चरण क्या करेगा, तो वह उसे आपके बिना नहीं करता।</string>
     <string name="mission_log">लॉग</string>
     <string name="mission_read_only">केवल पढ़ने के लिए · नया पहले</string>
     <string name="mission_removed">हटाया गया</string>

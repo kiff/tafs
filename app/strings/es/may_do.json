@@ -1,0 +1,15 @@
+{
+  "may_do.asks_first": "Te pregunta primero",
+  "may_do.cant": "No puede",
+  "may_do.category.change": "Cambiar algo",
+  "may_do.category.data_leaving": "Datos que salen",
+  "may_do.category.money": "Dinero",
+  "may_do.category.read": "Leer o navegar",
+  "may_do.category.search": "Buscar o filtrar",
+  "may_do.category.send": "Enviar o publicar",
+  "may_do.category.sign_in": "Inicio de sesión o identidad",
+  "may_do.goes_ahead": "Sigue sin preguntar",
+  "may_do.hands_to_you": "Te lo pasa a ti",
+  "may_do.heading": "Lo que este taf puede hacer",
+  "may_do.unclear_step": "Si no sabe qué haría un paso, no lo hace sin ti."
+}

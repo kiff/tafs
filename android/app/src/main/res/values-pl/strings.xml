@@ -1847,6 +1847,19 @@
         <item quantity="many">%2$s · %1$s pozycji</item>
         <item quantity="other">%2$s · %1$s pozycji</item>
     </plurals>
+    <string name="may_do_asks_first">Najpierw pyta Ciebie</string>
+    <string name="may_do_cant">Nie może</string>
+    <string name="may_do_category_change">Zmiana czegoś</string>
+    <string name="may_do_category_data_leaving">Dane wychodzące na zewnątrz</string>
+    <string name="may_do_category_money">Pieniądze</string>
+    <string name="may_do_category_read">Czytanie lub nawigacja</string>
+    <string name="may_do_category_search">Wyszukiwanie lub filtrowanie</string>
+    <string name="may_do_category_send">Wysyłanie lub publikowanie</string>
+    <string name="may_do_category_sign_in">Logowanie lub tożsamość</string>
+    <string name="may_do_goes_ahead">Działa bez pytania</string>
+    <string name="may_do_hands_to_you">Przekazuje Tobie</string>
+    <string name="may_do_heading">Co ten taf może robić</string>
+    <string name="may_do_unclear_step">Jeśli nie potrafi rozpoznać, co zrobiłby dany krok, nie robi go bez Ciebie.</string>
     <string name="mission_log">Historia</string>
     <string name="mission_read_only">Tylko do odczytu · najnowsze najpierw</string>
     <string name="mission_removed">usunięty</string>
