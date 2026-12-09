@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import bot.tafs.app.design.MascotState
@@ -70,6 +72,10 @@ class HomeFaceScreenshots(private val theme: String) {
       }
     }
     compose.waitForIdle()
+    // Each row draws the mascot (TafFace), not the initial: one face per taf, by its state.
+    mapOf(MascotState.Idle to 3, MascotState.Working to 1, MascotState.NeedsYou to 1).forEach { (face, rows) ->
+      compose.onAllNodesWithTag(bot.tafs.app.design.TAF_FACE + face.key, useUnmergedTree = true).assertCountEquals(rows)
+    }
     captureScreenRoboImage(File(repo, "docs/screenshots/android/home/rows-$theme.png").path)
   }
 
