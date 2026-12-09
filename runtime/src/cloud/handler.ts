@@ -10551,10 +10551,11 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
       keepWhy(id, whyOf(r.text) ?? "not made", undefined, undefined, true);
       return sse("step", { call_id: id, status: "not_made" });
     }
-    // A trial's call that would ask the owner first (KIFF's trial_would_ask): a trial never waits on anyone, so it isn't
+    // A trial's call that would ask the owner first (KIFF's own trial_would_ask refusal, by its state and form, never by a
+    // mention of the code in a tool's answer): a trial never waits on anyone, so it isn't
     // done and nothing was sent. Not a failure, never red: not made, and its line says why in tafs cloud's words, never
     // KIFF's "Refused by KIFF". Not held either: nothing will come of it in this run.
-    if (trialWouldAsk(r.text, r.code)) {
+    if (trialWouldAsk(r.text, r.state)) {
       const why = wordsIn(lang).step_trial_would_ask;
       keepWhy(id, why, undefined, undefined, true, true);
       return sse("step", { call_id: id, status: "not_made", why });

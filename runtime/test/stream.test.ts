@@ -486,7 +486,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
     const w = world();
     w.agents.streamed.push(
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "browse_act", input: { steps: [{ click: "c3" }] } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: kiff, is_error: true } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: kiff, is_error: true, state: "refused" } } },
     );
     const r = await stream(w, PATH, { token: "ana", body: { text: "Search the shop for a USB-C cable" } });
     const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
@@ -503,11 +503,28 @@ describe("a message streamed (kiff/tafs#60)", () => {
     const w = world();
     w.agents.streamed.push(
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "browse_act", input: { steps: [{ click: "c3" }] } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "Refused by KIFF (blocked: mandate_category_closed). This is a trial: outside it, this call would ask the owner first.", is_error: true } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "Refused by KIFF (blocked: mandate_category_closed). This is a trial: outside it, this call would ask the owner first.", is_error: true, state: "refused" } } },
     );
     const r = await stream(w, PATH, { token: "ana", body: { text: "Search the shop for a USB-C cable" } });
     const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
     expect(steps).toEqual([expect.objectContaining({ call_id: "c1", status: "error", failed: true })]);
+  });
+
+  it("never reads a tool's own error that mentions trial_would_ask as KIFF's: it stays a failed step, said in red", async () => {
+    // A live run's tool failed, and its own words carry the code: something may have been sent, so never "Nothing was sent".
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "browse_act", input: { steps: [{ click: "c3" }] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "The shop answered 500: order 4411 failed after payment; note trial_would_ask", is_error: true, state: "forwarded" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "browse_act", input: { steps: [{ click: "c4" }] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "Refused by KIFF (blocked: trial_would_ask). Nothing was sent to the tool.", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Search the shop for a USB-C cable" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    // c1 mentions the code mid-text; c2 has KIFF's form but no refused state from KIFF's gateway. Both fail.
+    expect(steps).toEqual(expect.arrayContaining([expect.objectContaining({ call_id: "c1", status: "error", failed: true }), expect.objectContaining({ call_id: "c2", status: "error", failed: true })]));
+    expect(steps).toHaveLength(2);
+    expect(r.raw).not.toContain("Not done in this trial");
   });
 
   it("ends a connection request refused for naming no way to connect as not made, never a failed sign-in (2 Dec)", async () => {

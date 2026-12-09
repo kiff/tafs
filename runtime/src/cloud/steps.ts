@@ -324,15 +324,18 @@ export function shownWhy(text: unknown): string | undefined {
 }
 
 /**
- * KIFF's code for a trial's call that, outside the trial, would ask the owner first (kiff/cloud trial_cards.go): a trial
- * never waits on anyone, so KIFF refuses it unsent, and its refusal keeps the code in its words ("Refused by KIFF
- * (blocked: trial_would_ask). …", gateway result.go refusalMessage). Read by the code alone, never by any words.
+ * KIFF's own refusal of a trial's call that, outside the trial, would ask the owner first (kiff/cloud trial_cards.go): a
+ * trial never waits on anyone, so KIFF refuses it unsent, with this reason alone. Read from structure only:
+ * - the call's state, `refused`, which only KIFF's gateway gives (a tool's or a page's answer can't set it);
+ * - and KIFF's fixed refusal form at the very start of its text, "Refused by KIFF (blocked: trial_would_ask).", the same
+ *   in every language (gateway result.go refusalMessage).
+ * The code anywhere else in a call's text, such as a tool's own error that mentions it, is never read.
  */
-const TRIAL_WOULD_ASK = /\btrial_would_ask\b/;
+const TRIAL_WOULD_ASK = /^Refused by KIFF \(blocked: trial_would_ask\)\./;
 
-/** Whether a call's error is KIFF's trial_would_ask: by the answer's code, or the code kept in KIFF's refusal. */
-export function trialWouldAsk(text: unknown, code?: unknown): boolean {
-  return code === "trial_would_ask" || (typeof text === "string" && TRIAL_WOULD_ASK.test(text));
+/** Whether a call's error is KIFF's own trial_would_ask refusal: its state is KIFF's `refused`, its text starts in KIFF's form. */
+export function trialWouldAsk(text: unknown, state: unknown): boolean {
+  return state === "refused" && typeof text === "string" && TRIAL_WOULD_ASK.test(text);
 }
 
 /** A failed step as the apps draw it: `failed`, and `why` when the tool said something readable. */

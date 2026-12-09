@@ -527,12 +527,18 @@ describe("a refusal's kind from planque's own code, never its words", () => {
 });
 
 describe("a trial's step that would ask the owner first", () => {
-  it("is KIFF's trial_would_ask by its code or the code in KIFF's words, never by any other words", () => {
-    expect(trialWouldAsk("Refused by KIFF (blocked: trial_would_ask). Nothing was sent to the tool.")).toBe(true);
-    expect(trialWouldAsk("anything", "trial_would_ask")).toBe(true);
-    expect(trialWouldAsk("Refused by KIFF (blocked: mandate_category_closed). This is a trial: it would ask the owner first.")).toBe(false);
-    expect(trialWouldAsk("trial_would_asking")).toBe(false);
-    expect(trialWouldAsk(undefined, "mandate_category_closed")).toBe(false);
+  it("is KIFF's own refusal alone: its refused state and its fixed form at the start, never a mention of the code", () => {
+    const kiff = "Refused by KIFF (blocked: trial_would_ask). Nothing was sent to the tool.";
+    expect(trialWouldAsk(kiff, "refused")).toBe(true);
+    // The same text from a tool, not refused by KIFF: never read as KIFF's.
+    expect(trialWouldAsk(kiff, "forwarded")).toBe(false);
+    expect(trialWouldAsk(kiff, undefined)).toBe(false);
+    // The code mentioned anywhere else, even in a refusal: never read.
+    expect(trialWouldAsk("The shop answered 500: order 4411 failed after payment; note trial_would_ask", "refused")).toBe(false);
+    expect(trialWouldAsk("Note: Refused by KIFF (blocked: trial_would_ask). Nothing was sent to the tool.", "refused")).toBe(false);
+    expect(trialWouldAsk("Refused by KIFF (blocked: trial_would_ask, mandate_category_closed). Nothing was sent.", "refused")).toBe(false);
+    expect(trialWouldAsk("Refused by KIFF (blocked: mandate_category_closed). This is a trial: it would ask the owner first.", "refused")).toBe(false);
+    expect(trialWouldAsk(undefined, "refused")).toBe(false);
   });
 
   it("reads back not made with its own line, never failed", () => {
