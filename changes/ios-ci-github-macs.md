@@ -1,0 +1,1 @@
+- **CI: the iPhone's unit tests, the watch, the iPad and the screenshots run on GitHub's macOS runners again** (free on this public repository, several at once). The cloud Macs keep the UI tests, on the host that passes them, and the release, which needs Xcode 27.

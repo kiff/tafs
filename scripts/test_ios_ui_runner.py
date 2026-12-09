@@ -37,6 +37,20 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         for name in ("test", "screenshots"):
             self.assertNotIn("ui-ax", runs_on(job(self.text, name)), name)
 
+    def test_unit_watch_ipad_and_screenshots_run_on_githubs_macs(self):
+        # GitHub's macOS runners: free on this public repository and several at once. None of these needs Xcode 27.
+        for name in ("test", "watch", "ipad", "screenshots"):
+            self.assertEqual(runs_on(job(self.text, name)), "runs-on: macos-26", name)
+
+    def test_the_ui_tests_and_the_release_stay_on_the_cloud_mac(self):
+        # The UI tests pass only on the ui-ax cloud Macs, and the release needs Xcode 27 and the signing keychain.
+        ui = runs_on(job(self.text, "ui-tests"))
+        self.assertIn("vars.CLOUD_MAC == 'on'", ui)
+        self.assertIn("cloud-mac-ci", ui)
+        self.assertIn("ui-ax", ui)
+        release = runs_on(job(self.text, "testflight"))
+        self.assertIn("vars.CLOUD_MAC == 'on' && inputs.cloud_mac_label", release)
+
     def test_the_comment_names_the_evidence_and_when_it_goes(self):
         lines = job(self.text, "ui-tests")
         comment = " ".join(line.strip().lstrip("#").strip() for line in lines if line.strip().startswith("#"))
