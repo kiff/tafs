@@ -22,6 +22,20 @@ describe("the account's confirmed time zone", () => {
     expect(result.statusCode).toBe(200); expect(JSON.parse(result.body)).toMatchObject({ time_zone: "Asia/Tokyo" });
     expect(writes).toEqual(["Europe/Paris", "Asia/Tokyo"]); expect(current.time_zone).toBe("Asia/Tokyo");
   });
+  it("stops when the session's account changes mid-sync, so another account's zone never reaches these schedules", async () => {
+    let tenant = "account-example", zone = "Europe/Paris", current = schedule("main", { time_zone: "UTC" });
+    const writes: Array<[string, string]> = [];
+    const deps = { tafs: { list: async () => [{ id: "taf-example", job: "refunds" }] },
+      agents: { listSchedules: async () => [current], updateSchedule: async (t: string, s: Schedule) => {
+        // While the write is in flight, the session comes to answer for another account, with its own zone.
+        writes.push([t, s.time_zone!]); tenant = "account-other"; zone = "Asia/Tokyo"; current = s; return s;
+      } },
+      fetch: (async () => new Response(JSON.stringify({ tenant_id: tenant, subject: "person-example", capabilities: ["cards.manage"], time_zone: zone }))) as typeof fetch,
+    } as unknown as Deps;
+    const result = await handle({ rawPath: "/v1/account/time-zone", headers: { authorization: "Bearer synthetic-session" }, requestContext: { http: { method: "POST" } } }, deps);
+    expect(result.statusCode).toBe(409);
+    expect(writes).toEqual([["account-example", "Europe/Paris"]]);
+  });
   it("updates every recurring schedule, preserves pause and busy rules, and never moves absolute follow-ups", async () => {
     const schedules = [schedule("main", { enabled: false, busy: "latest", skip: ["2026-12-25"], check: { tool: "read_case", arguments: {}, items: "items", cursor: "updated" } }),
       schedule("month-end", { kind: "monthly_last_day" }), schedule("follow", { kind: "once", follow_up: true, at: "2026-11-05T09:00:00Z" }),
