@@ -175,8 +175,9 @@ data class SetupComponent(
 
   companion object {
     val KINDS = setOf("steps", "notice", "confirm", "questions", "approval", "sign_in", "result", "knob", "app_event", "drive", "door",
-      // A taf's own card in its chat: a setting it hands to Coach (kiff/tafs#476, gap 15).
-      "ask_coach")
+      // A taf's own cards in its chat: a setting it hands to Coach (kiff/tafs#476, gap 15), and its own question for the
+      // person its run acts for (docs/chat.md "A taf's question"). A kind left out here never reaches the chat.
+      "ask_coach", "ask_owner")
   }
 }
 

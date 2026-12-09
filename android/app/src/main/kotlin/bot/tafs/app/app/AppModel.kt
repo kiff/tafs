@@ -151,6 +151,11 @@ private const val TRIAL_SUFFIX = "#trial"
 const val COACH_CHAT = "#coach"
 /** A taf's card that hands a setting to Coach: its words, and a button that opens Coach on the taf with them written in. */
 const val ASK_COACH = "ask_coach"
+/**
+ * A taf's own question for the person its run acts for (kiff/agents' `ask_owner`, docs/chat.md "A taf's question"): its words and
+ * choices are the taf's, and the run waits on it in its chat. A choice answers it, and so does a message typed in that chat.
+ */
+const val ASK_OWNER = "ask_owner"
 
 /** tafs cloud's code for a run refused because the account has no plan yet. */
 const val NO_PLAN = "no_plan"
@@ -165,10 +170,10 @@ val FAILED_RETRY_CODES = setOf("ai_unavailable", "no_credits", "ai_consent_requi
 data class FailedRetry(val run: String, val text: String, val label: String?)
 
 /**
- * A card a taf's own chat draws: an `ask_coach` card, or the loop card (a `confirm` that carries `loop`), which a run that read one
+ * A card a taf's own chat draws: an `ask_coach` card, the taf's own question ([ASK_OWNER]), or the loop card (a `confirm` that carries `loop`), which a run that read one
  * list page after page waits on. Any other card belongs to Coach's chat.
  */
-fun isTafCard(c: bot.tafs.app.kiff.SetupComponent): Boolean = c.type == ASK_COACH || (c.type == "confirm" && c.loop != null)
+fun isTafCard(c: bot.tafs.app.kiff.SetupComponent): Boolean = c.type == ASK_COACH || c.type == ASK_OWNER || (c.type == "confirm" && c.loop != null)
 
 /** The KIFF agent Coach acts as. */
 const val COACH_AGENT = "setup"
@@ -1281,6 +1286,13 @@ class AppModel(
   val refusals: StateFlow<List<bot.tafs.app.kiff.RefusalItem>> = _refusals
 
   /**
+   * A taf's question its run waits on this person with (Home's `replies_waiting`), as tafs cloud lists them: in a StateFlow of its
+   * own, beside [refusals], since AppState is at the JVM's class-size limit. Set with each Home read, emptied when the account changes.
+   */
+  private val _repliesWaiting = MutableStateFlow<List<bot.tafs.app.kiff.ReplyWaiting>>(emptyList())
+  val repliesWaiting: StateFlow<List<bot.tafs.app.kiff.ReplyWaiting>> = _repliesWaiting
+
+  /**
    * tafs cloud served Coach's talks-first start ([bot.tafs.app.kiff.CoachStart.talksFirstAlone]) and Coach isn't there yet: Coach's
    * chat shows its box with no fingerprint asked, and the first Send starts Coach with the device key alone (docs/coach.md,
    * "Coach talks first"). Its own flow, not an [AppState] field: AppState's constructor is at the JVM's limit.
@@ -1730,6 +1742,7 @@ class AppModel(
     accountGeneration += 1
     // Another session's refusal cards are never shown to this one.
     _refusals.value = emptyList()
+    _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
     talksFirstServed = false; _coachTalksFirst.value = false
@@ -2001,6 +2014,7 @@ class AppModel(
     _heldUnread.value = read.held.unread
     read.home.look?.let { _mascotMotion.value = bot.tafs.app.design.MascotMotion.of(it.mascotMotion) }
     _refusals.value = read.home.refusals.orEmpty()
+    _repliesWaiting.value = read.home.repliesWaiting.orEmpty()
     _state.update { s ->
       s.copy(
         tafs = tafs,
@@ -2348,6 +2362,7 @@ class AppModel(
     accountGeneration += 1
     _welcome.value = Welcome.Unread
     _refusals.value = emptyList()
+    _repliesWaiting.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()

@@ -596,6 +596,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   LaunchedEffect(openTaf) { if (openTaf != null) removingBeside = null }
   // The taf a door's knock alert opened, to show on Activity once, where its knocks are answered.
   var openOnActivity by rememberSaveable { mutableStateOf<String?>(null) }
+  // A taf opened from a question in Needs you lands on Chat, where the question waits.
+  var openOnChat by rememberSaveable { mutableStateOf<String?>(null) }
   var showingSettings by rememberSaveable { mutableStateOf(false) }
   var deletingAccount by rememberSaveable { mutableStateOf(false) }
   var showingDevices by rememberSaveable { mutableStateOf(false) }
@@ -1011,6 +1013,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   // A taf's items reach its Activity through LocalTafItems.
   val tafItems by model.tafItems.collectAsState()
   val refusals by model.refusals.collectAsState()
+  val repliesWaiting by model.repliesWaiting.collectAsState()
   val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
   androidx.compose.runtime.CompositionLocalProvider(
     bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays,
@@ -1107,6 +1110,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
               showBack = !wide,
               openActivity = openOnActivity == id,
               onActivityOpened = { if (openOnActivity == id) openOnActivity = null },
+              openChat = openOnChat == id,
+              onChatOpened = { if (openOnChat == id) openOnChat = null },
               onRemoving = { if (openTaf == null) removingBeside = it },
             ) }
           }
@@ -1183,6 +1188,14 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             }) else null,
             // Closed on its Card: Coach opens with tafs cloud's ask written in, for the owner to send; the owner signs the change there.
             refusals = refusals,
+            // A taf's question: the row opens the taf on its chat, where the question waits and a reply typed answers it.
+            repliesWaiting = repliesWaiting,
+            onReplyWaiting = if (state.mode == Mode.kiff) ({ item ->
+              state.tafs.firstOrNull { it.cloudId == item.taf.id }?.let { taf ->
+                tab = Tab.Tafs; showingSettings = false; coachOpen = false; trialTaf = null; calendarOpen = false; overviewOpen = false
+                openOnActivity = null; openOnChat = taf.id; openTaf = taf.id
+              }
+            }) else null,
             onRefusal = if (state.mode == Mode.kiff && state.mayUseCoach) ({ item -> model.askCoachAbout(item.ask.taf, item.ask.message) }) else null)
         }
         Tab.Record -> RecordView(
