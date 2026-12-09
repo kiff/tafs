@@ -9357,6 +9357,19 @@ async function pageReads(store: CoachStore, tenant: string, person: string, now:
 }
 
 /**
+ * A deleted chat's page hosts go with it, at once: its runs' rows leave the person's item, and their other chats' stay.
+ * The item goes when none is left.
+ */
+async function forgetPageReads(store: CoachStore, tenant: string, person: string, runs: ReadonlySet<string>, now: Date): Promise<void> {
+  const kept = await store.get(pageReadsKey(tenant, person));
+  const reads = (kept as { reads?: unknown } | undefined)?.reads;
+  if (!Array.isArray(reads)) return;
+  const left = (await pageReads(store, tenant, person, now)).filter((r) => !runs.has(r.run));
+  if (left.length === reads.length) return;
+  await (left.length ? store.put(pageReadsKey(tenant, person), { reads: left }, new Date(now.getTime() + PAGE.keptMs)) : store.remove(pageReadsKey(tenant, person)));
+}
+
+/**
  * The page the person had open, sent beside their words to Coach or a taf as `page: {url, title, text, truncated}`
  * (the Chrome side panel): what the run reads, and the host each message shows (`reading`). Only an https page with no
  * credentials in its address, kept to its address with no query or fragment, and to a taf only from one of the sites
@@ -9756,6 +9769,9 @@ async function deleteChat(me: KIFFIdentity, taf: Taf, session: string, deps: Dep
       ...[...approvals].map((id) => approvalNoteKey(me.tenantID, chat.id, id)), steer.held, steer.steered,
       ...drives.flatMap((d) => [driveKeys.recap(me.tenantID, d), driveKeys.steps(me.tenantID, d)]), driveKeys.recaps(me.tenantID, chat.id)];
     await Promise.all(kept.map((key) => coach.remove(key).catch((err) => console.error(`delete chat: a kept note stays until it ends: ${errorKind(err)}`))));
+    // The hosts of the pages its messages carried, which the Privacy page says go with the chat.
+    const runs = new Set(events.map((e) => e.run).filter((r): r is string => typeof r === "string" && r !== ""));
+    await forgetPageReads(coach, me.tenantID, me.subject, runs, deps.now?.() ?? new Date()).catch((err) => console.error(`delete chat: its page hosts stay until they end: ${errorKind(err)}`));
   }
   await endChatConnections(me, chat.id, chat.started, agents, deps, token);
   return { session: chat.id, deleted: true };

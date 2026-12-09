@@ -269,6 +269,24 @@ describe("Coach reads the page the person has open, with their message", () => {
     expect(kept.reads.map((r) => r.run)).toEqual(["run_today", next.body.run]);
   });
 
+  it("a deleted chat's page hosts go with it at once, and another chat's stay", async () => {
+    const w = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const one = await send(w, COACH, { text: "What does this say?", page: PAGE_SENT });
+    const two = await send(w, COACH, { text: "And this one?", page: { ...PAGE_SENT, url: "https://books.example/item/9" }, new_chat: true });
+    expect(one.body.session).not.toBe(two.body.session);
+    for (const r of w.agents.runs) r.status = "COMPLETED";
+    expect(await keptHost(w, String(one.body.run))).toBe("shop.example");
+    expect(await keptHost(w, String(two.body.run))).toBe("books.example");
+    const del = await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(one.body.session)}`), deps(w));
+    expect(del.statusCode).toBe(200);
+    expect(await keptHost(w, String(one.body.run))).toBeUndefined();
+    expect(await keptHost(w, String(two.body.run))).toBe("books.example");
+    expect(JSON.stringify(w.coach.held.get(pageReadsKey("t_acme", "u_ana")))).not.toContain("shop.example");
+    expect((await handle(event("DELETE", `/v1/tafs/${COACH}/chats/${String(two.body.session)}`), deps(w))).statusCode).toBe(200);
+    expect(w.coach.held.has(pageReadsKey("t_acme", "u_ana"))).toBe(false);
+  });
+
   it("an ordinary host's other forms are read, and kept as the extension reads it", async () => {
     const w = await world();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
