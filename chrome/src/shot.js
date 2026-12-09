@@ -86,7 +86,7 @@ export class Shots {
   }
 
   /** The picture of the run's front tab, as a data URL, or a word for why there isn't one ("site", "hidden", "unpaired", "mask"). */
-  async capture({ tabId, windowId, page }) {
+  async capture({ tabId, windowId, page, coverFields = false }) {
     try {
       const tab = await this.chrome.tabs.get(tabId);
       if (!tab || !canCapture(tab.url, page)) return { why: "site" };
@@ -98,7 +98,8 @@ export class Shots {
       const keys = this.keys();
       const pairing = this.pairing();
       if (!keys || !keys.privateKey || !pairing || !pairing.chromeId) return { why: "unpaired" };
-      const masked = await this.inTab(tabId, () => globalThis.TafsPage.maskForShot(), []);
+      // After a hand-over, at the page the person filled, every field is covered (runner.js, `handedFields`).
+      const masked = await this.inTab(tabId, (o) => globalThis.TafsPage.maskForShot(o), [{ coverFields: !!coverFields }]);
       try {
         if (!masked || !masked.ok) return { why: "mask" };
         let timer;

@@ -11,7 +11,7 @@ const skip = !playwright;
 let h;
 
 before(async () => {
-  if (!skip) h = await start({ pictures: true });
+  if (!skip) h = await start({ pictures: true, realViewport: true });
 });
 
 after(async () => {
@@ -36,6 +36,18 @@ async function openContact(name) {
   const tab = await until(() => tabAt(h, url), "the form's tab");
   await tab.bringToFront();
   return { run, url, opened, tab };
+}
+
+/** An act's kept picture (a scroll, which touches no field): the picture planque was sent, as bytes. */
+async function actPicture(run) {
+  const read = await send({ op: "read", run });
+  const sent = await h.planque.step({ op: "act", run, read_id: read.page.read_id, act: { kind: "scroll", direction: "down" } });
+  const uploaded = h.planque.next("upload", (u) => u.step === sent.step.id, 20_000);
+  const r = await h.planque.sendRaw(sent);
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const got = await uploaded;
+  assert.equal(got.kind, "screenshot");
+  return Buffer.from(got.bytes);
 }
 
 /** A look: the picture planque was sent, as bytes. */
@@ -111,6 +123,9 @@ test("after Done, a look at the page the person filled covers every field and th
   const bytes = await look(run);
   for (const sel of ["#name", "#email", "#city", "#note"]) assert.equal(await covered(bytes, tab, sel), true, sel + " is covered");
   for (const typed of [TYPED_NAME, TYPED_EMAIL]) assert.ok(!bytes.includes(Buffer.from(typed)), typed);
+  // An act's kept picture, on the same page: the same covers.
+  const kept = await actPicture(run);
+  for (const sel of ["#name", "#email", "#city", "#note"]) assert.equal(await covered(kept, tab, sel), true, sel + " is covered in the act's picture");
 });
 
 test("once the tab has left the filled page, the page it comes back to is fresh: read and pictured as usual", { skip }, async () => {
@@ -130,6 +145,7 @@ test("once the tab has left the filled page, the page it comes back to is fresh:
   assert.equal(valueOf(fresh.page, "City"), "Lyon", "a fresh page's own value is read again");
   const bytes = await look(run);
   assert.equal(await covered(bytes, tab, "#city"), false, "and a field isn't covered for being a field");
+  assert.equal(await covered(await actPicture(run), tab, "#city"), false, "nor in an act's picture");
 });
 
 test("a field Chrome autofilled is never read and always covered, with no hand-over at all", { skip }, async () => {
@@ -154,4 +170,8 @@ test("a field Chrome autofilled is never read and always covered, with no hand-o
   assert.equal(await covered(bytes, tab, "#name"), true, "the autofilled name is covered");
   assert.equal(await covered(bytes, tab, "#email"), true, "the autofilled email is covered");
   assert.equal(await covered(bytes, tab, "#city"), false, "the page's own value isn't");
+  const kept = await actPicture(run);
+  assert.equal(await covered(kept, tab, "#name"), true, "the autofilled name is covered in an act's picture");
+  assert.equal(await covered(kept, tab, "#email"), true, "and the email");
+  assert.equal(await covered(kept, tab, "#city"), false, "the page's own value isn't");
 });

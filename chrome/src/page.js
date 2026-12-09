@@ -984,7 +984,12 @@
 
   /** Every field whose value a picture must not show: a password, card or one-time-code field, and a text field whose value
    * is a secret by its shape (a key, a card number). The same rules as a read's. */
-  function secretFields() {
+  /**
+   * The fields an act's picture covers: passwords, cards, codes, and any field whose value the masking would change. A field
+   * Chrome autofilled too, always; and with `coverFields` (after a hand-over, at the page the person filled), every field.
+   */
+  function secretFields(opts) {
+    const coverFields = !!(opts && opts.coverFields);
     const out = [];
     const all = [];
     for (const root of roots()) all.push(...root.querySelectorAll("input, textarea, select"));
@@ -993,7 +998,18 @@
       if (!visible(el)) continue;
       const kind = kindOf(el);
       const value = el.tagName === "SELECT" ? "" : String(el.value || "");
-      if (kind === "password" || kind === "card" || kind === "code" || (value && M.maskText(value) !== value)) out.push(el);
+      if (kind === "password" || kind === "card" || kind === "code" || (value && M.maskText(value) !== value) || coverFields || autofilled(el)) out.push(el);
+    }
+    return out;
+  }
+
+  /** The editable regions an act's picture covers after a hand-over (`contenteditable`, `role=textbox`), in every root. */
+  function editableRects() {
+    const out = [];
+    for (const root of roots()) {
+      for (const el of root.querySelectorAll('[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
+        if (visible(el)) out.push(el.getBoundingClientRect());
+      }
     }
     return out;
   }
@@ -1044,16 +1060,16 @@
    * every one is covered: `{ok, masked}`. `ok` is false when the middle of a covered spot shows something that isn't its box
    * (the picture would show it), and then nothing is captured.
    */
-  function maskForShot() {
+  function maskForShot(opts) {
     unmaskShot();
     // The signs (signs.js) aren't in the picture.
     if (root.TafsSigns) root.TafsSigns.forShot(true);
     shotIncomplete = false;
-    const fields = secretFields();
+    const fields = secretFields(opts);
     // A page with a one-time-code field to fill may be an authenticator's setup, whose QR code and seed are the second
     // factor and look like nothing the covers know: no picture of it.
     if (fields.some((el) => kindOf(el) === "code")) return { ok: false, masked: 0, why: "code" };
-    const rects = [...fields.map((el) => el.getBoundingClientRect()), ...secretTextRects(), ...frameRects()];
+    const rects = [...fields.map((el) => el.getBoundingClientRect()), ...(opts && opts.coverFields ? editableRects() : []), ...secretTextRects(), ...frameRects()];
     for (const r of rects) addShotBox(r);
     let ok = !shotIncomplete;
     for (const r of rects) {
@@ -1064,7 +1080,21 @@
       const top = document.elementFromPoint(x, y);
       if (!top || !top.hasAttribute("data-tafs-shot-mask")) ok = false;
     }
-    return { ok, masked: rects.length };
+    // The answer waits for the covers to be painted: a capture right after a change to the page can take the frame before it,
+    // the fields still showing. Two frames, so the one with the covers is on screen; a tab that paints none (hidden, never
+    // captured) answers after 150 ms.
+    const out = { ok, masked: rects.length };
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (!done) {
+          done = true;
+          resolve(out);
+        }
+      };
+      requestAnimationFrame(() => requestAnimationFrame(finish));
+      setTimeout(finish, 150);
+    });
   }
 
   /** Takes the boxes away again. Safe to call twice. */

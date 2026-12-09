@@ -1287,11 +1287,32 @@ test("after Not now, reads at that address leave the fields' values out too: the
 test("a read that lands on the filled address while it is read goes back without values", async () => {
   const { c, r } = await filledForm();
   await r.answerHand("run_1", "done");
-  // The tab still said another address when the read began; the page it answers with is the filled one (a redirect back).
-  c.tabsMap.set([...c.tabsMap.keys()][0], "https://shop.example/elsewhere");
+  // The tab still said another address when the read began; the page it answers with is the filled one (a redirect back). It
+  // wasn't asked to leave out its values nor its editable regions' text: it never goes, and the taf reads again.
+  const tab = [...c.tabsMap.keys()][0];
+  c.tabsMap.set(tab, "https://shop.example/elsewhere");
   const read = await r.handle(step({ id: "s1", op: "read" }));
   assert.ok(!c.readArgs[1].withoutValues, "the page wasn't asked to leave them out");
-  assert.deepEqual(valuesOf(read), [], "they're left out all the same");
+  assert.deepEqual(read, { error: { code: "page_changed" } });
+  // The read after, with the tab at the filled page: asked for neither.
+  c.tabsMap.set(tab, "https://shop.example/contact");
+  const again = await r.handle(step({ id: "s2", op: "read" }));
+  assert.deepEqual(valuesOf(again), []);
+  assert.equal(c.readArgs[1].withoutEditable, true);
+  // An act whose page lands there the same way already ran: its page is read again, asked for neither.
+  c.tabsMap.set(tab, "https://shop.example/elsewhere");
+  // The tab says the other address until the act's own page is read, and the filled one after: only the read again sees it.
+  const realGet = c.tabs.get;
+  const asked = c.readArgs;
+  c.tabs.get = async (id) => ({ ...(await realGet(id)), url: c.readArgs !== asked ? "https://shop.example/contact" : "https://shop.example/elsewhere" });
+  const readsBefore = c.calls.filter((x) => x[0] === "page" && x[1] === "read").length;
+  const act = await r.handle(step({ id: "s3", op: "act", read_id: again.page.read_id, act: { kind: "scroll", direction: "down" } }));
+  c.tabs.get = realGet;
+  assert.ok(act.page, JSON.stringify(act));
+  assert.deepEqual(valuesOf(act), []);
+  assert.equal(c.readArgs[1].withoutValues, true, "read again, asked for none");
+  assert.equal(c.calls.filter((x) => x[0] === "page" && x[1] === "read").length - readsBefore, 2, "its own read, then the read again");
+  assert.equal(c.readArgs[1].withoutEditable, true);
 });
 
 test("after a hand-over, a look at the address the person filled covers every field, until the tab leaves it", async () => {
@@ -1311,6 +1332,30 @@ test("after a hand-over, a look at the address the person filled covers every fi
   await r.handle(step({ id: "k4", op: "look" }));
   assert.equal(taken.at(-1).coverFields, false, "and it stays ended");
   assert.equal(taken.length, 4);
+});
+
+test("after a hand-over, an act's kept picture at the address the person filled covers every field, until the tab leaves it", async () => {
+  const FORM = { ...FILLED, url: "https://shop.example/contact", title: "Contact", text: "Write to us", fields: [{ ref: "f1", label: "Message", kind: "text", value: "Hello" }], controls: [{ ref: "c1", label: "Save" }] };
+  const c = fakeChrome({ page: FORM });
+  const asked = [];
+  const shots = { capture: async (o) => (asked.push(o.coverFields), { why: "site" }), send: async () => {} };
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, shots, onHandAnswer: () => {} });
+  await r.handle(step({ url: "https://shop.example/contact" }));
+  const tab = [...c.tabsMap.keys()][0];
+  const act = async (id) => {
+    const read = await r.handle(step({ id: id + "r", op: "read" }));
+    return r.handle(step({ id, op: "act", read_id: read.page.read_id, act: { kind: "click", ref: "c1" } }));
+  };
+  await act("a0");
+  assert.deepEqual(asked, [false], "no hand-over: the usual covers");
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Write your message, then tap Done", ref: "f1" } }));
+  await r.answerHand("run_1", "done");
+  await act("a1");
+  assert.equal(asked.at(-1), true, "every field covered");
+  c.tabsMap.set(tab, "https://shop.example/thanks");
+  c.setPage({ ...FORM, url: "https://shop.example/thanks", fields: [] });
+  await act("a2");
+  assert.equal(asked.at(-1), false, "another path: the usual covers");
 });
 
 test("a look with no hand-over asks for the usual covers", async () => {

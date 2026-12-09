@@ -1193,7 +1193,16 @@ export class Runner {
     // After a hand-over, any page read at the address the person filled goes back without what is in its fields (`read` asks the
     // page for none already: this is for a page that moved to it while it was read). A page that worked at another address ends it.
     if (run.handedFields && out && out.page && typeof out.page === "object" && typeof out.page.url === "string" && Array.isArray(out.page.fields)) {
-      if (samePage(run.handedFields.url, out.page.url)) return { ...out, page: withoutValues(out.page) };
+      if (samePage(run.handedFields.url, out.page.url)) {
+        if (run.readBare) return { ...out, page: withoutValues(out.page) };
+        // A read that began at another address and landed on the filled page wasn't asked to leave out the text of its editable
+        // regions: it never goes. A read is answered `page_changed` (the taf reads again, and that read asks for neither); an
+        // act that already ran gets its page read again, asked for neither.
+        if (step.op === "read") return { error: { code: "page_changed" } };
+        const again = await this.read(run, 0, { withoutEditable: true, withoutValues: true, ran: true }).catch(() => null);
+        if (again && again.page && run.readBare && samePage(run.handedFields.url, again.page.url)) return { ...out, page: withoutValues(again.page) };
+        return { error: { code: "page_changed" } };
+      }
       if (!out.error) run.handedFields = null;
     }
     return out;
@@ -1749,6 +1758,7 @@ export class Runner {
     // After a hand-over, at the address the person filled (or one the tab doesn't say), the page is read without the fields'
     // values and without the text of an editable region, as Done's own read. Whether it ends is the read's own address (dispatch).
     if (run.handedFields && (!tab.url || samePage(run.handedFields.url, tab.url))) opts = { ...opts, withoutEditable: true, withoutValues: true };
+    run.readBare = !!opts.withoutValues; // what this read asked of the page (dispatch)
     await this.inject(run.tab, run);
     // While it works, the page shows it: the glow, and the pointer saying it reads (a page it just loaded has neither yet).
     if (!run.paused && !run.stopped) {
@@ -1796,16 +1806,23 @@ export class Runner {
     if (step.ref !== undefined && (typeof step.ref !== "string" || !/^[fcl][0-9]{1,6}$/.test(step.ref))) return { error: { code: "bad_step", detail: "ref" } };
     // After a hand-over, at the address the person filled (or one the tab doesn't say), every field is covered; the tab at
     // another address ends it.
-    let coverFields = false;
-    if (run.handedFields) {
-      const tab = await this.chrome.tabs.get(run.tab).catch(() => null);
-      if (!tab || !tab.url || samePage(run.handedFields.url, tab.url)) coverFields = true;
-      else run.handedFields = null;
-    }
+    const coverFields = await this.coverFields(run, true);
     const got = await this.looks.take({ tabId: run.tab, windowId: run.windowId, stepId: step.id, ref: step.ref, lookKey: step.look_key, coverFields });
     if (got.error) return { error: got.error };
     // The answer goes in the signed `page`, where planque reads it: {look: why} or {look: "", sha256, url}.
     return { page: got };
+  }
+
+  /**
+   * Whether a picture of the run's tab covers every field: after a hand-over, while the tab is at the address the person filled
+   * (or one it doesn't say). `end`: the tab at another address ends the rule (a look; an act's picture leaves that to its read).
+   */
+  async coverFields(run, end = false) {
+    if (!run.handedFields) return false;
+    const tab = await this.chrome.tabs.get(run.tab).catch(() => null);
+    if (!tab || !tab.url || samePage(run.handedFields.url, tab.url)) return true;
+    if (end) run.handedFields = null;
+    return false;
   }
 
   /**
@@ -1815,7 +1832,7 @@ export class Runner {
   async pictureOf(run, step, page) {
     if (!this.shots) return;
     try {
-      const got = await this.shots.capture({ tabId: run.tab, windowId: run.windowId, page });
+      const got = await this.shots.capture({ tabId: run.tab, windowId: run.windowId, page, coverFields: await this.coverFields(run) });
       if (got && got.png) this.shots.send(got.png, step.id).catch(() => {});
     } catch {
       // A picture that couldn't be taken is no reason to hold an act.
