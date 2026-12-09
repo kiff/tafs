@@ -20,7 +20,7 @@
   "version.go_back_body": "ה-Card של הניסיון של גרסה {version} נעצר מיד, והשיחה הזו נמחקת. {taf} ממשיך לעבוד כפי שהוא.",
   "version.go_back_body_cardless": "הניסיון של גרסה {version} נעצר מיד, והשיחה הזו נמחקת. {taf} ממשיך לעבוד כפי שהוא.",
   "version.go_back_title": "לחזור לגרסה הפעילה?",
-  "version.guide.give_task": "יש לתת לה משימה שמשתמשת בשינוי, כמו שהיית נותן ל-{name} הפעיל.",
+  "version.guide.give_task": "יש לתת לה משימה שמשתמשת בשינוי, מהסוג ש-{name} הפעיל מקבל.",
   "version.guide.install_or_back": "«התקנה» הופכת אותה לגרסה הפעילה; «חזרה» מסיימת את הניסיון.",
   "version.guide.keeps_working": "{name} ממשיך לעבוד כפי שהוא. מה שהגרסה הזו עושה הוא אמיתי, תחת ה-Card שלה.",
   "version.guide.trial_ends": "הניסיון מסתיים ב-{date} אם לא תשתמש בה.",

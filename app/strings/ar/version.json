@@ -20,7 +20,7 @@
   "version.go_back_body": "تتوقف Card التجربة للنسخة {version} فورًا، وتُحذف هذه المحادثة. ويواصل {taf} عمله كما هو.",
   "version.go_back_body_cardless": "تتوقف تجربة النسخة {version} فورًا، وتُحذف هذه المحادثة. ويواصل {taf} عمله كما هو.",
   "version.go_back_title": "الرجوع إلى النسخة الفعّالة؟",
-  "version.guide.give_task": "أعطه مهمة تستخدم التغيير، كما كنت ستعطي {name} الفعّال.",
+  "version.guide.give_task": "أعطه مهمة تستخدم التغيير، من النوع الذي يتلقاه {name} الفعّال.",
   "version.guide.install_or_back": "«تثبيت» يجعلها النسخة الفعّالة؛ و«رجوع» ينهي التجربة.",
   "version.guide.keeps_working": "يواصل {name} عمله كما هو. وما تفعله هذه النسخة حقيقي، تحت Card خاصة بها.",
   "version.guide.trial_ends": "تنتهي التجربة في {date} إن لم تستخدمها.",

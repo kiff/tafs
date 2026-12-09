@@ -72,6 +72,16 @@ enum class MascotMotion {
 }
 
 /**
+ * A taf's face, from its state as tafs cloud names it: Working while it runs, Needs you while it waits, else Idle. Talk and Home's
+ * rows draw it; Success, when a result arrives in the taf's chat, is a follow-up.
+ */
+fun mascotFace(state: bot.tafs.app.model.TafState?): MascotState = when (state) {
+  bot.tafs.app.model.TafState.working -> MascotState.Working
+  bot.tafs.app.model.TafState.waiting -> MascotState.NeedsYou
+  else -> MascotState.Idle
+}
+
+/**
  * `simple`'s timing, the values every app shares, as `vectors/mascot-motion.json` says them (MascotMotionTest reads the file and
  * checks each). Only one picture's position, scale and alpha move, in the graphics layer, plus the state's own ring, dots or glow.
  */
