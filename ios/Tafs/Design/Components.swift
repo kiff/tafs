@@ -20,8 +20,8 @@ struct TafAvatar: View {
 /// A taf's row in the tafs list (iPhone's Your tafs, the iPad's sidebar): the mascot's still for the taf's state, in
 /// place of its initial (the validated stills, design/voice-f-mockup "Home, ten tafs"). Working while it runs, Needs you
 /// while it waits, else Idle, as Talk's face (`TalkButton.face`). Nothing in the list moves: `motion: .still`, so at most
-/// one mascot moves on a screen. The face is the Talk button's 46 in 56, on the avatar's own rounded square, so the
-/// doors' rim fits it as before. Every other screen keeps `TafAvatar`'s initial, as Android's.
+/// one mascot moves on a screen. Bare, as the frame draws it: the still alone at the row's size, with no tile, rim or
+/// line: one shape on every device. Every other screen keeps `TafAvatar`'s initial, as Android's.
 struct TafRowMascot: View {
     let taf: Taf
     var size: CGFloat = 40
@@ -30,13 +30,8 @@ struct TafRowMascot: View {
     static func face(_ taf: Taf) -> MascotState { TalkButton.face(taf.state) }
 
     var body: some View {
-        MascotView(state: Self.face(taf), size: size, face: size * MascotTiming.buttonFace / MascotTiming.buttonFrame, motion: .still)
+        MascotView(state: Self.face(taf), size: size, face: size, motion: .still)
             .frame(width: size, height: size)
-            .background(Theme.panel)
-            .clipShape(RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: size * 0.3, style: .continuous).stroke(Theme.line))
-            // Its doors (docs/doors.md): a lit rim while one is open, as on the initial.
-            .overlay(DoorRim(rim: taf.avatarRim, size: size, color: Theme.tafColor(taf.colorIndex)))
             .accessibilityHidden(true)
     }
 }
