@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, POLL_BUSY_MS, POLL_IDLE_MS, BUSY_AFTER_SEND_MS, tafsHere, idleDelay, IDLE_FIRST_MS, IDLE_MOST_MS, tafOfRun, runOfTab, tafOfTab, tafsAtWork, switchDraft, actionBadge, actionTitle, turnOver, stillPending, PENDING_MAX_MS } from "../src/coachchat.js";
+import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, POLL_BUSY_MS, POLL_IDLE_MS, BUSY_AFTER_SEND_MS, tafsHere, idleDelay, IDLE_FIRST_MS, IDLE_MOST_MS, tafOfRun, runOfTab, tafOfTab, tafsAtWork, switchDraft, actionBadge, actionTitle, turnOver, stillPending, PENDING_MAX_MS, consentWords, tafConsentWords } from "../src/coachchat.js";
+import { readdirSync, readFileSync } from "node:fs";
 
 test("the panel opens on a fresh conversation, whose first message starts a new chat", () => {
   assert.equal(FRESH.fresh, true);
@@ -240,4 +241,36 @@ test("a message just sent that the chat never had in 2 minutes has lapsed, and t
   assert.equal(lapsed({ ...sent, id: null }, [], now + PENDING_MAX_MS + 1), true, "the send never answered with an id");
   assert.equal(lapsed(sent, [{ id: "m1", from: "owner", text: "Go" }], now + PENDING_MAX_MS + 1), false, "the chat has it");
   assert.equal(lapsed(null, [], now), false);
+});
+
+test("the page banner says the page is a choice while a run nobody started from the panel is on show, and asks otherwise", () => {
+  const tafs = [{ id: "t1", grants: ["g1"] }, { id: "t2", grants: ["g2"] }];
+  const phone = { id: "r1", grant: "g1", tab: 5, tabs: [5, 6], stopped: false, fromPanel: false };
+  const panel = { ...phone, id: "r2", fromPanel: true };
+  assert.equal(consentWords(5, [phone], null, tafs), "page_send_optional", "its tab in front");
+  assert.equal(consentWords(6, [phone], null, tafs), "page_send_optional", "another tab of its own");
+  assert.equal(consentWords(9, [phone], "t1", tafs), "page_send_optional", "its taf on show");
+  assert.equal(consentWords(9, [phone], "t2", tafs), "page_consent_off", "another taf's chat, another tab");
+  assert.equal(consentWords(5, [panel], "t1", tafs), "page_consent_off", "a run started from the panel");
+  assert.equal(consentWords(5, [{ ...phone, stopped: true }], "t1", tafs), "page_consent_off", "a run that ended");
+  assert.equal(consentWords(null, [], null, tafs), "page_consent_off");
+});
+
+test("a taf's chat has its own optional line, so its banner never says the page goes to Coach, in any language", () => {
+  assert.equal(tafConsentWords("page_send_optional"), "page_send_optional_taf");
+  assert.equal(tafConsentWords("page_consent_off"), "page_consent_off", "the line that asks is the same in both chats");
+  const root = new URL("../_locales/", import.meta.url);
+  const langs = readdirSync(root);
+  assert.ok(langs.length >= 43, "every shipped language: " + langs.length);
+  for (const lang of langs) {
+    const m = JSON.parse(readFileSync(new URL(lang + "/messages.json", root), "utf8"));
+    // Every line the taf's banner can show: what consentWords gives, as tafConsentWords turns it for the taf's chat.
+    for (const key of ["page_send_optional", "page_consent_off"].map(tafConsentWords)) {
+      assert.ok(m[key] && m[key].message, lang + " has " + key);
+      assert.doesNotMatch(m[key].message, /Coach/i, lang + "'s " + key + " names no Coach");
+    }
+    // The taf's line names the taf whose chat it is.
+    assert.match(m.page_send_optional_taf.message, /\$TAF\$/, lang + " names the taf");
+    assert.deepEqual(m.page_send_optional_taf.placeholders, { taf: { content: "$1" } }, lang);
+  }
 });

@@ -28,6 +28,29 @@ import bot.tafs.app.model.ExportResult
 import bot.tafs.app.model.ExportWords
 import java.io.File
 import kotlinx.coroutines.launch
+import bot.tafs.app.R
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Icon
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.testTag
+import bot.tafs.app.kiff.DataExportStatus
+import bot.tafs.app.model.Words
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
  * Settings → Account → Export my chats (docs/data.md, Your own copy): tafs cloud's export, offered as two files through the
@@ -100,3 +123,229 @@ fun shareExport(context: Context, export: ChatExport) {
   send.clipData = ClipData.newRawUri(ExportWords.JSON_FILE, uris[0]).apply { addItem(ClipData.Item(uris[1])) }
   context.startActivity(Intent.createChooser(send, ExportWords.ROW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
+
+internal const val DATA_EXPORT_ROW = "data-export-row"
+internal const val DATA_EXPORT_SAVE = "data-export-save"
+internal const val DATA_EXPORT_SHARE = "data-export-share"
+
+/** How often the row reads tafs cloud's status again while the download is prepared and the row is on screen. */
+internal const val DATA_EXPORT_POLL_MS = 5_000L
+
+/**
+ * Settings → Download my data (docs/data.md): one tap, and tafs cloud builds the person's .zip. The row says what tafs cloud
+ * says: offered, "Preparing your data…" (the person can leave; the row reads the status again every few seconds while it's on
+ * screen), or ready with its size, Save and Share. Save and Share read a fresh link first (each lasts a minute), stream the .zip
+ * to the app's cache, then hand it to the system's save dialog or share sheet. [fetch] and [share] are a test's seams.
+ */
+@Composable
+fun DataExportRow(
+  status: DataExportStatus,
+  onRead: suspend () -> DataExportStatus?,
+  onStart: suspend () -> String?,
+  fetch: suspend (String, File) -> Boolean = ::fetchToFile,
+  share: ((File) -> Unit)? = null,
+  /** The line under the title: what the download carries, or in Delete account, that it can't be had once the account goes. */
+  about: String = Words.Export.downloadAbout,
+) {
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  var busy by remember { mutableStateOf(false) }
+  var error by remember { mutableStateOf<String?>(null) }
+  val current by rememberUpdatedState(status)
+  val offer = share ?: { file -> shareZip(context, file) }
+  var saving by remember { mutableStateOf<File?>(null) }
+  val saveTo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportWords.ZIP_TYPE)) { uri ->
+    val file = saving
+    saving = null
+    if (uri != null && file != null) scope.launch {
+      val copied = withContext(Dispatchers.IO) {
+        runCatching { context.contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } } != null }.getOrDefault(false)
+      }
+      // Saved where the person picked: the phone's own copy goes, so their whole data isn't left in the cache.
+      withContext(Dispatchers.IO) { file.delete() }
+      if (!copied) error = ExportWords.NOT_OFFERED
+    }
+  }
+
+  LaunchedEffect(status.preparing) {
+    while (current.preparing) {
+      delay(DATA_EXPORT_POLL_MS)
+      onRead()
+    }
+  }
+
+  fun start() {
+    if (busy) return
+    busy = true
+    error = null
+    scope.launch {
+      try {
+        error = onStart()
+      } finally {
+        busy = false
+      }
+    }
+  }
+
+  /** A fresh link, the .zip in the cache, then [then]; said once and plainly when any step fails. */
+  fun withZip(then: (File) -> Unit) {
+    if (busy) return
+    busy = true
+    error = null
+    scope.launch {
+      try {
+        val fresh = onRead()
+        val url = fresh?.url?.takeIf { fresh.ready }
+        if (url == null) {
+          error = Words.Error.onOurSide
+          return@launch
+        }
+        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+        // One download on the phone at a time: an earlier one, or a stream that stopped halfway, goes first.
+        clearDownloads(dir)
+        val file = File(dir, ExportWords.zipName(fresh.at))
+        if (!fetch(url, file)) {
+          clearDownloads(dir)
+          error = ExportWords.NOT_OFFERED
+          return@launch
+        }
+        try {
+          then(file)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+          throw e
+        } catch (_: Exception) {
+          error = ExportWords.NOT_OFFERED
+        }
+      } finally {
+        busy = false
+      }
+    }
+  }
+
+  Column(Modifier.testTag(DATA_EXPORT_ROW).padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // As design/download-my-data-mockup frame 1: the title and its line stay; the state is a chip under them.
+    val offered = !status.preparing && !status.ready
+    Text(
+      Words.Export.downloadRow,
+      style = scaled(16, FontWeight.SemiBold, if (offered && busy) Theme.dim else Theme.ink),
+      modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp).tapping(enabled = offered && !busy) { start() },
+    )
+    Text(about, style = scaled(14, color = Theme.soft))
+    when {
+      status.preparing -> {
+        Chip(Theme.amber.copy(alpha = 0.16f)) {
+          CircularProgressIndicator(Modifier.size(12.dp), color = Theme.amberText, strokeWidth = 2.dp)
+          Text(Words.Export.downloadPreparing, style = scaled(14, color = Theme.ink))
+        }
+        Text(Words.Export.downloadLeave, style = scaled(13, color = Theme.dim))
+      }
+      status.ready -> {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+          Chip(Theme.ok.copy(alpha = 0.14f)) {
+            Icon(painterResource(R.drawable.ic_item_check), contentDescription = null, tint = Theme.ok, modifier = Modifier.size(14.dp))
+            Text(
+              status.size?.let { Words.Export.downloadReady(android.text.format.Formatter.formatShortFileSize(context, it)) } ?: Words.Export.downloadRow,
+              style = scaled(14, FontWeight.SemiBold, Theme.ok),
+            )
+          }
+          Pill(Words.Common.save, DATA_EXPORT_SAVE, enabled = !busy) { withZip { file -> saving = file; saveTo.launch(file.name) } }
+          Pill(Words.Files.share, DATA_EXPORT_SHARE, enabled = !busy) { withZip(offer) }
+        }
+        Text(Words.Export.downloadKept, style = scaled(13, color = Theme.dim))
+      }
+    }
+    // tafs cloud says the last one failed: said as that, and the tap starts a new one.
+    val shown = error ?: if (status.failed && !busy) Words.Export.downloadFailed else null
+    shown?.let {
+      Text(it, style = scaled(13, color = Theme.no))
+      if (!status.preparing) Pill(ExportWords.TRY_AGAIN, null, enabled = !busy) { if (status.ready) withZip(offer) else start() }
+    }
+  }
+  HorizontalDivider(color = Theme.line, modifier = Modifier.padding(start = 12.dp))
+}
+
+/** A state under the row's title and line, as the frame draws it: a soft rounded tint, its words beside a mark. */
+@Composable
+private fun Chip(tint: androidx.compose.ui.graphics.Color, content: @Composable () -> Unit) {
+  Row(
+    Modifier.background(tint, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) { content() }
+}
+
+/** An outlined button beside the chip (Save, Share, Try again). */
+@Composable
+private fun Pill(words: String, tag: String?, enabled: Boolean, onClick: () -> Unit) {
+  Text(
+    words,
+    style = scaled(14, FontWeight.SemiBold, if (enabled) Theme.ink else Theme.dim),
+    modifier = (tag?.let { Modifier.testTag(it) } ?: Modifier)
+      .minimumInteractiveComponentSize()
+      .border(1.dp, Theme.line, RoundedCornerShape(10.dp))
+      .heightIn(min = 36.dp)
+      .tapping(enabled = enabled, onClick = onClick)
+      .padding(horizontal = 12.dp, vertical = 8.dp),
+  )
+}
+
+/**
+ * Streams the .zip at [url] (a minute's link signed for that one object) to [to], with no token of the person's and over https
+ * only, so a large download never sits in the phone's memory. False when it can't be read whole.
+ */
+suspend fun fetchToFile(url: String, to: File): Boolean = withContext(Dispatchers.IO) {
+  if (!url.startsWith("https://")) return@withContext false
+  runCatching {
+    val connection = java.net.URL(url).openConnection() as javax.net.ssl.HttpsURLConnection
+    connection.instanceFollowRedirects = false
+    connection.connectTimeout = 15_000
+    connection.readTimeout = 60_000
+    try {
+      if (connection.responseCode !in 200..299) return@runCatching false
+      val part = File(to.parentFile, to.name + ".part")
+      connection.inputStream.use { input -> part.outputStream().use { input.copyTo(it) } }
+      to.delete()
+      part.renameTo(to)
+    } finally {
+      connection.disconnect()
+    }
+  }.getOrDefault(false)
+}
+
+/** Removes every download of the person's data from [dir], whole or partial; Export my chats' two files stay. */
+internal fun clearDownloads(dir: File) {
+  dir.listFiles()?.filter { it.name.startsWith(ExportWords.ZIP_PREFIX) }?.forEach { it.delete() }
+}
+
+/** Offers the .zip through the share sheet, where Files, Drive or mail can take it. */
+fun shareZip(context: Context, file: File) {
+  val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
+  val send = Intent(Intent.ACTION_SEND).setType(ExportWords.ZIP_TYPE).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+  send.clipData = ClipData.newRawUri(file.name, uri)
+  context.startActivity(Intent.createChooser(send, Words.Export.downloadRow).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+/**
+ * Delete account's first panel: the person's own copy before anything goes. Download my data where tafs cloud offers it, with
+ * "Your data can't be downloaded once the account is deleted…"; else Export my chats, with "Your chats and notes can't be
+ * exported once the account is deleted."
+ */
+@Composable
+fun YourCopyFirst(
+  dataExport: DataExportStatus?,
+  onRead: suspend () -> DataExportStatus?,
+  onStart: suspend () -> String?,
+  onExport: suspend () -> ExportResult,
+) {
+  LaunchedEffect(Unit) { onRead() }
+  Column(Modifier.testTag(YOUR_COPY_FIRST)) {
+    if (dataExport != null) {
+      DataExportRow(dataExport, onRead, onStart, about = Words.Settings.DeleteAccount.downloadFirst)
+    } else {
+      Text(Words.Settings.DeleteAccount.exportFirst, style = scaled(14, color = Theme.soft), modifier = Modifier.padding(bottom = 4.dp))
+      ExportChatsRow(onExport)
+    }
+  }
+}
+
+internal const val YOUR_COPY_FIRST = "your-copy-first"

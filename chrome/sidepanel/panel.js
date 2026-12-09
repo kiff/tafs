@@ -1,7 +1,7 @@
 // The side panel: pairing by the phone's code, and while a taf works, what it's doing, with Pause, Resume and Stop. It
 // shows only what the service worker reports; it decides nothing.
 
-import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, idleDelay, tafOfTab, runOfTab, tafsAtWork, switchDraft, turnOver, stillPending, lapsed, turnFailed, retryOf, failedKey, whyLine } from "../src/coachchat.js";
+import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, idleDelay, tafOfTab, runOfTab, tafsAtWork, switchDraft, turnOver, stillPending, lapsed, turnFailed, retryOf, failedKey, whyLine, consentWords, tafConsentWords } from "../src/coachchat.js";
 import { render as renderWords } from "../src/chatmd.js";
 import { appendParagraphs, paragraphDir, setWords } from "../src/paragraphs.js";
 import { groupCode } from "../src/pairing.js";
@@ -131,6 +131,11 @@ let lastState = {};
 const STEP_WORDS = {
   open: (s) => t("step_open", hostOf(s.url)),
   read: () => t("step_read"),
+  // The structured read and its find read the page too; a look takes a picture of it. A view act is a click, a choice or a tick.
+  read_page: () => t("step_read"),
+  find: () => t("step_find"),
+  look: () => t("step_look"),
+  view: (s) => t(s.kind === "select" ? "step_act_select" : s.kind === "check" ? "step_act_check" : "step_act_click"),
   act: (s) => t("step_act_" + (s.kind || "click")),
   navigate: (s) => t("step_navigate", hostOf(s.url)),
   pause: (s) => t(s.by === "failures" ? "step_paused_failures" : s.by === "no_progress" ? "step_paused_no_progress" : "step_paused"),
@@ -150,8 +155,9 @@ function stepRefusedWords(code) {
   return own || t("step_refused", code);
 }
 
+/** A step in words: its op's own line, else "Worked on the page", never the op's code (`read_page` on the owner's screen). */
 function stepLine(s) {
-  const words = (STEP_WORDS[s.op] || (() => s.op))(s);
+  const words = (Object.hasOwn(STEP_WORDS, s.op) ? STEP_WORDS[s.op] : () => t("step_other"))(s);
   return s.error ? words + " · " + stepRefusedWords(s.error) : words;
 }
 
@@ -1072,6 +1078,10 @@ async function drawReads() {
   const ask = Boolean(r) && !consent && Boolean(readsHost) && !r.why;
   $("pageConsentOff").hidden = !ask;
   $("tafConsentOff").hidden = !ask || !forTaf;
+  const words = consentWords(activeTab, (lastState && lastState.runs) || [], forTaf, tafs);
+  $("pageConsentOff").querySelector("p").textContent = t(words);
+  // The taf's chat sends to the taf: its banner never says "to Coach".
+  $("tafConsentOff").querySelector("p").textContent = t(tafConsentWords(words), tafName());
   $("coachSendAlone").hidden = !consent || !readsHost || Boolean(r && r.why);
   if (!consent) {
     line.hidden = true;

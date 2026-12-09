@@ -2761,6 +2761,29 @@ class PlanqueTest {
     assertNull(m.state.value.windowWords)
   }
 
+  /**
+   * KIFF refuses to open the window and sends no words of its own (a 400, or a 500): nothing goes to planque or tafs cloud, and the
+   * card stays with "Nothing was approved…", true for any refusal, never "took too long" or "didn't understand each other".
+   */
+  @Test fun aWindowKiffRefusesWithoutWordsSendsNothingAndTheCardStays() = runTest {
+    for (status in listOf(400, 500)) {
+      transport.reset()
+      reads()
+      transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+      transport.answer(askRoute, 200, signConnectInWindow())
+      transport.answer("POST /v1/me/window", status, "{}")
+      transport.answer(approve, 200, """{"status":"connected"}""")
+      transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+      val m = model()
+      coachWithCard(m)
+      transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[],"components":[]}""")
+      m.approveCoach(approvalComponent(), digest, null)
+      assertEquals("$status: nothing to planque", 0, transport.requestsTo(approve).size)
+      assertEquals("$status: nothing to tafs cloud", 0, transport.requestsTo(reportRoute).size)
+      assertTrue("$status: ${m.state.value.coachNotes}", Words.Approval.nothingApprovedRequestKeptApprove in m.state.value.coachNotes.values)
+    }
+  }
+
   @Test fun anAskWithNoHintOpensNoWindow() = runTest {
     reads()
     transport.answer(grants, 200, """{"grants":[${grant()}]}""")

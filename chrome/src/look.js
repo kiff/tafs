@@ -92,7 +92,7 @@ export class Looks {
    * The look: `{look: why}` for a stop, `{look: "", sha256, url}` for a picture, or `{error}` when `ref` isn't on the page. The
    * picture goes sealed to `lookKey`, the step's one-time key (`sealLook`); its signature and hash are the plain WebP's.
    */
-  async take({ tabId, windowId, stepId, ref, lookKey }) {
+  async take({ tabId, windowId, stepId, ref, lookKey, coverFields = false }) {
     try {
       const tab = await this.chrome.tabs.get(tabId);
       // It's never brought forward to take one: a tab that isn't in front of the run's window isn't shown.
@@ -106,7 +106,8 @@ export class Looks {
         const aimed = await this.inTab(tabId, (r) => globalThis.TafsPage.lookAt(r), [ref]);
         if (!aimed || !aimed.ok) return { error: { code: (aimed && aimed.code) || "page_changed" } };
       }
-      const facts = await this.inTab(tabId, () => globalThis.TafsPage.lookFacts());
+      // After a hand-over, at the address the person filled, every field is covered (runner.js, `handedFields`).
+      const facts = await this.inTab(tabId, (o) => globalThis.TafsPage.lookFacts(o), [{ coverFields: !!coverFields }]);
       if (!facts || facts.url !== tab.url) return { look: "look_uncovered" };
       const why = lookWhy({ ...facts, host, hidden: false, fields: facts.fields.map((f, i) => ({ ...f, ref: "f" + i })), frames: facts.frames.map((f, i) => ({ ...f, ref: "x" + i })) });
       if (why.look) return { look: why.look };

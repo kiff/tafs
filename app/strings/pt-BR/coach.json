@@ -73,6 +73,7 @@
   "coach.signed_reading_what_offers": "Login feito em {vendor} · lendo o que ele oferece",
   "coach.taken.named": "O Coach ainda não pode ter as ferramentas dele: outra ferramenta no KIFF se chama {name}. Renomeie ou remova essa ferramenta no KIFF.",
   "coach.taken.unnamed": "O Coach ainda não pode ter as ferramentas dele: outra ferramenta no KIFF tem o nome de uma delas. Renomeie ou remova essa ferramenta no KIFF.",
+  "coach.tools.give_elsewhere": "Dê-as pelo seu celular",
   "coach.tools.giving": "Dando…",
   "coach.unknown_answer": "A Configuração respondeu algo que este app não lê. Atualize o app.",
   "coach.waiting_for_app": "Se a página de login de {app} abriu, conclua-o lá e volte.",
