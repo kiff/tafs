@@ -11,13 +11,15 @@
   },
   "required": {
     "ios": [
-      "test"
+      "iOS/test",
+      "iOS/ui-tests (host-blocked)"
     ],
     "android": [
-      "test",
-      "ui"
+      "Android/test",
+      "Android/ui"
     ]
   },
+  "approvals": 2,
   "fragments": "changes/",
   "authors": [
     "kiff-qa",
