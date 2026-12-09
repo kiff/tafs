@@ -69,3 +69,47 @@ function codeOf(body: string): string {
     return "";
   }
 }
+
+/** The run planque's answer left ready, and its account, as kiff/agents names them once it checked the note. */
+export interface ReadyHand extends ReadyRun {
+  tenant: string;
+}
+
+/** How kiff/agents took a note: handed on (the run it left ready, if any), early, or refused for good. */
+export type HandOutcome =
+  | { kind: "taken"; ready?: ReadyHand }
+  | { kind: "early" }
+  | { kind: "refused"; status: number; code?: string };
+
+/**
+ * Hands planque's signed note that a hand-over was answered (done, skipped or expired) to kiff/agents' alerts function,
+ * the bytes and `Planque-Signature` exactly as planque sent them. tafs cloud reads nothing in the note: kiff/agents
+ * checks planque's signature, the label, the fields, the time, the tenant, the run and its pause, and answers it once.
+ * Its 200 names the run it left ready with that run's account, which tafs cloud takes from kiff/agents' answer only,
+ * never from the note.
+ *
+ * A 404 for a pause not stored yet is early (planque sends it again); any other 4xx is final, by status and typed code.
+ * A 5xx or no answer throws, so tafs cloud answers 502 and planque sends it again.
+ */
+export async function forwardHand(doFetch: typeof fetch, url: string, signature: string, body: Uint8Array<ArrayBuffer>): Promise<HandOutcome> {
+  const res = await doFetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json", "planque-signature": signature },
+    body,
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (res.ok) {
+    const named = await res.json().catch(() => undefined) as { run?: { id?: unknown; agent?: unknown; tenant?: unknown } } | undefined;
+    const run = named?.run;
+    const ready = typeof run?.id === "string" && run.id && typeof run.agent === "string" && run.agent && typeof run.tenant === "string" && run.tenant
+      ? { id: run.id, agent: run.agent, tenant: run.tenant } : undefined;
+    return { kind: "taken", ...(ready ? { ready } : {}) };
+  }
+  const text = (await res.text().catch(() => "")).slice(0, 200);
+  if (res.status === 404 && text.includes(NOT_PAUSED)) return { kind: "early" };
+  if (res.status >= 400 && res.status < 500) {
+    const code = codeOf(text).replace(" code=", "");
+    return { kind: "refused", status: res.status, ...(code ? { code } : {}) };
+  }
+  throw new Error(`kiff/agents answered ${res.status}`);
+}
