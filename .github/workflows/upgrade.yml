@@ -244,7 +244,7 @@ jobs:
         run: |
           echo "::error::The evals haven't passed on these definitions, so nothing is written. The latest Eval that ran must be green on what main holds: kiff/agents measures tafs main once its definitions change, or dispatch the Eval by hand. Or run dry."
           exit 1
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           # The account id stays out of this public repository.
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE }}
