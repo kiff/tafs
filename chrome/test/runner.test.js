@@ -208,7 +208,7 @@ const FENCE = (granted, allowed = []) => [
   [5, "block", [...NEVER_OPENED]],
   [5, "block", "^http://"],
   [5, "block", "^https?://[^/?#]*@"],
-  [6, "modifyHeaders", null],
+  [20, "modifyHeaders", null],
 ];
 
 test("a run opens in a background window of its own, grouped and named, and reads the page", async () => {
@@ -3307,7 +3307,8 @@ test("a view act blocks the tab's sends, its site's worker's and new sockets whi
   assert.equal(out.page.in_address, false);
   const [added] = viewRules(c);
   const rules = added[1].addRules;
-  assert.deepEqual(rules.map((x) => (x.condition.tabIds[0] === -1 ? "worker " : "tab ") + (x.condition.excludedRequestMethods ? "sends" : "socket")), ["tab sends", "worker sends", "tab socket"]);
+  const label = (x) => (x.condition.tabIds[0] === -1 ? "worker " : "tab ") + (x.condition.excludedRequestMethods ? "sends" : x.condition.resourceTypes[0] === "websocket" ? "socket" : "pages");
+  assert.deepEqual(rules.map(label), ["tab sends", "worker sends", "tab socket", "tab pages", "tab pages"]);
   assert.deepEqual(rules[0].condition.excludedRequestMethods, ["get", "head"]);
   // Every type named, the page's own main_frame (a form a script submits) included: never an empty exclusion, which Chrome
   // reads as its default, without main_frame.
@@ -3320,6 +3321,45 @@ test("a view act blocks the tab's sends, its site's worker's and new sockets whi
   const last = c.calls.filter((x) => x[0] === "dnr").at(-1)[1];
   assert.deepEqual(last.removeRuleIds, ids, "lifted once the act's read is taken");
   assert.equal(last.addRules, undefined);
+});
+
+test("every view act but a link holds the tab's pages to the address it starts on, but for its query; a link doesn't", async () => {
+  const pagesOf = (c) => viewRules(c).at(-1)[1].addRules.filter((x) => x.condition.resourceTypes.length === 1 && x.condition.resourceTypes[0] === "main_frame");
+  const c = fakeChrome();
+  const { r, read } = await viewRun(c);
+  const start = (await c.tabs.get(100)).url;
+  assert.equal((await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }))).error, undefined);
+  const [block, allow] = pagesOf(c);
+  assert.deepEqual([block.action.type, block.priority, block.condition.requestDomains, block.condition.regexFilter], ["block", 10, undefined, undefined], "every page");
+  assert.deepEqual([allow.action.type, allow.priority, allow.condition.requestMethods, allow.condition.isUrlFilterCaseSensitive], ["allow", 11, ["get"], true]);
+  const same = new RegExp(allow.condition.regexFilter);
+  const u = new URL(start);
+  assert.deepEqual([
+    `https://${u.host}${u.pathname}`, `https://${u.host}${u.pathname}?sort=price&page=2`, `https://${u.hostname}:8443${u.pathname}?a`,
+    `https://${u.host}${u.pathname}/x`, `https://${u.host}/logout`, `https://${u.host}/TV`,
+    `http://${u.host}${u.pathname}`, `https://pay.${u.host}${u.pathname}`, `https://${u.host}.evil${u.pathname}`, `https://x@${u.host}${u.pathname}`,
+  ].map((x) => same.test(x)), [true, true, true, false, false, false, false, false, false, false]);
+  const l = fakeChrome();
+  const linked = await viewRun(l);
+  assert.equal((await linked.r.handle(view(linked.read, { ref: "e1", kind: "link" }))).error, undefined);
+  assert.equal(pagesOf(l).length, 0, "a link goes where it says, on the grant's sites");
+});
+
+test("a view act whose page goes to another path answers not_a_view, to another host or a subdomain off_site; a send sent_data", async () => {
+  const page = (url, method = "GET") => ({ url, method, type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 });
+  for (const [d, code] of [
+    [page("https://shop.example/logout"), "not_a_view"],
+    [page("https://shop.example/tv/cancel?id=1"), "not_a_view"],
+    [page("https://pay.shop.example/tv"), "off_site"],
+    [page("https://other.example/tv"), "off_site"],
+    [page("https://shop.example/tv", "POST"), "sent_data"],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await viewRun(c);
+    c.blocked = [d];
+    const out = await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }));
+    assert.equal(out.error && out.error.code, code, d.url + " " + d.method);
+  }
 });
 
 test("a view act the page refuses for a consent wall goes up with the banner's name, and the fence is lifted", async () => {

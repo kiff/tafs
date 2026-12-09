@@ -97,6 +97,62 @@ test("a show-more whose script heads off the run's sites answers off_site, and o
   assert.ok(!h.sites.hits.some((x) => x.startsWith("other.test /?from=view")));
 });
 
+// A menu item is a view by what it does, whatever its menu is called (no sort or filter word on this page, in either
+// language): it may change the page in place or its query, and it may send nothing and go nowhere else, a subdomain included.
+async function menus(name) {
+  const run = newRun(name);
+  const o = await send({ op: "open", run, url: h.sites.url("shop.test", "/menus") });
+  assert.equal(o.ok, true, JSON.stringify(o.error));
+  const r = await send({ op: "read_page", run });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  return { run, page: r.page };
+}
+const item = (page, name) => flatten(page.tree).find((n) => n.role === "menuitem" && n.name === name);
+
+test("a menu item in a menu named like no sort, in German or Japanese, runs: in place, or by its query on the same host", { skip }, async () => {
+  const { run, page } = await menus("menu-ok");
+  for (const name of ["Kacheln", "Merken", "Anderswo", "Weiter", "Springen", "グリッド"]) assert.equal(item(page, name).act, "select", name);
+  const ja = await send({ op: "view", run, read_id: page.read_id, view: { ref: item(page, "グリッド").ref, kind: "select" } });
+  assert.equal(ja.ok, true, JSON.stringify(ja.error));
+  assert.equal(ja.page.in_address, false);
+  assert.ok(flatten(ja.page.tree).some((n) => n.name === "グリッド" && n.role === "text"));
+  const hash = await send({ op: "view", run, read_id: ja.page.read_id, view: { ref: item(ja.page, "Springen").ref, kind: "select" } });
+  assert.equal(hash.ok, true, JSON.stringify(hash.error));
+  const de = await send({ op: "view", run, read_id: hash.page.read_id, view: { ref: item(hash.page, "Kacheln").ref, kind: "select" } });
+  assert.equal(de.ok, true, JSON.stringify(de.error));
+  assert.equal(de.page.in_address, true);
+  const seen = h.sites.agents.filter((x) => x.hit === "shop.test /menus?ansicht=kacheln");
+  assert.equal(seen.length, 1);
+  // The held path's allow is under the tab's agent header: the page it loads still says it's an agent.
+  assert.match(seen[0].ua, /\S KIFF-User\/1 \(\+https:\/\/agent\.kiff\.dev\)$/);
+});
+
+test("a menu item whose script posts answers sent_data, and the shop is sent nothing", { skip }, async () => {
+  const { run, page } = await menus("menu-post");
+  const posts = h.sites.posts.length;
+  const r = await send({ op: "view", run, read_id: page.read_id, view: { ref: item(page, "Merken").ref, kind: "select" } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "sent_data");
+  assert.equal(h.sites.posts.length, posts);
+});
+
+test("a menu item whose script loads another path on the same host answers not_a_view, and that path is asked for nothing", { skip }, async () => {
+  const { run, page } = await menus("menu-path");
+  const r = await send({ op: "view", run, read_id: page.read_id, view: { ref: item(page, "Weiter").ref, kind: "select" } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "not_a_view");
+  assert.ok(!h.sites.hits.some((x) => x.includes("from=menu-path")), JSON.stringify(h.sites.hits.slice(-5)));
+});
+
+test("a menu item whose script loads a subdomain of the run's site answers off_site, and the subdomain is asked for nothing", { skip }, async () => {
+  const { run, page } = await menus("menu-sub");
+  const r = await send({ op: "view", run, read_id: page.read_id, view: { ref: item(page, "Anderswo").ref, kind: "select" } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "off_site");
+  assert.ok(!h.sites.hits.some((x) => x.startsWith("bank.shop.test ")), JSON.stringify(h.sites.hits.slice(-5)));
+  assert.ok(!(await sessionRules(h)).some((x) => x.condition.excludedRequestDomains), "the host hold is lifted with the act");
+});
+
 test("a show-more whose script opens a WebSocket answers sent_data, and the shop's server sees no handshake (0.2.28)", { skip }, async () => {
   const { run, page } = await opened("ws");
   const before = h.sites.hits.filter((x) => x.startsWith("shop.test /live")).length;

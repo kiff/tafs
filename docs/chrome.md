@@ -933,8 +933,8 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
      **not marked as a write**: no `download` or `ping` (a POST on the click, to any address), no write verb in
      `data-method`, `data-turbo-method` or htmx's `hx-post`/`hx-put`/`hx-patch`/`hx-delete`, no query key holding
      `nonce`, `csrf` or `token`, nor `sig`, `_method`, `add-to-cart` or `action`, and not `rel=nofollow` with `data-*`;
-  2. `act: "select"` or `"check"`: a sort or filter control, a `<select>`, a checkbox or radio, or an ARIA `listbox`/`menu`
-     (a `button` with `aria-haspopup`, its items `option`, `menuitemradio` or `menuitem`), **whose form has no typed field**
+  2. `act: "select"` or `"check"`: a `<select>`, a checkbox or radio, or an ARIA `listbox`/`menu` (a `button` with
+     `aria-haspopup`, its items `option`, `menuitemradio`, `menuitem` or `menuitemcheckbox`), **whose form has no typed field**
      (text, email, tel, password, textarea, `contenteditable`) and isn't a sign-in, sign-up, address, cart or checkout form.
      A checkbox or radio only in a form that GETs (a filter), or controlling (`aria-controls`) a part of the page with no
      form, submit or dialog in it; one in a form that posts (the terms), or alone, isn't one. A switch never is. A button
@@ -999,9 +999,21 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
     are blocked like the tab's, and answer `sent_data`) (measured on Chrome
     150; the e2e holds the limit, so a Chrome that closes it shows up). The hosted browser has no such limit: it takes `SharedWorker` away before any page script runs. The word lists and the form's kind stay the guard
     there.
-  - The fence is lifted when the act's read is taken. A plain `menuitem` counts
-  only inside a sort or filter menu (the menu's or its button's name is a sort or filter word, in the page's language);
-  any other menu item is refused (`not_a_view`).
+  - **Every view act but a link is held to the address it starts on, but for its query.** While it runs, the tab's pages
+    are stopped unless a GET loads the same https host and the same path, with any query (a fragment is never requested).
+    A page on another host, a subdomain included, answers `off_site`; the same host at another path `not_a_view` (an action
+    behind a GET, `/logout` or `/orders/123/cancel`, changes the path; a sort or a filter changes the query). Two session
+    rules do it: a block on every page of the tab, and above it an allow for that GET alone, which no block of the run's
+    fence can differ from (those are by host, scheme and user info); the tab's agent header is above both. A link goes
+    where it says, on the grant's sites, as before.
+  - **What makes a menu item a view is what it does, never its words.** A `menuitem` or `menuitemcheckbox` inside any
+    `menu` or `menubar` is a `select` act, in any language, whatever its menu or the button that opens it is called; one
+    outside a menu is refused (`not_a_view`). The refused words still refuse (a "Log out" item stays `refused_word`), as
+    an extra layer only. The vector's `view_acts` run two unrelated menus in German and Japanese with no sort or filter
+    word, and an item that posts (`sent_data`), loads another path (`not_a_view`) or a subdomain (`off_site`).
+  - **What remains:** a script on the page can still send a background GET to the same host while the act runs
+    (`fetch('/api/archive?id=…')`): the send fence lets every GET through, as for every view act.
+  - The fence is lifted when the act's read is taken.
 - **A view act answers with the read after it**, in the same call, with the resulting `url` and `in_address: false` when
   the address didn't change (a sort done by script): a later open of that address won't show it, so the taf reads from
   this answer. The hosted browser answers the same way.

@@ -244,6 +244,8 @@ test("the page's word lists are the vector's", { skip: !playwright }, async () =
   const page = await openHTML("");
   const words = await page.evaluate(() => TafsPage.viewWords);
   assert.deepEqual(words.refused, V.refused_words);
-  assert.deepEqual(words.sortFilter, V.sort_filter_words);
+  // No list makes a click a view: the only words left only refuse (a menu item is a view by what it does, runner.js `view`).
+  assert.deepEqual(Object.keys(words), ["refused"]);
+  assert.equal(V.sort_filter_words, undefined);
   await page.close();
 });

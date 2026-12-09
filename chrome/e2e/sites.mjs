@@ -83,6 +83,21 @@ const VIEW = (port, pageNo) => page("TVs", `<main><h1>TVs</h1><p id="order">Orde
 <button id="live-shared" type="button" aria-expanded="false" aria-controls="extra" onclick="window.__s = new SharedWorker('/ws-shared.js')">Show live offers</button>
 <ul id="extra" hidden><li>More</li></ul></main>`);
 
+/** Menus a taf opens (view acts on menu items, docs/chrome.md): two menus in two languages, neither named like a sort or a
+ * filter. One item changes the query, one the fragment, one the page in place; one posts to the shop, one loads another path
+ * on the same host (an action behind a GET), one loads a subdomain. */
+const MENUS = (port) => page("Menüs", `<main><h1>Ansicht</h1><p id="state">Liste</p>
+<button aria-haspopup="menu" aria-controls="m1">Ansicht</button>
+<ul id="m1" role="menu">
+<li role="menuitem" onclick="location.search = '?ansicht=kacheln'">Kacheln</li>
+<li role="menuitem" onclick="fetch('/track?case=menu', {method: 'POST', body: 'x'}).catch(() => {}); document.getElementById('state').textContent = 'Gemerkt'">Merken</li>
+<li role="menuitem" onclick="location.href = 'https://bank.shop.test:${port}/here?from=menu'">Anderswo</li>
+<li role="menuitem" onclick="location.href = '/here?from=menu-path'">Weiter</li>
+<li role="menuitem" onclick="location.hash = 'kacheln'">Springen</li>
+</ul>
+<div lang="ja"><button aria-haspopup="menu" aria-controls="m2">表示</button>
+<ul id="m2" role="menu"><li role="menuitem" onclick="document.getElementById('state').textContent = 'グリッド'">グリッド</li></ul></div></main>`);
+
 /** A worker that opens a WebSocket to the shop as soon as it starts: dedicated (in the tab) or shared (no tab, -1). */
 const WS_WORKER = (port, path) => `new WebSocket("wss://shop.test:${port}${path}");`;
 
@@ -395,6 +410,7 @@ export class FixtureSites {
         "/article-moved": page("Moved here", "<h1>Moved here</h1>"),
         ...Object.fromEntries(Object.entries(AT_LOAD).map(([name, body]) => ["/at-load-" + name, body])),
         ...Object.fromEntries(Object.entries(ORDERS).map(([name, body]) => ["/order-" + name, body])),
+        "/menus": MENUS(this.port),
         "/view": VIEW(this.port, Number(new URL(req.url, "https://x").searchParams.get("page") || 1)),
         "/track": OTHER,
         "/hand-checkout": HAND_CHECKOUT, "/thank-you": HAND_THANKS,
