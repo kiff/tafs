@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Dayandı: iki addım arasında gedib-gəlirdi.",
   "protect.stuck.repeating": "Dayandı: eyni addım hey eyni nəticəni verirdi.",
   "protect.stuck.same_failure": "Dayandı: eyni addım yenə eyni şəkildə uğursuz oldu.",
+  "protect.wall.carried_on_without": "{site} olmadan davam etdi.",
   "protect.wall.carry_on_without": "{site} olmadan davam et",
   "protect.wall.change_job": "İşi dəyiş",
   "protect.wall.heading": "Bu addım dayandı",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} robot yoxlaması istədi.",
   "protect.wall.sign_in": "{site} daxil olmağınızı istəyir.",
   "protect.wall.sign_in_hint": "{site} üzərində daxil olun, sonra Hazırdır düyməsinə toxunun.",
-  "protect.wall.wait_until": "{site} {time} vaxtına qədər gözləməyi xahiş etdi."
+  "protect.wall.still_waiting": "{site} üçün Hazırdır toxunuşunuz hələ çatmayıb, ona görə də sizi orada gözləməyə davam edir.",
+  "protect.wall.stopped_waiting": "{site} üzərində sizi gözləməyi dayandırdı.",
+  "protect.wall.wait_until": "{site} {time} vaxtına qədər gözləməyi xahiş etdi.",
+  "protect.wall.waiting": "{site} üzərində sizi gözləyir.",
+  "protect.wall.your_step": "{site} bu addım üçün sizə ehtiyac duyur.",
+  "protect.wall.your_step_hint": "Bunu {site} üzərində edin, sonra Hazırdır düyməsinə toxunun."
 }

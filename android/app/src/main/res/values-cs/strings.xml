@@ -2168,6 +2168,7 @@
     <string name="protect_stuck_back_and_forth">Zastavil se: přecházel tam a zpět mezi dvěma kroky.</string>
     <string name="protect_stuck_repeating">Zastavil se: stejný krok dával stále stejný výsledek.</string>
     <string name="protect_stuck_same_failure">Zastavil se: stejný krok znovu selhal stejným způsobem.</string>
+    <string name="protect_wall_carried_on_without">Pokračoval bez %1$s.</string>
     <string name="protect_wall_carry_on_without">Pokračovat bez %1$s</string>
     <string name="protect_wall_change_job">Změnit úlohu</string>
     <string name="protect_wall_heading">Tento krok se zastavil</string>
@@ -2176,7 +2177,12 @@
     <string name="protect_wall_robot_check">%1$s požádal o ověření, že nejste robot.</string>
     <string name="protect_wall_sign_in">%1$s chce, abyste byli přihlášeni.</string>
     <string name="protect_wall_sign_in_hint">Přihlaste se na %1$s a pak klepněte na Hotovo.</string>
+    <string name="protect_wall_still_waiting">Vaše Hotovo na %1$s zatím nedorazilo, takže na vás tam dál čeká.</string>
+    <string name="protect_wall_stopped_waiting">Přestal na vás na %1$s čekat.</string>
     <string name="protect_wall_wait_until">%1$s požádal o čekání do %2$s.</string>
+    <string name="protect_wall_waiting">Čeká na vás na %1$s.</string>
+    <string name="protect_wall_your_step">%1$s vás pro tento krok potřebuje.</string>
+    <string name="protect_wall_your_step_hint">Udělejte to na %1$s a pak klepněte na Hotovo.</string>
     <string name="purchase_unreadable">Tento nákup nelze přečíst, proto ho nelze schválit.</string>
     <string name="push_add_pack">Přidat balíček</string>
     <string name="push_channel_briefs">Přehledy</string>

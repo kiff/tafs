@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "S'ha aturat: anava amunt i avall entre dos passos.",
   "protect.stuck.repeating": "S'ha aturat: el mateix pas continuava donant el mateix resultat.",
   "protect.stuck.same_failure": "S'ha aturat: el mateix pas ha tornat a fallar de la mateixa manera.",
+  "protect.wall.carried_on_without": "Ha continuat sense {site}.",
   "protect.wall.carry_on_without": "Continuar sense {site}",
   "protect.wall.change_job": "Canviar la tasca",
   "protect.wall.heading": "Aquest pas s'ha aturat",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} ha demanat una comprovació de robot.",
   "protect.wall.sign_in": "{site} vol que hagis iniciat la sessió.",
   "protect.wall.sign_in_hint": "Inicia la sessió a {site} i després toca Fet.",
-  "protect.wall.wait_until": "{site} ha demanat esperar fins a les {time}."
+  "protect.wall.still_waiting": "El teu Fet a {site} encara no ha arribat, així que encara t'espera allà.",
+  "protect.wall.stopped_waiting": "Ha deixat d'esperar-te a {site}.",
+  "protect.wall.wait_until": "{site} ha demanat esperar fins a les {time}.",
+  "protect.wall.waiting": "T'està esperant a {site}.",
+  "protect.wall.your_step": "{site} et necessita per a aquest pas.",
+  "protect.wall.your_step_hint": "Fes-ho a {site} i després toca Fet."
 }

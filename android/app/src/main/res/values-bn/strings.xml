@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">থেমেছে: এটি দুটি ধাপের মধ্যে আসা-যাওয়া করছিল।</string>
     <string name="protect_stuck_repeating">থেমেছে: একই ধাপ বারবার একই ফল দিচ্ছিল।</string>
     <string name="protect_stuck_same_failure">থেমেছে: একই ধাপ আবার একইভাবে ব্যর্থ হয়েছে।</string>
+    <string name="protect_wall_carried_on_without">%1$s ছাড়াই চালিয়ে গেছে।</string>
     <string name="protect_wall_carry_on_without">%1$s ছাড়াই চালিয়ে যান</string>
     <string name="protect_wall_change_job">কাজটি বদলান</string>
     <string name="protect_wall_heading">এই ধাপটি থেমেছে</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s একটি রোবট যাচাই চেয়েছে।</string>
     <string name="protect_wall_sign_in">%1$s চায় আপনি সাইন ইন থাকুন।</string>
     <string name="protect_wall_sign_in_hint">%1$s-এ সাইন ইন করুন, তারপর সম্পন্ন-এ ট্যাপ করুন।</string>
+    <string name="protect_wall_still_waiting">%1$s-এর জন্য আপনার সম্পন্ন এখনও পৌঁছায়নি, তাই সেখানে এখনও আপনার জন্য অপেক্ষা করছে।</string>
+    <string name="protect_wall_stopped_waiting">%1$s-এ আপনার জন্য অপেক্ষা করা থামিয়েছে।</string>
     <string name="protect_wall_wait_until">%1$s %2$s পর্যন্ত অপেক্ষা করতে বলেছে।</string>
+    <string name="protect_wall_waiting">%1$s-এ আপনার জন্য অপেক্ষা করছে।</string>
+    <string name="protect_wall_your_step">এই ধাপের জন্য %1$s-এর আপনাকে দরকার।</string>
+    <string name="protect_wall_your_step_hint">%1$s-এ কাজটি করুন, তারপর সম্পন্ন-এ ট্যাপ করুন।</string>
     <string name="purchase_unreadable">এই কেনাকাটাটি পড়া যাচ্ছে না, তাই অনুমোদন করা যাবে না।</string>
     <string name="push_add_pack">প্যাক যোগ করুন</string>
     <string name="push_channel_briefs">সারসংক্ষেপ</string>

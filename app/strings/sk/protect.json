@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Zastavil sa: prechádzal tam a späť medzi dvoma krokmi.",
   "protect.stuck.repeating": "Zastavil sa: rovnaký krok dával stále rovnaký výsledok.",
   "protect.stuck.same_failure": "Zastavil sa: rovnaký krok znova zlyhal rovnakým spôsobom.",
+  "protect.wall.carried_on_without": "Pokračoval bez {site}.",
   "protect.wall.carry_on_without": "Pokračovať bez {site}",
   "protect.wall.change_job": "Zmeniť úlohu",
   "protect.wall.heading": "Tento krok sa zastavil",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} požiadal o overenie, že nie ste robot.",
   "protect.wall.sign_in": "{site} chce, aby ste boli prihlásení.",
   "protect.wall.sign_in_hint": "Prihláste sa na {site} a potom ťuknite na Hotovo.",
-  "protect.wall.wait_until": "{site} požiadal o čakanie do {time}."
+  "protect.wall.still_waiting": "Vaše Hotovo na {site} ešte neprišlo, takže na vás tam stále čaká.",
+  "protect.wall.stopped_waiting": "Prestal na vás na {site} čakať.",
+  "protect.wall.wait_until": "{site} požiadal o čakanie do {time}.",
+  "protect.wall.waiting": "Čaká na vás na {site}.",
+  "protect.wall.your_step": "{site} vás pre tento krok potrebuje.",
+  "protect.wall.your_step_hint": "Urobte to na {site} a potom ťuknite na Hotovo."
 }

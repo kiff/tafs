@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">یہ رک گیا: یہ دو قدموں کے درمیان آگے پیچھے ہو رہا تھا۔</string>
     <string name="protect_stuck_repeating">یہ رک گیا: وہی قدم بار بار وہی نتیجہ دے رہا تھا۔</string>
     <string name="protect_stuck_same_failure">یہ رک گیا: وہی قدم پھر اسی طرح ناکام ہوا۔</string>
+    <string name="protect_wall_carried_on_without">یہ %1$s کے بغیر جاری رہا۔</string>
     <string name="protect_wall_carry_on_without">%1$s کے بغیر جاری رکھیں</string>
     <string name="protect_wall_change_job">کام بدلیں</string>
     <string name="protect_wall_heading">یہ قدم رک گیا</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s نے روبوٹ جانچ مانگی۔</string>
     <string name="protect_wall_sign_in">%1$s چاہتا ہے کہ آپ سائن اِن ہوں۔</string>
     <string name="protect_wall_sign_in_hint">%1$s پر سائن اِن کریں، پھر ہو گیا پر ٹیپ کریں۔</string>
+    <string name="protect_wall_still_waiting">%1$s کے لیے آپ کا ہو گیا ابھی تک نہیں پہنچا، اس لیے یہ وہاں اب بھی آپ کا انتظار کر رہا ہے۔</string>
+    <string name="protect_wall_stopped_waiting">اس نے %1$s پر آپ کا انتظار کرنا بند کر دیا۔</string>
     <string name="protect_wall_wait_until">%1$s نے %2$s تک انتظار کرنے کو کہا۔</string>
+    <string name="protect_wall_waiting">%1$s پر آپ کا انتظار کر رہا ہے۔</string>
+    <string name="protect_wall_your_step">اس قدم کے لیے %1$s کو آپ کی ضرورت ہے۔</string>
+    <string name="protect_wall_your_step_hint">یہ %1$s پر کریں، پھر ہو گیا پر ٹیپ کریں۔</string>
     <string name="purchase_unreadable">یہ خریداری پڑھی نہیں جا سکتی، اس لیے اسے منظور نہیں کیا جا سکتا۔</string>
     <string name="push_add_pack">پیک شامل کریں</string>
     <string name="push_channel_briefs">بریفس</string>

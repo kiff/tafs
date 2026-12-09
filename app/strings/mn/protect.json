@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Зогслоо: хоёр алхмын хооронд нааш цааш явж байлаа.",
   "protect.stuck.repeating": "Зогслоо: нэг алхам адилхан үр дүн өгсөөр байлаа.",
   "protect.stuck.same_failure": "Зогслоо: нэг алхам дахин адилхан байдлаар бүтэлгүйтлээ.",
+  "protect.wall.carried_on_without": "{site}-гүйгээр үргэлжлүүллээ.",
   "protect.wall.carry_on_without": "{site}-гүйгээр үргэлжлүүлэх",
   "protect.wall.change_job": "Ажлыг өөрчлөх",
   "protect.wall.heading": "Энэ алхам зогслоо",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} робот шалгалт хүслээ.",
   "protect.wall.sign_in": "{site} таныг нэвтэрсэн байхыг хүсэж байна.",
   "protect.wall.sign_in_hint": "{site} дээр нэвтэрч, дараа нь Болсон дээр дарна уу.",
-  "protect.wall.wait_until": "{site} {time} хүртэл хүлээхийг хүслээ."
+  "protect.wall.still_waiting": "{site}-ийн таны Болсон хараахан ирээгүй тул тэнд таныг хүлээсээр байна.",
+  "protect.wall.stopped_waiting": "{site} дээр таныг хүлээхээ зогсоолоо.",
+  "protect.wall.wait_until": "{site} {time} хүртэл хүлээхийг хүслээ.",
+  "protect.wall.waiting": "{site} дээр таныг хүлээж байна.",
+  "protect.wall.your_step": "Энэ алхамд {site} танаас оролцоо шаардаж байна.",
+  "protect.wall.your_step_hint": "Үүнийг {site} дээр хийгээд, дараа нь Болсон дээр дарна уу."
 }

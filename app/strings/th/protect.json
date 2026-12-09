@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "หยุดแล้ว: วนไปมาระหว่างสองขั้นตอน",
   "protect.stuck.repeating": "หยุดแล้ว: ขั้นตอนเดิมให้ผลลัพธ์เดิมซ้ำไปเรื่อย ๆ",
   "protect.stuck.same_failure": "หยุดแล้ว: ขั้นตอนเดิมล้มเหลวแบบเดิมอีกครั้ง",
+  "protect.wall.carried_on_without": "ทำต่อโดยไม่มี {site} แล้ว",
   "protect.wall.carry_on_without": "ทำต่อโดยไม่มี {site}",
   "protect.wall.change_job": "เปลี่ยนงาน",
   "protect.wall.heading": "ขั้นตอนนี้หยุดแล้ว",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} ขอให้ยืนยันว่าไม่ใช่โรบอต",
   "protect.wall.sign_in": "{site} ต้องการให้คุณลงชื่อเข้าใช้",
   "protect.wall.sign_in_hint": "ลงชื่อเข้าใช้บน {site} แล้วแตะ เสร็จแล้ว",
-  "protect.wall.wait_until": "{site} ขอให้รอจนถึง {time}"
+  "protect.wall.still_waiting": "การแตะ เสร็จแล้ว ของคุณสำหรับ {site} ยังมาไม่ถึง จึงยังรอคุณอยู่ที่นั่น",
+  "protect.wall.stopped_waiting": "หยุดรอคุณบน {site} แล้ว",
+  "protect.wall.wait_until": "{site} ขอให้รอจนถึง {time}",
+  "protect.wall.waiting": "กำลังรอคุณอยู่บน {site}",
+  "protect.wall.your_step": "ขั้นตอนนี้ {site} ต้องให้คุณทำเอง",
+  "protect.wall.your_step_hint": "ทำบน {site} แล้วแตะ เสร็จแล้ว"
 }

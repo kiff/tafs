@@ -2104,6 +2104,7 @@
     <string name="protect_stuck_back_and_forth">נעצר: הוא הלך הלוך ושוב בין שני שלבים.</string>
     <string name="protect_stuck_repeating">נעצר: אותו שלב המשיך לתת את אותה תוצאה.</string>
     <string name="protect_stuck_same_failure">נעצר: אותו שלב נכשל שוב באותה דרך.</string>
+    <string name="protect_wall_carried_on_without">הוא המשיך בלי %1$s.</string>
     <string name="protect_wall_carry_on_without">להמשיך בלי %1$s</string>
     <string name="protect_wall_change_job">לשנות את העבודה</string>
     <string name="protect_wall_heading">השלב הזה נעצר</string>
@@ -2112,7 +2113,12 @@
     <string name="protect_wall_robot_check">%1$s ביקש בדיקת רובוט.</string>
     <string name="protect_wall_sign_in">%1$s רוצה שתהיה מחובר.</string>
     <string name="protect_wall_sign_in_hint">יש להתחבר ב-%1$s ואז להקיש על בוצע.</string>
+    <string name="protect_wall_still_waiting">הלחיצה שלך על בוצע ב-%1$s עוד לא הגיעה, ולכן הוא עדיין ממתין לך שם.</string>
+    <string name="protect_wall_stopped_waiting">הוא הפסיק לחכות לך ב-%1$s.</string>
     <string name="protect_wall_wait_until">%1$s ביקש להמתין עד %2$s.</string>
+    <string name="protect_wall_waiting">ממתין לך ב-%1$s.</string>
+    <string name="protect_wall_your_step">%1$s צריך אותך לשלב הזה.</string>
+    <string name="protect_wall_your_step_hint">יש לבצע את זה ב-%1$s ואז להקיש על בוצע.</string>
     <string name="purchase_unreadable">אי אפשר לקרוא את הרכישה הזו, ולכן אי אפשר לאשר אותה.</string>
     <string name="push_add_pack">הוספת חבילה</string>
     <string name="push_channel_briefs">סיכומים</string>

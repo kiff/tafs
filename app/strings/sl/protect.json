@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Ustavil se je: hodil je sem in tja med dvema korakoma.",
   "protect.stuck.repeating": "Ustavil se je: isti korak je vedno znova dal enak rezultat.",
   "protect.stuck.same_failure": "Ustavil se je: isti korak je spet spodletel na enak način.",
+  "protect.wall.carried_on_without": "Nadaljeval je brez {site}.",
   "protect.wall.carry_on_without": "Nadaljuj brez {site}",
   "protect.wall.change_job": "Spremeni opravilo",
   "protect.wall.heading": "Ta korak se je ustavil",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} je zahteval preverjanje, da niste robot.",
   "protect.wall.sign_in": "{site} želi, da ste prijavljeni.",
   "protect.wall.sign_in_hint": "Prijavite se na {site}, nato tapnite Končano.",
-  "protect.wall.wait_until": "{site} je prosil za čakanje do {time}."
+  "protect.wall.still_waiting": "Vaš Končano na {site} še ni prispel, zato vas tam še vedno čaka.",
+  "protect.wall.stopped_waiting": "Nehal vas je čakati na {site}.",
+  "protect.wall.wait_until": "{site} je prosil za čakanje do {time}.",
+  "protect.wall.waiting": "Čaka vas na {site}.",
+  "protect.wall.your_step": "{site} vas potrebuje za ta korak.",
+  "protect.wall.your_step_hint": "Naredite to na {site}, nato tapnite Končano."
 }

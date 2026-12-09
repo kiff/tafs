@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "থেমেছে: এটি দুটি ধাপের মধ্যে আসা-যাওয়া করছিল।",
   "protect.stuck.repeating": "থেমেছে: একই ধাপ বারবার একই ফল দিচ্ছিল।",
   "protect.stuck.same_failure": "থেমেছে: একই ধাপ আবার একইভাবে ব্যর্থ হয়েছে।",
+  "protect.wall.carried_on_without": "{site} ছাড়াই চালিয়ে গেছে।",
   "protect.wall.carry_on_without": "{site} ছাড়াই চালিয়ে যান",
   "protect.wall.change_job": "কাজটি বদলান",
   "protect.wall.heading": "এই ধাপটি থেমেছে",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} একটি রোবট যাচাই চেয়েছে।",
   "protect.wall.sign_in": "{site} চায় আপনি সাইন ইন থাকুন।",
   "protect.wall.sign_in_hint": "{site}-এ সাইন ইন করুন, তারপর সম্পন্ন-এ ট্যাপ করুন।",
-  "protect.wall.wait_until": "{site} {time} পর্যন্ত অপেক্ষা করতে বলেছে।"
+  "protect.wall.still_waiting": "{site}-এর জন্য আপনার সম্পন্ন এখনও পৌঁছায়নি, তাই সেখানে এখনও আপনার জন্য অপেক্ষা করছে।",
+  "protect.wall.stopped_waiting": "{site}-এ আপনার জন্য অপেক্ষা করা থামিয়েছে।",
+  "protect.wall.wait_until": "{site} {time} পর্যন্ত অপেক্ষা করতে বলেছে।",
+  "protect.wall.waiting": "{site}-এ আপনার জন্য অপেক্ষা করছে।",
+  "protect.wall.your_step": "এই ধাপের জন্য {site}-এর আপনাকে দরকার।",
+  "protect.wall.your_step_hint": "{site}-এ কাজটি করুন, তারপর সম্পন্ন-এ ট্যাপ করুন।"
 }

@@ -1976,6 +1976,7 @@
     <string name="protect_stuck_back_and_forth">已停止：在兩個步驟之間來回反覆。</string>
     <string name="protect_stuck_repeating">已停止：同一個步驟一直得到同樣的結果。</string>
     <string name="protect_stuck_same_failure">已停止：同一個步驟又以同樣的方式失敗。</string>
+    <string name="protect_wall_carried_on_without">已不使用 %1$s 繼續。</string>
     <string name="protect_wall_carry_on_without">不使用 %1$s 繼續</string>
     <string name="protect_wall_change_job">變更工作</string>
     <string name="protect_wall_heading">這個步驟已停止</string>
@@ -1984,7 +1985,12 @@
     <string name="protect_wall_robot_check">%1$s 要求進行機器人驗證。</string>
     <string name="protect_wall_sign_in">%1$s 要求你登入。</string>
     <string name="protect_wall_sign_in_hint">請在 %1$s 登入，然後點一下「完成」。</string>
+    <string name="protect_wall_still_waiting">你在 %1$s 的「完成」還沒傳到，所以仍在那裡等你。</string>
+    <string name="protect_wall_stopped_waiting">已停止在 %1$s 等你。</string>
     <string name="protect_wall_wait_until">%1$s 要求等到 %2$s。</string>
+    <string name="protect_wall_waiting">正在 %1$s 等你。</string>
+    <string name="protect_wall_your_step">這個步驟需要你在 %1$s 完成。</string>
+    <string name="protect_wall_your_step_hint">請在 %1$s 完成，然後點一下「完成」。</string>
     <string name="purchase_unreadable">無法讀取這筆購買，因此無法核准。</string>
     <string name="push_add_pack">加購點數包</string>
     <string name="push_channel_briefs">摘要</string>

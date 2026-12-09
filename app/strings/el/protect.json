@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Σταμάτησε: πήγαινε πέρα-δώθε ανάμεσα σε δύο βήματα.",
   "protect.stuck.repeating": "Σταμάτησε: το ίδιο βήμα έδινε συνέχεια το ίδιο αποτέλεσμα.",
   "protect.stuck.same_failure": "Σταμάτησε: το ίδιο βήμα απέτυχε ξανά με τον ίδιο τρόπο.",
+  "protect.wall.carried_on_without": "Συνέχισε χωρίς το {site}.",
   "protect.wall.carry_on_without": "Συνέχεια χωρίς το {site}",
   "protect.wall.change_job": "Αλλαγή της δουλειάς",
   "protect.wall.heading": "Αυτό το βήμα σταμάτησε",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "Το {site} ζήτησε έλεγχο ρομπότ.",
   "protect.wall.sign_in": "Το {site} θέλει να έχετε συνδεθεί.",
   "protect.wall.sign_in_hint": "Συνδεθείτε στο {site} και μετά πατήστε Έγινε.",
-  "protect.wall.wait_until": "Το {site} ζήτησε αναμονή έως τις {time}."
+  "protect.wall.still_waiting": "Το Έγινε σας στο {site} δεν έχει φτάσει ακόμα, οπότε σας περιμένει ακόμα εκεί.",
+  "protect.wall.stopped_waiting": "Σταμάτησε να σας περιμένει στο {site}.",
+  "protect.wall.wait_until": "Το {site} ζήτησε αναμονή έως τις {time}.",
+  "protect.wall.waiting": "Σας περιμένει στο {site}.",
+  "protect.wall.your_step": "Το {site} σας χρειάζεται για αυτό το βήμα.",
+  "protect.wall.your_step_hint": "Κάντε το στο {site} και μετά πατήστε Έγινε."
 }

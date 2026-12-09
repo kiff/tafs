@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">It stopped: it was going back and forth between two steps.</string>
     <string name="protect_stuck_repeating">It stopped: the same step kept giving the same result.</string>
     <string name="protect_stuck_same_failure">It stopped: the same step failed the same way again.</string>
+    <string name="protect_wall_carried_on_without">It carried on without %1$s.</string>
     <string name="protect_wall_carry_on_without">Carry on without %1$s</string>
     <string name="protect_wall_change_job">Change the job</string>
     <string name="protect_wall_heading">This step stopped</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s asked for a robot check.</string>
     <string name="protect_wall_sign_in">%1$s wants you signed in.</string>
     <string name="protect_wall_sign_in_hint">Sign in on %1$s, then tap Done.</string>
+    <string name="protect_wall_still_waiting">Your Done on %1$s hasn\'t come through, so it\'s still waiting for you there.</string>
+    <string name="protect_wall_stopped_waiting">It stopped waiting for you on %1$s.</string>
     <string name="protect_wall_wait_until">%1$s asked for a wait until %2$s.</string>
+    <string name="protect_wall_waiting">Waiting for you on %1$s.</string>
+    <string name="protect_wall_your_step">%1$s needs you for this step.</string>
+    <string name="protect_wall_your_step_hint">Do it on %1$s, then tap Done.</string>
     <string name="purchase_unreadable">This purchase can\'t be read, so it can\'t be approved.</string>
     <string name="push_add_pack">Add a pack</string>
     <string name="push_channel_briefs">Briefs</string>

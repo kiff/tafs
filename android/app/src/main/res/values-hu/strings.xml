@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">Megállt: két lépés között járt oda-vissza.</string>
     <string name="protect_stuck_repeating">Megállt: ugyanaz a lépés újra és újra ugyanazt az eredményt adta.</string>
     <string name="protect_stuck_same_failure">Megállt: ugyanaz a lépés ismét ugyanúgy hibázott.</string>
+    <string name="protect_wall_carried_on_without">Folytatta %1$s nélkül.</string>
     <string name="protect_wall_carry_on_without">Folytatás %1$s nélkül</string>
     <string name="protect_wall_change_job">A feladat módosítása</string>
     <string name="protect_wall_heading">Ez a lépés megállt</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s robotellenőrzést kért.</string>
     <string name="protect_wall_sign_in">%1$s azt szeretné, hogy be legyél jelentkezve.</string>
     <string name="protect_wall_sign_in_hint">Jelentkezz be itt: %1$s, majd koppints a Kész gombra.</string>
+    <string name="protect_wall_still_waiting">A Kész koppintásod ehhez még nem érkezett meg: %1$s, ezért továbbra is ott vár rád.</string>
+    <string name="protect_wall_stopped_waiting">Abbahagyta a várakozást rád itt: %1$s.</string>
     <string name="protect_wall_wait_until">%1$s azt kérte, hogy várjunk eddig: %2$s.</string>
+    <string name="protect_wall_waiting">Rád vár itt: %1$s.</string>
+    <string name="protect_wall_your_step">%1$s igényel téged ehhez a lépéshez.</string>
+    <string name="protect_wall_your_step_hint">Végezd el itt: %1$s, majd koppints a Kész gombra.</string>
     <string name="purchase_unreadable">Ez a vásárlás nem olvasható, ezért nem hagyható jóvá.</string>
     <string name="push_add_pack">Csomag hozzáadása</string>
     <string name="push_channel_briefs">Összefoglalók</string>

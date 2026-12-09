@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "បានឈប់៖ វាកំពុងទៅមករវាងជំហានពីរ។",
   "protect.stuck.repeating": "បានឈប់៖ ជំហានដដែលនៅតែផ្តល់លទ្ធផលដដែល។",
   "protect.stuck.same_failure": "បានឈប់៖ ជំហានដដែលបរាជ័យម្តងទៀតតាមរបៀបដដែល។",
+  "protect.wall.carried_on_without": "វាបានបន្តដោយគ្មាន {site}។",
   "protect.wall.carry_on_without": "បន្តដោយគ្មាន {site}",
   "protect.wall.change_job": "ផ្លាស់ប្តូរការងារ",
   "protect.wall.heading": "ជំហាននេះបានឈប់",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} បានស្នើការពិនិត្យរ៉ូបូត។",
   "protect.wall.sign_in": "{site} ចង់ឱ្យអ្នកចូលគណនី។",
   "protect.wall.sign_in_hint": "ចូលគណនីនៅលើ {site} រួចចុច រួចរាល់។",
-  "protect.wall.wait_until": "{site} បានស្នើឱ្យរង់ចាំរហូតដល់ {time}។"
+  "protect.wall.still_waiting": "ការចុច រួចរាល់ របស់អ្នកសម្រាប់ {site} មិនទាន់មកដល់ទេ ដូច្នេះវានៅតែរង់ចាំអ្នកនៅទីនោះ។",
+  "protect.wall.stopped_waiting": "វាបានឈប់រង់ចាំអ្នកនៅលើ {site}។",
+  "protect.wall.wait_until": "{site} បានស្នើឱ្យរង់ចាំរហូតដល់ {time}។",
+  "protect.wall.waiting": "កំពុងរង់ចាំអ្នកនៅលើ {site}។",
+  "protect.wall.your_step": "{site} ត្រូវការអ្នកសម្រាប់ជំហាននេះ។",
+  "protect.wall.your_step_hint": "ធ្វើវានៅលើ {site} រួចចុច រួចរាល់។"
 }

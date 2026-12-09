@@ -1976,6 +1976,7 @@
     <string name="protect_stuck_back_and_forth">หยุดแล้ว: วนไปมาระหว่างสองขั้นตอน</string>
     <string name="protect_stuck_repeating">หยุดแล้ว: ขั้นตอนเดิมให้ผลลัพธ์เดิมซ้ำไปเรื่อย ๆ</string>
     <string name="protect_stuck_same_failure">หยุดแล้ว: ขั้นตอนเดิมล้มเหลวแบบเดิมอีกครั้ง</string>
+    <string name="protect_wall_carried_on_without">ทำต่อโดยไม่มี %1$s แล้ว</string>
     <string name="protect_wall_carry_on_without">ทำต่อโดยไม่มี %1$s</string>
     <string name="protect_wall_change_job">เปลี่ยนงาน</string>
     <string name="protect_wall_heading">ขั้นตอนนี้หยุดแล้ว</string>
@@ -1984,7 +1985,12 @@
     <string name="protect_wall_robot_check">%1$s ขอให้ยืนยันว่าไม่ใช่โรบอต</string>
     <string name="protect_wall_sign_in">%1$s ต้องการให้คุณลงชื่อเข้าใช้</string>
     <string name="protect_wall_sign_in_hint">ลงชื่อเข้าใช้บน %1$s แล้วแตะ เสร็จแล้ว</string>
+    <string name="protect_wall_still_waiting">การแตะ เสร็จแล้ว ของคุณสำหรับ %1$s ยังมาไม่ถึง จึงยังรอคุณอยู่ที่นั่น</string>
+    <string name="protect_wall_stopped_waiting">หยุดรอคุณบน %1$s แล้ว</string>
     <string name="protect_wall_wait_until">%1$s ขอให้รอจนถึง %2$s</string>
+    <string name="protect_wall_waiting">กำลังรอคุณอยู่บน %1$s</string>
+    <string name="protect_wall_your_step">ขั้นตอนนี้ %1$s ต้องให้คุณทำเอง</string>
+    <string name="protect_wall_your_step_hint">ทำบน %1$s แล้วแตะ เสร็จแล้ว</string>
     <string name="purchase_unreadable">อ่านการซื้อนี้ไม่ได้ จึงอนุมัติไม่ได้</string>
     <string name="push_add_pack">เพิ่มแพ็ก</string>
     <string name="push_channel_briefs">สรุป</string>

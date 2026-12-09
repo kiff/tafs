@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">U ndal: po shkonte para e mbrapa mes dy hapave.</string>
     <string name="protect_stuck_repeating">U ndal: i njëjti hap jepte vazhdimisht të njëjtin rezultat.</string>
     <string name="protect_stuck_same_failure">U ndal: i njëjti hap dështoi sërish në të njëjtën mënyrë.</string>
+    <string name="protect_wall_carried_on_without">Vazhdoi pa %1$s.</string>
     <string name="protect_wall_carry_on_without">Vazhdo pa %1$s</string>
     <string name="protect_wall_change_job">Ndrysho punën</string>
     <string name="protect_wall_heading">Ky hap u ndal</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s kërkoi një verifikim për robotë.</string>
     <string name="protect_wall_sign_in">%1$s do që të jesh i identifikuar.</string>
     <string name="protect_wall_sign_in_hint">Identifikohu në %1$s, pastaj prek U krye.</string>
+    <string name="protect_wall_still_waiting">U krye-ja jote në %1$s nuk ka mbërritur ende, prandaj ende të pret atje.</string>
+    <string name="protect_wall_stopped_waiting">Ndaloi së të prituri në %1$s.</string>
     <string name="protect_wall_wait_until">%1$s kërkoi pritje deri në %2$s.</string>
+    <string name="protect_wall_waiting">Të pret në %1$s.</string>
+    <string name="protect_wall_your_step">%1$s të do ty për këtë hap.</string>
+    <string name="protect_wall_your_step_hint">Bëje në %1$s, pastaj prek U krye.</string>
     <string name="purchase_unreadable">Kjo blerje nuk mund të lexohet, ndaj nuk mund të miratohet.</string>
     <string name="push_add_pack">Shtoni një paketë</string>
     <string name="push_channel_briefs">Përmbledhjet</string>

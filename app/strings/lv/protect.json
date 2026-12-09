@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Tas apstājās: tas gāja turp un atpakaļ starp diviem soļiem.",
   "protect.stuck.repeating": "Tas apstājās: tas pats solis atkal un atkal deva to pašu rezultātu.",
   "protect.stuck.same_failure": "Tas apstājās: tas pats solis atkal neizdevās tādā pašā veidā.",
+  "protect.wall.carried_on_without": "Tas turpināja bez {site}.",
   "protect.wall.carry_on_without": "Turpināt bez {site}",
   "protect.wall.change_job": "Mainīt darbu",
   "protect.wall.heading": "Šis solis apstājās",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} pieprasīja robotu pārbaudi.",
   "protect.wall.sign_in": "{site} vēlas, lai jūs būtu pierakstījies.",
   "protect.wall.sign_in_hint": "Pierakstieties vietnē {site}, pēc tam pieskarieties Gatavs.",
-  "protect.wall.wait_until": "{site} lūdza gaidīt līdz {time}."
+  "protect.wall.still_waiting": "Jūsu Gatavs vietnē {site} vēl nav pienācis, tāpēc tas joprojām tur jūs gaida.",
+  "protect.wall.stopped_waiting": "Tas pārstāja jūs gaidīt vietnē {site}.",
+  "protect.wall.wait_until": "{site} lūdza gaidīt līdz {time}.",
+  "protect.wall.waiting": "Gaida jūs vietnē {site}.",
+  "protect.wall.your_step": "Šim solim {site} ir vajadzīgs jūsu darbs.",
+  "protect.wall.your_step_hint": "Izdariet to vietnē {site}, pēc tam pieskarieties Gatavs."
 }

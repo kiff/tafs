@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "रोकियो: यो दुई चरणबीच यता-उता गरिरहेको थियो।",
   "protect.stuck.repeating": "रोकियो: उही चरणले बारम्बार उही नतिजा दिइरह्यो।",
   "protect.stuck.same_failure": "रोकियो: उही चरण फेरि उसैगरी असफल भयो।",
+  "protect.wall.carried_on_without": "यो {site} बिना जारी रह्यो।",
   "protect.wall.carry_on_without": "{site} बिना जारी राख्नुहोस्",
   "protect.wall.change_job": "काम बदल्नुहोस्",
   "protect.wall.heading": "यो चरण रोकियो",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} ले रोबोट जाँच माग्यो।",
   "protect.wall.sign_in": "{site} तपाईं साइन इन भएको चाहन्छ।",
   "protect.wall.sign_in_hint": "{site} मा साइन इन गर्नुहोस्, अनि भयो मा ट्याप गर्नुहोस्।",
-  "protect.wall.wait_until": "{site} ले {time} सम्म पर्खन भन्यो।"
+  "protect.wall.still_waiting": "{site} का लागि तपाईंको भयो अझै आइपुगेको छैन, त्यसैले यो त्यहाँ अझै तपाईंलाई पर्खिरहेको छ।",
+  "protect.wall.stopped_waiting": "यसले {site} मा तपाईंलाई पर्खन छोड्यो।",
+  "protect.wall.wait_until": "{site} ले {time} सम्म पर्खन भन्यो।",
+  "protect.wall.waiting": "{site} मा तपाईंलाई पर्खिरहेको छ।",
+  "protect.wall.your_step": "यो चरणका लागि {site} लाई तपाईं चाहिन्छ।",
+  "protect.wall.your_step_hint": "यो {site} मा गर्नुहोस्, अनि भयो मा ट्याप गर्नुहोस्।"
 }

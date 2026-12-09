@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">Застана: одеше напред-назад меѓу два чекори.</string>
     <string name="protect_stuck_repeating">Застана: истиот чекор постојано даваше ист резултат.</string>
     <string name="protect_stuck_same_failure">Застана: истиот чекор повторно не успеа на ист начин.</string>
+    <string name="protect_wall_carried_on_without">Продолжи без %1$s.</string>
     <string name="protect_wall_carry_on_without">Продолжи без %1$s</string>
     <string name="protect_wall_change_job">Смени ја задачата</string>
     <string name="protect_wall_heading">Овој чекор застана</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s побара проверка дека не сте робот.</string>
     <string name="protect_wall_sign_in">%1$s сака да сте најавени.</string>
     <string name="protect_wall_sign_in_hint">Најавете се на %1$s, па допрете Готово.</string>
+    <string name="protect_wall_still_waiting">Вашето Готово на %1$s сè уште не пристигна, па и понатаму ве чека таму.</string>
+    <string name="protect_wall_stopped_waiting">Престана да ве чека на %1$s.</string>
     <string name="protect_wall_wait_until">%1$s побара чекање до %2$s.</string>
+    <string name="protect_wall_waiting">Ве чека на %1$s.</string>
+    <string name="protect_wall_your_step">%1$s ве бара вас за овој чекор.</string>
+    <string name="protect_wall_your_step_hint">Направете го на %1$s, па допрете Готово.</string>
     <string name="purchase_unreadable">Ова купување не може да се прочита, па не може да се одобри.</string>
     <string name="push_add_pack">Додај пакет</string>
     <string name="push_channel_briefs">Прегледи</string>

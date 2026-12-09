@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Zaustavio se: išao je naprijed-natrag između dva koraka.",
   "protect.stuck.repeating": "Zaustavio se: isti korak stalno je davao isti rezultat.",
   "protect.stuck.same_failure": "Zaustavio se: isti korak opet nije uspio na isti način.",
+  "protect.wall.carried_on_without": "Nastavio je bez {site}.",
   "protect.wall.carry_on_without": "Nastavi bez {site}",
   "protect.wall.change_job": "Promijeni posao",
   "protect.wall.heading": "Ovaj korak se zaustavio",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} je zatražio provjeru da niste robot.",
   "protect.wall.sign_in": "{site} želi da ste prijavljeni.",
   "protect.wall.sign_in_hint": "Prijavite se na {site}, a zatim dodirnite Gotovo.",
-  "protect.wall.wait_until": "{site} je zatražio čekanje do {time}."
+  "protect.wall.still_waiting": "Vaše Gotovo na {site} još nije stiglo, pa vas ondje i dalje čeka.",
+  "protect.wall.stopped_waiting": "Prestao vas je čekati na {site}.",
+  "protect.wall.wait_until": "{site} je zatražio čekanje do {time}.",
+  "protect.wall.waiting": "Čeka vas na {site}.",
+  "protect.wall.your_step": "{site} vas treba za ovaj korak.",
+  "protect.wall.your_step_hint": "Učinite to na {site}, a zatim dodirnite Gotovo."
 }

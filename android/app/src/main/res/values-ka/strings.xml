@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">გაჩერდა: ორ ნაბიჯს შორის წინ და უკან დადიოდა.</string>
     <string name="protect_stuck_repeating">გაჩერდა: იგივე ნაბიჯი ისევ და ისევ იმავე შედეგს იძლეოდა.</string>
     <string name="protect_stuck_same_failure">გაჩერდა: იგივე ნაბიჯი ისევ იმავენაირად ჩავარდა.</string>
+    <string name="protect_wall_carried_on_without">გააგრძელა %1$s-ის გარეშე.</string>
     <string name="protect_wall_carry_on_without">გაგრძელება %1$s-ის გარეშე</string>
     <string name="protect_wall_change_job">სამუშაოს შეცვლა</string>
     <string name="protect_wall_heading">ეს ნაბიჯი გაჩერდა</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s-მა რობოტის შემოწმება მოითხოვა.</string>
     <string name="protect_wall_sign_in">%1$s-ს სურს, რომ შესული იყოთ.</string>
     <string name="protect_wall_sign_in_hint">შედით %1$s-ზე, შემდეგ შეეხეთ „მზადაა“.</string>
+    <string name="protect_wall_still_waiting">თქვენი „მზადაა“ %1$s-ისთვის ჯერ არ მოსულა, ამიტომ ის კვლავ გელოდებათ იქ.</string>
+    <string name="protect_wall_stopped_waiting">შეწყვიტა თქვენი ლოდინი %1$s-ზე.</string>
     <string name="protect_wall_wait_until">%1$s-მა სთხოვა დალოდება %2$s-მდე.</string>
+    <string name="protect_wall_waiting">გელოდებათ %1$s-ზე.</string>
+    <string name="protect_wall_your_step">ამ ნაბიჯისთვის %1$s-ს თქვენ სჭირდებით.</string>
+    <string name="protect_wall_your_step_hint">გააკეთეთ ეს %1$s-ზე, შემდეგ შეეხეთ „მზადაა“.</string>
     <string name="purchase_unreadable">ამ შენაძენის წაკითხვა შეუძლებელია, ამიტომ მისი დამტკიცება შეუძლებელია.</string>
     <string name="push_add_pack">დაამატეთ პაკეტი</string>
     <string name="push_channel_briefs">მიმოხილვები</string>

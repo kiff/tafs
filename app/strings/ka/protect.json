@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "გაჩერდა: ორ ნაბიჯს შორის წინ და უკან დადიოდა.",
   "protect.stuck.repeating": "გაჩერდა: იგივე ნაბიჯი ისევ და ისევ იმავე შედეგს იძლეოდა.",
   "protect.stuck.same_failure": "გაჩერდა: იგივე ნაბიჯი ისევ იმავენაირად ჩავარდა.",
+  "protect.wall.carried_on_without": "გააგრძელა {site}-ის გარეშე.",
   "protect.wall.carry_on_without": "გაგრძელება {site}-ის გარეშე",
   "protect.wall.change_job": "სამუშაოს შეცვლა",
   "protect.wall.heading": "ეს ნაბიჯი გაჩერდა",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site}-მა რობოტის შემოწმება მოითხოვა.",
   "protect.wall.sign_in": "{site}-ს სურს, რომ შესული იყოთ.",
   "protect.wall.sign_in_hint": "შედით {site}-ზე, შემდეგ შეეხეთ „მზადაა“.",
-  "protect.wall.wait_until": "{site}-მა სთხოვა დალოდება {time}-მდე."
+  "protect.wall.still_waiting": "თქვენი „მზადაა“ {site}-ისთვის ჯერ არ მოსულა, ამიტომ ის კვლავ გელოდებათ იქ.",
+  "protect.wall.stopped_waiting": "შეწყვიტა თქვენი ლოდინი {site}-ზე.",
+  "protect.wall.wait_until": "{site}-მა სთხოვა დალოდება {time}-მდე.",
+  "protect.wall.waiting": "გელოდებათ {site}-ზე.",
+  "protect.wall.your_step": "ამ ნაბიჯისთვის {site}-ს თქვენ სჭირდებით.",
+  "protect.wall.your_step_hint": "გააკეთეთ ეს {site}-ზე, შემდეგ შეეხეთ „მზადაა“."
 }

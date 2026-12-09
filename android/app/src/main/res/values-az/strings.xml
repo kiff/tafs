@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">Dayandı: iki addım arasında gedib-gəlirdi.</string>
     <string name="protect_stuck_repeating">Dayandı: eyni addım hey eyni nəticəni verirdi.</string>
     <string name="protect_stuck_same_failure">Dayandı: eyni addım yenə eyni şəkildə uğursuz oldu.</string>
+    <string name="protect_wall_carried_on_without">%1$s olmadan davam etdi.</string>
     <string name="protect_wall_carry_on_without">%1$s olmadan davam et</string>
     <string name="protect_wall_change_job">İşi dəyiş</string>
     <string name="protect_wall_heading">Bu addım dayandı</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s robot yoxlaması istədi.</string>
     <string name="protect_wall_sign_in">%1$s daxil olmağınızı istəyir.</string>
     <string name="protect_wall_sign_in_hint">%1$s üzərində daxil olun, sonra Hazırdır düyməsinə toxunun.</string>
+    <string name="protect_wall_still_waiting">%1$s üçün Hazırdır toxunuşunuz hələ çatmayıb, ona görə də sizi orada gözləməyə davam edir.</string>
+    <string name="protect_wall_stopped_waiting">%1$s üzərində sizi gözləməyi dayandırdı.</string>
     <string name="protect_wall_wait_until">%1$s %2$s vaxtına qədər gözləməyi xahiş etdi.</string>
+    <string name="protect_wall_waiting">%1$s üzərində sizi gözləyir.</string>
+    <string name="protect_wall_your_step">%1$s bu addım üçün sizə ehtiyac duyur.</string>
+    <string name="protect_wall_your_step_hint">Bunu %1$s üzərində edin, sonra Hazırdır düyməsinə toxunun.</string>
     <string name="purchase_unreadable">Bu alış oxuna bilmir, ona görə təsdiq edilə bilməz.</string>
     <string name="push_add_pack">Paket əlavə edin</string>
     <string name="push_channel_briefs">Xülasələr</string>

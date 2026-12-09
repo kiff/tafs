@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "止まりました：二つのステップの間を行ったり来たりしていました。",
   "protect.stuck.repeating": "止まりました：同じステップが同じ結果を繰り返していました。",
   "protect.stuck.same_failure": "止まりました：同じステップが、また同じように失敗しました。",
+  "protect.wall.carried_on_without": "{site} なしで続けました。",
   "protect.wall.carry_on_without": "{site} なしで続ける",
   "protect.wall.change_job": "ジョブを変更する",
   "protect.wall.heading": "このステップは止まりました",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} がロボットでないことの確認を求めました。",
   "protect.wall.sign_in": "{site} はサインインを求めています。",
   "protect.wall.sign_in_hint": "{site} でサインインしてから、完了をタップしてください。",
-  "protect.wall.wait_until": "{site} から {time} まで待つよう求められました。"
+  "protect.wall.still_waiting": "{site} の完了がまだ届いていないため、そこで引き続きあなたを待っています。",
+  "protect.wall.stopped_waiting": "{site} であなたを待つのをやめました。",
+  "protect.wall.wait_until": "{site} から {time} まで待つよう求められました。",
+  "protect.wall.waiting": "{site} であなたを待っています。",
+  "protect.wall.your_step": "このステップには {site} であなたの操作が必要です。",
+  "protect.wall.your_step_hint": "{site} で操作してから、完了をタップしてください。"
 }

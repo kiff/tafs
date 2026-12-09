@@ -1976,6 +1976,7 @@
     <string name="protect_stuck_back_and_forth">Ia berhenti: ia bolak-balik di antara dua langkah.</string>
     <string name="protect_stuck_repeating">Ia berhenti: langkah yang sama terus memberi hasil yang sama.</string>
     <string name="protect_stuck_same_failure">Ia berhenti: langkah yang sama gagal lagi dengan cara yang sama.</string>
+    <string name="protect_wall_carried_on_without">Ia lanjut tanpa %1$s.</string>
     <string name="protect_wall_carry_on_without">Lanjutkan tanpa %1$s</string>
     <string name="protect_wall_change_job">Ubah tugas</string>
     <string name="protect_wall_heading">Langkah ini berhenti</string>
@@ -1984,7 +1985,12 @@
     <string name="protect_wall_robot_check">%1$s meminta pemeriksaan robot.</string>
     <string name="protect_wall_sign_in">%1$s ingin Anda masuk.</string>
     <string name="protect_wall_sign_in_hint">Masuk di %1$s, lalu ketuk Selesai.</string>
+    <string name="protect_wall_still_waiting">Selesai Anda di %1$s belum sampai, jadi ia masih menunggu Anda di sana.</string>
+    <string name="protect_wall_stopped_waiting">Ia berhenti menunggu Anda di %1$s.</string>
     <string name="protect_wall_wait_until">%1$s meminta menunggu sampai %2$s.</string>
+    <string name="protect_wall_waiting">Menunggu Anda di %1$s.</string>
+    <string name="protect_wall_your_step">%1$s membutuhkan Anda untuk langkah ini.</string>
+    <string name="protect_wall_your_step_hint">Lakukan di %1$s, lalu ketuk Selesai.</string>
     <string name="purchase_unreadable">Pembelian ini tidak bisa dibaca, jadi tidak bisa disetujui.</string>
     <string name="push_add_pack">Tambah paket</string>
     <string name="push_channel_briefs">Ringkasan</string>

@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">Ta peatus: ta käis kahe sammu vahel edasi-tagasi.</string>
     <string name="protect_stuck_repeating">Ta peatus: sama samm andis ikka sama tulemuse.</string>
     <string name="protect_stuck_same_failure">Ta peatus: sama samm ebaõnnestus jälle samal moel.</string>
+    <string name="protect_wall_carried_on_without">Ta jätkas ilma saidita %1$s.</string>
     <string name="protect_wall_carry_on_without">Jätka ilma saidita %1$s</string>
     <string name="protect_wall_change_job">Muuda tööd</string>
     <string name="protect_wall_heading">See samm peatus</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s küsis robotikontrolli.</string>
     <string name="protect_wall_sign_in">%1$s tahab, et oleksid sisse logitud.</string>
     <string name="protect_wall_sign_in_hint">Logi saidile %1$s sisse ja puuduta siis Valmis.</string>
+    <string name="protect_wall_still_waiting">Sinu Valmis saidil %1$s pole veel kohale jõudnud, seega ootab ta sind seal edasi.</string>
+    <string name="protect_wall_stopped_waiting">Ta lõpetas sinu ootamise saidil %1$s.</string>
     <string name="protect_wall_wait_until">%1$s palus oodata kuni %2$s.</string>
+    <string name="protect_wall_waiting">Ootab sind saidil %1$s.</string>
+    <string name="protect_wall_your_step">%1$s vajab sind selle sammu jaoks.</string>
+    <string name="protect_wall_your_step_hint">Tee see saidil %1$s ja puuduta siis Valmis.</string>
     <string name="purchase_unreadable">Seda ostu ei saa lugeda, seega ei saa seda kinnitada.</string>
     <string name="push_add_pack">Lisa pakett</string>
     <string name="push_channel_briefs">Kokkuvõtted</string>

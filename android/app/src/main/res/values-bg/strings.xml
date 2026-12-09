@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">Спря: местеше се напред-назад между две стъпки.</string>
     <string name="protect_stuck_repeating">Спря: същата стъпка все даваше същия резултат.</string>
     <string name="protect_stuck_same_failure">Спря: същата стъпка отново се провали по същия начин.</string>
+    <string name="protect_wall_carried_on_without">Продължи без %1$s.</string>
     <string name="protect_wall_carry_on_without">Продължаване без %1$s</string>
     <string name="protect_wall_change_job">Промяна на задачата</string>
     <string name="protect_wall_heading">Тази стъпка спря</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s поиска проверка, че не сте робот.</string>
     <string name="protect_wall_sign_in">%1$s иска да сте влезли в профила си.</string>
     <string name="protect_wall_sign_in_hint">Влезте в %1$s, след това докоснете Готово.</string>
+    <string name="protect_wall_still_waiting">Вашето Готово за %1$s още не е пристигнало, затова продължава да ви чака там.</string>
+    <string name="protect_wall_stopped_waiting">Спря да ви чака в %1$s.</string>
     <string name="protect_wall_wait_until">%1$s поиска изчакване до %2$s.</string>
+    <string name="protect_wall_waiting">Чака ви в %1$s.</string>
+    <string name="protect_wall_your_step">%1$s има нужда от вас за тази стъпка.</string>
+    <string name="protect_wall_your_step_hint">Направете го в %1$s, след това докоснете Готово.</string>
     <string name="purchase_unreadable">Тази покупка не може да бъде прочетена, затова не може да бъде одобрена.</string>
     <string name="push_add_pack">Добавете пакет</string>
     <string name="push_channel_briefs">Резюмета</string>

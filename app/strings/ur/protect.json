@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "یہ رک گیا: یہ دو قدموں کے درمیان آگے پیچھے ہو رہا تھا۔",
   "protect.stuck.repeating": "یہ رک گیا: وہی قدم بار بار وہی نتیجہ دے رہا تھا۔",
   "protect.stuck.same_failure": "یہ رک گیا: وہی قدم پھر اسی طرح ناکام ہوا۔",
+  "protect.wall.carried_on_without": "یہ {site} کے بغیر جاری رہا۔",
   "protect.wall.carry_on_without": "{site} کے بغیر جاری رکھیں",
   "protect.wall.change_job": "کام بدلیں",
   "protect.wall.heading": "یہ قدم رک گیا",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} نے روبوٹ جانچ مانگی۔",
   "protect.wall.sign_in": "{site} چاہتا ہے کہ آپ سائن اِن ہوں۔",
   "protect.wall.sign_in_hint": "{site} پر سائن اِن کریں، پھر ہو گیا پر ٹیپ کریں۔",
-  "protect.wall.wait_until": "{site} نے {time} تک انتظار کرنے کو کہا۔"
+  "protect.wall.still_waiting": "{site} کے لیے آپ کا ہو گیا ابھی تک نہیں پہنچا، اس لیے یہ وہاں اب بھی آپ کا انتظار کر رہا ہے۔",
+  "protect.wall.stopped_waiting": "اس نے {site} پر آپ کا انتظار کرنا بند کر دیا۔",
+  "protect.wall.wait_until": "{site} نے {time} تک انتظار کرنے کو کہا۔",
+  "protect.wall.waiting": "{site} پر آپ کا انتظار کر رہا ہے۔",
+  "protect.wall.your_step": "اس قدم کے لیے {site} کو آپ کی ضرورت ہے۔",
+  "protect.wall.your_step_hint": "یہ {site} پر کریں، پھر ہو گیا پر ٹیپ کریں۔"
 }

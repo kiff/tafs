@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">Зогслоо: хоёр алхмын хооронд нааш цааш явж байлаа.</string>
     <string name="protect_stuck_repeating">Зогслоо: нэг алхам адилхан үр дүн өгсөөр байлаа.</string>
     <string name="protect_stuck_same_failure">Зогслоо: нэг алхам дахин адилхан байдлаар бүтэлгүйтлээ.</string>
+    <string name="protect_wall_carried_on_without">%1$s-гүйгээр үргэлжлүүллээ.</string>
     <string name="protect_wall_carry_on_without">%1$s-гүйгээр үргэлжлүүлэх</string>
     <string name="protect_wall_change_job">Ажлыг өөрчлөх</string>
     <string name="protect_wall_heading">Энэ алхам зогслоо</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s робот шалгалт хүслээ.</string>
     <string name="protect_wall_sign_in">%1$s таныг нэвтэрсэн байхыг хүсэж байна.</string>
     <string name="protect_wall_sign_in_hint">%1$s дээр нэвтэрч, дараа нь Болсон дээр дарна уу.</string>
+    <string name="protect_wall_still_waiting">%1$s-ийн таны Болсон хараахан ирээгүй тул тэнд таныг хүлээсээр байна.</string>
+    <string name="protect_wall_stopped_waiting">%1$s дээр таныг хүлээхээ зогсоолоо.</string>
     <string name="protect_wall_wait_until">%1$s %2$s хүртэл хүлээхийг хүслээ.</string>
+    <string name="protect_wall_waiting">%1$s дээр таныг хүлээж байна.</string>
+    <string name="protect_wall_your_step">Энэ алхамд %1$s танаас оролцоо шаардаж байна.</string>
+    <string name="protect_wall_your_step_hint">Үүнийг %1$s дээр хийгээд, дараа нь Болсон дээр дарна уу.</string>
     <string name="purchase_unreadable">Энэ худалдан авалтыг уншиж чадахгүй тул зөвшөөрөх боломжгүй.</string>
     <string name="push_add_pack">Багц нэмэх</string>
     <string name="push_channel_briefs">Товчлолууд</string>

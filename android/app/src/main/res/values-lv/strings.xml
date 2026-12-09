@@ -2104,6 +2104,7 @@
     <string name="protect_stuck_back_and_forth">Tas apstājās: tas gāja turp un atpakaļ starp diviem soļiem.</string>
     <string name="protect_stuck_repeating">Tas apstājās: tas pats solis atkal un atkal deva to pašu rezultātu.</string>
     <string name="protect_stuck_same_failure">Tas apstājās: tas pats solis atkal neizdevās tādā pašā veidā.</string>
+    <string name="protect_wall_carried_on_without">Tas turpināja bez %1$s.</string>
     <string name="protect_wall_carry_on_without">Turpināt bez %1$s</string>
     <string name="protect_wall_change_job">Mainīt darbu</string>
     <string name="protect_wall_heading">Šis solis apstājās</string>
@@ -2112,7 +2113,12 @@
     <string name="protect_wall_robot_check">%1$s pieprasīja robotu pārbaudi.</string>
     <string name="protect_wall_sign_in">%1$s vēlas, lai jūs būtu pierakstījies.</string>
     <string name="protect_wall_sign_in_hint">Pierakstieties vietnē %1$s, pēc tam pieskarieties Gatavs.</string>
+    <string name="protect_wall_still_waiting">Jūsu Gatavs vietnē %1$s vēl nav pienācis, tāpēc tas joprojām tur jūs gaida.</string>
+    <string name="protect_wall_stopped_waiting">Tas pārstāja jūs gaidīt vietnē %1$s.</string>
     <string name="protect_wall_wait_until">%1$s lūdza gaidīt līdz %2$s.</string>
+    <string name="protect_wall_waiting">Gaida jūs vietnē %1$s.</string>
+    <string name="protect_wall_your_step">Šim solim %1$s ir vajadzīgs jūsu darbs.</string>
+    <string name="protect_wall_your_step_hint">Izdariet to vietnē %1$s, pēc tam pieskarieties Gatavs.</string>
     <string name="purchase_unreadable">Šo pirkumu nevar nolasīt, tāpēc to nevar apstiprināt.</string>
     <string name="push_add_pack">Pievienot paketi</string>
     <string name="push_channel_briefs">Kopsavilkumi</string>

@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">Կանգ առավ․ այն գնում-գալիս էր երկու քայլի միջև։</string>
     <string name="protect_stuck_repeating">Կանգ առավ․ նույն քայլը շարունակ տալիս էր նույն արդյունքը։</string>
     <string name="protect_stuck_same_failure">Կանգ առավ․ նույն քայլը կրկին ձախողվեց նույն կերպ։</string>
+    <string name="protect_wall_carried_on_without">Շարունակեց առանց %1$s-ի։</string>
     <string name="protect_wall_carry_on_without">Շարունակել առանց %1$s-ի</string>
     <string name="protect_wall_change_job">Փոխել աշխատանքը</string>
     <string name="protect_wall_heading">Այս քայլը կանգ առավ</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s-ը ռոբոտի ստուգում խնդրեց։</string>
     <string name="protect_wall_sign_in">%1$s-ը ցանկանում է, որ մուտք գործած լինեք։</string>
     <string name="protect_wall_sign_in_hint">Մուտք գործեք %1$s-ում, ապա հպեք «Պատրաստ է»։</string>
+    <string name="protect_wall_still_waiting">%1$s-ի համար ձեր «Պատրաստ է»-ն դեռ չի հասել, ուստի այն դեռ սպասում է ձեզ այնտեղ։</string>
+    <string name="protect_wall_stopped_waiting">Դադարեց ձեզ սպասել %1$s-ում։</string>
     <string name="protect_wall_wait_until">%1$s-ը խնդրեց սպասել մինչև %2$s։</string>
+    <string name="protect_wall_waiting">Սպասում է ձեզ %1$s-ում։</string>
+    <string name="protect_wall_your_step">Այս քայլի համար %1$s-ին պետք եք դուք։</string>
+    <string name="protect_wall_your_step_hint">Արեք դա %1$s-ում, ապա հպեք «Պատրաստ է»։</string>
     <string name="purchase_unreadable">Այս գնումը հնարավոր չէ կարդալ, ուստի այն հնարավոր չէ հաստատել։</string>
     <string name="push_add_pack">Ավելացրեք փաթեթ</string>
     <string name="push_channel_briefs">Ամփոփումներ</string>

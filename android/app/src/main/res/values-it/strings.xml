@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">Si è fermato: andava avanti e indietro tra due passaggi.</string>
     <string name="protect_stuck_repeating">Si è fermato: lo stesso passaggio continuava a dare lo stesso risultato.</string>
     <string name="protect_stuck_same_failure">Si è fermato: lo stesso passaggio è fallito di nuovo nello stesso modo.</string>
+    <string name="protect_wall_carried_on_without">Ha continuato senza %1$s.</string>
     <string name="protect_wall_carry_on_without">Continua senza %1$s</string>
     <string name="protect_wall_change_job">Cambia il lavoro</string>
     <string name="protect_wall_heading">Questo passaggio si è fermato</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s ha chiesto una verifica anti-robot.</string>
     <string name="protect_wall_sign_in">%1$s vuole che tu abbia effettuato l\'accesso.</string>
     <string name="protect_wall_sign_in_hint">Accedi su %1$s, poi tocca Fatto.</string>
+    <string name="protect_wall_still_waiting">Il tuo Fatto su %1$s non è ancora arrivato, quindi ti sta ancora aspettando lì.</string>
+    <string name="protect_wall_stopped_waiting">Ha smesso di aspettarti su %1$s.</string>
     <string name="protect_wall_wait_until">%1$s ha chiesto di aspettare fino alle %2$s.</string>
+    <string name="protect_wall_waiting">Ti sta aspettando su %1$s.</string>
+    <string name="protect_wall_your_step">%1$s ha bisogno di te per questo passaggio.</string>
+    <string name="protect_wall_your_step_hint">Fallo su %1$s, poi tocca Fatto.</string>
     <string name="purchase_unreadable">Questo acquisto non è leggibile, quindi non può essere approvato.</string>
     <string name="push_add_pack">Aggiungi un pacchetto</string>
     <string name="push_channel_briefs">Riepiloghi</string>

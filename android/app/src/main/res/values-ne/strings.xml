@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">रोकियो: यो दुई चरणबीच यता-उता गरिरहेको थियो।</string>
     <string name="protect_stuck_repeating">रोकियो: उही चरणले बारम्बार उही नतिजा दिइरह्यो।</string>
     <string name="protect_stuck_same_failure">रोकियो: उही चरण फेरि उसैगरी असफल भयो।</string>
+    <string name="protect_wall_carried_on_without">यो %1$s बिना जारी रह्यो।</string>
     <string name="protect_wall_carry_on_without">%1$s बिना जारी राख्नुहोस्</string>
     <string name="protect_wall_change_job">काम बदल्नुहोस्</string>
     <string name="protect_wall_heading">यो चरण रोकियो</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s ले रोबोट जाँच माग्यो।</string>
     <string name="protect_wall_sign_in">%1$s तपाईं साइन इन भएको चाहन्छ।</string>
     <string name="protect_wall_sign_in_hint">%1$s मा साइन इन गर्नुहोस्, अनि भयो मा ट्याप गर्नुहोस्।</string>
+    <string name="protect_wall_still_waiting">%1$s का लागि तपाईंको भयो अझै आइपुगेको छैन, त्यसैले यो त्यहाँ अझै तपाईंलाई पर्खिरहेको छ।</string>
+    <string name="protect_wall_stopped_waiting">यसले %1$s मा तपाईंलाई पर्खन छोड्यो।</string>
     <string name="protect_wall_wait_until">%1$s ले %2$s सम्म पर्खन भन्यो।</string>
+    <string name="protect_wall_waiting">%1$s मा तपाईंलाई पर्खिरहेको छ।</string>
+    <string name="protect_wall_your_step">यो चरणका लागि %1$s लाई तपाईं चाहिन्छ।</string>
+    <string name="protect_wall_your_step_hint">यो %1$s मा गर्नुहोस्, अनि भयो मा ट्याप गर्नुहोस्।</string>
     <string name="purchase_unreadable">यो खरिद पढ्न सकिँदैन, त्यसैले स्वीकृत गर्न सकिँदैन।</string>
     <string name="push_add_pack">प्याक थप्नुहोस्</string>
     <string name="push_channel_briefs">सारांशहरू</string>

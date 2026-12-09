@@ -2133,6 +2133,7 @@ object Words {
       val sameFailure: String get() = Res.s(R.string.protect_stuck_same_failure)
     }
     object Wall {
+      fun carriedOnWithout(site: String): String = Res.s(R.string.protect_wall_carried_on_without, site)
       fun carryOnWithout(site: String): String = Res.s(R.string.protect_wall_carry_on_without, site)
       val changeJob: String get() = Res.s(R.string.protect_wall_change_job)
       val heading: String get() = Res.s(R.string.protect_wall_heading)
@@ -2141,7 +2142,12 @@ object Words {
       fun robotCheck(site: String): String = Res.s(R.string.protect_wall_robot_check, site)
       fun signIn(site: String): String = Res.s(R.string.protect_wall_sign_in, site)
       fun signInHint(site: String): String = Res.s(R.string.protect_wall_sign_in_hint, site)
+      fun stillWaiting(site: String): String = Res.s(R.string.protect_wall_still_waiting, site)
+      fun stoppedWaiting(site: String): String = Res.s(R.string.protect_wall_stopped_waiting, site)
       fun waitUntil(site: String, time: String): String = Res.s(R.string.protect_wall_wait_until, site, time)
+      fun waiting(site: String): String = Res.s(R.string.protect_wall_waiting, site)
+      fun yourStep(site: String): String = Res.s(R.string.protect_wall_your_step, site)
+      fun yourStepHint(site: String): String = Res.s(R.string.protect_wall_your_step_hint, site)
     }
   }
   object Purchase {

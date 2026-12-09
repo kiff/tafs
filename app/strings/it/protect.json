@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Si è fermato: andava avanti e indietro tra due passaggi.",
   "protect.stuck.repeating": "Si è fermato: lo stesso passaggio continuava a dare lo stesso risultato.",
   "protect.stuck.same_failure": "Si è fermato: lo stesso passaggio è fallito di nuovo nello stesso modo.",
+  "protect.wall.carried_on_without": "Ha continuato senza {site}.",
   "protect.wall.carry_on_without": "Continua senza {site}",
   "protect.wall.change_job": "Cambia il lavoro",
   "protect.wall.heading": "Questo passaggio si è fermato",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} ha chiesto una verifica anti-robot.",
   "protect.wall.sign_in": "{site} vuole che tu abbia effettuato l'accesso.",
   "protect.wall.sign_in_hint": "Accedi su {site}, poi tocca Fatto.",
-  "protect.wall.wait_until": "{site} ha chiesto di aspettare fino alle {time}."
+  "protect.wall.still_waiting": "Il tuo Fatto su {site} non è ancora arrivato, quindi ti sta ancora aspettando lì.",
+  "protect.wall.stopped_waiting": "Ha smesso di aspettarti su {site}.",
+  "protect.wall.wait_until": "{site} ha chiesto di aspettare fino alle {time}.",
+  "protect.wall.waiting": "Ti sta aspettando su {site}.",
+  "protect.wall.your_step": "{site} ha bisogno di te per questo passaggio.",
+  "protect.wall.your_step_hint": "Fallo su {site}, poi tocca Fatto."
 }

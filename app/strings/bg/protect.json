@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Спря: местеше се напред-назад между две стъпки.",
   "protect.stuck.repeating": "Спря: същата стъпка все даваше същия резултат.",
   "protect.stuck.same_failure": "Спря: същата стъпка отново се провали по същия начин.",
+  "protect.wall.carried_on_without": "Продължи без {site}.",
   "protect.wall.carry_on_without": "Продължаване без {site}",
   "protect.wall.change_job": "Промяна на задачата",
   "protect.wall.heading": "Тази стъпка спря",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} поиска проверка, че не сте робот.",
   "protect.wall.sign_in": "{site} иска да сте влезли в профила си.",
   "protect.wall.sign_in_hint": "Влезте в {site}, след това докоснете Готово.",
-  "protect.wall.wait_until": "{site} поиска изчакване до {time}."
+  "protect.wall.still_waiting": "Вашето Готово за {site} още не е пристигнало, затова продължава да ви чака там.",
+  "protect.wall.stopped_waiting": "Спря да ви чака в {site}.",
+  "protect.wall.wait_until": "{site} поиска изчакване до {time}.",
+  "protect.wall.waiting": "Чака ви в {site}.",
+  "protect.wall.your_step": "{site} има нужда от вас за тази стъпка.",
+  "protect.wall.your_step_hint": "Направете го в {site}, след това докоснете Готово."
 }

@@ -1976,6 +1976,7 @@
     <string name="protect_stuck_back_and_forth">Đã dừng: nó cứ qua lại giữa hai bước.</string>
     <string name="protect_stuck_repeating">Đã dừng: cùng một bước cứ cho ra cùng một kết quả.</string>
     <string name="protect_stuck_same_failure">Đã dừng: cùng một bước lại thất bại theo cùng một cách.</string>
+    <string name="protect_wall_carried_on_without">Đã tiếp tục mà không có %1$s.</string>
     <string name="protect_wall_carry_on_without">Tiếp tục mà không có %1$s</string>
     <string name="protect_wall_change_job">Thay đổi công việc</string>
     <string name="protect_wall_heading">Bước này đã dừng</string>
@@ -1984,7 +1985,12 @@
     <string name="protect_wall_robot_check">%1$s yêu cầu xác minh không phải robot.</string>
     <string name="protect_wall_sign_in">%1$s muốn bạn đăng nhập.</string>
     <string name="protect_wall_sign_in_hint">Đăng nhập trên %1$s, rồi nhấn Xong.</string>
+    <string name="protect_wall_still_waiting">Lần nhấn Xong của bạn trên %1$s chưa đến, nên nó vẫn đang chờ bạn ở đó.</string>
+    <string name="protect_wall_stopped_waiting">Đã ngừng chờ bạn trên %1$s.</string>
     <string name="protect_wall_wait_until">%1$s yêu cầu chờ đến %2$s.</string>
+    <string name="protect_wall_waiting">Đang chờ bạn trên %1$s.</string>
+    <string name="protect_wall_your_step">%1$s cần bạn cho bước này.</string>
+    <string name="protect_wall_your_step_hint">Hãy làm trên %1$s, rồi nhấn Xong.</string>
     <string name="purchase_unreadable">Không đọc được giao dịch mua này nên không thể phê duyệt.</string>
     <string name="push_add_pack">Thêm gói</string>
     <string name="push_channel_briefs">Bản tóm tắt</string>

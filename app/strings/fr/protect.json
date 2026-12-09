@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Il s'est arrêté : il faisait des allers-retours entre deux étapes.",
   "protect.stuck.repeating": "Il s'est arrêté : la même étape donnait sans cesse le même résultat.",
   "protect.stuck.same_failure": "Il s'est arrêté : la même étape a de nouveau échoué de la même façon.",
+  "protect.wall.carried_on_without": "Il a continué sans {site}.",
   "protect.wall.carry_on_without": "Continuer sans {site}",
   "protect.wall.change_job": "Modifier la tâche",
   "protect.wall.heading": "Cette étape s'est arrêtée",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} a demandé une vérification anti-robot.",
   "protect.wall.sign_in": "{site} veut que vous soyez connecté.",
   "protect.wall.sign_in_hint": "Connectez-vous sur {site}, puis touchez Terminé.",
-  "protect.wall.wait_until": "{site} a demandé d'attendre jusqu'à {time}."
+  "protect.wall.still_waiting": "Votre Terminé sur {site} n'est pas encore arrivé, il vous attend donc toujours là-bas.",
+  "protect.wall.stopped_waiting": "Il a cessé de vous attendre sur {site}.",
+  "protect.wall.wait_until": "{site} a demandé d'attendre jusqu'à {time}.",
+  "protect.wall.waiting": "Il vous attend sur {site}.",
+  "protect.wall.your_step": "{site} a besoin de vous pour cette étape.",
+  "protect.wall.your_step_hint": "Faites-la sur {site}, puis touchez Terminé."
 }

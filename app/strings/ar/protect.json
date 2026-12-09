@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "توقف: كان يتنقل ذهابًا وإيابًا بين خطوتين.",
   "protect.stuck.repeating": "توقف: ظلت الخطوة نفسها تعطي النتيجة نفسها.",
   "protect.stuck.same_failure": "توقف: فشلت الخطوة نفسها مرة أخرى بالطريقة نفسها.",
+  "protect.wall.carried_on_without": "تابع من دون {site}.",
   "protect.wall.carry_on_without": "المتابعة من دون {site}",
   "protect.wall.change_job": "تغيير المهمة",
   "protect.wall.heading": "توقفت هذه الخطوة",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "طلب {site} التحقق من أنك لست روبوتًا.",
   "protect.wall.sign_in": "يريد {site} أن تكون مسجّل الدخول.",
   "protect.wall.sign_in_hint": "سجّل الدخول على {site}، ثم انقر على تم.",
-  "protect.wall.wait_until": "طلب {site} الانتظار حتى {time}."
+  "protect.wall.still_waiting": "لم يصل ضغطك على تم في {site} بعد، لذا لا يزال ينتظرك هناك.",
+  "protect.wall.stopped_waiting": "توقف عن انتظارك على {site}.",
+  "protect.wall.wait_until": "طلب {site} الانتظار حتى {time}.",
+  "protect.wall.waiting": "في انتظارك على {site}.",
+  "protect.wall.your_step": "يحتاج {site} إليك في هذه الخطوة.",
+  "protect.wall.your_step_hint": "أنجزها على {site}، ثم انقر على تم."
 }

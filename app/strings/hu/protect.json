@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Megállt: két lépés között járt oda-vissza.",
   "protect.stuck.repeating": "Megállt: ugyanaz a lépés újra és újra ugyanazt az eredményt adta.",
   "protect.stuck.same_failure": "Megállt: ugyanaz a lépés ismét ugyanúgy hibázott.",
+  "protect.wall.carried_on_without": "Folytatta {site} nélkül.",
   "protect.wall.carry_on_without": "Folytatás {site} nélkül",
   "protect.wall.change_job": "A feladat módosítása",
   "protect.wall.heading": "Ez a lépés megállt",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} robotellenőrzést kért.",
   "protect.wall.sign_in": "{site} azt szeretné, hogy be legyél jelentkezve.",
   "protect.wall.sign_in_hint": "Jelentkezz be itt: {site}, majd koppints a Kész gombra.",
-  "protect.wall.wait_until": "{site} azt kérte, hogy várjunk eddig: {time}."
+  "protect.wall.still_waiting": "A Kész koppintásod ehhez még nem érkezett meg: {site}, ezért továbbra is ott vár rád.",
+  "protect.wall.stopped_waiting": "Abbahagyta a várakozást rád itt: {site}.",
+  "protect.wall.wait_until": "{site} azt kérte, hogy várjunk eddig: {time}.",
+  "protect.wall.waiting": "Rád vár itt: {site}.",
+  "protect.wall.your_step": "{site} igényel téged ehhez a lépéshez.",
+  "protect.wall.your_step_hint": "Végezd el itt: {site}, majd koppints a Kész gombra."
 }

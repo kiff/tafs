@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "נעצר: הוא הלך הלוך ושוב בין שני שלבים.",
   "protect.stuck.repeating": "נעצר: אותו שלב המשיך לתת את אותה תוצאה.",
   "protect.stuck.same_failure": "נעצר: אותו שלב נכשל שוב באותה דרך.",
+  "protect.wall.carried_on_without": "הוא המשיך בלי {site}.",
   "protect.wall.carry_on_without": "להמשיך בלי {site}",
   "protect.wall.change_job": "לשנות את העבודה",
   "protect.wall.heading": "השלב הזה נעצר",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} ביקש בדיקת רובוט.",
   "protect.wall.sign_in": "{site} רוצה שתהיה מחובר.",
   "protect.wall.sign_in_hint": "יש להתחבר ב-{site} ואז להקיש על בוצע.",
-  "protect.wall.wait_until": "{site} ביקש להמתין עד {time}."
+  "protect.wall.still_waiting": "הלחיצה שלך על בוצע ב-{site} עוד לא הגיעה, ולכן הוא עדיין ממתין לך שם.",
+  "protect.wall.stopped_waiting": "הוא הפסיק לחכות לך ב-{site}.",
+  "protect.wall.wait_until": "{site} ביקש להמתין עד {time}.",
+  "protect.wall.waiting": "ממתין לך ב-{site}.",
+  "protect.wall.your_step": "{site} צריך אותך לשלב הזה.",
+  "protect.wall.your_step_hint": "יש לבצע את זה ב-{site} ואז להקיש על בוצע."
 }

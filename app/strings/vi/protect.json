@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Đã dừng: nó cứ qua lại giữa hai bước.",
   "protect.stuck.repeating": "Đã dừng: cùng một bước cứ cho ra cùng một kết quả.",
   "protect.stuck.same_failure": "Đã dừng: cùng một bước lại thất bại theo cùng một cách.",
+  "protect.wall.carried_on_without": "Đã tiếp tục mà không có {site}.",
   "protect.wall.carry_on_without": "Tiếp tục mà không có {site}",
   "protect.wall.change_job": "Thay đổi công việc",
   "protect.wall.heading": "Bước này đã dừng",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} yêu cầu xác minh không phải robot.",
   "protect.wall.sign_in": "{site} muốn bạn đăng nhập.",
   "protect.wall.sign_in_hint": "Đăng nhập trên {site}, rồi nhấn Xong.",
-  "protect.wall.wait_until": "{site} yêu cầu chờ đến {time}."
+  "protect.wall.still_waiting": "Lần nhấn Xong của bạn trên {site} chưa đến, nên nó vẫn đang chờ bạn ở đó.",
+  "protect.wall.stopped_waiting": "Đã ngừng chờ bạn trên {site}.",
+  "protect.wall.wait_until": "{site} yêu cầu chờ đến {time}.",
+  "protect.wall.waiting": "Đang chờ bạn trên {site}.",
+  "protect.wall.your_step": "{site} cần bạn cho bước này.",
+  "protect.wall.your_step_hint": "Hãy làm trên {site}, rồi nhấn Xong."
 }

@@ -1976,6 +1976,7 @@
     <string name="protect_stuck_back_and_forth">បានឈប់៖ វាកំពុងទៅមករវាងជំហានពីរ។</string>
     <string name="protect_stuck_repeating">បានឈប់៖ ជំហានដដែលនៅតែផ្តល់លទ្ធផលដដែល។</string>
     <string name="protect_stuck_same_failure">បានឈប់៖ ជំហានដដែលបរាជ័យម្តងទៀតតាមរបៀបដដែល។</string>
+    <string name="protect_wall_carried_on_without">វាបានបន្តដោយគ្មាន %1$s។</string>
     <string name="protect_wall_carry_on_without">បន្តដោយគ្មាន %1$s</string>
     <string name="protect_wall_change_job">ផ្លាស់ប្តូរការងារ</string>
     <string name="protect_wall_heading">ជំហាននេះបានឈប់</string>
@@ -1984,7 +1985,12 @@
     <string name="protect_wall_robot_check">%1$s បានស្នើការពិនិត្យរ៉ូបូត។</string>
     <string name="protect_wall_sign_in">%1$s ចង់ឱ្យអ្នកចូលគណនី។</string>
     <string name="protect_wall_sign_in_hint">ចូលគណនីនៅលើ %1$s រួចចុច រួចរាល់។</string>
+    <string name="protect_wall_still_waiting">ការចុច រួចរាល់ របស់អ្នកសម្រាប់ %1$s មិនទាន់មកដល់ទេ ដូច្នេះវានៅតែរង់ចាំអ្នកនៅទីនោះ។</string>
+    <string name="protect_wall_stopped_waiting">វាបានឈប់រង់ចាំអ្នកនៅលើ %1$s។</string>
     <string name="protect_wall_wait_until">%1$s បានស្នើឱ្យរង់ចាំរហូតដល់ %2$s។</string>
+    <string name="protect_wall_waiting">កំពុងរង់ចាំអ្នកនៅលើ %1$s។</string>
+    <string name="protect_wall_your_step">%1$s ត្រូវការអ្នកសម្រាប់ជំហាននេះ។</string>
+    <string name="protect_wall_your_step_hint">ធ្វើវានៅលើ %1$s រួចចុច រួចរាល់។</string>
     <string name="purchase_unreadable">មិនអាចអានការទិញនេះបានទេ ដូច្នេះមិនអាចអនុម័តបានទេ។</string>
     <string name="push_add_pack">បន្ថែមកញ្ចប់ក្រេឌីត</string>
     <string name="push_channel_briefs">សេចក្តីសង្ខេប</string>

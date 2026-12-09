@@ -2104,6 +2104,7 @@
     <string name="protect_stuck_back_and_forth">S-a oprit: mergea înainte și înapoi între doi pași.</string>
     <string name="protect_stuck_repeating">S-a oprit: același pas dădea mereu același rezultat.</string>
     <string name="protect_stuck_same_failure">S-a oprit: același pas a eșuat din nou în același fel.</string>
+    <string name="protect_wall_carried_on_without">A continuat fără %1$s.</string>
     <string name="protect_wall_carry_on_without">Continuă fără %1$s</string>
     <string name="protect_wall_change_job">Schimbă sarcina</string>
     <string name="protect_wall_heading">Acest pas s-a oprit</string>
@@ -2112,7 +2113,12 @@
     <string name="protect_wall_robot_check">%1$s a cerut o verificare anti-robot.</string>
     <string name="protect_wall_sign_in">%1$s vrea să fii conectat.</string>
     <string name="protect_wall_sign_in_hint">Conectează-te pe %1$s, apoi atinge Gata.</string>
+    <string name="protect_wall_still_waiting">Gata-ul tău pe %1$s n-a ajuns încă, așa că te așteaptă în continuare acolo.</string>
+    <string name="protect_wall_stopped_waiting">A încetat să te aștepte pe %1$s.</string>
     <string name="protect_wall_wait_until">%1$s a cerut o așteptare până la %2$s.</string>
+    <string name="protect_wall_waiting">Te așteaptă pe %1$s.</string>
+    <string name="protect_wall_your_step">%1$s are nevoie de tine pentru acest pas.</string>
+    <string name="protect_wall_your_step_hint">Fă-l pe %1$s, apoi atinge Gata.</string>
     <string name="purchase_unreadable">Această achiziție nu poate fi citită, deci nu poate fi aprobată.</string>
     <string name="push_add_pack">Adăugați un pachet</string>
     <string name="push_channel_briefs">Rezumate</string>

@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Zatrzymał się: krążył tam i z powrotem między dwoma krokami.",
   "protect.stuck.repeating": "Zatrzymał się: ten sam krok wciąż dawał ten sam wynik.",
   "protect.stuck.same_failure": "Zatrzymał się: ten sam krok znów zawiódł w ten sam sposób.",
+  "protect.wall.carried_on_without": "Kontynuował bez {site}.",
   "protect.wall.carry_on_without": "Kontynuuj bez {site}",
   "protect.wall.change_job": "Zmień zadanie",
   "protect.wall.heading": "Ten krok się zatrzymał",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} poprosiła o sprawdzenie, czy nie jesteś robotem.",
   "protect.wall.sign_in": "{site} chce, żebyś był zalogowany.",
   "protect.wall.sign_in_hint": "Zaloguj się na {site}, a potem stuknij Gotowe.",
-  "protect.wall.wait_until": "{site} poprosiła o czekanie do {time}."
+  "protect.wall.still_waiting": "Twoje Gotowe na {site} jeszcze nie dotarło, więc nadal tam na ciebie czeka.",
+  "protect.wall.stopped_waiting": "Przestał czekać na ciebie na {site}.",
+  "protect.wall.wait_until": "{site} poprosiła o czekanie do {time}.",
+  "protect.wall.waiting": "Czeka na ciebie na {site}.",
+  "protect.wall.your_step": "{site} potrzebuje cię do tego kroku.",
+  "protect.wall.your_step_hint": "Zrób to na {site}, a potem stuknij Gotowe."
 }

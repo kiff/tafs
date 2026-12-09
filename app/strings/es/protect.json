@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Se detuvo: iba y venía entre dos pasos.",
   "protect.stuck.repeating": "Se detuvo: el mismo paso seguía dando el mismo resultado.",
   "protect.stuck.same_failure": "Se detuvo: el mismo paso volvió a fallar de la misma forma.",
+  "protect.wall.carried_on_without": "Siguió sin {site}.",
   "protect.wall.carry_on_without": "Seguir sin {site}",
   "protect.wall.change_job": "Cambiar la tarea",
   "protect.wall.heading": "Este paso se detuvo",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} pidió una comprobación de robot.",
   "protect.wall.sign_in": "{site} quiere que hayas iniciado sesión.",
   "protect.wall.sign_in_hint": "Inicia sesión en {site} y luego toca Hecho.",
-  "protect.wall.wait_until": "{site} pidió esperar hasta las {time}."
+  "protect.wall.still_waiting": "Tu Hecho en {site} aún no ha llegado, así que sigue esperándote allí.",
+  "protect.wall.stopped_waiting": "Dejó de esperarte en {site}.",
+  "protect.wall.wait_until": "{site} pidió esperar hasta las {time}.",
+  "protect.wall.waiting": "Te está esperando en {site}.",
+  "protect.wall.your_step": "{site} te necesita para este paso.",
+  "protect.wall.your_step_hint": "Hazlo en {site} y luego toca Hecho."
 }

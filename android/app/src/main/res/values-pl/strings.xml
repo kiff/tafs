@@ -2168,6 +2168,7 @@
     <string name="protect_stuck_back_and_forth">Zatrzymał się: krążył tam i z powrotem między dwoma krokami.</string>
     <string name="protect_stuck_repeating">Zatrzymał się: ten sam krok wciąż dawał ten sam wynik.</string>
     <string name="protect_stuck_same_failure">Zatrzymał się: ten sam krok znów zawiódł w ten sam sposób.</string>
+    <string name="protect_wall_carried_on_without">Kontynuował bez %1$s.</string>
     <string name="protect_wall_carry_on_without">Kontynuuj bez %1$s</string>
     <string name="protect_wall_change_job">Zmień zadanie</string>
     <string name="protect_wall_heading">Ten krok się zatrzymał</string>
@@ -2176,7 +2177,12 @@
     <string name="protect_wall_robot_check">%1$s poprosiła o sprawdzenie, czy nie jesteś robotem.</string>
     <string name="protect_wall_sign_in">%1$s chce, żebyś był zalogowany.</string>
     <string name="protect_wall_sign_in_hint">Zaloguj się na %1$s, a potem stuknij Gotowe.</string>
+    <string name="protect_wall_still_waiting">Twoje Gotowe na %1$s jeszcze nie dotarło, więc nadal tam na ciebie czeka.</string>
+    <string name="protect_wall_stopped_waiting">Przestał czekać na ciebie na %1$s.</string>
     <string name="protect_wall_wait_until">%1$s poprosiła o czekanie do %2$s.</string>
+    <string name="protect_wall_waiting">Czeka na ciebie na %1$s.</string>
+    <string name="protect_wall_your_step">%1$s potrzebuje cię do tego kroku.</string>
+    <string name="protect_wall_your_step_hint">Zrób to na %1$s, a potem stuknij Gotowe.</string>
     <string name="purchase_unreadable">Tego zakupu nie da się odczytać, więc nie można go zatwierdzić.</string>
     <string name="push_add_pack">Dodaj pakiet</string>
     <string name="push_channel_briefs">Przeglądy</string>

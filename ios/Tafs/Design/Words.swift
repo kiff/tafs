@@ -3976,6 +3976,8 @@ enum Words {
             static var sameFailure: String { Words.line("protect.stuck.same_failure") }
         }
         enum Wall {
+            /// It carried on without {site}.
+            static func carriedOnWithout(site: String) -> String { Words.line("protect.wall.carried_on_without", site) }
             /// Carry on without {site}
             static func carryOnWithout(site: String) -> String { Words.line("protect.wall.carry_on_without", site) }
             /// Change the job
@@ -3992,8 +3994,18 @@ enum Words {
             static func signIn(site: String) -> String { Words.line("protect.wall.sign_in", site) }
             /// Sign in on {site}, then tap Done.
             static func signInHint(site: String) -> String { Words.line("protect.wall.sign_in_hint", site) }
+            /// Your Done on {site} hasn't come through, so it's still waiting for you there.
+            static func stillWaiting(site: String) -> String { Words.line("protect.wall.still_waiting", site) }
+            /// It stopped waiting for you on {site}.
+            static func stoppedWaiting(site: String) -> String { Words.line("protect.wall.stopped_waiting", site) }
             /// {site} asked for a wait until {time}.
             static func waitUntil(site: String, time: String) -> String { Words.line("protect.wall.wait_until", site, time) }
+            /// Waiting for you on {site}.
+            static func waiting(site: String) -> String { Words.line("protect.wall.waiting", site) }
+            /// {site} needs you for this step.
+            static func yourStep(site: String) -> String { Words.line("protect.wall.your_step", site) }
+            /// Do it on {site}, then tap Done.
+            static func yourStepHint(site: String) -> String { Words.line("protect.wall.your_step_hint", site) }
         }
     }
     enum Purchase {

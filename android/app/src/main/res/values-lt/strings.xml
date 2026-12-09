@@ -2168,6 +2168,7 @@
     <string name="protect_stuck_back_and_forth">Jis sustojo: jis blaškėsi pirmyn ir atgal tarp dviejų žingsnių.</string>
     <string name="protect_stuck_repeating">Jis sustojo: tas pats žingsnis vis davė tą patį rezultatą.</string>
     <string name="protect_stuck_same_failure">Jis sustojo: tas pats žingsnis vėl nepavyko tuo pačiu būdu.</string>
+    <string name="protect_wall_carried_on_without">Jis tęsė be %1$s.</string>
     <string name="protect_wall_carry_on_without">Tęsti be %1$s</string>
     <string name="protect_wall_change_job">Pakeisti darbą</string>
     <string name="protect_wall_heading">Šis žingsnis sustojo</string>
@@ -2176,7 +2177,12 @@
     <string name="protect_wall_robot_check">%1$s paprašė patikrinti, ar nesate robotas.</string>
     <string name="protect_wall_sign_in">%1$s nori, kad būtumėte prisijungę.</string>
     <string name="protect_wall_sign_in_hint">Prisijunkite svetainėje %1$s, tada bakstelėkite Atlikta.</string>
+    <string name="protect_wall_still_waiting">Jūsų Atlikta svetainėje %1$s dar neatėjo, todėl jis vis dar ten jūsų laukia.</string>
+    <string name="protect_wall_stopped_waiting">Jis nustojo jūsų laukti svetainėje %1$s.</string>
     <string name="protect_wall_wait_until">%1$s paprašė palaukti iki %2$s.</string>
+    <string name="protect_wall_waiting">Laukia jūsų svetainėje %1$s.</string>
+    <string name="protect_wall_your_step">Šiam žingsniui %1$s reikia jūsų.</string>
+    <string name="protect_wall_your_step_hint">Atlikite tai svetainėje %1$s, tada bakstelėkite Atlikta.</string>
     <string name="purchase_unreadable">Šio pirkimo neįmanoma perskaityti, todėl jo patvirtinti negalima.</string>
     <string name="push_add_pack">Pridėti paketą</string>
     <string name="push_channel_briefs">Suvestinės</string>

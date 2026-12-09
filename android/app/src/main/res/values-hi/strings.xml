@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">यह रुक गया: यह दो चरणों के बीच आगे-पीछे हो रहा था।</string>
     <string name="protect_stuck_repeating">यह रुक गया: वही चरण बार-बार वही नतीजा दे रहा था।</string>
     <string name="protect_stuck_same_failure">यह रुक गया: वही चरण फिर उसी तरह विफल हुआ।</string>
+    <string name="protect_wall_carried_on_without">यह %1$s के बिना जारी रहा।</string>
     <string name="protect_wall_carry_on_without">%1$s के बिना जारी रखें</string>
     <string name="protect_wall_change_job">काम बदलें</string>
     <string name="protect_wall_heading">यह चरण रुक गया</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s ने रोबोट जाँच माँगी।</string>
     <string name="protect_wall_sign_in">%1$s चाहता है कि आप साइन इन हों।</string>
     <string name="protect_wall_sign_in_hint">%1$s पर साइन इन करें, फिर हो गया पर टैप करें।</string>
+    <string name="protect_wall_still_waiting">%1$s के लिए आपका हो गया अभी तक नहीं पहुँचा, इसलिए यह वहाँ अब भी आपका इंतज़ार कर रहा है।</string>
+    <string name="protect_wall_stopped_waiting">इसने %1$s पर आपका इंतज़ार करना बंद कर दिया।</string>
     <string name="protect_wall_wait_until">%1$s ने %2$s तक इंतज़ार करने को कहा।</string>
+    <string name="protect_wall_waiting">%1$s पर आपका इंतज़ार कर रहा है।</string>
+    <string name="protect_wall_your_step">इस चरण के लिए %1$s को आपकी ज़रूरत है।</string>
+    <string name="protect_wall_your_step_hint">इसे %1$s पर करें, फिर हो गया पर टैप करें।</string>
     <string name="purchase_unreadable">यह खरीद पढ़ी नहीं जा सकती, इसलिए इसे मंज़ूर नहीं किया जा सकता।</string>
     <string name="push_add_pack">पैक जोड़ें</string>
     <string name="push_channel_briefs">ब्रीफ़</string>

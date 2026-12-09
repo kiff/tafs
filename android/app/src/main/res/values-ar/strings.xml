@@ -2296,6 +2296,7 @@
     <string name="protect_stuck_back_and_forth">توقف: كان يتنقل ذهابًا وإيابًا بين خطوتين.</string>
     <string name="protect_stuck_repeating">توقف: ظلت الخطوة نفسها تعطي النتيجة نفسها.</string>
     <string name="protect_stuck_same_failure">توقف: فشلت الخطوة نفسها مرة أخرى بالطريقة نفسها.</string>
+    <string name="protect_wall_carried_on_without">تابع من دون %1$s.</string>
     <string name="protect_wall_carry_on_without">المتابعة من دون %1$s</string>
     <string name="protect_wall_change_job">تغيير المهمة</string>
     <string name="protect_wall_heading">توقفت هذه الخطوة</string>
@@ -2304,7 +2305,12 @@
     <string name="protect_wall_robot_check">طلب %1$s التحقق من أنك لست روبوتًا.</string>
     <string name="protect_wall_sign_in">يريد %1$s أن تكون مسجّل الدخول.</string>
     <string name="protect_wall_sign_in_hint">سجّل الدخول على %1$s، ثم انقر على تم.</string>
+    <string name="protect_wall_still_waiting">لم يصل ضغطك على تم في %1$s بعد، لذا لا يزال ينتظرك هناك.</string>
+    <string name="protect_wall_stopped_waiting">توقف عن انتظارك على %1$s.</string>
     <string name="protect_wall_wait_until">طلب %1$s الانتظار حتى %2$s.</string>
+    <string name="protect_wall_waiting">في انتظارك على %1$s.</string>
+    <string name="protect_wall_your_step">يحتاج %1$s إليك في هذه الخطوة.</string>
+    <string name="protect_wall_your_step_hint">أنجزها على %1$s، ثم انقر على تم.</string>
     <string name="purchase_unreadable">لا يمكن قراءة عملية الشراء هذه، لذا لا يمكن الموافقة عليها.</string>
     <string name="push_add_pack">إضافة حزمة</string>
     <string name="push_channel_briefs">الملخصات</string>

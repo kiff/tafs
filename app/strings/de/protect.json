@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Er hat angehalten: Er ging zwischen zwei Schritten hin und her.",
   "protect.stuck.repeating": "Er hat angehalten: Derselbe Schritt brachte immer wieder dasselbe Ergebnis.",
   "protect.stuck.same_failure": "Er hat angehalten: Derselbe Schritt ist wieder auf dieselbe Weise gescheitert.",
+  "protect.wall.carried_on_without": "Er hat ohne {site} weitergemacht.",
   "protect.wall.carry_on_without": "Ohne {site} weitermachen",
   "protect.wall.change_job": "Den Auftrag ändern",
   "protect.wall.heading": "Dieser Schritt hat angehalten",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} hat eine Roboterprüfung verlangt.",
   "protect.wall.sign_in": "{site} möchte, dass du angemeldet bist.",
   "protect.wall.sign_in_hint": "Melde dich auf {site} an und tippe dann auf Erledigt.",
-  "protect.wall.wait_until": "{site} hat um Warten bis {time} gebeten."
+  "protect.wall.still_waiting": "Dein Erledigt auf {site} ist noch nicht angekommen, also wartet er dort weiter auf dich.",
+  "protect.wall.stopped_waiting": "Er hat aufgehört, auf dich auf {site} zu warten.",
+  "protect.wall.wait_until": "{site} hat um Warten bis {time} gebeten.",
+  "protect.wall.waiting": "Wartet auf dich auf {site}.",
+  "protect.wall.your_step": "{site} braucht dich für diesen Schritt.",
+  "protect.wall.your_step_hint": "Erledige ihn auf {site} und tippe dann auf Erledigt."
 }

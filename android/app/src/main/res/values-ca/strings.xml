@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">S\'ha aturat: anava amunt i avall entre dos passos.</string>
     <string name="protect_stuck_repeating">S\'ha aturat: el mateix pas continuava donant el mateix resultat.</string>
     <string name="protect_stuck_same_failure">S\'ha aturat: el mateix pas ha tornat a fallar de la mateixa manera.</string>
+    <string name="protect_wall_carried_on_without">Ha continuat sense %1$s.</string>
     <string name="protect_wall_carry_on_without">Continuar sense %1$s</string>
     <string name="protect_wall_change_job">Canviar la tasca</string>
     <string name="protect_wall_heading">Aquest pas s\'ha aturat</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s ha demanat una comprovació de robot.</string>
     <string name="protect_wall_sign_in">%1$s vol que hagis iniciat la sessió.</string>
     <string name="protect_wall_sign_in_hint">Inicia la sessió a %1$s i després toca Fet.</string>
+    <string name="protect_wall_still_waiting">El teu Fet a %1$s encara no ha arribat, així que encara t\'espera allà.</string>
+    <string name="protect_wall_stopped_waiting">Ha deixat d\'esperar-te a %1$s.</string>
     <string name="protect_wall_wait_until">%1$s ha demanat esperar fins a les %2$s.</string>
+    <string name="protect_wall_waiting">T\'està esperant a %1$s.</string>
+    <string name="protect_wall_your_step">%1$s et necessita per a aquest pas.</string>
+    <string name="protect_wall_your_step_hint">Fes-ho a %1$s i després toca Fet.</string>
     <string name="purchase_unreadable">Aquesta compra no es pot llegir, així que no es pot aprovar.</string>
     <string name="push_add_pack">Afegeix un paquet</string>
     <string name="push_channel_briefs">Resums</string>

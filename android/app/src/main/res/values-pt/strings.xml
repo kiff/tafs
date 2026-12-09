@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">Parou: estava a andar para trás e para a frente entre dois passos.</string>
     <string name="protect_stuck_repeating">Parou: o mesmo passo continuava a dar o mesmo resultado.</string>
     <string name="protect_stuck_same_failure">Parou: o mesmo passo voltou a falhar da mesma forma.</string>
+    <string name="protect_wall_carried_on_without">Continuou sem %1$s.</string>
     <string name="protect_wall_carry_on_without">Continuar sem %1$s</string>
     <string name="protect_wall_change_job">Alterar a tarefa</string>
     <string name="protect_wall_heading">Este passo parou</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s pediu uma verificação de robô.</string>
     <string name="protect_wall_sign_in">%1$s quer que tenha sessão iniciada.</string>
     <string name="protect_wall_sign_in_hint">Inicie sessão em %1$s e depois toque em Concluído.</string>
+    <string name="protect_wall_still_waiting">O seu Concluído em %1$s ainda não chegou, por isso continua à sua espera lá.</string>
+    <string name="protect_wall_stopped_waiting">Deixou de esperar por si em %1$s.</string>
     <string name="protect_wall_wait_until">%1$s pediu para esperar até às %2$s.</string>
+    <string name="protect_wall_waiting">À sua espera em %1$s.</string>
+    <string name="protect_wall_your_step">%1$s precisa de si para este passo.</string>
+    <string name="protect_wall_your_step_hint">Faça-o em %1$s e depois toque em Concluído.</string>
     <string name="purchase_unreadable">Esta compra não pode ser lida, por isso não pode ser aprovada.</string>
     <string name="push_add_pack">Adicionar um pacote</string>
     <string name="push_channel_briefs">Resumos</string>

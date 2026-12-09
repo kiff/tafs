@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">Durdu: iki adım arasında gidip geliyordu.</string>
     <string name="protect_stuck_repeating">Durdu: aynı adım hep aynı sonucu veriyordu.</string>
     <string name="protect_stuck_same_failure">Durdu: aynı adım yine aynı şekilde başarısız oldu.</string>
+    <string name="protect_wall_carried_on_without">%1$s olmadan devam etti.</string>
     <string name="protect_wall_carry_on_without">%1$s olmadan devam et</string>
     <string name="protect_wall_change_job">İşi değiştir</string>
     <string name="protect_wall_heading">Bu adım durdu</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s robot doğrulaması istedi.</string>
     <string name="protect_wall_sign_in">%1$s oturum açmanızı istiyor.</string>
     <string name="protect_wall_sign_in_hint">%1$s üzerinde oturum açın, sonra Tamam\'a dokunun.</string>
+    <string name="protect_wall_still_waiting">%1$s için Tamam dokunuşunuz henüz gelmedi, bu yüzden sizi orada beklemeye devam ediyor.</string>
+    <string name="protect_wall_stopped_waiting">%1$s üzerinde sizi beklemeyi bıraktı.</string>
     <string name="protect_wall_wait_until">%1$s %2$s saatine kadar beklenmesini istedi.</string>
+    <string name="protect_wall_waiting">%1$s üzerinde sizi bekliyor.</string>
+    <string name="protect_wall_your_step">%1$s bu adım için size ihtiyaç duyuyor.</string>
+    <string name="protect_wall_your_step_hint">Bunu %1$s üzerinde yapın, sonra Tamam\'a dokunun.</string>
     <string name="purchase_unreadable">Bu satın alma okunamıyor, bu yüzden onaylanamaz.</string>
     <string name="push_add_pack">Paket ekle</string>
     <string name="push_channel_briefs">Özetler</string>

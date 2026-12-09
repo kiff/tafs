@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Ia berhenti: ia bolak-balik di antara dua langkah.",
   "protect.stuck.repeating": "Ia berhenti: langkah yang sama terus memberi hasil yang sama.",
   "protect.stuck.same_failure": "Ia berhenti: langkah yang sama gagal lagi dengan cara yang sama.",
+  "protect.wall.carried_on_without": "Ia lanjut tanpa {site}.",
   "protect.wall.carry_on_without": "Lanjutkan tanpa {site}",
   "protect.wall.change_job": "Ubah tugas",
   "protect.wall.heading": "Langkah ini berhenti",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} meminta pemeriksaan robot.",
   "protect.wall.sign_in": "{site} ingin Anda masuk.",
   "protect.wall.sign_in_hint": "Masuk di {site}, lalu ketuk Selesai.",
-  "protect.wall.wait_until": "{site} meminta menunggu sampai {time}."
+  "protect.wall.still_waiting": "Selesai Anda di {site} belum sampai, jadi ia masih menunggu Anda di sana.",
+  "protect.wall.stopped_waiting": "Ia berhenti menunggu Anda di {site}.",
+  "protect.wall.wait_until": "{site} meminta menunggu sampai {time}.",
+  "protect.wall.waiting": "Menunggu Anda di {site}.",
+  "protect.wall.your_step": "{site} membutuhkan Anda untuk langkah ini.",
+  "protect.wall.your_step_hint": "Lakukan di {site}, lalu ketuk Selesai."
 }

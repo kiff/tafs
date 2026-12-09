@@ -2040,6 +2040,7 @@
     <string name="protect_stuck_back_and_forth">Hij is gestopt: hij ging heen en weer tussen twee stappen.</string>
     <string name="protect_stuck_repeating">Hij is gestopt: dezelfde stap gaf steeds hetzelfde resultaat.</string>
     <string name="protect_stuck_same_failure">Hij is gestopt: dezelfde stap mislukte opnieuw op dezelfde manier.</string>
+    <string name="protect_wall_carried_on_without">Hij ging verder zonder %1$s.</string>
     <string name="protect_wall_carry_on_without">Doorgaan zonder %1$s</string>
     <string name="protect_wall_change_job">De taak wijzigen</string>
     <string name="protect_wall_heading">Deze stap is gestopt</string>
@@ -2048,7 +2049,12 @@
     <string name="protect_wall_robot_check">%1$s vroeg om een robotcontrole.</string>
     <string name="protect_wall_sign_in">%1$s wil dat je bent ingelogd.</string>
     <string name="protect_wall_sign_in_hint">Log in op %1$s en tik dan op Klaar.</string>
+    <string name="protect_wall_still_waiting">Je Klaar op %1$s is nog niet binnengekomen, dus hij wacht daar nog op je.</string>
+    <string name="protect_wall_stopped_waiting">Hij is gestopt met wachten op je op %1$s.</string>
     <string name="protect_wall_wait_until">%1$s vroeg om te wachten tot %2$s.</string>
+    <string name="protect_wall_waiting">Wacht op je op %1$s.</string>
+    <string name="protect_wall_your_step">%1$s heeft je nodig voor deze stap.</string>
+    <string name="protect_wall_your_step_hint">Doe het op %1$s en tik dan op Klaar.</string>
     <string name="purchase_unreadable">Deze aankoop is niet leesbaar, dus kan hij niet worden goedgekeurd.</string>
     <string name="push_add_pack">Pakket toevoegen</string>
     <string name="push_channel_briefs">Briefings</string>

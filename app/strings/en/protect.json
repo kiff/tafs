@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "It stopped: it was going back and forth between two steps.",
   "protect.stuck.repeating": "It stopped: the same step kept giving the same result.",
   "protect.stuck.same_failure": "It stopped: the same step failed the same way again.",
+  "protect.wall.carried_on_without": "It carried on without {site}.",
   "protect.wall.carry_on_without": "Carry on without {site}",
   "protect.wall.change_job": "Change the job",
   "protect.wall.heading": "This step stopped",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} asked for a robot check.",
   "protect.wall.sign_in": "{site} wants you signed in.",
   "protect.wall.sign_in_hint": "Sign in on {site}, then tap Done.",
-  "protect.wall.wait_until": "{site} asked for a wait until {time}."
+  "protect.wall.still_waiting": "Your Done on {site} hasn't come through, so it's still waiting for you there.",
+  "protect.wall.stopped_waiting": "It stopped waiting for you on {site}.",
+  "protect.wall.wait_until": "{site} asked for a wait until {time}.",
+  "protect.wall.waiting": "Waiting for you on {site}.",
+  "protect.wall.your_step": "{site} needs you for this step.",
+  "protect.wall.your_step_hint": "Do it on {site}, then tap Done."
 }

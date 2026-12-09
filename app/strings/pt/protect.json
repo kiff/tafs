@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Parou: estava a andar para trás e para a frente entre dois passos.",
   "protect.stuck.repeating": "Parou: o mesmo passo continuava a dar o mesmo resultado.",
   "protect.stuck.same_failure": "Parou: o mesmo passo voltou a falhar da mesma forma.",
+  "protect.wall.carried_on_without": "Continuou sem {site}.",
   "protect.wall.carry_on_without": "Continuar sem {site}",
   "protect.wall.change_job": "Alterar a tarefa",
   "protect.wall.heading": "Este passo parou",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site} pediu uma verificação de robô.",
   "protect.wall.sign_in": "{site} quer que tenha sessão iniciada.",
   "protect.wall.sign_in_hint": "Inicie sessão em {site} e depois toque em Concluído.",
-  "protect.wall.wait_until": "{site} pediu para esperar até às {time}."
+  "protect.wall.still_waiting": "O seu Concluído em {site} ainda não chegou, por isso continua à sua espera lá.",
+  "protect.wall.stopped_waiting": "Deixou de esperar por si em {site}.",
+  "protect.wall.wait_until": "{site} pediu para esperar até às {time}.",
+  "protect.wall.waiting": "À sua espera em {site}.",
+  "protect.wall.your_step": "{site} precisa de si para este passo.",
+  "protect.wall.your_step_hint": "Faça-o em {site} e depois toque em Concluído."
 }

@@ -2104,6 +2104,7 @@
     <string name="protect_stuck_back_and_forth">Zaustavio se: išao je naprijed-natrag između dva koraka.</string>
     <string name="protect_stuck_repeating">Zaustavio se: isti korak stalno je davao isti rezultat.</string>
     <string name="protect_stuck_same_failure">Zaustavio se: isti korak opet nije uspio na isti način.</string>
+    <string name="protect_wall_carried_on_without">Nastavio je bez %1$s.</string>
     <string name="protect_wall_carry_on_without">Nastavi bez %1$s</string>
     <string name="protect_wall_change_job">Promijeni posao</string>
     <string name="protect_wall_heading">Ovaj korak se zaustavio</string>
@@ -2112,7 +2113,12 @@
     <string name="protect_wall_robot_check">%1$s je zatražio provjeru da niste robot.</string>
     <string name="protect_wall_sign_in">%1$s želi da ste prijavljeni.</string>
     <string name="protect_wall_sign_in_hint">Prijavite se na %1$s, a zatim dodirnite Gotovo.</string>
+    <string name="protect_wall_still_waiting">Vaše Gotovo na %1$s još nije stiglo, pa vas ondje i dalje čeka.</string>
+    <string name="protect_wall_stopped_waiting">Prestao vas je čekati na %1$s.</string>
     <string name="protect_wall_wait_until">%1$s je zatražio čekanje do %2$s.</string>
+    <string name="protect_wall_waiting">Čeka vas na %1$s.</string>
+    <string name="protect_wall_your_step">%1$s vas treba za ovaj korak.</string>
+    <string name="protect_wall_your_step_hint">Učinite to na %1$s, a zatim dodirnite Gotovo.</string>
     <string name="purchase_unreadable">Ova kupnja ne može se pročitati, pa se ne može odobriti.</string>
     <string name="push_add_pack">Dodajte paket</string>
     <string name="push_channel_briefs">Sažeci</string>

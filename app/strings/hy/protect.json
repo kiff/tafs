@@ -34,6 +34,7 @@
   "protect.stuck.back_and_forth": "Կանգ առավ․ այն գնում-գալիս էր երկու քայլի միջև։",
   "protect.stuck.repeating": "Կանգ առավ․ նույն քայլը շարունակ տալիս էր նույն արդյունքը։",
   "protect.stuck.same_failure": "Կանգ առավ․ նույն քայլը կրկին ձախողվեց նույն կերպ։",
+  "protect.wall.carried_on_without": "Շարունակեց առանց {site}-ի։",
   "protect.wall.carry_on_without": "Շարունակել առանց {site}-ի",
   "protect.wall.change_job": "Փոխել աշխատանքը",
   "protect.wall.heading": "Այս քայլը կանգ առավ",
@@ -42,5 +43,10 @@
   "protect.wall.robot_check": "{site}-ը ռոբոտի ստուգում խնդրեց։",
   "protect.wall.sign_in": "{site}-ը ցանկանում է, որ մուտք գործած լինեք։",
   "protect.wall.sign_in_hint": "Մուտք գործեք {site}-ում, ապա հպեք «Պատրաստ է»։",
-  "protect.wall.wait_until": "{site}-ը խնդրեց սպասել մինչև {time}։"
+  "protect.wall.still_waiting": "{site}-ի համար ձեր «Պատրաստ է»-ն դեռ չի հասել, ուստի այն դեռ սպասում է ձեզ այնտեղ։",
+  "protect.wall.stopped_waiting": "Դադարեց ձեզ սպասել {site}-ում։",
+  "protect.wall.wait_until": "{site}-ը խնդրեց սպասել մինչև {time}։",
+  "protect.wall.waiting": "Սպասում է ձեզ {site}-ում։",
+  "protect.wall.your_step": "Այս քայլի համար {site}-ին պետք եք դուք։",
+  "protect.wall.your_step_hint": "Արեք դա {site}-ում, ապա հպեք «Պատրաստ է»։"
 }
