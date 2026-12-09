@@ -139,5 +139,8 @@
   "KIFF/VoiceCall.swift": {
     "VoiceStart(call: \\(call), host: \\(host), maxSeconds: \\(maxSeconds), dayLeftSeconds: \\(dayLeftSeconds), ": "a log-safe description of a call's start, never shown: its ticket and session left out",
     "includedSecondsLeft: \\(includedSecondsLeft.map(String.init) ?? \"nil\"), creditsPerMinute: \\(creditsPerMinute.map(String.init) ?? \"nil\"), expiresAt: \\(expiresAt))": "a log-safe description of a call's start, never shown: its ticket and session left out"
+  },
+  "Services/VoiceSession.swift": {
+    "voice_socket_failed status=\\(status, privacy: .public) opened=\\(opened, privacy: .public) after_ms=\\(after, privacy: .public)": "a log line, numbers only (status, whether the line opened, ms), never shown"
   }
 }
