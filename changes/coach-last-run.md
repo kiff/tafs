@@ -1,0 +1,1 @@
+- **Coach reads a taf's last run before it asks you to look (tafs cloud).** Asked why a taf did or didn't do something, Coach reads what the taf did first: an account with tafs has Coach's tafs procedure from its first message, and Coach's read of your tafs names each one's latest run, even one that ended. Coach no longer says a taf with no door replies through one.

@@ -182,7 +182,11 @@ against the phone's key (`ApprovalSigner`). A server never vouches for an owner'
     confirmation and a fingerprint for each of its two drafts, then signs the connect batch
     tafs cloud gave and asks a fingerprint for Coach's Card ("Give Coach its Card").
   - a phone with no strong biometric enrolled has no approval key and approves nothing: it
-    says to add a fingerprint. Refusing still works.
+    says to add a fingerprint, with **Open settings** and **Check again**. Refusing still works.
+    A fingerprint added after sign-in makes the key, and Check again (or the app coming back
+    from settings) registers it once, signed by the device key, with no new sign-in. KIFF
+    takes a session's first approval key that way. Only a 409 with another key's fingerprint,
+    or `view_only`, stops the phone asking.
   - adding a fingerprint turns the key off for good. The phone makes a new one and says it
     can't approve until a new sign-in. **Sign in again** in Settings ends the session at
     KIFF first, the old approval key with it, then signs out; the next sign-in, approved
@@ -243,8 +247,14 @@ never the app's. On Android (`KiffClient.window`, `AppModel.holdWindow`) and on 
 - **Opening.** Only on tafs cloud's hint: an approval card's ask with `key: window`
   (connecting an app; a draft KIFF says widens nothing). The approval key signs KIFF's
   `kiff.window.v1` (`POST /v1/me/window`, `{message, expires, nonce}`, five minutes at most),
-  behind one fingerprint in the card's words. The app opens none on its own guess, and a KIFF
-  without the route (404) leaves the step signing as it did. **One exception, on Android, iPhone
+  behind one fingerprint in the card's words. `expires` and `nonce` are set once the person
+  approved, inside the prompt's success (`KiffClient.openWindow`), so a slow touch still opens a
+  whole window: a prompt left up five minutes sent one already past, and KIFF refused it. A
+  window KIFF won't open says KIFF's words, else "Nothing was approved. The request is kept:
+  approve again when you're ready.", and the card stays to approve again. A KIFF that no longer
+  takes the phone's approval key (403 `approval_key_required`) is told to the app as on every
+  other request, so the person is asked to sign in again (`AppModel.windowRefused`), never "didn't understand each other". The
+  app opens none on its own guess, and a KIFF without the route (404) leaves the step signing as it did. **One exception, on Android, iPhone
   and iPad:** a connection approved outside Coach's step (Connect apps, a taf's Connect again, an
   approval card's Connect: `AppModel.connect` on Android, `AppModel.connect(grantID:)` on iOS) has
   no ask from tafs cloud, so the connection's own
@@ -436,7 +446,10 @@ them as they are.
 1. The answer goes to KIFF: `POST /v1/me/card-exceptions/{id}/approve-once`, `reject` or `change-card`, with its signature.
 2. The app asks tafs cloud to continue the paused run at once
    (`POST /v1/tafs/{id}/holds/{exception}/continue`). kiff/agents asks KIFF for the
-   answer itself, so this only asks sooner; it vouches for nothing.
+   answer itself, so this only asks sooner; it vouches for nothing. It's asked whenever
+   KIFF took the answer, even when the card left the list while the answer was on its way
+   (a read of KIFF, or KIFF's own news of the answer, came first). On Android before
+   1.82, that case sent no continue (`AppModel.answer`, `ContinueHeldTest`).
 3. KIFF's signed alert also reaches tafs cloud, which hands it to kiff/agents as KIFF
    signed it. kiff/agents checks it again and the run goes on with the approved call,
    sent once. If kiff/agents doesn't take it, tafs cloud answers 502 so KIFF delivers it

@@ -15,6 +15,8 @@
   "settings.delete_account.confirm_with": "您用{biometry}確認。其他裝置也會登出。",
   "settings.delete_account.connections_left": "您的 taf 已清除，但您的連線尚未清除。{why}",
   "settings.delete_account.deleting": "刪除中…",
+  "settings.delete_account.download_first": "帳號刪除後，就無法再下載您的資料。如有任何不在此下載中的內容，請寫信給 kiff.dev/privacy 上列出的隱私聯絡窗口。",
+  "settings.delete_account.export_first": "帳號刪除後，就無法再匯出您的對話和備註。",
   "settings.delete_account.goes_cards": "Card 和金鑰",
   "settings.delete_account.goes_records": "KIFF 紀錄，30 天後",
   "settings.delete_account.goes_sign_ins": "App 登入資訊",

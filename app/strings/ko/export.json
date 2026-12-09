@@ -1,4 +1,12 @@
 {
+  "export.download_about": "채팅과 메모, 승인과 기기, 그리고 계정의 tafs, Card, 연결 중 내 역할로 볼 수 있는 내용을 한 번에 다운로드합니다.",
+  "export.download_failed": "데이터를 준비하지 못했습니다.",
+  "export.download_kept": "다운로드는 24시간 동안 보관됩니다. 새로 다운로드하면 대체됩니다.",
+  "export.download_leave": "이 화면을 나가도 됩니다. 준비되면 여기에 표시됩니다.",
+  "export.download_preparing": "데이터를 준비하는 중…",
+  "export.download_ready": "준비 완료 · {size}",
+  "export.download_row": "내 데이터 다운로드",
+  "export.kiff_export": "Card, 결정, 기록은 KIFF의 내보내기에 있습니다. 관리자가 {page}에서 다운로드합니다.",
   "export.not_exported": "채팅을 내보내지 못했습니다. {why}",
   "export.not_offered": "이 휴대폰에 파일을 저장할 수 없습니다. 공간을 확보한 후 다시 시도하세요.",
   "export.own_chats_each_taf_coach": "각 taf와 나눈 내 채팅(Coach 포함), 첨부한 파일의 이름, 내 메모를 읽을 수 있는 파일과 JSON으로 내보냅니다. 나만 내보낼 수 있습니다.",

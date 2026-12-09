@@ -64,11 +64,13 @@ shows it (`SetupShapeTest`).
 
 **Nothing on screen moves while you watch.** A chat screen keeps the order it has already drawn
 (`Chat.steady`, one `Chat.Shown` per open chat): a turn that streams, a card that comes with it, and the thread read again
-when the turn ends leave what's shown where it is. Something new goes after it, in the order it arrived; older than
-everything shown (an earlier page), before it. Your message, once tafs cloud has it under its own id, takes the place of
-the one you sent. Opened again, the thread is in its own order, a card after what Coach wrote with it
+when the turn ends leave what's shown where it is. Something new to the screen goes in at its own time among what's
+shown; older than all of it (an earlier page), before it. It never goes just above a message you sent that's still on its
+way, even your first: Coach's answer, and a card that comes while Coach answers, go after it. Your message,
+once tafs cloud has it under its own id, takes the place of the one you sent. Opened again, the thread is in its own order, a card after what Coach wrote with it
 (`CoachWords.items`). Before, a card that came while Coach answered could show above your message, then jump twice as
-Coach's words came in and the turn ended (`ChatSteadyTest`).
+Coach's words came in and the turn ended; and on Android 181, every line new to the screen went to its end, so an earlier
+line could draw under a later one (`ChatSteadyTest`).
 
 A taf's page, under its compact header: the sample's Refunds; a chat opening at its newest, with a
 stranger's knock and a paired sender's message at their times; and the page folded as the chat
@@ -635,7 +637,7 @@ leaves the app's own count of the tafs at work.
 words, covering held calls, "Did this happen?" calls, currency requests and tafs with a knock). When
 tafs cloud leaves it out (it couldn't read all of it), the app counts what it has (`needsYouCount`). It shows as soon as
 Home answers, before KIFF's held calls and activity come back (`refreshNow`), so a row answered or set aside and
-the count it was in drop together. The app never subtracts from tafs cloud's count itself. **A taf with a knock** at one of its doors is listed too, as on iOS: its name and how many knocks wait (`needs_you.knocks`), from Home's `doors[].knocks`, and the row opens the taf on Activity, where the knock is answered (`KnockedRow`).
+the count it was in drop together. The app never subtracts from tafs cloud's count itself. **A taf's fill and click that KIFF refused because it's closed on its Card** (Home's `refusals`, contract `contracts/home-refusals.json`) is a card of its own, as design/refusal-actions-mockup's frame 4 draws it (`RefusalPanel`): Needs you above it, then tafs cloud's `words.title`, `words.body` and `words.add`, every word tafs cloud's. Its one button opens Coach on that taf with `ask.message` written in its box (`askCoachAbout`), for the owner to send: Coach drafts the Card's change and the owner signs it there; the card changes nothing itself. One with another kind or action, or without the words or ask its button needs, is left out, and so is a repeat of an id (`EachRefusal`). The list is kept apart from `AppState` (`AppModel.refusals`), set with each Home read and emptied when the account changes, so another session's cards are never shown. There's no Not now yet: tafs cloud sends no word or route for one, and a card hidden only on the phone would leave tafs cloud's count saying something waits. A refusal, or a cloud sign-in, alone still keeps Needs you from saying nothing waits (`RefusalCardsTest`, `RefusalCardScreenshot`; [screenshot](screenshots/android/refusal-card.png)). **A taf with a knock** at one of its doors is listed too, as on iOS: its name and how many knocks wait (`needs_you.knocks`), from Home's `doors[].knocks`, and the row opens the taf on Activity, where the knock is answered (`KnockedRow`).
 Android shows each alert on the lock screen as it comes, with no count of its own there. Locked, the phone, and any watch it bridges alerts to, show only **A taf needs you** (`alert.needs_you`): every alert is private, with that as its public version (`Alert.Show.locked`), so an amount, a merchant or a person's name waits for the unlock, as iOS's hidden previews do (`LockedAlertTest`). An app's
 sheet with no saved workflow says so once, under a Workflow line of its own (`workflow_words`).
 
@@ -1194,6 +1196,8 @@ answered:
 - **The Card bar** (`CardBar`, on the taf's main tab) is the Cards in one line: a small Card in the taf's colour **with the Card's
   mark on it** (`ic_card`, never an empty coloured block: the owner's phone, 19 Nov), the front Card's balance and its name, each
   on up to two lines, as iOS's (`aCardBarsSmallCardHasItsMark`). A tap opens the Card tab.
+  The line under it names the Card only when the line above is what's left, and is left out when nothing else is in it, so a
+  Card with no figure never reads its name twice (`aCardBarSaysTheCardsNameOnce`, iOS's `testACardBarSaysTheCardsNameOnce`).
   What's left reads as one line in the language's own order (`TafCard.heroLine`): with a calls total, `card.calls_left_line`
   ("180 calls left today of 200"; Korean puts the count last), else the figure then its words. TalkBack reads the Card the same way.
 - **Card:** only what's on its Card: the clock its times are in, above it, then the Card, its limits and how they're counted, then, in the
@@ -1501,6 +1505,33 @@ the taf's name, what to do, and why. Needs you counts each once, as tafs cloud d
   KIFF's vector signature verifies with the key derived from its seed, and for no other answer,
   hand-off, account or version.
 
+## A taf's question
+
+A taf that can't go on without a word or a choice from the person its run acts for asks with kiff/agents'
+`ask_owner` card, and its run waits on it in its chat for a day at most ([chat.md](chat.md#a-tafs-question)). tafs
+cloud turns it on with `TAFS_ASK_OWNER`, once every app draws both halves below. The app decides nothing about it.
+
+- **In the taf's chat:** `ask_owner` is a card kind the thread keeps (`SetupComponent.KINDS`; a kind left out never reaches
+  the chat), and one of the taf's own (`isTafCard`, `ASK_OWNER`), drawn by `AskOwnerCard`
+  (`views/CoachViews.kt`): the taf's own words, then one button per choice, each the taf's own label. A choice
+  answers it through the card answer route with the question's own chat (`AppModel.answerCard`, its `session`), so
+  kiff/agents takes it only from there. With no choices it's the question alone: a message typed in that chat is the
+  answer. Answered, it shows the answer and no buttons. It's words, never an approval: nothing is signed.
+- **In Needs you:** Home's `replies_waiting` (docs/api.md, A taf's question), oldest first, one per run, each a panel
+  (`ReplyWaitingPanel`, `views/NeedsYouView.kt`) with tafs cloud's `words.line` and `words.open`. Open opens the taf
+  on Chat (`openChat`), whatever section its screen kept from the last visit. A row with no taf, run, chat or words is left out, and a second for the same run too
+  (`EachReplyWaiting`). A question alone still waits on the person, so Needs you never says nothing does.
+- **Its own state:** the list is a `StateFlow` of its own (`AppModel.repliesWaiting`), as `refusals` is, since AppState
+  is at the JVM's class-size limit. It's set with each Home read and emptied on a sign-out or an account switch.
+- **Tests:** `TafQuestionTest` (Home's rows and the ones left out, a row with no taf among them; a sign-out and an account
+  switch empty them; which cards a taf's chat draws), `ChatKiffTest` (a choice goes to the taf's route with the question's
+  own chat, never Coach's and never as a message) and `TafQuestionCardTest` (a choice answers as `ask_owner`; an answered card has no buttons; a question with no
+  choices; the Needs-you row, its Open, and no "nothing waits" while it's there) and `TafQuestionOpensChatTest` (Open lands
+  on Chat after the screen was left on Activity). Each guard has a planted fault its
+  test catches: `ask_owner` left out of `isTafCard`; a row with no chat kept; a choice sent as a `confirm`; the empty
+  line drawn beside a question; a sign-out, or an account switch, that keeps the last account's rows; the taf id dropped from the row filter; a choice
+  sent without its chat; `ask_owner` left out of the kinds the thread keeps; an `openChat` that leaves the section kept.
+
 ## A newer version
 
 When Play's track has a newer tafs, Home says so in one line under the account's name, with one button
@@ -1794,7 +1825,7 @@ and no grant (`AppModel.isNoAppCard`). There's no connection to draw, so the car
 (`AppModel.noAppWords`, `NoAppApproval`): its `title` ("Set up {taf}") and `text` ("No app is connected and it has no Card,
 so it can't act in any app or move money…"), each through `KiffMapping.visible`. They count only with tafs cloud's mark that
 the fingerprint signs the draft (`signs.card == true`, not `takes: "none"`) and the `draft_version` that read was at; any
-title or text the card came with is never drawn, and the card's own title isn't drawn above them. **Both checks, neither alone:** Approve also needs KIFF's draft as this phone read it, the card's own, unsigned, holding no Card and at the words' `draft_version` (`AppModel.noAppApprovable`); until it's read the card says so, and a draft that disagrees reads as out of date, with no Approve. **No words, no Approve:**
+title or text the card came with is never drawn, and the card's own title isn't drawn above them. **Both checks, neither alone:** Approve also needs KIFF's draft as this phone read it, the card's own, unsigned and at the words' `draft_version`, holding no Card or only tafs cloud's item Cards (`AppModel.noAppApprovable`). **Item Cards are checked on the phone** (`kiff/ItemCards.kt`, as tafs cloud's `itemCardsRefusal`), on KIFF's Cards as sent (`AgentDraft.rawCards`, kept by `KiffClient.draft`, never the typed copy, which drops keys it doesn't know), against terms the app holds: `items-write` (`tafs_create_item`, `tafs_update_item`, 500 a calendar day) and `items-read` (`tafs_list_items`, `tafs_read_item`, 2,000 a calendar day), each once, by its id or `<the draft's agent>-<id>`; exactly those two actions, each grant with no key but `action` and `title`; `on_exceed` `refuse`; one count with that limit and no key but KIFF's words; no Card key beyond KIFF's view's own (no `hold_expiry`, no validity); `subject` the draft's agent or none, `domain` `gateway` or none, `revises` its own id. `lines` and `current` are words and never read as terms. Anything else, any other Card beside them, or a draft not read that way: no Approve (`NoAppItemCardsTest`, fed KIFF's real view), and the diagnostics say once per card and draft version which check refused it (`AppModel.noAppRefused`: "no-app draft refused: item Cards: count", `cards_read_differently`, `version`, …, as the iPhone names them); until it's read the card says so, and a draft that disagrees reads as out of date, with no Approve. **No words, no Approve:**
 without all three, the card offers Decline only, says "Reading what it asks for…", and a minute on, that it couldn't be read,
 with Try again (`cardsWaiting` keeps such a card until its words come; `approveCoach` refuses it too, before any prompt).
 **A card tafs cloud read and marked as nothing to sign** (`signs` sent with `card: false`, and no checked words: a draft with no
@@ -2102,8 +2133,10 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   button. A `refused` in any shape but null takes the switch away, even one sent beside it, and even one with no words to
   draw (`LenientBrowsing`). A site that isn't text or is blank is left out, and direction marks are taken out of the rest.
   As the iPhone and the Mac do.
-- **Watching a run** (`views/RunWatchViews.kt`, as the iPhone's `RunWatchView`): behind `RunWatch.ON`, **off in every
-  build**, as on the iPhone, until the page masking is live for customers. Once on, a `cloud` connection's sheet on the taf's
+- **Watching a run** (`views/RunWatchViews.kt`, as the iPhone's `RunWatchView`): behind `RunWatch.ON`, **on from Android
+  182**, on the owner's yes; iPhone and iPad follow (their `RunWatch.on` is still off). The sheet is a secure window, and so
+  is the activity behind it while it's open (`FLAG_SECURE`): the watched page is never in the recents snapshot, a
+  screenshot or a shared screen. A `cloud` connection's sheet on the taf's
   setup offers **Watch the run** (`taf.site.watch`) on KIFF to whoever manages the taf (`RunWatch.offered`). It opens a
   view-only sheet with the covered picture of the page the run's latest step ended on, polled every 1.5 s while it's open,
   and the step's words as planque sends them. planque decides what's shown (consent, payment pages, covered fields, its
@@ -2707,8 +2740,13 @@ A simpler first run (Android 1.20), drawn from tafs cloud's words ([coach.md](co
 - **A phone with no fingerprint enrolled** holds no approval key, so KIFF makes its session view-only
   (`AppState.noApprovalKeyHere`). The lines that say why approving isn't possible here (Needs you's `ApprovalKeyLine`,
   Account) then say "Add a fingerprint to this phone to approve from it. Refusing still works."
-  (`approval.no_fingerprint`), not only "Sign in again", which changes nothing until a fingerprint is added. Sign in
-  again stays offered, since KIFF learns the new key at the next sign-in (`viewOnlyLine`).
+  (`approval.no_fingerprint`, `viewOnlyLine`). Under it are **Open settings**, the phone's own screen to add one, and
+  **Check again**, never Sign in again: a new sign-in on a phone with no fingerprint makes no key either
+  (`AddFingerprintActions`).
+- **A fingerprint added after sign-in** gives the phone its approval key. Check again, or coming back to the app from
+  settings, registers it with KIFF at once, with no new sign-in and no prompt: KIFF takes a session's first approval key
+  signed by its device key (`AppModel.approvalsRechecked`, `registerApprovalKey`). Only KIFF's refusal for good stops
+  it asking: another key held (a 409 with its fingerprint), or `view_only`. A failure tries again on the next check.
 - **A taf made with no plan** says so on Coach's card, with **Choose a plan**, which opens Plan & usage.
 - **When KIFF doesn't take this phone's approval key at Start,** Start says "KIFF didn't accept this device's approval key.
   Try again." (`approval.key_not_accepted`), and from the second time in a row the support line under it

@@ -40,6 +40,8 @@ export const VOICE = {
   checkSeconds: 15,
   /** How far a relay token's times may be off. */
   skewMs: 60_000,
+  /** How long a start's wake of the relay may stay open: past a cold start, so the request itself holds the wake. */
+  wakeMs: 30_000,
 } as const;
 
 /** The header the relay sends the call's credential in, beside the call's session as its bearer. */
@@ -95,6 +97,8 @@ export interface VoiceCall {
   state: "minted" | "open" | "ended";
   minted_at: string;
   opened_at?: string;
+  /** When the relay's last check was taken: an open call with none for two checks' time has lost its relay. */
+  checked_at?: string;
   ended_at?: string;
   reason?: string;
   /** The seconds the relay last reported, already counted in the day. */
@@ -314,6 +318,29 @@ export async function mintCall(deps: VoiceDeps, input: MintInput) {
   }
 }
 
+/**
+ * Wakes the relay for a call about to start: a GET of its `/healthz`, at the relay's own host, never awaited, its answer
+ * and any failure ignored. A relay already running answers it at once; one at zero replicas starts on it. Only a `wss://`
+ * relay address is woken, and only at that address.
+ */
+export function wakeRelay(deps: VoiceDeps, relayURL: string): void {
+  const f = deps.kiff?.fetch;
+  if (!f) return;
+  let url: string;
+  try {
+    const u = new URL(relayURL);
+    if (u.protocol !== "wss:") return;
+    url = `https://${u.host}/healthz`;
+  } catch {
+    return;
+  }
+  try {
+    void f(url, { method: "GET", signal: AbortSignal.timeout(VOICE.wakeMs) })
+      .then((r) => r.body?.cancel().catch(() => undefined), () => undefined)
+      .catch(() => undefined);
+  } catch { /* a wake never stops a start */ }
+}
+
 async function mintChecked(deps: VoiceDeps, input: MintInput) {
   const { me, taf, now } = input;
   const config = await deps.config();
@@ -331,6 +358,8 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
     && !(await endUnredeemed(deps, me.tenantID, now, me.subject, by) && await deps.store.create(keys.open(me.tenantID), slot, expires))) {
     throw new VoiceRefusal(409, "voice_open", "a voice call is already open on this account; end it first");
   }
+  // The relay scales to zero between calls and takes longer to start than the app waits: it starts while KIFF answers.
+  wakeRelay(deps, config.relayURL);
   let session: KIFFVoiceSession;
   try {
     if (!deps.kiff) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on for this account");
@@ -399,10 +428,14 @@ async function endUnredeemed(deps: VoiceDeps, tenant: string, now: Date, subject
   // written), whoever's it is. It isn't unredeemed, so it holds the account: a double tap gets 409, never its slot.
   if (!record && now.getTime() - startedAt < VOICE.ticketMs) return false;
   if (record) {
-    if (record.state !== "minted") return false;
-    const ended: VoiceCall = { ...withoutKey(record), state: "ended", ended_at: now.toISOString(), reason: "not_redeemed", seconds: 0 };
+    // An open call the relay has stopped checking (it gave up on a redeem that answered late, or it crashed) holds the
+    // account no longer than two checks' time: it ends at the seconds already counted, as KIFF would settle it.
+    const silent = record.state === "open" && now.getTime() - Date.parse(record.checked_at ?? record.opened_at ?? "") >= 2 * VOICE.checkSeconds * 1000;
+    if (record.state !== "minted" && !silent) return false;
+    const seconds = silent ? record.seconds : 0;
+    const ended: VoiceCall = { ...withoutKey(record), state: "ended", ended_at: now.toISOString(), reason: silent ? "relay_silent" : "not_redeemed", seconds };
     if (!await deps.store.swap(key, record, ended, new Date(record.expires_at))) return false;
-    if (record.hold && record.hold_key) await settleHold(deps, record.hold, record.hold_key, 0);
+    if (record.hold && record.hold_key) await settleHold(deps, record.hold, record.hold_key, seconds);
   }
   await freeOpen(deps, tenant, open.call);
   return true;
@@ -472,8 +505,21 @@ async function kiffVoiceSession(input: MintInput, agent: string, maxSeconds: num
   if (res.status === 409) throw new VoiceRefusal(409, "voice_open", "a voice call is already open on another device; end it first");
   if (res.status === 401) throw new VoiceRefusal(401, "session_ended", "sign in again to start a call");
   if (res.status === 403 && code === "device_session_required") throw new VoiceRefusal(403, "device_session_required", "a voice call starts from the app on a signed-in phone or computer");
-  unavailable("kiff_status", res.status, code);
+  unavailable("kiff_status", res.status, kiffFailure(code) ?? code);
   throw new VoiceRefusal(502, "voice_unavailable", `KIFF answered ${res.status}`);
+}
+
+/**
+ * KIFF's voice session answers its own failures with fixed words, not codes (voiceSession, voice_session.go): each as a
+ * fixed cause for the log, so a 500 names which step failed without KIFF's logs. Any other words aren't logged.
+ */
+const KIFF_FAILURES: Readonly<Record<string, string>> = {
+  "could not mint a session": "kiff_mint",
+  "could not hold the call": "kiff_hold",
+  "could not persist the session": "kiff_persist",
+};
+function kiffFailure(words: string): string | undefined {
+  return Object.prototype.hasOwnProperty.call(KIFF_FAILURES, words) ? KIFF_FAILURES[words] : undefined;
 }
 
 /** Why a call's start said voice_unavailable, as one log line: a fixed cause, KIFF's status and its error code (an id-like word), never its message. */
@@ -634,7 +680,7 @@ export async function checkCall(deps: VoiceDeps, record: VoiceCall, body: Record
     const current = (await deps.store.get(key)) as VoiceCall | undefined;
     if (!current || current.state !== "open") throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
     const seconds = countable(current, body.seconds, now);
-    if (await deps.store.swap(key, current, { ...current, seconds }, new Date(current.expires_at))) {
+    if (await deps.store.swap(key, current, { ...current, seconds, checked_at: now.toISOString() }, new Date(current.expires_at))) {
       await addToDay(deps, record.tenant, seconds - current.seconds, now);
       // The count reaches the hold too. A hold KIFF refuses (settled: it heard nothing for 90 s) ends the call; one
       // KIFF didn't answer isn't acknowledged, and the relay ends a call with no acknowledged check for 30 s.
