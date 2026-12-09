@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "अपलोड हुँदैछ…" },
   "bar_go": { "message": "यसको ट्याबमा जानुहोस्" },
   "bar_paused": { "message": "$TAF$ पज गरिएको छ", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ तपाईंको जवाफ पर्खिरहेको छ", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "ne" },
   "chat_copied": { "message": "प्रतिलिपि भयो" },
   "chat_copy": { "message": "प्रतिलिपि गर्नुहोस्" },

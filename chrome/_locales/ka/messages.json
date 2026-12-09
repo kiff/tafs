@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "იტვირთება…" },
   "bar_go": { "message": "მის ჩანართზე გადასვლა" },
   "bar_paused": { "message": "$TAF$ დაპაუზებულია", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ თქვენს პასუხს ელოდება", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "ka" },
   "chat_copied": { "message": "დაკოპირდა" },
   "chat_copy": { "message": "დააკოპირეთ" },

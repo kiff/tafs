@@ -1,0 +1,1 @@
+- **A rules notice shows its rules one to a line (Coach).** Coach's own instructions now show a notice with three rules written as three lines, a read's rule on a line of its own, so a notice isn't sent with several rules on one line and refused before the owner can agree.

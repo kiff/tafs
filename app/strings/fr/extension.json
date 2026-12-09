@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Envoi du fichier…",
   "extension.bar_go": "Aller à son onglet",
   "extension.bar_paused": "{taf} est en pause",
+  "extension.bar_waiting": "{taf} attend votre réponse",
   "extension.chat_work_tries": {
     "one": "{count} essai",
     "other": "{count} essais"

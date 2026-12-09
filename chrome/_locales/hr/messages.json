@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Prijenos…" },
   "bar_go": { "message": "Idi na njegovu karticu" },
   "bar_paused": { "message": "Pauzirano: $TAF$", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ čeka vaš odgovor", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "hr" },
   "chat_copied": { "message": "Kopirano" },
   "chat_copy": { "message": "Kopirajte" },

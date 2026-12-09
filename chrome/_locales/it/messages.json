@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Caricamento…" },
   "bar_go": { "message": "Vai alla sua scheda" },
   "bar_paused": { "message": "$TAF$ è in pausa", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ aspetta la tua risposta", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "it" },
   "chat_copied": { "message": "Copiato" },
   "chat_copy": { "message": "Copia" },

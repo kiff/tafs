@@ -15,6 +15,7 @@
   "extension.attach_uploading": "ກຳລັງອັບໂຫຼດ…",
   "extension.bar_go": "ໄປທີ່ແທັບຂອງມັນ",
   "extension.bar_paused": "{taf} ຢຸດຊົ່ວຄາວແລ້ວ",
+  "extension.bar_waiting": "{taf} ກຳລັງລໍຖ້າຄຳຕອບຂອງທ່ານ",
   "extension.chat_work_tries": {
     "other": "{count} ຄັ້ງ"
   },

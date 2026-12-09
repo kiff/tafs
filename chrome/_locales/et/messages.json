@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Üleslaadimine…" },
   "bar_go": { "message": "Mine selle vahekaardile" },
   "bar_paused": { "message": "$TAF$ on pausil", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ ootab sinu vastust", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "et" },
   "chat_copied": { "message": "Kopeeritud" },
   "chat_copy": { "message": "Kopeeri" },

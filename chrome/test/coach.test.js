@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Coach, MAX_TEXT, reusing } from "../src/coach.js";
+import { Coach, MAX_TEXT, questionOf, reusing, waitsOnPhoneOf } from "../src/coach.js";
 
 test("the owner's words go alone, trimmed and cut to tafs cloud's limit: no page goes with them", async () => {
   const sent = [];
@@ -320,4 +320,53 @@ test("Report this answer goes to tafs cloud's route with a reason, the note, and
   await assert.rejects(c.report("taf-a", "r1.3", { reason: "wrong", session: "s1" }), { status: 403, words: "Your account is halted." });
   answer = { status: 404, body: { error: "no answer of the taf's by that id" } };
   await assert.rejects(c.report("taf-a", "r1.3", { reason: "wrong", session: "s1" }), (e) => e.status === 404 && e.words === undefined);
+});
+
+test("a card that waits on the phone is read from tafs cloud's nested card, and a flat one as it is", () => {
+  const nested = (type, answer) => ({ at: "t1", session: "s1", run: "r1", seq: 1, component: { type, id: "c1" }, ...(answer ? { answer } : {}) });
+  assert.equal(waitsOnPhoneOf([nested("approval")]), true);
+  assert.equal(waitsOnPhoneOf([nested("sign_in")]), true);
+  assert.equal(waitsOnPhoneOf([{ type: "approval" }]), true, "a flat card");
+  assert.equal(waitsOnPhoneOf([nested("approval", { state: "answered", words: "Approved" })]), false, "answered");
+  assert.equal(waitsOnPhoneOf([nested("ask_owner"), nested("confirm")]), false, "words, answered here");
+  for (const bad of [undefined, null, {}, [null], [{ component: null }]]) assert.equal(waitsOnPhoneOf(bad), false);
+});
+
+test("a taf's question is its newest ask_owner with no answer, in its own words, from the chat it waits in", () => {
+  const ask = (over = {}, card = {}) => ({ at: "t1", session: "s1", run: "r1", seq: 3, component: { type: "ask_owner", id: "q1", title: " Which list? ", text: " Which list should I use? ", options: [{ label: " May ", value: "may" }, { label: "June", value: "june" }], ...card }, ...over });
+  assert.deepEqual(questionOf([ask()]), { id: "q1", run: "r1", session: "s1", title: "Which list?", text: "Which list should I use?", choices: [{ label: "May", value: "may" }, { label: "June", value: "june" }] });
+  assert.deepEqual(questionOf([ask({}, { title: undefined, options: undefined })]), { id: "q1", run: "r1", session: "s1", text: "Which list should I use?", choices: [] }, "no title, words only");
+  const flat = { type: "ask_owner", id: "q2", text: "Go on?", session: "s2", run: "r2" };
+  assert.deepEqual(questionOf([flat]), { id: "q2", run: "r2", session: "s2", text: "Go on?", choices: [] }, "a flat card is read as it is");
+  assert.equal(questionOf([ask({ answer: { state: "answered", words: "May" } })]), null, "answered");
+  assert.equal(questionOf([ask({ seq: 1 }), ask({ seq: 2, answer: { state: "wrote", words: "x" } })]), null, "only the newest counts");
+  assert.equal(questionOf([ask({ seq: 1, answer: { state: "no_answer", words: "" } }), ask({ seq: 2 }, { id: "q3" })]).id, "q3");
+  for (const [over, card, why] of [[{}, { text: "  " }, "no words"], [{}, { id: "" }, "no id"], [{ session: "" }, {}, "no chat"], [{ session: undefined }, {}, "no chat"]]) {
+    assert.equal(questionOf([ask(over, card)]), null, why);
+  }
+  const many = Array.from({ length: 6 }, (_, i) => ({ label: `L${i}`, value: `v${i}` }));
+  assert.deepEqual(questionOf([ask({}, { options: many })]).choices.map((o) => o.value), ["v0", "v1", "v2", "v3"], "at most four, as ask_owner offers");
+  const bad = [null, { label: "", value: "a" }, { label: "B", value: "" }, { label: 3, value: "c" }, { label: "D", value: 4 }, { label: "E", value: "e" }];
+  assert.deepEqual(questionOf([ask({}, { options: bad })]).choices, [{ label: "E", value: "e" }], "a choice needs words and a value");
+  for (const none of [undefined, null, [], [{ component: { type: "confirm", id: "c", text: "x" }, session: "s1" }]]) assert.equal(questionOf(none), null);
+});
+
+test("a taf's chat carries its question, and a choice goes to tafs cloud's answer route with the question's own chat", async () => {
+  const calls = [];
+  const card = { at: "t3", session: "s7", run: "r7", seq: 4, component: { type: "ask_owner", id: "q 1", text: "Which list?", options: [{ label: "May", value: "may" }] } };
+  const fetch = async (url, o) => {
+    calls.push([o.method, url.replace("https://cloud.test", ""), o.body ? JSON.parse(o.body) : null]);
+    const body = url.endsWith("/v1/tafs")
+      ? { tafs: [{ id: "taf-a", name: "Wiki lookup", kiff_agent: "agt_wiki" }] }
+      : url.endsWith("/conversation")
+        ? { messages: [{ from: "owner", text: "Search", at: "t1", session: "s7" }], working: null, components: [card] }
+        : { session: "s7", run: "r7", status: "running" };
+    return { ok: true, status: 200, json: async () => body };
+  };
+  const c = new Coach({ token: "tok", fetch, base: "https://cloud.test" });
+  const t = await c.tafThread("taf-a");
+  assert.deepEqual(t.question, { id: "q 1", run: "r7", session: "s7", text: "Which list?", choices: [{ label: "May", value: "may" }] });
+  assert.equal(t.waitsOnPhone, false, "a question is answered here, not on the phone");
+  await c.answerQuestion("taf-a", t.question.id, "may", t.question.session);
+  assert.deepEqual(calls.at(-1), ["POST", "/v1/tafs/taf-a/components/q%201/answer", { answer: "may", session: "s7" }]);
 });

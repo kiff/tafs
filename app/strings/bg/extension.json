@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Качване…",
   "extension.bar_go": "Към раздела му",
   "extension.bar_paused": "{taf} е на пауза",
+  "extension.bar_waiting": "{taf} чака вашия отговор",
   "extension.chat_work_tries": {
     "one": "{count} опит",
     "other": "{count} опита"
