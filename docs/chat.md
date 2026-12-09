@@ -354,6 +354,17 @@ tools: [] alone", a missing grant id, a request that names none of server, api, 
 nothing was made, and Coach asks again. A reread of the thread says the same (the kept reason is marked
 `not_made`).
 
+**A trial's step that would ask you first.** In a trial, a call that outside it would ask the owner
+first is refused by KIFF unsent (`trial_would_ask`): a trial never waits on anyone. It isn't a failure,
+so the step ends `not_made`, never red and never counted as failed, and carries its own `why` in tafs
+cloud's words: "Not done in this trial: outside it, this step asks you first. Nothing was sent." Never
+KIFF's "Refused by KIFF". It's read from KIFF's own refusal alone (`trialWouldAsk`): the call's state is
+`refused`, which only KIFF's gateway gives, and its text starts in KIFF's fixed form, "Refused by KIFF
+(blocked: trial_would_ask).". The code mentioned anywhere else, such as in a tool's own error, is never
+read: that step stays failed, since something may have been sent. A reread
+of the thread says the same (the kept reason is marked `would_ask`), and Activity's line for it is
+"Would ask you first, not done in a trial".
+
 **A run that paused on a held call** has its work in parts, one for each stretch between
 pauses. Each part's work goes on the first message written in it, and its time leaves out
 the wait for the owner: the answer that asked for approval keeps what was done before it,
@@ -634,13 +645,13 @@ own words. The check is on the server, so no client can drift from it.
   whatever it says. No word list decides what the person meant, in any language. A held call is answered only on the
   phone, a call the words lead to is held again, and an approval is still pressed on the phone; the steered message is
   read once it's settled.
-- **What gates:** a call KIFF holds, or a card that waits and isn't plain `questions`: a confirm (the loop card too), an
-  approval, a sign-in, a drive, or a type tafs doesn't know. Waiting for a vendor's event asks nothing. An answered or
+- **What gates:** a call KIFF holds, or a card that waits and isn't answered in words alone (plain `questions`, or a taf's
+  question, `ask_owner`): a confirm (the loop card too), an approval, a sign-in, a drive, or a type tafs doesn't know. Waiting for a vendor's event asks nothing. An answered or
   expired one waits no more.
 - **Which runs count:** the person's own paused runs on that taf. With a chosen chat (`session`), only that chat's; for
   their live chat, which kiff/agents picks, any of their chats with the taf. A new chat answers nothing. An old-form card
   answer (`[confirm …] …`) counts as a gating answer, unless its card is plain `questions`.
-- **A card's answer** marked spoken is taken only for a `questions` card.
+- **A card's answer** marked spoken is taken only for a `questions` card or a taf's question (`ask_owner`).
 - **Failing closed:** if the runs can't be read, or there are more than tafs cloud reads at once (100), every spoken
   send is refused.
 - `spoken` is `true` or `false`; anything else is 400. Typed words go as before.
@@ -750,6 +761,27 @@ for the next 4 minutes", [approvals.md](approvals.md#one-fingerprint-then-taps-t
 Approve signs nothing is marked `{"card": false, "takes": "none"}`: `decideCoded` answers it with no step (a connected app
 or a signed-in one with no draft, already approved or nothing new; a connection past approving). No app names the
 fingerprint over it. An app that doesn't know `"none"` draws the card as before.
+
+## A taf's question
+
+A taf that can't go on without a word or a choice from the person its run acts for asks with kiff/agents' `ask_owner`
+card (`text`, up to 4 `options`). It's words, never an approval: anything that widens the Card, pays or signs stays a
+KIFF hold with the phone's signature. A taf gets it only while `TAFS_ASK_OWNER=on`, once the apps draw it with its
+reply (`show_types`, `tafdef.ts`).
+
+- **It waits a day.** The run pauses on it (the same run, in the same chat), for 24 hours at most. With no answer by
+  then, kiff/agents stops the run and says it stopped waiting; a reply after that starts a new turn, never the old run.
+- **A reply typed in its chat goes to it.** The person's message into the chat the question waits in, with no files, is
+  their answer, in their words, and the run goes on where it stopped (kiff/agents' `wroteInstead`), with its request,
+  its work and its counts. A spoken reply goes the same way: it's words, so it's not refused as `needs_your_phone`.
+- **A choice** is `POST …/components/{id}/answer {answer, session}`, the option's value, typed or spoken. tafs cloud
+  sends it with the question's own chat (`session_id`): kiff/agents refuses it from any other (409 `other_session`).
+- **Only the person the run acts for answers it**, as their own chat's message. Home lists it in Needs you for them
+  alone (`replies_waiting`, [api.md](api.md#replies-waiting)). A run with no person behind it (a schedule's, a door's)
+  isn't listed: no one can answer it there yet, and it stops after its day.
+- **Stop ends it**, as any paused run: kiff/agents cancels a run paused only on cards, and withdraws any holds it made.
+- Decided by the run's own pause state and the card's type, never by what the question or the reply says: the same for
+  every taf, page and language.
 
 ## Coming back to a run at work
 

@@ -55,6 +55,7 @@ export const ptBR: Words = {
   coach_waiting_answer: "O Coach está aguardando sua resposta.",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: o Coach está aguardando sua aprovação desde ${day}.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: o Coach está aguardando sua resposta desde ${day}.`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} está aguardando sua resposta desde ${day}.`,
   coach_waiting_clear_text: "Nada é aprovado nem enviado. Cada conversa termina, e uma conexão que pediu e que nenhum taf usa é retirada.",
   doing_show: "Mostrando algo para você…",
   doing_results: "Definindo para onde vão os resultados…",
