@@ -26,6 +26,7 @@ import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as Improv
 import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
+import { type RefusalView, refusalOf, refusalRun } from "./refusals.js";
 import { accountHands, handsOf, heldSendsOf } from "./hands.js";
 import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
@@ -521,6 +522,12 @@ export interface Taf {
    * may read when no Card can be read with the person's session (Coach's taf_dial). Absent on a taf from before.
    */
   tools?: string[];
+  /**
+   * Its tools as the owner approved them: each connection's tools from planque's grant, kept when the approval is reported
+   * (keepConnectionTools), including the setup's connection approved before the taf was made. What the skills it carries
+   * are chosen from (taf-skills.ts), never Coach's words.
+   */
+  approvedTools?: string[];
   /**
    * The dial's rings each version made from a tap or Coach's draft sets, by version: written to
    * kiff/agents' scheduler, and its results places kept, only when that version goes live.
@@ -2179,7 +2186,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // What's for its owner goes in the account's language, as kept from their Coach chats (docs/languages.md).
   const ownerLang = await languageKept(me.tenantID, deps);
   if (ownerLang !== "en") job = { ...job, ownerLang };
-  const skills = tafSkills(factsOf(tools));
+  // Its approved tools: the setup's connection, approved before the taf was made, kept by its agent until now.
+  const approvedTools = await approvedForLater(me.tenantID, agentID, deps);
+  const skills = tafSkills(factsOf(approvedTools));
   const def = definition(tafID, job, { budgetCents: budget, ownerNotes: notesText, skills });
   // Its colour: the first no other taf of the account has (kiff/tafs#91).
   const color = freeColor((await deps.tafs.list(me.tenantID)).filter((t) => !t.removing && t.job !== SETUP_JOB && t.color !== undefined).map((t) => t.color!));
@@ -2188,7 +2197,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), definition: digest(def), color,
     ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
     ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(workCheck ? { check: workCheck } : {}),
-    ...(tools.length ? { tools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
+    ...(tools.length ? { tools } : {}), ...(approvedTools.length ? { approvedTools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
   };
   try {
     await storeTafSkills(me.tenantID, skills, deps);
@@ -2201,6 +2210,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
       throw err;
     });
     await deps.tafs.put(me.tenantID, taf);
+    // The kept approved tools are taken once the taf is stored: read again, so one reported while it was being made
+    // joins it, and cleared, so a later taf on the same agent never inherits them.
+    await joinApprovedLater(me.tenantID, tafID, agentID, await takeApprovedForLater(me.tenantID, agentID, deps), deps);
     // Its runs with no person in the moment take its maker's consent (consent.ts).
     await recordMaker(deps.coach, me.tenantID, taf.id, me.subject, deps.now?.() ?? new Date());
     await tellChange(me.tenantID, "taf", tafID, deps);
@@ -6033,6 +6045,81 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   return { outcome: "answered", answer: outcome.answer, ...(outcome.note ? { note: outcome.note } : {}), ...told };
 }
 
+/** How long a setup connection's approved tools wait for the taf they're for: a setup that never makes it drops them. */
+const APPROVED_WAIT_MS = 7 * 24 * 3600_000;
+const approvedLaterKey = (tenant: string, agent: string) => `${tenant}#approved-tools#${agent}`;
+
+/** A connection approved for a taf not made yet: its tools kept by the taf's agent, added to what's kept already. */
+async function keepApprovedForLater(tenant: string, c: { agent: string; tools: string[] }, deps: Deps): Promise<void> {
+  if (!deps.coach) return;
+  const key = approvedLaterKey(tenant, c.agent);
+  const kept = await deps.coach.get(key).catch(() => undefined) as { tools?: unknown } | undefined;
+  const before = Array.isArray(kept?.tools) ? kept!.tools.filter((t): t is string => typeof t === "string") : [];
+  await deps.coach.put(key, { tools: [...new Set([...before, ...c.tools])] }, new Date(nowOf(deps).getTime() + APPROVED_WAIT_MS));
+}
+
+/**
+ * Takes the approved tools kept for an agent: answers them and clears the list, so a later taf on the same agent never
+ * inherits them. The store has no delete: the list is written empty, expiring at once.
+ */
+async function takeApprovedForLater(tenant: string, agent: string, deps: Deps): Promise<string[]> {
+  const tools = await approvedForLater(tenant, agent, deps);
+  if (tools.length && deps.coach) await deps.coach.put(approvedLaterKey(tenant, agent), { tools: [] }, new Date(nowOf(deps).getTime() + 1000));
+  return tools;
+}
+
+/**
+ * Adds approved tools taken from the kept list to a stored taf, written only over the entry it read (putIf), so a grant
+ * that landed in between is never overwritten. A taf removed meanwhile takes nothing.
+ */
+async function joinApprovedLater(tenant: string, id: string, agent: string, tools: string[], deps: Deps): Promise<void> {
+  if (!tools.length) return;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const cur = await deps.tafs.get(tenant, id);
+    if (!cur || cur.removing) return;
+    const approved = [...new Set([...(cur.approvedTools ?? []), ...tools])];
+    if (approved.length === (cur.approvedTools ?? []).length) return;
+    if (await deps.tafs.putIf(tenant, { ...cur, approvedTools: approved }, cur)) { await nameApprovedSkills(tenant, id, deps); return; }
+  }
+  // Every write lost to another: the tools go back to the kept list, for the taf's next approval, as keepConnectionTools does.
+  console.error("approval: the kept approved tools weren't joined to the new taf");
+  await keepApprovedForLater(tenant, { agent, tools }, deps).catch(() => undefined);
+}
+
+/**
+ * Names the skills a taf's approved tools now call for on its stored definition, right away: only its `skills` change,
+ * so an approval reaches the taf's next run, not its next version or Upgrade. Only a definition the record's digest
+ * matches is written, and the digest follows it, so the Upgrade doesn't write it again. Never fails the approval it follows: the next version or
+ * Upgrade names them either way.
+ */
+async function nameApprovedSkills(tenant: string, id: string, deps: Deps): Promise<void> {
+  try {
+    const taf = await deps.tafs.get(tenant, id);
+    if (!taf || taf.removing || taf.job === SETUP_JOB) return;
+    const want = tafSkills(factsOf(taf.approvedTools));
+    const stored = await deps.agents.getAgent(tenant, id);
+    // Only over the definition the record says it wrote: one that differs is a switch or an Upgrade under way, whose
+    // write this would replace, and the Upgrade names the skills from the same approved tools.
+    if (!stored || taf.definition !== digest(stored)) return;
+    const has = (stored.skills ?? []).map((k) => `${k.name}@${k.version}`).sort().join(",");
+    if (has === want.map((k) => `${k.name}@${k.version}`).sort().join(",")) return;
+    const { skills: _was, tenant: _t, id: _i, ...rest } = stored;
+    const next: AgentDefinition = { ...rest, ...(want.length ? { skills: want.map((k) => ({ name: k.name, version: k.version })) } : {}) };
+    await storeTafSkills(tenant, want, deps);
+    await deps.agents.putAgent(tenant, id, next);
+    await deps.tafs.putIf(tenant, { ...taf, definition: digest(next) }, taf);
+  } catch (err) {
+    console.error("approval: the taf's skills weren't named on its definition:", errorKind(err));
+  }
+}
+
+/** The approved tools kept for a taf's agent before the taf was made; none when nothing was approved for it. */
+async function approvedForLater(tenant: string, agent: string, deps: Deps): Promise<string[]> {
+  if (!deps.coach) return [];
+  const kept = await deps.coach.get(approvedLaterKey(tenant, agent)).catch(() => undefined) as { tools?: unknown } | undefined;
+  return Array.isArray(kept?.tools) ? kept!.tools.filter((t): t is string => typeof t === "string") : [];
+}
+
 /**
  * An approved connection's tools are its taf's from now on (Taf.tools), as an improvement's are: a taf moved to a new
  * connection of an app gets that connection's tools beside the old one's, so its dial can name the new read
@@ -6040,16 +6127,26 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
  * the approval it follows: the approval holds either way.
  */
 async function keepConnectionTools(tenant: string, c: { agent: string; tools: string[] }, deps: Deps): Promise<void> {
+  let kept: string[] | undefined;
   try {
+    // Any tools kept for its agent before it was made (an approval reported while it was being made) join it now: taken
+    // once, before the attempts, so a second attempt still carries them.
     for (let attempt = 0; attempt < 2; attempt++) {
       const cur = (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === c.agent && !t.removing && t.job !== SETUP_JOB);
-      if (!cur) return;
+      // A taf not made yet (its setup's connection): its approved tools wait for it, by its agent, until it's made.
+      if (!cur) { await keepApprovedForLater(tenant, { agent: c.agent, tools: [...new Set([...(kept ?? []), ...c.tools])] }, deps); return; }
+      kept ??= await takeApprovedForLater(tenant, c.agent, deps);
       const all = [...new Set([...(cur.tools ?? []), ...c.tools])];
-      if (all.length === (cur.tools ?? []).length) return;
-      if (await deps.tafs.putIf(tenant, { ...cur, tools: all }, cur)) return;
+      const approved = [...new Set([...(cur.approvedTools ?? []), ...kept, ...c.tools])];
+      if (all.length === (cur.tools ?? []).length && approved.length === (cur.approvedTools ?? []).length) return;
+      if (await deps.tafs.putIf(tenant, { ...cur, tools: all, approvedTools: approved }, cur)) { await nameApprovedSkills(tenant, cur.id, deps); return; }
     }
+    // Both writes lost to another: the tools it took, and this approval's own, are kept, for the taf's next approval.
+    await keepApprovedForLater(tenant, { agent: c.agent, tools: [...new Set([...(kept ?? []), ...c.tools])] }, deps);
   } catch (err) {
     console.error("approval: the connection's tools weren't kept on the taf:", errorKind(err));
+    // A write that failed rather than lost: what it took, and this approval's own tools, are kept, never dropped.
+    await keepApprovedForLater(tenant, { agent: c.agent, tools: [...new Set([...(kept ?? []), ...c.tools])] }, deps).catch(() => undefined);
   }
 }
 
@@ -7393,7 +7490,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   try {
     // An improvement's sender name is this version's: the live taf takes it once it's installed (keepNotes).
     // A new version speaks the account's language as kept now; the live taf takes it once it's installed (keepNotes).
-    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: await languageKept(me.tenantID, deps) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, skills: tafSkills(factsOf(taf.tools)) });
+    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: await languageKept(me.tenantID, deps) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, skills: tafSkills(factsOf(taf.approvedTools)) });
   } catch (err) {
     throw new HTTPError(409, `its definition can't be built: ${(err as Error).message}`);
   }
@@ -9998,6 +10095,8 @@ async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): P
   if (code === "switching") return { ...err.extra, words: wordsIn(langOf(event)).refusal_switching };
   if (code === "run_changed") return { ...err.extra, words: wordsIn(langOf(event)).refusal_run_changed };
   if (typeof code !== "string" || !CREDITS_CODES.includes(code)) return err.extra;
+  // A voice call's start says its own sentence for it (voice.ts, `line`): a call's no_plan is said as a call's, never as the runs'.
+  if (typeof err.extra?.line === "string") return { ...err.extra, words: err.extra.line };
   try {
     const b = await readBalance(bearer(event), deps.fetch, deps.kiffBase);
     return { ...err.extra, words: waitingWords({ ...b, why: code }, langOf(event)) };
@@ -10761,7 +10860,7 @@ export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; te
         try {
           want = record.job === SETUP_JOB
             ? setupDefinition(record.id)
-            : definition(record.id, jobOf(record), { budgetCents: record.budgetCents, ownerNotes: record.ownerNotes, actionResults: record.actionResults, skills: tafSkills(factsOf(record.tools)) });
+            : definition(record.id, jobOf(record), { budgetCents: record.budgetCents, ownerNotes: record.ownerNotes, actionResults: record.actionResults, skills: tafSkills(factsOf(record.approvedTools)) });
         } catch (err) {
           throw new UpgradeError(`its definition can't be built: ${(err as Error).message}`);
         }
@@ -11179,14 +11278,18 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // and none counts in their Needs you.
   const managed = (t: Taf) => me.capabilities.includes("cards.manage") && (t.kiffAgent ? access.get(t.kiffAgent)?.manage === true : true);
   const signIns = await homeSignIns(event, me, tafs.filter(managed), fired.filter((_, i) => managed(tafs[i]!)), deps, now);
+  // A fill and click KIFF refused because its class is closed on the taf's Card (refusals.ts): a card with its action, only
+  // for a taf this person manages, as opening its Card needs that. One session read per taf at most, and only when the taf's
+  // newest fill-and-click run shows every such call refused; a session or a list that can't be read shows none.
+  const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), conns, deps);
   // What Needs you lists, counted once here so Home, the tab badge and the lock screen agree with it
   // (kiff/tafs#469 item 1): held calls, "Did this happen?" calls, currency asks, and the tafs with a
   // knock at a door. A "Did this happen?" list KIFF can't give leaves the count out: the apps then
   // count what they have, rather than show a number that's short.
   const needsYou = unsure === undefined ? undefined : (() => {
     const parts = { held: kiff.held.filter((h) => (h.kind ?? "hold") !== "card_unit").length, unsure, unit: unitExceptions.length,
-      knocks: lights.filter((l) => l.some((d) => d.knocks > 0)).length, replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length };
-    const count = parts.held + parts.unsure + parts.unit + parts.knocks + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins;
+      knocks: lights.filter((l) => l.some((d) => d.knocks > 0)).length, replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length };
+    const count = parts.held + parts.unsure + parts.unit + parts.knocks + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals;
     // Its parts, counts only, so a count the list doesn't show names where it comes from.
     if (count > 0) console.log(JSON.stringify({ event: "needs_you", tenant: me.tenantID, count, ...parts }));
     // In the person's language, as every line of tafs cloud's (docs/api.md, The person's language).
@@ -11196,7 +11299,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   })();
   // Which tafs matter now (docs/api.md, Home): something of theirs in Needs you, or a run or change in the last 24 hours. Worked
   // out here from what Home already read, so the iPad's sidebar and every other app show the same tafs.
-  const stepTafs = new Set([...yourSteps, ...yourTurns, ...heldSends, ...signIns].map((s) => s.taf.id));
+  const stepTafs = new Set([...yourSteps, ...yourTurns, ...heldSends, ...signIns, ...refusals].map((s) => s.taf.id));
   const withRelevance = listed.map((v, i) => {
     const t = tafs[i]!;
     const why = relevantNow({ held: (waiting.get(t.kiffAgent) ?? 0) > 0, step: stepTafs.has(t.id), knock: lights[i]!.some((d) => d.knocks > 0),
@@ -11211,7 +11314,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // How every app moves the mascot, so it changes without an app release.
     look: { mascot_motion: deps.mascotMotion ?? "simple" },
     ...(labels.length ? { labels, labels_words: { all: wordsIn(langOf(event)).labels_all } } : {}), ...(doors.length ? { doors_offered: doors } : {}),
-    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
+    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
 }
 
 /**
@@ -11874,6 +11977,29 @@ async function syncSignIn(me: KIFFIdentity, tafs: ReadonlyArray<Taf>, grants: Re
         console.warn(JSON.stringify({ msg: "sign_in not kept on schedule", taf: taf.id, schedule: s.id, why: errorKind(err) })));
     }
   }));
+}
+
+/**
+ * Needs you's refusal cards (refusals.ts), oldest first: per taf, its newest run that used fill and click, read only when
+ * every such call of it was refused. The run's session is read as this person (a job's or their own chat; another
+ * person's chat answers none), or as the service for a door's. planque's list of the account's connections is the one
+ * Home already read when it has one; read here only when a card may show.
+ */
+async function homeRefusals(event: HTTPEvent, me: KIFFIdentity, tafs: Taf[], runs: ReadonlyArray<readonly Run[] | undefined>,
+  read: AccountConnection[], deps: Deps): Promise<RefusalView[]> {
+  const picked = tafs.map((_, i) => refusalRun(runs[i]));
+  if (!picked.some(Boolean) || !deps.planqueBase) return [];
+  const conns = read.length ? read : await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as AccountConnection[]);
+  if (!conns.length) return [];
+  const lang = langOf(event);
+  const cards = await Promise.all(tafs.map(async (t, i) => {
+    const p = picked[i];
+    if (!p) return undefined;
+    const reader = p.run.requester?.kind === "door" ? undefined : ownerKey(me);
+    const kept = await deps.agents.session(me.tenantID, p.run.session, reader).catch(() => undefined);
+    return kept ? refusalOf(t, p.run, p.tool, kept.events, conns, lang) : undefined;
+  }));
+  return cards.filter((c): c is RefusalView => c !== undefined).sort((a, b) => a.since.localeCompare(b.since));
 }
 
 /**
@@ -13063,16 +13189,23 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       // zone; one written with Z (KIFF's) is UTC.
       now: { zone, offset: offsetIn(now, zone), at: isoIn(now, zone) },
       tafs: await Promise.all(tafs.map(async (t) => {
-        const [state, schedule, runs, trial] = await Promise.all([
+        const [state, schedule, runs, trial, latest, doors] = await Promise.all([
           agentsCall(() => deps.agents.versions(call.tenant, t.id)),
           t.unscheduled ? Promise.resolve(undefined) : deps.agents.getSchedule(call.tenant, t.id).catch(() => undefined),
           agentsCall(() => deps.agents.runs(call.tenant, t.id, true)),
           // The version the owner is trying now: a fresh sign-in during it is for that version (repoints), never a new one.
           deps.agents.openedTrial(call.tenant, t.id).catch(() => undefined),
+          // Its latest run, ended or not: open_runs is only what runs this minute, so without it a run that ended
+          // yesterday had no id Coach could read with taf_run (the Coach testing's run 3, 8 Dec).
+          deps.agents.runs(call.tenant, t.id, false, 1).then((r) => r[0], () => undefined),
+          // Its doors: results are where what came in through a door is answered, so a taf with none has none.
+          deps.doors ? doorsOf(deps.doors.store, call.tenant, t.id).catch(() => undefined) : Promise.resolve(undefined),
         ]);
         const live = state.versions.find((v) => v.live);
         return {
-          id: t.id, name: t.name, job: t.job, kiff_agent: t.kiffAgent, results: placesOf(t),
+          // A taf with no door answers nothing through one: "results" would say it replies to whoever wrote, which it
+          // can't (the Coach testing's run 3: a chat-only taf "sends its results only as a reply through its door").
+          id: t.id, name: t.name, job: t.job, kiff_agent: t.kiffAgent, ...(doors && doors.length === 0 ? { no_door: true } : { results: placesOf(t) }),
           ...(t.labels?.length ? { labels: labels.filter((l) => t.labels!.includes(l.id)).map((l) => ({ id: l.id, name: l.name })) } : {}),
           ...(t.mission && missions.some((m) => m.id === t.mission) ? { mission: missions.find((m) => m.id === t.mission)!.name } : {}),
           ...(t.unscheduled ? { works_from_chat: true } : schedule
@@ -13090,12 +13223,15 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
           ...(state.switching ? { switching: { to: state.switching.n, waiting_for: state.switching.draft ? "the owner to confirm its Card in tafs" : "its runs to stop" } } : {}),
           // Another person's runs show only how they stand, never what they said or used.
           open_runs: runs.map((r) => readable(r, all ? all[t.kiffAgent]?.use === true : true) ? runSummary(r, zone) : runMeta(r, zone)),
+          // How it stands only, for anyone: taf_run reads it, with what the reader may see.
+          ...(latest ? { last_run: runMeta(latest, zone) } : {}),
         };
       })),
       cards: "Each taf's Cards aren't here: read them with kiff_card {agent: its kiff_agent}.",
       // As the home says it: a taf whose schedule is on is working, with its next run, though
       // nothing runs this minute; open_runs is only what runs now.
-      reading: "A taf with schedule.on true is working on its schedule: say its next run. open_runs lists only what runs this minute.",
+      reading: "A taf with schedule.on true is working on its schedule: say its next run. open_runs lists only what runs this minute; " +
+        "last_run is its latest run, ended or not, which taf_run reads. A taf with no_door has no door, so nothing it does is a reply through one.",
       // Whether the account keeps a buying profile (docs/buying.md), never a field of it: Coach asks for it before the
       // first taf that buys, and only whoever manages billing sets it, in Settings → Buying.
       buying: await buyingKept(deps, call.tenant),

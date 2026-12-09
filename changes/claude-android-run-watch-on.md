@@ -1,0 +1,1 @@
+- **Android: Watch the run is on.** A taf working in tafs' own browser can be watched from its connection on the taf's page: the page it's on, with passwords, cards and codes covered, and never a payment page ([docs/android-app.md](../docs/android-app.md)).

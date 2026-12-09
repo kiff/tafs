@@ -1,0 +1,1 @@
+- **Coach asks for fill and click when a browser taf searches with the site's own box (tafs cloud).** A search there is a fill, then Enter, so Coach's rules include it and the taf's instructions use the box, never a search address the site didn't give.
