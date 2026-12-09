@@ -338,6 +338,14 @@ test("press, scroll and back (gap 7) are held to the same rules: Enter submits n
   // A fill may type key by key, and says so only as true.
   assert.equal(refuse(plain, { kind: "fill", ref: "f1", value: "Lyon", keys: true }), null);
   assert.equal(refuse(plain, { kind: "fill", ref: "f1", value: "Lyon", keys: "yes" }).code, "bad_step");
+  // A line break typed key by key is an Enter: refused where a pressed Enter is, on a payment page and on a checkout.
+  assert.equal(refuse(plain, { kind: "fill", ref: "f1", value: "Lyon\n", keys: true }), null, "a search on a plain page");
+  assert.equal(refuse(page, { kind: "fill", ref: "f1", value: "Lyon\n", keys: true }).code, "payment_step", "a payment page");
+  assert.equal(refuse({ ...plain, checkout: { lines: [] } }, { kind: "fill", ref: "f1", value: "Lyon\r\n", keys: true }).code, "payment_step", "a checkout");
+  assert.equal(refuse(page, { kind: "fill", ref: "f1", value: "Lyon", keys: true }), null, "no line break: no Enter, as before");
+  assert.equal(refuse(page, { kind: "fill", ref: "f1", value: "Lyon\n" }), null, "a plain fill types no key");
+  const note = { ...page, fields: [...page.fields, { ref: "f7", label: "Note", kind: "textarea" }] };
+  assert.equal(refuse(note, { kind: "fill", ref: "f7", value: "Hello\n", keys: true }), null, "a text area's line break is text");
   // Scroll: a ref the page has, or the page itself up or down. Back names no ref.
   assert.equal(refuse(plain, { kind: "scroll", ref: "l1" }), null);
   assert.equal(refuse(plain, { kind: "scroll", ref: "x9" }).code, "ref_unknown");
