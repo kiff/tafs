@@ -19,6 +19,9 @@
       "Android/ui"
     ]
   },
+  "release": [
+    "android/*/build.gradle.kts"
+  ],
   "approvals": 2,
   "fragments": "changes/",
   "authors": [

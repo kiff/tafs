@@ -55,6 +55,11 @@ auto-merge: every condition below must hold, and anything else waits for a maint
 - **Every file it touches is in one lane's paths:** `ios/` and `docs/ios-app.md`, or `android/` and
   `docs/android-app.md`. Its own changelog fragment may come with it. One file anywhere else
   (tafs cloud, the shared strings, a workflow, a contract in `docs/`, this rule itself) and it waits.
+- **It touches no file a release starts from** (`release` in `.github/automerge.json`:
+  `android/*/build.gradle.kts`). A merge to main that raises an Android form's `versionCode` sends a
+  build to Play's internal track with no reviewer to wait on (`.github/workflows/android.yml`, the
+  `version` and `release` jobs), so that merge is a maintainer's. The tests check that every Android
+  build file that sets a `versionCode`, and every form the `version` job compares, is in `release`.
 - **Two listed reviewers other than its author approved its latest commit, after its checks
   started, and so did every reviewer it names,** with nobody asking for changes. The two are two
   logins (`approvals` in `.github/automerge.json`): one login approving twice is one approval. An
@@ -75,7 +80,8 @@ auto-merge: every condition below must hold, and anything else waits for a maint
   checks, so a commit with only those green hasn't been tested yet, and waits. A required job that
   was skipped or isn't there hasn't run: an iOS change whose screens' tests were skipped waits for
   a maintainer, as one whose tests never started does.
-- **Nothing holds it:** the `hold-merge` label on the pull request, or the repository's
+- **Nothing holds it:** the `hold-merge` label on the pull request (a maintainer holding a pull
+  request puts it on, and takes it off when the hold ends: the rule reads no other list), or the repository's
   `AUTOMERGE_HOLD` variable set to any words (a release being cut, an eval running). With
   `AUTOMERGE_EVAL_REPO` and `AUTOMERGE_EVAL_WORKFLOW` set, nothing merges while that workflow is
   running or queued there. If it can't be read, that counts as running.

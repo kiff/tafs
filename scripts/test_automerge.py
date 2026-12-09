@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import subprocess
 import unittest
 from unittest import mock
@@ -227,6 +228,51 @@ class Decide(unittest.TestCase):
         labelled = pr(labels=[{"name": "hold-merge"}])
         self.assertFalse(self.decide(labelled)[0])
 
+    def test_the_hold_label_refuses_a_pull_request_that_would_otherwise_merge(self):
+        # A maintainer holding a pull request puts this label on it: the label is the stop, by this name.
+        self.assertEqual(CONFIG["hold_label"], "hold-merge")
+        self.assertTrue(self.decide()[0])
+        for labels in ([{"name": "hold-merge"}], [{"name": "ios"}, {"name": "hold-merge"}]):
+            self.assertEqual(self.decide(pr(labels=labels)), (False, None, "it carries the hold-merge label"))
+        # Android's lane the same, with its own tests green.
+        android = ["android/app/src/main/kotlin/A.kt"]
+        self.assertTrue(self.decide(pr(user={"login": THIRD}), files=android, checks=ANDROID_CHECKS)[0])
+        held = pr(user={"login": THIRD}, labels=[{"name": "hold-merge"}])
+        self.assertEqual(self.decide(held, files=android, checks=ANDROID_CHECKS), (False, None, "it carries the hold-merge label"))
+        # Another label isn't the hold.
+        self.assertTrue(self.decide(pr(labels=[{"name": "hold"}, {"name": "merge"}]))[0])
+
+    def test_a_file_a_release_starts_from_waits_for_a_maintainer(self):
+        author, code = pr(user={"login": THIRD}), "android/app/src/main/kotlin/A.kt"
+        self.assertTrue(self.decide(author, files=[code], checks=ANDROID_CHECKS)[0])
+        for build in ["android/app/build.gradle.kts", "android/wear/build.gradle.kts", "android/watchlink/build.gradle.kts"]:
+            self.assertEqual(self.decide(author, files=[code, build], checks=ANDROID_CHECKS),
+                             (False, None, f"{build} can start a release when it changes"))
+            # Alone, or listed before the app's code: the same.
+            self.assertFalse(self.decide(author, files=[build, code], checks=ANDROID_CHECKS)[0])
+            self.assertFalse(self.decide(author, files=[build], checks=ANDROID_CHECKS)[0])
+
+    def test_every_build_file_that_sets_a_versioncode_is_a_release_file(self):
+        # Android's version job sends a build to Play when a merge raises a form's versionCode: each file
+        # that sets one must be in `release`, or a merge by itself could start a release.
+        root = os.path.dirname(automerge.HERE)
+        setters = []
+        for folder, _, names in os.walk(os.path.join(root, "android")):
+            for name in names:
+                if name.endswith((".kts", ".gradle")):
+                    path = os.path.join(folder, name)
+                    with open(path, encoding="utf-8") as f:
+                        if re.search(r"^\s*versionCode\s*=", f.read(), re.M):
+                            setters.append(os.path.relpath(path, root).replace(os.sep, "/"))
+        self.assertIn("android/app/build.gradle.kts", setters)
+        self.assertIn("android/wear/build.gradle.kts", setters)
+        with open(os.path.join(root, ".github", "workflows", "android.yml"), encoding="utf-8") as f:
+            forms = re.findall(r"\$\(raised (\w+)\)", f.read())
+        self.assertEqual(sorted(forms), ["app", "wear"])
+        for path in setters + [f"android/{form}/build.gradle.kts" for form in forms]:
+            with self.subTest(path=path):
+                self.assertEqual(automerge.lane_of([path], "claude/x", CONFIG)[2], f"{path} can start a release when it changes")
+
     def test_only_an_open_ready_pull_request_of_this_repository_against_main(self):
         for change in [{"state": "closed"}, {"draft": True}, {"mergeable": False}, {"mergeable": None},
                        {"base": {"ref": "release", "repo": REPO}},
@@ -239,6 +285,7 @@ class Decide(unittest.TestCase):
         self.assertEqual(CONFIG["lanes"]["ios"], ["ios/", "docs/ios-app.md"])
         self.assertEqual(CONFIG["lanes"]["android"], ["android/", "docs/android-app.md"])
         self.assertEqual(CONFIG["required"], {"ios": ["iOS/test", "iOS/ui-tests (host-blocked)"], "android": ["Android/test", "Android/ui"]})
+        self.assertEqual(CONFIG["release"], ["android/*/build.gradle.kts"])
 
     def test_the_ui_tests_are_required_and_a_skipped_or_missing_one_waits(self):
         # The iPhone's screens' tests, skipped (no screen changed, or the change couldn't be told) or not
