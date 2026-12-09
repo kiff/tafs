@@ -126,6 +126,33 @@ class VoiceSessionTest {
     assertEquals(VoiceCallState.Phase.Open, session.state.value.phase)
   }
 
+  /**
+   * The failed socket's own late callbacks during the pause before the redial (a second close, then an open) don't count:
+   * the call stays on connecting with nothing sent, and the redial still goes and carries the hello.
+   */
+  @Test fun theFailedSocketsLateCallbacksDuringThePauseDontEndTheCall() {
+    val scope = TestScope()
+    val audio = FakeAudio()
+    val lines = mutableListOf<FakeLine>()
+    val listeners = mutableListOf<VoiceLineListener>()
+    val dialer = VoiceDialer { _, l -> listeners += l; FakeLine().also { lines += it } }
+    val session = VoiceSession(start, dialer, audio, scope)
+    session.open()
+    listeners[0].onGone()
+    listeners[0].onGone()
+    listeners[0].onOpen()
+    assertEquals(VoiceCallState.Phase.Connecting, session.state.value.phase)
+    assertTrue(lines[0].texts.isEmpty())
+    assertEquals(1, listeners.size)
+    scope.advanceTimeBy(VoiceRelay.REDIAL_AFTER_MS + 1)
+    scope.runCurrent()
+    assertEquals(2, listeners.size)
+    listeners[1].onOpen()
+    assertEquals("hello", type(lines[1].texts.single()))
+    listeners[1].onText("""{"type":"state","state":"listening"}""")
+    assertEquals(VoiceCallState.Phase.Open, session.state.value.phase)
+  }
+
   /** Only one redial: a second socket that fails before it opens ends the call, and so does an opened socket that goes. */
   @Test fun aSecondFailureOrAnOpenedSocketGoingEndsTheCall() {
     val scope = TestScope()
