@@ -107,6 +107,24 @@ test("a mail page read for Coach keeps passwords, codes and typed values out, as
   await page.close();
 });
 
+test("a read asked for no values (after a hand-over) names every field and carries none of their values", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><head><title>Contact</title></head><body><h1>Contact us</h1><form>
+<label for="n">Full name</label><input id="n" value="Ana Typed">
+<label for="m">Message</label><textarea id="m">Ring twice</textarea>
+<label for="s">Size</label><select id="s"><option>Small</option><option selected>Large</option></select>
+<label for="g">Gift</label><input id="g" type="checkbox" checked>
+<div contenteditable="true" aria-label="Note">A private note</div></form></body></html>`);
+  const plain = await page.evaluate(() => TafsPage.read());
+  assert.equal(plain.fields.find((f) => f.label === "Full name").value, "Ana Typed", "a plain read has the values");
+  const read = await page.evaluate(() => TafsPage.read(0, { withoutValues: true, withoutEditable: true }));
+  assert.deepEqual(read.fields.map((f) => f.label), ["Full name", "Message", "Size", "Gift"]);
+  for (const f of read.fields) assert.equal(f.value, undefined, f.label);
+  const all = JSON.stringify(read);
+  for (const typed of ["Ana Typed", "Ring twice", "A private note"]) assert.ok(!all.includes(typed), typed);
+  assert.ok(read.text.includes("Contact us"));
+  await page.close();
+});
+
 test("a read names fields, controls and links by ref, and masks every secret", { skip: !playwright }, async () => {
   const page = await open();
   const read = await page.evaluate(() => TafsPage.read());
@@ -454,6 +472,12 @@ test("the picture's covers sit over the password, card and saved-fill fields, an
   const got = await page.evaluate(() => globalThis.TafsPage.maskForShot());
   assert.equal(got.ok, true, "every secret field is covered");
   assert.ok(got.masked >= 2, "the password and the card field at least");
+  assert.equal(got.boxes.length, got.masked, "it says where each cover sits, to paint them onto the picture");
+  assert.ok(got.cssWidth > 0);
+  const pwBox = await page.evaluate(() => { const r = document.getElementById("pw").getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+  assert.ok(got.boxes.some((b) => Math.abs(b.x - pwBox.x) < 1 && Math.abs(b.y - pwBox.y) < 1 && Math.abs(b.w - pwBox.w) < 1 && Math.abs(b.h - pwBox.h) < 1), "the password's box is among them");
+  const again = await page.evaluate(() => globalThis.TafsPage.shotCovers({}));
+  assert.deepEqual(again, { boxes: got.boxes, cssWidth: got.cssWidth }, "measured again, the covers are where they were");
   const email = await page.evaluate(() => {
     const r = document.getElementById("email").getBoundingClientRect();
     return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).id;

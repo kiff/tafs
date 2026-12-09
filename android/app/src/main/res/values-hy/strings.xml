@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s-ը %2$s է․ առավելագույնը %3$s է։</string>
     <string name="attachment_wrong_kind">%1$s-ը հնարավոր չէ կցել։ Կարելի է կցել լուսանկարներ, PDF, տեքստ, CSV, Markdown, Word և Excel ֆայլեր։</string>
     <string name="billing_admin_adds_tasks">Առաջադրանքներ ավելացնում է միայն հաշվի ադմինիստրատորը։</string>
+    <string name="billing_almost_app_store">App Store-ն ստացել է ձեր վճարումը։ Ձեր պլանը կսկսվի, հենց KIFF-ն այն ավելացնի։</string>
+    <string name="billing_almost_play">Google Play-ն ստացել է ձեր վճարումը։ Ձեր պլանը կսկսվի, հենց KIFF-ն այն ավելացնի։</string>
+    <string name="billing_almost_title">Գրեթե պատրաստ է</string>
     <string name="billing_another_account">Այս գնումը պատկանում է այս Google հաշվի մեկ այլ tafs հաշվին, ուստի այստեղ ոչինչ չավելացվեց։</string>
     <string name="billing_another_account_apple_id">Այս գնումը պատկանում է այս Apple ID-ի մեկ այլ tafs հաշվին, ուստի այստեղ ոչինչ չավելացվեց։</string>
     <string name="billing_app_store_could_not_confirm">App Store-ը չկարողացավ հաստատել գնումը։</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Հաշիվը դուրս է գրում Google Play-ը</string>
     <string name="billing_by_kiff">Հաշիվը դուրս է գրում KIFF-ը</string>
     <string name="billing_cancel_any_time_least_day">Չեղարկեք ցանկացած ժամանակ՝ նորացումից առնվազն մեկ օր առաջ, ձեր Apple հաշվի Բաժանորդագրություններում։</string>
+    <string name="billing_confirmed_start">Կրեդիտները սկսվում են այսօր։</string>
+    <string name="billing_confirmed_title">Այժմ դուք %1$s պլանում եք</string>
     <string name="billing_confirming_purchase">Գնումը հաստատվում է…</string>
     <string name="billing_contact_support">KIFF-ը չի կարող ավելացնել այս գնումը այս հաշվին։ Դուք վճարել եք դրա համար, ուստի դիմեք աջակցությանը՝ support@kiff.dev, և մենք կլուծենք։</string>
     <string name="billing_conversation_goes_plan_tools_being">Զրույցի ընթացքում այստեղ երևում են պլանը, միացվող հավելվածները և taf-ի Card-ը։</string>
@@ -964,6 +969,7 @@
     <string name="coach_the_vendor">մատակարարը</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Տվեք Coach-ին իր գործիքները</string>
+    <string name="coach_tools_give_elsewhere">Տվեք դրանք ձեր հեռախոսից</string>
     <string name="coach_tools_giving">Տրվում է…</string>
     <string name="coach_tools_title">Coach-ի գործիքները</string>
     <string name="coach_tools_write_after">Նախ հաստատեք Coach-ի գործիքները, հետո կկարողանաք գրել։</string>
@@ -1537,6 +1543,14 @@
     <string name="error_signed_out">KIFF-ից դուրս եկաք։ Մուտք գործեք նորից։</string>
     <string name="error_slow_down">KIFF-ին չափազանց հաճախ հարցրինք․ դանդաղեցնում ենք։</string>
     <string name="error_youre_signed_out">Դուք դուրս եկաք։ Մուտք գործեք նորից։</string>
+    <string name="export_download_about">Ձեր զրույցներն ու նշումները, ձեր հաստատումներն ու սարքերը, և այն, ինչ ձեր դերը թույլ է տալիս տեսնել հաշվի taf-երից, Card-երից և կապերից, մեկ ներբեռնումով։</string>
+    <string name="export_download_failed">Չհաջողվեց պատրաստել ձեր տվյալները։</string>
+    <string name="export_download_kept">Ներբեռնումը պահվում է 24 ժամ։ Նոր ներբեռնումը փոխարինում է այն։</string>
+    <string name="export_download_leave">Կարող եք լքել այս էկրանը։ Երբ պատրաստ լինի, այն այստեղ կլինի։</string>
+    <string name="export_download_preparing">Ձեր տվյալները պատրաստվում են…</string>
+    <string name="export_download_ready">Պատրաստ է · %1$s</string>
+    <string name="export_download_row">Ներբեռնել իմ տվյալները</string>
+    <string name="export_kiff_export">Card-երը, որոշումները և գրառումները KIFF-ի արտահանման մեջ են։ Ադմինիստրատորն այն ներբեռնում է %1$s էջից։</string>
     <string name="export_not_exported">Ձեր զրույցները չարտահանվեցին։ %1$s</string>
     <string name="export_not_offered">Ֆայլերը չկարողացան պահվել այս հեռախոսում։ Ազատեք տեղ, ապա նորից փորձեք։</string>
     <string name="export_own_chats_each_taf_coach">Ձեր սեփական զրույցները յուրաքանչյուր taf-ի հետ, ներառյալ Coach-ինը, ձեր կցած ֆայլերի անունները և ձեր նշումները՝ ընթեռնելի ֆայլով և որպես JSON։ Միայն դուք կարող եք դրանք արտահանել։</string>
@@ -2470,6 +2484,8 @@
     <string name="settings_delete_account_confirm_with">Հաստատում եք՝ %1$s։ Մյուս սարքերը նույնպես դուրս են գալիս։</string>
     <string name="settings_delete_account_connections_left">Ձեր taf-երը ջնջվեցին, բայց ձեր կապերը դեռ ոչ։ %1$s</string>
     <string name="settings_delete_account_deleting">Ջնջվում է…</string>
+    <string name="settings_delete_account_download_first">Հաշիվը ջնջելուց հետո ձեր տվյալները հնարավոր չէ ներբեռնել։ Այն ամենի համար, ինչ չկա այս ներբեռնման մեջ, գրեք kiff.dev/privacy էջում նշված գաղտնիության կոնտակտին։</string>
+    <string name="settings_delete_account_export_first">Հաշիվը ջնջելուց հետո ձեր զրույցներն ու նշումները հնարավոր չէ արտահանել։</string>
     <string name="settings_delete_account_goes_cards">Card-երը և բանալիները</string>
     <string name="settings_delete_account_goes_records">KIFF-ի գրառումները՝ 30 օր հետո</string>
     <string name="settings_delete_account_goes_sign_ins">Հավելվածների մուտքերը</string>
