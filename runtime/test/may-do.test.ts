@@ -58,6 +58,28 @@ describe("a Card's lines are checked by id (vectors/may-do-lines.json)", () => {
     }
   });
 
+  it("sign-in and money are only ever handed to the person, opened or not, whatever the live list says", () => {
+    const all = ["read", "search", "change", "send", "sign_in", "data_leaving", "money"] as const;
+    for (const cat of ["sign_in", "money"] as const) {
+      for (const opened of cat === "money" ? [["read"], ["read", "money"]] : [["read"]]) {
+        for (const live of [LIVE, all]) {
+          for (const kind of vector.kinds) {
+            const off = mayDoOff([{ kind: "goes_ahead", category: "read", text: "x" }, { kind, category: cat, text: "x" }], opened, live);
+            if (kind === "hands_to_you") expect(off, `${cat} ${kind} ${opened}`).toBeUndefined();
+            else expect(off, `${cat} ${kind} ${opened}`).toEqual({ code: kind === "goes_ahead" ? "may_do_never_goes_ahead" : "may_do_kind", category: cat });
+          }
+        }
+      }
+    }
+  });
+
+  it("the closed group is never one of Coach's lines", () => {
+    for (const kind of vector.kinds) {
+      expect(mayDoOff([{ kind: "goes_ahead", category: "read", text: "x" }, { kind, category: "closed", text: "x" }], ["read"]))
+        .toEqual({ code: "may_do_shape", line: 1 });
+    }
+  });
+
   it("a live list that names a send, data leaving or money still never lets one go ahead", () => {
     for (const cat of ["send", "data_leaving", "money"] as const) {
       expect(mayDoOff([{ kind: "goes_ahead", category: cat, text: "x" }], [cat], ["read", "search", "change", "send", "data_leaving", "money"]))

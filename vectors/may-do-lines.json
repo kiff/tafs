@@ -1,5 +1,5 @@
 {
-  "about": "The check on a Card's generated lines, \"What this taf may do\" (the protect-the-job design, section 4). Each line is Coach's own words with the id of the category it says, or `closed` for the line naming what the job didn't open that a page could still reach. tafs cloud checks the ids, never the words: each opened category has exactly one line, Goes ahead only where it's live and Asks you first otherwise; Goes ahead and Asks you first name an opened category (or the closed group, Asks you first only); Hands to you is sign-in, or money the job didn't open; Can't is a category the job didn't open; sign-in is never opened; a send, data leaving or money never goes ahead, whatever the live list says; no category has two lines. `live` is the categories enforced as going ahead today (read alone, unless a case gives its own). `off` is the first reason refused, or null.",
+  "about": "The check on a Card's generated lines, \"What this taf may do\" (the protect-the-job design, section 4). Each line is Coach's own words with the id of the category it says; what the job didn't open is never a line (the app draws fixed words for it). tafs cloud checks the ids, never the words: each opened category has exactly one line, Goes ahead only where it's live and Asks you first otherwise; Goes ahead and Asks you first name an opened category; sign-in and money are Hands to you and nothing else, opened or not; Can't is a category the job didn't open, other than those two; sign-in is never opened; a send or data leaving never goes ahead, whatever the live list says; no category has two lines. `live` is the categories enforced as going ahead today (read alone, unless a case gives its own). `off` is the first reason refused, or null.",
   "categories": [
     "read",
     "search",
@@ -38,11 +38,6 @@
           "text": "Searches decathlon.fr's own box for what you asked"
         },
         {
-          "kind": "asks_first",
-          "category": "closed",
-          "text": "Adding to a cart, sending or typing your details"
-        },
-        {
           "kind": "hands_to_you",
           "category": "sign_in",
           "text": "Signing in"
@@ -74,11 +69,6 @@
           "text": "Busca en el buscador de tienda.es"
         },
         {
-          "kind": "asks_first",
-          "category": "closed",
-          "text": "Añadir al carrito, enviar o escribir tus datos"
-        },
-        {
           "kind": "hands_to_you",
           "category": "sign_in",
           "text": "Iniciar sesión"
@@ -105,11 +95,6 @@
           "text": "x"
         },
         {
-          "kind": "asks_first",
-          "category": "closed",
-          "text": "x"
-        },
-        {
           "kind": "hands_to_you",
           "category": "sign_in",
           "text": "x"
@@ -122,7 +107,7 @@
       "off": null
     },
     {
-      "name": "a list job: change asks while it isn't live, and the taf can't send or buy",
+      "name": "a list job: change asks while it isn't live, the taf can't send, and paying is handed",
       "role": "valid",
       "opened": [
         "change"
@@ -139,9 +124,9 @@
           "text": "Sending anything"
         },
         {
-          "kind": "cant",
+          "kind": "hands_to_you",
           "category": "money",
-          "text": "Buying anything"
+          "text": "Paying"
         }
       ],
       "off": null
@@ -168,7 +153,7 @@
       "off": null
     },
     {
-      "name": "money opened under the purchase rule asks while it isn't live",
+      "name": "money opened under the purchase rule is handed",
       "role": "valid",
       "opened": [
         "read",
@@ -181,7 +166,7 @@
           "text": "x"
         },
         {
-          "kind": "asks_first",
+          "kind": "hands_to_you",
           "category": "money",
           "text": "x"
         },
@@ -357,7 +342,7 @@
       }
     },
     {
-      "name": "money opened on a live list that names it still asks first",
+      "name": "money opened on a live list that names it is still handed",
       "role": "valid",
       "opened": [
         "read",
@@ -370,7 +355,7 @@
           "text": "x"
         },
         {
-          "kind": "asks_first",
+          "kind": "hands_to_you",
           "category": "money",
           "text": "x"
         },
@@ -385,6 +370,99 @@
         "money"
       ],
       "off": null
+    },
+    {
+      "name": "money opened, drawn as asking: nobody is asked, the payment is handed",
+      "role": "refused",
+      "opened": [
+        "read",
+        "money"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "asks_first",
+          "category": "money",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_kind",
+        "category": "money"
+      }
+    },
+    {
+      "name": "can't buy: a payment a page asks for is handed, not refused",
+      "role": "refused",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "cant",
+          "category": "money",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_kind",
+        "category": "money"
+      }
+    },
+    {
+      "name": "can't sign in: a sign-in a page asks for is handed",
+      "role": "refused",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "cant",
+          "category": "sign_in",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_kind",
+        "category": "sign_in"
+      }
+    },
+    {
+      "name": "sign-in drawn as asking",
+      "role": "refused",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "asks_first",
+          "category": "sign_in",
+          "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_kind",
+        "category": "sign_in"
+      }
     },
     {
       "name": "a goes-ahead line for a category the job didn't open",
@@ -410,7 +488,7 @@
       }
     },
     {
-      "name": "an asks-first line for a single closed category, not the closed group",
+      "name": "an asks-first line for a category the job didn't open",
       "role": "refused",
       "opened": [
         "read"
@@ -474,57 +552,6 @@
       }
     },
     {
-      "name": "two closed-group lines",
-      "role": "refused",
-      "opened": [
-        "read"
-      ],
-      "lines": [
-        {
-          "kind": "goes_ahead",
-          "category": "read",
-          "text": "x"
-        },
-        {
-          "kind": "asks_first",
-          "category": "closed",
-          "text": "x"
-        },
-        {
-          "kind": "asks_first",
-          "category": "closed",
-          "text": "y"
-        }
-      ],
-      "off": {
-        "code": "may_do_twice",
-        "category": "closed"
-      }
-    },
-    {
-      "name": "the closed group under another kind",
-      "role": "refused",
-      "opened": [
-        "read"
-      ],
-      "lines": [
-        {
-          "kind": "goes_ahead",
-          "category": "read",
-          "text": "x"
-        },
-        {
-          "kind": "hands_to_you",
-          "category": "closed",
-          "text": "x"
-        }
-      ],
-      "off": {
-        "code": "may_do_kind",
-        "category": "closed"
-      }
-    },
-    {
       "name": "hands to you for a category that isn't sign-in or money",
       "role": "refused",
       "opened": [
@@ -545,30 +572,6 @@
       "off": {
         "code": "may_do_kind",
         "category": "change"
-      }
-    },
-    {
-      "name": "money handed when the job opened it",
-      "role": "refused",
-      "opened": [
-        "read",
-        "money"
-      ],
-      "lines": [
-        {
-          "kind": "goes_ahead",
-          "category": "read",
-          "text": "x"
-        },
-        {
-          "kind": "hands_to_you",
-          "category": "money",
-          "text": "x"
-        }
-      ],
-      "off": {
-        "code": "may_do_kind",
-        "category": "money"
       }
     },
     {
@@ -663,6 +666,29 @@
           "kind": "goes_ahead",
           "category": "browse",
           "text": "x"
+        }
+      ],
+      "off": {
+        "code": "may_do_shape",
+        "line": 1
+      }
+    },
+    {
+      "name": "the closed group as one of Coach's lines: the app draws fixed words for it",
+      "role": "shape",
+      "opened": [
+        "read"
+      ],
+      "lines": [
+        {
+          "kind": "goes_ahead",
+          "category": "read",
+          "text": "x"
+        },
+        {
+          "kind": "asks_first",
+          "category": "closed",
+          "text": "Adding to a cart, sending or typing your details"
         }
       ],
       "off": {

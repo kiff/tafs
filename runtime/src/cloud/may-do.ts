@@ -1,17 +1,18 @@
 /**
  * The check on a Card's generated lines, "What this taf may do" (the protect-the-job design, section 4; frame 1 and J1;
  * vectors/may-do-lines.json). Coach writes each line in its own words; each line carries the id of the category it
- * says (`read` … `money`, the shared words' `may_do.category.<id>`) or `closed`, the line naming what the job didn't
- * open that a page could still reach. tafs cloud checks the ids, never the words:
+ * says (`read` … `money`, the shared words' `may_do.category.<id>`). What the job didn't open that a page could still
+ * reach is never one of Coach's lines: the app always draws the fixed words `may_do.unclear_step` for it, true whether
+ * such a step is asked, handed or refused. tafs cloud checks the ids, never the words:
  *
  * - every category the job opened has exactly one line: "Goes ahead" where the runtime enforces it today (the live
  *   list below, held here so Coach never decides it), else "Asks you first";
- * - every "Goes ahead" or "Asks you first" line names an opened category, or is the closed group's ("Asks you first"
- *   only);
- * - "Hands to you" is sign-in, or money the job didn't open under the purchase rule; "Can't" is a category the job
- *   didn't open;
- * - sign-in is never opened, and a send, data leaving or money never goes ahead: each asks every time, whatever the
- *   live list says;
+ * - every "Goes ahead" or "Asks you first" line names an opened category;
+ * - sign-in and money are "Hands to you" and nothing else, whether the job opened money or not: the ask contract hands
+ *   every watched sign-in and payment over with no answers, so a card can't promise an ask, or a refusal, for them;
+ * - "Can't" is a category the job didn't open, other than those two;
+ * - sign-in is never opened, and a send or data leaving never goes ahead: each asks every time, whatever the live list
+ *   says;
  * - no category has two lines.
  *
  * The words of a line are never read here: the copy rules for card lines hold them, and the app draws the category's own
@@ -21,11 +22,10 @@
 import { CATEGORY_IDS, type CategoryId } from "./protect-ask.js";
 
 export type LineKind = "goes_ahead" | "asks_first" | "hands_to_you" | "cant";
-export type LineId = CategoryId | "closed";
 
 export interface MayDoLine {
   kind: LineKind;
-  category: LineId;
+  category: CategoryId;
   text: string;
 }
 
@@ -34,24 +34,27 @@ export type MayDoOff =
   | { code: "may_do_shape"; line?: number }
   | { code: "may_do_opened_shape" }
   | { code: "may_do_sign_in_opened" }
-  | { code: "may_do_twice"; category: LineId }
+  | { code: "may_do_twice"; category: CategoryId }
   | { code: "may_do_missing"; category: CategoryId }
   | { code: "may_do_not_live"; category: CategoryId }
   | { code: "may_do_never_goes_ahead"; category: CategoryId }
-  | { code: "may_do_not_opened"; category: LineId }
-  | { code: "may_do_kind"; category: LineId };
+  | { code: "may_do_not_opened"; category: CategoryId }
+  | { code: "may_do_kind"; category: CategoryId };
 
 const KINDS: readonly LineKind[] = ["goes_ahead", "asks_first", "hands_to_you", "cant"];
 const IDS: readonly CategoryId[] = Object.values(CATEGORY_IDS);
 
 /** Categories that ask every time whatever the job opened: never a "Goes ahead" line. */
-const ALWAYS_ASKS: readonly CategoryId[] = ["send", "data_leaving", "money"];
+const ALWAYS_ASKS: readonly CategoryId[] = ["send", "data_leaving"];
+
+/** Categories the ask contract hands to the person every time, opened or not: only ever a "Hands to you" line. */
+const HANDED: readonly CategoryId[] = ["sign_in", "money"];
 
 /**
  * The categories the runtime enforces as going ahead today. Reading is; searching through a site's own box waits for
  * KIFF's step condition and the drivers' method mark, and a change on a site waits for KIFF to count per site, so
- * both are drawn under "Asks you first" until they're added here. Money is never live: every purchase is confirmed
- * on its own, so a list that names it still draws it under "Asks you first".
+ * both are drawn under "Asks you first" until they're added here. Money is never live: every payment is handed to
+ * the person, so a list that names it still draws it under "Hands to you".
  */
 export const LIVE: readonly CategoryId[] = ["read"];
 
@@ -60,7 +63,7 @@ function lineOf(v: unknown): MayDoLine | undefined {
   const l = v as Record<string, unknown>;
   if (Object.keys(l).some((k) => k !== "kind" && k !== "category" && k !== "text")) return undefined;
   if (!KINDS.includes(l.kind as LineKind)) return undefined;
-  if (l.category !== "closed" && !IDS.includes(l.category as CategoryId)) return undefined;
+  if (!IDS.includes(l.category as CategoryId)) return undefined;
   if (typeof l.text !== "string" || l.text.trim() === "") return undefined;
   return l as unknown as MayDoLine;
 }
@@ -81,7 +84,7 @@ export function mayDoOff(lines: unknown, opened: unknown, live: readonly Categor
     parsed.push(l);
   }
 
-  const seen = new Set<LineId>();
+  const seen = new Set<CategoryId>();
   for (const l of parsed) {
     if (seen.has(l.category)) return { code: "may_do_twice", category: l.category };
     seen.add(l.category);
@@ -89,8 +92,9 @@ export function mayDoOff(lines: unknown, opened: unknown, live: readonly Categor
 
   for (const l of parsed) {
     const c = l.category;
-    if (c === "closed") {
-      if (l.kind !== "asks_first") return { code: "may_do_kind", category: c };
+    if (HANDED.includes(c)) {
+      if (l.kind === "goes_ahead") return { code: "may_do_never_goes_ahead", category: c };
+      if (l.kind !== "hands_to_you") return { code: "may_do_kind", category: c };
       continue;
     }
     switch (l.kind) {
@@ -104,8 +108,7 @@ export function mayDoOff(lines: unknown, opened: unknown, live: readonly Categor
         if (live.includes(c) && !ALWAYS_ASKS.includes(c)) return { code: "may_do_kind", category: c };
         break;
       case "hands_to_you":
-        if (open.has(c) || (c !== "sign_in" && c !== "money")) return { code: "may_do_kind", category: c };
-        break;
+        return { code: "may_do_kind", category: c };
       case "cant":
         if (open.has(c)) return { code: "may_do_kind", category: c };
         break;
