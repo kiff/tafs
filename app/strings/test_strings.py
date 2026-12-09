@@ -561,10 +561,12 @@ FORMAL = {
     "lv": [
         _word("[Jj]ūs|[Jj]ums|[Jj]ūsu|[Jj]ūs[uaā][ms]?"),
         _word(f"[{_LV}]+(?:at|iet|siet)"),
+        # "-āt" is also every infinitive ("strādāt", "apstiprināt"), so the formal forms in "-āt" and "-aties" are named.
+        _word("[Ss]ūtāt|[Rr]akstāt|[Ll]asāt|[Gg]aidāt|[Mm]ēģināt|[Vv]ēlaties|[Gg]ribat|[Zz]ināt|[Rr]edzat|[Dd]arāt"),
     ],
     "he": [
         re.compile("שלכם|שלכן|אתם|אתן|לכם|אתכם|אתכן"),
-        re.compile(r"(?:^|\s)(?:בדקו|נסו|הקלידו|לחצו|שלחו|פתחו|אשרו|תרצו|כיביתם|כתבתם|שלחתם)(?=$|[\s.,:;!?])"),
+        re.compile(r"(?:^|\s)(?:[ושלבכ]|כש)?(?:בדקו|נסו|הקלידו|לחצו|שלחו|פתחו|אשרו|תרצו|כיביתם|כתבתם|שלחתם)(?=$|[\s.,:;!?])"),
     ],
 }
 # Words that look formal but aren't: Estonian plural genitives in "-ate"/"-ete"/"-ite"/"-ute", and Latvian words in
@@ -573,7 +575,7 @@ NOT_FORMAL = {
     "et": _word("täiskasvanute|ebaõnnestumiste|korduvate|vahekaartide|kaardinumbrite|saitide|lehtede|sõnumite|väljade|"
                 "paroolide|numbrite|tafide|failide|sammude|piltide|kiirete|pikkade|lühikeste|ülejäänute|tööriistade|"
                 "rakenduste|ühenduste|seadete|kontode|teadete|tegevuste|vastuste|küsimuste|vigade|minutite|sekundite|"
-                "katsete|sammude|lubade|nõuete|reeglite|hinnete|kuupäevade|summade|maksete|kaartide|aadresside|"
+                "katsete|lubade|nõuete|reeglite|hinnete|kuupäevade|summade|maksete|kaartide|aadresside|"
                 "salasõnade|koodide|õiguste|näite|lõpute|algusete"),
     "lv": _word("[Pp]āriet|aiziet|neaiziet|tāpat|[Kk]at"),
 }
@@ -610,12 +612,14 @@ class InformalRegister(unittest.TestCase):
                            ("et", "See leht läheb teie sõnumiga kaasa."), ("et", "Valikuline: saatke leht Coachile."),
                            ("et", "Kui saadate siin sõnumi Coachile."),
                            ("lv", "Šī lapa aiziet līdzi jūsu ziņai."), ("lv", "Katru palaišanu redzat šeit."),
+                           ("lv", "Kad šeit sūtāt ziņu Coach."), ("he", "ולהפסיק את זה כאן מתי שתרצו."), ("he", "הודעה וכתבתם אותה."),
                            ("he", "הדף שאתם נמצאים בו לא נשלח."), ("he", "בדקו את הסכום הכולל בדף.")]:
             with self.subTest(lang=lang, line=line):
                 self.assertNotEqual(formal_lines(lang, {"k": line}), [])
         for lang, line in [("ca", "Pots enviar un missatge sense la pàgina."), ("ca", "Opcional: envia la pàgina on ets."),
                            ("et", "See leht läheb sinu sõnumiga kaasa."), ("et", "Pausil korduvate ebaõnnestumiste järel"),
-                           ("lv", "Šī lapa aiziet līdzi tavai ziņai."), ("lv", "Pāriet uz tā cilni"),
+                           ("lv", "Šī lapa aiziet līdzi tavai ziņai."), ("lv", "Pāriet uz tā cilni"), ("lv", "Kad šeit sūti ziņu, tafs var strādāt."),
+                           ("he", "ולהפסיק את זה כאן מתי שתרצה."),
                            ("he", "הדף שאתה נמצא בו לא נשלח עם ההודעות שלך."), ("he", "בדוק את הסכום הכולל בדף.")]:
             with self.subTest(lang=lang, line=line):
                 self.assertEqual(formal_lines(lang, {"k": line}), [])
