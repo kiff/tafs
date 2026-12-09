@@ -948,6 +948,28 @@ the failure colour, and add none of their own (`RefusedLines`). The live stream'
   on in it as the live chat. It isn't deleted: kiff/agents keeps it its 30 days.
   Archived lists them to reopen or put back.
 
+### The items an answer read
+
+When a taf's turn reads its items through the items tools, its answer shows them as rows under it (frame 4 of
+`design/typed-items-mockup`). The run's last taf message in the thread carries `read_items`: the items that run's
+`list_items` and `read_item` gave back, in the order it first read them, at most 20, each served exactly as
+`GET /v1/tafs/{id}/items/{item}` serves it (kind, icon, title with its `by`, state, headline and the rest). An app draws a
+row from the icon, the title and the state or headline, and opens the item on a tap. None comes when the run read none,
+and none while items are off.
+
+- **Ids only.** When the items tool answers, tafs cloud keeps the run's item ids (`tenant#items-read#taf#run`, 30 days,
+  [data.md](data.md)), never a copy of an item. Each item is read again when the thread is read, so an item that has gone
+  draws no row, and a changed one shows as it is now.
+- **The item's own gate, never the chat's.** Each row is judged as the items route judges the item, on every version it
+  keeps: someone who manages the taf sees each one; anyone else only sees one written while the taf read no one else's
+  words, and quoting no one. A row the person may not open isn't sent.
+- **Only what was read.** An id the taf typed in its words, or one `read_item` didn't find, draws nothing. A call whose
+  KIFF permit names no run belongs to no answer, and is noted nowhere.
+- **With the message.** Deleting the chat removes the ids with its messages. The person's export carries them only on
+  the message, as `read_items: [id, …]`, and only ids of items the same export carries. The text copy has one line per
+  item: "[read the item: <title> (<id>)]".
+- The live stream doesn't carry them. The thread read after the answer has them.
+
 ## In sample mode
 
 The sample taf answers as a real one does, streamed into the live answer: it thinks,

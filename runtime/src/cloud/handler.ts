@@ -68,9 +68,9 @@ import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
-import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, shownToMembers, type StoredItem, tafReach } from "./items.js";
+import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
-import { allItems, getItem, liftOpen, listItems, removeItems } from "./items-store.js";
+import { allItems, forgetRead, getItem, liftOpen, listItems, readIdsOf, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION } from "./consent.js";
@@ -1279,6 +1279,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         const [only, titles] = await Promise.all([ownChat(me, taf, id, deps), titlesOf(event, me, taf, deps)]);
         const { messages, components, held, drives, sessions, agreements } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs);
         await markSigns(event, me, taf, components, deps, agreements, messages);
+        await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
         lineForOldIPhones(event, components, messages);
         const latest = await latestRun(me, taf, sessions, deps, langOf(event), seen.runs);
         return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: null, ...(latest.failed ? { failed: latest.failed } : {}) };
@@ -1556,6 +1557,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const { messages, components, held, drives, sessions, usage, agreements, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
     await markSigns(event, me, taf, components, deps, agreements, messages);
+    await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
@@ -1569,6 +1571,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const { messages, components, held, drives, sessions, usage, agreements, results } = await conversation(me, taf, deps, only, false, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
     await markSigns(event, me, taf, components, deps, agreements, messages);
+    await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
@@ -3758,6 +3761,13 @@ export interface ThreadMessage {
    * cloud's, in the person's language; the apps show them under the message as they are, never folded.
    */
   refused?: Refused;
+  /**
+   * On a run's last taf message in view: the items that run's turn read through the items tools (`list_items`, `read_item`),
+   * in the order it first read them, at most ITEMS_READ.max, each served as the items route serves it (frame 4, docs/chat.md
+   * "The items an answer read"). tafs cloud keeps their ids, never a copy: an item that has gone, or that the person may not
+   * see (its own gate, not the chat's), is no row. Absent when there's none.
+   */
+  read_items?: ServedItem[];
 }
 
 /**
@@ -5429,7 +5439,8 @@ export interface ExportedChat {
   started: string;
   updated: string;
   archived: boolean;
-  messages: Array<{ id: string; at: string; from: "owner" | "taf"; text: string; attachments?: Array<{ name: string; type: string; size: number }> }>;
+  /** `read_items`: on a run's last taf message, the ids of the items its turn read that are in this export's items (frame 4). */
+  messages: Array<{ id: string; at: string; from: "owner" | "taf"; text: string; attachments?: Array<{ name: string; type: string; size: number }>; read_items?: string[] }>;
 }
 
 /**
@@ -5476,24 +5487,6 @@ export async function exportData(me: KIFFIdentity, accessOf: () => Promise<Map<s
     // An export is complete or it isn't given: a list at the cap may have left chats out.
     if (listed.length >= EXPORT.sessionsPerTaf) throw new HTTPError(503, `more than ${EXPORT.sessionsPerTaf} chats with one taf to export at once; ask KIFF's support`);
     const sessions = listed.filter((s): s is Session & { kind: "chat" | "trial" } => (s.kind === "chat" || s.kind === "trial") && s.owner === mine);
-    const chats: ExportedChat[] = [];
-    for (const s of sessions) {
-      // Read it first, failing the export: the thread's own read skips a session it can't read.
-      await agentsCall(() => deps.agents.session(me.tenantID, s.id, mine));
-      const { messages } = await conversation(me, taf, deps, s);
-      chats.push({
-        session: s.id, kind: s.kind, started: iso(s.started), updated: iso(s.updated), archived: s.archived === true,
-        messages: messages.map((m) => ({
-          id: m.id, at: m.at, from: m.from, text: m.text,
-          ...(m.attachments?.length ? { attachments: m.attachments.map((a) => ({ name: a.name, type: a.media_type, size: a.size })) } : {}),
-        })),
-      });
-    }
-    const notes = (await agentsCall(() => deps.agents.memories(me.tenantID, taf.id, mine)))
-      .filter((n) => n.scope).map((n) => ({ name: n.name, text: n.text, updated: iso(n.updated) }));
-    // Read first, so a taf with none asks KIFF nothing; then only for someone who manages the taf.
-    const kept = deps.doors ? await exportedCases(doorContext(deps), me.tenantID, taf.id) : [];
-    const doorCases = kept.length && await manages(taf) ? kept : [];
     // The taf's items as kept, each with its earlier versions, only for someone who can list the taf (its page's gate,
     // as itemsRoute has it): never a taf the person can't open. One written while the taf could read someone else's
     // words, or quoting them, now or in any version it keeps, only for who manages the taf, as a case.
@@ -5502,6 +5495,35 @@ export async function exportData(me: KIFFIdentity, accessOf: () => Promise<Map<s
     if (allKept.length && listable(await accessOf(), taf.kiffAgent)) {
       for (const k of allKept) if (shownToMembers([...k.earlier, k.item]) || await manages(taf)) items.push({ ...k.item, earlier: k.earlier });
     }
+    const exported = new Set(items.map((i) => i.id));
+    const chats: ExportedChat[] = [];
+    for (const s of sessions) {
+      // Read it first, failing the export: the thread's own read skips a session it can't read.
+      await agentsCall(() => deps.agents.session(me.tenantID, s.id, mine));
+      const { messages } = await conversation(me, taf, deps, s);
+      // The items each answer read (frame 4), as ids, part of the message: only ones this export carries, so an id never
+      // names an item that's gone or one the person may not see. A read that fails leaves them out, never the chat.
+      const lastOf = lastTafMessageOfRuns(messages);
+      const read = exported.size && lastOf.size ? await readIdsOf(deps.coach!, me.tenantID, taf.id, new Set(lastOf.keys())).catch(() => new Map<string, string[]>()) : new Map<string, string[]>();
+      const readOn = new Map<ThreadMessage, string[]>();
+      for (const [run, ids] of read) {
+        const m = lastOf.get(run), kept = ids.filter((id) => exported.has(id));
+        if (m && kept.length) readOn.set(m, kept);
+      }
+      chats.push({
+        session: s.id, kind: s.kind, started: iso(s.started), updated: iso(s.updated), archived: s.archived === true,
+        messages: messages.map((m) => ({
+          id: m.id, at: m.at, from: m.from, text: m.text,
+          ...(m.attachments?.length ? { attachments: m.attachments.map((a) => ({ name: a.name, type: a.media_type, size: a.size })) } : {}),
+          ...(readOn.has(m) ? { read_items: readOn.get(m)! } : {}),
+        })),
+      });
+    }
+    const notes = (await agentsCall(() => deps.agents.memories(me.tenantID, taf.id, mine)))
+      .filter((n) => n.scope).map((n) => ({ name: n.name, text: n.text, updated: iso(n.updated) }));
+    // Read first, so a taf with none asks KIFF nothing; then only for someone who manages the taf.
+    const kept = deps.doors ? await exportedCases(doorContext(deps), me.tenantID, taf.id) : [];
+    const doorCases = kept.length && await manages(taf) ? kept : [];
     return {
       id: taf.id, name: taf.job === SETUP_JOB ? "Coach" : taf.name, chats: chats.sort((a, b) => a.started.localeCompare(b.started)), notes,
       ...(doorCases.length ? { door_cases: doorCases } : {}),
@@ -5540,12 +5562,14 @@ export function readableExport(data: { exported_at: string; tafs: Array<{ name: 
   const lines = [`Your tafs chats, exported ${data.exported_at}`, ""];
   if (!data.tafs.length) lines.push("You have no chats or notes in tafs.");
   for (const taf of data.tafs) {
+    const titleOf = new Map((taf.items ?? []).map((i) => [i.id, i.fields.title.text]));
     lines.push(`# ${taf.name}`, "");
     for (const c of taf.chats) {
       lines.push(`## ${c.kind === "trial" ? "Trial" : "Chat"} started ${c.started}${c.archived ? " (archived)" : ""}`, "");
       for (const m of c.messages) {
         lines.push(`${m.at} ${m.from === "owner" ? "You" : taf.name}:`, m.text);
         for (const a of m.attachments ?? []) lines.push(`[attached: ${a.name}, ${a.type}, ${a.size} bytes]`);
+        for (const id of m.read_items ?? []) lines.push(`[read the item: ${titleOf.get(id) ?? id} (${id})]`);
         lines.push("");
       }
     }
@@ -9918,6 +9942,8 @@ async function deleteChat(me: KIFFIdentity, taf: Taf, session: string, deps: Dep
     // The hosts of the pages its messages carried, which the Privacy page says go with the chat.
     const runs = new Set(events.map((e) => e.run).filter((r): r is string => typeof r === "string" && r !== ""));
     await forgetPageReads(coach, me.tenantID, me.subject, runs, deps.now?.() ?? new Date()).catch((err) => console.error(`delete chat: its page hosts stay until they end: ${errorKind(err)}`));
+    // The ids of the items its answers read (frame 4), which go with the messages they were under.
+    await forgetRead(coach, me.tenantID, taf.id, runs).catch((err) => console.error(`delete chat: the items its answers read stay until they end: ${errorKind(err)}`));
   }
   await endChatConnections(me, chat.id, chat.started, agents, deps, token);
   return { session: chat.id, deleted: true };
@@ -14111,6 +14137,43 @@ export function rasterType(b: Uint8Array): "png" | "jpeg" | "webp" | "other" {
  * /v1/tafs/{id}/items/{item}, with the access of the taf's page. Only people who manage the taf get an item holding
  * words the taf quoted from someone outside, as for a case. Every word and value is served in the viewer's language.
  */
+/** Each run's last taf message among `messages`, by run (a message's id is `<run>.<seq>`): where its read items go. Notes are none. */
+function lastTafMessageOfRuns(messages: readonly ThreadMessage[]): Map<string, ThreadMessage> {
+  const lastOf = new Map<string, ThreadMessage>();
+  for (const m of messages) if (m.from === "taf" && !m.note) lastOf.set(m.id.slice(0, m.id.lastIndexOf(".")), m);
+  return lastOf;
+}
+
+/**
+ * Frame 4: under a taf's answer, the items its turn read (docs/chat.md "The items an answer read"). The run's ids, as the items
+ * tools noted them (noteRead), are read now: an item that has gone is no row, and each is judged on every kept version by the
+ * items route's own gate (who manages the taf sees each; anyone else, only one written inside), never by who sees the chat.
+ * Put on the run's last taf message in view. Nothing here is ever a reason the thread fails.
+ */
+async function attachReadItems(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps, messages: ThreadMessage[], access: Map<string, Access> | undefined): Promise<void> {
+  if (!deps.items?.on || !deps.coach) return;
+  const lastOf = lastTafMessageOfRuns(messages);
+  if (!lastOf.size) return;
+  const store = deps.coach;
+  const ids = await readIdsOf(store, me.tenantID, taf.id, new Set(lastOf.keys())).catch(() => new Map<string, string[]>());
+  if (!ids.size) return;
+  const manages = access ? access.get(taf.kiffAgent)?.manage === true : await managesTaf(event, me, taf, deps);
+  const each = [...new Set([...ids.values()].flat())];
+  const kept = new Map(await Promise.all(each.map(async (id) => [id, await getItem(store, me.tenantID, taf.id, id).catch(() => undefined)] as const)));
+  const shown = new Map([...kept].flatMap(([id, k]) => (k && (manages || shownToMembers([...k.earlier, k.item])) ? [[id, k.item] as const] : [])));
+  if (!shown.size) return;
+  const conns = deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as AccountConnection[]) : [];
+  const viewer: ItemViewer = {
+    lang: langOf(event), zone: me.timeZone ?? "UTC", taf: taf.name,
+    apps: (c) => conns.find((x) => x.agent === taf.kiffAgent && x.vendor === c)?.vendor,
+  };
+  for (const [run, list] of ids) {
+    const rows = list.flatMap((id) => { const item = shown.get(id); return item ? [served(item, viewer)] : []; });
+    const m = lastOf.get(run);
+    if (m && rows.length) m.read_items = rows;
+  }
+}
+
 async function itemsRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
   if (!deps.items?.on || !deps.coach || method !== "GET" || parts.length > 6 || (parts.length === 6 && parts[5] !== "preview")) throw new HTTPError(404, "not found");
   const access = await readAccess(bearer(event), deps.fetch, deps.kiffBase);
