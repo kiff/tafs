@@ -13,6 +13,7 @@ import bot.tafs.app.model.Refused
 import bot.tafs.app.model.Work
 import bot.tafs.app.model.WorkStep
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
@@ -1335,6 +1336,30 @@ class TafsCloud(
   suspend fun files(taf: String? = null, run: String? = null, chat: String? = null, after: String? = null): WireFiles {
     val query = listOfNotNull(taf?.let { "taf=${escaped(it)}" }, run?.let { "run=${escaped(it)}" }, chat?.let { "chat=${escaped(it)}" }, after?.let { "after=${escaped(it)}" })
     return get("/v1/files" + if (query.isEmpty()) "" else "?" + query.joinToString("&"))
+  }
+
+  /**
+   * `GET /v1/me/data-export` (docs/data.md, Download my data): the person's download as tafs cloud says it. Null when tafs cloud
+   * offers none (404, `data_export_off` or a tafs cloud from before it), for Settings to keep Export my chats.
+   */
+  suspend fun dataExport(): DataExportStatus? = try {
+    DataExportStatus.read(send("GET", "/v1/me/data-export"))
+  } catch (e: CloudError) {
+    if (e.status == 404) null else throw e
+  }
+
+  /**
+   * `POST /v1/me/data-export`, the person's tap: with planque's read proofs ([mine], and [account] for an admin), which tafs
+   * cloud passes to planque once each and never keeps. One already preparing is answered as it is. Null when it's not offered.
+   */
+  suspend fun startDataExport(mine: String?, account: String?): DataExportStatus? {
+    val signatures = buildMap { mine?.let { put("mine", JsonPrimitive(it)) }; account?.let { put("account", JsonPrimitive(it)) } }
+    val body = JsonObject(if (signatures.isEmpty()) emptyMap() else mapOf("planque_signatures" to JsonObject(signatures)))
+    return try {
+      DataExportStatus.read(sendJson("POST", "/v1/me/data-export", body))
+    } catch (e: CloudError) {
+      if (e.status == 404) null else throw e
+    }
   }
 
   /** `GET /v1/files/{id}`: one file with its preview as plain text; null when it's gone. */

@@ -395,6 +395,19 @@ class PlanqueClient(
   }
 
   /**
+   * One read of planque's export, forwarded by tafs cloud for Download my data (docs/data.md): the person's own part
+   * (`export/mine`), or with [account] the account's (`export`, which planque gives only to an admin). It grants and signs
+   * nothing there, and planque takes it once, within its five minutes.
+   */
+  suspend fun exportReadProof(account: Boolean, sign: (ByteArray) -> String): String {
+    val tenant = this.tenant ?: throw PlanqueError.NotSigning
+    val uri = "/v1/accounts/${escaped(tenant)}/export" + if (account) "" else "/mine"
+    val at = signingTime.next()
+    val device = deviceId ?: deviceLoader?.invoke()?.also { if (this.tenant == tenant) deviceId = it } ?: throw PlanqueError.NoDevice
+    return "t=$at,v1=${sign(message(baseUrl, tenant, "GET", uri, ByteArray(0), at))},d=$device"
+  }
+
+  /**
    * Approves [grant] as shown: its digest is signed. Refused here when the digest isn't the hash of the request the owner was
    * shown. With [words], KIFF's words for its profile that the owner read, the body carries `kiff_profile` (KIFF's profile contract), so the
    * same signature covers the profile and the words.
