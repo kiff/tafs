@@ -62,15 +62,15 @@ fun TafAvatar(taf: Taf, size: Dp = 40.dp) {
 }
 
 /**
- * A taf in a list (Home's rows): the mascot's still for its state ([mascotFace]) on a soft round surface that reads in both themes,
- * with its doors' rim as [TafAvatar] draws it. Never moving: in a list, at most nothing moves, and the open taf's chat or the call
+ * A taf in a list (Home's rows): the mascot's still for its state ([mascotFace]) on the avatar's own rounded square, which reads in
+ * both themes, so its doors' rim fits it as it fits [TafAvatar] (as iPhone and iPad draw the row). Never moving: in a list, at most nothing moves, and the open taf's chat or the call
  * is the one mascot that does (the voice design's "Home, ten tafs").
  */
 @Composable
 fun TafFace(taf: Taf, size: Dp = 40.dp) {
   Box(Modifier.size(size), contentAlignment = Alignment.Center) {
     Box(
-      Modifier.size(size).clip(CircleShape).background(Theme.panel).border(BorderStroke(1.dp, Theme.line), CircleShape),
+      Modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(Theme.panel).border(BorderStroke(1.dp, Theme.line), RoundedCornerShape(size * 0.3f)),
       contentAlignment = Alignment.Center,
     ) {
       Mascot(mascotFace(taf.state), frame = size, face = size * (MascotTiming.BUTTON_FACE / MascotTiming.BUTTON_FRAME), motion = MascotMotion.still)
