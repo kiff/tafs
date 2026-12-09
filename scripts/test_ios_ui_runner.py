@@ -27,6 +27,8 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
     def test_ui_tests_asks_for_the_cloud_mac_and_ui_ax(self):
         line = runs_on(job(self.text, "ui-tests"))
         self.assertIn('fromJSON(\'["cloud-mac-ci", "ui-ax"]\')', line)
+        # A fork's pull request never runs on a cloud Mac: only this repository's own branches do.
+        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", line)
         # GitHub's own Mac stays the fallback where the cloud Mac is off, or for a fork's pull request.
         self.assertTrue(line.endswith("|| 'macos-26' }}"), line)
 
