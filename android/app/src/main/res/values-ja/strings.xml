@@ -2865,7 +2865,7 @@
     <string name="version_go_back_body">バージョン%1$sの試用Cardはすぐに停止し、このチャットは削除されます。%2$sはそのまま動き続けます。</string>
     <string name="version_go_back_body_cardless">バージョン%1$sの試用はすぐに停止し、このチャットは削除されます。%2$sはそのまま動き続けます。</string>
     <string name="version_go_back_title">適用中のバージョンに戻しますか？</string>
-    <string name="version_guide_give_task">適用中の%1$sと同じように、変更を使うタスクを渡してください。</string>
+    <string name="version_guide_give_task">適用中の%1$sが受けるような、変更を使うタスクを渡してください。</string>
     <string name="version_guide_install_or_back">「インストール」で適用中のバージョンになり、「元に戻す」で試用が終わります。</string>
     <string name="version_guide_keeps_working">%1$sはそのまま動き続けます。このバージョンの操作は、専用のCardのもとで実際に行われます。</string>
     <string name="version_guide_trial_ends">使わなければ、試用は%1$sに終わります。</string>

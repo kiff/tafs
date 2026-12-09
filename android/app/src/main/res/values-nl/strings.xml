@@ -2942,7 +2942,7 @@
     <string name="version_go_back_body">De proef-Card van versie %1$s stopt meteen, en deze chat wordt verwijderd. %2$s blijft werken zoals het is.</string>
     <string name="version_go_back_body_cardless">De proef van versie %1$s stopt meteen, en deze chat wordt verwijderd. %2$s blijft werken zoals het is.</string>
     <string name="version_go_back_title">Teruggaan naar de live versie?</string>
-    <string name="version_guide_give_task">Geef het een taak die de wijziging gebruikt, zoals je de live %1$s zou doen.</string>
+    <string name="version_guide_give_task">Geef het een taak die de wijziging gebruikt, het soort dat de live %1$s krijgt.</string>
     <string name="version_guide_install_or_back">Installeren maakt er de live versie van; Teruggaan beëindigt de proef.</string>
     <string name="version_guide_keeps_working">%1$s blijft werken zoals het is. Wat deze versie doet, is echt, onder een eigen Card.</string>
     <string name="version_guide_trial_ends">De proef eindigt %1$s als je hem niet gebruikt.</string>

@@ -3096,7 +3096,7 @@
     <string name="version_go_back_body">Card próbna wersji %1$s natychmiast przestaje działać, a ten czat zostanie usunięty. %2$s działa dalej bez zmian.</string>
     <string name="version_go_back_body_cardless">Próba wersji %1$s natychmiast się kończy, a ten czat zostanie usunięty. %2$s działa dalej bez zmian.</string>
     <string name="version_go_back_title">Wrócić do wersji działającej na żywo?</string>
-    <string name="version_guide_give_task">Daj mu zadanie, które korzysta ze zmiany, tak jak działającemu na żywo %1$s.</string>
+    <string name="version_guide_give_task">Daj mu zadanie, które korzysta ze zmiany, takie, jakie dostaje działający na żywo %1$s.</string>
     <string name="version_guide_install_or_back">Zainstaluj czyni ją wersją działającą na żywo; Wróć kończy próbę.</string>
     <string name="version_guide_keeps_working">%1$s działa dalej bez zmian. To, co robi ta wersja, dzieje się naprawdę, w ramach jej własnej Card.</string>
     <string name="version_guide_trial_ends">Próba kończy się %1$s, jeśli z niej nie skorzystasz.</string>

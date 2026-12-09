@@ -3019,7 +3019,7 @@
     <string name="version_go_back_body">ה-Card של הניסיון של גרסה %1$s נעצר מיד, והשיחה הזו נמחקת. %2$s ממשיך לעבוד כפי שהוא.</string>
     <string name="version_go_back_body_cardless">הניסיון של גרסה %1$s נעצר מיד, והשיחה הזו נמחקת. %2$s ממשיך לעבוד כפי שהוא.</string>
     <string name="version_go_back_title">לחזור לגרסה הפעילה?</string>
-    <string name="version_guide_give_task">יש לתת לה משימה שמשתמשת בשינוי, כמו שהיית נותן ל-%1$s הפעיל.</string>
+    <string name="version_guide_give_task">יש לתת לה משימה שמשתמשת בשינוי, מהסוג ש-%1$s הפעיל מקבל.</string>
     <string name="version_guide_install_or_back">«התקנה» הופכת אותה לגרסה הפעילה; «חזרה» מסיימת את הניסיון.</string>
     <string name="version_guide_keeps_working">%1$s ממשיך לעבוד כפי שהוא. מה שהגרסה הזו עושה הוא אמיתי, תחת ה-Card שלה.</string>
     <string name="version_guide_trial_ends">הניסיון מסתיים ב-%1$s אם לא תשתמש בה.</string>

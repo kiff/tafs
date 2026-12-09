@@ -2865,7 +2865,7 @@
     <string name="version_go_back_body">Card uji coba versi %1$s langsung berhenti, dan obrolan ini dihapus. %2$s tetap bekerja seperti sekarang.</string>
     <string name="version_go_back_body_cardless">Uji coba versi %1$s langsung berhenti, dan obrolan ini dihapus. %2$s tetap bekerja seperti sekarang.</string>
     <string name="version_go_back_title">Kembali ke versi yang aktif?</string>
-    <string name="version_guide_give_task">Beri tugas yang memakai perubahan itu, seperti yang Anda berikan kepada %1$s yang aktif.</string>
+    <string name="version_guide_give_task">Beri tugas yang memakai perubahan itu, jenis tugas yang diterima %1$s yang aktif.</string>
     <string name="version_guide_install_or_back">Pasang menjadikannya versi aktif; Kembali mengakhiri uji coba.</string>
     <string name="version_guide_keeps_working">%1$s tetap bekerja seperti sekarang. Yang dilakukan versi ini nyata, di bawah Card miliknya sendiri.</string>
     <string name="version_guide_trial_ends">Uji coba berakhir %1$s jika Anda tidak memakainya.</string>

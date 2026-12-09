@@ -2942,7 +2942,7 @@
     <string name="version_go_back_body">ورژن %1$s کا آزمائشی Card فوراً رک جاتا ہے، اور یہ چیٹ حذف ہو جاتی ہے۔ %2$s جیسا ہے ویسا کام کرتا رہتا ہے۔</string>
     <string name="version_go_back_body_cardless">ورژن %1$s کی آزمائش فوراً رک جاتی ہے، اور یہ چیٹ حذف ہو جاتی ہے۔ %2$s جیسا ہے ویسا کام کرتا رہتا ہے۔</string>
     <string name="version_go_back_title">لائیو ورژن پر واپس جائیں؟</string>
-    <string name="version_guide_give_task">اسے ایسا کام دیں جو اس تبدیلی کو استعمال کرے، جیسے آپ لائیو %1$s کو دیتے۔</string>
+    <string name="version_guide_give_task">اسے ایسا کام دیں جو اس تبدیلی کو استعمال کرے، اسی قسم کا جو لائیو %1$s کو ملتا ہے۔</string>
     <string name="version_guide_install_or_back">انسٹال اسے لائیو ورژن بناتا ہے؛ واپس جائیں آزمائش ختم کرتا ہے۔</string>
     <string name="version_guide_keeps_working">%1$s جیسا ہے ویسا کام کرتا رہتا ہے۔ یہ ورژن جو کرتا ہے وہ حقیقی ہے، اس کے اپنے Card کے تحت۔</string>
     <string name="version_guide_trial_ends">اگر آپ اسے استعمال نہ کریں تو آزمائش %1$s کو ختم ہو جاتی ہے۔</string>

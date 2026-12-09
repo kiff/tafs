@@ -5868,7 +5868,7 @@ enum Words {
         /// Go back to the live version?
         static var goBackTitle: String { Words.line("version.go_back_title") }
         enum Guide {
-            /// Give it a task that uses the change, as you would the live {name}.
+            /// Give it a task that uses the change, the kind the live {name} gets.
             static func giveTask(name: String) -> String { Words.line("version.guide.give_task", name) }
             /// Install makes it the live version; Go back ends the trial.
             static var installOrBack: String { Words.line("version.guide.install_or_back") }

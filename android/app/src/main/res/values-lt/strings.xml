@@ -3096,7 +3096,7 @@
     <string name="version_go_back_body">%1$s versijos bandomoji Card iškart nustoja galioti, o šis pokalbis ištrinamas. %2$s dirba toliau kaip anksčiau.</string>
     <string name="version_go_back_body_cardless">%1$s versijos bandymas iškart baigiasi, o šis pokalbis ištrinamas. %2$s dirba toliau kaip anksčiau.</string>
     <string name="version_go_back_title">Grįžti prie aktyvios versijos?</string>
-    <string name="version_guide_give_task">Duokite jai užduotį, kurioje naudojamas pakeitimas, kaip duotumėte aktyviam %1$s.</string>
+    <string name="version_guide_give_task">Duokite jai užduotį, kurioje naudojamas pakeitimas, tokią, kokią gauna aktyvus %1$s.</string>
     <string name="version_guide_install_or_back">„Įdiegti“ padaro ją aktyvia versija; „Grįžti“ baigia bandymą.</string>
     <string name="version_guide_keeps_working">%1$s dirba toliau kaip anksčiau. Ką daro ši versija, yra tikra, pagal jos pačios Card.</string>
     <string name="version_guide_trial_ends">Bandymas baigsis %1$s, jei jo nenaudosite.</string>

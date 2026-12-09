@@ -2942,7 +2942,7 @@
     <string name="version_go_back_body">সংস্করণ %1$s-এর পরীক্ষামূলক Card সঙ্গে সঙ্গে বন্ধ হয় এবং এই চ্যাট মুছে যায়। %2$s যেমন আছে তেমন কাজ করতে থাকে।</string>
     <string name="version_go_back_body_cardless">সংস্করণ %1$s-এর পরীক্ষা সঙ্গে সঙ্গে বন্ধ হয় এবং এই চ্যাট মুছে যায়। %2$s যেমন আছে তেমন কাজ করতে থাকে।</string>
     <string name="version_go_back_title">চালু সংস্করণে ফিরে যাবেন?</string>
-    <string name="version_guide_give_task">পরিবর্তনটি ব্যবহার করে এমন একটি কাজ দিন, যেমন চালু %1$s-কে দিতেন।</string>
+    <string name="version_guide_give_task">পরিবর্তনটি ব্যবহার করে এমন একটি কাজ দিন, চালু %1$s যে ধরনের কাজ পায়।</string>
     <string name="version_guide_install_or_back">ইনস্টল একে চালু সংস্করণ করে; ফিরে যান পরীক্ষা শেষ করে।</string>
     <string name="version_guide_keeps_working">%1$s যেমন আছে তেমন কাজ করতে থাকে। এই সংস্করণ যা করে তা বাস্তব, নিজের Card-এর অধীনে।</string>
     <string name="version_guide_trial_ends">আপনি ব্যবহার না করলে পরীক্ষা %1$s শেষ হয়।</string>

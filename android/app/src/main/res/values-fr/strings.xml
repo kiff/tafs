@@ -2942,7 +2942,7 @@
     <string name="version_go_back_body">La Card d\'essai de la version %1$s s\'arrête immédiatement, et ce chat est supprimé. %2$s continue de fonctionner tel quel.</string>
     <string name="version_go_back_body_cardless">L\'essai de la version %1$s s\'arrête immédiatement, et ce chat est supprimé. %2$s continue de fonctionner tel quel.</string>
     <string name="version_go_back_title">Revenir à la version en service ?</string>
-    <string name="version_guide_give_task">Donnez-lui une tâche qui utilise le changement, comme vous le feriez avec %1$s en service.</string>
+    <string name="version_guide_give_task">Donnez-lui une tâche qui utilise le changement, du type que reçoit %1$s en service.</string>
     <string name="version_guide_install_or_back">Installer en fait la version en service ; Revenir en arrière met fin à l\'essai.</string>
     <string name="version_guide_keeps_working">%1$s continue de fonctionner tel quel. Ce que fait cette version est réel, sous sa propre Card.</string>
     <string name="version_guide_trial_ends">L\'essai prend fin le %1$s si vous ne l\'utilisez pas.</string>

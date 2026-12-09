@@ -2942,7 +2942,7 @@
     <string name="version_go_back_body">O Card de experiência da versão %1$s deixa de valer imediatamente, e este chat é excluído. %2$s continua funcionando como está.</string>
     <string name="version_go_back_body_cardless">A experiência da versão %1$s termina imediatamente, e este chat é excluído. %2$s continua funcionando como está.</string>
     <string name="version_go_back_title">Voltar à versão em produção?</string>
-    <string name="version_guide_give_task">Dê a ele uma tarefa que use a alteração, como faria com %1$s em produção.</string>
+    <string name="version_guide_give_task">Dê a ele uma tarefa que use a alteração, do tipo que %1$s em produção recebe.</string>
     <string name="version_guide_install_or_back">Instalar torna-a a versão em produção; Voltar atrás termina a experiência.</string>
     <string name="version_guide_keeps_working">%1$s continua funcionando como está. O que esta versão faz é real, ao abrigo do seu próprio Card.</string>
     <string name="version_guide_trial_ends">A experiência termina a %1$s se não a usar.</string>

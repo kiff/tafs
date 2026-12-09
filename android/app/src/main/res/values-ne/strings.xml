@@ -2942,7 +2942,7 @@
     <string name="version_go_back_body">संस्करण %1$s को परीक्षण Card तुरुन्तै रोकिन्छ, र यो च्याट मेटिन्छ। %2$s जस्तो छ त्यसै काम गरिरहन्छ।</string>
     <string name="version_go_back_body_cardless">संस्करण %1$s को परीक्षण तुरुन्तै रोकिन्छ, र यो च्याट मेटिन्छ। %2$s जस्तो छ त्यसै काम गरिरहन्छ।</string>
     <string name="version_go_back_title">सक्रिय संस्करणमा फर्कने?</string>
-    <string name="version_guide_give_task">सक्रिय %1$s लाई जस्तै यसलाई परिवर्तन प्रयोग गर्ने कार्य दिनुहोस्।</string>
+    <string name="version_guide_give_task">सक्रिय %1$s ले पाउने किसिमको, परिवर्तन प्रयोग गर्ने कार्य यसलाई दिनुहोस्।</string>
     <string name="version_guide_install_or_back">स्थापनाले यसलाई सक्रिय संस्करण बनाउँछ; पछाडि फर्कनुहोस्ले परीक्षण अन्त्य गर्छ।</string>
     <string name="version_guide_keeps_working">%1$s जस्तो छ त्यसै काम गरिरहन्छ। यो संस्करणले गर्ने कुरा वास्तविक हुन्छ, आफ्नै Card अन्तर्गत।</string>
     <string name="version_guide_trial_ends">तपाईंले प्रयोग नगरे परीक्षण %1$s मा सकिन्छ।</string>

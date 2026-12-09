@@ -2942,7 +2942,7 @@
     <string name="version_go_back_body">Version %3$s trial Card stops at once, and this chat is deleted. %2$s keeps working as it is.</string>
     <string name="version_go_back_body_cardless">The trial of version %1$s stops at once, and this chat is deleted. %2$s keeps working as it is.</string>
     <string name="version_go_back_title">Go back to the live version?</string>
-    <string name="version_guide_give_task">Give it a task that uses the change, as you would the live %1$s.</string>
+    <string name="version_guide_give_task">Give it a task that uses the change, the kind the live %1$s gets.</string>
     <string name="version_guide_install_or_back">Install makes it the live version; Go back ends the trial.</string>
     <string name="version_guide_keeps_working">%1$s keeps working as it is. What this version does is real, under its own Card.</string>
     <string name="version_guide_trial_ends">The trial ends %1$s if you don\'t use it.</string>

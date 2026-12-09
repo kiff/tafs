@@ -3019,7 +3019,7 @@
     <string name="version_go_back_body">Versijas %1$s izmēģinājuma Card tūlīt apstājas, un šī saruna tiek dzēsta. %2$s turpina strādāt tāpat kā līdz šim.</string>
     <string name="version_go_back_body_cardless">Versijas %1$s izmēģinājums tūlīt apstājas, un šī saruna tiek dzēsta. %2$s turpina strādāt tāpat kā līdz šim.</string>
     <string name="version_go_back_title">Atgriezties pie darbā esošās versijas?</string>
-    <string name="version_guide_give_task">Dod tam uzdevumu, kas izmanto izmaiņu, kā to darītu ar darbā esošo %1$s.</string>
+    <string name="version_guide_give_task">Dod tam uzdevumu, kas izmanto izmaiņu, tādu, kādu saņem darbā esošais %1$s.</string>
     <string name="version_guide_install_or_back">“Instalēt” padara to par darbā esošo versiju; “Atgriezties” beidz izmēģinājumu.</string>
     <string name="version_guide_keeps_working">%1$s turpina strādāt tāpat kā līdz šim. Tas, ko dara šī versija, ir pa īstam, ar savu Card.</string>
     <string name="version_guide_trial_ends">Izmēģinājums beigsies %1$s, ja to neizmantosi.</string>

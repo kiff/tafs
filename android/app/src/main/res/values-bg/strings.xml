@@ -2942,7 +2942,7 @@
     <string name="version_go_back_body">Пробната Card на версия %1$s спира веднага и този чат се изтрива. %2$s продължава да работи както досега.</string>
     <string name="version_go_back_body_cardless">Пробата на версия %1$s спира веднага и този чат се изтрива. %2$s продължава да работи както досега.</string>
     <string name="version_go_back_title">Връщане към активната версия?</string>
-    <string name="version_guide_give_task">Дайте му задача, която използва промяната, както бихте дали на активния %1$s.</string>
+    <string name="version_guide_give_task">Дайте му задача, която използва промяната, от вида, който получава активният %1$s.</string>
     <string name="version_guide_install_or_back">„Инсталиране“ я прави активна версия; „Връщане“ приключва пробата.</string>
     <string name="version_guide_keeps_working">%1$s продължава да работи както досега. Това, което прави тази версия, е истинско, под собствената ѝ Card.</string>
     <string name="version_guide_trial_ends">Пробата приключва на %1$s, ако не я използвате.</string>

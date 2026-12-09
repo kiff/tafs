@@ -2942,7 +2942,7 @@
     <string name="version_go_back_body">संस्करण %1$s का ट्रायल Card तुरंत रुक जाता है, और यह चैट हटा दी जाती है। %2$s जैसा है वैसा काम करता रहता है।</string>
     <string name="version_go_back_body_cardless">संस्करण %1$s का ट्रायल तुरंत रुक जाता है, और यह चैट हटा दी जाती है। %2$s जैसा है वैसा काम करता रहता है।</string>
     <string name="version_go_back_title">चालू संस्करण पर वापस जाएँ?</string>
-    <string name="version_guide_give_task">इसे ऐसा काम दें जो बदलाव का उपयोग करे, जैसे आप चालू %1$s को देते।</string>
+    <string name="version_guide_give_task">इसे ऐसा काम दें जो बदलाव का उपयोग करे, उसी तरह का जो चालू %1$s को मिलता है।</string>
     <string name="version_guide_install_or_back">इंस्टॉल इसे चालू संस्करण बनाता है; वापस जाएँ ट्रायल खत्म करता है।</string>
     <string name="version_guide_keeps_working">%1$s जैसा है वैसा काम करता रहता है। यह संस्करण जो करता है वह असली है, अपने Card के तहत।</string>
     <string name="version_guide_trial_ends">यदि आप इसका उपयोग न करें तो ट्रायल %1$s को खत्म हो जाता है।</string>

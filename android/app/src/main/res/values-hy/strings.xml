@@ -2942,7 +2942,7 @@
     <string name="version_go_back_body">Տարբերակ %1$s-ի փորձնական Card-ը անմիջապես դադարում է, և այս զրույցը ջնջվում է։ %2$s-ը շարունակում է աշխատել ինչպես կա։</string>
     <string name="version_go_back_body_cardless">Տարբերակ %1$s-ի փորձարկումն անմիջապես դադարում է, և այս զրույցը ջնջվում է։ %2$s-ը շարունակում է աշխատել ինչպես կա։</string>
     <string name="version_go_back_title">Վերադառնա՞լ ակտիվ տարբերակին։</string>
-    <string name="version_guide_give_task">Տվեք նրան առաջադրանք, որը օգտագործում է փոփոխությունը, ինչպես կտայիք ակտիվ %1$s-ին։</string>
+    <string name="version_guide_give_task">Տվեք նրան առաջադրանք, որը օգտագործում է փոփոխությունը, այնպիսին, ինչպիսին ստանում է ակտիվ %1$s-ը։</string>
     <string name="version_guide_install_or_back">Տեղադրումը այն դարձնում է ակտիվ տարբերակ․ «Վերադառնալ»-ը ավարտում է փորձարկումը։</string>
     <string name="version_guide_keeps_working">%1$s-ը շարունակում է աշխատել ինչպես կա։ Ինչ անում է այս տարբերակը՝ իրական է, իր սեփական Card-ի ներքո։</string>
     <string name="version_guide_trial_ends">Փորձարկումը ավարտվում է %1$s-ին, եթե չօգտագործեք այն։</string>

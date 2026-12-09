@@ -2942,7 +2942,7 @@
     <string name="version_go_back_body">La Card de prueba de la versión %1$s se detiene al instante, y este chat se elimina. %2$s sigue funcionando como está.</string>
     <string name="version_go_back_body_cardless">La prueba de la versión %1$s se detiene al instante, y este chat se elimina. %2$s sigue funcionando como está.</string>
     <string name="version_go_back_title">¿Volver a la versión activa?</string>
-    <string name="version_guide_give_task">Dale una tarea que use el cambio, como harías con %1$s en su versión activa.</string>
+    <string name="version_guide_give_task">Dale una tarea que use el cambio, del tipo que recibe %1$s en su versión activa.</string>
     <string name="version_guide_install_or_back">Instalar la convierte en la versión activa; Volver atrás termina la prueba.</string>
     <string name="version_guide_keeps_working">%1$s sigue funcionando como está. Lo que hace esta versión es real, con su propia Card.</string>
     <string name="version_guide_trial_ends">La prueba termina el %1$s si no la usas.</string>

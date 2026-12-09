@@ -2942,7 +2942,7 @@
     <string name="version_go_back_body">El Card de prova de la versió %1$s s\'atura a l\'instant i aquest xat s\'elimina. %2$s continua funcionant tal com és.</string>
     <string name="version_go_back_body_cardless">La prova de la versió %1$s s\'atura a l\'instant i aquest xat s\'elimina. %2$s continua funcionant tal com és.</string>
     <string name="version_go_back_title">Tornar a la versió activa?</string>
-    <string name="version_guide_give_task">Dona-li una tasca que faci servir el canvi, com ho faries amb el %1$s actiu.</string>
+    <string name="version_guide_give_task">Dona-li una tasca que faci servir el canvi, del tipus que rep el %1$s actiu.</string>
     <string name="version_guide_install_or_back">Instal·la la converteix en la versió activa; Torna enrere acaba la prova.</string>
     <string name="version_guide_keeps_working">%1$s continua funcionant tal com és. El que fa aquesta versió és real, sota el seu propi Card.</string>
     <string name="version_guide_trial_ends">La prova acaba el %1$s si no la fas servir.</string>

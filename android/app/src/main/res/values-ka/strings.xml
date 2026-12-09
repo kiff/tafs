@@ -2942,7 +2942,7 @@
     <string name="version_go_back_body">ვერსია %1$s-ის საცდელი Card მაშინვე ჩერდება და ეს ჩატი იშლება. %2$s აგრძელებს მუშაობას ისე, როგორც არის.</string>
     <string name="version_go_back_body_cardless">ვერსია %1$s-ის ცდა მაშინვე ჩერდება და ეს ჩატი იშლება. %2$s აგრძელებს მუშაობას ისე, როგორც არის.</string>
     <string name="version_go_back_title">დაბრუნდეთ აქტიურ ვერსიაზე?</string>
-    <string name="version_guide_give_task">მიეცით მას ამოცანა, რომელიც ცვლილებას იყენებს, ისე როგორც აქტიურ %1$s-ს მისცემდით.</string>
+    <string name="version_guide_give_task">მიეცით მას ამოცანა, რომელიც ცვლილებას იყენებს, ისეთი, როგორსაც აქტიური %1$s იღებს.</string>
     <string name="version_guide_install_or_back">დაყენება მას აქტიურ ვერსიად ხდის; დაბრუნება ცდას ასრულებს.</string>
     <string name="version_guide_keeps_working">%1$s აგრძელებს მუშაობას ისე, როგორც არის. რასაც ეს ვერსია აკეთებს, რეალურია, საკუთარი Card-ით.</string>
     <string name="version_guide_trial_ends">ცდა მთავრდება %1$s, თუ არ გამოიყენებთ.</string>

@@ -30,6 +30,8 @@ with open(os.path.join(HERE, "same_as_english.json"), encoding="utf-8") as f:
 with open(os.path.join(HERE, "latin_words.json"), encoding="utf-8") as f:
     LATIN_WORDS = json.load(f)
 LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z'’]*")
+# "as you would", "like a person", "the way you'd": wording that has a taf, or anyone, act as a person would.
+AS_YOU_WOULD = re.compile(r"\b(as|like|the way) (you would|you'd|a person|a human|a real person|you do)\b", re.IGNORECASE)
 
 
 def latin_words(text):
@@ -359,6 +361,19 @@ class SharedWords(unittest.TestCase):
                 self.assertNotRegex(text, article, f"nl {key}: a taf is neuter (het, elk, dit, dat, welk taf)")
                 if not key.startswith("extension.page_consent"):
                     self.assertNotRegex(text, relative, f"nl {key}: \"dat\" after a taf, not \"die\"")
+
+    def test_no_line_says_a_taf_or_a_person_acts_as_you_would(self):
+        # A taf searches smartly, as itself: no line says anyone acts "as you would" or "like a person", which reads as
+        # impersonating someone. The translations follow the English.
+        for key, line in self.source.items():
+            for text in generate.forms_of(line):
+                self.assertNotRegex(text, AS_YOU_WOULD, f"en {key}: say what it does, not that it acts as you would")
+
+    def test_the_as_you_would_check_still_finds_a_planted_line(self):
+        for planted in ("Give it a task, as you would the live Refunds.", "It searches like a person.",
+                        "It browses the way you would."):
+            self.assertRegex(planted, AS_YOU_WOULD, planted)
+        self.assertNotRegex("Give it a task that uses the change, the kind the live Refunds gets.", AS_YOU_WOULD)
 
     def test_a_macs_own_sentence_sits_beside_the_phones_and_names_the_macs_settings(self):
         # A `*_mac` line that isn't a Touch ID prompt (no "prompt" in its key) is a whole sentence for

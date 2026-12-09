@@ -1,0 +1,1 @@
+- **A trial's intro says what to give it, not that you act as you would.** "Give it a task that uses the change, the kind the live {name} gets", in every language (Android and iOS). A new check refuses any line that says someone acts "as you would" or "like a person".
