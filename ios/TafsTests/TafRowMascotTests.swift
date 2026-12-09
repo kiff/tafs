@@ -40,10 +40,11 @@ final class TafRowMascotTests: XCTestCase {
         let view = try XCTUnwrap(components.range(of: "struct TafRowMascot: View {"))
         let body = String(components[view.upperBound...].prefix(900))
         XCTAssertTrue(body.contains("motion: .still"), "nothing in the list moves")
-        // Bare, as the validated frame: the still alone, no tile, rim or line.
-        for decoration in [".background(", ".clipShape(", ".stroke(", "DoorRim("] {
+        // Bare, as the validated frame: the still alone, no tile or line; the doors' served rim stays.
+        for decoration in [".background(", ".clipShape(", ".stroke("] {
             XCTAssertFalse(body.contains(decoration), "the row's still is bare: no \(decoration)")
         }
+        XCTAssertTrue(body.contains("DoorRim(rim: taf.avatarRim"), "an open door still lights the row's rim")
         for other in ["ios/Tafs/Views/NeedsYouView.swift", "ios/Tafs/Views/TafDetailView.swift", "ios/Tafs/Views/BriefView.swift"] {
             XCTAssertFalse(try source(other).contains("TafRowMascot"), "\(other) keeps the initial")
         }
