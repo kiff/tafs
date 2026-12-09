@@ -1,0 +1,1 @@
+- **A step that wasn't made says why** (iPhone and iPad). Under a step that failed or wasn't made, its taf's chat shows tafs cloud's reason, as Android and the Mac do: a trial's step its Card would ask about says so there ([docs/chat.md](../docs/chat.md)).

@@ -1274,16 +1274,20 @@ final class TafsCloud {
             var notMade = false
             /// tafs cloud's words for the step, as the live one's; nil from a tafs cloud that doesn't send them.
             var words: String? = nil
-            init(tool: String, error: Bool = false, notMade: Bool = false, words: String? = nil) {
-                self.tool = tool; self.error = error; self.notMade = notMade; self.words = words
+            /// Why a step failed or wasn't made, in tafs cloud's words (`attachWhys`): a trial's step its Card would ask
+            /// about says so here ("would ask you first"), as Android and the Mac draw it. Nil when none was sent.
+            var why: String? = nil
+            init(tool: String, error: Bool = false, notMade: Bool = false, words: String? = nil, why: String? = nil) {
+                self.tool = tool; self.error = error; self.notMade = notMade; self.words = words; self.why = why
             }
-            enum CodingKeys: String, CodingKey { case tool, error, notMade = "not_made", words }
+            enum CodingKeys: String, CodingKey { case tool, error, notMade = "not_made", words, why }
             init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
                 tool = try c.decode(String.self, forKey: .tool)
                 words = (try? c.decodeIfPresent(String.self, forKey: .words)) ?? nil
                 error = (try? c.decodeIfPresent(Bool.self, forKey: .error)) ?? false
                 notMade = (try? c.decodeIfPresent(Bool.self, forKey: .notMade)) ?? false
+                why = ((try? c.decodeIfPresent(String.self, forKey: .why)) ?? nil).flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
             }
         }
         let ms: Int
