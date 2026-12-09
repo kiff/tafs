@@ -2009,6 +2009,7 @@
     <string name="protect_ask_not_this">یہ نہیں</string>
     <string name="protect_ask_past_the_job">یہ رن کام کے اندازے سے آگے نکل گیا ہے۔ کیا جاری رکھے؟</string>
     <string name="protect_ask_see_sent">دیکھیں کیا بھیجا جا رہا ہے</string>
+    <string name="protect_ask_sent_as_shown">بالکل ویسا ہی بھیجا جاتا ہے جیسا دکھایا گیا ہے۔ پاس ورڈ، کوڈ یا کارڈ کا خانہ •••• کی صورت میں دکھتا ہے۔</string>
     <string name="protect_ask_stop">روکیں</string>
     <string name="protect_ask_what">%2$s پر %1$s، %3$s بھیجتے ہوئے۔</string>
     <string name="protect_ask_what_no_fields">%2$s پر %1$s۔</string>

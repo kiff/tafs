@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Nie to",
   "protect.ask.past_the_job": "To uruchomienie zaszło dalej, niż wskazywało zadanie. Czy ma kontynuować?",
   "protect.ask.see_sent": "Zobacz, co wysyła",
+  "protect.ask.sent_as_shown": "Wysyłane dokładnie tak, jak pokazano. Pole hasła, kodu lub karty jest pokazywane jako ••••.",
   "protect.ask.stop": "Zatrzymaj",
   "protect.ask.what": "{action} na {site}, wysyłając {fields}.",
   "protect.ask.what_no_fields": "{action} na {site}.",

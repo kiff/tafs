@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Esto no",
   "protect.ask.past_the_job": "Esta ejecución ha ido más lejos de lo que parecía la tarea. ¿Debe seguir?",
   "protect.ask.see_sent": "Ver lo que envía",
+  "protect.ask.sent_as_shown": "Se envía exactamente como se muestra. Un campo de contraseña, código o tarjeta se muestra como ••••.",
   "protect.ask.stop": "Detener",
   "protect.ask.what": "{action} en {site}, enviando {fields}.",
   "protect.ask.what_no_fields": "{action} en {site}.",

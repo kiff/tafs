@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Dit niet",
   "protect.ask.past_the_job": "Deze run is verder gegaan dan de taak deed verwachten. Moet hij doorgaan?",
   "protect.ask.see_sent": "Bekijk wat er wordt verstuurd",
+  "protect.ask.sent_as_shown": "Precies zo verstuurd als getoond. Een veld voor een wachtwoord, code of kaart wordt getoond als ••••.",
   "protect.ask.stop": "Stoppen",
   "protect.ask.what": "{action} op {site}, met {fields}.",
   "protect.ask.what_no_fields": "{action} op {site}.",

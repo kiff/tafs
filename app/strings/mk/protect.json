@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Не ова",
   "protect.ask.past_the_job": "Ова извршување отиде подалеку отколку што изгледаше задачата. Да продолжи ли?",
   "protect.ask.see_sent": "Погледнете што испраќа",
+  "protect.ask.sent_as_shown": "Се испраќа точно како што е прикажано. Поле за лозинка, код или картичка се прикажува како ••••.",
   "protect.ask.stop": "Запри",
   "protect.ask.what": "{action} на {site}, испраќајќи {fields}.",
   "protect.ask.what_no_fields": "{action} на {site}.",

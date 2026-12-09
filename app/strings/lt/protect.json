@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Ne tai",
   "protect.ask.past_the_job": "Šis vykdymas nuėjo toliau, nei atrodė darbas. Ar tęsti?",
   "protect.ask.see_sent": "Peržiūrėti, ką siunčia",
+  "protect.ask.sent_as_shown": "Siunčiama tiksliai taip, kaip parodyta. Slaptažodžio, kodo ar kortelės laukas rodomas kaip ••••.",
   "protect.ask.stop": "Sustabdyti",
   "protect.ask.what": "{action} svetainėje {site}, siunčiant {fields}.",
   "protect.ask.what_no_fields": "{action} svetainėje {site}.",

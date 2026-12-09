@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Ne šo",
   "protect.ask.past_the_job": "Šī palaišana ir aizgājusi tālāk, nekā izskatījās darbs. Vai turpināt?",
   "protect.ask.see_sent": "Skatīt, ko tas sūta",
+  "protect.ask.sent_as_shown": "Tiek nosūtīts tieši tā, kā parādīts. Paroles, koda vai kartes lauks tiek rādīts kā ••••.",
   "protect.ask.stop": "Apturēt",
   "protect.ask.what": "{action} vietnē {site}, sūtot {fields}.",
   "protect.ask.what_no_fields": "{action} vietnē {site}.",

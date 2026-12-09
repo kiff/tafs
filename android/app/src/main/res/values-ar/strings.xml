@@ -2265,6 +2265,7 @@
     <string name="protect_ask_not_this">ليس هذا</string>
     <string name="protect_ask_past_the_job">ذهب هذا التشغيل أبعد مما بدت عليه المهمة. هل يواصل؟</string>
     <string name="protect_ask_see_sent">عرض ما يرسله</string>
+    <string name="protect_ask_sent_as_shown">يُرسَل تمامًا كما هو معروض. يظهر حقل كلمة المرور أو الرمز أو البطاقة بالشكل ••••.</string>
     <string name="protect_ask_stop">إيقاف</string>
     <string name="protect_ask_what">%1$s على %2$s، مع إرسال %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s على %2$s.</string>

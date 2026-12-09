@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Això no",
   "protect.ask.past_the_job": "Aquesta execució ha anat més lluny del que semblava la tasca. Ha de continuar?",
   "protect.ask.see_sent": "Mira què envia",
+  "protect.ask.sent_as_shown": "S'envia exactament com es mostra. Un camp de contrasenya, codi o targeta es mostra com a ••••.",
   "protect.ask.stop": "Atura",
   "protect.ask.what": "{action} a {site}, enviant {fields}.",
   "protect.ask.what_no_fields": "{action} a {site}.",

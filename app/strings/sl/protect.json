@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Tega ne",
   "protect.ask.past_the_job": "Ta zagon je šel dlje, kot je kazalo opravilo. Naj nadaljuje?",
   "protect.ask.see_sent": "Poglejte, kaj pošilja",
+  "protect.ask.sent_as_shown": "Poslano natanko tako, kot je prikazano. Polje za geslo, kodo ali kartico je prikazano kot ••••.",
   "protect.ask.stop": "Ustavi",
   "protect.ask.what": "{action} na {site}, pošilja {fields}.",
   "protect.ask.what_no_fields": "{action} na {site}.",

@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Không làm bước này",
   "protect.ask.past_the_job": "Lần chạy này đã đi xa hơn so với công việc dự kiến. Có tiếp tục không?",
   "protect.ask.see_sent": "Xem nội dung được gửi",
+  "protect.ask.sent_as_shown": "Được gửi đúng như hiển thị. Trường mật khẩu, mã hoặc thẻ hiển thị là ••••.",
   "protect.ask.stop": "Dừng",
   "protect.ask.what": "{action} trên {site}, gửi {fields}.",
   "protect.ask.what_no_fields": "{action} trên {site}.",

@@ -2009,6 +2009,7 @@
     <string name="protect_ask_not_this">Not this</string>
     <string name="protect_ask_past_the_job">This run has gone further than the job looked like it would. Should it carry on?</string>
     <string name="protect_ask_see_sent">See what it sends</string>
+    <string name="protect_ask_sent_as_shown">Sent exactly as shown. A password, code or card field shows as ••••.</string>
     <string name="protect_ask_stop">Stop</string>
     <string name="protect_ask_what">%1$s on %2$s, sending %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s on %2$s.</string>

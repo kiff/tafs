@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Bu değil",
   "protect.ask.past_the_job": "Bu çalışma, işin göründüğünden daha ileri gitti. Devam etsin mi?",
   "protect.ask.see_sent": "Ne gönderdiğini gör",
+  "protect.ask.sent_as_shown": "Tam olarak gösterildiği gibi gönderilir. Parola, kod veya kart alanı •••• olarak görünür.",
   "protect.ask.stop": "Durdur",
   "protect.ask.what": "{site} üzerinde {action}, {fields} gönderiliyor.",
   "protect.ask.what_no_fields": "{site} üzerinde {action}.",

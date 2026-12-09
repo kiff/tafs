@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Mitte seda",
   "protect.ask.past_the_job": "See käivitus on läinud kaugemale, kui töö paistis. Kas jätkata?",
   "protect.ask.see_sent": "Vaata, mida saadetakse",
+  "protect.ask.sent_as_shown": "Saadetakse täpselt nii, nagu näidatud. Parooli, koodi või kaardi väli kuvatakse kujul ••••.",
   "protect.ask.stop": "Peata",
   "protect.ask.what": "{action} saidil {site}, saadab {fields}.",
   "protect.ask.what_no_fields": "{action} saidil {site}.",

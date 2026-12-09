@@ -1945,6 +1945,7 @@
     <string name="protect_ask_not_this">Không làm bước này</string>
     <string name="protect_ask_past_the_job">Lần chạy này đã đi xa hơn so với công việc dự kiến. Có tiếp tục không?</string>
     <string name="protect_ask_see_sent">Xem nội dung được gửi</string>
+    <string name="protect_ask_sent_as_shown">Được gửi đúng như hiển thị. Trường mật khẩu, mã hoặc thẻ hiển thị là ••••.</string>
     <string name="protect_ask_stop">Dừng</string>
     <string name="protect_ask_what">%1$s trên %2$s, gửi %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s trên %2$s.</string>

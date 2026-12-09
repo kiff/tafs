@@ -18,6 +18,7 @@
   "protect.ask.not_this": "ეს არა",
   "protect.ask.past_the_job": "ეს გაშვება უფრო შორს წავიდა, ვიდრე სამუშაო ჩანდა. გააგრძელოს?",
   "protect.ask.see_sent": "ნახეთ, რას აგზავნის",
+  "protect.ask.sent_as_shown": "იგზავნება ზუსტად ისე, როგორც ნაჩვენებია. პაროლის, კოდის ან ბარათის ველი ჩანს როგორც ••••.",
   "protect.ask.stop": "შეჩერება",
   "protect.ask.what": "{action} {site}-ზე, იგზავნება {fields}.",
   "protect.ask.what_no_fields": "{action} {site}-ზე.",

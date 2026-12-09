@@ -18,6 +18,7 @@
   "protect.ask.not_this": "不要這個",
   "protect.ask.past_the_job": "這次執行已超出這項工作看起來需要的範圍。要繼續嗎？",
   "protect.ask.see_sent": "查看傳送的內容",
+  "protect.ask.sent_as_shown": "會完全依照顯示的內容傳送。密碼、驗證碼或卡片欄位會顯示為 ••••。",
   "protect.ask.stop": "停止",
   "protect.ask.what": "在 {site} 上{action}，傳送 {fields}。",
   "protect.ask.what_no_fields": "在 {site} 上{action}。",

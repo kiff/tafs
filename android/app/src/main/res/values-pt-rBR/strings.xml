@@ -2009,6 +2009,7 @@
     <string name="protect_ask_not_this">Isto não</string>
     <string name="protect_ask_past_the_job">Esta execução foi mais longe do que a tarefa fazia prever. Deve continuar?</string>
     <string name="protect_ask_see_sent">Ver o que envia</string>
+    <string name="protect_ask_sent_as_shown">Enviado exatamente como mostrado. Um campo de palavra-passe, código ou cartão aparece como ••••.</string>
     <string name="protect_ask_stop">Parar</string>
     <string name="protect_ask_what">%1$s em %2$s, enviando %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s em %2$s.</string>

@@ -18,6 +18,7 @@
   "protect.ask.not_this": "यह नहीं",
   "protect.ask.past_the_job": "यह रन काम से जितना लगा था उससे आगे चला गया है। क्या जारी रखे?",
   "protect.ask.see_sent": "देखें क्या भेजा जा रहा है",
+  "protect.ask.sent_as_shown": "ठीक वैसा ही भेजा जाता है जैसा दिखाया गया है। पासवर्ड, कोड या कार्ड का फ़ील्ड •••• के रूप में दिखता है।",
   "protect.ask.stop": "रोकें",
   "protect.ask.what": "{site} पर {action}, {fields} भेजते हुए।",
   "protect.ask.what_no_fields": "{site} पर {action}।",

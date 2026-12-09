@@ -3904,6 +3904,8 @@ enum Words {
             static var pastTheJob: String { Words.line("protect.ask.past_the_job") }
             /// See what it sends
             static var seeSent: String { Words.line("protect.ask.see_sent") }
+            /// Sent exactly as shown. A password, code or card field shows as ••••.
+            static var sentAsShown: String { Words.line("protect.ask.sent_as_shown") }
             /// Stop
             static var stop: String { Words.line("protect.ask.stop") }
             /// {action} on {site}, sending {fields}.

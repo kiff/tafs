@@ -2009,6 +2009,7 @@
     <string name="protect_ask_not_this">Ոչ սա</string>
     <string name="protect_ask_past_the_job">Այս գործարկումը գնաց ավելի հեռու, քան թվում էր աշխատանքից։ Շարունակի՞։</string>
     <string name="protect_ask_see_sent">Տեսնել, թե ինչ է ուղարկում</string>
+    <string name="protect_ask_sent_as_shown">Ուղարկվում է ճիշտ այնպես, ինչպես ցուցադրված է։ Գաղտնաբառի, կոդի կամ քարտի դաշտը ցուցադրվում է որպես ••••։</string>
     <string name="protect_ask_stop">Կանգնեցնել</string>
     <string name="protect_ask_what">%1$s %2$s-ում, ուղարկելով %3$s։</string>
     <string name="protect_ask_what_no_fields">%1$s %2$s-ում։</string>

@@ -18,6 +18,7 @@
   "protect.ask.not_this": "এটি নয়",
   "protect.ask.past_the_job": "এই রানটি কাজটি যতটা মনে হয়েছিল তার চেয়ে বেশি দূর গেছে। চালিয়ে যাবে?",
   "protect.ask.see_sent": "কী পাঠাচ্ছে দেখুন",
+  "protect.ask.sent_as_shown": "যেমন দেখানো হয়েছে ঠিক তেমনই পাঠানো হয়। পাসওয়ার্ড, কোড বা কার্ডের ঘর •••• হিসেবে দেখায়।",
   "protect.ask.stop": "থামান",
   "protect.ask.what": "{site}-এ {action}, {fields} পাঠিয়ে।",
   "protect.ask.what_no_fields": "{site}-এ {action}।",

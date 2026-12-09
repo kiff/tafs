@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Jo këtë",
   "protect.ask.past_the_job": "Ky ekzekutim shkoi më larg sesa dukej puna. Të vazhdojë?",
   "protect.ask.see_sent": "Shiko çfarë dërgon",
+  "protect.ask.sent_as_shown": "Dërgohet saktësisht siç shfaqet. Një fushë fjalëkalimi, kodi ose karte shfaqet si ••••.",
   "protect.ask.stop": "Ndalo",
   "protect.ask.what": "{action} në {site}, duke dërguar {fields}.",
   "protect.ask.what_no_fields": "{action} në {site}.",

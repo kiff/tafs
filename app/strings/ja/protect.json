@@ -18,6 +18,7 @@
   "protect.ask.not_this": "これはしない",
   "protect.ask.past_the_job": "この実行は、ジョブから想定されるより先まで進みました。続けますか？",
   "protect.ask.see_sent": "送信内容を見る",
+  "protect.ask.sent_as_shown": "表示されたとおりに送信されます。パスワード、コード、カードの欄は •••• と表示されます。",
   "protect.ask.stop": "止める",
   "protect.ask.what": "{site} で{action}（{fields} を送信）。",
   "protect.ask.what_no_fields": "{site} で{action}。",

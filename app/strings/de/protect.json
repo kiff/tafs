@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Das nicht",
   "protect.ask.past_the_job": "Dieser Lauf ist weiter gegangen, als der Auftrag aussah. Soll er weitermachen?",
   "protect.ask.see_sent": "Ansehen, was gesendet wird",
+  "protect.ask.sent_as_shown": "Wird genau so gesendet, wie angezeigt. Ein Passwort-, Code- oder Kartenfeld wird als •••• angezeigt.",
   "protect.ask.stop": "Anhalten",
   "protect.ask.what": "{action} auf {site}, sendet {fields}.",
   "protect.ask.what_no_fields": "{action} auf {site}.",

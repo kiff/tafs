@@ -2137,6 +2137,7 @@
     <string name="protect_ask_not_this">Tega ne</string>
     <string name="protect_ask_past_the_job">Ta zagon je šel dlje, kot je kazalo opravilo. Naj nadaljuje?</string>
     <string name="protect_ask_see_sent">Poglejte, kaj pošilja</string>
+    <string name="protect_ask_sent_as_shown">Poslano natanko tako, kot je prikazano. Polje za geslo, kodo ali kartico je prikazano kot ••••.</string>
     <string name="protect_ask_stop">Ustavi</string>
     <string name="protect_ask_what">%1$s na %2$s, pošilja %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s na %2$s.</string>

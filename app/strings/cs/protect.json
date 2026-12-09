@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Tohle ne",
   "protect.ask.past_the_job": "Tento běh zašel dál, než podle úlohy vypadalo. Má pokračovat?",
   "protect.ask.see_sent": "Zobrazit, co odesílá",
+  "protect.ask.sent_as_shown": "Odešle se přesně tak, jak je zobrazeno. Pole s heslem, kódem nebo kartou se zobrazí jako ••••.",
   "protect.ask.stop": "Zastavit",
   "protect.ask.what": "{action} na {site}, odesílá {fields}.",
   "protect.ask.what_no_fields": "{action} na {site}.",

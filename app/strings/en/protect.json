@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Not this",
   "protect.ask.past_the_job": "This run has gone further than the job looked like it would. Should it carry on?",
   "protect.ask.see_sent": "See what it sends",
+  "protect.ask.sent_as_shown": "Sent exactly as shown. A password, code or card field shows as ••••.",
   "protect.ask.stop": "Stop",
   "protect.ask.what": "{action} on {site}, sending {fields}.",
   "protect.ask.what_no_fields": "{action} on {site}.",

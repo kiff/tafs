@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Ne ovo",
   "protect.ask.past_the_job": "Ovo pokretanje otišlo je dalje nego što je posao izgledao. Treba li nastaviti?",
   "protect.ask.see_sent": "Pogledajte što šalje",
+  "protect.ask.sent_as_shown": "Šalje se točno kako je prikazano. Polje za lozinku, kôd ili karticu prikazuje se kao ••••.",
   "protect.ask.stop": "Zaustavi",
   "protect.ask.what": "{action} na {site}, šalje {fields}.",
   "protect.ask.what_no_fields": "{action} na {site}.",

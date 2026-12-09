@@ -1945,6 +1945,7 @@
     <string name="protect_ask_not_this">不要這個</string>
     <string name="protect_ask_past_the_job">這次執行已超出這項工作看起來需要的範圍。要繼續嗎？</string>
     <string name="protect_ask_see_sent">查看傳送的內容</string>
+    <string name="protect_ask_sent_as_shown">會完全依照顯示的內容傳送。密碼、驗證碼或卡片欄位會顯示為 ••••。</string>
     <string name="protect_ask_stop">停止</string>
     <string name="protect_ask_what">在 %2$s 上%1$s，傳送 %3$s。</string>
     <string name="protect_ask_what_no_fields">在 %2$s 上%1$s。</string>

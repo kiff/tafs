@@ -18,6 +18,7 @@
   "protect.ask.not_this": "이건 하지 않기",
   "protect.ask.past_the_job": "이번 실행이 작업에서 예상한 것보다 더 나아갔습니다. 계속할까요?",
   "protect.ask.see_sent": "보내는 내용 보기",
+  "protect.ask.sent_as_shown": "표시된 그대로 보내집니다. 비밀번호, 코드, 카드 입력란은 ••••로 표시됩니다.",
   "protect.ask.stop": "멈추기",
   "protect.ask.what": "{site}에서 {action}, {fields} 보내기.",
   "protect.ask.what_no_fields": "{site}에서 {action}.",

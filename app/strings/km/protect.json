@@ -18,6 +18,7 @@
   "protect.ask.not_this": "មិនមែននេះទេ",
   "protect.ask.past_the_job": "ការដំណើរការនេះបានទៅឆ្ងាយជាងការងារហាក់ដូចជាត្រូវការ។ បន្តទេ?",
   "protect.ask.see_sent": "មើលអ្វីដែលវាផ្ញើ",
+  "protect.ask.sent_as_shown": "ផ្ញើតាមដែលបានបង្ហាញយ៉ាងពិតប្រាកដ។ ប្រអប់ពាក្យសម្ងាត់ លេខកូដ ឬកាត បង្ហាញជា ••••។",
   "protect.ask.stop": "បញ្ឈប់",
   "protect.ask.what": "{action} នៅលើ {site} ដោយផ្ញើ {fields}។",
   "protect.ask.what_no_fields": "{action} នៅលើ {site}។",

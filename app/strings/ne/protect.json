@@ -18,6 +18,7 @@
   "protect.ask.not_this": "यो होइन",
   "protect.ask.past_the_job": "यो रन कामले देखाएभन्दा अझ अगाडि गयो। जारी राख्ने?",
   "protect.ask.see_sent": "के पठाउँछ हेर्नुहोस्",
+  "protect.ask.sent_as_shown": "देखाइएजस्तै ठ्याक्कै पठाइन्छ। पासवर्ड, कोड वा कार्डको फिल्ड •••• को रूपमा देखिन्छ।",
   "protect.ask.stop": "रोक्नुहोस्",
   "protect.ask.what": "{site} मा {action}, {fields} पठाउँदै।",
   "protect.ask.what_no_fields": "{site} मा {action}।",

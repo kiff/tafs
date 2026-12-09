@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Үүнийг биш",
   "protect.ask.past_the_job": "Энэ ажиллагаа ажлын харагдаж байснаас цааш явлаа. Үргэлжлүүлэх үү?",
   "protect.ask.see_sent": "Юу илгээж байгааг харах",
+  "protect.ask.sent_as_shown": "Харуулсан ёсоор нь яг илгээнэ. Нууц үг, код эсвэл картын талбар •••• гэж харагдана.",
   "protect.ask.stop": "Зогсоох",
   "protect.ask.what": "{site} дээр {action}, {fields} илгээнэ.",
   "protect.ask.what_no_fields": "{site} дээр {action}.",

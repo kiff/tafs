@@ -2009,6 +2009,7 @@
     <string name="protect_ask_not_this">Mitte seda</string>
     <string name="protect_ask_past_the_job">See käivitus on läinud kaugemale, kui töö paistis. Kas jätkata?</string>
     <string name="protect_ask_see_sent">Vaata, mida saadetakse</string>
+    <string name="protect_ask_sent_as_shown">Saadetakse täpselt nii, nagu näidatud. Parooli, koodi või kaardi väli kuvatakse kujul ••••.</string>
     <string name="protect_ask_stop">Peata</string>
     <string name="protect_ask_what">%1$s saidil %2$s, saadab %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s saidil %2$s.</string>

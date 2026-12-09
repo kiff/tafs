@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Ոչ սա",
   "protect.ask.past_the_job": "Այս գործարկումը գնաց ավելի հեռու, քան թվում էր աշխատանքից։ Շարունակի՞։",
   "protect.ask.see_sent": "Տեսնել, թե ինչ է ուղարկում",
+  "protect.ask.sent_as_shown": "Ուղարկվում է ճիշտ այնպես, ինչպես ցուցադրված է։ Գաղտնաբառի, կոդի կամ քարտի դաշտը ցուցադրվում է որպես ••••։",
   "protect.ask.stop": "Կանգնեցնել",
   "protect.ask.what": "{action} {site}-ում, ուղարկելով {fields}։",
   "protect.ask.what_no_fields": "{action} {site}-ում։",

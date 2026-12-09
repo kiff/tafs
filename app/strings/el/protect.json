@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Όχι αυτό",
   "protect.ask.past_the_job": "Αυτή η εκτέλεση έχει πάει πιο μακριά απ' όσο έδειχνε η δουλειά. Να συνεχίσει;",
   "protect.ask.see_sent": "Δείτε τι στέλνει",
+  "protect.ask.sent_as_shown": "Αποστέλλεται ακριβώς όπως εμφανίζεται. Ένα πεδίο κωδικού πρόσβασης, κωδικού ή κάρτας εμφανίζεται ως ••••.",
   "protect.ask.stop": "Διακοπή",
   "protect.ask.what": "{action} στο {site}, με αποστολή {fields}.",
   "protect.ask.what_no_fields": "{action} στο {site}.",

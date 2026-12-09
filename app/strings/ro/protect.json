@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Nu asta",
   "protect.ask.past_the_job": "Această rulare a mers mai departe decât lăsa sarcina să se vadă. Să continue?",
   "protect.ask.see_sent": "Vezi ce trimite",
+  "protect.ask.sent_as_shown": "Se trimite exact cum este afișat. Un câmp de parolă, cod sau card apare ca ••••.",
   "protect.ask.stop": "Oprește",
   "protect.ask.what": "{action} pe {site}, trimițând {fields}.",
   "protect.ask.what_no_fields": "{action} pe {site}.",

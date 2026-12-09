@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Bukan ini",
   "protect.ask.past_the_job": "Proses ini sudah melangkah lebih jauh daripada yang terlihat dari tugasnya. Lanjutkan?",
   "protect.ask.see_sent": "Lihat yang dikirim",
+  "protect.ask.sent_as_shown": "Dikirim persis seperti yang ditampilkan. Kolom kata sandi, kode, atau kartu tampil sebagai ••••.",
   "protect.ask.stop": "Hentikan",
   "protect.ask.what": "{action} di {site}, mengirim {fields}.",
   "protect.ask.what_no_fields": "{action} di {site}.",

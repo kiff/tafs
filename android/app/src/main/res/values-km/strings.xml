@@ -1945,6 +1945,7 @@
     <string name="protect_ask_not_this">មិនមែននេះទេ</string>
     <string name="protect_ask_past_the_job">ការដំណើរការនេះបានទៅឆ្ងាយជាងការងារហាក់ដូចជាត្រូវការ។ បន្តទេ?</string>
     <string name="protect_ask_see_sent">មើលអ្វីដែលវាផ្ញើ</string>
+    <string name="protect_ask_sent_as_shown">ផ្ញើតាមដែលបានបង្ហាញយ៉ាងពិតប្រាកដ។ ប្រអប់ពាក្យសម្ងាត់ លេខកូដ ឬកាត បង្ហាញជា ••••។</string>
     <string name="protect_ask_stop">បញ្ឈប់</string>
     <string name="protect_ask_what">%1$s នៅលើ %2$s ដោយផ្ញើ %3$s។</string>
     <string name="protect_ask_what_no_fields">%1$s នៅលើ %2$s។</string>

@@ -2137,6 +2137,7 @@
     <string name="protect_ask_not_this">Ne tai</string>
     <string name="protect_ask_past_the_job">Šis vykdymas nuėjo toliau, nei atrodė darbas. Ar tęsti?</string>
     <string name="protect_ask_see_sent">Peržiūrėti, ką siunčia</string>
+    <string name="protect_ask_sent_as_shown">Siunčiama tiksliai taip, kaip parodyta. Slaptažodžio, kodo ar kortelės laukas rodomas kaip ••••.</string>
     <string name="protect_ask_stop">Sustabdyti</string>
     <string name="protect_ask_what">%1$s svetainėje %2$s, siunčiant %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s svetainėje %2$s.</string>

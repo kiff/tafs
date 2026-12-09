@@ -499620,6 +499620,269 @@
         }
       }
     },
+    "protect.ask.sent_as_shown": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُرسَل تمامًا كما هو معروض. يظهر حقل كلمة المرور أو الرمز أو البطاقة بالشكل ••••."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam göstərildiyi kimi göndərilir. Parol, kod və ya kart sahəsi •••• kimi görünür."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изпраща се точно както е показано. Поле за парола, код или карта се показва като ••••."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যেমন দেখানো হয়েছে ঠিক তেমনই পাঠানো হয়। পাসওয়ার্ড, কোড বা কার্ডের ঘর •••• হিসেবে দেখায়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S'envia exactament com es mostra. Un camp de contrasenya, codi o targeta es mostra com a ••••."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odešle se přesně tak, jak je zobrazeno. Pole s heslem, kódem nebo kartou se zobrazí jako ••••."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird genau so gesendet, wie angezeigt. Ein Passwort-, Code- oder Kartenfeld wird als •••• angezeigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent exactly as shown. A password, code or card field shows as ••••."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se envía exactamente como se muestra. Un campo de contraseña, código o tarjeta se muestra como ••••."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saadetakse täpselt nii, nagu näidatud. Parooli, koodi või kaardi väli kuvatakse kujul ••••."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyé exactement comme affiché. Un champ de mot de passe, de code ou de carte s'affiche sous la forme ••••."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נשלח בדיוק כפי שמוצג. שדה סיסמה, קוד או כרטיס מוצג כ-••••."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ठीक वैसा ही भेजा जाता है जैसा दिखाया गया है। पासवर्ड, कोड या कार्ड का फ़ील्ड •••• के रूप में दिखता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šalje se točno kako je prikazano. Polje za lozinku, kôd ili karticu prikazuje se kao ••••."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pontosan így lesz elküldve. A jelszó-, kód- vagy kártyamező így jelenik meg: ••••."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ուղարկվում է ճիշտ այնպես, ինչպես ցուցադրված է։ Գաղտնաբառի, կոդի կամ քարտի դաշտը ցուցադրվում է որպես ••••։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dikirim persis seperti yang ditampilkan. Kolom kata sandi, kode, atau kartu tampil sebagai ••••."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inviato esattamente come mostrato. Un campo di password, codice o carta appare come ••••."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示されたとおりに送信されます。パスワード、コード、カードの欄は •••• と表示されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "იგზავნება ზუსტად ისე, როგორც ნაჩვენებია. პაროლის, კოდის ან ბარათის ველი ჩანს როგორც ••••."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ផ្ញើតាមដែលបានបង្ហាញយ៉ាងពិតប្រាកដ។ ប្រអប់ពាក្យសម្ងាត់ លេខកូដ ឬកាត បង្ហាញជា ••••។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "표시된 그대로 보내집니다. 비밀번호, 코드, 카드 입력란은 ••••로 표시됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສົ່ງຕາມທີ່ສະແດງທຸກຢ່າງ. ຊ່ອງລະຫັດຜ່ານ, ລະຫັດ ຫຼື ບັດ ຈະສະແດງເປັນ ••••."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siunčiama tiksliai taip, kaip parodyta. Slaptažodžio, kodo ar kortelės laukas rodomas kaip ••••."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiek nosūtīts tieši tā, kā parādīts. Paroles, koda vai kartes lauks tiek rādīts kā ••••."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Се испраќа точно како што е прикажано. Поле за лозинка, код или картичка се прикажува како ••••."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Харуулсан ёсоор нь яг илгээнэ. Нууц үг, код эсвэл картын талбар •••• гэж харагдана."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "देखाइएजस्तै ठ्याक्कै पठाइन्छ। पासवर्ड, कोड वा कार्डको फिल्ड •••• को रूपमा देखिन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precies zo verstuurd als getoond. Een veld voor een wachtwoord, code of kaart wordt getoond als ••••."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysyłane dokładnie tak, jak pokazano. Pole hasła, kodu lub karty jest pokazywane jako ••••."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado exatamente como mostrado. Um campo de palavra-passe, código ou cartão aparece como ••••."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado exatamente como mostrado. Um campo de palavra-passe, código ou cartão aparece como ••••."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se trimite exact cum este afișat. Un câmp de parolă, cod sau card apare ca ••••."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odošle sa presne tak, ako je zobrazené. Pole s heslom, kódom alebo kartou sa zobrazí ako ••••."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslano natanko tako, kot je prikazano. Polje za geslo, kodo ali kartico je prikazano kot ••••."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dërgohet saktësisht siç shfaqet. Një fushë fjalëkalimi, kodi ose karte shfaqet si ••••."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šalje se tačno onako kako je prikazano. Polje za lozinku, kod ili karticu prikazuje se kao ••••."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่งตามที่แสดงทุกประการ ช่องรหัสผ่าน รหัส หรือบัตร จะแสดงเป็น ••••"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görkezilişi ýaly takyk iberilýär. Parol, kod ýa-da kart meýdany •••• görnüşinde görünýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam olarak gösterildiği gibi gönderilir. Parola, kod veya kart alanı •••• olarak görünür."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بالکل ویسا ہی بھیجا جاتا ہے جیسا دکھایا گیا ہے۔ پاس ورڈ، کوڈ یا کارڈ کا خانہ •••• کی صورت میں دکھتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Được gửi đúng như hiển thị. Trường mật khẩu, mã hoặc thẻ hiển thị là ••••."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "會完全依照顯示的內容傳送。密碼、驗證碼或卡片欄位會顯示為 ••••。"
+          }
+        }
+      }
+    },
     "protect.ask.stop": {
       "extractionState": "manual",
       "localizations": {

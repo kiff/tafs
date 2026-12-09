@@ -18,6 +18,7 @@
   "protect.ask.not_this": "Ezt ne",
   "protect.ask.past_the_job": "Ez a futás tovább ment, mint amilyennek a feladat látszott. Folytassa?",
   "protect.ask.see_sent": "A küldött tartalom megtekintése",
+  "protect.ask.sent_as_shown": "Pontosan így lesz elküldve. A jelszó-, kód- vagy kártyamező így jelenik meg: ••••.",
   "protect.ask.stop": "Leállítás",
   "protect.ask.what": "{action} itt: {site}, küldve: {fields}.",
   "protect.ask.what_no_fields": "{action} itt: {site}.",

@@ -18,6 +18,7 @@
   "protect.ask.not_this": "ไม่ทำขั้นตอนนี้",
   "protect.ask.past_the_job": "การทำงานรอบนี้ไปไกลกว่าที่งานดูเหมือนจะต้องใช้ ควรทำต่อไหม",
   "protect.ask.see_sent": "ดูสิ่งที่ส่ง",
+  "protect.ask.sent_as_shown": "ส่งตามที่แสดงทุกประการ ช่องรหัสผ่าน รหัส หรือบัตร จะแสดงเป็น ••••",
   "protect.ask.stop": "หยุด",
   "protect.ask.what": "{action} บน {site} โดยส่ง {fields}",
   "protect.ask.what_no_fields": "{action} บน {site}",

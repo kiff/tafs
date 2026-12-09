@@ -2009,6 +2009,7 @@
     <string name="protect_ask_not_this">Не това</string>
     <string name="protect_ask_past_the_job">Това изпълнение стигна по-далеч, отколкото изглеждаше задачата. Да продължи ли?</string>
     <string name="protect_ask_see_sent">Вижте какво изпраща</string>
+    <string name="protect_ask_sent_as_shown">Изпраща се точно както е показано. Поле за парола, код или карта се показва като ••••.</string>
     <string name="protect_ask_stop">Спиране</string>
     <string name="protect_ask_what">%1$s в %2$s, като изпраща %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s в %2$s.</string>

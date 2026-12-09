@@ -2073,6 +2073,7 @@
     <string name="protect_ask_not_this">Ne šo</string>
     <string name="protect_ask_past_the_job">Šī palaišana ir aizgājusi tālāk, nekā izskatījās darbs. Vai turpināt?</string>
     <string name="protect_ask_see_sent">Skatīt, ko tas sūta</string>
+    <string name="protect_ask_sent_as_shown">Tiek nosūtīts tieši tā, kā parādīts. Paroles, koda vai kartes lauks tiek rādīts kā ••••.</string>
     <string name="protect_ask_stop">Apturēt</string>
     <string name="protect_ask_what">%1$s vietnē %2$s, sūtot %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s vietnē %2$s.</string>

@@ -2009,6 +2009,7 @@
     <string name="protect_ask_not_this">Şu däl</string>
     <string name="protect_ask_past_the_job">Bu işledilişi işiň görnüşinden has daşa gitdi. Dowam etsinmi?</string>
     <string name="protect_ask_see_sent">Näme iberýändigini gör</string>
+    <string name="protect_ask_sent_as_shown">Görkezilişi ýaly takyk iberilýär. Parol, kod ýa-da kart meýdany •••• görnüşinde görünýär.</string>
     <string name="protect_ask_stop">Togta</string>
     <string name="protect_ask_what">%2$s saýtynda %1$s, %3$s iberilýär.</string>
     <string name="protect_ask_what_no_fields">%2$s saýtynda %1$s.</string>

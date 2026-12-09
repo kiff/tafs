@@ -2009,6 +2009,7 @@
     <string name="protect_ask_not_this">Jo këtë</string>
     <string name="protect_ask_past_the_job">Ky ekzekutim shkoi më larg sesa dukej puna. Të vazhdojë?</string>
     <string name="protect_ask_see_sent">Shiko çfarë dërgon</string>
+    <string name="protect_ask_sent_as_shown">Dërgohet saktësisht siç shfaqet. Një fushë fjalëkalimi, kodi ose karte shfaqet si ••••.</string>
     <string name="protect_ask_stop">Ndalo</string>
     <string name="protect_ask_what">%1$s në %2$s, duke dërguar %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s në %2$s.</string>

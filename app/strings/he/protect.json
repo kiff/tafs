@@ -18,6 +18,7 @@
   "protect.ask.not_this": "לא את זה",
   "protect.ask.past_the_job": "ההרצה הזו הגיעה רחוק יותר ממה שהעבודה נראתה. להמשיך?",
   "protect.ask.see_sent": "לראות מה נשלח",
+  "protect.ask.sent_as_shown": "נשלח בדיוק כפי שמוצג. שדה סיסמה, קוד או כרטיס מוצג כ-••••.",
   "protect.ask.stop": "לעצור",
   "protect.ask.what": "{action} ב-{site}, עם שליחת {fields}.",
   "protect.ask.what_no_fields": "{action} ב-{site}.",
