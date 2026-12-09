@@ -13,15 +13,23 @@ enum WorkLog {
         var why: String? = nil
     }
 
-    /// The rows with their whys: a row that failed or wasn't made takes the `why` of its last try, as tafs cloud sent it.
+    /// The rows with their whys, grouped exactly as `rows` groups them: a row that failed or wasn't made takes the `why` of
+    /// the last try in its own group, as tafs cloud sent it, so two separate rows with the same words each keep their own.
     /// A done row never carries one.
-    static func withWhys(_ rows: [Row], _ steps: [(words: String, why: String?)]) -> [Row] {
-        rows.map { row in
-            guard row.status != .done else { return row }
-            var out = row
-            out.why = steps.last { $0.words == row.words && $0.why != nil }?.why
-            return out
+    static func rows(_ steps: [(words: String, status: AppModel.LiveStep.Status, why: String?)], running: Bool) -> [Row] {
+        var groups: [[(words: String, status: AppModel.LiveStep.Status, why: String?)]] = []
+        for s in steps {
+            if let last = groups.last, last[0].words == s.words, [.error, .notMade].contains(last[last.count - 1].status) {
+                groups[groups.count - 1].append(s)
+            } else {
+                groups.append([s])
+            }
         }
+        let rows = groups.map { g -> Row in
+            let status = g[g.count - 1].status
+            return Row(words: g[0].words, status: status, tries: g.count, why: status == .done ? nil : g.last { $0.why != nil }?.why)
+        }
+        return !running && rows.contains { $0.status == .done } ? rows.filter { $0.status != .error } : rows
     }
 
     /// The steps as rows. Tries of the same step after a failed or unmade one are one row,
@@ -104,6 +112,7 @@ struct StepList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: Self.mark(row.status)).flipsForRightToLeftLayoutDirection(row.status == .notMade)
                         .scaledFont(11, relativeTo: .caption)
@@ -117,14 +126,16 @@ struct StepList: View {
                         Text(Words.Chat.Work.tries(count: row.tries)).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                     }
                 }
-                .accessibilityElement(children: .combine)
-                // Why it failed or wasn't made, tafs cloud's words, on the line under it (as Android's `TafChatView`).
+                // Why it failed or wasn't made, tafs cloud's words, on the line under it (as Android's `TafChatView`), read
+                // with its step as one element.
                 if let why = row.why {
                     Text(why).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.leading, 22)
                         .accessibilityIdentifier("work.step.why")
                 }
+                }
+                .accessibilityElement(children: .combine)
             }
         }
         .padding(.leading, 6)
@@ -163,9 +174,8 @@ struct WorkSummary: View {
         // Each step in its words, tafs cloud's (`words`) else the app's for the tool; one with none is left out, never named
         // by its tool (docs/chat.md).
         let shown = work.steps.compactMap { step in Self.words(step, coach: coach, model).map { (step: step, words: $0) } }
-        let rows = WorkLog.withWhys(WorkLog.rows(shown.map { (words: $0.words, status: $0.step.notMade ? .notMade : $0.step.error ? .error : .done) },
-                                                 running: false),
-                                    shown.map { (words: $0.words, why: $0.step.why) })
+        let rows = WorkLog.rows(shown.map { (words: $0.words, status: $0.step.notMade ? .notMade : $0.step.error ? .error : .done, why: $0.step.why) },
+                                running: false)
         VStack(alignment: .leading, spacing: 6) {
             Button { withMotion(.easeOut(duration: 0.25)) { open.toggle() } } label: {
                 HStack(spacing: 4) {
