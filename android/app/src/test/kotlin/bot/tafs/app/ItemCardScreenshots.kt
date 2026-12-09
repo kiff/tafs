@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasTestTag
@@ -115,13 +117,21 @@ class ItemCardScreenshots(private val theme: String) {
       .getSharedPreferences("tafs.display", android.content.Context.MODE_PRIVATE).edit().putString("theme", theme).commit()
   }
 
+  /** What's drawn: set once as content, then changed through this state (a test may set content only once). */
+  private val drawn = mutableStateOf(emptyList<JsonObject>())
+  private var contentSet = false
+
   private fun draw(vararg items: JsonObject) {
-    compose.setContent {
-      TafsTheme {
-        Column(
-          Modifier.fillMaxSize().background(Theme.background).verticalScroll(rememberScrollState()).padding(16.dp),
-          verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) { items.forEach { TafItemCardView(card(it)) } }
+    drawn.value = items.toList()
+    if (!contentSet) {
+      contentSet = true
+      compose.setContent {
+        TafsTheme {
+          Column(
+            Modifier.fillMaxSize().background(Theme.background).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+          ) { drawn.value.forEach { key(it["id"].toString() + it.keys.joinToString() + it["state"].toString()) { TafItemCardView(card(it)) } } }
+        }
       }
     }
     compose.waitForIdle()
@@ -157,7 +167,8 @@ class ItemCardScreenshots(private val theme: String) {
     compose.waitForIdle()
     compose.onAllNodesWithTag(ITEM_OPENED, useUnmergedTree = true).assertCountEquals(1)
     assertEquals("the unmarked fact, opened", 1, shown("Timesheet"))
-    for (step in listOf("Hours read from the sheet", "PDF made", "Sent to the client", "Mon 09:02", "Mon 09:04")) {
+    // Only opened: each step and its time (09:04 is in the source line too, so 09:02 and 09:03 stand for the times).
+    for (step in listOf("Hours read from the sheet", "PDF made", "Sent to the client", "Mon 09:02", "Mon 09:03")) {
       assertEquals(step, 1, shown(step))
     }
     // Opened, the steps are a list, not the card's bar.
