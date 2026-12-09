@@ -167,7 +167,10 @@ helpers' (a new sweep goes in the group of any sweep that writes what it does):
 | `tick-5` | briefs | its own notice keys (once per brief); phones' alerts |
 
 `held` and `consent` both replay held door messages, so they share `tick-4`. `open_items` lifts the expiry of the items
-`deletions` erases, so it shares `tick-1`; it can go 60 days after it's live, when no record kept the old way is left. Only `handovers` writes a taf's entry. The hourly
+`deletions` erases, so it shares `tick-1`; it can go 60 days after it's live, when no record kept the old way is left. If the change is rolled back and
+deployed again within those 60 days, an account already marked isn't passed again, so an open item written under the
+rolled-back code would go at its 30 days: rename the mark's key (`tenant#items-lifted`) in that deploy so every account
+is passed again. Only `handovers` writes a taf's entry. The hourly
 check of the account index is claimed before its scan, so of the groups starting together one scans and the others read
 the index alone. A tick that grows toward the function's timeout shows which sweep grew; one that stops
 partway shows where. It never logs an account, a taf or an error's words.

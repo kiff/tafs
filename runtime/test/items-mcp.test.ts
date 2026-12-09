@@ -412,6 +412,21 @@ describe("a taf's items, round trip: tool call, store, then the apps' route", ()
     expect(await liftOpen(w.store, TENANT, TAF.id, NOW)).toBe(0);
   });
 
+  it("leaves the index of a taf whose items are all done at its own date, however late the pass", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    for (const key of ["a", "b"]) {
+      await w.call("create_item", { key, kind: "probe", title: { text: key } });
+      await w.call("update_item", { id: `probe:${key}`, set: { state: { code: "done" } } });
+    }
+    const index = itemKeys.index(TENANT, TAF.id);
+    const date = w.store.held.get(index)!.until;
+    expect(date).toBe(NOW.getTime() + ITEM_LIMITS.keep_days * DAY);
+    // Five days on, the index still goes with its rows, not 30 days from the pass.
+    expect(await liftOpen(w.store, TENANT, TAF.id, new Date(NOW.getTime() + 5 * DAY))).toBe(0);
+    expect(w.store.held.get(index)!.until).toBe(date);
+  });
+
   it("leaves an item the person changed while the expiry was lifted with the expiry their change set", async () => {
     const w = world();
     const DAY = 24 * 3600_000;
