@@ -2433,7 +2433,9 @@ export class Runner {
           id: formIds[1], priority: 11, action: { type: "allow" },
           condition: { ...pages, resourceTypes: ["main_frame", "sub_frame"], requestMethods: ["get"], isUrlFilterCaseSensitive: true, regexFilter: "^https://" + h + "(:[0-9]+)?" + re(held.path) + "([?].*)?$" },
         });
-        rules.push({ id: formIds[2], priority: 10, action: { type: "block" }, condition: { tabIds: [tabId], resourceTypes: ["sub_frame"], regexFilter: "^[a-z]+://([^/?#]*@)?" + h + "([:/?#]|$)" } });
+        // The host with or without its trailing dot, as the hosted browser compares it.
+        const bare = re(held.host.replace(/\.$/, ""));
+        rules.push({ id: formIds[2], priority: 10, action: { type: "block" }, condition: { tabIds: [tabId], resourceTypes: ["sub_frame"], regexFilter: "^[a-z]+://([^/?#]*@)?" + bare + "\\.?([:/?#]|$)" } });
       } else {
         rules.push({ id: formIds[0], priority: 10, action: { type: "block" }, condition: { ...pages, excludedRequestDomains: [held.host] } });
         rules.push({ id: formIds[1], priority: 10, action: { type: "block" }, condition: { ...pages, requestDomains: [held.host], regexFilter: "^https?://[^/?#]+\\." + h + "([:/?#]|$)" } });
@@ -2465,7 +2467,8 @@ export class Runner {
         } catch {
           to = null;
         }
-        if (to && to.hostname.toLowerCase().replace(/\.$/, "") === held.host && to.pathname !== held.path) state.off = "not_a_view";
+        const host = (x) => x.toLowerCase().replace(/\.$/, "");
+        if (to && host(to.hostname) === host(held.host) && to.pathname !== held.path) state.off = "not_a_view";
       }
       // A new WebSocket the fence stopped is a send, wherever it went: what it would carry isn't seen (as the hosted
       // browser answers, 0.2.28).

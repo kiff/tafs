@@ -3527,8 +3527,9 @@ test("every view act but a link holds the tab's pages to the address it starts o
   const frame = new RegExp(frames[0].condition.regexFilter, "i");
   assert.deepEqual([
     `https://${u.host}/compte/deconnexion`, `https://${u.hostname}:8443/x`, `http://${u.host}/x`, `https://x@${u.host}/x`, `https://${u.host.toUpperCase()}/x`, `https://${u.host}?a`,
-    `https://pay.${u.host}/x`, `https://${u.host}.evil/x`, `https://other.example/${u.host}/x`, `https://other.example/?u=https://${u.host}/x`,
-  ].map((x) => frame.test(x)), [true, true, true, true, true, true, false, false, false, false]);
+    `https://${u.hostname}./x`, `https://${u.hostname}.:8443/x`,
+    `https://pay.${u.host}/x`, `https://${u.host}.evil/x`, `https://${u.hostname}..x/`, `https://other.example/${u.host}/x`, `https://other.example/?u=https://${u.host}/x`,
+  ].map((x) => frame.test(x)), [true, true, true, true, true, true, true, true, false, false, false, false, false]);
   const l = fakeChrome();
   const linked = await viewRun(l);
   assert.equal((await linked.r.handle(view(linked.read, { ref: "e1", kind: "link" }))).error, undefined);
