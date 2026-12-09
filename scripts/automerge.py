@@ -7,12 +7,17 @@ A pull request merges by itself only when all of this holds:
   - its author is one of the listed accounts;
   - every file it touches is in one lane's paths (.github/automerge.json), or is the
     one changelog fragment named after its branch;
+  - it touches no file a release starts from or runs (`release`: an Android app's build file,
+    whose raised versionCode sends a build to Play on its merge; Gradle's own build files and
+    wrapper; the Play scripts and the release's shell scripts, which run with its keys);
   - it carries no hold label, and merging isn't on hold for the repository;
-  - a listed reviewer other than its author approved its latest commit, and so did every
-    reviewer it names: each one still asked to review, each one asked before whose request
-    wasn't taken back, and each listed reviewer who reviewed it. Nobody has changes requested;
+  - two listed reviewers other than its author (`approvals`, each its own login) approved
+    its latest commit after its first check suite started, and so did every reviewer it
+    names: each one still asked to review, each one asked before whose request wasn't taken
+    back, and each listed reviewer who reviewed it. Nobody has changes requested;
   - every check on its latest commit finished and passed, its lane's own tests among
-    them when it touches the app's code, and it can be merged.
+    them when it touches the app's code, each named by its workflow and its job, and it
+    can be merged.
 
 Anything else waits for a maintainer, as before. `decide` is the whole rule and reads
 nothing; `main` gathers what it needs with `gh` and merges what `decide` allows.
@@ -20,6 +25,7 @@ nothing; `main` gathers what it needs with `gh` and merges what `decide` allows.
     python3 scripts/automerge.py [--dry-run] [--pr N]
 """
 import argparse
+import fnmatch
 import json
 import os
 import re
@@ -46,6 +52,9 @@ def lane_of(files, branch, config):
     for name in files:
         if name == own:
             continue
+        # A file a merge to main can start a release from, or that a release runs with its keys: a maintainer's.
+        if any(fnmatch.fnmatchcase(name, pattern) for pattern in config["release"]):
+            return None, False, f"{name} can start or change a release"
         found = [(lane, p) for lane, paths in config["lanes"].items() for p in paths
                  if name == p or (p.endswith("/") and name.startswith(p))]
         if not found:
@@ -83,10 +92,16 @@ def named(pr, events, reviews, author, reviewers):
     return who, ""
 
 
-def approved(reviews, author, head, reviewers, named=()):
-    """Whether a listed reviewer other than the author approved the latest commit, and every
-    named reviewer did too, with no one asking for changes. Each reviewer's latest decision
-    counts: an approval, changes requested, or a dismissal; a later comment changes none."""
+def approved(reviews, author, head, reviewers, named=(), need=2, since=None):
+    """Whether `need` listed reviewers other than the author, each its own login, approved the
+    latest commit, and every named reviewer did too, with no one asking for changes. Each
+    reviewer's latest decision counts: an approval, changes requested, or a dismissal; a later
+    comment changes none. An approval counts only when it came after `since`, when the latest
+    commit's first check suite started; with no `since`, none does."""
+    def counts(r):
+        at = r.get("submitted_at") or ""
+        return r["state"] == "APPROVED" and r.get("commit_id") == head and bool(since) and bool(at) and at >= since
+
     latest = {}
     for r in reviews:
         who = (r.get("user") or {}).get("login")
@@ -94,9 +109,12 @@ def approved(reviews, author, head, reviewers, named=()):
             latest[who] = r
     if any(r["state"] == "CHANGES_REQUESTED" for r in latest.values()):
         return False, "a reviewer asked for changes"
-    if not any(r["state"] == "APPROVED" and r.get("commit_id") == head for w, r in latest.items() if w in reviewers):
-        return False, "no listed reviewer approved its latest commit"
-    waiting = sorted(w for w in named if not (w in latest and latest[w]["state"] == "APPROVED" and latest[w].get("commit_id") == head))
+    have = sum(1 for w, r in latest.items() if w in reviewers and counts(r))
+    if not have:
+        return False, "no listed reviewer approved its latest commit after its checks started"
+    if have < need:
+        return False, f"{have} of the {need} listed reviewers it needs approved its latest commit"
+    waiting = sorted(w for w in named if not (w in latest and counts(latest[w])))
     if waiting:
         return False, "it waits for " + ", ".join(waiting) + " to approve its latest commit"
     return True, ""
@@ -105,7 +123,9 @@ def approved(reviews, author, head, reviewers, named=()):
 def checks_passed(checks, required=()):
     """Every check on the latest commit finished and passed, and each of `required` is
     among them and succeeded: the lane's own tests, which start later than the quick
-    checks. A commit with only the quick ones green hasn't been tested yet."""
+    checks. A commit with only the quick ones green hasn't been tested yet. Each of
+    `required` is "workflow/job": a job of that name in another workflow isn't it, and
+    a skipped or missing one hasn't run."""
     if not checks:
         return False, "no check ran on its latest commit"
     for c in checks:
@@ -114,7 +134,8 @@ def checks_passed(checks, required=()):
         if c.get("conclusion") not in PASSED:
             return False, f"{c.get('name')} ended as {c.get('conclusion')}"
     for name in required:
-        if not any(c.get("name") == name and c.get("conclusion") == "success" for c in checks):
+        workflow, _, job = name.partition("/")
+        if not any(c.get("workflow") == workflow and c.get("name") == job and c.get("conclusion") == "success" for c in checks):
             return False, f"its lane's {name} hasn't run on its latest commit"
     return True, ""
 
@@ -144,7 +165,9 @@ def decide(pr, files, reviews, checks, config, hold="", events=None):
     who, why = named(pr, events, reviews, author, config["reviewers"])
     if who is None:
         return False, lane, why
-    ok, why = approved(reviews, author, head.get("sha"), config["reviewers"], who)
+    # When the latest commit's checks first started: an approval before it was of an untested commit.
+    started = sorted(c["suite_created_at"] for c in checks if c.get("suite_created_at"))
+    ok, why = approved(reviews, author, head.get("sha"), config["reviewers"], who, config["approvals"], started[0] if started else None)
     if not ok:
         return False, lane, why
     ok, why = checks_passed(checks, config["required"][lane] if code else ())
@@ -166,7 +189,9 @@ def pages(path):
     out, page = [], 1
     while True:
         got = gh(f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}")
-        items = got.get("check_runs", got) if isinstance(got, dict) else got
+        items = got
+        if isinstance(got, dict):
+            items = got["check_runs"] if "check_runs" in got else got["workflow_runs"]
         out += items
         if len(items) < 100:
             return out
@@ -198,7 +223,8 @@ def status_of(err):
 
 def read(repo, n):
     """What `decide` needs of one pull request: itself, its files, its reviews, its events (who
-    was asked to review, and whose request was taken back), and the checks on its latest commit."""
+    was asked to review, and whose request was taken back), and the checks on its latest commit,
+    each with its workflow's name and when that workflow's check suite was made."""
     pr = gh(f"repos/{repo}/pulls/{n}")
     changed = pages(f"repos/{repo}/pulls/{n}/files")
     # A renamed file leaves a place too: its old name counts.
@@ -206,6 +232,11 @@ def read(repo, n):
     reviews = pages(f"repos/{repo}/pulls/{n}/reviews")
     events = pages(f"repos/{repo}/issues/{n}/events")
     checks = pages(f"repos/{repo}/commits/{pr['head']['sha']}/check-runs")
+    runs = {r["check_suite_id"]: r for r in pages(f"repos/{repo}/actions/runs?head_sha={pr['head']['sha']}")}
+    for c in checks:
+        run = runs.get((c.get("check_suite") or {}).get("id"))
+        if run:
+            c["workflow"], c["suite_created_at"] = run["name"], run["created_at"]
     return pr, files, reviews, events, checks
 
 

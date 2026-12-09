@@ -15,6 +15,7 @@
   "extension.attach_uploading": "अपलोड हुँदैछ…",
   "extension.bar_go": "यसको ट्याबमा जानुहोस्",
   "extension.bar_paused": "{taf} पज गरिएको छ",
+  "extension.bar_waiting": "{taf} तपाईंको जवाफ पर्खिरहेको छ",
   "extension.chat_work_tries": {
     "one": "{count} प्रयास",
     "other": "{count} प्रयास"

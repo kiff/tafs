@@ -12,6 +12,7 @@
   "attach_remove": "The × on a file picked for the next message.",
   "bar_go": "Button on the floating bar shown on the page in front while a taf works in this Chrome: brings the tab the taf is working in to the front.",
   "bar_paused": "The floating bar's words while the person has paused the taf's work in this Chrome.",
+  "bar_waiting": "The floating bar's words, and the line under the panel's chat, while the taf's run waits on the person's answer to its question.",
   "coach_archive": "Beside a conversation with Coach: takes it out of the list. It's kept, not deleted.",
   "coach_archive_error": "Archive or Put back failed.",
   "coach_archive_named": "Accessible name of a conversation's Archive button.",

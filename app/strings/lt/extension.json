@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Įkeliama…",
   "extension.bar_go": "Eiti į jo skirtuką",
   "extension.bar_paused": "{taf} pristabdytas",
+  "extension.bar_waiting": "{taf} laukia jūsų atsakymo",
   "extension.chat_work_tries": {
     "one": "{count} bandymas",
     "few": "{count} bandymai",

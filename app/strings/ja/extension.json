@@ -15,6 +15,7 @@
   "extension.attach_uploading": "アップロード中…",
   "extension.bar_go": "そのタブへ移動",
   "extension.bar_paused": "{taf}は一時停止中",
+  "extension.bar_waiting": "{taf}があなたの回答を待っています",
   "extension.chat_work_tries": {
     "other": "{count}回試行"
   },

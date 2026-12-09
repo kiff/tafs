@@ -63,6 +63,7 @@
   "billing.play_couldnt_read": "Google Play nuk u lexua dot.",
   "billing.play_couldnt_sell": "Google Play nuk mundi ta shesë.",
   "billing.play_couldnt_sell_code": "Google Play nuk mundi ta shesë ({code}).",
+  "billing.play_didnt_confirm": "Google Play nuk e konfirmoi këtë blerje. Nëse ju është tarifuar diçka, prekni „Riktheni blerjet“.",
   "billing.play_doesnt_sell_this": "Google Play këtë nuk e shet këtu.",
   "billing.play_unreachable": "Nuk u arrit te Google Play. Provoni sërish.",
   "billing.price_per": "{price} për: {period}",
@@ -83,7 +84,8 @@
   "billing.tafs_kiff_one_person_every": "Për një person: 500 kredite në muaj, me Coach të përfshirë.",
   "billing.team_on_web": "Merrni Company në kiff.dev",
   "billing.terms_use": "Kushtet e përdorimit",
-  "billing.test_purchase_credits": "Blerjet provë nuk shtojnë kredite në këtë llogari.",
+  "billing.test_purchase_credits": "Kjo ishte një blerje provë, prandaj nuk u shtuan kredite. Nuk ju tarifua asgjë.",
+  "billing.test_purchase_plan": "Kjo ishte një blerje provë, prandaj plani juaj nuk ndryshoi. Nuk ju tarifua asgjë.",
   "billing.tier_on_web": "Merrni {plan} në kiff.dev",
   "billing.try_free": "Provoni falas: {trial}",
   "billing.what_credits": "Për çfarë shërbejnë kreditet"

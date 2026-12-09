@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Se încarcă…" },
   "bar_go": { "message": "Accesați fila sa" },
   "bar_paused": { "message": "$TAF$ este întrerupt", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ așteaptă răspunsul dvs.", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "ro" },
   "chat_copied": { "message": "Copiat" },
   "chat_copy": { "message": "Copiați" },

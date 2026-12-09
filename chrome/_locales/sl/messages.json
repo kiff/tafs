@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Nalagam…" },
   "bar_go": { "message": "Pojdi na njegov zavihek" },
   "bar_paused": { "message": "$TAF$ je začasno ustavljen", "placeholders": { "taf": { "content": "$1" } } },
+  "bar_waiting": { "message": "$TAF$ čaka na vaš odgovor", "placeholders": { "taf": { "content": "$1" } } },
   "catalog_lang": { "message": "sl" },
   "chat_copied": { "message": "Kopirano" },
   "chat_copy": { "message": "Kopiraj" },

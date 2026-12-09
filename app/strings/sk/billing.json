@@ -67,6 +67,7 @@
   "billing.play_couldnt_read": "Google Play sa nepodarilo načítať.",
   "billing.play_couldnt_sell": "Google Play to nemohol predať.",
   "billing.play_couldnt_sell_code": "Google Play to nemohol predať ({code}).",
+  "billing.play_didnt_confirm": "Google Play tento nákup nepotvrdil. Ak vám bola účtovaná platba, klepnite na „Obnoviť nákupy“.",
   "billing.play_doesnt_sell_this": "Google Play toto tu nepredáva.",
   "billing.play_unreachable": "Nepodarilo sa spojiť s Google Play. Skúste to znova.",
   "billing.price_per": "{price} za {period}",
@@ -87,7 +88,8 @@
   "billing.tafs_kiff_one_person_every": "Pre jedného človeka: 500 kreditov mesačne, Coach v cene.",
   "billing.team_on_web": "Získať Company na kiff.dev",
   "billing.terms_use": "Podmienky používania",
-  "billing.test_purchase_credits": "Testovacie nákupy k tomuto účtu nepridávajú kredity.",
+  "billing.test_purchase_credits": "Išlo o testovací nákup, takže neboli pridané žiadne kredity. Nič vám nebolo účtované.",
+  "billing.test_purchase_plan": "Išlo o testovací nákup, takže sa váš tarif nezmenil. Nič vám nebolo účtované.",
   "billing.tier_on_web": "Získať {plan} na kiff.dev",
   "billing.try_free": "Vyskúšať {trial} zadarmo",
   "billing.what_credits": "Na čo sú kredity"
