@@ -138,7 +138,7 @@ export function onlyItemCards(cards: readonly unknown[]): boolean {
  * The checks a taf's item Cards are held to, by name: what a refusal logs (never a value, an id or the Card's words), so
  * a Card refused over one field KIFF added or changed says which (7 Dec: every item card was refused, and nothing said
  * why). In the order they're made: the first that fails is the one named. A hold
- * (`hold_expiry`) is a key no item Card has, so `card_keys` refuses it.
+ * (`hold_expiry`) is a key no item Card has: `card_keys` refuses it, twice over.
  */
 export const ITEM_CARD_CHECKS = [
   "items_not_ready", "not_an_item_card", "twice", "revises", "unchanged", "card_keys", "subject", "domain", "on_exceed",
@@ -184,6 +184,8 @@ export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: 
       ["revises", c.revises === undefined || c.revises === c.id],
       ["unchanged", c.unchanged === undefined || typeof c.unchanged === "boolean"],
       ["card_keys", only(c, ["id", "on_exceed", "grants", "aggregates", "subject", "domain", "lines", "revises", "current", "unchanged"])],
+      // No hold, ever: `hold_expiry` isn't among those keys, and this keeps it refused if that list ever grows.
+      ["card_keys", c.hold_expiry === undefined],
       // KIFF shows a draft's Cards with the draft's agent and the gateway domain; one naming any other is refused.
       ["subject", c.subject === undefined || c.subject === agent],
       ["domain", c.domain === undefined || c.domain === "gateway"],
