@@ -179,8 +179,10 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   own time: a host is shown and kept only for 30 days from its own message, however often pages are sent since. A
   page send reads and writes it once, dropping hosts past their 30 days, and a thread read reads it once, whatever
   the thread's length (none when no message in view started a run). A host past its 30 days stays stored, unused, until
-  the person's next page send drops it, or until the item ends, 30 days after their latest one. Deleting a chat removes
-  its hosts at once (`forgetPageReads`), and their other chats' stay. Deleting the account removes the item.
+  the next write drops it, or until the item ends, 30 days after the newest host it keeps. Deleting a chat removes its
+  hosts at once (`forgetPageReads`), and their other chats' stay; a delete never moves the item's end later. A page send
+  and a delete each write over the version they read (`changePageReads`, a conditional write, read again and retried
+  when another went first), so neither undoes the other. Deleting the account removes the item.
 - **Coach's answers from a page turn carry `page_turn: true`**, in the thread and on the stream's `session` event while
   the answer is still coming, from the same kept record as `reading` (so for 30 days from the page message). A link in
   such an answer may come from the page, so the apps show its full address and ask before opening it. It's never the

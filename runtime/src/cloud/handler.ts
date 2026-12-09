@@ -9356,17 +9356,40 @@ async function pageReads(store: CoachStore, tenant: string, person: string, now:
     : [];
 }
 
+/** How many times a change to a person's page hosts is tried again when another write to them went first. */
+const PAGE_READS_TRIES = 4;
+
+/**
+ * Changes a person's kept page hosts in one conditional write on the version it read (putAt), read again and tried again
+ * when another write went first, so a page send and a chat's delete never undo each other. Rows past their own 30 days
+ * are dropped as it writes. The item ends 30 days after the newest row it keeps, never later; with none left it's
+ * written empty, ending now. An item from before it had a version is replaced once. False when every try lost.
+ */
+async function changePageReads(store: CoachStore, tenant: string, person: string, now: Date, change: (reads: PageRead[]) => PageRead[] | undefined): Promise<boolean> {
+  const key = pageReadsKey(tenant, person);
+  for (let i = 0; i < PAGE_READS_TRIES; i++) {
+    const kept = (await store.get(key)) as { reads?: unknown; version?: unknown } | undefined | null;
+    const versioned = typeof kept?.version === "number";
+    const from = versioned ? kept!.version as number : 0;
+    const next = change(await pageReads(store, tenant, person, now));
+    if (!next) return true;
+    if (kept && !versioned) await store.remove(key);
+    const newest = Math.max(now.getTime() - PAGE.keptMs, ...next.map((r) => Date.parse(r.at)).filter((t) => !Number.isNaN(t)));
+    const until = new Date(next.length ? newest + PAGE.keptMs : now.getTime());
+    if (await store.putAt(key, { reads: next, version: from + 1 }, until, from)) return true;
+  }
+  return false;
+}
+
 /**
  * A deleted chat's page hosts go with it, at once: its runs' rows leave the person's item, and their other chats' stay.
- * The item goes when none is left.
  */
 async function forgetPageReads(store: CoachStore, tenant: string, person: string, runs: ReadonlySet<string>, now: Date): Promise<void> {
-  const kept = await store.get(pageReadsKey(tenant, person));
-  const reads = (kept as { reads?: unknown } | undefined)?.reads;
-  if (!Array.isArray(reads)) return;
-  const left = (await pageReads(store, tenant, person, now)).filter((r) => !runs.has(r.run));
-  if (left.length === reads.length) return;
-  await (left.length ? store.put(pageReadsKey(tenant, person), { reads: left }, new Date(now.getTime() + PAGE.keptMs)) : store.remove(pageReadsKey(tenant, person)));
+  const done = await changePageReads(store, tenant, person, now, (reads) => {
+    const left = reads.filter((r) => !runs.has(r.run));
+    return left.length === reads.length ? undefined : left;
+  });
+  if (!done) throw new Error("page hosts changed under every try");
 }
 
 /**
@@ -9474,11 +9497,9 @@ async function keepPageRead(me: KIFFIdentity, run: string, host: string, deps: D
   if (!deps.coach) return;
   const now = deps.now?.() ?? new Date();
   const store = deps.coach;
-  // Those past their own time are dropped as this one goes in.
-  await pageReads(store, me.tenantID, me.subject, now)
-    .then((reads) => store.put(pageReadsKey(me.tenantID, me.subject),
-      { reads: [...reads, { run, host, at: now.toISOString() }].slice(-PAGE.kept) }, new Date(now.getTime() + PAGE.keptMs)))
-    .catch(() => undefined);
+  // Those past their own time are dropped as this one goes in, over the version it read (changePageReads).
+  await changePageReads(store, me.tenantID, me.subject, now, (reads) => [...reads, { run, host, at: now.toISOString() }].slice(-PAGE.kept))
+    .catch(() => false);
 }
 
 /**
