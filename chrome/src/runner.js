@@ -583,6 +583,8 @@ export class Runner {
       site: r.site,
       paused: r.paused,
       stopped: r.stopped,
+      // Started from a side panel here (its send's mark, `frontTab`): the panel words its page banner for it (coachchat.js).
+      fromPanel: r.follow != null,
       hand: this.handOpen(r) ? { id: r.hand.id, words: r.hand.words, ref: r.hand.ref !== undefined, checkout: r.hand.checkout || null } : null,
       steps: r.steps.slice(-50),
     }));

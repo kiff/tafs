@@ -188,6 +188,19 @@ export function runOfTab(tabId, runs) {
   return live.find((r) => r.tab === tabId) || live.find((r) => Array.isArray(r.tabs) && r.tabs.includes(tabId)) || null;
 }
 
+/**
+ * The words of the banner above the message box while the page consent isn't given. While a run nobody started from a panel
+ * here (the phone, a schedule) is on show, in the tab in front or as the taf on show, the page going with a message is a
+ * choice the run doesn't wait on, and the banner says so (`page_send_optional`): it never reads as a step asking the person.
+ * Otherwise, `page_consent_off`.
+ */
+export function consentWords(tabId, runs, tafId, tafs) {
+  const theirs = (runs || []).filter((r) => r && !r.stopped && !r.fromPanel);
+  const shown = theirs.some((r) => (typeof tabId === "number" && (r.tab === tabId || (Array.isArray(r.tabs) && r.tabs.includes(tabId)))) ||
+    (tafId && (tafOfRun(r, tafs) || {}).id === tafId));
+  return shown ? "page_send_optional" : "page_consent_off";
+}
+
 /** The taf whose tab [tabId] is, or null: the panel then keeps the person's own pick. */
 export function tafOfTab(tabId, runs, tafs) {
   return tafOfRun(runOfTab(tabId, runs), tafs);

@@ -202,7 +202,7 @@
   "step_hand_declined": { "message": "You said Not now", "description": "Step list: the person pressed Not now on the Your turn card." },
   "step_hand_done": { "message": "You did it", "description": "Step list: the person pressed Done on the Your turn card." },
   "step_handed": { "message": "Handed to you", "description": "Step list: the taf handed the person one thing to do in the page." },
-  "step_look": { "message": "Took a picture of the page", "description": "Step list: the taf took a picture of the page, with secret fields and other sites' frames covered (its look step)." },
+  "step_look": { "message": "Looked at the page", "description": "Step list: the taf took a picture of the page, with secret fields and other sites' frames covered (its look step)." },
   "step_navigate": { "message": "Stopped a move to $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_open": { "message": "Opened $SITE$", "placeholders": { "site": { "content": "$1" } } },
   "step_other": { "message": "Worked on the page", "description": "Step list: a step the panel has no words of its own for. Never shows the step's code." },
