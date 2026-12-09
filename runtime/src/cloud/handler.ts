@@ -11719,10 +11719,6 @@ export async function sweepBriefs(deps: Deps): Promise<Array<{ tenant: string; a
 }
 
 /**
- * Each mission's delivered entries (missionlog.ts): a member's run that completed since the mission began is logged
- * once, with the record's counts. One read of each member's latest runs a pass; an account with no mission reads nothing more.
- */
-/**
  * How long an account's pass over its open items is remembered: past the 30 days a record written before open items were
  * kept until done could still last, so every such record has been read by then. Passing again after it changes nothing.
  */
@@ -11752,6 +11748,10 @@ export async function sweepOpenItems(deps: Deps): Promise<Array<{ tenant: string
   return passed;
 }
 
+/**
+ * Each mission's delivered entries (missionlog.ts): a member's run that completed since the mission began is logged
+ * once, with the record's counts. One read of each member's latest runs a pass; an account with no mission reads nothing more.
+ */
 export async function sweepMissionLog(deps: Deps): Promise<number> {
   if (!deps.coach) return 0;
   const now = deps.now?.() ?? new Date();

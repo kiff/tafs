@@ -427,6 +427,22 @@ describe("a taf's items, round trip: tool call, store, then the apps' route", ()
     expect(w.store.held.get(index)!.until).toBe(date);
   });
 
+  it("leaves a done item at its 30 days when its index row still says open", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    await w.call("create_item", { key: "crossed", kind: "probe", title: { text: "crossed" } });
+    await w.call("update_item", { id: "probe:crossed", set: { state: { code: "done" } } });
+    // As between updateItem's item write and its index write: the item is done, its row still open.
+    const index = itemKeys.index(TENANT, TAF.id);
+    const idx = w.store.held.get(index)!.value as { rows: Array<{ state: string }> };
+    idx.rows[0]!.state = "in_progress";
+    const key = itemKeys.item(TENANT, TAF.id, "probe:crossed");
+    const date = w.store.held.get(key)!.until;
+    expect(date).toBe(NOW.getTime() + ITEM_LIMITS.keep_days * DAY);
+    await liftOpen(w.store, TENANT, TAF.id, new Date(NOW.getTime() + 5 * DAY));
+    expect(w.store.held.get(key)!.until).toBe(date);
+  });
+
   it("leaves an item the person changed while the expiry was lifted with the expiry their change set", async () => {
     const w = world();
     const DAY = 24 * 3600_000;
