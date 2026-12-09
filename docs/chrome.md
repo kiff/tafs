@@ -435,7 +435,12 @@ error = {code, detail?}      // detail never carries page text
   ref. A new document starts again from 1. An act still names the read it was planned from.
 - **The acts** (the guard, `guard.js`, then `page.js` `act`):
   - `click`, `fill`, `select` and `check` of a ref, as before. A `fill` with `keys: true` types one character at a time with
-    key events, for a field that opens its list as you type (a city, an airport); a fill never submits.
+    key events, for a field that opens its list as you type (a city, an airport). A fill submits nothing, with one exception:
+    a line break at the end of what is typed key by key into a one-line field is the Enter a person would press there
+    (planque passes such a step with `submits: true`). It's pressed as `press Enter` is, with its key events (a search box
+    with no form, run by the page's own script, searches on them) and the form's `requestSubmit`, under the same refusals
+    and the same fence. It's never typed as a character, which the field would drop. A line break anywhere else in a
+    one-line field is refused (`bad_step`). A text area keeps it as text.
   - `press` of one key on a ref: `Enter`, `Escape`, `ArrowDown` or `ArrowUp`, and nothing else (no Tab, no shortcuts). The
     keys reach the page as key events; `Enter` on a field in a form then submits the form as the browser would
     (`requestSubmit`), unless the page cancelled the key. `Enter` on a checkout or payment page, in a form that takes a card

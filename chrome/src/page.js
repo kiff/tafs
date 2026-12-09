@@ -695,6 +695,33 @@
     return through;
   }
 
+  /** Whether act [a] on [el] types a line break into a one-line field key by key: an Enter there, as a person's would be. */
+  function typedEnter(el, a) {
+    return a.kind === "fill" && a.keys === true && el.matches("input") && /[\r\n]/.test(String(a.value));
+  }
+
+  /**
+   * Whether Enter on [el] would submit a form whose button places an order or that takes a card: refused, as a click on that
+   * button is.
+   */
+  function enterPays(el) {
+    if (!el.matches("input") || !el.form) return false;
+    const button = el.form.querySelector('button[type=submit], button:not([type]), input[type=submit]');
+    return placesOrder(button || el, true);
+  }
+
+  /**
+   * Enter on [el]: its key events (a page's own script reads them, as on a search box with no form), then its form submitted as
+   * the browser would, since an untrusted key event submits nothing, unless the page's script took the key itself.
+   */
+  function enter(el) {
+    const pressed = key(el, "Enter");
+    if (pressed && el.matches("input") && el.form) {
+      if (el.form.target) el.form.target = "_self";
+      el.form.requestSubmit();
+    }
+  }
+
   /** Types `value` into `el` one character at a time, each with its key events, as a person typing it would. */
   function typeInto(el, value) {
     const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -733,7 +760,7 @@
       const form = el.form || null;
       if (link) to = link.href;
       else if (form && el.matches("button[type=submit], button:not([type]), input[type=submit], input[type=image]")) to = (el.hasAttribute("formaction") ? el.formAction : form.action) || location.href;
-    } else if (a.kind === "press" && a.value === "Enter" && el.matches("input") && el.form) {
+    } else if ((a.kind === "press" && a.value === "Enter" || typedEnter(el, a)) && el.matches("input") && el.form) {
       to = el.form.action || location.href;
     }
     if (!to) return null;
@@ -838,23 +865,23 @@
         // A field the page made read-only takes nothing typed, as a disabled one (0.2.20).
         if (el.readOnly) return { ok: false, code: "disabled" };
         // `keys`: typed one character at a time, with key events, for a field that opens its list as you type (a city, an
-        // airport). Never a submit: Enter is a `press` of its own.
-        if (a.keys === true) typeInto(el, String(a.value));
+        // airport). A line break at the end of what is typed into a one-line field is the Enter a person would press there
+        // (planque passes it as a submit, `submits: true`): it's pressed as Enter, never typed as a character the field drops.
+        // Anywhere else in a one-line field it's refused: a person can't type one there.
+        if (typedEnter(el, a)) {
+          const text = String(a.value).replace(/[\r\n]+$/, "");
+          if (/[\r\n]/.test(text)) return { ok: false, code: "bad_step" };
+          if (enterPays(el)) return { ok: false, code: "payment_step" };
+          typeInto(el, text);
+          enter(el);
+        } else if (a.keys === true) typeInto(el, String(a.value));
         else setValue(el, String(a.value));
         break;
       case "press": {
         if (!KEYS.has(a.value)) return { ok: false, code: "bad_step" };
-        // Enter on a field submits its form as the browser would (an untrusted key event submits nothing): a form whose
-        // button places an order or that takes a card is refused, as a click on that button is.
-        if (a.value === "Enter" && el.matches("input") && el.form) {
-          const button = el.form.querySelector('button[type=submit], button:not([type]), input[type=submit]');
-          if (placesOrder(button || el, true)) return { ok: false, code: "payment_step" };
-        }
-        const pressed = key(el, a.value);
-        if (a.value === "Enter" && pressed && el.matches("input") && el.form) {
-          if (el.form.target) el.form.target = "_self";
-          el.form.requestSubmit();
-        }
+        if (a.value === "Enter" && enterPays(el)) return { ok: false, code: "payment_step" };
+        if (a.value === "Enter") enter(el);
+        else key(el, a.value);
         break;
       }
       case "scroll":
