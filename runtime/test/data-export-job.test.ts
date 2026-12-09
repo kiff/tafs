@@ -3,7 +3,7 @@ import { inflateRawSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
-import { dataExportStatus, type DataExportDeps, isDataExportJob, KIFF_ANSWER_MAX, packKiff, planqueParts, planqueSignatures, readKiffParts, runDataExport, startDataExport, unpackKiff } from "../src/cloud/data-export-job.js";
+import { dataExportStatus, type DataExportDeps, isDataExportJob, KIFF_ANSWER_MAX, KIFF_READ_MS, packKiff, planqueParts, planqueSignatures, readKiffParts, runDataExport, startDataExport, unpackKiff } from "../src/cloud/data-export-job.js";
 import { DATA_EXPORT_STALE_MS, jobIdKey, jobKey, jobKiffKey, type KiffParts } from "../src/cloud/data-export.js";
 import { readableExport, type ExportData } from "../src/cloud/handler.js";
 import type { KIFFIdentity } from "../src/cloud/kiff.js";
@@ -510,6 +510,29 @@ describe("Download my data: KIFF's part", () => {
     expect(await readKiffParts("tok", ["account.export"], huge, "https://api.example")).toEqual({ leftOut: ["kiff_mine_too_big", "kiff_account_unread"] });
     const down = (async () => { throw new Error("no answer"); }) as unknown as typeof fetch;
     expect(await readKiffParts("tok", ["read"], down, "https://api.example")).toEqual({ leftOut: ["kiff_mine_unread"] });
+  });
+
+  it("gives each of KIFF's reads a time limit: a KIFF that hangs, before answering or mid-answer, leaves its part out", async () => {
+    expect(KIFF_READ_MS).toBe(10_000);
+    const signals: Array<AbortSignal | null | undefined> = [];
+    const hang = (async (_url: string, init?: RequestInit) => {
+      signals.push(init?.signal);
+      return new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal!.reason)));
+    }) as unknown as typeof fetch;
+    const started = Date.now();
+    expect(await readKiffParts("tok", ["account.export"], hang, "https://api.example", 50)).toEqual({ leftOut: ["kiff_mine_unread", "kiff_account_unread"] });
+    expect(Date.now() - started).toBeLessThan(2_000);
+    expect(signals.every((s) => s instanceof AbortSignal)).toBe(true);
+    // Node's own fetch against a KIFF that sends its headers and then stops.
+    const server = createServer((_req, res) => { res.writeHead(200, { "content-type": "application/json" }); res.write("{\"answers\": ["); });
+    await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+    try {
+      const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+      expect(await readKiffParts("tok", ["read"], fetch, base, 200)).toEqual({ leftOut: ["kiff_mine_unread"] });
+    } finally {
+      server.closeAllConnections();
+      await new Promise((r) => server.close(r));
+    }
   });
 
   it("follows no redirect with Node's own fetch: the session never reaches another address", async () => {

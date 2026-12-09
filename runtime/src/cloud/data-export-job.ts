@@ -300,6 +300,8 @@ export async function planqueParts(base: string, tenant: string, signatures: { m
 
 /** One KIFF answer's most text: past it, the part is left out as too big (README.txt says so). */
 export const KIFF_ANSWER_MAX = 16 * 1024 ** 2;
+/** How long one of KIFF's reads may take at the tap; past it, that part is left out as not read. */
+export const KIFF_READ_MS = 10_000;
 /**
  * The most KIFF's parts may take, gzipped and in base64, together, kept beside the job: under the store's 400 KB a
  * record, with room for the rest. A part that doesn't fit is left out whole and README.txt says so, never kept in half.
@@ -312,9 +314,11 @@ export const KIFF_EXPORT_CAPABILITY = "account.export";
 type KiffRead = { text: string; value: unknown } | { why: "unread" | "too_big" };
 
 /** One KIFF export read with the person's session, as JSON text. Redirects are never followed: the session would go along. */
-async function kiffJSON(net: typeof fetch, url: string, token: string): Promise<KiffRead> {
+async function kiffJSON(net: typeof fetch, url: string, token: string, limitMs: number): Promise<KiffRead> {
   let res: Response;
-  try { res = await net(url, { headers: { authorization: `Bearer ${token}`, accept: "application/json" }, redirect: "manual" }); } catch { return { why: "unread" }; }
+  // The limit covers the body too: a KIFF that stops mid-answer leaves the part out, it never holds the tap.
+  const signal = AbortSignal.timeout(limitMs);
+  try { res = await net(url, { headers: { authorization: `Bearer ${token}`, accept: "application/json" }, redirect: "manual", signal }); } catch { return { why: "unread" }; }
   if (!res.ok) return { why: "unread" };
   let text: string;
   try { text = await res.text(); } catch { return { why: "unread" }; }
@@ -328,10 +332,10 @@ async function kiffJSON(net: typeof fetch, url: string, token: string): Promise<
  * KIFF's part, at the person's tap with their own session: their own, and the account's only when that session may
  * export it. Never throws: what can't be read is left out with its code.
  */
-export async function readKiffParts(token: string, capabilities: readonly string[], net: typeof fetch, base: string): Promise<KiffParts> {
+export async function readKiffParts(token: string, capabilities: readonly string[], net: typeof fetch, base: string, limitMs = KIFF_READ_MS): Promise<KiffParts> {
   const root = base.replace(/\/$/, "");
   const parts: KiffParts = { leftOut: [] };
-  const mine = await kiffJSON(net, `${root}/v1/me/export/mine`, token);
+  const mine = await kiffJSON(net, `${root}/v1/me/export/mine`, token, limitMs);
   if ("text" in mine) {
     parts.mine = mine.text;
     // KIFF stops a person's answers at its cap and says so: the README says only the newest are here.
@@ -339,7 +343,7 @@ export async function readKiffParts(token: string, capabilities: readonly string
     if (typeof cut === "object" && cut !== null && cut.answers === true) parts.leftOut.push("kiff_mine_truncated");
   } else parts.leftOut.push(mine.why === "too_big" ? "kiff_mine_too_big" : "kiff_mine_unread");
   if (capabilities.includes(KIFF_EXPORT_CAPABILITY)) {
-    const account = await kiffJSON(net, `${root}/v1/me/export`, token);
+    const account = await kiffJSON(net, `${root}/v1/me/export`, token, limitMs);
     if ("text" in account) parts.account = account.text; else parts.leftOut.push(account.why === "too_big" ? "kiff_account_too_big" : "kiff_account_unread");
   }
   return parts;
