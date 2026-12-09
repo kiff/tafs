@@ -1,0 +1,1 @@
+- Android: an approval whose fingerprint prompt stayed up a while opens its approval window from the touch, not from when the prompt came up, so a slow touch no longer fails; a window KIFF won't open says so and keeps the card to approve again ([docs/approvals.md](docs/approvals.md)).

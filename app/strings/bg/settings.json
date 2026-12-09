@@ -15,6 +15,8 @@
   "settings.delete_account.confirm_with": "Потвърждавате с {biometry}. Другите устройства също излизат.",
   "settings.delete_account.connections_left": "Вашите tafs са изтрити, но връзките ви още не. {why}",
   "settings.delete_account.deleting": "Изтриване…",
+  "settings.delete_account.download_first": "След като акаунтът бъде изтрит, данните ви не могат да се изтеглят. За всичко, което не е в това изтегляне, пишете на контакта за поверителност на kiff.dev/privacy.",
+  "settings.delete_account.export_first": "След като акаунтът бъде изтрит, чатовете и бележките ви не могат да се експортират.",
   "settings.delete_account.goes_cards": "Cards и ключове",
   "settings.delete_account.goes_records": "Записите в KIFF, след 30 дни",
   "settings.delete_account.goes_sign_ins": "Входове в приложения",

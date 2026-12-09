@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s mérete %2$s; legfeljebb %3$s lehet.</string>
     <string name="attachment_wrong_kind">%1$s nem csatolható. Fotók, PDF-ek, szövegek, CSV, Markdown, Word- és Excel-fájlok csatolhatók.</string>
     <string name="billing_admin_adds_tasks">Feladatokat csak a fiók adminja adhat hozzá.</string>
+    <string name="billing_almost_app_store">Az App Store-nál van a fizetésed. A csomagod akkor indul, amint a KIFF hozzáadja.</string>
+    <string name="billing_almost_play">A Google Playnél van a fizetésed. A csomagod akkor indul, amint a KIFF hozzáadja.</string>
+    <string name="billing_almost_title">Mindjárt kész</string>
     <string name="billing_another_account">Ez a vásárlás egy másik tafs-fiókhoz tartozik ezen a Google-fiókon, ezért itt semmi sem lett hozzáadva.</string>
     <string name="billing_another_account_apple_id">Ez a vásárlás egy másik tafs-fiókhoz tartozik ezen az Apple ID-n, ezért itt semmi sem lett hozzáadva.</string>
     <string name="billing_app_store_could_not_confirm">Az App Store nem tudta megerősíteni a vásárlást.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Számlázó: Google Play</string>
     <string name="billing_by_kiff">Számlázó: KIFF</string>
     <string name="billing_cancel_any_time_least_day">Bármikor lemondhatod, legalább egy nappal a megújulás előtt, az Apple-fiókod Előfizetések részében.</string>
+    <string name="billing_confirmed_start">A kreditek ma indulnak.</string>
+    <string name="billing_confirmed_title">Most már a(z) %1$s csomagod van</string>
     <string name="billing_confirming_purchase">A vásárlás megerősítése…</string>
     <string name="billing_contact_support">A KIFF nem tudja hozzáadni ezt a vásárlást ehhez a fiókhoz. Kifizetted, ezért írj az ügyfélszolgálatnak: support@kiff.dev, és elrendezzük.</string>
     <string name="billing_conversation_goes_plan_tools_being">A beszélgetés során itt jelenik meg a terv, a csatlakoztatott alkalmazások és a taf Cardja.</string>
@@ -964,6 +969,7 @@
     <string name="coach_the_vendor">a szolgáltató</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Eszközök megadása a Coachnak</string>
+    <string name="coach_tools_give_elsewhere">Add meg őket a telefonodon</string>
     <string name="coach_tools_giving">Megadás…</string>
     <string name="coach_tools_title">A Coach eszközei</string>
     <string name="coach_tools_write_after">Előbb hagyd jóvá a Coach eszközeit, utána írhatsz.</string>
@@ -1550,6 +1556,14 @@
     <string name="error_signed_out">Kijelentkeztél a KIFF-ből. Jelentkezz be újra.</string>
     <string name="error_slow_down">Túl gyakran kérdeztük a KIFF-et; lassítunk.</string>
     <string name="error_youre_signed_out">Kijelentkeztél. Jelentkezz be újra.</string>
+    <string name="export_download_about">A csevegéseid és jegyzeteid, a jóváhagyásaid és eszközeid, valamint mindaz, amit a szereped megenged látnod a fiók tafjaiból, Cardjaiból és kapcsolataiból, egyetlen letöltésben.</string>
+    <string name="export_download_failed">Nem sikerült előkészíteni az adataidat.</string>
+    <string name="export_download_kept">A letöltést 24 óráig őrizzük meg. Egy új letöltés felváltja.</string>
+    <string name="export_download_leave">Elhagyhatod ezt a képernyőt. Amikor elkészül, itt találod.</string>
+    <string name="export_download_preparing">Az adataid előkészítése…</string>
+    <string name="export_download_ready">Kész · %1$s</string>
+    <string name="export_download_row">Adataim letöltése</string>
+    <string name="export_kiff_export">A Cardok, a döntések és a nyilvántartás a KIFF exportjában vannak. Egy adminisztrátor tölti le: %1$s.</string>
     <string name="export_not_exported">A csevegéseid exportálása nem sikerült. %1$s</string>
     <string name="export_not_offered">A fájlokat nem sikerült menteni erre a telefonra. Szabadíts fel helyet, majd próbáld újra.</string>
     <string name="export_own_chats_each_taf_coach">A saját csevegéseid minden taffal, a Coach-csal is, a csatolt fájlok nevei és a jegyzeteid, olvasható fájlként és JSON-ként. Csak te exportálhatod őket.</string>
@@ -2483,6 +2497,8 @@
     <string name="settings_delete_account_confirm_with">Ezzel erősíted meg: %1$s. A többi eszköz is kijelentkezik.</string>
     <string name="settings_delete_account_connections_left">A tafjaid törölve, de a kapcsolataid még nem. %1$s</string>
     <string name="settings_delete_account_deleting">Törlés…</string>
+    <string name="settings_delete_account_download_first">A fiók törlése után az adataid már nem tölthetők le. Ha valami nincs ebben a letöltésben, írj a kiff.dev/privacy oldalon megadott adatvédelmi kapcsolattartónak.</string>
+    <string name="settings_delete_account_export_first">A fiók törlése után a csevegéseid és jegyzeteid már nem exportálhatók.</string>
     <string name="settings_delete_account_goes_cards">Cardok és kulcsok</string>
     <string name="settings_delete_account_goes_records">KIFF-nyilvántartás, 30 nap után</string>
     <string name="settings_delete_account_goes_sign_ins">Alkalmazás-bejelentkezések</string>

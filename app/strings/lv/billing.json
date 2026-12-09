@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Uzdevumus pievieno tikai konta administrators.",
+  "billing.almost_app_store": "App Store ir saņēmis tavu maksājumu. Tavs plāns sāksies, tiklīdz KIFF to pievienos.",
+  "billing.almost_play": "Google Play ir saņēmis tavu maksājumu. Tavs plāns sāksies, tiklīdz KIFF to pievienos.",
+  "billing.almost_title": "Gandrīz gatavs",
   "billing.another_account": "Šis pirkums pieder citam tafs kontam šajā Google kontā, tāpēc šeit nekas netika pievienots.",
   "billing.another_account_apple_id": "Šis pirkums pieder citam tafs kontam šajā Apple ID, tāpēc šeit nekas netika pievienots.",
   "billing.app_store_could_not_confirm": "App Store nevarēja apstiprināt pirkumu.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Rēķinu izraksta Google Play",
   "billing.by_kiff": "Rēķinu izraksta KIFF",
   "billing.cancel_any_time_least_day": "Atcel jebkurā laikā, vismaz dienu pirms atjaunošanas, sava Apple konta sadaļā Abonementi.",
+  "billing.confirmed_start": "Kredīti sākas šodien.",
+  "billing.confirmed_title": "Tagad tev ir plāns {plan}",
   "billing.confirming_purchase": "Pirkums tiek apstiprināts…",
   "billing.contact_support": "KIFF nevar pievienot šo pirkumu šim kontam. Tu par to samaksāji, tāpēc sazinies ar atbalstu: support@kiff.dev, un mēs to atrisināsim.",
   "billing.conversation_goes_plan_tools_being": "Sarunas gaitā šeit parādās plāns, pievienojamās lietotnes un taf Card.",

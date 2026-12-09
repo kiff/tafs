@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "계정의 관리자만 작업을 추가할 수 있습니다.",
+  "billing.almost_app_store": "App Store에서 결제가 완료되었습니다. KIFF가 요금제를 추가하면 바로 시작됩니다.",
+  "billing.almost_play": "Google Play에서 결제가 완료되었습니다. KIFF가 요금제를 추가하면 바로 시작됩니다.",
+  "billing.almost_title": "거의 다 됐습니다",
   "billing.another_account": "이 구매는 이 Google 계정의 다른 tafs 계정에 속하므로 여기에는 아무것도 추가되지 않았습니다.",
   "billing.another_account_apple_id": "이 구매는 이 Apple ID의 다른 tafs 계정에 속하므로 여기에는 아무것도 추가되지 않았습니다.",
   "billing.app_store_could_not_confirm": "App Store에서 구매를 확인하지 못했습니다.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Google Play가 청구",
   "billing.by_kiff": "KIFF가 청구",
   "billing.cancel_any_time_least_day": "갱신 최소 하루 전까지 Apple 계정의 구독에서 언제든지 취소할 수 있습니다.",
+  "billing.confirmed_start": "크레딧은 오늘부터 시작됩니다.",
+  "billing.confirmed_title": "이제 {plan} 요금제입니다",
   "billing.confirming_purchase": "구매를 확인하는 중…",
   "billing.contact_support": "KIFF가 이 구매를 이 계정에 추가할 수 없습니다. 이미 결제하셨으니 support@kiff.dev로 지원팀에 문의해 주시면 해결해 드리겠습니다.",
   "billing.conversation_goes_plan_tools_being": "대화가 진행되면서 계획, 연결 중인 앱, taf의 Card가 여기에 표시됩니다.",
