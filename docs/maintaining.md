@@ -55,11 +55,14 @@ auto-merge: every condition below must hold, and anything else waits for a maint
 - **Every file it touches is in one lane's paths:** `ios/` and `docs/ios-app.md`, or `android/` and
   `docs/android-app.md`. Its own changelog fragment may come with it. One file anywhere else
   (tafs cloud, the shared strings, a workflow, a contract in `docs/`, this rule itself) and it waits.
-- **It touches no file a release starts from** (`release` in `.github/automerge.json`:
-  `android/*/build.gradle.kts`). A merge to main that raises an Android form's `versionCode` sends a
-  build to Play's internal track with no reviewer to wait on (`.github/workflows/android.yml`, the
-  `version` and `release` jobs), so that merge is a maintainer's. The tests check that every Android
-  build file that sets a `versionCode`, and every form the `version` job compares, is in `release`.
+- **It touches no file a release starts from or runs** (`release` in `.github/automerge.json`). A
+  merge to main that raises an Android form's `versionCode` sends a build to Play's internal track
+  with no reviewer to wait on (`.github/workflows/android.yml`, the `version` and `release` jobs), so
+  each form's `build.gradle.kts` is listed. So is what the release runs while it holds the upload key
+  and Play's access: Gradle's own build files and wrapper (`android/*.gradle.kts`,
+  `gradle.properties`, `gradle/`, `gradlew*`), the Play scripts (`android/play/`) and Android's shell
+  scripts. The tests check that every build file that sets a `versionCode`, every form the `version`
+  job compares, and every Play script the release jobs run is listed.
 - **Two listed reviewers other than its author approved its latest commit, after its checks
   started, and so did every reviewer it names,** with nobody asking for changes. The two are two
   logins (`approvals` in `.github/automerge.json`): one login approving twice is one approval. An
@@ -86,7 +89,11 @@ auto-merge: every condition below must hold, and anything else waits for a maint
   `AUTOMERGE_EVAL_REPO` and `AUTOMERGE_EVAL_WORKFLOW` set, nothing merges while that workflow is
   running or queued there. If it can't be read, that counts as running.
 
-It's off until the repository's `AUTOMERGE` variable is `on`. The workflow runs main's copy of the
+**It is switched off, and stays off.** Maintainers merge these pull requests with their own tooling,
+which applies every condition here and more, so a second way to merge would only be one that checks
+less. The rule and its tests are kept so the workflow could be turned back on; that is a maintainer's
+decision, made in the open, never a change that merges by itself. It's off until the repository's
+`AUTOMERGE` variable is `on`, and the workflow is disabled as well. The workflow runs main's copy of the
 rule every ten minutes and when a check workflow finishes, never a pull request's copy, and it never
 checks out a pull request's code. The merge is a squash, made as the organization's `kiff-automerge`
 app (its client id in the `AUTOMERGE_APP_CLIENT_ID` variable, its private key in the
