@@ -54,6 +54,7 @@ export const ja: Words = {
   coach_waiting_open: "Coachを開く",
   coach_waiting_named_approval: (title: string, day: string) => `${title}：Coachが${day}からあなたの承認を待っています。`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}：Coachが${day}からあなたの回答を待っています。`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}：${taf}が${day}からあなたの回答を待っています。`,
   coach_waiting_set_aside: "脇に置く",
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "脇に置きました。「以前の会話」で見つけられます。" : `${n}件のチャットを脇に置きました。「以前の会話」で見つけられます。`),
   coach_waiting_clear: "すべて脇に置く",

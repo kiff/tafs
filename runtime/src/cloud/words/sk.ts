@@ -47,6 +47,7 @@ export const sk: Words = {
   coach_waiting_open: "Otvoriť Coach",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: Coach čaká na vaše schválenie od ${day}.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach čaká na vašu odpoveď od ${day}.`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} čaká na vašu odpoveď od ${day}.`,
   coach_waiting_set_aside: "Odložiť",
   coach_waiting_set_aside_done: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? "Odložené. Nájdete to v Predchádzajúcich konverzáciách." : form === "few" ? `Odložené ${n} chaty. Nájdete ich v Predchádzajúcich konverzáciách.` : `Odložených ${n} chatov. Nájdete ich v Predchádzajúcich konverzáciách.`),
   coach_waiting_clear: "Odložiť všetko",

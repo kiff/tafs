@@ -47,6 +47,7 @@ export const lt: Words = {
   coach_waiting_open: "Atidaryti Coach",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: Coach laukia jūsų patvirtinimo nuo ${day}.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach laukia jūsų atsakymo nuo ${day}.`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} laukia jūsų atsakymo nuo ${day}.`,
   coach_waiting_set_aside: "Atidėti",
   coach_waiting_set_aside_done: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} pokalbis atidėtas. Rasite jį skiltyje Ankstesni pokalbiai.` : form === "few" ? `${n} pokalbiai atidėti. Rasite juos skiltyje Ankstesni pokalbiai.` : `${n} pokalbių atidėta. Rasite juos skiltyje Ankstesni pokalbiai.`),
   coach_waiting_clear: "Atidėti visus",

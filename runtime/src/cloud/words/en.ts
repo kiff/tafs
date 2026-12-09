@@ -57,6 +57,8 @@ export const en = {
   coach_waiting_open: "Open Coach",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: Coach is waiting for your approval since ${day}.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach is waiting for your answer since ${day}.`,
+  /** Needs you's row for a taf's question that waits on the person (replies.ts): its words, its taf, since when. */
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} is waiting for your answer since ${day}.`,
   coach_waiting_set_aside: "Set aside",
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Set aside. You'll find it in Previous conversations." : `${n} chats set aside. You'll find them in Previous conversations.`),
   coach_waiting_clear: "Set all aside",

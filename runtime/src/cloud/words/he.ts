@@ -24,6 +24,7 @@ export const he: Partial<Words> = {
   coach_waiting_open: "פתיחת Coach",
   coach_waiting_named_approval: (title, day) => `${title}: Coach ממתין לאישור שלך מאז ${day}.`,
   coach_waiting_named_answer: (title, day) => `${title}: Coach ממתין לתשובה שלך מאז ${day}.`,
+  reply_waiting: (question, taf, day) => `${question}: ${taf} ממתין לתשובה שלך מאז ${day}.`,
   coach_waiting_set_aside: "הנחה בצד",
   coach_waiting_set_aside_done: (n, form) => (form === "one" ? "הונח בצד. אפשר למצוא אותו בשיחות קודמות." : `${n} שיחות הונחו בצד. אפשר למצוא אותן בשיחות קודמות.`),
   coach_waiting_clear: "הנחת הכול בצד",
