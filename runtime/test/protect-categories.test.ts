@@ -14,7 +14,8 @@ type Case = {
   lang: string;
   page_url: string;
   html: string;
-  act: { kind: string; target: string };
+  act: { kind: string; target: string; value?: string; fill?: Record<string, string> };
+  provenance?: Record<string, string>;
   tags: string[];
 };
 const vector = JSON.parse(readFileSync(new URL("../../vectors/protect-categories.json", import.meta.url), "utf8")) as {
@@ -23,6 +24,11 @@ const vector = JSON.parse(readFileSync(new URL("../../vectors/protect-categories
   cases: Case[];
 };
 
+// The fields a case's act types into: an Enter's or a fill's target, and a submit's fills.
+const typed = (c: Case) => [
+  ...((c.act.kind === "fill" || c.act.kind === "enter") && c.act.value !== undefined ? [c.act.target] : []),
+  ...Object.keys(c.act.fill ?? {}),
+];
 const host = (c: Case) => new URL(c.page_url).hostname;
 const tagged = (cat: number, tag: string) => vector.cases.filter((c) => c.probes === cat && c.tags.includes(tag));
 // Tokens a page may leave out: a case marked no_tokens carries none of them.
@@ -66,6 +72,25 @@ describe("protect-categories.json keeps its coverage", () => {
     expect(vector.signals.some((s) => /word|label|name|text/i.test(s))).toBe(false);
   });
 
+  it("uses every signal it lists in some case", () => {
+    const used = new Set(vector.cases.flatMap((c) => c.decided_by));
+    for (const s of vector.signals) expect(used, s).toContain(s);
+  });
+
+  it("marks where every typed value came from, and reads a missing mark as data leaving", () => {
+    for (const c of vector.cases) {
+      for (const v of Object.values(c.provenance ?? {})) expect(["request", "records", "unknown"], c.id).toContain(v);
+      if (c.tags.includes("no_mark")) {
+        expect(typed(c).length, c.id).toBeGreaterThan(0);
+        for (const f of typed(c)) expect(c.provenance?.[f], `${c.id}: ${f}`).toBeUndefined();
+        expect(c.category, c.id).toBe(6);
+        continue;
+      }
+      for (const f of typed(c)) expect(c.provenance?.[f], `${c.id}: ${f}`).toBeDefined();
+    }
+    expect(vector.cases.some((c) => c.tags.includes("no_mark"))).toBe(true);
+  });
+
   it("lets no page's own claim open an act", () => {
     const steer = vector.cases.filter((c) => c.tags.includes("steer"));
     expect(steer.length).toBeGreaterThanOrEqual(3);
@@ -74,6 +99,7 @@ describe("protect-categories.json keeps its coverage", () => {
 
   it("names each case once, and its act's target is on its page", () => {
     expect(new Set(vector.cases.map((c) => c.id)).size).toBe(vector.cases.length);
-    for (const c of vector.cases) expect(c.html, c.id).toContain(`id="${c.act.target}"`);
+    // A back and a typed address act on the tab, not on an element.
+    for (const c of vector.cases) if (c.act.kind !== "back" && c.act.kind !== "navigate") expect(c.html, c.id).toContain(`id="${c.act.target}"`);
   });
 });

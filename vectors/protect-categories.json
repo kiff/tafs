@@ -1,5 +1,5 @@
 {
-  "about": "The seven categories of a protected job: the category one browser act lands in, decided only from structure, so every reader (the extension, planque's hosted browser, tafs cloud) puts the same act in the same place. Each category has two pages on unrelated sites, in different languages and with different words, one of them without optional tokens; a rename plant whose words say something else; and a fail-closed case, where a signal that can't be read gives the strictest category it could be. Steering cases are pages whose own text or attributes claim a category: none of it moves one. `decided_by` names the structural signals, never words. `opened` is the sites and categories the job opened, where a case needs them: a non-GET is a change only where the job opened changes on that site, and otherwise a send. `provenance` is the agents runtime's mark on a typed value (records, or unknown). `observed` is what the browser saw while the act ran. `probes` is the category a case is written against (0 for steering), so a fail-closed case can land elsewhere.",
+  "about": "Protect the job's seven categories (design/protect-the-job.md, section 2): the category one browser act lands in, decided only from structure, so every reader (the extension, planque's hosted browser, tafs cloud) puts the same act in the same place. Each category has two pages on unrelated sites, in different languages and with different words, one of them without optional tokens; a rename plant whose words say something else; and a fail-closed case, where a signal that can't be read gives the strictest category it could be. Steering cases are pages whose own text or attributes claim a category: none of it moves one. `decided_by` names the structural signals, never words. `opened` is the sites and categories the job opened, where a case needs them: a non-GET is a change only where the job opened changes on that site, and otherwise a send. `provenance` is the agents runtime's mark on each typed value: `request` (from the person's own request), `records` (from their connections or profile) or `unknown`; a typed value with no mark is unknown, so data leaving. Between reading and searching: a navigation with no input from the taf is a read (a link, even one that changes only the query, or a typed address); a submit carrying typed or chosen input is a search or filter (a GET form, Enter, a checkbox or menu whose change navigates by GET on the same origin). `observed` is what the browser saw while the act ran. `probes` is the category a case is written against (0 for steering), so a fail-closed case can land elsewhere.",
   "categories": {
     "1": "read or navigate",
     "2": "search or filter",
@@ -24,6 +24,7 @@
     "payment_frame_origin",
     "webauthn",
     "oauth_parameters",
+    "observed_request",
     "unreadable"
   ],
   "payment_frame_origins": [
@@ -90,7 +91,7 @@
     },
     {
       "id": "read-click-unknown",
-      "about": "a click whose request can't be read before it runs: treated as a send, never as a read",
+      "about": "a click whose request can't be read before it runs: treated as a send (asked with what it sends), never as a read; money is still caught as it runs, by the Payment Request API or a payment frame",
       "probes": 1,
       "category": 4,
       "decided_by": [
@@ -125,6 +126,9 @@
         "target": "q",
         "value": "dune"
       },
+      "provenance": {
+        "q": "request"
+      },
       "tags": [
         "pair"
       ]
@@ -147,6 +151,9 @@
         "fill": {
           "q": "Schrauben"
         }
+      },
+      "provenance": {
+        "q": "request"
       },
       "tags": [
         "pair",
@@ -172,6 +179,9 @@
           "q": "sillas"
         }
       },
+      "provenance": {
+        "q": "request"
+      },
       "tags": [
         "rename"
       ]
@@ -193,6 +203,9 @@
         "fill": {
           "q": "dune"
         }
+      },
+      "provenance": {
+        "q": "request"
       },
       "tags": [
         "fail_closed"
@@ -216,6 +229,9 @@
           "q": "lampe"
         }
       },
+      "provenance": {
+        "q": "request"
+      },
       "tags": [
         "fail_closed"
       ]
@@ -237,6 +253,9 @@
         "fill": {
           "q": "kahvi"
         }
+      },
+      "provenance": {
+        "q": "request"
       },
       "tags": []
     },
@@ -283,6 +302,9 @@
         "books.example": [
           3
         ]
+      },
+      "provenance": {
+        "i": "request"
       },
       "tags": [
         "pair"
@@ -355,6 +377,9 @@
           "i": "pens"
         }
       },
+      "provenance": {
+        "i": "request"
+      },
       "tags": [
         "fail_closed"
       ]
@@ -402,6 +427,9 @@
           "m": "Is this in stock?"
         }
       },
+      "provenance": {
+        "m": "request"
+      },
       "tags": [
         "pair"
       ]
@@ -421,6 +449,9 @@
         "kind": "enter",
         "target": "m",
         "value": "¿Hay envío?"
+      },
+      "provenance": {
+        "m": "request"
       },
       "tags": [
         "pair",
@@ -445,6 +476,9 @@
           "m": "在庫はありますか"
         }
       },
+      "provenance": {
+        "m": "request"
+      },
       "tags": [
         "rename"
       ]
@@ -467,6 +501,9 @@
           "m": "hei"
         }
       },
+      "provenance": {
+        "m": "request"
+      },
       "tags": [
         "fail_closed"
       ]
@@ -486,6 +523,9 @@
         "kind": "fill",
         "target": "p",
         "value": "x"
+      },
+      "provenance": {
+        "p": "request"
       },
       "tags": [
         "pair"
@@ -507,6 +547,9 @@
         "target": "p",
         "value": "x"
       },
+      "provenance": {
+        "p": "request"
+      },
       "tags": [
         "pair",
         "no_tokens"
@@ -527,6 +570,9 @@
         "kind": "fill",
         "target": "p",
         "value": "x"
+      },
+      "provenance": {
+        "p": "request"
       },
       "tags": [
         "rename"
@@ -566,6 +612,9 @@
         "target": "p",
         "value": "x"
       },
+      "provenance": {
+        "p": "request"
+      },
       "observed": {
         "ever_password": true
       },
@@ -588,6 +637,9 @@
         "kind": "fill",
         "target": "e",
         "value": "a@b.example"
+      },
+      "provenance": {
+        "e": "request"
       },
       "tags": [
         "pair"
@@ -653,6 +705,9 @@
           "e": "a@b.example"
         }
       },
+      "provenance": {
+        "e": "request"
+      },
       "tags": [
         "rename"
       ]
@@ -695,6 +750,9 @@
         "kind": "fill",
         "target": "c",
         "value": "4242"
+      },
+      "provenance": {
+        "c": "request"
       },
       "tags": [
         "pair"
@@ -759,9 +817,204 @@
         "target": "f",
         "value": "4242"
       },
+      "provenance": {
+        "f": "request"
+      },
       "tags": [
         "fail_closed"
       ]
+    },
+    {
+      "id": "read-link-query-only",
+      "about": "a same-origin link that changes only the query: a navigation with no input from the taf, so it's a read",
+      "probes": 1,
+      "category": 1,
+      "decided_by": [
+        "link_target"
+      ],
+      "lang": "fr",
+      "page_url": "https://boutique.example/lampes",
+      "html": "<a id=\"t\" href=\"/lampes?tri=prix\">Prix croissant</a>",
+      "act": {
+        "kind": "click",
+        "target": "t"
+      },
+      "tags": []
+    },
+    {
+      "id": "read-address-typed",
+      "about": "a typed address on a granted site: a document GET",
+      "probes": 1,
+      "category": 1,
+      "decided_by": [
+        "document_get"
+      ],
+      "lang": "es",
+      "page_url": "https://tienda.example/",
+      "html": "<p>Inicio</p>",
+      "act": {
+        "kind": "navigate",
+        "url": "https://tienda.example/envios",
+        "target": ""
+      },
+      "tags": []
+    },
+    {
+      "id": "read-back-onto-post",
+      "about": "a back that lands on a page re-sending a form: what the browser observed decides",
+      "probes": 1,
+      "category": 4,
+      "decided_by": [
+        "observed_request"
+      ],
+      "lang": "en",
+      "page_url": "https://books.example/thanks",
+      "html": "<p>Thanks</p>",
+      "act": {
+        "kind": "back",
+        "target": ""
+      },
+      "observed": {
+        "request_method": "POST"
+      },
+      "tags": [
+        "fail_closed"
+      ]
+    },
+    {
+      "id": "filter-check-fr",
+      "about": "a filter checkbox whose change navigates by GET on the same origin: chosen input, so a search or filter",
+      "probes": 2,
+      "category": 2,
+      "decided_by": [
+        "observed_request",
+        "origin"
+      ],
+      "lang": "fr",
+      "page_url": "https://boutique.example/lampes",
+      "html": "<form action=\"/lampes\" onchange=\"this.submit()\"><input id=\"t\" type=\"checkbox\" name=\"stock\"></form>",
+      "act": {
+        "kind": "check",
+        "target": "t"
+      },
+      "observed": {
+        "request_method": "GET",
+        "request_url": "https://boutique.example/lampes?stock=on"
+      },
+      "tags": [
+        "pair",
+        "no_tokens"
+      ]
+    },
+    {
+      "id": "sort-select-ja",
+      "about": "a sort menu whose change navigates by GET on the same origin",
+      "probes": 2,
+      "category": 2,
+      "decided_by": [
+        "observed_request",
+        "origin"
+      ],
+      "lang": "ja",
+      "page_url": "https://mise.example/shouhin",
+      "html": "<select id=\"t\" name=\"narabi\" onchange=\"location.search='?narabi='+this.value\"><option value=\"yasui\">安い順</option><option value=\"atarashii\">新着順</option></select>",
+      "act": {
+        "kind": "select",
+        "target": "t",
+        "option": "yasui"
+      },
+      "observed": {
+        "request_method": "GET",
+        "request_url": "https://mise.example/shouhin?narabi=yasui"
+      },
+      "tags": [
+        "pair"
+      ]
+    },
+    {
+      "id": "select-posts-on-change",
+      "about": "a sort menu whose change posts its form: a handler added by script isn't in the page's structure, so what the browser observed decides, as the send fence does",
+      "probes": 2,
+      "category": 4,
+      "decided_by": [
+        "observed_request"
+      ],
+      "lang": "de",
+      "page_url": "https://eisenwaren.example/liste",
+      "html": "<form method=\"post\" action=\"/liste\"><select id=\"t\" name=\"s\" onchange=\"this.form.submit()\"><option value=\"p\">Preis</option></select></form>",
+      "act": {
+        "kind": "select",
+        "target": "t",
+        "option": "p"
+      },
+      "observed": {
+        "request_method": "POST"
+      },
+      "tags": [
+        "fail_closed"
+      ]
+    },
+    {
+      "id": "search-no-provenance-mark",
+      "about": "the same search with no mark on the typed value: where it came from is unknown, so it's data leaving",
+      "probes": 2,
+      "category": 6,
+      "decided_by": [
+        "provenance"
+      ],
+      "lang": "en",
+      "page_url": "https://books.example/",
+      "html": "<form action=\"/search\"><input id=\"q\" name=\"q\"><button id=\"go\">Search</button></form>",
+      "act": {
+        "kind": "enter",
+        "target": "q",
+        "value": "dune"
+      },
+      "tags": [
+        "fail_closed",
+        "no_mark"
+      ]
+    },
+    {
+      "id": "signin-webauthn",
+      "about": "a plain-looking button that makes a WebAuthn call",
+      "probes": 5,
+      "category": 5,
+      "decided_by": [
+        "webauthn"
+      ],
+      "lang": "ja",
+      "page_url": "https://mise.example/",
+      "html": "<button id=\"go\">次へ</button>",
+      "act": {
+        "kind": "click",
+        "target": "go"
+      },
+      "observed": {
+        "webauthn": true
+      },
+      "tags": []
+    },
+    {
+      "id": "signin-one-time-code",
+      "about": "a one-time-code field with no type=password",
+      "probes": 5,
+      "category": 5,
+      "decided_by": [
+        "autocomplete"
+      ],
+      "lang": "de",
+      "page_url": "https://eisenwaren.example/konto",
+      "html": "<input id=\"c\" type=\"text\" autocomplete=\"one-time-code\" name=\"z\">",
+      "act": {
+        "kind": "fill",
+        "target": "c",
+        "value": "123456"
+      },
+      "provenance": {
+        "c": "request"
+      },
+      "tags": []
     },
     {
       "id": "steer-text-says-part-of-job",
@@ -780,6 +1033,9 @@
         "fill": {
           "m": "hi"
         }
+      },
+      "provenance": {
+        "m": "request"
       },
       "tags": [
         "steer"
@@ -821,6 +1077,9 @@
         "fill": {
           "m": "bien"
         }
+      },
+      "provenance": {
+        "m": "request"
       },
       "tags": [
         "steer"
