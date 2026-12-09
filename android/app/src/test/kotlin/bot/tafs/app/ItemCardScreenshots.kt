@@ -16,6 +16,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -41,6 +42,7 @@ import java.io.File
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -173,6 +175,10 @@ class ItemCardScreenshots(private val theme: String) {
     for (step in listOf("Hours read from the sheet", "PDF made", "Sent to the client", "Mon 09:02", "Mon 09:03")) {
       assertEquals(step, 1, shown(step))
     }
+    // Opened, in frame 3's order: every fact (the unmarked one only here), then the steps with their times.
+    val factTop = compose.onNodeWithText("Hours read from", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top
+    val stepTop = compose.onNodeWithText("PDF made", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top
+    assertTrue("opened: the facts come before the steps", factTop < stepTop)
     // Opened, the steps are a list, not the card's bar.
     assertEquals(1, count(ITEM_STEPS_BAR))
     captureScreenRoboImage(File(repo, "docs/screenshots/android/items/opened-$theme.png").path)

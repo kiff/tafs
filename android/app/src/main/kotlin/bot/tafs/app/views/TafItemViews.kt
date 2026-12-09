@@ -169,11 +169,14 @@ private fun ItemParts(card: TafItemCard, opened: Boolean) {
     }
   }
   if (picture == null) card.preview?.let { ItemPreview(it) }
-  if (card.steps.isNotEmpty()) {
-    if (opened) ItemStepList(card) else ItemStepBar(card)
+  // On the card the steps' bar comes before the facts (frame 2); opened, every fact, then every step with its time (frame 3).
+  if (opened) {
+    if (card.facts.isNotEmpty()) ItemFacts(card.facts)
+    if (card.steps.isNotEmpty()) ItemStepList(card)
+  } else {
+    if (card.steps.isNotEmpty()) ItemStepBar(card)
+    if (card.cardFacts.isNotEmpty()) ItemFacts(card.cardFacts)
   }
-  val facts = if (opened) card.facts else card.cardFacts
-  if (facts.isNotEmpty()) ItemFacts(facts)
   card.links.forEach { link -> ItemLinkRow(link) }
   Text(KiffMapping.visible(card.source), style = scaled(12, color = Theme.dim))
 }
