@@ -102,15 +102,18 @@ export function handsAddress(url: string | undefined): string | undefined {
  * never from the note.
  *
  * A 404 for a pause not stored yet is early (planque sends it again); any other 4xx is final, by status and typed code.
- * A 5xx or no answer throws, so tafs cloud answers 502 and planque sends it again.
+ * A 5xx or no answer throws, so tafs cloud answers 502 and planque sends it again. A redirect is never followed (fetch
+ * would carry the note and `Planque-Signature` to wherever it pointed, and a 200 there would read as taken): it throws too.
  */
 export async function forwardHand(doFetch: typeof fetch, url: string, signature: string, body: Uint8Array<ArrayBuffer>): Promise<HandOutcome> {
   const res = await doFetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", "planque-signature": signature },
     body,
+    redirect: "manual",
     signal: AbortSignal.timeout(10_000),
   });
+  if (res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) throw new Error(`kiff/agents answered a redirect (${res.status})`);
   if (res.ok) {
     const named = await res.json().catch(() => undefined) as { run?: { id?: unknown; agent?: unknown; tenant?: unknown } } | undefined;
     const run = named?.run;

@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { handle, HAND_NOTE, type Deps, type HTTPEvent } from "../src/cloud/handler.js";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { forwardHand, handsAddress, type HandOutcome } from "../src/cloud/forward.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -53,6 +55,28 @@ describe("handing planque's note to kiff/agents", () => {
     // A code that isn't a typed code is never passed on: it could quote the note.
     await expect(forwardHand(answering(400, [], '{"error":"run run_1 is not paused"}'), "https://a.example/h", SIG, new Uint8Array())).resolves.toEqual({ kind: "refused", status: 400 });
     await expect(forwardHand(answering(503), "https://a.example/h", SIG, new Uint8Array())).rejects.toThrow(/503/);
+  });
+
+  it("never follows a redirect: the note and its signature stay with kiff/agents' address, and planque sends it again", async () => {
+    const sent: Array<{ url: string; init?: RequestInit }> = [];
+    await forwardHand(answering(200, sent), "https://a.example/h", SIG, new Uint8Array());
+    expect(sent[0]!.init?.redirect).toBe("manual");
+    for (const status of [301, 302, 303, 307, 308]) {
+      await expect(forwardHand(answering(status), "https://a.example/h", SIG, new Uint8Array())).rejects.toThrow(/redirect/);
+    }
+    // Node's own fetch, against two local servers: the first answers 307 to the second, which must never be asked.
+    const reached: string[] = [];
+    const elsewhere = createServer((req, res) => { reached.push(String(req.headers["planque-signature"])); res.end("{}"); });
+    await new Promise<void>((ok) => elsewhere.listen(0, "127.0.0.1", ok));
+    const to = `http://127.0.0.1:${(elsewhere.address() as AddressInfo).port}/h`;
+    const agents = createServer((_req, res) => { res.writeHead(307, { location: to }); res.end(); });
+    await new Promise<void>((ok) => agents.listen(0, "127.0.0.1", ok));
+    try {
+      await expect(forwardHand(fetch, `http://127.0.0.1:${(agents.address() as AddressInfo).port}/h`, SIG, new TextEncoder().encode(NOTE))).rejects.toThrow(/redirect/);
+      expect(reached).toEqual([]);
+    } finally {
+      await Promise.all([agents, elsewhere].map((s) => new Promise((ok) => s.close(ok))));
+    }
   });
 });
 
