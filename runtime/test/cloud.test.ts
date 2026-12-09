@@ -1489,6 +1489,10 @@ describe("tafs cloud", () => {
     // At the tap: still unused, then in use once a held call names it; an agent's key and a viewer are refused.
     const unusedAtTap = await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`);
     expect(unusedAtTap.body).toEqual({ unused: true, grant: "g_old" });
+    // With no device proof for planque, the tap reads no grants: refused, never called unused.
+    const unproved = await handle({ rawPath: `/v1/tafs/${RAE}/connections/g_old/disconnect-check`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    expect(unproved.statusCode).toBe(409);
+    expect(JSON.parse(unproved.body)).not.toHaveProperty("unused");
     contract("disconnect-check", "POST /v1/tafs/{id}/connections/{grant}/disconnect-check, 200: still a connection no version uses and nothing waits on, read again at the owner's tap. It disconnects nothing.", unusedAtTap.body);
     const inUse = await req("POST", `/v1/tafs/${RAE}/connections/g_live/disconnect-check`);
     expect(inUse.status).toBe(409);
@@ -1976,6 +1980,26 @@ describe("tafs cloud", () => {
     // Bo started, so the draft is spent: it can't start a second taf.
     const other = await call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Cy", job: "refunds", draft_id: "drf_1", claim_secret: "dcs_1" } });
     expect(other.status).toBe(410);
+  });
+
+  it("resumes a held claim only with its own secret and for the taf it was starting", async () => {
+    const w = world();
+    w.agents.fail.set("putAgent", new Error("kiff/agents is down"));
+    w.agents.fail.set("deleteAgent", new Error("kiff/agents is down"));
+    expect((await call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Bo", job: "refunds", draft_id: "drf_1", claim_secret: "dcs_1" } })).status).toBe(502);
+    w.agents.fail.clear();
+    w.names.held.delete("t_acme#Bo");
+    const before = w.agents.calls.length;
+    // The kept key answers only the draft's own secret: anyone else holding the draft id starts nothing with it.
+    const wrong = await call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Bo", job: "refunds", draft_id: "drf_1", claim_secret: "dcs_other" } });
+    expect(wrong.status).toBe(401);
+    // And only for the name it was starting: the same draft can't start a second taf on the kept key.
+    w.names.held.delete("t_acme#Bo");
+    const renamed = await call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Cy", job: "refunds", draft_id: "drf_1", claim_secret: "dcs_1" } });
+    expect(renamed.status).toBe(409);
+    expect(w.agents.calls.slice(before).filter((c) => c.startsWith("putAgent"))).toEqual([]);
+    expect([...w.tafs.held.values()].map((t) => t.name)).not.toContain("Cy");
+    expect(w.claims.held.get("t_acme#drf_1")).toMatchObject({ name: "Bo", tafID: NEW });
   });
 
   it("says a draft is spent when its key was claimed and nothing kept it", async () => {
@@ -4311,6 +4335,22 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.agents.calls.filter((c) => c.startsWith("claimTafDraft"))).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `claimTafDraft drf_s1 kiff/${NEW}`]);
   });
 
+  it("resumes a Setup draft's start only under the name it was starting, never as a second taf", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    w.agents.fail.set("putAgent", new Error("boom"));
+    w.agents.fail.set("deleteAgent", new Error("boom"));
+    expect((await call(w, "POST", "/v1/tafs", { token: "ana", body: BODY })).status).toBe(502);
+    w.agents.fail.clear();
+    w.names.held.delete("t_acme#Refunds"); // the earlier start's outcome is known: its name came free
+    const again = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, name: "Billing" } });
+    expect(again.status).toBe(200);
+    expect(again.body.taf).toMatchObject({ id: NEW, name: "Refunds" });
+    expect([...w.tafs.held.values()].map((t) => t.name)).not.toContain("Billing");
+    // Both attempts claim into the one key reference, so the draft's key stays with that taf alone.
+    expect(w.agents.calls.filter((c) => c.startsWith("claimTafDraft"))).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `claimTafDraft drf_s1 kiff/${NEW}`]);
+  });
+
   it("leaves no record for a draft Setup didn't submit, so the phone's own claim still works", async () => {
     const w = world();
     expect((await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, draft_id: "drf_1" } })).status).toBe(404);
@@ -5277,6 +5317,12 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const early = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" });
     expect(early.status).toBe(409);
     expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
+    // Confirmed, but KIFF says it's another agent's draft: its Card isn't this taf's to go live under.
+    w.account.drafts = { drf_v2: { status: "confirmed", agent_id: "someone-else" } };
+    const other = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" });
+    expect(other.status).toBe(409);
+    expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
+    expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
     w.account.drafts = { drf_v2: "confirmed" };
     const live = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" });
     expect(live).toMatchObject({ status: 200, body: { live: 2 } });
@@ -5926,6 +5972,16 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(ok.status).toBe(200);
     expect(ok.body.wakes.find((x: { kind: string }) => x.kind === "app_event")).toMatchObject({ on: true, approval: { state: "approved", subscription: "sub_1" } });
     expect(w.tafs.held.get(`t_acme#${RAE}`)!.appEvents).toEqual([{ ...ev, subscription: "sub_1" }]);
+    // Another version went live before its dial was applied here: an approval read from version n is refused, nothing recorded.
+    const vkey = `t_acme|${RAE}`, kept = w.agents.versions.get(vkey)!.map((v) => ({ ...v }));
+    w.agents.versions.set(vkey, [...kept.map((v) => ({ ...v, live: false })), { ...kept.find((v) => v.n === n)!, n: n + 1, live: true }]);
+    const applied = w.tafs.held.get(`t_acme#${RAE}`)!;
+    // Version n + 1 carries the same dial, not yet applied here.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...applied, knobs: { ...applied.knobs, [String(n + 1)]: applied.knobs![String(n)]! } });
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/knob/subscriptions`, { token: "ana", body: { trigger: "trg_event_1", subscription: "sub_stale", version: n } })).status).toBe(409);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.appEvents).toEqual([{ ...ev, subscription: "sub_1" }]);
+    w.agents.versions.set(vkey, kept);
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, knobs: applied.knobs });
     // Written again where it acts (a version going live, or the repair on read), it keeps the subscription.
     w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, knobApplied: undefined });
     await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" });
@@ -9610,6 +9666,17 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(JSON.parse(both.body)).toMatchObject({ code: "signature_twice" });
     expect(asked).toEqual([]);
     expect(w.agents.calls.some((c) => c.startsWith("cancelRun"))).toBe(false);
+    // Neither, with signed removal on: refused before anything is cancelled, as an unsigned removal is.
+    const was = process.env.TAFS_SIGNED_REMOVE;
+    process.env.TAFS_SIGNED_REMOVE = "on";
+    try {
+      const bare = await discard({});
+      expect(bare.statusCode).toBe(403);
+      expect(JSON.parse(bare.body)).toMatchObject({ code: "signature_required" });
+      expect(w.agents.calls.some((c) => c.startsWith("cancelRun"))).toBe(false);
+    } finally {
+      if (was === undefined) delete process.env.TAFS_SIGNED_REMOVE; else process.env.TAFS_SIGNED_REMOVE = was;
+    }
     // The passkey: KIFF is asked by `passkey` alone, and the discard is done.
     const r = await discard({ "kiff-passkey-assertion": passkey });
     expect(r.statusCode).toBe(200);
