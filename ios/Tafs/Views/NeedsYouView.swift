@@ -173,6 +173,7 @@ struct DidThisHappenCard: View {
 
 struct HeldCallCard: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.layoutDirection) private var direction
     let call: HeldCall
     @State private var sending = false
     /// A purchase's lines, opened with Show more: closed each time the card is drawn (Thune).
@@ -353,19 +354,19 @@ struct HeldCallCard: View {
                 // A purchase's card is KIFF's own words, drawn below.
             } else if call.purchaseUnreadable == true {
                 // A purchase this app can't read: its name only, and nothing approved here.
-                Text(call.proposed.summary).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
+                Text(Words.shown(call.proposed.summary, direction)).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
             } else {
                 if let amount = call.proposed.amount {
                     Text(amount.formatted).scaledFont(44, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
                 }
-                Text(call.proposed.summary).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
+                Text(Words.shown(call.proposed.summary, direction)).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
                 if !call.proposed.context.isEmpty {
-                    Text(call.proposed.context).scaledFont(14).foregroundColor(Theme.soft)
+                    Text(Words.shown(call.proposed.context, direction)).scaledFont(14).foregroundColor(Theme.soft)
                 }
                 // KIFF's ask, every line of it: a pill for one line, a rounded box for several (a corner that large
                 // is a capsule on one line).
                 // A mail KIFF named whole is drawn below as it leaves, so its ask stays one line here.
-                Text(call.mail != nil ? call.reason : (call.reasonLines ?? call.reason))
+                Text(Words.shown(call.mail != nil ? call.reason : (call.reasonLines ?? call.reason), direction))
                     .scaledFont(12, weight: .medium)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 10).padding(.vertical, 5)

@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Tafs
 
@@ -88,5 +89,46 @@ final class RightToLeftLinesFlowTests: XCTestCase {
                 XCTAssertFalse(Words.hasRightToLeftLetter(String(scalar)), "U+\(String(v, radix: 16)) just outside \(r)")
             }
         }
+    }
+
+    /// (b): the served lines the flow's cases are, marked where they're drawn. Each site, with an Arabic line that opens
+    /// with Latin words (drawn marked in a right-to-left layout) and an English one (unchanged).
+    func testEachServedLineSiteDrawsMarkedInRightToLeftAndUnchangedInLeftToRight() {
+        let sites: [(site: String, arabic: String, english: String)] = [
+            ("a step's words (StepList)", "Open a page: فتح صفحة aemet.es", "Opened aemet.es"),
+            ("a card's tool line (CardStepList)", "Open a page: يفتح صفحات على aemet.es.", "Open a page: opens pages on aemet.es."),
+            ("a held call's summary, context and reason (HeldCallCard)", "Refund 12 € إلى Acme", "Refund €12 to Acme"),
+        ]
+        for c in sites {
+            let marked = Words.shown(c.arabic, .rightToLeft)
+            XCTAssertEqual(marked.unicodeScalars.first, "\u{200F}", c.site)
+            XCTAssertEqual(String(String.UnicodeScalarView(marked.unicodeScalars.dropFirst())), c.arabic, "\(c.site): only the mark is added")
+            XCTAssertEqual(Words.shown(c.english, .rightToLeft), c.english, "\(c.site): a line with no right-to-left letter keeps its own direction")
+            XCTAssertEqual(Words.shown(c.arabic, .leftToRight), c.arabic, "\(c.site): left to right, nothing changes")
+            XCTAssertEqual(Words.shown(marked, .rightToLeft), marked, "\(c.site): drawn twice, no second mark")
+        }
+    }
+
+    /// The mark is added at draw time only: each named site draws through `Words.shown`, and no model, service or copy
+    /// path calls it, so what's copied, shared, sent or compared stays bare.
+    func testTheMarkIsAddedOnlyWhereALineIsDrawn() throws {
+        let tafs = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
+        func source(_ path: String) throws -> String { try String(contentsOf: tafs.appendingPathComponent(path), encoding: .utf8) }
+        XCTAssertTrue(try source("Views/WorkLog.swift").contains("Text(Words.shown(Self.past(row.words), direction))"), "a step's words")
+        XCTAssertTrue(try source("Views/CoachToolsStep.swift").contains("Text(Words.shown(tool.does, direction))"), "a card's tool line")
+        let held = try source("Views/NeedsYouView.swift")
+        XCTAssertTrue(held.contains("Text(Words.shown(call.proposed.summary, direction))"), "a held call's summary")
+        XCTAssertTrue(held.contains("Text(Words.shown(call.proposed.context, direction))"), "a held call's context")
+        XCTAssertTrue(held.contains("Text(Words.shown(call.mail != nil ? call.reason : (call.reasonLines ?? call.reason), direction))"), "a held call's reason")
+        var callers: [String] = []
+        for case let file as URL in FileManager.default.enumerator(at: tafs, includingPropertiesForKeys: nil) ?? FileManager.DirectoryEnumerator()
+            where file.pathExtension == "swift" {
+            let text = try String(contentsOf: file, encoding: .utf8)
+            if text.contains("Words.shown(") || text.contains("Words.drawn(") { callers.append(file.path) }
+            for line in text.components(separatedBy: "\n") where line.contains("Clipboard.copy(") || line.contains("UIPasteboard") {
+                XCTAssertFalse(line.contains("Words.shown(") || line.contains("Words.drawn("), "a copy carries no mark: \(line)")
+            }
+        }
+        XCTAssertTrue(callers.allSatisfy { $0.contains("/Views/") || $0.hasSuffix("Design/DrawnLines.swift") }, "only views draw the mark: \(callers)")
     }
 }

@@ -256,6 +256,7 @@ struct CoachToolsGiven: View {
 /// signed. The list is what `CardStepCheck` compares with the signed draft.
 struct CardStepList: View {
     let start: TafsCloud.CoachStart
+    @Environment(\.layoutDirection) private var direction
     let exact: String
     @State private var folded = true
 
@@ -269,7 +270,7 @@ struct CardStepList: View {
                         ForEach(Array(group.tools.enumerated()), id: \.offset) { _, tool in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(tool.name).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
-                                if !tool.does.isEmpty { Text(tool.does).scaledFont(13).foregroundColor(Theme.soft) }
+                                if !tool.does.isEmpty { Text(Words.shown(tool.does, direction)).scaledFont(13).foregroundColor(Theme.soft) }
                             }
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)

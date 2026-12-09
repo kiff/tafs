@@ -87,6 +87,7 @@ struct LiveWork: View {
 /// Steps done, under the step in progress or under "Worked for".
 struct StepList: View {
     let rows: [WorkLog.Row]
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -96,7 +97,7 @@ struct StepList: View {
                         .scaledFont(11, relativeTo: .caption)
                         .foregroundColor(row.status == .error ? Theme.no : row.status == .held ? Theme.amber : Theme.dim)
                         .frame(width: 14)
-                    Text(Self.past(row.words)).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft)
+                    Text(Words.shown(Self.past(row.words), direction)).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft)
                         .fixedSize(horizontal: false, vertical: true)
                     if row.status == .notMade {
                         Text(Words.Chat.Work.notMadeReadFirst).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)

@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 /// A line as it's drawn in a right-to-left layout. SwiftUI's `Text` lays a paragraph out by its first strong letter, not by
 /// the window's direction, so an Arabic line that starts with a figure or a Latin word ("1 taf يعمل.")
@@ -68,4 +69,8 @@ extension Words {
         end()
         return String(out)
     }
+
+    /// One of tafs cloud's lines as a screen draws it in `direction` (a step's words, a card's tool line, a held call's
+    /// ask): [drawn] at draw time only. The value itself stays bare, so whatever is copied, sent or compared carries no mark.
+    static func shown(_ line: String, _ direction: LayoutDirection) -> String { drawn(line, rightToLeft: direction == .rightToLeft) }
 }
