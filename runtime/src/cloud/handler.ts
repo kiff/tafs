@@ -5272,10 +5272,10 @@ async function message(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps,
   try {
     const waiting = await approvalWaiting(event, me, taf, deps);
     steering = waiting !== undefined;
-    const held = waiting ? await holdForApproval(me, taf, waiting, lines.text(owner), deps, key) : undefined;
+    const held = waiting ? await holdForApproval(me, taf, waiting, lines.text(owner), deps, key, saidOf(owner)) : undefined;
     steering = false;
     if (held) return { session: held.session, new_session: false, run: held.id, held: "approval" };
-    return await startMessage(event, me, taf, lines.text(owner), deps, key, notify);
+    return await startMessage(event, me, taf, lines.text(owner), deps, key, notify, saidOf(owner));
   } catch (err) {
     // The message didn't start: Coach reads its lines with the next one. With the app's id, only when
     // nothing was made of it: otherwise the lines are that message's, and go with it when it's sent again.
@@ -6077,9 +6077,9 @@ async function approvalWaiting(event: HTTPEvent, me: KIFFIdentity, taf: Taf, dep
  * sends as the next message once the run is over, as for any held message. Undefined when the run went on or
  * ended (the approval is over): the message then starts as usual.
  */
-async function holdForApproval(me: KIFFIdentity, taf: Taf, w: ApprovalWaiting, text: string, deps: Deps, key?: string): Promise<Run | undefined> {
+async function holdForApproval(me: KIFFIdentity, taf: Taf, w: ApprovalWaiting, text: string, deps: Deps, key?: string, said?: string): Promise<Run | undefined> {
   try {
-    const out = await deps.agents.steerRun(me.tenantID, taf.id, w.run, text, member(me), key);
+    const out = await deps.agents.steerRun(me.tenantID, taf.id, w.run, text, member(me), key, said);
     // The app's message went into the approval's run: sent again, it's answered from here (sentBefore).
     if (key) await keepKeyed(me, key, { steered: { run: out.id, session: out.session } }, deps);
     await deps.coach!.put(steerKeys.run(me.tenantID, out.id), { person: me.subject, session: out.session } satisfies SteeredRun, steerKept(deps));
@@ -6949,9 +6949,10 @@ export async function sweepConsent(deps: Deps): Promise<Array<{ tenant: string; 
   return out;
 }
 
-async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps, key?: string, notify?: Notify): Promise<unknown> {
+async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps, key?: string, notify?: Notify, typed?: string): Promise<unknown> {
   await requireAIConsent(event, me, deps);
   const [at, ai] = await Promise.all([chatAt(event, me, taf, deps), aiBound(event, deps)]);
+  if (typed) at.said = typed;
   const attached = files(event);
   if (attached.length) at.attachments = attached;
   if (key) Object.assign(at, { dedupKey: key, source: APP_SOURCE });
@@ -8956,7 +8957,7 @@ async function steer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): 
   // (paused on an approval) would otherwise never read them, and they'd stay under every later message.
   const lines = await takeCoachLines(me, taf, deps, key);
   try {
-    const out = await deps.agents.steerRun(me.tenantID, taf.id, run, lines.text(text), member(me), key);
+    const out = await deps.agents.steerRun(me.tenantID, taf.id, run, lines.text(text), member(me), key, saidOf(text));
     if (key) await keepKeyed(me, key, { steered: { run: out.id, session: out.session } }, deps);
     // What this run doesn't read, tafs cloud deals with once it's over: its chat says to look.
     if (hold) {
@@ -9092,6 +9093,18 @@ async function heldFor(me: KIFFIdentity, taf: Taf, session: string, deps: Deps):
 /** Messages that go as one, in the order written: a second message written while one waits joins it. Never cut. */
 function joinHeld(texts: string[]): string {
   return texts.join("\n\n");
+}
+
+/**
+ * The words a person typed in their own chat message, as the shared masker leaves them (kiff/agents' `said`): the
+ * masker page text gets, run on the whole message so a code is masked by the words beside it. Taken from what they
+ * typed alone, before Coach's lines, the reply's language, skills or the page marker are added, so none of those
+ * counts as theirs. A message held for later sends none: a steered message the run never read is kept with
+ * Coach's lines in it. Undefined when nothing typed is left.
+ */
+function saidOf(typed: string): string | undefined {
+  const said = maskedCodes(maskSecrets(typed));
+  return said.trim() ? said : undefined;
 }
 
 /** How many of these messages, in order, go as one message: whole ones, as many as fit CHAT.maxText, at least one. */
@@ -10054,7 +10067,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     timing.mark("lines");
     // A message sent while the person approves waits in the approval's run: no new run voids the card.
     const waiting = await approvalWaiting(event, me, taf, deps);
-    const held = waiting ? await holdForApproval(me, taf, waiting, lines.text(owner), deps, key).catch(async (err) => { await lines.afterFailure(err, true, async () => undefined); throw err; }) : undefined;
+    const held = waiting ? await holdForApproval(me, taf, waiting, lines.text(owner), deps, key, saidOf(owner)).catch(async (err) => { await lines.afterFailure(err, true, async () => undefined); throw err; }) : undefined;
     if (held) {
       return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body: (async function* () {
         yield sse("session", { session: held.session, new_session: false, run: held.id, held: "approval" });
@@ -10076,6 +10089,8 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
       if (attached.length) at.attachments = attached;
       if (key) Object.assign(at, { dedupKey: key, source: APP_SOURCE });
       withPage(at, page, taf);
+      const typed = saidOf(owner);
+      if (typed) at.said = typed;
       try {
         // Coach's runs are announced when they pause, so a result it shows is
         // handed over by tafs cloud with no phone needed (handOver).

@@ -444,6 +444,13 @@ export interface RunAt {
   aside?: string;
   asideTools?: readonly string[];
   /**
+   * The words the person typed in this message, as the shared masker leaves them (kiff/agents' `said`): only a member's
+   * own chat message carries them, never what tafs cloud adds to the input around them (Coach's lines, the reply's
+   * language, skills, the page marker). kiff/agents counts a value a browser act types as the person's only when it's
+   * in these words (the protect-the-job design, the provenance mark), so a message with none has no words that count.
+   */
+  said?: string;
+  /**
    * The request's name at its origin (a door message's id) and where it came from (docs/reliability.md): one key
    * starts one run, however often it's sent, and a second send gets the first run.
    */
@@ -564,6 +571,7 @@ function runAt(at: RunAt): Record<string, unknown> {
     ...(at.grant ? { run_grant: at.grant } : {}),
     ...(at.attachments?.length ? { attachments: at.attachments } : {}),
     ...(at.aside ? { aside: at.aside, aside_tools: [...(at.asideTools ?? [])] } : {}),
+    ...(at.said ? { said: at.said } : {}),
     ...(at.dedupKey ? { dedup_key: at.dedupKey, ...(at.source ? { source: at.source } : {}) } : {}),
     ...(at.outcomes?.length ? { outcomes: at.outcomes } : {}),
     // A new session's skills (the Coach skills design, way 1); a session that exists keeps its own.
@@ -990,10 +998,13 @@ export class Agents {
    * the run's next checkpoint. A run that ended, or was asked to stop, is 409.
    * With `requester`, only their own run, counted toward their flood guard (429);
    * without, tafs cloud itself writes. With `dedupKey`, the app's one message: sent again,
-   * kiff/agents takes it once, and another text under the same key is 409 `dedup_key_conflict`.
+   * kiff/agents takes it once, and another text under the same key is 409 `dedup_key_conflict`. With `said`, the words
+   * the person typed in it as the masker leaves them (RunAt's `said`): sent only with a requester.
    */
-  steerRun(tenant: string, agent: string, run: string, text: string, requester?: Requester, dedupKey?: string): Promise<Run> {
-    return this.call("POST", tenant, ["agents", agent, "runs", run, "messages"], { text, ...(requester ? { requester } : {}), ...(dedupKey ? { dedup_key: dedupKey } : {}) }, requester ? undefined : { ...AS_SERVICE });
+  steerRun(tenant: string, agent: string, run: string, text: string, requester?: Requester, dedupKey?: string, said?: string): Promise<Run> {
+    return this.call("POST", tenant, ["agents", agent, "runs", run, "messages"], {
+      text, ...(requester ? { requester } : {}), ...(dedupKey ? { dedup_key: dedupKey } : {}), ...(said && requester ? { said } : {}),
+    }, requester ? undefined : { ...AS_SERVICE });
   }
 
   /**

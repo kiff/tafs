@@ -97,6 +97,23 @@ recognizer offers but hasn't downloaded is fetched (`triggerModelDownload`) and 
 says so; a phone with nothing in its language says the mic doesn't work there, and that
 typing does. The microphone isn't required to install the app.
 
+### What you typed, apart from what's added
+
+The input tafs cloud sends with a message carries more than the person's words: Coach's unread lines, the reply's
+language, Coach's skills and chat notes, the page marker. kiff/agents counts a value a taf types on a site as the
+person's request only when it's in what they typed (its provenance mark, kiff/agents' `said`). So tafs cloud sends
+those words apart, as `said`, beside the input or the steer's text (`saidOf`):
+
+- **Only the person's own typed message.** A plain send, the stream, a message written to a run at work, and a
+  message typed while an approval waits each carry it. Nothing else does: a door's or a case's message (`say`),
+  Coach's handed task, Coach's own lines, a trial's message, Coach's continue, and a message held to be sent once
+  the taf is done (a steered message its run never read is kept with Coach's lines in it). A message with no words
+  that count has none.
+- **Masked as page text is** (`maskedCodes(maskSecrets(…))`), on the whole message, so a code is hidden by the
+  words beside it ("my code is 482193") and is never counted as the person's.
+- **Taken before anything is added**, so a Coach line, a skill's text or the page marker never counts as theirs.
+  kiff/agents keeps it only on a member's run and ignores it on any other.
+
 ### Coach reads the page you're on
 
 A message to **Coach** may carry the page the person had in front as they wrote it: the Chrome side panel sends
