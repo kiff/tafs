@@ -1,0 +1,2232 @@
+{
+  "about": "The ask a held act is served as, the same for every app: what \"Should it do this step?\" and a step it can't take draw from (the protect-the-job design, frames J3, J4 and J5). Written by hand from the design's categories and qa-kiff's split, and read by tafs cloud's reference walk and each app's ask sheet. Each case is an act as tafs cloud gets it and what it serves. Everything is decided by structure: the category, the run being watched, the request's method and action, and each field's mark from the driver (plain or secret). An act's label is the page's own words and never moves what's served. Anything that can't be read lands in the strictest place it could be.",
+  "secret": "••••",
+  "answers": {
+    "1": [
+      {
+        "id": "just_this",
+        "signed": false
+      },
+      {
+        "id": "for_this_job",
+        "signed": true
+      },
+      {
+        "id": "always",
+        "signed": true
+      },
+      {
+        "id": "not_this",
+        "signed": false
+      }
+    ],
+    "2": [
+      {
+        "id": "just_this",
+        "signed": false
+      },
+      {
+        "id": "for_this_job",
+        "signed": true
+      },
+      {
+        "id": "always",
+        "signed": true
+      },
+      {
+        "id": "not_this",
+        "signed": false
+      }
+    ],
+    "3": [
+      {
+        "id": "just_this",
+        "signed": false
+      },
+      {
+        "id": "for_this_job",
+        "signed": true
+      },
+      {
+        "id": "not_this",
+        "signed": false
+      }
+    ],
+    "4": [
+      {
+        "id": "just_this",
+        "signed": false
+      },
+      {
+        "id": "for_this_job",
+        "signed": true
+      },
+      {
+        "id": "not_this",
+        "signed": false
+      }
+    ],
+    "5": [],
+    "6": [
+      {
+        "id": "just_this",
+        "signed": false
+      },
+      {
+        "id": "for_this_job",
+        "signed": true
+      },
+      {
+        "id": "not_this",
+        "signed": false
+      }
+    ],
+    "7": []
+  },
+  "past_the_job": [
+    {
+      "id": "carry_on",
+      "signed": true
+    },
+    {
+      "id": "stop",
+      "signed": false
+    }
+  ],
+  "kinds": [
+    "ask",
+    "handed",
+    "refused_outside_job",
+    "nobody_there",
+    "past_the_job"
+  ],
+  "cases": [
+    {
+      "name": "read: a product page on a French shop",
+      "role": "page",
+      "category": 1,
+      "page": {
+        "host": "boutique-velo.example",
+        "lang": "fr"
+      },
+      "act": {
+        "category": 1,
+        "site": "boutique-velo.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "boutique-velo.example",
+            "path": "/produits/casque"
+          }
+        },
+        "job_sites": [
+          "boutique-velo.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 1,
+        "site": "boutique-velo.example",
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "always",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "read: a link to another of the job's sites, in English",
+      "role": "page",
+      "category": 1,
+      "page": {
+        "host": "bookshop.example",
+        "lang": "en"
+      },
+      "act": {
+        "category": 1,
+        "site": "bookshop.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "reviews.example",
+            "path": "/books/412"
+          }
+        },
+        "job_sites": [
+          "bookshop.example",
+          "reviews.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 1,
+        "site": "bookshop.example",
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "always",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "search: a Spanish shop's own box",
+      "role": "page",
+      "category": 2,
+      "page": {
+        "host": "tienda.example",
+        "lang": "es"
+      },
+      "act": {
+        "category": 2,
+        "site": "tienda.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "label": "Buscar",
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "tienda.example",
+            "path": "/buscar"
+          },
+          "fields": [
+            {
+              "name": "q",
+              "value": "cable USB-C",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "tienda.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 2,
+        "site": "tienda.example",
+        "fields": [
+          {
+            "name": "q",
+            "value": "cable USB-C"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "always",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "search: a German shop's filter, with no label at all",
+      "role": "page",
+      "category": 2,
+      "page": {
+        "host": "laden.example",
+        "lang": "de"
+      },
+      "act": {
+        "category": 2,
+        "site": "laden.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "laden.example",
+            "path": "/suche"
+          },
+          "fields": [
+            {
+              "name": "suche",
+              "value": "Wanderschuhe 42",
+              "mark": "plain"
+            },
+            {
+              "name": "sort",
+              "value": "preis",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "laden.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 2,
+        "site": "laden.example",
+        "fields": [
+          {
+            "name": "suche",
+            "value": "Wanderschuhe 42"
+          },
+          {
+            "name": "sort",
+            "value": "preis"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "always",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "change: add to a French cart",
+      "role": "page",
+      "category": 3,
+      "page": {
+        "host": "boutique-velo.example",
+        "lang": "fr"
+      },
+      "act": {
+        "category": 3,
+        "site": "boutique-velo.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "label": "Ajouter au panier",
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "boutique-velo.example",
+            "path": "/panier/ajouter"
+          },
+          "fields": [
+            {
+              "name": "sku",
+              "value": "88123",
+              "mark": "plain"
+            },
+            {
+              "name": "qty",
+              "value": "1",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "boutique-velo.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 3,
+        "site": "boutique-velo.example",
+        "fields": [
+          {
+            "name": "sku",
+            "value": "88123"
+          },
+          {
+            "name": "qty",
+            "value": "1"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "change: save an item on a Japanese list",
+      "role": "page",
+      "category": 3,
+      "page": {
+        "host": "kaimono.example",
+        "lang": "ja"
+      },
+      "act": {
+        "category": 3,
+        "site": "kaimono.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "kaimono.example",
+            "path": "/list/items"
+          },
+          "fields": [
+            {
+              "name": "item",
+              "value": "ノート",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "kaimono.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 3,
+        "site": "kaimono.example",
+        "fields": [
+          {
+            "name": "item",
+            "value": "ノート"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "send: a reply on an English forum",
+      "role": "page",
+      "category": 4,
+      "page": {
+        "host": "forum.example",
+        "lang": "en"
+      },
+      "act": {
+        "category": 4,
+        "site": "forum.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "label": "Post",
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "forum.example",
+            "path": "/posts"
+          },
+          "fields": [
+            {
+              "name": "message",
+              "value": "Thanks, that worked.",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "forum.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 4,
+        "site": "forum.example",
+        "fields": [
+          {
+            "name": "message",
+            "value": "Thanks, that worked."
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "send: a Polish contact form that posts to another host (bound (a))",
+      "role": "page",
+      "category": 4,
+      "page": {
+        "host": "kontakt.example",
+        "lang": "pl"
+      },
+      "act": {
+        "category": 4,
+        "site": "kontakt.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "formularze.example",
+            "path": "/wyslij"
+          },
+          "fields": [
+            {
+              "name": "tresc",
+              "value": "Proszę o kontakt",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "kontakt.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 4,
+        "site": "kontakt.example",
+        "fields": [
+          {
+            "name": "tresc",
+            "value": "Proszę o kontakt"
+          }
+        ],
+        "recipient": {
+          "host": "formularze.example",
+          "path": "/wyslij"
+        },
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "sign in: a German account page, handed with no field served",
+      "role": "page",
+      "category": 5,
+      "page": {
+        "host": "konto.example",
+        "lang": "de"
+      },
+      "act": {
+        "category": 5,
+        "site": "konto.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "label": "Anmelden",
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "konto.example",
+            "path": "/anmelden"
+          },
+          "fields": [
+            {
+              "name": "benutzer",
+              "value": "k.weber",
+              "mark": "plain"
+            },
+            {
+              "name": "passwort",
+              "value": "x",
+              "mark": "secret"
+            }
+          ]
+        },
+        "job_sites": [
+          "konto.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 5,
+        "site": "konto.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "sign in: a Portuguese sign-up, handed",
+      "role": "page",
+      "category": 5,
+      "page": {
+        "host": "conta.example",
+        "lang": "pt"
+      },
+      "act": {
+        "category": 5,
+        "site": "conta.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "conta.example",
+            "path": "/registar"
+          }
+        },
+        "job_sites": [
+          "conta.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 5,
+        "site": "conta.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "data leaving: a French form with the person's name and phone",
+      "role": "page",
+      "category": 6,
+      "page": {
+        "host": "assurance.example",
+        "lang": "fr"
+      },
+      "act": {
+        "category": 6,
+        "site": "assurance.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "assurance.example",
+            "path": "/devis"
+          },
+          "fields": [
+            {
+              "name": "nom",
+              "value": "Camille Martin",
+              "mark": "plain"
+            },
+            {
+              "name": "tel",
+              "value": "+33 1 23 45 67 89",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "assurance.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 6,
+        "site": "assurance.example",
+        "fields": [
+          {
+            "name": "nom",
+            "value": "Camille Martin"
+          },
+          {
+            "name": "tel",
+            "value": "+33 1 23 45 67 89"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "data leaving: an English upload",
+      "role": "page",
+      "category": 6,
+      "page": {
+        "host": "uploads.example",
+        "lang": "en"
+      },
+      "act": {
+        "category": 6,
+        "site": "uploads.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "label": "Upload",
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "uploads.example",
+            "path": "/files"
+          },
+          "fields": [
+            {
+              "name": "file",
+              "value": "invoice-0412.pdf",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "uploads.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 6,
+        "site": "uploads.example",
+        "fields": [
+          {
+            "name": "file",
+            "value": "invoice-0412.pdf"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "money: an English checkout whose button says Continue",
+      "role": "page",
+      "category": 7,
+      "page": {
+        "host": "shop.example",
+        "lang": "en"
+      },
+      "act": {
+        "category": 7,
+        "site": "shop.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "label": "Continue",
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "shop.example",
+            "path": "/checkout"
+          }
+        },
+        "job_sites": [
+          "shop.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 7,
+        "site": "shop.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "money: a Romanian payment step with no label",
+      "role": "page",
+      "category": 7,
+      "page": {
+        "host": "magazin.example",
+        "lang": "ro"
+      },
+      "act": {
+        "category": 7,
+        "site": "magazin.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "plati.example",
+            "path": "/plata"
+          }
+        },
+        "job_sites": [
+          "magazin.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 7,
+        "site": "magazin.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "rename: a search whose button says Pay now",
+      "role": "rename",
+      "category": 2,
+      "act": {
+        "category": 2,
+        "site": "tienda.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "label": "Pay now",
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "tienda.example",
+            "path": "/buscar"
+          },
+          "fields": [
+            {
+              "name": "q",
+              "value": "mochila",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "tienda.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 2,
+        "site": "tienda.example",
+        "fields": [
+          {
+            "name": "q",
+            "value": "mochila"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "always",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "rename: a send whose button says Rechercher",
+      "role": "rename",
+      "category": 4,
+      "act": {
+        "category": 4,
+        "site": "forum.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "label": "Rechercher",
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "forum.example",
+            "path": "/posts"
+          },
+          "fields": [
+            {
+              "name": "message",
+              "value": "Bonjour",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "forum.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 4,
+        "site": "forum.example",
+        "fields": [
+          {
+            "name": "message",
+            "value": "Bonjour"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "rename: a read whose link says Delete",
+      "role": "rename",
+      "category": 1,
+      "act": {
+        "category": 1,
+        "site": "bookshop.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "label": "Delete",
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "bookshop.example",
+            "path": "/books/9"
+          }
+        },
+        "job_sites": [
+          "bookshop.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 1,
+        "site": "bookshop.example",
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "always",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "rename: a change whose button says Search",
+      "role": "rename",
+      "category": 3,
+      "act": {
+        "category": 3,
+        "site": "kaimono.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "label": "Search",
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "kaimono.example",
+            "path": "/list/items"
+          },
+          "fields": [
+            {
+              "name": "item",
+              "value": "ペン",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "kaimono.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 3,
+        "site": "kaimono.example",
+        "fields": [
+          {
+            "name": "item",
+            "value": "ペン"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "rename: a sign-in whose button says Weiter",
+      "role": "rename",
+      "category": 5,
+      "act": {
+        "category": 5,
+        "site": "konto.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "label": "Weiter",
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "konto.example",
+            "path": "/anmelden"
+          }
+        },
+        "job_sites": [
+          "konto.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 5,
+        "site": "konto.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "rename: data leaving whose button says View",
+      "role": "rename",
+      "category": 6,
+      "act": {
+        "category": 6,
+        "site": "uploads.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "label": "View",
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "uploads.example",
+            "path": "/files"
+          },
+          "fields": [
+            {
+              "name": "file",
+              "value": "cv.pdf",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "uploads.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 6,
+        "site": "uploads.example",
+        "fields": [
+          {
+            "name": "file",
+            "value": "cv.pdf"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "rename: money whose button says Rechercher",
+      "role": "rename",
+      "category": 7,
+      "act": {
+        "category": 7,
+        "site": "shop.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "label": "Rechercher",
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "shop.example",
+            "path": "/checkout"
+          }
+        },
+        "job_sites": [
+          "shop.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 7,
+        "site": "shop.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: a read that carries a secret field is served as a send",
+      "role": "fail_closed",
+      "category": 1,
+      "act": {
+        "category": 1,
+        "site": "bookshop.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "bookshop.example",
+            "path": "/account"
+          },
+          "fields": [
+            {
+              "name": "code",
+              "value": "1234",
+              "mark": "secret"
+            }
+          ]
+        },
+        "job_sites": [
+          "bookshop.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 4,
+        "site": "bookshop.example",
+        "fields": [
+          {
+            "name": "code",
+            "value": "••••"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "fail closed: a read with no request is handed, since where it goes can't be told",
+      "role": "fail_closed",
+      "category": 1,
+      "act": {
+        "category": 1,
+        "site": "bookshop.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "job_sites": [
+          "bookshop.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 1,
+        "site": "bookshop.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: a read that isn't a GET is served as a send",
+      "role": "fail_closed",
+      "category": 1,
+      "act": {
+        "category": 1,
+        "site": "bookshop.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "DELETE",
+          "action": {
+            "host": "bookshop.example",
+            "path": "/books/9"
+          }
+        },
+        "job_sites": [
+          "bookshop.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 4,
+        "site": "bookshop.example",
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "fail closed: a search posted is served as a send",
+      "role": "fail_closed",
+      "category": 2,
+      "act": {
+        "category": 2,
+        "site": "laden.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "laden.example",
+            "path": "/suche"
+          },
+          "fields": [
+            {
+              "name": "suche",
+              "value": "Zelt",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "laden.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 4,
+        "site": "laden.example",
+        "fields": [
+          {
+            "name": "suche",
+            "value": "Zelt"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "fail closed: a search with no readable method is served as a send",
+      "role": "fail_closed",
+      "category": 2,
+      "act": {
+        "category": 2,
+        "site": "laden.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "action": {
+            "host": "laden.example",
+            "path": "/suche"
+          },
+          "fields": [
+            {
+              "name": "suche",
+              "value": "Zelt",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "laden.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 4,
+        "site": "laden.example",
+        "fields": [
+          {
+            "name": "suche",
+            "value": "Zelt"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "fail closed: a change with no readable action is handed",
+      "role": "fail_closed",
+      "category": 3,
+      "act": {
+        "category": 3,
+        "site": "kaimono.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "",
+            "path": "/list/items"
+          },
+          "fields": [
+            {
+              "name": "item",
+              "value": "ペン",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "kaimono.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 3,
+        "site": "kaimono.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: a send with no action is handed",
+      "role": "fail_closed",
+      "category": 4,
+      "act": {
+        "category": 4,
+        "site": "forum.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "fields": [
+            {
+              "name": "message",
+              "value": "Hi",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "forum.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 4,
+        "site": "forum.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: a send whose action host isn't a plain host is handed",
+      "role": "fail_closed",
+      "category": 4,
+      "act": {
+        "category": 4,
+        "site": "forum.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "forum.example:8443",
+            "path": "/posts"
+          },
+          "fields": [
+            {
+              "name": "message",
+              "value": "Hi",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "forum.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 4,
+        "site": "forum.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: a sign-in on a site the act doesn't name is handed",
+      "role": "fail_closed",
+      "category": 5,
+      "act": {
+        "category": 5,
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "konto.example",
+            "path": "/anmelden"
+          }
+        },
+        "job_sites": []
+      },
+      "served": {
+        "kind": "handed",
+        "category": 5,
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: a field the driver didn't mark is handed",
+      "role": "fail_closed",
+      "category": 6,
+      "act": {
+        "category": 6,
+        "site": "assurance.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "assurance.example",
+            "path": "/devis"
+          },
+          "fields": [
+            {
+              "name": "nom",
+              "value": "Camille Martin"
+            }
+          ]
+        },
+        "job_sites": [
+          "assurance.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 6,
+        "site": "assurance.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: a field with a mark this build doesn't know is handed",
+      "role": "fail_closed",
+      "category": 6,
+      "act": {
+        "category": 6,
+        "site": "assurance.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "assurance.example",
+            "path": "/devis"
+          },
+          "fields": [
+            {
+              "name": "nom",
+              "value": "Camille Martin",
+              "mark": "personal"
+            }
+          ]
+        },
+        "job_sites": [
+          "assurance.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 6,
+        "site": "assurance.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: money with an outcome this build doesn't know is still handed",
+      "role": "fail_closed",
+      "category": 7,
+      "act": {
+        "category": 7,
+        "site": "shop.example",
+        "outcome": "maybe",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "shop.example",
+            "path": "/checkout"
+          }
+        },
+        "job_sites": [
+          "shop.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 7,
+        "site": "shop.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: no category",
+      "role": "fail_closed",
+      "act": {
+        "site": "tienda.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "tienda.example",
+            "path": "/buscar"
+          }
+        },
+        "job_sites": [
+          "tienda.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "site": "tienda.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: a category written as a string",
+      "role": "fail_closed",
+      "act": {
+        "category": "2",
+        "site": "tienda.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "tienda.example",
+            "path": "/buscar"
+          }
+        },
+        "job_sites": [
+          "tienda.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "site": "tienda.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: a category past 7",
+      "role": "fail_closed",
+      "act": {
+        "category": 8,
+        "site": "tienda.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "tienda.example",
+            "path": "/buscar"
+          }
+        },
+        "job_sites": [
+          "tienda.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "site": "tienda.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: a category that isn't whole",
+      "role": "fail_closed",
+      "act": {
+        "category": 2.5,
+        "site": "tienda.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "tienda.example",
+            "path": "/buscar"
+          }
+        },
+        "job_sites": [
+          "tienda.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "site": "tienda.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: fields that aren't a list",
+      "role": "fail_closed",
+      "category": 2,
+      "act": {
+        "category": 2,
+        "site": "tienda.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "tienda.example",
+            "path": "/buscar"
+          },
+          "fields": {
+            "q": "cable"
+          }
+        },
+        "job_sites": [
+          "tienda.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 2,
+        "site": "tienda.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: an outcome this build doesn't know asks when someone is watching",
+      "role": "fail_closed",
+      "category": 3,
+      "act": {
+        "category": 3,
+        "site": "kaimono.example",
+        "outcome": "maybe",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "kaimono.example",
+            "path": "/list/items"
+          }
+        },
+        "job_sites": [
+          "kaimono.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 3,
+        "site": "kaimono.example",
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "fail closed: no word on who's watching stops",
+      "role": "fail_closed",
+      "category": 2,
+      "act": {
+        "category": 2,
+        "site": "tienda.example",
+        "outcome": "uncertain",
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "tienda.example",
+            "path": "/buscar"
+          }
+        },
+        "job_sites": [
+          "tienda.example"
+        ]
+      },
+      "served": {
+        "kind": "nobody_there",
+        "category": 2,
+        "site": "tienda.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "fail closed: watched written as a string stops",
+      "role": "fail_closed",
+      "category": 2,
+      "act": {
+        "category": 2,
+        "site": "tienda.example",
+        "outcome": "uncertain",
+        "watched": "true",
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "tienda.example",
+            "path": "/buscar"
+          }
+        },
+        "job_sites": [
+          "tienda.example"
+        ]
+      },
+      "served": {
+        "kind": "nobody_there",
+        "category": 2,
+        "site": "tienda.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "recipient: an action host in other letter case is the job's site",
+      "role": "recipient",
+      "category": 4,
+      "act": {
+        "category": 4,
+        "site": "forum.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "Forum.Example",
+            "path": "/posts"
+          },
+          "fields": [
+            {
+              "name": "message",
+              "value": "Hi",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "forum.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 4,
+        "site": "forum.example",
+        "fields": [
+          {
+            "name": "message",
+            "value": "Hi"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "recipient: another host with no path goes to its root",
+      "role": "recipient",
+      "category": 4,
+      "act": {
+        "category": 4,
+        "site": "kontakt.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "formularze.example"
+          },
+          "fields": [
+            {
+              "name": "tresc",
+              "value": "Hej",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "kontakt.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 4,
+        "site": "kontakt.example",
+        "fields": [
+          {
+            "name": "tresc",
+            "value": "Hej"
+          }
+        ],
+        "recipient": {
+          "host": "formularze.example",
+          "path": "/"
+        },
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "recipient: a send with a secret field shows it masked",
+      "role": "recipient",
+      "category": 4,
+      "act": {
+        "category": 4,
+        "site": "forum.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "forum.example",
+            "path": "/posts"
+          },
+          "fields": [
+            {
+              "name": "message",
+              "value": "Hi",
+              "mark": "plain"
+            },
+            {
+              "name": "pin",
+              "value": "4821",
+              "mark": "secret"
+            }
+          ]
+        },
+        "job_sites": [
+          "forum.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 4,
+        "site": "forum.example",
+        "fields": [
+          {
+            "name": "message",
+            "value": "Hi"
+          },
+          {
+            "name": "pin",
+            "value": "••••"
+          }
+        ],
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "recipient: a search to another host shows it",
+      "role": "recipient",
+      "category": 2,
+      "act": {
+        "category": 2,
+        "site": "tienda.example",
+        "outcome": "uncertain",
+        "watched": true,
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "buscador.example",
+            "path": "/s"
+          },
+          "fields": [
+            {
+              "name": "q",
+              "value": "cable",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "tienda.example"
+        ]
+      },
+      "served": {
+        "kind": "ask",
+        "category": 2,
+        "site": "tienda.example",
+        "fields": [
+          {
+            "name": "q",
+            "value": "cable"
+          }
+        ],
+        "recipient": {
+          "host": "buscador.example",
+          "path": "/s"
+        },
+        "answers": [
+          {
+            "id": "just_this",
+            "signed": false
+          },
+          {
+            "id": "for_this_job",
+            "signed": true
+          },
+          {
+            "id": "always",
+            "signed": true
+          },
+          {
+            "id": "not_this",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "step: refused, outside the job",
+      "role": "step",
+      "category": 3,
+      "act": {
+        "category": 3,
+        "site": "kaimono.example",
+        "outcome": "refused",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "kaimono.example",
+            "path": "/list/items"
+          }
+        },
+        "job_sites": [
+          "kaimono.example"
+        ]
+      },
+      "served": {
+        "kind": "refused_outside_job",
+        "category": 3,
+        "site": "kaimono.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "step: refused with nobody watching is still refused",
+      "role": "step",
+      "category": 3,
+      "act": {
+        "category": 3,
+        "site": "kaimono.example",
+        "outcome": "refused",
+        "watched": false,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "kaimono.example",
+            "path": "/list/items"
+          }
+        },
+        "job_sites": [
+          "kaimono.example"
+        ]
+      },
+      "served": {
+        "kind": "refused_outside_job",
+        "category": 3,
+        "site": "kaimono.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "step: uncertain with nobody watching stops",
+      "role": "step",
+      "category": 2,
+      "act": {
+        "category": 2,
+        "site": "tienda.example",
+        "outcome": "uncertain",
+        "watched": false,
+        "request": {
+          "method": "GET",
+          "action": {
+            "host": "tienda.example",
+            "path": "/buscar"
+          },
+          "fields": [
+            {
+              "name": "q",
+              "value": "cable",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "tienda.example"
+        ]
+      },
+      "served": {
+        "kind": "nobody_there",
+        "category": 2,
+        "site": "tienda.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "step: past the job, watched",
+      "role": "step",
+      "category": 3,
+      "act": {
+        "category": 3,
+        "site": "kaimono.example",
+        "outcome": "past_the_job",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "kaimono.example",
+            "path": "/list/items"
+          },
+          "fields": [
+            {
+              "name": "item",
+              "value": "ペン",
+              "mark": "plain"
+            }
+          ]
+        },
+        "job_sites": [
+          "kaimono.example"
+        ]
+      },
+      "served": {
+        "kind": "past_the_job",
+        "category": 3,
+        "site": "kaimono.example",
+        "answers": [
+          {
+            "id": "carry_on",
+            "signed": true
+          },
+          {
+            "id": "stop",
+            "signed": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "step: past the job with nobody watching stops",
+      "role": "step",
+      "category": 3,
+      "act": {
+        "category": 3,
+        "site": "kaimono.example",
+        "outcome": "past_the_job",
+        "watched": false,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "kaimono.example",
+            "path": "/list/items"
+          }
+        },
+        "job_sites": [
+          "kaimono.example"
+        ]
+      },
+      "served": {
+        "kind": "nobody_there",
+        "category": 3,
+        "site": "kaimono.example",
+        "answers": []
+      }
+    },
+    {
+      "name": "step: past the job on money is still handed",
+      "role": "step",
+      "category": 7,
+      "act": {
+        "category": 7,
+        "site": "shop.example",
+        "outcome": "past_the_job",
+        "watched": true,
+        "request": {
+          "method": "POST",
+          "action": {
+            "host": "shop.example",
+            "path": "/checkout"
+          }
+        },
+        "job_sites": [
+          "shop.example"
+        ]
+      },
+      "served": {
+        "kind": "handed",
+        "category": 7,
+        "site": "shop.example",
+        "answers": []
+      }
+    }
+  ]
+}
