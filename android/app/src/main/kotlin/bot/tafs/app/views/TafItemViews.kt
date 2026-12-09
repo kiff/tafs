@@ -1,6 +1,18 @@
 package bot.tafs.app.views
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import bot.tafs.app.drive.DriveSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +63,12 @@ val LocalTafItems = compositionLocalOf<Map<String, AppModel.TafItems>> { emptyMa
 internal const val ITEMS_MORE = "items-more"
 internal const val ITEM_LINK = "item-link"
 internal const val ITEM_QUOTE = "item-quote"
+internal const val ITEM_CARD = "item-card"
+internal const val ITEM_WAITING = "item-waiting"
+internal const val ITEM_OPENED = "item-opened"
+internal const val ITEM_HEADLINE = "item-headline"
+internal const val ITEM_STEPS_BAR = "item-steps-bar"
+internal const val ITEM_FACTS = "item-facts"
 
 /**
  * What a taf made and keeps up to date, on its Activity: one generic card each ([TafItemCardView]), newest change first, drawn
@@ -79,46 +97,140 @@ internal fun TafItemsPanel(tafId: String, load: suspend (String, Boolean) -> Uni
 }
 
 /**
- * One item as the generic card, in the Mac's order: its icon, kind and state pill; its title; the state's note; the headline; the
- * facts; the preview; the steps; the links; and the line saying where it comes from, last. Every word is tafs cloud's, drawn as
- * the app draws tafs cloud's words ([KiffMapping.visible]); each value's `display` is drawn exactly as served, the marks tafs cloud
- * put inside a date or an amount kept. Words the taf quoted from someone else (`by: them`) are set apart by a bar, in italics.
- * Nothing on it is a link but a link that passed [TafItem.opened].
+ * One item's card, laid out by the fields it fills and never by its kind (design/typed-items-mockup, frame 2): its icon, kind and
+ * state pill; its title and the state's note; a picture preview right there, at full width; the headline large; any other preview
+ * at full width; the steps folded into a bar with tafs cloud's `steps_line` and the current step; the facts in two columns; the
+ * links; and the line saying where it comes from, last and small. An item that waits on the person (`waiting_on_you`) is outlined.
+ * Tapping it opens the whole item ([ItemOpened], frame 3). Every word is tafs cloud's, drawn as the app draws tafs cloud's words
+ * ([KiffMapping.visible]); each value's `display` is drawn exactly as served. Words the taf quoted from someone else (`by: them`)
+ * are set apart by a bar, in italics. Nothing on it is a link but a link that passed [TafItem.opened].
  */
 @Composable
 internal fun TafItemCardView(card: TafItemCard) {
+  var open by remember { mutableStateOf(false) }
+  val waiting = card.tone == "waiting_on_you"
+  Panel(
+    Modifier.clip(RoundedCornerShape(18.dp)).testTag(if (waiting) ITEM_WAITING else ITEM_CARD).tapping { open = true },
+    stroke = if (waiting) Theme.amberText else Theme.line,
+  ) { ItemParts(card, opened = false) }
+  if (open) ItemOpened(card) { open = false }
+}
+
+/** The whole item, opened from its card (frame 3): every step with its time and every fact, then its links and its source. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ItemOpened(card: TafItemCard, onDismiss: () -> Unit) {
+  DriveSheet(
+    onDismissRequest = onDismiss,
+    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    containerColor = Theme.background,
+  ) {
+    Column(
+      Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)
+        .testTag(ITEM_OPENED),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) { ItemParts(card, opened = true) }
+  }
+}
+
+@Composable
+private fun ItemParts(card: TafItemCard, opened: Boolean) {
   val tone = toneColor(card.tone)
-  Panel {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+  Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Box(Modifier.size(28.dp).background(tone.copy(alpha = 0.12f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
       Icon(painterResource(iconOf(card.icon)), contentDescription = null, tint = tone, modifier = Modifier.size(16.dp))
-      Text(KiffMapping.visible(card.kindLabel.text), style = scaled(12, FontWeight.SemiBold, Theme.dim), modifier = Modifier.weight(1f))
-      card.stateLabel?.let { label ->
+    }
+    Text(KiffMapping.visible(card.kindLabel.text), style = scaled(13, FontWeight.SemiBold, Theme.dim), modifier = Modifier.weight(1f))
+    card.stateLabel?.let { label ->
+      Text(
+        KiffMapping.visible(label),
+        style = scaled(12, FontWeight.SemiBold, tone),
+        modifier = Modifier.background(tone.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 3.dp),
+      )
+    }
+  }
+  ItemSaid(card.title, size = if (opened) 20 else 17, weight = FontWeight.Bold)
+  card.note?.let { ItemSaid(it, size = 14, color = Theme.soft) }
+  // A picture (a file's first page) leads; a quote or a table follows the headline.
+  val picture = card.preview as? TafItem.Preview.Picture
+  picture?.let { ItemPreview(it) }
+  card.headline?.let { headline ->
+    Column(Modifier.testTag(ITEM_HEADLINE), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      ItemSaid(headline.label, size = 13, color = Theme.soft)
+      ItemQuotation(headline.quoted) {
         Text(
-          KiffMapping.visible(label),
-          style = scaled(12, FontWeight.SemiBold, tone),
-          modifier = Modifier.background(tone.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 3.dp),
+          headline.display,
+          style = scaled(28, FontWeight.Bold, Theme.ink).copy(fontStyle = if (headline.quoted) FontStyle.Italic else FontStyle.Normal),
         )
       }
     }
-    ItemSaid(card.title, size = 16, weight = FontWeight.SemiBold)
-    card.note?.let { ItemSaid(it, size = 13, color = Theme.soft) }
-    card.headline?.let { ItemValueRow(it, size = 18, weight = FontWeight.Bold) }
-    card.facts.forEach { ItemValueRow(it, size = 13, weight = FontWeight.Normal) }
-    card.preview?.let { ItemPreview(it) }
-    if (card.steps.isNotEmpty()) {
-      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        card.stepsLine?.let { Text(KiffMapping.visible(it), style = scaled(12, FontWeight.SemiBold, Theme.dim)) }
-        card.steps.forEach { step ->
-          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.size(7.dp).background(toneColor(TafItem.drawnTone(step.state.tone)), CircleShape))
-            Box(Modifier.weight(1f)) { ItemSaid(TafItem.Said(step.text, step.by), size = 13) }
-            step.atDisplay?.let { Text(it, style = scaled(12, color = Theme.dim)) }
-          }
-        }
+  }
+  if (picture == null) card.preview?.let { ItemPreview(it) }
+  if (card.steps.isNotEmpty()) {
+    if (opened) ItemStepList(card) else ItemStepBar(card)
+  }
+  val facts = if (opened) card.facts else card.cardFacts
+  if (facts.isNotEmpty()) ItemFacts(facts)
+  card.links.forEach { link -> ItemLinkRow(link) }
+  Text(KiffMapping.visible(card.source), style = scaled(12, color = Theme.dim))
+}
+
+/** On the card, the steps fold into a bar, one segment each in its tone, with `steps_line` and the current step's words. */
+@Composable
+private fun ItemStepBar(card: TafItemCard) {
+  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.fillMaxWidth().testTag(ITEM_STEPS_BAR), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+      card.steps.forEach { step ->
+        Box(Modifier.weight(1f).height(4.dp).background(toneColor(TafItem.drawnTone(step.state.tone)), RoundedCornerShape(2.dp)))
       }
     }
-    card.links.forEach { link -> ItemLinkRow(link) }
-    Text(KiffMapping.visible(card.source), style = scaled(12, color = Theme.dim))
+    val line = listOfNotNull(card.stepsLine, card.currentStep?.text).joinToString(" · ") { KiffMapping.visible(it) }
+    if (line.isNotEmpty()) Text(line, style = scaled(13, color = Theme.soft))
+  }
+}
+
+/** Opened, every step: done ones ticked, the others a dot in their tone, each with its time. */
+@Composable
+private fun ItemStepList(card: TafItemCard) {
+  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    card.stepsLine?.let { Text(KiffMapping.visible(it), style = scaled(13, FontWeight.SemiBold, Theme.dim)) }
+    card.steps.forEach { step ->
+      val stepTone = TafItem.drawnTone(step.state.tone)
+      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) {
+          if (stepTone == "done") {
+            Icon(painterResource(R.drawable.ic_item_check), contentDescription = null, tint = Theme.ok, modifier = Modifier.size(14.dp))
+          } else {
+            Box(Modifier.size(7.dp).background(toneColor(stepTone), CircleShape))
+          }
+        }
+        Box(Modifier.weight(1f)) { ItemSaid(TafItem.Said(step.text, step.by), size = 14) }
+        step.atDisplay?.let { Text(it, style = scaled(13, color = Theme.dim)) }
+      }
+    }
+  }
+}
+
+/** The facts in two columns, each its label over its `display`. */
+@Composable
+private fun ItemFacts(facts: List<TafItem.Value>) {
+  Column(Modifier.testTag(ITEM_FACTS), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    facts.chunked(2).forEach { pair ->
+      Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        pair.forEach { fact ->
+          Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            ItemSaid(fact.label, size = 12, color = Theme.soft)
+            ItemQuotation(fact.quoted) {
+              Text(
+                fact.display,
+                style = scaled(15, color = Theme.ink).copy(fontStyle = if (fact.quoted) FontStyle.Italic else FontStyle.Normal),
+              )
+            }
+          }
+        }
+        if (pair.size == 1) Spacer(Modifier.weight(1f))
+      }
+    }
   }
 }
 
@@ -139,21 +251,6 @@ private fun ItemLinkRow(link: TafItem.Link) {
       .tapping { runCatching { uri.openUri(opened) } }
       .padding(vertical = 12.dp),
   )
-}
-
-/** A labelled value: the label at the start, the `display` at the end exactly as served, as a quotation when the taf quoted it. */
-@Composable
-private fun ItemValueRow(value: TafItem.Value, size: Int, weight: FontWeight) {
-  Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    Box(Modifier.weight(1f)) { ItemSaid(value.label, size = 13, color = Theme.soft) }
-    ItemQuotation(value.quoted) {
-      Text(
-        value.display,
-        style = scaled(size, weight, Theme.ink).copy(fontStyle = if (value.quoted) FontStyle.Italic else FontStyle.Normal),
-        textAlign = TextAlign.End,
-      )
-    }
-  }
 }
 
 /** Someone else's words, set apart by a bar; anything else as it is. */

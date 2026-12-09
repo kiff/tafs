@@ -43,12 +43,16 @@ data class TafItem(
   /** An item's state, or a step's: its code, its label in the viewer's language, its tone, and a note. */
   data class State(val code: String, val label: String?, val tone: String, val note: Said? = null)
 
-  /** A labelled value: tafs cloud's `display` is drawn exactly as served, never formatted here. */
-  data class Value(val label: Said, val display: String, val by: String? = null) {
+  /**
+   * A labelled value: tafs cloud's `display` is drawn exactly as served, never formatted here. [card]: a fact tafs cloud marks for
+   * the card (`card: true`); the opened item draws every fact.
+   */
+  data class Value(val label: Said, val display: String, val by: String? = null, val card: Boolean = false) {
     val quoted: Boolean get() = by == "them"
   }
 
-  data class Step(val text: String, val by: String, val state: State, val atDisplay: String? = null)
+  /** A step; [current]: the one tafs cloud marks as under way (`current: true`), named on the card beside `steps_line`. */
+  data class Step(val text: String, val by: String, val state: State, val atDisplay: String? = null, val current: Boolean = false)
 
   data class Link(val text: String, val host: String, val url: String)
 
@@ -150,14 +154,14 @@ data class TafItem(
       val o = e as? JsonObject ?: return null
       val label = said(o["label"]) ?: return null
       val display = o.text("display") ?: return null
-      return Value(label, display, o.text("by"))
+      return Value(label, display, o.text("by"), o.flag("card"))
     }
 
     private fun step(e: JsonElement?): Step? {
       val o = e as? JsonObject ?: return null
       val text = o.text("text") ?: return null
       val state = state(o["state"]) ?: return null
-      return Step(text, o.text("by") ?: "taf", state, o.text("at_display"))
+      return Step(text, o.text("by") ?: "taf", state, o.text("at_display"), o.flag("current"))
     }
 
     private fun link(e: JsonElement?): Link? {
@@ -195,6 +199,9 @@ data class TafItem(
     private fun <T> each(e: JsonElement?, read: (JsonElement?) -> T?): List<T> = (e as? JsonArray).orEmpty().mapNotNull(read)
 
     private fun JsonObject.text(name: String): String? = (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+    /** A served mark: only a JSON `true` counts; absent, false or anything else is no mark. */
+    private fun JsonObject.flag(name: String): Boolean = (this[name] as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
   }
 }
 
@@ -242,6 +249,13 @@ data class TafItemCard(
   val preview: TafItem.Preview?,
   val steps: List<TafItem.Step>,
   val stepsLine: String?,
+  /** The step tafs cloud marks as under way (`current`), named beside [stepsLine]; none when it marks none. */
+  val currentStep: TafItem.Step?,
+  /**
+   * The facts the card shows: those tafs cloud marks `card`. While it marks none (before it serves the mark), every fact, as
+   * before; the opened item draws [facts], every one.
+   */
+  val cardFacts: List<TafItem.Value>,
   val links: List<TafItem.Link>,
   val actions: List<TafItem.Action>,
 ) {
@@ -259,6 +273,8 @@ data class TafItemCard(
       preview = item.preview.takeIf { it != TafItem.Preview.Unknown },
       steps = item.steps,
       stepsLine = item.stepsLine,
+      currentStep = item.steps.firstOrNull { it.current },
+      cardFacts = item.facts.filter { it.card }.ifEmpty { item.facts },
       links = item.links,
       actions = item.actions.filter { it.id in TafItem.knownActions },
     )
