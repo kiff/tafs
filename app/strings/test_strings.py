@@ -30,6 +30,10 @@ with open(os.path.join(HERE, "same_as_english.json"), encoding="utf-8") as f:
 with open(os.path.join(HERE, "latin_words.json"), encoding="utf-8") as f:
     LATIN_WORDS = json.load(f)
 LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z'’]*")
+# What a taf may do, and how a step it can't take is said: never a count, a cap of tries or a retry (no digit in any
+# language), so no line turns a stop into a number to push past.
+PROTECT_PREFIXES = ("protect.", "may_do.")
+NO_COUNT_EN = re.compile(r"\b(retry|retries|retried|tries|tried again|attempts?|times)\b", re.IGNORECASE)
 
 
 def latin_words(text):
@@ -106,6 +110,24 @@ class SharedWords(unittest.TestCase):
         self.source = generate.load("en")
         # Every language and each regional variant as the apps read it: its base's lines with its own on top.
         self.lines = generate.load_lines()
+
+    def test_no_protect_line_carries_a_count_or_a_retry(self):
+        # A wall stops the step and "stuck" is said by what happened, never by how many times: no digit in any language,
+        # and no retry or tries in the English the translations follow.
+        for lang, lines in self.lines.items():
+            for key, line in lines.items():
+                if key.startswith(PROTECT_PREFIXES):
+                    for text in generate.forms_of(line):
+                        self.assertNotRegex(re.sub(r"\{[^}]*\}", "", text), r"\d", f"{lang} {key}: no count in this line")
+        for key, line in self.source.items():
+            if key.startswith(PROTECT_PREFIXES):
+                for text in generate.forms_of(line):
+                    self.assertNotRegex(text, NO_COUNT_EN, f"en {key}: say what happened, not how many times")
+
+    def test_the_count_check_still_finds_a_planted_line(self):
+        for planted in ("It stopped after 3 tries.", "It retried the step.", "It stopped: the step failed five times."):
+            self.assertTrue(re.search(r"\d", planted) or NO_COUNT_EN.search(planted), planted)
+        self.assertIsNone(NO_COUNT_EN.search("It stopped: the same step failed the same way again."))
 
     def test_the_age_table_is_a_default_and_countries_that_ask_more(self):
         # 16 by default (the GDPR's ceiling), and a country only where its law asks for more.

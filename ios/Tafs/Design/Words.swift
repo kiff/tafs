@@ -3862,6 +3862,90 @@ enum Words {
         /// What you get
         static var whatYouGet: String { Words.line("plans.what_you_get") }
     }
+    enum Protect {
+        enum Action {
+            /// Change something
+            static var change: String { Words.line("protect.action.change") }
+            /// Send your details
+            static var dataLeaving: String { Words.line("protect.action.data_leaving") }
+            /// Fill in a form
+            static var fill: String { Words.line("protect.action.fill") }
+            /// Open a page
+            static var read: String { Words.line("protect.action.read") }
+            /// Search
+            static var search: String { Words.line("protect.action.search") }
+            /// Send something
+            static var send: String { Words.line("protect.action.send") }
+        }
+        enum Ask {
+            /// Always
+            static var always: String { Words.line("protect.ask.always") }
+            /// This kind of step on {site}, on every job. You can turn it off at any time.
+            static func alwaysHint(site: String) -> String { Words.line("protect.ask.always_hint", site) }
+            /// For this job
+            static var forThisJob: String { Words.line("protect.ask.for_this_job") }
+            /// This kind of step on this job's sites, until the job ends or its sites change. Sending details from your mail or files, or to someone new, still asks.
+            static var forThisJobHint: String { Words.line("protect.ask.for_this_job_hint") }
+            /// Should it do this step?
+            static var heading: String { Words.line("protect.ask.heading") }
+            /// Just this
+            static var justThis: String { Words.line("protect.ask.just_this") }
+            /// This step, this once.
+            static var justThisHint: String { Words.line("protect.ask.just_this_hint") }
+            /// The request didn't name {recipient}.
+            static func newRecipient(recipient: String) -> String { Words.line("protect.ask.new_recipient", recipient) }
+            /// It stopped at this step: the step needed your answer, and it doesn't go ahead without one.
+            static var nobodyThere: String { Words.line("protect.ask.nobody_there") }
+            /// Not this
+            static var notThis: String { Words.line("protect.ask.not_this") }
+            /// This run has gone further than the job looked like it would. Should it carry on?
+            static var pastTheJob: String { Words.line("protect.ask.past_the_job") }
+            /// {action} on {site}, sending {fields}.
+            static func what(action: String, site: String, fields: String) -> String { Words.line("protect.ask.what", action, site, fields) }
+            /// {action} on {site}.
+            static func whatNoFields(action: String, site: String) -> String { Words.line("protect.ask.what_no_fields", action, site) }
+        }
+        enum Before {
+            /// Before the first run
+            static var heading: String { Words.line("protect.before.heading") }
+            /// Sign in now
+            static var signInNow: String { Words.line("protect.before.sign_in_now") }
+        }
+        enum Refused {
+            /// It didn't do this step: it isn't part of this job.
+            static var outsideJob: String { Words.line("protect.refused.outside_job") }
+        }
+        enum Stuck {
+            /// It stopped: {app} fails the same way whatever it's asked, so it may be down.
+            static func appDown(app: String) -> String { Words.line("protect.stuck.app_down", app) }
+            /// It stopped: it was going back and forth between two steps.
+            static var backAndForth: String { Words.line("protect.stuck.back_and_forth") }
+            /// It stopped: the same step kept giving the same result.
+            static var repeating: String { Words.line("protect.stuck.repeating") }
+            /// It stopped: the same step failed the same way again.
+            static var sameFailure: String { Words.line("protect.stuck.same_failure") }
+        }
+        enum Wall {
+            /// Carry on without {site}
+            static func carryOnWithout(site: String) -> String { Words.line("protect.wall.carry_on_without", site) }
+            /// Change the job
+            static var changeJob: String { Words.line("protect.wall.change_job") }
+            /// This step stopped
+            static var heading: String { Words.line("protect.wall.heading") }
+            /// {site} reached a payment step, and that stays with you.
+            static func payment(site: String) -> String { Words.line("protect.wall.payment", site) }
+            /// {site} turned the request away.
+            static func refused(site: String) -> String { Words.line("protect.wall.refused", site) }
+            /// {site} asked for a robot check.
+            static func robotCheck(site: String) -> String { Words.line("protect.wall.robot_check", site) }
+            /// {site} wants you signed in.
+            static func signIn(site: String) -> String { Words.line("protect.wall.sign_in", site) }
+            /// Sign in on {site}, then tap Done.
+            static func signInHint(site: String) -> String { Words.line("protect.wall.sign_in_hint", site) }
+            /// {site} asked for a wait until {time}.
+            static func waitUntil(site: String, time: String) -> String { Words.line("protect.wall.wait_until", site, time) }
+        }
+    }
     enum Purchase {
         /// This purchase can't be read, so it can't be approved.
         static var unreadable: String { Words.line("purchase.unreadable") }

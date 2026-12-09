@@ -2069,6 +2069,55 @@ object Words {
     fun perThousand(price: String, thousand: String): String = Res.s(R.string.plans_per_thousand, price, thousand)
     val whatYouGet: String get() = Res.s(R.string.plans_what_you_get)
   }
+  object Protect {
+    object Action {
+      val change: String get() = Res.s(R.string.protect_action_change)
+      val dataLeaving: String get() = Res.s(R.string.protect_action_data_leaving)
+      val fill: String get() = Res.s(R.string.protect_action_fill)
+      val read: String get() = Res.s(R.string.protect_action_read)
+      val search: String get() = Res.s(R.string.protect_action_search)
+      val send: String get() = Res.s(R.string.protect_action_send)
+    }
+    object Ask {
+      val always: String get() = Res.s(R.string.protect_ask_always)
+      fun alwaysHint(site: String): String = Res.s(R.string.protect_ask_always_hint, site)
+      val forThisJob: String get() = Res.s(R.string.protect_ask_for_this_job)
+      val forThisJobHint: String get() = Res.s(R.string.protect_ask_for_this_job_hint)
+      val heading: String get() = Res.s(R.string.protect_ask_heading)
+      val justThis: String get() = Res.s(R.string.protect_ask_just_this)
+      val justThisHint: String get() = Res.s(R.string.protect_ask_just_this_hint)
+      fun newRecipient(recipient: String): String = Res.s(R.string.protect_ask_new_recipient, recipient)
+      val nobodyThere: String get() = Res.s(R.string.protect_ask_nobody_there)
+      val notThis: String get() = Res.s(R.string.protect_ask_not_this)
+      val pastTheJob: String get() = Res.s(R.string.protect_ask_past_the_job)
+      fun what(action: String, site: String, fields: String): String = Res.s(R.string.protect_ask_what, action, site, fields)
+      fun whatNoFields(action: String, site: String): String = Res.s(R.string.protect_ask_what_no_fields, action, site)
+    }
+    object Before {
+      val heading: String get() = Res.s(R.string.protect_before_heading)
+      val signInNow: String get() = Res.s(R.string.protect_before_sign_in_now)
+    }
+    object Refused {
+      val outsideJob: String get() = Res.s(R.string.protect_refused_outside_job)
+    }
+    object Stuck {
+      fun appDown(app: String): String = Res.s(R.string.protect_stuck_app_down, app)
+      val backAndForth: String get() = Res.s(R.string.protect_stuck_back_and_forth)
+      val repeating: String get() = Res.s(R.string.protect_stuck_repeating)
+      val sameFailure: String get() = Res.s(R.string.protect_stuck_same_failure)
+    }
+    object Wall {
+      fun carryOnWithout(site: String): String = Res.s(R.string.protect_wall_carry_on_without, site)
+      val changeJob: String get() = Res.s(R.string.protect_wall_change_job)
+      val heading: String get() = Res.s(R.string.protect_wall_heading)
+      fun payment(site: String): String = Res.s(R.string.protect_wall_payment, site)
+      fun refused(site: String): String = Res.s(R.string.protect_wall_refused, site)
+      fun robotCheck(site: String): String = Res.s(R.string.protect_wall_robot_check, site)
+      fun signIn(site: String): String = Res.s(R.string.protect_wall_sign_in, site)
+      fun signInHint(site: String): String = Res.s(R.string.protect_wall_sign_in_hint, site)
+      fun waitUntil(site: String, time: String): String = Res.s(R.string.protect_wall_wait_until, site, time)
+    }
+  }
   object Purchase {
     val unreadable: String get() = Res.s(R.string.purchase_unreadable)
   }
