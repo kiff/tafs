@@ -778,12 +778,20 @@ holds, and drops it otherwise:
 
 - the block's shape: exactly those three fields, 1 to 20 sites that are hosts, each once, a job that acts (change, send,
   data leaving, money) with a site to act on, bounded words, and its lines against what it opened;
-- each category's `words` were typed by the person in that chat before the card, whole on token edges, with case and
-  spacing folded, the way kiff/agents matches a typed value. A door's sender's words, a job run's instruction and Coach's
-  words don't count (`typedBefore`, `may_do_words_unsaid`);
+- each category's `words`, at least 6 letters or digits (`MIN_WORDS`, by length alone), are found in a message the person
+  typed in that chat before the card, whole on token edges, with case and spacing folded, the way kiff/agents matches a
+  typed value, and in its masked text, as kiff/agents' `said` is, so no code the masker took out counts. A message counts
+  only when tafs cloud marked it as typed as it went out with its `said` (a send, the stream, a steer, a message held for
+  an approval): a line tafs cloud started itself, whatever its words, a door's sender's words, a job run's instruction
+  and Coach's words never count (`typedBefore`, `may_do_words_unsaid`);
 - its `sites` are the grant's `request.browser.sites` exactly, each with the grant's mode: a plain host on a grant is
   act-on, and a grant's site object with no mode, or another mode, is refused, never defaulted. So a site the card shows
   as read-only is read-only in what planque enforces (`may_do_sites_grant`).
+
+**The typed mark** is the message's run and a hash of its masked words (`typedMark`), never the words, kept per taf
+(`typedKey`) for as long as the chat's messages (`TYPED.keptMs`, 30 days), and the taf's last 200. It's removed with its
+chat, with its taf and with the account (under the account's prefix), never logged, and never sent to kiff/agents, the
+apps or the data export. A message whose mark wasn't kept doesn't count, so the block needing it is dropped.
 
 A dropped block is logged by its code (`may_do_refused`), never by its words, and the card is drawn as before. It's
 drawn only while the card waits. The apps draw each line under its kind's heading (`may_do.<kind>`), with the
