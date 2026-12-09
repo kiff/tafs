@@ -13,6 +13,8 @@ const COACH = "taf-c0ac4000000000000000";
 const PAGE = { url: "https://shop.example/orders/42", title: "Order 42", text: "Refunds within 30 days.", truncated: false };
 /** A message whose code the shared masker hides by the words beside it, and a search the person typed. */
 const TYPED = "Search for dune paperback. My verification code is 482193.";
+/** A message with a secret the shared masker hides (a key), and no code. */
+const KEYED = "Use this key: sk_live_51Habcdefghijklmnop and search for dune.";
 
 async function world() {
   const agents = fakeAgents(() => NOW);
@@ -125,11 +127,24 @@ describe("what a person typed goes to kiff/agents as their own words, masked, ap
     expect(w.agents.saids.at(-1)).toMatchObject({ how: "steer", run: run.id, said: masked(TYPED) });
   });
 
-  it("a message with nothing typed that's left sends no said", async () => {
+  it("a secret the person types is masked out of said too, not only a code", async () => {
+    const w = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const r = await call(w, `/v1/tafs/${RAE}/messages`, { text: KEYED });
+    expect(r.status).toBe(200);
+    const sent = w.agents.saids.find((s) => s.run === r.body.run)!;
+    expect(sent.said).toBe(masked(KEYED));
+    expect(sent.said).not.toContain("sk_live_51Habcdefghijklmnop");
+    expect(sent.said).toContain("search for dune");
+    expect(await stream(w, RAE, { text: KEYED })).toBe(200);
+    expect(w.agents.saids.at(-1)!.said).not.toContain("sk_live_51Habcdefghijklmnop");
+  });
+
+  it("a blank message is refused before any run: nothing is sent, said or not", async () => {
     const w = await world();
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     const r = await call(w, `/v1/tafs/${RAE}/messages`, { text: "   \n" });
-    if (r.status === 200) for (const s of w.agents.saids) expect(s.said).toBeUndefined();
-    else expect(w.agents.saids).toHaveLength(0);
+    expect(r.status).toBe(400);
+    expect(w.agents.saids).toHaveLength(0);
   });
 });
