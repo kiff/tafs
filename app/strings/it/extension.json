@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Caricamento…",
   "extension.bar_go": "Vai alla sua scheda",
   "extension.bar_paused": "{taf} è in pausa",
+  "extension.bar_waiting": "{taf} aspetta la tua risposta",
   "extension.chat_work_tries": {
     "one": "{count} tentativo",
     "other": "{count} tentativi"

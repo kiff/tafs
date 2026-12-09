@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { Runner, RUN_IDLE_MS, PAUSED_IDLE_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
+import { Runner, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
 import { SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, refuseURL, fenceDomains } from "../src/sites.js";
 import { LABEL, sign, newKeyPair, publicSPKI, b64u } from "../src/crypto.js";
 import { Panels, joinFront, MARK_MS } from "../src/panels.js";
@@ -2116,22 +2116,22 @@ test("the taf's turn over ends its quiet run here: grey at once, forgotten, plan
   assert.equal((await r.handle(step({ op: "read" }))).error.code, "no_page");
 });
 
-test("the turn over never ends a run that's paused, waits on the person, or has a step running", async () => {
+test("the turn over never ends a run with a step running, but ends one the person paused: nothing will resume it", async () => {
   let clock = 1_000_000;
   const c = fakeChrome({ ownerWindow: OWNER_WINDOW });
   const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => clock });
   await r.handle(step());
   await new Promise((go) => setImmediate(go));
-  r.pause("run_1");
-  clock += 60_000;
-  assert.deepEqual(await r.endTurn("run_1"), { ended: false }, "paused: it waits for the person's Resume");
-  r.resume("run_1");
   clock += 60_000;
   r.tails.set("run_1", Promise.resolve());
   assert.deepEqual(await r.endTurn("run_1"), { ended: false }, "a step under way");
   r.tails.delete("run_1");
   assert.deepEqual(await r.endTurn("nope"), { ended: false }, "a run it doesn't hold");
-  assert.deepEqual(await r.endTurn("run_1"), { ended: true });
+  // The carry-on design's gap 3 (docs/chrome.md, "A taf's question"): a turn that ends ends its paused run, and lets its tab go.
+  r.pause("run_1");
+  clock += 60_000;
+  assert.deepEqual(await r.endTurn("run_1"), { ended: true }, "paused, its turn over: it ends");
+  assert.equal(r.runs.has("run_1"), false);
 });
 
 // A taf works where the person is (docs/chrome.md, "A taf works where you are"): a run the person started from the side panel
@@ -4473,4 +4473,199 @@ test("after going on by itself, a field the person filled is never touched, and 
   p.unhold();
   assert.equal((await p.r.handle(fencedAct(p.read, { kind: "click", ref: "c1" }))).error, undefined, "a first step that doesn't submit runs");
   assert.equal((await p.r.handle(fencedAct(p.read, { kind: "click", ref: "c2", submits: true, label: "Send" }))).error, undefined, "then a submit may");
+});
+
+// A taf's question (docs/chrome.md, "A taf's question"): the carry-on design's gaps 2 and 3. A run whose taf waits on the
+// person's answer is kept, its tab with it, past the idle limit, so the step after the answer goes on where it waited.
+
+test("a run whose taf waits on the person's answer is kept past the idle limit: planque hears waiting, the bar says so, and the step after the answer carries it on", async () => {
+  let clock = Date.parse("2026-12-09T19:00:00Z");
+  const said = [];
+  const asked = [];
+  let waits = true;
+  const c = fakeChrome();
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => clock, onRunState: (s) => said.push(s), say: (key, sub) => (key === "bar_waiting" ? sub[0] + " is waiting for your answer" : key === "working_here" ? sub[0] + " is working here" : ""),
+    waitsOnPerson: async (run) => (asked.push(run), waits) });
+  await r.handle(step({ agent_run: "run_ask" }));
+  await new Promise((go) => setImmediate(go));
+  clock += RUN_IDLE_MS + 1_000;
+  await r.sweep();
+  const run = r.runs.get("run_1");
+  assert.equal(run.stopped, false, "its question waits: the run is kept");
+  assert.deepEqual(asked, [{ id: "run_1", taf: "Rae", grant: "g_1", agentRun: "run_ask" }], "tafs cloud is asked for the run's taf and agents run");
+  assert.deepEqual(said.map((x) => x.state), ["waiting"], "planque hears it waits, so its next call takes the same run");
+  assert.equal(r.barState(run, true).words, "Rae is waiting for your answer");
+  assert.equal(r.state()[0].waiting, clock);
+  assert.ok(!c.calls.some((x) => x[0] === "tabs.remove"), "its tab stays");
+  // Kept runs are asked about again at most every WAITING_CHECK_MS, and stay kept meanwhile.
+  clock += 60_000;
+  await r.sweep();
+  assert.equal(asked.length, 1, "not asked again within the check time");
+  // Hours later, the person answers: the taf's next step goes on in the same run, and planque hears it works again.
+  clock += 3 * 60 * 60_000;
+  const out = await r.handle(step({ id: "rd", op: "read", agent_run: "run_ask" }));
+  assert.ok(out.page && !out.error, "the step after the answer runs in the kept tab");
+  assert.equal(run.waiting, null);
+  assert.deepEqual(said.map((x) => x.state), ["waiting", "working"]);
+  assert.equal(r.barState(run, true).words, "Rae is working here");
+});
+
+test("a kept run ends as any idle run once its question doesn't wait any more, past the day, or never read as waiting", async () => {
+  let clock = 1_000_000;
+  let waits = true;
+  const c = fakeChrome();
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => clock, waitsOnPerson: async () => waits });
+  await r.handle(step({ agent_run: "run_ask" }));
+  await new Promise((go) => setImmediate(go));
+  clock += RUN_IDLE_MS + 1_000;
+  await r.sweep();
+  assert.equal(r.runs.get("run_1").stopped, false);
+  // Answered elsewhere, or past its day in kiff/agents: the next check reads no question, and the run ends.
+  waits = false;
+  clock += WAITING_CHECK_MS + 1_000;
+  await r.sweep();
+  assert.equal(r.runs.get("run_1").stopped, true, "no question waits any more: it ends");
+  // Past the day, it ends whatever tafs cloud says.
+  waits = true;
+  await r.handle(step({ run: "run_2", agent_run: "run_ask2" }));
+  await new Promise((go) => setImmediate(go));
+  clock += RUN_IDLE_MS + 1_000;
+  await r.sweep();
+  assert.equal(r.runs.get("run_2").stopped, false);
+  clock += WAITING_MAX_MS;
+  await r.sweep();
+  assert.equal(r.runs.get("run_2").stopped, true, "past the question's day: it ends");
+  // A run tafs cloud never read as waiting ends at the idle limit, as before.
+  waits = false;
+  await r.handle(step({ run: "run_3" }));
+  await new Promise((go) => setImmediate(go));
+  clock += RUN_IDLE_MS + 1_000;
+  await r.sweep();
+  assert.equal(r.runs.get("run_3").stopped, true);
+});
+
+test("tafs cloud unread: a run already kept stays kept, and one never read as waiting ends", async () => {
+  let clock = 1_000_000;
+  let fail = false;
+  const c = fakeChrome();
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => clock, waitsOnPerson: async () => {
+    if (fail) throw new Error("tafs cloud didn't answer");
+    return true;
+  } });
+  await r.handle(step({ agent_run: "run_ask" }));
+  await new Promise((go) => setImmediate(go));
+  clock += RUN_IDLE_MS + 1_000;
+  await r.sweep();
+  fail = true;
+  clock += WAITING_CHECK_MS + 1_000;
+  await r.sweep();
+  assert.equal(r.runs.get("run_1").stopped, false, "kept: a failed read isn't an answer");
+  await r.handle(step({ run: "run_2", agent_run: "run_b" }));
+  await new Promise((go) => setImmediate(go));
+  clock += RUN_IDLE_MS + 1_000;
+  await r.sweep();
+  assert.equal(r.runs.get("run_2").stopped, true, "never read as waiting: it ends at the idle limit");
+});
+
+test("the panel marks a run its taf's question waits for: never a paused, stopped or busy run, nor one handed to the person", async () => {
+  let clock = 1_000_000;
+  const said = [];
+  const c = fakeChrome();
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => clock, onRunState: (s) => said.push(s) });
+  await r.handle(step({ agent_run: "run_ask" }));
+  await new Promise((go) => setImmediate(go));
+  assert.deepEqual(r.waitFor("nope"), { waiting: false }, "a run it doesn't hold");
+  r.tails.set("run_1", Promise.resolve());
+  assert.deepEqual(r.waitFor("run_1"), { waiting: false }, "a step under way");
+  r.tails.delete("run_1");
+  r.pause("run_1");
+  assert.deepEqual(r.waitFor("run_1"), { waiting: false }, "paused: the person's own pause");
+  r.resume("run_1");
+  assert.deepEqual(r.waitFor("run_1"), { waiting: true });
+  assert.deepEqual(r.waitFor("run_1"), { waiting: true }, "again: no second state");
+  assert.deepEqual(said.map((x) => x.state), ["paused", "working", "waiting"]);
+  // Kept by the panel's mark, it's still asked about once idle: the sweep has no hook here, so it reads no question and ends.
+  clock += RUN_IDLE_MS + 1_000;
+  await r.sweep();
+  assert.equal(r.runs.get("run_1").stopped, true);
+});
+
+test("a kept run's tab the person closes is their Stop: the next step is answered stopped and opens no tab", async () => {
+  let clock = 1_000_000;
+  const said = [];
+  const c = fakeChrome();
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => clock, onRunState: (s) => said.push(s), waitsOnPerson: async () => true });
+  await r.handle(step({ agent_run: "run_ask" }));
+  await new Promise((go) => setImmediate(go));
+  clock += RUN_IDLE_MS + 1_000;
+  await r.sweep();
+  const run = r.runs.get("run_1");
+  assert.equal(run.waiting > 0, true);
+  c.listeners.removed(run.tab);
+  await new Promise((go) => setImmediate(go));
+  assert.equal(run.stopped, true, "closing its last tab is the person's Stop");
+  assert.deepEqual(said.map((x) => x.state), ["waiting", "stopped"]);
+  const opened = c.calls.filter((x) => x[0] === "tabs.create" || x[0] === "windows.create").length;
+  assert.equal((await r.handle(step({ id: "rd", op: "read", agent_run: "run_ask" }))).error.code, "stopped", "the taf is told, never a new tab");
+  assert.equal(c.calls.filter((x) => x[0] === "tabs.create" || x[0] === "windows.create").length, opened, "no tab opened by itself");
+});
+
+test("a run is asked about a minute after its last step, so planque hears waiting before its own two minutes are up", async () => {
+  let clock = 1_000_000;
+  const said = [];
+  let asked = 0;
+  const c = fakeChrome();
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => clock, onRunState: (s) => said.push(s), waitsOnPerson: async () => (asked++, true) });
+  await r.handle(step({ agent_run: "run_ask" }));
+  await new Promise((go) => setImmediate(go));
+  clock += WAITING_ASK_MS - 1_000;
+  await r.sweep();
+  assert.equal(asked, 0, "not before a minute");
+  clock += 2_000;
+  await r.sweep();
+  assert.equal(asked, 1);
+  assert.ok(WAITING_ASK_MS < 2 * 60_000, "under planque's chromeRunIdle");
+  assert.deepEqual(said.map((x) => x.state), ["waiting"], "said within planque's two minutes");
+  assert.equal(r.runs.get("run_1").stopped, false);
+});
+
+test("tafs cloud is asked about a run with no question once early and once at the idle limit, and a kept run at most every ten minutes, a failed read too", async () => {
+  let clock = 1_000_000;
+  let asked = 0;
+  let waits = false;
+  let fail = false;
+  const c = fakeChrome();
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => clock, waitsOnPerson: async () => {
+    asked++;
+    if (fail) throw new Error("tafs cloud didn't answer");
+    return waits;
+  } });
+  await r.handle(step({ agent_run: "run_ask" }));
+  await new Promise((go) => setImmediate(go));
+  for (const at of [WAITING_ASK_MS + 1_000, WAITING_ASK_MS + 31_000, WAITING_ASK_MS + 61_000, RUN_IDLE_MS]) {
+    clock = 1_000_000 + at;
+    await r.sweep();
+  }
+  assert.equal(asked, 1, "once early, on the minute sweeps before the idle limit");
+  clock = 1_000_000 + RUN_IDLE_MS + 1_000;
+  await r.sweep();
+  assert.equal(asked, 2, "once more at the idle limit");
+  assert.equal(r.runs.get("run_1").stopped, true, "no question: it ends");
+
+  // A run that's kept, then tafs cloud fails: asked again only after WAITING_CHECK_MS each time.
+  waits = true;
+  await r.handle(step({ run: "run_2", agent_run: "run_b" }));
+  await new Promise((go) => setImmediate(go));
+  const from = clock;
+  asked = 0;
+  clock = from + WAITING_ASK_MS + 1_000;
+  await r.sweep();
+  assert.equal(r.runs.get("run_2").waiting !== null, true, "kept");
+  fail = true;
+  for (let m = 1; m <= 25; m++) {
+    clock += 60_000;
+    await r.sweep();
+  }
+  assert.equal(r.runs.get("run_2").stopped, false, "a failed read keeps it");
+  assert.equal(asked, 1 + Math.floor((25 * 60_000) / WAITING_CHECK_MS), "every ten minutes, never every sweep");
 });

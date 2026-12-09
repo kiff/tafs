@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Uploaden…",
   "extension.bar_go": "Naar zijn tabblad",
   "extension.bar_paused": "{taf} is gepauzeerd",
+  "extension.bar_waiting": "{taf} wacht op je antwoord",
   "extension.chat_work_tries": {
     "one": "{count} poging",
     "other": "{count} pogingen"

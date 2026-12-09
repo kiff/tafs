@@ -605,8 +605,9 @@ was done.
   timed out or a lost `close` doesn't leave a run fenced and counting as active either. The service worker's minute alarm does
   the sweeping. A run with a step running or a step handed to the person isn't idle.
 - **The taf's turn over ends its run sooner** (0.2.9, `Runner.endTurn`, `turnOver`): when the panel reads the taf's chat and
-  tafs cloud says it isn't working (and isn't waiting on the person's phone), each of that taf's runs here with no step for
-  10 s (`TURN_QUIET_MS`), not paused and with nothing handed to the person, stops saying it works: its bar and the panel's
+  tafs cloud says it isn't working (and isn't waiting on the person's phone or on their answer to its question), each of that
+  taf's runs here with no step for 10 s (`TURN_QUIET_MS`) and with nothing handed to the person, stops saying it works (a run
+  the person paused too: with the turn over, nothing will resume it): its bar and the panel's
   card go and its group says done at once, its tabs kept. A step that came under 10 s ago makes the panel read the chat again
   once it's quiet that long. **It isn't a Stop:** planque isn't told the run stopped, and the run is forgotten here, as
   after the worker restarts. planque keeps the run for the taf's next call for 2 minutes, so the person's next message may come
@@ -842,7 +843,8 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
   tabs stay, and planque's next step for it is answered `stopped`, which tells the taf the person stopped it.
 - **Pause, Resume and Stop reach the taf** (`chrome/src/runstate.js`): each change of a run's state, whoever made it (the bar,
   the panel, the person's touch, the run's own failures or no progress, the idle sweep), is sent on the relay as
-  `{type: "run_state", run, state: "paused"|"working"|"stopped", at, sig}`, signed by this Chrome's key over `{run, state, at}`
+  `{type: "run_state", run, state: "paused"|"working"|"waiting"|"stopped", at, sig}` (`waiting`: its taf asked the person a
+  question, below in "A taf's question"), signed by this Chrome's key over `{run, state, at}`
   under `tafs-chrome/run_state/v1`. planque keeps the newest (planque#406), so a taf whose step was answered
   `paused_by_owner` waits for `working` and sends the step again, instead of ending its turn (kiff/agents). Each run's newest
   state is kept until planque answers `run_state_kept`, or `run_state_refused` with a code; `not_kept` waits for the next
@@ -1575,11 +1577,41 @@ computer's passkey, which this Chrome has neither of.
     read first" (iOS's `WorkLog.rows`). What's open stays open across the chat's next read. **A run's card gives way to it:**
     once tafs cloud says the taf's turn is over (`turnOver`) and the run has had no step for 10 s (the runner's own
     `TURN_QUIET_MS`, after which it ends the run), the run's card under the chat is no longer drawn (`cardShown`), until a
-    step comes after; a run that works (one from a message sent on the phone too), is paused or waits on the person keeps its
-    card, with Pause, Stop and the hand-over.
+    step comes after; a run that works (one from a message sent on the phone too) or waits on the person (a card on their
+    phone, or the taf's question) keeps its card, with Pause, Stop and the hand-over.
   - **The same working line and failed line** as before (0.2.22). No microphone.
 - Cards still say to approve on the phone ([chrome-panel.md](chrome-panel.md) has the route that approves in the panel,
-  off until its gates are answered).
+  off until its gates are answered). A taf's question is answered here (below).
+
+## A taf's question
+
+A taf that can't go on without a word or a choice from the person asks with kiff/agents' `ask_owner` card
+([chat.md](chat.md#a-tafs-question)). The panel answers it in the taf's chat, and the run that asked keeps its tab, its group
+and its page across the wait, so the answer carries on where the taf stopped.
+
+- **The card** (`coach.js` `questionOf`, `panel.js` `questionCard`): the chat's newest `ask_owner` with no answer, read from
+  tafs cloud's card (`component`, beside its `answer`), drawn under the chat with its title and words as the taf wrote them
+  (`dir=auto`) and up to 4 choices. A choice is `POST /v1/tafs/{id}/components/{card}/answer {answer, session}`, the
+  option's value, from the question's own chat (`taf_answer`, only from this Chrome's panel). A message typed into that chat
+  answers it too, in the person's words, as on the phones. A card that no longer waits (409) is read again, never shown as an
+  error. It's words, never an approval: anything that signs or pays stays on the phone.
+- **While it waits** the panel says "{taf} is waiting for your answer" (`bar_waiting`) instead of the working line, and so does
+  the bar on the run's page. The turn isn't over (`turnOver` lists no run), so the run isn't ended under it.
+- **The run is kept** (`Runner.waitFor`, `Runner.stillWaiting`): the run its question's kiff/agents run sends steps under
+  (`agentRun`) is marked waiting and sends `run_state` `waiting`, which planque keeps for a day so the taf's next step comes
+  back to the same run. The panel open on that chat marks it at once (`taf_waiting`, `waitingRuns`). Otherwise the minute
+  sweep asks tafs cloud about a run once 60 s after its last step (`WAITING_ASK_MS`), inside planque's 2 minutes, once more
+  at the idle limit if it wasn't kept, and every 10 minutes (`WAITING_CHECK_MS`) while it's kept. A paused run, one with a
+  step handed to the person, or one stopped is never marked. If tafs cloud can't be read, a run already waiting stays
+  waiting and is asked again 10 minutes later, never on every sweep. The question rides on the chat read the panel already
+  makes: it adds no request of its own.
+- **One run per grant still holds** (planque): another agents run of the same taf that calls the browser during the wait
+  takes the grant's run over, so the waiting run reads as stopped here, and the step after the answer opens a new run in
+  a new tab.
+- **The answer carries on**: the run's next step clears the wait and sends `working` before it runs (`carry_on`). With no
+  answer, the run ends as idle once tafs cloud no longer shows the question, or a day and 5 minutes after its last step
+  (`WAITING_MAX_MS`), whichever comes first. A closed tab is still the person's Stop.
+- Decided by the card's type, its run and the run's own state, never by what the question or the answer says.
 
 ## Coach in the side panel
 

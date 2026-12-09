@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Nahrávam…",
   "extension.bar_go": "Prejsť na jeho kartu",
   "extension.bar_paused": "{taf} je pozastavený",
+  "extension.bar_waiting": "{taf} čaká na vašu odpoveď",
   "extension.chat_work_tries": {
     "one": "{count} pokus",
     "few": "{count} pokusy",
