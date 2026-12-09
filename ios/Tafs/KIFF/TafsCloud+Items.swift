@@ -118,21 +118,28 @@ extension TafsCloud {
                 else { return nil }
                 let isLate = late == true
                 if let rank { guard (1...8).contains(rank), !isLate else { return nil } } else { guard isLate else { return nil } }
-                // The earlier price only in the price's own currency, as the shop states it.
+                // The earlier price only in the price's own currency, as the shop states it. Both prices are the shop's
+                // words, so they're drawn as KIFF's lines are (`KIFFMapping.visible`): no direction character can
+                // reorder how an amount looks (€399 as €993).
                 let was = was.flatMap { w -> String? in
-                    guard let d = w.display, !d.isEmpty, w.value?.currency == currency else { return nil }
+                    guard let d = w.display.map(KIFFMapping.visible), !d.isEmpty, w.value?.currency == currency else { return nil }
                     return d
                 }
-                return Pick(product: product, rank: rank, title: title, price: display, from: price.from == true, shop: shop, was: was)
+                let shown = KIFFMapping.visible(display)
+                guard !shown.isEmpty else { return nil }
+                return Pick(product: product, rank: rank, title: title, price: shown, from: price.from == true, shop: shop, was: was)
             }
         }
 
-        /// The picks drawn: ranked by rank, then the late finds as served. Nil when none is left.
+        /// At most this many picks are drawn, as Android draws them.
+        static let picksDrawn = 12
+
+        /// The picks drawn: ranked by rank, then the late finds as served, at most `picksDrawn`. Nil when none is left.
         static func picks(_ raw: [RawPick?]) -> [Pick]? {
             let all = raw.compactMap { $0?.pick }
             let ranked = all.filter { $0.rank != nil }.sorted { ($0.rank ?? 0) < ($1.rank ?? 0) }
             let late = all.filter { $0.rank == nil }
-            let picks = ranked + late
+            let picks = Array((ranked + late).prefix(picksDrawn))
             return picks.isEmpty ? nil : picks
         }
 

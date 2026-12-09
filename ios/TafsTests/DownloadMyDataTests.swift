@@ -137,6 +137,52 @@ final class DownloadMyDataTests: XCTestCase {
 
     /// A sign-out while the zip downloads, through the model: the download finishes for the person before, and nothing of
     /// it is kept (no `tafs-data-*` file) or handed back.
+    /// A folder that can't be made (a plain file stands where it should be): the zip isn't left in its temporary
+    /// file, and the row says why.
+    func testAFolderThatCantBeWrittenLeavesNoTemporaryZip() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"ready","at":"2026-12-08T17:00:00Z","size":2,"url":"https://exports.test/z"}"#)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let model = AppModel(signer: TwoKeySigner(), kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: URLSession(configuration: config)), cloud: cloud)
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        try? FileManager.default.removeItem(at: AppModel.exportedFiles)
+        try FileManager.default.createDirectory(at: AppModel.exportedFiles, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: AppModel.dataExportFiles)
+        defer { try? FileManager.default.removeItem(at: AppModel.exportedFiles) }
+        let kept = AppModel.exportDownload
+        defer { AppModel.exportDownload = kept }
+        var temp: URL?
+        AppModel.exportDownload = { _ in
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try Data("PK".utf8).write(to: file)
+            temp = file
+            return (file, HTTPURLResponse(url: URL(string: "https://exports.test/z")!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        let got = await model.dataExportFile()
+        XCTAssertNil(got.file)
+        XCTAssertEqual(got.why, Words.Export.downloadFailed)
+        let file = try XCTUnwrap(temp)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "the temporary zip is deleted")
+    }
+
+    /// The zip's session follows no redirect: it's built with `NoRedirects`, and `NoRedirects` answers none.
+    func testTheExportSessionFollowsNoRedirect() {
+        XCTAssertTrue(AppModel.exportSession.delegate is NoRedirects)
+        let from = URL(string: "https://exports.test/z")!
+        let response = HTTPURLResponse(url: from, statusCode: 302, httpVersion: nil, headerFields: ["Location": "https://elsewhere.test/z"])!
+        var answered: URLRequest?? = .none
+        let task = URLSession(configuration: .ephemeral).dataTask(with: from)
+        NoRedirects().urlSession(AppModel.exportSession, task: task, willPerformHTTPRedirection: response,
+                                 newRequest: URLRequest(url: URL(string: "https://elsewhere.test/z")!)) { answered = .some($0) }
+        task.cancel()
+        XCTAssertNotNil(answered, "the delegate answered")
+        XCTAssertNil(answered!, "no redirect is followed")
+    }
+
     func testASignOutWhileTheZipDownloadsKeepsNothing() async throws {
         let cloud = stubbedCloud()
         StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"ready","at":"2026-12-08T17:00:00Z","size":2,"url":"https://exports.test/z"}"#)

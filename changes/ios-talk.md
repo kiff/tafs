@@ -5,7 +5,7 @@
 - **Download my data on iPhone and iPad.** Where tafs cloud offers it, Settings' Export my chats becomes Download my data, and Delete account shows it first. One tap prepares one download of your chats and notes, your approvals and devices, and what your role lets you see of the account's tafs, Cards and connections. You can leave while it's prepared; when it's ready, the row gives its size with Save and Share. It's kept 24 hours, and a new one replaces it.
 - **iPhone and iPad: a product search's picks in the Activity card.** Each pick shows its title, its price as the shop gives it, the shop, and the earlier price only where the shop states one. There's no buy button.
 - **A product card's earlier price says whose claim it is.** Under a price, the line that showed "was €399.00" now reads "€399.00 before, says the shop", in all 44 languages. The figure is the shop's own lowest price of the last 30 days, which tafs can't check, so the card names the shop as its source. The products item and the approved product-card screens already say it this way.
-- **The product cards' fixed lines, in all 44 languages, for every app:**
+- **The product cards' fixed lines, in all 44 languages, in the shared words:**
   - how the picks were made, ending "No shop pays to be picked.";
   - a shop that answered too late;
   - the shop chips while searching;

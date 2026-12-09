@@ -80,6 +80,26 @@ final class ProductPicksTests: XCTestCase {
     }
 
     /// The card draws the picks with the shop's earlier price in the shared words, and no buy button.
+    /// Both prices are the shop's words: a direction character in them can't reorder how the amount looks (€399 as
+    /// €993), as KIFF's lines are drawn (`KIFFMapping.visible`).
+    func testAPricesDirectionCharactersAreNeverDrawn() throws {
+        let got = try XCTUnwrap(picks([pick("a", rank: 1, price: "€\u{202E}399", was: ("€\u{202E}4\u{2066}50", "EUR"))]))
+        XCTAssertEqual(got.first?.price, "€399")
+        XCTAssertEqual(got.first?.was, "€450")
+        // A price that is nothing but direction characters is no price: the pick is left out.
+        XCTAssertNil(try picks([pick("b", rank: 1, price: "\u{202E}\u{200F}")]))
+    }
+
+    /// At most 12 picks are drawn, as Android draws them: the ranked first, then the late finds.
+    func testAtMostTwelvePicks() throws {
+        let ranked = (1...8).map { pick("r\($0)", rank: $0) }
+        let late = (1...7).map { pick("l\($0)", late: true) }
+        let got = try XCTUnwrap(picks(ranked + late))
+        XCTAssertEqual(got.count, 12)
+        XCTAssertEqual(got.prefix(8).map(\.rank), (1...8).map { Optional($0) })
+        XCTAssertEqual(got.last?.product, "l4")
+    }
+
     func testTheCardDrawsThePicksWithNoBuyButton() throws {
         let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafItemViews.swift"), encoding: .utf8)
         let start = try XCTUnwrap(views.range(of: "case .products(let picks, let how):"))

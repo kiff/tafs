@@ -130,7 +130,7 @@ struct StepList: View {
                 // Why it failed or wasn't made, tafs cloud's words, on the line under it (as Android's `TafChatView`), read
                 // with its step as one element.
                 if let why = row.why {
-                    Text(why).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
+                    Text(verbatim: KIFFMapping.visible(why)).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.leading, 22)
                         .accessibilityIdentifier("work.step.why")

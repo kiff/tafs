@@ -75,9 +75,13 @@ extension AppModel {
         await loadDataExport()
         guard gen == accountGeneration, let link = dataExport?.url else { return (nil, Words.Export.downloadFailed) }
         let tapped = dataExport?.at
+        // The zip once it's here, until it's at its place: whatever stops it on the way, it's deleted, never left in a
+        // temporary file outside the folder the sign-outs remove.
+        var arrived: URL?
         do {
             // Only the link tafs cloud gave: a redirect isn't followed (as Android's fetch), so it never leaves https.
             let (temp, response) = try await Self.exportDownload(link)
+            arrived = temp
             // Signed out while it came, or not the zip: it's deleted, never kept or shown to the person after.
             guard gen == accountGeneration, (response as? HTTPURLResponse)?.statusCode == 200 else {
                 try? FileManager.default.removeItem(at: temp)
@@ -90,9 +94,11 @@ extension AppModel {
             let named = Self.dataExportFiles.appendingPathComponent("tafs-data-\(day).zip")
             try? FileManager.default.removeItem(at: named)
             try FileManager.default.moveItem(at: temp, to: named)
+            arrived = nil
             return (named, nil)
         } catch {
-            return (nil, Words.Export.downloadFailed)
+            if let arrived { try? FileManager.default.removeItem(at: arrived) }
+            return (nil, gen == accountGeneration ? Words.Export.downloadFailed : nil)
         }
     }
 }
