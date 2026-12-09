@@ -126,9 +126,13 @@ final class RightToLeftLinesFlowTests: XCTestCase {
             let text = try String(contentsOf: file, encoding: .utf8)
             if text.contains("Words.shown(") || text.contains("Words.drawn(") { callers.append(file.path) }
             for line in text.components(separatedBy: "\n") where line.contains("Clipboard.copy(") || line.contains("UIPasteboard") {
-                XCTAssertFalse(line.contains("Words.shown(") || line.contains("Words.drawn("), "a copy carries no mark: \(line)")
+                XCTAssertFalse(line.contains("Words.shown(") || line.contains("Words.drawn(") || line.contains("Words.Drawn."),
+                               "a copy carries no mark: \(line)")
             }
         }
-        XCTAssertTrue(callers.allSatisfy { $0.contains("/Views/") || $0.hasSuffix("Design/DrawnLines.swift") }, "only views draw the mark: \(callers)")
+        // Words.swift's `Drawn` twins (app/strings/generate.py) are the app's own lines as drawn; app/strings/ios_drawn.py
+        // checks that a screen reaches them only from a line that draws, never one that copies, shares or sends.
+        XCTAssertTrue(callers.allSatisfy { $0.contains("/Views/") || $0.hasSuffix("Design/DrawnLines.swift") || $0.hasSuffix("Design/Words.swift") },
+                      "only views draw the mark: \(callers)")
     }
 }

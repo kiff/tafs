@@ -6427,6 +6427,1748 @@ enum Words {
         static func stoppedPartWayBeforeFinished(taf: String) -> String { Words.line("work.stopped_part_way_before_finished", taf) }
     }
 
+    /// The lines that, in a right-to-left language, can open on a value or on Latin words (`{taf} بانتظارك`),
+    /// as a screen draws them: the same line, with `drawn`'s mark for the app's language added. A screen draws
+    /// these through here; whatever is copied, sent or compared takes the bare line above, which never carries a
+    /// mark (docs/languages.md). Which keys are here is the generator's `drawn_keys`.
+    enum Drawn {
+        enum Alert {
+            /// {what} · {why}. Answer by {zone}. Nothing is sent until you approve.
+            static func answerNothingSentUntilYou(what: String, why: String, zone: String) -> String { Words.drawn(Words.line("alert.answer_nothing_sent_until_you", what, why, zone)) }
+            /// A taf answered someone
+            static var answered: String { Words.drawn(Words.line("alert.answered")) }
+            enum Blocked {
+                /// Android no longer asks, so alerts for tafs are off in your phone's settings. Turn them on there so approvals and answers reach you, on this phone and on your watch. Your watch gets its updates either way.
+                static var bodyAndroid: String { Words.drawn(Words.line("alert.blocked.body_android")) }
+                /// Turn on alerts for tafs
+                static var title: String { Words.drawn(Words.line("alert.blocked.title")) }
+            }
+            /// KIFF didn't take the refusal. Open tafs to answer it.
+            static var kiffDidNotTakeRefusal: String { Words.drawn(Words.line("alert.kiff_did_not_take_refusal")) }
+            /// KIFF doesn't send alerts to tafs yet on this account.
+            static var kiffDoesntSend: String { Words.drawn(Words.line("alert.kiff_doesnt_send")) }
+            /// A taf needs you
+            static var needsYou: String { Words.drawn(Words.line("alert.needs_you")) }
+            /// Alerts aren't set up in this build of tafs.
+            static var notInBuild: String { Words.drawn(Words.line("alert.not_in_build")) }
+            enum StillOnAfterSignOut {
+                /// tafs couldn't turn them off ({why}). Try again, or sign out anyway and turn off notifications for tafs in Settings.
+                static func body(why: String) -> String { Words.drawn(Words.line("alert.still_on_after_sign_out.body", why)) }
+            }
+            /// {taf} needs you
+            static func tafNeedsYou(taf: String) -> String { Words.drawn(Words.line("alert.taf_needs_you", taf)) }
+            /// {count} tafs ›
+            static func tafs(count: Int) -> String { Words.drawn(Words.count("alert.tafs", count)) }
+            /// tafs couldn't reach KIFF to refuse it. Open tafs to answer it.
+            static var tafsCouldNotReachKiff: String { Words.drawn(Words.line("alert.tafs_could_not_reach_kiff")) }
+        }
+        enum Approval {
+            /// Approve with {biometry}
+            static func approveWith(biometry: String) -> String { Words.drawn(Words.line("approval.approve_with", biometry)) }
+            /// {biometry} timed out. Try again.
+            static func biometryTimedOut(biometry: String) -> String { Words.drawn(Words.line("approval.biometry_timed_out", biometry)) }
+            /// {either} can't be used right now. Try again in a moment.
+            static func canNotUsedRightTry(either: String) -> String { Words.drawn(Words.line("approval.can_not_used_right_try", either)) }
+            /// {either} didn't recognise you, so nothing was approved. The request is kept: approve again when you're ready.
+            static func didNotRecogniseYouNothing(either: String) -> String { Words.drawn(Words.line("approval.did_not_recognise_you_nothing", either)) }
+            /// Face ID or Touch ID
+            static var faceIdTouchId: String { Words.drawn(Words.line("approval.face_id_touch_id")) }
+            /// Setting up a taf needs approvals: Coach asks you to approve its tools and the taf's Card.
+            static var firstTaf: String { Words.drawn(Words.line("approval.first_taf")) }
+            /// Your {biometry} changed or wasn't recognized, so this device can't approve until you approve it again in your browser.
+            static func keyGoneBiometry(biometry: String) -> String { Words.drawn(Words.line("approval.key_gone_biometry", biometry)) }
+            /// KIFF didn't accept this device's approval key. Try again.
+            static var keyNotAccepted: String { Words.drawn(Words.line("approval.key_not_accepted")) }
+            /// {either} is locked after too many tries. Lock this {device}, unlock it with its passcode, then check again.
+            static func lockedAfterTooManyTries(either: String, device: String) -> String { Words.drawn(Words.line("approval.locked_after_too_many_tries", either, device, Words.demonstrative(device))) }
+            /// {either} is locked after too many tries. Unlock this device with its passcode, then try again.
+            static func lockedUnlockDevice(either: String) -> String { Words.drawn(Words.line("approval.locked_unlock_device", either)) }
+            enum Prompt {
+                /// Approve on KIFF
+                static var approveOnKiff: String { Words.drawn(Words.line("approval.prompt.approve_on_kiff")) }
+            }
+            enum SecurityKey {
+                /// Wrong PIN. {count} tries left before the key locks.
+                static func wrongPin(count: Int) -> String { Words.drawn(Words.count("approval.security_key.wrong_pin", count)) }
+                /// Wrong PIN. Try again.
+                static var wrongPinNoCount: String { Words.drawn(Words.line("approval.security_key.wrong_pin_no_count")) }
+            }
+            /// A taf asks before it does anything outside its Card, and Coach asks before it connects an app or issues a Card. You approve on this device, and that needs Face ID or Touch ID.
+            static var tafAsksBeforeDoesAnything: String { Words.drawn(Words.line("approval.taf_asks_before_does_anything")) }
+            /// {either} is turned off for tafs. Open Settings and turn on {either_2} for tafs.
+            static func turnedOffTafsOpenSettings(either: String, either2: String) -> String { Words.drawn(Words.line("approval.turned_off_tafs_open_settings", either, either2)) }
+            /// {either} is turned off for tafs. Turn it on in tafs' settings to approve.
+            static func turnedOffTafsTurnTafs(either: String) -> String { Words.drawn(Words.line("approval.turned_off_tafs_turn_tafs", either)) }
+            /// Every approval you give in tafs, a Card, a connection or a payment over a limit, is signed on this phone with a key only your fingerprint unlocks. Your PIN or pattern can't approve.
+            static var why: String { Words.drawn(Words.line("approval.why")) }
+        }
+        enum Attachment {
+            /// {name} can't be attached.
+            static func cantAttach(name: String) -> String { Words.drawn(Words.line("attachment.cant_attach", name)) }
+            /// tafs can't attach this file: it isn't a kind or size it takes. Pick another one.
+            static var notTaken: String { Words.drawn(Words.line("attachment.not_taken")) }
+            /// {name} is {size}; the most is {limit}.
+            static func tooLarge(name: String, size: String, limit: String) -> String { Words.drawn(Words.line("attachment.too_large", name, size, limit)) }
+            /// {name} can't be attached. Photos, PDFs, text, CSV, Markdown, Word and Excel files can.
+            static func wrongKind(name: String) -> String { Words.drawn(Words.line("attachment.wrong_kind", name)) }
+        }
+        enum Billing {
+            /// The App Store couldn't confirm the purchase.
+            static var appStoreCouldNotConfirm: String { Words.drawn(Words.line("billing.app_store_could_not_confirm")) }
+            /// Buy Solo or credits in the tafs app on your phone.
+            static var buyOnPhone: String { Words.drawn(Words.line("billing.buy_on_phone")) }
+            /// Billed by Apple
+            static var byApple: String { Words.drawn(Words.line("billing.by_apple")) }
+            /// Billed by Google Play
+            static var byGooglePlay: String { Words.drawn(Words.line("billing.by_google_play")) }
+            /// Billed by KIFF
+            static var byKiff: String { Words.drawn(Words.line("billing.by_kiff")) }
+            /// KIFF can't add this purchase to this account. You paid for it, so contact support at support@kiff.dev and we'll sort it out.
+            static var contactSupport: String { Words.drawn(Words.line("billing.contact_support")) }
+            enum Length {
+                /// {count} days
+                static func days(count: Int) -> String { Words.drawn(Words.count("billing.length.days", count)) }
+                /// {count} months
+                static func months(count: Int) -> String { Words.drawn(Words.count("billing.length.months", count)) }
+                /// {count} weeks
+                static func weeks(count: Int) -> String { Words.drawn(Words.count("billing.length.weeks", count)) }
+                /// {count} years
+                static func years(count: Int) -> String { Words.drawn(Words.count("billing.length.years", count)) }
+            }
+            /// The plan couldn't be read from KIFF: {why}
+            static func planCouldNotReadKiff(why: String) -> String { Words.drawn(Words.line("billing.plan_could_not_read_kiff", why)) }
+            /// {plan} is a subscription of one {period} at {price}, charged to your Apple account. It renews every {period_2} until you cancel.
+            static func planSubscriptionOneChargedYour(plan: String, period: String, price: String, period2: String) -> String { Words.drawn(Words.line("billing.plan_subscription_one_charged_your", plan, period, price, period2)) }
+            /// Google Play can't sell on this phone, so nothing can be bought here.
+            static var playCantSell: String { Words.drawn(Words.line("billing.play_cant_sell")) }
+            /// Google Play couldn't open the purchase.
+            static var playCouldntOpen: String { Words.drawn(Words.line("billing.play_couldnt_open")) }
+            /// Google Play couldn't be read.
+            static var playCouldntRead: String { Words.drawn(Words.line("billing.play_couldnt_read")) }
+            /// Google Play couldn't sell it.
+            static var playCouldntSell: String { Words.drawn(Words.line("billing.play_couldnt_sell")) }
+            /// Google Play couldn't sell it ({code}).
+            static func playCouldntSellCode(code: String) -> String { Words.drawn(Words.line("billing.play_couldnt_sell_code", code)) }
+            /// Google Play doesn't sell this here.
+            static var playDoesntSellThis: String { Words.drawn(Words.line("billing.play_doesnt_sell_this")) }
+            /// Couldn't reach Google Play. Try again.
+            static var playUnreachable: String { Words.drawn(Words.line("billing.play_unreachable")) }
+            /// {price} a {period}
+            static func pricePer(price: String, period: String) -> String { Words.drawn(Words.line("billing.price_per", price, period)) }
+            enum Request {
+                /// Decline the request for {pack}?
+                static func declinePackTitle(pack: String) -> String { Words.drawn(Words.line("billing.request.decline_pack_title", pack)) }
+            }
+            enum Solo {
+                /// Free for {trial}, then {price} a {period}.
+                static func freeThen(trial: String, price: String, period: String) -> String { Words.drawn(Words.line("billing.solo.free_then", trial, price, period)) }
+                /// Subscribe for {price}
+                static func subscribeFor(price: String) -> String { Words.drawn(Words.line("billing.solo.subscribe_for", price)) }
+            }
+            /// Solo isn't available from the App Store right now.
+            static var soloNotAvailableAppStore: String { Words.drawn(Words.line("billing.solo_not_available_app_store")) }
+            /// Solo is on: 500 credits every month for your tafs' runs, Coach included.
+            static var soloOn: String { Words.drawn(Words.line("billing.solo_on")) }
+            /// Solo is a subscription of one {period} at {price}, charged to your Apple account. It renews every {period_2} until you cancel.
+            static func soloSubscriptionOneChargedYour(period: String, price: String, period2: String) -> String { Words.drawn(Words.line("billing.solo_subscription_one_charged_your", period, price, period2)) }
+            /// Starts with {trial} free.
+            static func startsFree(trial: String) -> String { Words.drawn(Words.line("billing.starts_free", trial)) }
+            /// Get Company on kiff.dev
+            static var teamOnWeb: String { Words.drawn(Words.line("billing.team_on_web")) }
+            /// Get {plan} on kiff.dev
+            static func tierOnWeb(plan: String) -> String { Words.drawn(Words.line("billing.tier_on_web", plan)) }
+            /// Try {trial} free
+            static func tryFree(trial: String) -> String { Words.drawn(Words.line("billing.try_free", trial)) }
+        }
+        enum Brief {
+            /// Coach recommends
+            static var recommends: String { Words.drawn(Words.line("brief.recommends")) }
+        }
+        enum Buying {
+            /// Another taf
+            static var documentsTaf: String { Words.drawn(Words.line("buying.documents_taf")) }
+            enum Error {
+                /// Enter the VAT number with its country's two letters first.
+                static var vatNumber: String { Words.drawn(Words.line("buying.error.vat_number")) }
+            }
+            /// VAT number
+            static var invoiceVat: String { Words.drawn(Words.line("buying.invoice_vat")) }
+            /// tafs never asks for a date of birth, an ID document or a shop's password. When a shop needs one, the taf hands the checkout to you.
+            static var neverAsked: String { Words.drawn(Words.line("buying.never_asked")) }
+        }
+        enum Calendar {
+            /// {weekday} {day} {month}
+            static func dayHeading(weekday: String, day: String, month: String) -> String { Words.drawn(Words.line("calendar.day_heading", weekday, day, month)) }
+            /// {day}, {count} scheduled
+            static func dayScheduled(count: Int, day: String) -> String { Words.drawn(Words.count("calendar.day_scheduled", count, day)) }
+            /// {name}, at {first}
+            static func slotAt(name: String, first: String) -> String { Words.drawn(Words.line("calendar.slot_at", name, first)) }
+            /// {name}, {count} times from {first}
+            static func slotTimes(count: Int, name: String, first: String) -> String { Words.drawn(Words.count("calendar.slot_times", count, name, first)) }
+            enum Title {
+                /// {weekday} {day} {month} {year}
+                static func day(weekday: String, day: String, month: String, year: String) -> String { Words.drawn(Words.line("calendar.title.day", weekday, day, month, year)) }
+                /// {from_day} – {to_day} {month} {year}
+                static func week(fromDay: String, toDay: String, month: String, year: String) -> String { Words.drawn(Words.line("calendar.title.week", fromDay, toDay, month, year)) }
+                /// {from_day} {from_month} – {to_day} {to_month} {year}
+                static func weekAcrossMonths(fromDay: String, fromMonth: String, toDay: String, toMonth: String, year: String) -> String { Words.drawn(Words.line("calendar.title.week_across_months", fromDay, fromMonth, toDay, toMonth, year)) }
+                /// {from_day} {from_month} {from_year} – {to_day} {to_month} {to_year}
+                static func weekAcrossYears(fromDay: String, fromMonth: String, fromYear: String, toDay: String, toMonth: String, toYear: String) -> String { Words.drawn(Words.line("calendar.title.week_across_years", fromDay, fromMonth, fromYear, toDay, toMonth, toYear)) }
+            }
+        }
+        enum Card {
+            /// {formatted} {sum_label}, then it asks you
+            static func asksYou(formatted: String, sumLabel: String) -> String { Words.drawn(Words.line("card.asks_you", formatted, sumLabel)) }
+            /// {count} calls left
+            static func callsLeft(count: Int) -> String { Words.drawn(Words.count("card.calls_left", count)) }
+            /// {count} calls left {window} of {limit}
+            static func callsLeftLine(count: Int, window: String, limit: String) -> String { Words.drawn(Words.count("card.calls_left_line", count, window, limit)) }
+            /// {used} of {count} calls {window}
+            static func callsUsedOf(count: Int, used: String, window: String) -> String { Words.drawn(Words.count("card.calls_used_of", count, used, window)) }
+            /// {count} calls {window}
+            static func callsWindow(count: Int, window: String) -> String { Words.drawn(Words.count("card.calls_window", count, window)) }
+            /// Card · confirmed by KIFF
+            static var cardConfirmedKiff: String { Words.drawn(Words.line("card.card_confirmed_kiff")) }
+            /// Card · draft · by KIFF
+            static var cardDraftKiff: String { Words.drawn(Words.line("card.card_draft_kiff")) }
+            /// The Card was not issued. 
+            static var cardNotIssued: String { Words.drawn(Words.line("card.card_not_issued")) }
+            /// Card revoked
+            static var cardRevoked: String { Words.drawn(Words.line("card.card_revoked")) }
+            enum Check {
+                /// {rule}: always asks you
+                static func alwaysAsks(rule: String) -> String { Words.drawn(Words.line("card.check.always_asks", rule)) }
+                /// {rule}: never allowed
+                static func neverAllowed(rule: String) -> String { Words.drawn(Words.line("card.check.never_allowed", rule)) }
+                /// Over {count} {window}
+                static func overCount(count: Int, window: String) -> String { Words.drawn(Words.count("card.check.over_count", count, window)) }
+                /// Over {amount} {window}
+                static func overTotal(amount: String, window: String) -> String { Words.drawn(Words.line("card.check.over_total", amount, window)) }
+            }
+            /// {count} Cards
+            static func count(count: Int) -> String { Words.drawn(Words.count("card.count", count)) }
+            /// Ended {date}
+            static func endedOn(date: String) -> String { Words.drawn(Words.line("card.ended_on", date)) }
+            /// +{extra} extra room {window}
+            static func extraRoom(extra: String, window: String) -> String { Words.drawn(Words.line("card.extra_room", extra, window)) }
+            /// +{formatted} extra room 
+            static func extraRoomPrefix(formatted: String) -> String { Words.drawn(Words.line("card.extra_room_prefix", formatted)) }
+            /// +{extra} extra room until {ends}
+            static func extraRoomUntil(extra: String, ends: String) -> String { Words.drawn(Words.line("card.extra_room_until", extra, ends)) }
+            /// {figure} left
+            static func figureLeft(figure: String) -> String { Words.drawn(Words.line("card.figure_left", figure)) }
+            /// Cards
+            static func heading(count: Int) -> String { Words.drawn(Words.count("card.heading", count)) }
+            enum Held {
+                /// {count} calls {window}{each}: this would be the {nth}{item}
+                static func countInWindow(count: Int, window: String, each: String, nth: String, item: String) -> String { Words.drawn(Words.count("card.held.count_in_window", count, window, each, nth, item)) }
+                ///  for {item}
+                static func forItem(item: String) -> String { Words.drawn(Words.line("card.held.for_item", item)) }
+                /// Over its limit of {count} calls: this would be the {nth}
+                static func overCount(count: Int, nth: String) -> String { Words.drawn(Words.count("card.held.over_count", count, nth)) }
+                /// {amount} is over the {cap} limit for one call
+                static func overOneCall(amount: String, cap: String) -> String { Words.drawn(Words.line("card.held.over_one_call", amount, cap)) }
+                /// {amount} would go over the {cap} total
+                static func overTotal(amount: String, cap: String) -> String { Words.drawn(Words.line("card.held.over_total", amount, cap)) }
+            }
+            enum Hero {
+                /// calls left {window} of {limit}
+                static func callsLeftOf(count: Int, window: String, limit: String) -> String { Words.drawn(Words.count("card.hero.calls_left_of", count, window, limit)) }
+                /// calls {window} · use unavailable
+                static func callsUseUnavailable(window: String) -> String { Words.drawn(Words.line("card.hero.calls_use_unavailable", window)) }
+                /// left {window} of {limit}
+                static func leftOf(window: String, limit: String) -> String { Words.drawn(Words.line("card.hero.left_of", window, limit)) }
+                /// left {window} of {base} + {extra} extra room
+                static func leftOfExtra(window: String, base: String, extra: String) -> String { Words.drawn(Words.line("card.hero.left_of_extra", window, base, extra)) }
+                /// left {window} of {base} + {extra} extra room until {ends}
+                static func leftOfExtraUntil(window: String, base: String, extra: String, ends: String) -> String { Words.drawn(Words.line("card.hero.left_of_extra_until", window, base, extra, ends)) }
+                /// left {window} of {limit}{note}
+                static func leftOfNote(window: String, limit: String, note: String) -> String { Words.drawn(Words.line("card.hero.left_of_note", window, limit, note)) }
+                /// {window} · use unavailable
+                static func useUnavailable(window: String) -> String { Words.drawn(Words.line("card.hero.use_unavailable", window)) }
+                /// {label} · use unavailable{note}
+                static func useUnavailableNote(label: String, note: String) -> String { Words.drawn(Words.line("card.hero.use_unavailable_note", label, note)) }
+            }
+            /// Issue {taf|possessive} Card
+            static func issuePrompt(taf: String) -> String { Words.drawn(Words.line("card.issue_prompt", taf, Words.possessive(taf))) }
+            /// KIFF didn't revoke {cards_left} of its Cards: revoke them in KIFF.
+            static func kiffDidNotRevokeCards(cardsLeft: String) -> String { Words.drawn(Words.line("card.kiff_did_not_revoke_cards", cardsLeft)) }
+            /// {amount} left {window}
+            static func left(amount: String, window: String) -> String { Words.drawn(Words.line("card.left", amount, window)) }
+            /// left {current} of {own} + {extra} extra room{until}{note}
+            static func leftExtraRoom(current: String, own: String, extra: String, until: String, note: String) -> String { Words.drawn(Words.line("card.left_extra_room", current, own, extra, until, note)) }
+            enum Line {
+                /// {count} calls {window}{then}
+                static func callsInWindow(count: Int, window: String, then: String) -> String { Words.drawn(Words.count("card.line.calls_in_window", count, window, then)) }
+                /// {amount} in total {window}{then}
+                static func totalInWindow(amount: String, window: String, then: String) -> String { Words.drawn(Words.line("card.line.total_in_window", amount, window, then)) }
+            }
+            /// {count} more
+            static func more(count: Int) -> String { Words.drawn(Words.count("card.more", count)) }
+            /// {amount} (no currency)
+            static func noCurrency(amount: String) -> String { Words.drawn(Words.line("card.no_currency", amount)) }
+            enum Outcome {
+                /// Not one of the Card's resources
+                static var notAResource: String { Words.drawn(Words.line("card.outcome.not_a_resource")) }
+                /// Outside the Card
+                static var outside: String { Words.drawn(Words.line("card.outcome.outside")) }
+                /// Over the Card's total
+                static var overTotal: String { Words.drawn(Words.line("card.outcome.over_total")) }
+            }
+            /// Over its limit of {limit} calls: this would be the {nth}
+            static func overLimitCallsWould(limit: String, nth: String) -> String { Words.drawn(Words.line("card.over_limit_calls_would", limit, nth)) }
+            /// KIFF didn't revoke the Card. {why}
+            static func revokeFailed(why: String) -> String { Words.drawn(Words.line("card.revoke_failed", why)) }
+            enum Rule {
+                /// ≤ {amount} each
+                static func atMostEach(amount: String) -> String { Words.drawn(Words.line("card.rule.at_most_each", amount)) }
+                /// ≤ {amount} each · refused above
+                static func atMostEachRefusedAbove(amount: String) -> String { Words.drawn(Words.line("card.rule.at_most_each_refused_above", amount)) }
+                /// {count} calls {window}
+                static func calls(count: Int, window: String) -> String { Words.drawn(Words.count("card.rule.calls", count, window)) }
+                /// {count} calls {window}, then it asks you
+                static func callsThenAsks(count: Int, window: String) -> String { Words.drawn(Words.count("card.rule.calls_then_asks", count, window)) }
+                /// {amount} in total {window}
+                static func inTotal(amount: String, window: String) -> String { Words.drawn(Words.line("card.rule.in_total", amount, window)) }
+                /// {amount} in total {window}, then it asks you
+                static func totalThenAsks(amount: String, window: String) -> String { Words.drawn(Words.line("card.rule.total_then_asks", amount, window)) }
+            }
+            /// The taf's Card
+            static var theTafsCard: String { Words.drawn(Words.line("card.the_tafs_card")) }
+            /// {count} tools
+            static func tools(count: Int) -> String { Words.drawn(Words.count("card.tools", count)) }
+            /// Until {date}
+            static func untilDate(date: String) -> String { Words.drawn(Words.line("card.until_date", date)) }
+            ///  until {ends}
+            static func untilEnds(ends: String) -> String { Words.drawn(Words.line("card.until_ends", ends)) }
+            /// {used} of {limit} {window}
+            static func usedOf(used: String, limit: String, window: String) -> String { Words.drawn(Words.line("card.used_of", used, limit, window)) }
+            /// within the Card
+            static var withinCard: String { Words.drawn(Words.line("card.within_card")) }
+        }
+        enum Chat {
+            enum Attach {
+                /// {name} couldn't be read as a photo.
+                static func notAPhoto(name: String) -> String { Words.drawn(Words.line("chat.attach.not_a_photo", name)) }
+                /// {name} is {size}; the most is {most}.
+                static func tooBig(name: String, size: String, most: String) -> String { Words.drawn(Words.line("chat.attach.too_big", name, size, most)) }
+                /// {name} couldn't be read.
+                static func unreadable(name: String) -> String { Words.drawn(Words.line("chat.attach.unreadable", name)) }
+            }
+            /// {tool} on {resource}
+            static func callOn(tool: String, resource: String) -> String { Words.drawn(Words.line("chat.call_on", tool, resource)) }
+            enum Cap {
+                /// {taf} stopped: this task would cost more than its limit for one task. Ask for something narrower, or someone who manages {taf} can raise the limit.
+                static func cost(taf: String) -> String { Words.drawn(Words.line("chat.cap.cost", taf)) }
+                /// {taf} stopped: this task took more steps than its limit for one task. Ask for something narrower.
+                static func turns(taf: String) -> String { Words.drawn(Words.line("chat.cap.turns", taf)) }
+            }
+            /// Your chats in tafs, exported {at}.\n\n
+            static func chatsTafsExported(at: String) -> String { Words.drawn(Words.line("chat.chats_tafs_exported", at)) }
+            /// Ask {taf} what it did, or tell it what to do differently. While you try it, KIFF refuses every action it tries, and nothing is sent.
+            static func emptyCardless(taf: String) -> String { Words.drawn(Words.line("chat.empty_cardless", taf)) }
+            /// Ask {taf} what it did, or tell it what to do differently. It stays inside its Card. A call it needs you to approve, from a chat or a scheduled run, shows here too.
+            static func emptyNamed(taf: String) -> String { Words.drawn(Words.line("chat.empty_named", taf)) }
+            enum Failed {
+                /// {taf} stopped part-way, after this went through: {calls}.
+                static func after(taf: String, calls: String) -> String { Words.drawn(Words.line("chat.failed.after", taf, calls)) }
+                /// {taf} stopped part-way, after these went through: {calls}.
+                static func afterSeveral(taf: String, calls: String) -> String { Words.drawn(Words.line("chat.failed.after_several", taf, calls)) }
+                /// {taf} stopped part-way. Nothing went through.
+                static func nothing(taf: String) -> String { Words.drawn(Words.line("chat.failed.nothing", taf)) }
+                /// {words} This went through: {calls}.
+                static func withWords(words: String, calls: String) -> String { Words.drawn(Words.line("chat.failed.with_words", words, calls)) }
+            }
+            enum File {
+                /// {file} couldn't be opened. {why}
+                static func notOpened(file: String, why: String) -> String { Words.drawn(Words.line("chat.file.not_opened", file, why)) }
+                /// Open {name}
+                static func `open`(name: String) -> String { Words.drawn(Words.line("chat.file.open", name)) }
+                /// Remove {name}
+                static func remove(name: String) -> String { Words.drawn(Words.line("chat.file.remove", name)) }
+            }
+            /// tafs opens only secure web pages from a chat. This link goes to: {address}
+            static func linkBlockedBody(address: String) -> String { Words.drawn(Words.line("chat.link_blocked_body", address)) }
+            /// Message {taf}
+            static func messageTaf(taf: String) -> String { Words.drawn(Words.line("chat.message_taf", taf)) }
+            /// {name}: no chats yet.
+            static func noChats(name: String) -> String { Words.drawn(Words.line("chat.no_chats", name)) }
+            enum Outcome {
+                /// {title}: approved by you, done
+                static func approved(title: String) -> String { Words.drawn(Words.line("chat.outcome.approved", title)) }
+                /// {title}: approved, done
+                static func approvedDone(title: String) -> String { Words.drawn(Words.line("chat.outcome.approved_done", title)) }
+                /// {title}: refused, not sent
+                static func refused(title: String) -> String { Words.drawn(Words.line("chat.outcome.refused", title)) }
+                /// {title}: sent, waiting for the app
+                static func sending(title: String) -> String { Words.drawn(Words.line("chat.outcome.sending", title)) }
+                /// {title}: outcome unknown
+                static func unknown(title: String) -> String { Words.drawn(Words.line("chat.outcome.unknown", title)) }
+            }
+            enum Queued {
+                /// Sends when {who} is done
+                static func sendsWhenDone(who: String) -> String { Words.drawn(Words.line("chat.queued.sends_when_done", who)) }
+            }
+            /// Send files once {taf} is done
+            static func sendFilesOnceDone(taf: String) -> String { Words.drawn(Words.line("chat.send_files_once_done", taf)) }
+            /// Send to {taf} while it works
+            static func sendWhileWorks(taf: String) -> String { Words.drawn(Words.line("chat.send_while_works", taf)) }
+            enum Steer {
+                /// Coach reads this at its next step
+                static var coachReadsNext: String { Words.drawn(Words.line("chat.steer.coach_reads_next")) }
+                /// Coach reads this when it carries on
+                static var coachReadsPaused: String { Words.drawn(Words.line("chat.steer.coach_reads_paused")) }
+                /// {taf} reads this at its next step
+                static func tafReadsNext(taf: String) -> String { Words.drawn(Words.line("chat.steer.taf_reads_next", taf)) }
+                /// {taf} reads this when it carries on
+                static func tafReadsPaused(taf: String) -> String { Words.drawn(Words.line("chat.steer.taf_reads_paused", taf)) }
+            }
+            enum Stopped {
+                /// {taf} stopped: the AI declined to continue. Try asking another way.
+                static func declined(taf: String) -> String { Words.drawn(Words.line("chat.stopped.declined", taf)) }
+                /// {taf} stopped: its reply ran out of room. Ask for something shorter, or for one part at a time.
+                static func outOfRoom(taf: String) -> String { Words.drawn(Words.line("chat.stopped.out_of_room", taf)) }
+            }
+            /// {taf} is answering
+            static func tafIsAnswering(taf: String) -> String { Words.drawn(Words.line("chat.taf_is_answering", taf)) }
+            enum Work {
+                /// {count} tries
+                static func tries(count: Int) -> String { Words.drawn(Words.count("chat.work.tries", count)) }
+                /// Worked for {ms}
+                static func workedFor(ms: String) -> String { Words.drawn(Words.line("chat.work.worked_for", ms)) }
+                /// Worked for {took}, {count} steps
+                static func workedForSteps(count: Int, took: String) -> String { Words.drawn(Words.count("chat.work.worked_for_steps", count, took)) }
+            }
+            /// Worked {took}
+            static func worked(took: String) -> String { Words.drawn(Words.line("chat.worked", took)) }
+            /// Worked {took} · {count} steps
+            static func workedSteps(count: Int, took: String) -> String { Words.drawn(Words.count("chat.worked_steps", count, took)) }
+            /// Worked {took} · {count} steps, {failed} failed
+            static func workedStepsFailed(count: Int, took: String, failed: String) -> String { Words.drawn(Words.count("chat.worked_steps_failed", count, took, failed)) }
+        }
+        enum Chrome {
+            /// {browser} on {system}
+            static func browserOn(browser: String, system: String) -> String { Words.drawn(Words.line("chrome.browser_on", browser, system)) }
+            /// In Chrome, open the tafs extension and type this code. It works for 10 minutes.
+            static var codeBody: String { Words.drawn(Words.line("chrome.code_body")) }
+            /// In {name}
+            static func heldIn(name: String) -> String { Words.drawn(Words.line("chrome.held_in", name)) }
+            /// Pair a Chrome
+            static var pair: String { Words.drawn(Words.line("chrome.pair")) }
+            /// Chrome no longer shows that code. Show a new code, then scan it.
+            static var pairCodeGone: String { Words.drawn(Words.line("chrome.pair_code_gone")) }
+            /// Pair {name} with your tafs
+            static func pairPrompt(name: String) -> String { Words.drawn(Words.line("chrome.pair_prompt", name)) }
+            /// Scan the code in Chrome
+            static var pairScanTitle: String { Words.drawn(Words.line("chrome.pair_scan_title")) }
+            /// {name} is paired.
+            static func paired(name: String) -> String { Words.drawn(Words.line("chrome.paired", name)) }
+            /// tafs works in its own Chrome profile. Sign in there only to the sites you want your tafs to use.
+            static var profileNote: String { Words.drawn(Words.line("chrome.profile_note")) }
+            /// Another Chrome used this code, so nothing was paired. Start again.
+            static var refused: String { Words.drawn(Words.line("chrome.refused")) }
+            /// Allow the fill on {site}
+            static func releasePromptAllow(site: String) -> String { Words.drawn(Words.line("chrome.release_prompt_allow", site)) }
+            /// Release the password for {site}
+            static func releasePromptPassword(site: String) -> String { Words.drawn(Words.line("chrome.release_prompt_password", site)) }
+            /// Release the username for {site}
+            static func releasePromptUsername(site: String) -> String { Words.drawn(Words.line("chrome.release_prompt_username", site)) }
+            /// Unpair {name}
+            static func removeNamed(name: String) -> String { Words.drawn(Words.line("chrome.remove_named", name)) }
+            /// A new Chrome (replaces none)
+            static var replaceNone: String { Words.drawn(Words.line("chrome.replace_none")) }
+            /// Used for {sites}
+            static func usedFor(sites: String) -> String { Words.drawn(Words.line("chrome.used_for", sites)) }
+            /// Waiting for Chrome…
+            static var waiting: String { Words.drawn(Words.line("chrome.waiting")) }
+        }
+        enum Coach {
+            enum Activity {
+                /// Preparing the Card…
+                static var card: String { Words.drawn(Words.line("coach.activity.card")) }
+                /// Checking KIFF…
+                static var kiff: String { Words.drawn(Words.line("coach.activity.kiff")) }
+                /// Pausing or resuming a taf…
+                static var pause: String { Words.drawn(Words.line("coach.activity.pause")) }
+                /// Handing the taf its task…
+                static var task: String { Words.drawn(Words.line("coach.activity.task")) }
+            }
+            enum Answer {
+                /// Signed in at {vendor}
+                static func signedInAt(vendor: String) -> String { Words.drawn(Words.line("coach.answer.signed_in_at", vendor)) }
+            }
+            enum Approval {
+                /// Coach asks you to approve
+                static var title: String { Words.drawn(Words.line("coach.approval.title")) }
+            }
+            /// Ask Coach
+            static var ask: String { Words.drawn(Words.line("coach.ask")) }
+            /// {owner|possessive} Card
+            static func cardOf(owner: String) -> String { Words.drawn(Words.line("coach.card_of", owner, Words.possessive(owner))) }
+            /// Close Coach mode
+            static var closeCoachMode: String { Words.drawn(Words.line("coach.close_coach_mode")) }
+            /// Coach knows, and hands it over again.
+            static var coachKnows: String { Words.drawn(Words.line("coach.coach_knows")) }
+            /// Coach mode
+            static var coachMode: String { Words.drawn(Words.line("coach.coach_mode")) }
+            /// Coach mode's width
+            static var coachModeWidth: String { Words.drawn(Words.line("coach.coach_mode_width")) }
+            /// Connect {service}
+            static func connectService(service: String) -> String { Words.drawn(Words.line("coach.connect_service", service)) }
+            /// {vendor} is connected
+            static func connectedKeysKeptSealed(vendor: String) -> String { Words.drawn(Words.line("coach.connected_keys_kept_sealed", vendor)) }
+            /// Coach's conversations
+            static var conversations: String { Words.drawn(Words.line("coach.conversations")) }
+            /// Coach didn't start. {why}
+            static func didntStart(why: String) -> String { Words.drawn(Words.line("coach.didnt_start", why)) }
+            enum Drive {
+                /// Coach can't drive: {why}
+                static func cant(why: String) -> String { Words.drawn(Words.line("coach.drive.cant", why)) }
+            }
+            /// Improve {taf}
+            static func improveTaf(taf: String) -> String { Words.drawn(Words.line("coach.improve_taf", taf)) }
+            /// KIFF counts it this way
+            static var kiffCountsWay: String { Words.drawn(Words.line("coach.kiff_counts_way")) }
+            /// tafs cloud named no draft to confirm
+            static var noDraftNamed: String { Words.drawn(Words.line("coach.no_draft_named")) }
+            /// Coach is for the people KIFF lets use it, by default the account's admins.
+            static var notAllowed: String { Words.drawn(Words.line("coach.not_allowed")) }
+            /// The sign-in at {vendor} didn't finish, so nothing was connected. Try signing in again.
+            static func notConnected(vendor: String) -> String { Words.drawn(Words.line("coach.not_connected", vendor)) }
+            /// {owner|possessive} new version wasn't made: {why}.
+            static func notImproved(owner: String, why: String) -> String { Words.drawn(Words.line("coach.not_improved", owner, why, Words.possessive(owner))) }
+            /// Coach couldn't be reached. {why}
+            static func notReached(why: String) -> String { Words.drawn(Words.line("coach.not_reached", why)) }
+            /// {name} wasn't set up: {why}.
+            static func notSetUp(name: String, why: String) -> String { Words.drawn(Words.line("coach.not_set_up", name, why)) }
+            /// {vendor} is already connected. There's nothing new to approve, so nothing was approved.
+            static func nothingToApprove(vendor: String) -> String { Words.drawn(Words.line("coach.nothing_to_approve", vendor)) }
+            enum Prompt {
+                /// Give Coach its Card
+                static var giveCard: String { Words.drawn(Words.line("coach.prompt.give_card")) }
+                /// Give Coach its Card, so it can act only within what you approve.
+                static var giveCardWhy: String { Words.drawn(Words.line("coach.prompt.give_card_why")) }
+                /// Start Coach
+                static var start: String { Words.drawn(Words.line("coach.prompt.start")) }
+                /// Coach can act only within what you approve.
+                static var why: String { Words.drawn(Words.line("coach.prompt.why")) }
+            }
+            enum Questions {
+                /// {answered} of {total} answered
+                static func answeredOf(answered: String, total: String) -> String { Words.drawn(Words.line("coach.questions.answered_of", answered, total)) }
+            }
+            /// Reading KIFF's words…
+            static var readingKiffWordsShort: String { Words.drawn(Words.line("coach.reading_kiff_words_short")) }
+            enum Result {
+                /// Open {taf}
+                static func `open`(taf: String) -> String { Words.drawn(Words.line("coach.result.open", taf)) }
+            }
+            /// Setting up {name}…
+            static func settingUp(name: String) -> String { Words.drawn(Words.line("coach.setting_up", name)) }
+            enum Shape {
+                /// Approve {vendor}
+                static func approveNamed(vendor: String) -> String { Words.drawn(Words.line("coach.shape.approve_named", vendor)) }
+            }
+            enum SignIn {
+                /// Sign in at {vendor}
+                static func at(vendor: String) -> String { Words.drawn(Words.line("coach.sign_in.at", vendor)) }
+                /// Open {service}
+                static func `open`(service: String) -> String { Words.drawn(Words.line("coach.sign_in.open", service)) }
+                /// Open {app}'s sign-in again
+                static func openAgainApp(app: String) -> String { Words.drawn(Words.line("coach.sign_in.open_again_app", app)) }
+                /// Opens {destination}
+                static func opens(destination: String) -> String { Words.drawn(Words.line("coach.sign_in.opens", destination)) }
+                /// Opens {app}'s sign-in
+                static func opensApp(app: String) -> String { Words.drawn(Words.line("coach.sign_in.opens_app", app)) }
+            }
+            /// Signed in at {vendor} · reading what it offers
+            static func signedReadingWhatOffers(vendor: String) -> String { Words.drawn(Words.line("coach.signed_reading_what_offers", vendor)) }
+            /// {taf} is halted
+            static func tafHalted(taf: String) -> String { Words.drawn(Words.line("coach.taf_halted", taf)) }
+            enum Taken {
+                /// Coach can't have its tools yet: another tool in KIFF is named {name}. Rename or remove it in KIFF.
+                static func named(name: String) -> String { Words.drawn(Words.line("coach.taken.named", name)) }
+                /// Coach can't have its tools yet: another tool in KIFF is named as one of them. Rename or remove it in KIFF.
+                static var unnamed: String { Words.drawn(Words.line("coach.taken.unnamed")) }
+            }
+            enum Tools {
+                /// Give Coach its tools
+                static var give: String { Words.drawn(Words.line("coach.tools.give")) }
+                /// Coach's tools
+                static var title: String { Words.drawn(Words.line("coach.tools.title")) }
+            }
+            /// Coach's tools weren't given. {why}
+            static func toolsNotGiven(why: String) -> String { Words.drawn(Words.line("coach.tools_not_given", why)) }
+            /// Couldn't read Coach's tools. {why}
+            static func toolsNotRead(why: String) -> String { Words.drawn(Words.line("coach.tools_not_read", why)) }
+            /// KIFF didn't answer about Coach's tools. Try again in a moment.
+            static var toolsUnknown: String { Words.drawn(Words.line("coach.tools_unknown")) }
+        }
+        enum Commerce {
+            /// from {price}
+            static func priceFrom(price: String) -> String { Words.drawn(Words.line("commerce.price_from", price)) }
+            /// {price} per {quantity} {unit}
+            static func unitPrice(price: String, quantity: String, unit: String) -> String { Words.drawn(Words.line("commerce.unit_price", price, quantity, unit)) }
+        }
+        enum Common {
+            /// {first} and {second}
+            static func andJoin(first: String, second: String) -> String { Words.drawn(Words.line("common.and_join", first, second)) }
+            /// {what} couldn't be read: {why}
+            static func couldNotReadWhy(what: String, why: String) -> String { Words.drawn(Words.line("common.could_not_read_why", what, why)) }
+            /// “{what}” didn't go through. {why}
+            static func didntGoThrough(what: String, why: String) -> String { Words.drawn(Words.line("common.didnt_go_through", what, why)) }
+            /// “{what}” didn't go through: it wasn't confirmed.
+            static func didntGoThroughUnconfirmed(what: String) -> String { Words.drawn(Words.line("common.didnt_go_through_unconfirmed", what)) }
+        }
+        enum Connect {
+            /// {app} couldn't be started. {why}
+            static func appNotStarted(app: String, why: String) -> String { Words.drawn(Words.line("connect.app_not_started", app, why)) }
+            /// The App Store doesn't offer this right now.
+            static var appStoreDoesNotOffer: String { Words.drawn(Words.line("connect.app_store_does_not_offer")) }
+            enum Apps {
+                /// Also on the Cards of {tafs}
+                static func alsoOnMany(tafs: String) -> String { Words.drawn(Words.line("connect.apps.also_on_many", tafs)) }
+                /// Also on {owner|possessive} Card
+                static func alsoOnOne(owner: String) -> String { Words.drawn(Words.line("connect.apps.also_on_one", owner, Words.possessive(owner))) }
+                /// Coach can connect an app that isn't here, from its own docs.
+                static var notListedWhy: String { Words.drawn(Words.line("connect.apps.not_listed_why")) }
+                /// Used by {tafs}
+                static func usedBy(tafs: String) -> String { Words.drawn(Words.line("connect.apps.used_by", tafs)) }
+            }
+            enum CancelRequest {
+                /// Cancel the request for {vendor}?
+                static func title(vendor: String) -> String { Words.drawn(Words.line("connect.cancel_request.title", vendor)) }
+            }
+            enum CancelSignIn {
+                /// Cancel the sign-in to {vendor}?
+                static func title(vendor: String) -> String { Words.drawn(Words.line("connect.cancel_sign_in.title", vendor)) }
+            }
+            /// KIFF didn't issue the taf's Cards. {why}
+            static func cardsNotIssued(why: String) -> String { Words.drawn(Words.line("connect.cards_not_issued", why)) }
+            enum ClearRemoved {
+                /// Cleared {count}.
+                static func cleared(count: Int) -> String { Words.drawn(Words.count("connect.clear_removed.cleared", count)) }
+                /// {count} couldn't be cleared. Try again.
+                static func notCleared(count: Int) -> String { Words.drawn(Words.count("connect.clear_removed.not_cleared", count)) }
+            }
+            /// {app} is connected.
+            static func connectedApp(app: String) -> String { Words.drawn(Words.line("connect.connected_app", app)) }
+            /// {app} is connected for {taf}.
+            static func connectedAppFor(app: String, taf: String) -> String { Words.drawn(Words.line("connect.connected_app_for", app, taf)) }
+            /// {left} couldn't be cleared. Try again.
+            static func couldNotClearedTryAgain(left: String) -> String { Words.drawn(Words.line("connect.could_not_cleared_try_again", left)) }
+            /// {vendor} couldn't be connected: {why}
+            static func couldNotConnected(vendor: String, why: String) -> String { Words.drawn(Words.line("connect.could_not_connected", vendor, why)) }
+            enum Disconnect {
+                /// {owner|possessive} Card also uses these tools, so it stops too.
+                static func alsoCard(owner: String) -> String { Words.drawn(Words.line("connect.disconnect.also_card", owner, Words.possessive(owner))) }
+                /// The Cards of {names} also use these tools, so they stop too.
+                static func alsoCards(names: String) -> String { Words.drawn(Words.line("connect.disconnect.also_cards", names)) }
+                /// {names} stop too.
+                static func alsoStops(count: Int, names: String) -> String { Words.drawn(Words.count("connect.disconnect.also_stops", count, names)) }
+                /// {vendor} offers no way for us to revoke the sign-in, so remove tafs's access in {vendor} to end it there too.
+                static func notRevoked(vendor: String) -> String { Words.drawn(Words.line("connect.disconnect.not_revoked", vendor)) }
+                /// Other tafs that use {vendor} keep their access. If no other taf uses the same account there, the sign-in is revoked at {vendor}; otherwise, when the last one is removed. Using {vendor} again asks you to approve and sign in again.
+                static func rest(vendor: String) -> String { Words.drawn(Words.line("connect.disconnect.rest", vendor)) }
+                /// Other tafs that use {vendor} keep their access. If no other taf uses the same account there, the sign-in is deleted from tafs; otherwise, when the last one is removed. Using {vendor} again asks you to approve and sign in again.
+                static func restDeleted(vendor: String) -> String { Words.drawn(Words.line("connect.disconnect.rest_deleted", vendor)) }
+                /// Other tafs that use {vendor} keep their access. The key is deleted from tafs once no taf uses it. Using {vendor} again asks you to approve and paste a key again.
+                static func restKey(vendor: String) -> String { Words.drawn(Words.line("connect.disconnect.rest_key", vendor)) }
+                /// Other tafs that use {vendor} keep their access. If no other taf uses the same account there, the sign-in is turned off at once and {vendor} is asked to revoke it; otherwise, when the last one is removed. Using {vendor} again asks you to approve and sign in again.
+                static func restRequested(vendor: String) -> String { Words.drawn(Words.line("connect.disconnect.rest_requested", vendor)) }
+                /// Remove access to {vendor}?
+                static func title(vendor: String) -> String { Words.drawn(Words.line("connect.disconnect.title", vendor)) }
+                /// Remove access to {vendor} for {taf}?
+                static func titleFrom(vendor: String, taf: String) -> String { Words.drawn(Words.line("connect.disconnect.title_from", vendor, taf)) }
+                /// {owner|possessive} {vendor} tools stop working.
+                static func toolsStop(owner: String, vendor: String) -> String { Words.drawn(Words.line("connect.disconnect.tools_stop", owner, vendor, Words.possessive(owner))) }
+            }
+            /// Remove access to {app}?
+            static func disconnectAppQuestion(app: String) -> String { Words.drawn(Words.line("connect.disconnect_app_question", app)) }
+            enum Kept {
+                /// another taf
+                static var anotherTaf: String { Words.drawn(Words.line("connect.kept.another_taf")) }
+                /// Kept {count} for {who}, whose Card uses them.
+                static func forCard(count: Int, who: String) -> String { Words.drawn(Words.count("connect.kept.for_card", count, who)) }
+                /// Kept {count} for {who}, whose Cards use them.
+                static func forCards(count: Int, who: String) -> String { Words.drawn(Words.count("connect.kept.for_cards", count, who)) }
+            }
+            /// Made for {taf}, which doesn't use {app}.
+            static func misplaced(taf: String, app: String) -> String { Words.drawn(Words.line("connect.misplaced", taf, app)) }
+            /// The sign-in at {vendor} came back without its confirmation code. Nothing was connected.
+            static func noConfirmationCode(vendor: String) -> String { Words.drawn(Words.line("connect.no_confirmation_code", vendor)) }
+            /// {vendor} didn't open a sign-in page, so nothing was connected. Try again.
+            static func noSignInLink(vendor: String) -> String { Words.drawn(Words.line("connect.no_sign_in_link", vendor)) }
+            /// {app} is connected for one taf, which uses it as its Card allows.
+            static func oneTaf(app: String) -> String { Words.drawn(Words.line("connect.one_taf", app)) }
+            ///  Other tafs that use {vendor} keep their access. If no other taf uses the same account there, the sign-in is revoked at {vendor_2}; otherwise, when the last one is removed.
+            static func otherConnectionsStayConnectedNo(vendor: String, vendor2: String) -> String { Words.drawn(Words.line("connect.other_connections_stay_connected_no", vendor, vendor2)) }
+            enum Picked {
+                /// Let {app} reach only: {files}
+                static func sign(app: String, files: String) -> String { Words.drawn(Words.line("connect.picked.sign", app, files)) }
+            }
+            enum Prompt {
+                /// Connect {vendor} to {agent}
+                static func connect(vendor: String, agent: String) -> String { Words.drawn(Words.line("connect.prompt.connect", vendor, agent)) }
+                /// Connect {vendor}
+                static func connectApp(vendor: String) -> String { Words.drawn(Words.line("connect.prompt.connect_app", vendor)) }
+                /// connect {vendor}
+                static func connectAppMac(vendor: String) -> String { Words.drawn(Words.line("connect.prompt.connect_app_mac", vendor)) }
+                /// connect {vendor} to {agent}
+                static func connectMac(vendor: String, agent: String) -> String { Words.drawn(Words.line("connect.prompt.connect_mac", vendor, agent)) }
+                /// Give {agent} its Card
+                static func giveCard(agent: String) -> String { Words.drawn(Words.line("connect.prompt.give_card", agent)) }
+                /// Give {vendor} its key for {agent}
+                static func giveKey(vendor: String, agent: String) -> String { Words.drawn(Words.line("connect.prompt.give_key", vendor, agent)) }
+                /// Give {vendor} its key
+                static func giveKeyApp(vendor: String) -> String { Words.drawn(Words.line("connect.prompt.give_key_app", vendor)) }
+            }
+            /// {cards} Its schedule, chats, run reports, memory and key are deleted, and the name {taf} is free. KIFF's receipts stay.
+            static func scheduleChatsRunReportsMemory(cards: String, taf: String) -> String { Words.drawn(Words.line("connect.schedule_chats_run_reports_memory", cards, taf)) }
+            /// {app} is signed in. Next, Coach chooses its actions and you approve them.
+            static func signedIn(app: String) -> String { Words.drawn(Words.line("connect.signed_in", app)) }
+            /// {app} is signed in for {taf}. Next, Coach chooses its actions and you approve them.
+            static func signedInFor(app: String, taf: String) -> String { Words.drawn(Words.line("connect.signed_in_for", app, taf)) }
+            enum Status {
+                /// Signed out by {vendor} · sign in again
+                static func signedOut(vendor: String) -> String { Words.drawn(Words.line("connect.status.signed_out", vendor)) }
+                /// Waiting for the sign-in at {vendor}
+                static func waitingSignIn(vendor: String) -> String { Words.drawn(Words.line("connect.status.waiting_sign_in", vendor)) }
+            }
+            /// tafs cloud named no connection to approve
+            static var tafsCloudNamedNoConnection: String { Words.drawn(Words.line("connect.tafs_cloud_named_no_connection")) }
+            /// {vendor} signs in through its connection provider. To sign in again, remove access and connect it again.
+            static func throughProvider(vendor: String) -> String { Words.drawn(Words.line("connect.through_provider", vendor)) }
+            enum V2 {
+                /// {app} key
+                static func appKey(app: String) -> String { Words.drawn(Words.line("connect.v2.app_key", app)) }
+                /// {app|possessive} server
+                static func appServer(app: String) -> String { Words.drawn(Words.line("connect.v2.app_server", app, Words.possessive(app))) }
+                /// tafs on your phone shows {app} for {taf}. Approve it there, then sign in.
+                static func approveOnPhoneBody(app: String, taf: String) -> String { Words.drawn(Words.line("connect.v2.approve_on_phone_body", app, taf)) }
+                /// Every {app} tool
+                static func everyTool(app: String) -> String { Words.drawn(Words.line("connect.v2.every_tool", app)) }
+                /// For {taf}.
+                static func forTaf(taf: String) -> String { Words.drawn(Words.line("connect.v2.for_taf", taf)) }
+                /// tafs keeps your key encrypted. Only the tafs that use this connection can use it. You make it on {app}, and you can delete it there at any time.
+                static func keyKept(app: String) -> String { Words.drawn(Words.line("connect.v2.key_kept", app)) }
+                /// A new taf
+                static var newTaf: String { Words.drawn(Words.line("connect.v2.new_taf")) }
+                /// tafs on your phone › Connect apps › Pair a Chrome
+                static var pairPath: String { Words.drawn(Words.line("connect.v2.pair_path")) }
+                /// Paired {date}
+                static func pairedOn(date: String) -> String { Words.drawn(Words.line("connect.v2.paired_on", date)) }
+                /// Pick the taf, then sign in.
+                static var pickTaf: String { Words.drawn(Words.line("connect.v2.pick_taf")) }
+                /// Sign in to {app}
+                static func signInTo(app: String) -> String { Words.drawn(Words.line("connect.v2.sign_in_to", app)) }
+                /// {taf} keeps its old list until you approve the new one.
+                static func sitesPending(taf: String) -> String { Words.drawn(Words.line("connect.v2.sites_pending", taf)) }
+                /// Used by {count} tafs
+                static func usedByCount(count: Int) -> String { Words.drawn(Words.count("connect.v2.used_by_count", count)) }
+            }
+        }
+        enum Door {
+            /// Give {taf} an address people can write to. It has none until you turn one on, and its Card still decides what it does.
+            static func addIntro(taf: String) -> String { Words.drawn(Words.line("door.add_intro", taf)) }
+            /// {others} of {cap} from anyone else today.
+            static func anyoneElseToday(others: String, cap: String) -> String { Words.drawn(Words.line("door.anyone_else_today", others, cap)) }
+            enum Api {
+                /// {app} can only hand {taf} work. What {taf} may do stays its Card's.
+                static func draftScope(app: String, taf: String) -> String { Words.drawn(Words.line("door.api.draft_scope", app, taf)) }
+                /// What {taf} does: {job}
+                static func draftWill(taf: String, job: String) -> String { Words.drawn(Words.line("door.api.draft_will", taf, job)) }
+                /// {taf|possessive} own words too
+                static func draftWords(taf: String) -> String { Words.drawn(Words.line("door.api.draft_words", taf, Words.possessive(taf))) }
+                /// Ask Coach to email these to a developer
+                static var emailDeveloper: String { Words.drawn(Words.line("door.api.email_developer")) }
+                /// {app} will be able to hand {taf} work. Confirm it's you.
+                static func faceidBody(app: String, taf: String) -> String { Words.drawn(Words.line("door.api.faceid_body", app, taf)) }
+                /// Open a new door to {taf}
+                static func faceidTitle(taf: String) -> String { Words.drawn(Words.line("door.api.faceid_title", taf)) }
+                /// API instructions
+                static var instructions: String { Words.drawn(Words.line("door.api.instructions")) }
+                /// Make a new key for {app}
+                static func newKeyReason(app: String) -> String { Words.drawn(Words.line("door.api.new_key_reason", app)) }
+                /// {count} of {limit}
+                static func ofLimit(count: Int, limit: String) -> String { Words.drawn(Words.count("door.api.of_limit", count, limit)) }
+                /// Open {app|possessive} door again
+                static func openReason(app: String) -> String { Words.drawn(Words.line("door.api.open_reason", app, Words.possessive(app))) }
+                /// Revoke “{key}”
+                static func revokeReason(key: String) -> String { Words.drawn(Words.line("door.api.revoke_reason", key)) }
+                /// Revoke “{key}”?
+                static func revokeTitle(key: String) -> String { Words.drawn(Words.line("door.api.revoke_title", key)) }
+                /// {app} · {count} of {limit} today
+                static func row(count: Int, app: String, limit: String) -> String { Words.drawn(Words.count("door.api.row", count, app, limit)) }
+                /// up to {count}
+                static func upTo(count: Int) -> String { Words.drawn(Words.count("door.api.up_to", count)) }
+            }
+            enum Day {
+                /// {today} of {count} from you and paired senders today. Text only: attachments aren't opened, and the reply says so.
+                static func `open`(count: Int, today: String) -> String { Words.drawn(Words.count("door.day.open", count, today)) }
+                /// {others} of {count} from anyone else today.
+                static func others(count: Int, others: String) -> String { Words.drawn(Words.count("door.day.others", count, others)) }
+                /// {count} of {count} from you and paired senders today. More are dropped until tomorrow.
+                static func resting(count: Int) -> String { Words.drawn(Words.count("door.day.resting", count)) }
+            }
+            enum Dial {
+                /// {door} door, closed, {position} of {stops}
+                static func positionClosed(door: String, position: String, stops: String) -> String { Words.drawn(Words.line("door.dial.position_closed", door, position, stops)) }
+                /// {door} door, open, {position} of {stops}
+                static func positionOpen(door: String, position: String, stops: String) -> String { Words.drawn(Words.line("door.dial.position_open", door, position, stops)) }
+            }
+            enum DoIt {
+                /// {who|possessive} message goes with your words, as information. {taf} acts on what you say, within its Card, and doesn't write back to them unless you ask.
+                static func intro(who: String, taf: String) -> String { Words.drawn(Words.line("door.do_it.intro", who, taf, Words.possessive(who))) }
+                /// {who|possessive} message goes with your words, as information. It acts on what you say, within its Card, and doesn't write back to them unless you ask.
+                static func introIt(who: String) -> String { Words.drawn(Words.line("door.do_it.intro_it", who, Words.possessive(who))) }
+                /// Tell {taf} what to do
+                static func title(taf: String) -> String { Words.drawn(Words.line("door.do_it.title", taf)) }
+            }
+            enum Key {
+                /// {how}. A message counts as theirs only when that holds; anyone else knocks.
+                static func foot(how: String) -> String { Words.drawn(Words.line("door.key.foot", how)) }
+                /// {how}, so no one here can give {taf} work. Everything that comes through knocks.
+                static func none(how: String, taf: String) -> String { Words.drawn(Words.line("door.key.none", how, taf)) }
+            }
+            enum Knock {
+                /// Pair {name}
+                static func pair(name: String) -> String { Words.drawn(Words.line("door.knock.pair", name)) }
+                /// {who} wrote. Nothing was done.
+                static func wrote(who: String) -> String { Words.drawn(Words.line("door.knock.wrote", who)) }
+                /// {who} wrote about "{subject}". Nothing was done.
+                static func wroteAbout(who: String, subject: String) -> String { Words.drawn(Words.line("door.knock.wrote_about", who, subject)) }
+            }
+            /// {door} door
+            static func named(door: String) -> String { Words.drawn(Words.line("door.named", door)) }
+            /// {taf} has no door yet. Someone who manages it can add one.
+            static func noDoorYet(taf: String) -> String { Words.drawn(Words.line("door.no_door_yet", taf)) }
+            enum PairHint {
+                /// Slack member ID, such as U012AB3CD
+                static var slack: String { Words.drawn(Words.line("door.pair_hint.slack")) }
+            }
+            /// {limit} of {limit_2} from you and paired senders today. More are dropped until tomorrow.
+            static func pairedSendersTodayMoreDropped(limit: String, limit2: String) -> String { Words.drawn(Words.line("door.paired_senders_today_more_dropped", limit, limit2)) }
+            /// {today} of {limit} from you and paired senders today. Text only: attachments aren't opened, and the reply says so.
+            static func pairedSendersTodayTextOnly(today: String, limit: String) -> String { Words.drawn(Words.line("door.paired_senders_today_text_only", today, limit)) }
+            /// Press {taf} to close {door}
+            static func pressClose(taf: String, door: String) -> String { Words.drawn(Words.line("door.press_close", taf, door)) }
+            /// Press {taf} to open {door}
+            static func pressOpen(taf: String, door: String) -> String { Words.drawn(Words.line("door.press_open", taf, door)) }
+            /// Remove the {door} door?
+            static func removeTitle(door: String) -> String { Words.drawn(Words.line("door.remove_title", door)) }
+            /// Send to {taf}
+            static func sendTo(taf: String) -> String { Words.drawn(Words.line("door.send_to", taf)) }
+            enum Slack {
+                /// Let {taf} read what's written in {place}
+                static func letRead(taf: String, place: String) -> String { Words.drawn(Words.line("door.slack.let_read", taf, place)) }
+                /// The Slack bot can't see any channel yet. Add it to a channel in Slack, then try again.
+                static var noChannels: String { Words.drawn(Words.line("door.slack.no_channels")) }
+                /// Let {taf} hear new messages in #{channel}
+                static func reason(taf: String, channel: String) -> String { Words.drawn(Words.line("door.slack.reason", taf, channel)) }
+            }
+            /// The Slack bot sees no channel yet. Invite it to one in Slack, then come back.
+            static var slackBotSeesNoChannel: String { Words.drawn(Words.line("door.slack_bot_sees_no_channel")) }
+            /// The Slack bot couldn't listen to that channel. {why}
+            static func slackCantListen(why: String) -> String { Words.drawn(Words.line("door.slack_cant_listen", why)) }
+            /// Slack's channels couldn't be read: {why}
+            static func slackChannelsCouldNotRead(why: String) -> String { Words.drawn(Words.line("door.slack_channels_could_not_read", why)) }
+            /// Slack didn't subscribe {where_}: {why}
+            static func slackDidNotSubscribe(`where`: String, why: String) -> String { Words.drawn(Words.line("door.slack_did_not_subscribe", `where`, why)) }
+            /// Slack door
+            static var slackDoor: String { Words.drawn(Words.line("door.slack_door")) }
+            /// The Slack door wasn't added. {why}
+            static func slackNotAdded(why: String) -> String { Words.drawn(Words.line("door.slack_not_added", why)) }
+            /// The Slack bot still listens to that channel, so the door stays. {why}
+            static func slackStillListens(why: String) -> String { Words.drawn(Words.line("door.slack_still_listens", why)) }
+            /// Slack's subscription wasn't stopped, so the door stays: {why}
+            static func slackSubscriptionNotStoppedDoor(why: String) -> String { Words.drawn(Words.line("door.slack_subscription_not_stopped_door", why)) }
+            /// Slack workspace
+            static var slackWorkspace: String { Words.drawn(Words.line("door.slack_workspace")) }
+            enum Stamp {
+                /// BY {app}
+                static func by(app: String) -> String { Words.drawn(Words.line("door.stamp.by", app)) }
+                /// ↩ SENT BACK BY {app} · SAME THREAD
+                static func sentBack(app: String) -> String { Words.drawn(Words.line("door.stamp.sent_back", app)) }
+            }
+            /// Adding a WhatsApp door isn't in the Android app yet. Add it from tafs on an iPhone.
+            static var whatsappAndroid: String { Words.drawn(Words.line("door.whatsapp_android")) }
+            /// WhatsApp doors are added from tafs on an iPhone for now; once added, they show here.
+            static var whatsappElsewhere: String { Words.drawn(Words.line("door.whatsapp_elsewhere")) }
+            /// WhatsApp's signup didn't finish.
+            static var whatsappSignupDidNotFinish: String { Words.drawn(Words.line("door.whatsapp_signup_did_not_finish")) }
+        }
+        enum Drive {
+            /// Let Coach drive the app: {task}
+            static func approval(task: String) -> String { Words.drawn(Words.line("drive.approval", task)) }
+            /// Coach is driving: {task}
+            static func caption(task: String) -> String { Words.drawn(Words.line("drive.caption", task)) }
+            /// Coach taps and types in this app while you watch, for this request only. It never confirms anything. Touch the app to pause it, or tap Stop to end it.
+            static var cardNotePauses: String { Words.drawn(Words.line("drive.card_note_pauses")) }
+            /// Coach taps, types and scrolls in this app while you watch. It never confirms anything. Touch the app to pause it, or tap Stop to end it.
+            static var cardNoteScrollsPauses: String { Words.drawn(Words.line("drive.card_note_scrolls_pauses")) }
+            /// Coach asks to drive the app
+            static var cardTitle: String { Words.drawn(Words.line("drive.card_title")) }
+            /// Coach drove the app · {task}
+            static func coachDroveApp(task: String) -> String { Words.drawn(Words.line("drive.coach_drove_app", task)) }
+            enum Ended {
+                /// Coach is done
+                static var done: String { Words.drawn(Words.line("drive.ended.done")) }
+                /// Coach stopped
+                static var other: String { Words.drawn(Words.line("drive.ended.other")) }
+            }
+            /// Long-pressed {what}
+            static func longPressedOn(what: String) -> String { Words.drawn(Words.line("drive.long_pressed_on", what)) }
+            /// Looked once {event} came
+            static func lookedOnceCame(event: String) -> String { Words.drawn(Words.line("drive.looked_once_came", event)) }
+            /// Scrolled {direction}
+            static func scrolled(direction: String) -> String { Words.drawn(Words.line("drive.scrolled", direction)) }
+            /// Stop Coach
+            static var stop: String { Words.drawn(Words.line("drive.stop")) }
+            /// Tapped {what}
+            static func tappedOn(what: String) -> String { Words.drawn(Words.line("drive.tapped_on", what)) }
+            /// Typed into {field}
+            static func typedInto(field: String) -> String { Words.drawn(Words.line("drive.typed_into", field)) }
+        }
+        enum Error {
+            /// KIFF holds an approval key for this session already.
+            static var approvalKeyExists: String { Words.drawn(Words.line("error.approval_key_exists")) }
+            /// tafs cloud answered {status}
+            static func cloudAnswered(status: String) -> String { Words.drawn(Words.line("error.cloud_answered", status)) }
+            /// tafs cloud didn't answer with Coach.
+            static var cloudNoCoach: String { Words.drawn(Words.line("error.cloud_no_coach")) }
+            /// KIFF answered {status}
+            static func kiffAnswered(status: String) -> String { Words.drawn(Words.line("error.kiff_answered", status)) }
+            /// KIFF didn't answer with the key.
+            static var kiffNoKey: String { Words.drawn(Words.line("error.kiff_no_key")) }
+            /// KIFF didn't say this phone may approve again
+            static var kiffNoRelink: String { Words.drawn(Words.line("error.kiff_no_relink")) }
+            /// KIFF opened no window
+            static var kiffOpenedNoWindow: String { Words.drawn(Words.line("error.kiff_opened_no_window")) }
+            /// Signed out of KIFF. Sign in again.
+            static var signedOut: String { Words.drawn(Words.line("error.signed_out")) }
+            /// Asked KIFF too often; slowing down.
+            static var slowDown: String { Words.drawn(Words.line("error.slow_down")) }
+        }
+        enum Files {
+            /// {count} files · kept 30 days
+            static func accountRow(count: Int) -> String { Words.drawn(Words.count("files.account_row", count)) }
+            /// By taf
+            static var byTaf: String { Words.drawn(Words.line("files.by_taf")) }
+            /// Delete “{name}” now?
+            static func deleteQuestion(name: String) -> String { Words.drawn(Words.line("files.delete_question", name)) }
+            /// goes in {count} days
+            static func goesInDays(count: Int) -> String { Words.drawn(Words.count("files.goes_in_days", count)) }
+            /// {date} (30 days after its run)
+            static func goesOn(date: String) -> String { Words.drawn(Words.line("files.goes_on", date)) }
+            /// {count} files from its runs
+            static func tafRow(count: Int) -> String { Words.drawn(Words.count("files.taf_row", count)) }
+        }
+        enum Halt {
+            enum Explain {
+                /// Since {time}. Resuming starts only new work.
+                static func haltedSince(time: String) -> String { Words.drawn(Words.line("halt.explain.halted_since", time)) }
+            }
+        }
+        enum HaltAll {
+            /// tafs couldn't halt your tafs. {why} Open tafs to halt them.
+            static func failed(why: String) -> String { Words.drawn(Words.line("halt_all.failed", why)) }
+            /// Halted {count} tafs. Nothing new is sent until you resume.
+            static func halted(count: Int) -> String { Words.drawn(Words.count("halt_all.halted", count)) }
+            /// Halting {count} tafs: no run starts. KIFF hasn't confirmed every part yet; tafs shows when it has.
+            static func halting(count: Int) -> String { Words.drawn(Words.count("halt_all.halting", count)) }
+            /// tafs couldn't halt your tafs. Open tafs to halt them.
+            static var running: String { Words.drawn(Words.line("halt_all.running")) }
+        }
+        enum Help {
+            /// Pair the tafs extension with your phone and a taf can work in your Chrome, only on the sites you allow. It works in its own tabs, and anything that needs your yes waits for you in {needs_you}.
+            static func chromeLead(needsYou: String) -> String { Words.drawn(Words.line("help.chrome_lead", needsYou)) }
+            /// {account} › {chrome} lists your Chromes and what each one is used for. Unpairing a Chrome ends its connections.
+            static func chromeManage(account: String, chrome: String) -> String { Words.drawn(Words.line("help.chrome_manage", account, chrome)) }
+            /// tafs can work in your Chrome
+            static var chromeTitle: String { Words.drawn(Words.line("help.chrome_title")) }
+            /// On Linux, or on a Mac with macOS 12, approving on this computer needs a FIDO2 security key: a small USB key you touch, with its own PIN. An ordinary USB stick won't work. Without one, this computer only views, and you approve on your phone.
+            static var securityKeyLead: String { Words.drawn(Words.line("help.security_key_lead")) }
+        }
+        enum Home {
+            /// Can't reach KIFF
+            static var cantReachKiff: String { Words.drawn(Words.line("home.cant_reach_kiff")) }
+            /// Couldn't load from KIFF
+            static var couldntLoadFromKiff: String { Words.drawn(Words.line("home.couldnt_load_from_kiff")) }
+            enum Empty {
+                /// Tafs shared with you show here.
+                static var shared: String { Words.drawn(Words.line("home.empty.shared")) }
+            }
+            /// Set it up with Coach
+            static var firstTafCoach: String { Words.drawn(Words.line("home.first_taf_coach")) }
+            /// A first taf to try
+            static var firstTafTry: String { Words.drawn(Words.line("home.first_taf_try")) }
+            /// Signed in with KIFF.
+            static var footer: String { Words.drawn(Words.line("home.footer")) }
+            /// New taf
+            static var newTaf: String { Words.drawn(Words.line("home.new_taf")) }
+            /// {name} isn't fully removed yet.
+            static func notFullyRemoved(name: String) -> String { Words.drawn(Words.line("home.not_fully_removed", name)) }
+            /// Open Halt
+            static var openHalt: String { Words.drawn(Words.line("home.open_halt")) }
+            /// Opens {title}.
+            static func opensPlan(title: String) -> String { Words.drawn(Words.line("home.opens_plan", title)) }
+            /// Other agents with Cards
+            static var otherAgents: String { Words.drawn(Words.line("home.other_agents")) }
+            /// {words} Opens Plan & usage.
+            static func planLineDescription(words: String) -> String { Words.drawn(Words.line("home.plan_line_description", words)) }
+            /// {why} · answer by {time}
+            static func reasonAnswerBy(why: String, time: String) -> String { Words.drawn(Words.line("home.reason_answer_by", why, time)) }
+            /// {words} · trying again
+            static func statusRetrying(words: String) -> String { Words.drawn(Words.line("home.status_retrying", words)) }
+            /// Tafs shared with you show here.
+            static var tafsSharedYouShow: String { Words.drawn(Words.line("home.tafs_shared_you_show")) }
+            /// Try it with Coach
+            static var tryWithCoach: String { Words.drawn(Words.line("home.try_with_coach")) }
+            /// Your tafs
+            static var yourTafs: String { Words.drawn(Words.line("home.your_tafs")) }
+        }
+        enum Kiff {
+            /// Asking KIFF: {title}…
+            static func askingKiff(title: String) -> String { Words.drawn(Words.line("kiff.asking_kiff", title)) }
+            /// KIFF can't do this yet: sign in again from Settings to approve from this {device}.
+            static func kiffCanNotDoSign(device: String) -> String { Words.drawn(Words.line("kiff.kiff_can_not_do_sign", device, Words.demonstrative(device))) }
+            /// KIFF didn't answer as expected. Try again.
+            static var kiffDidNotAnswerExpected: String { Words.drawn(Words.line("kiff.kiff_did_not_answer_expected")) }
+            /// KIFF's words don't match their check. Nothing can be approved.
+            static var kiffWordsDoNotMatch: String { Words.drawn(Words.line("kiff.kiff_words_do_not_match")) }
+        }
+        enum Knob {
+            /// Ask Coach to change
+            static var askCoachToChange: String { Words.drawn(Words.line("knob.ask_coach_to_change")) }
+            /// Confirm with {biometry}
+            static func confirmWith(biometry: String) -> String { Words.drawn(Words.line("knob.confirm_with", biometry)) }
+            /// {done} done today
+            static func doneToday(done: String) -> String { Words.drawn(Words.line("knob.done_today", done)) }
+            /// {taf} will work like this
+            static func draftTitle(taf: String) -> String { Words.drawn(Words.line("knob.draft_title", taf)) }
+            /// Make {count} changes live with {biometry}
+            static func makeLive(count: Int, biometry: String) -> String { Words.drawn(Words.count("knob.make_live", count, biometry)) }
+            /// Reading the dial Coach drafted…
+            static var readingDraft: String { Words.drawn(Words.line("knob.reading_draft")) }
+            /// Ask Coach or find anything
+            static var search: String { Words.drawn(Words.line("knob.search")) }
+            /// Showing {filter}
+            static func showingFilter(filter: String) -> String { Words.drawn(Words.line("knob.showing_filter", filter)) }
+            /// {name} · {count} stops
+            static func withStops(count: Int, name: String) -> String { Words.drawn(Words.count("knob.with_stops", count, name)) }
+        }
+        enum NeedsYou {
+            /// Round up to {amount}
+            static func allowRoundUp(amount: String) -> String { Words.drawn(Words.line("needs_you.allow_round_up", amount)) }
+            /// Change the Card so requests like this go on their own
+            static var allowTitle: String { Words.drawn(Words.line("needs_you.allow_title")) }
+            /// answer by {time}
+            static func answerBy(time: String) -> String { Words.drawn(Words.line("needs_you.answer_by", time)) }
+            /// Answer in KIFF
+            static var answerInKiffButton: String { Words.drawn(Words.line("needs_you.answer_in_kiff_button")) }
+            /// KIFF doesn't take your answer to this one.
+            static var answerNotTaken: String { Words.drawn(Words.line("needs_you.answer_not_taken")) }
+            /// Approve once with {biometry}
+            static func approveOnceWith(biometry: String) -> String { Words.drawn(Words.line("needs_you.approve_once_with", biometry)) }
+            /// {taf} asks: {what}. {reason}. It lapses at {time}. {nothing_sent}
+            static func asksLapses(taf: String, what: String, reason: String, time: String, nothingSent: String) -> String { Words.drawn(Words.line("needs_you.asks_lapses", taf, what, reason, time, nothingSent)) }
+            enum CardUnit {
+                /// Dismiss {title}
+                static func dismissPrompt(title: String) -> String { Words.drawn(Words.line("needs_you.card_unit.dismiss_prompt", title)) }
+            }
+            /// Tell the taf what to change
+            static var changeLabel: String { Words.drawn(Words.line("needs_you.change_label")) }
+            /// Change the limit in Coach mode
+            static var changeLimit: String { Words.drawn(Words.line("needs_you.change_limit")) }
+            /// Tell the taf
+            static var changeSend: String { Words.drawn(Words.line("needs_you.change_send")) }
+            /// {count} need you.
+            static func count(count: Int) -> String { Words.drawn(Words.count("needs_you.count", count)) }
+            /// Extra room with {biometry}
+            static func extraRoomWith(biometry: String) -> String { Words.drawn(Words.line("needs_you.extra_room_with", biometry)) }
+            /// iOS asks next, then {biometry}.
+            static func iosAsksNextConfirmingSets(biometry: String) -> String { Words.drawn(Words.line("needs_you.ios_asks_next_confirming_sets", biometry)) }
+            /// {count} knocks at its doors. Nothing was done.
+            static func knocks(count: Int) -> String { Words.drawn(Words.count("needs_you.knocks", count)) }
+            /// {time} left
+            static func left(time: String) -> String { Words.drawn(Words.line("needs_you.left", time)) }
+            enum Mail {
+                /// Attached by the taf: {name}
+                static func attachedByTaf(name: String) -> String { Words.drawn(Words.line("needs_you.mail.attached_by_taf", name)) }
+            }
+            /// Opens {taf}, where you answer it
+            static func opensWhereYouAnswer(taf: String) -> String { Words.drawn(Words.line("needs_you.opens_where_you_answer", taf)) }
+            enum Prompt {
+                /// Answer {summary}
+                static func answer(summary: String) -> String { Words.drawn(Words.line("needs_you.prompt.answer", summary)) }
+                /// answer {summary}
+                static func answerMac(summary: String) -> String { Words.drawn(Words.line("needs_you.prompt.answer_mac", summary)) }
+            }
+            enum Refused {
+                /// KIFF couldn't check who may answer just now. Try again.
+                static var checkUnavailable: String { Words.drawn(Words.line("needs_you.refused.check_unavailable")) }
+                /// KIFF didn't take the answer: {why}
+                static func other(why: String) -> String { Words.drawn(Words.line("needs_you.refused.other", why)) }
+            }
+            /// The taf says
+            static var tafSays: String { Words.drawn(Words.line("needs_you.taf_says")) }
+            enum Unsure {
+                /// Coach couldn't open on it. {why}
+                static func coachNotOpened(why: String) -> String { Words.drawn(Words.line("needs_you.unsure.coach_not_opened", why)) }
+            }
+        }
+        enum Onboarding {
+            /// A Card is your permission
+            static var cardTitle: String { Words.drawn(Words.line("onboarding.card_title")) }
+            /// Coach sets it up with you
+            static var coachTitle: String { Words.drawn(Words.line("onboarding.coach_title")) }
+            /// Tell Coach what you'd like done, in your own words. It sets the taf up with you and shows you its Card before anything runs.
+            static var homeLead: String { Words.drawn(Words.line("onboarding.home_lead")) }
+            /// How tafs works
+            static var howItWorks: String { Words.drawn(Words.line("onboarding.how_it_works")) }
+            /// KIFF Privacy Policy
+            static var kiffPrivacy: String { Words.drawn(Words.line("onboarding.kiff_privacy")) }
+            /// KIFF's Terms of Service
+            static var kiffTerms: String { Words.drawn(Words.line("onboarding.kiff_terms")) }
+            /// KIFF Privacy Policy
+            static var rowKiffPrivacy: String { Words.drawn(Words.line("onboarding.row_kiff_privacy")) }
+            /// KIFF Terms of Service
+            static var rowKiffTerms: String { Words.drawn(Words.line("onboarding.row_kiff_terms")) }
+            /// tafs Privacy Policy
+            static var rowTafsPrivacy: String { Words.drawn(Words.line("onboarding.row_tafs_privacy")) }
+            /// tafs Terms
+            static var rowTafsTerms: String { Words.drawn(Words.line("onboarding.row_tafs_terms")) }
+            /// A taf does one job for you, like support replies, late parcels or lead follow-ups. Ask Coach and it sets one up with you.
+            static var tafsLead: String { Words.drawn(Words.line("onboarding.tafs_lead")) }
+            /// tafs Privacy Policy
+            static var tafsPrivacy: String { Words.drawn(Words.line("onboarding.tafs_privacy")) }
+            /// the tafs Terms
+            static var tafsTerms: String { Words.drawn(Words.line("onboarding.tafs_terms")) }
+            /// Your tafs work for you
+            static var tafsTitle: String { Words.drawn(Words.line("onboarding.tafs_title")) }
+        }
+        enum Pair {
+            /// tafs on this {device}
+            static func deviceName(device: String) -> String { Words.drawn(Words.line("pair.device_name", device, Words.demonstrative(device))) }
+        }
+        enum People {
+            /// + Add someone to {group}
+            static func addSomeone(group: String) -> String { Words.drawn(Words.line("people.add_someone", group)) }
+            /// Add someone to {name}
+            static func addSomeoneTo(name: String) -> String { Words.drawn(Words.line("people.add_someone_to", name)) }
+            /// Add to {group}
+            static func addTo(group: String) -> String { Words.drawn(Words.line("people.add_to", group)) }
+            /// Add {who} to {group}
+            static func addToGroup(who: String, group: String) -> String { Words.drawn(Words.line("people.add_to_group", who, group)) }
+            /// {count} people
+            static func count(count: Int) -> String { Words.drawn(Words.count("people.count", count)) }
+            /// Delete {group}
+            static func deleteGroupButton(group: String) -> String { Words.drawn(Words.line("people.delete_group_button", group)) }
+            /// Delete {group}?
+            static func deleteGroupTitle(group: String) -> String { Words.drawn(Words.line("people.delete_group_title", group)) }
+            /// {group} actions
+            static func groupActions(group: String) -> String { Words.drawn(Words.line("people.group_actions", group)) }
+            /// {group} uses {taf}: {people}.
+            static func groupUses(group: String, taf: String, people: String) -> String { Words.drawn(Words.line("people.group_uses", group, taf, people)) }
+            /// Make {who} a manager of {group}
+            static func makeRoleManager(who: String, group: String) -> String { Words.drawn(Words.line("people.make_role_manager", who, group)) }
+            /// Make {who} a member of {group}
+            static func makeRoleMember(who: String, group: String) -> String { Words.drawn(Words.line("people.make_role_member", who, group)) }
+            /// {name} (manager)
+            static func nameManager(name: String) -> String { Words.drawn(Words.line("people.name_manager", name)) }
+            /// Opens the taf
+            static var opensTaf: String { Words.drawn(Words.line("people.opens_taf")) }
+            /// {person} uses {taf}.
+            static func personUses(person: String, taf: String) -> String { Words.drawn(Words.line("people.person_uses", person, taf)) }
+            /// Remove from {group}
+            static func removeFrom(group: String) -> String { Words.drawn(Words.line("people.remove_from", group)) }
+            /// Remove {who} from {group}
+            static func removeFromGroup(who: String, group: String) -> String { Words.drawn(Words.line("people.remove_from_group", who, group)) }
+            /// Rename {group} to {name}
+            static func renameGroup(group: String, name: String) -> String { Words.drawn(Words.line("people.rename_group", group, name)) }
+            /// Rename {group}
+            static func renameGroupTitle(group: String) -> String { Words.drawn(Words.line("people.rename_group_title", group)) }
+            enum Share {
+                /// {taf} won't be shared
+                static func notShared(taf: String) -> String { Words.drawn(Words.line("people.share.not_shared", taf)) }
+                /// Share {taf}
+                static func title(taf: String) -> String { Words.drawn(Words.line("people.share.title", taf)) }
+                /// Who gets {taf}
+                static func whoGets(taf: String) -> String { Words.drawn(Words.line("people.share.who_gets", taf)) }
+                /// Who uses {taf}?
+                static func whoUses(taf: String) -> String { Words.drawn(Words.line("people.share.who_uses", taf)) }
+            }
+            /// Shared with {names}
+            static func sharedWith(names: String) -> String { Words.drawn(Words.line("people.shared_with", names)) }
+            /// {who} stops using {taf}. Their chats stay theirs.
+            static func stopsUsing(who: String, taf: String) -> String { Words.drawn(Words.line("people.stops_using", who, taf)) }
+            /// Uses {tafs}
+            static func uses(tafs: String) -> String { Words.drawn(Words.line("people.uses", tafs)) }
+        }
+        enum Plans {
+            /// Buy on kiff.dev
+            static var buyWeb: String { Words.drawn(Words.line("plans.buy_web")) }
+            /// Choose {plan}
+            static func choose(plan: String) -> String { Words.drawn(Words.line("plans.choose", plan)) }
+            /// Choose {plan} · {price} a month
+            static func choosePrice(plan: String, price: String) -> String { Words.drawn(Words.line("plans.choose_price", plan, price)) }
+            /// Everything in {plan}, plus:
+            static func everythingIn(plan: String) -> String { Words.drawn(Words.line("plans.everything_in", plan)) }
+            /// {plan} isn't available from the App Store right now.
+            static func notAvailableAppStore(plan: String) -> String { Words.drawn(Words.line("plans.not_available_app_store", plan)) }
+            /// {price} per {thousand} credits
+            static func perThousand(price: String, thousand: String) -> String { Words.drawn(Words.line("plans.per_thousand", price, thousand)) }
+        }
+        enum Ready {
+            /// What the taf does alone, asks first, and never does.
+            static var cardWhy: String { Words.drawn(Words.line("ready.card_why")) }
+            /// Tell Coach the first job
+            static var job: String { Words.drawn(Words.line("ready.job")) }
+            /// {done} of {total} done
+            static func progress(done: String, total: String) -> String { Words.drawn(Words.line("ready.progress", done, total)) }
+            /// Get tafs ready
+            static var title: String { Words.drawn(Words.line("ready.title")) }
+        }
+        enum Receipt {
+            /// Approved once by {who}
+            static func approvedOnceBy(who: String) -> String { Words.drawn(Words.line("receipt.approved_once_by", who)) }
+            /// approved once by {owner}
+            static func approvedOnceByLower(owner: String) -> String { Words.drawn(Words.line("receipt.approved_once_by_lower", owner)) }
+            /// This receipt was changed after KIFF signed it, or it wasn't signed by KIFF. Don't rely on this line.
+            static var changed: String { Words.drawn(Words.line("receipt.changed")) }
+            /// ✓ KIFF's receipt · checked
+            static var checked: String { Words.drawn(Words.line("receipt.checked")) }
+            /// KIFF's receipt · checked on this {device}
+            static func checkedOnDevice(device: String) -> String { Words.drawn(Words.line("receipt.checked_on_device", device, Words.demonstrative(device))) }
+            /// Signed by KIFF, unchanged since.
+            static var checkedWhy: String { Words.drawn(Words.line("receipt.checked_why")) }
+            /// Checking KIFF's receipt on this {device}…
+            static func checkingOnDevice(device: String) -> String { Words.drawn(Words.line("receipt.checking_on_device", device, Words.demonstrative(device))) }
+            enum DecidedBy {
+                /// KIFF, against the Card
+                static var kiff: String { Words.drawn(Words.line("receipt.decided_by.kiff")) }
+                /// {who}, signed on {device}
+                static func signedOn(who: String, device: String) -> String { Words.drawn(Words.line("receipt.decided_by.signed_on", who, device)) }
+            }
+            enum Decision {
+                /// allowed by the Card
+                static var allowedByCard: String { Words.drawn(Words.line("receipt.decision.allowed_by_card")) }
+                /// held for you by the Card
+                static var heldByCard: String { Words.drawn(Words.line("receipt.decision.held_by_card")) }
+                /// refused by the Card
+                static var refusedByCard: String { Words.drawn(Words.line("receipt.decision.refused_by_card")) }
+            }
+            /// ✕ KIFF's receipt doesn't check out
+            static var doesntCheckOut: String { Words.drawn(Words.line("receipt.doesnt_check_out")) }
+            /// KIFF receipt
+            static var kiffReceipt: String { Words.drawn(Words.line("receipt.kiff_receipt")) }
+            enum Label {
+                /// Done within the Card
+                static var done: String { Words.drawn(Words.line("receipt.label.done")) }
+                /// In tafs
+                static var inTafs: String { Words.drawn(Words.line("receipt.label.in_tafs")) }
+                /// Taf started
+                static var started: String { Words.drawn(Words.line("receipt.label.started")) }
+            }
+            /// KIFF's receipt couldn't be loaded. {why}
+            static func notLoaded(why: String) -> String { Words.drawn(Words.line("receipt.not_loaded", why)) }
+            /// KIFF's receipt · not signed yet
+            static var notSignedYet: String { Words.drawn(Words.line("receipt.not_signed_yet")) }
+            /// Refused by {who}
+            static func refusedBy(who: String) -> String { Words.drawn(Words.line("receipt.refused_by", who)) }
+            /// With {biometry}, by a key that never leaves this device.
+            static func signedOnDeviceWhy(biometry: String) -> String { Words.drawn(Words.line("receipt.signed_on_device_why", biometry)) }
+            /// KIFF signs receipts within a minute of deciding. Check again shortly.
+            static var signsWithin: String { Words.drawn(Words.line("receipt.signs_within")) }
+        }
+        enum Record {
+            /// {allowed}, and sent, but the app's answer was lost: check the app's own records
+            static func answerLost(allowed: String) -> String { Words.drawn(Words.line("record.answer_lost", allowed)) }
+            /// {amount}, approved once by {owner}
+            static func approvedOnceBy(amount: String, owner: String) -> String { Words.drawn(Words.line("record.approved_once_by", amount, owner)) }
+            /// Approved once by {owner}
+            static func approvedOnceByAlone(owner: String) -> String { Words.drawn(Words.line("record.approved_once_by_alone", owner)) }
+            /// Card issued by {owner}
+            static func cardIssuedBy(owner: String) -> String { Words.drawn(Words.line("record.card_issued_by", owner)) }
+            /// {amount} spent
+            static func daySpent(amount: String) -> String { Words.drawn(Words.line("record.day_spent", amount)) }
+            enum Decided {
+                /// approved by {who}
+                static func approvedBy(who: String) -> String { Words.drawn(Words.line("record.decided.approved_by", who)) }
+                /// Card issued
+                static var cardIssued: String { Words.drawn(Words.line("record.decided.card_issued")) }
+                /// refused by {who}
+                static func refusedBy(who: String) -> String { Words.drawn(Words.line("record.decided.refused_by", who)) }
+            }
+            enum Event {
+                /// By {door}, in your words
+                static func knockDoneDetail(door: String) -> String { Words.drawn(Words.line("record.event.knock_done_detail", door)) }
+                /// By {door}: nothing was done
+                static func knockIgnoredDetail(door: String) -> String { Words.drawn(Words.line("record.event.knock_ignored_detail", door)) }
+                /// {who} wrote by {door}
+                static func knocked(who: String, door: String) -> String { Words.drawn(Words.line("record.event.knocked", who, door)) }
+            }
+            /// Last {count} days
+            static func exportLastDays(count: Int) -> String { Words.drawn(Words.count("record.export_last_days", count)) }
+            /// {count} calls have no receipt yet.
+            static func exportMissing(count: Int) -> String { Words.drawn(Words.count("record.export_missing", count)) }
+            /// KIFF's receipt doesn't check out
+            static var kiffReceiptDoesNotCheck: String { Words.drawn(Words.line("record.kiff_receipt_does_not_check")) }
+            /// {allowed}, but whether the app did it wasn't recorded: check the app's own records
+            static func notRecorded(allowed: String) -> String { Words.drawn(Words.line("record.not_recorded", allowed)) }
+            /// {allowed}, but it couldn't be sent: nothing reached the app
+            static func notSentNothingReached(allowed: String) -> String { Words.drawn(Words.line("record.not_sent_nothing_reached", allowed)) }
+            /// {allowed}, but it couldn't be sent: nothing reached the app{why}
+            static func notSentNothingReachedWhy(allowed: String, why: String) -> String { Words.drawn(Words.line("record.not_sent_nothing_reached_why", allowed, why)) }
+            /// Open in the taf's chat
+            static var openTafChat: String { Words.drawn(Words.line("record.open_taf_chat")) }
+            /// {count} reads of data, within its Card
+            static func reads(count: Int) -> String { Words.drawn(Words.count("record.reads", count)) }
+            /// {allowed}, and sent: waiting for the app's answer
+            static func sentWaiting(allowed: String) -> String { Words.drawn(Words.line("record.sent_waiting", allowed)) }
+            /// {taf} started
+            static func started(taf: String) -> String { Words.drawn(Words.line("record.started", taf)) }
+            /// {who} refused it. Nothing was done, but it still counts against today's total.
+            static func toolRefusedAmount(who: String) -> String { Words.drawn(Words.line("record.tool_refused_amount", who)) }
+            /// {who} refused it, and it still counts toward today's limits
+            static func toolRefusedCounts(who: String) -> String { Words.drawn(Words.line("record.tool_refused_counts", who)) }
+            /// {who} refused it, and it still counts toward today's limits{why}
+            static func toolRefusedCountsWhy(who: String, why: String) -> String { Words.drawn(Words.line("record.tool_refused_counts_why", who, why)) }
+            /// {who} refused it. No money moved, but it still counts against today's total.
+            static func toolRefusedMoney(who: String) -> String { Words.drawn(Words.line("record.tool_refused_money", who)) }
+            /// {who} refused it. Nothing was done, and it doesn't count toward today's limits
+            static func toolRefusedNotCounted(who: String) -> String { Words.drawn(Words.line("record.tool_refused_not_counted", who)) }
+            /// {who} refused it. Nothing was done, and it doesn't count toward today's limits{why}
+            static func toolRefusedNotCountedWhy(who: String, why: String) -> String { Words.drawn(Words.line("record.tool_refused_not_counted_why", who, why)) }
+            /// {amount}, within the Card
+            static func withinCard(amount: String) -> String { Words.drawn(Words.line("record.within_card", amount)) }
+            /// Within the Card
+            static var withinCardAlone: String { Words.drawn(Words.line("record.within_card_alone")) }
+        }
+        enum Report {
+            /// A person at KIFF reads your report, with the answer as it was written.
+            static var personKiffReadsYourReport: String { Words.drawn(Words.line("report.person_kiff_reads_your_report")) }
+        }
+        enum Result {
+            /// {count} items
+            static func items(count: Int) -> String { Words.drawn(Words.count("result.items", count)) }
+            /// {count} rows
+            static func rows(count: Int) -> String { Words.drawn(Words.count("result.rows", count)) }
+        }
+        enum Sample {
+            enum Access {
+                /// Make Lee an admin of the code
+                static var adminLee: String { Words.drawn(Words.line("sample.access.admin_lee")) }
+                /// Production database access for Lee, 8 hours
+                static var databaseLee: String { Words.drawn(Words.line("sample.access.database_lee")) }
+                /// Deactivate Tom's accounts
+                static var deactivateTom: String { Words.drawn(Words.line("sample.access.deactivate_tom")) }
+                /// Left Friday, per HR
+                static var deactivateTomWhy: String { Words.drawn(Words.line("sample.access.deactivate_tom_why")) }
+                /// Give Ana the Sales role
+                static var salesRole: String { Words.drawn(Words.line("sample.access.sales_role")) }
+                /// Starts Monday, per HR
+                static var salesRoleWhy: String { Words.drawn(Words.line("sample.access.sales_role_why")) }
+            }
+            enum BillPay {
+                /// Pay Atlas Freight
+                static var payAtlas: String { Words.drawn(Words.line("sample.bill_pay.pay_atlas")) }
+                /// Matches PO-3390, quarterly
+                static var payAtlasWhy: String { Words.drawn(Words.line("sample.bill_pay.pay_atlas_why")) }
+                /// Pay Northwind Packaging
+                static var payNorthwind: String { Words.drawn(Words.line("sample.bill_pay.pay_northwind")) }
+                /// Matches PO-3381
+                static var payNorthwindWhy: String { Words.drawn(Words.line("sample.bill_pay.pay_northwind_why")) }
+                /// Update Atlas Freight's bank account
+                static var updateBank: String { Words.drawn(Words.line("sample.bill_pay.update_bank")) }
+            }
+            enum Brief {
+                enum Case {
+                    /// Nord Atelier, call booked
+                    static var brio: String { Words.drawn(Words.line("sample.brief.case.brio")) }
+                    /// Studio Kaya, quote request
+                    static var dubois: String { Words.drawn(Words.line("sample.brief.case.dubois")) }
+                    /// Lumen & Co, discount asked
+                    static var fern: String { Words.drawn(Words.line("sample.brief.case.fern")) }
+                }
+                enum Remind {
+                    /// Offer Lumen & Co 15% off their quote?
+                    static var question: String { Words.drawn(Words.line("sample.brief.remind.question")) }
+                }
+                /// {count} things wait that need nothing from you now
+                static func rest(count: Int) -> String { Words.drawn(Words.count("sample.brief.rest", count)) }
+            }
+            enum Card {
+                /// Read Stripe
+                static var readStripe: String { Words.drawn(Words.line("sample.card.read_stripe")) }
+            }
+            enum Credits {
+                /// Solo · 260 of 500 credits left this period
+                static var balanceWords: String { Words.drawn(Words.line("sample.credits.balance_words")) }
+                /// Coach, within its fair use · 6 runs
+                static var notCountedCoach: String { Words.drawn(Words.line("sample.credits.not_counted_coach")) }
+                /// Solo · 260 credits left
+                static var planLine: String { Words.drawn(Words.line("sample.credits.plan_line")) }
+            }
+            enum Deploys {
+                /// Deploy api v2.14.1
+                static var deployApi: String { Words.drawn(Words.line("sample.deploys.deploy_api")) }
+                /// PR #812 merged, CI green
+                static var deployApiWhy: String { Words.drawn(Words.line("sample.deploys.deploy_api_why")) }
+                /// Ship merged fixes to production when CI is green, and roll back when errors spike. Never drop or delete production data.
+                static var job: String { Words.drawn(Words.line("sample.deploys.job")) }
+            }
+            enum Leads {
+                /// Confirm the call with Nord Atelier
+                static var confirmNord: String { Words.drawn(Words.line("sample.leads.confirm_nord")) }
+                /// Offer Lumen & Co 15% off
+                static var discountLumen: String { Words.drawn(Words.line("sample.leads.discount_lumen")) }
+                /// Reply to Studio Kaya
+                static var replyKaya: String { Words.drawn(Words.line("sample.leads.reply_kaya")) }
+            }
+            enum Log {
+                /// Sent the follow-up to Studio Kaya.
+                static var s2Line: String { Words.drawn(Words.line("sample.log.s2_line")) }
+            }
+            enum Reply {
+                /// {count} things wait on you in Needs you.
+                static func waiting(count: Int) -> String { Words.drawn(Words.count("sample.reply.waiting", count)) }
+            }
+        }
+        enum Settings {
+            enum DeleteAccount {
+                /// Cards and keys
+                static var goesCards: String { Words.drawn(Words.line("settings.delete_account.goes_cards")) }
+                /// KIFF records, after 30 days
+                static var goesRecords: String { Words.drawn(Words.line("settings.delete_account.goes_records")) }
+                /// Tafs, runs, chats and notes
+                static var goesTafs: String { Words.drawn(Words.line("settings.delete_account.goes_tafs")) }
+                /// tafs couldn't erase your tafs. Your KIFF account isn't deleted. {why}
+                static func notErased(why: String) -> String { Words.drawn(Words.line("settings.delete_account.not_erased", why)) }
+                /// tafs couldn't erase everything yet. Your KIFF account isn't deleted. Try again.
+                static var notErasedYet: String { Words.drawn(Words.line("settings.delete_account.not_erased_yet")) }
+            }
+            enum Devices {
+                /// KIFF paired {device} with the code {kiff}, not {shown} as checked. If that isn't your computer, sign it out here.
+                static func pairCodeDiffers(device: String, kiff: String, shown: String) -> String { Words.drawn(Words.line("settings.devices.pair_code_differs", device, kiff, shown)) }
+                /// {device} is paired. It showed {code}.
+                static func pairDone(device: String, code: String) -> String { Words.drawn(Words.line("settings.devices.pair_done", device, code)) }
+                /// {device} will be able to approve your tafs' actions with Touch ID.
+                static func pairGivesEnclave(device: String) -> String { Words.drawn(Words.line("settings.devices.pair_gives_enclave", device)) }
+                /// {device} will be able to approve your tafs' actions with Windows Hello.
+                static func pairGivesHello(device: String) -> String { Words.drawn(Words.line("settings.devices.pair_gives_hello", device)) }
+                /// {device} will be able to approve your tafs' actions with a passkey.
+                static func pairGivesPasskey(device: String) -> String { Words.drawn(Words.line("settings.devices.pair_gives_passkey", device)) }
+                /// {device} will be able to approve your tafs' actions.
+                static func pairGivesPhone(device: String) -> String { Words.drawn(Words.line("settings.devices.pair_gives_phone", device)) }
+                /// {device} will show your tafs and send approvals to this phone.
+                static func pairGivesView(device: String) -> String { Words.drawn(Words.line("settings.devices.pair_gives_view", device)) }
+                /// KIFF couldn't read that code. Show a new one on your computer and scan it again.
+                static var pairInvalid: String { Words.drawn(Words.line("settings.devices.pair_invalid")) }
+                /// Pair {device}?
+                static func pairNamed(device: String) -> String { Words.drawn(Words.line("settings.devices.pair_named", device)) }
+                /// Pair {device}: it can approve actions
+                static func pairPrompt(device: String) -> String { Words.drawn(Words.line("settings.devices.pair_prompt", device)) }
+                /// Remove {name}?
+                static func passkeyRemoveNamed(name: String) -> String { Words.drawn(Words.line("settings.devices.passkey_remove_named", name)) }
+                /// Sign {device} out?
+                static func signOutNamed(device: String) -> String { Words.drawn(Words.line("settings.devices.sign_out_named", device)) }
+                /// Sign {device} out of your account
+                static func signOutPrompt(device: String) -> String { Words.drawn(Words.line("settings.devices.sign_out_prompt", device)) }
+                /// sign {device} out of your account
+                static func signOutPromptMac(device: String) -> String { Words.drawn(Words.line("settings.devices.sign_out_prompt_mac", device)) }
+                /// tafs on {device}
+                static func thisDeviceName(device: String) -> String { Words.drawn(Words.line("settings.devices.this_device_name", device)) }
+            }
+            /// KIFF account
+            static var kiffAccount: String { Words.drawn(Words.line("settings.kiff_account")) }
+            /// {label} (in English)
+            static func legalInEnglish(label: String) -> String { Words.drawn(Words.line("settings.legal_in_english", label)) }
+            /// Signed in with KIFF
+            static var modeKiff: String { Words.drawn(Words.line("settings.mode_kiff")) }
+            enum SignOutOfKiff {
+                /// Sign out of KIFF?
+                static var title: String { Words.drawn(Words.line("settings.sign_out_of_kiff.title")) }
+            }
+            enum TimeZoneOffer {
+                /// Use {zone} for times in tafs?
+                static func title(zone: String) -> String { Words.drawn(Words.line("settings.time_zone_offer.title", zone)) }
+                /// Use {zone}
+                static func use(zone: String) -> String { Words.drawn(Words.line("settings.time_zone_offer.use", zone)) }
+            }
+        }
+        enum Setup {
+            /// Change when it starts with Coach
+            static var changeStarts: String { Words.drawn(Words.line("setup.change_starts")) }
+            /// From tafs
+            static var fromTafs: String { Words.drawn(Words.line("setup.from_tafs")) }
+            /// Improve in Coach
+            static var improveInCoach: String { Words.drawn(Words.line("setup.improve_in_coach")) }
+            /// {title}. {lines}. Open
+            static func sectionDescription(title: String, lines: String) -> String { Words.drawn(Words.line("setup.section_description", title, lines)) }
+        }
+        enum SignIn {
+            /// Sign in with KIFF again: this sign-in can't sign for the phone.
+            static var againToSign: String { Words.drawn(Words.line("sign_in.again_to_sign")) }
+            /// Sign in with KIFF again: this sign-in can't sign for the {device}.
+            static func againToSignDevice(device: String) -> String { Words.drawn(Words.line("sign_in.again_to_sign_device", device, Words.demonstrative(device))) }
+            /// Every action a taf takes goes through KIFF, which checks its Card before anything reaches an app. Your answers are signed on this {device}.
+            static func everyActionTafTakesGoes(device: String) -> String { Words.drawn(Words.line("sign_in.every_action_taf_takes_goes", device, Words.demonstrative(device))) }
+            /// Every action a taf takes goes through KIFF, which checks its Card before anything reaches an app. Your approvals are signed on your phone.
+            static var everyActionTafTakesGoesView: String { Words.drawn(Words.line("sign_in.every_action_taf_takes_goes_view")) }
+            /// iOS didn't open the sign-in page (error {code}; {context}). Try again with tafs open.
+            static func iosDidNotOpenSign(code: String, context: String) -> String { Words.drawn(Words.line("sign_in.ios_did_not_open_sign", code, context)) }
+            /// Not signed out at KIFF yet. Try again, or sign this phone out from another device's Devices.
+            static var notSignedOut: String { Words.drawn(Words.line("sign_in.not_signed_out")) }
+            /// Not signed out at KIFF yet: {why}. Try again, or sign this {device} out from another device's Devices.
+            static func notSignedOutDevice(why: String, device: String) -> String { Words.drawn(Words.line("sign_in.not_signed_out_device", why, device, Words.demonstrative(device))) }
+            enum Relink {
+                /// KIFF is finishing the last one. Try again in a moment.
+                static var finishingLast: String { Words.drawn(Words.line("sign_in.relink.finishing_last")) }
+            }
+            /// Scan with tafs
+            static var scanWithTafs: String { Words.drawn(Words.line("sign_in.scan_with_tafs")) }
+            /// tafs had no window on screen to open the sign-in over. Open tafs and try again.
+            static var tafsHadNoWindowScreen: String { Words.drawn(Words.line("sign_in.tafs_had_no_window_screen")) }
+            enum Welcome {
+                /// Inside the Card
+                static var insideLead: String { Words.drawn(Words.line("sign_in.welcome.inside_lead")) }
+                /// A taf does a job within the Card you set. Past it, it asks you.
+                static var lead: String { Words.drawn(Words.line("sign_in.welcome.lead")) }
+            }
+            /// Sign in with KIFF
+            static var withKiff: String { Words.drawn(Words.line("sign_in.with_kiff")) }
+        }
+        enum Taf {
+            enum App {
+                /// Add actions with Coach
+                static var addActions: String { Words.drawn(Words.line("taf.app.add_actions")) }
+            }
+            enum Halt {
+                /// KIFF resumed {taf}, but tafs cloud didn't yet. {why}
+                static func cloudNotResumed(taf: String, why: String) -> String { Words.drawn(Words.line("taf.halt.cloud_not_resumed", taf, why)) }
+                /// KIFF resumed your tafs, but tafs cloud didn't yet. {why}
+                static func cloudNotResumedAll(why: String) -> String { Words.drawn(Words.line("taf.halt.cloud_not_resumed_all", why)) }
+                /// KIFF didn't resume {taf}. {why}
+                static func kiffNotResumed(taf: String, why: String) -> String { Words.drawn(Words.line("taf.halt.kiff_not_resumed", taf, why)) }
+                /// KIFF didn't resume your tafs. {why}
+                static func kiffNotResumedAll(why: String) -> String { Words.drawn(Words.line("taf.halt.kiff_not_resumed_all", why)) }
+                /// KIFF refuses its calls
+                static var kiffRefuses: String { Words.drawn(Words.line("taf.halt.kiff_refuses")) }
+                /// tafs couldn't halt it. {why}
+                static func notHalted(why: String) -> String { Words.drawn(Words.line("taf.halt.not_halted", why)) }
+                /// tafs couldn't halt your tafs. {why}
+                static func notHaltedAll(why: String) -> String { Words.drawn(Words.line("taf.halt.not_halted_all", why)) }
+                /// Resume {taf}
+                static func resumePrompt(taf: String) -> String { Words.drawn(Words.line("taf.halt.resume_prompt", taf)) }
+                /// Resume with {biometry}
+                static func resumeWith(biometry: String) -> String { Words.drawn(Words.line("taf.halt.resume_with", biometry)) }
+                /// Who holds the halt
+                static var whoHolds: String { Words.drawn(Words.line("taf.halt.who_holds")) }
+            }
+            /// {taf|possessive} job
+            static func jobLabel(taf: String) -> String { Words.drawn(Words.line("taf.job_label", taf, Words.possessive(taf))) }
+            enum Now {
+                /// Acting under KIFF
+                static var actingUnderKiff: String { Words.drawn(Words.line("taf.now.acting_under_kiff")) }
+                /// Card not active
+                static var cardNotActive: String { Words.drawn(Words.line("taf.now.card_not_active")) }
+            }
+            enum Remove {
+                /// KIFF didn't revoke {count} of its Cards: revoke them in KIFF.
+                static func cardsLeft(count: Int) -> String { Words.drawn(Words.count("taf.remove.cards_left", count)) }
+                /// {cards} tafs cloud didn't answer ({why}). If it began, tafs finishes it the next time it refreshes; if not, tap Remove again.
+                static func cloudDidNotAnswer(cards: String, why: String) -> String { Words.drawn(Words.line("taf.remove.cloud_did_not_answer", cards, why)) }
+                /// {cards} Not finished: its {failed} couldn't be removed. tafs tries again each time it refreshes.
+                static func notFinishedAfter(cards: String, failed: String) -> String { Words.drawn(Words.line("taf.remove.not_finished_after", cards, failed)) }
+                /// Remove {taf} for good
+                static func prompt(taf: String) -> String { Words.drawn(Words.line("taf.remove.prompt", taf)) }
+            }
+            /// Remove {taf}
+            static func removeNamed(taf: String) -> String { Words.drawn(Words.line("taf.remove_named", taf)) }
+            /// Remove {taf} for good?
+            static func removeTitle(taf: String) -> String { Words.drawn(Words.line("taf.remove_title", taf)) }
+            /// Revoke {taf|possessive} Card?
+            static func revokeTitle(taf: String) -> String { Words.drawn(Words.line("taf.revoke_title", taf, Words.possessive(taf))) }
+            enum Schedule {
+                /// tafs cloud didn't pause it. {why}
+                static func notPaused(why: String) -> String { Words.drawn(Words.line("taf.schedule.not_paused", why)) }
+                /// tafs cloud didn't resume it. {why}
+                static func notResumed(why: String) -> String { Words.drawn(Words.line("taf.schedule.not_resumed", why)) }
+            }
+            /// {title}. Show this Card
+            static func showCard(title: String) -> String { Words.drawn(Words.line("taf.show_card", title)) }
+            /// Shows the Cards
+            static var showsCards: String { Words.drawn(Words.line("taf.shows_cards")) }
+            /// Trying v{n} · Resume
+            static func tryingResume(n: String) -> String { Words.drawn(Words.line("taf.trying_resume", n)) }
+            enum Workflow {
+                /// Change the workflow with Coach
+                static var changeWithCoach: String { Words.drawn(Words.line("taf.workflow.change_with_coach")) }
+            }
+            /// Works under {count} KIFF Cards.
+            static func worksUnderCards(count: Int) -> String { Words.drawn(Words.count("taf.works_under_cards", count)) }
+        }
+        enum Update {
+            /// A new version of tafs is out.
+            static var available: String { Words.drawn(Words.line("update.available")) }
+        }
+        enum Usage {
+            /// {detail} An admin answers.
+            static func adminAnswers(detail: String) -> String { Words.drawn(Words.line("usage.admin_answers", detail)) }
+            /// Cancel Solo
+            static var cancelSolo: String { Words.drawn(Words.line("usage.cancel_solo")) }
+            /// Company is billed by KIFF now. The Solo bought in the App Store renews on {time} unless it's cancelled, from the Apple account that bought it.
+            static func companyBilledKiffSoloBought(time: String) -> String { Words.drawn(Words.line("usage.company_billed_kiff_solo_bought", time)) }
+            /// {name} · a pack of credits
+            static func packNamed(name: String) -> String { Words.drawn(Words.line("usage.pack_named", name)) }
+            enum Requests {
+                /// What the tafs need it for
+                static var whyHint: String { Words.drawn(Words.line("usage.requests.why_hint")) }
+            }
+            /// {price} a {every}. Renews every {every} until cancelled. Cancel any time in Google Play's subscriptions, at least a day before it renews.
+            static func soloTerms(price: String, every: String) -> String { Words.drawn(Words.line("usage.solo_terms", price, every)) }
+            /// Free for {trial}, then {price} a {every}. Renews every {every} until cancelled. Cancel any time in Google Play's subscriptions, at least a day before it renews.
+            static func soloTermsTrial(trial: String, price: String, every: String) -> String { Words.drawn(Words.line("usage.solo_terms_trial", trial, price, every)) }
+            /// Start Solo
+            static var startSolo: String { Words.drawn(Words.line("usage.start_solo")) }
+            /// {count} tasks
+            static func tasks(count: Int) -> String { Words.drawn(Words.count("usage.tasks", count)) }
+            /// {count} tasks this period
+            static func tasksThisPeriod(count: Int) -> String { Words.drawn(Words.count("usage.tasks_this_period", count)) }
+        }
+        enum Version {
+            /// Version {n|possessive} Card is out of date: a Card changed since it was drafted. Draft it again, then read it before you approve.
+            static func cardOutOfDate(n: String) -> String { Words.drawn(Words.line("version.card_out_of_date", n, Words.possessive(n))) }
+            /// Coach asked to install a version of a taf that isn't here.
+            static var coachUnknownTaf: String { Words.drawn(Words.line("version.coach_unknown_taf")) }
+            enum Guide {
+                /// {name} keeps working as it is. What this version does is real, under its own Card.
+                static func keepsWorking(name: String) -> String { Words.drawn(Words.line("version.guide.keeps_working", name)) }
+            }
+            /// Install with {biometry}
+            static func installWith(biometry: String) -> String { Words.drawn(Words.line("version.install_with", biometry)) }
+            /// A new Card
+            static var newCard: String { Words.drawn(Words.line("version.new_card")) }
+            /// {taf} has no version {n}.
+            static func noSuch(taf: String, n: String) -> String { Words.drawn(Words.line("version.no_such", taf, n)) }
+            enum NotATrial {
+                /// KIFF didn't start a trial: it issued these Cards as the taf's own. Check its Card tab, or install the version you had.
+                static var confirmed: String { Words.drawn(Words.line("version.not_a_trial.confirmed")) }
+                /// KIFF didn't start a trial for this version (it answered {status}). Nothing runs under it.
+                static func other(status: String) -> String { Words.drawn(Words.line("version.not_a_trial.other", status)) }
+            }
+            enum Prompt {
+                /// Install version {n} of {taf}, with its Card
+                static func install(n: String, taf: String) -> String { Words.drawn(Words.line("version.prompt.install", n, taf)) }
+                /// Use version {n} of {taf}
+                static func use(n: String, taf: String) -> String { Words.drawn(Words.line("version.prompt.use", n, taf)) }
+                /// Use version {n} of {taf}, as Coach asked
+                static func useCoach(n: String, taf: String) -> String { Words.drawn(Words.line("version.prompt.use_coach", n, taf)) }
+                /// Use version {n} of {taf}, with its Card
+                static func useWithCard(n: String, taf: String) -> String { Words.drawn(Words.line("version.prompt.use_with_card", n, taf)) }
+                /// Use version {n} of {taf}, with its Card, as Coach asked
+                static func useWithCardCoach(n: String, taf: String) -> String { Words.drawn(Words.line("version.prompt.use_with_card_coach", n, taf)) }
+            }
+            /// This version's Card allows nothing new. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval.
+            static var tapNarrow: String { Words.drawn(Words.line("version.tap_narrow")) }
+            enum Trial {
+                /// Try version {n} of {taf}, with its own Card
+                static func prompt(n: String, taf: String) -> String { Words.drawn(Words.line("version.trial.prompt", n, taf)) }
+            }
+            enum Tried {
+                /// {count} calls
+                static func calls(count: Int) -> String { Words.drawn(Words.count("version.tried.calls", count)) }
+                /// {count} held
+                static func held(count: Int) -> String { Words.drawn(Words.count("version.tried.held", count)) }
+                /// Tried {date}
+                static func on(date: String) -> String { Words.drawn(Words.line("version.tried.on", date)) }
+                /// {count} refused
+                static func refused(count: Int) -> String { Words.drawn(Words.count("version.tried.refused", count)) }
+            }
+        }
+        enum Voice {
+            enum Bubble {
+                /// Talk to {taf}
+                static func label(taf: String) -> String { Words.drawn(Words.line("voice.bubble.label", taf)) }
+            }
+            /// Dictation in {language}. Switch language
+            static func dictationIn(language: String) -> String { Words.drawn(Words.line("voice.dictation_in", language)) }
+            /// Listening in {name}
+            static func listeningIn(name: String) -> String { Words.drawn(Words.line("voice.listening_in", name)) }
+            /// The microphone is off for tafs. Turn it on in Settings › tafs › Microphone.
+            static var microphoneOffTafsTurnSettings: String { Words.drawn(Words.line("voice.microphone_off_tafs_turn_settings")) }
+            /// Speech recognition is off for tafs. Turn it on in Settings › Privacy & Security › Speech Recognition.
+            static var speechRecognitionOffTafsTurn: String { Words.drawn(Words.line("voice.speech_recognition_off_tafs_turn")) }
+            /// tafs turns your voice into text on this device. Your voice isn't sent anywhere.
+            static var tafsTurnsYourVoiceInto: String { Words.drawn(Words.line("voice.tafs_turns_your_voice_into")) }
+        }
+        enum Watch {
+            /// As of {time}
+            static func asOf(time: String) -> String { Words.drawn(Words.line("watch.as_of", time)) }
+            /// Ask tafs
+            static var ask: String { Words.drawn(Words.line("watch.ask")) }
+            /// Before you ask tafs, allow AI use in tafs on your phone.
+            static var askNeedsConsent: String { Words.drawn(Words.line("watch.ask_needs_consent")) }
+            /// tafs gets your words as text, never your voice.
+            static var askTextOnly: String { Words.drawn(Words.line("watch.ask_text_only")) }
+            /// Before you talk to Coach, allow AI use in tafs on your phone.
+            static var coachNeedsConsent: String { Words.drawn(Words.line("watch.coach_needs_consent")) }
+            /// Halting {taf}…
+            static func halting(taf: String) -> String { Words.drawn(Words.line("watch.halting", taf)) }
+            /// {count} held calls need you
+            static func heldCalls(count: Int) -> String { Words.drawn(Words.count("watch.held_calls", count)) }
+            /// {count} unread in Inbox
+            static func inboxUnread(count: Int) -> String { Words.drawn(Words.count("watch.inbox_unread", count)) }
+            /// Linking tafs. Keep your phone nearby and connected.
+            static var linking: String { Words.drawn(Words.line("watch.linking")) }
+            /// {count} need you
+            static func needsYouCount(count: Int) -> String { Words.drawn(Words.count("watch.needs_you_count", count)) }
+            /// tafs isn't on your phone. Install it there, then try again.
+            static var phoneNoApp: String { Words.drawn(Words.line("watch.phone_no_app")) }
+            /// {count} ready
+            static func readyCount(count: Int) -> String { Words.drawn(Words.count("watch.ready_count", count)) }
+            /// {seconds} s left
+            static func secondsLeft(seconds: String) -> String { Words.drawn(Words.line("watch.seconds_left", seconds)) }
+            /// {taf} · settings
+            static func settingsOf(taf: String) -> String { Words.drawn(Words.line("watch.settings_of", taf)) }
+            /// Stopped at the {limit} limit. What was heard is below.
+            static func stoppedAtLimit(limit: String) -> String { Words.drawn(Words.line("watch.stopped_at_limit", limit)) }
+            /// Write to Coach…
+            static var typeHint: String { Words.drawn(Words.line("watch.type_hint")) }
+            /// Coach gets your words as text, never your voice.
+            static var voiceTextOnly: String { Words.drawn(Words.line("watch.voice_text_only")) }
+            /// {count} working
+            static func workingCount(count: Int) -> String { Words.drawn(Words.count("watch.working_count", count)) }
+        }
+        enum Work {
+            /// {count} days
+            static func answerWithinDays(count: Int) -> String { Words.drawn(Words.count("work.answer_within_days", count)) }
+            /// {count} hours
+            static func answerWithinHours(count: Int) -> String { Words.drawn(Words.count("work.answer_within_hours", count)) }
+            /// Asking KIFF to run {tool}…
+            static func askingKiffRun(tool: String) -> String { Words.drawn(Words.line("work.asking_kiff_run", tool)) }
+            enum Duration {
+                /// {minutes} min {seconds} s
+                static func minutes(minutes: String, seconds: String) -> String { Words.drawn(Words.line("work.duration.minutes", minutes, seconds)) }
+                /// {seconds} s
+                static func seconds(seconds: String) -> String { Words.drawn(Words.line("work.duration.seconds", seconds)) }
+            }
+            /// {count} requests need you
+            static func requestsNeedYou(count: Int) -> String { Words.drawn(Words.count("work.requests_need_you", count)) }
+            /// {taf} stopped part-way, before it finished.
+            static func stoppedPartWayBeforeFinished(taf: String) -> String { Words.drawn(Words.line("work.stopped_part_way_before_finished", taf)) }
+        }
+    }
+
+    /// Whether the app's language is written right to left: the direction every scene, window and sheet takes
+    /// (`AppLanguage.turn`), read from the catalog's own language entry.
+    static var isRightToLeft: Bool { Locale.Language(identifier: bundle.localizedString(forKey: "_language", value: "en", table: nil)).characterDirection == .rightToLeft }
+
+    /// [line] as the app's language draws it: `drawn` with the app's direction.
+    static func drawn(_ line: String) -> String { drawn(line, rightToLeft: isRightToLeft) }
+
     /// A line by its key, with its values.
     static func line(_ key: String, _ values: String...) -> String {
         filled(key, values)

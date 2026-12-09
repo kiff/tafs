@@ -9,6 +9,7 @@ import unittest
 
 import android_literals
 import generate
+import ios_drawn
 import ios_literals
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -974,3 +975,73 @@ class SensitiveSites(unittest.TestCase):
             for key in self.KEYS:
                 if key in lines:  # the languages the panel ships in
                     self.assertNotEqual(lines[key], en[key], f"{lang} {key}")
+
+
+class DrawnTwins(unittest.TestCase):
+    """A line that, in a right-to-left language, can open on a value or on Latin words is drawn through its twin
+    (`Words.Drawn`), and only from a line that draws (ios_drawn.py)."""
+
+    RANGES = generate.strong_right_to_left()
+
+    def test_which_lines_open_left_to_right(self):
+        opens = lambda t: generate.opens_left_to_right(t, self.RANGES)
+        self.assertTrue(opens("{taf} بانتظارك"), "a value first")
+        self.assertTrue(opens("Gmail: وصلت رسالة"), "Latin words first")
+        self.assertTrue(opens("1 taf يعمل."), "a figure, then a Latin word")
+        self.assertTrue(opens("{biometry} سے منظور کریں"), "Urdu")
+        self.assertTrue(opens("{taf} זקוק לך"), "Hebrew")
+        self.assertTrue(opens("مرحبا\n{taf} بانتظارك"), "each paragraph on its own")
+        self.assertTrue(opens("\u200f{taf} بانتظارك"), "a mark already there never decides")
+        self.assertFalse(opens("بانتظارك {taf}"), "opens on its own letters")
+        self.assertFalse(opens("٥ أيام"), "Arabic-Indic figures, then its own letters")
+        self.assertFalse(opens("{taf} needs you"), "no right-to-left letter: nothing to mark")
+        self.assertFalse(opens("{taf}"), "a value alone")
+
+    def test_a_key_is_drawn_when_a_shipped_language_opens_it_left_to_right(self):
+        lines = {"en": {"a.needs": "{taf} needs you", "a.same": "{taf}", "a.own": "Waiting", "a.count": {"one": "{count} day", "other": "{count} days"}},
+                 "ar": {"a.needs": "{taf} بانتظارك", "a.same": "{taf}", "a.own": "قيد الانتظار", "a.count": {"one": "يوم", "other": "{count} أيام"}},
+                 "fr": {"a.needs": "{taf} vous attend", "a.same": "{taf}", "a.own": "En attente", "a.count": {"one": "{count} jour", "other": "{count} jours"}}}
+        self.assertEqual(generate.drawn_keys(lines, ["en", "ar", "fr"], self.RANGES), ["a.count", "a.needs"])
+        self.assertEqual(generate.drawn_keys(lines, ["en", "fr"], self.RANGES), [], "no right-to-left language shipped")
+
+    def test_ios_writes_a_twin_for_a_drawn_key_only(self):
+        source = {"a.needs": "{taf} needs you", "a.title": "Gmail sent it", "a.own": "Waiting"}
+        lines = {"en": source, "ar": {"a.needs": "{taf} بانتظارك", "a.title": "Gmail أرسلها", "a.own": "قيد الانتظار"}}
+        swift = generate.ios_swift(source, lines, ("en", "ar"))
+        self.assertIn('static func needs(taf: String) -> String { Words.line("a.needs", taf) }', swift, "the bare line stays")
+        self.assertIn('static func needs(taf: String) -> String { Words.drawn(Words.line("a.needs", taf)) }', swift)
+        self.assertIn('static var title: String { Words.drawn(Words.line("a.title")) }', swift)
+        self.assertNotIn('Words.drawn(Words.line("a.own"))', swift, "a line that opens on its own letters has no twin")
+        self.assertIn("    enum Drawn {", swift)
+        self.assertIn('static var isRightToLeft: Bool { Locale.Language(identifier: bundle.localizedString(forKey: "_language"', swift)
+        self.assertIn("static func drawn(_ line: String) -> String { drawn(line, rightToLeft: isRightToLeft) }", swift)
+        self.assertNotIn("enum Drawn", generate.ios_swift(source, lines), "English alone has nothing to draw")
+
+    def test_no_key_area_is_named_drawn(self):
+        self.assertFalse([k for k in generate.load("en") if k.split(".")[0] == "drawn"], "Words.Drawn is the twins")
+
+    def test_a_screen_draws_a_drawn_line_through_its_twin(self):
+        left = ios_drawn.left()
+        self.assertEqual(left, [], "draw these through Words.Drawn (python3 app/strings/ios_drawn.py --write):\n" + "\n".join(left))
+
+    def test_the_scan_finds_a_bare_line_where_it_draws_and_leaves_a_copy_alone(self):
+        drawn = {"Words.Alert.tafNeedsYou"}
+        text = "\n".join(['Text(Words.Alert.tafNeedsYou(taf: name)).font(.body)',
+                          'Text(Words.Drawn.Alert.tafNeedsYou(taf: name))',
+                          'let sent = Words.Alert.tafNeedsYou(taf: name)',
+                          'Button(Words.Alert.tafNeedsYou(taf: name)) { Clipboard.copy(Words.Alert.tafNeedsYou(taf: name)) }',
+                          '.navigationTitle(Words.Alert.tafNeedsYouLater)'])
+        self.assertEqual(ios_drawn.scan(text, drawn), [(1, "Words.Alert.tafNeedsYou", False), (4, "Words.Alert.tafNeedsYou", True),
+                                                       (4, "Words.Alert.tafNeedsYou", True)])
+        rewritten = ios_drawn.rewrite(text, drawn).split("\n")
+        self.assertEqual(rewritten[0], 'Text(Words.Drawn.Alert.tafNeedsYou(taf: name)).font(.body)')
+        self.assertEqual(rewritten[1:], text.split("\n")[1:], "the twin, a value kept and a copying line are left as they are")
+
+    def test_no_screen_pins_its_own_direction(self):
+        # The twins take the app's language's direction. They agree with a view's `layoutDirection` only while no
+        # screen sets one: a screen that does needs its lines drawn with that direction instead.
+        pinned = []
+        for rel, path in ios_drawn.sources():
+            with open(path, encoding="utf-8") as f:
+                pinned += [f"{rel}:{n}" for n, line in enumerate(f, 1) if re.search(r"\.environment\(\\\.layoutDirection", line)]
+        self.assertEqual(pinned, [], "a screen sets its own direction: draw its lines with Words.shown(_, direction)")

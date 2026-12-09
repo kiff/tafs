@@ -10,16 +10,22 @@ it's there: it gives `generated(source, lines, languages) -> {path: text}`, as `
 extension's catalogs (chrome/_locales/) are written by chrome.py the same way.
 Nobody edits a generated file by hand.
 """
+import bisect
 import json
 import os
 import re
 import sys
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 IOS_CATALOG = os.path.join(REPO, "ios", "Tafs", "Localizable.xcstrings")
 IOS_SWIFT = os.path.join(REPO, "ios", "Tafs", "Design", "Words.swift")
 IOS_AGES = os.path.join(REPO, "ios", "Tafs", "Design", "MinimumAge.swift")
+# The code points of Unicode's strong right to left (bidi class R or AL), the table every app reads.
+BIDI_R_AL = os.path.join(REPO, "contracts", "unicode", "bidi-r-al.json")
+# What ends a paragraph, as the bidi algorithm has it (class B): the same set as DrawnLines.swift's `paragraphEnds`.
+PARAGRAPH_ENDS = re.compile("[\n\r\x1c\x1d\x1e\x85\u2029]")
 
 PLURAL_FORMS = ("zero", "one", "two", "few", "many", "other")
 KEY = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
@@ -316,6 +322,56 @@ def ios_ages(table):
     ])
 
 
+def strong_right_to_left(path=BIDI_R_AL):
+    """Unicode's strong right-to-left code points (bidi class R or AL), as inclusive (first, last) ranges."""
+    with open(path, encoding="utf-8") as f:
+        return [tuple(r) for r in json.load(f)["ranges"]]
+
+
+def opens_left_to_right(text, ranges):
+    """Whether a paragraph of [text] that holds a right-to-left character opens on a value or a left-to-right letter
+    (`{taf} بانتظارك`, `Gmail: …`), so that where it's drawn it could read left to right. The direction marks never
+    decide, as in DrawnLines.swift. This only says which lines go through a drawn twin: the mark itself is the shared
+    rule's (contracts/flows/rtl-lines.json), added at draw time."""
+    starts = [first for first, _ in ranges]
+
+    def right_to_left(c):
+        v = ord(c)
+        if v in (0x200E, 0x200F, 0x061C):
+            return False
+        i = bisect.bisect_right(starts, v) - 1
+        return i >= 0 and v <= ranges[i][1]
+
+    for paragraph in PARAGRAPH_ENDS.split(text):
+        if not any(right_to_left(c) for c in paragraph):
+            continue
+        i = 0
+        while i < len(paragraph):
+            if PLACEHOLDER.match(paragraph, i):
+                return True
+            c = paragraph[i]
+            if right_to_left(c):
+                break
+            if unicodedata.bidirectional(c) == "L":
+                return True
+            i += 1
+    return False
+
+
+def drawn_keys(lines, shipped, ranges=None):
+    """The keys whose line, in some shipped language, has a right-to-left paragraph that opens on a value or on
+    Latin words: the ones a screen draws through `Words.Drawn`. A line still written as English's is left out,
+    since it has no right-to-left letter to mark."""
+    ranges = ranges if ranges is not None else strong_right_to_left()
+    english = lines.get("en", {})
+    out = set()
+    for lang in shipped:
+        for key, line in lines.get(lang, {}).items():
+            if key in english and line != english[key] and any(opens_left_to_right(t, ranges) for t in forms_of(line)):
+                out.add(key)
+    return sorted(out)
+
+
 def ios_swift(source, lines=None, shipped=("en",)):
     """A typed accessor for each key, nested by the key's parts: Words.NeedsYou.approveOnce. It
     takes a name as it is, and gives the catalog its possessive too where a line wants it."""
@@ -334,33 +390,59 @@ def ios_swift(source, lines=None, shipped=("en",)):
            "/// The app's own words, each by its shared key, in the app's language.",
            "enum Words {"]
 
-    def emit(node, depth):
+    def emit(node, depth, wrap=lambda body: body, only=None):
         pad = "    " * depth
         for name in sorted(node):
             value = node[name]
             if isinstance(value, dict):
+                if only is not None and not any(k in only for k in leaves(value)):
+                    continue
                 out.append(f"{pad}enum {camel(name, upper=True)} {{")
-                emit(value, depth + 1)
+                emit(value, depth + 1, wrap, only)
                 out.append(f"{pad}}}")
                 continue
             key = value
+            if only is not None and key not in only:
+                continue
             english = source[key]["other"] if isinstance(source[key], dict) else source[key]
             # One comment line: a line's own line breaks are written as \n.
             out.append(f"{pad}/// {english}".replace("\n", "\\n"))
             names = arguments(key, source)
             if not names:
-                out.append(f'{pad}static var {camel(name)}: String {{ Words.line("{key}") }}')
+                out.append(f'{pad}static var {camel(name)}: String {{ {wrap(f"Words.line({chr(34)}{key}{chr(34)})")} }}')
                 continue
             params = ", ".join(f"{camel(n)}: {'Int' if is_count(key, source, n) else 'String'}" for n in names)
             owned = "".join(f", {swift_derived(camel(n), form)}" for n, form in derived(key, source, lines))
             if isinstance(source[key], dict):
                 rest = "".join(f", {camel(n)}" for n in names[1:]) + owned
-                out.append(f'{pad}static func {camel(name)}({params}) -> String {{ Words.count("{key}", count{rest}) }}')
+                body = wrap(f'Words.count("{key}", count{rest})')
             else:
                 args = ", ".join(camel(n) for n in names) + owned
-                out.append(f'{pad}static func {camel(name)}({params}) -> String {{ Words.line("{key}", {args}) }}')
+                body = wrap(f'Words.line("{key}", {args})')
+            out.append(f"{pad}static func {camel(name)}({params}) -> String {{ {body} }}")
+
+    def leaves(node):
+        for value in node.values():
+            yield from (leaves(value) if isinstance(value, dict) else [value])
 
     emit(tree, 1)
+    drawn = set(drawn_keys(lines, shipped)) if lines else set()
+    if drawn:
+        out += ["",
+                "    /// The lines that, in a right-to-left language, can open on a value or on Latin words (`{taf} بانتظارك`),",
+                "    /// as a screen draws them: the same line, with `drawn`'s mark for the app's language added. A screen draws",
+                "    /// these through here; whatever is copied, sent or compared takes the bare line above, which never carries a",
+                "    /// mark (docs/languages.md). Which keys are here is the generator's `drawn_keys`.",
+                "    enum Drawn {"]
+        emit(tree, 2, wrap=lambda body: f"Words.drawn({body})", only=drawn)
+        out += ["    }",
+                "",
+                "    /// Whether the app's language is written right to left: the direction every scene, window and sheet takes",
+                "    /// (`AppLanguage.turn`), read from the catalog's own language entry.",
+                f"    static var isRightToLeft: Bool {{ Locale.Language(identifier: bundle.localizedString(forKey: \"{IOS_LANGUAGE_KEY}\", value: \"en\", table: nil)).characterDirection == .rightToLeft }}",
+                "",
+                "    /// [line] as the app's language draws it: `drawn` with the app's direction.",
+                "    static func drawn(_ line: String) -> String { drawn(line, rightToLeft: isRightToLeft) }"]
     out += ["",
             "    /// A line by its key, with its values.",
             "    static func line(_ key: String, _ values: String...) -> String {",
