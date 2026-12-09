@@ -616,6 +616,7 @@
     <string name="chat_edit_and_send">Editați și trimiteți</string>
     <string name="chat_empty_cardless">Întrebați-l pe %1$s ce a făcut sau spuneți-i ce să facă altfel. Cât timp îl încercați, KIFF refuză fiecare acțiune pe care o încearcă și nu se trimite nimic.</string>
     <string name="chat_empty_named">Întrebați-l pe %1$s ce a făcut sau spuneți-i ce să facă altfel. Rămâne în limitele Cardului său. Un apel pe care trebuie să-l aprobați, dintr-o conversație sau dintr-o rulare programată, apare și aici.</string>
+    <string name="chat_empty_trial">Întrebați-l pe %1$s ce a făcut sau spuneți-i ce să facă altfel. Cât timp îl încercați, pașii pe care Cardul său îi permite au loc cu adevărat. Un pas pentru care v-ar cere mai întâi aprobarea nu se face, iar în locul lui apare aici un mesaj.</string>
     <string name="chat_empty_unnamed">Întrebați-l ce a făcut sau spuneți-i ce să facă altfel. Rămâne în limitele Cardului său. Un apel pe care trebuie să-l aprobați, dintr-o conversație sau dintr-o rulare programată, apare și aici.</string>
     <string name="chat_export_not_what_tafs_cloud">Exportul nu este ce trimite tafs cloud.</string>
     <string name="chat_failed_after">%1$s s-a oprit la jumătatea drumului, după ce a trecut asta: %2$s.</string>

@@ -198,6 +198,18 @@ final class TrialTests: XCTestCase {
         XCTAssertEqual(trial.draft, "")
     }
 
+    /// The empty chat says what a trial does (the owner's (A), 9 Dec): with a Card of its own, its allowed steps really
+    /// happen and a step that would ask isn't done and says so; with none, KIFF refuses everything; a live taf keeps its line.
+    func testTheEmptyChatSaysWhatATrialDoes() throws {
+        let withCard = try KIFFClient.decoder.decode(TafsCloud.OpenTrial.self, from: Data(Self.openTrial.utf8))
+        let cardless = try KIFFClient.decoder.decode(TafsCloud.OpenTrial.self, from: Data(Self.openTrial.replacingOccurrences(of: #""draft":"d_02""#, with: #""draft":"""#).utf8))
+        XCTAssertTrue(cardless.isCardless)
+        XCTAssertEqual(TafChatView.emptyLine(trial: withCard, taf: "Refunds"), Words.Chat.emptyTrial(taf: "Refunds"))
+        XCTAssertEqual(TafChatView.emptyLine(trial: cardless, taf: "Refunds"), Words.Chat.emptyCardless(taf: "Refunds"))
+        XCTAssertEqual(TafChatView.emptyLine(trial: nil, taf: "Refunds"), Words.Chat.emptyNamed(taf: "Refunds"))
+        XCTAssertNotEqual(Words.Chat.emptyTrial(taf: "Refunds"), Words.Chat.emptyNamed(taf: "Refunds"))
+    }
+
     /// No Card only as tafs cloud says it: a draft is a draft, and a draft missing without `cardless: true` is an answer
     /// this app can't read, never a trial with no Card.
     func testTryIsCardlessOnlyAsTafsCloudSaysIt() throws {

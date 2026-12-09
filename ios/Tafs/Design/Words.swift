@@ -1115,6 +1115,8 @@ enum Words {
         static func emptyCardless(taf: String) -> String { Words.line("chat.empty_cardless", taf) }
         /// Ask {taf} what it did, or tell it what to do differently. It stays inside its Card. A call it needs you to approve, from a chat or a scheduled run, shows here too.
         static func emptyNamed(taf: String) -> String { Words.line("chat.empty_named", taf) }
+        /// Ask {taf} what it did, or tell it what to do differently. While you try it, the steps its Card allows really happen. A step that would ask you first isn't done, and it says so here instead.
+        static func emptyTrial(taf: String) -> String { Words.line("chat.empty_trial", taf) }
         /// Ask it what it did, or tell it what to do differently. It stays inside its Card. A call it needs you to approve, from a chat or a scheduled run, shows here too.
         static var emptyUnnamed: String { Words.line("chat.empty_unnamed") }
         /// The export isn't what tafs cloud sends.

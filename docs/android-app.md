@@ -1291,6 +1291,12 @@ KIFF, and opens the trial with `PUT …/trial {n}` and no draft. On a trial that
 The install and go-back dialogs, and the trial chat's empty hint, say no Card (`version.install_body_cardless`, `version.go_back_body_cardless`, `chat.empty_cardless`). A Try
 answer with no draft that isn't `cardless` reads as one the app can't read, and nothing opens (the next Android release;
 iPhone and iPad, and the Mac, follow).
+
+**A trial's empty chat never says the live taf's line.** With a Card of its own, it says `chat.empty_trial`: the steps
+its Card allows really happen, and a step that would ask you first isn't done and says so in the chat. A trial never
+waits on the owner, so it doesn't say that an approval "shows here too". With no Card, it says `chat.empty_cardless`.
+Which one is shown comes from the open trial's `cardless`, as tafs cloud serves it (`TafChatView`, `TrialEmptyLineTest`;
+iPhone and iPad alike, `TafChatView.emptyLine`, `TrialTests.testTheEmptyChatSaysWhatATrialDoes`).
 **Going back from a version Coach installed itself** (install line B, behind tafs cloud's `TAFS_INSTALL_LINE_B`): tafs
 cloud's alert for it (`event: installed_unattended`, with `from`, `to`, `go_back`, `go_back_until` and `go_back_label`) gets a
 button named by `go_back_label` (`AlertPayload.parse`, `Alert.GoBack`). It's there only when every part is there and well formed,

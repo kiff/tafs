@@ -411,9 +411,13 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
         } else if (items.isEmpty()) {
           item(key = "empty") {
             Text(
-              // A trial with no Card of its own: no "It stays inside its Card", which isn't true of it.
-              if (isTrialChat(tafId) && state.openTrials[bot.tafs.app.app.tafOfTrialChat(tafId)]?.cardless == true) Words.Chat.emptyCardless(taf?.name.orEmpty())
-              else taf?.name?.let { Words.Chat.emptyNamed(it) } ?: Words.Chat.emptyUnnamed,
+              // A trial's chat never says the live taf's line: with no Card of its own, KIFF refuses all it tries; with one, what its
+              // Card allows really happens, and a step that would ask first isn't done (a trial never waits on the owner).
+              when (if (isTrialChat(tafId)) state.openTrials[bot.tafs.app.app.tafOfTrialChat(tafId)]?.cardless else null) {
+                true -> Words.Chat.emptyCardless(taf?.name.orEmpty())
+                false -> Words.Chat.emptyTrial(taf?.name.orEmpty())
+                null -> taf?.name?.let { Words.Chat.emptyNamed(it) } ?: Words.Chat.emptyUnnamed
+              },
               style = scaled(14, color = Theme.dim),
               textAlign = TextAlign.Center,
               modifier = Modifier.fillMaxWidth().padding(vertical = 30.dp),
