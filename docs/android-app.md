@@ -1196,6 +1196,8 @@ answered:
 - **The Card bar** (`CardBar`, on the taf's main tab) is the Cards in one line: a small Card in the taf's colour **with the Card's
   mark on it** (`ic_card`, never an empty coloured block: the owner's phone, 19 Nov), the front Card's balance and its name, each
   on up to two lines, as iOS's (`aCardBarsSmallCardHasItsMark`). A tap opens the Card tab.
+  The line under it names the Card only when the line above is what's left, and is left out when nothing else is in it, so a
+  Card with no figure never reads its name twice (`aCardBarSaysTheCardsNameOnce`, iOS's `testACardBarSaysTheCardsNameOnce`).
   What's left reads as one line in the language's own order (`TafCard.heroLine`): with a calls total, `card.calls_left_line`
   ("180 calls left today of 200"; Korean puts the count last), else the figure then its words. TalkBack reads the Card the same way.
 - **Card:** only what's on its Card: the clock its times are in, above it, then the Card, its limits and how they're counted, then, in the
@@ -1502,6 +1504,33 @@ the taf's name, what to do, and why. Needs you counts each once, as tafs cloud d
 - **The vector:** `YourStepTest` pins KIFF's `kiff.handoff.v1` message and its sha256, and checks
   KIFF's vector signature verifies with the key derived from its seed, and for no other answer,
   hand-off, account or version.
+
+## A taf's question
+
+A taf that can't go on without a word or a choice from the person its run acts for asks with kiff/agents'
+`ask_owner` card, and its run waits on it in its chat for a day at most ([chat.md](chat.md#a-tafs-question)). tafs
+cloud turns it on with `TAFS_ASK_OWNER`, once every app draws both halves below. The app decides nothing about it.
+
+- **In the taf's chat:** `ask_owner` is a card kind the thread keeps (`SetupComponent.KINDS`; a kind left out never reaches
+  the chat), and one of the taf's own (`isTafCard`, `ASK_OWNER`), drawn by `AskOwnerCard`
+  (`views/CoachViews.kt`): the taf's own words, then one button per choice, each the taf's own label. A choice
+  answers it through the card answer route with the question's own chat (`AppModel.answerCard`, its `session`), so
+  kiff/agents takes it only from there. With no choices it's the question alone: a message typed in that chat is the
+  answer. Answered, it shows the answer and no buttons. It's words, never an approval: nothing is signed.
+- **In Needs you:** Home's `replies_waiting` (docs/api.md, A taf's question), oldest first, one per run, each a panel
+  (`ReplyWaitingPanel`, `views/NeedsYouView.kt`) with tafs cloud's `words.line` and `words.open`. Open opens the taf
+  on Chat (`openChat`), whatever section its screen kept from the last visit. A row with no taf, run, chat or words is left out, and a second for the same run too
+  (`EachReplyWaiting`). A question alone still waits on the person, so Needs you never says nothing does.
+- **Its own state:** the list is a `StateFlow` of its own (`AppModel.repliesWaiting`), as `refusals` is, since AppState
+  is at the JVM's class-size limit. It's set with each Home read and emptied on a sign-out or an account switch.
+- **Tests:** `TafQuestionTest` (Home's rows and the ones left out, a row with no taf among them; a sign-out and an account
+  switch empty them; which cards a taf's chat draws), `ChatKiffTest` (a choice goes to the taf's route with the question's
+  own chat, never Coach's and never as a message) and `TafQuestionCardTest` (a choice answers as `ask_owner`; an answered card has no buttons; a question with no
+  choices; the Needs-you row, its Open, and no "nothing waits" while it's there) and `TafQuestionOpensChatTest` (Open lands
+  on Chat after the screen was left on Activity). Each guard has a planted fault its
+  test catches: `ask_owner` left out of `isTafCard`; a row with no chat kept; a choice sent as a `confirm`; the empty
+  line drawn beside a question; a sign-out, or an account switch, that keeps the last account's rows; the taf id dropped from the row filter; a choice
+  sent without its chat; `ask_owner` left out of the kinds the thread keeps; an `openChat` that leaves the section kept.
 
 ## A newer version
 
