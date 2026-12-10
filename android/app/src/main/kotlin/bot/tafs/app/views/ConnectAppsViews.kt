@@ -676,10 +676,10 @@ fun ConnectAppsSheet(
           }, usedBy = usedBy(state, app), onAskCoach = onAskCoach.takeIf { onConnect != null && connectHere == null },
             removing = state.disconnecting?.let { id -> connectionsOf(state, app).any { it.id == id } } == true)
         }
-        // How a taf uses websites (docs/api.md, "The two ways"): both ways, in tafs cloud's words, above the apps, while not searching.
-        if (query.isBlank()) apps?.ways?.forEach { WayCard(it, pairChromeIfOffered(state.chromes, onPairChrome)) }
-        // Each saved sign-in in the cloud browser, with its health as tafs cloud words it, and Sign in again where it needs the owner.
-        if (query.isBlank()) apps?.savedSignIns?.takeIf { it.isNotEmpty() }?.let { SavedSignIns(it, onSignIn = onSiteSignIn) }
+        // Browsers, first, while not searching (design/connect-apps-mockup, "Browsers, then each browser"): where the tafs browse,
+        // the two ways in tafs cloud's words (docs/api.md, "The two ways"), and the sites signed in to on the cloud browser under
+        // its way, inset. tafs cloud lists only cloud connections' sign-ins; with no cloud way sent they go after the ways.
+        if (query.isBlank() && apps != null) BrowsersSection(apps, pairChromeIfOffered(state.chromes, onPairChrome), onSiteSignIn)
         if (yours.isNotEmpty()) {
           bot.tafs.app.design.Eyebrow(Words.Connect.Apps.yours)
           yours.forEach { row(it) }
@@ -717,12 +717,31 @@ fun ConnectAppsSheet(
 }
 
 /**
+ * Connect apps' Browsers (design/connect-apps-mockup, "Browsers, then each browser"): its heading and line, the two ways in
+ * tafs cloud's words, and the saved sign-ins under the cloud browser's way, inset (tafs cloud lists only cloud connections'
+ * sign-ins). No cloud way sent: the sign-ins after the ways, never dropped. Nothing at all with neither.
+ */
+@Composable
+internal fun BrowsersSection(apps: ConnectApps, onPairChrome: (() -> Unit)?, onSiteSignIn: ((String) -> Unit)?) {
+  if (apps.ways.isEmpty() && apps.savedSignIns.isEmpty()) return
+  bot.tafs.app.design.Eyebrow(Words.Connect.V2.browsers)
+  Text(Words.Connect.V2.browsersSubtitle, style = scaled(13, color = Theme.soft))
+  val cloud = apps.ways.indexOfFirst { it.way == "cloud" }
+  apps.ways.forEachIndexed { i, way ->
+    WayCard(way, onPairChrome)
+    if (i == cloud && apps.savedSignIns.isNotEmpty()) SavedSignIns(apps.savedSignIns, onSignIn = onSiteSignIn, inset = true)
+  }
+  if (cloud < 0 && apps.savedSignIns.isNotEmpty()) SavedSignIns(apps.savedSignIns, onSignIn = onSiteSignIn)
+}
+
+/**
  * The saved sign-ins in the cloud browser, as browser batch 2's frame 2c draws them: one panel, a compact row each (docs/api.md,
  * "Sign-in health").
  */
 @Composable
-internal fun SavedSignIns(saved: List<ConnectApps.SavedSignIn>, onSignIn: ((String) -> Unit)?) {
-  Panel(modifier = Modifier.testTag("saved-sign-ins")) {
+internal fun SavedSignIns(saved: List<ConnectApps.SavedSignIn>, inset: Boolean = false, onSignIn: ((String) -> Unit)?) {
+  // Under the cloud browser's way, set in, so the sites read as that browser's.
+  Panel(modifier = Modifier.padding(start = if (inset) 24.dp else 0.dp).testTag("saved-sign-ins")) {
     saved.forEachIndexed { i, it ->
       if (i > 0) androidx.compose.material3.HorizontalDivider(color = Theme.line)
       SavedSignInRow(it, onSignIn)

@@ -36,6 +36,10 @@ on:
         description: "Phone only: a debug APK with the onboarding and the sign-in inside tafs on, for K5 on a test device (a run artifact; nothing goes to Play)"
         type: boolean
         default: false
+      screens:
+        description: "Record a screenshot test class on GitHub's runner and keep its pictures as a run artifact (a --tests filter, such as '*Android184Screenshot*'); nothing goes to Play"
+        type: string
+        default: ""
       console_clear:
         description: "Play Console's \"Changes not yet submitted for review\" holds nothing but this release (checked by hand): with managed publishing on, the upload may then commit, which sends every pending change for review"
         type: boolean
@@ -117,6 +121,39 @@ jobs:
             android/app/build/reports/tests
             android/watchlink/build/reports/tests
             android/wear/build/reports/tests
+
+  # Screenshots for a review, recorded on GitHub's runner rather than a developer's PC: the named screenshot tests with
+  # Roborazzi's record on (-PphoneScreenshots), their pictures kept as the run's `android-screens` artifact for 7 days.
+  # Dispatch only, with `screens` set; the filter is checked to be a test-name pattern before it reaches Gradle.
+  screens:
+    if: github.event_name == 'workflow_dispatch' && inputs.screens != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - run: chmod +x gradlew
+      - name: Accept the SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Record the screens
+        env:
+          SCREENS: ${{ inputs.screens }}
+        run: |
+          case "$SCREENS" in *[!A-Za-z0-9.*_]*) echo "screens must be a test-name pattern (letters, digits, '.', '*', '_')"; exit 1;; esac
+          ./gradlew :app:testDebugUnitTest -PphoneScreenshots --tests "$SCREENS" --stacktrace
+          ls app/build/outputs/roborazzi/*.png
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-screens
+          path: android/app/build/outputs/roborazzi/*.png
+          retention-days: 7
+          if-no-files-found: error
 
   # The release build, unsigned, with the release's shrinking, beside the unit tests rather than after them. Its APK is
   # the one started on an emulator (release-start): built once, tested as built.

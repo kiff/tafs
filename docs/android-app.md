@@ -285,6 +285,9 @@ rows as before (`PlansPanel`), and anyone else reads Plan & usage's own lines (w
     product (`cardPrice`).
   - **The slot** is one per card, never empty (`cardSlot`, `CardSlot`):
     - **Current plan** on the account's plan;
+    - KIFF's item `scheduled_line` on a plan KIFF marks `scheduled`: the store already holds the account's move to it at the
+      renewal (a downgrade chosen in the period), so there's no Choose, which would ask for the same change again. A mark with
+      no line is drawn as any other card (vectors/plan-cards.json's `scheduled`; Android 1.84);
     - **Choose** where a tap would buy (`Offering.buyable`) and Play priced it with its period, else the app's
       not-priced line;
     - on any other card, KIFF's `words.billed_elsewhere` where another store bills the plan and KIFF sent it, else "Not
@@ -2198,7 +2201,10 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
 
 - **Connect apps** draws both ways at the account level (`ways[]`, `WayCard`): each way's title and line, its two facts and
   its state on the account ("2 sign-ins saved"), with an icon for each way and the state as a pill, above the apps while the
-  search is empty. Under them, the cloud browser's saved sign-ins in one panel (`saved_sign_ins[]`, `SavedSignIns`), one
+  search is empty. From Android 1.84 they sit in a **Browsers** section (`BrowsersSection`, design/connect-apps-mockup), under
+  its heading and line ("Where your tafs browse."), in tafs cloud's order. The cloud browser's saved sign-ins sit under the
+  cloud way, set in; with no cloud way sent they come after the ways, and with neither there's no heading. The saved sign-ins
+  are one panel (`saved_sign_ins[]`, `SavedSignIns`), one
   compact row each (`SavedSignInRow`): the site's initials, the site, its health line (amber when it needs the owner soon, red
   when it stopped working) followed by tafs cloud's `used_by_words` ("used by Month end and Payroll"), and its `why` behind
   an ⓘ. "used by …" wraps as one piece. A tafs cloud that sends no `used_by_words` gets the `used_by` names listed under
@@ -2394,7 +2400,9 @@ shown. Tests: `BrowserStepCardTest`.
 **The picture before a step** (`ChromeShotSheet`, as iOS's `ChromeShotView`; docs/chrome.md, "Screenshots of a run's acts").
 The page as the Chrome showed it just before a taf's step acted, read from planque's owner route (`GET
 /v1/accounts/{tenant}/chromes/screenshots/{step}`, signed by this device as the Chromes list is; `AppModel.chromeScreenshot`).
-The bytes are shown only when they're WebP, at most 120 KB, and hash to the `sha256` planque sent
+The bytes are shown only when they're the kind planque says (a Chrome's WebP; from Android 1.84, a hosted browser's step,
+`hosted: true` with `type: "image/jpeg"`, as JPEG bytes, and neither taken for the other), at most 120 KB, and hash to the
+`sha256` planque sent, and its pixels are decoded only once its header says it fits: no wider than 4096 and no taller than 8000, as Linux's reader bounds it, so a small file can't claim a huge picture (`shotBitmap`, Android 1.84)
 (`ChromeScreenshot.read`), and only when it is the step asked for. Under the picture: when it was taken, and "Kept for 30 days, then deleted." A 404 reads "No
 picture is kept for this step" (none taken, past its 30 days, or planque's switch off). Anything else, including a picture
 that doesn't check out or planque not ready to be asked, reads "The picture couldn't be loaded", never as a picture.
@@ -2753,6 +2761,13 @@ cd android && ./gradlew :app:testDebugUnitTest --tests bot.tafs.app.PhoneStoreSc
 
 Otherwise the test still draws every screen, so one that no longer draws fails CI.
 
+A pull request's screens for review can be recorded on GitHub's runner instead of a developer's PC: dispatch the **Android**
+workflow on the branch with `screens` set to the test filter (for example `*Android184Screenshot*`, which draws Connect apps'
+Browsers, a taf being set up with tafs cloud's note and a plan the store scheduled, each in light, dark and Arabic; recorded
+that way into `docs/screenshots/android/184/`). Its
+`screens` job runs those tests with `-PphoneScreenshots` and keeps the pictures as the run's `android-screens` artifact for
+7 days; the filter must be a test-name pattern (letters, digits, `.`, `*`, `_`), and nothing goes to Play.
+
 ### The listing's images and text
 
 Uploading them to Play's listing is a store change, made only on the owner's yes. `android/play/play_images.py` does it,
@@ -2919,8 +2934,10 @@ A simpler first run (Android 1.20), drawn from tafs cloud's words ([coach.md](co
   `setting_up` ([tafs.md](tafs.md#the-home-list)), by the name Coach gave it, with no state. Home draws it among the tafs with
   no state pill. The person whose Coach chat it was gets `finish: {taf, session, words}`: the row shows `finish.words`
   ("Finish setting up") in amber, and a tap opens Coach on that chat (`AppModel.finishSetup`), only for Coach's own chat and
-  someone who may use Coach, as on iPhone and iPad. Reading the chat makes the taf at tafs cloud. Anyone else sees the name
-  alone. When `setting_up` is sent, `others` only repeats it for apps from before, so it isn't drawn; a tafs cloud from before
+  someone who may use Coach, as on iPhone and iPad. Reading the chat makes the taf at tafs cloud. Anyone else sees the name,
+  with tafs cloud's `note` under it where it sends one (why there's no way in, such as "Someone else is setting this up.
+  Only they can finish or discard it."), as sent, on up to three lines. A row that has no Finish to open here takes no tap and
+  has no click role (Android 1.84; before, it took a tap that did nothing). When `setting_up` is sent, `others` only repeats it for apps from before, so it isn't drawn; a tafs cloud from before
   `setting_up` still has its `others` drawn under "Other agents with Cards".
   - **Discard** (Android 1.21): for the person who started it, tafs cloud also sends `discard: {cards, words}`. Under the row,
     `words.button` asks `words.title` and `words.text`, with `words.yes` and `words.no`; with any word missing there's no button.

@@ -33,6 +33,7 @@ fun planBuyTag(id: String) = "plans.buy.$id"
 fun planCurrentTag(id: String) = "plans.current.$id"
 fun planPriceTag(id: String) = "plans.price.$id"
 fun planUnavailableTag(id: String) = "plans.unavailable.$id"
+fun planScheduledTag(id: String) = "plans.scheduled.$id"
 
 /**
  * The plans KIFF sells on Google Play, as one column of full-width cards (a single list, as on the iPhone and iPad):
@@ -77,7 +78,7 @@ internal fun PlanCards(
 }
 
 /** What a card draws in its button's place (vectors/plan-cards.json's `slot`): one per card, never empty. */
-internal enum class CardSlot { CHOOSE, CURRENT, BILLED_ELSEWHERE, NOT_PRICED, NOT_AVAILABLE }
+internal enum class CardSlot { CHOOSE, CURRENT, SCHEDULED, BILLED_ELSEWHERE, NOT_PRICED, NOT_AVAILABLE }
 
 /**
  * Play's price for [plan] with its period, or null: a price is never drawn without one. KIFF's `words.per_month` where it sends it
@@ -93,12 +94,15 @@ internal fun cardPrice(plan: OfferItem, offering: Offering, products: Map<String
 
 /**
  * The card's slot, as vectors/plan-cards.json decides it from vectors/offering-buy.json's draw: Current plan on the account's plan;
+ * KIFF's `scheduled_line` on a plan the store has already scheduled for the renewal (KIFF marks it and sends no buy, so a tap
+ * would ask the store for the same change again; without a line it's drawn as any other card);
  * Choose where a tap would buy ([Offering.buyable]) and Play priced it with its period, else the app's not-priced line; on any
  * other card KIFF's billed-elsewhere line where another store bills the plan and KIFF sent it, else "Not available here right
  * now". Someone who doesn't manage billing reads the cards with no Choose.
  */
 internal fun cardSlot(plan: OfferItem, offering: Offering, products: Map<String, StoreProduct>, buys: Boolean = true): CardSlot = when {
   plan.current -> CardSlot.CURRENT
+  plan.scheduled && !plan.scheduledLine.isNullOrBlank() && !(buys && offering.buyable(plan)) -> CardSlot.SCHEDULED
   buys && offering.buyable(plan) -> if (cardPrice(plan, offering, products) != null) CardSlot.CHOOSE else CardSlot.NOT_PRICED
   offering.billedElsewhere && offering.words.billedElsewhere != null -> CardSlot.BILLED_ELSEWHERE
   else -> CardSlot.NOT_AVAILABLE
@@ -157,6 +161,8 @@ internal fun PlanCard(
         )
         plan.changeNote?.let { Text(it, style = line) }
       }
+      // The change the store already holds for the renewal, in KIFF's words, and no Choose: choosing it again would ask for it twice.
+      CardSlot.SCHEDULED -> Text(plan.scheduledLine.orEmpty(), style = line, modifier = Modifier.testTag(planScheduledTag(plan.id)))
       CardSlot.BILLED_ELSEWHERE -> Text(offering.words.billedElsewhere.orEmpty(), style = line, modifier = Modifier.testTag(planUnavailableTag(plan.id)))
       // KIFF sells it here, but Play hasn't priced it for this person, or gave no period: never a blank card or a bare price.
       CardSlot.NOT_PRICED -> Text(Words.Billing.playDoesntSellThis, style = line, modifier = Modifier.testTag(planUnavailableTag(plan.id)))

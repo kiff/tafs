@@ -53,6 +53,27 @@ class ChromeScreenshotTest {
     assertNull("not JSON", ChromeScreenshot.read("<html>".toByteArray()))
   }
 
+  /** A hosted browser's step: planque's `hosted: true`, `image/jpeg` and JPEG bytes, checked as a Chrome's WebP is. */
+  private val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte()) + ByteArray(40) { it.toByte() }
+
+  private fun hostedAnswer(image: ByteArray = jpeg, type: String? = "image/jpeg", hosted: String = "true", sha: String = hex(image)) =
+    """{"step":"run_1.4","sha256":"$sha","image":"${ChromePairing.base64Url(image)}","taken_at":"2026-12-10T14:00:00Z","hosted":$hosted${type?.let { ",\"type\":\"$it\"" }.orEmpty()}}""".toByteArray()
+
+  @Test fun aHostedStepsJpegIsReadAndNeverTakenForAWebpOrTheOtherWay() {
+    val shot = ChromeScreenshot.read(hostedAnswer())!!
+    assertArrayEquals(jpeg, shot.image)
+    assertEquals("run_1.4", shot.step)
+    assertNull("a JPEG without hosted", ChromeScreenshot.read(answer(image = jpeg)))
+    assertNull("hosted with WebP bytes", ChromeScreenshot.read(hostedAnswer(image = webp)))
+    assertNull("hosted naming another type", ChromeScreenshot.read(hostedAnswer(type = "image/webp")))
+    assertNull("hosted naming no type", ChromeScreenshot.read(hostedAnswer(type = null)))
+    assertNull("hosted as a string, not true", ChromeScreenshot.read(hostedAnswer(hosted = "\"true\"")))
+    assertNull("a hosted JPEG with another hash", ChromeScreenshot.read(hostedAnswer(sha = hex(jpeg + 1))))
+    assertNull("FF D8 not followed by FF is no JPEG", ChromeScreenshot.read(hostedAnswer(image = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0x00) + ByteArray(40))))
+    assertNull("a hosted JPEG over 120 KB", ChromeScreenshot.read(hostedAnswer(image = jpeg + ByteArray(ChromeScreenshot.LARGEST))))
+    assertTrue("hosted false is a Chrome's: its WebP reads", ChromeScreenshot.read(hostedAnswer(image = webp, hosted = "false", type = null)) != null)
+  }
+
   @Test fun theSheetsPhaseIsAPictureNoneOrFailed() = runTest {
     val shot = ChromeScreenshot.read(answer())!!
     assertTrue(chromeShotPhase { shot } is ChromeShotPhase.Shown)

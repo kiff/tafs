@@ -55,7 +55,7 @@ class PlansTest {
     assertEquals(listOf("500 credits a month", "3,000 credits a month", "12,000 credits a month"), store.tiers.map { it.line })
     assertEquals(listOf(true, false, false), store.tiers.map { it.current })
     assertNull(store.tiers[0].changeNote)
-    assertEquals("Your new monthly credits start now.", store.tiers[1].changeNote)
+    assertEquals("Your new monthly credits start now, in place of what's left of your current ones. Packs stay.", store.tiers[1].changeNote)
     assertEquals("Unused monthly credits end with the month. Packs never expire.", store.noRollover)
     assertTrue(store.billedElsewhere!!.contains("Google Play"))
   }
@@ -93,7 +93,7 @@ class PlansTest {
     assertFalse("billed on the web", changesPlanHere(usage("stripe"), managesBilling = true))
     val (solo, plus) = usage().store!!.tiers
     assertNull("never beside the current plan", planChangeNote(solo, changesHere = true))
-    assertEquals("Your new monthly credits start now.", planChangeNote(plus, changesHere = true))
+    assertEquals("Your new monthly credits start now, in place of what's left of your current ones. Packs stay.", planChangeNote(plus, changesHere = true))
     assertNull("never where this phone can't change it", planChangeNote(plus, changesHere = false))
   }
 
@@ -108,7 +108,7 @@ class PlansTest {
     compose.onNodeWithText("Solo Plus").assertExists()
     compose.onNodeWithText("Unused monthly credits end with the month. Packs never expire.").assertExists()
     compose.onNodeWithTag(USAGE_PLANS_MANAGE).assertExists()
-    compose.onAllNodesWithText("Your new monthly credits start now.").assertCountEquals(2)
+    compose.onAllNodesWithText("Your new monthly credits start now, in place of what's left of your current ones. Packs stay.").assertCountEquals(2)
     compose.onAllNodesWithTag(USAGE_PLANS_ELSEWHERE).assertCountEquals(0)
   }
 
@@ -117,7 +117,7 @@ class PlansTest {
     draw(usage("apple", apple), managesBilling = true)
     compose.onNodeWithTag(USAGE_PLANS_ELSEWHERE).assertExists()
     compose.onAllNodesWithTag(USAGE_PLANS_MANAGE).assertCountEquals(0)
-    compose.onAllNodesWithText("Your new monthly credits start now.").assertCountEquals(0)
+    compose.onAllNodesWithText("Your new monthly credits start now, in place of what's left of your current ones. Packs stay.").assertCountEquals(0)
   }
 
   /** Someone who doesn't manage billing, on a plan Google Play bills: the list, with no control and never KIFF's "change it in the tafs app on Android". */
@@ -126,7 +126,7 @@ class PlansTest {
     compose.onNodeWithText("Solo Plus").assertExists()
     compose.onAllNodesWithTag(USAGE_PLANS_MANAGE).assertCountEquals(0)
     compose.onAllNodesWithTag(USAGE_PLANS_ELSEWHERE).assertCountEquals(0)
-    compose.onAllNodesWithText("Your new monthly credits start now.").assertCountEquals(0)
+    compose.onAllNodesWithText("Your new monthly credits start now, in place of what's left of your current ones. Packs stay.").assertCountEquals(0)
   }
 
   @Test fun withTheTiersOffNothingIsDrawn() {

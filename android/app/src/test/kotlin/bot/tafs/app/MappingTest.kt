@@ -444,6 +444,18 @@ class MappingTest {
     assertNull(home("""{"tafs":[],"others":[],"removing":[]}""").settingUp)
   }
 
+  /** No Finish and no Discard here: tafs cloud's note is the row's line, as sent; a Finish's words win over it; blank is none. */
+  @Test fun aSettingUpRowWithNoWayInReadsTafsCloudsNote() {
+    val sent = """{"tafs":[],"setting_up":[{"name":"Day summary","kiff_agent":"balance-x","color":1,"note":"Someone else is setting this up. Only they can finish or discard it."},
+      {"name":"Mine","kiff_agent":"mine-x","color":2,"finish":{"taf":"setup_1","session":"s7","words":"Finish setting up"},"note":"never drawn"},
+      {"name":"Blank","kiff_agent":"blank-x","color":3,"note":"  "}]}"""
+    val rows = KiffMapping.settingUp(home(sent).settingUp!!, "You")
+    assertEquals("Someone else is setting this up. Only they can finish or discard it.", rows[0].now)
+    assertNull(rows[0].finish)
+    assertEquals("Finish setting up", rows[1].now)
+    assertEquals("", rows[2].now)
+  }
+
   @Test fun anAgentWhoseSetupStoppedPartwayShowsTafsCloudsNameAndWordsAndKeepsTheChat() {
     val sent = """{"tafs":[],"others":[{"name":"Invoicing day test","kiff_agent":"invoicing-day-test-x","color":2,"state":"idle","waiting":0,
       "card":{"ids":["c1"],"active":true},"finish":{"taf":"setup_1","session":"s7","words":"Finish setting up"}}],"removing":[]}"""
