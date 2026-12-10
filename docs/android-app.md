@@ -2383,6 +2383,24 @@ switch decides, never the app. Account reads it when it opens (`AppModel.refresh
   the pick's start (same profile id, else the one alike, never two), and the carried connections inside the signed bytes
   (the vector's `signed_bytes_with_carried`).
 
+### Sealed fill v2: the seal (built, off)
+
+The phone's half of release v2 (docs/chrome.md, "Release v2 and the seal"), built step by step behind `SealedRelease.ENABLED`
+(off). Nothing calls it outside its tests yet: the saved sign-ins, the extension's encryption key under its pinned signing key,
+and the card come next.
+
+- **The seal** (`ChromeSeal`): RFC 9180 HPKE in base mode, DHKEM(P-256, HKDF-SHA256), HKDF-SHA256, AES-128-GCM, info
+  `tafs-chrome/seal/v1`, from the platform's ECDH, HMAC-SHA256 and AES-GCM. A value is padded to one 256-byte bucket (its
+  length in 2 bytes, the value, zeros); a value over 254 UTF-8 bytes is refused, never cut. The extension's key is taken only
+  as a P-256 point on the curve. Every seal takes a fresh ephemeral key, and a release whose seals share an `enc` seals
+  nothing. The AAD binds the release's seal context, the saved detail's origin, the field, its part and its place.
+- **Release v2** (`SealedReleaseV2`): 1 or 2 fields with distinct refs and parts; the seal context is the body with each
+  field as `{field_ref, part}`, and the signed bytes carry each field's `seal_sha256`, the digest of the seal the phone made.
+- **Tests** (`ChromeSealTest`): RFC 9180's A.3.1 (DeriveKeyPair and the seal), and `vectors/chrome-seal.json` and
+  `chrome-release.json` `v2` byte for byte (the AAD, each seal from its seed, the digests, the seal context and the signed
+  bytes); the vector's test key opens a seal made with a fresh key, and not at another place; the bucket's edge (254 and 255
+  bytes, two-byte letters); keys off the curve, compressed or of another form; and the vector's seals made elsewhere.
+
 ### A held step in Chrome
 
 A step a taf takes in the owner's Chrome that KIFF holds is a hold like any other, drawn in Needs you with KIFF's amount, action
