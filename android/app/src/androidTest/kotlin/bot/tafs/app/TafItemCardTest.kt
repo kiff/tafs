@@ -13,6 +13,7 @@ import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.TafItem
 import bot.tafs.app.kiff.TafItemCard
 import bot.tafs.app.views.ITEMS_MORE
+import bot.tafs.app.views.ITEM_CARD
 import bot.tafs.app.views.ITEM_LINK
 import bot.tafs.app.views.ITEM_QUOTE
 import bot.tafs.app.views.LocalTafItems
@@ -50,7 +51,8 @@ class TafItemCardTest {
 
   private fun card(item: TafItem) = rule.setShown { TafsTheme { TafItemCardView(TafItemCard.of(item)) } }
 
-  private fun tagCount(tag: String) = rule.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().size
+  // The card is one tappable node, so its parts are counted in the unmerged tree.
+  private fun tagCount(tag: String) = rule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().size
 
   @Test fun anItemDrawsEveryPartItServesWithEachDisplayAsServed() {
     card(trip)
@@ -59,10 +61,13 @@ class TafItemCardTest {
     rule.onNodeWithText("Lisbon, 12–15 December").assertIsDisplayed()
     rule.onNodeWithText("Booked").assertIsDisplayed()
     rule.onNodeWithText("€612.40").assertIsDisplayed()
-    rule.onNodeWithText("Flight held").assertIsDisplayed()
-    rule.onNodeWithText("6 Dec 2026, 09:55").assertIsDisplayed()
+    // The card shows the steps as a bar with tafs cloud's line; each step, with its time, is on the opened item.
     rule.onNodeWithText("1 of 1 done").assertIsDisplayed()
     rule.onNodeWithText("by Front desk").assertIsDisplayed()
+    rule.onNodeWithTag(ITEM_CARD).performClick()
+    rule.waitForIdle()
+    rule.onNodeWithText("Flight held", useUnmergedTree = true).assertIsDisplayed()
+    rule.onNodeWithText("6 Dec 2026, 09:55", useUnmergedTree = true).assertIsDisplayed()
   }
 
   @Test fun someoneElsesWordsAreSetApart() {

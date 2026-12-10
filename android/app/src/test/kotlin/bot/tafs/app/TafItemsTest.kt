@@ -238,6 +238,36 @@ class TafItemsTest {
   }
 
   /**
+   * tafs cloud's two marks for the card: `facts[].card` (the facts the card shows) and `steps[].current` (the step under way). Only a
+   * JSON `true` is a mark. While tafs cloud marks no fact, the card shows every fact, as before; it never picks a step itself.
+   */
+  @Test fun theCardDrawsTheFactsAndTheStepTafsCloudMarks() {
+    val fact = { label: String, card: String? ->
+      """{"label":{"text":"$label","by":"taf"},"value":{"type":"text","text":"x"},"display":"x"${if (card == null) "" else ""","card":$card"""}}"""
+    }
+    val step = { text: String, tone: String, current: String? ->
+      """{"text":"$text","by":"taf","state":{"code":"c","tone":"$tone"}${if (current == null) "" else ""","current":$current"""}}"""
+    }
+    val base = """"schema":1,"id":"i1","kind":"k","kind_label":{"text":"K","by":"taf"},"icon":"item","taf":"t",""" +
+      """"title":{"text":"T","by":"taf"},"state":{"code":"done","tone":"done"},"source":{"line":"S"}"""
+    fun read(facts: List<String>, steps: List<String>) = TafItemCard.of(
+      item(KiffClient.json.parseToJsonElement("{" + base + ""","facts":[${facts.joinToString(",")}],"steps":[${steps.joinToString(",")}]}""").jsonObject),
+    )
+
+    // Marked: the card shows those; the opened item keeps every fact.
+    val marked = read(listOf(fact("a", "true"), fact("b", "true"), fact("c", null), fact("d", "false")), emptyList())
+    assertEquals(listOf("a", "b"), marked.cardFacts.map { it.label.text })
+    assertEquals(4, marked.facts.size)
+    // None marked (before tafs cloud serves the mark): every fact. A string "true" is no mark.
+    assertEquals(3, read(listOf(fact("a", null), fact("b", "\"true\""), fact("c", "false")), emptyList()).cardFacts.size)
+
+    // The step tafs cloud marks is the one named; with no mark, none, even while steps are under way.
+    assertEquals("b", read(emptyList(), listOf(step("a", "done", null), step("b", "in_progress", "true"), step("c", "neutral", null))).currentStep?.text)
+    assertNull(read(emptyList(), listOf(step("a", "done", null), step("b", "in_progress", null))).currentStep)
+    assertNull(read(emptyList(), listOf(step("a", "in_progress", "\"true\""))).currentStep)
+  }
+
+  /**
    * No source reads an item's kind or look: the card is drawn from what was served, the same for every kind. Only the items' own
    * files are read; a door's or a run's kind elsewhere is another thing. Comments are not a read.
    */

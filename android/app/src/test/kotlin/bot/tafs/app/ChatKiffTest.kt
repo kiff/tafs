@@ -47,7 +47,8 @@ class ChatKiffTest {
     transport.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
   }
 
-  private fun owner(text: String, at: String, session: String = "s1") = """{"at":"$at","from":"owner","text":"$text","session":"$session"}"""
+  private fun owner(text: String, at: String, session: String = "s1", extra: String = "") =
+    """{"at":"$at","from":"owner","text":"$text","session":"$session"$extra}"""
   private fun taf(text: String, at: String, session: String = "s1", work: String = "") =
     """{"at":"$at","from":"taf","text":"$text","session":"$session"$work}"""
 
@@ -102,6 +103,22 @@ class ChatKiffTest {
     val m = model()
     m.loadChat("refunds-1")
     assertEquals(listOf(false, true, false), m.messages().map { it.pageTurn })
+  }
+
+  /**
+   * The items an answer read (`read_items`, docs/chat.md) come with the taf's words, each read as the items route serves it: one
+   * the app can't read is left out, never the message, and an owner's message never carries any.
+   */
+  @Test fun anAnswerCarriesTheItemsItsRunRead() = runTest {
+    readsOf()
+    val item = """{"schema":1,"id":"purchase:shoes","kind":"purchase","kind_label":{"text":"Purchase","by":"tafs"},"icon":"cart","taf":"taf_1","title":{"text":"Trail shoes","by":"taf"},"state":{"code":"on_its_way","label":"On its way","tone":"in_progress"},"source":{"line":"Bought by the taf"}}"""
+    // The owner's message carries one too, and it's never read: only the taf's words have items.
+    transport.answer(conversation, 200, thread(owner("what did we buy?", "2026-10-28T08:00:00Z", extra = ",\"read_items\":[$item]"),
+      taf("The shoes are on their way.", "2026-10-28T08:00:05Z", work = ",\"read_items\":[$item,{\"id\":\"broken\"}]"),
+      taf("Hi!", "2026-10-28T08:00:06Z")))
+    val m = model()
+    m.loadChat("refunds-1")
+    assertEquals(listOf(emptyList(), listOf("Trail shoes"), emptyList()), m.messages().map { msg -> msg.readItems.map { it.title.text } })
   }
 
   /**

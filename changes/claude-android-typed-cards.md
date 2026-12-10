@@ -1,0 +1,1 @@
+- Android: a taf's item cards are laid out by what each item holds: the headline large, the preview full width, the steps as a bar, the facts in two columns, and an item that waits on you outlined. Tapping a card opens the whole item, and the items an answer read sit as rows under it in the chat.

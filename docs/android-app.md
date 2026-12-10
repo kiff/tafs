@@ -947,13 +947,33 @@ drawn: the phone decides nothing about the connection.
 
 Between its Card unit requests and its work, the Activity of a taf on tafs cloud draws what it made and keeps up to date: its
 items (`GET /v1/tafs/{id}/items`, contracts/taf-item.json; `TafItemsPanel`, `AppModel.loadItems`, `kiff/TafItem.kt`), one
-generic card each, newest change first, as the iPhone, Mac and Windows draw them. The card shows, in order:
+one card each, in the order tafs cloud serves them (the apps never sort). **The card is laid out by the fields an item
+fills, never by its kind** (`design/typed-items-mockup`, frames 2 and 3, the owner's yes on 10 Dec), as on the iPhone,
+iPad, Mac, Windows and Linux. In order:
 
-- its icon and kind, and its state as a pill in its tone;
+- its icon on a tile in its tone, its kind, and its state as a pill in its tone;
 - the title, then the state's note;
-- the headline and the facts;
-- the preview, the steps (with `steps_line`) and the links;
-- the source line, last.
+- a picture preview (a file's first page) right there, at full width;
+- the headline, its label small over its `display` drawn large;
+- any other preview (a quote, a table) at full width;
+- the steps folded into a bar, one segment per step in its tone, with `steps_line` and the step tafs cloud marks `current`
+  ("2 of 3 done · Delivered"); none is named when tafs cloud marks none;
+- the facts tafs cloud marks `card` (the first four), in two columns, each its label over its `display`. While tafs cloud
+  marks none, every fact, as before;
+- the links, then the source line, last and small.
+
+An item whose tone is `waiting_on_you` is outlined in amber. **Tapping a card opens the whole item** in a sheet
+(`ItemOpened`): every step with its time (a done one ticked), every fact, its links and its source. Nothing is read for it:
+it's the item already served.
+
+**In the chat, the items an answer read** (`read_items` on the run's last taf message, [chat.md](chat.md)) sit as rows right
+under its words (frame 4, `ItemReadRow`): the icon, the title, and at the end the state while the item is under way or
+waiting, else its headline, else its state. A tap opens the whole item. An item the app can't read is left out, never the
+message.
+
+`ItemCardScreenshots` draws frames 2 to 4 in light and dark into `docs/screenshots/android/items/` with
+`-PitemScreenshots`, and plants a card without each field (the headline, the preview, the steps, the facts, the note, the
+links): that part goes and the rest stays.
 
 No drawing is chosen by an item's kind or look (`TafItemsTest` reads the sources). Each value's `display`, and a step's
 `at_display`, is drawn exactly as served, the marks tafs cloud put inside it kept. tafs cloud's other words go through
@@ -962,7 +982,8 @@ No drawing is chosen by an item's kind or look (`TafItemsTest` reads the sources
 The fallbacks:
 - An icon the contract doesn't name is drawn as `item`, a tone it doesn't name as `neutral`.
 - A preview of a type the app doesn't know is left out; a picture is its `alt` until its bytes are read.
-- An action the app doesn't know draws no button. None are known yet.
+- An action the app doesn't know draws no button. None are known yet: tafs cloud serves none, and a case's Do it comes
+  with the first producer that serves one, with its route.
 
 The icons are the app's own stroke drawables (`ic_item_*`, and the existing bell, calendar, chart, doc, person, photo and
 stack).
