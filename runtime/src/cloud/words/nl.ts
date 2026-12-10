@@ -915,7 +915,6 @@ export const nl: Words = {
   door_concern_off_list_link: (host: string) => `het linkt naar een site die deze deur niet toestaat (${host})`,
   door_concern_record: "het logboek toont een oproep die niet doorging of waarvan de uitkomst onbekend is",
   door_concern_record_post: (text: string) => `een bericht van deze taak is niet verstuurd: "${text}"`,
-  door_concern_record_post_app: (app: string) => `een bericht naar ${app} van deze taak is niet verstuurd`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} heeft een deel beantwoord van wat ${who} vroeg. De rest wacht hier op je.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} heeft een deel beantwoord van wat ${who}${about} vroeg. De rest wacht op je: open de tafs-app om te antwoorden.`,
   door_api_label: "Vanuit een andere applicatie",

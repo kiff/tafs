@@ -915,7 +915,6 @@ export const it: Words = {
   door_concern_off_list_link: (host: string) => `contiene un link a un sito che questa porta non consente (${host})`,
   door_concern_record: "il registro mostra una chiamata che non è andata a buon fine o il cui esito è sconosciuto",
   door_concern_record_post: (text: string) => `un post di questo compito non è stato inviato: «${text}»`,
-  door_concern_record_post_app: (app: string) => `un post su ${app} di questo compito non è stato inviato`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} ha risposto a una parte di ciò che ha chiesto ${who}. Il resto ti aspetta qui.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} ha risposto a una parte di ciò che ha chiesto ${who}${about}. Il resto ti aspetta: apri l'app tafs per rispondere.`,
   door_api_label: "Da un'altra applicazione",

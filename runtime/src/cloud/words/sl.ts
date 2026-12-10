@@ -910,7 +910,6 @@ export const sl: Words = {
   door_concern_off_list_link: (host: string) => `vsebuje povezavo do spletnega mesta, ki ga ta vrata ne dovolijo (${host})`,
   door_concern_record: "Zapis kaže klic, ki ni šel skozi ali katerega izid ni znan",
   door_concern_record_post: (text: string) => `objava iz te naloge ni bila poslana: »${text}«`,
-  door_concern_record_post_app: (app: string) => `objava v ${app} iz te naloge ni bila poslana`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} je odgovoril na del vprašanja od ${who}. Preostanek vas čaka tukaj.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} je odgovoril na del vprašanja od ${who}${about}. Preostanek vas čaka: odprite aplikacijo tafs, da odgovorite.`,
   door_api_label: "Iz druge aplikacije",

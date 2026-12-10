@@ -910,7 +910,6 @@ export const th: Words = {
   door_concern_off_list_link: (host: string) => `มีลิงก์ไปยังไซต์ที่ประตูนี้ไม่อนุญาต (${host})`,
   door_concern_record: "บันทึกแสดงการเรียกที่ไม่ผ่าน หรือไม่ทราบผล",
   door_concern_record_post: (text: string) => `โพสต์จากงานนี้ไม่ได้ถูกส่ง: "${text}"`,
-  door_concern_record_post_app: (app: string) => `โพสต์ไปยัง ${app} จากงานนี้ไม่ได้ถูกส่ง`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} ตอบคำถามของ ${who} ไปบางส่วนแล้ว ส่วนที่เหลือรอคุณอยู่ที่นี่`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} ตอบคำถามของ ${who}${about} ไปบางส่วนแล้ว ส่วนที่เหลือรอคุณอยู่ เปิดแอป tafs เพื่อตอบ`,
   door_api_label: "จากแอปพลิเคชันอื่น",

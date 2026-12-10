@@ -680,7 +680,6 @@ export const he: Partial<Words> = {
   door_concern_off_list_link: (host: string) => `היא מקשרת לאתר שהדלת הזו לא מתירה (${host})`,
   door_concern_record: "התיעוד מראה קריאה שלא עברה, או שהתוצאה שלה לא ידועה",
   door_concern_record_post: (text: string) => `פוסט מהמשימה הזו לא נשלח: „${text}“`,
-  door_concern_record_post_app: (app: string) => `פוסט ל-${app} מהמשימה הזו לא נשלח`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} ענה על חלק ממה ש-${who} שאל. השאר ממתין לך כאן.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} ענה על חלק ממה ש-${who} שאל${about}. השאר ממתין לך: פתח את אפליקציית tafs כדי לענות.`,
   door_reply_send: "שליחה",

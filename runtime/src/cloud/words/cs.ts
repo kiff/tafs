@@ -910,7 +910,6 @@ export const cs: Words = {
   door_concern_off_list_link: (host: string) => `odkazuje na web, který tyto dveře nepovolují (${host})`,
   door_concern_record: "Záznam ukazuje volání, které neprošlo nebo jehož výsledek není znám",
   door_concern_record_post: (text: string) => `příspěvek z tohoto úkolu nebyl odeslán: „${text}“`,
-  door_concern_record_post_app: (app: string) => `příspěvek do ${app} z tohoto úkolu nebyl odeslán`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} odpověděl na část dotazu od ${who}. Zbytek na vás čeká tady.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} odpověděl na část dotazu od ${who}${about}. Zbytek na vás čeká: otevřete aplikaci tafs a odpovězte.`,
   door_api_label: "Z jiné aplikace",

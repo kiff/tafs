@@ -910,7 +910,6 @@ export const id: Words = {
   door_concern_off_list_link: (host: string) => `balasan menautkan situs yang tidak diizinkan pintu ini (${host})`,
   door_concern_record: "Catatan menunjukkan panggilan yang tidak berhasil, atau yang hasilnya tidak diketahui",
   door_concern_record_post: (text: string) => `sebuah postingan dari tugas ini tidak terkirim: "${text}"`,
-  door_concern_record_post_app: (app: string) => `sebuah postingan ke ${app} dari tugas ini tidak terkirim`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} menjawab sebagian dari pertanyaan ${who}. Sisanya menunggu Anda di sini.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} menjawab sebagian dari pertanyaan ${who}${about}. Sisanya menunggu Anda: buka aplikasi tafs untuk menjawabnya.`,
   door_api_label: "Dari aplikasi lain",

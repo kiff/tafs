@@ -18,7 +18,7 @@ import { type Concern, concernsOf, concernWords, hostEnds, hostsIn } from "./gua
 import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } from "../../jobs.js";
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
-import { hasForOwner, proposalLines, withoutMarks } from "../plain.js";
+import { hasForOwner, line, proposalLines, withoutMarks } from "../plain.js";
 import { casesOn, noteArrival, noteKnockAnswered, onCases, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
@@ -766,6 +766,9 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       // A reply is the taf's own words: one whose run's record has a call that didn't go through waits for the owner,
       // so a writer is never told a refund went that KIFF refused, or held, or whose outcome isn't known.
       if (recordMissed(r)) concerns.push({ code: "record" });
+      // A post the run kept and didn't send is said in the owner's reason, its words shown and never sent (the Send sends
+      // the reply's own text); one whose words can't be read is said as the record's call that didn't go through.
+      for (const c of withheldConcerns(r, taf.writesFor)) if (!concerns.some((k) => JSON.stringify(k) === JSON.stringify(c))) concerns.push(c);
       // Part of what was asked is left for a person (FOR_OWNER): with nothing else to say, it waits as a can't-do;
       // else the reply goes and the message still waits for the owner, below.
       // A taf that asks for the owner's judgment (needs_you) sends nothing itself: its answer waits for the owner as a
@@ -1291,6 +1294,56 @@ export function replyText(taf: Taf, r: Run, reply: Pick<Reply, "attachments" | "
   // The owner's marker never reaches the writer, wherever the taf put it: with nothing else said, nothing of it remains.
   const body = withoutDisclosure(plainText(withoutMarks(answer)).replace(/\n{3,}/g, "\n\n").trim() || "Done. I have nothing to add.", taf.writesFor);
   return [disclosureLineFor({ writesFor: taf.writesFor }, body), body, ...(notes.length ? [notes.join(" ")] : [])].join("\n\n");
+}
+
+/** How many withheld posts a held reply quotes, and how long each quote runs, in characters, its ellipsis included. */
+export const WITHHELD = { posts: 3, chars: 160 } as const;
+
+/**
+ * Why a reply waits, for the posts its run kept and didn't send (Run.withheld): each with its words, the post's text field
+ * as kiff/agents put the AI line first in it, that line taken off; a post whose words can't be found (no field starts with
+ * the line) is said as the record's call that didn't go through. The words are the taf's model's, maybe steered by a
+ * stranger: plain (no control, format or direction character), on one line, a markdown link as its words and address,
+ * every host inactive, and cut with an ellipsis. Shown to the owner only, never sent: no field of it is the reply's text.
+ */
+export function withheldConcerns(r: Pick<Run, "withheld">, writesFor: string | undefined): Concern[] {
+  const posts = Array.isArray(r.withheld) ? r.withheld : [];
+  if (!posts.length) return [];
+  const lines = new Set([...Object.values(disclosureLines({ writesFor })), disclosureLine({ writesFor }), DISCLOSURE_LINE].map((l) => line(l)));
+  const out: Concern[] = [];
+  let unread = false;
+  for (const p of posts) {
+    const text = postWords(p?.input, lines);
+    if (!text) { unread = true; continue; }
+    if (out.length < WITHHELD.posts && !out.some((c) => c.code === "record_post" && c.text === text)) out.push({ code: "record_post", text });
+  }
+  // More posts than are quoted: the rest is said as the record's call that didn't go through.
+  const more = out.length === WITHHELD.posts && posts.length > out.length;
+  return unread || more ? [...out, { code: "record" }] : out;
+}
+
+/** The words of a kept post: the first string in its input, a few levels deep, whose first line is the AI line, that line off. */
+function postWords(input: unknown, lines: ReadonlySet<string>): string {
+  const found: string[] = [];
+  const walk = (v: unknown, depth: number) => {
+    if (found.length || depth > 4) return;
+    if (typeof v === "string") {
+      const [first, ...rest] = v.split("\n");
+      if (lines.has(line(first ?? ""))) found.push(rest.join("\n"));
+    } else if (Array.isArray(v)) {
+      for (const x of v.slice(0, 20)) walk(x, depth + 1);
+    } else if (v && typeof v === "object") {
+      for (const x of Object.values(v).slice(0, 40)) walk(x, depth + 1);
+    }
+  };
+  walk(input, 0);
+  if (!found.length) return "";
+  // One line, plain; a markdown link or picture reads as its words and its address, so nothing is drawn as a link.
+  const flat = line(found[0]!).replace(/!?\[([^\]\n]{0,200})\]\(([^)\s]{0,2000})\)/g, (_m, words: string, to: string) => words ? `${words} (${to})` : to);
+  const words = defang(flat);
+  if (!words) return "";
+  const chars = [...words];
+  return chars.length <= WITHHELD.chars ? words : `${chars.slice(0, WITHHELD.chars - 1).join("").trimEnd()}…`;
 }
 
 /**

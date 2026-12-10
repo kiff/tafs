@@ -682,7 +682,6 @@ export const ar: Partial<Words> = {
   door_concern_off_list_link: (host: string) => `يتضمن رابطًا إلى موقع لا يسمح به هذا الباب (${host})`,
   door_concern_record: "يُظهر السجل استدعاءً لم يمرّ، أو نتيجته غير معروفة",
   door_concern_record_post: (text: string) => `لم يُرسَل منشور من هذه المهمة: "${text}"`,
-  door_concern_record_post_app: (app: string) => `لم يُرسَل منشور إلى ${app} من هذه المهمة`,
   door_cant_do_partial: (taf: string, who: string) => `أجاب ${taf} عن جزء مما سأل عنه ${who}. الباقي ينتظرك هنا.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `أجاب ${taf} عن جزء مما سأل عنه ${who}${about}. الباقي ينتظرك: افتح تطبيق tafs للرد عليه.`,
   door_reply_send: "إرسال",

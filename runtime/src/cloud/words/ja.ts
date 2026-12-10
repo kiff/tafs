@@ -917,7 +917,6 @@ export const ja: Words = {
   door_concern_off_list_link: (host: string) => `この窓口で許可されていないサイト（${host}）へのリンクを含む`,
   door_concern_record: "記録に、通らなかった呼び出し、または結果が不明な呼び出しがある",
   door_concern_record_post: (text: string) => `このタスクの投稿が送信されなかった：「${text}」`,
-  door_concern_record_post_app: (app: string) => `このタスクの ${app} への投稿が送信されなかった`,
   door_cant_do_partial: (taf: string, who: string) => `${taf}は${who}の質問の一部に答えました。残りはここであなたを待っています。`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf}は${who}${about}の質問の一部に答えました。残りはあなたを待っています。返信するには tafs アプリを開いてください。`,
   door_api_label: "別のアプリケーションから",
