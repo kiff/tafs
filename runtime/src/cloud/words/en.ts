@@ -729,6 +729,12 @@ export const en = {
   case_pair: "Pair",
   case_do_it: "Do it",
   case_says: (taf: string) => `Note from ${taf}`,
+  // A case's state, drawn as a pill as item_state_* is (cases.ts CaseStatus): a short label, not a sentence.
+  case_state_waiting_on_you: "Needs you",
+  case_state_working: "Working on it",
+  case_state_waiting_on_them: "Waiting for them",
+  case_state_handled: "Handled",
+  case_state_closed: "Closed",
   // A door's writer the taf couldn't answer: held for the owner with nothing drafted (doors.ts cantDo).
   door_cant_do: (taf: string, who: string) => `${taf} can't do what ${who} asked: the app it needs isn't connected. Their message waits here, and they haven't been answered.`,
   door_cant_finish: (taf: string, who: string) => `${taf} couldn't finish what ${who} asked. Their message waits here, and they haven't been answered.`,
