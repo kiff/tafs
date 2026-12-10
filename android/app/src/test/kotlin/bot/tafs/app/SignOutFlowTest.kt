@@ -83,7 +83,8 @@ class SignOutFlowTest {
     val m = phone(transport, alerts = true, 200, 503)
     assertEquals(false, m.signOutAtKiff())
     assertEquals(AppModel.NOT_SIGNED_OUT, m.state.value.signOutError)
-    testScheduler.advanceUntilIdle()
+    // The first try again after 2 s, then its take-back's own waits (1 s, 2 s): well before the next try (10 s).
+    testScheduler.advanceTimeBy(6_000); testScheduler.runCurrent()
     assertNotNull("asked, not left trying", m.alertsStillOn.value)
     assertNull(m.state.value.signOutError)
     assertEquals("KIFF asked once, never while the alerts are on", 1, transport.requestsTo(logout).size)
