@@ -302,7 +302,8 @@ const GROWS = (body) => page("A form that grows", `<h1>A form that grows</h1><p 
 
 /** Search and note forms (row 5, `form`): a GET and a POST a page sends as they say; a GET whose own script sends a POST instead on
  * submit; one whose script takes the search to another of the run's sites; and a GET and a POST whose script calls form.submit()
- * to another path of this site, which fires no submit event. */
+ * to another path of this site, which fires no submit event. Two show nothing to type in by the time they send: an unsubscribe of
+ * only a button and hidden fields, which takes no mark, and a search whose own script hides its only field at the click. */
 const SEARCH_FORMS = (port) => page("Find", `<h1>Find</h1>
 <form id="g" action="/results"><label for="q">Find</label><input id="q" name="q"><button>Look</button></form>
 <form id="s" action="/results"><label for="q2">Find too</label><input id="q2" name="q"><button>Look too</button></form>
@@ -316,6 +317,10 @@ document.getElementById("n").addEventListener("submit", (e) => { e.preventDefaul
 <form id="fs" action="/results"><label for="q7">Find hidden</label><input id="q7" name="q"><button id="fsb">Look hidden</button></form>
 <script>// The page's own script sends the form into the frame after the click: its target set, then form.submit().
 document.getElementById("fsb").addEventListener("click", (e) => { e.preventDefault(); const form = document.getElementById("fs"); form.target = "fr"; form.submit(); });</script>
+<form id="u" action="/unsubscribe"><input type="hidden" name="list" value="7"><input type="hidden" name="who" value="a1"><button>Leave the list</button></form>
+<form id="h" action="/results"><label for="q8">Find gone</label><input id="q8" name="gone"><button id="hb">Look gone</button></form>
+<script>// The page's own script hides the form's only field at the click, so it sends nothing the person typed.
+document.getElementById("hb").addEventListener("click", () => { document.getElementById("q8").style.display = "none"; });</script>
 <form id="p" method="post" action="/save"><label for="n1">Note</label><input id="n1" name="note"><button id="pb">Keep it</button></form>
 <form id="pa" method="post" action="/save"><label for="n2">Note too</label><input id="n2" name="note"><button id="pab">Keep it there</button></form>
 <script>// The page's own form.submit() fires no submit event: each sends its form to another path of this site instead.
