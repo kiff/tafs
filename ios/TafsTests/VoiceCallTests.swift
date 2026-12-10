@@ -462,6 +462,34 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(clamped.contains(#""buffers":0"#) && clamped.contains(#""bytes":2147483647"#), clamped)
     }
 
+    /// The iPad's calls sent the relay nothing it could hear. The microphone joins the engine's graph through a muted mixer,
+    /// so its input is pulled with voice processing on; and a capture that has heard nothing at all a few seconds in (no
+    /// buffer converted, or only exact zeros) starts again with voice processing off.
+    func testAMicrophoneThatHearsNothingIsCapturedAgainWithoutProcessing() throws {
+        func pcm(_ samples: [Int16]) -> Data { samples.withUnsafeBytes { Data($0) } }
+        XCTAssertEqual(VoiceMicCounts.peak(pcm([0, 3, -120, 7])), 120)
+        XCTAssertEqual(VoiceMicCounts.peak(pcm([.min])), 32768, "the loudest negative sample")
+        XCTAssertEqual(VoiceMicCounts.peak(Data()), 0)
+
+        let none = VoiceMicCounts()
+        XCTAssertTrue(none.heardNothing, "no buffer at all")
+        none.buffer(nil)
+        XCTAssertTrue(none.heardNothing, "buffers the converter gave nothing for")
+        let zeros = VoiceMicCounts()
+        for _ in 0..<70 { zeros.buffer(pcm(Array(repeating: 0, count: 480))) }
+        XCTAssertTrue(zeros.heardNothing, "seconds of exact zeros")
+        let room = VoiceMicCounts()
+        room.buffer(pcm(Array(repeating: 0, count: 479) + [2]))
+        XCTAssertFalse(room.heardNothing, "a room's faintest sound is something")
+
+        let source = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
+        XCTAssertTrue(source.contains("sink.outputVolume = 0"), "the sink is muted: nothing of the microphone is played")
+        XCTAssertTrue(source.contains("engine.connect(input, to: sink, format: inFormat)"), "the input is in the graph")
+        XCTAssertTrue(source.contains("guard let self, !Task.isCancelled, self.running, self.processed, self.counts.heardNothing else { return }"))
+        XCTAssertTrue(source.contains("guard self.capture(processed: false) else { return self.stop() }"))
+        XCTAssertEqual(PhoneVoiceAudio.silentFor, 3_000_000_000)
+    }
+
     func testTheRelaysEndSaysWhyAndHangingUpSendsHangupOnce() {
         let dialer = Dialer(), sound = Sound()
         let session = VoiceSession(start: start, dialer: dialer, audio: sound)

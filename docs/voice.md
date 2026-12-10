@@ -194,6 +194,10 @@ answer are, and follows what arrives next, whatever was read back before the cal
 Every request the iPhone and iPad make to tafs cloud, a call's start and a taf's message included, carries the device's
 IANA time zone in `X-Time-Zone`, as Android's: the taf and its voice say dates and times where the person is.
 
+On the iPhone and iPad the microphone joins the audio engine's graph through a muted mixer, so its input is pulled with
+voice processing on. A capture that has heard nothing at all 3 s in (no buffer converted, or only exact zeros) starts
+again with voice processing off; without it the voice may hear itself on the loudspeaker, which a headset avoids.
+
 While a call is open, the iPhone and iPad send the relay their microphone's and socket's counts every 5 s, as a message of
 its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed"}`, whole numbers
 only, never audio or words. A call the relay ends for hearing nothing still says whether the microphone heard, converted

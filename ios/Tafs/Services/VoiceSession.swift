@@ -337,6 +337,8 @@ final class VoiceMicCounts: @unchecked Sendable {
     private var missed = 0
     private(set) var channels = 0
     private(set) var rate = 0
+    /// The loudest sample heard, as the wire's 16-bit magnitude: 0 means every buffer was exact silence.
+    private var loudest = 0
 
     func input(channels: Int, rate: Double) {
         lock.lock(); defer { lock.unlock() }
@@ -349,6 +351,25 @@ final class VoiceMicCounts: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         heard += 1
         if let converted { turned += 1; bytes += converted.count } else { missed += 1 }
+        if let converted { loudest = max(loudest, Self.peak(converted)) }
+    }
+
+    /// The loudest 16-bit little-endian sample's magnitude in `pcm`.
+    static func peak(_ pcm: Data) -> Int {
+        pcm.withUnsafeBytes { raw in
+            var top = 0
+            for i in 0..<(raw.count / 2) {
+                top = max(top, abs(Int(Int16(littleEndian: raw.loadUnaligned(fromByteOffset: i * 2, as: Int16.self)))))
+            }
+            return top
+        }
+    }
+
+    /// Nothing heard to send: no buffer at all, or only exact silence. A microphone that's on hears its room, never
+    /// exact zeros for seconds.
+    var heardNothing: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return turned == 0 || loudest == 0
     }
 
     /// buffers, converted, failed, wire bytes, channels, rate.
@@ -397,32 +418,76 @@ final class PhoneVoiceAudio: VoiceAudio {
         }
     }
 
+    /// The microphone's way into the engine's graph, muted: input that's part of no graph isn't pulled on every device
+    /// with voice processing on, and its tap then hears nothing (the iPad's calls of 10 Dec, where no speech ever came).
+    private let sink = AVAudioMixerNode()
+    /// This call's recorded sound goes here.
+    private var onPCM: (@Sendable (Data) -> Void)?
+    /// Whether the phone's voice processing (echo cancelling, noise suppression) is on for this capture.
+    private(set) var processed = true
+    private var watch: Task<Void, Never>?
+    /// How long the microphone may hear nothing at all before the capture starts again without voice processing.
+    static let silentFor: UInt64 = 3_000_000_000
+
     func startMic(_ onPCM: @escaping @Sendable (Data) -> Void) -> Bool {
         guard AVAudioSession.sharedInstance().recordPermission == .granted else { return false }
         let session = AVAudioSession.sharedInstance()
         do {
             try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetooth])
             try session.setActive(true)
-            let input = engine.inputNode
-            try? input.setVoiceProcessingEnabled(true)
-            let inFormat = input.outputFormat(forBus: 0)
+            self.onPCM = onPCM
             counts = VoiceMicCounts()
-            counts.input(channels: Int(inFormat.channelCount), rate: inFormat.sampleRate)
-            guard inFormat.sampleRate > 0, let converter = Self.micConverter(from: inFormat, to: wire) else {
+            processed = true
+            engine.attach(player)
+            engine.connect(player, to: engine.mainMixerNode, format: playFormat)
+            guard capture(processed: true) else {
                 stop()
                 return false
             }
-            engine.attach(player)
-            engine.connect(player, to: engine.mainMixerNode, format: playFormat)
-            input.installTap(onBus: 0, bufferSize: 2048, format: inFormat, block: Self.recording(converter, to: wire, counts: counts, onPCM: onPCM))
             running = true
             engine.prepare()
             try engine.start()
             player.play()
+            watchForNothing()
             return true
         } catch {
             stop()
             return false
+        }
+    }
+
+    /// Taps the microphone, with voice processing on or off: its format read after the switch, the input joined to the
+    /// graph through the muted sink, and each buffer converted to the wire.
+    private func capture(processed: Bool) -> Bool {
+        let input = engine.inputNode
+        try? input.setVoiceProcessingEnabled(processed)
+        let inFormat = input.outputFormat(forBus: 0)
+        counts.input(channels: Int(inFormat.channelCount), rate: inFormat.sampleRate)
+        guard inFormat.sampleRate > 0, inFormat.channelCount > 0, let converter = Self.micConverter(from: inFormat, to: wire),
+              let onPCM else { return false }
+        if sink.engine == nil { engine.attach(sink) }
+        sink.outputVolume = 0
+        engine.connect(input, to: sink, format: inFormat)
+        engine.connect(sink, to: engine.mainMixerNode, format: nil)
+        input.installTap(onBus: 0, bufferSize: 2048, format: inFormat, block: Self.recording(converter, to: wire, counts: counts, onPCM: onPCM))
+        return true
+    }
+
+    /// A microphone that has heard nothing at all a few seconds in, with voice processing on, is captured again with it
+    /// off: some devices hand the tap nothing, or only silence, once processing is on. Without processing the voice
+    /// may hear itself on the loudspeaker; a headset avoids that.
+    private func watchForNothing() {
+        watch = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: Self.silentFor)
+            guard let self, !Task.isCancelled, self.running, self.processed, self.counts.heardNothing else { return }
+            self.engine.inputNode.removeTap(onBus: 0)
+            self.engine.stop()
+            self.processed = false
+            Self.log.notice("voice_mic_unprocessed buffers=\(self.counts.line.buffers, privacy: .public)")
+            guard self.capture(processed: false) else { return self.stop() }
+            self.engine.prepare()
+            do { try self.engine.start() } catch { return self.stop() }
+            self.player.play()
         }
     }
 
@@ -438,6 +503,8 @@ final class PhoneVoiceAudio: VoiceAudio {
     }
 
     func stop() {
+        watch?.cancel()
+        watch = nil
         if running {
             engine.inputNode.removeTap(onBus: 0)
             let c = counts.line
