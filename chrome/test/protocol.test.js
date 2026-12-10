@@ -413,13 +413,13 @@ class FakeSocket {
   }
 }
 
-async function relayWith(p, { runner, onReady, onRunStateMessage, nonceStore } = {}) {
+async function relayWith(p, { runner, onReady, onRunStateMessage, nonceStore, sealKey } = {}) {
   const ext = await newKeyPair();
   const handled = [];
   let wiped = false;
   const relay = new Relay({
     config: { relayURL: "wss://planque.test/v1/extension", planqueKey: p.key, version: "0.1.0", manifestHash: "h" },
-    kept: { keys: ext, pairing: { chromeId: "chr_1" } },
+    kept: { keys: ext, pairing: { chromeId: "chr_1" }, ...(sealKey ? { sealKey } : {}) },
     runner: runner || { active: false, handle: async (s) => (handled.push(s), { page: { read_id: "rd_1", url: "https://shop.example/" } }), stop: async () => {} },
     onUnpaired: () => (wiped = true),
     ...(onReady ? { onReady } : {}),
@@ -927,4 +927,25 @@ test("the code field groups what's typed or pasted as the phone shows it, and th
   }
   // Pasting far too much is cut, never grows the field without end.
   assert.ok(groupCode("A".repeat(500)).length < 40);
+});
+
+test("the encryption key rides beside the hello under its own signature, and the hello signs what it always signed", async () => {
+  const { keptSealKey, checkSealKey } = await import("../src/seal.js");
+  const { memoryStore } = await import("../src/store.js");
+  const p = await planque();
+  // Without a kept key, the hello is as it was: no seal_key at all.
+  const bare = await relayWith(p);
+  await bare.ws.deliver({ type: "challenge", nonce_p: "np" });
+  assert.equal("seal_key" in bare.ws.sent.at(-1), false);
+  // With one: the key made for this pairing, signed by the extension's own key.
+  const signer = await newKeyPair();
+  const sealKey = await keptSealKey(memoryStore(), { signingKey: signer.privateKey, chromeId: "chr_1", now: NOW });
+  const { ws, ext } = await relayWith(p, { sealKey });
+  await ws.deliver({ type: "challenge", nonce_p: "np" });
+  const h = ws.sent.at(-1);
+  assert.equal(h.type, "hello");
+  assert.deepEqual(h.seal_key, sealKey.signed);
+  assert.equal(await verify(await pub(ext), LABEL.hello, { chrome_id: "chr_1", nonce_p: "np", nonce_e: h.nonce_e, version: "0.1.0", manifest_hash: "h" }, h.sig), true, "the hello's own bytes are unchanged");
+  assert.equal(await checkSealKey(h.seal_key, { signingPublic: await pub(signer), chromeId: "chr_1" }), true);
+  assert.equal(JSON.stringify(h.seal_key).includes("privateKey"), false, "only the public point and its signature travel");
 });

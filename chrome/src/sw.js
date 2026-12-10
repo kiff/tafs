@@ -23,6 +23,7 @@ import { kiffOffer, claimProof, claim, logout as kiffLogout, signOut as kiffSign
 import { Panels, joinFront } from "./panels.js";
 import { firstRunDue } from "./firstrun.js";
 import { goOnAfterUseOf } from "./choices.js";
+import { keptSealKey } from "./seal.js";
 
 const WAKE = "tafs-wake";
 
@@ -113,7 +114,7 @@ function publish(extra = {}) {
   chrome.action.setTitle({ title: actionTitle(live, (key, sub) => chrome.i18n.getMessage(key, sub)) }).catch(() => {});
 }
 
-const kept = { keys: null, pairing: null };
+const kept = { keys: null, pairing: null, sealKey: null };
 
 async function load() {
   // The extension keeps no sign-in (docs/chrome.md, "What's kept"): what an earlier version saved is deleted on every start.
@@ -122,6 +123,9 @@ async function load() {
   await forgetSavedSignIns(indexedStore).catch(() => {});
   kept.keys = (await indexedStore.get("keys")) || null;
   kept.pairing = (await indexedStore.get("pairing")) || null;
+  // The encryption key a phone seals a fill to (docs/chrome.md, "Release v2 and the seal"): made once per pairing, kept with
+  // it and wiped with it, and sent beside every hello under its own signature. Nothing opens with it while sealed fills are off.
+  kept.sealKey = kept.keys && kept.pairing ? await keptSealKey(indexedStore, { signingKey: kept.keys.privateKey, chromeId: kept.pairing.chromeId }).catch(() => null) : null;
 }
 
 async function manifestHash() {
@@ -140,6 +144,7 @@ async function wipe() {
   await chrome.storage.session.clear();
   kept.keys = null;
   kept.pairing = null;
+  kept.sealKey = null;
   publish();
 }
 

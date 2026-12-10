@@ -175,7 +175,11 @@ export class Relay {
       if (m.type === "challenge" && !this.nonceP && typeof m.nonce_p === "string") {
         this.nonceP = m.nonce_p;
         this.nonceE = randomId();
-        this.send(await hello(keys.privateKey, { chromeId: pairing.chromeId, nonceP: this.nonceP, nonceE: this.nonceE, version: this.config.version, manifestHash: this.config.manifestHash }));
+        const h = await hello(keys.privateKey, { chromeId: pairing.chromeId, nonceP: this.nonceP, nonceE: this.nonceE, version: this.config.version, manifestHash: this.config.manifestHash });
+        // The encryption key rides beside the hello, outside what it signs, under its own signature (seal.js
+        // `signedSealKey`): planque keeps it on this Chrome's record, and only the phone trusts it, under the key it pinned.
+        const sealKey = this.kept.sealKey && this.kept.sealKey.signed;
+        this.send(sealKey ? { ...h, seal_key: sealKey } : h);
         return;
       }
       if (m.type === "welcome" && this.nonceE) {
