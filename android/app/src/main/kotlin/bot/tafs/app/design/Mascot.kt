@@ -107,7 +107,7 @@ object MascotTiming {
   const val DOTS_TURN_MS = 2400
   const val DOTS_RADIUS = 0.52f
   const val DOT_MIN = 2f
-  val DOT_COLOR = Color(0xFFB98CFF)
+  val DOT_COLOR = Color(0xFF45D98C)
   const val GLOW_FROM = 0.25f
   const val GLOW_TO = 0.5f
   const val GLOW_PERIOD_MS = 3000

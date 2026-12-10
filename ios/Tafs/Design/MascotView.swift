@@ -18,7 +18,7 @@ enum MascotTiming {
     static let ringColor = Color(red: 0x41 / 255, green: 0xE0 / 255, blue: 0xFF / 255)
     /// Working: six dots turning once every 2.4 s, on a circle 0.52 × the mascot's width.
     static let dots = 6, dotsTurn = 2.4, dotsRadius: CGFloat = 0.52
-    static let dotColor = Color(red: 0xB9 / 255, green: 0x8C / 255, blue: 0xFF / 255)
+    static let dotColor = Color(red: 0x45 / 255, green: 0xD9 / 255, blue: 0x8C / 255)
     /// Needs you: an amber glow breathing from 0.25 to 0.5 every 3 s.
     static let glowFrom = 0.25, glowTo = 0.5, glowPeriod = 3.0
     static let glowColor = Color(red: 1, green: 0xB3 / 255, blue: 0x47 / 255)
