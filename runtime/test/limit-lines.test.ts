@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { limitLine } from "../src/cloud/limit_lines.js";
+import { FULL_LANGUAGES, WHOLE_PARTIAL_LANGUAGES } from "../src/cloud/words/index.js";
 
 describe("limit lines from the agreed figures", () => {
   const refunds = { title: "Refunds", currency: "EUR" };
@@ -33,7 +34,47 @@ describe("limit lines from the agreed figures", () => {
     // A per-item figure with no item named, no title, and a language without its words.
     expect(limitLine({ quantity: "count", window: "calendar_day", limit: 1, per: "order_id" }, "ask", { title: "Draft invoices" }, "en")).toBeUndefined();
     expect(limitLine({ quantity: "count", window: "calendar_day", limit: 10 }, "ask", { title: " " }, "en")).toBeUndefined();
-    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 10 }, "ask", { title: "Refunds" }, "ko")).toBeUndefined();
+    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 10 }, "ask", { title: "Refunds" }, "km")).toBeUndefined();
+  });
+  it("says a line in every language whose tafs cloud lines are all written, in each window, with its own figure", () => {
+    const windows = ["call", "calendar_day", "rolling_1h", "rolling_24h", "rolling_7d", "lifetime"] as const;
+    const locale = (lang: string) => (lang === "en" ? "en-GB" : lang === "pt" ? "pt-PT" : lang);
+    for (const lang of [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES]) {
+      const money = new Intl.NumberFormat(locale(lang), { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(150);
+      const lines = new Set<string>();
+      for (const window of windows) {
+        const ask = limitLine({ quantity: "sum(amount)", window, limit: 15000 }, "ask", { title: "Refunds", currency: "EUR" }, lang);
+        const refuse = limitLine({ quantity: "sum(amount)", window, limit: 15000 }, "refuse", { title: "Refunds", currency: "EUR" }, lang);
+        expect(ask, `${lang} ${window}`).toBeDefined();
+        expect(ask!.startsWith("Refunds"), `${lang} ${window}`).toBe(true);
+        expect(ask, `${lang} ${window}`).toContain(money);
+        expect(ask, `${lang} ${window}`).not.toMatch(/undefined/);
+        expect(refuse, `${lang} ${window}`).not.toBe(ask);
+        lines.add(ask!);
+      }
+      // Each window said in its own words: none reads as another.
+      expect(lines.size, lang).toBe(windows.length);
+      const per = limitLine({ quantity: "count", window: "calendar_day", limit: 1, per: "order_id" }, "ask", { title: "Refunds", perLabel: "ORDER" }, lang);
+      expect(per, lang).toContain("ORDER");
+      const ask0 = limitLine({ quantity: "count", window: "calendar_day", limit: 0 }, "ask", { title: "Refunds" }, lang);
+      const refuse0 = limitLine({ quantity: "count", window: "calendar_day", limit: 0 }, "refuse", { title: "Refunds" }, lang);
+      expect(ask0, lang).toBeDefined();
+      expect(refuse0, lang).toBeDefined();
+      expect(ask0, lang).not.toBe(refuse0);
+    }
+  });
+  it("says the lines in the other languages' own order and marks", () => {
+    const plain = (s?: string) => s?.replace(/[\u00a0\u202f\u200e\u200f]/g, " ").replace(/ +/g, " ");
+    const day = { quantity: "sum(amount)", window: "calendar_day", limit: 15000 } as const;
+    const perDay = { quantity: "count", window: "calendar_day", limit: 1000, per: "order_id" } as const;
+    expect(plain(limitLine(day, "ask", { title: "返金", currency: "EUR" }, "ja"))).toBe("返金：1日最大€150.00；それを超えるとあなたに確認します");
+    expect(plain(limitLine(perDay, "refuse", { title: "返金", perLabel: "注文" }, "ja"))).toBe("返金：1日最大1,000（注文ごと）；それを超えると拒否されます");
+    expect(plain(limitLine(day, "ask", { title: "退款", currency: "EUR" }, "zh-Hant"))).toBe("退款：每天最多 €150.00；超過即先詢問您");
+    expect(plain(limitLine(day, "ask", { title: "İadeler", currency: "EUR" }, "tr"))).toBe("İadeler: günde en fazla €150,00; bunun üstünde size sorar");
+    expect(plain(limitLine(perDay, "refuse", { title: "İadeler", perLabel: "sipariş" }, "tr"))).toBe("İadeler: günde en fazla 1.000 (her biri için ayrı: sipariş); bunun üstü reddedilir");
+    expect(plain(limitLine(day, "ask", { title: "환불", currency: "EUR" }, "ko"))).toBe("환불: 하루 최대 €150.00; 그 이상은 나에게 물음");
+    expect(plain(limitLine(perDay, "refuse", { title: "المبالغ المستردة", perLabel: "طلب" }, "ar"))).toBe("المبالغ المستردة: حتى 1,000 في اليوم لكل طلب؛ وما يتجاوز ذلك يُرفض");
+    expect(plain(limitLine(perDay, "ask", { title: "החזרים", perLabel: "הזמנה" }, "he"))).toBe("החזרים: עד 1,000 ביום לכל הזמנה; מעבר לזה, שואל אותך");
   });
   it("says the lines in the eight languages and pt-BR, in each one's number format", () => {
     const plain = (s?: string) => s?.replace(/[\u00a0\u202f]/g, " ");
