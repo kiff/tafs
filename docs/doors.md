@@ -637,7 +637,9 @@ chat and makes no case. Only the people who manage the taf read or act on its ca
 reads `{cases: []}`.
 
 - **Status**, from the case's state only: `waiting_on_you` (a held draft, a writer the taf couldn't answer, an open
-  knock, or a knock gone from the taf's newest 50 that nobody answered), `working` (the taf's run is on it), `handled`,
+  knock, a knock gone from the taf's newest 50 that nobody answered, or a run paused on a call KIFF holds for the owner:
+  a post kept until the run's end, or a refund, answered in Needs you, with no action on the case meanwhile), `working`
+  (the taf's run is on it), `handled`,
   `waiting_on_them` (from the proposal step on) and `closed`. A case whose latest message knocked and whose knock is no
   longer kept, and that nobody answered, carries `knock_gone: true`, proposes `needs_you` and offers `close` only: Pair and
   Do it went with the knock, and the message's text stays on the case. A knock the owner answered (Do it or Ignore) is

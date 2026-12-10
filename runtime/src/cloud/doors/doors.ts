@@ -715,6 +715,12 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
   if (!runID) return;
   // The note says what kiff/agents knows; the run, read back, says what happened.
   const r = await ctx.agents.getRun(tenant, reply.taf, runID);
+  // Paused on a call KIFF holds for the owner (a post kept until the run's end, a refund): nothing goes until they answer
+  // it, so the case waits on them, never "working". Kept until the latest hold expires, a day past it.
+  if (r.status === "PAUSED" && heldCallWaits(r)) {
+    const until = Math.max(...(r.requirements ?? []).filter(isHeldCall).map((q) => Date.parse(q.expires) || 0), ctx.now.getTime());
+    await store.put(doorKeys.holding(tenant, reply.taf, runID), 1, addDays(new Date(until), 1));
+  }
   if (r.status !== "COMPLETED" && r.status !== "ERROR" && r.status !== "CANCELLED") return;
   if (!(await store.create(doorKeys.sending(tenant, ref), 1, new Date(ctx.now.getTime() + 10 * 60_000)))) return;
   const cfg = await ctx.doors.config();
@@ -1223,6 +1229,30 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
  * idempotency key, so the key is new for this send. 404 when there's nothing of that run to send.
  */
 /** Which of these runs have a door reply that can be sent again. */
+/** A requirement that is a call KIFF holds for the owner, still unanswered: KIFF's exception names it (never a card's or a vendor's event's). */
+function isHeldCall(q: NonNullable<Run["requirements"]>[number]): boolean {
+  return !q.answered && !!q.exception;
+}
+
+/** Whether a run waits on the owner's answer to a call KIFF holds for them. */
+export function heldCallWaits(r: Pick<Run, "requirements">): boolean {
+  return (r.requirements ?? []).some(isHeldCall);
+}
+
+/**
+ * Of the runs given, those paused on a call KIFF holds for the owner: marked when their pause was noted (settle), and
+ * read back, so one the owner answered and that went on is at work again. A read that fails keeps the mark: the case
+ * says it waits on the owner rather than at work.
+ */
+export async function holdingOf(ctx: DoorsContext, tenant: string, taf: string, runs: string[]): Promise<Set<string>> {
+  const have = await Promise.all(runs.map(async (id) => {
+    if (!(await ctx.doors.store.get(doorKeys.holding(tenant, taf, id)))) return undefined;
+    const r = await ctx.agents.getRun(tenant, taf, id).catch(() => undefined);
+    return !r || (r.status === "PAUSED" && heldCallWaits(r)) ? id : undefined;
+  }));
+  return new Set(have.filter((r): r is string => !!r));
+}
+
 export async function unsentOf(store: DoorStore, tenant: string, taf: string, runs: string[]): Promise<Set<string>> {
   const have = await Promise.all(runs.map(async (r) => ((await store.get(doorKeys.unsent(tenant, taf, r))) ? r : undefined)));
   return new Set(have.filter((r): r is string => !!r));

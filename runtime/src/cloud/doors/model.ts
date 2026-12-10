@@ -357,6 +357,8 @@ export const doorKeys = {
   retrying: () => "door-retrying",
   /** A door reply given up on after its tries, by its run: kept so the owner can send it again. */
   unsent: (tenant: string, taf: string, run: string) => `${tenant}#door-unsent#${taf}#${run}`,
+  /** A door's run that paused on a call KIFF holds for the owner, by its run: its case waits on them (cases.ts). */
+  holding: (tenant: string, taf: string, run: string) => `${tenant}#door-holding#${taf}#${run}`,
   sent: (tenant: string, taf: string) => `${tenant}#door-sent#${taf}`,
   knocks: (tenant: string, taf: string) => `${tenant}#door-knocks#${taf}`,
   /** One case: a mail conversation through a door, its timeline and how it was closed (cases.ts). */

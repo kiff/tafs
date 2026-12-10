@@ -5073,6 +5073,59 @@ describe("a door's cases", () => {
       }
     });
   });
+
+  it("a case whose run waits on the owner's answer to a held call waits on them, never working", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    expect((await cases(w)).cases[0]).toMatchObject({ status: "working", actions: [] });
+    // KIFF held a call of the run for the owner (a post kept until the run's end, or a refund): the run pauses on it,
+    // and nothing goes through the door until the owner answers.
+    const r = w.agents.runs.find((x) => x.id === run.id)!;
+    Object.assign(r, { status: "PAUSED", requirements: [{ call_id: "c1_end", tool: "chat_post_k3f9", input: { text: "Done!" }, operation: "op-1",
+      exception: "exc_1", expires: new Date(NOW.getTime() + 86_400_000).toISOString() }] });
+    const notify = w.agents.notified.get(run.id)!;
+    expect((await send(w, "POST", "/v1/runs/ended", { body: { run: run.id, agent: run.agent, status: "PAUSED", ref: notify.ref } })).status).toBe(200);
+    expect(w.outbox).toHaveLength(0);
+    const [row] = (await cases(w)).cases;
+    // The owner answers it in Needs you, where KIFF's hold is: the case offers nothing of its own meanwhile.
+    expect(row).toMatchObject({ status: "waiting_on_you", state: { code: "waiting_on_you", tone: "waiting_on_you" }, actions: [] });
+    expect((await one(w, row.id)).body).toMatchObject({ status: "waiting_on_you" });
+    // Answered, the run goes on: at work again, read back, though its pause's mark is still kept.
+    Object.assign(r, { status: "RUNNING", requirements: [{ ...r.requirements![0]!, answered: NOW.toISOString(), answer: "approved" }] });
+    expect((await cases(w)).cases[0]).toMatchObject({ status: "working" });
+    // A run whose read fails is said to wait on the owner rather than at work.
+    Object.assign(r, { status: "PAUSED", requirements: [{ ...r.requirements![0]!, answered: undefined }] });
+    const getRun = w.agents.api.getRun;
+    w.agents.api.getRun = async () => { throw new Error("agents down"); };
+    try {
+      expect((await cases(w)).cases[0]).toMatchObject({ status: "waiting_on_you" });
+    } finally {
+      w.agents.api.getRun = getRun;
+    }
+    // Ended, it's settled as any run is: the reply goes and the case is handled.
+    await finish(w, run, "Refunded.");
+    expect(w.outbox).toHaveLength(1);
+    expect((await cases(w)).cases[0]).toMatchObject({ status: "handled" });
+  });
+
+  it("a case whose run waits on a card or a vendor's event, never a held call, is at work", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    const r = w.agents.runs.find((x) => x.id === run.id)!;
+    const expires = new Date(NOW.getTime() + 86_400_000).toISOString();
+    Object.assign(r, { status: "PAUSED", requirements: [{ call_id: "c1", tool: "ask_owner", input: { type: "question" }, kind: "card", expires },
+      { call_id: "c2", tool: "hubspot_deal", input: {}, kind: "event", expires, wait: { grant: "g", event: "E", key: "k" } }] });
+    const notify = w.agents.notified.get(run.id)!;
+    await send(w, "POST", "/v1/runs/ended", { body: { run: run.id, agent: run.agent, status: "PAUSED", ref: notify.ref } });
+    expect((await cases(w)).cases[0]).toMatchObject({ status: "working" });
+    expect(await w.store.get(doorKeys.holding("t_acme", REFUNDS, run.id))).toBeUndefined();
+  });
 });
 
 // A door set to auto answers paired senders only, and at most DOOR.autoRepliesPerDay a day on its own, counted as it sends.
