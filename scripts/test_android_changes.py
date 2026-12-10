@@ -82,7 +82,9 @@ def app(files, event="pull_request", diff_fails=False, script=None):
         open(out, "w").close()
         env = dict(os.environ, PATH=d + os.pathsep + os.environ["PATH"], FILES=listed, GITHUB_OUTPUT=out,
                    EVENT=event, BASE="b" * 40, HEAD="h" * 40)
-        subprocess.run(["bash", "-e", "-c", script], env=env, check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
+        # As GitHub's runner runs a `run:` step with no `shell:`: bash --noprofile --norc -eo pipefail.
+        subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script], env=env, check=True, cwd=ROOT,
+                       stdout=subprocess.DEVNULL)
         with open(out, encoding="utf-8") as f:
             got = dict(line.split("=", 1) for line in f.read().splitlines() if "=" in line)
         return got["app"]
@@ -117,6 +119,20 @@ class AnythingAndroidIsBuiltFromRunsEverything(unittest.TestCase):
         ]:
             with self.subTest(built=built):
                 self.assertEqual(app(WORDS + STORE + [built]), "true")
+
+    def test_a_large_change_reads_whole_under_pipefail(self):
+        # Thousands of built files, alone or beside thousands of words: the pipeline must not end early (a grep stopping at
+        # its first match cut the grep before it off, and under pipefail a large code change read as words only).
+        kotlin = ["android/app/src/main/kotlin/bot/tafs/app/views/V%d.kt" % i for i in range(4000)]
+        strings = ["android/app/src/main/res/values-l%d/strings.xml" % i for i in range(4000)]
+        for name, files, want in [
+            ("4000 Kotlin files", kotlin, "true"),
+            ("1 Kotlin file, then 4000 strings.xml", kotlin[:1] + strings, "true"),
+            ("4000 strings.xml alone", strings, "false"),
+        ]:
+            for run in range(3):
+                with self.subTest(case=name, run=run):
+                    self.assertEqual(app(files), want)
 
     def test_each_folder_gradle_adds_from_outside_android_starts_the_emulator(self):
         # The UI tests' assets from beside the app (`assets.directories.add("../../<dir>")`): a change to one of them alone
