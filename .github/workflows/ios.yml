@@ -592,7 +592,7 @@ jobs:
               if any(d["name"].startswith("iPhone") and "Duo" not in d["name"] for d in devices[key]):
                   break
           else:
-              sys.exit("no iOS runtime with an iPhone that isn't a foldable")
+              sys.exit("no iOS runtime with an iPhone other than a foldable")
           print(f"The runtime: {key}", file=sys.stderr)
           ipads = [d for d in devices[key] if d["name"].startswith("iPad")]
           if ipads:
