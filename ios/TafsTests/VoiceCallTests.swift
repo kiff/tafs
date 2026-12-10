@@ -183,13 +183,22 @@ final class VoiceCallTests: XCTestCase {
         let start = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/taf_1/voice/session" })
         XCTAssertEqual(start.value(forHTTPHeaderField: "X-Time-Zone"), "Pacific/Kiritimati")
 
-        // Every request built for tafs cloud (the plain one, the two streams: a taf's message and a run's resume, and
-        // the cached read) sets the zone where it sets the language.
-        let source = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/KIFF/TafsCloud.swift"), encoding: .utf8)
-        let language = source.components(separatedBy: "forHTTPHeaderField: \"Accept-Language\")").count - 1
-        let zone = source.components(separatedBy: "request.setValue(Self.deviceTimeZone(), forHTTPHeaderField: Self.timeZoneHeader)").count - 1
-        XCTAssertGreaterThanOrEqual(language, 4)
-        XCTAssertEqual(zone, language, "each request with the language carries the zone")
+        // Every request built for tafs cloud, in any of its files (the plain one, the message and run streams, the cached
+        // read, Drive's stream), sets the zone where it sets the language. KIFF's and planque's requests aren't tafs cloud's.
+        let kiff = Self.repo.appendingPathComponent("ios/Tafs/KIFF")
+        let files = try FileManager.default.contentsOfDirectory(atPath: kiff.path).filter { $0.hasPrefix("TafsCloud") && $0.hasSuffix(".swift") }
+        XCTAssertTrue(files.contains("TafsCloud+Drive.swift"), "every TafsCloud file is read: \(files)")
+        var language = 0, zone = 0
+        for file in files {
+            let source = try String(contentsOf: kiff.appendingPathComponent(file), encoding: .utf8)
+            let here = source.components(separatedBy: "forHTTPHeaderField: \"Accept-Language\")").count - 1
+            let zoned = source.components(separatedBy: "deviceTimeZone(), forHTTPHeaderField:").count - 1
+            XCTAssertEqual(zoned, here, "\(file): each request with the language carries the zone")
+            language += here
+            zone += zoned
+        }
+        XCTAssertGreaterThanOrEqual(language, 5)
+        XCTAssertEqual(zone, language)
     }
 
     func testAPersonsHangUpTellsTheAppToo() async throws {
