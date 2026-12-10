@@ -2,3 +2,4 @@
 - **iPhone and iPad:** every request to tafs cloud carries the device's time zone (`X-Time-Zone`), so times a taf says are the person's own.
 - **iPhone and iPad:** an open call tells the relay what its microphone did every 5 s (`mic`: counts only, no audio or words); the microphone joins the audio engine's graph, and one that hears nothing for 3 s is captured again without voice processing.
 - **iPhone and iPad:** a run that started and then stopped on an error says why under Last result, in tafs cloud's words, instead of only when it ran.
+- **Apple Watch:** voice messages (the watch records, the iPhone turns it into text on the phone itself, and no audio leaves the two) and the kept taf list are on, with the privacy page's Apple Watch lines live; a copy older than 2 minutes goes whenever either app runs again ([docs/watch-app.md](../docs/watch-app.md)).

@@ -66,6 +66,8 @@ struct TafsWatchApp: App {
             }
         }
         .onChange(of: scenePhase) { _, phase in
+            // A recording a put-away app's timer never erased goes (WatchVoice.sweepOlder).
+            if phase == .active { WatchVoice.sweepOlder(in: FileManager.default.temporaryDirectory.appendingPathComponent("voice", isDirectory: true)) }
             // Put away, or back after more than two minutes with the wrist lowered: a new open, so nothing kept is drawn until
             // the phone's mark is heard again, and each page forgets what it showed (`WatchAccountMark.phase`).
             let newOpen = WatchAccountMark.shared.phase(phase)

@@ -125,7 +125,34 @@ final class WatchVoiceInboxTests: XCTestCase {
         XCTAssertNil(inbox.place(source, metadata: [WatchVoice.metadataKey: id]))
         let reply = await inbox.transcribe(id)
         XCTAssertEqual(reply.outcome, .notYet)
-        XCTAssertFalse(WatchVoice.on)
+        XCTAssertTrue(WatchVoice.on, "on, with the privacy page's line live")
+    }
+
+    /// A put-away app's timer doesn't run: when the app runs again, a copy older than `keepFor` goes and a newer one stays.
+    func testACopyOlderThanTwoMinutesGoesWhenTheAppRunsAgain() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("sweep-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let old = folder.appendingPathComponent(UUID().uuidString.lowercased())
+        let new = folder.appendingPathComponent(UUID().uuidString.lowercased())
+        try Data([1]).write(to: old)
+        try Data([2]).write(to: new)
+        try FileManager.default.setAttributes([.creationDate: Date().addingTimeInterval(-WatchVoice.keepFor - 1)], ofItemAtPath: old.path)
+        WatchVoice.sweepOlder(in: folder)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: old.path), "past keepFor")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: new.path), "a recording still in use stays")
+        WatchVoice.sweepOlder(in: folder, now: Date().addingTimeInterval(WatchVoice.keepFor))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: new.path), "and goes once it's that old")
+        WatchVoice.sweepOlder(in: folder.appendingPathComponent("none"))
+
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let inbox = try String(contentsOf: root.appendingPathComponent("Tafs/Services/WatchVoiceInbox.swift"), encoding: .utf8)
+        XCTAssertTrue(inbox.contains("WatchVoice.sweepOlder(in: folder)\n        try? FileManager.default.createDirectory"),
+                      "the phone sweeps on each arrival")
+        let phone = try String(contentsOf: root.appendingPathComponent("Tafs/App/TafsApp.swift"), encoding: .utf8)
+        XCTAssertTrue(phone.contains("if phase == .active { WatchVoiceInbox.shared.sweepOlder() }"))
+        let watch = try String(contentsOf: root.appendingPathComponent("TafsWatch/TafsWatchApp.swift"), encoding: .utf8)
+        XCTAssertTrue(watch.contains("if phase == .active { WatchVoice.sweepOlder(in: FileManager.default.temporaryDirectory.appendingPathComponent(\"voice\""))
     }
 
     /// The relay: a reader without it is "not yet", and an id that isn't a recording's is refused before any read.

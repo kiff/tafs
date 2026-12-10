@@ -96,6 +96,8 @@ struct TafsApp: App {
             // screen, KIFF's words for a window still held are read again.
             if phase == .background { model.wentToBackground() }
             if phase == .active { model.cameToForeground() }
+            // A watch recording a put-away app's timer never erased goes (docs/watch-app.md).
+            if phase == .active { WatchVoiceInbox.shared.sweepOlder() }
             // Back from the browser: a re-link waiting there asks KIFF again at once.
             if phase == .active, model.relink != nil { model.nudgeSignIn() }
             if phase == .active, model.mode == .kiff { Task { await model.refresh(); model.settleListOrder() } }
