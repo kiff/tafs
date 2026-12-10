@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "先詢問您",
+  "may_do.cant": "無法",
+  "may_do.category.change": "變更內容",
+  "may_do.category.data_leaving": "資料外傳",
+  "may_do.category.money": "金錢",
+  "may_do.category.read": "閱讀或瀏覽",
+  "may_do.category.search": "搜尋或篩選",
+  "may_do.category.send": "傳送或發布",
+  "may_do.category.sign_in": "登入或身分",
+  "may_do.goes_ahead": "直接進行，不詢問",
+  "may_do.hands_to_you": "交給您",
+  "may_do.heading": "這個 taf 可以做的事",
+  "may_do.one_approval": "只需核准一次。想更改它能做的事，隨時用您自己的話告訴 Coach。",
+  "may_do.unclear_step": "如果無法判斷某個步驟會做什麼，沒有您就不會進行。"
+}

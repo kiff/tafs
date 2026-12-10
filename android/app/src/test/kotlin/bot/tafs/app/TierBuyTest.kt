@@ -155,6 +155,18 @@ class TierBuyTest {
     assertNull(m.state.value.buying)
   }
 
+  /** Play answers OK without confirming the plan, and holds none of it: the panel says so, with Restore purchases beside it. */
+  @Test fun aPlanPlayDoesntConfirmIsSaidWithRestore() = runTest {
+    val m = model(current = null)
+    play.bought = { PlayStore.Bought(null, unconfirmed = true) }
+    m.buyPlan("plus")
+    assertEquals(listOf(plus to "acct_1"), play.asked)
+    assertTrue("nothing sent to KIFF", transport.requestsTo("POST /v1/me/billing/google/purchases").isEmpty())
+    // Its own line, never a cancel's silence, and Restore purchases offered beside it.
+    assertEquals(PurchaseNote(plus, Words.Billing.playDidntConfirm, offersRestore = true), m.state.value.purchaseNote)
+    assertNull(m.state.value.buying)
+  }
+
   @Test fun theCurrentPlanIsNeverBought() = runTest {
     val m = model(current = "plus")
     play.subscriptions += Triple(plus, "acct_1", "tok_plus")

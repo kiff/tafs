@@ -132,16 +132,8 @@ class PlayBillingStore(context: Context) : PlayStore {
       if (launched.responseCode != BillingClient.BillingResponseCode.OK) throw IllegalStateException(launched.debugMessage.ifEmpty { Words.Billing.playCouldntOpen })
       val (result, purchases) = answer.await()
       return when (result.responseCode) {
-        BillingClient.BillingResponseCode.OK -> {
-          val p = purchases.orEmpty().firstOrNull { id in it.products }
-          // A deferred change takes effect at the next renewal: Play reports no purchase of the new plan now.
-          if (p == null && change?.mode == BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED) return PlayStore.Bought(null, scheduled = true)
-          when (p?.purchaseState) {
-            Purchase.PurchaseState.PURCHASED -> PlayStore.Bought(p.asStorePurchase())
-            Purchase.PurchaseState.PENDING -> PlayStore.Bought(null, pending = true)
-            else -> PlayStore.Bought(null)
-          }
-        }
+        BillingClient.BillingResponseCode.OK ->
+          answeredOk(id, purchases, deferred = change?.mode == BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED) { it.asStorePurchase() }
         BillingClient.BillingResponseCode.USER_CANCELED -> PlayStore.Bought(null)
         // Bought already and not yet finished: it's among the unfinished, and is sent to KIFF from there.
         BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> PlayStore.Bought(unfinished().firstOrNull { it.productId == id })
@@ -182,11 +174,10 @@ class PlayBillingStore(context: Context) : PlayStore {
   }
 
   private fun Purchase.asStorePurchase(subscription: Boolean = details[products.first()]?.productType == BillingClient.ProductType.SUBS): StorePurchase {
-    val product = products.first()
     val acknowledged = isAcknowledged
-    return StorePurchase(
-      product,
-      purchaseToken,
+    return purchaseOf(
+      this,
+      subscription,
       finish = {
         if (!subscription) {
           connected()
@@ -238,6 +229,29 @@ class PlayBillingStore(context: Context) : PlayStore {
   }
 
   companion object {
+    /**
+     * A Play purchase as the app keeps it: its product, its token and its kind, a plan ([subscription]) or credits, which the
+     * line for a refused test purchase names; with what finishing and keeping it do.
+     */
+    fun purchaseOf(p: Purchase, subscription: Boolean, finish: suspend () -> Unit, keep: suspend () -> Unit): StorePurchase =
+      StorePurchase(p.products.first(), p.purchaseToken, finish = finish, keep = keep, subscription = subscription)
+
+    /**
+     * What Play's OK to a purchase of [id] says. A purchase of it, purchased: bought. Pending: it arrives later. None, on a
+     * deferred change of plan: scheduled for the renewal. None otherwise, or one in a state Play doesn't name: unconfirmed, never
+     * a cancel's empty answer, so the purchase looks for it among the unfinished and says so when it isn't there.
+     */
+    fun answeredOk(id: String, purchases: List<Purchase>?, deferred: Boolean, asStore: (Purchase) -> StorePurchase): PlayStore.Bought {
+      val p = purchases.orEmpty().firstOrNull { id in it.products }
+      // A deferred change takes effect at the next renewal: Play reports no purchase of the new plan now.
+      if (p == null && deferred) return PlayStore.Bought(null, scheduled = true)
+      return when (p?.purchaseState) {
+        Purchase.PurchaseState.PURCHASED -> PlayStore.Bought(asStore(p))
+        Purchase.PurchaseState.PENDING -> PlayStore.Bought(null, pending = true)
+        else -> PlayStore.Bought(null, unconfirmed = true)
+      }
+    }
+
     /**
      * Whether keeping another account's purchase acknowledges it here: a pack not yet acknowledged, never a subscription. KIFF
      * acknowledges a subscription when it grants it; one it can't grant (its account deleted, say) stays unacknowledged, so

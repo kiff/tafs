@@ -151,6 +151,8 @@ data class ChatMessage(
    * own doing, so it asks before it opens, with the whole address shown.
    */
   val pageTurn: Boolean = false,
+  /** On a run's last answer: the items that run read, drawn as rows under it, each opening the whole item (docs/chat.md). */
+  val readItems: List<bot.tafs.app.kiff.TafItem> = emptyList(),
 ) {
   enum class From { owner, taf }
   enum class Kind { kickoff, message, note }

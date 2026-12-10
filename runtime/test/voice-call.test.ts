@@ -4,7 +4,7 @@ import { contract } from "./contract.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import type { DoorStore } from "../src/cloud/doors/model.js";
-import { type JsonWebKey, VOICE, VOICE_CALL_HEADER, type VoiceConfig, voiceConsentWords, voiceLanguageLine, voiceRefusalLine } from "../src/cloud/voice.js";
+import { type JsonWebKey, VOICE, VOICE_CALL_HEADER, type VoiceConfig, voiceConsentWords, voiceLanguageLine, voiceRefusalLine, wakeRelay } from "../src/cloud/voice.js";
 import { VOICE_CONSENT, VOICE_CONSENT_SIGNED_SHA256, VOICE_CONSENT_VERSION } from "../src/cloud/voice-consent.js";
 import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES } from "../src/cloud/voice-lines.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
@@ -112,6 +112,11 @@ function world(config: Partial<VoiceConfig> = {}) {
     // ben: another person on the same account, for what one person's start does to another's.
     // ana-mac: the same person signed in on another device, so another sign-in.
     const me = token === "ana" || token === "ana-mac" ? ME : token === "ben" ? { ...ME, subject: "u_ben" } : token === "co" ? { ...ME, account_kind: "company" } : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
+    // KIFF's credits read, as a plan-less account's: what a runs refusal's words come from.
+    if (me && new URL(String(url)).pathname === "/v1/me/usage/credits") {
+      const period = { start: "2026-12-01T00:00:00Z", end: "2027-01-01T00:00:00Z" };
+      return new Response(JSON.stringify({ period, current: true, credits: 0, runs: 0, balance: { kind: "none", state: "waiting", meter_pct: null, included: 0, used: 0, left: null, packs_left: 0, over: 0, beyond: 0, beyond_cents: 0, limit_cents: 0, seats: 0, period, can_raise: false, raise_to_cents: 0 } }), { status: 200 });
+    }
     if (me && String(url).endsWith("/v1/me/access")) {
       if (failing.access === false) return new Response(JSON.stringify({ agents: access }), { status: 200 });
       const f = typeof failing.access === "number" ? { status: failing.access, body: {} } : failing.access;
@@ -227,6 +232,12 @@ describe("starting a voice call", () => {
     await off.allow();
     expect((await off.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_off");
     expect((await off.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {}, voice: false })).body.code).toBe("voice_off");
+    // The relay's own routes too: with voice not set up, a redemption and an end are refused as off.
+    for (const path of ["/v1/voice/redeem", "/v1/voice/calls/vc_1/end"]) {
+      const r = await off.call("POST", path, { token: relayToken({}, {}, off.now()), body: {}, voice: false });
+      expect(r.status, path).toBe(403);
+      expect(r.body.code, path).toBe("voice_off");
+    }
     const elsewhere = world({ tenants: ["t_other"] });
     await elsewhere.allow();
     expect((await elsewhere.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_off");
@@ -314,12 +325,47 @@ describe("starting a voice call", () => {
     const late = await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: dropped.ticket, voice_session: dropped.voice_session } });
     expect(late.status).toBe(401);
 
-    // A call the relay redeemed holds the account however long it's been, until it ends.
+    // A call the relay redeemed and keeps checking holds the account however long it's been, until it ends.
     const held = world();
     await held.allow();
-    await held.open();
-    held.later(VOICE.ticketMs * 3);
-    expect((await held.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+    await held.allow("ben");
+    const c = await held.open();
+    for (let s = 15; s <= 180; s += 15) {
+      held.later(15_000);
+      expect((await held.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: s } })).status).toBe(200);
+    }
+    held.later(VOICE.checkSeconds * 2 * 1000 - 1000);
+    expect((await held.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ben", body: {} })).body.code).toBe("voice_open");
+  });
+
+  // The relay gave up on a redeem that answered late, or crashed after it: the call opened, and nothing checks or ends it.
+  it("ends an open call the relay stopped checking at the next start, two checks' time on, at the seconds counted", async () => {
+    const w = world();
+    await w.allow();
+    await w.allow("ben");
+    const lost = await w.open();
+    // Inside two checks' time it may still be a call: it holds the account.
+    w.later(VOICE.checkSeconds * 2 * 1000 - 1000);
+    expect((await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+    // Past it, with no check at all: the next start ends it and opens, whoever starts it once the ticket's minute is over.
+    w.later(VOICE.ticketMs);
+    const next = await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ben", body: {} });
+    expect(next.status).toBe(200);
+    expect(await w.store.get(`t_acme#voice-call#${lost.call}`)).toMatchObject({ state: "ended", reason: "relay_silent", seconds: 0 });
+    expect([...w.holds.values()][0]).toMatchObject({ settled: 0 });
+    // Its credential no longer reaches anything.
+    expect((await w.call("POST", `/v1/voice/calls/${lost.call}/check`, { token: lost.session, credential: lost.credential, body: { seconds: 5 } })).body.code).toBe("voice_call_ended");
+
+    // One that was checked and then went quiet ends at the seconds already counted, never more.
+    const quiet = world();
+    await quiet.allow();
+    const q = await quiet.open();
+    quiet.later(15_000);
+    expect((await quiet.call("POST", `/v1/voice/calls/${q.call}/check`, { token: q.session, credential: q.credential, body: { seconds: 15 } })).status).toBe(200);
+    quiet.later(VOICE.checkSeconds * 2 * 1000);
+    expect((await quiet.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: {} })).status).toBe(200);
+    expect(await quiet.store.get(`t_acme#voice-call#${q.call}`)).toMatchObject({ state: "ended", reason: "relay_silent", seconds: 15 });
+    expect([...quiet.holds.values()][0]).toMatchObject({ settled: 15 });
   });
 
   // An app that left the chat with a start on its way: the start was never redeemed, and the app
@@ -501,6 +547,41 @@ describe("the call's hold", () => {
     expect(await w.store.get("t_acme#voice-open")).toBeUndefined();
   });
 
+  it("wakes the relay at its own host's /healthz as a start asks KIFF, and a wake that fails stops nothing", async () => {
+    const w = world();
+    await w.allow();
+    w.kiffCalls.length = 0;
+    const started = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
+    expect(started.status).toBe(200);
+    const urls = w.kiffCalls.map((c) => c.url);
+    const wake = urls.indexOf("https://voice.example.test/healthz");
+    expect(wake).toBeGreaterThanOrEqual(0);
+    // Before KIFF's session is asked, so the relay starts while KIFF answers; with no session or token sent.
+    expect(wake).toBeLessThan(urls.findIndex((u) => u.endsWith("/v1/me/sessions/voice")));
+    expect(w.kiffCalls[wake]!.token).toBe("");
+    // A start KIFF refuses has still woken it: the wake costs nothing a call needs.
+    w.mintAnswer(() => new Response(JSON.stringify({ error: "no_plan" }), { status: 402 }));
+    expect((await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: {} })).status).toBe(402);
+    // Coach, or voice off, wakes nothing.
+    w.kiffCalls.length = 0;
+    await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: {} });
+    expect(w.kiffCalls.some((c) => c.url.endsWith("/healthz"))).toBe(false);
+  });
+
+  it("a wake that throws or never answers leaves the start as it is", async () => {
+    const quiet = vi.fn(() => new Promise<Response>(() => undefined));
+    const thrower = vi.fn(() => { throw new Error("no network"); });
+    for (const f of [quiet, thrower]) {
+      expect(() => wakeRelay({ kiff: { fetch: f as unknown as typeof fetch, base: "https://kiff.test" } } as never, "wss://voice.example.test/v1/call")).not.toThrow();
+      expect(f).toHaveBeenCalledWith("https://voice.example.test/healthz", expect.objectContaining({ method: "GET" }));
+    }
+    // Only a wss:// relay is woken, at its own host.
+    const f = vi.fn(async () => new Response("ok"));
+    wakeRelay({ kiff: { fetch: f as unknown as typeof fetch, base: "x" } } as never, "https://elsewhere.test");
+    wakeRelay({ kiff: { fetch: f as unknown as typeof fetch, base: "x" } } as never, "not a url");
+    expect(f).not.toHaveBeenCalled();
+  });
+
   it("says each refusal that has its words in the app's language, and voice_credits by the account's kind", async () => {
     const w = world();
     await w.allow();
@@ -510,6 +591,9 @@ describe("the call's hold", () => {
       w.mintAnswer(() => new Response(JSON.stringify({ error }), { status: 402 }));
       for (const lang of ["en", "fr", "ar"]) expect(await start(lang)).toMatchObject({ code, line: VOICE_REFUSAL_LINES[lang]![line] });
     }
+    // A call's no_plan is the voice line in `words` too, the field the apps draw, never the runs' credits line.
+    w.mintAnswer(() => new Response(JSON.stringify({ error: "no_plan" }), { status: 402 }));
+    for (const lang of ["en", "fr"]) expect(await start(lang)).toMatchObject({ code: "no_plan", words: VOICE_REFUSAL_LINES[lang]!.no_plan });
     // The account's kind is the dashboard's choice, not the plan: a company-kind account reads the same line as anyone, which
     // offers no setting its plan may not have.
     w.mintAnswer(() => new Response(JSON.stringify({ error: "voice_credits" }), { status: 402 }));
@@ -818,7 +902,9 @@ describe("why a call's start said voice_unavailable", () => {
     });
     try {
       for (const [status, body] of [[201, KIFF_VOICE.created_without_hold], [400, KIFF_VOICE.invalid_taf], [500, KIFF_VOICE.could_not_hold], [500, KIFF_VOICE.could_not_persist],
-        [500, KIFF_VOICE.could_not_mint], [403, KIFF_VOICE.voice_session_scope]] as const) {
+        [500, KIFF_VOICE.could_not_mint], [403, KIFF_VOICE.voice_session_scope],
+        // Words KIFF doesn't fix, or a near miss of one that it does: logged by status alone, never as a code.
+        [500, { error: "could not reach db-7 at 10.0.3.4" }], [500, { error: "Could not mint a session" }]] as const) {
         w.mintAnswer(() => new Response(JSON.stringify(body), { status }));
         expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_unavailable");
       }
@@ -834,7 +920,9 @@ describe("why a call's start said voice_unavailable", () => {
       { event: "voice_unavailable", why: "kiff_status", status: 500, kiff_code: "kiff_persist" },
       { event: "voice_unavailable", why: "kiff_status", status: 500, kiff_code: "kiff_mint" },
       { event: "voice_unavailable", why: "kiff_status", status: 403, kiff_code: "voice_session_scope" },
+      { event: "voice_unavailable", why: "kiff_status", status: 500 },
+      { event: "voice_unavailable", why: "kiff_status", status: 500 },
     ]);
-    expect(JSON.stringify(logged)).not.toContain("could not");
+    expect(JSON.stringify(logged)).not.toMatch(/could not|db-7|10\.0\.3\.4/i);
   });
 });

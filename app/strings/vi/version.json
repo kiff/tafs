@@ -20,7 +20,7 @@
   "version.go_back_body": "Card thử nghiệm của phiên bản {version} dừng ngay, và cuộc trò chuyện này bị xóa. {taf} tiếp tục làm việc như hiện tại.",
   "version.go_back_body_cardless": "Bản thử của phiên bản {version} dừng ngay, và cuộc trò chuyện này bị xóa. {taf} tiếp tục làm việc như hiện tại.",
   "version.go_back_title": "Quay lại phiên bản đang chạy?",
-  "version.guide.give_task": "Hãy giao cho nó một nhiệm vụ dùng đến thay đổi, như bạn làm với {name} đang chạy.",
+  "version.guide.give_task": "Hãy giao cho nó một nhiệm vụ dùng đến thay đổi, loại việc mà {name} đang chạy vẫn nhận.",
   "version.guide.install_or_back": "Cài đặt đưa nó thành phiên bản đang chạy; Quay lại kết thúc lần thử.",
   "version.guide.keeps_working": "{name} tiếp tục làm việc như hiện tại. Những gì phiên bản này làm là thật, dưới Card riêng của nó.",
   "version.guide.trial_ends": "Lần thử kết thúc vào {date} nếu bạn không dùng nó.",

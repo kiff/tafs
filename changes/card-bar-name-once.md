@@ -1,0 +1,1 @@
+- **A taf's Card bar says the Card's name once.** A Card with no daily figure showed its name on both lines of the bar; the second line now names the Card only under a figure, and is left out when it would say nothing else (Android and iOS, docs/android-app.md).

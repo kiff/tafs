@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafsはマイクを使用できません。tafと話すには、デバイスの設定でマイクを許可してください。",
   "voice.call.minutes_left": "今月の残りの含まれる時間：{minutes}分",
   "voice.call.no_plan": "音声通話はプランに含まれます。tafsと話すにはプランを選択してください。",
+  "voice.call.note_label": "音声が書いたメモ・tafには送信されません",
   "voice.call.speaking": "話しています…",
   "voice.call.thinking": "考えています…",
   "voice.call.unavailable": "現在、音声は使用できません。少し待ってからもう一度お試しください。",

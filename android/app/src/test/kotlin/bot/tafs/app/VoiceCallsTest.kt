@@ -154,6 +154,13 @@ class VoiceCallsTest {
     assertEquals(VoiceCalls.ACCOUNT, voice.ui.value.errorFor)
   }
 
+  /** A call that closes brings the chat back at its newest, following again, where the call's words and the answer are. */
+  @Test fun theChatComesBackAtItsNewestAfterACall() {
+    val chat = java.io.File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()
+    assertTrue(chat.contains("val inCall = voiceUi?.tafId == tafId"))
+    assertTrue(chat.contains("else if (wasInCall) { wasInCall = false; pinned = null; pinText = null; room = 0; following = true; toEnd(animated = false) }"))
+  }
+
   /** Each screen draws the voice line only when it's its own: a taf's chat for that taf, Account for Account's switch. */
   @Test fun eachScreenDrawsOnlyItsOwnVoiceLine() {
     val chat = java.io.File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()

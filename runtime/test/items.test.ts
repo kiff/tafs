@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   checkCreate, checkUpdate, display, ITEM_ICONS, ITEM_LIMITS, ITEM_REASONS, ITEM_STATES, type ItemContext, readsAsMoney,
-  served, type StoredItem,
+  CARD_FACTS, served, type StoredItem,
 } from "../src/cloud/items.js";
 
 const ctx: ItemContext = {
@@ -119,5 +119,29 @@ describe("a taf's item, checked", () => {
     expect("refused" in got && got.refused.map((r) => `${r.path} ${r.reason}`)).toEqual([
       "links[0].connection not_found", "links[1].url bad_link", "refs.from[1] not_found", "refs.from[2] not_found",
     ]);
+  });
+});
+
+describe("what a card shows, marked by tafs cloud so no app counts or picks", () => {
+  const text = (t: string) => ({ type: "text" as const, text: t });
+  const base = { title: { text: "A trip" }, state: { code: "in_progress" as const } };
+
+  it("marks the first four facts card: true and leaves the rest for the opened item", () => {
+    const facts = Array.from({ length: 6 }, (_, i) => ({ label: `F${i}`, value: text(`v${i}`) }));
+    const item = served(stored("trip:t1", "trip", "t1", { ...base, facts }), viewer);
+    expect(CARD_FACTS).toBe(4);
+    expect(item.facts?.map((f) => "card" in f && f.card === true)).toEqual([true, true, true, true, false, false]);
+    const few = served(stored("trip:t2", "trip", "t2", { ...base, facts: facts.slice(0, 2) }), viewer);
+    expect(few.facts?.every((f) => "card" in f && f.card === true)).toBe(true);
+  });
+
+  it("marks the first step that isn't done current, and none once every step is done", () => {
+    const step = (t: string, code: "done" | "in_progress" | "neutral" | "failed") => ({ text: t, state: { code } });
+    const at = (steps: Array<ReturnType<typeof step>>) =>
+      served(stored("trip:t3", "trip", "t3", { ...base, steps }), viewer).steps?.map((s) => "current" in s && s.current === true);
+    expect(at([step("Booked", "done"), step("Paid", "in_progress"), step("Delivered", "neutral")])).toEqual([false, true, false]);
+    expect(at([step("Booked", "done"), step("Paid", "failed"), step("Delivered", "neutral")])).toEqual([false, true, false]);
+    expect(at([step("Booked", "neutral"), step("Paid", "done")])).toEqual([true, false]);
+    expect(at([step("Booked", "done"), step("Paid", "done")])).toEqual([false, false]);
   });
 });

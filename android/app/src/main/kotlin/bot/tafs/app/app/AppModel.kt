@@ -109,6 +109,7 @@ import bot.tafs.app.kiff.CardException
 import bot.tafs.app.kiff.CloudError
 import bot.tafs.app.billing.NoPlayStore
 import bot.tafs.app.billing.PurchaseOutcome
+import bot.tafs.app.billing.offersRestore
 import bot.tafs.app.billing.Purchases
 import bot.tafs.app.billing.StoreProduct
 import bot.tafs.app.kiff.Device
@@ -151,6 +152,11 @@ private const val TRIAL_SUFFIX = "#trial"
 const val COACH_CHAT = "#coach"
 /** A taf's card that hands a setting to Coach: its words, and a button that opens Coach on the taf with them written in. */
 const val ASK_COACH = "ask_coach"
+/**
+ * A taf's own question for the person its run acts for (kiff/agents' `ask_owner`, docs/chat.md "A taf's question"): its words and
+ * choices are the taf's, and the run waits on it in its chat. A choice answers it, and so does a message typed in that chat.
+ */
+const val ASK_OWNER = "ask_owner"
 
 /** tafs cloud's code for a run refused because the account has no plan yet. */
 const val NO_PLAN = "no_plan"
@@ -165,10 +171,10 @@ val FAILED_RETRY_CODES = setOf("ai_unavailable", "no_credits", "ai_consent_requi
 data class FailedRetry(val run: String, val text: String, val label: String?)
 
 /**
- * A card a taf's own chat draws: an `ask_coach` card, or the loop card (a `confirm` that carries `loop`), which a run that read one
+ * A card a taf's own chat draws: an `ask_coach` card, the taf's own question ([ASK_OWNER]), or the loop card (a `confirm` that carries `loop`), which a run that read one
  * list page after page waits on. Any other card belongs to Coach's chat.
  */
-fun isTafCard(c: bot.tafs.app.kiff.SetupComponent): Boolean = c.type == ASK_COACH || (c.type == "confirm" && c.loop != null)
+fun isTafCard(c: bot.tafs.app.kiff.SetupComponent): Boolean = c.type == ASK_COACH || c.type == ASK_OWNER || (c.type == "confirm" && c.loop != null)
 
 /** The KIFF agent Coach acts as. */
 const val COACH_AGENT = "setup"
@@ -1274,6 +1280,20 @@ class AppModel(
   val mascotMotion: StateFlow<bot.tafs.app.design.MascotMotion> = _mascotMotion
 
   /**
+   * Needs you's refusal cards, as tafs cloud's Home lists them (docs/android-app.md › Needs you). Kept apart from [AppState], which
+   * is at the JVM's class-size limit; set with each Home read, and emptied when the account changes.
+   */
+  private val _refusals = MutableStateFlow<List<bot.tafs.app.kiff.RefusalItem>>(emptyList())
+  val refusals: StateFlow<List<bot.tafs.app.kiff.RefusalItem>> = _refusals
+
+  /**
+   * A taf's question its run waits on this person with (Home's `replies_waiting`), as tafs cloud lists them: in a StateFlow of its
+   * own, beside [refusals], since AppState is at the JVM's class-size limit. Set with each Home read, emptied when the account changes.
+   */
+  private val _repliesWaiting = MutableStateFlow<List<bot.tafs.app.kiff.ReplyWaiting>>(emptyList())
+  val repliesWaiting: StateFlow<List<bot.tafs.app.kiff.ReplyWaiting>> = _repliesWaiting
+
+  /**
    * tafs cloud served Coach's talks-first start ([bot.tafs.app.kiff.CoachStart.talksFirstAlone]) and Coach isn't there yet: Coach's
    * chat shows its box with no fingerprint asked, and the first Send starts Coach with the device key alone (docs/coach.md,
    * "Coach talks first"). Its own flow, not an [AppState] field: AppState's constructor is at the JVM's limit.
@@ -1721,12 +1741,18 @@ class AppModel(
     cloud.token = token
     kiff.tenant = tenant
     accountGeneration += 1
+    // Another session's refusal cards are never shown to this one.
+    _refusals.value = emptyList()
+    _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
     talksFirstServed = false; _coachTalksFirst.value = false
     // Another session's run results and items are never shown to this one.
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
+    _dataExport.value = null
+    // The last account's download (and its export of chats) never stays on the phone for the next one.
+    openedFiles.parentFile?.let { java.io.File(it, "exports").deleteRecursively() }
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install asked for the last account is answered Cancel: its dialog never stays over the next one.
@@ -1991,6 +2017,8 @@ class AppModel(
     val held = read.held.exceptions.filter { it.kind != "card_unit" }.map { KiffMapping.held(it, coach) }
     _heldUnread.value = read.held.unread
     read.home.look?.let { _mascotMotion.value = bot.tafs.app.design.MascotMotion.of(it.mascotMotion) }
+    _refusals.value = read.home.refusals.orEmpty()
+    _repliesWaiting.value = read.home.repliesWaiting.orEmpty()
     _state.update { s ->
       s.copy(
         tafs = tafs,
@@ -2337,9 +2365,12 @@ class AppModel(
     kiffTenant = null
     accountGeneration += 1
     _welcome.value = Welcome.Unread
+    _refusals.value = emptyList()
+    _repliesWaiting.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
+    _dataExport.value = null
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
@@ -3002,6 +3033,9 @@ class AppModel(
     }
   }
 
+  /** An item's picture for its card ([TafsCloud.itemPicture]); none outside tafs cloud, where the item's words stand for it. */
+  suspend fun itemPicture(src: String): ByteArray? = if (_state.value.mode == Mode.kiff) cloud.itemPicture(src) else null
+
   /**
    * Send again: a delivery given up on goes once more, by its place (`POST …/deliveries/{place}/send`): the door reply, or a place
    * of the taf's own by its key, which tafs cloud retries as the taf's task. It signs nothing. The work is read again after.
@@ -3403,6 +3437,8 @@ class AppModel(
     var endedQuiet = false
     // A taf's run results, as this read has them: a run's card is replaced in place, and one tafs cloud no longer lists goes.
     _chatResults.update { if (thread.results.isEmpty()) it - tafId else it + (tafId to thread.results) }
+    // Whether Talk can be drawn on this chat, as tafs cloud says (docs/voice.md).
+    voice.offered(tafId, thread.voice)
     _state.update { read ->
       val s = alongside?.invoke(read) ?: read
       // What the owner sent stays on screen until the thread has it (kiff/tafs#138, 48).
@@ -3901,7 +3937,9 @@ class AppModel(
       val next = if (result.value == null) old else SourcePages(if (more) old.pages + result.value else listOf(result.value), if (more) old.firstEtag else result.etag)
       _state.update { it.copy(runPages = it.runPages + (key to next.copy(loading = false))) }
     } catch (e: CancellationException) {
-      if (gen == shownGeneration()) _state.update { it.copy(runPages = it.runPages + (key to old.copy(loading = false))) }
+      // Stopped before anything was read (its view went away): nothing is kept, so the next look reads it again rather than
+      // finding an empty list that isn't being read.
+      if (gen == shownGeneration()) _state.update { it.copy(runPages = if (old.pages.isEmpty()) it.runPages - key else it.runPages + (key to old.copy(loading = false))) }
       throw e
     } catch (e: Exception) { if (gen == shownGeneration()) _state.update { it.copy(runPages = it.runPages + (key to old.copy(error = ErrorWords.of(e)))) } }
   }
@@ -6851,6 +6889,10 @@ class AppModel(
               // The grant names no Chrome or no sites: nothing is signed over an open list.
               note(c.id, VersionWords.OUT_OF_DATE_CARD)
               return true
+            } catch (e: KiffError.Server) {
+              // KIFF didn't open the window behind the fingerprint: nothing was sent, and the card stays to approve again.
+              note(c.id, windowRefused(e))
+              return true
             }
             if (generation != accountGeneration) return true
             planque.signer = sign
@@ -6872,6 +6914,9 @@ class AppModel(
                 holdWindow(asked.reason, shownSetup, stepAgent(asked))
               } catch (e: SignerException) {
                 note(c.id, notSigned(e, Words.Common.notDoneUnconfirmed))
+                return true
+              } catch (e: KiffError.Server) {
+                note(c.id, windowRefused(e))
                 return true
               }
               if (generation != accountGeneration) return true
@@ -6913,6 +6958,8 @@ class AppModel(
       throw e
     } catch (e: Exception) {
       if (generation != accountGeneration) return true
+      // Which call threw, by kind and status only, so the next one names itself in the phone's log.
+      runCatching { android.util.Log.w(AnswerLog.TAG, AnswerLog.line(e)) }
       bot.tafs.app.design.Haptics.warning()
       // A sign-in planque holds but this phone hasn't confirmed yet: tafs cloud's own line, as it is (as on iPhone and iPad).
       val confirmFirst = when (e) {
@@ -7078,10 +7125,9 @@ class AppModel(
     approvalReason = reason
     // The approval key's prompt comes up as the window is opened, whatever KIFF answers.
     windowAsked = true
-    val expires = DateTimeFormatter.ISO_INSTANT.format(clock().plusSeconds(WINDOW_SECONDS).truncatedTo(ChronoUnit.SECONDS))
-    val nonce = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    val sign = kiff.approvalSigner ?: return false
     return try {
-      val opened = kiff.openWindow(expires, nonce, agent)
+      val opened = kiff.openWindow(WINDOW_SECONDS, agent, clock, sign)
       _state.update { it.copy(windowWords = opened.words, windowSetup = setup) }
       true
     } catch (e: KiffError.Server) {
@@ -7089,6 +7135,12 @@ class AppModel(
       if (e.status == 404 || e.status == 405) false else throw e
     }
   }
+
+  /**
+   * What a window KIFF wouldn't open says on the card: KIFF's own words where it sends them, else that it took too long and to try
+   * again. Nothing was sent, and the card stays answerable: never "didn't understand each other".
+   */
+  private fun windowRefused(e: KiffError.Server): String = e.words?.takeIf { it.isNotBlank() } ?: Words.Approval.nothingApprovedRequestKeptApprove
 
   /**
    * The KIFF agent of the taf whose step [asked] is: its planque grant's agent, else the agent of KIFF's draft it confirms (read
@@ -7571,6 +7623,57 @@ class AppModel(
       throw e
     } catch (e: Exception) {
       ExportResult.NotExported(ErrorWords.of(e))
+    }
+  }
+
+  /**
+   * Download my data (docs/data.md): tafs cloud's word on the person's download, null while unread or when tafs cloud offers
+   * none (Settings then keeps Export my chats). A StateFlow of its own: AppState is at the JVM's size limit.
+   */
+  private val _dataExport = MutableStateFlow<bot.tafs.app.kiff.DataExportStatus?>(null)
+  val dataExport: StateFlow<bot.tafs.app.kiff.DataExportStatus?> = _dataExport
+
+  /** Reads the download's status again, and answers it; a read that fails keeps what was shown. */
+  suspend fun readDataExport(): bot.tafs.app.kiff.DataExportStatus? {
+    if (_state.value.mode != Mode.kiff) return null
+    val generation = accountGeneration
+    val read = try {
+      cloud.dataExport()
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      return _dataExport.value
+    }
+    if (generation != accountGeneration) return null
+    _dataExport.value = read
+    return read
+  }
+
+  /**
+   * The person's tap on Download my data: tafs cloud builds the one .zip. The phone signs planque's export reads for tafs cloud
+   * to pass on: the person's own part always, the account's only for an admin (KIFF's `account.export`), as planque gives it to
+   * no one else. A proof that can't be made is left out, and README.txt says that part wasn't read. Null when it started, else
+   * why not, in the app's words.
+   */
+  suspend fun startDataExport(): String? {
+    if (_state.value.mode != Mode.kiff) return ErrorWords.CHANGED
+    val generation = accountGeneration
+    // As every read proof: this account's planque, and only where this session holds the device's key.
+    val keyed = kiffTenant?.takeIf { _state.value.sessionHasKey }?.also { planque.tenant = it; planque.deviceLoader = { kiff.thisDeviceId() } } != null
+    suspend fun proof(account: Boolean): String? = if (keyed) runCatching { planque.exportReadProof(account) { signer.signConfirmed(it) } }.getOrNull() else null
+    val mine = proof(account = false)
+    val admin = _state.value.kiffAccount?.capabilities?.contains("account.export") == true
+    val account = if (admin) proof(account = true) else null
+    // The account changed while the proofs were made: they never go out under the next account's session.
+    if (generation != accountGeneration) return ErrorWords.CHANGED
+    return try {
+      val started = cloud.startDataExport(mine, account)
+      if (generation == accountGeneration) _dataExport.value = started
+      null
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      ErrorWords.of(e)
     }
   }
 
@@ -8754,8 +8857,14 @@ class AppModel(
         return false
       }
     }
-    // Answered meanwhile (the call went from the screen while the prompt was up): nothing to do.
-    if (_state.value.held.none { it.id == call.id }) return false
+    // Gone from the list meanwhile (a read of KIFF while the prompt was up, or KIFF's own news of the answer, landed first): nothing
+    // to apply here. A call KIFF took this answer for still goes on, or its run waits for a continue nobody sends.
+    if (_state.value.held.none { it.id == call.id }) {
+      if (kiffId == null) return false
+      goOn(call.tafId, kiffId)
+      refresh()
+      return true
+    }
     applyAnswer(call, answer, signature)
     if (kiffId != null) {
       goOn(call.tafId, kiffId)
@@ -11253,7 +11362,7 @@ class AppModel(
     _state.update {
       if (requestId != null) it.copy(buying = null, tasksMessage = words ?: it.tasksMessage)
       else if (soloOn) it.copy(buying = null, purchaseNote = PurchaseNote(PurchaseNote.SOLO_ON, Words.Billing.soloOn))
-      else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome is PurchaseOutcome.NotRecorded) })
+      else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome.offersRestore) })
     }
     loadStore()
   }
@@ -11293,7 +11402,7 @@ class AppModel(
     val outcome = purchases.buy(product, token, change = change)
     // A downgrade Play makes at the renewal: KIFF's own line for it says when.
     val words = if (outcome == PurchaseOutcome.Scheduled) plan.changeNote else buyWords(outcome)
-    _state.update { it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome is PurchaseOutcome.NotRecorded) }) }
+    _state.update { it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome.offersRestore) }) }
     loadStore()
   }
 
@@ -11336,7 +11445,7 @@ class AppModel(
     val words = if (outcome == PurchaseOutcome.Scheduled) item.changeNote else buyWords(outcome)
     _state.update {
       if (soloOn) it.copy(buying = null, purchaseNote = PurchaseNote(PurchaseNote.SOLO_ON, Words.Billing.soloOn))
-      else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome is PurchaseOutcome.NotRecorded) })
+      else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome.offersRestore) })
     }
   }
 
@@ -11357,13 +11466,14 @@ class AppModel(
       is PurchaseOutcome.Failed -> Words.Billing.notRestored(why = o.why)
       else -> null
     }
-    _state.update { it.copy(buying = null, purchaseNote = words?.let { PurchaseNote(PurchaseNote.RESTORE, it, offersRestore = outcome is PurchaseOutcome.NotRecorded) }) }
+    _state.update { it.copy(buying = null, purchaseNote = words?.let { PurchaseNote(PurchaseNote.RESTORE, it, offersRestore = outcome.offersRestore) }) }
     loadStore()
   }
 
   private fun buyWords(o: PurchaseOutcome): String? = when (o) {
     PurchaseOutcome.Done, PurchaseOutcome.Cancelled, PurchaseOutcome.NothingToRestore, PurchaseOutcome.Scheduled -> null
     PurchaseOutcome.Pending -> Words.Billing.pendingCredits
+    PurchaseOutcome.NotConfirmed -> Words.Billing.playDidntConfirm
     is PurchaseOutcome.NotRecorded -> Words.Billing.boughtNotRecorded
     is PurchaseOutcome.NotAdded -> o.why
     is PurchaseOutcome.NeedsSupport -> o.why

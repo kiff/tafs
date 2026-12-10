@@ -20,7 +20,7 @@
   "version.go_back_body": "{version} versiyasının sınaq Card-ı dərhal dayanır və bu söhbət silinir. {taf} olduğu kimi işləməyə davam edir.",
   "version.go_back_body_cardless": "{version} versiyasının sınağı dərhal dayanır və bu söhbət silinir. {taf} olduğu kimi işləməyə davam edir.",
   "version.go_back_title": "İşləyən versiyaya qayıdılsın?",
-  "version.guide.give_task": "Ona dəyişikliyi istifadə edən tapşırıq verin, işləyən {name} taf-ına verdiyiniz kimi.",
+  "version.guide.give_task": "Ona dəyişikliyi istifadə edən tapşırıq verin, işləyən {name} taf-ının aldığı növdən.",
   "version.guide.install_or_back": "«Quraşdırın» onu işləyən versiya edir; «Geri qayıdın» sınağı bitirir.",
   "version.guide.keeps_working": "{name} olduğu kimi işləməyə davam edir. Bu versiyanın etdikləri həqiqidir, öz Card-ı altında.",
   "version.guide.trial_ends": "İstifadə etməsəniz, sınaq {date} tarixində bitir.",

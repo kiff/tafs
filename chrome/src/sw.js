@@ -11,7 +11,7 @@ import { parseCode, offer, checkConfirmation, postOffer } from "./pairing.js";
 import { startQRPairing, readQRPairing, qrText, typedText } from "./qrpair.js";
 import { Runner } from "./runner.js";
 import { Relay, MAX_RESULT_BYTES } from "./relay.js";
-import { tafsHere } from "./coachchat.js";
+import { tafOfRun, tafsHere, waitsForQuestion } from "./coachchat.js";
 import { signedSitesOf } from "./protocol.js";
 import { Coach, reusing } from "./coach.js";
 import { withBegan } from "./chatrow.js";
@@ -21,6 +21,7 @@ import { Shots } from "./shot.js";
 import { Looks } from "./look.js";
 import { kiffOffer, claimProof, claim, logout as kiffLogout, signOut as kiffSignOut } from "./kiff.js";
 import { Panels, joinFront } from "./panels.js";
+import { firstRunDue } from "./firstrun.js";
 
 const WAKE = "tafs-wake";
 
@@ -87,7 +88,10 @@ const panel = {
   isOpen: (windowId) => panels.isOpen(windowId),
   off: () => asideOff(),
 };
-const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, looks, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}) });
+const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, looks, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}), waitsOnPerson });
+// A session cookie set on a run's sites while the person uses its tab: they may have signed in, so a pause their use caused
+// waits for Resume (condition 4, docs/chrome.md "When you use its tab"). Only the cookie's name, site and flags are read, never its value.
+if (chrome.cookies && chrome.cookies.onChanged) chrome.cookies.onChanged.addListener((change) => runner.cookieChanged(change));
 
 function publish(extra = {}) {
   const state = { paired: !!kept.pairing, name: kept.pairing ? kept.pairing.name : null, connected: !!(relay && relay.connected), runs: runner.state(),
@@ -360,6 +364,18 @@ async function tafsOfThisChrome(fresh = false, working = null) {
   return tafsHere(connections, tafs, working);
 }
 
+/**
+ * Whether [run]'s taf waits on the person's answer to its question (docs/chrome.md, "A taf's question"): the taf, by the grant
+ * its steps came under, has its unanswered question in its chat, asked by the kiff/agents run the steps came under. The
+ * runner's sweep keeps such a run and its tab. A run of no taf of this Chrome's, or of no agents run, never waits.
+ */
+async function waitsOnPerson(run) {
+  if (!run || !run.agentRun) return false;
+  const taf = tafOfRun(run, await tafsOfThisChrome());
+  if (!taf) return false;
+  return waitsForQuestion(run, await (await coach()).tafThread(taf.id));
+}
+
 /** The sites the paired phone signed for taf [taf]'s connections in this Chrome (protocol.signedSitesOf): never planque's list. */
 async function tafSites(taf) {
   const one = (await tafsOfThisChrome()).find((t) => t.id === taf);
@@ -452,6 +468,12 @@ async function pageWithdraw() {
  */
 const COACH_BEGAN = "coach_began";
 
+/**
+ * The panel's first run (firstrun.js): done once Skip or Done is pressed, kept with the pairing in its own store, so an unpair
+ * wipes it and a new pairing shows the walkthrough again. Only whether it's done is kept, and when.
+ */
+const FIRST_RUN = "first_run";
+
 async function coachBegan() {
   const list = await indexedStore.get(COACH_BEGAN).catch(() => null);
   return Array.isArray(list) ? list : [];
@@ -474,7 +496,7 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
   if (!m || typeof m.type !== "string") return;
   // Only the extension's own pages speak to it, apart from a content script's "owner_input".
   if (m.type === "owner_input") {
-    if (sender.tab) runner.ownerInput(sender.tab.id);
+    if (sender.tab) runner.ownerInput(sender.tab.id, { secret: m.secret === true, personal: m.personal === true, field: typeof m.field === "string" ? m.field.slice(0, 16) : null });
     return;
   }
   // A press on the floating bar (bar.js): only from the extension's own content script in a tab, and only for a run it holds.
@@ -522,6 +544,16 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     taf_thread: async () => {
       await onlyHere(m.taf);
       return { thread: await (await coach()).tafThread(m.taf) };
+    },
+    // The panel read the taf's chat and its question waits on the person for this run: the run is kept until it's answered.
+    taf_waiting: async () => runner.waitFor(String(m.run)),
+    // The person's choice for a taf's question, from the panel's card, sent from the chat the question waits in.
+    taf_answer: async () => {
+      await onlyHere(m.taf);
+      if (typeof m.card !== "string" || !m.card || typeof m.answer !== "string" || !m.answer || typeof m.session !== "string" || !m.session) {
+        throw Object.assign(new Error("not an answer"), { code: "bad_answer" });
+      }
+      return { answered: !!(await (await coach()).answerQuestion(m.taf, m.card, m.answer, m.session)) };
     },
     // A send from the panel marks the run tafs cloud starts for it (its answer's `run`), with the panel's window and the tab in
     // front: that run, and no other, may work in that tab (panels.js).
@@ -574,6 +606,16 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     aside_status: async () => ({ ...(await asideStatus(m.tabId, m.windowId, typeof m.taf === "string" ? m.taf : null)), consent: await pageConsentReady() }),
     page_allow: async () => pageAllow(),
     page_withdraw: async () => pageWithdraw(),
+    // The pairing is read first: a worker Chrome stopped and started again holds none until it loads.
+    first_run: async () => {
+      await load();
+      return { due: firstRunDue(!!kept.pairing, await indexedStore.get(FIRST_RUN).catch(() => null)) };
+    },
+    first_run_done: async () => {
+      await load();
+      if (kept.pairing) await indexedStore.set(FIRST_RUN, { at: Date.now() });
+      return {};
+    },
     aside_site: async () => asideSwitch(String(m.host || ""), m.off === true),
     state: async () => {
       await load();

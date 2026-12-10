@@ -1,0 +1,6 @@
+- **Words for a taf's protections, in every language.** The approval card's heading, categories and its one-approval line, the three answers to
+  an uncertain step ("Just this", "For this job", "Always"), a wall that stops the step with its ways forward, why a run
+  stopped when it was stuck, and the step before the first run. Each placeholder's value comes from the act itself, never
+  from a page or the taf (`app/strings/README.md`). A new check refuses any of these lines that carries a count or a retry.
+- **A trial's intro says what to give it, not that you act as you would.** "Give it a task that uses the change, the kind the live {name} gets", in every language (Android and iOS). A new check refuses any line that says someone acts "as you would" or "like a person".
+- **tafs in Chrome speaks to you one way in Catalan, Estonian, Latvian and Hebrew.** The side panel's page-reading consent, its settings line, the first-run notes on reopening the panel and on a run's tabs, and the "this page goes with your message" line used the formal or plural "you", while the rest of the extension, and the phones, use the informal singular. They now match. In Catalan, a risky step "aproves" on the phone (it read "aprovas"), and in Estonian the line about typing only where you trust the page reads correctly. No meaning changes ([docs/chrome.md](../docs/chrome.md)).

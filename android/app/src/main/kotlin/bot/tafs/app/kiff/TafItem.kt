@@ -4,6 +4,8 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
 
 /**
  * A taf's item (contracts/taf-item.json, `served`): what a taf made and keeps up to date, as tafs cloud serves it to every app.
@@ -43,12 +45,16 @@ data class TafItem(
   /** An item's state, or a step's: its code, its label in the viewer's language, its tone, and a note. */
   data class State(val code: String, val label: String?, val tone: String, val note: Said? = null)
 
-  /** A labelled value: tafs cloud's `display` is drawn exactly as served, never formatted here. */
-  data class Value(val label: Said, val display: String, val by: String? = null) {
+  /**
+   * A labelled value: tafs cloud's `display` is drawn exactly as served, never formatted here. [card]: a fact tafs cloud marks for
+   * the card (`card: true`); the opened item draws every fact.
+   */
+  data class Value(val label: Said, val display: String, val by: String? = null, val card: Boolean = false) {
     val quoted: Boolean get() = by == "them"
   }
 
-  data class Step(val text: String, val by: String, val state: State, val atDisplay: String? = null)
+  /** A step; [current]: the one tafs cloud marks as under way (`current: true`), named on the card beside `steps_line`. */
+  data class Step(val text: String, val by: String, val state: State, val atDisplay: String? = null, val current: Boolean = false)
 
   data class Link(val text: String, val host: String, val url: String)
 
@@ -63,6 +69,28 @@ data class TafItem(
     data class Text(val line: Said) : Preview
     data class Table(val columns: List<String>, val rows: List<List<String>>, val by: String) : Preview
     data class Picture(val src: String, val alt: String) : Preview
+
+    /**
+     * A product search's picks (`type: "products"`, the purchase companion's frame 2): the ranked picks by rank, then the late
+     * finds, with how they were picked under them. Each price is the shop's `display` as served, never formatted here; no pick carries a buy action.
+     */
+    data class Products(val how: Said, val picks: List<Pick>) : Preview
+
+    /**
+     * One pick: [from] when the price is a lowest-of-several ("from €429"), [was] the shop's earlier price as the shop states it,
+     * [late] when it arrived after the list was first served, [alt] the thumbnail's words.
+     */
+    data class Pick(
+      val product: String,
+      val rank: Int?,
+      val title: Said,
+      val price: String,
+      val from: Boolean,
+      val was: String?,
+      val shop: String,
+      val late: Boolean,
+      val alt: String?,
+    )
     data object Unknown : Preview
   }
 
@@ -150,14 +178,14 @@ data class TafItem(
       val o = e as? JsonObject ?: return null
       val label = said(o["label"]) ?: return null
       val display = o.text("display") ?: return null
-      return Value(label, display, o.text("by"))
+      return Value(label, display, o.text("by"), o.flag("card"))
     }
 
     private fun step(e: JsonElement?): Step? {
       val o = e as? JsonObject ?: return null
       val text = o.text("text") ?: return null
       val state = state(o["state"]) ?: return null
-      return Step(text, o.text("by") ?: "taf", state, o.text("at_display"))
+      return Step(text, o.text("by") ?: "taf", state, o.text("at_display"), o.flag("current"))
     }
 
     private fun link(e: JsonElement?): Link? {
@@ -185,8 +213,51 @@ data class TafItem(
           val alt = o.text("alt")?.ifEmpty { null }
           if (src != null && alt != null) Preview.Picture(src, alt) else Preview.Unknown
         }
+        // A pick that doesn't read is left out, never the list; a list with none that read is drawn as nothing. As the contract
+        // orders them: the ranked picks by rank, then the late finds in the order served.
+        // As the contract has it: `how` is required, at most 12 items, and a rank drawn once (a second with it is left out).
+        "products" -> {
+          val read = (o["items"] as? JsonArray).orEmpty().take(MOST_PRODUCTS).mapNotNull(::pick)
+          val picks = read.filter { it.rank != null }.distinctBy { it.rank }.sortedBy { it.rank } + read.filter { it.rank == null }
+          val how = said(o["how"])
+          if (how != null && picks.isNotEmpty()) Preview.Products(how, picks) else Preview.Unknown
+        }
         else -> Preview.Unknown
       }
+    }
+
+    /**
+     * One pick, as contracts/taf-item.json allows it: a product, title, price and shop, and exactly one of a `rank` from 1 to 8
+     * or `late: true`. Anything else is left out, as the other apps leave it out. The earlier price is kept only in the price's
+     * own currency, as the shop's claim about this price.
+     */
+    /** At most this many products in a preview: 8 picks and the late finds after them (the contract's `maxItems`). */
+    const val MOST_PRODUCTS = 12
+
+    private fun pick(e: JsonElement?): Preview.Pick? {
+      val o = e as? JsonObject ?: return null
+      val product = o.text("product")?.ifEmpty { null } ?: return null
+      val title = said(o["title"]) ?: return null
+      val price = o["price"] as? JsonObject ?: return null
+      val display = price.text("display")?.ifEmpty { null } ?: return null
+      val currency = (price["value"] as? JsonObject)?.text("currency")?.ifEmpty { null } ?: return null
+      val shop = o.text("shop_domain")?.ifEmpty { null } ?: return null
+      val rank = (o["rank"] as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
+      val late = (o["late"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull == true
+      if (o["rank"] != null && rank !in 1..8) return null
+      if ((rank != null) == late) return null
+      val was = (o["was"] as? JsonObject)?.takeIf { (it["value"] as? JsonObject)?.text("currency") == currency }?.text("display")?.ifEmpty { null }
+      return Preview.Pick(
+        product = product,
+        rank = rank,
+        title = title,
+        price = display,
+        from = (price["from"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull == true,
+        was = was,
+        shop = shop,
+        late = late,
+        alt = (o["thumb"] as? JsonObject)?.text("alt")?.ifEmpty { null },
+      )
     }
 
     private fun cell(e: JsonElement): String = (e as? JsonPrimitive)?.takeIf { it.isString }?.content ?: ""
@@ -195,6 +266,9 @@ data class TafItem(
     private fun <T> each(e: JsonElement?, read: (JsonElement?) -> T?): List<T> = (e as? JsonArray).orEmpty().mapNotNull(read)
 
     private fun JsonObject.text(name: String): String? = (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+    /** A served mark: only a JSON `true` counts; absent, false or anything else is no mark. */
+    private fun JsonObject.flag(name: String): Boolean = (this[name] as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
   }
 }
 
@@ -242,6 +316,13 @@ data class TafItemCard(
   val preview: TafItem.Preview?,
   val steps: List<TafItem.Step>,
   val stepsLine: String?,
+  /** The step tafs cloud marks as under way (`current`), named beside [stepsLine]; none when it marks none. */
+  val currentStep: TafItem.Step?,
+  /**
+   * The facts the card shows: those tafs cloud marks `card`. While it marks none (before it serves the mark), every fact, as
+   * before; the opened item draws [facts], every one.
+   */
+  val cardFacts: List<TafItem.Value>,
   val links: List<TafItem.Link>,
   val actions: List<TafItem.Action>,
 ) {
@@ -259,6 +340,8 @@ data class TafItemCard(
       preview = item.preview.takeIf { it != TafItem.Preview.Unknown },
       steps = item.steps,
       stepsLine = item.stepsLine,
+      currentStep = item.steps.firstOrNull { it.current },
+      cardFacts = item.facts.filter { it.card }.ifEmpty { item.facts },
       links = item.links,
       actions = item.actions.filter { it.id in TafItem.knownActions },
     )

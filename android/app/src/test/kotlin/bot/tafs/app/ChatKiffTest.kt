@@ -47,7 +47,8 @@ class ChatKiffTest {
     transport.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
   }
 
-  private fun owner(text: String, at: String, session: String = "s1") = """{"at":"$at","from":"owner","text":"$text","session":"$session"}"""
+  private fun owner(text: String, at: String, session: String = "s1", extra: String = "") =
+    """{"at":"$at","from":"owner","text":"$text","session":"$session"$extra}"""
   private fun taf(text: String, at: String, session: String = "s1", work: String = "") =
     """{"at":"$at","from":"taf","text":"$text","session":"$session"$work}"""
 
@@ -102,6 +103,22 @@ class ChatKiffTest {
     val m = model()
     m.loadChat("refunds-1")
     assertEquals(listOf(false, true, false), m.messages().map { it.pageTurn })
+  }
+
+  /**
+   * The items an answer read (`read_items`, docs/chat.md) come with the taf's words, each read as the items route serves it: one
+   * the app can't read is left out, never the message, and an owner's message never carries any.
+   */
+  @Test fun anAnswerCarriesTheItemsItsRunRead() = runTest {
+    readsOf()
+    val item = """{"schema":1,"id":"purchase:shoes","kind":"purchase","kind_label":{"text":"Purchase","by":"tafs"},"icon":"cart","taf":"taf_1","title":{"text":"Trail shoes","by":"taf"},"state":{"code":"on_its_way","label":"On its way","tone":"in_progress"},"source":{"line":"Bought by the taf"}}"""
+    // The owner's message carries one too, and it's never read: only the taf's words have items.
+    transport.answer(conversation, 200, thread(owner("what did we buy?", "2026-10-28T08:00:00Z", extra = ",\"read_items\":[$item]"),
+      taf("The shoes are on their way.", "2026-10-28T08:00:05Z", work = ",\"read_items\":[$item,{\"id\":\"broken\"}]"),
+      taf("Hi!", "2026-10-28T08:00:06Z")))
+    val m = model()
+    m.loadChat("refunds-1")
+    assertEquals(listOf(emptyList(), listOf("Trail shoes"), emptyList()), m.messages().map { msg -> msg.readItems.map { it.title.text } })
   }
 
   /**
@@ -175,6 +192,33 @@ class ChatKiffTest {
     assertTrue("never Coach's route", transport.requests.none { it.url.contains("/setup") && it.url.contains("/components/") })
     assertEquals("Read on", m.state.value.tafCards["refunds-1"]?.single()?.answer?.let(bot.tafs.app.model.CoachWords::answered))
     assertTrue(m.state.value.coachComponents.isEmpty())
+  }
+
+  /**
+   * A taf's own question (`ask_owner`, docs/chat.md "A taf's question") is in its chat, and a choice goes to its run as the card's
+   * answer with the question's own chat (its `session`), through the taf's route, never Coach's and never as a message: kiff/agents
+   * takes it only from the chat the question waits in.
+   */
+  @Test fun aChoiceOnTheTafsQuestionGoesWithTheQuestionsOwnChat() = runTest {
+    readsOf()
+    val question = """{"at":"2026-10-28T08:00:06Z","session":"s_q","run":"r1","component":{"type":"ask_owner","id":"q1","waits":"owner",""" +
+      """"text":"Which shop should I search?","options":[{"label":"Decathlon","value":"decathlon"},{"label":"Fnac","value":"fnac"}]}}"""
+    transport.answer(conversation, 200, """{"messages":[${owner("find my order", "2026-10-28T08:00:00Z")}],"components":[$question]}""")
+    transport.answer(conversation, 200, """{"messages":[${owner("find my order", "2026-10-28T08:00:00Z")}],"components":[${question.dropLast(1)},"answer":{"state":"answered","words":"Fnac"}}]}""")
+    transport.answer("POST /v1/tafs/taf_1/components/q1/answer", 200, """{"session":"s_q","run":"r1","status":"running"}""")
+    transport.answer("GET /v1/tafs/taf_1/runs/r1/stream", 200, "event: end\ndata: {\"status\":\"COMPLETED\",\"stop\":\"end_turn\"}\n")
+    val m = model()
+    m.loadChat("refunds-1")
+    val cards = m.state.value.chatItems("refunds-1").filterIsInstance<ChatItem.Card>()
+    assertEquals(listOf("q1"), cards.map { it.shown.component.id })
+    assertTrue(m.answerCard(bot.tafs.app.app.ASK_OWNER, "q1", "fnac", chat = "refunds-1"))
+    repeat(20) { testScheduler.advanceTimeBy(100); testScheduler.runCurrent() }
+    assertEquals(
+      """{"answer":"fnac","session":"s_q"}""",
+      String(transport.requestsTo("POST /v1/tafs/taf_1/components/q1/answer").single().body!!),
+    )
+    assertTrue("never Coach's route", transport.requests.none { it.url.contains("/setup") && it.url.contains("/components/") })
+    assertTrue("never sent as a message", transport.requestsTo("POST /v1/tafs/taf_1/messages").isEmpty())
   }
 
   /**

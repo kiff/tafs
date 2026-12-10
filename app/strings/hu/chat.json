@@ -17,6 +17,7 @@
   "chat.edit_and_send": "Szerkesztés és küldés",
   "chat.empty_cardless": "Kérdezd meg a(z) {taf} tafot, mit csinált, vagy mondd meg neki, mit csináljon másképp. Amíg kipróbálod, a KIFF minden műveletét elutasítja, és semmi nem megy ki.",
   "chat.empty_named": "Kérdezd meg a(z) {taf} tafot, mit csinált, vagy mondd meg neki, mit csináljon másképp. A Cardján belül marad. Az a hívás is itt jelenik meg, amelyet jóvá kell hagynod, akár csevegésből, akár ütemezett futásból jön.",
+  "chat.empty_trial": "Kérdezd meg a(z) {taf} tafot, mit csinált, vagy mondd meg neki, mit csináljon másképp. Amíg kipróbálod, a Cardja által engedett lépések valóban megtörténnek. Az a lépés, amelyhez előbb a jóváhagyásodat kérné, nem történik meg, hanem itt jelenik meg helyette.",
   "chat.empty_unnamed": "Kérdezd meg, mit csinált, vagy mondd meg neki, mit csináljon másképp. A Cardján belül marad. Az a hívás is itt jelenik meg, amelyet jóvá kell hagynod, akár csevegésből, akár ütemezett futásból jön.",
   "chat.export_not_what_tafs_cloud": "Az export nem az, amit a tafs cloud küld.",
   "chat.failed.after": "{taf} félúton leállt, miután ez átment: {calls}.",

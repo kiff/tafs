@@ -165,6 +165,18 @@ them; tafs cloud lists them, counts them and words the filtered headline.
 - **A mission's row** (§3, a draft until tafs cloud sends it): filtered to a label that is a mission's (`labels[].mission:
   {id, name, goal}`), the list shows its goal in the person's words and **Log** (`MissionRow`).
 
+## A taf's row
+
+Each taf on Home (and the setting-up rows, and the sample tafs on the first run) leads with the mascot, as the voice design's
+"Home, ten tafs" draws it (`design/Components.kt`, `TafFace`): its face is the taf's state as tafs cloud names it, Working
+while it runs, Needs you while it waits, else Idle (`design/Mascot.kt`, `mascotFace`, the one Talk uses), bare and filling
+its frame, as the validated frame draws it on every app: no tile, panel or line behind it. The taf's doors' rim, drawn only
+while a door is open, goes around it. It never moves in a list: the open chat's Talk and the call are the mascots that move.
+The mascot's Success face shows only on the open chat's Talk, when a result arrives there ([voice.md](voice.md)), never in a
+list. Other screens (Needs you, the brief, a taf's page, the
+tablet's side list) keep the coloured initial (`TafAvatar`). `HomeFaceScreenshots` checks each face and draws the rows in light
+and dark into `docs/screenshots/android/home/` with `-PhomeScreenshots`. iPhone and iPad follow in their own change.
+
 ## Shared with you
 
 Home lists the person's own tafs first, then the tafs being set up, then, under **Shared with you**
@@ -627,7 +639,18 @@ recorded or cancelled keep their own words (`PurchasesTest`, `PlanBuyPanelTest`)
   or once it lists one of them.
 - **How a purchase or restore went** shows under what was tapped (Start Solo, the pack, Restore
   purchases), read out by TalkBack (`PurchaseNote`). A purchase KIFF hasn't recorded yet offers
-  Restore purchases right there.
+  Restore purchases right there (`PurchaseOutcome.offersRestore`).
+- **A purchase Play doesn't confirm is said, never read as a cancel.** Play can answer OK with no purchase of the product
+  in its answer, or one in a state it doesn't name (`PlayBillingStore.answeredOk`, `PlayStore.Bought.unconfirmed`). Then
+  what Play holds unfinished of that product goes to KIFF, as a purchase Play says is owned already does. With none held,
+  or Play not saying, the line is "Google Play didn't confirm this purchase. If you were charged, tap Restore purchases."
+  (`billing.play_didnt_confirm`, `PurchaseOutcome.NotConfirmed`), with Restore purchases beside it. Only Play's cancel
+  stays quiet (`PurchasesTest`, `PlayAnswerTest`).
+- **A test purchase** (KIFF's `403 test_purchase`, which comes only from Play's own record of a licence tester's purchase)
+  is finished with nothing added, and its line names what was bought: "This was a test purchase, so your plan didn't
+  change. You weren't charged." for a plan (`billing.test_purchase_plan`, `StorePurchase.subscription`), and "This was a
+  test purchase, so no credits were added. You weren't charged." for a pack (`billing.test_purchase_credits`). No other
+  refusal or failure says "You weren't charged."
 
 **Home's first line** is tafs cloud's `headline` ("2 tafs working.", or "1 taf ready." for a new taf with no
 schedule, [api.md](api.md)); the app counts nothing for it (Android 1.27.6). A tafs cloud from before `headline`
@@ -637,7 +660,7 @@ leaves the app's own count of the tafs at work.
 words, covering held calls, "Did this happen?" calls, currency requests and tafs with a knock). When
 tafs cloud leaves it out (it couldn't read all of it), the app counts what it has (`needsYouCount`). It shows as soon as
 Home answers, before KIFF's held calls and activity come back (`refreshNow`), so a row answered or set aside and
-the count it was in drop together. The app never subtracts from tafs cloud's count itself. **A taf with a knock** at one of its doors is listed too, as on iOS: its name and how many knocks wait (`needs_you.knocks`), from Home's `doors[].knocks`, and the row opens the taf on Activity, where the knock is answered (`KnockedRow`).
+the count it was in drop together. The app never subtracts from tafs cloud's count itself. **A taf's fill and click that KIFF refused because it's closed on its Card** (Home's `refusals`, contract `contracts/home-refusals.json`) is a card of its own, as design/refusal-actions-mockup's frame 4 draws it (`RefusalPanel`): Needs you above it, then tafs cloud's `words.title`, `words.body` and `words.add`, every word tafs cloud's. Its one button opens Coach on that taf with `ask.message` written in its box (`askCoachAbout`), for the owner to send: Coach drafts the Card's change and the owner signs it there; the card changes nothing itself. One with another kind or action, or without the words or ask its button needs, is left out, and so is a repeat of an id (`EachRefusal`). The list is kept apart from `AppState` (`AppModel.refusals`), set with each Home read and emptied when the account changes, so another session's cards are never shown. There's no Not now yet: tafs cloud sends no word or route for one, and a card hidden only on the phone would leave tafs cloud's count saying something waits. A refusal, or a cloud sign-in, alone still keeps Needs you from saying nothing waits (`RefusalCardsTest`, `RefusalCardScreenshot`; [screenshot](screenshots/android/refusal-card.png)). **A taf with a knock** at one of its doors is listed too, as on iOS: its name and how many knocks wait (`needs_you.knocks`), from Home's `doors[].knocks`, and the row opens the taf on Activity, where the knock is answered (`KnockedRow`).
 Android shows each alert on the lock screen as it comes, with no count of its own there. Locked, the phone, and any watch it bridges alerts to, show only **A taf needs you** (`alert.needs_you`): every alert is private, with that as its public version (`Alert.Show.locked`), so an amount, a merchant or a person's name waits for the unlock, as iOS's hidden previews do (`LockedAlertTest`). An app's
 sheet with no saved workflow says so once, under a Workflow line of its own (`workflow_words`).
 
@@ -924,13 +947,33 @@ drawn: the phone decides nothing about the connection.
 
 Between its Card unit requests and its work, the Activity of a taf on tafs cloud draws what it made and keeps up to date: its
 items (`GET /v1/tafs/{id}/items`, contracts/taf-item.json; `TafItemsPanel`, `AppModel.loadItems`, `kiff/TafItem.kt`), one
-generic card each, newest change first, as the iPhone, Mac and Windows draw them. The card shows, in order:
+one card each, in the order tafs cloud serves them (the apps never sort). **The card is laid out by the fields an item
+fills, never by its kind** (`design/typed-items-mockup`, frames 2 and 3, the owner's yes on 10 Dec), as on the iPhone,
+iPad, Mac, Windows and Linux. In order:
 
-- its icon and kind, and its state as a pill in its tone;
+- its icon on a tile in its tone, its kind, and its state as a pill in its tone;
 - the title, then the state's note;
-- the headline and the facts;
-- the preview, the steps (with `steps_line`) and the links;
-- the source line, last.
+- a picture preview (a file's first page) right there, at full width;
+- the headline, its label small over its `display` drawn large;
+- any other preview (a quote, a table) at full width;
+- the steps folded into a bar, one segment per step in its tone, with `steps_line` and the step tafs cloud marks `current`
+  ("2 of 3 done · Delivered"); none is named when tafs cloud marks none;
+- the facts tafs cloud marks `card` (the first four), in two columns, each its label over its `display`. While tafs cloud
+  marks none, every fact, as before;
+- the links, then the source line, last and small.
+
+An item whose tone is `waiting_on_you` is outlined in amber. **Tapping a card opens the whole item** in a sheet
+(`ItemOpened`): every step with its time (a done one ticked), every fact, its links and its source. Nothing is read for it:
+it's the item already served.
+
+**In the chat, the items an answer read** (`read_items` on the run's last taf message, [chat.md](chat.md)) sit as rows right
+under its words (frame 4, `ItemReadRow`): the icon, the title, and at the end the state while the item is under way or
+waiting, else its headline, else its state. A tap opens the whole item. An item the app can't read is left out, never the
+message.
+
+`ItemCardScreenshots` draws frames 2 to 4 in light and dark into `docs/screenshots/android/items/` with
+`-PitemScreenshots`, and plants a card without each field (the headline, the preview, the steps, the facts, the note, the
+links): that part goes and the rest stays.
 
 No drawing is chosen by an item's kind or look (`TafItemsTest` reads the sources). Each value's `display`, and a step's
 `at_display`, is drawn exactly as served, the marks tafs cloud put inside it kept. tafs cloud's other words go through
@@ -939,7 +982,24 @@ No drawing is chosen by an item's kind or look (`TafItemsTest` reads the sources
 The fallbacks:
 - An icon the contract doesn't name is drawn as `item`, a tone it doesn't name as `neutral`.
 - A preview of a type the app doesn't know is left out; a picture is its `alt` until its bytes are read.
-- An action the app doesn't know draws no button. None are known yet.
+- A picture is read in two steps (`TafsCloud.itemPicture`, `ItemPicture`). Its `src` is asked of tafs cloud, with the
+  session, only when it is tafs cloud's own preview route as the apps' shared vector says (`vectors/item-preview.json`:
+  `/v1/tafs/{taf}/items/{item}/preview`, the ids within their letters and lengths, the item's id decoded never `.` or `..`
+  and holding no slash, backslash, `?`, `#` or control character). The link it answers is then read bare: https to a named
+  host with no user info, no sign-in or cookie, no redirect, and at most 10 MiB, what a delivered file may weigh, checked
+  from the answer's length and again while reading. It's decoded off the main thread, at most 2,048 pixels a side. Anything
+  else leaves the `alt`.
+- A product search's preview (`type: "products"`, the purchase companion's picks) is drawn as its picks, the ranked ones by
+  rank and then the late finds, with its `how` under them. Each pick is its own rounded card, as design/product-cards-mockup
+  frame 2 draws it: the rank in the viewer's language (`commerce.rank`; a late find has none), the title in plain bold
+  (the shop is named under it, so no quotation bar), the price as the shop's `display`
+  ("from …" when `from` is set), the shop, and the earlier price only where the shop states one in the price's own currency
+  (`commerce.price_was`). The thumbnail isn't drawn yet. A pick the contract doesn't allow (no product, title, price,
+  currency or shop; a `rank` outside 1 to 8; both a rank and `late`, or neither; a rank already drawn) is left out, as the
+  other apps leave it out. At most 12 are read (the contract's `maxItems`). A preview without its `how`, or with none left,
+  is drawn as nothing. No pick has a buy button: buying starts with the taf's offer.
+- An action the app doesn't know draws no button. None are known yet: tafs cloud serves none, and a case's Do it comes
+  with the first producer that serves one, with its route.
 
 The icons are the app's own stroke drawables (`ic_item_*`, and the existing bell, calendar, chart, doc, person, photo and
 stack).
@@ -1196,6 +1256,8 @@ answered:
 - **The Card bar** (`CardBar`, on the taf's main tab) is the Cards in one line: a small Card in the taf's colour **with the Card's
   mark on it** (`ic_card`, never an empty coloured block: the owner's phone, 19 Nov), the front Card's balance and its name, each
   on up to two lines, as iOS's (`aCardBarsSmallCardHasItsMark`). A tap opens the Card tab.
+  The line under it names the Card only when the line above is what's left, and is left out when nothing else is in it, so a
+  Card with no figure never reads its name twice (`aCardBarSaysTheCardsNameOnce`, iOS's `testACardBarSaysTheCardsNameOnce`).
   What's left reads as one line in the language's own order (`TafCard.heroLine`): with a calls total, `card.calls_left_line`
   ("180 calls left today of 200"; Korean puts the count last), else the figure then its words. TalkBack reads the Card the same way.
 - **Card:** only what's on its Card: the clock its times are in, above it, then the Card, its limits and how they're counted, then, in the
@@ -1280,6 +1342,12 @@ KIFF, and opens the trial with `PUT …/trial {n}` and no draft. On a trial that
 The install and go-back dialogs, and the trial chat's empty hint, say no Card (`version.install_body_cardless`, `version.go_back_body_cardless`, `chat.empty_cardless`). A Try
 answer with no draft that isn't `cardless` reads as one the app can't read, and nothing opens (the next Android release;
 iPhone and iPad, and the Mac, follow).
+
+**A trial's empty chat never says the live taf's line.** With a Card of its own, it says `chat.empty_trial`: the steps
+its Card allows really happen, and a step that would ask you first isn't done and says so in the chat. A trial never
+waits on the owner, so it doesn't say that an approval "shows here too". With no Card, it says `chat.empty_cardless`.
+Which one is shown comes from the open trial's `cardless`, as tafs cloud serves it (`TafChatView`, `TrialEmptyLineTest`;
+iPhone and iPad alike, `TafChatView.emptyLine`, `TrialTests.testTheEmptyChatSaysWhatATrialDoes`).
 **Going back from a version Coach installed itself** (install line B, behind tafs cloud's `TAFS_INSTALL_LINE_B`): tafs
 cloud's alert for it (`event: installed_unattended`, with `from`, `to`, `go_back`, `go_back_until` and `go_back_label`) gets a
 button named by `go_back_label` (`AlertPayload.parse`, `Alert.GoBack`). It's there only when every part is there and well formed,
@@ -1502,6 +1570,33 @@ the taf's name, what to do, and why. Needs you counts each once, as tafs cloud d
 - **The vector:** `YourStepTest` pins KIFF's `kiff.handoff.v1` message and its sha256, and checks
   KIFF's vector signature verifies with the key derived from its seed, and for no other answer,
   hand-off, account or version.
+
+## A taf's question
+
+A taf that can't go on without a word or a choice from the person its run acts for asks with kiff/agents'
+`ask_owner` card, and its run waits on it in its chat for a day at most ([chat.md](chat.md#a-tafs-question)). tafs
+cloud turns it on with `TAFS_ASK_OWNER`, once every app draws both halves below. The app decides nothing about it.
+
+- **In the taf's chat:** `ask_owner` is a card kind the thread keeps (`SetupComponent.KINDS`; a kind left out never reaches
+  the chat), and one of the taf's own (`isTafCard`, `ASK_OWNER`), drawn by `AskOwnerCard`
+  (`views/CoachViews.kt`): the taf's own words, then one button per choice, each the taf's own label. A choice
+  answers it through the card answer route with the question's own chat (`AppModel.answerCard`, its `session`), so
+  kiff/agents takes it only from there. With no choices it's the question alone: a message typed in that chat is the
+  answer. Answered, it shows the answer and no buttons. It's words, never an approval: nothing is signed.
+- **In Needs you:** Home's `replies_waiting` (docs/api.md, A taf's question), oldest first, one per run, each a panel
+  (`ReplyWaitingPanel`, `views/NeedsYouView.kt`) with tafs cloud's `words.line` and `words.open`. Open opens the taf
+  on Chat (`openChat`), whatever section its screen kept from the last visit. A row with no taf, run, chat or words is left out, and a second for the same run too
+  (`EachReplyWaiting`). A question alone still waits on the person, so Needs you never says nothing does.
+- **Its own state:** the list is a `StateFlow` of its own (`AppModel.repliesWaiting`), as `refusals` is, since AppState
+  is at the JVM's class-size limit. It's set with each Home read and emptied on a sign-out or an account switch.
+- **Tests:** `TafQuestionTest` (Home's rows and the ones left out, a row with no taf among them; a sign-out and an account
+  switch empty them; which cards a taf's chat draws), `ChatKiffTest` (a choice goes to the taf's route with the question's
+  own chat, never Coach's and never as a message) and `TafQuestionCardTest` (a choice answers as `ask_owner`; an answered card has no buttons; a question with no
+  choices; the Needs-you row, its Open, and no "nothing waits" while it's there) and `TafQuestionOpensChatTest` (Open lands
+  on Chat after the screen was left on Activity). Each guard has a planted fault its
+  test catches: `ask_owner` left out of `isTafCard`; a row with no chat kept; a choice sent as a `confirm`; the empty
+  line drawn beside a question; a sign-out, or an account switch, that keeps the last account's rows; the taf id dropped from the row filter; a choice
+  sent without its chat; `ask_owner` left out of the kinds the thread keeps; an `openChat` that leaves the section kept.
 
 ## A newer version
 
@@ -2104,8 +2199,10 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   button. A `refused` in any shape but null takes the switch away, even one sent beside it, and even one with no words to
   draw (`LenientBrowsing`). A site that isn't text or is blank is left out, and direction marks are taken out of the rest.
   As the iPhone and the Mac do.
-- **Watching a run** (`views/RunWatchViews.kt`, as the iPhone's `RunWatchView`): behind `RunWatch.ON`, **off in every
-  build**, as on the iPhone, until the page masking is live for customers. Once on, a `cloud` connection's sheet on the taf's
+- **Watching a run** (`views/RunWatchViews.kt`, as the iPhone's `RunWatchView`): behind `RunWatch.ON`, **on from Android
+  182**, on the owner's yes; iPhone and iPad follow (their `RunWatch.on` is still off). The sheet is a secure window, and so
+  is the activity behind it while it's open (`FLAG_SECURE`): the watched page is never in the recents snapshot, a
+  screenshot or a shared screen. A `cloud` connection's sheet on the taf's
   setup offers **Watch the run** (`taf.site.watch`) on KIFF to whoever manages the taf (`RunWatch.offered`). It opens a
   view-only sheet with the covered picture of the page the run's latest step ended on, polled every 1.5 s while it's open,
   and the step's words as planque sends them. planque decides what's shown (consent, payment pages, covered fields, its

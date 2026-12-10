@@ -46,7 +46,14 @@ private val GOES get() = listOf(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DeleteAccountSheet(state: AppState, delete: suspend () -> Boolean, clearError: () -> Unit, onClose: () -> Unit) {
+fun DeleteAccountSheet(
+  state: AppState,
+  delete: suspend () -> Boolean,
+  clearError: () -> Unit,
+  onClose: () -> Unit,
+  /** The person's own copy, offered first (design/download-my-data-mockup): Download my data, or Export my chats where it's not offered. */
+  yourCopy: (@Composable () -> Unit)? = null,
+) {
   val scope = rememberCoroutineScope()
   val biometry = LocalBiometry.current
   val busy = state.deletingAccount
@@ -72,6 +79,7 @@ fun DeleteAccountSheet(state: AppState, delete: suspend () -> Boolean, clearErro
         Panel {
           Text(Words.Settings.DeleteAccount.warning, style = scaled(15, FontWeight.SemiBold, Theme.ink))
         }
+        yourCopy?.let { Panel { it() } }
         Panel {
           Eyebrow(Words.Settings.DeleteAccount.whatGoes)
           GOES.forEach { Text("• $it", style = scaled(14, color = Theme.soft)) }
