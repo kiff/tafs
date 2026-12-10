@@ -313,9 +313,10 @@
    * submitter's own `formmethod` and `formaction` when it has them, else the form's. `method` is `get`, `post` or `dialog`; one
    * that can't be read is `post`, the strictest. `action` is the absolute https address with no query or fragment (a GET's fields
    * replace its query), as a read shows an address. Null, so no step can say it, when the form holds a password, card, code,
-   * personal or file field (KIFF can't see the fields), when it shows no field to type in or choose from (`shownField`: a form
-   * of only buttons and hidden fields, an unsubscribe or a confirm, sends what the page chose, not a search), or when its action
-   * isn't https. The page's structure decides; never a word on the page.
+   * personal or file field (KIFF can't see the fields), when it's a GET that shows no field to type in or choose from
+   * (`shownField`: KIFF reads a GET form's submit as a write, and a GET of only buttons and hidden fields, an unsubscribe or a
+   * confirm, sends what the page chose, not a search; a POST or a dialog keeps its mark, as KIFF never lowers one), or when its
+   * action isn't https. The page's structure decides; never a word on the page.
    */
   function formMark(submitter, form) {
     if (!(form instanceof HTMLFormElement)) return null;
@@ -327,7 +328,7 @@
       const kind = kindOf(x);
       return kind === "password" || kind === "card" || kind === "code" || personalField(x);
     });
-    if (held || !fields.some(shownField)) return null;
+    if (held) return null;
     const own = submitter ? SUBMITTER_GETS[submitter.tagName] : null;
     let method;
     let action;
@@ -339,6 +340,7 @@
     }
     method = typeof method === "string" ? method.toLowerCase() : "";
     if (!FORM_METHODS.includes(method)) method = "post";
+    if (method === "get" && !fields.some(shownField)) return null;
     let to;
     try {
       to = new URL(String(action));
