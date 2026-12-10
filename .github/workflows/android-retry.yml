@@ -1,0 +1,48 @@
+name: Android retry
+
+# A pull request's Android run that went red only for want of a runner or an emulator gets one automatic re-run of its
+# failed jobs: a job that never got a runner (GitHub's hosted capacity), or an emulator that never booted (its system
+# image didn't install, or the boot timed out), with the "ui" gate that only reports those shards. A test that failed, a
+# build error, or anything else red is left as it is. The rule and its signatures are scripts/android_retry.py, with its
+# tests.
+#
+# Never a push, a tag, a dispatch or a release run, never a second attempt, never a run a newer commit replaced, and
+# never a fork's pull request (GitHub gives its run no pull request to read). It runs main's copy of the rule and never
+# checks out or runs a pull request's code; its token may only re-run jobs.
+
+on:
+  workflow_run:
+    workflows: [Android]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: android-retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.run_attempt == 1
+      && contains(fromJSON('["failure","cancelled","timed_out","startup_failure"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: The rule's own tests
+        run: cd scripts && python3 -W error -m unittest test_android_retry
+      - name: Re-run once if every red job was the runner's or the emulator's
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: python3 scripts/android_retry.py

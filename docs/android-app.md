@@ -375,7 +375,12 @@ request that changes only words (`app/strings/` and what the generator writes fr
 the shards nor `release-build` (the `changes` job, which first runs its own tests, `scripts/test_android_changes.py`; the
 UI tests' `app/map/` counts as built): the unit tests still run,
 and main's run after the merge runs everything. A failed `changes` runs them all. A shard
-that fails keeps its report and each test's logcat as `android-ui-test-results-<shard>`. Beside them,
+that fails keeps its report and each test's logcat as `android-ui-test-results-<shard>`. A pull request's run that went red
+only for want of a runner or an emulator is re-run once, its failed jobs only (`android-retry.yml`, the rule in
+`scripts/android_retry.py` with its tests): a job that never got a runner, or a shard whose emulator never booted (no
+"Emulator booted." and no connected tests started), with the `ui` gate that only reports those shards. A failing test, a
+build error or any other red is left as it is, and a push, a dispatch, a second attempt or a run a newer commit replaced
+is never re-run. Beside them,
 `release-build` makes the unsigned release build and checks it keeps the watch's link and K5, and the `release-start`
 job takes the release APK that job built (minified by R8, the one artifact), signs it with the debug key, installs it on
 its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
