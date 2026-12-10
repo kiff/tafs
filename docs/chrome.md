@@ -1078,8 +1078,9 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
     textarea or a select. Each has to be enabled (a disabled fieldset included) and not read-only, and rendered: no
     hidden, collapsed or fully transparent box on it or above it. It has to be at least 8 pixels each way, and inside the
     page's own area. One further down counts, since scrolling reaches it; one placed off the page doesn't. A form of only
-    buttons and hidden fields, such as an unsubscribe or a confirm, sends what the page chose, not a search, and KIFF
-    reads a GET form's submit as a write only by this mark. A POST or a dialog form keeps its mark, since KIFF never
+    buttons and hidden fields, such as an unsubscribe or a confirm, sends what the page chose, not a search. KIFF
+    lowers a GET form's submit from irreversible to a write (counted on the Card, never asked) only with this mark;
+    without it, the submit stays irreversible, the owner's to open. A POST or a dialog form keeps its mark, since KIFF never
     lowers one; a reviewed order's POST of only hidden fields is held to it as before. The vector's `forms` test each
     case, in Dutch and Polish.
     planque's hosted browser reads the same.
