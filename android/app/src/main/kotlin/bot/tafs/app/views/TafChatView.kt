@@ -452,9 +452,13 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
         } else if (items.isEmpty()) {
           item(key = "empty") {
             Text(
-              // A trial with no Card of its own: no "It stays inside its Card", which isn't true of it.
-              if (isTrialChat(tafId) && state.openTrials[bot.tafs.app.app.tafOfTrialChat(tafId)]?.cardless == true) Words.Chat.emptyCardless(taf?.name.orEmpty())
-              else taf?.name?.let { Words.Chat.emptyNamed(it) } ?: Words.Chat.emptyUnnamed,
+              // A trial's chat never says the live taf's line: with no Card of its own, KIFF refuses all it tries; with one, what its
+              // Card allows really happens, and a step that would ask first isn't done (a trial never waits on the owner).
+              when (if (isTrialChat(tafId)) state.openTrials[bot.tafs.app.app.tafOfTrialChat(tafId)]?.cardless else null) {
+                true -> Words.Chat.emptyCardless(taf?.name.orEmpty())
+                false -> Words.Chat.emptyTrial(taf?.name.orEmpty())
+                null -> taf?.name?.let { Words.Chat.emptyNamed(it) } ?: Words.Chat.emptyUnnamed
+              },
               style = scaled(14, color = Theme.dim),
               textAlign = TextAlign.Center,
               modifier = Modifier.fillMaxWidth().padding(vertical = 30.dp),
@@ -787,6 +791,14 @@ private fun MessageRow(
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
       MessageRow(message.copy(counted = null), tafId, files, onEdit, onResend, onReport)
       Text(line, style = scaled(13, color = Theme.soft))
+    }
+    return
+  }
+  // The items the answer read, as rows right under its words; each opens the whole item (design/typed-items-mockup, frame 4).
+  if (message.readItems.isNotEmpty() && message.from == ChatMessage.From.taf) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      MessageRow(message.copy(readItems = emptyList()), tafId, files, onEdit, onResend, onReport)
+      message.readItems.forEach { bot.tafs.app.views.ItemReadRow(bot.tafs.app.kiff.TafItemCard.of(it)) }
     }
     return
   }

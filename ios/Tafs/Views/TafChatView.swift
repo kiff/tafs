@@ -49,6 +49,12 @@ struct TafChatView: View {
     /// The app left the screen, and the chat isn't read again yet: no result bounces Talk until it is.
     @State private var awayUntilRead = false
 
+    /// The empty chat's line: a live taf's, a trial's with a Card of its own, or a trial's with none.
+    static func emptyLine(trial: TafsCloud.OpenTrial?, taf: String) -> String {
+        guard let trial else { return Words.Chat.emptyNamed(taf: taf) }
+        return trial.isCardless ? Words.Chat.emptyCardless(taf: taf) : Words.Chat.emptyTrial(taf: taf)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             thread
@@ -137,10 +143,11 @@ struct TafChatView: View {
                     // went blank. Every row is laid out, so a scroll lands where it says.
                     VStack(alignment: .leading, spacing: 12) {
                         if items.isEmpty && state.unsent.isEmpty {
-                            // A trial with no Card of its own: never "It stays inside its Card", which isn't true of it.
-                            Text(model.tafOfTrialChat(tafID).flatMap { model.openTrials[$0] }?.isCardless == true
-                                 ? Words.Chat.emptyCardless(taf: taf?.name ?? Words.Chat.itLower)
-                                 : Words.Chat.emptyNamed(taf: taf?.name ?? Words.Chat.itLower))
+                            // A trial with no Card of its own: never "It stays inside its Card", which isn't true of it. A trial
+                            // with one: what its Card allows really happens, and a step that would ask isn't done and says so
+                            // here (the owner's (A), 9 Dec), never "shows here too", since nothing waits on it.
+                            Text(Self.emptyLine(trial: model.tafOfTrialChat(tafID).flatMap { model.openTrials[$0] },
+                                                taf: taf?.name ?? Words.Chat.itLower))
                                 .scaledFont(14).foregroundColor(Theme.dim)
                                 .frame(maxWidth: .infinity).multilineTextAlignment(.center).padding(.vertical, 30)
                         }
