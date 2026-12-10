@@ -3062,6 +3062,7 @@
     <string name="voice_call_mic_refused">tafs가 마이크를 사용할 수 없습니다. taf와 대화하려면 기기 설정에서 마이크를 허용하세요.</string>
     <string name="voice_call_minutes_left">이번 달 남은 포함 시간: %1$s분</string>
     <string name="voice_call_no_plan">음성 통화는 요금제에 포함됩니다. taf와 대화하려면 요금제를 선택하세요.</string>
+    <string name="voice_call_note_label">음성이 남긴 메모 · taf에게 보내지 않음</string>
     <string name="voice_call_speaking">말하는 중…</string>
     <string name="voice_call_thinking">생각하는 중…</string>
     <string name="voice_call_unavailable">지금은 음성을 사용할 수 없습니다. 잠시 후 다시 시도하세요.</string>

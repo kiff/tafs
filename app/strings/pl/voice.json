@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs nie może używać mikrofonu. Aby rozmawiać ze swoim tafem, zezwól na to w ustawieniach urządzenia.",
   "voice.call.minutes_left": "Pozostałe minuty w planie w tym miesiącu: {minutes}",
   "voice.call.no_plan": "Rozmowy głosowe są częścią planu. Wybierz plan, aby rozmawiać ze swoimi tafs.",
+  "voice.call.note_label": "Notatka głosu · nie trafia do Twojego tafa",
   "voice.call.speaking": "Mówi…",
   "voice.call.thinking": "Myśli…",
   "voice.call.unavailable": "Głos jest teraz niedostępny. Spróbuj ponownie za chwilę.",

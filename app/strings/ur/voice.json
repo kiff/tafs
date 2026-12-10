@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "اس ڈیوائس پر tafs مائیکروفون استعمال نہیں کر سکتا۔ اپنے taf سے بات کرنے کے لیے اپنی ڈیوائس کی سیٹنگز میں اس کی اجازت دیں۔",
   "voice.call.minutes_left": "اس ماہ باقی شامل منٹ: {minutes}",
   "voice.call.no_plan": "وائس کالیں پلان کے ساتھ آتی ہیں۔ اپنے taf سے بات کرنے کے لیے پلان چنیں۔",
+  "voice.call.note_label": "آواز کا نوٹ · آپ کے taf کو نہیں بھیجا جاتا",
   "voice.call.speaking": "بول رہا ہے…",
   "voice.call.thinking": "سوچ رہا ہے…",
   "voice.call.unavailable": "وائس ابھی دستیاب نہیں۔ تھوڑی دیر میں دوبارہ کوشش کریں۔",
