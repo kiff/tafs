@@ -23,6 +23,7 @@ import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
 import bot.tafs.app.views.PURCHASE_CONFIRMED
 import bot.tafs.app.views.PURCHASE_DONE
+import bot.tafs.app.views.PURCHASE_TRY_AGAIN
 import bot.tafs.app.views.PURCHASE_WAITING
 import bot.tafs.app.views.PurchaseConfirmContent
 import com.github.takahirom.roborazzi.captureScreenRoboImage
