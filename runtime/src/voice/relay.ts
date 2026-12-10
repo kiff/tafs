@@ -131,6 +131,12 @@ export class RelayCall {
   private ackedAt = 0;
   private checking = false;
   private readonly tokens: Tokens = { in_text: 0, in_audio: 0, in_cached: 0, out_text: 0, out_audio: 0 };
+  /**
+   * What reached the call, for its end's log line, counts only: the app's audio frames and their bytes taken, those that came
+   * before the voice was open (dropped), and the times Voice Live heard speech start. A call that ends on quiet then says
+   * whether no audio came, or audio came and no speech was heard in it (the owner's iPad call, 10 Dec).
+   */
+  private readonly heard = { frames_in: 0, bytes_in: 0, frames_early: 0, speech: 0 };
   private timers: NodeJS.Timeout[] = [];
   private ended = false;
   private hello = false;
@@ -170,9 +176,14 @@ export class RelayCall {
       void this.begin(h.ticket, h.voice_session);
       return;
     }
-    if (!this.engine || !this.voice) return; // audio before the voice is open is dropped
+    if (!this.engine || !this.voice) { // audio before the voice is open is dropped
+      if (f.kind === "binary") this.heard.frames_early++;
+      return;
+    }
     if (f.kind === "binary") {
       if (f.data.length === 0 || f.data.length > MAX_AUDIO || f.data.length % 2) return void this.end("error");
+      this.heard.frames_in++;
+      this.heard.bytes_in += f.data.length;
       this.voice.send(audioIn(f.data));
       return;
     }
@@ -259,6 +270,7 @@ export class RelayCall {
     if (this.ended) return;
     fromFar(this.far, ev, (out) => this.voice?.send(out));
     const h = heard(ev);
+    if (h?.kind === "speech_started") this.heard.speech++;
     if (h && this.engine) this.engine.onHeard(h);
   }
 
@@ -299,7 +311,7 @@ export class RelayCall {
     try {
       this.voice?.close();
     } catch { /* already closed */ }
-    this.log({ event: "ended", reason, seconds, ...this.tokens });
+    this.log({ event: "ended", reason, seconds, ...this.tokens, ...this.heard });
     await this.link?.end(reason, seconds);
   }
 }

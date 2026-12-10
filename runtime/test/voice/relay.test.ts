@@ -272,7 +272,32 @@ test("the call's end logs Voice Live's token counts with its seconds, and nothin
   r.voice.emit({ type: "response.done", response: { status: "completed", usage: { input_token_details: { text_tokens: "many" } } } });
   r.ws.send(JSON.stringify({ type: "hangup" }));
   await until(() => r.logs.some((l) => l.event === "ended"));
-  assert.deepEqual(r.logs.find((l) => l.event === "ended"), { call: "call1", event: "ended", reason: "hangup", seconds: 1, in_text: 40, in_audio: 200, in_cached: 80, out_text: 20, out_audio: 100 });
+  assert.deepEqual(r.logs.find((l) => l.event === "ended"), { call: "call1", event: "ended", reason: "hangup", seconds: 1, in_text: 40, in_audio: 200, in_cached: 80, out_text: 20, out_audio: 100,
+    frames_in: 0, bytes_in: 0, frames_early: 0, speech: 0 });
+});
+
+// The owner's iPad call (10 Dec) ended on quiet with no trace of whether its audio arrived: the token counts come only from
+// the voice's replies, so a call with none read 0 either way. The end's line now counts what reached it.
+test("the call's end logs the app's audio frames and bytes, those before the voice opened, and each start of speech heard", async () => {
+  const r = await relay();
+  // Before the hello is answered and the voice is open: dropped, and counted apart.
+  r.ws.send(hello);
+  r.ws.send(new Uint8Array(480));
+  await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+  r.ws.send(new Uint8Array(960));
+  r.ws.send(new Uint8Array(960));
+  r.ws.send(new Uint8Array(4800));
+  await until(() => r.voice.sent.filter((e) => e.type === "input_audio_buffer.append").length === 3);
+  r.voice.emit({ type: "input_audio_buffer.speech_started" });
+  r.voice.emit({ type: "input_audio_buffer.speech_stopped", item_id: "i1" });
+  r.voice.emit({ type: "input_audio_buffer.speech_started" });
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.logs.some((l) => l.event === "ended"));
+  const ended = r.logs.find((l) => l.event === "ended")!;
+  assert.deepEqual({ frames_in: ended.frames_in, bytes_in: ended.bytes_in, frames_early: ended.frames_early, speech: ended.speech },
+    { frames_in: 3, bytes_in: 6720, frames_early: 1, speech: 2 });
+  // Counts only: no audio and no words in the line.
+  assert.deepEqual(Object.values(ended).filter((v) => typeof v !== "number" && !["call1", "ended", "hangup"].includes(String(v))), []);
 });
 
 test("a check that fails once is tried again, and the call goes on when it's acknowledged", async () => {
