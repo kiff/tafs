@@ -466,6 +466,30 @@ reads the account's connections with it and makes the door only on the taf's own
 `not_slack_bot`; planque unread is 502. Then, in Doors, add a Slack door on one of its channels. A message
 there is handed over by planque, and the taf works it like any door's. The app subscribes the channel in planque first (signed), then adds the door with `{app: "slack", grant, channel, trigger}`, `trigger` being planque's subscription id; the door gives `grant`, `channel` and `trigger` back, so removing it deletes that subscription too.
 
+**A door made at install.** A version that wakes on an event planque serves as a door (its event listing says `door: true`)
+gets its door from the person's install, not from a second add in Doors. The app reads the channel from the taf's bot
+connection and signs two requests with one fingerprint (`kiff.requests.v1`): the install, `POST /v1/tafs/{id}/versions/{n}/live`
+with `door: {grant, channel, subscribe}`, and planque's subscribe, `POST /v1/accounts/{tenant}/grants/{grant}/triggers` with
+exactly the `subscribe` body (`{account, slug, channels: [channel]}`), its signature sent beside the install as
+`Planque-Subscribe-Signature`. The phone's planque read proof comes as `Planque-Device-Signature`, as for any Slack door.
+Before anything is read or begun, tafs cloud checks the pair (`install-door.ts`):
+- the install's `KIFF-Device-Signature` is a v3 whose `with` is the SHA-256 of planque's own message for that subscribe body, at
+  the same `t`, and planque's header carries the same signature;
+- the subscribe is planque's door form for that one channel, for an event the version wakes on through that connection;
+- the connection is this taf's own Slack bot, as planque lists it;
+- KIFF says the install is this person's approval key.
+
+Any mismatch refuses the whole install, 400 `door_pair_invalid` or 409 `door_pair_unsigned`, `door_pair_mismatch`,
+`door_not_in_version` or `door_not_slack_bot`, and nothing goes live. Once live, tafs cloud forwards the subscribe to planque
+as signed, at once, and makes the door with the trigger planque answers. The install answers `door: {id, link}`. The door's
+`link` reads the first link missing:
+- `subscription_missing`: planque refused the forward (late, replayed, the connection changed). Setup's repair step signs it again.
+- `door_missing`: the door couldn't be made (the channel is another taf's).
+- `no_event_yet`: set up, and no message has come through it yet.
+- `working`: written once, on the first message that arrives. Nothing is polled.
+
+A door made before this has no `link`. Nothing signed is kept or logged: only the trigger's id and the codes.
+
 **How it arrives.** planque listens through the bot's triggers and hands each message to
 `POST /v1/doors/planque` as `planque.door.v1`: `{id, tenant, agent, grant, provider, account, trigger,
 trigger_slug, channel, sender, text, thread?, ts?, timestamp}`: `ts` is the message's own Slack time, so a message that isn't in a thread is answered in a thread under itself. It's signed like the email door's

@@ -397,6 +397,12 @@ export async function arrive(given: Arrival, ctx: DoorsContext): Promise<Outcome
   // Once per sender: a message id is the sender's to choose, so someone else's can't spend it.
   const seen = doorKeys.seen(tenant, hash(a.route, a.from, a.id));
   if (!(await store.create(seen, 1, addDays(ctx.now, DOOR.seenDays)))) return "seen";
+  // A door made at install says it works once a message has come through it (install-door.ts): written once, on this
+  // arrival, never polled. Whatever comes of the message, its links carried it here.
+  if (door.link && door.link !== "working") {
+    await changeDoors(store, tenant, taf.id, (now) => now.map((d) => d.id === door.id ? { ...d, link: "working" as const } : d))
+      .catch((err) => console.error("door link not marked working:", errorKind(err)));
+  }
   let started = false;
   try {
     // Replies a lost note left owed go out with any message that comes in.
@@ -1541,7 +1547,7 @@ export function doorView(d: Door, app: DoorApp | undefined, today = { keys: 0, o
     replies: d.replies ?? "ask", proven_senders: d.provenSenders === true,
     words: doorWords(d, app, today, lang),
     // A Slack door names its connection, channel and planque subscription, for the app to undo it with the door.
-    ...(d.kind === "slack" ? { grant: d.grant, channel: d.channel, ...(d.trigger ? { trigger: d.trigger } : {}) } : {}),
+    ...(d.kind === "slack" ? { grant: d.grant, channel: d.channel, ...(d.trigger ? { trigger: d.trigger } : {}), ...(d.link ? { link: d.link } : {}) } : {}),
     // A Telegram door names its connection and planque subscription the same way.
     ...(d.kind === "telegram" ? { grant: d.grant, ...(d.trigger ? { trigger: d.trigger } : {}) } : {}),
   };

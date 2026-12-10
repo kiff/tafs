@@ -121,6 +121,11 @@ export interface Door {
   channel?: string;
   /** planque's subscription that hands this channel's messages over: the app deletes it when the door goes. */
   trigger?: string;
+  /**
+   * A Slack door made at install (install-door.ts): the first of its links that's missing, else `no_event_yet` until a
+   * message has come through it, then `working`. None on a door made before: it reads as it always did.
+   */
+  link?: "door_missing" | "subscription_missing" | "bot_not_in_channel" | "no_event_yet" | "working";
   /** An `api` door's keys (two live at most), its day's cap, the requests waiting, and its last request. */
   apiKeys?: APIKey[];
   /** An `api` door's draft, as its owner approved it. */
