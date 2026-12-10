@@ -3,7 +3,10 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { Runner, lateLoad, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
 import { SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, refuseURL, fenceDomains } from "../src/sites.js";
-import { LABEL, sign, newKeyPair, publicSPKI, b64u } from "../src/crypto.js";
+import { LABEL, sign, newKeyPair, publicSPKI, b64u, fromB64u, signingBytes } from "../src/crypto.js";
+import { SEAL, aadFor, keptSealKey } from "../src/seal.js";
+import { memoryStore } from "../src/store.js";
+import { Nonces } from "../src/protocol.js";
 import { Panels, joinFront, MARK_MS } from "../src/panels.js";
 
 // The paired phone: it signs each grant's sites (tafs-chrome/sites/v1) and sensitive allowances.
@@ -173,6 +176,14 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         if (src.includes("TafsPage.pageKind")) return [{ result: c.kind || { signIn: false, filledPassword: false, payment: false, checkout: false } }];
         // A page with the signs loaded points where it's asked (page.js `aim`); a test that wants an aim to fail says so itself.
         if (src.includes("TafsPage.aim")) return [{ result: { ok: true } }];
+        // A sealed fill (page.js fillSealed): what the page was given, copied as Chrome's structured clone would, and its answer.
+        if (src.includes("TafsPage.fillSealed")) {
+          calls.push(["page", "fillSealed"]);
+          c.sealGiven = structuredClone(o.args);
+          c.sealArgs = o.args;
+          for (const d of c.blocked || []) for (const x of c.webRequest.onErrorOccurred.added) x.f(d);
+          return [{ result: c.sealAnswer || { ok: true } }];
+        }
         if (src.includes("TafsPage.act")) {
           calls.push(["page", "act start"]);
           // While the act runs, the tab's page requests start (`requests`, before any block), and under the fence, Chrome tells the
@@ -4820,4 +4831,147 @@ test("lateLoad: https only, no user info, and for a GET form exactly its host; a
   for (const bad of ["https://a.shop.example/x", "https://other.example/x", "http://shop.example/x", "https://u@shop.example/x", "javascript:alert(1)", "data:text/html,x", "not a url"]) assert.equal(lateLoad(bad, get), null, bad);
   assert.equal(lateLoad("https://other.example/x", null), "https://other.example/x", "POST: the run's fence and site checks decide, as for any page");
   assert.equal(lateLoad("http://other.example/x", null), null);
+});
+
+
+// The sealed fill (design sealed-fill-value-path §4–§5), behind its switch: a phone's release v2 for this step, read and origin,
+// its seals opened here with the pairing's seal key, the values handed to the page once, under the send fence.
+const sealGen = await import("../../scripts/chrome_seal_vectors.mjs");
+const SIGNIN_PAGE = { read_id: "rd_sign", url: "https://shop.example/", title: "Sign in", text: "", fields: [{ ref: "f1", label: "Email", kind: "email" }, { ref: "f2", label: "Password", kind: "password", masked: true }], controls: [{ ref: "c1", label: "Sign in" }], links: [] };
+
+/** A seal key kept for this pairing (seal.js keptSealKey), as the service worker holds it. */
+async function sealKeyFor(chromeId = "chr_1") {
+  const signer = await newKeyPair();
+  return keptSealKey(memoryStore(), { signingKey: signer.privateKey, chromeId });
+}
+
+/** The phone's release v2 for `act` on read `readId` at `origin`, each value sealed to `to` (the raw public point). */
+async function releaseFor({ moveTo, op = "act_1", readId = "rd_sign", origin = "https://shop.example", fields, values, to, nonce = "n_" + Math.random().toString(36).slice(2), exp = Date.now() + 60_000, savedOrigin = origin, signer = phone.privateKey, sealFields = fields }) {
+  const body = { chrome_id: "chr_1", op, origin, read_id: readId, fields: fields.map((f) => ({ field_ref: f.ref, part: f.part })), nonce, exp };
+  const sig = await sign(signer, SEAL.releaseV2, body);
+  const bytes = signingBytes(SEAL.releaseV2, body);
+  const seals = values.map((v, i) => {
+    const aad = aadFor(bytes, savedOrigin, sealFields[i].ref, sealFields[i].part, i);
+    return b64u(sealGen.seal(sealGen.keyPair(crypto.getRandomValues(new Uint8Array(32))), to, new TextEncoder().encode(sealGen.INFO), aad, sealGen.pad(v)).sealed);
+  });
+  return { v: 2, ...body, sig, seals };
+}
+
+const SIGNIN_FIELDS = [{ ref: "f1", part: "username" }, { ref: "f2", part: "password" }];
+
+async function sealedRun({ sealedFill = true, key, more = {} } = {}) {
+  const c = fakeChrome({ page: SIGNIN_PAGE });
+  const k = key === undefined ? await sealKeyFor() : key;
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, sealedFill, sealKey: () => k, ...more });
+  await r.handle(step());
+  return { c, r, key: k };
+}
+
+const sealedStep = (release, act = { kind: "fill", fields: SIGNIN_FIELDS }) => step({ id: release ? release.op : "act_1", op: "act", read_id: "rd_sign", act, release });
+
+test("a sealed fill is refused secret_field while its switch is off, and with no seal key, before the page is touched", async () => {
+  for (const o of [{ sealedFill: false }, { key: null }]) {
+    const { c, r, key } = await sealedRun(o);
+    const to = key ? key.recipientPub : (await sealKeyFor()).recipientPub;
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to });
+    const before = c.calls.filter(ranInPage).length;
+    assert.equal((await r.handle(sealedStep(release))).error.code, "secret_field", JSON.stringify(o));
+    assert.equal(c.calls.filter(ranInPage).length, before, "nothing ran in the page");
+    assert.equal(c.sealGiven, undefined);
+  }
+  // The guard refuses a `fields` act on any other path, as it refuses `sealed`.
+  const { refuse } = await import("../src/guard.js");
+  assert.equal(refuse(SIGNIN_PAGE, { kind: "fill", fields: SIGNIN_FIELDS }).code, "secret_field");
+});
+
+test("a sealed fill opens each seal here and hands the page its values once, under the send fence, then reads the page back", async () => {
+  const { c, r, key } = await sealedRun();
+  const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw sécret ✓"], to: key.recipientPub });
+  const out = await r.handle(sealedStep(release));
+  assert.equal(out.error, undefined, JSON.stringify(out.error));
+  assert.ok(out.page, "the page is read back");
+  assert.deepEqual(c.sealGiven, [[{ ref: "f1", part: "username", value: "ana_test" }, { ref: "f2", part: "password", value: "pw sécret ✓" }], "rd_sign", "https://shop.example"]);
+  assert.deepEqual(c.sealArgs[0].map((e) => e.value), ["", ""], "what this worker held of the values is dropped once the page has them");
+  const fenced = c.calls.findIndex((x) => x[0] === "dnr");
+  assert.ok(fenced >= 0 && fenced < c.calls.findIndex((x) => x[0] === "page" && x[1] === "fillSealed"), "the send fence is up first");
+  const said = JSON.stringify([out, c.calls.filter((x) => x[1] !== "fillSealed"), r.state()]);
+  for (const v of ["ana_test", "pw sécret"]) assert.ok(!said.includes(v), v + " is in no answer, call or state");
+  // The same release again: its nonce was taken.
+  assert.equal((await r.handle(sealedStep(release))).error.code, "seal_invalid");
+});
+
+test("a sealed fill is refused when the tab, the release, the fields or the seals aren't what the phone signed", async () => {
+  const cases = [
+    ["released for another origin of the run's sites", { origin: "https://www.shop.example" }, "seal_origin"],
+    ["the tab moved to another origin of the run's sites", { moveTo: "https://www.shop.example/" }, "seal_origin"],
+    ["signed by another key", { signer: (await newKeyPair()).privateKey }, "seal_invalid"],
+    ["for another step", { op: "act_2" }, "seal_invalid", (rel) => sealedStep({ ...rel, op: "act_1" })],
+    ["for another read", { readId: "rd_other" }, "seal_invalid"],
+    ["expired", { exp: Date.now() - 1 }, "seal_invalid"],
+    ["too far ahead", { exp: Date.now() + 10 * 60_000 }, "seal_invalid"],
+    ["a seal made for another field", { sealFields: [{ ref: "f2", part: "username" }, { ref: "f2", part: "password" }] }, "seal_invalid"],
+    ["a seal for another saved origin", { savedOrigin: "https://other.example" }, "seal_invalid"],
+  ];
+  for (const [name, o, code, stepOf] of cases) {
+    const { c, r, key } = await sealedRun();
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub, ...o });
+    if (o.moveTo) c.tabsMap.set([...c.tabsMap.keys()][0], o.moveTo);
+    const out = await r.handle(stepOf ? stepOf(release) : sealedStep(release));
+    assert.equal(out.error && out.error.code, code, name);
+    assert.equal(c.sealGiven, undefined, name + ": nothing reached the page");
+  }
+  // The step's fields aren't the release's (swapped parts), and a sealed key that isn't this pairing's.
+  {
+    const { c, r, key } = await sealedRun();
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+    const out = await r.handle(sealedStep(release, { kind: "fill", fields: [{ ref: "f1", part: "password" }, { ref: "f2", part: "username" }] }));
+    assert.equal(out.error.code, "seal_invalid");
+    assert.equal(c.sealGiven, undefined);
+  }
+  {
+    const { c, r } = await sealedRun();
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: (await sealKeyFor()).recipientPub });
+    assert.equal((await r.handle(sealedStep(release))).error.code, "seal_invalid", "sealed to another key");
+    assert.equal(c.sealGiven, undefined);
+  }
+});
+
+test("a sealed fill goes only into a field its part fits, in the read; the page's refusal and a send it tried come back", async () => {
+  {
+    const { c, r, key } = await sealedRun();
+    const fields = [{ ref: "f2", part: "username" }];
+    const release = await releaseFor({ fields, values: ["ana_test"], to: key.recipientPub });
+    assert.equal((await r.handle(sealedStep(release, { kind: "fill", fields }))).error.code, "secret_field", "a username into a password field");
+    assert.equal(c.sealGiven, undefined);
+  }
+  {
+    const { c, r, key } = await sealedRun();
+    const fields = [{ ref: "f9", part: "password" }];
+    const release = await releaseFor({ fields, values: ["pw_secret"], to: key.recipientPub });
+    assert.equal((await r.handle(sealedStep(release, { kind: "fill", fields }))).error.code, "ref_unknown");
+    assert.equal(c.sealGiven, undefined);
+  }
+  {
+    const { c, r, key } = await sealedRun();
+    c.sealAnswer = { ok: false, code: "seal_origin" };
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+    assert.equal((await r.handle(sealedStep(release))).error.code, "seal_origin");
+    assert.deepEqual(c.sealArgs[0].map((e) => e.value), ["", ""]);
+  }
+  {
+    const { c, r, key } = await sealedRun();
+    c.blocked = [{ url: "https://shop.example/track", method: "POST", type: "xmlhttprequest", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+    assert.equal((await r.handle(sealedStep(release))).error.code, "sent_data");
+  }
+});
+
+test("a sealed release's nonce is kept where a stopped worker finds it again", async () => {
+  const kept = { list: [], get: async () => kept.list, set: async (l) => (kept.list = l) };
+  const key = await sealKeyFor();
+  const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+  const first = await sealedRun({ key, more: { sealNonces: new Nonces(Date.now, kept) } });
+  assert.equal((await first.r.handle(sealedStep(release))).error, undefined);
+  const again = await sealedRun({ key, more: { sealNonces: new Nonces(Date.now, kept) } });
+  assert.equal((await again.r.handle(sealedStep(release))).error.code, "seal_invalid", "a new worker refuses it too");
 });

@@ -313,3 +313,9 @@ test("vectors/chrome-look-seal.json opens with its key to the picture its hash n
     assert.equal((await openLook(priv, { ...v.image, [k]: b64u(b) }, v.chrome_id, v.step)).length, 0, k);
   }
 });
+
+test("a field the phone filled (sealed) is covered as a password field is, whatever its kind", () => {
+  const page = { host: "shop.example", hidden: false, loaded: true, checkout: false, places_order: false, frames: [], text_secret: false, measured: true };
+  const fields = [{ ref: "f1", kind: "", sealed: true }, { ref: "f2", kind: "password" }, { ref: "f3", kind: "" }];
+  assert.deepEqual(lookWhy({ ...page, fields }), { look: "", covers: ["f1", "f2"] });
+});

@@ -52,6 +52,8 @@ it changes all three.
 | `tafs-chrome/step/v1` | planque | a step |
 | `tafs-chrome/result/v1` | the extension | a step's answer |
 | `tafs-chrome/release/v1` | the phone | one sealed value for one fill |
+| `tafs-chrome/release/v2` | the phone | a sealed fill of 1 or 2 fields of one read: `{chrome_id, op, origin, read_id, fields, nonce, exp}` ("Release v2 and the seal") |
+| `tafs-chrome/seal-key/v1` | the extension | its encryption key, for the phone to seal to: `{chrome_id, seal_pub, created}` |
 | `tafs-chrome/unpair/v1` | the extension | its own unpairing |
 | `tafs-chrome/sensitive/v1` | the phone | one sensitive site allowed for one grant: `{chrome_id, grant, site}` |
 | `tafs-chrome/sites/v1` | the phone | a grant's sites, when the owner approves the grant: `{chrome_id, grant, sites}` |
@@ -262,7 +264,9 @@ a dead connection), and the apps (the replace choice at pairing, the Chrome on e
 2. **planque answers** `{type: "challenge", nonce_p}`. The challenge is what makes a replayed hello useless, so it stays.
 3. **The extension answers** `{type: "hello", chrome_id, nonce_p, nonce_e, version, manifest_hash, sig}`, signed with its
    paired key. planque checks the key, and checks `manifest_hash` against its allowlist of released builds; anything else
-   is closed with `4403`.
+   is closed with `4403`. Beside the signed body, never inside it, the hello carries `seal_key`: the extension's encryption
+   key signed under `tafs-chrome/seal-key/v1` ("Release v2 and the seal"). The hello's signed bytes don't change, and a
+   planque that doesn't read `seal_key` ignores it.
 4. **planque answers** `{type: "welcome", sig}`, its step key's signature over `{chrome_id, nonce_p, nonce_e}`. The
    extension checks it with the pinned key, or closes.
 
@@ -491,7 +495,10 @@ error = {code, detail?}      // detail never carries page text
 | `ref_unknown` | the read has no such ref, or its element is gone, or it has become something else since the read: the element's tag, type, name, label, words and link target, and the words of the row it sits in, must be what the read saw |
 | `disabled` | the page made the element unusable (0.2.20): disabled, a disabled fieldset's included (`:disabled`), inside an `inert` part of the page, or `aria-disabled="true"` on it or around it; a fill of a read-only text field or text area; a choice of a list that's disabled, or in a disabled group (no change is told) |
 | `not_visible` | the element is hidden, off screen, or under another element at its centre |
-| `secret_field` | a fill of a password or one-time-code field with a plain value, or a sealed value into a field its part doesn't fit |
+| `secret_field` | a fill of a password or one-time-code field with a plain value, or a sealed value into a field its part doesn't fit. Also a sealed fill (`fields`) while the build's switch is off, or with no pairing or seal key, and any act with `sealed` |
+| `seal_origin` | a sealed fill whose tab isn't at the release's origin, exactly and https; in the page, a frame that isn't the top one, an origin that isn't the release's, or a read that isn't the release's |
+| `seal_invalid` | a sealed fill whose release doesn't pass: its shape, the phone's signature over this step, its fields, its read, its `exp` window, a nonce already used, or a seal that doesn't open or unpad |
+| `sealed_field` | a fill, a key or a choice on a field the phone filled (a sealed fill), for as long as its document lasts |
 | `payment_step` | a fill of a card field, a click whose words or semantics pay or place an order, a control or link whose whole label sends money out (a refund, a payout, a transfer or a withdrawal, `MONEY_OUT`), or any click on a checkout or payment page (one with any of those controls counts as one) |
 | `dialog_open` | the page raised a dialog since the read |
 | `consent_wall` | the act's element sits in a consent banner, or a consent banner is on top of it at its centre, where the act would land (see [A consent wall](#a-consent-wall)). The answer also carries `wall`, the banner's own name as the page gives it (masked, at most 80 characters, "" when it has none), as data. Nothing is clicked or typed |
@@ -1252,13 +1259,16 @@ browser: {
   key, and the connections a re-pairing carried, `carried`, as the phone signed them), the KIFF session (`kiff_session`),
   and the ids of the Coach chats a send from this panel went into (`coach_began`, at most 200, newest kept; 0.2.24), so the
   panel offers Send again and Edit and send only there. Once the first run is closed, when it was (`first_run`, "The first
-  run in the side panel"). No page, step, message or value read is ever written to disk.
+  run in the side panel"). The pairing's encryption key (`seal_key`: an ECDH P-256 pair whose private half can't be
+  exported, its public point signed for the pairing's `chrome_id`), made once per pairing and remade for a new one. No page,
+  step, message or value read is ever written to disk.
 - **No sign-in, ever.** The extension has no saved sign-ins and no password field. At a sign-in page, the taf hands the step
   to the person ("A step handed to the person"): they sign in themselves, in their own tab, and press Done. Versions up to
   0.2.3 could save sealed sign-ins; from 0.2.4, every start of the service worker deletes what they kept (`vault` and
   `vault_key`, `store.js` `forgetSavedSignIns`), before it reads anything else.
 - **A code being typed** waits in `chrome.storage.session`, which Chrome keeps in memory only, as does the extension's own
-  status for the side panel, its step nonces and which of its tabs are drawn or finished.
+  status for the side panel, its step nonces, its sealed releases' nonces (`sealNonces`) and which of its tabs are drawn or
+  finished.
 - **The sites switched off for Coach** (`aside_off`, sw.js) are in `chrome.storage.local`: the hosts whose page never goes
   with a message to Coach. Unpairing doesn't wipe them; uninstalling does.
 - **`profile_id`** is 16 random bytes in `chrome.storage.local`, made once: a re-pairing under a new key keeps it, so the
@@ -1270,12 +1280,13 @@ browser: {
   answers `4410` at the next connect), from the side panel (`POST /v1/extension/unpair`, signed with
   `tafs-chrome/unpair/v1`), or by uninstalling.
 
-## Sealed values (none in the extension)
+## Sealed values (kept nowhere; the phone's sealed fill built, off)
 
-The extension keeps no sign-in and types none (see "What's kept"). A step naming a sealed value (`act.sealed`) is refused
-as `secret_field` before the page is touched, and the page script has no way to type one. If a secret is ever kept for a
-taf, it lives only in planque, permitted explicitly by the person, and that needs its own design and the owner's yes
-first. Sealed fills stay off everywhere.
+The extension keeps no sign-in (see "What's kept"). A step naming a sealed value the v1 way (`act.sealed`) is refused as
+`secret_field` before the page is touched. The one way a saved value reaches a page is the phone's sealed fill, release v2
+below: the phone seals the value to this Chrome's own key for one fill, the extension opens it for that fill only, and
+nothing keeps it. It's behind the build's `sealedFill` switch (`config.js`), off in every environment; off, a step with
+`fields` is refused as `secret_field`, as before.
 
 The release contract below stays as the phones' and planque's shared design (built, off): the extension still checks a
 release's signature in its tests (`protocol.checkRelease`, `parseHandle`, `vectors/chrome-release.json`), but has nothing to
@@ -1404,7 +1415,7 @@ on that Chrome, never a sensitive site, the op, read and field present), and a r
   (`TolerantBrowser`): a `release_fields`, `sealed_fill` or `fill` that isn't null, or a block that isn't an object. So a fill whose block can't be
   drawn (no site, say) still can't be allowed, and one bad block never hides the other held calls. Tests: `SealedFillCardTest`.
 
-### Release v2 and the seal (vectors only; nothing built, off)
+### Release v2 and the seal (the extension's half built, off)
 
 The next version moves the value itself from the phone to the page, sealed so that only the paired extension can open it.
 Only its shared bytes exist so far: `vectors/chrome-release.json`'s `v2` and `vectors/chrome-seal.json`, made by
@@ -1434,6 +1445,34 @@ behind the sealed-fill switch until all are in.
   0x04; no shared `enc`; no seals on a v1. Anything else is `seal_invalid` (`v2.must_refuse`, 13 cases).
 - **The allow** carries `release: {v: 2, chrome_id, op, origin, read_id, fields, nonce, exp, sig, seals}`. KIFF and planque
   carry the seals unread: neither has a key that opens one, and neither logs, shows or exports one.
+
+### What the extension does with one (`seal.js`, `runner.js` `fillSealed`, `page.js` `fillSealed`; off)
+
+- **Its key:** made once per pairing (`seal.js` `keptSealKey`), kept in IndexedDB beside the signing key and wiped with the
+  pairing. It goes to planque as `seal_key` beside each hello, signed by the pinned signing key.
+- **The step:** planque sends `act: {kind: "fill", fields: [{ref, part}]}` with the phone's release whole in the step's
+  signed `release`. In order, each refusal filling nothing:
+  1. the switch, the pairing and the seal key (`secret_field` without them);
+  2. the person's tab as it is now, as for any act;
+  3. the tab's live top-level origin, https, equal to the release's (`seal_origin`);
+  4. the allow's shape, then the phone's signature over the body rebuilt from this step and that origin, its fields, read and
+     `exp` (`seal_invalid`);
+  5. each field in the read, of a kind its part fits: a password field for `password`; a text, email or username field for
+     `username` (`ref_unknown`, `secret_field`);
+  6. the release's nonce, taken once and kept in `chrome.storage.session`, so a worker that starts again still refuses a
+     replay (`seal_invalid`);
+  7. each seal opened here, in the service worker, where the key is, under the AAD built from the signed bytes and the tab's
+     origin (`seal_invalid`). The opened buckets are zeroed.
+- **The page:** the values go once, as one `executeScript` argument, to `page.js` `fillSealed`, under the send fence, so a page
+  that sends on their input fails the step (`sent_data`). The page checks every field before it types into any: the top frame
+  only, its origin exactly the release's, the release's read (`seal_origin`); the part's kind (`secret_field`); visible and on
+  top, not disabled, not read-only. Each value goes in by the field's native setter, then `input` and `change`, as a typed
+  one would. The worker's copies are emptied once the page has them. No answer, error, log, record or run state carries a
+  value.
+- **After the fill, for the life of the document:** a filled field reads with `sealed: true` and no value, in the page read
+  and the structured read; it's covered in every step picture and look, as an autofilled field is (the look's field list
+  carries `sealed`, and `look.js` covers it); and a later fill, key or choice on it is refused `sealed_field`. Its value is
+  left out of the look's text check. A navigation or reload ends the mark, with the document.
 
 ## Its choices
 
@@ -1955,6 +1994,10 @@ its half). It is not one of the kept screenshots above: nothing of it is kept bu
   verified; and a claim that waits, and a session that could approve, ended and never kept.
 - **`store.test.js`:** what 0.2.3 and before saved as sign-ins is deleted on start and the pairing kept; nothing in the
   extension saves, lists or types a sign-in, or shares a page.
+- **`seal.test.js`:** the seal (RFC 9180's test case and `vectors/chrome-seal.json`), strict unpadding, the allow's shape,
+  release v2's checks, the seal key and its signature, and the switch shipping off. With `runner.test.js` (a sealed fill
+  refused off, opened and handed to the page once, every refusal, a replay after a worker restart) and `page.test.js` (a
+  fill typed once, then hidden from every read, picture and act, and every page refusal, a same-origin frame included).
 - **`page.test.js`:** the content script in a real Chromium page. A read's refs and masking (no password, code, hidden
   input, card number or key), a long page's windows, a checkout's lines, total and currency (in European and English number marks, masked, none when the total is unclear), page text that imitates a fence or an instruction (it goes up as
   written), an act that refuses an element that has become something else (its words, its target, its row), fill, select and check, a fill that never submits, a stale read after a navigation, a covered button that isn't

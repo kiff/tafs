@@ -179,8 +179,16 @@
 
   const FIELD_SKIP = new Set(["hidden", "submit", "button", "image", "reset", "file"]);
 
-  /** Whether Chrome's own autofill filled `el` (its `:autofill` state): the person's data, with or without a hand-over. */
+  // The fields a sealed fill typed into (fillSealed), for the life of this document: each reads with no value and `sealed`, is
+  // covered in every picture as an autofilled one is, and takes no later act (`sealed_field`).
+  const SEALED = new WeakSet();
+
+  /**
+   * Whether Chrome's own autofill filled `el` (its `:autofill` state), or the phone did (a sealed fill): the person's data, with or
+   * without a hand-over.
+   */
   function autofilled(el) {
+    if (SEALED.has(el)) return true;
     for (const sel of [":autofill", ":-webkit-autofill"]) {
       try {
         if (el.matches(sel)) return true;
@@ -218,6 +226,7 @@
         field.value = M.maskText(clean(el.value, 500), field.label);
       }
       if (bare || autofilled(el)) delete field.value;
+      if (SEALED.has(el)) field.sealed = true;
       if (unusable(el)) field.disabled = true;
       if (personalField(el)) field.personal = true;
       // Enter in a one-line field sends its form as its default button would (`enter`).
@@ -1045,7 +1054,7 @@
 
   /**
    * Does one act (`{kind, ref, value?}`) planned from read `readId`, or says why not: `{ok: true}` or `{ok: false, code}`.
-   * The service worker reads the page back afterwards. Nothing here ever types a saved value: the extension keeps none.
+   * The service worker reads the page back afterwards. Nothing here types a saved value: only fillSealed does, for the phone's sealed fill.
    * `opts.fence`: what the run's fence lets the tab reach (`offFence`); a link or a submit it wouldn't is refused before anything is
    * done (`site_not_listed`, or `site_blocked` for a sensitive site or Chrome's own pages), with the address it would have gone to
    * (`url`, with no query or fragment).
@@ -1063,6 +1072,8 @@
     }
     const el = refs.get(a.ref);
     if (!el || !el.isConnected || prints.get(a.ref) !== printOf(el)) return { ok: false, code: "ref_unknown" };
+    // A field the phone filled takes no later fill, key or choice: a taf can't read it back by editing it.
+    if (SEALED.has(el) && a.kind !== "click" && a.kind !== "scroll") return { ok: false, code: "sealed_field" };
     // Unusable before unseen: an inert part of the page is also never on top, and the taf is told the page's own reason.
     if (unusable(el)) return { ok: false, code: "disabled" };
     // A consent banner, around the element or over it, is the person's to answer: before seen or unseen, since under a banner
@@ -1093,6 +1104,44 @@
       if (watch) watch.stop();
     }
     if (watch && watch.off) return { ok: false, code: "form_mismatch" };
+    current = null; // the next act needs a new read
+    return { ok: true };
+  }
+
+  /** The kinds of field each part of a saved sign-in goes into (design §4.4): a password field; a text, email or username one. */
+  const SEAL_PART_KINDS = { password: ["password"], username: ["text", "email", "username"] };
+
+  /**
+   * A sealed fill (design sealed-fill-value-path §4.3–§5): `entries` [{ref, part, value}] from read `readId`, opened in the service
+   * worker, each typed into its field, and then marked (SEALED). Only in the top frame, only at `origin` exactly, only on the read
+   * the release names. Every field is checked before any is typed into, so a refusal fills nothing: `seal_origin` for another
+   * frame, origin or read; `secret_field` for a field its part doesn't fit; the act's own codes otherwise. The values go
+   * nowhere else: no answer, error or log here carries one.
+   */
+  function fillSealed(entries, readId, origin) {
+    unoutline();
+    if (window.top !== window || location.origin !== origin) return { ok: false, code: "seal_origin" };
+    if (!current || current.read_id !== readId || current.href !== location.href) return { ok: false, code: "seal_origin" };
+    if (dialog) return { ok: false, code: "dialog_open" };
+    if (!Array.isArray(entries) || entries.length < 1 || entries.length > 2) return { ok: false, code: "seal_invalid" };
+    const els = [];
+    for (const e of entries) {
+      const el = e && refs.get(e.ref);
+      if (!el || !el.isConnected || prints.get(e.ref) !== printOf(el)) return { ok: false, code: "ref_unknown" };
+      if (els.includes(el)) return { ok: false, code: "seal_invalid" };
+      if (SEALED.has(el)) return { ok: false, code: "sealed_field" };
+      if (!Object.hasOwn(SEAL_PART_KINDS, e.part)) return { ok: false, code: "seal_invalid" };
+      if (!el.matches("input") || !SEAL_PART_KINDS[e.part].includes(kindOf(el))) return { ok: false, code: "secret_field" };
+      if (typeof e.value !== "string") return { ok: false, code: "seal_invalid" };
+      if (unusable(el)) return { ok: false, code: "disabled" };
+      if (el.readOnly) return { ok: false, code: "read_only" };
+      if (!visible(el) || !onTop(el)) return { ok: false, code: "not_visible" };
+      els.push(el);
+    }
+    for (let i = 0; i < els.length; i++) {
+      setValue(els[i], entries[i].value);
+      SEALED.add(els[i]);
+    }
     current = null; // the next act needs a new read
     return { ok: true };
   }
@@ -1521,9 +1570,9 @@
           if (el.tagName === "INPUT" && LOOK_SKIP.has(type)) continue;
           if (!drawn(el)) continue;
           const kind = M.fieldKind(lookAttrs(el));
-          fields.push({ kind });
+          fields.push(SEALED.has(el) ? { kind, sealed: true } : { kind });
           if (kind === "password" || coverFields || autofilled(el)) lookCovers.push({ el, chain });
-          if (kind !== "password" && el.tagName !== "SELECT" && el.value) texts.push(String(el.value));
+          if (kind !== "password" && el.tagName !== "SELECT" && el.value && !SEALED.has(el)) texts.push(String(el.value));
         }
         if (coverFields) {
           for (const el of r.querySelectorAll('[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
@@ -2410,7 +2459,7 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, fillSealed, kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
     viewWords: { refused: REFUSED_WORDS },
     actWords: { submit: SUBMIT_WORDS, personalTypes: PERSONAL_TYPES, personalAutocomplete: PERSONAL_AUTOCOMPLETE } };
 })(globalThis);

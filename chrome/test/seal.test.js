@@ -206,3 +206,13 @@ test("the encryption key is made once per pairing, kept unexported, and remade f
   const fresh = await keptSealKey(store, { signingKey: signer.privateKey, chromeId: "chr_b", now: 1795430700000 });
   assert.notEqual(fresh.signed.seal_pub, other.signed.seal_pub, "unpairing wipes it");
 });
+
+test("the sealed fill ships off, and the service worker hands the runner the switch, the seal key and session-kept nonces", async () => {
+  const { ENVIRONMENTS, config } = await import("../src/config.js");
+  for (const [name, env] of Object.entries(ENVIRONMENTS)) assert.equal(env.sealedFill, false, name + " ships it off");
+  assert.equal(config().sealedFill, false);
+  const sw = readFileSync(new URL("../src/sw.js", import.meta.url), "utf8");
+  assert.match(sw, /new Runner\(\{[^\n]*sealedFill: config\(\)\.sealedFill, sealKey: \(\) => kept\.sealKey, sealNonces,/);
+  assert.match(sw, /const sealNonces = new Nonces\(Date\.now, \{ get: async \(\) => \(await chrome\.storage\.session\.get\("sealNonces"\)\)\.sealNonces/);
+  assert.ok(!/storage\.local[^\n]*sealNonces/.test(sw), "never on disk");
+});
