@@ -161,6 +161,10 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(ended, [], "an open call that changes state isn't over")
         line.lineText(#"{"type":"ended","reason":"hangup"}"#)
         XCTAssertEqual(ended, ["taf_1"], "over: told once, with tafs cloud's id")
+        // Ended by the relay: the screen closes by itself, and the chat says why above its box. Talk can be tapped again.
+        XCTAssertNil(voice.call, "never left on a dead call")
+        XCTAssertEqual(voice.error, Words.Voice.Call.ended)
+        XCTAssertEqual(voice.errorTaf, "taf_1")
         voice.hangUp()
         line.lineText(#"{"type":"ended","reason":"time"}"#)
         XCTAssertEqual(ended, ["taf_1"], "and only once")
@@ -214,8 +218,9 @@ final class VoiceCallTests: XCTestCase {
         try XCTUnwrap(dialer.listener).lineOpened()
         voice.hangUp()
         XCTAssertEqual(ended, ["taf_2"])
+        XCTAssertNil(voice.call, "the person's hang-up closes the screen")
+        XCTAssertNil(voice.error, "with no line: they chose it")
         voice.close()
-        XCTAssertNil(voice.call)
         XCTAssertEqual(ended, ["taf_2"], "closing the screen after isn't a second end")
     }
 
