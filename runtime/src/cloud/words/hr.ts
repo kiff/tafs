@@ -908,6 +908,7 @@ export const hr: Words = {
   door_concern_names: (apps: string) => `spominje ${apps}`,
   door_concern_other_sender: "spominje nekoga drugog tko piše ovom tafu",
   door_concern_off_list_link: (host: string) => `sadrži poveznicu na web-mjesto koje ova vrata ne dopuštaju (${host})`,
+  door_concern_record: "Zapis pokazuje poziv koji nije prošao ili čiji je ishod nepoznat",
   door_cant_do_partial: (taf: string, who: string) => `${taf} je odgovorio na dio pitanja pošiljatelja ${who}. Ostatak vas čeka ovdje.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} je odgovorio na dio pitanja pošiljatelja ${who}${about}. Ostatak vas čeka: otvorite aplikaciju tafs da biste odgovorili.`,
   door_api_label: "Iz druge aplikacije",
