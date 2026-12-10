@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { goesOnAfterYou, goOnAfterYou, goOnAfterUseOf, CHROME_CHOICES_VERSION } from "../src/choices.js";
+import { goesOnAfterYou, goOnAfterYou, goOnAfterUseOf, asksNoSale, askNoSaleOf, CHROME_CHOICES_VERSION } from "../src/choices.js";
 import { Coach } from "../src/coach.js";
 
 const v = JSON.parse(readFileSync(new URL("../../vectors/chrome-choices.json", import.meta.url), "utf8"));
@@ -142,5 +142,55 @@ test("the service worker gives the runner this Chrome's own yes, read afresh by 
   assert.match(sw, /new Coach\(\{ token, lang: chrome\.i18n\.getUILanguage\(\) \}\)/);
   assert.doesNotMatch(sw, /new Coach\(\{[^}]*base/);
   assert.doesNotMatch(sw, /PUT[^\n]*chromes|chromes\/[^\n]*\/choices/, "the extension never writes its choices");
-  assert.doesNotMatch(sw, /refuse_cookies|ask_no_sale/, "the privacy choice isn't read here yet");
+  // The ask not to sell or share is read the same way, by the same pairing id, and handed to the runner; the worker itself names
+  // no choice, so nothing here reads one to press a banner.
+  assert.match(sw, /const askNoSaleHere = askNoSaleOf\(\{ pairing: \(\) => kept\.pairing, choices: async \(\) => \(await coach\(\)\)\.chromeChoices\(\) \}\);/);
+  assert.match(sw, /new Runner\(\{[^\n]*askNoSale: askNoSaleHere[,} ]/);
+  assert.ok(sw.indexOf("const askNoSaleHere") < sw.indexOf("const runner = new Runner("), "defined before the runner takes it");
+  assert.doesNotMatch(sw, /refuse_cookies|ask_no_sale/, "the worker names no choice itself");
+});
+
+test("the shared choices file reads as its Chromes chose: Work Mac and Home PC ask, the unanswered Laptop doesn't", () => {
+  assert.equal(asksNoSale(v.get, "chr_work0001"), true);
+  assert.equal(asksNoSale(v.get, "chr_home0002"), true, "asks, though it doesn't go on after the person");
+  assert.equal(goesOnAfterYou(v.get, "chr_home0002"), false);
+  assert.equal(asksNoSale(v.get, "chr_new00003"), false, "not answered");
+  assert.equal(asksNoSale(v.get, "chr_unknown"), false, "not this account's");
+});
+
+test("only this Chrome's own answered yes to ask sites not to sell or share counts; another choice's yes doesn't carry", () => {
+  const work = v.get.chromes.find((c) => c.chrome_id === "chr_work0001");
+  const with_ = (choices, more = {}) => ({ chromes: [{ ...work, choices, ...more }] });
+  assert.equal(asksNoSale(with_({ ask_no_sale: true }), "chr_work0001"), true);
+  for (const choices of [{ ask_no_sale: false }, { ask_no_sale: "true" }, { ask_no_sale: 1 }, {}, { go_on_after_you: true }, { refuse_cookies: true }]) {
+    assert.equal(asksNoSale(with_(choices), "chr_work0001"), false, JSON.stringify(choices));
+  }
+  assert.equal(asksNoSale(with_({ ask_no_sale: true }, { answered: false }), "chr_work0001"), false, "not answered");
+  assert.equal(asksNoSale(with_({ ask_no_sale: true }, { version: "0" }), "chr_work0001"), false, "other words");
+  assert.equal(asksNoSale(with_({ ask_no_sale: true }), "chr_home0002"), false, "another Chrome's");
+  assert.equal(asksNoSale({ chromes: [{ ...work, choices: { ask_no_sale: true } }, { ...work, choices: { ask_no_sale: true } }] }, "chr_work0001"), false, "two entries under its id");
+  // And a yes to ask no sale is no yes to go on after you.
+  assert.equal(goesOnAfterYou(with_({ ask_no_sale: true }), "chr_work0001"), false);
+});
+
+test("each run reads the ask afresh, with the pairing's id; a refusal, a failure, a slow read or no pairing is no", async () => {
+  const work = v.get.chromes.find((c) => c.chrome_id === "chr_work0001");
+  const yes = { chromes: [{ ...work, choices: { ask_no_sale: true } }] };
+  const no = { chromes: [{ ...work, choices: { ask_no_sale: false } }] };
+  const answers = [yes, no];
+  let reads = 0;
+  let pairing = { chromeId: "chr_work0001" };
+  const ask = askNoSaleOf({ pairing: () => pairing, choices: async () => answers[reads++] });
+  assert.equal(await ask(), true);
+  assert.equal(await ask(), false, "turned off since");
+  assert.equal(reads, 2);
+  pairing = null;
+  assert.equal(await ask(), false);
+  assert.equal(reads, 2, "nothing read without a pairing id");
+  pairing = { chromeId: "chr_work0001" };
+  assert.equal(await askNoSaleOf({ pairing: () => pairing, choices: async () => { throw Object.assign(new Error("x"), { status: 503 }); } })(), false);
+  let fire;
+  const slow = askNoSaleOf({ pairing: () => pairing, choices: () => new Promise(() => {}), timer: (f) => { fire = f; return 0; } })();
+  fire();
+  assert.equal(await slow, false, "slow read");
 });
