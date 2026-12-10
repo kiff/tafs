@@ -5832,9 +5832,11 @@ describe("a Slack door made at install (install-door.ts)", () => {
   const kiffSig = (subscribe: string, g = "grt_bot") => `t=${AT},v3=c2ln,with=sha256:${sum(planqueMessage(PLANQUE, "t_acme", "POST", path(g), subscribe, AT))}`;
   const planqueSig = `t=${AT},v3=c2ln,with=sha256:${"a".repeat(64)}`;
 
-  function installWorld(opts: { refuse?: boolean } = {}) {
+  function installWorld(opts: { refuse?: boolean; noSlack?: boolean; race?: boolean } = {}) {
     const w = world();
-    const base = depsOf(w);
+    const made0 = depsOf(w);
+    // A deployment where the Slack door isn't offered: no planque hand-off secret.
+    const base: Deps = opts.noSlack ? { ...made0, doors: { ...made0.doors!, config: async () => ({ ...(await made0.doors!.config()), planqueHandoffSecret: undefined }) } } : made0;
     const logs: string[] = [];
     const subscribes: Array<{ url: string; body: string; sig: string | null }> = [];
     const kiffAsked: unknown[] = [];
@@ -5852,6 +5854,8 @@ describe("a Slack door made at install (install-door.ts)", () => {
         subscribes.push({ url: u, body: String(init.body), sig: new Headers(init.headers).get("planque-device-signature") });
         // planque takes each signature once: the same one again is replayed.
         if (made++ > 0) return new Response(JSON.stringify({ error: "signature_replayed" }), { status: 409 });
+        // Another taf takes the channel while planque makes the trigger: the door can't be made after all.
+        if (opts.race) await base.doors!.store.create(doorKeys.route(`slack:grt_bot:${JSON.parse(String(init.body)).channels[0]}`), { tenant: "t_acme", taf: "another", door: "slack" });
         return new Response(JSON.stringify({ trigger: "ti_1", channels: [JSON.parse(String(init.body)).channels[0]] }), { status: 201 });
       }
       return (base.fetch as typeof fetch)(url, init);
@@ -5941,5 +5945,32 @@ describe("a Slack door made at install (install-door.ts)", () => {
     expect(r.body.code).toBe("door_taken");
     expect(t.subscribes).toEqual([]);
     expect(t.w.agents.versions.get(`t_acme|${REFUNDS}`)!.find((v) => v.n === 2)!.live).toBe(false);
+  });
+
+  it("refuses, before planque is asked, a door addDoor would refuse: a channel past its length, or a deployment without Slack", async () => {
+    const long = `C${"A".repeat(34)}`;
+    const t = installWorld();
+    const r = await t.install({ grant: "grt_bot", channel: long, subscribe: body(long) }, t.pairHeaders(body(long)));
+    expect(r.status).toBe(400);
+    expect(r.body.code).toBe("door_pair_invalid");
+    const off = installWorld({ noSlack: true });
+    const o = await off.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, off.pairHeaders(body()));
+    expect(o.status).toBe(409);
+    expect(o.body.code).toBe("door_not_offered");
+    expect([...t.subscribes, ...off.subscribes]).toEqual([]);
+    for (const x of [t, off]) expect(x.w.agents.versions.get(`t_acme|${REFUNDS}`)!.find((v) => v.n === 2)!.live).toBe(false);
+  });
+
+  it("names planque's trigger with door_missing when the door can't be made after planque made it, so the app deletes it", async () => {
+    const t = installWorld({ race: true });
+    const r = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()));
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ live: 2, door: { id: "slack", link: "door_missing", trigger: "ti_1" } });
+    expect(t.subscribes).toHaveLength(1);
+    const doors = (await send(t.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors;
+    expect(doors.some((d: { kind: string }) => d.kind === "slack")).toBe(false);
+    // Logged with its id and the door's status only.
+    const line = t.logs.find((l) => l.includes('"door_missing"'))!;
+    expect(JSON.parse(line)).toEqual({ event: "door_at_install", taf: REFUNDS, link: "door_missing", door_status: 409, trigger: "ti_1" });
   });
 });

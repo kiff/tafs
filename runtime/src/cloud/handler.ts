@@ -8083,7 +8083,11 @@ async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
     if (!g || !slackBotGrant(g) || g.request.agent !== taf.kiffAgent) throw new PairError("door_not_slack_bot", "a Slack door listens through this taf's own Slack bot");
     // A channel the taf can't take: it has a Slack door on another channel, or the channel is another taf's. Refused before
     // the subscription goes anywhere, so planque never listens for a door that can't be made.
-    const store = doorContext(deps).doors.store;
+    // Everything addDoor checks, checked before planque is asked: the Slack door offered here, then (below) the taf's own
+    // door and the channel's route. A door addDoor would refuse must never leave planque listening for it.
+    const doorsHere = doorContext(deps).doors;
+    if (!offered(await doorsHere.config()).some((a) => a.id === "slack")) throw new PairError("door_not_offered", "a Slack door isn't offered here");
+    const store = doorsHere.store;
     const own = (await doorsOf(store, me.tenantID, taf.id)).find((d) => d.kind === "slack");
     const held = (await store.get(doorKeys.route(`slack:${pair.grant}:${pair.channel}`))) as { taf?: string } | undefined;
     if ((own && (own.grant !== pair.grant || own.channel !== pair.channel)) || (held && held.taf !== taf.id)) {
@@ -8113,7 +8117,7 @@ async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
  * The answer is the door's id and link. Its codes are logged, never what was signed.
  */
 async function doorAtInstall(event: HTTPEvent, me: KIFFIdentity, taf: Taf, pair: DoorPair, grants: ApprovalGrant[], deps: Deps):
-  Promise<{ id: string; link: NonNullable<Door["link"]> }> {
+  Promise<{ id: string; link: NonNullable<Door["link"]>; trigger?: string }> {
   const sent = await forwardSubscribe(deps.fetch ?? fetch, { base: deps.planqueBase!, tenant: me.tenantID }, pair);
   const trigger = "trigger" in sent ? sent.trigger : undefined;
   const link: NonNullable<Door["link"]> = trigger ? "no_event_yet" : "subscription_missing";
@@ -8134,10 +8138,11 @@ async function doorAtInstall(event: HTTPEvent, me: KIFFIdentity, taf: Taf, pair:
     await changeDoors(store, me.tenantID, taf.id, (now) => now.map((d) => d.id === made.door.id ? { ...d, link } : d));
     return { id: made.door.id, link };
   } catch (err) {
-    // Live, but with no door to hear the channel (another Slack door, or the channel already another taf's): said as that.
+    // Live, but with no door to hear the channel (a race on the door or its route since the checks): said as that. A
+    // subscription planque made for it is named, so the app deletes it: planque never listens for a door that isn't.
     const why = err instanceof DoorError ? err.status : 0;
-    console.log(JSON.stringify({ event: "door_at_install", taf: taf.id, link: "door_missing", door_status: why }));
-    return { id: "slack", link: "door_missing" };
+    console.log(JSON.stringify({ event: "door_at_install", taf: taf.id, link: "door_missing", door_status: why, ...(trigger ? { trigger } : {}) }));
+    return { id: "slack", link: "door_missing", ...(trigger ? { trigger } : {}) };
   }
 }
 

@@ -481,12 +481,12 @@ Before anything is read or begun, tafs cloud checks the pair (`install-door.ts`)
 
 Any mismatch refuses the whole install, 400 `door_pair_invalid` or 409 `door_pair_unsigned`, `door_pair_mismatch`,
 `door_not_in_version` or `door_not_slack_bot`, and nothing goes live. A channel the taf can't take is refused the same way,
-before planque is asked (409 `door_taken`): the taf's Slack door is on another channel, or the channel is another taf's. Once live, tafs cloud forwards the subscribe to planque
+before planque is asked (409 `door_taken`): the taf's Slack door is on another channel, or the channel is another taf's. So is a door the Slack door's own add would refuse: a channel outside its form (400 `door_pair_invalid`), or a deployment where the Slack door isn't offered (409 `door_not_offered`). Once live, tafs cloud forwards the subscribe to planque
 as signed, at once, and makes the door with the trigger planque answers. The install answers `door: {id, link}`. The door's
 `link` reads the first link missing:
 - `subscription_missing`: planque refused the forward (late, the connection changed). Setup's repair step signs it again. A door
   that already has its subscription keeps it when a forward is refused (the same signature sent again).
-- `door_missing`: the door couldn't be made (the channel is another taf's).
+- `door_missing`: the door couldn't be made (the channel became another taf's since the checks). When planque made its subscription all the same, the answer names it (`door: {id, link, trigger}`), for the app to delete it as it deletes a door's.
 - `no_event_yet`: set up, and no message has come through it yet.
 - `working`: written once, on the first message that arrives. Nothing is polled.
 
