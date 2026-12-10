@@ -69,6 +69,7 @@ class ChromeScreenshotTest {
     assertNull("hosted naming no type", ChromeScreenshot.read(hostedAnswer(type = null)))
     assertNull("hosted as a string, not true", ChromeScreenshot.read(hostedAnswer(hosted = "\"true\"")))
     assertNull("a hosted JPEG with another hash", ChromeScreenshot.read(hostedAnswer(sha = hex(jpeg + 1))))
+    assertNull("FF D8 not followed by FF is no JPEG", ChromeScreenshot.read(hostedAnswer(image = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0x00) + ByteArray(40))))
     assertNull("a hosted JPEG over 120 KB", ChromeScreenshot.read(hostedAnswer(image = jpeg + ByteArray(ChromeScreenshot.LARGEST))))
     assertTrue("hosted false is a Chrome's: its WebP reads", ChromeScreenshot.read(hostedAnswer(image = webp, hosted = "false", type = null)) != null)
   }
