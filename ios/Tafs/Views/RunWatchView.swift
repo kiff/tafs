@@ -79,7 +79,7 @@ struct RunWatchView: View {
                     .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.dim.opacity(0.3)))
                     .accessibilityHidden(true)
                     .accessibilityIdentifier("watch_run.covered")
-            } else if let image = UIImage(data: jpeg) {
+            } else if let image = PictureBound.image(jpeg) {
                 Image(uiImage: image)
                     .resizable().scaledToFit()
                     .frame(maxWidth: .infinity)
