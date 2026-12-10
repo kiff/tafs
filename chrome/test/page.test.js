@@ -1934,7 +1934,31 @@ test("a sealed fill types nothing without the run's marks naming each value", { 
   assert.deepEqual(await fill(undefined), { ok: false, code: "seal_invalid" }, "no marks");
   assert.deepEqual(await fill({ key: "zz", base: 300, digests: [], rolls: [] }), { ok: false, code: "seal_invalid" }, "marks of another shape");
   assert.deepEqual(await fill(other), { ok: false, code: "seal_invalid" }, "marks naming only one of the values");
+  // Marks naming both values, each wrong in one part only: refused by keepMarks and by the fill alike.
+  const good = await page.evaluate(async (vs) => {
+    const m = newMarksForTest();
+    for (const v of vs) await addMarksForTest(m, v);
+    return m;
+  }, e.map((x) => x.value));
+  const wrong = [
+    ["only the key not hex", { ...good, key: "g".repeat(64) }],
+    ["only the key short", { ...good, key: good.key.slice(2) }],
+    ["only a digest not hex", { ...good, digests: [good.digests[0].replace(/^../, "zz"), ...good.digests.slice(1)] }],
+    ["only a roll out of range", { ...good, rolls: [[good.rolls[0][0], 67108859], ...good.rolls.slice(1)] }],
+  ];
+  for (const [name, m] of wrong) {
+    assert.equal(await page.evaluate((x) => TafsPage.keepMarks(x), m), false, name + ": keepMarks");
+    assert.deepEqual(await fill(m), { ok: false, code: "seal_invalid" }, name + ": the fill");
+  }
+  // Marks under a key this document already holds, with another base: kept nowhere, and the fill refused.
+  assert.equal(await page.evaluate((x) => TafsPage.keepMarks(x), good), true);
+  const rebased = { ...good, base: good.base === 300 ? 301 : 300 };
+  assert.equal(await page.evaluate((x) => TafsPage.keepMarks(x), rebased), false, "another base under a key held");
+  assert.deepEqual(await fill(rebased), { ok: false, code: "seal_invalid" }, "another base: the fill");
   assert.deepEqual([await page.inputValue("#email"), await page.inputValue("#pw")], before, "nothing typed");
+  // The same marks, right in every part: the fill types.
+  assert.deepEqual(await fill(good), { ok: true });
+  assert.equal(await page.inputValue("#email"), "ana@sealed.example");
   await page.close();
 });
 
