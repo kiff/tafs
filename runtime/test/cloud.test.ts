@@ -2558,6 +2558,18 @@ describe("the home list", () => {
     expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.map((t: { name: string }) => t.name)).toEqual(["Rae"]);
   });
 
+  it("names on a phone's alert settings only the answering tafs the person may see", async () => {
+    const w = world();
+    await w.tafs.put("t_acme", { id: NEW, name: "Bo", job: "refunds", kiffAgent: "bo", nameClaim: "c", created: "2026-10-16T09:00:00Z", results: ["app"] });
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, results: ["app"] });
+    w.phones.push({ token: "a".repeat(64), environment: "production", subject: "u_ana", answers: true, at: "" });
+    const no = { use: false, oversee: false, manage: false };
+    w.account.access = { rae: { ...no, use: true }, bo: no };
+    const read = (await call(w, "GET", "/v1/push", { token: "ana", headers: { "tafs-device-token": "a".repeat(64) } })).body;
+    // Bo answers in the app too, but isn't shared with her: never named.
+    expect(read.answering.tafs.map((t: { name: string }) => t.name)).toEqual(["Rae"]);
+  });
+
   it("gives a taf the person can't see its colour too, so sharing it later changes no one's", async () => {
     const w = world();
     await w.tafs.put("t_acme", { id: NEW, name: "Bo", job: "refunds", kiffAgent: "bo", nameClaim: "c", created: "2026-10-01T09:00:00Z" });
@@ -2757,6 +2769,17 @@ describe("Connect apps' rows", () => {
     // The same words as the apps' own keys (tafs#899), so the phone's row and the iPad's table read alike (#900).
     const pl = await read(w, "ana_co", "pl-PL");
     expect(pl.body.apps.find((a) => a.title === "Stripe")!.line).toMatch(/^Logowanie · Połączono · Używa jej /);
+  });
+
+  it("never name in used_by a taf the person may not see", async () => {
+    const w = world();
+    const no = { use: false, oversee: false, manage: false };
+    w.account.access = { rae: no };
+    const { body } = await read(w, "ana_co");
+    const stripe = body.apps.find((a) => a.title === "Stripe")!;
+    // Rae holds the Stripe sign-in, but KIFF doesn't let her use or oversee Rae: never named, and never "Not used".
+    expect(stripe.used_by).toEqual([]);
+    expect(stripe).toMatchObject({ connected: true, line: "Sign in · Connected" });
   });
 
   it("leave used_by out, never empty, when the account's connections can't be read", async () => {
@@ -9474,6 +9497,25 @@ describe("Coach's result, handed over by tafs cloud", () => {
     contract("coach-conversation", "GET /v1/tafs/{id}/conversation/{session} for one Coach chat: a reply with its work, a refused connection, the owner's own words answering a questions card, an approval and a result answered, and a line Coach hasn't read about a taf.", chat);
   });
 
+  it("leaves off Home a taf whose setup stopped partway when the person may not see its agent", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    w.agents.access.set("u_ana", { cards_manage: true });
+    const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
+    const stored = w.agents.runs.find((r) => r.id === run.id)!;
+    w.agents.show(stored, RESULT);
+    Object.assign(stored, { status: "PAUSED", requirements: [{ call_id: "s1", tool: "show", input: RESULT, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card" }] });
+    w.account.mandates = [{ id: "card_refunds", subject: "refunds-x", active: true, grants: [{ action: "lookup" }], aggregates: [] }];
+    const no = { use: false, oversee: false, manage: false };
+    w.account.access = { "setup-acme": { ...no, use: true }, "refunds-x": no };
+    const home = (await call(w, "GET", "/v1/home", { token: "ana" })).body;
+    // Its Card is signed and its chat is open, but KIFF doesn't let her use or oversee its agent: never listed.
+    expect(home.setting_up).toEqual([]);
+    expect(home.others).toEqual([]);
+  });
+
   // Finding 3 of the Android 76 check: a Coach chat left before the hand-over left an agent with a signed Card and no
   // taf, and Home listed it by its agent's id. It shows by the name Coach gave it, with the way back to its chat.
   it("shows a taf whose setup stopped partway by its name, with the chat to finish it in, never its agent's id", async () => {
@@ -11805,6 +11847,21 @@ describe("Connect apps: which taf a connection goes to", () => {
     expect(stripe?.needed_by?.map((n) => n.taf)).toEqual([NEW]);
   });
 
+  it("never offers a taf the person may not see, even with a recipe that names the app", async () => {
+    const w = tafs();
+    const no = { use: false, oversee: false, manage: false };
+    w.account.access = { chargebacks: no, desk: { ...no, use: true } };
+    const r = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_co" } },
+      { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+        if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog")) return new Response(JSON.stringify({ entries: [{ entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "available" }] }), { status: 200 });
+        if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ connections: [] }), { status: 200 });
+        return depsOf(w).fetch!(url, init);
+      }) as Deps["fetch"] });
+    const stripe = (JSON.parse(r.body).apps as Array<{ entry: string; needed_by?: Array<{ taf: string }> }>).find((a) => a.entry === "stripe@3");
+    // Refunds' recipe names Stripe, but KIFF doesn't let her use or oversee it: not offered.
+    expect(stripe?.needed_by).toEqual([]);
+  });
+
   // An app two tafs need is accepted for each.
   it("starts it for a taf whose recipe needs the app, and for one whose Card uses it", async () => {
     const w = tafs();
@@ -11887,6 +11944,21 @@ describe("GET /v1/brief and Later", () => {
     expect(de.body.decisions[1]).toMatchObject({ meanwhile: "Bis du antwortest, passiert nichts.", answers: [{ words: "Genehmigen" }, { words: "Ablehnen" }], later: { words: "Später" } });
     // A label no taf carries narrows the brief to nothing.
     expect((await ask("GET", "/v1/brief", { query: "label=lbl_none" })).body).toMatchObject({ decisions: [], rest: { count: 0 } });
+  });
+
+  it("leaves out of the brief a taf the person may not see: its steps, and from the rest's count", async () => {
+    const { w, ask } = setUp();
+    await w.tafs.put("t_acme", { id: NEW, name: "Bo", job: "refunds", kiffAgent: "bo", nameClaim: "c", created: "2026-10-16T09:00:00Z" });
+    // Bo's run waits on a step of its own, as Rae's does.
+    w.agents.runs.unshift({ tenant: "t_acme", id: "run_bo", agent: NEW, session: "sess_bo", trigger: "schedule", status: "PAUSED", cost_micro_usd: 0, turns: 2,
+      created: "2026-10-29T09:00:00Z", updated: "2026-10-29T09:01:00Z",
+      requirements: [{ call_id: "c2", tool: "your_step", operation: "op-2", exception: "ho_bo", expires: "2026-10-29T13:00:00.000Z", input: { what: "Send the payroll file", why: "Your bank asks" } }] } as never);
+    const no = { use: false, oversee: false, manage: false };
+    w.account.access = { rae: { ...no, use: true }, bo: no };
+    const r = (await ask("GET", "/v1/brief")).body;
+    // Only Rae's step and hold: Bo isn't shared with her, so its step isn't hers to decide and it isn't counted in the rest.
+    expect(r.decisions.map((d: { id: string }) => d.id)).toEqual(["step:ho_1", "hold:h1"]);
+    expect(r.rest.count).toBe(0);
   });
 
   it("puts a decision off to the next brief in that person's brief alone, where it's back; refuses Later for an urgent one and for one not in the brief", async () => {
