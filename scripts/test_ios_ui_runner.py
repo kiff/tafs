@@ -38,6 +38,32 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         # (the loop takes only main's, and one it refuses holds its whole queue): each gets macos-26.
         self.assertEqual(runs_on(job(self.text, "ui-tests")), self.UI_TESTS)
 
+    def test_where_ui_tests_runs_for_each_event(self):
+        # The expression evaluated, row by row: GitHub's && and || return an operand, as Python's and/or do.
+        expr = re.search(r"\$\{\{ (.*) \}\}", runs_on(job(self.text, "ui-tests"))).group(1)
+        py = (expr.replace("&&", " and ").replace("||", " or ")
+              .replace("fromJSON('[\"cloud-mac-ci\",\"ui-ax\"]')", "MAC")
+              .replace("vars.CLOUD_MAC", "cloud_mac").replace("github.event_name", "event")
+              .replace("github.event.pull_request.head.repo.full_name", "head_repo")
+              .replace("github.repository", "repo").replace("github.ref", "ref"))
+        mac, hosted = ["cloud-mac-ci", "ui-ax"], "macos-26"
+        rows = [
+            # (CLOUD_MAC, event, ref, the pull request's head repository) → where it runs
+            (("on", "push", "refs/heads/main", None), mac),
+            (("on", "workflow_dispatch", "refs/heads/main", None), mac),
+            (("on", "pull_request", "refs/pull/1/merge", "kiff/tafs"), mac),
+            (("on", "pull_request", "refs/pull/2/merge", "someone/tafs"), hosted),
+            (("on", "workflow_dispatch", "refs/heads/a-branch", None), hosted),
+            (("on", "push", "refs/tags/v1.3", None), hosted),
+            (("off", "push", "refs/heads/main", None), hosted),
+            (("off", "pull_request", "refs/pull/1/merge", "kiff/tafs"), hosted),
+            ((None, "push", "refs/heads/main", None), hosted),
+        ]
+        for (cloud_mac, event, ref, head_repo), want in rows:
+            got = eval(py, {}, {"cloud_mac": cloud_mac, "event": event, "ref": ref, "head_repo": head_repo,
+                                "repo": "kiff/tafs", "MAC": mac})
+            self.assertEqual(got, want, (cloud_mac, event, ref, head_repo))
+
     def test_only_ui_tests_asks_for_ui_ax(self):
         asking = [n for n in ("test", "watch", "screenshots", "ui-tests", "ipad", "watch-store-shots", "testflight")
                   if "ui-ax" in runs_on(job(self.text, n))]
