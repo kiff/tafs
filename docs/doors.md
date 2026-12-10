@@ -484,9 +484,9 @@ file-upload messages and its reminders, through the bot and through a person's o
 holds both still can't post without the line; Telegram's send, edit, photo, document and poll, and the notice after a button's tap), so kiff/agents puts the taf's disclosure line
 first in each such post, whatever its Card setup named. Its other posts through those bots carry it too. A
 Telegram post whose text runs past Telegram's own limit once the line is first (a button's notice 200 characters, a
-poll's question 300, a caption 1024) is refused by Telegram and doesn't go out: it never goes out without the line. This
-takes effect once kiff/agents matches a call by its vendor's tool code as well as its name: a bot's post is called by
-the name KIFF registered for it, which is never the code.
+poll's question 300, a caption 1024) is refused by Telegram and doesn't go out: it never goes out without the line. kiff/agents
+matches a call by its vendor's tool name as well as its own name (a bot's post is called by the name KIFF registered
+for it, which is never the vendor's), except on a connection registered before planque sent the vendor's name.
 
 ## Telegram
 
