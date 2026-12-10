@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs tidak bisa menggunakan mikrofon. Untuk berbicara dengan taf Anda, izinkan di pengaturan perangkat Anda.",
   "voice.call.minutes_left": "Sisa menit termasuk bulan ini: {minutes}",
   "voice.call.no_plan": "Panggilan suara tersedia dengan paket langganan. Pilih salah satu untuk berbicara dengan tafs Anda.",
+  "voice.call.note_label": "Catatan dari suara · tidak dikirim ke taf Anda",
   "voice.call.speaking": "Berbicara…",
   "voice.call.thinking": "Berpikir…",
   "voice.call.unavailable": "Suara tidak tersedia saat ini. Coba lagi sebentar lagi.",

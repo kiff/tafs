@@ -541,4 +541,35 @@ class TafPageTest {
     assertTrue(shades.zipWithNext().all { (a, b) -> b >= a } && shades.first() > 0f)
     assertTrue(shades.all { it <= 0.32f })
   }
+
+  /**
+   * A runs read stopped before tafs cloud answers (its view went away) keeps no entry, so the next look reads it again rather than
+   * finding an empty list that isn't being read. A More stopped after a page was read keeps that page, no longer reading.
+   */
+  @Test fun aRunsReadStoppedBeforeItsAnswerKeepsNothingAndOneAfterAPageKeepsIt() = runTest {
+    reads()
+    val m = model()
+    val runs = "GET /v1/tafs/taf_1/work/runs"
+    transport.hold(runs)
+    val stopped = launch { m.loadRunPage("refunds-1") }
+    testScheduler.runCurrent()
+    assertEquals(true, m.state.value.runPages["refunds-1:false"]?.loading)
+    stopped.cancel()
+    stopped.join()
+    assertNull(m.state.value.runPages["refunds-1:false"])
+    transport.release(runs)
+
+    transport.answer(runs, 200, """{"requests":[],"next_cursor":"c2"}""")
+    m.loadRunPage("refunds-1")
+    assertEquals(1, m.state.value.runPages["refunds-1:false"]?.pages?.size)
+    transport.hold(runs)
+    val more = launch { m.loadRunPage("refunds-1", more = true) }
+    testScheduler.runCurrent()
+    more.cancel()
+    more.join()
+    val kept = m.state.value.runPages["refunds-1:false"]
+    assertEquals(1, kept?.pages?.size)
+    assertEquals(false, kept?.loading)
+    transport.release(runs)
+  }
 }

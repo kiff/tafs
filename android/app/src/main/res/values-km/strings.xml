@@ -3062,6 +3062,7 @@
     <string name="voice_call_mic_refused">tafs មិនអាចប្រើមីក្រូហ្វូនបានទេ។ ដើម្បីនិយាយជាមួយ taf របស់អ្នក សូមអនុញ្ញាតវានៅក្នុងការកំណត់ឧបករណ៍របស់អ្នក។</string>
     <string name="voice_call_minutes_left">នាទីដែលរួមបញ្ចូលនៅសល់ខែនេះ៖ %1$s</string>
     <string name="voice_call_no_plan">ការហៅជាសំឡេងមកជាមួយគម្រោង។ ជ្រើសរើសគម្រោងមួយ ដើម្បីនិយាយជាមួយ taf របស់អ្នក។</string>
+    <string name="voice_call_note_label">កំណត់ចំណាំរបស់សំឡេង · មិនផ្ញើទៅ taf របស់អ្នកទេ</string>
     <string name="voice_call_speaking">កំពុងនិយាយ…</string>
     <string name="voice_call_thinking">កំពុងគិត…</string>
     <string name="voice_call_unavailable">សំឡេងមិនមានឥឡូវនេះទេ។ សូមព្យាយាមម្តងទៀតបន្តិចទៀត។</string>

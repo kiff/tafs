@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs không thể dùng micrô. Để nói chuyện với taf, hãy cho phép trong phần cài đặt của thiết bị.",
   "voice.call.minutes_left": "Số phút đi kèm còn lại tháng này: {minutes}",
   "voice.call.no_plan": "Cuộc gọi thoại đi kèm với một gói đăng ký. Hãy chọn một gói để nói chuyện với các tafs của bạn.",
+  "voice.call.note_label": "Ghi chú của giọng nói · không gửi đến taf của bạn",
   "voice.call.speaking": "Đang nói…",
   "voice.call.thinking": "Đang suy nghĩ…",
   "voice.call.unavailable": "Hiện chưa dùng được giọng nói. Hãy thử lại sau giây lát.",

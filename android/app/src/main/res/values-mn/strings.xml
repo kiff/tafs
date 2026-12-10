@@ -3142,6 +3142,7 @@
     <string name="voice_call_mic_refused">tafs микрофон ашиглах боломжгүй байна. Өөрийн taf-тай ярихын тулд төхөөрөмжийнхөө тохиргоонд зөвшөөрнө үү.</string>
     <string name="voice_call_minutes_left">Энэ сард үлдсэн багтсан минут: %1$s</string>
     <string name="voice_call_no_plan">Дуут дуудлага багцтай хамт ирдэг. taf-уудтайгаа ярихын тулд нэгийг сонгоно уу.</string>
+    <string name="voice_call_note_label">Дуу хоолойн тэмдэглэл · таны taf руу илгээгдэхгүй</string>
     <string name="voice_call_speaking">Ярьж байна…</string>
     <string name="voice_call_thinking">Бодож байна…</string>
     <string name="voice_call_unavailable">Дуу яг одоо боломжгүй байна. Түр хүлээгээд дахин оролдоно уу.</string>

@@ -204,6 +204,9 @@
   "kiff/VoiceCall.kt": {
     "VoiceStart(call=$call, host=${url.substringAfter(\"://\").substringBefore('/').substringBefore('?')}, maxSeconds=$maxSeconds, ": "a debug print that leaves out the call's ticket and session, never shown"
   },
+  "kiff/VoiceSession.kt": {
+    "voice_socket_failed status=$status opened=$opened after_ms=${afterMs.coerceAtLeast(0)}": "the diagnostics, never shown"
+  },
   "app/VoiceCalls.kt": {
     "#account": "a marker for consent A asked from Account, never shown"
   },

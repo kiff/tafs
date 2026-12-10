@@ -116,8 +116,8 @@ data class RunResult(
    */
   val readsAloud: Boolean get() = result != null && state != State.working
 
-  /** A done run that brought back neither a result nor an answer: it has nothing to show, so it draws no card. */
-  val empty: Boolean get() = state == State.done && result == null && answer == null
+  /** A done run that brought back neither a result nor an answer with words in it: it has nothing to show, so it draws no card. */
+  val empty: Boolean get() = state == State.done && result == null && answer.isNullOrBlank()
 
   companion object {
     /** One of `results[]`, or null when the app can't read it: it's left out, never the thread with it. */

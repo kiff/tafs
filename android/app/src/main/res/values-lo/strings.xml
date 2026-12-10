@@ -3062,6 +3062,7 @@
     <string name="voice_call_mic_refused">tafs ບໍ່ສາມາດໃຊ້ໄມໂຄຣໂຟນໄດ້. ເພື່ອລົມກັບ taf ຂອງທ່ານ, ໃຫ້ອະນຸຍາດໃນການຕັ້ງຄ່າອຸປະກອນຂອງທ່ານ.</string>
     <string name="voice_call_minutes_left">ນາທີທີ່ລວມມາທີ່ເຫຼືອເດືອນນີ້: %1$s</string>
     <string name="voice_call_no_plan">ການໂທດ້ວຍສຽງມາພ້ອມກັບແຜນ. ເລືອກແຜນໜຶ່ງເພື່ອລົມກັບ taf ຂອງທ່ານ.</string>
+    <string name="voice_call_note_label">ບັນທຶກຂອງສຽງ · ບໍ່ໄດ້ສົ່ງຫາ taf ຂອງທ່ານ</string>
     <string name="voice_call_speaking">ກຳລັງເວົ້າ…</string>
     <string name="voice_call_thinking">ກຳລັງຄິດ…</string>
     <string name="voice_call_unavailable">ສຽງບໍ່ມີດຽວນີ້. ລອງໃໝ່ໃນອີກຈັກໜ້ອຍ.</string>
