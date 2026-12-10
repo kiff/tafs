@@ -370,7 +370,8 @@ builds on every pull request that touches `android/`, and the UI tests on emulat
 (`ui-shard`, AndroidJUnitRunner's `numShards`/`shardIndex`), with one `ui` check that passes only when both did. A pull
 request that changes only words (`app/strings/` and what the generator writes from it: each `values*/strings.xml`,
 `locales_config.xml`, the two `Words.kt`), Play's store text and images, or files Android isn't built from, starts neither
-the shards nor `release-build` (the `changes` job, tested by `scripts/test_android_changes.py`): the unit tests still run,
+the shards nor `release-build` (the `changes` job, which first runs its own tests, `scripts/test_android_changes.py`; the
+UI tests' `app/map/` counts as built): the unit tests still run,
 and main's run after the merge runs everything. A failed `changes` runs them all. A shard
 that fails keeps its report and each test's logcat as `android-ui-test-results-<shard>`. Beside them,
 `release-build` makes the unsigned release build and checks it keeps the watch's link and K5, and the `release-start`

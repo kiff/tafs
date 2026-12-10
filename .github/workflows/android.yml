@@ -60,12 +60,14 @@ defaults:
 
 jobs:
   # What a pull request changed (words-fast CI, as ios.yml's `changes` does for the iPhone): `app` is true when it
-  # changes something the Android app is built or tested from (android/, contracts/, vectors/, this workflow), other than
+  # changes something the Android app is built or tested from (android/, contracts/, vectors/, app/map/ that the UI tests
+  # read, this workflow), other than
   # the words the strings generator writes (app/strings/android.py: each values*/strings.xml, locales_config.xml and the
   # two Words.kt) and Play's store text and images. When it's false, the emulator's UI shards and the release build skip;
   # the unit tests (the strings and source checks among them) still run, and main's run after the merge runs everything.
   # Any other event, an empty diff or a diff that can't be read: true. A failed `changes` leaves `app` empty, which
-  # isn't 'false', so the jobs below still run. Tested by scripts/test_android_changes.py, the step run as written here.
+  # isn't 'false', so the jobs below still run. scripts/test_android_changes.py runs the step as written here, first in
+  # this job, so an edit to the gate fails its own pull request.
   changes:
     runs-on: ubuntu-latest
     permissions:
@@ -77,6 +79,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: The gate's own tests
+        working-directory: .
+        run: python3 -W error -m unittest scripts/test_android_changes.py
       - id: diff
         working-directory: .
         env:
@@ -86,7 +91,7 @@ jobs:
         run: |
           if [ "$EVENT" != pull_request ]; then echo app=true >> "$GITHUB_OUTPUT"; exit 0; fi
           files=$(git diff --name-only "$BASE...$HEAD") || { echo app=true >> "$GITHUB_OUTPUT"; exit 0; }
-          built='^(android/|contracts/|vectors/|\.github/workflows/android\.yml$)'
+          built='^(android/|app/map/|contracts/|vectors/|\.github/workflows/android\.yml$)'
           words='^android/((app|wear)/src/main/res/values[^/]*/strings\.xml|app/src/main/res/xml/locales_config\.xml|app/src/main/kotlin/bot/tafs/app/model/Words\.kt|wear/src/main/kotlin/bot/tafs/wear/Words\.kt|play/(release-notes|listing|phone-frames|phone-screenshots|wear-screenshots|feature-graphic)/.*)$'
           if [ -z "$files" ] || printf '%s\n' "$files" | grep -E "$built" | grep -qvE "$words"; then app=true; else app=false; fi
           echo "app=$app" >> "$GITHUB_OUTPUT"

@@ -2,11 +2,12 @@
 change to words alone (app/strings/, and what the strings generator writes for Android: each values*/strings.xml,
 locales_config.xml and the two Words.kt), to Play's store text and images, or to files Android isn't built from (the
 iPhone's, tafs cloud's, the docs) starts neither: the unit tests still run, and main's run after the merge runs
-everything. Anything Android is built or tested from (its code, its other resources, contracts/, vectors/, this
-workflow) starts both, and so does an empty diff, a diff that can't be read, and any event but a pull request.
+everything. Anything Android is built or tested from (its code, its other resources, contracts/, vectors/, the UI
+tests' app/map/, this workflow) starts both, and so does an empty diff, a diff that can't be read, and any event but a pull request.
 
 The step is run here as it's written in android.yml, with `git diff` answering from a file list."""
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -111,10 +112,21 @@ class AnythingAndroidIsBuiltFromRunsEverything(unittest.TestCase):
             "android/wear/src/main/kotlin/bot/tafs/wear/WatchModel.kt",
             "contracts/kiff-offering-google.json",
             "vectors/plan-cards.json",
+            "app/map/android.json",
             ".github/workflows/android.yml",
         ]:
             with self.subTest(built=built):
                 self.assertEqual(app(WORDS + STORE + [built]), "true")
+
+    def test_each_folder_gradle_adds_from_outside_android_starts_the_emulator(self):
+        # The UI tests' assets from beside the app (`assets.directories.add("../../<dir>")`): a change to one of them alone
+        # must start the emulator, so a folder added there later fails here until the gate lists it.
+        with open(os.path.join(ROOT, "android", "app", "build.gradle.kts"), encoding="utf-8") as f:
+            outside = re.findall(r'directories\.add\("\.\./\.\./([^"]+)"\)', f.read())
+        self.assertIn("app/map", outside)
+        for folder in outside:
+            with self.subTest(folder=folder):
+                self.assertEqual(app([folder + "/any.json"]), "true")
 
     def test_names_that_only_look_like_words_are_code(self):
         for near in [
