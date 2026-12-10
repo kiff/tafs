@@ -7264,7 +7264,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     const asked = str(parseBody(event).input).trim();
     const input = asked || jobMaybe(taf)?.kickoff || "";
     if (!input || input.length > CHAT.maxText) throw new HTTPError(400, `write 1 to ${CHAT.maxText} characters for the trial`);
-    return { run: await agentsCall(() => deps.agents.startTrial(me.tenantID, taf.id, n, input)) };
+    return { run: await agentsCall(() => deps.agents.startTrial(me.tenantID, taf.id, n, input, undefined, member(me))) };
   }
   if (sub === "try") {
     if (version.live) throw new HTTPError(409, "that version is live already");
@@ -13909,7 +13909,9 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     const input = asked || jobMaybe(taf)?.kickoff || "";
     if (!input || input.length > CHAT.maxText) throw new ToolRefusal(`give the trial 1 to ${CHAT.maxText} characters to work on`);
     const notify = call.notify();
-    const run = await agentsCall(() => deps.agents.startTrial(call.tenant, taf.id, n, input, notify));
+    // The trial is whoever asked for it, as theirs() reads a run: the person in their chat, else Coach itself, so taf_run reads it back.
+    const requester: Requester = call.person ? { kind: "member", id: call.person.subject } : { kind: "agent", id: me.subject };
+    const run = await agentsCall(() => deps.agents.startTrial(call.tenant, taf.id, n, input, notify, requester));
     await keepTask(call, notify, { taf: taf.id, run: run.id, coachRun: await coachRun(call, deps), what: `a trial of version ${n}`, trial: true, person: call.person?.subject }, deps);
     return { taf: taf.name, trial: run.id, status: run.status, result: "comes back to you when the trial ends: don't poll" };
   }

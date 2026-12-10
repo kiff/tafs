@@ -921,6 +921,9 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     const w = world();
     const t = await w.tool("version_try", { taf: RAE, n: 2 });
     expect(w.agents.notified.get(t.json.trial)?.url).toBe(`https://${HOST}/v1/runs/ended`);
+    // The trial is Coach's own, as its tasks are, so Coach reads it back: a trial no one asked for was no one's to read.
+    expect((await w.agents.api.getRun(T, RAE, t.json.trial)).requester).toEqual({ kind: "agent", id: expect.any(String) });
+    expect(await w.tool("taf_run", { taf: RAE, run: t.json.trial })).toMatchObject({ isError: false });
     expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ installed: false, say: expect.stringContaining("Open Refunds in tafs") });
     w.agents.switching.set(`${T}|${RAE}`, { n: 2, draft: "drf_2", at: "2026-10-16T12:00:00Z" });
     expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ installed: false, waiting_for: expect.stringContaining("confirm its Card") });

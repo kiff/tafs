@@ -759,9 +759,9 @@ export class Agents {
     await this.call("POST", tenant, ["agents", id, "versions", String(n), "live"], cards?.length ? { cards } : {});
   }
 
-  /** Starts a trial of version n: a run whose writes KIFF decides without sending. */
-  async startTrial(tenant: string, id: string, n: number, input: string, notify?: Notify): Promise<Run> {
-    return (await this.call<{ run: Run }>("POST", tenant, ["agents", id, "versions", String(n), "trial"], { input, ...(notify ? { notify } : {}) })).run;
+  /** Starts a trial of version n: a run whose writes KIFF decides without sending, `requester`'s own, so who may read it follows them. */
+  async startTrial(tenant: string, id: string, n: number, input: string, notify?: Notify, requester?: Requester): Promise<Run> {
+    return (await this.call<{ run: Run }>("POST", tenant, ["agents", id, "versions", String(n), "trial"], { input, ...(notify ? { notify } : {}), ...(requester ? { requester } : {}) })).run;
   }
 
   /** A trial so far: the run, and what KIFF decided for each write. */
