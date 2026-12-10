@@ -1,0 +1,242 @@
+{
+  "about": "A picture preview, as every app reads it. `paths`: an item's `preview.src` (type image or chart) the app may fetch, with its session: exactly /v1/tafs/{taf}/items/{item}/preview, the taf's id 1 to 64 of letters, digits and `-`, the item's id 1 to 512 of letters, digits, `%`, `_`, `.`, `~` and `-`, and that id decoded (every `%` then two hex digits, UTF-8) never `.` or `..` and holding no `/`, `\\`, `?`, `#` or control character. Any other src is never fetched: the preview's words stand for it. `answers`: tafs cloud's answer to that path (`body`, its exact text) and the address the app then reads bare, with no session and no redirect followed (`url`): https with a host and no user or password, else null.",
+  "paths": [
+    {
+      "id": "served-invoice",
+      "src": "/v1/tafs/taf-aaaa0000000000000000/items/invoice%3AINV-2026-118/preview",
+      "fetch": true
+    },
+    {
+      "id": "served-run-result",
+      "src": "/v1/tafs/taf-f1c70000000000000000/items/run_result%3Aweekly-49/preview",
+      "fetch": true
+    },
+    {
+      "id": "every-unreserved",
+      "src": "/v1/tafs/taf-a/items/a.b~c_d-e%20f/preview",
+      "fetch": true
+    },
+    {
+      "id": "taf-64",
+      "src": "/v1/tafs/tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt/items/x/preview",
+      "fetch": true
+    },
+    {
+      "id": "item-512",
+      "src": "/v1/tafs/taf-a/items/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/preview",
+      "fetch": true
+    },
+    {
+      "id": "taf-65",
+      "src": "/v1/tafs/ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt/items/x/preview",
+      "fetch": false
+    },
+    {
+      "id": "item-513",
+      "src": "/v1/tafs/taf-a/items/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/preview",
+      "fetch": false
+    },
+    {
+      "id": "taf-underscore",
+      "src": "/v1/tafs/taf_a/items/x/preview",
+      "fetch": false
+    },
+    {
+      "id": "trailing-slash",
+      "src": "/v1/tafs/taf-a/items/x/preview/",
+      "fetch": false
+    },
+    {
+      "id": "item-dot-dot",
+      "src": "/v1/tafs/taf-a/items/../preview",
+      "fetch": false
+    },
+    {
+      "id": "not-preview",
+      "src": "/v1/tafs/taf-a/items/x/thumb",
+      "fetch": false
+    },
+    {
+      "id": "step-out",
+      "src": "/v1/tafs/taf-a/items/../me/x/preview",
+      "fetch": false
+    },
+    {
+      "id": "empty-item",
+      "src": "/v1/tafs/taf-a/items//preview",
+      "fetch": false
+    },
+    {
+      "id": "empty-taf",
+      "src": "/v1/tafs//items/x/preview",
+      "fetch": false
+    },
+    {
+      "id": "query",
+      "src": "/v1/tafs/taf-a/items/x?y=1/preview",
+      "fetch": false
+    },
+    {
+      "id": "absolute",
+      "src": "https://shop.example/v1/tafs/taf-a/items/x/preview",
+      "fetch": false
+    },
+    {
+      "id": "fragment",
+      "src": "/v1/tafs/taf-a/items/x/preview#",
+      "fetch": false
+    },
+    {
+      "id": "dot-dot-escaped",
+      "src": "/v1/tafs/taf-a/items/%2e%2e/preview",
+      "fetch": false
+    },
+    {
+      "id": "dot-dot-escaped-upper",
+      "src": "/v1/tafs/taf-a/items/%2E%2E/preview",
+      "fetch": false
+    },
+    {
+      "id": "dot-dot-half-escaped",
+      "src": "/v1/tafs/taf-a/items/.%2e/preview",
+      "fetch": false
+    },
+    {
+      "id": "dot-escaped",
+      "src": "/v1/tafs/taf-a/items/%2e/preview",
+      "fetch": false
+    },
+    {
+      "id": "slash-escaped",
+      "src": "/v1/tafs/taf-a/items/a%2Fb/preview",
+      "fetch": false
+    },
+    {
+      "id": "backslash-escaped",
+      "src": "/v1/tafs/taf-a/items/a%5Cb/preview",
+      "fetch": false
+    },
+    {
+      "id": "question-escaped",
+      "src": "/v1/tafs/taf-a/items/a%3Fb/preview",
+      "fetch": false
+    },
+    {
+      "id": "hash-escaped",
+      "src": "/v1/tafs/taf-a/items/a%23b/preview",
+      "fetch": false
+    },
+    {
+      "id": "newline-escaped",
+      "src": "/v1/tafs/taf-a/items/a%0Ab/preview",
+      "fetch": false
+    },
+    {
+      "id": "delete-escaped",
+      "src": "/v1/tafs/taf-a/items/a%7Fb/preview",
+      "fetch": false
+    },
+    {
+      "id": "c1-control-escaped",
+      "src": "/v1/tafs/taf-a/items/a%C2%85b/preview",
+      "fetch": false
+    },
+    {
+      "id": "short-escape",
+      "src": "/v1/tafs/taf-a/items/a%2/preview",
+      "fetch": false
+    },
+    {
+      "id": "not-hex",
+      "src": "/v1/tafs/taf-a/items/a%zzb/preview",
+      "fetch": false
+    },
+    {
+      "id": "not-utf8",
+      "src": "/v1/tafs/taf-a/items/%ff/preview",
+      "fetch": false
+    },
+    {
+      "id": "sign-in-escape",
+      "src": "/v1/tafs/taf-a/items/a%+fb/preview",
+      "fetch": false
+    },
+    {
+      "id": "space",
+      "src": "/v1/tafs/taf-a/items/a b/preview",
+      "fetch": false
+    },
+    {
+      "id": "colon-unescaped",
+      "src": "/v1/tafs/taf-a/items/a:b/preview",
+      "fetch": false
+    }
+  ],
+  "answers": [
+    {
+      "id": "delivered",
+      "body": "{\"url\": \"https://s3.test/delivered/fil_1?signed\", \"url_expires\": \"2026-11-19T08:00:00.000Z\"}",
+      "url": "https://s3.test/delivered/fil_1?signed"
+    },
+    {
+      "id": "no-expiry",
+      "body": "{\"url\": \"https://s3.test/delivered/fil_1?signed\"}",
+      "url": "https://s3.test/delivered/fil_1?signed"
+    },
+    {
+      "id": "http",
+      "body": "{\"url\": \"http://s3.test/delivered/fil_1\", \"url_expires\": \"2026-11-19T08:00:00.000Z\"}",
+      "url": null
+    },
+    {
+      "id": "user-and-password",
+      "body": "{\"url\": \"https://user:pw@s3.test/delivered/fil_1\"}",
+      "url": null
+    },
+    {
+      "id": "user",
+      "body": "{\"url\": \"https://user@s3.test/delivered/fil_1\"}",
+      "url": null
+    },
+    {
+      "id": "file",
+      "body": "{\"url\": \"file:///etc/passwd\"}",
+      "url": null
+    },
+    {
+      "id": "a-path",
+      "body": "{\"url\": \"/v1/files/fil_1\"}",
+      "url": null
+    },
+    {
+      "id": "no-host",
+      "body": "{\"url\": \"https://\"}",
+      "url": null
+    },
+    {
+      "id": "not-a-string",
+      "body": "{\"url\": 7}",
+      "url": null
+    },
+    {
+      "id": "no-url",
+      "body": "{\"url_expires\": \"2026-11-19T08:00:00.000Z\"}",
+      "url": null
+    },
+    {
+      "id": "a-list",
+      "body": "[\"https://s3.test/delivered/fil_1?signed\"]",
+      "url": null
+    },
+    {
+      "id": "picture-bytes",
+      "body": "\u0089PNG\r\n\u001a\n",
+      "url": null
+    },
+    {
+      "id": "empty",
+      "body": "",
+      "url": null
+    }
+  ]
+}
