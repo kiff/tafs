@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { COACH_CARDS } from "../src/cloud/coach.js";
 import { type Taf } from "../src/cloud/handler.js";
 import { T, world } from "./coach-world.js";
 
@@ -100,6 +101,23 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     const of = (...turns: Replay["turns"]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns } as unknown as Replay);
     expect(draftsAndSetsResults(of(turn("taf_get"), turn("taf_dial", "taf_results")))).toBe(1);
     expect(draftsAndSetsResults(of(turn("taf_dial"), turn("taf_results")))).toBe(-1);
+  });
+
+  // Coach helps and never executes: a tool whose Card holds every call for the owner (a count of 0 that asks: a stop, a
+  // pause, a label, an install, where results go) is the last call of its turn, so Coach waits for the owner's yes and
+  // never acts on as if it were done. The tools come from COACH_CARDS, so a Card narrowed later is held to it too.
+  const heldEveryCall = new Set(COACH_CARDS.filter((c) => c.limit === 0 && c.asks).flatMap((c) => c.actions));
+  const actsAfterAsking = (r: Replay) => r.turns.findIndex((t) => t.calls.some((c, i) => heldEveryCall.has(c.tool) && i < t.calls.length - 1));
+  it("waits after a call the owner approves: it's the last of its turn", () => {
+    expect([...heldEveryCall]).toEqual(expect.arrayContaining(["run_stop", "taf_pause", "taf_labels", "version_install", "taf_results"]));
+    for (const f of files) {
+      const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
+      expect(actsAfterAsking(r), `${f}: turn ${actsAfterAsking(r) + 1}`).toBe(-1);
+    }
+    const turn = (...tools: string[]) => ({ owner: "x", calls: tools.map((tool) => ({ tool, input: {} })) });
+    const of = (...turns: Replay["turns"]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns } as unknown as Replay);
+    expect(actsAfterAsking(of(turn("tafs_state", "taf_pause")))).toBe(-1);
+    expect(actsAfterAsking(of(turn("tafs_state"), turn("taf_pause", "tafs_state")))).toBe(1);
   });
 
   for (const f of files) {

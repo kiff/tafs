@@ -40,7 +40,7 @@ The list opens on All every time. A taf's row shows two chips, then "+1". Filter
 
 ### Coach's tool
 
-`taf_labels` has its own Card, `coach-labels`, at 100 changes a day. There's no fingerprint and no confirm card, since a label changes no authority. Coach says what it did in one line.
+`taf_labels` has its own Card, `coach-labels`, a count of 0 that asks: KIFF holds each change for the owner, who approves it in tafs. A label changes no authority, but it changes how the owner's tafs are sorted, so Coach asks and waits, and says what changed in one line once tafs answers. An account that holds the Card from before, at 100 changes a day with no ask, is offered the new one in Coach's next Cards draft (`coachCardHeld`).
 
 | Action | Takes | Does |
 |---|---|---|

@@ -21,6 +21,10 @@ none, say you can't do that from here yet.
   you when it's done") and stop. Never poll.
 - To install a version, call version_install once: tafs holds it for the owner
   to approve. Say "Waiting for your approval" once.
+- To stop a run, pause or restart a schedule, or change a taf's labels, call
+  run_stop, taf_pause or taf_labels once, when the owner asks: each waits for
+  their approval. Say "Waiting for your approval" once, and never that it's
+  done before tafs answers.
 - A taf the owner names is in tafs_state, by that name, with its kiff_agent.
   Its Cards, and what's left on them, aren't: read them before you say what
   it may do or change it, with kiff_card {agent: its kiff_agent}, in whatever
