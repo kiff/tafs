@@ -3041,6 +3041,27 @@ describe("an api door's keys and signed steps", () => {
       expect(c.w.agents.runs.filter((x) => x.source === "api")).toEqual([]);
     }));
 
+    it("takes back the queue entry of a request whose door was removed as it was queued", () => withFlag(async () => {
+      const c = await caller();
+      // The removal lands just after the request joins the queue, its sweep already past this door: nothing else would
+      // delete the queue's entry before its ttl.
+      const swap = c.w.store.swap.bind(c.w.store);
+      let removed = false;
+      c.w.store.swap = async (key, prev, next, at) => {
+        const ok = await swap(key, prev, next, at);
+        if (ok && !removed && key.includes("#door-api-queue#")) {
+          removed = true;
+          await c.w.store.put(doorKeys.apiGone("t_acme", c.door), { at: NOW.toISOString(), days: [] });
+        }
+        return ok;
+      };
+      const r = await c.submit("k1");
+      expect(removed).toBe(true);
+      expect(r.status).toBe(404);
+      expect(apiKeysHeld(c.w, c.door).filter((k) => !k.includes("#door-api-ids#"))).toEqual([]);
+      expect(c.w.agents.runs.filter((x) => x.source === "api")).toEqual([]);
+    }));
+
     it("removes a door's requests with its taf", () => withFlag(async () => {
       const c = await caller();
       await c.submit("k1");

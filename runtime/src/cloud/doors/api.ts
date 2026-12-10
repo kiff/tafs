@@ -226,15 +226,17 @@ async function submit(req: { header: (name: string) => string; body: string }, c
     await store.remove(apiKeys.request(k.tenant, k.door.id, request.id));
     return (await firstAnswer(ctx, k, idemKey, digest)) ?? refused(503, "unavailable", "try again with the same Idempotency-Key");
   }
+  await changeQueue(ctx, k.tenant, k.door.id, (ids) => [...ids, request.id]);
   // The door removed while this was accepted: its sweep may have finished already, so nothing would delete what was just
-  // written before its ttl. Taken back here as the removal takes the rest, and answered as every request of a removed
-  // door is. Its id in the day's index deletes nothing.
+  // written before its ttl. Taken back here as the removal takes the rest, with the removed door's queue, and answered as
+  // every request of a removed door is. Checked after its last key is written, so a removal marked later has its sweep find
+  // all of them. Its id in the day's index deletes nothing.
   if (await goneDoor(ctx, k.tenant, k.door.id)) {
     await store.remove(apiKeys.request(k.tenant, k.door.id, request.id));
     await store.remove(idemKey);
+    await store.remove(apiKeys.queue(k.tenant, k.door.id));
     return refused(404, "not_found", "not found");
   }
-  await changeQueue(ctx, k.tenant, k.door.id, (ids) => [...ids, request.id]);
   await noteDoor(ctx, k.tenant, k.taf, k.door.id, { status: "accepted", at: request.accepted }, k.key);
   console.log(JSON.stringify({ event: "door_api_request", tenant: k.tenant, door: k.door.id, status: "accepted" }));
   // Kept: from here a failure to start never loses it; the next request, its run's end or a read starts it.
