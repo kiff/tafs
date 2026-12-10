@@ -116,7 +116,7 @@ export interface Knob {
 export interface WaitOnOwner { kind: "app_event"; trigger: string; grant: string; event: string }
 
 /** A taf's Slack door, as far as its wakes go: the connection and channel it listens on, and planque's subscription. */
-export interface DoorHeard { kind: string; grant?: string; channel?: string; trigger?: string }
+export interface DoorHeard { kind: string; grant?: string; channel?: string; trigger?: string; open?: boolean }
 
 /**
  * The taf's Slack door for this app event, if it has one: planque's door event for the door's kind of channel (a direct
@@ -130,6 +130,15 @@ export function doorFor(t: Trigger, doors: readonly DoorHeard[] | undefined): Do
   return (doors ?? []).find((d) => d.kind === "slack" && !!d.channel && d.grant === t.grant
     && t.event === (d.channel.startsWith("D") ? SLACK_DOOR_EVENTS.direct : SLACK_DOOR_EVENTS.channel)
     && (named.length === 0 || named.includes(d.channel)));
+}
+
+/**
+ * planque's subscription through which the taf's Slack door hears this event, while it hears: the door open, with its
+ * subscription. A paused door, or one without its subscription, hears nothing, though its event still waits on no one.
+ */
+export function heardThrough(t: Trigger, doors: readonly DoorHeard[] | undefined): string | undefined {
+  const door = doorFor(t, doors);
+  return door && door.open !== false && door.trigger ? door.trigger : undefined;
 }
 
 /** planque's Slack bot events a Slack door listens through (doors/inbound.ts SLACK_DOOR_TRIGGERS). */
@@ -275,10 +284,10 @@ export function knobOf(input: KnobInput): Knob {
   for (const [i, t] of (k.setting?.wakes ?? []).filter((x) => x.kind === "app_event").entries()) {
     const name = (t.name ?? t.event ?? "").slice(0, 100);
     // A Slack door's event is heard through the door's own subscription: on, with nothing to approve.
-    // A Slack door's event is heard through the door's own subscription: nothing to approve, and no tap that would ask
-    // planque for a subscription it gives a door only.
+    // A Slack door's event is heard through the door's own subscription, while the door is open: nothing to approve, and
+    // no tap that would ask planque for a subscription it gives a door only.
     const door = doorFor(t, k.heard);
-    const subscription = subscriptionOf(t, k.appEvents) ?? door?.trigger;
+    const subscription = subscriptionOf(t, k.appEvents) ?? heardThrough(t, k.heard);
     const approval = { state: subscription ? "approved" as const : "needed" as const, grant: t.grant ?? "", event: t.event ?? "", config: t.config ?? {},
       ...(subscription ? { subscription } : {}) };
     const unanswered = k.unansweredEvents?.find((u) => u.grant === t.grant && u.event === t.event)?.line;

@@ -20,7 +20,7 @@ import { API_DOOR, DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../s
 import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
 import { address, cut, htmlText, ownText } from "../src/cloud/doors/text.js";
 import { APP_EVENT_INPUT_MAX, SLACK_DOOR_TRIGGERS } from "../src/cloud/doors/inbound.js";
-import { doorFor, SLACK_DOOR_EVENTS } from "../src/cloud/knob.js";
+import { doorFor, heardThrough, SLACK_DOOR_EVENTS } from "../src/cloud/knob.js";
 import type { WhatsAppClient } from "../src/cloud/doors/whatsapp.js";
 import { fakeAgents, memoryAccounts, memoryCoach, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 import { eventLog } from "../src/cloud/events.js";
@@ -5994,6 +5994,30 @@ describe("a Slack door made at install (install-door.ts)", () => {
     expect(doorWords({ ...door, link: undefined } as never, undefined).link).toBeUndefined();
   });
 
+  it("starts a door at bot_not_in_channel when planque's list said the Slack app isn't in the channel, until a message comes", async () => {
+    const t = installWorld();
+    const door = { grant: "grt_bot", channel: "C0REFUNDS", subscribe: body(), channel_name: "refunds", app_name: "Acme Helper", member: false };
+    expect((await t.install(door, t.pairHeaders(body()))).body.door).toEqual({ id: "slack", link: "bot_not_in_channel" });
+    const slack = async () => (await send(t.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "slack");
+    expect((await slack()).words).toMatchObject({ link: wordsIn("en").door_link_bot_not_in_channel("refunds", "Acme Helper"),
+      link_fix: wordsIn("en").door_link_bot_not_in_channel_fix("refunds", "Acme Helper") });
+    // Invited since: the first message through it says it works.
+    await slackHook(t.w, { id: "ev_invited", channel: "C0REFUNDS", grant: "grt_bot", agent: "refunds" });
+    expect((await slack()).link).toBe("working");
+    // In the channel, or not said: as before.
+    for (const member of [true, undefined]) {
+      const x = installWorld();
+      expect((await x.install({ ...door, member }, x.pairHeaders(body()))).body.door).toEqual({ id: "slack", link: "no_event_yet" });
+    }
+    // planque refused the forward: the missing subscription comes first, whatever the list said.
+    const refused = installWorld({ refuse: true });
+    expect((await refused.install(door, refused.pairHeaders(body()))).body.door).toEqual({ id: "slack", link: "subscription_missing" });
+    // Not a yes or no: refused, with nothing sent.
+    const bad = installWorld();
+    expect((await bad.install({ ...door, member: "no" }, bad.pairHeaders(body()))).body.code).toBe("door_pair_invalid");
+    expect(bad.subscribes).toEqual([]);
+  });
+
   it("refuses a name that can't be shown as it is: a direction or control character, a line break, too long, or not a string", async () => {
     for (const [field, bad] of [["channel_name", "refunds\u202e"], ["app_name", "Acme\u0007"], ["app_name", "Acme\u2028Helper"], ["channel_name", "x".repeat(81)], ["app_name", 7], ["channel_name", "  # "]] as const) {
       const t = installWorld();
@@ -6048,6 +6072,24 @@ describe("a Slack door made at install (install-door.ts)", () => {
     expect(stop).toMatchObject({ on: true, approval: { state: "approved", subscription: "ti_1" } });
     expect(stop.ok).toBeUndefined();
     expect(stop.tap).toBeUndefined();
+    // Coach's card for that stop reads approved while the door hears it, and not once the door is paused: nothing listens
+    // then, though nothing waits on the owner either (opening the door is theirs, never an approval).
+    const SETUP = "taf-5e70000000000000000a";
+    t.w.tafs.held.set(`t_acme#${SETUP}`, { id: SETUP, name: "Setup", job: "setup", kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" } as Taf);
+    await t.w.agents.api.putAgent("t_acme", SETUP, {} as never);
+    const chat = await t.w.agents.api.startRun("t_acme", SETUP, "Is it listening?", { requester: { kind: "member" as const, id: "u_ana" } });
+    t.w.agents.ask(t.w.agents.runs.find((r) => r.id === chat.id)!, { type: "app_event", id: "ev_door", taf_id: REFUNDS, version: 2, trigger: "trg_event_1" });
+    const answer = async () => (await handle({ rawPath: `/v1/tafs/${SETUP}/components/ev_door/answer`, requestContext: { http: { method: "POST" } },
+      headers: { Authorization: "Bearer ana_key" }, body: JSON.stringify({ answer: "approved" }) }, t.deps)).statusCode;
+    await changeDoors(t.deps.doors!.store, "t_acme", REFUNDS, (ds) => ds.map((d) => (d.kind === "slack" ? { ...d, open: false } : d)));
+    expect(await answer()).toBe(400);
+    const paused = JSON.parse((await handle({ rawPath: `/v1/tafs/${REFUNDS}/knob`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_key" } }, t.deps)).body);
+    expect(paused.waits_on_owner).toEqual([]);
+    const pausedStop = paused.wakes.find((x: { id: string }) => x.id === "trg_event_1");
+    expect(pausedStop).toMatchObject({ on: false, approval: { state: "needed" } });
+    expect(pausedStop.ok).toBeUndefined();
+    await changeDoors(t.deps.doors!.store, "t_acme", REFUNDS, (ds) => ds.map((d) => (d.kind === "slack" ? { ...d, open: true } : d)));
+    expect(await answer()).toBe(200);
     // planque refused the forward: the door has no subscription, so the event isn't heard, but it's the door's to set up
     // again, never an approval: no Approve, and nothing waits on the owner.
     const refused = installWorld({ refuse: true });
@@ -6121,6 +6163,11 @@ describe("a door's view for Coach, and a Slack door's own event (coachDoors, doo
     expect(doorFor({ ...wake, kind: "schedule" as never }, [slackDoor])).toBeUndefined();
     expect(doorFor(wake, [{ ...slackDoor, kind: "telegram" }])).toBeUndefined();
     expect(doorFor(wake, undefined)).toBeUndefined();
+    // Heard only while the door is open and has planque's subscription.
+    expect(heardThrough(wake, [slackDoor])).toBe("ti_1");
+    expect(heardThrough(wake, [{ ...slackDoor, open: false }])).toBeUndefined();
+    expect(heardThrough(wake, [{ ...slackDoor, trigger: undefined }])).toBeUndefined();
+    expect(heardThrough({ ...wake, grant: "grt_other" }, [slackDoor])).toBeUndefined();
     expect([SLACK_DOOR_EVENTS.channel, SLACK_DOOR_EVENTS.direct].sort()).toEqual([...SLACK_DOOR_TRIGGERS].sort());
   });
 });

@@ -17,6 +17,11 @@ export interface DoorPair {
   /** The channel's and the Slack app's names, as Slack shows them, for the door's lines only: signed with the install. */
   channelName?: string;
   appName?: string;
+  /**
+   * Whether the Slack app is in the channel, as planque's channel list said when the person picked it (`member`), signed
+   * with the install. false: the door starts at `bot_not_in_channel` until a message comes through it. Absent: unknown.
+   */
+  member?: boolean;
 }
 
 /** What a Slack door's links read: the first one missing, else that it's set up and waits for a message, else working. */
@@ -44,11 +49,13 @@ export function doorPairOf(v: unknown, signature: string | undefined): DoorPair 
   const channelName = shownName(d.channel_name, true);
   const appName = shownName(d.app_name, false);
   if (!GRANT.test(grant) || !CHANNEL.test(channel) || !subscribe || subscribe.length > 4096 || channelName === null || appName === null
-    || Object.keys(d).some((k) => !["grant", "channel", "subscribe", "channel_name", "app_name"].includes(k))) {
+    || (d.member !== undefined && typeof d.member !== "boolean")
+    || Object.keys(d).some((k) => !["grant", "channel", "subscribe", "channel_name", "app_name", "member"].includes(k))) {
     throw new PairError("door_pair_invalid", "a door at install names its Slack bot connection, its channel and planque's subscribe body");
   }
   if (!signature || signature.length > 4096) throw new PairError("door_pair_unsigned", "a door at install comes with planque's subscription, signed with the install");
-  return { grant, channel, subscribe, signature, ...(channelName ? { channelName } : {}), ...(appName ? { appName } : {}) };
+  return { grant, channel, subscribe, signature, ...(channelName ? { channelName } : {}), ...(appName ? { appName } : {}),
+    ...(typeof d.member === "boolean" ? { member: d.member } : {}) };
 }
 
 /**

@@ -38,7 +38,7 @@ import { baseLanguage, brandWordsIn, type ConnectRoute, LANGUAGES, type Lang, la
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
-import { dayIn, DOES, knobOf, type KnobSetting, recipeOf, settingWords, type WaitOnOwner, waitsOnOwner } from "./knob.js";
+import { dayIn, DOES, doorFor, heardThrough, knobOf, type KnobSetting, recipeOf, settingWords, type WaitOnOwner, waitsOnOwner } from "./knob.js";
 import { fromOf, handedByOf, requestDetail } from "./request.js";
 import { cardsResult, checkedResult, countedLine, threadResult, type ThreadResult } from "./result.js";
 
@@ -6644,15 +6644,20 @@ async function heardOf(deps: Deps, tenant: string, taf: string): Promise<Door[]>
 
 /**
  * Whether the owner's approval of that stop is recorded: the version is the one applied, the stop is one of its app
- * events, and it waits on no one any more (POST …/knob/subscriptions wrote its subscription, or a Slack door hears it).
+ * events, and it waits on no one any more (POST …/knob/subscriptions wrote its subscription), or, for a Slack door's own
+ * event, the door hears it now (open, with its subscription).
  */
 async function appEventApproved(tenant: string, stop: AppEventStop, deps: Deps): Promise<boolean> {
   const taf = await deps.tafs.get(tenant, stop.taf).catch(() => undefined);
   if (!taf || taf.removing || taf.knobApplied !== stop.version || !/^trg_event_([1-9][0-9]{0,3})$/.test(stop.trigger)) return false;
   const live = taf.knobs?.[String(stop.version)];
   const events = (live?.wakes ?? []).filter((t) => t.kind === "app_event");
-  if (!events[Number(stop.trigger.slice(10)) - 1]) return false;
-  return !waitsOnOwner(live, taf.appEvents, await heardOf(deps, tenant, taf.id)).some((w) => w.trigger === stop.trigger);
+  const event = events[Number(stop.trigger.slice(10)) - 1];
+  if (!event) return false;
+  const doors = await heardOf(deps, tenant, taf.id);
+  // A Slack door's event is approved only while the door hears it: open, with its subscription.
+  if (doorFor(event, doors)) return heardThrough(event, doors) !== undefined;
+  return !waitsOnOwner(live, taf.appEvents, doors).some((w) => w.trigger === stop.trigger);
 }
 
 /**
@@ -8129,7 +8134,8 @@ async function doorAtInstall(event: HTTPEvent, me: KIFFIdentity, taf: Taf, pair:
   Promise<{ id: string; link: NonNullable<Door["link"]>; trigger?: string }> {
   const sent = await forwardSubscribe(deps.fetch ?? fetch, { base: deps.planqueBase!, tenant: me.tenantID }, pair);
   const trigger = "trigger" in sent ? sent.trigger : undefined;
-  const link: NonNullable<Door["link"]> = trigger ? "no_event_yet" : "subscription_missing";
+  // Subscribed, a channel the Slack app isn't in (planque's list said so at the pick) hears nothing until it's invited.
+  const link: NonNullable<Door["link"]> = !trigger ? "subscription_missing" : pair.member === false ? "bot_not_in_channel" : "no_event_yet";
   console.log(JSON.stringify({ event: "door_at_install", taf: taf.id, link, ...("refused" in sent ? { planque: sent.refused } : {}) }));
   const ctx = { ...doorContext(deps), lang: langOf(event), grants: async () => grants };
   const owner: Owner = { tenant: me.tenantID, ...(me.email ? { email: me.email, subject: me.subject } : {}), say: (text) => startMessage(event, me, taf, text, deps) };
