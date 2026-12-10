@@ -194,6 +194,11 @@ answer are, and follows what arrives next, whatever was read back before the cal
 Every request the iPhone and iPad make to tafs cloud, a call's start and a taf's message included, carries the device's
 IANA time zone in `X-Time-Zone`, as Android's: the taf and its voice say dates and times where the person is.
 
+While a call is open, the iPhone and iPad send the relay their microphone's and socket's counts every 5 s, as a message of
+its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed"}`, whole numbers
+only, never audio or words. A call the relay ends for hearing nothing still says whether the microphone heard, converted
+and sent. A relay that doesn't know `mic` ignores it.
+
 A call that ends without the person hanging up (the relay ended it, the line went, the microphone was refused) closes its
 screen by itself on the iPhone and iPad (`VoiceCalls.changed`): the person is back in the taf's chat, with why it ended
 above the box and Talk to tap again, never on a dead call under End call. Their own End call closes it with no line.

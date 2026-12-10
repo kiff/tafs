@@ -45,6 +45,7 @@ final class VoiceCallTests: XCTestCase {
         }
         func audio(_ pcm: Data) { frames.append(pcm) }
         func close() { closed = true }
+        func sendCounts() -> (sent: Int, failed: Int) { (frames.count, 1) }
     }
 
     @MainActor private final class Dialer: VoiceDialer {
@@ -68,6 +69,8 @@ final class VoiceCallTests: XCTestCase {
         func play(_ pcm: Data) { played.append(pcm) }
         func flush() { flushed += 1 }
         func stop() { micOn = false; stopped += 1 }
+        var counts = VoiceRelay.MicCounts()
+        func micCounts() -> VoiceRelay.MicCounts { counts }
     }
 
     private var start: VoiceStart {
@@ -421,6 +424,42 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(sound.played.map(\.count), [480])
         session.lineText(#"{"type":"flush"}"#)
         XCTAssertEqual(sound.flushed, 1)
+    }
+
+    /// The relay ends a call it hears nothing on by itself, so the app's own counts go to it while the call is open (`mic`,
+    /// every 5 s): what the microphone heard, converted and sent, as whole numbers. They start with the microphone, and
+    /// stop with the call.
+    func testAnOpenCallSendsItsMicrophonesCountsUntilItEnds() async throws {
+        let dialer = Dialer(), sound = Sound()
+        sound.counts = VoiceRelay.MicCounts(buffers: 50, converted: 48, failed: 2, bytes: 98_304, channels: 3, rate: 48_000)
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        session.micEvery = 20_000_000
+        session.open()
+        try await Task.sleep(nanoseconds: 80_000_000)
+        XCTAssertFalse(dialer.line.texts.contains { $0.contains(#""type":"mic""#) }, "nothing before the microphone runs")
+        session.lineOpened()
+        dialer.line.frames = [Data(count: 960), Data(count: 960)]
+        try await Task.sleep(nanoseconds: 120_000_000)
+        let mic = try XCTUnwrap(dialer.line.texts.last { $0.contains(#""type":"mic""#) })
+        let read = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(mic.utf8)) as? [String: Any])
+        XCTAssertEqual(read["type"] as? String, "mic")
+        XCTAssertEqual(read["buffers"] as? Int, 50)
+        XCTAssertEqual(read["converted"] as? Int, 48)
+        XCTAssertEqual(read["failed"] as? Int, 2)
+        XCTAssertEqual(read["bytes"] as? Int, 98_304)
+        XCTAssertEqual(read["channels"] as? Int, 3)
+        XCTAssertEqual(read["rate"] as? Int, 48_000)
+        XCTAssertEqual(read["sent"] as? Int, 2)
+        XCTAssertEqual(read["send_failed"] as? Int, 1)
+        XCTAssertEqual(Set(read.keys), ["type", "buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed"],
+                       "numbers only")
+        session.lineText(#"{"type":"ended","reason":"quiet"}"#)
+        let sentAtEnd = dialer.line.texts.count
+        try await Task.sleep(nanoseconds: 80_000_000)
+        XCTAssertEqual(dialer.line.texts.count, sentAtEnd, "nothing once the call is over")
+        // Whole numbers from 0 to 2^31 − 1.
+        let clamped = VoiceRelay.mic(VoiceRelay.MicCounts(buffers: -4, bytes: Int.max))
+        XCTAssertTrue(clamped.contains(#""buffers":0"#) && clamped.contains(#""bytes":2147483647"#), clamped)
     }
 
     func testTheRelaysEndSaysWhyAndHangingUpSendsHangupOnce() {

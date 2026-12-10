@@ -9,6 +9,12 @@ protocol VoiceLine: AnyObject {
     func text(_ message: String, failed: (@MainActor @Sendable () -> Void)?)
     func audio(_ pcm: Data)
     func close()
+    /// Frames handed to the socket so far, and sends it reported failed.
+    func sendCounts() -> (sent: Int, failed: Int)
+}
+
+extension VoiceLine {
+    func sendCounts() -> (sent: Int, failed: Int) { (0, 0) }
 }
 
 /// What the socket tells the session: open, a text message, an audio frame, or gone (closed or failed).
@@ -36,6 +42,12 @@ protocol VoiceAudio: AnyObject {
     /// Stops playing now: what's queued is dropped.
     func flush()
     func stop()
+    /// What the microphone heard and converted so far, and its input's channels and rate.
+    func micCounts() -> VoiceRelay.MicCounts
+}
+
+extension VoiceAudio {
+    func micCounts() -> VoiceRelay.MicCounts { VoiceRelay.MicCounts() }
 }
 
 /// URLSession's WebSocket, and only that: the platform's TLS as it is (no trust override or pinning of our own), its own
@@ -118,6 +130,8 @@ private final class VoiceSocket: NSObject, VoiceLine, URLSessionWebSocketDelegat
         task.send(.data(pcm)) { error in if error != nil { sends.failed() } }
     }
 
+    func sendCounts() -> (sent: Int, failed: Int) { sends.line }
+
     func close() {
         let c = sends.line
         Self.log.notice("voice_audio_out frames=\(c.sent, privacy: .public) failed=\(c.failed, privacy: .public)")
@@ -176,6 +190,9 @@ final class VoiceSession: VoiceLineListener {
     private var redialed = false
     private var redial: Task<Void, Never>?
     private(set) var over = false
+    /// The `mic` message's timer, while the call is open; tests make it quicker.
+    private var micTimer: Task<Void, Never>?
+    var micEvery = VoiceRelay.micEvery
 
     init(start: VoiceStart, dialer: VoiceDialer, audio: VoiceAudio) {
         self.start = start
@@ -223,7 +240,9 @@ final class VoiceSession: VoiceLineListener {
         if over {
             // Ended while the microphone was starting: it never stays on.
             audio.stop()
-        } else if !mic {
+        } else if mic {
+            countMic()
+        } else {
             state.phase = .micRefused
             line?.text(VoiceRelay.hangup, failed: nil)
             end()
@@ -270,10 +289,32 @@ final class VoiceSession: VoiceLineListener {
         end()
     }
 
+    /// While the call is open, the microphone's and the socket's counts go to the relay every `micEvery` (`mic`).
+    private func countMic() {
+        micTimer = Task { @MainActor [weak self] in
+            while true {
+                guard let every = self?.micEvery else { return }
+                try? await Task.sleep(nanoseconds: every)
+                guard let self, !Task.isCancelled, !self.over else { return }
+                self.line?.text(VoiceRelay.mic(self.counted()), failed: nil)
+            }
+        }
+    }
+
+    /// The microphone's counts with the socket's sends.
+    func counted() -> VoiceRelay.MicCounts {
+        var counts = audio.micCounts()
+        let sends = line?.sendCounts() ?? (0, 0)
+        counts.sent = sends.sent
+        counts.sendFailed = sends.failed
+        return counts
+    }
+
     /// Ends once: a call already ended, or refused the microphone, keeps that; anything else is ended here.
     private func end() {
         guard !over else { return }
         over = true
+        micTimer?.cancel()
         helloTimer?.cancel()
         redial?.cancel()
         audio.stop()
@@ -342,6 +383,12 @@ final class PhoneVoiceAudio: VoiceAudio {
     private static let log = Logger(subsystem: "dev.kiff.tafs", category: "voice")
     /// This call's microphone, counted; logged once when it stops.
     private(set) var counts = VoiceMicCounts()
+
+    func micCounts() -> VoiceRelay.MicCounts {
+        let c = counts.line
+        return VoiceRelay.MicCounts(buffers: c.buffers, converted: c.converted, failed: c.failed, bytes: c.bytes,
+                                    channels: c.channels, rate: c.rate)
+    }
 
     /// Whether the microphone may be used, asking the person the first time.
     nonisolated static func microphoneAllowed() async -> Bool {
