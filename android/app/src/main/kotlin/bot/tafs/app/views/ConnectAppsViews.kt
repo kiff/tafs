@@ -739,7 +739,7 @@ internal fun BrowsersSection(apps: ConnectApps, onPairChrome: (() -> Unit)?, onS
  * "Sign-in health").
  */
 @Composable
-internal fun SavedSignIns(saved: List<ConnectApps.SavedSignIn>, onSignIn: ((String) -> Unit)?, inset: Boolean = false) {
+internal fun SavedSignIns(saved: List<ConnectApps.SavedSignIn>, inset: Boolean = false, onSignIn: ((String) -> Unit)?) {
   // Under the cloud browser's way, set in, so the sites read as that browser's.
   Panel(modifier = Modifier.padding(start = if (inset) 24.dp else 0.dp).testTag("saved-sign-ins")) {
     saved.forEachIndexed { i, it ->
