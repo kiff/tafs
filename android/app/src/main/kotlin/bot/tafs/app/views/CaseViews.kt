@@ -2,7 +2,12 @@ package bot.tafs.app.views
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
@@ -45,6 +50,7 @@ import kotlinx.coroutines.launch
  * it sends them, then the actions the card offers ([DoorCases.onCard]: never a signed one), and last who wrote, by which app, when.
  * A case waiting on the owner has the amber edge every "needs you" has. A tap elsewhere opens [CaseThread], where the rest are.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CaseRowCard(row: CaseRow, busy: Boolean = false, open: () -> Unit, act: suspend (CaseAction, String?) -> Boolean = { _, _ -> false }) {
   val scope = rememberCoroutineScope()
@@ -69,13 +75,18 @@ fun CaseRowCard(row: CaseRow, busy: Boolean = false, open: () -> Unit, act: susp
     if (asking) {
       OutlinedTextField(say, driveTyped({ say = it }), Modifier.fillMaxWidth().testTag("case-card-say"), label = { Text(Words.Door.whatShouldItDo) }, textStyle = scaled(14, color = Theme.ink))
     }
-    DoorCases.onCard(row).forEach { action ->
-      val tap: () -> Unit = if (action.id == "do_it") ({ if (!asking) asking = true else scope.launch { if (act(action, say.trim())) asking = false } })
-        else ({ scope.launch { act(action, null) } })
-      val enabled = !busy && (action.id != "do_it" || !asking || say.isNotBlank())
-      // Each answers the case (Do it, Pair, Close, Archive): marked, as every answer to a knock is (docs/drive.md).
-      val modifier = Modifier.fillMaxWidth().testTag("case-card-action-" + action.id).confirms()
-      if (action.id == "do_it") PrimaryButton(action.label, tap, modifier, enabled = enabled) else OutlineButton(action.label, tap, modifier, enabled = enabled)
+    // Each button as wide as its words, side by side, as frame 2 draws Do it; they wrap when they don't fit.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      DoorCases.onCard(row).forEach { action ->
+        val tap: () -> Unit = if (action.id == "do_it") ({ if (!asking) asking = true else scope.launch { if (act(action, say.trim())) asking = false } })
+          else ({ scope.launch { act(action, null) } })
+        val enabled = !busy && (action.id != "do_it" || !asking || say.isNotBlank())
+        // Each answers the case (Do it, Pair, Close, Archive): marked, as every answer to a knock is (docs/drive.md).
+        val modifier = Modifier.testTag("case-card-action-" + action.id).confirms()
+        Box(Modifier.width(IntrinsicSize.Max)) {
+          if (action.id == "do_it") PrimaryButton(action.label, tap, modifier, enabled = enabled) else OutlineButton(action.label, tap, modifier, enabled = enabled)
+        }
+      }
     }
     Text(
       listOf(row.who, row.label, caseWhen(row.at)).filter { it.isNotBlank() }.joinToString(" · ") { KiffMapping.visible(it) },
