@@ -360,12 +360,12 @@ jobs:
       && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
       && (needs.changes.outputs.ui == 'true' || needs.changes.outputs.walk == 'true')
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
-    # A pull request's UI tests run on GitHub's macOS runners (macos-26), free on this public repository: a pull
-    # request's code never runs on our self-hosted Macs. A push to main or a dispatch runs on our AWS cloud Mac's
-    # `ui-ax` host (the only kind where the UI tests reach the simulator's accessibility) while CLOUD_MAC is on, as the
-    # owner allowed on 10 Dec for the Apple jobs GitHub can't place; else on macos-26 too. Each job there runs as a new
-    # CI user with no keys or sign-ins, deleted after.
-    runs-on: ${{ (github.event_name != 'pull_request' && vars.CLOUD_MAC == 'on') && fromJSON('["cloud-mac-ci","ui-ax"]') || 'macos-26' }}
+    # On our AWS cloud Mac's `ui-ax` host while CLOUD_MAC is on (the only kind where the UI tests reach the simulator's
+    # accessibility), for a push, a dispatch, or a pull request from a branch of this repository: the owner allowed it on
+    # 10 Dec for the Apple jobs GitHub's runners can't place. A fork's pull request never runs on our self-hosted Macs:
+    # it stays on GitHub's macOS runners (macos-26), as everything does while CLOUD_MAC is off. Each job there runs as
+    # a new CI user with no keys or sign-ins, on a one-job runner, deleted after.
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["cloud-mac-ci","ui-ax"]') || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

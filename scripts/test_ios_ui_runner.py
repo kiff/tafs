@@ -1,7 +1,7 @@
 """Where ios.yml's jobs run: every pull request job on GitHub's macOS runners (free on this public repository), the
-release on the cloud Mac, and main's UI tests on the cloud Mac's `ui-ax` host while CLOUD_MAC is on (the owner's yes on
-10 Dec for the Apple jobs GitHub can't place). A pull request's code never reaches a self-hosted Mac, so each route is
-pinned here and can't drift silently."""
+release on the cloud Mac, and the UI tests on the cloud Mac's `ui-ax` host while CLOUD_MAC is on (the owner's yes on
+10 Dec for the Apple jobs GitHub can't place) for a push or this repository's own branches. A fork's pull request never
+reaches a self-hosted Mac, so each route is pinned here and can't drift silently."""
 import os
 import re
 import subprocess
@@ -27,11 +27,13 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         with open(WORKFLOW, encoding="utf-8") as f:
             self.text = f.read()
 
-    UI_TESTS = ("runs-on: ${{ (github.event_name != 'pull_request' && vars.CLOUD_MAC == 'on')"
+    SAME_REPO = ("(github.event_name != 'pull_request'"
+                 " || github.event.pull_request.head.repo.full_name == github.repository)")
+    UI_TESTS = ("runs-on: ${{ vars.CLOUD_MAC == 'on' && " + SAME_REPO +
                 " && fromJSON('[\"cloud-mac-ci\",\"ui-ax\"]') || 'macos-26' }}")
 
-    def test_ui_tests_go_to_the_cloud_mac_only_off_a_pull_request(self):
-        # The pull request test comes first in the expression: a pull request gets macos-26 whatever CLOUD_MAC says.
+    def test_ui_tests_go_to_the_cloud_mac_only_for_this_repositorys_own_branches(self):
+        # A fork's pull request fails the same-repository test and gets macos-26 whatever CLOUD_MAC says.
         self.assertEqual(runs_on(job(self.text, "ui-tests")), self.UI_TESTS)
 
     def test_only_ui_tests_asks_for_ui_ax(self):
@@ -45,11 +47,10 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
             self.assertEqual(runs_on(job(self.text, name)), "runs-on: macos-26", name)
 
     def test_every_cloud_mac_route_keeps_pull_requests_off(self):
-        # A job that can reach cloud-mac-ci must say, in its own runs-on, that a pull request doesn't (the release is a
-        # dispatch or a tag, never a pull request).
+        # A job that can reach cloud-mac-ci must carry, in its own runs-on, the same-repository test for pull requests
+        # (the release is a dispatch or a tag, never a pull request).
         for name in ("ui-tests",):
-            line = runs_on(job(self.text, name))
-            self.assertIn("github.event_name != 'pull_request' && vars.CLOUD_MAC == 'on'", line, name)
+            self.assertIn(self.SAME_REPO, runs_on(job(self.text, name)), name)
         for line in self.text.splitlines():
             if line.strip().startswith("runs-on:") and "cloud-mac-ci" in line:
                 self.assertIn(line.strip(), (self.UI_TESTS,), line.strip())
@@ -76,6 +77,7 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         self.assertIn("macos-26", comment)
         self.assertIn("ui-ax", comment)
         self.assertIn("never runs on our self-hosted Macs", comment)
+        self.assertIn("the owner allowed it on 10 Dec", comment)
 
     def test_the_ipad_pickers_python_has_no_single_quote(self):
         # The picker is Python inside a single-quoted shell string: one apostrophe ends the string, and the step dies
