@@ -1333,6 +1333,8 @@ class AppModel(
     language = { bot.tafs.app.model.Res.language },
     // The call goes to tafs cloud's id for the taf, as the chat's reads do, never the KIFF agent the app keys it by.
     cloudId = { _state.value.taf(it)?.cloudId },
+    // When a call is over, the chat is read again so its exchanges show at once not only after a tab switch.
+    ended = { loadChat(it) },
   )
 
   private val _state = MutableStateFlow(AppState())
