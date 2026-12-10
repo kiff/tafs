@@ -908,6 +908,7 @@ export const ro: Words = {
   door_concern_names: (apps: string) => `menționează ${apps}`,
   door_concern_other_sender: "menționează altă persoană care scrie acestui taf",
   door_concern_off_list_link: (host: string) => `conține un link către un site pe care această ușă nu îl permite (${host})`,
+  door_concern_record: "Registrul arată un apel care nu a trecut sau al cărui rezultat este necunoscut",
   door_cant_do_partial: (taf: string, who: string) => `${taf} a răspuns la o parte din ce a întrebat ${who}. Restul vă așteaptă aici.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} a răspuns la o parte din ce a întrebat ${who}${about}. Restul vă așteaptă: deschideți aplicația tafs pentru a răspunde.`,
   door_api_label: "Dintr-o altă aplicație",
