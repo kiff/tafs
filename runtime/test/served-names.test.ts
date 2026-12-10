@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { servedTitles, servedToolName } from "../src/cloud/served-names.js";
 import { TOOL_NAMES } from "../src/cloud/tool-names.js";
+import { baseLanguage, LANGUAGES } from "../src/cloud/words/index.js";
 // The generator is plain JavaScript, so the script and the test read the file the same way.
 import { connectorAlias, CSV, MODULE, parseCSV, readToolNames, render } from "../scripts/tool-names.mjs";
 
@@ -37,7 +38,13 @@ describe("a managed app's tool, named for the person", () => {
     // Every write tool has its Hebrew and Urdu name; the read tools have none in any language yet.
     for (const n of Object.values(TOOL_NAMES)) if (n.de) expect([n.he, n.ur].every(Boolean)).toBe(true);
     expect(servedToolName(send, "pt-BR")).toBe(names.pt);
-    expect(servedToolName(send, "ja")).toBe(names.en);
+    expect(servedToolName(send, "ja")).toBe(names.ja);
+    expect(servedToolName(send, "zh-Hant")).toBe(names["zh-Hant"]);
+    // Every write tool is named in every language the apps ship, so English is read only for a language the file
+    // doesn't have.
+    for (const n of Object.values(TOOL_NAMES) as Record<string, string | undefined>[]) {
+      if (n.de) for (const l of LANGUAGES) expect(n[l] ?? n[baseLanguage(l)], `${n.en}: ${l}`).toBeTruthy();
+    }
     expect(servedToolName(send, "en")).toBe(names.en);
     // A row without a person's English reads the catalog's.
     const bare = Object.entries(TOOL_NAMES).find(([, n]) => !n.en);

@@ -264,6 +264,12 @@ describe("Coach's taf_offering", () => {
     expect(coachToolsStep("en").groups.flatMap((g) => g.tools).find((t) => t.tool === "taf_offering")).toMatchObject({ card: "coach-offering", limit: 100, asks: false });
   });
 
+  it("lets Coach name the owner's language for taf_estimate in every language tafs cloud writes, not 8", () => {
+    const lang = (TOOLS.find((t) => t.name === "taf_estimate")?.properties as Record<string, { enum?: string[] }>).lang;
+    expect(lang.enum).toEqual([...LANGUAGES]);
+    expect(lang.enum).toEqual(expect.arrayContaining(["ja", "ca", "ar", "he"]));
+  });
+
   it("asks KIFF with exactly {permit, channel: web}, the call's own permit for taf_offering, and answers KIFF's offering with no price", async () => {
     expect(OFFERINGS.length).toBeGreaterThan(0);
     for (const file of OFFERINGS) {

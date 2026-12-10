@@ -5,6 +5,8 @@ import { ITEM_ID, served, type StoredItem } from "../src/cloud/items.js";
 // vectors/item-preview.json: which picture previews every app fetches, and where it then reads the picture. tafs cloud
 // must only ever serve a src the vector takes, so an app that keeps to the vector draws every picture tafs cloud has.
 const vector = JSON.parse(readFileSync(new URL("../../vectors/item-preview.json", import.meta.url), "utf8")) as {
+  about: string;
+  most_bytes: number;
   paths: { id: string; src: string; fetch: boolean }[];
   answers: { id: string; body: string; url: string | null }[];
 };
@@ -52,6 +54,15 @@ describe("a picture preview, as every app reads it (vectors/item-preview.json)",
     for (const xs of [vector.paths, vector.answers]) expect(new Set(xs.map((c) => c.id)).size).toBe(xs.length);
     expect(vector.paths.some((c) => c.fetch) && vector.paths.some((c) => !c.fetch)).toBe(true);
     expect(vector.answers.some((c) => c.url) && vector.answers.some((c) => !c.url)).toBe(true);
+  });
+
+  // One ceiling for a picture's bytes in every app: what a file a taf delivers may weigh, so an app neither refuses a
+  // picture the taf could deliver nor reads one past it. The number and the `about`'s words say the same.
+  it("reads a picture's bytes at most most_bytes: 10 MiB, what a delivered file may weigh", () => {
+    expect(vector.most_bytes).toBe(10 * 1024 * 1024);
+    expect(Number.isSafeInteger(vector.most_bytes)).toBe(true);
+    expect(vector.about).toContain("`most_bytes`");
+    expect(vector.about).toContain(`(${vector.most_bytes / (1024 * 1024)} MiB)`);
   });
 });
 
