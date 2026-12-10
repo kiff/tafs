@@ -483,6 +483,8 @@ enum Words {
             /// {count} years
             static func years(count: Int) -> String { Words.count("billing.length.years", count) }
         }
+        /// KIFF has your purchase but hasn't added your plan yet. Try again in a moment. If it's still not there, write to support at support@kiff.dev.
+        static var notAddedPlay: String { Words.line("billing.not_added_play") }
         /// The purchase didn't go through: {why}
         static func notBought(why: String) -> String { Words.line("billing.not_bought", why) }
         /// Purchases couldn't be restored: {why}

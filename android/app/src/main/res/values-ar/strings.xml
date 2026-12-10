@@ -269,6 +269,7 @@
         <item quantity="many">%1$s سنة</item>
         <item quantity="other">%1$s سنة</item>
     </plurals>
+    <string name="billing_not_added_play">لدى KIFF عملية الشراء، لكنه لم يضف خطتك بعد. حاول مرة أخرى بعد قليل. إن لم تظهر بعد ذلك، فراسل الدعم على support@kiff.dev.</string>
     <string name="billing_not_bought">لم تتم عملية الشراء: %1$s</string>
     <string name="billing_not_restored">تعذّرت استعادة المشتريات: %1$s</string>
     <string name="billing_not_signed_in">لم تسجّل الدخول.</string>

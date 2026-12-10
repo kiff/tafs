@@ -46,6 +46,7 @@
     "one": "{count} ýyl",
     "other": "{count} ýyl"
   },
+  "billing.not_added_play": "Satyn alşyňyz KIFF-de bar, ýöne ol meýilnamaňyzy entek goşmady. Birazdan täzeden synanyşyň. Henizem görünmese, support@kiff.dev salgysyndan goldawa ýazyň.",
   "billing.not_bought": "Satyn alma geçmedi: {why}",
   "billing.not_restored": "Satyn almalar dikeldilip bilinmedi: {why}",
   "billing.not_signed_in": "Girilmedi.",

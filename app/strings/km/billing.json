@@ -42,6 +42,7 @@
   "billing.length.years": {
     "other": "{count} ឆ្នាំ"
   },
+  "billing.not_added_play": "KIFF មានការទិញរបស់អ្នក ប៉ុន្តែមិនទាន់បានបន្ថែមគម្រោងរបស់អ្នកនៅឡើយទេ។ សូមព្យាយាមម្តងទៀតបន្តិចទៀត។ បើនៅតែមិនឃើញ សូមសរសេរទៅផ្នែកជំនួយតាម support@kiff.dev។",
   "billing.not_bought": "ការទិញមិនបានជោគជ័យទេ៖ {why}",
   "billing.not_restored": "មិនអាចស្តារការទិញបានទេ៖ {why}",
   "billing.not_signed_in": "មិនបានចូលទេ។",

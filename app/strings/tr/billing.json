@@ -46,6 +46,7 @@
     "one": "{count} yıl",
     "other": "{count} yıl"
   },
+  "billing.not_added_play": "Satın alımınız KIFF'te, ancak planınız henüz eklenmedi. Biraz sonra tekrar deneyin. Hâlâ görünmüyorsa support@kiff.dev adresinden desteğe yazın.",
   "billing.not_bought": "Satın alma gerçekleşmedi: {why}",
   "billing.not_restored": "Satın almalar geri yüklenemedi: {why}",
   "billing.not_signed_in": "Oturum açılmadı.",

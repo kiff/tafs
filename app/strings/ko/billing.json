@@ -42,6 +42,7 @@
   "billing.length.years": {
     "other": "{count}년"
   },
+  "billing.not_added_play": "KIFF가 구매를 받았지만 아직 요금제를 추가하지 않았습니다. 잠시 후 다시 시도하세요. 그래도 보이지 않으면 support@kiff.dev로 지원팀에 문의하세요.",
   "billing.not_bought": "구매가 완료되지 않았습니다: {why}",
   "billing.not_restored": "구매를 복원하지 못했습니다: {why}",
   "billing.not_signed_in": "로그인되어 있지 않습니다.",

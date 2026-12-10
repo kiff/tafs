@@ -241,6 +241,7 @@
         <item quantity="one">%1$s година</item>
         <item quantity="other">%1$s години</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF има покупката ви, но още не е добавил плана ви. Опитайте отново след малко. Ако все още го няма, пишете на поддръжката на support@kiff.dev.</string>
     <string name="billing_not_bought">Покупката не мина: %1$s</string>
     <string name="billing_not_restored">Покупките не можаха да бъдат възстановени: %1$s</string>
     <string name="billing_not_signed_in">Не сте влезли.</string>

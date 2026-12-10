@@ -46,6 +46,7 @@
     "one": "{count} वर्ष",
     "other": "{count} वर्ष"
   },
+  "billing.not_added_play": "KIFF सँग तपाईंको खरिद छ, तर उसले अझै तपाईंको योजना थपेको छैन। केही बेरमा फेरि प्रयास गर्नुहोस्। त्यसपछि पनि नदेखिए, support@kiff.dev मा सहायतालाई लेख्नुहोस्।",
   "billing.not_bought": "खरिद सम्पन्न भएन: {why}",
   "billing.not_restored": "खरिद पुनर्स्थापना गर्न सकिएन: {why}",
   "billing.not_signed_in": "साइन इन गरिएको छैन।",

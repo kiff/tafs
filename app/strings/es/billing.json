@@ -46,6 +46,7 @@
     "one": "{count} año",
     "other": "{count} años"
   },
+  "billing.not_added_play": "KIFF tiene tu compra, pero aún no ha añadido tu plan. Vuelve a intentarlo en un momento. Si sigue sin aparecer, escribe a soporte en support@kiff.dev.",
   "billing.not_bought": "La compra no se completó: {why}",
   "billing.not_restored": "No se pudieron restaurar las compras: {why}",
   "billing.not_signed_in": "No has iniciado sesión.",

@@ -50,6 +50,7 @@
     "few": "{count} godine",
     "other": "{count} godina"
   },
+  "billing.not_added_play": "KIFF ima vašu kupnju, ali još nije dodao vaš plan. Pokušajte ponovno za trenutak. Ako ga i dalje nema, pišite podršci na support@kiff.dev.",
   "billing.not_bought": "Kupnja nije prošla: {why}",
   "billing.not_restored": "Kupnje nije bilo moguće vratiti: {why}",
   "billing.not_signed_in": "Niste prijavljeni.",

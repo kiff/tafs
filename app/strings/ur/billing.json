@@ -46,6 +46,7 @@
     "one": "{count} سال",
     "other": "{count} سال"
   },
+  "billing.not_added_play": "آپ کی خریداری KIFF کے پاس ہے، لیکن اس نے ابھی تک آپ کا پلان شامل نہیں کیا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔ اگر پھر بھی نظر نہ آئے تو support@kiff.dev پر سپورٹ کو لکھیں۔",
   "billing.not_bought": "خریداری مکمل نہیں ہوئی: {why}",
   "billing.not_restored": "خریداریاں بحال نہیں ہو سکیں: {why}",
   "billing.not_signed_in": "سائن اِن نہیں ہے۔",

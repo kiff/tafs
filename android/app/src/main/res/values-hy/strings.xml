@@ -241,6 +241,7 @@
         <item quantity="one">%1$s տարի</item>
         <item quantity="other">%1$s տարի</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF-ն ունի ձեր գնումը, բայց դեռ չի ավելացրել ձեր պլանը։ Փորձեք մի պահ անց։ Եթե այն դեռ չկա, գրեք աջակցությանը՝ support@kiff.dev։</string>
     <string name="billing_not_bought">Գնումը չանցավ՝ %1$s</string>
     <string name="billing_not_restored">Գնումները չկարողացան վերականգնվել՝ %1$s</string>
     <string name="billing_not_signed_in">Մուտք գործած չեք։</string>

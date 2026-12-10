@@ -241,6 +241,7 @@
         <item quantity="one">%1$s jaar</item>
         <item quantity="other">%1$s jaar</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF heeft je aankoop, maar heeft je abonnement nog niet toegevoegd. Probeer het zo opnieuw. Staat het er dan nog niet, schrijf dan naar support via support@kiff.dev.</string>
     <string name="billing_not_bought">De aankoop is niet gelukt: %1$s</string>
     <string name="billing_not_restored">Aankopen konden niet worden hersteld: %1$s</string>
     <string name="billing_not_signed_in">Niet ingelogd.</string>

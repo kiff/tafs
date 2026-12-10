@@ -46,6 +46,7 @@
     "one": "{count} anno",
     "other": "{count} anni"
   },
+  "billing.not_added_play": "KIFF ha il tuo acquisto, ma non ha ancora aggiunto il tuo piano. Riprova tra un attimo. Se ancora non c'è, scrivi all'assistenza a support@kiff.dev.",
   "billing.not_bought": "L'acquisto non è andato a buon fine: {why}",
   "billing.not_restored": "Non è stato possibile ripristinare gli acquisti: {why}",
   "billing.not_signed_in": "Accesso non effettuato.",

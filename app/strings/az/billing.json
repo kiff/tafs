@@ -46,6 +46,7 @@
     "one": "{count} il",
     "other": "{count} il"
   },
+  "billing.not_added_play": "Alışınız KIFF-dədir, amma o, planınızı hələ əlavə etməyib. Bir azdan yenidən cəhd edin. Yenə də görünmürsə, support@kiff.dev ünvanında dəstəyə yazın.",
   "billing.not_bought": "Alış alınmadı: {why}",
   "billing.not_restored": "Alışlar bərpa edilə bilmədi: {why}",
   "billing.not_signed_in": "Daxil olmamısınız.",

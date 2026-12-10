@@ -255,6 +255,7 @@
         <item quantity="few">%1$s leta</item>
         <item quantity="other">%1$s let</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF ima vaš nakup, vašega paketa pa še ni dodal. Poskusite čez trenutek. Če ga še vedno ni, pišite podpori na support@kiff.dev.</string>
     <string name="billing_not_bought">Nakup ni uspel: %1$s</string>
     <string name="billing_not_restored">Nakupov ni bilo mogoče obnoviti: %1$s</string>
     <string name="billing_not_signed_in">Niste prijavljeni.</string>

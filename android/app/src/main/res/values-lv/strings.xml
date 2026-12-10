@@ -248,6 +248,7 @@
         <item quantity="one">%1$s gads</item>
         <item quantity="other">%1$s gadi</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF ir tavs pirkums, bet tas vēl nav pievienojis tavu plānu. Pēc brīža mēģini vēlreiz. Ja tā joprojām nav, raksti atbalstam uz support@kiff.dev.</string>
     <string name="billing_not_bought">Pirkums neizdevās: %1$s</string>
     <string name="billing_not_restored">Pirkumus nevarēja atjaunot: %1$s</string>
     <string name="billing_not_signed_in">Neesi pierakstījies.</string>

@@ -234,6 +234,7 @@
     <plurals name="billing_length_years">
         <item quantity="other">%1$s 年</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF 已收到您的購買，但尚未加入您的方案。請稍後再試。如果仍然沒有出現，請寫信到 support@kiff.dev 聯絡支援團隊。</string>
     <string name="billing_not_bought">購買未成功：%1$s</string>
     <string name="billing_not_restored">無法回復購買項目：%1$s</string>
     <string name="billing_not_signed_in">尚未登入。</string>

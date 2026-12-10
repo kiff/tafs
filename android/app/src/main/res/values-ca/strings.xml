@@ -241,6 +241,7 @@
         <item quantity="one">%1$s any</item>
         <item quantity="other">%1$s anys</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF té la teva compra, però encara no ha afegit el teu pla. Torna-ho a provar d\'aquí a una estona. Si encara no hi és, escriu al suport a support@kiff.dev.</string>
     <string name="billing_not_bought">La compra no s\'ha completat: %1$s</string>
     <string name="billing_not_restored">No s\'han pogut restaurar les compres: %1$s</string>
     <string name="billing_not_signed_in">No has iniciat la sessió.</string>

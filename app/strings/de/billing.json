@@ -46,6 +46,7 @@
     "one": "{count} Jahr",
     "other": "{count} Jahre"
   },
+  "billing.not_added_play": "KIFF hat deinen Kauf, aber deinen Tarif noch nicht hinzugefügt. Versuch es gleich noch einmal. Wenn er dann immer noch fehlt, schreib dem Support an support@kiff.dev.",
   "billing.not_bought": "Der Kauf ist nicht durchgegangen: {why}",
   "billing.not_restored": "Käufe konnten nicht wiederhergestellt werden: {why}",
   "billing.not_signed_in": "Nicht angemeldet.",

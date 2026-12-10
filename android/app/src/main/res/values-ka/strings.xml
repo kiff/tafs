@@ -241,6 +241,7 @@
         <item quantity="one">%1$s წელი</item>
         <item quantity="other">%1$s წელი</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF-ს აქვს თქვენი შენაძენი, მაგრამ თქვენი გეგმა ჯერ არ დაუმატებია. სცადეთ ცოტა ხანში. თუ ის მაინც არ ჩანს, მისწერეთ მხარდაჭერას: support@kiff.dev.</string>
     <string name="billing_not_bought">შეძენა ვერ შესრულდა: %1$s</string>
     <string name="billing_not_restored">შეძენების აღდგენა ვერ მოხერხდა: %1$s</string>
     <string name="billing_not_signed_in">არ ხართ შესული.</string>

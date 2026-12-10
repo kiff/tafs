@@ -241,6 +241,7 @@
         <item quantity="one">%1$s Jahr</item>
         <item quantity="other">%1$s Jahre</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF hat deinen Kauf, aber deinen Tarif noch nicht hinzugefügt. Versuch es gleich noch einmal. Wenn er dann immer noch fehlt, schreib dem Support an support@kiff.dev.</string>
     <string name="billing_not_bought">Der Kauf ist nicht durchgegangen: %1$s</string>
     <string name="billing_not_restored">Käufe konnten nicht wiederhergestellt werden: %1$s</string>
     <string name="billing_not_signed_in">Nicht angemeldet.</string>

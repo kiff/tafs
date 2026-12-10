@@ -42,6 +42,7 @@
   "billing.length.years": {
     "other": "{count} tahun"
   },
+  "billing.not_added_play": "KIFF sudah menerima pembelian Anda, tetapi belum menambahkan paket Anda. Coba lagi sebentar lagi. Jika masih belum ada, tulis ke dukungan di support@kiff.dev.",
   "billing.not_bought": "Pembelian tidak berhasil: {why}",
   "billing.not_restored": "Pembelian tidak dapat dipulihkan: {why}",
   "billing.not_signed_in": "Belum masuk.",
