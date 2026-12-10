@@ -1,0 +1,56 @@
+import Foundation
+
+/// Download my data (docs/data.md, design/download-my-data-mockup): one .zip of what tafs, KIFF and planque keep about the
+/// person, built by tafs cloud after the tap and kept 24 hours for them alone. `GET` reads its state; `POST` starts it.
+extension TafsCloud {
+    struct DataExport: Equatable {
+        enum Status: String { case none, preparing, ready, failed }
+        var status: Status
+        var at: String? = nil
+        /// The zip's size in bytes, once ready.
+        var size: Int? = nil
+        /// A minute's link for this person's session alone, once ready: read again for each Save or Share.
+        var url: URL? = nil
+
+        /// Read leniently: an unknown status is none, and ready counts only with an https link (else it reads failed,
+        /// so the person can start again rather than wait on a link that won't come).
+        static func read(_ data: Data) -> DataExport {
+            guard let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return DataExport(status: .none) }
+            let status = (o["status"] as? String).flatMap(Status.init(rawValue:)) ?? .none
+            let at = o["at"] as? String
+            let size = (o["size"] as? NSNumber).flatMap { CFGetTypeID($0) == CFBooleanGetTypeID() ? nil : $0.intValue }
+            guard status == .ready else { return DataExport(status: status, at: at) }
+            guard let s = o["url"] as? String, let url = URL(string: s), url.scheme == "https", url.host != nil else {
+                return DataExport(status: .failed, at: at)
+            }
+            return DataExport(status: .ready, at: at, size: size, url: url)
+        }
+    }
+
+    /// The person's download as tafs cloud keeps it; nil where it's off (404 `data_export_off`, or a tafs cloud from
+    /// before it), so the app keeps Export my chats.
+    func dataExport() async throws -> DataExport? {
+        do {
+            return DataExport.read(try await sendData("GET", "/v1/me/data-export", body: Optional<[String: String]>.none))
+        } catch let error as CloudError where error.status == 404 {
+            return nil
+        }
+    }
+
+    private struct DataExportStart: Encodable {
+        struct Signatures: Encodable { let mine: String?; let account: String? }
+        let planque_signatures: Signatures?
+    }
+
+    /// Starts it, or answers the one already preparing. `mine` and `account` are this phone's device-key proofs for
+    /// planque's own export reads (`account` only for an admin); without `mine`, planque's part is left out and the
+    /// zip's README says so.
+    func startDataExport(mine: String?, account: String?) async throws -> DataExport? {
+        let signatures = mine == nil && account == nil ? nil : DataExportStart.Signatures(mine: mine, account: account)
+        do {
+            return DataExport.read(try await sendData("POST", "/v1/me/data-export", body: DataExportStart(planque_signatures: signatures)))
+        } catch let error as CloudError where error.status == 404 {
+            return nil
+        }
+    }
+}

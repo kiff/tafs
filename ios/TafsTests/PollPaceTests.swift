@@ -60,11 +60,13 @@ final class PollPaceTests: XCTestCase {
 
     /// Coming back to the app reads a chat's thread once, at once, so a run that ended while the phone was away shows now.
     func testComingBackToTheAppReadsTheThreadAtOnce() throws {
-        for (file, call) in [("Tafs/Views/TafChatView.swift", "await model.loadChat(tafID)"), ("Tafs/Views/SetupChatView.swift", "await model.loadSetupThread()")] {
+        // A taf's chat also sets what Talk has shown from that first read back, so its read sits in a longer Task.
+        for (file, read) in [("Tafs/Views/TafChatView.swift", "if phase == .active {\n                Task {\n                    await model.loadChat(tafID)"),
+                             ("Tafs/Views/SetupChatView.swift", "if phase == .active { Task { await model.loadSetupThread() } }")] {
             let source = (try? String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent(file), encoding: .utf8)) ?? ""
             XCTAssertTrue(source.contains(".onChange(of: scenePhase)"), file)
-            XCTAssertTrue(source.contains("if phase == .active { Task { \(call) } }"), file)
+            XCTAssertTrue(source.contains(read), file)
         }
     }
 }

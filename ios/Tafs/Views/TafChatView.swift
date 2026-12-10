@@ -42,6 +42,12 @@ struct TafChatView: View {
     /// The pinned message's turn: from its top to the thread's foot, as laid out (the 845 test).
     /// The room under it is the screen less this, so the answer growing below never moves it.
     @State private var turn = PinnedTurn()
+    /// Talk's Success, for one bounce, when a result this chat showed at work arrives done (`TalkButton.succeeded`).
+    @State private var talkSuccess = false
+    /// The results this chat last showed, to tell a result that just arrived done from one first seen done.
+    @State private var shownResults: [TafsCloud.RunResult]?
+    /// The app left the screen, and the chat isn't read again yet: no result bounces Talk until it is.
+    @State private var awayUntilRead = false
 
     /// The empty chat's line: a live taf's, a trial's with a Card of its own, or a trial's with none.
     static func emptyLine(trial: TafsCloud.OpenTrial?, taf: String) -> String {
@@ -60,6 +66,23 @@ struct TafChatView: View {
                 } else if let error = model.chatErrors[tafID] {
                     Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 4)
+                } else {
+                    // A call that didn't start says why, in tafs cloud's words (docs/voice.md).
+                    VoiceErrorLine(voice: model.voice, cloudID: model.cloudTaf(for: tafID)?.id)
+                }
+                // Talk to the taf (docs/voice.md, pick F): the mascot's bubble above the box, at its top right. The call
+                // goes to tafs cloud's id for the taf, as its chat's reads send it.
+                // Only where this chat's read says the taf can take a call (`voice.available` true): a read with no `voice`, or
+                // a chat not read yet, draws no Talk (docs/voice.md), as on Android, Linux and Windows.
+                if model.chatStates[tafID]?.voiceAvailable == true || Screenshots.voice,
+                   let cloudID = model.mode == .kiff ? model.cloudTaf(for: tafID)?.id : (Screenshots.voice ? "" : nil) {
+                    HStack {
+                        Spacer()
+                        TalkButton(voice: model.voice, cloudID: cloudID, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf,
+                                   face: talkSuccess ? .success : TalkButton.face(model.taf(tafID)?.state))
+                    }
+                    .frame(maxWidth: Self.readable)
+                    .padding(.horizontal, 16).padding(.bottom, 2)
                 }
                 composer
                 DictationBar(dictation: model.dictation)
@@ -71,9 +94,35 @@ struct TafChatView: View {
         // Back in front: the thread is read once, at once, so a run that ended while the phone was away shows now, not after the
         // next wait of the slowed-down poll.
         .onChange(of: scenePhase) { phase in
-            if phase == .active { Task { await model.loadChat(tafID) } }
+            // Away, nothing bounces: a result that came while the chat was unseen shows none (docs/voice.md). The first read
+            // back sets what was shown.
+            if phase != .active { awayUntilRead = true }
+            if phase == .active {
+                Task {
+                    await model.loadChat(tafID)
+                    shownResults = model.chatStates[tafID]?.results ?? []
+                    awayUntilRead = false
+                }
+            }
         }
         .sheet(item: $reporting) { ReportAnswerSheet(answer: $0).environmentObject(model) }
+        // Talking to the taf (docs/voice.md): whether calls are on and consent A, read as the chat opens. Consent A's sheet
+        // and the call's screen are the app's (TafsApp).
+        // Talk's Success: one bounce when a result this chat showed working or waiting comes back done, then the taf's state.
+        // The first read only sets what was shown, so a result first seen done never bounces.
+        .onChange(of: model.chatStates[tafID]?.results ?? []) { results in
+            guard !awayUntilRead else { return }
+            if let shown = shownResults, TalkButton.succeeded(before: shown, after: results) {
+                talkSuccess = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + MascotTiming.bounceDuration) { talkSuccess = false }
+            }
+            shownResults = results
+        }
+        .onAppear { shownResults = model.chatStates[tafID]?.results ?? [] }
+        .task {
+            if model.mode == .kiff { await model.voice.load() }
+            if Screenshots.voice { model.voice.sample(name: model.taf(tafID)?.name ?? Words.Chat.yourTaf, call: Screenshots.call) }
+        }
     }
 
     private var thread: some View {
@@ -161,6 +210,10 @@ struct TafChatView: View {
                                 case .loopCard(let card):
                                     LoopCardView(card: card, taken: state.loopTaken.contains(card.id)) { value in
                                         Task { await model.answerLoopCard(tafID, card: card, value: value) }
+                                    }
+                                case .question(let card):
+                                    TafQuestionCardView(card: card, taken: state.questionTaken.contains(card.id)) { value in
+                                        Task { await model.answerTafQuestion(tafID, card: card, value: value) }
                                     }
                                 case .result(let run):
                                     // What a run no person's chat started found: its card, replaced in place as the run goes on.
@@ -354,6 +407,16 @@ struct TafChatView: View {
                     return
                 }
                 follow(proxy)
+            }
+            // A call that ends lands the chat at its end (docs/voice.md): the words sent in the call are this chat's
+            // messages, and the voice says the rest is in the chat, so the chat opens where that rest is.
+            .onReceive(model.voice.$call.map { $0 == nil }.removeDuplicates().dropFirst()) { ended in
+                guard ended else { return }
+                pinned = nil
+                pinText = nil
+                following = true
+                unseen = false
+                withMotion(.easeOut(duration: 0.2)) { proxy.scrollTo(Self.bottom, anchor: .bottom) }
             }
             .onAppear { land(proxy, items: items.map(\.id), waiting: waiting) }
             // Back from another app, nothing is changed (the 845 test): taking the room under a
@@ -886,6 +949,31 @@ struct LoopCardView: View {
                 }
             }
         }
+    }
+}
+
+/// A taf's own question to the person its run acts for (`ask_owner`, docs/chat.md › A taf's question), as Android's
+/// `AskOwnerCard`: the taf's words, then one button per choice with the taf's own label. With no choices, the reply typed in
+/// this chat answers it. Answered, it says how and offers nothing more.
+struct TafQuestionCardView: View {
+    let card: TafsCloud.TafQuestionCard
+    let taken: Bool
+    let answer: (String) -> Void
+
+    var body: some View {
+        Panel(stroke: Theme.amber.opacity(0.45)) {
+            Text(card.text).scaledFont(15).foregroundColor(Theme.ink)
+                .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+            if let answered = card.answered {
+                Text(LoopCardView.answeredLine(answered)).scaledFont(13).foregroundColor(Theme.dim)
+            } else {
+                ForEach(Array(card.options.enumerated()), id: \.offset) { _, option in
+                    Button(option.label) { answer(option.value) }.buttonStyle(OutlineButtonStyle()).disabled(taken)
+                        .accessibilityIdentifier("taf-question.option." + option.value)
+                }
+            }
+        }
+        .accessibilityIdentifier("taf-question." + card.id)
     }
 }
 

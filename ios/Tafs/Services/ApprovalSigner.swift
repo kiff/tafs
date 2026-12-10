@@ -39,6 +39,10 @@ protocol ApprovalSigning {
     /// changed since it was made, found with no prompt. When so, a new key takes its place,
     /// which KIFF holds only after a new sign-in.
     func renewApprovalKeyIfBiometricsChanged() -> Bool
+    /// Makes the approval key when this device holds none and Face ID or Touch ID is enrolled now: a phone signed in with
+    /// none enrolled gets one after the person adds it, with no new sign-in (its session registers it once, signed by the
+    /// device key). True when a key was made. A device that already holds one, or still has none enrolled, is left alone.
+    func makeApprovalKeyIfMissing() -> Bool
 }
 
 extension ApprovalSigning {
@@ -64,6 +68,7 @@ extension ApprovalSigning {
     }
 
     func renewApprovalKeyIfBiometricsChanged() -> Bool { false }
+    func makeApprovalKeyIfMissing() -> Bool { false }
     func sign(_ message: Data, reason: String, grants: Bool) async throws -> String { try await sign(message, reason: reason) }
     func signApproval(_ message: Data, reason: String) async throws -> String { try await sign(message, reason: reason) }
     func signApprovalConfirmed(_ message: Data) throws -> String { try signConfirmed(message) }
@@ -219,6 +224,14 @@ final class ApprovalSigner: ApprovalSigning {
             approvalHandle = nil
             approvalPublic = Data()
         }
+        return true
+    }
+
+    func makeApprovalKeyIfMissing() -> Bool {
+        guard approvalHandle == nil, softwareApprovalKey == nil, SecureEnclave.isAvailable, Self.biometricsDomain() != nil,
+              let key = Self.makeApprovalKey() else { return false }
+        approvalHandle = key.dataRepresentation
+        approvalPublic = key.publicKey.derRepresentation
         return true
     }
 

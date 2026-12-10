@@ -115,7 +115,11 @@ def code(text):
 
 def app_source():
     """The app's own code, comments taken out, as {path: code}."""
-    return {p: code(open(p, encoding="utf-8").read()) for p in glob.glob(os.path.join(ROOT, "ios", "Tafs", "**", "*.swift"), recursive=True)}
+    out = {}
+    for p in glob.glob(os.path.join(ROOT, "ios", "Tafs", "**", "*.swift"), recursive=True):
+        with open(p, encoding="utf-8") as f:
+            out[p] = code(f.read())
+    return out
 
 
 def drawn(literal, english, source):

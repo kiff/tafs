@@ -268,8 +268,8 @@ jobs:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false'
     # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
-    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does, and the iPad's list
-    # tests stay on the cloud Mac. Only pull_request, never pull_request_target.
+    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does.
+    # Only pull_request, never pull_request_target.
     runs-on: macos-26
     # The unit and UI tests took 20 to 29 minutes together on GitHub's macOS runners, so 30 cancelled a
     # slow runner's whole release dispatch with nothing failing. 45 leaves room without hiding a hang for long.
@@ -457,8 +457,8 @@ jobs:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.watch == 'true'
     # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
-    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does, and the iPad's list
-    # tests stay on the cloud Mac. Only pull_request, never pull_request_target.
+    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does.
+    # Only pull_request, never pull_request_target.
     runs-on: macos-26
     timeout-minutes: 25
     steps:
@@ -549,10 +549,11 @@ jobs:
   ipad:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.ipad == 'true' && needs.changes.outputs.ipad_tested != 'true'
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
-    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
-    # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    # On GitHub's macOS runners (macos-26), as test, ui-tests and screenshots: no cloud Mac host exists now (the last
+    # released 10 Dec), so a job asking for cloud-mac-ci would wait for a runner that never comes. The iPad is on the
+    # runtime ui-tests tests the iPhone on: on 9 Dec the newest runtime's own iPad (iPad Pro 13-inch (M5)) booted, but
+    # Xcode 26.6 couldn't test on it and listed only a placeholder.
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -574,19 +575,41 @@ jobs:
         run: |
           set -o pipefail
           cd ios
-          DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          devices = json.load(sys.stdin)["devices"]
+          # What this runner has, in the log: the simulator SDK, the runtimes, and the destinations Xcode lists.
+          echo "Simulator SDK: $(xcrun --sdk iphonesimulator --show-sdk-version)"
+          xcrun simctl list runtimes
+          xcodebuild -showdestinations -project Tafs.xcodeproj -scheme Tafs 2>&1 | grep -E "iOS Simulator" || true
+          # The iPad, on the runtime ui-tests tests the iPhone on (the newest with an iPhone that isn't a foldable), so
+          # it's one this Xcode runs: that runtime's 13-inch iPad, or another of its iPads, or else one made there from
+          # an iPad type it supports. On 9 Dec the newest runtime's own iPad booted, but Xcode 26.6 couldn't test on it.
+          DEVICE_ID=$(python3 -c '
+          import json, subprocess, sys
+          def simctl(*args):
+              return json.loads(subprocess.run(["xcrun", "simctl", "list", *args, "-j"], check=True, capture_output=True, text=True).stdout)
+          devices = simctl("devices", "available")["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
-          for k in reversed(ios):
-              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
-              if ipads:
+          for key in reversed(ios):
+              if any(d["name"].startswith("iPhone") and "Duo" not in d["name"] for d in devices[key]):
                   break
           else:
-              sys.exit("no iPad simulator in any available iOS runtime")
-          print(next((d for d in ipads if "13-inch" in d["name"]), ipads[0])["udid"])
+              sys.exit("no iOS runtime with an iPhone other than a foldable")
+          print(f"The runtime: {key}", file=sys.stderr)
+          ipads = [d for d in devices[key] if d["name"].startswith("iPad")]
+          if ipads:
+              print(next((d for d in ipads if "13-inch" in d["name"]), ipads[0])["udid"])
+              sys.exit(0)
+          runtime = next((r for r in simctl("runtimes")["runtimes"] if r["identifier"] == key), None)
+          types = [t for t in (runtime or {}).get("supportedDeviceTypes", []) if t.get("productFamily") == "iPad"]
+          if not types:
+              sys.exit(f"no iPad device type on {key}")
+          kind = next((t for t in reversed(types) if "13-inch" in t["name"]), types[-1])
+          name = kind["name"]
+          print(f"Making an {name} on {key}", file=sys.stderr)
+          made = subprocess.run(["xcrun", "simctl", "create", "tafs CI iPad", kind["identifier"], key],
+                                check=True, capture_output=True, text=True).stdout.strip()
+          print(made)
           ')
+          echo "The iPad: $DEVICE_ID"
           # Booted before the tests start, so the first launch doesn't race the boot.
           xcrun simctl boot "$DEVICE_ID" || true
           xcrun simctl bootstatus "$DEVICE_ID" -b
@@ -626,8 +649,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.shots != 'none' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
-    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does, and the iPad's list
-    # tests stay on the cloud Mac. Only pull_request, never pull_request_target.
+    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does.
+    # Only pull_request, never pull_request_target.
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -1014,11 +1037,33 @@ jobs:
             shoot 5-taf -screenshots YES -tab tafs -screen taf
             shoot 8-setup -screenshots YES -tab tafs -screen setup
             shoot 9-account -screenshots YES -tab account
+            # Download my data's row, in each state beside design/download-my-data-mockup.
+            for state in none preparing ready failed; do
+              shoot "download-$state" -screenshots YES -screen download -download "$state"
+            done
+            # A product search's picks, beside design/product-cards-mockup frame 2.
+            shoot products-picks -screenshots YES -screen products
+            # A taf's items as cards and one opened, beside design/typed-items-mockup frames 2 and 3.
+            shoot items -screenshots YES -screen items
+            shoot item-opened -screenshots YES -screen item-opened
+            # Delete account's "First" row, Download my data ready, beside design/download-my-data-mockup frame 1.
+            shoot delete-account-ready -screenshots YES -screen delete-account -download ready
+            # Talk on a taf's chat and the call, beside design/voice-f-mockup 11 and 11b; Coach talking first.
+            shoot 11-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
+            shoot 11b-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
+            shoot coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance dark
             shoot dark-tab-tafs -screenshots YES -tab tafs
             shoot dark-taf -screenshots YES -tab tafs -screen taf
             shoot dark-setup -screenshots YES -tab tafs -screen setup
             shoot dark-tab-account -screenshots YES -tab account
+            shoot dark-products-picks -screenshots YES -screen products
+            shoot dark-items -screenshots YES -screen items
+            shoot dark-item-opened -screenshots YES -screen item-opened
+            shoot dark-delete-account-ready -screenshots YES -screen delete-account -download ready
+            shoot dark-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
+            shoot dark-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
+            shoot dark-coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance light
             small_pass
             ls -la "$RUNNER_TEMP/shots"
@@ -1071,6 +1116,9 @@ jobs:
           shoot 10c-mission-log -screenshots YES -tab needs-you -brief YES -screen mission-log
           shoot 10d-tafs-labels -screenshots YES -tab tafs -brief YES
           shoot 10e-brief-urgent -screenshots YES -tab needs-you -brief YES -briefUrgent YES
+          # Talk (the approved voice design): a taf's chat with the mascot's Talk, and its call, listening.
+          shoot 11-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
+          shoot 11b-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
           # Each product's purchase screen, for its review screenshot in App Store Connect:
           # Solo, and the Add credits screen with one pack at a time.
           shoot iap-solo -screenshots YES -screen solo
@@ -1094,6 +1142,8 @@ jobs:
           for screen in taf card chat setup starts results; do
             shoot "dark-$screen" -screenshots YES -tab tafs -screen "$screen"
           done
+          shoot dark-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
+          shoot dark-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
           xcrun simctl ui "$DEVICE_ID" appearance light
           small_pass
           # The iPad (kiff/tafs#85): the sidebar beside the open taf. The largest iPad,
@@ -1159,10 +1209,9 @@ jobs:
   # to App Store Connect, and no secret is read.
   watch-store-shots:
     if: github.event_name == 'workflow_dispatch' && inputs.watch_shots
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
-    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
-    # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    # On GitHub's macOS runners (macos-26), as the other screenshot jobs: no cloud Mac host exists now, so a job asking
+    # for cloud-mac-ci would wait for a runner that never comes.
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

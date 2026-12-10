@@ -9,6 +9,27 @@ enum WorkLog {
         let words: String
         let status: AppModel.LiveStep.Status
         let tries: Int
+        /// Why it failed or wasn't made, in tafs cloud's words, drawn under it; nil for a step that was done or has none.
+        var why: String? = nil
+    }
+
+    /// The rows with their whys, grouped exactly as `rows` groups them: a row that failed or wasn't made takes the `why` of
+    /// the last try in its own group, as tafs cloud sent it, so two separate rows with the same words each keep their own.
+    /// A done row never carries one.
+    static func rows(_ steps: [(words: String, status: AppModel.LiveStep.Status, why: String?)], running: Bool) -> [Row] {
+        var groups: [[(words: String, status: AppModel.LiveStep.Status, why: String?)]] = []
+        for s in steps {
+            if let last = groups.last, last[0].words == s.words, [.error, .notMade].contains(last[last.count - 1].status) {
+                groups[groups.count - 1].append(s)
+            } else {
+                groups.append([s])
+            }
+        }
+        let rows = groups.map { g -> Row in
+            let status = g[g.count - 1].status
+            return Row(words: g[0].words, status: status, tries: g.count, why: status == .done ? nil : g.last { $0.why != nil }?.why)
+        }
+        return !running && rows.contains { $0.status == .done } ? rows.filter { $0.status != .error } : rows
     }
 
     /// The steps as rows. Tries of the same step after a failed or unmade one are one row,
@@ -87,22 +108,33 @@ struct LiveWork: View {
 /// Steps done, under the step in progress or under "Worked for".
 struct StepList: View {
     let rows: [WorkLog.Row]
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: Self.mark(row.status)).flipsForRightToLeftLayoutDirection(row.status == .notMade)
                         .scaledFont(11, relativeTo: .caption)
                         .foregroundColor(row.status == .error ? Theme.no : row.status == .held ? Theme.amber : Theme.dim)
                         .frame(width: 14)
-                    Text(Self.past(row.words)).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft)
+                    Text(Words.shown(Self.past(row.words), direction)).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft)
                         .fixedSize(horizontal: false, vertical: true)
-                    if row.status == .notMade {
+                    if row.status == .notMade, row.why == nil {
                         Text(Words.Chat.Work.notMadeReadFirst).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                     } else if row.tries > 1 {
                         Text(Words.Chat.Work.tries(count: row.tries)).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                     }
+                }
+                // Why it failed or wasn't made, tafs cloud's words, on the line under it (as Android's `TafChatView`), read
+                // with its step as one element.
+                if let why = row.why {
+                    Text(verbatim: KIFFMapping.visible(why)).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 22)
+                        .accessibilityIdentifier("work.step.why")
+                }
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -142,9 +174,9 @@ struct WorkSummary: View {
     var body: some View {
         // Each step in its words, tafs cloud's (`words`) else the app's for the tool; one with none is left out, never named
         // by its tool (docs/chat.md).
-        let rows = WorkLog.rows(work.steps.compactMap { step in
-            Self.words(step, coach: coach, model).map { (words: $0, status: step.notMade ? .notMade : step.error ? .error : .done) }
-        }, running: false)
+        let shown = work.steps.compactMap { step in Self.words(step, coach: coach, model).map { (step: step, words: $0) } }
+        let rows = WorkLog.rows(shown.map { (words: $0.words, status: $0.step.notMade ? .notMade : $0.step.error ? .error : .done, why: $0.step.why) },
+                                running: false)
         VStack(alignment: .leading, spacing: 6) {
             Button { withMotion(.easeOut(duration: 0.25)) { open.toggle() } } label: {
                 HStack(spacing: 4) {
