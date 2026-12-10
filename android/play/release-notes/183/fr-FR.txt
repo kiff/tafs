@@ -5,4 +5,4 @@ Nouveau :
 • Un mail reçu par un taf s'affiche dans Activité, en carte à traiter.
 • Un résultat indique combien il en a compté.
 • Après l'achat d'un forfait, tafs le confirme dès que KIFF l'a.
-• Se déconnecter demande d'abord si les alertes ne peuvent pas être coupées.
+• Si les alertes ne peuvent pas être coupées, Se déconnecter demande d'abord.

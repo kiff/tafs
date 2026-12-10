@@ -5,4 +5,4 @@ Novità:
 • La posta ricevuta da un taf appare in Attività come scheda su cui agire.
 • Un risultato mostra quanti ne ha contati.
 • Dopo l'acquisto di un piano, tafs lo conferma appena KIFF lo ha.
-• Esci chiede prima, se gli avvisi non si possono disattivare.
+• Se gli avvisi non si possono disattivare, Esci chiede prima.

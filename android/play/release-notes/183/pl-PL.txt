@@ -2,7 +2,7 @@ Nowości:
 • „Pobierz moje dane” w Koncie: Twoje czaty, notatki i więcej w jednym pliku.
 • Wolny odcisk palca nie powoduje już niepowodzenia zatwierdzenia.
 • Elementy tafa wyświetlają się jako karty: dotknij jednej, aby zobaczyć całość.
-• Poczta, którą otrzymuje taf, pojawia się w Aktywność jako karta do działania.
+• Poczta, którą otrzymuje taf, pojawia się w sekcji Aktywność jako karta do działania.
 • Wynik pokazuje, ile policzył.
 • Po zakupie planu tafs potwierdza go, gdy tylko KIFF go ma.
 • Wyloguj najpierw pyta, jeśli nie da się wyłączyć powiadomień.
