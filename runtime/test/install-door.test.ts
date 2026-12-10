@@ -38,6 +38,13 @@ describe("a Slack door made at install: the pair", () => {
     expect(code(() => checkPair(pairOf({}, planqueHeader("2026-12-10T16:00:01Z")), { signature: kiffHeader() }, { base: BASE, tenant: TENANT }))).toBe("door_pair_mismatch");
     // A signature of one request alone (v1, v2), or none: never a pair.
     expect(code(() => checkPair(pair, { signature: `t=${AT},v1=c2ln` }, { base: BASE, tenant: TENANT }))).toBe("door_pair_unsigned");
+    // Exactly one approval-key signature over the pair: a v3 beside a v1 or v2, or two v3 parts, is never one, on either side.
+    const both = `t=${AT},v1=c2ln,v3=c2ln,with=sha256:${planqueSum()}`;
+    const twoV3 = `t=${AT},v3=c2ln,v3=b3RoZXI=,with=sha256:${planqueSum()}`;
+    for (const header of [both, `t=${AT},v2=c2ln,v3=c2ln,with=sha256:${planqueSum()}`, twoV3]) {
+      expect(code(() => checkPair(pair, { signature: header }, { base: BASE, tenant: TENANT })), header).toBe("door_pair_unsigned");
+      expect(code(() => checkPair(pairOf({}, header), { signature: kiffHeader() }, { base: BASE, tenant: TENANT })), header).toBe("door_pair_unsigned");
+    }
     expect(code(() => checkPair(pair, { signature: "" }, { base: BASE, tenant: TENANT }))).toBe("door_pair_unsigned");
     expect(code(() => checkPair(pairOf({}, `t=${AT},v1=c2ln`), { signature: kiffHeader() }, { base: BASE, tenant: TENANT }))).toBe("door_pair_unsigned");
   });
