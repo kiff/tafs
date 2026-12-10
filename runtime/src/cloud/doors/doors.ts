@@ -7,6 +7,7 @@ import type { AgentsAPI, ResultPlace, Taf, Tafs } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
 import { type EmailProvider, replySubject } from "./email.js";
 import type { Kit } from "../brand.js";
+import type { ApprovalGrant } from "../approval.js";
 import { hasLongLinkRun } from "../linkruns.js";
 import { type Drawn, ownerMail, replyMail } from "../mail.js";
 import { API_DOOR, type APIDraft, type APIField, type APIKey, type Arrival, DOOR, type Door, doorKeys, type HeldReply, type DoorSecrets, type DoorStore, type Key, type Knock, NEEDS, type Need, type Reply, type Sent, whatsappSecretName } from "./model.js";
@@ -77,6 +78,19 @@ export interface DoorsContext {
   ownerLang?: (tenant: string) => Promise<Lang>;
   /** The account's signed brand kit and its logo (PNG, base64), for the mail layout (mail.ts); none: plain mail. */
   brand?: (tenant: string) => Promise<{ kit: Kit; logo?: string } | undefined>;
+  /**
+   * The account's connections as planque lists them, read with the phone's own planque proof when its request carries
+   * one: a Slack door is then made only on the taf's own Slack bot connection. None: the request brought no proof.
+   */
+  grants?: () => Promise<ApprovalGrant[]>;
+}
+
+/** planque's catalog entry of the Slack bot's managed sign-in, the only connection a Slack door listens through. */
+export const SLACK_BOT_ENTRY = "connector:composio:slackbot";
+
+/** A Slack bot connection: by planque's entry, else its connector's toolkit, never a vendor name (as the apps tell it). */
+export function slackBotGrant(g: ApprovalGrant): boolean {
+  return (g as { entry?: unknown }).entry === SLACK_BOT_ENTRY || g.request.connector?.toolkit === "slackbot";
 }
 
 /** The account's signed brand kit, or none: a kit that can't be read leaves the mail plain, never unsent. */
@@ -1731,6 +1745,16 @@ export async function addDoor(ctx: DoorsContext, owner: Owner, taf: Taf, body: R
     const grant = typeof body.grant === "string" ? body.grant.trim() : "";
     const channel = typeof body.channel === "string" ? body.channel.trim().toUpperCase() : "";
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(grant) || !/^[CGD][A-Z0-9]{2,30}$/.test(channel)) throw new DoorError(400, "connect the Slack bot first, then pick its channel");
+    // A person's own Slack sign-in hears nothing for a door (planque subscribes only the bot), and a door's answer goes
+    // out through the bot: made on another connection, the door would sit there deaf.
+    if (ctx.grants) {
+      let listed: ApprovalGrant[];
+      try { listed = await ctx.grants(); } catch { throw new DoorError(502, "connected apps could not be read; try again"); }
+      const g = listed.find((x) => x.id === grant);
+      if (!g || !slackBotGrant(g) || g.request.agent !== taf.kiffAgent) {
+        throw new DoorError(400, "a Slack door listens through this taf's Slack bot: connect Slackbot for it, then pick its channel", "not_slack_bot");
+      }
+    }
     const route = `slack:${grant}:${channel}`;
     if (!(await store.create(doorKeys.route(route), { tenant: owner.tenant, taf: taf.id, door: "slack" }))) throw new DoorError(409, "that channel is already a taf's door");
     const trigger = typeof body.trigger === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(body.trigger.trim()) ? body.trigger.trim() : undefined;
