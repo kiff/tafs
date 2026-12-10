@@ -41,7 +41,7 @@ internal const val PURCHASE_DONE = "purchase-done"
 
 /**
  * After a plan bought in Choose a plan (design/purchase-confirm-mockup, frames 2 and 3). It confirms the purchase and nothing else:
- * Done closes it on Plan & usage and opens no other step (the owner, 7 Dec: the confirmation is its own step).
+ * Done closes it on Plan & usage and opens no other step: the confirmation is its own step.
  * - **Frame 2**, once KIFF's offering marks the bought plan as the account's: a tick, "You're on {plan}" with KIFF's name for it,
  *   KIFF's credits line for it, "They start today." and Done. Never more than was bought, and no price.
  * - **Frame 3**, until then: "Almost there" and Google Play's line, while the sheet reads KIFF's plan again
@@ -74,7 +74,7 @@ internal fun PurchaseConfirmContent(confirm: PurchaseConfirm, offering: Offering
   ) {
     if (confirmed) {
       Box(Modifier.size(56.dp).background(Theme.ok, CircleShape), contentAlignment = Alignment.Center) {
-        Icon(painterResource(R.drawable.ic_item_check), contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
+        Icon(painterResource(R.drawable.ic_tick), contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
       }
       Text(Words.Billing.confirmedTitle(KiffMapping.visible(plan!!.name)), style = scaled(22, FontWeight.Bold, Theme.ink), textAlign = TextAlign.Center)
       plan.line.takeIf { it.isNotBlank() }?.let { Text(KiffMapping.visible(it), style = scaled(15, color = Theme.soft), textAlign = TextAlign.Center) }

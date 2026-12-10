@@ -1370,7 +1370,7 @@ class AppModel(
   private val _planAndReady = MutableStateFlow(PlanAndReady())
   val planAndReady: StateFlow<PlanAndReady> = _planAndReady
 
-  /** The sheet after a plan bought in Choose a plan (work#531's frames 2 and 3), kept apart from [AppState] (its size limit). */
+  /** The sheet after a plan bought in Choose a plan (design/purchase-confirm-mockup, frames 2 and 3), kept apart from [AppState] (its size limit). */
   private val _purchaseConfirm = MutableStateFlow<PurchaseConfirm?>(null)
   val purchaseConfirm: StateFlow<PurchaseConfirm?> = _purchaseConfirm
 
