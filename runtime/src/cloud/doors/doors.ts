@@ -1003,7 +1003,8 @@ export function defang(raw: string, live: { hosts?: readonly string[]; writer?: 
   const allowed = (h: string) => hosts.some((a) => h === a || h.endsWith(`.${a}`));
   const inactive = (s: string) => s
     .replace(/\b([a-z][a-z0-9+.-]*):\/\//gi, (_m, scheme: string) => (/^https?$/i.test(scheme) ? `${scheme.replace(/t/gi, "x")}://` : `${scheme}[:]//`))
-    .replace(UNI_HOST, (domain) => domain.replace(/[.\u3002\uff61]/g, "[.]"));
+    .replace(UNI_HOST, (domain) => domain.replace(/[.\u3002\uff61]/g, "[.]"))
+    .replace(IPV4, (ip) => ip.replace(/\./g, "[.]"));
   if (!hosts.length && !writer) return inactive(text);
   const keeps = (token: string): boolean => {
     const t = token.toLowerCase();
@@ -1019,7 +1020,7 @@ export function defang(raw: string, live: { hosts?: readonly string[]; writer?: 
       return false;
     }
   };
-  const kept = text.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"']*|[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}\b|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi,
+  const kept = text.replace(new RegExp(`\\b[a-z][a-z0-9+.-]*:\\/\\/[^\\s<>"']*|[a-z0-9._%+-]+@(?:[a-z0-9-]+\\.)+[a-z]{2,}\\b|\\b[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}\\b|${IPV4.source}`, "gi"),
     // A token followed by anything a host can't end with ("%2e" decodes into another host) is never kept.
     (token, at: number, all: string) => (hostEnds(all, at + token.length) && keeps(token) ? token : inactive(token)));
   // A host outside ASCII is never one the owner listed: inactive wherever it is, a kept link's included.
@@ -1031,6 +1032,12 @@ const CJK = "\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=H
 /** A host's dot: a full stop, or an ideographic one, full or halfwidth (IDNA reads each as a dot), not followed by CJK writing. */
 const HOST_DOT = `(?:\\.|[\\u3002\\uff61](?![${CJK}]))`;
 /** A host in any script: labels of letters, digits or hyphens, and a last label of two letters or more. */
+/**
+ * A bare IPv4 address (four numbers up to 255, not inside a longer run of digits and dots): apps link one as they link a
+ * host, so it's made inactive as a host is, its dots as [.]. One with a scheme is already inactive by its scheme.
+ */
+const IPV4 = /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?![\d]|\.\d)/g;
+
 const UNI_HOST = new RegExp(`(?<![\\p{L}\\p{N}-])[\\p{L}\\p{N}-]+(?:${HOST_DOT}[\\p{L}\\p{N}-]+)*${HOST_DOT}\\p{L}{2,}(?![\\p{L}\\p{N}])`, "gu");
 /** Every host dot between two letters or digits of any script, for a run too long to read for its hosts. */
 const HOST_DOT_ANY = new RegExp(`(?<=[\\p{L}\\p{N}-])${HOST_DOT}(?=[\\p{L}\\p{N}-])`, "gu");

@@ -3805,6 +3805,14 @@ describe("a door that answers any proven sender", () => {
       expect(defang("https://acme.example/x lea@customer.example")).toBe("hxxps://acme[.]example/x lea@customer[.]example");
       // A shared mail host keeps nothing but the writer's address.
       expect(defang("https://gmail.com lea@customer.example", { hosts: [], writer: "lea@customer.example" })).toBe("hxxps://gmail[.]com lea@customer.example");
+      // A bare IPv4 address is a host apps link: inactive as one, kept or not; a version or an amount stays as written.
+      for (const opts of [undefined, live]) {
+        expect(defang("see 127.0.0.1 now", opts)).toBe("see 127[.]0[.]0[.]1 now");
+        expect(defang("203.0.113.7:8080/login", opts)).toBe("203[.]0[.]113[.]7:8080/login");
+        expect(defang("(10.0.0.255).", opts)).toBe("(10[.]0[.]0[.]255).");
+        expect(defang("http://203.0.113.7/pay", opts)).toBe("hxxp://203[.]0[.]113[.]7/pay");
+        for (const plain of ["v1.2.3", "1.2.3.4.5", "300.1.1.1", "€1.234.567", "12.50"]) expect(defang(plain, opts), plain).toBe(plain);
+      }
     });
   });
 
@@ -5605,7 +5613,7 @@ describe("a door set to reply on its own, and the run's record", () => {
   it("folds only a word with a host or a link in it: the owner's copy keeps the rest as written", () => {
     // A host or link written in fullwidth characters is read as a browser reads it, and made inactive.
     expect(defang("合計 １０個 です ｅｖｉｌ．ｃｏｍ")).toBe("合計 １０個 です evil[.]com");
-    expect(defang("ｈｔｔｐｓ：／／１２７．０．０．１／ｘ")).toBe("hxxps://127.0.0.1/x");
+    expect(defang("ｈｔｔｐｓ：／／１２７．０．０．１／ｘ")).toBe("hxxps://127[.]0[.]0[.]1/x");
     expect(defang("ⓔⓥⓘⓛ.net で ２０２６年")).toBe("evil[.]net で ２０２６年");
     // No host anywhere: nothing is folded.
     expect(defang("Ｒｅｆｕｎｄ ｄｏｎｅ：１０個")).toBe("Ｒｅｆｕｎｄ ｄｏｎｅ：１０個");
