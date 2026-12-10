@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
@@ -83,7 +84,8 @@ fun CaseRowCard(row: CaseRow, busy: Boolean = false, open: () -> Unit, act: susp
         val enabled = !busy && (action.id != "do_it" || !asking || say.isNotBlank())
         // Each answers the case (Do it, Pair, Close, Archive): marked, as every answer to a knock is (docs/drive.md).
         val modifier = Modifier.testTag("case-card-action-" + action.id).confirms()
-        Box(Modifier.width(IntrinsicSize.Max)) {
+        // At least a thumb's width beyond its words, so a short label (Do it) reads as frame 2's button, not a square.
+        Box(Modifier.width(IntrinsicSize.Max).widthIn(min = 112.dp)) {
           if (action.id == "do_it") PrimaryButton(action.label, tap, modifier, enabled = enabled) else OutlineButton(action.label, tap, modifier, enabled = enabled)
         }
       }
