@@ -179,7 +179,8 @@ class ItemCardScreenshots(private val theme: String) {
     assertEquals(0, shown("Timesheet"))
     // The customer's words, set apart.
     assertEquals(1, count(ITEM_QUOTE))
-    // The invoice's first page, read and drawn.
+    // The invoice's first page, read and decoded off the main thread, then drawn.
+    compose.waitUntil(5_000) { count(ITEM_PICTURE) == 1 }
     assertEquals(1, count(ITEM_PICTURE))
     captureScreenRoboImage(File(repo, "docs/screenshots/android/items/cards-$theme.png").path)
   }
@@ -202,6 +203,8 @@ class ItemCardScreenshots(private val theme: String) {
     assertTrue("opened: the facts come before the steps", factTop < stepTop)
     // Opened, the steps are a list, not the card's bar.
     assertEquals(1, count(ITEM_STEPS_BAR))
+    // The page on the card behind and on the opened sheet.
+    compose.waitUntil(5_000) { count(ITEM_PICTURE) == 2 }
     captureScreenRoboImage(File(repo, "docs/screenshots/android/items/opened-$theme.png").path)
   }
 

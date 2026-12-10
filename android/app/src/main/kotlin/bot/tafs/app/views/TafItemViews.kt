@@ -335,7 +335,10 @@ private fun ItemPreview(preview: TafItem.Preview) {
     // until then, and in its place if it doesn't read.
     is TafItem.Preview.Picture -> {
       val read = LocalItemPicture.current
-      val picture by produceState<ImageBitmap?>(null, preview.src, read) { value = read?.invoke(preview.src)?.let(::itemBitmap) }
+      val picture by produceState<ImageBitmap?>(null, preview.src, read) {
+        // Decoded off the main thread: a page can be large, and the list keeps scrolling while it's read.
+        value = read?.invoke(preview.src)?.let { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { itemBitmap(it) } }
+      }
       val shown = picture
       if (shown != null) {
         Image(
