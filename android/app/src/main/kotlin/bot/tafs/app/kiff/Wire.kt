@@ -576,6 +576,11 @@ data class WireChatMessage(
   /** Coach's answer from a turn that read a page in the person's Chrome: its links ask before they open (docs/chat.md). */
   @kotlinx.serialization.SerialName("page_turn") val pageTurn: Boolean? = null,
   /**
+   * On a run's last taf message: the items that run read (`list_items`, `read_item`), each served as the items route serves it,
+   * read apart so one the app can't read is left out, never the message (docs/chat.md, "The items an answer read").
+   */
+  @kotlinx.serialization.SerialName("read_items") val readItems: JsonElement? = null,
+  /**
    * tafs cloud's own line in the thread, not the taf's words ("Continued after a break: …", the week-one note): drawn as a
    * quiet line, with no bubble and no actions (docs/chat.md).
    */

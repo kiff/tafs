@@ -947,13 +947,33 @@ drawn: the phone decides nothing about the connection.
 
 Between its Card unit requests and its work, the Activity of a taf on tafs cloud draws what it made and keeps up to date: its
 items (`GET /v1/tafs/{id}/items`, contracts/taf-item.json; `TafItemsPanel`, `AppModel.loadItems`, `kiff/TafItem.kt`), one
-generic card each, newest change first, as the iPhone, Mac and Windows draw them. The card shows, in order:
+one card each, in the order tafs cloud serves them (the apps never sort). **The card is laid out by the fields an item
+fills, never by its kind** (`design/typed-items-mockup`, frames 2 and 3, the owner's yes on 10 Dec), as on the iPhone,
+iPad, Mac, Windows and Linux. In order:
 
-- its icon and kind, and its state as a pill in its tone;
+- its icon on a tile in its tone, its kind, and its state as a pill in its tone;
 - the title, then the state's note;
-- the headline and the facts;
-- the preview, the steps (with `steps_line`) and the links;
-- the source line, last.
+- a picture preview (a file's first page) right there, at full width;
+- the headline, its label small over its `display` drawn large;
+- any other preview (a quote, a table) at full width;
+- the steps folded into a bar, one segment per step in its tone, with `steps_line` and the step tafs cloud marks `current`
+  ("2 of 3 done · Delivered"); none is named when tafs cloud marks none;
+- the facts tafs cloud marks `card` (the first four), in two columns, each its label over its `display`. While tafs cloud
+  marks none, every fact, as before;
+- the links, then the source line, last and small.
+
+An item whose tone is `waiting_on_you` is outlined in amber. **Tapping a card opens the whole item** in a sheet
+(`ItemOpened`): every step with its time (a done one ticked), every fact, its links and its source. Nothing is read for it:
+it's the item already served.
+
+**In the chat, the items an answer read** (`read_items` on the run's last taf message, [chat.md](chat.md)) sit as rows right
+under its words (frame 4, `ItemReadRow`): the icon, the title, and at the end the state while the item is under way or
+waiting, else its headline, else its state. A tap opens the whole item. An item the app can't read is left out, never the
+message.
+
+`ItemCardScreenshots` draws frames 2 to 4 in light and dark into `docs/screenshots/android/items/` with
+`-PitemScreenshots`, and plants a card without each field (the headline, the preview, the steps, the facts, the note, the
+links): that part goes and the rest stays.
 
 No drawing is chosen by an item's kind or look (`TafItemsTest` reads the sources). Each value's `display`, and a step's
 `at_display`, is drawn exactly as served, the marks tafs cloud put inside it kept. tafs cloud's other words go through
@@ -962,7 +982,24 @@ No drawing is chosen by an item's kind or look (`TafItemsTest` reads the sources
 The fallbacks:
 - An icon the contract doesn't name is drawn as `item`, a tone it doesn't name as `neutral`.
 - A preview of a type the app doesn't know is left out; a picture is its `alt` until its bytes are read.
-- An action the app doesn't know draws no button. None are known yet.
+- A picture is read in two steps (`TafsCloud.itemPicture`, `ItemPicture`). Its `src` is asked of tafs cloud, with the
+  session, only when it is tafs cloud's own preview route as the apps' shared vector says (`vectors/item-preview.json`:
+  `/v1/tafs/{taf}/items/{item}/preview`, the ids within their letters and lengths, the item's id decoded never `.` or `..`
+  and holding no slash, backslash, `?`, `#` or control character). The link it answers is then read bare: https to a named
+  host with no user info, no sign-in or cookie, no redirect, and at most 10 MiB, what a delivered file may weigh, checked
+  from the answer's length and again while reading. It's decoded off the main thread, at most 2,048 pixels a side. Anything
+  else leaves the `alt`.
+- A product search's preview (`type: "products"`, the purchase companion's picks) is drawn as its picks, the ranked ones by
+  rank and then the late finds, with its `how` under them. Each pick is its own rounded card, as design/product-cards-mockup
+  frame 2 draws it: the rank in the viewer's language (`commerce.rank`; a late find has none), the title in plain bold
+  (the shop is named under it, so no quotation bar), the price as the shop's `display`
+  ("from …" when `from` is set), the shop, and the earlier price only where the shop states one in the price's own currency
+  (`commerce.price_was`). The thumbnail isn't drawn yet. A pick the contract doesn't allow (no product, title, price,
+  currency or shop; a `rank` outside 1 to 8; both a rank and `late`, or neither; a rank already drawn) is left out, as the
+  other apps leave it out. At most 12 are read (the contract's `maxItems`). A preview without its `how`, or with none left,
+  is drawn as nothing. No pick has a buy button: buying starts with the taf's offer.
+- An action the app doesn't know draws no button. None are known yet: tafs cloud serves none, and a case's Do it comes
+  with the first producer that serves one, with its route.
 
 The icons are the app's own stroke drawables (`ic_item_*`, and the existing bell, calendar, chart, doc, person, photo and
 stack).
@@ -1305,6 +1342,12 @@ KIFF, and opens the trial with `PUT …/trial {n}` and no draft. On a trial that
 The install and go-back dialogs, and the trial chat's empty hint, say no Card (`version.install_body_cardless`, `version.go_back_body_cardless`, `chat.empty_cardless`). A Try
 answer with no draft that isn't `cardless` reads as one the app can't read, and nothing opens (the next Android release;
 iPhone and iPad, and the Mac, follow).
+
+**A trial's empty chat never says the live taf's line.** With a Card of its own, it says `chat.empty_trial`: the steps
+its Card allows really happen, and a step that would ask you first isn't done and says so in the chat. A trial never
+waits on the owner, so it doesn't say that an approval "shows here too". With no Card, it says `chat.empty_cardless`.
+Which one is shown comes from the open trial's `cardless`, as tafs cloud serves it (`TafChatView`, `TrialEmptyLineTest`;
+iPhone and iPad alike, `TafChatView.emptyLine`, `TrialTests.testTheEmptyChatSaysWhatATrialDoes`).
 **Going back from a version Coach installed itself** (install line B, behind tafs cloud's `TAFS_INSTALL_LINE_B`): tafs
 cloud's alert for it (`event: installed_unattended`, with `from`, `to`, `go_back`, `go_back_until` and `go_back_label`) gets a
 button named by `go_back_label` (`AlertPayload.parse`, `Alert.GoBack`). It's there only when every part is there and well formed,

@@ -1,0 +1,8 @@
+What tafs does:
+• Coach builds a taf, an AI agent, for a job you describe.
+• Each taf works within a Card you sign. Anything big waits for your yes, with your fingerprint or face.
+• Halt stops one taf, or all of them.
+New:
+• Download my data, in Account: your chats, notes and more in one file.
+• A slow fingerprint no longer makes an approval fail.
+• A taf's items show as cards: tap one to see all of it.

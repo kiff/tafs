@@ -566,6 +566,7 @@
     <string name="chat_edit_and_send">Sửa và gửi</string>
     <string name="chat_empty_cardless">Hãy hỏi %1$s nó đã làm gì, hoặc bảo nó làm khác đi. Trong lúc bạn thử, KIFF từ chối mọi hành động mà nó thử, và không có gì được gửi.</string>
     <string name="chat_empty_named">Hãy hỏi %1$s nó đã làm gì, hoặc bảo nó làm khác đi. Nó luôn ở trong Card của mình. Một lượt gọi cần bạn phê duyệt, từ một cuộc trò chuyện hay một lượt chạy theo lịch, cũng hiện ở đây.</string>
+    <string name="chat_empty_trial">Hãy hỏi %1$s nó đã làm gì, hoặc bảo nó làm khác đi. Trong lúc bạn dùng thử, các bước mà Card của nó cho phép sẽ thật sự diễn ra. Một bước mà lẽ ra nó sẽ hỏi bạn trước thì không được làm, và thay vào đó sẽ được ghi ở đây.</string>
     <string name="chat_empty_unnamed">Hãy hỏi nó đã làm gì, hoặc bảo nó làm khác đi. Nó luôn ở trong Card của mình. Một lượt gọi cần bạn phê duyệt, từ một cuộc trò chuyện hay một lượt chạy theo lịch, cũng hiện ở đây.</string>
     <string name="chat_export_not_what_tafs_cloud">Bản xuất này không phải thứ tafs cloud gửi.</string>
     <string name="chat_failed_after">%1$s đã dừng giữa chừng, sau khi việc này đã hoàn tất: %2$s.</string>
