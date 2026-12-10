@@ -255,8 +255,11 @@ export function knobOf(input: KnobInput): Knob {
     const approval = { state: subscription ? "approved" as const : "needed" as const, grant: t.grant ?? "", event: t.event ?? "", config: t.config ?? {},
       ...(subscription ? { subscription } : {}) };
     const unanswered = k.unansweredEvents?.find((u) => u.grant === t.grant && u.event === t.event)?.line;
+    // "Wakes on …" only once planque's subscription is recorded: until then nothing comes from the app, so the stop is
+    // named with what it waits for, never as listening (a Slack door drafted as an app event read "Wakes on Slack" deaf).
+    const said = subscription ? triggerWords(t, lang) : `${name.replace(/[\u0000-\u001f\u007f]+/g, " ") || w.dial_an_app_event} · ${w.dial_needs_approval}`;
     wakes.push({ id: `trg_event_${i + 1}`, kind: "app_event", ...(t.grant ? { grant: t.grant } : {}), label: name.split(" · ")[0] || name,
-      words: unanswered ? `${triggerWords(t, lang)} · ${unanswered}` : triggerWords(t, lang),
+      words: unanswered ? `${said} · ${unanswered}` : said,
       on: !!subscription, state: subscription ? w.dial_on : w.dial_needs_approval, approval, ...(subscription ? {} : { ok: "approve" as const, tap: w.dial_approve_tap }), trigger: t });
   }
   for (const f of k.followUps ?? []) {
