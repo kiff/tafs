@@ -11594,7 +11594,7 @@ class AppModel(
     val item = _purchaseConfirm.value?.item ?: return
     while (confirmReads < CONFIRM_WAITS_MS.size) {
       val shown = _purchaseConfirm.value ?: return
-      if (shown.item != item || !shown.waiting || shown.words != null || shown.notAdded) return
+      if (!shown.waiting || shown.words != null || shown.notAdded) return
       kotlinx.coroutines.delay(CONFIRM_WAITS_MS[confirmReads])
       confirmReads++
       val offering = readOfferingQuietly()
@@ -11607,7 +11607,8 @@ class AppModel(
     }
     // The reads ran out and KIFF still doesn't read the plan as the account's: the sheet says so, with Try again, never a wait
     // with no end. KIFF has the purchase (the sheet waits only on Done), so Restore, which sends only what Play holds
-    // unacknowledged, isn't offered.
+    // unacknowledged, isn't offered. Only for the sheet and the account this wait began with: the full read above can outlast
+    // either (a sheet replaced or an account changed during one of the loop's reads is caught right after that read).
     if (generation != accountGeneration) return
     val shown = _purchaseConfirm.value ?: return
     if (shown.item == item && shown.waiting && shown.words == null && !shown.notAdded && !planCurrent(item)) {

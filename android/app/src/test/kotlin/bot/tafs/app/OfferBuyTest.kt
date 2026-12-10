@@ -13,6 +13,7 @@ import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
 import com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode
 import java.time.Instant
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -243,6 +244,46 @@ class OfferBuyTest {
     m.awaitPurchaseConfirmed()
     assertEquals(false, m.purchaseConfirm.value?.waiting)
     assertEquals(PurchaseNote.SOLO_ON, m.state.value.purchaseNote?.at)
+  }
+
+  /**
+   * Try again tapped while the sheet still reads (it isn't shown then, but a tap can't be ruled out): the reads go on where they
+   * were, six in all, never three and six more. Plant: Try again without its "only once the reads ran out" guard fails here.
+   */
+  @Test fun tryAgainWhileStillReadingStartsNothingOver() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    val offers = transport.requestsTo("GET /v1/offering").size
+    val wait = launch { m.awaitPurchaseConfirmed() }
+    testScheduler.advanceTimeBy(10_500)
+    testScheduler.runCurrent()
+    assertEquals("three reads by 10.5 s (2, 3 and 5 s apart)", offers + 3, transport.requestsTo("GET /v1/offering").size)
+    m.checkPurchaseAgain()
+    wait.join()
+    assertEquals("six reads in all, then the full read", offers + AppModel.CONFIRM_WAITS_MS.size + 1, transport.requestsTo("GET /v1/offering").size)
+    assertEquals(PurchaseConfirm("solo", waiting = true, notAdded = true), m.purchaseConfirm.value)
+  }
+
+  /**
+   * The wait's last full read outlasts its account: signed in again and a plan bought there, the old wait, back from its read,
+   * leaves that sheet alone (it never says "not added" for a purchase it never read). Plant: the end's account check removed
+   * fails here.
+   */
+  @Test fun aWaitThatOutlastsItsAccountLeavesTheNextAccountsSheetAlone() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    val offers = transport.requestsTo("GET /v1/offering").size
+    val fullRead = transport.holdNext("GET /v1/me/usage")
+    val wait = launch { m.awaitPurchaseConfirmed() }
+    testScheduler.advanceTimeBy(53_000)
+    testScheduler.runCurrent()
+    assertEquals("the six reads are done, and the full read hangs", offers + AppModel.CONFIRM_WAITS_MS.size, transport.requestsTo("GET /v1/offering").size)
+    m.useSession("at_2", "t_01")
+    m.buyOffered("solo")
+    assertEquals(PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
+    fullRead.complete(Unit)
+    wait.join()
+    assertEquals("the next account's sheet is its own", PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
   }
 
   @Test fun aPlanPlayStillHoldsSaysSoInItsOwnWordsAndIsntReadAgain() = runTest {
