@@ -4743,6 +4743,42 @@ test("a late redirect the step does load goes while the GET form's fence still h
   assert.ok(up < load && load < down, `the load (${load}) between the fence going up (${up}) and coming down (${down})`);
 });
 
+// A POST form has no send fence while it submits, so its late redirect is checked only for https and no user info (lateLoad), and
+// the run's own checks decide where it may land, as for any page the run's act opens. Chrome's fence for the run's tab still holds
+// when the address loads, and the run's own navigation check stops it: the tab goes to its blank page, the step answers why, and
+// nothing there is read.
+test("a POST form's late redirect off the run's sites is stopped by the run's fence: the step answers why, and nothing there is read", async () => {
+  const post = { kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } };
+  for (const [to, code] of [["https://other.example/done", "site_not_listed"], ["https://bank.shop.example/done", "site_blocked"]]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c);
+    c.requests = [OWN_SAVE];
+    c.blocked = [{ requestId: "r1", url: to, method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
+    // Chrome starts the late load's navigation in the tab, and the run's listener sees it start, before the page is there.
+    const update = c.tabs.update;
+    c.tabs.update = async (id, props) => {
+      await update(id, props);
+      if (props.url === to) c.listeners.before({ tabId: id, frameId: 0, url: to });
+    };
+    const out = await r.handle(fencedAct(read, post));
+    assert.equal(out.error && out.error.code, code, to);
+    assert.equal(out.page, undefined, to + ": nothing read");
+    const load = c.calls.findIndex((x) => x[0] === "tabs.update" && x[1] === 100 && x[2].url === to);
+    assert.ok(load >= 0, to + ": the late load was asked for, as a POST form's is");
+    assert.ok(c.calls.slice(load + 1).some((x) => x[0] === "tabs.update" && x[1] === 100 && x[2].url === "about:blank"), to + ": the tab goes to its blank page");
+    assert.equal(c.tabsMap.get(100), "about:blank", to + ": and stays there");
+    // The rules in force when the address loads: the hold's are down, there's no send fence, and the run's own fence for the tab is up.
+    const rules = new Map();
+    for (const x of c.calls.slice(0, load)) {
+      if (x[0] !== "dnr") continue;
+      for (const id of x[1].removeRuleIds || []) rules.delete(id);
+      for (const rule of x[1].addRules || []) rules.set(rule.id, rule);
+    }
+    assert.equal(dnrAllows([...rules.values()], 100, to), false, to + ": Chrome's fence stops it too");
+    assert.equal(dnrAllows([...rules.values()], 100, "https://shop.example/done"), true, "and lets the run's own site through");
+  }
+});
+
 test("lateLoad: https only, no user info, and for a GET form exactly its host; a POST form's redirect keeps to the run's own checks", () => {
   const get = { method: "get", action: "https://shop.example/search" };
   assert.equal(lateLoad("https://shop.example/results?q=1", get), "https://shop.example/results?q=1");
