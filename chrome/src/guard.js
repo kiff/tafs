@@ -181,11 +181,33 @@ function sameWords(a, b) {
   return fold(a) === fold(b);
 }
 
-/** Whether a step's `form` is exactly the mark the read gave: its two keys and nothing else (page.js `sameMark`). */
+/** Whether a step's `form` is the mark the read gave: its `method` and `action`, and its `enctype` when it says one, and nothing
+ * else (page.js `sameMark`). */
 function sameForm(read, step) {
   if (!read || !step || typeof step !== "object" || Array.isArray(step)) return false;
   const keys = Object.keys(step);
-  return keys.length === 2 && keys.includes("method") && keys.includes("action") && step.method === read.method && step.action === read.action;
+  if (keys.some((k) => k !== "method" && k !== "action" && k !== "enctype") || !keys.includes("method") || !keys.includes("action")) return false;
+  if (keys.includes("enctype") && step.enctype !== read.enctype) return false;
+  return step.method === read.method && step.action === read.action;
+}
+
+/**
+ * Why an act that sends a form isn't held as it must be: `{code, why}`, or null. A step that names a POST `form` is
+ * `form_post_hosted`: no extension reads the body Chrome sends, so the hosted browser takes it. A submit the read marks GET
+ * (a click on its control, or Enter in one of its fields or on the control) from a step that doesn't name `form` is
+ * `form_mismatch`: KIFF lowers a GET only when it was held, and a step that leaves `form` out would skip the hold. A POST
+ * submit from a step that names no `form` runs as before: an irreversible submit the owner approved on the Card, never
+ * lowered, on the run's sites. Every POST is marked (page.js `formSends`), so KIFF sees what goes out.
+ */
+export function formRefusal(page, act) {
+  if (!act || !act.ref) return null;
+  if (act.form && typeof act.form === "object" && act.form.method === "post") return { code: "form_post_hosted", why: act.ref + " names a POST form" };
+  if (act.form !== undefined) return null;
+  const control = (page.controls || []).find((c) => c.ref === act.ref);
+  const item = control || (page.fields || []).find((f) => f.ref === act.ref);
+  if (!item || !item.form || item.form.method !== "get") return null;
+  const sends = enters(act) || (act.kind === "click" && !!control && control.submits === true);
+  return sends ? { code: "form_mismatch", why: act.ref + " sends " + JSON.stringify(item.form) + ": say form" } : null;
 }
 
 /**

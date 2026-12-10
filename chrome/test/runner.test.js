@@ -3756,7 +3756,6 @@ test("a step whose form sends a GET is fenced, its pages held to the form's own 
   for (const [act, fenced, requests] of [
     [{ kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }, true, [OWN_SEARCH]],
     [{ kind: "press", ref: "f1", value: "Enter", submits: true, label: "Search", form: SEARCH }, true, [OWN_SEARCH]],
-    [{ kind: "click", ref: "c2", submits: true, label: "Send" }, false, []],
   ]) {
     const c = fakeChrome();
     const { r, read } = await formRun(c);
@@ -3867,6 +3866,105 @@ test("a page that sends the step's form elsewhere, or otherwise, or sends nothin
   c.requests = [];
   c.blocked = [{ url: "https://shop.example/search?q=boots&member=m-1001", method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
   assert.equal((await r.handle(fencedAct(read, get))).error.code, "form_mismatch", "a page the hold stopped");
+});
+
+test("a submit of a form the read marks GET from a step that doesn't say its form is refused form_mismatch before anything runs", async () => {
+  for (const act of [
+    { kind: "click", ref: "c2", submits: true, label: "Send" },
+    { kind: "click", ref: "c2" },
+    { kind: "press", ref: "f1", value: "Enter", submits: true, label: "Search" },
+    { kind: "fill", ref: "f1", value: "boots\n", keys: true },
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c);
+    const before = c.calls.length;
+    c.requests = [OWN_SEARCH];
+    const out = await r.handle(fencedAct(read, act));
+    assert.deepEqual(out.error, { code: "form_mismatch" }, JSON.stringify(act));
+    const after = c.calls.slice(before);
+    assert.equal(after.filter((x) => x[0] === "dnr" && x[1].addRules).length, 0, "no rule went up");
+    assert.equal(after.filter(ranInPage).length, 0, "nothing ran in the page");
+  }
+  // A fill that types no line break sends nothing: it runs, as before.
+  const c = fakeChrome();
+  const { r, read } = await formRun(c);
+  assert.equal((await r.handle(fencedAct(read, { kind: "fill", ref: "f1", value: "boots" }))).error, undefined);
+});
+
+// Every POST is marked by the read (page.js `formSends`): a multipart submit, a urlencoded POST's field, and a GET form's button
+// that posts by its own formmethod. A step that names that POST mark is refused; one that names no form runs as an approved
+// irreversible submit, as before, never lowered.
+const POST_MULTI = { method: "post", action: "https://shop.example/upload", enctype: "multipart/form-data" };
+const POST_NOTE = { method: "post", action: "https://shop.example/note", enctype: "application/x-www-form-urlencoded" };
+const POST_KEEP = { method: "post", action: "https://shop.example/keep", enctype: "application/x-www-form-urlencoded" };
+async function postRun(c, events) {
+  c.setPage({
+    ...ACT_PAGE("rd_post"),
+    fields: [{ ref: "f1", label: "Search", kind: "search", form: SEARCH }, { ref: "f2", label: "Note", kind: "text", form: POST_NOTE }],
+    controls: [
+      { ref: "c2", label: "Send", submits: true, form: SEARCH },
+      { ref: "c4", label: "Upload", submits: true, form: POST_MULTI },
+      { ref: "c5", label: "Keep", submits: true, form: POST_KEEP },
+    ],
+  });
+  const shots = { capture: async () => (events.push("capture"), { png: "data:image/png;base64,AAAA" }), send: async () => "sent" };
+  const r = runner(c, { shots });
+  const opened = await r.handle(step());
+  assert.equal(opened.error, undefined, JSON.stringify(opened.error));
+  return { r, read: opened.page };
+}
+
+const POST_ACTS = [
+  [{ kind: "click", ref: "c4", submits: true, label: "Upload" }, POST_MULTI, "a multipart POST's submit clicked"],
+  [{ kind: "press", ref: "f2", value: "Enter", submits: true, label: "Note" }, POST_NOTE, "Enter in a urlencoded POST's field"],
+  [{ kind: "fill", ref: "f2", value: "kept\n", keys: true, submits: true, label: "Note" }, POST_NOTE, "a typed Enter in it"],
+  [{ kind: "press", ref: "c4", value: "Enter", submits: true, label: "Upload" }, POST_MULTI, "Enter on the POST's own button"],
+  [{ kind: "click", ref: "c5", submits: true, label: "Keep" }, POST_KEEP, "a GET form's button that posts by its formmethod"],
+];
+
+test("a GET form step whose form sends off the run's sites is refused before its hold goes up, and nothing is asked of the page", async () => {
+  for (const [action, code] of [["https://other.example/search", "site_not_listed"], ["https://bank.shop.example/search", "site_blocked"]]) {
+    const form = { method: "get", action, enctype: "application/x-www-form-urlencoded" };
+    const c = fakeChrome();
+    c.setPage({ ...ACT_PAGE("rd_off"), fields: [{ ref: "f1", label: "Search", kind: "search", form }], controls: [{ ref: "c2", label: "Send", submits: true, form }] });
+    const r = runner(c);
+    const opened = await r.handle(step());
+    const before = c.calls.length;
+    const out = await r.handle(fencedAct(opened.page, { kind: "click", ref: "c2", submits: true, label: "Send", form }));
+    const after = c.calls.slice(before);
+    assert.deepEqual(out.error, { code }, action);
+    assert.equal(after.filter((x) => x[0] === "dnr" && x[1].addRules).length, 0, action + ": no rule went up");
+    assert.equal(after.filter(ranInPage).length, 0, action + ": nothing ran in the page");
+  }
+});
+
+test("a step that names the POST mark the read gives is refused form_post_hosted: no picture, no pointer, nothing asked of the page", async () => {
+  for (const [act, form, why] of POST_ACTS) {
+    const events = [];
+    const c = fakeChrome();
+    const { r, read } = await postRun(c, events);
+    const before = c.calls.length;
+    c.requests = [OWN_SAVE];
+    const out = await r.handle(fencedAct(read, { ...act, form }));
+    assert.deepEqual(out.error, { code: "form_post_hosted" }, why);
+    const after = c.calls.slice(before);
+    assert.deepEqual(events, [], why + ": no picture");
+    assert.equal(after.filter(ranInPage).length, 0, why + ": nothing ran in the page, no pointer, no outline");
+    assert.equal(after.filter((x) => x[0] === "dnr" && x[1].addRules).length, 0, why + ": no rule went up");
+  }
+});
+
+test("a POST submit from a step that names no form runs as an approved submit, as before: unheld, never lowered", async () => {
+  for (const [act, , why] of POST_ACTS) {
+    const events = [];
+    const c = fakeChrome();
+    const { r, read } = await postRun(c, events);
+    c.requests = [OWN_SAVE];
+    const out = await r.handle(fencedAct(read, act));
+    assert.equal(out.error, undefined, why + ": " + JSON.stringify(out.error));
+    assert.ok(c.calls.some((x) => x[0] === "page" && x[1] === "act end"), why + ": the act ran");
+    assert.equal(holdUps(c).length, 0, why + ": no form hold, as no form was named");
+  }
 });
 
 test("a POST form step is refused form_post_hosted before anything runs: no hold, no fence, nothing asked of the page", async () => {

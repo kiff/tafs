@@ -26,7 +26,7 @@ function sameAddress(a, b) {
     return false;
   }
 }
-import { refuse, mismatch, submitting } from "./guard.js";
+import { refuse, mismatch, submitting, formRefusal } from "./guard.js";
 import { installDialogGuard } from "./dialogs.js";
 import { randomId } from "./crypto.js";
 import { checkAllowances, checkSites } from "./protocol.js";
@@ -2141,9 +2141,17 @@ export class Runner {
     const off = mismatch(page, step.act);
     if (off) return { error: { code: off.code } };
     // A POST form step isn't the owner's Chrome's: a POST's body is the write itself, and no extension reads the body Chrome
-    // sends, so it can't be held to the read. It's refused before anything runs, the pointer and the picture included, and the
-    // hosted browser, which holds both methods, takes it (`form_post_hosted`).
-    if (step.act.form && step.act.form.method === "post") return { error: { code: "form_post_hosted" } };
+    // sends, so it can't be held to the read. A step that names a POST `form` is refused before anything runs, the pointer and
+    // the picture included, and the hosted browser, which holds both methods, takes it (`form_post_hosted`). A submit the read
+    // marks GET from a step that doesn't name its form is form_mismatch: it would skip the hold (guard.js `formRefusal`).
+    const formOut = formRefusal(page, step.act);
+    if (formOut) return { error: { code: formOut.code } };
+    // A form step whose form sends off the run's sites is refused before its hold goes up: the hold lets exactly the form's
+    // address through, and that address is never one the run may reach.
+    if (step.act.form && typeof step.act.form.action === "string") {
+      const off = refuseURL(step.act.form.action, run.sites, run.allowed);
+      if (off) return { error: { code: off.code } };
+    }
     // A run that went on by itself never touches what the person filled, and its next step submits nothing: it pauses again.
     if (this.heldField(run, page, step.act)) {
       run.paused = "owner";

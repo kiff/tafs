@@ -373,14 +373,15 @@
   }
 
   /**
-   * What a submit of [form] by [submitter] sends, as the browser decides it (row 5, `form`): `{method, action}`, from the
-   * submitter's own `formmethod` and `formaction` when it has them, else the form's. `method` is `get`, `post` or `dialog`; one
-   * that can't be read is `post`, the strictest. `action` is the absolute https address with no query or fragment (a GET's fields
-   * replace its query), as a read shows an address. Null, so no step can say it, when the form holds a password, card, code,
-   * personal or file field (KIFF can't see the fields), when it's a GET that shows no field to type in or choose from
-   * (`shownField`: KIFF lowers a GET form's submit to a write only with its mark, and a GET of only buttons and hidden fields, an unsubscribe or a
-   * confirm, sends what the page chose, not a search; a POST or a dialog keeps its mark, as KIFF never lowers one), or when its
-   * action isn't https. The page's structure decides; never a word on the page.
+   * What a submit of [form] by [submitter] sends, as the browser decides it (row 5, `form`): `{method, action, enctype}`, from
+   * the submitter's own `formmethod`, `formaction` and `formenctype` when it has them, else the form's. `method` is `get`, `post`
+   * or `dialog`; one that can't be read is `post`, the strictest. `action` is the absolute https address with no query or
+   * fragment (a GET's fields replace its query), as a read shows an address. Every POST is marked (`formSends`). A GET or a
+   * dialog is null, so no step can say it, when the form holds a password, card, code, personal or file field (KIFF can't see
+   * the fields), when it's a GET that shows no field to type in or choose from (`shownField`: KIFF lowers a GET form's submit to
+   * a write only with its mark, and a GET of only buttons and hidden fields, an unsubscribe or a confirm, sends what the page
+   * chose, not a search), when a GET's bytes can't be said (another charset), or when its action isn't https. The page's
+   * structure decides; never a word on the page.
    */
   function formMark(submitter, form) {
     const sent = formSends(submitter, form);
@@ -389,13 +390,48 @@
 
   /**
    * What [formMark] reads, with what only this page keeps (`formSends`): `{mark, method, action}`, `action` the submit's own
-   * absolute address as the browser has it (unmasked, its query and fragment kept), or null as formMark. Only a urlencoded submit
-   * (the submitter's `formenctype`, else the form's `enctype`) on a UTF-8 page and from a form with no `accept-charset` is marked:
-   * a multipart or `text/plain` body, or bytes in another charset, can't be compared with the read's, so such a submit is never
-   * one a step can say.
+   * absolute address as the browser has it (unmasked, its query and fragment kept), or null as formMark. The mark says the
+   * `enctype` that goes out: a GET's entries always go as a urlencoded query, whatever the form's `enctype` or the submitter's
+   * `formenctype`; a POST's and a dialog's are the submitter's `formenctype`, else the form's `enctype`.
+   *
+   * Every submit whose method is POST is marked, whatever it holds or sends (a multipart or `text/plain` body, a password or
+   * file field, another charset, an address that isn't https, its `action` then ""), so KIFF sees the method that goes out
+   * and never lowers it. A GET is marked only when its address can be said byte for byte: on a UTF-8 page, from a form with no
+   * `accept-charset`.
    */
   function formSends(submitter, form) {
     if (!(form instanceof HTMLFormElement)) return null;
+    const own = submitter ? SUBMITTER_GETS[submitter.tagName] : null;
+    let method;
+    let action;
+    try {
+      method = own && submitter.hasAttribute("formmethod") ? own.method.call(submitter) : FORM_GETS.method.call(form);
+      action = own && submitter.hasAttribute("formaction") ? own.action.call(submitter) : FORM_GETS.action.call(form);
+    } catch {
+      method = "post";
+      action = "";
+    }
+    method = typeof method === "string" ? method.toLowerCase() : "";
+    if (!FORM_METHODS.includes(method)) method = "post";
+    let enctype;
+    try {
+      enctype = String(own && submitter.hasAttribute("formenctype") ? own.enctype.call(submitter) : FORM_GETS.enctype.call(form));
+    } catch {
+      enctype = "";
+    }
+    if (method === "get") enctype = URLENCODED;
+    let raw = "";
+    let shown = "";
+    try {
+      const to = new URL(String(action));
+      raw = to.href;
+      to.search = "";
+      to.hash = "";
+      shown = M.maskURL(to.href);
+    } catch {
+      raw = "";
+    }
+    if (method === "post") return { mark: { method, action: shown || "", enctype }, method, action: raw };
     const fields = Array.from(document.querySelectorAll("input, textarea, select")).filter((x) => x.form === form);
     const held = fields.some((x) => {
       const type = (x.getAttribute("type") || "").toLowerCase();
@@ -405,37 +441,9 @@
       return kind === "password" || kind === "card" || kind === "code" || personalField(x);
     });
     if (held) return null;
-    const own = submitter ? SUBMITTER_GETS[submitter.tagName] : null;
-    let method;
-    let action;
-    try {
-      method = own && submitter.hasAttribute("formmethod") ? own.method.call(submitter) : FORM_GETS.method.call(form);
-      action = own && submitter.hasAttribute("formaction") ? own.action.call(submitter) : FORM_GETS.action.call(form);
-    } catch {
-      return null;
-    }
-    method = typeof method === "string" ? method.toLowerCase() : "";
-    if (!FORM_METHODS.includes(method)) method = "post";
     if (method === "get" && !fields.some(shownField)) return null;
-    let enctype;
-    try {
-      enctype = own && submitter.hasAttribute("formenctype") ? own.enctype.call(submitter) : FORM_GETS.enctype.call(form);
-    } catch {
-      return null;
-    }
-    if (enctype !== URLENCODED) return null;
-    if (document.characterSet !== "UTF-8" || form.hasAttribute("accept-charset")) return null;
-    let to;
-    try {
-      to = new URL(String(action));
-    } catch {
-      return null;
-    }
-    const raw = to.href;
-    to.search = "";
-    to.hash = "";
-    const shown = M.maskURL(to.href);
-    return shown ? { mark: { method, action: shown }, method, action: raw } : null;
+    if (method === "get" && (document.characterSet !== "UTF-8" || form.hasAttribute("accept-charset"))) return null;
+    return shown ? { mark: { method, action: shown, enctype }, method, action: raw } : null;
   }
 
   // The kinds of a form's listed elements that send nothing, and those whose entries `entriesOf` builds.
@@ -498,11 +506,15 @@
     return { form, submitter, mark: sent.mark, method: sent.method, action: sent.action, entries: entriesOf(form, submitter) };
   }
 
-  /** Whether a step's `form` is exactly the mark the page gives: its two keys and nothing else. */
+  /** Whether a step's `form` is the mark the page gives: its `method` and `action`, and its `enctype` when it says one, and
+   * nothing else (guard.js `sameForm`). */
   function sameMark(got, want) {
     if (!got || !want || typeof want !== "object" || Array.isArray(want)) return false;
     const keys = Object.keys(want);
-    return keys.length === 2 && keys.includes("method") && keys.includes("action") && want.method === got.method && want.action === got.action;
+    const extra = keys.filter((k) => k !== "method" && k !== "action" && k !== "enctype");
+    if (extra.length || !keys.includes("method") || !keys.includes("action")) return false;
+    if (keys.includes("enctype") && want.enctype !== got.enctype) return false;
+    return want.method === got.method && want.action === got.action;
   }
 
   function controlsOf() {
@@ -1182,6 +1194,12 @@
     // A step that says what its form sends (`form`, row 5) is held to it at the submit itself: the page's script may have changed
     // the form since the read. A submit that would send otherwise than the read saw, its entries' bytes included, is stopped
     // before it goes, and the act answers form_mismatch. One the read couldn't say, or a POST, doesn't start.
+    // A submit of a form the read marks GET from a step that doesn't say it is refused here too (guard.js `formRefusal`): its
+    // hold would be skipped, and KIFF lowers a GET only when it was held. An Enter that would pay is refused as payment_step
+    // below (`enterPays`), first.
+    const sendsForm = (a.kind === "click" && formSubmits(el)) || (a.kind === "press" && a.value === "Enter") || typedEnter(el, a);
+    const seen = sendsForm && a.form === undefined && !(a.kind !== "click" && enterPays(el, typedEnter(el, a))) ? expects.get(a.ref) : null;
+    if (seen && seen.method === "get") return { ok: false, code: "form_mismatch" };
     let expected = null;
     if (a.form !== undefined) {
       const got = expectedFor(a, readId);

@@ -234,7 +234,7 @@ for (const [lang, path, label] of [["fr", "/fr/commande", "Valider la commande"]
     const p = await open(run, "shop.test", path);
     const place = the(p, label, "controls");
     assert.equal(place.submits, true, "the read says it submits: " + JSON.stringify(place));
-    assert.deepEqual(place.form, { method: "post", action: h.sites.url("shop.test", "/paid") }, "and what it sends");
+    assert.deepEqual(place.form, { method: "post", action: h.sites.url("shop.test", "/paid"), enctype: "application/x-www-form-urlencoded" }, "and what it sends");
     const unsaid = await act(run, p, { kind: "click", ref: place.ref, label: place.label });
     assert.equal(unsaid.ok, false);
     assert.ok(["label_mismatch", "payment_step"].includes(unsaid.error.code), JSON.stringify(unsaid.error));

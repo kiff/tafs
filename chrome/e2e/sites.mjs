@@ -329,6 +329,9 @@ document.getElementById("fd").addEventListener("formdata", (e) => e.formData.app
 document.getElementById("cvb").addEventListener("click", () => { document.getElementById("cvh").value = "0"; });</script>
 <form id="p" method="post" action="/save"><label for="n1">Note</label><input id="n1" name="note"><button id="pb">Keep it</button></form>
 <form id="pa" method="post" action="/save"><label for="n2">Note too</label><input id="n2" name="note"><button id="pab">Keep it there</button></form>
+<form id="mp" method="post" enctype="multipart/form-data" action="/save"><label for="n3">Note multi</label><input id="n3" name="note"><button>Keep multi</button></form>
+<form id="pe" method="post" action="/save"><label for="n4">Note enter</label><input id="n4" name="note"><button>Keep enter</button></form>
+<form id="gp" action="/results"><label for="q11">Find posted</label><input id="q11" name="q"><button formmethod="post" formaction="/save">Keep posted</button></form>
 <script>// The page's own form.submit() fires no submit event: each sends its form to another path of this site instead.
 for (const [b, f] of [["ab", "a"], ["pab", "pa"]]) document.getElementById(b).addEventListener("click", (e) => { e.preventDefault(); const form = document.getElementById(f); form.action = "/account/close"; form.submit(); });</script>`);
 const SAVED = page("Saved", `<h1>Saved</h1><p>Your note is kept.</p>`);
