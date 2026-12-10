@@ -5820,3 +5820,34 @@ describe("a door set to reply on its own, and the run's record", () => {
     expect(withheldConcerns({ withheld: [slack(DISCLOSURE_LINE)] }, undefined)).toEqual([{ code: "record" }]);
   });
 });
+
+// Each read below checks KIFF's manage for the taf, and before these tests nothing failed when that check was taken out.
+describe("reads only someone who manages the taf gets", () => {
+  it("a door sender's request, or another member's, is no such request to someone the taf is only shared with", async () => {
+    const w = world();
+    await emailDoor(w);
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, text: "Please refund order 4471" }));
+    const door = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    expect(door.requester?.kind).toBe("door");
+    // Ana's own request, as a second member of the account would see it.
+    w.agents.runs.push({ ...door, id: "run-ana", requester: { kind: "member", id: "u_ana" } });
+    for (const id of [door.id, "run-ana"]) {
+      expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/requests/${id}`, { token: "ana" })).status).toBe(200);
+      const viewer = await send(w, "GET", `/v1/tafs/${REFUNDS}/requests/${id}`, { token: "viewer" });
+      expect(viewer.status).toBe(404);
+      expect(viewer.body).toEqual({ error: "no such request" });
+    }
+  });
+
+  it("the dial shows a taf's doors and Add a door only to someone who manages it", async () => {
+    const w = world();
+    await emailDoor(w);
+    const ids = async (token: string) => ((await send(w, "GET", `/v1/tafs/${REFUNDS}/knob`, { token })).body.wakes as { id: string }[]).map((x) => x.id);
+    expect(await ids("ana")).toEqual(expect.arrayContaining(["door_email", "add_door"]));
+    const viewer = await ids("viewer");
+    expect(viewer).not.toContain("door_email");
+    expect(viewer).not.toContain("add_door");
+    expect(viewer).toContain("run_now");
+  });
+});
