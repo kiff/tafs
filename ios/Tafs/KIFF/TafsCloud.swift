@@ -123,6 +123,12 @@ final class TafsCloud {
     var token: String?
     let session: URLSession
 
+    /// This device's IANA time zone goes with every request to tafs cloud (`X-Time-Zone`), as Android's: a call's start and
+    /// a taf's message included, so the taf and its voice say dates and times where the person is, never in UTC. tafs
+    /// cloud checks the zone and falls back to the account's. Tests set another device's zone here.
+    static let timeZoneHeader = "X-Time-Zone"
+    nonisolated(unsafe) static var deviceTimeZone: () -> String = { TimeZone.current.identifier }
+
     /// Keeps the server's representation validator; 304 leaves cached pages intact.
     func representation(_ path: String, etag: String? = nil, headers: [String: String] = [:]) async throws -> (Data?, String?) {
         guard let url = URL(string: path, relativeTo: baseURL), let token else { throw CloudError(status: 401, message: Words.Error.signInFirst) }
@@ -132,6 +138,7 @@ final class TafsCloud {
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue(KIFFClient.acceptLanguageHeader, forHTTPHeaderField: "Accept-Language")
+        request.setValue(Self.deviceTimeZone(), forHTTPHeaderField: Self.timeZoneHeader)
         request.setValue(etag, forHTTPHeaderField: "If-None-Match")
         for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
         let (data, response) = try await session.data(for: request)
@@ -2017,6 +2024,7 @@ final class TafsCloud {
         request.timeoutInterval = 900
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         request.setValue(KIFFClient.acceptLanguageHeader, forHTTPHeaderField: "Accept-Language")
+        request.setValue(Self.deviceTimeZone(), forHTTPHeaderField: Self.timeZoneHeader)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(MessageBody(text, target, files: files, messageID: messageID))
         guard let token else { throw CloudError(status: 401, message: Words.Error.signInFirst) }
@@ -2036,6 +2044,7 @@ final class TafsCloud {
         request.timeoutInterval = 900
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         request.setValue(KIFFClient.acceptLanguageHeader, forHTTPHeaderField: "Accept-Language")
+        request.setValue(Self.deviceTimeZone(), forHTTPHeaderField: Self.timeZoneHeader)
         guard let token else { throw CloudError(status: 401, message: Words.Error.signInFirst) }
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         return try await events(request)
@@ -3597,6 +3606,7 @@ final class TafsCloud {
         request.timeoutInterval = 70
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue(KIFFClient.acceptLanguageHeader, forHTTPHeaderField: "Accept-Language")
+        request.setValue(Self.deviceTimeZone(), forHTTPHeaderField: Self.timeZoneHeader)
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             // Bytes already encoded are sent as they are: a signed request's signature covers exactly them.

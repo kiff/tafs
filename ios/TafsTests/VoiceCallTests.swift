@@ -171,6 +171,27 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(model.contains("guard mode == .kiff, let tafID = tafID(cloud: cloudID) else { return }\n        Task { await loadChat(tafID) }"))
     }
 
+    /// The owner's call on 10 Dec gave dates in UTC. A call's start, as every request to tafs cloud, carries this device's
+    /// IANA zone (`X-Time-Zone`, as Android's): tafs cloud says dates and times there, else in the account's zone.
+    func testTheCallsStartAndEveryRequestCarryThisDevicesTimeZone() async throws {
+        let cloud = stubbedCloud()
+        let before = TafsCloud.deviceTimeZone
+        TafsCloud.deviceTimeZone = { "Pacific/Kiritimati" }
+        defer { TafsCloud.deviceTimeZone = before }
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        _ = try await cloud.startVoice(cloudID: "taf_1", lang: "en")
+        let start = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/taf_1/voice/session" })
+        XCTAssertEqual(start.value(forHTTPHeaderField: "X-Time-Zone"), "Pacific/Kiritimati")
+
+        // Every request built for tafs cloud (the plain one, the two streams: a taf's message and a run's resume, and
+        // the cached read) sets the zone where it sets the language.
+        let source = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/KIFF/TafsCloud.swift"), encoding: .utf8)
+        let language = source.components(separatedBy: "forHTTPHeaderField: \"Accept-Language\")").count - 1
+        let zone = source.components(separatedBy: "request.setValue(Self.deviceTimeZone(), forHTTPHeaderField: Self.timeZoneHeader)").count - 1
+        XCTAssertGreaterThanOrEqual(language, 4)
+        XCTAssertEqual(zone, language, "each request with the language carries the zone")
+    }
+
     func testAPersonsHangUpTellsTheAppToo() async throws {
         let cloud = stubbedCloud()
         StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))

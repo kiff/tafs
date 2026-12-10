@@ -191,6 +191,9 @@ error's own text.
 When the call screen closes, Android's chat comes back at its newest message, where the call's sent words and the taf's
 answer are, and follows what arrives next, whatever was read back before the call (`TafChatView`).
 
+Every request the iPhone and iPad make to tafs cloud, a call's start and a taf's message included, carries the device's
+IANA time zone in `X-Time-Zone`, as Android's: the taf and its voice say dates and times where the person is.
+
 On the iPhone and iPad, the moment a call is over (the relay ended it, or the person hung up) the app reads that taf's chat
 again (`VoiceCalls.onEnded`, `AppModel.callEnded`), so the call's words are there as the screen closes, not at the
 chat's next read, which waits while nothing is at work.
