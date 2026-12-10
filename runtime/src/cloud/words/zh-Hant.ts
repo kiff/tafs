@@ -1286,5 +1286,6 @@ export const zhHant: Words = {
     kiff_mine_truncated: "此下載只包含您在 KIFF 最新的回覆。",
     kiff_account_unread: "帳戶在 KIFF 的紀錄不在此下載中：此次下載未能讀取 KIFF。請再次要求下載。",
     kiff_account_too_big: "帳戶在 KIFF 的紀錄不在此下載中：紀錄太大，無法納入。",
+    kiff_account_in_kiff: "帳戶在 KIFF 的紀錄不在此下載中：應用程式無法取得此紀錄。您可以在 kiff.dev 的 Settings → Data & deletion → Export my data 下載。",
   },
 };

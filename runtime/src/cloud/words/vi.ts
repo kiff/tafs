@@ -1286,5 +1286,6 @@ export const vi: Words = {
     kiff_mine_truncated: "Bản tải xuống này chỉ có các câu trả lời mới nhất của bạn tại KIFF.",
     kiff_account_unread: "Hồ sơ tài khoản tại KIFF không có trong bản tải xuống này: không đọc được KIFF cho bản tải xuống này. Hãy yêu cầu tải xuống lại.",
     kiff_account_too_big: "Hồ sơ tài khoản tại KIFF không có trong bản tải xuống này: hồ sơ quá lớn để đưa vào.",
+    kiff_account_in_kiff: "Hồ sơ tài khoản tại KIFF không có trong bản tải xuống này: ứng dụng không thể lấy hồ sơ này. Bạn có thể tải xuống tại kiff.dev, trong Settings → Data & deletion → Export my data.",
   },
 };

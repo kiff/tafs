@@ -1295,5 +1295,6 @@ export const pl: Words = {
     kiff_mine_truncated: "W tym pobraniu są tylko twoje najnowsze odpowiedzi w KIFF.",
     kiff_account_unread: "Rejestru konta w KIFF nie ma w tym pobraniu: nie udało się odczytać KIFF na jego potrzeby. Poproś o pobranie ponownie.",
     kiff_account_too_big: "Rejestru konta w KIFF nie ma w tym pobraniu: jest zbyt duży, aby go dołączyć.",
+    kiff_account_in_kiff: "Rejestru konta w KIFF nie ma w tym pobraniu: aplikacja nie może go uzyskać. Możesz go pobrać na kiff.dev, w Settings → Data & deletion → Export my data.",
   },
 };

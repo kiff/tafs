@@ -1286,5 +1286,6 @@ export const ar: Partial<Words> = {
     kiff_mine_truncated: "لا يضمّ هذا التنزيل إلا أحدث إجاباتك لدى KIFF.",
     kiff_account_unread: "سجلّ الحساب لدى KIFF ليس في هذا التنزيل: تعذّرت قراءة KIFF لهذا التنزيل. اطلب التنزيل مرة أخرى.",
     kiff_account_too_big: "سجلّ الحساب لدى KIFF ليس في هذا التنزيل: إنه أكبر من أن يُضمَّن.",
+    kiff_account_in_kiff: "سجلّ الحساب لدى KIFF ليس في هذا التنزيل: لا يستطيع التطبيق جلبه. يمكنك تنزيله من kiff.dev، في Settings → Data & deletion → Export my data.",
   },
 };

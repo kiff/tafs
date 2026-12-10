@@ -1284,5 +1284,6 @@ export const he: Partial<Words> = {
     kiff_mine_truncated: "בהורדה הזו יש רק את התשובות החדשות ביותר שלך ב-KIFF.",
     kiff_account_unread: "הרשומה של החשבון ב-KIFF אינה בהורדה הזו: לא ניתן היה לקרוא את KIFF עבורה. בקש את ההורדה שוב.",
     kiff_account_too_big: "הרשומה של החשבון ב-KIFF אינה בהורדה הזו: היא גדולה מכדי לכלול אותה.",
+    kiff_account_in_kiff: "הרשומה של החשבון ב-KIFF אינה בהורדה הזו: האפליקציה לא יכולה להביא אותה. אפשר להוריד אותה ב-kiff.dev, תחת Settings → Data & deletion → Export my data.",
   },
 };

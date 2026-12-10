@@ -1286,5 +1286,6 @@ export const sk: Words = {
     kiff_mine_truncated: "V tomto stiahnutí sú len vaše najnovšie odpovede v KIFF.",
     kiff_account_unread: "Záznam účtu v KIFF v tomto stiahnutí nie je: KIFF sa preň nepodarilo prečítať. Požiadajte o stiahnutie znova.",
     kiff_account_too_big: "Záznam účtu v KIFF v tomto stiahnutí nie je: je príliš veľký na to, aby bol zahrnutý.",
+    kiff_account_in_kiff: "Záznam účtu v KIFF v tomto stiahnutí nie je: aplikácia ho nemôže získať. Stiahnuť ho môžete na kiff.dev v Settings → Data & deletion → Export my data.",
   },
 };

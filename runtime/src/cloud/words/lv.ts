@@ -1286,5 +1286,6 @@ export const lv: Words = {
     kiff_mine_truncated: "Šajā lejupielādē ir tikai tavas jaunākās atbildes KIFF.",
     kiff_account_unread: "Konta ieraksta KIFF šajā lejupielādē nav: KIFF neizdevās nolasīt šai lejupielādei. Pieprasi lejupielādi vēlreiz.",
     kiff_account_too_big: "Konta ieraksta KIFF šajā lejupielādē nav: tas ir pārāk liels, lai to iekļautu.",
+    kiff_account_in_kiff: "Konta ieraksta KIFF šajā lejupielādē nav: lietotne to nevar iegūt. To vari lejupielādēt kiff.dev, sadaļā Settings → Data & deletion → Export my data.",
   },
 };

@@ -1295,5 +1295,6 @@ export const pt: Words = {
     kiff_mine_truncated: "Só as suas respostas mais recentes no KIFF estão nesta transferência.",
     kiff_account_unread: "O registo da conta no KIFF não está nesta transferência: não foi possível ler o KIFF para ela. Peça a transferência novamente.",
     kiff_account_too_big: "O registo da conta no KIFF não está nesta transferência: é demasiado grande para ser incluído.",
+    kiff_account_in_kiff: "O registo da conta no KIFF não está nesta transferência: a app não o consegue obter. Pode transferi-lo em kiff.dev, em Settings → Data & deletion → Export my data.",
   },
 };

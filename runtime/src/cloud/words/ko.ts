@@ -1291,5 +1291,6 @@ export const ko: Words = {
     kiff_mine_truncated: "이 다운로드에는 KIFF에서 내가 한 최신 응답만 있습니다.",
     kiff_account_unread: "KIFF의 계정 기록은 이 다운로드에 없습니다: 이 다운로드를 위해 KIFF를 읽지 못했습니다. 다운로드를 다시 요청하세요.",
     kiff_account_too_big: "KIFF의 계정 기록은 이 다운로드에 없습니다: 너무 커서 포함할 수 없습니다.",
+    kiff_account_in_kiff: "KIFF의 계정 기록은 이 다운로드에 없습니다: 앱에서는 가져올 수 없습니다. kiff.dev의 Settings → Data & deletion → Export my data에서 다운로드할 수 있습니다.",
   },
 };

@@ -1286,5 +1286,6 @@ export const sl: Words = {
     kiff_mine_truncated: "V tem prenosu so le vaši najnovejši odgovori v KIFF.",
     kiff_account_unread: "Zapisa računa pri KIFF ni v tem prenosu: KIFF zanj ni bilo mogoče prebrati. Znova zahtevajte prenos.",
     kiff_account_too_big: "Zapisa računa pri KIFF ni v tem prenosu: prevelik je, da bi ga vključili.",
+    kiff_account_in_kiff: "Zapisa računa pri KIFF ni v tem prenosu: aplikacija ga ne more pridobiti. Prenesete ga lahko na kiff.dev, v Settings → Data & deletion → Export my data.",
   },
 };
