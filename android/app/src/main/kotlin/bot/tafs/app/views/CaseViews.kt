@@ -1,6 +1,11 @@
 package bot.tafs.app.views
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -29,20 +34,63 @@ import bot.tafs.app.kiff.CaseMessage
 import bot.tafs.app.kiff.CaseRow
 import bot.tafs.app.kiff.CaseView
 import bot.tafs.app.kiff.DoorCases
+import bot.tafs.app.kiff.KiffMapping
 import bot.tafs.app.model.DoorWords
 import bot.tafs.app.model.Words
 import kotlinx.coroutines.launch
 
 /**
- * One row of a taf's mail threads on Activity: who wrote, the subject, and where it stands, all as tafs cloud sends them. A
- * thread waiting on the owner is drawn with the amber edge every "needs you" has; a tap opens [CaseThread].
+ * A case on Activity, as an item's card is drawn (frame 2 of the typed-items mockup), all in tafs cloud's words: the subject (else
+ * who wrote) with its state's pill when tafs cloud sends one, the writer's words as a quote and the facts marked for the card when
+ * it sends them, then the actions the card offers ([DoorCases.onCard]: never a signed one), and last who wrote, by which app, when.
+ * A case waiting on the owner has the amber edge every "needs you" has. A tap elsewhere opens [CaseThread], where the rest are.
  */
 @Composable
-fun CaseRowCard(row: CaseRow, open: () -> Unit) {
+fun CaseRowCard(row: CaseRow, busy: Boolean = false, open: () -> Unit, act: suspend (CaseAction, String?) -> Boolean = { _, _ -> false }) {
+  val scope = rememberCoroutineScope()
+  // Do it carries the owner's words for the taf, as on the thread: a first tap opens them, a second sends them.
+  var say by rememberSaveable(row.id) { mutableStateOf(DoorWords.DO_IT_DEFAULT) }
+  var asking by rememberSaveable(row.id) { mutableStateOf(false) }
   Panel(stroke = if (row.waitsOnYou) Theme.amber.copy(alpha = 0.45f) else Theme.line, modifier = Modifier.testTag("case-" + row.id).tapping(onClick = open)) {
-    Text(row.who, style = scaled(14, FontWeight.SemiBold, Theme.ink), maxLines = 1)
-    row.subject?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.soft), maxLines = 1) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Text(row.subject?.takeIf { it.isNotBlank() } ?: row.who, style = scaled(16, FontWeight.Bold, Theme.ink), maxLines = 2, modifier = Modifier.weight(1f))
+      row.pill?.let { state ->
+        val tone = toneColor(state.tone)
+        Text(
+          KiffMapping.visible(state.label.orEmpty()),
+          style = scaled(12, FontWeight.SemiBold, tone),
+          modifier = Modifier.testTag(CASE_PILL).background(tone.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 3.dp),
+        )
+      }
+    }
+    row.preview?.let { ItemPreview(it) }
+    row.cardFacts.takeIf { it.isNotEmpty() }?.let { ItemFacts(it) }
+    if (asking) {
+      OutlinedTextField(say, driveTyped({ say = it }), Modifier.fillMaxWidth().testTag("case-card-say"), label = { Text(Words.Door.whatShouldItDo) }, textStyle = scaled(14, color = Theme.ink))
+    }
+    DoorCases.onCard(row).forEach { action ->
+      val tap: () -> Unit = if (action.id == "do_it") ({ if (!asking) asking = true else scope.launch { if (act(action, say.trim())) asking = false } })
+        else ({ scope.launch { act(action, null) } })
+      val enabled = !busy && (action.id != "do_it" || !asking || say.isNotBlank())
+      // Each answers the case (Do it, Pair, Close, Archive): marked, as every answer to a knock is (docs/drive.md).
+      val modifier = Modifier.fillMaxWidth().testTag("case-card-action-" + action.id).confirms()
+      if (action.id == "do_it") PrimaryButton(action.label, tap, modifier, enabled = enabled) else OutlineButton(action.label, tap, modifier, enabled = enabled)
+    }
+    Text(
+      listOf(row.who, row.label, caseWhen(row.at)).filter { it.isNotBlank() }.joinToString(" · ") { KiffMapping.visible(it) },
+      style = scaled(12, color = Theme.dim), maxLines = 1, modifier = Modifier.testTag(CASE_SOURCE),
+    )
   }
+}
+
+internal const val CASE_PILL = "case-pill"
+internal const val CASE_SOURCE = "case-source"
+
+/** When a case last moved, in the account's time: the time of day for today, else the date. Nothing when it doesn't read. */
+internal fun caseWhen(at: String): String {
+  val instant = runCatching { java.time.Instant.parse(at) }.getOrNull() ?: return ""
+  val day = instant.atZone(bot.tafs.app.model.zone).toLocalDate()
+  return if (day == java.time.LocalDate.now(bot.tafs.app.model.zone)) bot.tafs.app.model.shortTime(instant) else bot.tafs.app.model.shownDate(instant)
 }
 
 /**

@@ -2,6 +2,7 @@ package bot.tafs.app.kiff
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -34,10 +35,26 @@ data class CaseRow(
   /** How many messages the thread holds. */
   val messages: Int = 0,
   val actions: List<CaseAction> = emptyList(),
+  /**
+   * Where it stands in the person's words, in an item's own shapes (frame 2 of the typed-items mockup): `state` as an item's
+   * (code, label, tone), else `status_line` alone; `preview` (the writer's words, quoted) and `facts` (those marked `card`
+   * drawn on the card). Kept as served and read leniently ([TafItem.stateOf], [TafItem.previewOf], [TafItem.factsOf]): one that
+   * doesn't read is left out, never the list.
+   */
+  @SerialName("state") val stateServed: JsonElement? = null,
+  @SerialName("status_line") val statusLine: String? = null,
+  @SerialName("preview") val previewServed: JsonElement? = null,
+  @SerialName("facts") val factsServed: JsonElement? = null,
 ) {
   /** The writer as shown: their name, else their address. */
   val who: String get() = name?.takeIf { it.isNotBlank() } ?: from
   val waitsOnYou: Boolean get() = status == "waiting_on_you"
+  /** The pill: tafs cloud's state in an item's shape, else its `status_line` in a neutral tone; none when it serves neither. */
+  val pill: TafItem.State?
+    get() = TafItem.stateOf(stateServed)?.takeIf { !it.label.isNullOrBlank() }
+      ?: statusLine?.trim()?.takeIf { it.isNotEmpty() }?.let { TafItem.State(status, it, "neutral") }
+  val preview: TafItem.Preview? get() = TafItem.previewOf(previewServed)
+  val cardFacts: List<TafItem.Value> get() = TafItem.factsOf(factsServed).filter { it.card }
 }
 
 /** One case's thread: its messages, the taf's proposal, and the actions allowed now (`GET …/cases/{case}`). */
@@ -155,6 +172,16 @@ object DoorCases {
     val shown = drawn(view.actions).filter { !it.signs || !it.prompt.isNullOrBlank() }
     return shown.filter { it.id != "edit" || shown.any { a -> a.id == "send" } }
   }
+
+  /**
+   * The actions a case's card in Activity offers right there (frame 2 of the typed-items mockup): those that need nothing the thread
+   * holds and no fingerprint. Send, Edit and Reply myself need the draft and its hash, and Connect an app opens its own flow, so
+   * they stay on the thread, a tap away; a signed action is never taken from the card.
+   */
+  val ON_CARD = setOf("do_it", "close", "archive", "keep", "undo", "pair")
+
+  /** A case row's buttons on its card: [drawn], each in [ON_CARD] and unsigned, in tafs cloud's order. */
+  fun onCard(row: CaseRow): List<CaseAction> = drawn(row.actions).filter { it.id in ON_CARD && !it.signs }
 
   /** The reason to show: only one tafs cloud marks as the taf's, with both its label and its text. */
   fun reasonShown(p: CaseProposal?): CaseReason? = p?.reason?.takeIf { it.by == "taf" && it.label.isNotBlank() && it.text.isNotBlank() }

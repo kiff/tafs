@@ -10042,6 +10042,39 @@ class AppModel(
    * list are read again, so what's drawn is what tafs cloud says now; a refusal (the case moved on, the text changed) reads the case
    * again before saying why. True when tafs cloud took it.
    */
+  /**
+   * An action taken from a case's card in Activity ([bot.tafs.app.kiff.DoorCases.onCard]): only one the card offers, never a signed
+   * one, so nothing here asks for the fingerprint. Do it carries the owner's words as `say`. After it, or a refusal, the list is read
+   * again; no thread is open to read.
+   */
+  suspend fun actOnCaseRow(tafId: String, row: bot.tafs.app.kiff.CaseRow, action: bot.tafs.app.kiff.CaseAction, text: String?): Boolean {
+    val cloudId = _state.value.taf(tafId)?.cloudId
+    if (_state.value.mode != Mode.kiff || cloudId == null || !_state.value.manages(tafId)) return false
+    if (action !in bot.tafs.app.kiff.DoorCases.onCard(row)) return false
+    val body = when (action.id) {
+      "do_it" -> bot.tafs.app.kiff.DoorCases.body("do_it", say = text?.trim()?.takeIf { it.isNotEmpty() } ?: return false)
+      else -> bot.tafs.app.kiff.DoorCases.body(action.id)
+    }
+    val generation = accountGeneration
+    updateDoors(tafId) { it.copy(busy = true) }
+    try {
+      cloud.actOnCase(cloudId, row.id, body, null)
+      if (generation != accountGeneration) return false
+      updateDoors(tafId) { it.copy(error = null) }
+      loadDoors(tafId)
+      return true
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      if (generation != accountGeneration) return false
+      updateDoors(tafId) { it.copy(error = ErrorWords.of(e)) }
+      loadDoors(tafId)
+      return false
+    } finally {
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(busy = false) }
+    }
+  }
+
   suspend fun actOnCase(tafId: String, view: bot.tafs.app.kiff.CaseView, action: bot.tafs.app.kiff.CaseAction, text: String?): Boolean {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null || !_state.value.manages(tafId)) return false
