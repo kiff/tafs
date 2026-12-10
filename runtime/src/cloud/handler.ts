@@ -380,7 +380,7 @@ export interface Deps {
    */
   marksKey?: () => Promise<string | undefined>;
   /**
-   * Opening a Setup draft's sealed claim (sealed_claim.ts): tafs cloud's key, its one secret's `sealed_claim` part
+   * Opening a Setup draft's sealed claim (sealed_claim.ts): tafs cloud's key, alone in its own secret
    * (`<kid>:<base64url X25519 private key>`), and HPKE's open. With either missing, `/v1/setup` refuses a `sealed_claim`
    * (503 `sealed_claim_off`), so a session that approves nothing can't start Coach yet, as before.
    */

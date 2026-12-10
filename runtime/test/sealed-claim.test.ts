@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { hpkeOpen, hpkeOpenWith, openingKeyOf, openSealedClaim, SEALED_CLAIM_INFO, SealedClaimRefused } from "../src/cloud/sealed_claim.js";
+import { hpkeOpen, hpkeOpenWith, openingKeyOf, openSealedClaim, SEALED_CLAIM_INFO, SEALED_CLAIM_KEY_KEPT_MS, SealedClaimRefused, sealedClaimKey } from "../src/cloud/sealed_claim.js";
 import { sealFor, testKeys } from "./sealed-claim-keys.js";
 
 const CONTRACTS = new URL("../../contracts/", import.meta.url);
@@ -68,5 +68,26 @@ describe("A Setup draft's sealed claim (KIFF seals it, tafs cloud opens it)", ()
     const err = await openSealedClaim(`${keys.kid}.AAAA`, key, { tenant: "t_acme", draft: "drf_setup", agent: "setup", now: new Date() }, hpkeOpen).catch((e: Error) => e);
     expect(String(err)).not.toContain(keys.secret.split(":")[1]);
     expect(() => openingKeyOf("no-colon")).toThrow(/isn't <kid>:<base64url key>/);
+  });
+});
+
+describe("tafs cloud's opening key, read from its own secret", () => {
+  it("is read once and kept for 10 minutes, then read again, so a new kid reaches a running container", async () => {
+    let at = 0, reads = 0;
+    const key = sealedClaimKey(async () => `k${++reads}:x`, () => at);
+    expect(await key()).toBe("k1:x");
+    at = SEALED_CLAIM_KEY_KEPT_MS - 1;
+    expect(await key()).toBe("k1:x");
+    at = SEALED_CLAIM_KEY_KEPT_MS;
+    expect(await key()).toBe("k2:x");
+    expect(reads).toBe(2);
+  });
+
+  it("doesn't keep a read that fails: the next call reads again", async () => {
+    let reads = 0;
+    const key = sealedClaimKey(async () => { if (++reads === 1) throw new Error("throttled"); return "k:x"; }, () => 0);
+    await expect(key()).rejects.toThrow("throttled");
+    expect(await key()).toBe("k:x");
+    expect(reads).toBe(2);
   });
 });

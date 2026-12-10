@@ -83,3 +83,25 @@ export async function hpkeOpenWith(privateKey: Uint8Array, enc: Uint8Array, ciph
 }
 
 export const hpkeOpen: HPKEOpen = (privateKey, enc, ciphertext, info) => hpkeOpenWith(privateKey, enc, ciphertext, info);
+
+/** How long a key read from its secret is kept before it's read again, so a new kid reaches running containers. */
+export const SEALED_CLAIM_KEY_KEPT_MS = 10 * 60_000;
+
+/**
+ * tafs cloud's opening key, from its own secret (`SEALED_CLAIM_SECRET_ID`), never the one secret's other parts: the key is
+ * written and rotated alone, and nothing else is read with it. A read is kept for `SEALED_CLAIM_KEY_KEPT_MS`; a read that
+ * fails isn't kept, so the next call reads again. The value is never logged.
+ */
+export function sealedClaimKey(read: () => Promise<string | undefined>, now: () => number = Date.now): () => Promise<string | undefined> {
+  let kept: { at: number; value: Promise<string | undefined> } | undefined;
+  return () => {
+    if (!kept || now() - kept.at >= SEALED_CLAIM_KEY_KEPT_MS) {
+      const mine = { at: now(), value: read() };
+      kept = mine;
+      mine.value.catch(() => {
+        if (kept === mine) kept = undefined;
+      });
+    }
+    return kept.value;
+  };
+}

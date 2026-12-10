@@ -202,8 +202,9 @@ Coach talks before its own Cards, on a session KIFF lets start it.
   that one draft from it, Coach's `no_tools` one while Coach has never held a key, and answers it with `sealed_claim` in place
   of `claim_secret`, so the device never holds what mints Coach's key.
   - **Only tafs cloud opens it:** HPKE (RFC 9180, base mode: DHKEM(X25519, HKDF-SHA256), HKDF-SHA256, AES-256-GCM, empty AAD,
-    info `kiff/sealed-claim/v1 <kid>`) with tafs cloud's private key, part `sealed_claim` of its one secret
-    (`<kid>:<base64url key>`). KIFF holds only the public half (`KIFF_TAFS_CLOUD_CLAIM_KEY`). On the wire it's
+    info `kiff/sealed-claim/v1 <kid>`) with tafs cloud's private key, alone in its own secret
+    (`SEALED_CLAIM_SECRET_ID`, `<kid>:<base64url key>`), apart from tafs cloud's one secret so nothing else is read or
+    written with it. KIFF holds only the public half (`KIFF_TAFS_CLOUD_CLAIM_KEY`). On the wire it's
     `<kid>.<base64url(enc ‖ ciphertext)>`, and its plaintext names what it's for:
     `{"v":1,"kid","tenant_id","draft_id","agent_id","claim_secret","expires_at"}`. The open is the hpke-js library's (`runtime/src/cloud/sealed_claim.ts`), pinned, and CI checks every package's
     registry signature (`npm audit signatures`). It's tested against RFC 9180's vector for the suite and KIFF's shared one
