@@ -115,13 +115,34 @@ export interface Knob {
 /** One approval the live version waits on its owner for. */
 export interface WaitOnOwner { kind: "app_event"; trigger: string; grant: string; event: string }
 
+/** A taf's Slack door, as far as its wakes go: the connection and channel it listens on, and planque's subscription. */
+export interface DoorHeard { kind: string; grant?: string; channel?: string; trigger?: string }
+
+/**
+ * The taf's Slack door for this app event, if it has one: planque's door event for the door's kind of channel (a direct
+ * message's `D…`, else a channel's), through the door's own connection, on its channel when the wake names one. That event
+ * is subscribed for a door only (at install, or when the door is set up), never on its own: so it never waits on the
+ * owner's approval, and it's heard once the door has planque's subscription (`trigger`).
+ */
+export function doorFor(t: Trigger, doors: readonly DoorHeard[] | undefined): DoorHeard | undefined {
+  if (t.kind !== "app_event" || !t.event || !t.grant) return undefined;
+  const named = [t.config?.channel, ...(Array.isArray(t.config?.channels) ? t.config.channels : [])].filter((c): c is string => typeof c === "string");
+  return (doors ?? []).find((d) => d.kind === "slack" && !!d.channel && d.grant === t.grant
+    && t.event === (d.channel.startsWith("D") ? SLACK_DOOR_EVENTS.direct : SLACK_DOOR_EVENTS.channel)
+    && (named.length === 0 || named.includes(d.channel)));
+}
+
+/** planque's Slack bot events a Slack door listens through (doors/inbound.ts SLACK_DOOR_TRIGGERS). */
+export const SLACK_DOOR_EVENTS = { channel: "SLACKBOT_CHANNEL_MESSAGE_RECEIVED", direct: "SLACKBOT_DIRECT_MESSAGE_RECEIVED" } as const;
+
 /**
  * The live version's app events with no subscription yet, each by the stop id its dial gives it (`trg_event_N`, the
- * Nth app event of that version, as knobOf numbers them), so an app approves exactly the stop it reads.
+ * Nth app event of that version, as knobOf numbers them), so an app approves exactly the stop it reads. A Slack door's
+ * event (doorFor) waits on no one: the door is set up, or repaired, never approved as an event.
  */
-export function waitsOnOwner(live: KnobSetting | undefined, appEvents: Trigger[] | undefined): WaitOnOwner[] {
+export function waitsOnOwner(live: KnobSetting | undefined, appEvents: Trigger[] | undefined, doors?: readonly DoorHeard[]): WaitOnOwner[] {
   const events = (live?.wakes ?? []).filter((t) => t.kind === "app_event");
-  return events.flatMap((t, i) => subscriptionOf(t, appEvents) ? []
+  return events.flatMap((t, i) => subscriptionOf(t, appEvents) || doorFor(t, doors) ? []
     : [{ kind: "app_event" as const, trigger: `trg_event_${i + 1}`, grant: t.grant ?? "", event: t.event ?? "" }]);
 }
 
@@ -162,6 +183,8 @@ export interface KnobInput {
   setting?: KnobSetting;
   /** The app events the taf wakes on, as applied, with planque's subscription once approved. */
   appEvents?: Trigger[];
+  /** The taf's Slack doors, for the app events they hear (doorFor): read for every viewer, never shown. */
+  heard?: DoorHeard[];
   /** By connection and event: those that went unanswered while the tafs waited for credits, in the last 7 days, in words. */
   unansweredEvents?: Array<{ grant: string; event: string; line: string }>;
   /** The live version's dial, whichever version is shown: what `waits_on_owner` reads. */
@@ -251,7 +274,11 @@ export function knobOf(input: KnobInput): Knob {
   // Any connected app's event the live version wakes on: its own stop, named as the owner picked it.
   for (const [i, t] of (k.setting?.wakes ?? []).filter((x) => x.kind === "app_event").entries()) {
     const name = (t.name ?? t.event ?? "").slice(0, 100);
-    const subscription = subscriptionOf(t, k.appEvents);
+    // A Slack door's event is heard through the door's own subscription: on, with nothing to approve.
+    // A Slack door's event is heard through the door's own subscription: nothing to approve, and no tap that would ask
+    // planque for a subscription it gives a door only.
+    const door = doorFor(t, k.heard);
+    const subscription = subscriptionOf(t, k.appEvents) ?? door?.trigger;
     const approval = { state: subscription ? "approved" as const : "needed" as const, grant: t.grant ?? "", event: t.event ?? "", config: t.config ?? {},
       ...(subscription ? { subscription } : {}) };
     const unanswered = k.unansweredEvents?.find((u) => u.grant === t.grant && u.event === t.event)?.line;
@@ -260,7 +287,7 @@ export function knobOf(input: KnobInput): Knob {
     const said = subscription ? triggerWords(t, lang) : `${name.replace(/[\u0000-\u001f\u007f]+/g, " ") || w.dial_an_app_event} · ${w.dial_needs_approval}`;
     wakes.push({ id: `trg_event_${i + 1}`, kind: "app_event", ...(t.grant ? { grant: t.grant } : {}), label: name.split(" · ")[0] || name,
       words: unanswered ? `${said} · ${unanswered}` : said,
-      on: !!subscription, state: subscription ? w.dial_on : w.dial_needs_approval, approval, ...(subscription ? {} : { ok: "approve" as const, tap: w.dial_approve_tap }), trigger: t });
+      on: !!subscription, state: subscription ? w.dial_on : w.dial_needs_approval, approval, ...(subscription || door ? {} : { ok: "approve" as const, tap: w.dial_approve_tap }), trigger: t });
   }
   for (const f of k.followUps ?? []) {
     const check = f.input.trim().replace(/\s+/g, " ");
@@ -316,7 +343,7 @@ export function knobOf(input: KnobInput): Knob {
     rim: { ...t, line: parts.join(" · ") },
     can_pause: !k.unscheduled,
     connections: connectionsOf(wakes, results),
-    waits_on_owner: waitsOnOwner(k.live ?? (k.shown === undefined ? k.setting : undefined), k.appEvents),
+    waits_on_owner: waitsOnOwner(k.live ?? (k.shown === undefined ? k.setting : undefined), k.appEvents, k.heard),
     draft: k.draft ? { version: k.draft.version, words: settingWords(k.draft.setting, lang), ...ringWords(k.draft.setting, lang),
       what: (k.draft.setting.what ?? []).map((s, i) => `${i + 1} · ${s.label}: ${s.words}`), groups: groupsOf(k.draft.setting, lang) } : null,
     setting,
