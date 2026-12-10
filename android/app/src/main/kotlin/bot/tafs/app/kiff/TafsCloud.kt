@@ -1541,6 +1541,8 @@ class TafsCloud(
     val bearer = token ?: throw CloudError(401, Words.Error.signInFirst)
     val headers = linkedMapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $bearer", "Accept-Language" to KiffClient.screenLanguage())
     if (body != null) headers["Content-Type"] = "application/json"
+    // A message streamed (the app's usual send) and its resume carry the zone too, as `sendMessage` does.
+    headers.putAll(zone())
     val response = transport.stream(HttpRequest(method, streamUrl + path, headers, body))
     if (response.status != 200) noteRefusal(response.refusal)
     if (response.status != 200) throw CloudError(response.status, refusal(response.refusal) ?: Words.Error.cloudAnswered(status = response.status.toString()), blockingRuns(response.refusal), field(response.refusal, "words"), field(response.refusal, "code"), field(response.refusal, "halted"))

@@ -206,7 +206,7 @@ class VoiceCallsTest {
     assertTrue(reloaded.isEmpty())
   }
 
-  /** The call and a taf's message carry this phone's IANA zone, so tafs cloud says dates and times in it, not in UTC. */
+  /** The call and a taf's message, sent or streamed, carry this phone's IANA zone, so tafs cloud says dates and times in it, not in UTC. */
   @Test fun theCallAndAMessageCarryThisPhonesTimeZone() {
     val was = java.util.TimeZone.getDefault()
     java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Pacific/Kiritimati"))
@@ -216,6 +216,15 @@ class VoiceCallsTest {
       transport.answer("POST /v1/tafs/taf_1/messages", 200, "{}")
       kotlinx.coroutines.runBlocking { runCatching { cloud.sendMessage("taf_1", "what's the date?") } }
       assertEquals("Pacific/Kiritimati", transport.requestsTo("POST /v1/tafs/taf_1/messages").single().headers["X-Time-Zone"])
+      // The app's usual send streams the message, and a run is resumed the same way: both carry it.
+      transport.answer("POST /v1/tafs/taf_1/messages/stream", 200, "")
+      transport.answer("GET /v1/tafs/taf_1/runs/run_1/stream", 200, "")
+      kotlinx.coroutines.runBlocking {
+        runCatching { cloud.streamMessage("taf_1", "what's the date?") }
+        runCatching { cloud.resumeRun("taf_1", "run_1") }
+      }
+      assertEquals("Pacific/Kiritimati", transport.requestsTo("POST /v1/tafs/taf_1/messages/stream").single().headers["X-Time-Zone"])
+      assertEquals("Pacific/Kiritimati", transport.requestsTo("GET /v1/tafs/taf_1/runs/run_1/stream").single().headers["X-Time-Zone"])
     } finally {
       java.util.TimeZone.setDefault(was)
     }
