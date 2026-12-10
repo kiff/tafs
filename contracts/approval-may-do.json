@@ -1,0 +1,174 @@
+{
+  "about": "GET /v1/tafs/{id}/conversation read with the device's planque proof and TAFS_MAY_DO on: a waiting approval card's \"What this taf may do\" (`may_do`). `opened`: the categories the job opened, each with the person's own words for it, found whole in the masked text of a message they typed in that chat before the card (one tafs cloud marked as typed when it went out); `sites`: the grant's sites exactly, each read-only (`read`) or act-on (`act`), a grant's plain host act-on; `lines`: each `{kind, category, text}`, drawn under its kind (goes_ahead, asks_first, hands_to_you, cant) with the category's own name from the shared words (`may_do.category.<id>`) beside Coach's text, and `may_do.unclear_step` after them. `english` and `french` hold; `words_unsaid` (the person never asked for the change), `not_typed` (the same words, in a message the person didn't type) and `sites_not_the_grants` (a read-only site the grant lets it act on) come without the block, drawn as before. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "english": {
+      "type": "approval",
+      "id": "a1",
+      "grant": "g_1",
+      "waits": "owner",
+      "may_do": {
+        "opened": [
+          {
+            "category": "read",
+            "words": "find a USB-C cable"
+          },
+          {
+            "category": "search",
+            "words": "tell me the three best"
+          },
+          {
+            "category": "change",
+            "words": "add the best one to my cart"
+          }
+        ],
+        "sites": [
+          {
+            "host": "shop.example",
+            "mode": "act"
+          },
+          {
+            "host": "compare.example",
+            "mode": "read"
+          }
+        ],
+        "lines": [
+          {
+            "kind": "goes_ahead",
+            "category": "read",
+            "text": "Opens product pages on shop.example and compare.example and reads them."
+          },
+          {
+            "kind": "asks_first",
+            "category": "search",
+            "text": "Asks you before searching on either shop."
+          },
+          {
+            "kind": "asks_first",
+            "category": "change",
+            "text": "Asks you before adding the cable to your cart on shop.example."
+          },
+          {
+            "kind": "hands_to_you",
+            "category": "sign_in",
+            "text": "Hands signing in to you."
+          },
+          {
+            "kind": "hands_to_you",
+            "category": "money",
+            "text": "Never pays: you check out yourself."
+          },
+          {
+            "kind": "cant",
+            "category": "send",
+            "text": "Can't send messages."
+          },
+          {
+            "kind": "cant",
+            "category": "data_leaving",
+            "text": "Can't send your details anywhere."
+          }
+        ]
+      },
+      "signs": {
+        "card": false,
+        "words": "Its Card: you approve it next",
+        "takes": "tap"
+      }
+    },
+    "french": {
+      "type": "approval",
+      "id": "a1",
+      "grant": "g_1",
+      "waits": "owner",
+      "may_do": {
+        "opened": [
+          {
+            "category": "read",
+            "words": "trouve le prix de ce livre"
+          }
+        ],
+        "sites": [
+          {
+            "host": "librairie.example",
+            "mode": "read"
+          }
+        ],
+        "lines": [
+          {
+            "kind": "goes_ahead",
+            "category": "read",
+            "text": "Ouvre les pages de librairie.example et les lit."
+          },
+          {
+            "kind": "hands_to_you",
+            "category": "sign_in",
+            "text": "Vous laisse vous connecter."
+          },
+          {
+            "kind": "hands_to_you",
+            "category": "money",
+            "text": "Ne paie jamais."
+          },
+          {
+            "kind": "cant",
+            "category": "search",
+            "text": "Ne cherche pas sur le site."
+          },
+          {
+            "kind": "cant",
+            "category": "change",
+            "text": "Ne modifie rien."
+          },
+          {
+            "kind": "cant",
+            "category": "send",
+            "text": "N'envoie rien."
+          },
+          {
+            "kind": "cant",
+            "category": "data_leaving",
+            "text": "Ne transmet pas vos données."
+          }
+        ]
+      },
+      "signs": {
+        "card": false,
+        "words": "Sa Card : vous l'approuvez ensuite",
+        "takes": "tap"
+      }
+    },
+    "words_unsaid": {
+      "type": "approval",
+      "id": "a1",
+      "grant": "g_1",
+      "waits": "owner",
+      "signs": {
+        "card": false,
+        "words": "Its Card: you approve it next",
+        "takes": "tap"
+      }
+    },
+    "not_typed": {
+      "type": "approval",
+      "id": "a1",
+      "grant": "g_1",
+      "waits": "owner",
+      "signs": {
+        "card": false,
+        "words": "Its Card: you approve it next",
+        "takes": "tap"
+      }
+    },
+    "sites_not_the_grants": {
+      "type": "approval",
+      "id": "a1",
+      "grant": "g_1",
+      "waits": "owner",
+      "signs": {
+        "card": false,
+        "words": "Its Card: you approve it next",
+        "takes": "tap"
+      }
+    }
+  }
+}

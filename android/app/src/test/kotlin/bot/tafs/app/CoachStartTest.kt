@@ -198,6 +198,66 @@ class CoachStartTest {
     assertEquals("Nothing new was connected.", m.state.value.coachToolsError)
   }
 
+  /**
+   * The gateway refuses the batch: it was signed by the device key with no prompt, so the person saw no fingerprint, and Coach's
+   * Card is never reached. The app's words say it wasn't given; the log line names the batch and KIFF's codes, never its detail.
+   */
+  @Test fun aRefusedBatchAsksNoFingerprintAndSendsNoCard() = runTest {
+    reads()
+    val both = """{"state":"to_give","connect":{"body":$connectBody,"lines":["Read your tafs"]},"card":{"body":$cardBody,"card_title":"Coach","cards":[{"title":"Install a version","lines":["Always asks you"]}]}}"""
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$both}""")
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$both}""")
+    transport.answer("POST /v1/connections/batch", 422, """{"error":"invalid_batch","detail":"connection 3 is not allowed"}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[]}""")
+    val m = model()
+    m.loadCoach()
+    assertFalse(m.giveCoachTools())
+    assertNotNull("signed", transport.requestsTo("POST /v1/connections/batch").single().headers["KIFF-Device-Signature"])
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertFalse(auth.asked.contains("Give Coach its Card"))
+    assertEquals(
+      bot.tafs.app.model.Words.Coach.toolsNotGiven(why = bot.tafs.app.model.ErrorWords.OURS),
+      m.state.value.coachToolsError,
+    )
+  }
+
+  /** The log line names the request that failed: the batch, or Coach's Cards once the batch went. */
+  private suspend fun logged(give: suspend () -> Unit): List<String> {
+    val lines = mutableListOf<String>()
+    val before = bot.tafs.app.app.CoachGiveLog.write
+    bot.tafs.app.app.CoachGiveLog.write = { lines += it }
+    try { give() } finally { bot.tafs.app.app.CoachGiveLog.write = before }
+    return lines
+  }
+
+  @Test fun aRefusedBatchIsLoggedAsTheBatch() = runTest {
+    reads()
+    val both = """{"state":"to_give","connect":{"body":$connectBody,"lines":["Read your tafs"]},"card":{"body":$cardBody,"card_title":"Coach","cards":[{"title":"Install a version","lines":["Always asks you"]}]}}"""
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$both}""")
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$both}""")
+    transport.answer("POST /v1/connections/batch", 400, """{"error":"invalid_batch","detail":"a batch connects between 1 and 20 tools"}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[]}""")
+    val m = model()
+    m.loadCoach()
+    val lines = logged { assertFalse(m.giveCoachTools()) }
+    assertEquals(listOf("coach tools not given: POST /v1/connections/batch, status 400, error invalid_batch, code none, reason none"), lines)
+  }
+
+  @Test fun aRefusedCardAfterTheBatchWentIsLoggedAsTheCards() = runTest {
+    reads()
+    val both = """{"state":"to_give","connect":{"body":$connectBody,"lines":["Read your tafs"]},"card":{"body":$cardBody,"card_title":"Coach","cards":[{"title":"Install a version","lines":["Always asks you"]}]}}"""
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$both}""")
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$both}""")
+    transport.answer("POST /v1/connections/batch", 200, """{"connected":["tafs_list_tafs"],"already":[],"replaced":[]}""")
+    transport.answer("POST /v1/me/agent-drafts", 422, """{"error":"draft_invalid"}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[]}""")
+    val m = model()
+    m.loadCoach()
+    val lines = logged { assertFalse(m.giveCoachTools()) }
+    assertEquals(1, transport.requestsTo("POST /v1/connections/batch").size)
+    assertEquals(listOf("coach tools not given: POST /v1/me/agent-drafts, status 422, error draft_invalid, code none, reason none"), lines)
+  }
+
   @Test fun aCardDraftedOnlyAfterTheBatchIsShownFirstThenGivenOnTheNextGive() = runTest {
     reads()
     val connectOnly = """{"state":"to_give","connect":{"body":$connectBody,"lines":["Read your tafs"]}}"""
@@ -1475,5 +1535,164 @@ class CoachStartTest {
     back.completeExceptionally(VendorSignInCancelled())
     going.join()
     assertFalse(m.state.value.vendorPageOpen || m.state.value.vendorPageLeft)
+  }
+
+  // MARK: Coach talks first
+
+  /** tafs cloud's talks-first start, as `coachTalksFirst()` serves it (runtime/src/cloud/handler.ts). */
+  private val talksFirstStart =
+    """{"state":"to_give","scheme":"kiff.request.v1","agent_id":"setup","talks_first":true,"requests":[{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":{"agent_id":"setup","label":"Coach","no_tools":true}}]}"""
+
+  @Test fun onlyTheTalksFirstStartsExactShapeCounts() {
+    fun read(s: String) = bot.tafs.app.kiff.CoachStart.read(KiffClient.json.parseToJsonElement(s))!!
+    val start = read(talksFirstStart)
+    assertTrue(start.talksFirstAlone)
+    // Not the one-fingerprint start: it signs no Cards and shows no Card step.
+    assertFalse(start.startable)
+    assertFalse("without the flag", read(talksFirstStart.replace(""""talks_first":true,""", "")).talksFirstAlone)
+    assertFalse("a draft with Cards", read(talksFirstStart.replace(""""no_tools":true}""", """"no_tools":true,"cards":[{"id":"c"}]}""")).talksFirstAlone)
+    assertFalse("tools", read(talksFirstStart.replace(""""no_tools":true""", """"no_tools":false""")).talksFirstAlone)
+    assertFalse("no_tools as words", read(talksFirstStart.replace(""""no_tools":true""", """"no_tools":"true"""")).talksFirstAlone)
+    assertFalse("on the gateway", read(talksFirstStart.replace(""""method":"POST",""", """"method":"POST","gateway":true,""")).talksFirstAlone)
+    assertFalse("another route", read(talksFirstStart.replace("/v1/me/agent-drafts", "/v1/me/agents")).talksFirstAlone)
+    assertFalse("a second request", read(talksFirstStart.replace("""}}]}""", """}},{"id":"connect","method":"POST","path":"/v1/connections/batch","gateway":true}]}""")).talksFirstAlone)
+  }
+
+  @Test fun coachTalkingFirstStartsWithTheDeviceKeyAndAsksNothing() = runTest {
+    reads()
+    // The screen's read serves the talks-first start; then the start's own read finds no Coach, and after the claim Coach is
+    // there with its tools still to give (startAnswers).
+    transport.answer("GET /v1/setup", 200, """{"setup":null,"start":$talksFirstStart}""")
+    startAnswers()
+    val m = model()
+    val before = transport.requestsTo("GET /v1/setup").size
+    m.loadCoach()
+    assertEquals(before + 1, transport.requestsTo("GET /v1/setup").size)
+    assertTrue(m.coachTalksFirst.value)
+    assertNull("no Card step drawn", m.state.value.coachStart)
+    assertTrue(m.startCoach())
+    // Nothing asked: no fingerprint, no confirmation.
+    assertEquals(emptyList<String>(), auth.asked)
+    assertEquals(emptyList<String>(), auth.fingerprints)
+    // Coach's own no_tools draft, signed by this phone, and claimed by tafs cloud as ever.
+    val draft = body("POST /v1/me/agent-drafts")
+    assertEquals("true", draft.getValue("no_tools").jsonPrimitive.content)
+    assertNull(draft["cards"])
+    assertNotNull(transport.requestsTo("POST /v1/me/agent-drafts").single().headers["KIFF-Device-Signature"])
+    assertEquals("cs_1", body("POST /v1/setup").getValue("claim_secret").jsonPrimitive.content)
+    assertEquals("setup_1", m.state.value.coachCloudId)
+    // Its tools wait for the first approval: not asked at the end of the start, and the flag is spent.
+    assertTrue(m.state.value.coachTools?.toGive == true)
+    assertFalse(m.state.value.coachToolsAsked)
+    assertFalse(m.coachTalksFirst.value)
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+  }
+
+  @Test fun aSessionWhoseApprovalKeyKiffDoesntHoldIsntOfferedTalksFirst() = runTest {
+    transport.answer("GET /v1/me/card-exceptions", 403, """{"error":"approval_key_required"}""")
+    reads()
+    // KIFF says this session's approval key isn't the one it holds: the session holds no approval key, so talks-first's free
+    // start isn't offered (AppModel.showTalksFirst), and Start stops as any start does, with nothing sent.
+    transport.answer("GET /v1/setup", 200, """{"setup":null,"start":$talksFirstStart}""")
+    startAnswers()
+    val m = model()
+    m.loadCoach()
+    assertTrue(m.state.value.approvalKeyLost)
+    assertFalse(m.coachTalksFirst.value)
+    assertFalse(m.startCoach())
+    assertEquals(KiffClient.APPROVAL_KEY_LOST, m.state.value.coachStartError)
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+  }
+
+  @Test fun withoutTalksFirstALostApprovalKeyStillStopsTheStart() = runTest {
+    transport.answer("GET /v1/me/card-exceptions", 403, """{"error":"approval_key_required"}""")
+    reads()
+    transport.answer("GET /v1/setup", 200, """{"setup":null}""")
+    startAnswers()
+    val m = model()
+    m.loadCoach()
+    assertTrue(m.state.value.approvalKeyLost)
+    assertFalse(m.startCoach())
+    assertEquals(KiffClient.APPROVAL_KEY_LOST, m.state.value.coachStartError)
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+  }
+
+  @Test fun aTalksFirstStartServedBesideACoachAlreadyThereChangesNothing() = runTest {
+    reads()
+    // Coach is there, its tools still to give: the start that came with the read is for a new Coach, so it's not taken, and the
+    // box stays locked until the tools are given, as before.
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$toGive,"start":$talksFirstStart}""")
+    val m = model()
+    m.loadCoach()
+    assertEquals("setup_1", m.state.value.coachCloudId)
+    assertFalse(m.coachTalksFirst.value)
+  }
+
+  @Test fun signingOutForgetsThatCoachTalksFirst() = runTest {
+    reads()
+    transport.answer("GET /v1/setup", 200, """{"setup":null,"start":$talksFirstStart}""")
+    val m = model()
+    m.loadCoach()
+    assertTrue(m.coachTalksFirst.value)
+    m.signOut(tellKiff = false)
+    assertFalse(m.coachTalksFirst.value)
+  }
+
+  @Test fun aKeyKiffLosesAfterTalksFirstWasOfferedTakesTheFreeStartAway() = runTest {
+    reads()
+    transport.answer("GET /v1/setup", 200, """{"setup":null,"start":$talksFirstStart}""")
+    startAnswers()
+    val m = model()
+    m.loadCoach()
+    assertTrue(m.coachTalksFirst.value)
+    // KIFF now says this session's approval key isn't the one it holds.
+    transport.answer("GET /v1/me/card-exceptions", 403, """{"error":"approval_key_required"}""")
+    m.refresh()
+    assertTrue(m.state.value.approvalKeyLost)
+    assertFalse("a lost key isn't offered the free start", m.coachTalksFirst.value)
+    // And Start stops at the lost key, as any start does, with nothing sent.
+    assertFalse(m.startCoach())
+    assertEquals(KiffClient.APPROVAL_KEY_LOST, m.state.value.coachStartError)
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+  }
+
+  @Test fun anAccountReadThatSaysViewOnlyTakesTheFreeStartAway() = runTest {
+    reads()
+    transport.answer("GET /v1/setup", 200, """{"setup":null,"start":$talksFirstStart}""")
+    val m = model()
+    m.loadCoach()
+    assertTrue(m.coachTalksFirst.value)
+    // KIFF's account read, read again after the account's time zone is set, now says the session is view-only, while the phone
+    // still counts its key as held.
+    transport.answer("PUT /v1/me/time-zone", 200)
+    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["members.manage","cards.manage"],"approval_mode":"view"}""")
+    m.setAccountTimeZone("Europe/Paris")
+    assertTrue(m.state.value.approvalViewOnly)
+    assertFalse(m.coachTalksFirst.value)
+  }
+
+  @Test fun theNextSessionIsntOfferedTheLastOnesFreeStart() = runTest {
+    reads()
+    transport.answer("GET /v1/setup", 200, """{"setup":null,"start":$talksFirstStart}""")
+    val m = model()
+    m.loadCoach()
+    assertTrue(m.coachTalksFirst.value)
+    m.signOut(tellKiff = false)
+    // Signed in again, and the phone's key registered for the new session before anything read its setup.
+    transport.answer("POST /v1/auth/device/token", 200, """{"access_token":"at_2","expires_in":3600,"tenant":"t_01","subject":"user_1"}""")
+    transport.answer("POST /v1/me/device/approval-key", 200, """{"fingerprint":"${KiffClient.fingerprint(signer.approvalPublicKeyDER)}"}""")
+    m.finishSignIn(bot.tafs.app.kiff.DeviceStart("dc_1", "ABCD-1234", "https://app.kiff.dev/device", "https://app.kiff.dev/device?c=ABCD-1234", expiresIn = 600, interval = 5))
+    assertFalse("the last session's start isn't this one's", m.coachTalksFirst.value)
+  }
+
+  @Test fun withoutTalksFirstTheStartStillAsksItsOneFingerprint() = runTest {
+    reads()
+    transport.answer("GET /v1/setup", 200, """{"setup":null}""")
+    startAnswers()
+    val m = model()
+    m.loadCoach()
+    assertFalse(m.coachTalksFirst.value)
+    assertTrue(m.startCoach())
+    assertEquals(listOf("Start Coach"), auth.fingerprints)
   }
 }

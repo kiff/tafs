@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { jobKey, jobKiffKey } from "../src/cloud/data-export.js";
+import { contract } from "./contract.js";
 import { fakeAgents, memoryCoach, memoryAccounts, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const NOW = new Date("2026-10-16T12:00:00Z");
@@ -8,6 +10,7 @@ const PEOPLE = {
   ana: { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] },
   bo: { tenant_id: "t_acme", subject: "u_bo", api_key: false, capabilities: ["read", "cards.manage"] },
   key: { tenant_id: "t_acme", subject: "u_ana", api_key: true, agent_id: "rae", capabilities: ["read"] },
+  cara: { tenant_id: "t_acme", subject: "u_cara", api_key: false, capabilities: ["read", "cards.manage", "account.export"] },
 };
 const ANA = { requester: { kind: "member" as const, id: "u_ana" } };
 const BO = { requester: { kind: "member" as const, id: "u_bo" } };
@@ -121,16 +124,16 @@ describe("a person exports their own chats", () => {
 });
 
 describe("Download my data: the routes", () => {
-  async function call(w: World, token: string, method: "GET" | "POST", extra: { dataExport?: boolean; body?: string; lang?: string } = {}) {
+  async function call(w: World, token: string, method: "GET" | "POST", extra: { dataExport?: boolean; body?: string; lang?: string; fetch?: typeof fetch } = {}) {
     const invoked: unknown[] = [];
-    const exportDownload = async (tenant: string, subject: string, id: string) => ({ url: `https://s3.example/${tenant}/${subject}/${id}` });
+    const exportDownload = async (tenant: string, subject: string, id: string) => ({ url: `https://s3.example/${tenant}/${subject}/${id}`, url_expires: new Date(NOW.getTime() + 60_000).toISOString() });
     const createExport = async () => ({ export: { id: "exp_1" }, upload: { url: "https://s3.example/put" } });
     const event: HTTPEvent = { rawPath: "/v1/me/data-export", requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...(extra.lang ? { "Accept-Language": extra.lang } : {}) }, ...(extra.body ? { body: extra.body } : {}) };
     const r = await handle(event, {
       agents: { ...w.agents.api, createExport, exportDownload } as never, keys: memoryKeys(), accounts: memoryAccounts(), tafs: w.tafs,
       names: memoryNames(), slots: memorySlots(), claims: memoryClaims(), removals: memoryRemovals(), archived: memoryArchived(),
       push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
-      apns: { send: async () => "sent" as const }, forward: async () => undefined, fetch: kiff(), now: () => NOW,
+      apns: { send: async () => "sent" as const }, forward: async () => undefined, fetch: extra.fetch ?? kiff(), now: () => NOW,
       coach: store, ...(extra.dataExport === false ? {} : { dataExport: { invoke: async (p) => { invoked.push(p); } } }),
     });
     return { status: r.statusCode, body: JSON.parse(r.body), invoked };
@@ -165,6 +168,66 @@ describe("Download my data: the routes", () => {
     store = memoryCoach(() => NOW);
     expect((await call(world(), "ana", "POST")).status).toBe(200);
     expect(await store.get("t_acme#data-export#u_ana")).toMatchObject({ lang: "en" });
+  });
+
+  // contracts/data-export.json: every answer an app's row draws from, as the routes give them. The apps' tests read it, so
+  // a changed status or field fails there, not first on a phone.
+  it("answers the apps' row as contracts/data-export.json has it: off, none, preparing, ready and failed", async () => {
+    const w = world();
+    store = memoryCoach(() => NOW);
+    const off = await call(w, "ana", "GET", { dataExport: false });
+    const none = await call(w, "ana", "GET");
+    const preparing = await call(w, "ana", "POST", { body: JSON.stringify({}) });
+    const kept = await store.get(jobKey("t_acme", "u_ana")) as { version: number };
+    await store.put(jobKey("t_acme", "u_ana"), { ...kept, status: "ready", export: "exp_1", size: 48_213_504, version: kept.version + 1 }, new Date(NOW.getTime() + 24 * 3600_000));
+    const ready = await call(w, "ana", "GET");
+    await store.put(jobKey("t_acme", "u_ana"), { ...kept, status: "failed", failed: "read", version: kept.version + 2 }, new Date(NOW.getTime() + 24 * 3600_000));
+    const failed = await call(w, "ana", "GET");
+    expect([off.status, none.status, preparing.status, ready.status, failed.status]).toEqual([404, 200, 200, 200, 200]);
+    expect(ready.body).toMatchObject({ status: "ready", size: 48_213_504, url: expect.stringMatching(/^https:\/\//), expires: expect.any(String) });
+    contract("data-export", "Download my data, as the routes answer an app's row. `off`: 404 `data_export_off`, where tafs cloud offers none (the app keeps Export my chats). `none`: GET before any tap, or once the download's 24 hours are over. `preparing`: POST /v1/me/data-export (the tap: `{planque_signatures: {mine, account?}}`, each a `Planque-Device-Signature` by the device key over planque's own GET of `…/export/mine` and, for `account.export` only, `…/export`), and GET while the job runs. `ready`: `size` in bytes, `url` a minute's link only this session gets, read again before each Save or Share, and `expires` that link's end. `failed`: the job couldn't make the zip; a new tap starts again. Any other status reads as `none`.",
+      { off: { status: off.status, body: off.body }, none: { status: none.status, body: none.body }, preparing: { status: preparing.status, body: preparing.body },
+        ready: { status: ready.status, body: ready.body }, failed: { status: failed.status, body: failed.body } });
+  });
+
+  it("reads KIFF's part at the tap with the person's own session, the account's only for account.export, and keeps no session", async () => {
+    const seen: Array<{ path: string; auth: string; redirect?: string }> = [];
+    const watched = (async (url: string, init?: RequestInit) => {
+      const path = new URL(String(url)).pathname;
+      if (path.startsWith("/v1/me/export")) seen.push({ path, auth: String((init?.headers as Record<string, string>).authorization), redirect: init?.redirect });
+      if (path === "/v1/me/export/mine") return new Response('{"schema_version":"kiff.export.mine.v1","answers":[]}', { status: 200 });
+      if (path === "/v1/me/export") return new Response('{"schema_version":"kiff.export.v1"}', { status: 200 });
+      return kiff()(url, init);
+    }) as typeof fetch;
+    for (const [who, subject, paths] of [["ana", "u_ana", ["/v1/me/export/mine"]], ["cara", "u_cara", ["/v1/me/export/mine", "/v1/me/export"]]] as const) {
+      store = memoryCoach(() => NOW);
+      seen.length = 0;
+      const tapped = await call(world(), who, "POST", { fetch: watched });
+      expect(tapped.status).toBe(200);
+      expect(seen.map((s) => s.path)).toEqual(paths);
+      expect(seen.every((s) => s.auth === `Bearer ${who}` && s.redirect === "manual")).toBe(true);
+      const job = await store.get(jobKey("t_acme", subject)) as { id: string; kiff?: boolean };
+      expect(job.kiff).toBe(true);
+      const kept = await store.get(jobKiffKey("t_acme", job.id)) as Record<string, unknown>;
+      expect(kept).toMatchObject({ subject, leftOut: [] });
+      expect(Object.keys(kept).sort()).toEqual(paths.length === 2 ? ["account", "leftOut", "mine", "subject"] : ["leftOut", "mine", "subject"]);
+      // Neither record holds the session.
+      expect(JSON.stringify([job, kept])).not.toContain(`Bearer`);
+      expect(JSON.stringify(job)).not.toContain(`"${who}"`);
+    }
+  });
+
+  it("doesn't read KIFF again for a tap while a download is being made", async () => {
+    store = memoryCoach(() => NOW);
+    let reads = 0;
+    const counted = (async (url: string, init?: RequestInit) => {
+      if (new URL(String(url)).pathname === "/v1/me/export/mine") reads++;
+      return kiff()(url, init);
+    }) as typeof fetch;
+    const w = world();
+    expect((await call(w, "ana", "POST", { fetch: counted })).body).toMatchObject({ status: "preparing" });
+    expect((await call(w, "ana", "POST", { fetch: counted })).body).toMatchObject({ status: "preparing" });
+    expect(reads).toBe(1);
   });
 
   it("never answers an agent key, even one naming the person: only a person's own session", async () => {

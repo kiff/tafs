@@ -7,7 +7,7 @@
 #   - its eval job's only failed step is the mixed one: every suite passed, no override, no run of some suites;
 #   - every side of "What's deployed, at the end" was read, none still deploying or unknown;
 #   - every commit a mixed service deployed in the run's window is named, and nothing else is.
-# A failing suite is never rescued here: that is the plain gate's, rule B's or the owner's override's.
+# A failing suite is never rescued here: that is the plain gate's or the owner's override's.
 #
 #   upgrade-mixed-judged.sh INPUT RUN_ID STEPS LOG
 #     INPUT   "<Eval run id> <commit>[,<commit>...] <reason>", the reason 300 characters at most

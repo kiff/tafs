@@ -97,6 +97,23 @@ recognizer offers but hasn't downloaded is fetched (`triggerModelDownload`) and 
 says so; a phone with nothing in its language says the mic doesn't work there, and that
 typing does. The microphone isn't required to install the app.
 
+### What you typed, apart from what's added
+
+The input tafs cloud sends with a message carries more than the person's words: Coach's unread lines, the reply's
+language, Coach's skills and chat notes, the page marker. kiff/agents counts a value a taf types on a site as the
+person's request only when it's in what they typed (its provenance mark, kiff/agents' `said`). So tafs cloud sends
+those words apart, as `said`, beside the input or the steer's text (`saidOf`):
+
+- **Only the person's own typed message.** A plain send, the stream, a message written to a run at work, and a
+  message typed while an approval waits each carry it. Nothing else does: a door's or a case's message (`say`),
+  Coach's handed task, Coach's own lines, a trial's message, Coach's continue, and a message held to be sent once
+  the taf is done (a steered message its run never read is kept with Coach's lines in it). A message with no words
+  that count has none.
+- **Masked as page text is** (`maskedCodes(maskSecrets(…))`), on the whole message, so a code is hidden by the
+  words beside it ("my code is 482193") and is never counted as the person's.
+- **Taken before anything is added**, so a Coach line, a skill's text or the page marker never counts as theirs.
+  kiff/agents keeps it only on a member's run and ignores it on any other.
+
 ### Coach reads the page you're on
 
 A message to **Coach** may carry the page the person had in front as they wrote it: the Chrome side panel sends
@@ -158,10 +175,17 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   so the thread says which site went with it: `reading` on the person's message (`"shop.example"`), and on the
   plain send's `message`. Its address, title and text are kept nowhere in tafs cloud, and the log says
   `coach_page_read` with the run and the host alone. Coach's answer is a message like any other, and can say what
-  was on the page. The hosts are one item per person (`pageReadsKey`), their last 200 page messages, each with its
-  own time: a host is shown and kept only for 30 days from its own message, however often pages are sent since. A
-  page send reads and writes it once, dropping hosts past their 30 days, and a thread read reads it once, whatever
-  the thread's length (none when no message in view started a run).
+  was on the page. Each message's host is its own item (`pageReadKey`, by the person and the run), ending 30 days after
+  that message, so no host is stored past its own 30 days, however often pages are sent since. A page send writes its
+  own item once, and nothing else writes it. A thread read reads one item per run in view (none when no message in view
+  started a run), and a host past its 30 days is never shown. Hosts kept before each had its own item stay in one list
+  per person (`pageReadsKey`), which nothing adds to: it's read so older messages keep their `reading`, a thread read
+  writes it again without a host past its 30 days, and it ends by itself 30 days after its newest host, so 30 days after
+  this change at the latest. Deleting a chat
+  removes its hosts at once (`forgetPageReads`), its runs' own items and its rows in that list, and their other chats'
+  stay. A change to the list writes over the version it read (`changePageReads`, a conditional write, read again and
+  retried when another went first), so a delete and a thread read never undo each other, and it never moves the list's
+  end later. Deleting the account removes every one of them.
 - **Coach's answers from a page turn carry `page_turn: true`**, in the thread and on the stream's `session` event while
   the answer is still coming, from the same kept record as `reading` (so for 30 days from the page message). A link in
   such an answer may come from the page, so the apps show its full address and ask before opening it. It's never the
@@ -353,6 +377,17 @@ wrote it (its order, "read the catalog before…", or its shape, "reusing … ta
 tools: [] alone", a missing grant id, a request that names none of server, api, entry or reuse, "request needs one of server …" or "a taf with no app needs no connection …"), or a tool Coach named that the catalog doesn't hold by that name ("has no tool named …", "lists no tool named …"), ends `not_made` too, never "Coach couldn't connect …" in red:
 nothing was made, and Coach asks again. A reread of the thread says the same (the kept reason is marked
 `not_made`).
+
+**A trial's step that would ask you first.** In a trial, a call that outside it would ask the owner
+first is refused by KIFF unsent (`trial_would_ask`): a trial never waits on anyone. It isn't a failure,
+so the step ends `not_made`, never red and never counted as failed, and carries its own `why` in tafs
+cloud's words: "Not done in this trial: outside it, this step asks you first. Nothing was sent." Never
+KIFF's "Refused by KIFF". It's read from KIFF's own refusal alone (`trialWouldAsk`): the call's state is
+`refused`, which only KIFF's gateway gives, and its text starts in KIFF's fixed form, "Refused by KIFF
+(blocked: trial_would_ask).". The code mentioned anywhere else, such as in a tool's own error, is never
+read: that step stays failed, since something may have been sent. A reread
+of the thread says the same (the kept reason is marked `would_ask`), and Activity's line for it is
+"Would ask you first, not done in a trial".
 
 **A run that paused on a held call** has its work in parts, one for each stretch between
 pauses. Each part's work goes on the first message written in it, and its time leaves out
@@ -597,7 +632,7 @@ run goes on; `vectors/taf-result.json` pins the shape.
   - working: "Reading it…" (`result.reading`);
   - waiting on an app's event: "Waiting" (`taf.state.waiting`); waiting on the person: "Waiting for you" (`chat.waiting_for_you`);
   - done or stopped with no result: the run's plain answer, with "…" when tafs cloud cut it; stopped with nothing:
-    "This stopped part-way, before it finished." (`coach.stopped_part_way_before_finished`); done with nothing at all: no card
+    "This stopped part-way, before it finished." (`coach.stopped_part_way_before_finished`); done with nothing at all (no result, and no answer or a blank one): no card
     (`RunResult.empty`), never an empty one.
 - **By kind:** a summary (its text, then its fields), a list (numbered), a table (its columns and rows, scrolled sideways), or a
   file (its short line and the file's name, with Open, which goes to Files' own sheet). A kind the app doesn't know shows its title
@@ -634,13 +669,13 @@ own words. The check is on the server, so no client can drift from it.
   whatever it says. No word list decides what the person meant, in any language. A held call is answered only on the
   phone, a call the words lead to is held again, and an approval is still pressed on the phone; the steered message is
   read once it's settled.
-- **What gates:** a call KIFF holds, or a card that waits and isn't plain `questions`: a confirm (the loop card too), an
-  approval, a sign-in, a drive, or a type tafs doesn't know. Waiting for a vendor's event asks nothing. An answered or
+- **What gates:** a call KIFF holds, or a card that waits and isn't answered in words alone (plain `questions`, or a taf's
+  question, `ask_owner`): a confirm (the loop card too), an approval, a sign-in, a drive, or a type tafs doesn't know. Waiting for a vendor's event asks nothing. An answered or
   expired one waits no more.
 - **Which runs count:** the person's own paused runs on that taf. With a chosen chat (`session`), only that chat's; for
   their live chat, which kiff/agents picks, any of their chats with the taf. A new chat answers nothing. An old-form card
   answer (`[confirm …] …`) counts as a gating answer, unless its card is plain `questions`.
-- **A card's answer** marked spoken is taken only for a `questions` card.
+- **A card's answer** marked spoken is taken only for a `questions` card or a taf's question (`ask_owner`).
 - **Failing closed:** if the runs can't be read, or there are more than tafs cloud reads at once (100), every spoken
   send is refused.
 - `spoken` is `true` or `false`; anything else is 400. Typed words go as before.
@@ -740,6 +775,42 @@ only use the tools allowed on its Card. tafs enforces those limits and blocks ev
 (`markWider`). It's planque's data, the same for every app: Coach is told nothing about it, and never describes a
 sign-in's access itself (`connect-an-app@29`).
 
+**"What this taf may do" goes on the card only when it's the person's and the grant's** (the protect-the-job design,
+section 3; behind `TAFS_MAY_DO`, off until the apps draw it). Coach's approval card may carry `may_do: {opened, sites,
+lines}`: the categories the job opened, each with the person's own words for it; the grant's sites, each read-only
+(`read`) or act-on (`act`); and the card's lines, each `{kind, category, text}`, checked by category id, never by their
+words (`mayDoOff`). It never reaches an app as read: tafs cloud holds it off the card (`heldMayDo`) and puts it back only
+on a read with the phone's proof, once planque's grants are in (`markMayDo`, `provedMayDo`), when every one of these
+holds, and drops it otherwise:
+
+- the block's shape: exactly those three fields, 1 to 20 sites that are hosts, each once, a job that acts (change, send,
+  data leaving, money) with a site to act on, bounded words, and its lines against what it opened;
+- each category's `words`, at least 6 letters or digits (`MIN_WORDS`, by length alone), are found in a message the person
+  typed in that chat before the card, whole on token edges, with case and spacing folded, the way kiff/agents matches a
+  typed value, and in its masked text, as kiff/agents' `said` is, so no code the masker took out counts. A message counts
+  only when tafs cloud marked it as typed as it went out with its `said` (a send, typed or spoken, since spoken words are
+  the person's own too; the stream; a steer; a message held for an approval): a line tafs cloud started itself, whatever
+  its words, a run a door's knock or a case's Do it started, a door's sender's words, a job run's instruction and Coach's
+  words never count (`typedBefore`, `may_do_words_unsaid`);
+- its `sites` are the grant's `request.browser.sites` exactly, each with the grant's mode: a plain host on a grant is
+  act-on, and a grant's site object with no mode, or another mode, is refused, never defaulted. So a site the card shows
+  as read-only is read-only in what planque enforces (`may_do_sites_grant`).
+
+**The typed mark** is the message's run and a keyed hash of its masked words (`typedMark`: HMAC-SHA256 under the account's
+own key, derived with HKDF from tafs cloud's `may_do_marks` key), never the words. That key is a part of tafs cloud's one
+secret, which no other service holds and the store never keeps, so a mark can't be guessed back from likely phrases by
+anyone who reads the store, and one account's marks never match another's. With no key set, no message is marked, so no
+block is served. The marks are kept per taf in one item (`typedKey`), the taf's last 200. Each counts for 30 days from its
+send (`TYPED.keptMs`, as long as the chat's messages). One past that is stored unused until the taf's next send drops
+it, or until the item ends, 30 days after the taf's latest send. They're removed with their chat, with their taf and
+with the account (under the account's prefix), never logged, and never sent to kiff/agents, the apps or the data export.
+A message whose mark wasn't kept doesn't count, so the block needing it is dropped.
+
+A dropped block is logged by its code (`may_do_refused`), never by its words, and the card is drawn as before. It's
+drawn only while the card waits. The apps draw each line under its kind's heading (`may_do.<kind>`), with the
+category's name from the shared words (`may_do.category.<id>`), and `may_do.unclear_step` after them
+(`contracts/approval-may-do.json`).
+
 **Whether Approve is a tap is on the card too:** `signs.takes`, `"tap"` or `"fingerprint"`, from the key `decideCoded`
 then asks with (`takesOf`). Connecting an app (`connect`) is a tap inside an open approval window. The key or added
 tools signed with their Card (`key_and_cards`, `tools_and_cards`) always take the fingerprint. A Card alone (`cards`)
@@ -750,6 +821,27 @@ for the next 4 minutes", [approvals.md](approvals.md#one-fingerprint-then-taps-t
 Approve signs nothing is marked `{"card": false, "takes": "none"}`: `decideCoded` answers it with no step (a connected app
 or a signed-in one with no draft, already approved or nothing new; a connection past approving). No app names the
 fingerprint over it. An app that doesn't know `"none"` draws the card as before.
+
+## A taf's question
+
+A taf that can't go on without a word or a choice from the person its run acts for asks with kiff/agents' `ask_owner`
+card (`text`, up to 4 `options`). It's words, never an approval: anything that widens the Card, pays or signs stays a
+KIFF hold with the phone's signature. A taf gets it only while `TAFS_ASK_OWNER=on`, once the apps draw it with its
+reply (`show_types`, `tafdef.ts`).
+
+- **It waits a day.** The run pauses on it (the same run, in the same chat), for 24 hours at most. With no answer by
+  then, kiff/agents stops the run and says it stopped waiting; a reply after that starts a new turn, never the old run.
+- **A reply typed in its chat goes to it.** The person's message into the chat the question waits in, with no files, is
+  their answer, in their words, and the run goes on where it stopped (kiff/agents' `wroteInstead`), with its request,
+  its work and its counts. A spoken reply goes the same way: it's words, so it's not refused as `needs_your_phone`.
+- **A choice** is `POST …/components/{id}/answer {answer, session}`, the option's value, typed or spoken. tafs cloud
+  sends it with the question's own chat (`session_id`): kiff/agents refuses it from any other (409 `other_session`).
+- **Only the person the run acts for answers it**, as their own chat's message. Home lists it in Needs you for them
+  alone (`replies_waiting`, [api.md](api.md#replies-waiting)). A run with no person behind it (a schedule's, a door's)
+  isn't listed: no one can answer it there yet, and it stops after its day.
+- **Stop ends it**, as any paused run: kiff/agents cancels a run paused only on cards, and withdraws any holds it made.
+- Decided by the run's own pause state and the card's type, never by what the question or the reply says: the same for
+  every taf, page and language.
 
 ## Coming back to a run at work
 

@@ -15,6 +15,7 @@
   let watch = null;
   let parts = null;
   let state = null;
+  let tick = null;
 
   function send(act) {
     if (!state || typeof state.run !== "string") return;
@@ -84,7 +85,7 @@
   /**
    * Shows the bar for run `s.run`: `s.words` (the extension's words, "Rae is working here", "Rae is working" or "Rae is paused"),
    * `s.here` (this is the run's own tab: no Go to its tab, and the bar sits at the top), `s.paused`, and `s.labels` {go, pause,
-   * resume, stop}. Anything else isn't a bar.
+   * resume, stop}, and `s.soon` {until, words} while a pause counts down to going on by itself. Anything else isn't a bar.
    */
   function show(s) {
     const l = s && s.labels;
@@ -94,15 +95,30 @@
     state = { run: s.run };
     if (!host) make();
     parts.words.textContent = s.words;
+    // A pause that goes on by itself counts down to it ("Going on in 8 s · Pause stops it"), with Pause on every tab: it gives
+    // no power back, it stops the countdown.
+    const soon = s.soon && typeof s.soon.words === "string" && s.soon.words.includes("{n}") && Number.isFinite(s.soon.until) ? s.soon : null;
+    if (tick) clearInterval(tick);
+    tick = null;
+    if (soon) {
+      const count = () => {
+        const n = Math.max(0, Math.ceil((soon.until - Date.now()) / 1000));
+        parts.words.textContent = soon.words.replace("{n}", String(n));
+        if (n === 0 && tick) (clearInterval(tick), (tick = null));
+      };
+      count();
+      tick = setInterval(count, 250);
+    }
     parts.pill.classList.toggle("paused", !!s.paused);
     parts.pill.classList.toggle("top", !!s.here);
     parts.go.textContent = l.go;
     parts.go.hidden = !!s.here;
-    parts.toggle.textContent = s.paused ? l.resume : l.pause;
-    parts.toggle.dataset.act = s.paused ? "resume" : "pause";
+    const resumes = !!s.paused && !soon;
+    parts.toggle.textContent = resumes ? l.resume : l.pause;
+    parts.toggle.dataset.act = resumes ? "resume" : "pause";
     // Resume gives power back, so it's offered only on the run's own tab: on another page, which could lay a lure over it,
     // the bar says the taf is paused, with Go to its tab (the runner refuses a Resume from elsewhere too).
-    parts.toggle.hidden = !!s.paused && !s.here;
+    parts.toggle.hidden = resumes && !s.here;
     parts.stop.textContent = l.stop;
     if (!host.isConnected) document.documentElement.appendChild(host);
     if (!watch) {
@@ -116,6 +132,8 @@
 
   function hide() {
     state = null;
+    if (tick) clearInterval(tick);
+    tick = null;
     if (watch) watch.disconnect();
     watch = null;
     if (host) host.remove();

@@ -160,6 +160,22 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     if (granted) voice?.talk(tafId) else voice?.refuseMic(tafId, Words.Voice.Call.micRefused)
   }
   val micContext = androidx.compose.ui.platform.LocalContext.current
+  // No call runs unseen (docs/voice.md): the app leaving the screen ends an open call, and a start still on its way opens nothing.
+  // A turned phone or another theme recreates the activity, which stops it too; that one isn't leaving, so the call goes on.
+  androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+    val activity = generateSequence(micContext) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()
+    if (activity?.isChangingConfigurations != true) voice?.onScreen(false)
+  }
+  androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_START) { voice?.onScreen(true) }
+  // Leaving the chat inside the app (Back to Home, another screen) is leaving too: only this chat draws the call, so a start still
+  // on its way opens nothing, and an open call ends. A turned phone recomposes the chat and isn't leaving.
+  androidx.compose.runtime.DisposableEffect(tafId, voice) {
+    voice?.onScreen(true)
+    onDispose {
+      val activity = generateSequence(micContext) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()
+      if (activity?.isChangingConfigurations != true) voice?.onScreen(false)
+    }
+  }
   val talk: () -> Unit = {
     if (androidx.core.content.ContextCompat.checkSelfPermission(micContext, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) voice?.talk(tafId)
     else askMic.launch(android.Manifest.permission.RECORD_AUDIO)
@@ -169,11 +185,14 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
       VoiceConsentSheet(read, voiceUi.busy, voiceUi.error, onAllow = { voiceScope.launch { voice.allow() } }, onNotNow = voice::notNow)
     }
     if (voiceUi.tafId == tafId) {
-      VoiceCallScreen(voiceUi, taf?.name, onStop = { voice.stop() }, onHangUp = voice::hangUp, onChat = { voice.hangUp(); voice.close() }, onClose = voice::close)
+      // End call, and Back, end the call and land in this chat, where its results are (the design's one button).
+      VoiceCallScreen(voiceUi, taf?.name, onStop = { voice.stop() }, onEnd = voice::leave, onClose = voice::close)
     }
   }
   // What the owner wrote and hasn't sent, kept by the app, not the screen: leaving the chat and coming back keeps it, as iOS does.
   val draft = state.drafts[tafId].orEmpty()
+  // The state as it is now, for what runs later (a send's "not sent"): the one this composition read is gone by then.
+  val now by rememberUpdatedState(state)
   val setDraft = { text: String -> actions.setDraft(tafId, text) }
   // Dictation into the box, recognised on the phone; it stops when the chat closes.
   val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
@@ -204,6 +223,22 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     if (results.isEmpty()) items else (items + results.map { ChatItem.Result(it) }).sortedBy { it.at }
   }
   val items = remember(read) { shown.order(read) }
+  // Success on Talk (the mascot brief): a result arriving while the chat is on screen bounces it once, then it shows the taf's
+  // state again. One that came while the chat was unseen shows none: a missed Success shows the taf's state.
+  val chatLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+  val runsSeen = remember(tafId) { RunsSeen() }
+  var arrivals by remember(tafId) { mutableIntStateOf(0) }
+  var success by remember(tafId) { mutableStateOf(false) }
+  LaunchedEffect(results) {
+    if (runsSeen.read(results) && chatLifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) arrivals++
+  }
+  // Out of sight, what was shown is forgotten: a run that finished meanwhile doesn't bounce Talk on return.
+  androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { runsSeen.stopped() }
+  LaunchedEffect(arrivals) {
+    if (arrivals == 0) return@LaunchedEffect
+    success = true
+    try { kotlinx.coroutines.delay((bot.tafs.app.design.MascotTiming.BOUNCE_UP_MS + bot.tafs.app.design.MascotTiming.BOUNCE_DOWN_MS).toLong()) } finally { success = false }
+  }
   // Files, behind its switch: a chat's files go under its last answer, by the chat's session.
   val filesOn = LocalFiles.current != null
   val lastAnswer = remember(items, filesOn) {
@@ -279,6 +314,14 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   // A drive that just ended: its end comes into view in the thread, whatever was read back before (docs/drive.md).
   val lastDrive = if (tafId == COACH_CHAT) state.coachDrives.lastOrNull()?.id else null
   LaunchedEffect(lastDrive) { if (lastDrive != null && opened) { pinned = null; pinText = null; room = 0; following = true; toEnd(animated = true) } }
+  // A call that just closed: the chat comes back at its newest, where the call's sent words and the taf's answer are, as "the rest
+  // is in the chat" says (docs/voice.md). Whatever was read back before the call, the thread follows again.
+  val inCall = voiceUi?.tafId == tafId
+  var wasInCall by remember(tafId) { mutableStateOf(false) }
+  LaunchedEffect(inCall) {
+    if (inCall) wasInCall = true
+    else if (wasInCall) { wasInCall = false; pinned = null; pinText = null; room = 0; following = true; toEnd(animated = false) }
+  }
   // The answer growing in its own row, a few words at a time: kept at its end without an animation. An animation started on
   // every word was cut off by the next before it finished, and the thread jumped about while Coach wrote.
   LaunchedEffect(thinking, live?.text?.length, live?.steps?.size, live?.state) { toEnd(animated = false) }
@@ -588,8 +631,15 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     voiceUi?.error?.takeIf { voiceUi.errorFor == tafId && voiceUi.asking == null && voiceUi.call == null }?.let {
       Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
     }
+    // Talk, just above the box at its end side (the left in a right-to-left language), never inside it: the box's mic is dictation.
+    if (voice != null && voiceUi?.talkableOn(tafId) == true) {
+      Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
+        TalkButton(taf?.name, if (success) bot.tafs.app.design.MascotState.Success else talkFace(taf?.state), enabled = !voiceUi.busy && voiceUi.call == null, onTalk = talk)
+      }
+    }
     Composer(
       name = taf?.name,
+      coach = tafId == COACH_CHAT,
       draft = draft,
       onDraft = { setDraft(it) },
       // A message is on its way: one at a time. While the taf works, what's written goes to its run.
@@ -599,7 +649,6 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
       hasFiles = canAttach && state.files(tafId).any { it.ref != null },
       holdsSend = canAttach && state.holdsSend(tafId),
       attach = if (canAttach) ({ AttachButton(tafId, state, actions.files) }) else null,
-      talk = if (voiceUi?.talkable == true) ({ TalkButton(taf?.name, talk) }) else null,
       dictation = dictation,
       // Stop, in Send's place, while a run is at work in this chat (as iOS): in a taf's chat for whoever manages Cards; in
       // Coach's, for whoever is talking to it.
@@ -615,7 +664,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
       actions.sendChat(text, tafId, true) { notSent ->
         unpin()
         following = true
-        if (state.drafts[tafId].isNullOrEmpty()) setDraft(notSent)
+        // The box as it is now, never as it was at the tap (it still held these words then): empty, they come back; newer words stay.
+        if (now.drafts[tafId].isNullOrEmpty()) setDraft(notSent)
       }
     }
   }
@@ -624,6 +674,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
 @Composable
 private fun Composer(
   name: String?,
+  /** Coach's own chat: its box asks for anything about the tafs, as on iPhone and iPad. */
+  coach: Boolean = false,
   draft: String,
   onDraft: (String) -> Unit,
   sending: Boolean,
@@ -632,8 +684,6 @@ private fun Composer(
   holdsSend: Boolean = false,
   /** The paperclip, where the chat takes files. */
   attach: (@Composable () -> Unit)? = null,
-  /** The Talk bubble: a voice call with the taf (docs/voice.md). */
-  talk: (@Composable () -> Unit)? = null,
   /** Dictation into the box, on the phone only (docs/chat.md); sending stops it. */
   dictation: bot.tafs.app.voice.Dictation? = null,
   onStop: (() -> Unit)?,
@@ -662,7 +712,7 @@ private fun Composer(
         modifier = Modifier.fillMaxWidth(),
         decorationBox = { field ->
           Box(Modifier.padding(horizontal = 10.dp, vertical = 8.dp).heightIn(min = 20.dp)) {
-            if (draft.isEmpty()) Text(if (thinking) Words.Chat.writeNext else name?.let { Words.Chat.messageTaf(it) } ?: Words.Chat.messageYourTaf, style = scaled(16, color = Theme.dim))
+            if (draft.isEmpty()) Text(boxHint(thinking, coach, name), style = scaled(16, color = Theme.dim))
             field()
           }
         },
@@ -670,7 +720,6 @@ private fun Composer(
       Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       attach?.invoke()
       androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-      talk?.invoke()
       dictation?.let { MicButton(it, draft, onDraft) }
       if (onStop != null && empty) {
         // While the taf works and the box is empty, Send is Stop: its run is cancelled.
@@ -1255,3 +1304,13 @@ private fun PlanPrompt(words: String, onPlan: () -> Unit, onDismiss: () -> Unit)
 
 /** The prompt a chat refused for no plan shows, for tests. */
 internal const val PLAN_PROMPT = "plan-prompt"
+
+/**
+ * The empty box's line: "Write the next message" while the taf works; in Coach's own chat, what Coach is for ("Ask anything
+ * about your tafs", as iPhone and iPad say it); else the taf's name.
+ */
+internal fun boxHint(thinking: Boolean, coach: Boolean, name: String?): String = when {
+  thinking -> Words.Chat.writeNext
+  coach -> Words.Coach.askAnything
+  else -> name?.let { Words.Chat.messageTaf(it) } ?: Words.Chat.messageYourTaf
+}

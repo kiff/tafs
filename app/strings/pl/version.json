@@ -20,7 +20,7 @@
   "version.go_back_body": "Card próbna wersji {version} natychmiast przestaje działać, a ten czat zostanie usunięty. {taf} działa dalej bez zmian.",
   "version.go_back_body_cardless": "Próba wersji {version} natychmiast się kończy, a ten czat zostanie usunięty. {taf} działa dalej bez zmian.",
   "version.go_back_title": "Wrócić do wersji działającej na żywo?",
-  "version.guide.give_task": "Daj mu zadanie, które korzysta ze zmiany, tak jak działającemu na żywo {name}.",
+  "version.guide.give_task": "Daj mu zadanie, które korzysta ze zmiany, takie, jakie dostaje działający na żywo {name}.",
   "version.guide.install_or_back": "Zainstaluj czyni ją wersją działającą na żywo; Wróć kończy próbę.",
   "version.guide.keeps_working": "{name} działa dalej bez zmian. To, co robi ta wersja, dzieje się naprawdę, w ramach jej własnej Card.",
   "version.guide.trial_ends": "Próba kończy się {date}, jeśli z niej nie skorzystasz.",

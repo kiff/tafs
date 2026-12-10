@@ -85,6 +85,8 @@ fun CoachScreen(
   /** In a tablet's panel ([CoachPanel]): whether it takes the whole screen, and ⤢, which switches. Null on a phone. */
   full: Boolean = false,
   onToggleFull: (() -> Unit)? = null,
+  /** tafs cloud's talks-first start is served ([bot.tafs.app.app.AppModel.coachTalksFirst]): the box shows before any fingerprint. */
+  talksFirst: Boolean = false,
 ) {
   LaunchedEffect(Unit) { loadCoach() }
   // Folded while the thread scrolls toward its end, shown again as soon as it scrolls back.
@@ -114,8 +116,9 @@ fun CoachScreen(
       !state.coachChecked -> Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) {
         CircularProgressIndicator(strokeWidth = 2.dp, color = Theme.dim)
       }
-      // A phone that can't approve yet can't start Coach: it says why, as before.
-      state.coachCloudId == null && LocalApprovalReadiness.current != bot.tafs.app.model.ApprovalReadiness.Ready -> CoachIntro(state)
+      // A phone that can't approve yet can't start Coach: it says why, as before. Unless Coach talks first: its start asks
+      // nothing, so the conversation shows with its box, and the fingerprint is asked at the first approval (docs/coach.md).
+      state.coachCloudId == null && !talksFirst && LocalApprovalReadiness.current != bot.tafs.app.model.ApprovalReadiness.Ready -> CoachIntro(state)
       else -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         // On a wide screen, what Coach has made so far stands beside the conversation (as iPad's), once Coach is started here
         // and planque has answered: the cards to answer stay in the conversation.
@@ -133,8 +136,9 @@ fun CoachScreen(
               state.coachCloudId == null && start != null && start.cardStep(biometry) ->
                 ComposerLock(start.words?.locked?.ifBlank { null } ?: Words.Coach.Tools.writeAfter)
               // Coach exists but its tools themselves are still to give: one locked line, which opens the step (tafs cloud's `row`,
-              // or the row's own title, as on the iPhone). When only Cards for newer tools are missing, typing stays open.
-              state.coachCloudId != null && tools != null && tools.toGive && tools.connect != null ->
+              // or the row's own title, as on the iPhone). When only Cards for newer tools are missing, typing stays open, and so it
+              // does while Coach talks first (tafs cloud's `talks_first`): its tools are asked when its plan first needs one.
+              state.coachCloudId != null && tools != null && tools.toGive && tools.connect != null && !tools.talksFirst ->
                 ComposerLock(tools.step?.row?.ifBlank { null } ?: Words.Coach.Tools.title) { toolsOpen = true }
               else -> null
             }
@@ -550,6 +554,7 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
       ConfirmCard(c, answered, error, actions.answer, agreeable = bot.tafs.app.kiff.agreedNoticeShown(shown, thread), onTryAgain = actions.rereadThread)
     }
     "questions" -> QuestionsCard(c, answered, error, actions.answer)
+    bot.tafs.app.app.ASK_OWNER -> AskOwnerCard(c, answered, error, actions.answer)
     "approval" -> ApprovalCard(c, shown.session.ifEmpty { null } ?: state.coachChat, state, answered, error, actions, settled = shown.answer?.answer)
     "sign_in" -> SignInCard(c, state, answered, error, actions)
     "knob" -> KnobDraftCard(c, state, answered, error, actions)
@@ -759,6 +764,30 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
     }
   }
 }
+
+/**
+ * A taf's own question for the person its run acts for (kiff/agents' `ask_owner`, docs/chat.md "A taf's question"): its words and
+ * its choices are the taf's. A choice answers it; with choices or none, a message typed in this chat answers it too, and the run
+ * goes on where it stopped. It's words, never an approval: nothing here signs, and answering it widens nothing.
+ */
+@Composable
+internal fun AskOwnerCard(c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit) {
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(ASK_OWNER_CARD + c.id)) {
+    c.title?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
+    c.text?.let { Text(it, style = scaled(14, color = Theme.ink)) }
+    error?.let { Text(it, style = scaled(13, color = Theme.no)) }
+    if (answered != null) {
+      Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim))
+    } else {
+      c.options.orEmpty().forEach { option ->
+        OutlineButton(option.label, { onAnswer(bot.tafs.app.app.ASK_OWNER, c.id, option.value) }, Modifier.fillMaxWidth().testTag(askOwnerOptionTag(option.value)))
+      }
+    }
+  }
+}
+
+internal const val ASK_OWNER_CARD = "ask-owner-"
+internal fun askOwnerOptionTag(value: String) = "ask-owner-option-$value"
 
 /** Several questions at once: every word is Coach's, and the owner may answer any in their own words. */
 @OptIn(ExperimentalLayoutApi::class)

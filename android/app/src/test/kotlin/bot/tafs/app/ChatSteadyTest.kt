@@ -71,6 +71,68 @@ class ChatSteadyTest {
     assertEquals(ids(listOf(a, c)), ids(shown.order(listOf(a, c))))
   }
 
+  @Test fun linesNewToTheScreenGoInAtTheirTimeNotAtTheEnd() {
+    // Coach's setup thread on Android 181 (8 Dec): what was shown ended with an 11:46 line; read again, a 10:35 and an 11:42
+    // line were new to the screen and drew under it. Each goes in at its time, and a later one after everything.
+    val start = owner("I run a small tea shop.", t0, serverId = "m_1")
+    val waiting = coach("I'm waiting for you to open it from the card.", t0.plusSeconds(71 * 60))
+    val shown = Chat.Shown()
+    shown.order(listOf(start, waiting))
+    val checking = coach("I'm checking which email apps can be connected.", t0.plusSeconds(10))
+    val rules = coach("I'm putting together the rules.", t0.plusSeconds(67 * 60))
+    val setUp = coach("It's set up.", t0.plusSeconds(71 * 60 + 5))
+    assertEquals(ids(listOf(start, checking, rules, waiting, setUp)), ids(shown.order(listOf(start, checking, rules, waiting, setUp))))
+  }
+
+  @Test fun aCardDatedJustBeforeTheOwnersMessageStillGoesAfterItWhenCoachHasAnswered() {
+    // What the owner sent is on its way (the phone's time), Coach's first words are already shown, and the card comes dated a
+    // moment before the owner's message: it goes after the owner's message, never above it.
+    val earlier = coach("The approval was refused.", t0)
+    val sent = owner("Show me the rules.", t0.plusSeconds(62), session = "pending")
+    val words = coach("Here they are.", t0.plusSeconds(70))
+    val shown = Chat.Shown()
+    shown.order(listOf(earlier, sent, words))
+    val rules = card("rules", t0.plusSeconds(61))
+    assertEquals(ids(listOf(earlier, sent, rules, words)), ids(shown.order(listOf(earlier, rules, sent, words))))
+  }
+
+  @Test fun twoNewItemsAtTheSameTimeKeepTheOrderTheyCameIn() {
+    val a = coach("a", t0)
+    val c = owner("c", t0.plusSeconds(20), serverId = "m_c")
+    val shown = Chat.Shown()
+    shown.order(listOf(a, c))
+    val card = card("rules", t0.plusSeconds(10))
+    val words = owner("b", t0.plusSeconds(10), serverId = "m_b")
+    assertEquals(ids(listOf(a, card, words, c)), ids(shown.order(listOf(a, card, words, c))))
+  }
+
+  @Test fun coachsFirstWordsGoUnderTheFirstMessageOnItsWay() {
+    // The start of Coach's setup thread: the owner's first message, still on its way, is all that's shown.
+    val sent = owner("I run a small tea shop.", t0, session = "pending")
+    val shown = Chat.Shown()
+    shown.order(listOf(sent))
+    val words = coach("What do you sell?", t0.plusSeconds(5))
+    assertEquals(ids(listOf(sent, words)), ids(shown.order(listOf(sent, words))))
+  }
+
+  @Test fun aCardDatedJustBeforeTheFirstMessageOnItsWayGoesUnderIt() {
+    val sent = owner("I run a small tea shop.", t0.plusSeconds(62), session = "pending")
+    val shown = Chat.Shown()
+    shown.order(listOf(sent))
+    val rules = card("rules", t0.plusSeconds(61))
+    assertEquals(ids(listOf(sent, rules)), ids(shown.order(listOf(rules, sent))))
+  }
+
+  @Test fun anEarlierPageGoesAboveAMessageThatWasntSent() {
+    // A message that wasn't sent keeps the phone's time and no id; an earlier page still goes above it.
+    val notSent = owner("Are you there", t0.plusSeconds(30), session = bot.tafs.app.model.Unsent.SESSION)
+    val later = coach("Yes.", t0.plusSeconds(40))
+    val shown = Chat.Shown()
+    shown.order(listOf(notSent, later))
+    val older = coach("older", t0)
+    assertEquals(ids(listOf(older, notSent, later)), ids(shown.order(listOf(older, notSent, later))))
+  }
+
   @Test fun twoOfTheOwnersMessagesWithTheSameWordsEachKeepTheirPlace() {
     val first = owner("ok", t0, session = "pending")
     val between = coach("Done.", t0.plusSeconds(5))

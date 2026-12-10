@@ -133,6 +133,20 @@ describe("kiff/agents client", () => {
     expect(JSON.parse(sent[7]!.body ?? "")).toEqual({ input: "Hello", aside: "Address: https://shop.example/", aside_tools: [], background: true });
   });
 
+  it("sends the person's typed words as `said`, beside the input on a start and beside the text on their own steer only", async () => {
+    const { agents, sent } = server(() => new Response(JSON.stringify({ id: "r1", status: "PENDING" }), { status: 202 }));
+    const ana = { kind: "member" as const, id: "u_ana" };
+    await agents.startRun("t_acme", "taf1", "Coach's line.\n\nFind dune", { requester: ana, said: "Find dune" });
+    expect(JSON.parse(sent[0]!.body ?? "")).toEqual({ input: "Coach's line.\n\nFind dune", requester: ana, said: "Find dune", background: true });
+    await agents.startRun("t_acme", "taf1", "Hello", { requester: ana });
+    expect(JSON.parse(sent[1]!.body ?? "")).not.toHaveProperty("said");
+    await agents.steerRun("t_acme", "taf1", "r1", "Coach's line.\n\nAlso this", ana, undefined, "Also this");
+    expect(JSON.parse(sent[2]!.body ?? "")).toEqual({ text: "Coach's line.\n\nAlso this", requester: ana, said: "Also this" });
+    // tafs cloud writing as itself has no person's words to send.
+    await agents.steerRun("t_acme", "taf1", "r1", "Go on.", undefined, undefined, "Go on.");
+    expect(JSON.parse(sent[3]!.body ?? "")).toEqual({ text: "Go on." });
+  });
+
   it("reads and archives a person's sessions as theirs", async () => {
     const { agents, sent } = server((s) => new Response(JSON.stringify(s.method === "GET" ? { sessions: [] } : { session: { id: "s1" } }), { status: 200 }));
     await agents.sessions("t_acme", "taf1", 5, "member:u_ana");
@@ -153,6 +167,15 @@ describe("kiff/agents client", () => {
       await agents.answerCard("t_acme", "taf1", "r1", c.card.id, c.body.answer, c.body.requester);
       expect([sent[0]!.method, sent[0]!.url.pathname, JSON.parse(sent[0]!.body!)]).toEqual(["POST", `/agents/taf1/runs/r1/cards/${c.card.id}/answer`, c.body]);
     }
+  });
+
+  it("sends a taf's question's answer with the chat it's answered from, and no other answer with one", async () => {
+    const { agents, sent } = server(() => new Response(JSON.stringify({ id: "r1" }), { status: 202 }));
+    const ana = { kind: "member" as const, id: "u_ana" };
+    await agents.answerCard("t_acme", "taf1", "r1", "size", "m", ana, "s1");
+    await agents.answerCard("t_acme", "taf1", "r1", "which", "yes", ana);
+    expect(JSON.parse(sent[0]!.body!)).toEqual({ answer: "m", requester: ana, background: true, session_id: "s1" });
+    expect(JSON.parse(sent[1]!.body!)).toEqual({ answer: "yes", requester: ana, background: true });
   });
 
   it("names the person on a person's content, or says the service acts, never neither nor both", async () => {

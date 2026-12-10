@@ -1,4 +1,9 @@
 {
+  "app/AnswerLog.kt": {
+    "CoachAnswer": "a log tag",
+    "answer not reached: ${e.javaClass.simpleName} ${status ?: \"-\"} ${code ?: \"-\"}": "diagnostics, for the logs: the error's kind, status and code, never its words",
+    "-": "diagnostics, for the logs: none"
+  },
   "app/AppModel.kt": {
     "#trial": "a link's fragment",
     "#coach": "a link's fragment",
@@ -34,6 +39,8 @@
     "approval card not drawn: ${notDrawnWhy(it.component, _state.value.grants)}": "the diagnostics, never shown",
     "no-app card marked unsignable (draft, no grant, signs.card false)": "the diagnostics, never shown",
     "no-app card without its words yet": "the diagnostics, never shown",
+    "no-app draft refused: $why": "the diagnostics, never shown",
+    "item Cards: $it": "the diagnostics, never shown",
     "card names no grant and no draft": "the diagnostics, never shown",
     "card's grant not in planque's list (${grants.size} listed)": "the diagnostics, never shown",
     "welcome: Let's go not kept by tafs cloud": "the diagnostics, never shown"
@@ -197,7 +204,18 @@
   "kiff/VoiceCall.kt": {
     "VoiceStart(call=$call, host=${url.substringAfter(\"://\").substringBefore('/').substringBefore('?')}, maxSeconds=$maxSeconds, ": "a debug print that leaves out the call's ticket and session, never shown"
   },
+  "kiff/VoiceSession.kt": {
+    "voice_socket_failed status=$status opened=$opened after_ms=${afterMs.coerceAtLeast(0)}": "the diagnostics, never shown"
+  },
   "app/VoiceCalls.kt": {
     "#account": "a marker for consent A asked from Account, never shown"
+  },
+  "app/CoachGiveLog.kt": {
+    "TafsCoach": "logcat's tag",
+    "POST /v1/connections/batch": "a route, named in a logcat line",
+    "POST /v1/me/agent-drafts": "a route, named in a logcat line",
+    "status ${e.status}, error ${code(e.message)}, code ${code(e.code)}, reason ${code(e.reason)}": "diagnostics, for logcat only: never shown to a person",
+    "threw ${code(e.javaClass.simpleName.ifEmpty { e.javaClass.name.substringAfterLast('.') })}": "diagnostics, for logcat only: never shown to a person",
+    "coach tools not given: $request, $how": "diagnostics, for logcat only: never shown to a person"
   }
 }

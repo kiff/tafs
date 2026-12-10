@@ -108,6 +108,11 @@ Before the first message, one Face ID (`AppModel.startSetup`):
    shown.", and the next Give gives exactly that. Cards tafs cloud drafts only once the batch is
    in were never on the step, so the batch goes, the step is drawn again with KIFF's words for
    the Cards, and a second Give gives them.
+   On Android the batch is signed by the device key with no prompt, and the only fingerprint is
+   the Cards'. So a refused batch fails with no prompt shown. A Give that fails logs one line to
+   logcat (tag `TafsCoach`): the request (the batch or the Cards' draft), and either KIFF's status
+   with its `error`, `code` and `reason` fields where each is a code, or the exception's class. It never logs a body, KIFF's
+   detail, a token or anything that names the account (`CoachGiveLog`).
    (Android: `AppModel.giveCoachTools`, `CoachToolsSheet`. iPhone and iPad: the same names, with the
    batch and the Cards behind one Face ID, [ios-app.md](ios-app.md#coachs-tools).)
 
@@ -127,14 +132,18 @@ first Send starts it (`AppModel.sendChat`, `startCoach`):
   own button. **Not now** puts it off. Then one line above the conversation (`row`) opens the same
   sheet; it's never a panel there.
 - **The message box keeps its room.** With the keyboard open, what sits above the conversation
-  steps aside, and the attach, mic and send buttons keep their 40 dp.
+  steps aside, and the attach, mic and send buttons keep their 40 dp. Empty, it says "Ask anything
+  about your tafs" (`coach.ask_anything`), as on iPhone and iPad, never "Message your taf"; while
+  Coach works, "Write the next message" (Android: `boxHint`).
+- **Then the message goes, once.** A Start that's closed or fails sends nothing: the words go
+  back to the box, and why shows above it. The words come back only to an empty box: anything
+  typed in the meantime stays (before, the first message to a Coach that couldn't
+  start was lost).
 - **A Coach already on the account,** started from another phone, asks this phone for the owner's
   yes once, then enrols it with planque. It makes no draft.
 - **Coach's tools are given in their own step only,** never inside another confirmation: not inside a
   Start on a phone new to a Coach already there, and not inside installing a version. Still to give,
   the step is asked (`coachToolsAsked`), on Android and on iPhone and iPad.
-- **Then the message goes, once.** A Start that's closed or fails sends nothing: the words go
-  back to the box, and why shows above it.
 - **A phone that can't approve yet** shows what Coach is and why it can't start, with no box.
 
 **The first start under one fingerprint** (Android 1.19, `AppModel.startCoachTogether`, `CoachStart` in `kiff/Coach.kt`; iPhone
@@ -173,6 +182,34 @@ iPhone and iPad do the same (`SetupChatView`'s Start screen, `KIFFClient`'s `/v1
 there) and tafs cloud's next read still asks for that same batch, nothing was connected: the step says so, in tafs cloud's
 `coach_tools_step.not_connected` when it sends it, else the app's `coach.tools_not_given`. A Card drafted once the batch is in
 isn't that: the step is drawn again with it, as before (Android: `AppModel.giveCoachTools`; iPhone and iPad follow).
+
+### Coach talks first
+
+Behind tafs cloud's `TAFS_COACH_TALKS_FIRST` (off until the apps follow it),
+Coach talks before its own Cards, on a session KIFF lets start it.
+- **The start:** `GET /v1/setup`'s `start` is `talks_first: true` with one request, Coach's draft with no tools
+  (`POST /v1/me/agent-drafts`, `no_tools: true`, no Cards, not on the gateway). Only that exact shape counts
+  (Android: `CoachStart.talksFirstAlone`).
+- **Only a session that approves is offered it.** KIFF refuses `POST /v1/me/agent-drafts` from a view-only session, `no_tools`
+  included (its route policy), and a phone with no fingerprint signs in view-only, since it sends no approval key. So the free
+  start goes only to a session holding this phone's approval key, and not view-only (Android: `AppModel.showTalksFirst`). A
+  view-only session keeps the wall, with Check again: once a fingerprint is added and its key registered, the start already
+  served is offered, with no new sign-in. It's checked again whenever one of its terms changes: a key KIFF says it lost, an
+  account read that says view-only, a sign-out. A start served to one session is never offered to the next. This gate holds until KIFF takes the draft from a view-only phone safely; the signed
+  design's frame 2 (no fingerprint) stays the target.
+- **Coach's screen shows its box at once:** no wall asking for a fingerprint first.
+- **The first Send starts Coach with nothing asked.** The phone signs its own `no_tools` draft with the device key alone, since
+  it grants no Card, and tafs cloud claims its key as ever. Talking first also skips the setup yes (`tafs.setup.v1`). So that
+  first Send also enrols this phone with planque, and on an account's first phone it mints planque's connector key in KIFF
+  (`POST /v1/keys`, on planque's `409 needs_key`), with nothing asked. The key holds no Card: what Coach may do is still asked
+  when its plan first needs a tool (Android: `startCoach`'s `asksNothing`, `enrolForCoach`). A session KIFF no longer holds the approval key for isn't offered
+  it, and its Start stops as any start does.
+- **The tools aren't asked at the end of the start.** While they're still to give, tafs cloud's `tools.talks_first: true` keeps
+  Coach's box open (without it, the box stays locked as before). They're asked when Coach's plan first needs one, as the
+  Coach's tools card above the conversation: with no fingerprint, Open settings and Check again; with one, Give.
+
+Android follows it (`AppModel.startCoach`, `coachTalksFirst`, `showTalksFirst`, `CoachScreen`; `CoachStartTest`,
+`CoachTalksFirstScreenTest`, `ApprovalKeyLaterTest`); iPhone and iPad follow.
 
 ## What Coach shows
 
@@ -372,6 +409,10 @@ things (`runtime/src/cloud/approval.ts`):
   `redraft: true` on a refusal a new draft mends (below). It also says `checked_on_read`:
   whether the chat's read checks this card at all, by the rule below (`checkedOnReadFor`), with
   the `can` the caller sends, so the e2e takes the product's rule rather than a copy of it.
+  A taf with no app's approval (a draft and no grant) has its own:
+  `POST /v1/connect/drafts/{draft}/check` runs Approve's checks on that draft (no Card but the
+  item Cards, no planque grant for its agent, the version shown, the rules agreed), on the
+  approval card the caller's conversation shows for it, with nothing signed.
   The same checks run as the phone reads the chat, before an approval card over a draft is
   drawn (a connected app's Card alone, or the Card signed with added tools or a key, `tools_and_cards` and
   `key_and_cards`), with the grants that read has, read with the phone's proof. A refusal a new draft mends (no Card, a vendor name, a tool on no Card or a stray one,
@@ -998,8 +1039,12 @@ day"), and asks only what it can't decide.
 
 A taf keeps its own records (`set-up-a-taf@8`). When it works from the owner's sheet or list, Coach
 proposes that it adds and updates its own columns there (who it wrote to, replies, do not contact), with a
-tool that writes to the sheet on its Card. Coach asks only what only the owner knows, never how they
-track the work: the owner talks to Coach and never types into the sheet.
+tool that writes to the sheet on its Card. Coach asks for that write only once planque lists it in the grant's
+catalog (`set-up-a-taf@23`): planque holds a write it has no reviewed row for on that server, and doesn't list
+it. Where it isn't listed, or planque refuses it as not served, the taf keeps the same record as its own items
+(where the account's item tools are connected), and Coach never asks the owner to change planque for it. Coach
+asks only what only the owner knows, never how they track the work: the owner talks to Coach and never types
+into the sheet.
 
 A taf finds things by id, never by name (`set-up-a-taf@10`, `the-dial@5`). What it makes and uses
 again, such as a sheet, it keeps by the id the call gives back; an app's guide names those (its
@@ -1250,6 +1295,13 @@ is not the site's permission (`a-browser-taf@22`). A browser taf's Site access i
 Full access isn't offered yet: Coach never proposes it, and asked for any site or for Full it says "For now, a
 taf works only on the sites you list." and asks which ones. The Full lines, where a taf may pay under it, and a new
 list waiting for approval on the phone come with the change that offers each (`a-browser-taf@23`).
+In the owner's Chrome a search is the site's own box, a fill then Enter, whether or not the owner says "box": the
+Chrome opens only the start page and the links a read gives, so a search address is written into a taf's instructions
+only in the hosted browser. A refused page is told in the owner's terms ("I couldn't use the shop's search box") with
+one way on, never an address, a tool or a Card line to allow; a change asked in a taf's words (its card's "let it open
+<address>") is drafted from the job, and Coach says what a taf can do only as its Card with that version allows
+(`a-browser-taf@28`). The tafs' shared instructions (`runtime/src/jobs.ts`) say the same to every taf: a refused search
+address falls back to the site's search field, and its ask_coach card asks for what the job needs, never to allow an address.
 Nothing in tafs moves a taf's way on its own: the way is the grant's (`browse.ts`). A request from the watch
 opens a conversation of its own with one skill, `ask-a-taf`, named-only: only tafs cloud's signed
 watch route loads it, never a message's text, Coach's map doesn't list it, and that conversation reads
