@@ -2282,27 +2282,55 @@ class AppModel(
       signOut()
       return true
     }
+    // One sign-out at a time: a second tap while one takes the alerts back or asks KIFF does nothing.
+    if (signingOut) return false
+    signingOut = true
+    try {
+      return signOutOnce(anyway)
+    } finally {
+      signingOut = false
+    }
+  }
+
+  /** A sign-out in progress ([signOutAtKiff]), from its first take-back to KIFF's answer. */
+  private var signingOut = false
+
+  private suspend fun signOutOnce(anyway: Boolean): Boolean {
     signOutRetry?.cancel()
     signOutRetry = null
     _alertsStillOn.value = null
     _state.update { it.copy(signOutError = null) }
+    val generation = accountGeneration
+    val tookBack = !anyway && registeredToken() != null
     if (!anyway) takeBackAlerts()?.let { why ->
-      _alertsStillOn.value = why
+      if (generation == accountGeneration) _alertsStillOn.value = why
       return false
     }
-    if (endSessionAtKiff()) {
+    if (generation != accountGeneration) return false
+    if (endSessionAtKiff(reRegister = tookBack)) {
       signOut(tellKiff = false)
       return true
     }
     _state.update { it.copy(signOutError = NOT_SIGNED_OUT) }
-    val generation = accountGeneration
     signOutRetry = (followScope ?: viewModelScope).launch {
       var attempt = 0
       while (generation == accountGeneration) {
         delay(SIGN_OUT_RETRY_SECONDS[minOf(attempt++, SIGN_OUT_RETRY_SECONDS.lastIndex)] * 1000)
         if (generation != accountGeneration) return@launch
-        // Each try takes the alerts back first (they came back when KIFF didn't answer), unless the person chose anyway.
-        if ((anyway || takeBackAlerts() == null) && endSessionAtKiff()) {
+        // Each try takes the alerts back first (they came back when KIFF didn't answer), unless the person chose anyway. When
+        // they can't be, the trying stops and the person is asked, as on the first try; another account by then, it just stops.
+        if (!anyway) {
+          val why = takeBackAlerts()
+          if (generation != accountGeneration) return@launch
+          if (why != null) {
+            signOutRetry = null
+            _state.update { it.copy(signOutError = null) }
+            _alertsStillOn.value = why
+            return@launch
+          }
+        }
+        if (endSessionAtKiff(reRegister = tookBack)) {
+          if (generation != accountGeneration) return@launch
           signOutRetry = null
           signOut(tellKiff = false)
           return@launch
@@ -2348,10 +2376,10 @@ class AppModel(
 
   /**
    * Asks KIFF to end this session. True once it has, or had already; false when it couldn't be told. This phone's alerts
-   * were taken back just before ([takeBackAlerts]), while the session could still say so; if KIFF didn't end it they're
-   * registered again at once, so a phone still signed in never goes without its alerts.
+   * were taken back just before ([takeBackAlerts]), while the session could still say so; if KIFF didn't end it, alerts
+   * taken back ([reRegister]) are registered again at once, so a phone still signed in never goes without its alerts.
    */
-  private suspend fun endSessionAtKiff(): Boolean {
+  private suspend fun endSessionAtKiff(reRegister: Boolean): Boolean {
     val ended = try {
       kiff.signOut()
       true
@@ -2363,13 +2391,15 @@ class AppModel(
     } catch (_: Exception) {
       false
     }
-    // KIFF didn't end it: the phone is still signed in, so its alerts come back at once.
-    if (!ended) syncPush()
+    // KIFF didn't end it: the phone is still signed in, so alerts taken back for it come back at once.
+    if (!ended && reRegister) syncPush()
     return ended
   }
 
   /** Signs out of KIFF, or clears the sample: nothing of either stays on the phone. */
   suspend fun signOut(tellKiff: Boolean = true) {
+    // A question about this session's alerts goes with it.
+    _alertsStillOn.value = null
     // Signing out ends a drive at once (docs/drive.md, "When a drive ends").
     drive.stop("signed_out")
     // And a voice call (docs/voice.md, "The end").
