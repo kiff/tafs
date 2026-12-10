@@ -326,7 +326,7 @@ export function yourStepOn(): boolean {
 
 /**
  * The door bots' tools that post words others see, each with the text field the words go in (planque's tool lists for the
- * Slack bot and the Telegram bot; one that only forwards or sends a location carries no words of the taf's). A Slack or Telegram door's answer is the
+ * Slack bot, a person's own Slack and the Telegram bot; one that only forwards or sends a location carries no words of the taf's). A Slack or Telegram door's answer is the
  * taf's own post through its bot, which tafs cloud neither sends nor sees, so the line can't be left to each Card setup:
  * every definition names them, and kiff/agents puts the line first in each such post. A post that brings no text field
  * gets one with the line alone.
@@ -339,6 +339,15 @@ export const BOT_POSTS: ReadonlyArray<{ tool: string; fields: readonly string[] 
   { tool: "SLACKBOT_SEND_ME_MESSAGE", fields: ["text"] },
   { tool: "SLACKBOT_UPLOAD_OR_CREATE_A_FILE_IN_SLACK", fields: ["initial_comment"] },
   { tool: "SLACKBOT_CREATE_A_REMINDER", fields: ["text"] },
+  // The same posts through a person's own Slack sign-in: a taf that holds it may still post with it (a door's answer
+  // included, which its run is told to post with the bot), and a post a taf writes says so whichever sign-in sends it.
+  { tool: "SLACK_SEND_MESSAGE", fields: ["markdown_text"] },
+  { tool: "SLACK_SEND_EPHEMERAL_MESSAGE", fields: ["markdown_text"] },
+  { tool: "SLACK_SCHEDULE_MESSAGE", fields: ["markdown_text"] },
+  { tool: "SLACK_UPDATES_A_SLACK_MESSAGE", fields: ["markdown_text"] },
+  { tool: "SLACK_SEND_ME_MESSAGE", fields: ["text"] },
+  { tool: "SLACK_UPLOAD_OR_CREATE_A_FILE_IN_SLACK", fields: ["initial_comment"] },
+  { tool: "SLACK_CREATE_A_REMINDER", fields: ["text"] },
   { tool: "TELEGRAM_SEND_MESSAGE", fields: ["text"] },
   { tool: "TELEGRAM_EDIT_MESSAGE", fields: ["text"] },
   { tool: "TELEGRAM_SEND_PHOTO", fields: ["caption"] },

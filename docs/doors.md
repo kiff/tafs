@@ -459,7 +459,11 @@ the step said.
 
 **What the owner does.** Connect the Slack bot for the taf from Connect apps: the connection
 service's managed Slack bot sign-in, approved on the phone like any connection, so there's no Slack
-app of our own and no Slack token in tafs cloud. Then, in Doors, add a Slack door on one of its channels. A message
+app of our own and no Slack token in tafs cloud. A person's own Slack sign-in is never a door's: planque subscribes only the
+bot's triggers, and when the phone sends its planque proof with the request (`Planque-Device-Signature`), tafs cloud
+reads the account's connections with it and makes the door only on the taf's own Slack bot connection (planque's entry
+`connector:composio:slackbot`, or its connector's toolkit `slackbot`, made for the taf's agent), else 400
+`not_slack_bot`; planque unread is 502. Then, in Doors, add a Slack door on one of its channels. A message
 there is handed over by planque, and the taf works it like any door's. The app subscribes the channel in planque first (signed), then adds the door with `{app: "slack", grant, channel, trigger}`, `trigger` being planque's subscription id; the door gives `grant`, `channel` and `trigger` back, so removing it deletes that subscription too.
 
 **How it arrives.** planque listens through the bot's triggers and hands each message to
@@ -468,14 +472,16 @@ trigger_slug, channel, sender, text, thread?, ts?, timestamp}`: `ts` is the mess
 deliveries: HMAC-SHA256 over `<id>.<unix seconds>.<raw body>`, sent as `v1,<base64>` in
 `Planque-Event-Signature`, with `Planque-Event-Id` and `Planque-Event-Timestamp`, within five minutes.
 The door is found by its grant and channel only, and `agent` must be the taf's own KIFF agent in that
-account. Answers: 202 taken (or taken before), 401 a bad signature, 404 no such door, 409 a closed door.
+account. `trigger_slug` must be one of the bot's two door triggers, `SLACKBOT_CHANNEL_MESSAGE_RECEIVED` or
+`SLACKBOT_DIRECT_MESSAGE_RECEIVED`: a message heard any other way is not a door's (400), whatever grant and channel it names. Answers: 202 taken (or taken before), 401 a bad signature, 404 no such door, 409 a closed door.
 planque sends again only on a 5xx or no answer.
 
 **How it answers.** tafs cloud holds no Slack token, so the taf posts its answer itself, with its
 Slack bot's send-message tool, a write through KIFF inside its Card, in the channel and thread the
 message came in. The chat marks the door's reply as answered in Slack. Every taf's definition names the Slack and
 Telegram bots' tools that post words (`BOT_POSTS` in `tafdef.ts`: Slack's send, ephemeral, scheduled, update, me and
-file-upload messages and its reminders; Telegram's send, edit, photo, document and poll, and the notice after a button's tap), so kiff/agents puts the taf's disclosure line
+file-upload messages and its reminders, through the bot and through a person's own Slack sign-in alike, so a taf that
+holds both still can't post without the line; Telegram's send, edit, photo, document and poll, and the notice after a button's tap), so kiff/agents puts the taf's disclosure line
 first in each such post, whatever its Card setup named. Its other posts through those bots carry it too. A
 Telegram post whose text runs past Telegram's own limit once the line is first (a button's notice 200 characters, a
 poll's question 300, a caption 1024) is refused by Telegram and doesn't go out: it never goes out without the line. This

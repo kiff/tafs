@@ -15933,7 +15933,10 @@ async function doorWebhook(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 
 /** The owner's door routes, under /v1/tafs/{id}/doors. Reading needs a session; changing, cards.manage. */
 async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
-  const ctx = { ...doorContext(deps), lang: langOf(event) };
+  // The phone's planque proof, when it sends one: a Slack door is then checked against the connections planque lists.
+  const proof = event.headers?.["planque-device-signature"] ?? "";
+  const ctx = { ...doorContext(deps), lang: langOf(event),
+    ...(proof && deps.planqueBase ? { grants: () => readGrants(deps.planqueBase!, me.tenantID, proof, deps.fetch ?? fetch) } : {}) };
   const owner: Owner = {
     tenant: me.tenantID,
     ...(me.email ? { email: me.email, subject: me.subject } : {}),

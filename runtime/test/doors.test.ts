@@ -1508,6 +1508,81 @@ describe("the Slack door, through planque", () => {
     // Someone not paired knocks.
     expect((await slackHook(w, { id: "ev_eve", sender: "U0EVE" })).body.outcome).toBe("knock");
   });
+
+  it("hears only the Slack bot's door triggers: a message from a person's own Slack sign-in starts nothing", async () => {
+    const w = world();
+    await send(w, "POST", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", body: { app: "slack", grant: "grt_slack1", channel: "C0REFUNDS", trigger: "trg_9" } });
+    await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/slack/keys`, { token: "ana", body: { id: "U0BEN", name: "Ben" } });
+    // The same grant and channel, but heard through the person's toolkit, through no trigger named, or one made up.
+    for (const [i, slug] of [["SLACK_CHANNEL_MESSAGE_RECEIVED"], ["SLACK_RECEIVE_MESSAGE"], [""], ["slackbot_channel_message_received"]].entries()) {
+      // Not a door's message (400): planque sends it again only on a 5xx, so it isn't sent again.
+      const r = await slackHook(w, { id: `ev_person_${i}`, trigger_slug: slug[0] });
+      expect(r.status).toBe(400);
+    }
+    expect(w.agents.runs.filter((x) => x.agent === REFUNDS)).toHaveLength(0);
+    // The bot's own trigger: the run starts.
+    expect((await slackHook(w, { id: "ev_bot" })).body.outcome).toBe("run");
+    // The bot's direct messages are a door trigger too, on a direct-message channel.
+    await send(w, "DELETE", `/v1/tafs/${REFUNDS}/doors/slack`, { token: "ana" });
+    await send(w, "POST", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", body: { app: "slack", grant: "grt_slack1", channel: "D0BEN", trigger: "trg_10" } });
+    await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/slack/keys`, { token: "ana", body: { id: "U0BEN", name: "Ben" } });
+    expect((await slackHook(w, { id: "ev_dm", channel: "D0BEN", trigger_slug: "SLACKBOT_DIRECT_MESSAGE_RECEIVED" })).body.outcome).toBe("run");
+  });
+
+  it("with the phone's planque proof, makes a Slack door only on the taf's own Slack bot connection", async () => {
+    const w = world();
+    const base = depsOf(w);
+    const asked: Array<{ url: string; proof: string | null }> = [];
+    let answer: { status: number; grants?: unknown[] } = { status: 200 };
+    const grant = (id: string, over: Record<string, unknown> = {}, request: Record<string, unknown> = {}) =>
+      ({ id, status: "connected", digest: "d", ...over, request: { agent: "refunds", ...request } });
+    const deps: Deps = { ...base, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).startsWith("https://planque.test/")) {
+        asked.push({ url: String(url), proof: new Headers(init?.headers).get("planque-device-signature") });
+        return new Response(JSON.stringify(answer.grants ? { grants: answer.grants } : {}), { status: answer.status });
+      }
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const add = async (g: string, proof = "t=1,v1=sig,d=dev_1") => {
+      const event: HTTPEvent = { rawPath: `/v1/tafs/${REFUNDS}/doors`, requestContext: { http: { method: "POST" } },
+        headers: { Authorization: "Bearer ana", ...(proof ? { "planque-device-signature": proof } : {}) },
+        body: JSON.stringify({ app: "slack", grant: g, channel: "C0REFUNDS", trigger: "trg_9" }) };
+      const r = await handle(event, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
+    };
+    answer = { status: 200, grants: [
+      grant("grt_person", {}, { connector: { toolkit: "slack" } }),
+      grant("grt_entry_person", { entry: "connector:composio:slack" }),
+      grant("grt_other_taf", { entry: "connector:composio:slackbot" }, { agent: "someone-else" }),
+      grant("grt_bot_entry", { entry: "connector:composio:slackbot" }),
+      grant("grt_bot_toolkit", {}, { connector: { toolkit: "slackbot" } }),
+    ] };
+    // The person's own Slack (by toolkit or by entry), another taf's bot, and a grant planque doesn't list: refused, no door.
+    for (const g of ["grt_person", "grt_entry_person", "grt_other_taf", "grt_missing"]) {
+      const r = await add(g);
+      expect(r.status).toBe(400);
+      expect(r.body.code).toBe("not_slack_bot");
+    }
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.some((d: { kind: string }) => d.kind === "slack")).toBe(false);
+    // Read with the phone's own proof, at the account's grants.
+    expect(asked[0]).toEqual({ url: "https://planque.test/v1/accounts/t_acme/grants", proof: "t=1,v1=sig,d=dev_1" });
+    // planque can't answer: no door, and it says to try again.
+    answer = { status: 503 };
+    expect((await add("grt_bot_entry")).status).toBe(502);
+    answer = { status: 200, grants: [grant("grt_bot_entry", { entry: "connector:composio:slackbot" }), grant("grt_bot_toolkit", {}, { connector: { toolkit: "slackbot" } })] };
+    // The taf's own Slack bot, known by planque's entry: the door is made.
+    const made = await add("grt_bot_entry");
+    expect(made.status).toBe(200);
+    expect(made.body.door).toMatchObject({ kind: "slack", grant: "grt_bot_entry", channel: "C0REFUNDS" });
+    // Known by its connector's toolkit alone, on a second taf's account flow: also the bot.
+    await send(w, "DELETE", `/v1/tafs/${REFUNDS}/doors/slack`, { token: "ana" });
+    expect((await add("grt_bot_toolkit")).status).toBe(200);
+    // Without a proof there's nothing to read it with: planque, which subscribes only the bot, is the check.
+    await send(w, "DELETE", `/v1/tafs/${REFUNDS}/doors/slack`, { token: "ana" });
+    const before = asked.length;
+    expect((await add("grt_person", "")).status).toBe(200);
+    expect(asked.length).toBe(before);
+  });
 });
 
 /** planque's signed handover of a Telegram message, as planque.door.v1 with app "telegram". */
