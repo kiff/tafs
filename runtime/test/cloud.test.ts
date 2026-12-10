@@ -874,10 +874,11 @@ describe("tafs cloud", () => {
       return w.agents.runs.find((x) => x.id === r.id)!;
     };
     // A refund taf on Stripe's test mode: its card says three refunds went, and its record says one went and two wait for the owner.
+    // kiff/agents' tally counts the calls that act (and the reads KIFF refused), so the refunds are all it holds here.
     const claimed = await start("three refund requests", "evt_1");
     const working = await start("another refund request", "evt_2");
     const quiet = await start("no refund requests", "evt_3");
-    Object.assign(claimed, { status: "COMPLETED", output: "Refunded all three.", tally: { refund: { sent: 1, held: 2 }, lookup: { sent: 3 } } });
+    Object.assign(claimed, { status: "COMPLETED", output: "Refunded all three.", tally: { refund: { sent: 1, held: 2 } } });
     Object.assign(working, { status: "RUNNING", tally: { refund: { sent: 1 } } });
     Object.assign(quiet, { status: "COMPLETED", output: "Nothing to refund." });
     const list = w.agents.events.get(claimed.session) ?? [];
@@ -887,8 +888,8 @@ describe("tafs cloud", () => {
     const read = async (lang: string) => (await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "viewer", headers: { "accept-language": lang } })).body.results as Array<Record<string, unknown>>;
     const of = (results: Array<Record<string, unknown>>, run: Run) => results.find((x) => x.run === run.id)!;
     const en = await read("en");
-    expect(of(en, claimed)).toMatchObject({ state: "done", result: { spoken: { short: "Three refunds went, 45 euros in all." } }, counted: "From the Record — done: 4 · waiting for you: 2" });
-    expect(of(await read("de"), claimed).counted).toBe("Laut Protokoll — erledigt: 4 · wartet auf dich: 2");
+    expect(of(en, claimed)).toMatchObject({ state: "done", result: { spoken: { short: "Three refunds went, 45 euros in all." } }, counted: "From the Record — done: 1 · waiting for you: 2" });
+    expect(of(await read("de"), claimed).counted).toBe("Laut Protokoll — erledigt: 1 · wartet auf dich: 2");
     // A run still at work can still change its count: none until it waits or ends. A run that counted nothing has none.
     expect(of(en, working).counted).toBeUndefined();
     expect(of(en, quiet)).toMatchObject({ state: "done", answer: "Nothing to refund." });
