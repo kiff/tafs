@@ -75,7 +75,7 @@
   "extension.page_consent_off": "Lapa, kurā esi, neaiziet līdzi tavām ziņām.",
   "extension.page_consent_title": "Vai ļaut Coach un taviem tafiem, sūtot ziņu, lasīt priekšā esošo lapu?",
   "extension.page_consent_turn_on": "Ļaut Coach un taviem tafiem lasīt lapu…",
-  "extension.page_consent_what": "Kad šeit sūti ziņu Coach vai tafam kādā no tā vietnēm, līdzi aiziet šī loga priekšā esošās cilnes teksts: tās adrese (bez visa, kas ir aiz ? vai #), virsraksts un vārdi. Lauku vērtības un paroles netiek nolasītas; karšu numuri tiek saīsināti līdz pēdējiem četriem cipariem; atslēgas un apzīmēti noslēpumi tiek maskēti. Tiek maskēti arī vienreizējie kodi, ko lapas teksts tā nosauc angļu, franču, spāņu vai vācu valodā. Tafs, kuram šeit raksti, pēc tam var strādāt šajā cilnē, tikai savās vietnēs, un jebkuru citu lapu atver savā cilnē.",
+  "extension.page_consent_what": "Kad šeit sūti ziņu Coach vai tafam kādā no tā vietnēm, līdzi aiziet šī loga priekšā esošās cilnes teksts: tās adrese (bez visa, kas ir aiz ? vai #), virsraksts un vārdi. Lauku vērtības un paroles netiek nolasītas; karšu numuri tiek saīsināti līdz pēdējiem četriem cipariem; atslēgas un apzīmēti noslēpumi tiek maskēti. Tiek maskēti arī vienreizējie kodi, ko lapas teksts tā nosauc, 35 valodās. Tafs, kuram šeit raksti, pēc tam var strādāt šajā cilnē, tikai savās vietnēs, un jebkuru citu lapu atver savā cilnē.",
   "extension.page_consent_when": "Tikai sūtot, tikai šī cilne un nekad finanšu, pieaugušo vai pirātisma vietne, paroļu pārvaldnieks vai vietne, ko esi izslēdzis.",
   "extension.page_consent_withdraw": "Pārtraukt lapu lasīšanu",
   "extension.page_send_optional": "Neobligāti: sūti Coach lapu, kurā esi, kopā ar savām ziņām. Taviem tafiem tas nav vajadzīgs, lai strādātu.",
