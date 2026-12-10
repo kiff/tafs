@@ -46,7 +46,7 @@ const ARGS: Record<string, unknown[][]> = {
     [[], [{ name: "Slack", retrying: false }, { name: "Email", retrying: false }]],
   ],
   counted_line: [[{ sent: 5, held: 1, refused: 2, failed: 1, unknown: 1 }], [{ sent: 0, held: 0, refused: 2, failed: 0, unknown: 0 }]],
-  removal_goes: [[["Qonto"]], [["Qonto", "Gmail"]]],
+  removal_goes: [[["GitHub"]], [["GitHub", "Gmail"]]],
   // One taf, several, some counted only, and only counted: each language's singular, plural and "N other tafs" forms.
   connected_again_as: [["Gmail", "ana@example.com", ["Rae"], 0], ["Gmail", "ana@example.com", ["Rae", "Max"], 0],
     ["Gmail", "ana@example.com", ["Rae"], 2], ["Gmail", "ana@example.com", [], 1], ["Gmail", "ana@example.com", ["Rae"], 5]],

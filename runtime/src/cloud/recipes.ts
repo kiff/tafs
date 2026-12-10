@@ -1,4 +1,3 @@
-import { qontoOffered } from "./connect.js";
 /**
  * Recipes (docs/coach.md, "Recipes"; recipes/README.md): the jobs a new person opens Coach to,
  * each with the words to say to Coach. tafs cloud serves them filtered to those whose every
@@ -209,7 +208,7 @@ function fold(name: string): string {
  * one of these (rule 13): a job whose app can't connect yet stays out, and comes back once its app is added
  * here, after a check proves it.
  */
-export const CONNECTS_TODAY: ReadonlySet<string> = new Set(["stripe", "qonto", "shippo", "intercom", "zendesk", "pipedrive", "github", "gmail", "typeform", "googlecalendar", "googledrive", "googlesheets"]);
+export const CONNECTS_TODAY: ReadonlySet<string> = new Set(["stripe", "shippo", "intercom", "zendesk", "pipedrive", "github", "gmail", "typeform", "googlecalendar", "googledrive", "googlesheets"]);
 
 /**
  * The apps that connect today, read from planque's catalog: every app a check connected (rule 13), from the read's
@@ -225,9 +224,9 @@ export function connectsOf(read: { apps: Pick<CatalogApp, "entry" | "vendor" | "
   return proved.length ? new Set(proved) : CONNECTS_TODAY;
 }
 
-/** The apps that connect for an account: Qonto only where it's offered (qontoOffered), so its recipes aren't offered elsewhere. */
-export function connectsFor(connects: ReadonlySet<string>, tenant: string): ReadonlySet<string> {
-  return qontoOffered(tenant) ? connects : new Set([...connects].filter((v) => v !== "qonto"));
+/** The apps that connect for an account: never Qonto, offered to no account, even where planque's catalog marks it proved. */
+export function connectsFor(connects: ReadonlySet<string>): ReadonlySet<string> {
+  return connects.has("qonto") ? new Set([...connects].filter((v) => v !== "qonto")) : connects;
 }
 
 /** Whether each of a recipe's connections has an app among those that connect (today's, unless said). */

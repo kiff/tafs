@@ -1494,7 +1494,7 @@ describe("Coach's tools step, at the end of a first Start", () => {
   });
 });
 
-// The owner removed a Qonto taf, then a new Coach chat asked whether "no client invoices" on that account was
+// The owner removed a GitHub taf, then a new Coach chat asked whether "no client invoices" on that account was
 // normal (owner's phone, 13 Nov): its last result was still queued for Coach, and Coach's notes still named it.
 // Removing a taf forgets it for Coach too, for every person on the account.
 describe("a removed taf is forgotten by Coach", () => {
@@ -1510,7 +1510,7 @@ describe("a removed taf is forgotten by Coach", () => {
     await w.coach.append(`${T}#coach-notes#u_ana`, line("Chargebacks", CHB, "One dispute answered."), later);
     await w.coach.append(`${T}#coach-notes#u_bo`, line("Refunds", RAE, "No client invoices on this account."), later);
     w.agents.notes.set(`${T}|${SETUP}`, [
-      { agent: SETUP, name: "refunds-account", text: "Refunds' Qonto account has no client invoices.", updated: "2026-10-16T12:00:00Z" },
+      { agent: SETUP, name: "refunds-account", text: "Refunds' GitHub account has no client invoices.", updated: "2026-10-16T12:00:00Z" },
       { agent: SETUP, scope: "member:u_ana", name: "ana-waiting", text: `${RAE} waits for Ana's approval.`, updated: "2026-10-16T12:00:00Z" },
       { agent: SETUP, name: "chargebacks", text: "Chargebacks answers disputes on Fridays.", updated: "2026-10-16T12:00:00Z" },
       // "Refunds" inside another word isn't the taf.
@@ -1518,7 +1518,7 @@ describe("a removed taf is forgotten by Coach", () => {
       // Nor is the plain word, in a note about another taf (#835).
       { agent: SETUP, name: "disputes", text: "Disputes come in by email; refunds are handled elsewhere.", updated: "2026-10-16T12:00:00Z" },
       // A note about the removed taf and one still there goes too: removed means forgotten.
-      { agent: SETUP, name: "both", text: "Refunds' Qonto account has no client invoices; Chargebacks uses Stripe.", updated: "2026-10-16T12:00:00Z" },
+      { agent: SETUP, name: "both", text: "Refunds' GitHub account has no client invoices; Chargebacks uses Stripe.", updated: "2026-10-16T12:00:00Z" },
     ]);
     // Ana manages Refunds, as KIFF says.
     const kiff = w.deps.fetch!;

@@ -616,10 +616,10 @@ describe("components (kiff/agents#91)", () => {
     w.agents.show(chat, { type: "approval", id: "connect", grant: "g_q" }, minutesAgo(59));
     w.agents.show(chat, { type: "approval", id: "card", grant: "g_q", draft: "drf_1" }, minutesAgo(58));
     w.agents.show(chat, { type: "approval", id: "other", grant: "g_other" }, minutesAgo(57));
-    await w.coach.put("t_acme#connected#g_q", { vendor: "Qonto", read_only: true }, new Date(NOW.getTime() + 86400_000));
+    await w.coach.put("t_acme#connected#g_q", { vendor: "GitHub", read_only: true }, new Date(NOW.getTime() + 86400_000));
     const r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", headers: { "Accept-Language": "fr" } });
     const cards = r.body.components.map((c: { component: Record<string, unknown> }) => c.component);
-    expect(cards[0].connection).toEqual({ done: true, words: "Qonto est connecté (lecture seule)" });
+    expect(cards[0].connection).toEqual({ done: true, words: "GitHub est connecté (lecture seule)" });
     expect(cards[1]).toMatchObject({ draft: "drf_1", connection: { done: true } });
     expect(cards[2].connection).toBeUndefined();
   });
@@ -1901,19 +1901,19 @@ describe("chats (kiff/tafs#73)", () => {
     expect((await call(w, "DELETE", `/v1/tafs/${RAE}/chats/${old.session}`, { token: "ana" })).status).toBe(404);
   });
 
-  // 27 Nov: a Qonto sign-in made in a chat the owner deleted, for a taf never made, stayed signed in with no door to end
+  // 27 Nov: a GitHub sign-in made in a chat the owner deleted, for a taf never made, stayed signed in with no door to end
   // it. Deleting the chat ends what its own requests connected that no taf uses; a live taf's and another chat's stay.
   it("ends the connections a deleted chat asked for that no taf uses, and only those", async () => {
     const w = world();
     w.at(new Date(NOW.getTime() - 3600_000));
-    const chat = await w.agents.api.startRun("t_acme", RAE, "Tell me my Qonto balance every morning", ANA);
+    const chat = await w.agents.api.startRun("t_acme", RAE, "Tell me my GitHub balance every morning", ANA);
     (w.agents.runs.find((x) => x.id === chat.id) as { status: string }).status = "COMPLETED";
     const list = w.agents.events.get(chat.session)!;
     const ev = (kind: string, body: object) => list.push({ session: chat.session, run: chat.id, seq: list.length + 1, time: NOW.toISOString(), kind, body });
     // As kiff/agents asks and answers it: the agent's id is made from taf_name and a random part, never from `name`,
-    // and the answer's grant names it (27 Nov: matched by `name`, a chat's Qonto sign-in stayed after its delete).
-    ev("tool_call", { call_id: "c1", tool: "planque", input: { action: "request", entry: "qonto", name: "qonto-morning", taf_name: "Qonto balance" } });
-    ev("tool_result", { call_id: "c1", text: '{"id":"grt_q1","status":"pending","agent":"qonto-balance-example1","sign_in_url":"https://planque.test/s/1"}' });
+    // and the answer's grant names it (27 Nov: matched by `name`, a chat's GitHub sign-in stayed after its delete).
+    ev("tool_call", { call_id: "c1", tool: "planque", input: { action: "request", entry: "github", name: "github-morning", taf_name: "GitHub balance" } });
+    ev("tool_result", { call_id: "c1", text: '{"id":"grt_q1","status":"pending","agent":"github-balance-example1","sign_in_url":"https://planque.test/s/1"}' });
     // A request the server refused connected nothing, whatever it names.
     ev("tool_call", { call_id: "c2", tool: "planque", input: { action: "request", entry: "stripe", name: "refused-one" } });
     ev("tool_result", { call_id: "c2", text: '{"agent":"refused-one-aaaaaaaa"}', is_error: true });
@@ -1922,9 +1922,9 @@ describe("chats (kiff/tafs#73)", () => {
     ev("tool_result", { call_id: "c3", text: '{"id":"grt_r1","agent":"rae","status":"connected"}' });
     const today = NOW.toISOString().slice(0, 10);
     const connections = [
-      { agent: "qonto-balance-example1", vendor: "Qonto", kind: "vendor_sign_in", status: "listed", since: today },
+      { agent: "github-balance-example1", vendor: "GitHub", kind: "vendor_sign_in", status: "listed", since: today },
       // Another chat's, under the name Coach sent here: never this chat's.
-      { agent: "qonto-morning", vendor: "Qonto", kind: "vendor_sign_in", status: "listed", since: today },
+      { agent: "github-morning", vendor: "GitHub", kind: "vendor_sign_in", status: "listed", since: today },
       { agent: "refused-one-aaaaaaaa", vendor: "Stripe", kind: "vendor_sign_in", status: "listed", since: today },
       { agent: "rae", vendor: "Stripe", kind: "vendor_sign_in", status: "connected", since: today },
     ];
@@ -1934,7 +1934,7 @@ describe("chats (kiff/tafs#73)", () => {
       if (url.startsWith("https://planque.test/")) {
         asked.push(`${init?.method ?? "GET"} ${url} ${(init?.headers as Record<string, string>)?.authorization}`);
         if (url.endsWith("/connections")) return new Response(JSON.stringify({ connections }));
-        return new Response(JSON.stringify({ ended: [{ vendor: "Qonto", grant: "grt_q1" }], kept: [] }));
+        return new Response(JSON.stringify({ ended: [{ vendor: "GitHub", grant: "grt_q1" }], kept: [] }));
       }
       return kiffFetch(url, init);
     }) as typeof fetch;
@@ -1944,7 +1944,7 @@ describe("chats (kiff/tafs#73)", () => {
     expect(asked).toEqual([
       `GET https://planque.test/v1/accounts/t_acme/sessions/${chat.session}/agents Bearer ana`,
       "GET https://planque.test/v1/accounts/t_acme/connections Bearer ana",
-      "POST https://planque.test/v1/accounts/t_acme/agents/qonto-balance-example1/end Bearer ana",
+      "POST https://planque.test/v1/accounts/t_acme/agents/github-balance-example1/end Bearer ana",
     ]);
   });
 
@@ -1954,7 +1954,7 @@ describe("chats (kiff/tafs#73)", () => {
   it("ends what a chat asked for with no stream at all, from the connection server's record of the chat", async () => {
     const w = world();
     w.at(new Date(NOW.getTime() - 3600_000));
-    const sent = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Make me a taf that tells me my Qonto balance every morning." } });
+    const sent = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Make me a taf that tells me my GitHub balance every morning." } });
     expect(sent.status).toBe(200);
     const run = w.agents.runs.at(-1)!;
     (run as { status: string }).status = "COMPLETED";
@@ -1965,7 +1965,7 @@ describe("chats (kiff/tafs#73)", () => {
 
     const today = NOW.toISOString().slice(0, 10);
     const connections = [
-      { agent: "qonto-balance-example2", vendor: "Qonto", kind: "vendor_sign_in", status: "listed", since: today },
+      { agent: "github-balance-example2", vendor: "GitHub", kind: "vendor_sign_in", status: "listed", since: today },
       { agent: "rae", vendor: "Stripe", kind: "vendor_sign_in", status: "connected", since: today },
     ];
     const kiffFetch = kiff({ ana: ME });
@@ -1975,10 +1975,10 @@ describe("chats (kiff/tafs#73)", () => {
         asked.push(`${init?.method ?? "GET"} ${url} ${(init?.headers as Record<string, string>)?.authorization}`);
         if (url.endsWith(`/sessions/${run.session}/agents`)) {
           // The chat's own grant, and a live taf's agent the route can't know is live: tafs cloud's bounds keep it.
-          return new Response(JSON.stringify({ agents: [{ agent: "qonto-balance-example2", status: "listed", since: today }, { agent: "rae", status: "connected", since: today }] }));
+          return new Response(JSON.stringify({ agents: [{ agent: "github-balance-example2", status: "listed", since: today }, { agent: "rae", status: "connected", since: today }] }));
         }
         if (url.endsWith("/connections")) return new Response(JSON.stringify({ connections }));
-        return new Response(JSON.stringify({ ended: [{ vendor: "Qonto", grant: "grt_q2" }], kept: [] }));
+        return new Response(JSON.stringify({ ended: [{ vendor: "GitHub", grant: "grt_q2" }], kept: [] }));
       }
       return kiffFetch(url, init);
     }) as typeof fetch;
@@ -1987,14 +1987,14 @@ describe("chats (kiff/tafs#73)", () => {
     expect(asked).toEqual([
       `GET https://planque.test/v1/accounts/t_acme/sessions/${run.session}/agents Bearer ana`,
       "GET https://planque.test/v1/accounts/t_acme/connections Bearer ana",
-      "POST https://planque.test/v1/accounts/t_acme/agents/qonto-balance-example2/end Bearer ana",
+      "POST https://planque.test/v1/accounts/t_acme/agents/github-balance-example2/end Bearer ana",
     ]);
   });
 
   it("deletes the chat as before when the connection server has no record of chats (404)", async () => {
     const w = world();
     w.at(new Date(NOW.getTime() - 3600_000));
-    const chat = await w.agents.api.startRun("t_acme", RAE, "Connect Qonto", ANA);
+    const chat = await w.agents.api.startRun("t_acme", RAE, "Connect GitHub", ANA);
     (w.agents.runs.find((x) => x.id === chat.id) as { status: string }).status = "COMPLETED";
     w.at(NOW);
     const kiffFetch = kiff({ ana: ME });
@@ -2015,12 +2015,12 @@ describe("chats (kiff/tafs#73)", () => {
   it("still deletes the chat when its connections can't be read, and ends nothing", async () => {
     const w = world();
     w.at(new Date(NOW.getTime() - 3600_000));
-    const chat = await w.agents.api.startRun("t_acme", RAE, "Connect Qonto", ANA);
+    const chat = await w.agents.api.startRun("t_acme", RAE, "Connect GitHub", ANA);
     (w.agents.runs.find((x) => x.id === chat.id) as { status: string }).status = "COMPLETED";
     const list = w.agents.events.get(chat.session)!;
     list.push({ session: chat.session, run: chat.id, seq: list.length + 1, time: NOW.toISOString(), kind: "tool_call",
-      body: { call_id: "c1", tool: "planque", input: { action: "request", entry: "qonto", name: "qonto-balance" } } });
-    list.push({ session: chat.session, run: chat.id, seq: list.length + 1, time: NOW.toISOString(), kind: "tool_result", body: { call_id: "c1", text: '{"agent":"qonto-balance-example1"}' } });
+      body: { call_id: "c1", tool: "planque", input: { action: "request", entry: "github", name: "github-balance" } } });
+    list.push({ session: chat.session, run: chat.id, seq: list.length + 1, time: NOW.toISOString(), kind: "tool_result", body: { call_id: "c1", text: '{"agent":"github-balance-example1"}' } });
     const kiffFetch = kiff({ ana: ME });
     const ends: string[] = [];
     const fetchFn = (async (url: string, init?: RequestInit) => {

@@ -10,11 +10,11 @@ import type { GrantView } from "./taf-setup.js";
 /** One catalog entry as the apps show it. */
 export interface CatalogApp {
   entry: string;
-  /** planque's key for the app: a reviewed entry's vendor ("Qonto"), a managed app's slug ("gmail"). Not for people. */
+  /** planque's key for the app: a reviewed entry's vendor ("GitHub"), a managed app's slug ("gmail"). Not for people. */
   vendor: string;
-  /** planque's title, as it gives it ("Qonto invoicing: reads, and invoice drafts from quotes"); kept for apps that draw it. */
+  /** planque's title, as it gives it ("GitHub issues: reads, and drafts from notes"); kept for apps that draw it. */
   title: string;
-  /** The app's name for people, what a row reads as: "Qonto", "Gmail". */
+  /** The app's name for people, what a row reads as: "GitHub", "Gmail". */
   name: string;
   /** What this entry of the app is, under its name ("Invoicing: reads, and invoice drafts from quotes"); absent when the title is the name. */
   subtitle?: string;
@@ -52,17 +52,10 @@ export interface Proof {
 export const NEEDS_SETUP_WORDS = "Needs setting up first. Ask tafs to enable it.";
 
 /**
- * Whether the account may connect Qonto: `TAFS_QONTO_ACCOUNTS` lists the accounts it's offered to (the owner's, at
- * launch), separated by ";" (infra/aws.sh refuses a ",", which would split the Lambda's environment), or "off" for none; unset, it's offered as before. Elsewhere it isn't listed to start, isn't
- * started, its recipes aren't offered, and Coach is told it isn't available. planque refuses it too: this is what tafs
- * shows, not the only lock.
+ * Qonto is offered to no account: tafs offers no bank connection. It isn't listed to start,
+ * isn't started, no recipe needs it, and Coach is told it isn't available. A Qonto connection an account already has
+ * stays listed, so the owner can see and remove it. planque refuses it too: this is what tafs shows, not the only lock.
  */
-export function qontoOffered(tenant?: string): boolean {
-  const v = (process.env.TAFS_QONTO_ACCOUNTS ?? "").trim();
-  if (!v) return true;
-  if (v === "off" || !tenant) return false;
-  return v.split(/[;,\s]+/).filter(Boolean).includes(tenant);
-}
 
 /**
  * Whether a catalog entry or vendor is Qonto's: its vendor, or its entry's slug by its first segment, as planque's catalog
@@ -75,8 +68,8 @@ export function isQonto(entry: string, vendor = ""): boolean {
   return first.toLowerCase() === "qonto" || vendor.toLowerCase().replace(/[\s._-]+/g, "") === "qonto";
 }
 
-/** What an account Qonto isn't offered to hears when it asks to connect it. */
-export const QONTO_NOT_OFFERED = "Qonto isn't available on this account yet";
+/** What an account hears when it asks to connect Qonto. */
+export const QONTO_NOT_OFFERED = "Qonto isn't available on tafs";
 
 export class ConnectError extends Error {
   constructor(readonly status: number, message: string) {
@@ -177,8 +170,8 @@ export async function listApps(fetchFn: Fetch, base: string, tenant: string, bea
     const state = e.state === "connected" || e.state === "needs_reconnect" || e.state === "signed_in" || e.state === "needs_setup" ? e.state : "available";
     if (typeof e.entry !== "string" || !ENTRY.test(e.entry) || typeof e.title !== "string" || !how) continue;
     const vendor = typeof e.vendor === "string" ? e.vendor : e.title;
-    // Not offered to this account: never listed to start. One it already has stays, so the owner can see and remove it.
-    if (state === "available" && !qontoOffered(tenant) && isQonto(e.entry, vendor)) continue;
+    // Qonto is offered to no account: never listed to start. One it already has stays, so the owner can see and remove it.
+    if (state === "available" && isQonto(e.entry, vendor)) continue;
     apps.push({
       entry: e.entry, vendor, title: e.title, ...displayName(e.entry, vendor, e.title),
       ...(typeof e.icon === "string" && e.icon.startsWith("https://") ? { icon: e.icon } : {}),
@@ -372,8 +365,8 @@ function provedOf(v: unknown): { proved?: Proof } {
 }
 
 /**
- * A row's name and subtitle. A reviewed entry's vendor is the app's name, as people write it ("Qonto"), and its
- * title says what the entry does after that name ("Qonto invoicing: reads, …"): the row reads as the vendor, the
+ * A row's name and subtitle. A reviewed entry's vendor is the app's name, as people write it ("GitHub"), and its
+ * title says what the entry does after that name ("GitHub issues: reads, …"): the row reads as the vendor, the
  * rest of the title under it. A managed app's vendor is its slug ("gmail") and its title is its name ("Gmail"); a
  * title that doesn't start with the vendor as written ("Use websites") is the name itself. Neither has a subtitle.
  */
@@ -381,7 +374,7 @@ export function displayName(entry: string, vendor: string, title: string): { nam
   const name = vendor.trim();
   if (entry.startsWith("connector:") || !name || !title.startsWith(name)) return { name: title };
   const after = title.slice(name.length);
-  // "Qonto invoicing", "Qonto: invoicing", "Qonto, read only", "Qonto – invoicing": never "Qontoapp".
+  // "GitHub issues", "GitHub: issues", "GitHub, read only", "GitHub – issues": never "GitHubapp".
   if (!/^[\s:,;.\u2013\u2014-]/.test(after)) return { name: title };
   const rest = after.replace(/^[\s:,;.\u2013\u2014-]+/, "").trim();
   return rest ? { name, subtitle: rest.charAt(0).toLocaleUpperCase("en") + rest.slice(1) } : { name };
@@ -392,7 +385,7 @@ export function displayName(entry: string, vendor: string, title: string): { nam
  * (kiff/planque cmd/planque/guides.go), the order deploy/guides/apps.md lists them in. A stopgap until planque's
  * catalog says this order itself: keep the two the same.
  */
-const FIRST_APPS = ["gmail", "googlesheets", "stripe", "github", "linkedin", "qonto",
+const FIRST_APPS = ["gmail", "googlesheets", "stripe", "github", "linkedin",
   "googlecalendar", "googledrive", "googledocs", "outlook", "slack", "notion", "hubspot", "shopify", "calendly", "trello", "asana", "airtable"];
 
 /** Where an app comes among the first apps, by its slug (a managed provider's entry's last part) or its vendor; else past them all. */
@@ -429,7 +422,7 @@ function ordered(apps: CatalogApp[], q: string): CatalogApp[] {
  */
 export async function startApp(fetchFn: Fetch, base: string, tenant: string, bearer: string, entry: string, agent: string, agentName?: string, login?: string): Promise<{ grant: unknown; needs_key?: true }> {
   if (!ENTRY.test(entry)) throw new ConnectError(404, "no such app in the catalog");
-  if (!qontoOffered(tenant) && isQonto(entry)) throw new ConnectError(400, QONTO_NOT_OFFERED);
+  if (isQonto(entry)) throw new ConnectError(400, QONTO_NOT_OFFERED);
   if (login !== undefined && !validLogin(login)) throw new ConnectError(400, "login is one email address: no space, colon, slash or other character");
   const got = await call(fetchFn, `${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/catalog/${encodeURIComponent(entry)}/grants`, bearer,
     // The taf's name, one line, for the words the owner reads and signs ("Connect Gmail for Refunds").

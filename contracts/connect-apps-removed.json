@@ -140,23 +140,23 @@
         "connections": []
       },
       {
-        "entry": "qonto@2",
-        "vendor": "Qonto",
-        "title": "Qonto invoicing: reads and drafts",
-        "name": "Qonto",
-        "subtitle": "Invoicing: reads and drafts",
+        "entry": "github@2",
+        "vendor": "GitHub",
+        "title": "GitHub issues: reads and drafts",
+        "name": "GitHub",
+        "subtitle": "Issues: reads and drafts",
         "how": "key",
         "state": "available",
-        "app": "qonto",
-        "route": "qonto@2",
+        "app": "github",
+        "route": "github@2",
         "routes": [
           {
-            "entry": "qonto@2",
+            "entry": "github@2",
             "kind": "own",
             "how": "key",
             "state": "available",
-            "name": "Qonto",
-            "subtitle": "Invoicing: reads and drafts",
+            "name": "GitHub",
+            "subtitle": "Issues: reads and drafts",
             "holder": "tafs",
             "holder_words": "tafs keeps it encrypted"
           }

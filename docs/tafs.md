@@ -297,7 +297,7 @@ to revoke each of the taf's Cards (`POST /v1/me/mandates/{id}/revoke`, unsigned,
 takes authority away) and shows the taf stopped only once KIFF has. Remove for good takes
 one confirmation and a fingerprint, every time, before anything is undone. The confirmation
 says what goes with it in tafs cloud's words, read as it opens (`GET /v1/tafs/{id}/removal`,
-`words`: "Qonto goes with it. Stripe stays: Chargebacks uses it."; Android:
+`words`: "GitHub goes with it. Stripe stays: Chargebacks uses it."; Android:
 `AppModel.removalWords`). With none sent, or from a tafs cloud from before the route, it says
 only that the taf goes. The dialog removes
 the taf it named when it opened, by its id. It closes, removing nothing, if a refresh changes

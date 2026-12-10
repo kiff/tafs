@@ -77,6 +77,8 @@ describe("Connect apps", () => {
     const entries = [
       { entry: "connector:composio:gmail", vendor: "gmail", title: "Gmail", how: "oauth" },
       { entry: "connector:composio:zendesk", vendor: "zendesk", title: "Zendesk", how: "oauth" },
+      { entry: "notion@1", vendor: "Notion", title: "Notion pages: reads, and drafts from notes", how: "key" },
+      // Qonto, offered to no account: one to start isn't listed; one the account already has stays, to see and remove.
       { entry: "qonto-key@2", vendor: "Qonto", title: "Qonto invoicing: reads, and invoice drafts from quotes", how: "key" },
       { entry: "qonto-key@1", vendor: "Qonto", title: "Qonto invoicing, read only", how: "key", state: "connected", grant: "g1" },
       { entry: "browser", vendor: "Websites", title: "Use websites", how: "oauth" },
@@ -84,8 +86,9 @@ describe("Connect apps", () => {
     ];
     const got = await listApps(fake(200, { entries }), BASE, "t1", "s", "");
     const row = (entry: string) => got.apps.find((a) => a.entry === entry)!;
-    expect(row("qonto-key@2")).toMatchObject({ name: "Qonto", subtitle: "Invoicing: reads, and invoice drafts from quotes",
-      title: "Qonto invoicing: reads, and invoice drafts from quotes" });
+    expect(row("notion@1")).toMatchObject({ name: "Notion", subtitle: "Pages: reads, and drafts from notes",
+      title: "Notion pages: reads, and drafts from notes" });
+    expect(got.apps.some((a) => a.entry === "qonto-key@2")).toBe(false);
     expect(row("qonto-key@1")).toMatchObject({ name: "Qonto", subtitle: "Invoicing, read only" });
     // Negative: a managed app reads as its title, never its slug, with no subtitle repeating it.
     expect(row("connector:composio:gmail").name).toBe("Gmail");
@@ -96,18 +99,18 @@ describe("Connect apps", () => {
     expect(row("browser")).toMatchObject({ name: "Use websites" });
     expect(row("browser")).not.toHaveProperty("subtitle");
     // Discover's order is as before, by planque's title: the account's own, the first apps, then the rest.
-    expect(got.apps.map((a) => a.entry)).toEqual(["qonto-key@1", "connector:composio:gmail", "stripe", "qonto-key@2", "browser", "connector:composio:zendesk"]);
+    expect(got.apps.map((a) => a.entry)).toEqual(["qonto-key@1", "connector:composio:gmail", "stripe", "notion@1", "browser", "connector:composio:zendesk"]);
   });
 
   it("never cuts a managed app's title, nor a name that only starts with the vendor", async () => {
     const { displayName } = await import("../src/cloud/connect.js");
     expect(displayName("connector:composio:hubspot", "HubSpot", "HubSpot CRM")).toEqual({ name: "HubSpot CRM" });
-    expect(displayName("qontoapp@1", "Qonto", "Qontoapp")).toEqual({ name: "Qontoapp" });
-    expect(displayName("qonto@1", "Qonto", "Qonto")).toEqual({ name: "Qonto" });
+    expect(displayName("githubapp@1", "GitHub", "GitHubapp")).toEqual({ name: "GitHubapp" });
+    expect(displayName("github@1", "GitHub", "GitHub")).toEqual({ name: "GitHub" });
   });
 
   it("opens Discover on the first apps people connect, in apps.md's order, then the rest by name", async () => {
-    // planque answers by entry id: alphabetical, its own Stripe and Qonto after every managed app.
+    // planque answers by entry id: alphabetical, its own Stripe and GitHub after every managed app.
     const entries = [
       { entry: "browser", vendor: "Browser", title: "Use websites", how: "oauth" },
       { entry: "connector:composio:agent_mail", vendor: "agent_mail", title: "Agent Mail", how: "oauth" },
@@ -123,9 +126,9 @@ describe("Connect apps", () => {
       { entry: "stripe", vendor: "Stripe", title: "Stripe", how: "oauth" },
     ];
     const got = await listApps(fake(200, { entries, provider: "composio" }), BASE, "t1", "s", "");
-    // The account's own first (Slack, though it's a first app too), then Gmail, Google Sheets, Stripe, GitHub, Qonto, Airtable
-    // as apps.md lists them, then the rest by name, whatever its case.
-    expect(got.apps.map((a) => a.title)).toEqual(["Slack", "Gmail", "Google Sheets", "Stripe", "GitHub", "Qonto", "Airtable",
+    // The account's own first (Slack, though it's a first app too), then Gmail, Google Sheets, Stripe, GitHub, Airtable
+    // as apps.md lists them, then the rest by name, whatever its case. Qonto, offered to no account, isn't listed.
+    expect(got.apps.map((a) => a.title)).toEqual(["Slack", "Gmail", "Google Sheets", "Stripe", "GitHub", "Airtable",
       "Agent Mail", "Ashby", "bexio", "Use websites", "Zendesk"]);
     // Negative: planque's alphabetical order is gone; Agent Mail no longer opens Discover.
     expect(got.apps.map((a) => a.title).slice(1, 4)).not.toEqual(["Agent Mail", "Airtable", "Ashby"]);
@@ -250,11 +253,11 @@ describe("Connect apps", () => {
     });
 
     it("offers a sign-in first, before a key, whether or not a check proved the key", () => {
-      const key = app("qonto-key@1", "Qonto", "Qonto", { how: "key" });
-      const signIn = app("qonto@2", "Qonto", "Qonto");
-      expect(oneRowPerApp([key, signIn])[0]!.route).toBe("qonto@2");
+      const key = app("github-key@1", "GitHub", "GitHub", { how: "key" });
+      const signIn = app("github@2", "GitHub", "GitHub");
+      expect(oneRowPerApp([key, signIn])[0]!.route).toBe("github@2");
       const provedKey = { ...key, proved: { at: "2026-12-01T00:00:00Z", how: "key" as const } };
-      expect(oneRowPerApp([provedKey, signIn])[0]!.route).toBe("qonto@2");
+      expect(oneRowPerApp([provedKey, signIn])[0]!.route).toBe("github@2");
       // Our own key before a managed sign-in once did: the sign-in leads now, and the key is under it.
       const managed = app("connector:composio:github", "github", "GitHub");
       const ownKey = app("github@1", "GitHub", "GitHub", { how: "key" });

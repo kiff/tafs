@@ -5,10 +5,10 @@ import { LANGUAGES } from "../src/cloud/words/index.js";
 
 const SHA = "a".repeat(64);
 const grant = (tools: ApprovalGrant["request"]["tools"], extra: Record<string, unknown> = {}): ApprovalGrant => ({
-  id: "g_1", status: "pending", digest: "d", vendor: "Qonto",
+  id: "g_1", status: "pending", digest: "d", vendor: "GitHub",
   request: {
-    kind: "api_key", agent: "books", catalog_entry: "qonto-key@1", tools,
-    api: { url: "https://github.com/qonto/api-doc/openapi.json", digest: SHA, base: "https://thirdparty.qonto.com/v2", auth: { in: "header", name: "Authorization" } },
+    kind: "api_key", agent: "books", catalog_entry: "github-key@1", tools,
+    api: { url: "https://github.com/github/api-doc/openapi.json", digest: SHA, base: "https://thirdparty.github.com/v2", auth: { in: "header", name: "Authorization" } },
     ...extra,
   },
 });
@@ -29,30 +29,30 @@ describe("the secure connection sheet (docs/secure-connection.md)", () => {
   });
 
   it("words the sheet from the grant: the vendor, three lines, paste, Details, the legal line and the receipt", () => {
-    const s = sheetOf(grant(READS), "en", { name: "Qonto", logo: "/v1/logos/abc" });
-    expect(s.vendor).toEqual({ name: "Qonto", logo: "/v1/logos/abc", host: "thirdparty.qonto.com" });
-    expect(s.title).toBe("Secure connection to Qonto");
+    const s = sheetOf(grant(READS), "en", { name: "GitHub", logo: "/v1/logos/abc" });
+    expect(s.vendor).toEqual({ name: "GitHub", logo: "/v1/logos/abc", host: "thirdparty.github.com" });
+    expect(s.title).toBe("Secure connection to GitHub");
     expect(s.lines).toEqual([
-      { kind: "reads_only", text: "Read only: it can't pay, send or change anything in Qonto" },
+      { kind: "reads_only", text: "Read only: it can't pay, send or change anything in GitHub" },
       { kind: "sealed", text: "Your key is never shown again, and no taf sees it" },
       { kind: "disconnect", text: "You can disconnect it any time, in Connect apps" },
     ]);
-    expect(s.paste).toEqual({ button: "Paste the key", what: "Copy it in Qonto, then paste it here", pasted: "Key …{last4}", cleared: "Clipboard cleared" });
+    expect(s.paste).toEqual({ button: "Paste the key", what: "Copy it in GitHub, then paste it here", pasted: "Key …{last4}", cleared: "Clipboard cleared" });
     expect(s.details).toEqual({ title: "Details", lines: [
-      { label: "Specification", value: "https://github.com/qonto/api-doc/openapi.json" },
+      { label: "Specification", value: "https://github.com/github/api-doc/openapi.json" },
       { label: "SHA-256", value: SHA },
-      { label: "Sent only to", value: "thirdparty.qonto.com" },
+      { label: "Sent only to", value: "thirdparty.github.com" },
       { label: "Header", value: "Authorization" },
     ] });
     expect(s.legal).toEqual({ text: "By connecting, you agree to the {terms} and the {privacy}.", terms: { words: "Terms", url: "https://kiff.dev/terms" }, privacy: { words: "Privacy Policy", url: "https://kiff.dev/privacy" } });
-    expect(s.receipt).toEqual({ text: "Qonto connected · key …{last4}", disconnect: "Disconnect" });
+    expect(s.receipt).toEqual({ text: "GitHub connected · key …{last4}", disconnect: "Disconnect" });
     expect(s.card_title).toBe("Its Card");
     expect(s.button).toBe("Connect");
   });
 
   it("says it can change things for a grant with a write, and never a read-only line then", () => {
     const s = sheetOf(grant([...READS, { tool: "create_invoice", read_only: false }]), "fr");
-    expect(s.lines[0]).toEqual({ kind: "may_change", text: "Il peut modifier des choses dans Qonto, comme sa Card le permet" });
+    expect(s.lines[0]).toEqual({ kind: "may_change", text: "Il peut modifier des choses dans GitHub, comme sa Card le permet" });
     expect(s.legal.terms.url).toBe("https://kiff.dev/fr/terms");
   });
 
@@ -64,11 +64,11 @@ describe("the secure connection sheet (docs/secure-connection.md)", () => {
 
   it("has only the {last4}, {terms} and {privacy} placeholders, and every line in the 8 languages", () => {
     for (const lang of LANGUAGES) {
-      const s = sheetOf(grant(READS), lang, { name: "Qonto" });
+      const s = sheetOf(grant(READS), lang, { name: "GitHub" });
       const all = JSON.stringify(s);
       expect(all.match(/\{[a-z0-9]+\}/g)?.sort(), lang).toEqual(["{last4}", "{last4}", "{privacy}", "{terms}"]);
       expect(all, lang).not.toMatch(/undefined/);
-      expect(s.title, lang).toContain("Qonto");
+      expect(s.title, lang).toContain("GitHub");
       expect(s.legal.privacy.url, lang).toBe(legalLinks(lang).privacy);
     }
   });
