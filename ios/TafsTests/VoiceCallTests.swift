@@ -143,7 +143,7 @@ final class VoiceCallTests: XCTestCase {
 
     /// A call's words are its taf's chat messages: once the call is over (the relay ended it, or the person hung up), the
     /// app is told once, with tafs cloud's id for the taf, and reads that chat again then, as Windows, Linux and Android
-    /// do. The owner's phone call on 10 Dec showed its words in the chat only later.
+    /// do, rather than at the chat's next read, which waits while nothing is at work.
     func testACallThatEndsTellsTheAppOnceWithItsTafsId() async throws {
         let cloud = stubbedCloud()
         StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
@@ -171,7 +171,7 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(model.contains("guard mode == .kiff, let tafID = tafID(cloud: cloudID) else { return }\n        Task { await loadChat(tafID) }"))
     }
 
-    /// The owner's call on 10 Dec gave dates in UTC. A call's start, as every request to tafs cloud, carries this device's
+    /// Dates and times are said where the person is, never in UTC. A call's start, as every request to tafs cloud, carries this device's
     /// IANA zone (`X-Time-Zone`, as Android's): tafs cloud says dates and times there, else in the account's zone.
     func testTheCallsStartAndEveryRequestCarryThisDevicesTimeZone() async throws {
         let cloud = stubbedCloud()
