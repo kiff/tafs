@@ -304,8 +304,24 @@ rows as before (`PlansPanel`), and anyone else reads Plan & usage's own lines (w
   account. With no current plan listed (KIFF leaves out a plan whose sale is switched off), no token, or a mode this app
   doesn't know, nothing is bought ("Google Play couldn't be read."), never a second subscription beside the first
   (`OfferBuyTest`). Every Google Play case of the shared buy vector (`vectors/offering-buy.json`) runs in
-  `OfferingBuyVectorTest`: what each card draws and what a tap buys through Play. Solo bought from its card says "Solo is on" once KIFF reads it so, as Solo's own button does. With the cards shown, Solo is chosen
+  `OfferingBuyVectorTest`: what each card draws and what a tap buys through Play. With the cards shown, Solo is chosen
   there and the buy panel keeps the packs.
+- **After a plan bought there** (`design/purchase-confirm-mockup`, frames 2 and 3; `PurchaseConfirmViews.kt`):
+  - Play done, held (Pending), or changing at the renewal with KIFF's line for it (`change_note`): Choose a plan closes, and a
+    sheet over Plan & usage confirms it (`AppModel.purchaseConfirm`, kept outside `AppState`). A change at the renewal with no
+    line from KIFF keeps today's lines.
+  - While KIFF's offering doesn't yet mark the bought plan `current`, it shows "Almost there" and Google Play's line. Once KIFF
+    has the plan it turns in place into a tick, "You're on {plan}" with KIFF's name for it, KIFF's credits line for it, "They
+    start today." and Done. Never a price. The app decides nothing: KIFF's `current` is the only thing it reads.
+  - The wait reads KIFF's offering alone, after 2, 3, 5, 8, 13 and 21 seconds: 6 reads in 52 seconds (`AppModel.CONFIRM_WAITS_MS`;
+    the buy has just read it). A failed read counts, and says nothing on Choose a plan. Plan & usage is read in full once, when
+    the plan turns current or the reads run out, and every full read while the sheet shows can turn it into frame 2.
+  - A purchase Play still holds, or a change at the renewal, says so in its own words and isn't read again.
+  - Done, or closing Plan & usage, closes the sheet and opens nothing else: not Coach, not Coach's tools. Solo keeps "Solo is
+    on" on the buy panel, set when KIFF reads it and its balance says so, not on Done.
+  - Signed out or another account while Play's sheet is open: Play's answer opens nothing.
+  - Not recorded, not added, cancelled or failed keep today's lines, with Choose a plan open. A pack keeps its note.
+  - Tests: `OfferBuyTest` (what the buy leaves and what the wait reads) and `PurchaseConfirmScreenshot` (both frames).
 - The app sends Play's billing country (`BillingClient.getBillingConfigAsync`, two capitals only) as `?country=`, for
   KIFF's words alone; it never changes what's sold or charged.
 

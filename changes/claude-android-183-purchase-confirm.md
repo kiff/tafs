@@ -1,0 +1,1 @@
+- Android: after a plan bought in Choose a plan, a sheet confirms it: "Almost there" until KIFF has the plan, then "You're on {plan}" with its credits and "They start today." Done closes it, and nothing else opens.
