@@ -1,0 +1,6 @@
+Novità:
+• Piano e utilizzo mostra un cambio di piano già programmato da Google Play, e quando inizia.
+• Collega app ha una sezione Browser: il browser cloud, con i suoi accessi salvati, e Chrome.
+• Un taf che un'altra persona sta configurando mostra la sua nota, così sai perché non si apre.
+• I passi di un taf nel browser cloud ora mostrano le loro immagini.
+• I volti dei tafs sono ridisegnati, e In corso ora è verde.

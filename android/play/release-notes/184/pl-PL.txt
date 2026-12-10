@@ -1,0 +1,6 @@
+Nowości:
+• Plan i wykorzystanie pokazuje zmianę planu, którą Google Play już zaplanował, i kiedy się zaczyna.
+• Połącz aplikacje ma sekcję Przeglądarki: przeglądarkę w chmurze z zapisanymi logowaniami pod nią oraz Chrome.
+• Taf, który konfiguruje ktoś inny, pokazuje jego notatkę, więc wiesz, dlaczego się nie otwiera.
+• Kroki tafa w przeglądarce w chmurze pokazują teraz swoje obrazy.
+• Twarze tafów są narysowane od nowa, a Pracuje jest teraz zielone.

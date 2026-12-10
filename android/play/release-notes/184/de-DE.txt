@@ -1,0 +1,6 @@
+Neu:
+• Tarif & Nutzung zeigt einen Tarifwechsel, den Google Play schon geplant hat, und wann er beginnt.
+• Apps verbinden hat einen Bereich Browser: den Cloud-Browser mit seinen gespeicherten Anmeldungen darunter und Chrome.
+• Ein taf, den jemand anderes einrichtet, zeigt dessen Hinweis, damit du weißt, warum er sich nicht öffnet.
+• Schritte eines tafs im Cloud-Browser zeigen jetzt ihre Bilder.
+• Die Gesichter der tafs sind neu gezeichnet, und Arbeitet ist jetzt grün.
