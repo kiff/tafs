@@ -746,6 +746,14 @@ the scroll, so a fling down to Sign out needed a second tap. Every other row kee
 the sample, which acts at once, does too. Account › About › Version names the build, e.g. "1.0 (26)"
 (`versionWords`).
 
+**Signing out takes this phone's alerts back first** (`AppModel.signOutAtKiff`, the shared flow
+`contracts/flows/sign-out.json`, as iPhone and iPad). tafs cloud is told while the session still holds, tried again after
+1 s and 2 s. If the alerts still can't be taken back, KIFF isn't asked: a question says this phone may still get the
+account's alerts and why, with Try again, Sign out anyway and Cancel (`AlertsStillOnAfterSignOut`, from Sign out and from
+Sign in again alike). Sign out anyway asks KIFF whatever the alerts; Cancel leaves the phone signed in. When KIFF doesn't
+end the session, the alerts are registered again at once and the phone keeps trying, each try taking them back first.
+`SignOutFlowTest` runs every case of the flow.
+
 The status and navigation bars follow the app's own Light/Dark/System choice from the first
 frame (`enableEdgeToEdge` with the saved choice in `MainActivity`), and `TafsTheme` keeps their
 icons dark on the light ground and light on the dark one when the choice changes.

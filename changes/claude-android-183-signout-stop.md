@@ -1,0 +1,1 @@
+- Android: signing out takes the phone's alerts back first. If it can't, it doesn't sign out at KIFF and asks: Try again, Sign out anyway or Cancel, as on iPhone and iPad.

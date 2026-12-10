@@ -2271,8 +2271,12 @@ class AppModel(
    *
    * False when KIFF didn't end the session: the phone stays signed in, never showing signed out while KIFF still accepts
    * the session, says so, and keeps trying ([SIGN_OUT_RETRY_SECONDS]) until KIFF ends it.
+   *
+   * This phone's alerts are taken back first, while the session still holds (contracts/flows/sign-out.json). When they can't
+   * be, KIFF isn't asked: sign-out stops and [alertsStillOn] says why, for Try again or Sign out anyway ([anyway], which asks KIFF
+   * whatever the alerts), so a phone is never signed out still getting the account's alerts without the person knowing.
    */
-  suspend fun signOutAtKiff(): Boolean {
+  suspend fun signOutAtKiff(anyway: Boolean = false): Boolean {
     if (_state.value.mode != Mode.kiff) {
       // The sample has nothing at KIFF: it's cleared.
       signOut()
@@ -2280,7 +2284,12 @@ class AppModel(
     }
     signOutRetry?.cancel()
     signOutRetry = null
+    _alertsStillOn.value = null
     _state.update { it.copy(signOutError = null) }
+    if (!anyway) takeBackAlerts()?.let { why ->
+      _alertsStillOn.value = why
+      return false
+    }
     if (endSessionAtKiff()) {
       signOut(tellKiff = false)
       return true
@@ -2292,7 +2301,8 @@ class AppModel(
       while (generation == accountGeneration) {
         delay(SIGN_OUT_RETRY_SECONDS[minOf(attempt++, SIGN_OUT_RETRY_SECONDS.lastIndex)] * 1000)
         if (generation != accountGeneration) return@launch
-        if (endSessionAtKiff()) {
+        // Each try takes the alerts back first (they came back when KIFF didn't answer), unless the person chose anyway.
+        if ((anyway || takeBackAlerts() == null) && endSessionAtKiff()) {
           signOutRetry = null
           signOut(tellKiff = false)
           return@launch
@@ -2306,13 +2316,42 @@ class AppModel(
   private var signOutRetry: Job? = null
 
   /**
+   * Why sign-out stopped before KIFF: this phone's alerts couldn't be taken back. Set, the screen asks Try again, Sign out
+   * anyway or Cancel ([signOutAtKiff]); null otherwise. Kept apart from [AppState] (its size limit).
+   */
+  private val _alertsStillOn = MutableStateFlow<String?>(null)
+  val alertsStillOn: StateFlow<String?> = _alertsStillOn
+
+  /** Cancel on the alerts-still-on question: the phone stays signed in, as it is. */
+  fun keepSignedIn() { _alertsStillOn.value = null }
+
+  /**
+   * Takes this phone's alerts back from tafs cloud, tried again twice (after 1 s, then 2 s) as iOS does: null once they're
+   * taken back, or when this phone has none registered; otherwise why they couldn't be.
+   */
+  private suspend fun takeBackAlerts(): String? {
+    val token = registeredToken() ?: return null
+    var why = ""
+    for (attempt in 0 until 3) {
+      if (attempt > 0) delay(attempt * 1000L)
+      try {
+        cloud.unregisterPush(token)
+        return null
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        why = ErrorWords.of(e)
+      }
+    }
+    return why
+  }
+
+  /**
    * Asks KIFF to end this session. True once it has, or had already; false when it couldn't be told. This phone's alerts
-   * stop with it: tafs cloud is told while the session can still say so, just before, and told again at once if KIFF
-   * didn't end it, so a phone still signed in never goes without its alerts.
+   * were taken back just before ([takeBackAlerts]), while the session could still say so; if KIFF didn't end it they're
+   * registered again at once, so a phone still signed in never goes without its alerts.
    */
   private suspend fun endSessionAtKiff(): Boolean {
-    val token = registeredToken()
-    val unregistered = token != null && runCatching { cloud.unregisterPush(token) }.isSuccess
     val ended = try {
       kiff.signOut()
       true
@@ -2324,7 +2363,8 @@ class AppModel(
     } catch (_: Exception) {
       false
     }
-    if (!ended && unregistered) syncPush()
+    // KIFF didn't end it: the phone is still signed in, so its alerts come back at once.
+    if (!ended) syncPush()
     return ended
   }
 

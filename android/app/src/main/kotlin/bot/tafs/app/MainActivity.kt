@@ -378,6 +378,7 @@ fun RootView(model: AppModel) {
   // How many times KIFF said the terms changed on the phone way: saved, so a rotation keeps it (the welcome unticks for each new one).
   var phoneTermsChanged by rememberSaveable { mutableStateOf(0) }
   val rootScope = rememberCoroutineScope()
+  val alertsStillOn by model.alertsStillOn.collectAsState()
   // The approval-key line's Sign in again asks first, as Settings' ways out of KIFF do.
   var confirmingSignInAgain by rememberSaveable { mutableStateOf(false) }
   // Whether this phone can approve, read again each time the app comes back (a fingerprint added in settings, say).
@@ -545,6 +546,16 @@ fun RootView(model: AppModel) {
       confirmingSignInAgain = false
       rootScope.launch { model.signOutAtKiff() }
     }
+  }
+  // Sign-out stopped before KIFF: this phone's alerts couldn't be taken back. Whichever way it was asked (Settings, Sign in
+  // again), the person chooses here (contracts/flows/sign-out.json).
+  alertsStillOn?.let { why ->
+    bot.tafs.app.views.AlertsStillOnAfterSignOut(
+      why,
+      onTryAgain = { rootScope.launch { model.signOutAtKiff() } },
+      onAnyway = { rootScope.launch { model.signOutAtKiff(anyway = true) } },
+      onCancel = model::keepSignedIn,
+    )
   }
 
   // Why something wasn't done, in words, until it is read.
