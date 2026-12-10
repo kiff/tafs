@@ -182,19 +182,16 @@
   // The fields a sealed fill typed into (fillSealed), for the life of this document: each reads with no value and `sealed`, is
   // covered in every picture as an autofilled one is, and takes no later act (`sealed_field`).
   const SEALED = new WeakSet();
-  // And a keyed digest of each value it typed, for the document's life: a field the page puts in place of a filled one (a "show
-  // password" that swaps the input) and that holds that value is sealed too. The key is this document's own; the digests are only
-  // compared here, never sent or kept anywhere else.
-  const SEALED_DIGESTS = new Set();
-  let digestKey = null;
-  // And, to find a sealed value inside the page's text (a page that writes it into a line, a label or its title), a keyed rolling
-  // hash of each value by its length: a window whose hash is one of them is then checked against the digests. Both stay here.
-  // A value shorter than SEALED_MIN isn't looked for in text (it would hide ordinary words); its field still reads as sealed.
-  const SEALED_ROLLS = new Map(); // length → the values' rolling hashes
-  const ROLL_P = 67108859; // a prime under 2^26: a hash times the base stays exact in a double
-  const SEALED_MIN = 3;
+  // And the run's marks of each value a sealed fill typed (sealmarks.js, from the worker with every injection: `keepMarks`): a
+  // keyed digest of each value and a keyed rolling hash of it by length, never the value. A field the page puts in place of a
+  // filled one (a "show password" swap, a re-render) that holds a filled value is sealed too, and text that shows one is masked,
+  // on every page of the run. The marks are only compared here, never sent anywhere.
+  const MARKS = []; // [{key: Uint8Array, hex, base, digests: Set, rolls: Map(length → Set)}]
+  const ROLL_P = 67108859; // as sealmarks.js: a prime under 2^26, so a hash times the base stays exact in a double
   const SEALED_MARK = "[sealed]";
-  let rollBase = 0;
+  // The value the taf's own act last typed into a field (`act` fill): a field showing exactly that isn't marked by the marks, so
+  // a guess typed into an ordinary field never reads back as sealed.
+  const TYPED = new WeakMap();
 
   /** SHA-256 of `bytes`, as hex: synchronous, for the per-document digest of a sealed value (never sent anywhere). */
   function sha256Hex(bytes) {
@@ -235,56 +232,74 @@
     return Array.from(H, (x) => x.toString(16).padStart(8, "0")).join("");
   }
 
-  /** A value's keyed digest: SHA-256 over this document's own random key, then the value. */
-  function sealDigest(value) {
-    if (!digestKey) digestKey = crypto.getRandomValues(new Uint8Array(32));
+  /** A value's keyed digest under one set of marks' key: SHA-256 over the key, then the value (sealmarks.js `digestOf`). */
+  function sealDigest(value, key) {
     const v = new TextEncoder().encode(String(value));
-    const all = new Uint8Array(digestKey.length + v.length);
-    all.set(digestKey);
-    all.set(v, digestKey.length);
+    const all = new Uint8Array(key.length + v.length);
+    all.set(key);
+    all.set(v, key.length);
     const out = sha256Hex(all);
     v.fill(0);
     all.fill(0);
     return out;
   }
 
-  function rollOf(text, from, len) {
+  function rollOf(text, from, len, base) {
     let h = 0;
-    for (let i = 0; i < len; i++) h = (h * rollBase + text.charCodeAt(from + i)) % ROLL_P;
+    for (let i = 0; i < len; i++) h = (h * base + text.charCodeAt(from + i)) % ROLL_P;
     return h;
   }
 
+  const HEX64 = /^[0-9a-f]{64}$/;
+
   /**
-   * Keeps the marks of a value a sealed fill typed: its digest, and its rolling hash for the text checks; and the same for the
-   * value as a page shows it in text, its runs of white space folded to one space (the browser's own rendering does that).
-   * Never the value.
+   * Takes the run's marks (sealmarks.js) from the worker: `{key, base, digests, rolls}`. Marks under a key already held are merged
+   * into it. Returns the set, or null for marks of another shape, which are kept nowhere.
    */
-  function keepSealed(value) {
-    value = String(value);
-    const folded = value.replace(/\s+/g, " ");
-    for (const v of new Set([value, folded, folded.trim()])) {
-      SEALED_DIGESTS.add(sealDigest(v));
-      if (v.length < SEALED_MIN) continue;
-      if (!rollBase) rollBase = 256 + (crypto.getRandomValues(new Uint32Array(1))[0] % (ROLL_P - 512));
-      if (!SEALED_ROLLS.has(v.length)) SEALED_ROLLS.set(v.length, new Set());
-      SEALED_ROLLS.get(v.length).add(rollOf(v, 0, v.length));
+  function keepMarks(m) {
+    if (!m || typeof m.key !== "string" || !HEX64.test(m.key) || !Number.isSafeInteger(m.base) || m.base < 256 || m.base >= ROLL_P) return null;
+    if (!Array.isArray(m.digests) || !m.digests.every((d) => typeof d === "string" && HEX64.test(d))) return null;
+    if (!Array.isArray(m.rolls) || !m.rolls.every((r) => Array.isArray(r) && Number.isSafeInteger(r[0]) && r[0] > 0 && Number.isSafeInteger(r[1]) && r[1] >= 0 && r[1] < ROLL_P)) return null;
+    let set = MARKS.find((x) => x.hex === m.key);
+    if (!set) {
+      set = { hex: m.key, key: Uint8Array.from(m.key.match(/../g), (h) => parseInt(h, 16)), base: m.base, digests: new Set(), rolls: new Map() };
+      MARKS.push(set);
     }
+    if (set.base !== m.base) return null;
+    for (const d of m.digests) set.digests.add(d);
+    for (const [len, h] of m.rolls) {
+      if (!set.rolls.has(len)) set.rolls.set(len, new Set());
+      set.rolls.get(len).add(h);
+    }
+    return set;
+  }
+
+  /** Whether [value] is one the marks name exactly. */
+  function markedValue(value) {
+    return MARKS.some((set) => set.digests.has(sealDigest(value, set.key)));
+  }
+
+  /** Whether any value is looked for in text: marks of at least SEALED_MIN characters. */
+  function marksInText() {
+    return MARKS.some((set) => set.rolls.size > 0);
   }
 
   /** Where in `text` a value a sealed fill typed is: `[start, end]` pairs, in order, merged. Empty before any sealed fill. */
   function sealedSpans(text) {
-    if (!SEALED_ROLLS.size || typeof text !== "string" || !text) return [];
+    if (!marksInText() || typeof text !== "string" || !text) return [];
     const found = [];
-    for (const [len, hashes] of SEALED_ROLLS) {
-      if (text.length < len) continue;
-      let pow = 1;
-      for (let i = 1; i < len; i++) pow = (pow * rollBase) % ROLL_P;
-      let h = rollOf(text, 0, len);
-      for (let i = 0; ; i++) {
-        if (hashes.has(h) && SEALED_DIGESTS.has(sealDigest(text.slice(i, i + len)))) found.push([i, i + len]);
-        if (i + len >= text.length) break;
-        h = (h - ((text.charCodeAt(i) * pow) % ROLL_P) + ROLL_P) % ROLL_P;
-        h = (h * rollBase + text.charCodeAt(i + len)) % ROLL_P;
+    for (const set of MARKS) {
+      for (const [len, hashes] of set.rolls) {
+        if (text.length < len) continue;
+        let pow = 1;
+        for (let i = 1; i < len; i++) pow = (pow * set.base) % ROLL_P;
+        let h = rollOf(text, 0, len, set.base);
+        for (let i = 0; ; i++) {
+          if (hashes.has(h) && set.digests.has(sealDigest(text.slice(i, i + len), set.key))) found.push([i, i + len]);
+          if (i + len >= text.length) break;
+          h = (h - ((text.charCodeAt(i) * pow) % ROLL_P) + ROLL_P) % ROLL_P;
+          h = (h * set.base + text.charCodeAt(i + len)) % ROLL_P;
+        }
       }
     }
     found.sort((a, b) => a[0] - b[0]);
@@ -294,6 +309,16 @@
       else out.push([a, b]);
     }
     return out;
+  }
+
+  /** Whether `el`'s value is just what the taf's own act typed into it (`TYPED`). */
+  function typedByTaf(el) {
+    return !!el && TYPED.has(el) && TYPED.get(el) === el.value;
+  }
+
+  /** Whether a field (input or text area) holds text with a filled value in it, and isn't what the taf itself typed there. */
+  function holdsSealed(el) {
+    return !!el && el.tagName !== "SELECT" && !typedByTaf(el) && sealedSpans(String(el.value || "")).length > 0;
   }
 
   /** `text` with each sealed value in it replaced by SEALED_MARK. */
@@ -313,24 +338,27 @@
   const SCRUB_SKIP = new Set(["read_id", "ref", "kind", "role", "next_ref", "next_print", "code", "error"]);
 
   /** A read's answer with each sealed value in any of its strings masked (maskSealed), for the document's life. */
+  // A read's field whose value is just what the taf's own act typed: its value is given back as typed (`typedByTaf`).
+  const AS_TYPED = new WeakSet();
+
   function scrubSealed(x, key) {
-    if (!SEALED_ROLLS.size) return x;
+    if (!marksInText()) return x;
     if (typeof x === "string") return SCRUB_SKIP.has(key) ? x : maskSealed(x);
     if (Array.isArray(x)) return x.map((v) => scrubSealed(v, key));
     if (x && typeof x === "object") {
-      for (const k of Object.keys(x)) x[k] = scrubSealed(x[k], k);
+      for (const k of Object.keys(x)) if (!(k === "value" && AS_TYPED.has(x))) x[k] = scrubSealed(x[k], k);
     }
     return x;
   }
 
   /**
    * Whether `el` holds what the phone filled: an element a sealed fill typed into, or a text field or text area whose value is one
-   * it typed (one the page swapped in), which is marked from then on.
+   * it typed (one the page swapped in), which is marked from then on. Not a field showing just what the taf's own act typed.
    */
   function sealedNow(el) {
     if (SEALED.has(el)) return true;
-    if (!SEALED_DIGESTS.size || !el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA") || !el.value) return false;
-    if (!SEALED_DIGESTS.has(sealDigest(el.value))) return false;
+    if (!MARKS.length || !el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA") || !el.value) return false;
+    if (typedByTaf(el) || !markedValue(el.value)) return false;
     SEALED.add(el);
     return true;
   }
@@ -378,6 +406,7 @@
         field.value = M.maskText(clean(el.value, 500), field.label);
       }
       if (bare || autofilled(el)) delete field.value;
+      if (typedByTaf(el)) AS_TYPED.add(field);
       if (sealedNow(el)) field.sealed = true;
       if (unusable(el)) field.disabled = true;
       if (personalField(el)) field.personal = true;
@@ -1271,7 +1300,7 @@
    * frame, origin or read; `secret_field` for a field its part doesn't fit; the act's own codes otherwise. The values go
    * nowhere else: no answer, error or log here carries one.
    */
-  function fillSealed(entries, readId, origin) {
+  function fillSealed(entries, readId, origin, marks) {
     unoutline();
     if (window.top !== window || location.origin !== origin) return { ok: false, code: "seal_origin" };
     if (!current || current.read_id !== readId || current.href !== location.href) return { ok: false, code: "seal_origin" };
@@ -1291,13 +1320,16 @@
       if (!visible(el) || !onTop(el)) return { ok: false, code: "not_visible" };
       els.push(el);
     }
+    // The run's marks come with the values, from the worker, and must name each one: else nothing is typed.
+    const set = keepMarks(marks);
+    if (!set || !entries.every((e) => set.digests.has(sealDigest(e.value, set.key)))) return { ok: false, code: "seal_invalid" };
     for (let i = 0; i < els.length; i++) {
       // Not kept for the session history: Chrome would put a username back into the page's next document after a Back, where
       // no mark of this one is left.
       els[i].setAttribute("autocomplete", "off");
       setValue(els[i], entries[i].value);
       SEALED.add(els[i]);
-      keepSealed(entries[i].value);
+      TYPED.delete(els[i]);
     }
     current = null; // the next act needs a new read
     return { ok: true };
@@ -1347,6 +1379,7 @@
           enter(el);
         } else if (a.keys === true) typeInto(el, String(a.value));
         else setValue(el, String(a.value));
+        TYPED.set(el, el.value);
         break;
       case "press": {
         if (!KEYS.has(a.value)) return { ok: false, code: "bad_step" };
@@ -1499,7 +1532,7 @@
       if (!visible(el)) continue;
       const kind = kindOf(el);
       const value = el.tagName === "SELECT" ? "" : String(el.value || "");
-      if (kind === "password" || kind === "card" || kind === "code" || (value && M.maskText(value) !== value) || coverFields || autofilled(el) || sealedSpans(value).length) out.push(el);
+      if (kind === "password" || kind === "card" || kind === "code" || (value && M.maskText(value) !== value) || coverFields || autofilled(el) || holdsSealed(el)) out.push(el);
     }
     return out;
   }
@@ -1729,9 +1762,9 @@
           if (!drawn(el)) continue;
           const kind = M.fieldKind(lookAttrs(el));
           fields.push(sealedNow(el) ? { kind, sealed: true } : { kind });
-          const holdsSealed = el.tagName !== "SELECT" && sealedSpans(String(el.value || "")).length > 0;
-          if (kind === "password" || coverFields || autofilled(el) || holdsSealed) lookCovers.push({ el, chain });
-          if (kind !== "password" && el.tagName !== "SELECT" && el.value && !sealedNow(el) && !holdsSealed) texts.push(String(el.value));
+          const showsSealed = holdsSealed(el);
+          if (kind === "password" || coverFields || autofilled(el) || showsSealed) lookCovers.push({ el, chain });
+          if (kind !== "password" && el.tagName !== "SELECT" && el.value && !sealedNow(el) && !showsSealed) texts.push(String(el.value));
         }
         if (coverFields) {
           for (const el of r.querySelectorAll('[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
@@ -2627,7 +2660,7 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, fillSealed, kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, fillSealed, keepMarks: (m) => !!keepMarks(m), kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
     viewWords: { refused: REFUSED_WORDS },
     actWords: { submit: SUBMIT_WORDS, personalTypes: PERSONAL_TYPES, personalAutocomplete: PERSONAL_AUTOCOMPLETE } };
 })(globalThis);

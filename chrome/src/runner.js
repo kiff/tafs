@@ -31,6 +31,7 @@ import { installDialogGuard } from "./dialogs.js";
 import { randomId } from "./crypto.js";
 import { Nonces, checkAllowances, checkSites } from "./protocol.js";
 import { checkReleaseV2, openAll } from "./seal.js";
+import { addMarks, newMarks } from "./sealmarks.js";
 
 const LOAD_TIMEOUT_MS = 30_000;
 /**
@@ -1977,6 +1978,9 @@ export class Runner {
     await this.noteDrawn(tabId);
     await c.scripting.executeScript({ target: { tabId }, files: ["src/mask.js", "src/signs.js", "src/page.js"] });
     await c.scripting.executeScript({ target: { tabId }, func: (token) => globalThis.TafsPage.listen(token), args: [run.token] });
+    // The run's marks of what its sealed fills typed (sealmarks.js), so this document masks a filled value too: the next page, a
+    // page put back by Back. Digests and rolling hashes under the run's own key, never a value.
+    if (run.sealMarks) await c.scripting.executeScript({ target: { tabId }, func: (m) => globalThis.TafsPage.keepMarks(m), args: [run.sealMarks] });
   }
 
   async inTab(tabId, func, args) {
@@ -2297,14 +2301,19 @@ export class Runner {
     }
     const entries = checked.body.fields.map((f, i) => ({ ref: f.field_ref, part: f.part, value: values[i] }));
     values.length = 0;
+    // The run's marks with these values in, made here before the values go: kept for the run once the page has typed them.
+    const prior = run.sealMarks || newMarks();
+    const marks = { key: prior.key, base: prior.base, digests: [...prior.digests], rolls: prior.rolls.map((r) => [...r]) };
+    for (const e of entries) await addMarks(marks, e.value);
     const tabId = run.tab;
     run.stepping = tabId;
     run.stepError = null;
     let fence = null;
     try {
       fence = await this.sendFence(run, tabId);
-      const done = await this.inTab(tabId, (e, id, o) => globalThis.TafsPage.fillSealed(e, id, o), [entries, step.read_id, origin]).catch(() => null);
+      const done = await this.inTab(tabId, (e, id, o, m) => globalThis.TafsPage.fillSealed(e, id, o, m), [entries, step.read_id, origin, marks]).catch(() => null);
       if (!done || !done.ok) return { error: refusalOf(done && done.code, null) };
+      run.sealMarks = marks;
       // Chrome can put a text field's value back on a history navigation, in a new document the marks don't reach: a back to this
       // page reads and looks as after a hand-over (`back`, `handedFields`), with no field's value.
       (run.filledPages ||= new Set()).add(tab.url);

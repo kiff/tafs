@@ -5,6 +5,7 @@ import { Runner, lateLoad, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_
 import { SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, refuseURL, fenceDomains } from "../src/sites.js";
 import { LABEL, sign, newKeyPair, publicSPKI, b64u, fromB64u, signingBytes } from "../src/crypto.js";
 import { SEAL, aadFor, keptSealKey } from "../src/seal.js";
+import { digestOf } from "../src/sealmarks.js";
 import { memoryStore } from "../src/store.js";
 import { Nonces } from "../src/protocol.js";
 import { Panels, joinFront, MARK_MS } from "../src/panels.js";
@@ -177,6 +178,12 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         // A page with the signs loaded points where it's asked (page.js `aim`); a test that wants an aim to fail says so itself.
         if (src.includes("TafsPage.aim")) return [{ result: { ok: true } }];
         // A sealed fill (page.js fillSealed): what the page was given, copied as Chrome's structured clone would, and its answer.
+        // The run's marks handed to a document (page.js keepMarks): what it was given, as cloned.
+        if (src.includes("TafsPage.keepMarks")) {
+          calls.push(["page", "keepMarks"]);
+          (c.marksKept ||= []).push(structuredClone(o.args[0]));
+          return [{ result: true }];
+        }
         if (src.includes("TafsPage.fillSealed")) {
           calls.push(["page", "fillSealed"]);
           c.sealGiven = structuredClone(o.args);
@@ -4890,7 +4897,17 @@ test("a sealed fill opens each seal here and hands the page its values once, und
   const out = await r.handle(sealedStep(release));
   assert.equal(out.error, undefined, JSON.stringify(out.error));
   assert.ok(out.page, "the page is read back");
-  assert.deepEqual(c.sealGiven, [[{ ref: "f1", part: "username", value: "ana_test" }, { ref: "f2", part: "password", value: "pw sécret ✓" }], "rd_sign", "https://shop.example"]);
+  assert.deepEqual(c.sealGiven.slice(0, 3), [[{ ref: "f1", part: "username", value: "ana_test" }, { ref: "f2", part: "password", value: "pw sécret ✓" }], "rd_sign", "https://shop.example"]);
+  // With them, the run's marks (sealmarks.js): a key of the run's own, each value's digest under it, no value.
+  const marks = c.sealGiven[3];
+  assert.match(marks.key, /^[0-9a-f]{64}$/);
+  for (const v of ["ana_test", "pw sécret ✓", "pw sécret ✓".replace(/\s+/g, " ")]) assert.ok(marks.digests.includes(await digestOf(marks.key, v)), v);
+  assert.ok(marks.rolls.some(([n]) => n === "ana_test".length));
+  assert.ok(!JSON.stringify(marks).includes("ana_test") && !JSON.stringify(marks).includes("sécret"));
+  // The read back, and every later read, hands the page the same marks, so a next page masks a filled value too.
+  assert.deepEqual(c.marksKept, [marks], "the read back after the fill");
+  await r.handle(step({ id: "read_2", op: "read" }));
+  assert.deepEqual(c.marksKept, [marks, marks], "a later read");
   assert.deepEqual(c.sealArgs[0].map((e) => e.value), ["", ""], "what this worker held of the values is dropped once the page has them");
   const fenced = c.calls.findIndex((x) => x[0] === "dnr");
   assert.ok(fenced >= 0 && fenced < c.calls.findIndex((x) => x[0] === "page" && x[1] === "fillSealed"), "the send fence is up first");
