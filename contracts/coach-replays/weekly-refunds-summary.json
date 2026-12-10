@@ -51,22 +51,6 @@
             "next": "show {type: \"knob\", version: 3, taf_id: \"taf-aaaa0000000000000000\"}, then version_install 3: the owner confirms it in tafs, and its answer names any card still to show"
           },
           "is_error": false
-        },
-        {
-          "tool": "taf_results",
-          "input": {
-            "taf": "Refunds",
-            "places": [
-              "owner_email"
-            ]
-          },
-          "result": {
-            "taf": "Refunds",
-            "results": [
-              "owner_email"
-            ]
-          },
-          "is_error": false
         }
       ]
     },
