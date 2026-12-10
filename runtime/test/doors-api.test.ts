@@ -77,3 +77,32 @@ describe("a door From another application (api), in the owner's list", () => {
     }
   });
 });
+
+describe("a removed api door's requests, deleted by the sweep", () => {
+  it("deletes at most API_DOOR.goneSweep requests a tick across every removed door, oldest removal first", async () => {
+    const { sweepGoneAPIDoors } = await import("../src/cloud/doors/api.js");
+    const held = new Map<string, unknown>();
+    const day = NOW.toISOString().slice(0, 10);
+    const ids = (n: number, p: string) => Array.from({ length: n }, (_, i) => `req_${p}${String(i).padStart(31, "0")}`);
+    for (const [door, n] of [["api-aaaa", API_DOOR.goneSweep + 500], ["api-bbbb", 3]] as const) {
+      held.set(doorKeys.apiGone("t_acme", door), { at: NOW.toISOString(), days: [day] });
+      held.set(doorKeys.apiIds("t_acme", door, day), { ids: ids(n, door.slice(-1)) });
+      for (const id of ids(n, door.slice(-1))) held.set(`t_acme#door-api-request#${door}#${id}`, { id, idem: id });
+    }
+    held.set(doorKeys.apiGoneList(), { items: [{ tenant: "t_acme", door: "api-aaaa" }, { tenant: "t_acme", door: "api-bbbb" }] });
+    const requests = () => [...held.keys()].filter((k) => k.includes("#door-api-request#")).length;
+    const log = console.log;
+    console.log = () => {};
+    try {
+      // The first tick spends its whole budget on the oldest removal; the next finishes it and the other door.
+      expect(await sweepGoneAPIDoors(ctx(held))).toEqual({ doors: 2, removed: API_DOOR.goneSweep, left: 2 });
+      expect(requests()).toBe(503);
+      expect(await sweepGoneAPIDoors(ctx(held))).toEqual({ doors: 2, removed: 503, left: 0 });
+      expect(requests()).toBe(0);
+      expect(held.get(doorKeys.apiGoneList())).toEqual({ items: [] });
+      expect([...held.keys()].filter((k) => k.includes("#door-api-ids#"))).toEqual([]);
+      // The marks stay to their ttl.
+      expect(held.has(doorKeys.apiGone("t_acme", "api-aaaa")) && held.has(doorKeys.apiGone("t_acme", "api-bbbb"))).toBe(true);
+    } finally { console.log = log; }
+  });
+});

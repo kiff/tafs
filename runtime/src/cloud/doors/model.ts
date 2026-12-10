@@ -65,7 +65,11 @@ export interface APIDraft {
 export type APIRequestState = "accepted" | "working" | "needs_you" | "done" | "failed" | "cancelled" | "expired";
 
 /** An `api` door's own limits: the defaults the owner decided (19 Nov), and the most a day may be set to. */
-export const API_DOOR = { perDay: 100, perDayMax: 1000, perMinute: 10, waiting: 20, liveKeys: 2, revokedKept: 20, fields: 20, maxChars: 4000, outcomes: 10 } as const;
+export const API_DOOR = { perDay: 100, perDayMax: 1000, perMinute: 10, waiting: 20, liveKeys: 2, revokedKept: 20, fields: 20, maxChars: 4000, outcomes: 10,
+  /** Days a request is kept from its 202. */
+  keptDays: 30,
+  /** Requests the 5-minute sweep deletes a tick, across every removed door (sweepGoneAPIDoors). */
+  goneSweep: 6000 } as const;
 
 /** A sender who may give the taf work through one door. */
 export interface Key {
@@ -338,6 +342,15 @@ export const doorKeys = {
   apiKey: (hash: string) => `door-api-key#${hash}`,
   /** An api door Coach drafted for the owner's yes: kept 7 days, read back by the apps to show it. */
   apiDraft: (tenant: string, taf: string, id: string) => `${tenant}#door-api-draft#${taf}#${id}`,
+  /** An api door's requests accepted on a day (UTC), ids only, written before each request: what its removal deletes. */
+  apiIds: (tenant: string, door: string, day: string) => `${tenant}#door-api-ids#${door}#${day}`,
+  /**
+   * An api door removed, on its own or with its taf: the days its requests were kept on, no content. From then on none
+   * of them is read, started or written, and the sweep deletes them. Kept as long as a day of them could be.
+   */
+  apiGone: (tenant: string, door: string) => `${tenant}#door-api-gone#${door}`,
+  /** The removed api doors whose requests the sweep still deletes: account and door ids only. */
+  apiGoneList: () => "door-api-gone-list",
   doors: (tenant: string, taf: string) => `${tenant}#doors#${taf}`,
   /** A taf that has had a door, ever: kept past the door's removal, so items it writes later stay outside (items' reach). */
   hadDoor: (tenant: string, taf: string) => `${tenant}#door-had#${taf}`,

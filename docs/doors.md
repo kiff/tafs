@@ -138,7 +138,7 @@ A taf's results go to the places set for it (`PUT /v1/tafs/{id}/results`):
   the taf. Nothing a stranger's mail shaped is live in it: a reply held over a concern (a link, an
   app, another sender) is mailed with only why it waits, never its text; any other held text, and
   the writer's name and subject, have their links, domains and addresses made inactive
-  (`hxxps://`, `[.]`, `defang`), except what the owner stands behind: their own mail domain and its subdomains (a
+  (`hxxps://`, `[.]`, `defang`; a bare IPv4 address, four numbers up to 255, has its dots as `[.]` too), except what the owner stands behind: their own mail domain and its subdomains (a
   plain http(s) link whose every host is theirs, with no userinfo), and the writer's own address, stay as written;
   and the name and subject are one line, cut short (`oneLine`).
   **In the account's brand kit** (Account > Brand, signed; `mail.ts`), a door's email reply and both owner mails are

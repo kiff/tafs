@@ -111,7 +111,8 @@ export const TOOLS: ToolDef[] = [
     required: ["taf", "draft"],
     description: "Drafts a door through which another application (the company's own software) hands this taf work, with a key the owner makes on their phone. " +
       "It makes nothing: it checks the draft and keeps it 7 days for the owner, who reads it in tafs and approves it with their fingerprint. The key is shown " +
-      "to them once, never to you. Answers the draft's id; show it as next says.",
+      "to them once, never to you. Answers the draft's id; show it as next says. Removing a door is the owner's signed step on their phone, in the taf's " +
+      "Doors; you never remove one.",
   },
   {
     name: "taf_results", line: "Set where a taf's results go",

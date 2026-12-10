@@ -4,7 +4,7 @@ import { runInNewContext } from "node:vm";
 import { wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, type Run } from "../src/cloud/agents.js";
-import { coachTool, dataExportDeps, type Deps, handle, type HTTPEvent, itemsReach, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
+import { coachTool, dataExportDeps, type Deps, handle, type HTTPEvent, itemsReach, sweepGoneAPI, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
 import { runDataExport, startDataExport } from "../src/cloud/data-export-job.js";
 import { createItem } from "../src/cloud/items-store.js";
 import { inflateRawSync } from "node:zlib";
@@ -15,7 +15,7 @@ import { APPS } from "../src/cloud/doors/apps.js";
 import { caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
 import { DISCLOSURE_LINE, disclosureLines } from "../src/jobs.js";
 import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
-import { DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
+import { API_DOOR, DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
 import { address, cut, htmlText, ownText } from "../src/cloud/doors/text.js";
 import { APP_EVENT_INPUT_MAX } from "../src/cloud/doors/inbound.js";
@@ -2905,6 +2905,163 @@ describe("an api door's keys and signed steps", () => {
       c.w.agents.credits.delete("t_acme");
       expect((await c.read(r.body.request_id)).body.status).toBe("working");
     }));
+
+    /** The door's keys as the store holds them now, by kind: what a removal must leave none of. */
+    const apiKeysHeld = (w: World, door: string) => [...w.store.held.keys()].filter((k) => k.includes(`#${door}`) && /#door-api-(request|idem|queue|running|ids)#/.test(k));
+    const refsHeld = (w: World) => [...w.store.held.keys()].filter((k) => k.includes("#door-api-ref#"));
+
+    it("answers nothing of a door from its removal mark on: a poll, a new request and a replay are the same 404", () => withFlag(async () => {
+      const c = await caller();
+      const first = await c.submit("k1");
+      expect(first.status).toBe(202);
+      // The mark goes first and the keys after it: a key that still opens the door finds nothing it kept.
+      await c.w.store.put(doorKeys.apiGone("t_acme", c.door), { at: NOW.toISOString(), days: [] });
+      expect((await c.read(first.body.request_id)).status).toBe(404);
+      const replay = await c.submit("k1");
+      expect(replay.status).toBe(404);
+      expect(JSON.stringify(replay.body)).not.toContain(first.body.request_id);
+      expect((await c.submit("k2")).status).toBe(404);
+    }));
+
+    it("keeps nothing of a run that ends after its door is removed, and starts nothing that waited", () => withFlag(async () => {
+      const c = await caller();
+      const first = await c.submit("k1");
+      await c.submit("k2");
+      const run = c.runOf();
+      const runs = c.w.agents.runs.length;
+      expect((await c.s.call("DELETE", `${doorsPath}/${c.door}`, { headers: { "kiff-device-signature": "t=2026-10-24T09:00:09Z,v1=g1" } })).status).toBe(200);
+      (run as { outcome?: string }).outcome = "refunded";
+      // Its run's end isn't even read: nothing of a removed door is taken up again.
+      let read = 0;
+      const getRun = c.w.agents.api.getRun.bind(c.w.agents.api);
+      c.w.agents.api.getRun = async (...a: Parameters<typeof getRun>) => { read++; return getRun(...a); };
+      await finish(c.w, run, "Refunded order A-1047.");
+      expect(read).toBe(0);
+      // The request is as the removal found it: no outcome, no answer, and the second never started.
+      const kept = (await c.w.store.get(`t_acme#door-api-request#${c.door}#${first.body.request_id}`)) as Record<string, unknown>;
+      expect(kept).toMatchObject({ status: "working" });
+      expect(kept).not.toHaveProperty("result");
+      expect(c.w.agents.runs.length).toBe(runs);
+    }));
+
+    it("starts nothing waiting on a door being removed when its owner opens it", () => withFlag(async () => {
+      const c = await caller();
+      await c.submit("k1");
+      await c.submit("k2");
+      const runs = c.w.agents.runs.length;
+      // Paused with k2 waiting, and k1's run over: nothing runs, and k2 waits for Open.
+      expect((await c.s.call("PATCH", `${doorsPath}/${c.door}`, { body: { open: false } })).status).toBe(200);
+      (c.runOf() as { outcome?: string }).outcome = "refunded";
+      await finish(c.w, c.runOf(), "Refunded.");
+      expect(c.w.agents.runs.length).toBe(runs);
+      await c.w.store.put(doorKeys.apiGone("t_acme", c.door), { at: NOW.toISOString(), days: [] });
+      // Nothing of it is claimed: no request of the door is marked running, even for a moment.
+      const claimed: string[] = [];
+      const create = c.w.store.create.bind(c.w.store);
+      c.w.store.create = async (k, v, until) => { if (k.includes("#door-api-running#")) claimed.push(k); return create(k, v, until); };
+      expect((await c.s.call("PATCH", `${doorsPath}/${c.door}`, { body: { open: true }, headers: { "kiff-device-signature": "t=2026-10-24T09:00:11Z,v1=o3" } })).status).toBe(200);
+      expect(c.w.agents.runs.length).toBe(runs);
+      expect(claimed).toEqual([]);
+    }));
+
+    it("deletes every request of a removed door with what points at it, and keeps the mark to its ttl", () => withFlag(async () => {
+      const c = await caller();
+      const first = await c.submit("k1");
+      await c.submit("k2");
+      (c.runOf() as { outcome?: string }).outcome = "refunded";
+      await finish(c.w, c.runOf(), "Refunded.");
+      expect(apiKeysHeld(c.w, c.door).length).toBeGreaterThanOrEqual(5);
+      expect(refsHeld(c.w).length).toBeGreaterThanOrEqual(1);
+      expect((await c.s.call("DELETE", `${doorsPath}/${c.door}`, { headers: { "kiff-device-signature": "t=2026-10-24T09:00:12Z,v1=g2" } })).status).toBe(200);
+      expect(await sweepGoneAPI(depsOf(c.w))).toEqual({ doors: 1, removed: 2, left: 0 });
+      expect(apiKeysHeld(c.w, c.door)).toEqual([]);
+      expect(refsHeld(c.w)).toEqual([]);
+      expect(JSON.stringify([...c.w.store.held.values()])).not.toContain("A-1047");
+      expect(JSON.stringify([...c.w.store.held.values()])).not.toContain(first.body.request_id);
+      // Off the sweep's list, its mark kept: a run that ends later still writes nothing.
+      expect(await c.w.store.get(doorKeys.apiGoneList())).toEqual({ items: [] });
+      expect(await c.w.store.get(doorKeys.apiGone("t_acme", c.door))).toMatchObject({ days: expect.arrayContaining([NOW.toISOString().slice(0, 10)]) });
+      expect(await sweepGoneAPI(depsOf(c.w))).toEqual({ doors: 0, removed: 0, left: 0 });
+      // Every key it keeps is the account's, so deleting the account takes it too.
+      expect([doorKeys.apiIds("t_acme", "d", "2026-12-10"), doorKeys.apiGone("t_acme", "d")].every((k) => k.startsWith("t_acme#"))).toBe(true);
+    }));
+
+    it("deletes the requests a removed door was sent on earlier days, up to the oldest still kept", () => withFlag(async () => {
+      const c = await caller();
+      // One request on the door's first day, kept 30 days; the next on its 29th; the removal on that 29th day.
+      const first = await c.submit("k1");
+      (c.runOf() as { outcome?: string }).outcome = "refunded";
+      await finish(c.w, c.runOf(), "Refunded order A-1047.");
+      c.w.at(new Date(NOW.getTime() + (API_DOOR.keptDays - 1) * 86_400_000));
+      expect((await c.read(first.body.request_id)).body).toMatchObject({ status: "done" });
+      const last = await c.submit("k2");
+      expect(last.status).toBe(202);
+      expect((await c.s.call("DELETE", `${doorsPath}/${c.door}`, { headers: { "kiff-device-signature": "t=2026-11-22T09:00:12Z,v1=g9" } })).status).toBe(200);
+      expect(await sweepGoneAPI(depsOf(c.w))).toEqual({ doors: 1, removed: 2, left: 0 });
+      expect(apiKeysHeld(c.w, c.door)).toEqual([]);
+      expect(refsHeld(c.w)).toEqual([]);
+      const held = JSON.stringify([...c.w.store.held.values()]);
+      expect(held).not.toContain(first.body.request_id);
+      expect(held).not.toContain(last.body.request_id);
+    }));
+
+    it("removes a door's requests with its taf", () => withFlag(async () => {
+      const c = await caller();
+      await c.submit("k1");
+      expect((await send(c.w, "DELETE", `/v1/tafs/${REFUNDS}`, { token: "ana" })).body.removed).toContain("doors");
+      expect(await c.w.store.get(doorKeys.apiGone("t_acme", c.door))).toBeTruthy();
+      await sweepGoneAPI(depsOf(c.w));
+      expect(apiKeysHeld(c.w, c.door)).toEqual([]);
+    }));
+
+    it("writes nothing to a request whose door is removed while its run's end is read", () => withFlag(async () => {
+      const c = await caller();
+      const first = await c.submit("k1");
+      const run = c.runOf();
+      (run as { outcome?: string }).outcome = "refunded";
+      // The removal lands between the run's end being taken and the request's change: the change must not write.
+      const getRun = c.w.agents.api.getRun.bind(c.w.agents.api);
+      c.w.agents.api.getRun = async (...a: Parameters<typeof getRun>) => {
+        await c.w.store.put(doorKeys.apiGone("t_acme", c.door), { at: NOW.toISOString(), days: [] });
+        return getRun(...a);
+      };
+      await finish(c.w, run, "Refunded order A-1047.");
+      const kept = (await c.w.store.get(`t_acme#door-api-request#${c.door}#${first.body.request_id}`)) as Record<string, unknown>;
+      expect(kept).toMatchObject({ status: "working" });
+      expect(kept).not.toHaveProperty("result");
+    }));
+
+    it("never runs a request whose door is removed as it starts", () => withFlag(async () => {
+      const c = await caller();
+      // The removal lands right after the request is claimed (accepted to working), before its run.
+      const swap = c.w.store.swap.bind(c.w.store);
+      c.w.store.swap = async (k, prev, next, until) => {
+        const ok = await swap(k, prev, next, until);
+        if (ok && k.includes("#door-api-request#") && (next as { status?: string }).status === "working") {
+          await c.w.store.put(doorKeys.apiGone("t_acme", c.door), { at: NOW.toISOString(), days: [] });
+        }
+        return ok;
+      };
+      const runs = c.w.agents.runs.length;
+      expect((await c.submit("k1")).status).toBe(202);
+      expect(c.w.agents.runs.length).toBe(runs);
+      expect([...c.w.store.held.keys()].filter((k) => k.includes("#door-api-running#"))).toEqual([]);
+    }));
+
+    it("accepts nothing it couldn't find on removal: the day's index is written first, and a failed or full one is no 202", () => withFlag(async () => {
+      const c = await caller();
+      const swap = c.w.store.swap.bind(c.w.store);
+      c.w.store.swap = async (k, prev, next, until) => { if (k.includes("#door-api-ids#")) throw new Error("index down"); return swap(k, prev, next, until); };
+      const failed = await c.submit("k1");
+      expect(failed.status).toBeGreaterThanOrEqual(500);
+      expect([...c.w.store.held.keys()].filter((k) => k.includes("#door-api-request#"))).toEqual([]);
+      c.w.store.swap = swap;
+      const day = NOW.toISOString().slice(0, 10);
+      await c.w.store.put(doorKeys.apiIds("t_acme", c.door, day), { ids: Array.from({ length: 1000 }, (_, i) => `req_${String(i).padStart(32, "0")}`) });
+      const full = await c.submit("k2");
+      expect(full.status).toBe(429);
+      expect([...c.w.store.held.keys()].filter((k) => k.includes("#door-api-request#"))).toEqual([]);
+    }));
   });
 });
 
@@ -3667,6 +3824,14 @@ describe("a door that answers any proven sender", () => {
       expect(defang("https://acme.example/x lea@customer.example")).toBe("hxxps://acme[.]example/x lea@customer[.]example");
       // A shared mail host keeps nothing but the writer's address.
       expect(defang("https://gmail.com lea@customer.example", { hosts: [], writer: "lea@customer.example" })).toBe("hxxps://gmail[.]com lea@customer.example");
+      // A bare IPv4 address is a host apps link: inactive as one, kept or not; a version or an amount stays as written.
+      for (const opts of [undefined, live]) {
+        expect(defang("see 127.0.0.1 now", opts)).toBe("see 127[.]0[.]0[.]1 now");
+        expect(defang("203.0.113.7:8080/login", opts)).toBe("203[.]0[.]113[.]7:8080/login");
+        expect(defang("(10.0.0.255).", opts)).toBe("(10[.]0[.]0[.]255).");
+        expect(defang("http://203.0.113.7/pay", opts)).toBe("hxxp://203[.]0[.]113[.]7/pay");
+        for (const plain of ["v1.2.3", "1.2.3.4.5", "300.1.1.1", "€1.234.567", "12.50"]) expect(defang(plain, opts), plain).toBe(plain);
+      }
     });
   });
 
@@ -4962,6 +5127,59 @@ describe("a door's cases", () => {
     expect(JSON.stringify(await exported(removed))).not.toContain("door_cases");
   });
 
+  it("a partner's follow-up on a case the owner archived opens it again, runs once, and leaves it handled, Undo gone", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    const first = mail(w, { from: BEN });
+    await emailHook(w, first);
+    await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "Refunded the duplicate $180 on order 4471.");
+    const [row] = (await cases(w)).cases;
+    expect((await act(w, row.id, { action: "archive" })).status).toBe(200);
+    // A week on, Ben writes again in the same thread.
+    w.at(new Date(NOW.getTime() + 7 * 24 * 3600_000));
+    await emailHook(w, mail(w, { from: BEN, text: "Any update on 4471? I still see two charges.", subject: "Re: Order 4471", references: `<${first}@mail.acme.example>` }));
+    const runs = w.agents.runs.filter((x) => x.agent === REFUNDS);
+    expect(runs).toHaveLength(2);
+    const open = (await cases(w)).cases;
+    expect(open).toHaveLength(1);
+    expect(open[0]).toMatchObject({ id: row.id, status: "working", messages: 3, actions: [] });
+    expect(open[0].closed).toBeUndefined();
+    // Runs are listed newest first: the follow-up's is the first.
+    expect((await finish(w, runs[0]!, "The second charge was refunded on the 3rd; it shows in 5 to 10 days.")).body).toEqual({ taken: true });
+    expect(w.outbox.map((m) => m.text)).toEqual([expect.stringContaining("Refunded the duplicate"), expect.stringContaining("refunded on the 3rd")]);
+    const done = (await one(w, row.id)).body;
+    expect(done).toMatchObject({ status: "handled" });
+    expect(ids(done)).toEqual(["archive"]);
+  });
+
+  it("the mail provider delivering an archived case's first message again leaves it archived and starts nothing", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    const first = mail(w, { from: BEN });
+    await emailHook(w, first);
+    await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "Refunded the duplicate $180 on order 4471.");
+    const [row] = (await cases(w)).cases;
+    expect((await act(w, row.id, { action: "archive" })).status).toBe(200);
+    const before = (await one(w, row.id)).body;
+    w.at(new Date(NOW.getTime() + 3600_000));
+    const again = await emailHook(w, first);
+    expect(again.status).toBeLessThan(300);
+    expect(w.agents.runs.filter((x) => x.agent === REFUNDS)).toHaveLength(1);
+    const after = (await one(w, row.id)).body;
+    expect(after).toMatchObject({ status: "closed", closed: before.closed, messages: before.messages });
+    expect(ids(after)).toEqual(["undo"]);
+    // The same message under a new delivery id (the provider sending its event again as new) is the same message.
+    const raw = JSON.stringify({ type: "email.received", created_at: NOW.toISOString(), data: { email_id: first } });
+    const ts = String(Math.floor(w.now().getTime() / 1000));
+    const sig = createHmac("sha256", Buffer.from(EMAIL_SECRET.slice("whsec_".length), "base64")).update(`msg_new.${ts}.${raw}`).digest("base64");
+    expect((await send(w, "POST", "/v1/doors/email", { raw, headers: { "svix-id": "msg_new", "svix-timestamp": ts, "svix-signature": `v1,${sig}` } })).status).toBeLessThan(300);
+    expect(w.agents.runs.filter((x) => x.agent === REFUNDS)).toHaveLength(1);
+    expect((await one(w, row.id)).body).toMatchObject({ status: "closed", closed: before.closed, messages: before.messages });
+    expect(w.outbox.length).toBe(1);
+  });
+
   // The owner's decisions on the door's assessment: what a case says when it isn't the whole story, and which cases it keeps.
   describe("when a case isn't the whole conversation", () => {
     const caseKey = (id: string) => doorKeys.case("t_acme", REFUNDS, id);
@@ -5096,8 +5314,11 @@ describe("a door's cases", () => {
       holding_line: "Refunds paused this until you answer it in Needs you. Ben hasn't been answered yet." });
     expect((await one(w, row.id)).body).toMatchObject({ status: "waiting_on_you", holding: true });
     contract("door-case-holding", "A row of GET /v1/tafs/{id}/cases whose taf's run is paused on a call KIFF holds for the owner: holding is true, it offers no action, and holding_line is the sentence the apps draw as given (the owner answers in Needs you).", row);
+    // Answered, before the run goes on (still paused, its one held call answered): at work, not waiting on the owner.
+    Object.assign(r, { requirements: [{ ...r.requirements![0]!, answered: NOW.toISOString(), answer: "approved" }] });
+    expect((await cases(w)).cases[0]).toMatchObject({ status: "working" });
     // Answered, the run goes on: at work again, read back, though its pause's mark is still kept.
-    Object.assign(r, { status: "RUNNING", requirements: [{ ...r.requirements![0]!, answered: NOW.toISOString(), answer: "approved" }] });
+    Object.assign(r, { status: "RUNNING" });
     expect((await cases(w)).cases[0]).toMatchObject({ status: "working" });
     expect((await cases(w)).cases[0]).not.toHaveProperty("holding_line");
     // A run whose read fails is said to wait on the owner rather than at work.
@@ -5411,7 +5632,7 @@ describe("a door set to reply on its own, and the run's record", () => {
   it("folds only a word with a host or a link in it: the owner's copy keeps the rest as written", () => {
     // A host or link written in fullwidth characters is read as a browser reads it, and made inactive.
     expect(defang("合計 １０個 です ｅｖｉｌ．ｃｏｍ")).toBe("合計 １０個 です evil[.]com");
-    expect(defang("ｈｔｔｐｓ：／／１２７．０．０．１／ｘ")).toBe("hxxps://127.0.0.1/x");
+    expect(defang("ｈｔｔｐｓ：／／１２７．０．０．１／ｘ")).toBe("hxxps://127[.]0[.]0[.]1/x");
     expect(defang("ⓔⓥⓘⓛ.net で ２０２６年")).toBe("evil[.]net で ２０２６年");
     // No host anywhere: nothing is folded.
     expect(defang("Ｒｅｆｕｎｄ ｄｏｎｅ：１０個")).toBe("Ｒｅｆｕｎｄ ｄｏｎｅ：１０個");

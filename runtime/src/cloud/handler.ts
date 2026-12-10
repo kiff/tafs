@@ -86,7 +86,7 @@ import { withoutMarks } from "./plain.js";
 import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
 import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
-import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn } from "./doors/api.js";
+import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn, sweepGoneAPIDoors } from "./doors/api.js";
 import { type APIDraft, doorKeys } from "./doors/model.js";
 
 /**
@@ -14734,6 +14734,12 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps):
     });
   }
   return { took, pending };
+}
+
+/** A removed api door's requests, deleted by the sweep a bounded number a tick (doors/api.ts). */
+export async function sweepGoneAPI(deps: Deps): Promise<{ doors: number; removed: number; left: number }> {
+  if (!deps.doors) return { doors: 0, removed: 0, left: 0 };
+  return sweepGoneAPIDoors(doorContext(deps));
 }
 
 /** The door replies a provider didn't take, tried again by the sweep once their wait is over. */

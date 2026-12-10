@@ -1003,7 +1003,8 @@ export function defang(raw: string, live: { hosts?: readonly string[]; writer?: 
   const allowed = (h: string) => hosts.some((a) => h === a || h.endsWith(`.${a}`));
   const inactive = (s: string) => s
     .replace(/\b([a-z][a-z0-9+.-]*):\/\//gi, (_m, scheme: string) => (/^https?$/i.test(scheme) ? `${scheme.replace(/t/gi, "x")}://` : `${scheme}[:]//`))
-    .replace(UNI_HOST, (domain) => domain.replace(/[.\u3002\uff61]/g, "[.]"));
+    .replace(UNI_HOST, (domain) => domain.replace(/[.\u3002\uff61]/g, "[.]"))
+    .replace(IPV4, (ip) => ip.replace(/\./g, "[.]"));
   if (!hosts.length && !writer) return inactive(text);
   const keeps = (token: string): boolean => {
     const t = token.toLowerCase();
@@ -1019,7 +1020,7 @@ export function defang(raw: string, live: { hosts?: readonly string[]; writer?: 
       return false;
     }
   };
-  const kept = text.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"']*|[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}\b|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi,
+  const kept = text.replace(new RegExp(`\\b[a-z][a-z0-9+.-]*:\\/\\/[^\\s<>"']*|[a-z0-9._%+-]+@(?:[a-z0-9-]+\\.)+[a-z]{2,}\\b|\\b[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}\\b|${IPV4.source}`, "gi"),
     // A token followed by anything a host can't end with ("%2e" decodes into another host) is never kept.
     (token, at: number, all: string) => (hostEnds(all, at + token.length) && keeps(token) ? token : inactive(token)));
   // A host outside ASCII is never one the owner listed: inactive wherever it is, a kept link's included.
@@ -1031,6 +1032,12 @@ const CJK = "\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=H
 /** A host's dot: a full stop, or an ideographic one, full or halfwidth (IDNA reads each as a dot), not followed by CJK writing. */
 const HOST_DOT = `(?:\\.|[\\u3002\\uff61](?![${CJK}]))`;
 /** A host in any script: labels of letters, digits or hyphens, and a last label of two letters or more. */
+/**
+ * A bare IPv4 address (four numbers up to 255, not inside a longer run of digits and dots): apps link one as they link a
+ * host, so it's made inactive as a host is, its dots as [.]. One with a scheme is already inactive by its scheme.
+ */
+const IPV4 = /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?![\d]|\.\d)/g;
+
 const UNI_HOST = new RegExp(`(?<![\\p{L}\\p{N}-])[\\p{L}\\p{N}-]+(?:${HOST_DOT}[\\p{L}\\p{N}-]+)*${HOST_DOT}\\p{L}{2,}(?![\\p{L}\\p{N}])`, "gu");
 /** Every host dot between two letters or digits of any script, for a run too long to read for its hosts. */
 const HOST_DOT_ANY = new RegExp(`(?<=[\\p{L}\\p{N}-])${HOST_DOT}(?=[\\p{L}\\p{N}-])`, "gu");
@@ -1863,14 +1870,29 @@ export async function removeDoor(ctx: DoorsContext, owner: Owner, taf: Taf, id: 
  * reaches another account. The retired route names no account.
  */
 async function closeDoor(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, door: Door, opts: { retire: boolean }): Promise<void> {
-  // An `api` door has no address to retire: its keys stop working, each at once.
+  // An `api` door has no address to retire: its requests are gone from now on, and its keys stop working, each at once.
   if (door.kind === "api") {
+    await markAPIDoorGone(ctx, tenant, door.id);
     for (const k of door.apiKeys ?? []) if (k.hash) await ctx.doors.store.remove(doorKeys.apiKey(k.hash));
     return;
   }
   if (door.kind === "whatsapp" && door.phoneNumberID) await ctx.doors.secrets.remove(whatsappSecretName(cfg.secretsPrefix, tenant, door.phoneNumberID));
   if (door.kind === "email" && opts.retire) await ctx.doors.store.put(doorKeys.route(door.route), { retired: true }, addDays(ctx.now, DOOR.retiredDays));
   else await ctx.doors.store.remove(doorKeys.route(door.route));
+}
+
+/**
+ * An api door's requests, gone with it: the mark first, so from now on none of them is read, started or written
+ * (api.ts), then the door on the sweep's list, which deletes each of them (sweepGoneAPIDoors). The mark names the days
+ * a request of the door can still be kept on, and is kept as long as one of them could be. Safe to repeat.
+ */
+async function markAPIDoorGone(ctx: DoorsContext, tenant: string, door: string): Promise<void> {
+  const { store } = ctx.doors;
+  const days = Array.from({ length: API_DOOR.keptDays + 1 }, (_, i) => addDays(ctx.now, -i).toISOString().slice(0, 10));
+  await store.put(doorKeys.apiGone(tenant, door), { at: ctx.now.toISOString(), days }, addDays(ctx.now, API_DOOR.keptDays + 1));
+  await update<{ items: Array<{ tenant: string; door: string }> }>(store, doorKeys.apiGoneList(), (read) => ({
+    items: [...(read?.items ?? []).filter((i) => !(i.tenant === tenant && i.door === door)), { tenant, door }],
+  }));
 }
 
 /** Everything the taf's doors keep, on its removal. Safe to repeat. */
@@ -2078,7 +2100,9 @@ export async function addAPIDoor(ctx: DoorsContext, owner: Owner, taf: Taf, body
   const { store } = ctx.doors;
   const now = ctx.now.toISOString();
   if ((await doorsOf(store, owner.tenant, taf.id)).some((d) => d.kind === "api")) throw new DoorError(409, `${taf.name} already has a door from another application`);
+  // A door's id is never one a removed door had: its requests read as gone for as long as that door's mark is kept.
   const id = `api-${randomBytes(6).toString("hex")}`;
+  if (await store.get(doorKeys.apiGone(owner.tenant, id))) throw new DoorError(503, "try again");
   const { record, key } = newAPIKey(typeof body.key_name === "string" && body.key_name.trim() ? body.key_name.trim().slice(0, 80) : draft.name, now);
   if (!(await store.create(doorKeys.apiKey(record.hash!), { tenant: owner.tenant, taf: taf.id, door: id, key: record.id }))) throw new DoorError(503, "try again");
   const door: Door = { id, kind: "api", app: "api", open: true, address: apiRequestsPath(id), route: `api:${id}`, keys: [], created: now, api: draft, apiKeys: [record] };

@@ -177,6 +177,7 @@ helpers' (a new sweep goes in the group of any sweep that writes what it does):
 | `tick-1` | open_items | the expiry (only) of a taf's items that aren't done, and of its items index; its own mark per account |
 | `tick-2` | failing | its own notice keys (once per schedule); phones' alerts |
 | `tick-2` | health | its own health keys per schedule; phones' alerts |
+| `tick-2` | api_gone | a removed api door's requests, their idempotency answers and runs' refs, its queue, running mark and day indexes, deleted; its own list of removed doors |
 | `tick-3` | late | its own notice keys; phones' alerts |
 | `tick-3` | your_steps | its own notice keys; phones' alerts |
 | `tick-3` | pays | its own claim keys (an interim, a bought and a final line per pay, "bought said", "settled", and each taf's open pays); starts a no-tools turn at kiff/agents; phones' alerts |

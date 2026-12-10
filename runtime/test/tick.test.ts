@@ -82,7 +82,7 @@ describe("the scheduled tick", () => {
 
   it("splits the tick into groups that run every sweep once, deletions first; \"deletions\" still runs them all", () => {
     const names = SWEEPS.map(([n]) => n);
-    expect(names).toHaveLength(16);
+    expect(names).toHaveLength(17);
     const grouped = Object.keys(GROUPS).flatMap((g) => sweepsFor(g, SWEEPS).map(([n]) => n));
     expect([...grouped].sort()).toEqual([...names].sort());
     expect(new Set(grouped).size).toBe(names.length);
