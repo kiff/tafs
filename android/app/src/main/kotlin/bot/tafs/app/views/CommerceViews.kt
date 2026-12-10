@@ -65,7 +65,7 @@ internal fun commerceUnitPrice(p: CommerceProduct): String? {
   return Words.Commerce.unitPrice(price, u.per.qty.toString(), unit)
 }
 
-/** The lowest price of the last 30 days, as the shop states it ("was …"), only when it's stated and higher. */
+/** The lowest price of the last 30 days, as the shop states it ("… before, says the shop"), only when it's stated and higher. */
 internal fun commercePriceWas(p: CommerceProduct): String? =
   p.prior30dMinor?.takeIf { it > p.priceMinor }?.let { commerceAmount(it, p.currency) }?.let(Words.Commerce::priceWas)
 

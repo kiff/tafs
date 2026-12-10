@@ -1911,18 +1911,48 @@ enum Words {
     enum Commerce {
         /// Approve on your phone
         static var approveOnYourPhone: String { Words.line("commerce.approve_on_your_phone") }
+        enum Compare {
+            /// Delivery
+            static var delivery: String { Words.line("commerce.compare.delivery") }
+            /// Price
+            static var price: String { Words.line("commerce.compare.price") }
+            /// Returns
+            static var returns: String { Words.line("commerce.compare.returns") }
+            /// Shop
+            static var shop: String { Words.line("commerce.compare.shop") }
+        }
+        /// {count} found
+        static func found(count: String) -> String { Words.line("commerce.found", count) }
+        /// Didn't answer in time
+        static var noAnswer: String { Words.line("commerce.no_answer") }
+        /// Not stated by the shop
+        static var notStated: String { Words.line("commerce.not_stated") }
+        enum PayInChrome {
+            /// The checkout is open and filled in your Chrome. You'll see the shop's terms there and pay with your own card. The taf carries on once you've paid.
+            static var body: String { Words.line("commerce.pay_in_chrome.body") }
+            /// Go to Chrome
+            static var go: String { Words.line("commerce.pay_in_chrome.go") }
+            /// Pay on {shop} in Chrome
+            static func title(shop: String) -> String { Words.line("commerce.pay_in_chrome.title", shop) }
+        }
         /// Choose a photo…
         static var photoChoose: String { Words.line("commerce.photo_choose") }
         /// Paste a photo
         static var photoPaste: String { Words.line("commerce.photo_paste") }
         /// Take a photo
         static var photoTake: String { Words.line("commerce.photo_take") }
+        /// Picked from the shops that answered, for your ask: price with delivery, delivery time, returns, and what you asked for. No shop pays to be picked.
+        static var pickedHow: String { Words.line("commerce.picked_how") }
         /// from {price}
         static func priceFrom(price: String) -> String { Words.line("commerce.price_from", price) }
-        /// was {price}
+        /// {price} before, says the shop
         static func priceWas(price: String) -> String { Words.line("commerce.price_was", price) }
+        /// #{rank}
+        static func rank(rank: String) -> String { Words.line("commerce.rank", rank) }
         /// The shop didn't state who sells this
         static var sellerUnstated: String { Words.line("commerce.seller_unstated") }
+        /// {shop} didn't answer in time, so it isn't in this list.
+        static func shopLate(shop: String) -> String { Words.line("commerce.shop_late", shop) }
         /// Show {count} more
         static func showMore(count: String) -> String { Words.line("commerce.show_more", count) }
         /// Still checking {shops}…
