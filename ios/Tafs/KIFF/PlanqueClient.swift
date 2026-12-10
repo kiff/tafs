@@ -819,9 +819,23 @@ final class PlanqueClient {
     /// The device signs its own read; the cloud only forwards this proof.
     func grantsReadProof(signedBy sign: @MainActor (Data) throws -> String) async throws -> String {
         guard let tenant else { throw PlanqueError.notSigning }
+        return try await readProof("/v1/accounts/\(escaped(tenant))/grants", signedBy: sign)
+    }
+
+    /// Download my data's proofs for planque's own export reads, signed by the device key, which tafs cloud passes on
+    /// once: the person's own (`export/mine`), and the account's (`export`) only for an admin (KIFF's `account.export`).
+    func exportProofs(account: Bool, signedBy sign: @MainActor (Data) throws -> String) async throws -> (mine: String, account: String?) {
+        guard let tenant else { throw PlanqueError.notSigning }
+        let base = "/v1/accounts/\(escaped(tenant))/export"
+        let mine = try await readProof(base + "/mine", signedBy: sign)
+        return (mine, account ? try await readProof(base, signedBy: sign) : nil)
+    }
+
+    /// A `Planque-Device-Signature` value for one GET this device makes, over planque's own request message.
+    private func readProof(_ path: String, signedBy sign: @MainActor (Data) throws -> String) async throws -> String {
+        guard let tenant else { throw PlanqueError.notSigning }
         if deviceID == nil, let load = deviceLoader { deviceID = await load() }
         guard let device = deviceID else { throw PlanqueError.noDevice }
-        let path = "/v1/accounts/\(escaped(tenant))/grants"
         let at = SigningTime.next()
         let bytes = Self.message(base: baseURL, tenant: tenant, method: "GET", uri: path, body: Data(), signedAt: at)
         return "t=\(at),v1=\(try sign(bytes)),d=\(device)"

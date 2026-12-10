@@ -8,6 +8,11 @@ struct HomeView: View {
     @State private var pushedTaf: UUID?
     @State private var showingSolo = false
     @State private var showingExport = false
+    @State private var showingDownload = false
+    @State private var showingProducts = false
+    @State private var showingItems = false
+    @State private var showingItemOpened = false
+    @State private var showingDeleteAccount = false
     @State private var openingFirst = false
     /// The calendar of the tafs' scheduled work (kiff/tafs#534): the phone has no Overview, so it opens from the bar.
     @State private var showingCalendar = false
@@ -265,6 +270,37 @@ struct HomeView: View {
         .sheet(isPresented: $showingExport) {
             NavStack { List { ExportChatsSection() }.navigationTitle(Words.Settings.title) }.environmentObject(model)
         }
+        // Download my data's row in one state, for its screenshots: the sample has no tafs cloud to read.
+        .sheet(isPresented: $showingDownload) {
+            NavStack { List { DownloadMyDataSection() }.navigationTitle(Words.Settings.title) }.environmentObject(model)
+        }
+        // A product search's picks as their item card, for its screenshot: the sample has no tafs cloud to read.
+        .sheet(isPresented: $showingProducts) {
+            NavStack {
+                ScrollView { if let item = Screenshots.productsItem { TafItemCardView(card: .init(item)).padding(16) } }
+                    .background(Theme.background)
+            }
+            .environmentObject(model)
+        }
+        // A taf's Activity with its items as cards (design/typed-items-mockup frame 2), for its screenshot.
+        .sheet(isPresented: $showingItems) {
+            NavStack {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(Screenshots.typedItems) { TafItemCardView(card: TafsCloud.TafItemCard($0)) }
+                    }
+                    .padding(16)
+                }
+                .background(Theme.background)
+            }
+            .environmentObject(model)
+        }
+        // An item opened (frame 3): the invoice, as its card opens it.
+        .sheet(isPresented: $showingItemOpened) {
+            if let invoice = Screenshots.typedItems.last { TafItemOpenedView(card: TafsCloud.TafItemCard(invoice)).environmentObject(model) }
+        }
+        // Delete account with Download my data's row in one state above what goes (design/download-my-data-mockup).
+        .sheet(isPresented: $showingDeleteAccount) { DeleteAccountView().environmentObject(model) }
         .navigationDestination(isPresented: $openingFirst) {
             if let id = model.tafs.first(where: { $0.name == TafTemplates.support.name })?.id ?? model.tafs.first?.id {
                 TafDetailView(tafID: id)
@@ -278,6 +314,17 @@ struct HomeView: View {
             case "buy-credits": showingBuyCredits = true
             case "solo": showingSolo = true
             case "export": showingExport = true
+            case "download":
+                model.dataExport = Screenshots.download
+                model.dataExportOn = true
+                showingDownload = true
+            case "products": showingProducts = true
+            case "items": showingItems = true
+            case "item-opened": showingItemOpened = true
+            case "delete-account":
+                model.dataExport = Screenshots.download
+                model.dataExportOn = true
+                showingDeleteAccount = true
             // As Home's calendar button opens it.
             case "calendar", "calendar-week": showingCalendar = true
             default: break
@@ -390,7 +437,7 @@ struct TafRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                TafAvatar(taf: taf)
+                TafRowMascot(taf: taf)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(taf.name).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)

@@ -1,0 +1,1 @@
+- **The AI consent's "what's new" line no longer compares the AI to you** (every app language). For anyone moving on from the earlier AI consent, it said the AI could see a page "as you do"; it now says the AI can see how a page looks ([docs/accounts.md](../docs/accounts.md)).

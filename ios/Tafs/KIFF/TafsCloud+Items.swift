@@ -45,6 +45,8 @@ extension TafsCloud {
             var label: Said
             var display: String
             var by: String?
+            /// tafs cloud's mark on the facts a card shows (`card: true`, the first four); the rest show once it's opened.
+            var card: Bool?
             var quoted: Bool { by == "them" }
         }
 
@@ -53,14 +55,17 @@ extension TafsCloud {
             var by: String
             var state: State
             var atDisplay: String?
+            /// tafs cloud's mark on the step under way (`current: true`): the first not done, none once all are.
+            var current = false
             init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
                 text = try c.decode(String.self, forKey: .text)
                 by = (try? c.decodeIfPresent(String.self, forKey: .by)) ?? "taf"
                 state = try c.decode(State.self, forKey: .state)
                 atDisplay = (try? c.decodeIfPresent(String.self, forKey: .atDisplay)) ?? nil
+                current = ((try? c.decodeIfPresent(Bool.self, forKey: .current)) ?? nil) == true
             }
-            enum CodingKeys: String, CodingKey { case text, by, state, atDisplay = "at_display" }
+            enum CodingKeys: String, CodingKey { case text, by, state, atDisplay = "at_display", current }
         }
 
         struct Link: Decodable, Equatable {
@@ -81,7 +86,84 @@ extension TafsCloud {
             case text(Said)
             case table(columns: [String], rows: [[String]], by: String)
             case picture(src: String, alt: String)
+            /// A product search's picks (`type: "products"`, the purchase companion's): the ranked ones by rank, then the
+            /// late finds, with the line on how they were picked. No pick buys: buying starts with the taf's offer.
+            case products(picks: [Pick], how: Said?)
             case unknown
+        }
+
+        /// One pick as the contract allows it (contracts/items-products.json): a product, its title, its price as the shop
+        /// gives it, the shop; a rank from 1 to 8 or a late find, never both; the earlier price only where the shop states
+        /// one, in the price's own currency.
+        struct Pick: Equatable {
+            var product: String
+            var rank: Int?
+            var title: Said
+            var price: String
+            var from: Bool
+            var shop: String
+            var was: String?
+            /// The pick's picture, as its words (`thumb.alt`): kept only when tafs cloud serves it at its own
+            /// `/v1/thumbs/` (contracts/taf-item.json), never a shop's address, so no request ever goes to a shop.
+            var pictureAlt: String? = nil
+        }
+
+        /// A picture's address as the contract allows it: tafs cloud's own thumbs route and a ref, nothing else.
+        static func thumbAllowed(_ src: String) -> Bool {
+            src.range(of: #"^/v1/thumbs/[A-Za-z0-9_-]{1,128}$"#, options: .regularExpression) != nil
+        }
+
+        struct RawPick: Decodable {
+            struct Thumb: Decodable { var src: String?; var alt: String? }
+            struct Money: Decodable { var currency: String? }
+            struct Price: Decodable { var value: Money?; var display: String?; var from: Bool? }
+            var product: String?
+            var rank: Int?
+            var late: Bool?
+            var title: Said?
+            var price: Price?
+            var shop_domain: String?
+            var was: Price?
+            var thumb: Thumb?
+
+            /// The pick, or nil for one the contract doesn't allow.
+            var pick: Pick? {
+                guard let product, !product.isEmpty, let title, !title.text.isEmpty, let price, let display = price.display,
+                      !display.isEmpty, let currency = price.value?.currency, !currency.isEmpty, let shop = shop_domain, !shop.isEmpty
+                else { return nil }
+                let isLate = late == true
+                if let rank { guard (1...8).contains(rank), !isLate else { return nil } } else { guard isLate else { return nil } }
+                // The earlier price only in the price's own currency, as the shop states it. Both prices are the shop's
+                // words, so they're drawn as KIFF's lines are (`KIFFMapping.visible`): no direction character can
+                // reorder how an amount looks (€399 as €993).
+                let was = was.flatMap { w -> String? in
+                    guard let d = w.display.map(KIFFMapping.visible), !d.isEmpty, w.value?.currency == currency else { return nil }
+                    return d
+                }
+                let shown = KIFFMapping.visible(display)
+                guard !shown.isEmpty else { return nil }
+                let picture = thumb.flatMap { t -> String? in
+                    guard let src = t.src, TafItem.thumbAllowed(src), let alt = t.alt.map(KIFFMapping.visible), !alt.isEmpty else { return nil }
+                    return alt
+                }
+                return Pick(product: product, rank: rank, title: title, price: shown, from: price.from == true, shop: shop, was: was,
+                            pictureAlt: picture)
+            }
+        }
+
+        /// At most this many picks are drawn, as Android draws them.
+        static let picksDrawn = 12
+
+        /// The picks drawn: ranked by rank, then the late finds as served, at most `picksDrawn`. Nil when none is left.
+        static func picks(_ raw: [RawPick?]) -> [Pick]? {
+            let all = raw.compactMap { $0?.pick }
+            // Each rank drawn once: the first pick served with it, as on Android.
+            var seen = Set<Int>()
+            let ranked = all.filter { pick in pick.rank.map { seen.insert($0).inserted } ?? false }
+                .sorted { ($0.rank ?? 0) < ($1.rank ?? 0) }
+            let late = all.filter { $0.rank == nil }
+            let picks = Array((ranked + late).prefix(picksDrawn))
+            return picks.isEmpty ? nil : picks
         }
 
         var id: String
@@ -114,6 +196,13 @@ extension TafsCloud {
             var rows: [[JSONText]]?
             var src: String?
             var alt: String?
+            var items: [Lenient<RawPick>]?
+            var how: Said?
+        }
+        /// One element of a list read on its own: one that doesn't read is nil, never a failed list.
+        struct Lenient<T: Decodable>: Decodable {
+            let value: T?
+            init(from decoder: Decoder) throws { value = try? T(from: decoder) }
         }
         /// A table cell as text: a cell that isn't a string reads as empty, never a failed read.
         private struct JSONText: Decodable {
@@ -143,6 +232,12 @@ extension TafsCloud {
                 case "text":
                     if let text = raw.text, !text.isEmpty { preview = .text(Said(text: text, by: by)) } else { preview = .unknown }
                 case "table": preview = .table(columns: (raw.columns ?? []).map(\.text), rows: (raw.rows ?? []).map { $0.map(\.text) }, by: by)
+                case "products":
+                    // The line on how the picks were made is always there (contracts/taf-item.json): it would say if a
+                    // shop paid to be placed. Without it nothing is drawn, as on Android.
+                    if let how = raw.how, !how.text.isEmpty, let picks = Self.picks((raw.items ?? []).map(\.value)) {
+                        preview = .products(picks: picks, how: how)
+                    } else { preview = .unknown }
                 case "image", "chart":
                     if let src = raw.src, !src.isEmpty, let alt = raw.alt, !alt.isEmpty { preview = .picture(src: src, alt: alt) } else { preview = .unknown }
                 default: preview = .unknown
@@ -233,6 +328,13 @@ extension TafsCloud {
         let stepsLine: String?
         let links: [TafItem.Link]
         let actions: [TafItem.Action]
+        /// The facts the card shows: those tafs cloud marks `card`, or every fact while it marks none (as before the
+        /// mark). The opened item shows `facts`, all of them.
+        var cardFacts: [TafItem.Value] { facts.contains { $0.card == true } ? facts.filter { $0.card == true } : facts }
+        /// The step under way, as tafs cloud marks it; none when it marks none. The app never picks one.
+        var currentStep: TafItem.Step? { steps.first { $0.current } }
+        /// An item waiting on the person (its state's tone `waiting_on_you`) outlines its card.
+        var waiting: Bool { tone == "waiting_on_you" }
 
         init(_ item: TafItem) {
             icon = TafItem.drawnIcon(item.icon)

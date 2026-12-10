@@ -90,6 +90,8 @@ struct TafsApp: App {
         #endif
         .onChange(of: scenePhase) { phase in
             if phase == .background { wasAway = true }
+            // A call's start that lands while the app is away opens nothing (docs/voice.md).
+            model.voice.onScreen = phase == .active
             // The approval window this phone holds closes as the app leaves (kiff/tafs#494); back on
             // screen, KIFF's words for a window still held are read again.
             if phase == .background { model.wentToBackground() }
@@ -313,6 +315,9 @@ struct RootView: View {
                                        set: { if $0 == nil, !celebrating { model.aiConsentAsked = nil } })) { consent in
             AIConsentView(consent: consent).environmentObject(model)
         }
+        // Talking to a taf (docs/voice.md): consent A's sheet and the call's screen, once for the whole app, so a chat
+        // and Account's switch never both present them.
+        .modifier(VoiceSurfaces(voice: model.voice))
         // The device's time zone, asked once (kiff/tafs#206 6.11).
         .alert(Words.Settings.TimeZoneOffer.title(zone: model.timeZoneOffer ?? ""), isPresented: Binding(
             get: { model.timeZoneOffer != nil && model.lastError == nil && !celebrating && model.aiConsentAsked == nil },

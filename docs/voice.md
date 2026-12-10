@@ -90,6 +90,35 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   a screen that no longer draws fails. `VoiceDesignTest` holds what the design says: Talk above the box and never in it, its
   face, the per-taf flag, one End call, About voice, and a call ending when the app leaves the screen.
 
+### On iPhone and iPad
+
+- **Talk:** a taf's chat (`TafChatView`), never Coach's, shows the 56-point mascot button just above the box at its end side,
+  with a visible Talk under it (the approved voice design, pick F); its face
+  shows the taf's state (Idle, Working, Needs you), and Success for one bounce when a result the open chat showed
+  at work comes back done with something to show (`TalkButton.succeeded`, the same rule as Android's). It shows once tafs cloud says calls are on, and not on a chat whose read says
+  `voice.available: false` or sends one it can't read, and
+  consent A is given or can be drawn whole (`App/VoiceCalls.swift`, `talkable`). The call starts with **tafs cloud's id**
+  for the taf, from `cloudTaf(for:)` as the chat's reads send it, never the KIFF agent the app keys a taf by (a call on
+  the agent's id is refused `not_your_taf`); `VoiceCallTests` fails if the request or the chat names another id. The
+  first tap asks for the microphone, then shows consent A if it isn't given; Allow sends the yes and then starts the call.
+  A refused start shows tafs cloud's `line` above the box, else its words or message.
+- **Consent A** (`KIFF/VoiceCall.swift`, `VoiceConsentRead.drawable`): drawn only whole, with the SHA-256 checked over
+  exactly the words shown (`title\nbody\n[allow] [not_now]\n`); the sheet and the call's screen are presented once,
+  for the whole app (`TafsApp`, `VoiceSurfaces`). An answer that comes back after a sign-out (a start, a yes, a read)
+  is dropped: the next person never gets the last one's call. A refused call's line shows on that taf's chat only.
+- **The call** (`Views/VoiceViews.swift`, `Services/VoiceSession.swift`): the mascot in its Calling state at the call's
+  size (tapping it is the stop), the status right under it and the latest words under that, About voice (consent A's
+  words, to read again) and one End call, which hangs up and goes back to the chat. The call is dark in every theme, and the app
+  going to the background ends it, so no call runs unseen. The same rules as
+  Android's: the hello sent as the socket opens (the relay's 5 s count from the open; the socket itself has 30 s to
+  open, a slow network's TLS and the relay's cold start included: the session sets no idle timeout (on URLSession it would end an open call after a quiet stretch), and a socket that fails before it opens is dialled once more after 1 s; a failure is logged as `voice_socket_failed status= opened= after_ms=`, numbers only), then the microphone, and a hello that fails to send ends the call; a text the contract doesn't name ends the call; audio
+  that isn't whole 16-bit PCM of at most 16 KB is dropped; every end closes the socket and stops the microphone and the
+  speaker. The socket is URLSession's WebSocket on its own ephemeral session, `wss://` only, no redirect followed, no
+  cache or cookies. Audio is `AVAudioEngine` in `.voiceChat` mode with voice processing, converted to and from 16-bit
+  PCM, mono, 24 kHz.
+- **Account › Voice:** a switch, on while consent A is given; off withdraws it, which ends a call at once. Signing out,
+  or another account, hangs up.
+
 ## A call
 
 1. **The start** (`POST /v1/tafs/{id}/voice/session`): tafs cloud checks the switch, consent A, that the taf is the
@@ -153,7 +182,7 @@ speech model's languages, and the Speech to text locales):
 
 ## What is kept
 
-No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. Words not sent live in the
+No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. When a call ends, the taf's chat lands at its newest message, so what was said and answered is in view (the voice says the rest is in the chat). Words not sent live in the
 relay's memory for the call only. The relay's logs carry codes and counts, never a word anyone said, and never an
 error's own text.
 

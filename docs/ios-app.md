@@ -66,6 +66,15 @@ which reads that again with the phone's own session and takes nothing from the p
 - `halted` and `resumed`: the home list;
 - `knock`: that taf's doors, and its thread where it's been read.
 
+**Coach talks before its own Cards** (`TafsCloud.CoachStart.talksFirstStartable`): when tafs cloud's start says `talks_first`, Coach's first
+start is its agent alone, a KIFF draft with no Card (`no_tools`), signed by the device key with no prompt (`AppModel.startCoachTalksFirst`),
+so the box is there from the start, with no Face ID prompt. It goes only to a session that holds its approval key
+(`AppModel.coachTalksFirst`): KIFF refuses every draft from a view-only session (`403 view_only`), so a phone with no Face ID or
+Touch ID keeps the wall and Check again. Only that exact draft is sent this way: one request, `POST /v1/me/agent-drafts`, for
+Coach's own agent, `no_tools: true` (a JSON `true`, never a `1`) and nothing else. Coach's tools and Cards come later, as one approval, and its
+box stays open while they're to give (`tools.talks_first`). A phone that signed in with no Face ID or Touch ID gets its approval key on
+Home's Check again once one is added (`registerLaterApprovalKey`), with no new sign-in.
+
 **Coach's thread keeps the order it has drawn** (`SteadyOrder`, as Android's tafs#1233): what's on screen never moves
 while Coach answers. Items drawn keep their places, new ones go after them in the thread's order, and an earlier page
 goes before. The owner's message keeps its place when tafs cloud's copy replaces the one sent from this device
@@ -1511,6 +1520,22 @@ word stays the screen's own shared key. Every drawing is hidden from VoiceOver (
 | 8. New taf, small | `Illustration.newTaf` | Beside "Say it in your own words" in the new taf's gallery (`RecipeGallerySheet`). |
 | 9. Coach starting | `Illustration.coachStarting` | Coach's start, before its first message (`SetupChatView`'s intro), at a regular width only. |
 | 10. Overview | `Illustration.overview` | The Overview's header (`OverviewView`), at a regular width only. |
+
+## A taf's question
+
+As Android's (docs/chat.md › A taf's question): a taf that can't go on without a word or a choice from the person its run
+acts for asks with kiff/agents' `ask_owner` card, and its run waits in its chat for a day at most. tafs cloud turns it on
+with `TAFS_ASK_OWNER`.
+
+- **The thread keeps it** by its type (`TafsCloud.TafQuestionCard`, `ThreadCard.question`): a reader that keeps only the
+  kinds it names would drop it, and the card would never draw.
+- **In the taf's chat** (`TafQuestionCardView`): the taf's own words, then one button per choice with the taf's own label.
+  A choice is `AppModel.answerTafQuestion`: the option's value to `POST /v1/tafs/{id}/components/{id}/answer`, with the
+  question's own chat (`session`), and the run that goes on is followed again. With no choices, the reply typed in that
+  chat answers it. Answered, it says how and offers nothing.
+- **In Needs you** (`ReplyWaitingCard`): Home's `replies_waiting`, read leniently, only rows with their taf, run, chat and
+  both of tafs cloud's lines, one per run. Open (`openReplyWaiting`) opens the taf's page on its chat; a taf this phone
+  doesn't list opens nothing. The list empties at every sign-in and sign-out.
 
 ## A run's result in the taf's chat
 

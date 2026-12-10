@@ -59,6 +59,9 @@ class AccountActions(
   val buyPlan: suspend (String) -> Unit = {},
   /** Buys a plan or pack KIFF's offering lists (app 1.2), by its item id, or changes to that plan, through Google Play. */
   val buyOffered: suspend (String) -> Unit = {},
+  /** The confirmation after a plan bought (design/purchase-confirm-mockup): read KIFF's plan again while it waits, and Done. */
+  val awaitPurchaseConfirmed: suspend () -> Unit = {},
+  val dismissPurchaseConfirm: () -> Unit = {},
   /** A member asks an admin for a pack, with a reason; and takes their request back. */
   val askForPack: suspend (String?, String) -> Boolean = { _, _ -> false },
   val withdrawRequest: suspend (String) -> Unit = {},

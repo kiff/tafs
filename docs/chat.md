@@ -641,6 +641,10 @@ run goes on; `vectors/taf-result.json` pins the shape.
   by one, or for a file "It's in the taf's chat as a file."; a table is its short line alone, never a cell. "Want more?" shows only when the taf wrote `spoken.more`, and reads only it. No ▶ while the run works (a
   waiting, done or stopped run's result has it; `vectors/taf-result.json`'s `read_aloud`), or where the phone has no voice for
   the language; a new tap stops what was being read. Nothing read is acted on.
+- **The record's count:** a run that waits or ended and counted something carries `counted`, tafs cloud's line from its record
+  ("From the Record — done: 1 · waiting for you: 2"). It's drawn under the card, never inside the taf's words, so a total the taf
+  got wrong never reads as the run's, and ▶ reads it after what the taf said. With none, nothing is drawn (`RunResult.counted`,
+  `RunCountedTest`, `ResultCardTest`).
 - **Plain text only:** every word may be a stranger's (an email's sender). Each is drawn as plain text: no link is made, no markup
   drawn, nothing it names loaded. The only thing a card opens is the file tafs cloud made.
 - **Checked once, by tafs cloud:** the app reads what it's served and doesn't check the caps again (`result.ts`, `checkedResult`);

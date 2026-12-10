@@ -25,6 +25,8 @@ final class TafsCloud {
         var consent: AIConsent? = nil
         /// For 409 `cards_in_force`: the Cards KIFF still holds in force, by id.
         var cards: [String] = []
+        /// tafs cloud's sentence for a refused voice call, in the app's language (docs/voice.md, A call), to show as it is.
+        var line: String? = nil
         /// tafs cloud's words first, on every path that shows the error (kiff/tafs#397); the
         /// app's own line for the status only without them.
         var errorDescription: String? { words ?? message }
@@ -32,7 +34,7 @@ final class TafsCloud {
 
     /// tafs cloud's refusal: its words, and the runs in the way when it names them (kiff/tafs#206).
     static func refusal(_ status: Int, _ data: Data) -> CloudError {
-        struct Body: Decodable { let error: String?; let blocking: [BlockingRun]?; let words: String?; let code: String?; let halted: String?; let cards: [String]? }
+        struct Body: Decodable { let error: String?; let blocking: [BlockingRun]?; let words: String?; let code: String?; let halted: String?; let cards: [String]?; let line: String? }
         struct Consent: Decodable { let consent: AIConsent? }
         let body = try? JSONDecoder().decode(Body.self, from: data)
         // The consent's words, read on their own, so one that doesn't read leaves the rest of the refusal:
@@ -43,7 +45,7 @@ final class TafsCloud {
         let words = body?.words ?? (body?.code == dedupKeyConflict ? Words.Error.sentWithOtherText : nil)
         let error = CloudError(status: status, message: body?.error ?? Words.Error.cloudAnswered(status: "\(status)"), blocking: body?.blocking ?? [], words: words,
                                code: body?.code, halted: body?.halted.flatMap { ["account", "taf"].contains($0) ? $0 : nil }, consent: consent,
-                               cards: body?.cards ?? [])
+                               cards: body?.cards ?? [], line: body?.line.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 })
         // Every route that would start a model turn can refuse this way: said once here, so the
         // consent screen shows wherever the person tried, with nothing wired per call.
         if body?.code == aiConsentRequired, let consent, consent.drawable {
@@ -440,6 +442,8 @@ final class TafsCloud {
         var coachWaiting: [CoachWaiting]? = nil
         /// "Set all aside" (`coach_waiting_clear`), for two or more waiting chats; absent, none.
         var coachWaitingClear: CoachWaitingClear? = nil
+        /// The runs waiting on their taf's question (`replies_waiting`), oldest first, one per run; absent, none.
+        var repliesWaiting: RepliesWaiting? = nil
         /// Everything that waits for the person, counted by tafs cloud with its words; absent
         /// when KIFF's "Did this happen?" can't be read, and the app counts what it has.
         var needsYou: NeedsYou? = nil
@@ -552,6 +556,7 @@ final class TafsCloud {
             case yourSteps = "your_steps"
             case coachWaiting = "coach_waiting"
             case coachWaitingClear = "coach_waiting_clear"
+            case repliesWaiting = "replies_waiting"
             case needsYou = "needs_you"
             case headline, labels
             case labelsWords = "labels_words"
@@ -1272,16 +1277,20 @@ final class TafsCloud {
             var notMade = false
             /// tafs cloud's words for the step, as the live one's; nil from a tafs cloud that doesn't send them.
             var words: String? = nil
-            init(tool: String, error: Bool = false, notMade: Bool = false, words: String? = nil) {
-                self.tool = tool; self.error = error; self.notMade = notMade; self.words = words
+            /// Why a step failed or wasn't made, in tafs cloud's words (`attachWhys`): a trial's step its Card would ask
+            /// about says so here ("would ask you first"), as Android and the Mac draw it. Nil when none was sent.
+            var why: String? = nil
+            init(tool: String, error: Bool = false, notMade: Bool = false, words: String? = nil, why: String? = nil) {
+                self.tool = tool; self.error = error; self.notMade = notMade; self.words = words; self.why = why
             }
-            enum CodingKeys: String, CodingKey { case tool, error, notMade = "not_made", words }
+            enum CodingKeys: String, CodingKey { case tool, error, notMade = "not_made", words, why }
             init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
                 tool = try c.decode(String.self, forKey: .tool)
                 words = (try? c.decodeIfPresent(String.self, forKey: .words)) ?? nil
                 error = (try? c.decodeIfPresent(Bool.self, forKey: .error)) ?? false
                 notMade = (try? c.decodeIfPresent(Bool.self, forKey: .notMade)) ?? false
+                why = ((try? c.decodeIfPresent(String.self, forKey: .why)) ?? nil).flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
             }
         }
         let ms: Int
@@ -1316,12 +1325,17 @@ final class TafsCloud {
         var askCoach: [AskCoachCard] = []
         /// The loop cards a run waits on in the taf's own chat ("Still reading": Read on / Stop here), in tafs cloud's words.
         var loopCards: [LoopCard] = []
+        /// The taf's own questions (`ask_owner`, docs/chat.md › A taf's question), each where its run waits.
+        var questions: [TafQuestionCard] = []
         /// The latest run ended without an answer (`ai_unavailable`, or an uncoded `ERROR`): tafs
         /// cloud's words for it, drawn as the chat's last line. As Android's `Thread.failed`.
         var failed: RunFailed? = nil
         /// What runs no person's chat started found (`results`), one item per run, replaced in place by its id as the run
         /// goes on: each a card in the taf's chat. One the app can't read is left out, never the thread with it.
         var results: [RunResult] = []
+        /// Whether Talk can be drawn on this taf's chat, as tafs cloud says (`voice.available`, docs/voice.md): false for a
+        /// taf a call can't start on (voice off, Coach, no agent, not shared to use). Nil from a tafs cloud from before it.
+        var voiceAvailable: Bool? = nil
     }
 
     /// A run that ended without an answer, in tafs cloud's words (never the agent's).
@@ -1422,9 +1436,12 @@ final class TafsCloud {
     struct ThreadCard: Decodable {
         let askCoach: AskCoachCard?
         let loop: LoopCard?
+        /// A taf's question: a card the app keeps from the thread by its type, `ask_owner` (else it would never draw).
+        let question: TafQuestionCard?
         init(from decoder: Decoder) throws {
             askCoach = (try? AskCoachCard.Lenient(from: decoder))?.card
             loop = (try? LoopCard.Lenient(from: decoder))?.card
+            question = (try? TafQuestionCard.Lenient(from: decoder))?.card
         }
     }
 
@@ -1508,12 +1525,23 @@ final class TafsCloud {
             var components: [ThreadCard]? = nil
             var failed: RunFailed.Lenient? = nil
             var results: [JSONValue]? = nil
+            var voice: LenientVoice? = nil
+        }
+        /// `voice`: `{available: true}` or `{available: false, why}`. One sent but unreadable draws no Talk, as on Android;
+        /// none sent (a tafs cloud from before it) leaves it to the account's answer.
+        struct LenientVoice: Decodable {
+            let available: Bool
+            init(from decoder: Decoder) throws {
+                struct Voice: Decodable { let available: Bool }
+                available = (try? Voice(from: decoder))?.available ?? false
+            }
         }
         let r: Response = try await send("GET", path)
         return Thread(messages: r.messages, working: r.working?.session, workingRun: r.working?.run, steering: r.steering?.steering,
                       capped: r.stopped?.capped ?? r.capped?.capped, askCoach: (r.components ?? []).compactMap(\.askCoach),
-                      loopCards: (r.components ?? []).compactMap(\.loop), failed: r.failed?.failed,
-                      results: RunResult.unique((r.results ?? []).compactMap(RunResult.read)))
+                      loopCards: (r.components ?? []).compactMap(\.loop), questions: (r.components ?? []).compactMap(\.question),
+                      failed: r.failed?.failed,
+                      results: RunResult.unique((r.results ?? []).compactMap(RunResult.read)), voiceAvailable: r.voice?.available)
     }
 
     /// What tafs cloud did with a message written to the run at work.
@@ -2701,6 +2729,9 @@ final class TafsCloud {
         var taken: String? = nil
         /// nil from a tafs cloud from before them, or without a line or a button: the step opens as before.
         var words: Words? = nil
+        /// Coach talks before its own Cards (`talks_first`, behind tafs cloud's `TAFS_COACH_TALKS_FIRST`): the start is Coach's
+        /// agent alone, a draft with no Cards, signed by the device key with no Face ID, so a person writes to Coach at once.
+        var talksFirst = false
 
         var connect: Request? { requests.first { $0.id == "connect" } }
         var draft: Request? { requests.first { $0.id == "draft" } }
@@ -2716,6 +2747,20 @@ final class TafsCloud {
             guard !KIFFClient.cardsUnworded(body: draft.body, drawn: draft.cards.map(\.lines)) else { return false }
             if let connect { return together && connect.method == "POST" && connect.path == "/v1/connections/batch" && connect.gateway }
             return scheme == "kiff.request.v1"
+        }
+
+        /// A talks-first start the phone may send with the device key alone: exactly one `kiff.request.v1` draft for Coach's
+        /// own agent, `POST /v1/me/agent-drafts` to KIFF's API, whose body asks for an agent with no Card (`no_tools: true`)
+        /// and carries none. Anything more (a Card, a batch, another agent) needs the fingerprint, so it isn't this.
+        func talksFirstStartable(coachAgent: String) -> Bool {
+            guard talksFirst, state == "to_give", scheme == "kiff.request.v1", requests.count == 1, let draft,
+                  draft.method == "POST", draft.path == "/v1/me/agent-drafts", !draft.gateway, draft.cards.isEmpty,
+                  agentID == coachAgent,
+                  let body = (try? JSONSerialization.jsonObject(with: draft.body)) as? [String: Any] else { return false }
+            // A JSON `true`, never a `1` (`isTrue`).
+            guard Set(body.keys).isSubset(of: ["agent_id", "label", "no_tools"]), body["agent_id"] as? String == coachAgent,
+                  TafsCloud.isTrue(body["no_tools"]) else { return false }
+            return true
         }
 
         /// Start on its own screen, in tafs cloud's words, with what's signed drawn under them:
@@ -2767,6 +2812,7 @@ final class TafsCloud {
             s.scheme = fields["scheme"] as? String ?? ""
             s.agentID = fields["agent_id"] as? String ?? ""
             s.taken = fields["taken"] as? String
+            s.talksFirst = TafsCloud.isTrue(fields["talks_first"])
             if let list = RawJSON.value(of: "requests", in: raw), let items = RawJSON.elements(of: list) {
                 s.requests = items.compactMap { item in
                     guard let f = (try? JSONSerialization.jsonObject(with: item)) as? [String: Any],
@@ -3026,6 +3072,9 @@ final class TafsCloud {
         var connect: Connect? = nil
         var card: CardDraft? = nil
         var step: Step? = nil
+        /// Coach talks first (`talks_first`): while its tools are to give, its message box stays open. Only on this read,
+        /// never on a start the app remembers.
+        var talksFirst = false
 
         var toGive: Bool { state == "to_give" }
         var given: Bool { state == "given" }
@@ -3062,6 +3111,7 @@ final class TafsCloud {
             var tools = CoachTools()
             tools.state = fields["state"] as? String ?? "unknown"
             tools.taken = fields["taken"] as? String
+            tools.talksFirst = TafsCloud.isTrue(fields["talks_first"])
             if let connect = RawJSON.value(of: "connect", in: raw), let body = RawJSON.value(of: "body", in: connect) {
                 let lines = ((fields["connect"] as? [String: Any])?["lines"] as? [Any])?.compactMap { $0 as? String } ?? []
                 tools.connect = Connect(body: body, lines: lines)

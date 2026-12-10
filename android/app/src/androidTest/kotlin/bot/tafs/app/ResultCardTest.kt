@@ -2,6 +2,8 @@ package bot.tafs.app
 
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -10,6 +12,7 @@ import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.RunResult
 import bot.tafs.app.kiff.TafResult
 import bot.tafs.app.model.Words
+import bot.tafs.app.views.RESULT_COUNTED
 import bot.tafs.app.views.RESULT_MORE
 import bot.tafs.app.views.RESULT_READ
 import bot.tafs.app.views.ReadAloud
@@ -39,8 +42,8 @@ class ResultCardTest {
        "body":{"text":"Ana at Acme asks for a refund of order 1042.","fields":[{"label":"From","value":"Ana Lind"}]}}""",
   )
 
-  private fun item(state: RunResult.State, result: TafResult? = null, waitsOnApp: Boolean = false, answer: String? = null, cut: Boolean = false) =
-    RunResult("result.run_1", "2026-12-07T08:00:00Z", "s1", "run_1", "By Outlook · new email", state, waitsOnApp, result, answer, cut)
+  private fun item(state: RunResult.State, result: TafResult? = null, waitsOnApp: Boolean = false, answer: String? = null, cut: Boolean = false, counted: String? = null) =
+    RunResult("result.run_1", "2026-12-07T08:00:00Z", "s1", "run_1", "By Outlook · new email", state, waitsOnApp, result, answer, cut, counted)
 
   private fun show(item: RunResult, withVoice: Boolean = true) = rule.setShown { TafsTheme { ResultCard(item, if (withVoice) voice else null) } }
 
@@ -54,6 +57,27 @@ class ResultCardTest {
     assertEquals(listOf("One email, from Acme."), said.last())
     rule.onNodeWithTag(RESULT_MORE).performClick()
     assertEquals(listOf("She attached two photos."), said.last())
+  }
+
+  // The record's count (docs/api.md, "A run's result": counted) sits under the card, never in the taf's words, and ▶ reads it
+  // after them. Plants: the line left out, or read before the taf's short line, each fail here.
+  @Test fun theRecordsCountIsDrawnUnderTheCardAndReadAfterItsWords() {
+    val count = "From the Record — done: 1 · waiting for you: 2"
+    show(item(RunResult.State.waiting, summary, counted = count))
+    rule.onNodeWithTag(RESULT_COUNTED).assertIsDisplayed()
+    rule.onNodeWithText(count).assertIsDisplayed()
+    val title = rule.onNodeWithText("Refund request from Acme").getUnclippedBoundsInRoot()
+    val line = rule.onNodeWithTag(RESULT_COUNTED).getUnclippedBoundsInRoot()
+    assertTrue("the count is drawn under the card", line.top >= title.bottom)
+    rule.onNodeWithTag(RESULT_READ).performClick()
+    assertEquals(listOf("One email, from Acme.", count), said.last())
+  }
+
+  @Test fun withNoCountThereIsNoLine() {
+    show(item(RunResult.State.done, summary))
+    assertTrue(rule.onAllNodesWithTag(RESULT_COUNTED).fetchSemanticsNodes().isEmpty())
+    rule.onNodeWithTag(RESULT_READ).performClick()
+    assertEquals(listOf("One email, from Acme."), said.last())
   }
 
   @Test fun whileTheRunWorksItSaysSoAndReadsNothing() {

@@ -1073,6 +1073,30 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
     stand in for them.
   - **No mark** on a form that holds a password, card, code, personal or file field (KIFF can't see the fields), or whose
     action isn't https. No step can name one.
+  - **No mark** either on a GET form that shows no field to type in or choose from (page.js `shownField`). The fields that
+    count are a one-line text or search field (the input's own `type`, so one the browser doesn't know is text), a
+    textarea or a select. Each has to be:
+    - enabled (a disabled fieldset included), not read-only, and not under an `inert` box;
+    - rendered: no hidden, collapsed or fully transparent box on it or above it, and no `clip-path` or `clip` on it or
+      above it;
+    - at least 8 pixels each way after every box around it that clips its overflow or its paint (`contain: paint`,
+      also in `content` and `strict`) has cut it, so a zero-size or
+      one-pixel wrapper (a honeypot) and a collapsed box both count as hidden. A box that scrolls cuts it at what its
+      scrolling reaches, then shows it in its own view;
+    - on the page: further down a page that scrolls counts, but past the edge of one that can't (`overflow` hidden on
+      the root, or on the body, which passes it to the page) doesn't, nor does a field placed off the page.
+
+    A form of only buttons and hidden fields, such as an unsubscribe or a confirm, sends what the page chose, not a
+    search. KIFF lowers a GET form's submit from irreversible to a write (counted on the Card, never asked) only with
+    this mark; without it, the submit stays irreversible, the owner's to open. A POST or a dialog form keeps its mark,
+    since KIFF never lowers one, and a reviewed order's POST of only hidden fields is held to it as before. The vector's
+    `forms` test each case, in Dutch, Polish and Portuguese, and planque's hosted browser reads the same vector in its
+    own change.
+
+    **What this doesn't see, so nothing relies on it:** a box the page paints over its own field, a field whose text,
+    caret and box are each transparent, and one hidden by a `mask-image` or a `filter` such as `opacity(0)`. Only a page that hides its own field on purpose does either, and a
+    hostile page can always show a real field. The rule protects an honest page's confirm or unsubscribe forms, whose
+    hidden honeypot field mustn't turn the submit into a write.
 
   **The page's structure decides; never a word on it.** A renamed or translated button gives the same mark (the vector's
   `forms`: two unrelated pages in Czech and Japanese with no tokens, and a rename).

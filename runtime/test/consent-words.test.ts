@@ -71,3 +71,24 @@ describe("the AI consent's words", () => {
     }
   });
 });
+
+// A taf searches smartly, as itself: no line of tafs cloud's says the AI, a taf or anyone sees, searches or acts as a
+// person does ("as you do", "as you would", "like a person"). The same phrases the app strings refuse.
+describe("tafs cloud's English words", () => {
+  const AS_YOU_WOULD = /\b(as|like|the way) (you would|you'd|a person|a human|a real person|you do)\b/i;
+  const lines = (value: unknown): string[] =>
+    typeof value === "string" ? [value] : Array.isArray(value) ? value.flatMap(lines) : value && typeof value === "object" ? Object.values(value).flatMap(lines) : [];
+
+  it("never compare the AI or a taf to a person", () => {
+    const found = Object.entries(en).flatMap(([key, value]) => lines(value).filter((t) => AS_YOU_WOULD.test(t)).map((t) => `${key}: ${t}`));
+    expect(found).toEqual([]);
+    expect(en.ai_consent_whats_new).toContain("see how a page looks");
+  });
+
+  it("catches each phrase it refuses", () => {
+    for (const planted of ["so it can see a page as you do", "It searches like a person.", "Give it a task, as you would the live Refunds.", "the way you'd do it"]) {
+      expect(AS_YOU_WOULD.test(planted), planted).toBe(true);
+    }
+    expect(AS_YOU_WOULD.test("so it can see how a page looks")).toBe(false);
+  });
+});
