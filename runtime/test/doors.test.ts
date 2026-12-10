@@ -10,7 +10,7 @@ import { createItem } from "../src/cloud/items-store.js";
 import { inflateRawSync } from "node:zlib";
 import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
-import { CANT_DO, changeDoors, defang, WITHHELD, withheldConcerns, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
+import { CANT_DO, changeDoors, defang, doorWords, WITHHELD, withheldConcerns, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { planqueMessage } from "../src/cloud/doors/install-door.js";
 import { caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
@@ -5963,12 +5963,14 @@ describe("a Slack door made at install (install-door.ts)", () => {
     await refused.install(door, refused.pairHeaders(body()));
     const kept = (await send(refused.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "slack");
     expect(kept.words.link).toBe(wordsIn("en").door_link_subscription_missing("refunds", "Acme Helper"));
-    // With the channel's name and no app's, the line that would name the app is never guessed.
+    // With the channel's name and no app's, the line says "the Slack app your taf connects through", never a guessed name.
     const unnamed = installWorld({ refuse: true });
     await unnamed.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body(), channel_name: "refunds" }, unnamed.pairHeaders(body()));
     const noApp = (await send(unnamed.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "slack");
     expect(noApp).toMatchObject({ link: "subscription_missing", channel_name: "refunds" });
-    expect(noApp.words.link).toBeUndefined();
+    expect(noApp.words.link).toBe(wordsIn("en").door_link_subscription_missing_no_app("refunds"));
+    expect((await send(unnamed.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers: { "accept-language": "de" } })).body.doors.find((d: { kind: string }) => d.kind === "slack").words.link)
+      .toBe(wordsIn("de").door_link_subscription_missing_no_app("refunds"));
     // No names: the code alone, and no line an app could take for its own.
     const bare = installWorld();
     await bare.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, bare.pairHeaders(body()));
@@ -5976,6 +5978,19 @@ describe("a Slack door made at install (install-door.ts)", () => {
     expect(plain.link).toBe("no_event_yet");
     expect(plain.words.link).toBeUndefined();
     expect(plain.channel_name).toBeUndefined();
+  });
+
+  it("says a bot not yet in the channel with its fix, naming the app only by the name Slack shows", () => {
+    const door = { id: "slack", kind: "slack", app: "slack", open: true, address: "#C0REFUNDS", route: "slack:grt_bot:C0REFUNDS", keys: [], created: "2026-12-10T09:00:00Z",
+      grant: "grt_bot", channel: "C0REFUNDS", link: "bot_not_in_channel", channelName: "refunds" } as const;
+    const en = wordsIn("en");
+    expect(doorWords({ ...door, appName: "Acme Helper" } as never, undefined)).toMatchObject({
+      link: en.door_link_bot_not_in_channel("refunds", "Acme Helper"), link_fix: en.door_link_bot_not_in_channel_fix("refunds", "Acme Helper") });
+    expect(doorWords(door as never, undefined, undefined, "fr")).toMatchObject({
+      link: wordsIn("fr").door_link_bot_not_in_channel_no_app("refunds"), link_fix: wordsIn("fr").door_link_bot_not_in_channel_fix_no_app("refunds") });
+    // Another kind of door, or a Slack door with no link or no channel name, gets no link line.
+    expect(doorWords({ ...door, channelName: undefined } as never, undefined).link).toBeUndefined();
+    expect(doorWords({ ...door, link: undefined } as never, undefined).link).toBeUndefined();
   });
 
   it("refuses a name that can't be shown as it is: a direction or control character, a line break, too long, or not a string", async () => {

@@ -1623,16 +1623,18 @@ export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, 
 
 /**
  * A Slack door's link in words (made at install, with its channel's name): what's missing, or that it waits or works.
- * The apps draw these, never their own. No channel name, no line; with no app name, the lines that would name it
- * aren't given.
+ * The apps draw these, never their own. No channel name, no line; with no app name, the lines say "the Slack app your
+ * taf connects through", never a guessed name.
  */
 function linkWords(d: Door, w: ReturnType<typeof wordsIn>): { link?: string; link_fix?: string } {
   if (d.kind !== "slack" || !d.link || !d.channelName) return {};
   const ch = d.channelName, app = d.appName;
   switch (d.link) {
     case "door_missing": return { link: w.door_link_door_missing(ch) };
-    case "subscription_missing": return app ? { link: w.door_link_subscription_missing(ch, app) } : {};
-    case "bot_not_in_channel": return app ? { link: w.door_link_bot_not_in_channel(ch, app), link_fix: w.door_link_bot_not_in_channel_fix(ch, app) } : {};
+    case "subscription_missing": return { link: app ? w.door_link_subscription_missing(ch, app) : w.door_link_subscription_missing_no_app(ch) };
+    case "bot_not_in_channel": return app
+      ? { link: w.door_link_bot_not_in_channel(ch, app), link_fix: w.door_link_bot_not_in_channel_fix(ch, app) }
+      : { link: w.door_link_bot_not_in_channel_no_app(ch), link_fix: w.door_link_bot_not_in_channel_fix_no_app(ch) };
     case "no_event_yet": return { link: w.door_link_no_event_yet(ch) };
     case "working": return { link: w.door_link_working(ch) };
   }
