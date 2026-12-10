@@ -1404,6 +1404,37 @@ on that Chrome, never a sensitive site, the op, read and field present), and a r
   (`TolerantBrowser`): a `release_fields`, `sealed_fill` or `fill` that isn't null, or a block that isn't an object. So a fill whose block can't be
   drawn (no site, say) still can't be allowed, and one bad block never hides the other held calls. Tests: `SealedFillCardTest`.
 
+### Release v2 and the seal (vectors only; nothing built, off)
+
+The next version moves the value itself from the phone to the page, sealed so that only the paired extension can open it.
+Only its shared bytes exist so far: `vectors/chrome-release.json`'s `v2` and `vectors/chrome-seal.json`, made by
+`scripts/chrome_seal_vectors.mjs` (`--check` in the extension's tests). Every client builds to them, and each part stays
+behind the sealed-fill switch until all are in.
+
+- **Release v2** covers 1 or 2 fields of one read on one origin, under one sheet and one fingerprint. It is signed as
+  `tafs-chrome/release/v2` ‖ 0x00 ‖ JCS of `{chrome_id, op, origin, read_id, fields: [{field_ref, part}], nonce, exp}`, where
+  `part` is `username` or `password`. A v2 act is one step carrying `fields: [{ref, part}]`, signed by planque; the
+  extension rebuilds the signed body from that step and the tab's live origin, so a step whose fields aren't the release's
+  fails the signature. An act with `fields` takes only a v2 release and one with `sealed` only a v1: they never mix.
+- **The seal**, one per field in `fields` order, is RFC 9180 HPKE in base mode, DHKEM(P-256, HKDF-SHA256), HKDF-SHA256,
+  AES-128-GCM, info `tafs-chrome/seal/v1`, made to the extension's own encryption key. It is `enc ‖ ciphertext ‖ tag`
+  (65 + 256 + 16 bytes), so a value's length doesn't show. Its AAD binds the release's signed bytes, the saved detail's
+  origin, the field, the part and the field's place. A seal moved to another release, origin, field, part or place doesn't
+  open. The vector's `must_fail_to_open` cases are seals made under each of those changed contexts, opened in the honest
+  one (so they test a client's own AAD), plus a changed byte in each part of the seal.
+- **Unpadding is strict:** a length over 254, a non-zero byte after the value, or invalid UTF-8 is `seal_invalid`, never a
+  best-effort value (`must_fail_to_unpad`).
+- **A fresh ephemeral key for every seal.** Two seals under one ephemeral share an AES-GCM key and nonce, which exposes the
+  two values' XOR and lets a tag be forged. The extension refuses a release whose seals share an `enc`.
+- **The extension's encryption key** reaches the phone signed by its pinned signing key (`tafs-chrome/seal-key/v1` over
+  `{chrome_id, seal_pub, created}`), so no server can swap in a key of its own. A key whose signature doesn't verify seals
+  nothing.
+- **The allow's shape is checked first,** before its signature or any seal: `v` 1 or 2; 1 or 2 fields with distinct
+  `field_ref` and part; as many seals as fields; each strict base64url of exactly 65 + 256 + 16 bytes, `enc` starting
+  0x04; no shared `enc`; no seals on a v1. Anything else is `seal_invalid` (`v2.must_refuse`, 13 cases).
+- **The allow** carries `release: {v: 2, chrome_id, op, origin, read_id, fields, nonce, exp, sig, seals}`. KIFF and planque
+  carry the seals unread: neither has a key that opens one, and neither logs, shows or exports one.
+
 ## Its choices
 
 A paired Chrome's choices are kept by tafs cloud with the account, one record per Chrome (`runtime/src/cloud/chrome-choices.ts`). The extension, the apps, Coach and a run's start read them. They are the Chrome's, for every taf; a taf's own part stays on its Card, and reading the page you're on stays each person's own (`/v1/me/page-consent`). The shapes and cases are [vectors/chrome-choices.json](../vectors/chrome-choices.json).

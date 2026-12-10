@@ -5,9 +5,9 @@ name: Chrome
 on:
   push:
     branches: [main]
-    paths: ["chrome/**", "contracts/flows/rtl-lines.json", "docs/chrome.md", "docs/chrome-e2e.md", ".github/workflows/chrome.yml"]
+    paths: ["chrome/**", "contracts/flows/rtl-lines.json", "docs/chrome.md", "docs/chrome-e2e.md", ".github/workflows/chrome.yml", "vectors/chrome-seal.json", "vectors/chrome-release.json", "scripts/chrome_seal_vectors.mjs"]
   pull_request:
-    paths: ["chrome/**", "contracts/flows/rtl-lines.json", "docs/chrome.md", "docs/chrome-e2e.md", ".github/workflows/chrome.yml"]
+    paths: ["chrome/**", "contracts/flows/rtl-lines.json", "docs/chrome.md", "docs/chrome-e2e.md", ".github/workflows/chrome.yml", "vectors/chrome-seal.json", "vectors/chrome-release.json", "scripts/chrome_seal_vectors.mjs"]
   # By hand, on a pull request's branch, when its pull_request run never started (an Actions
   # outage): the same checks, whatever paths the branch changed.
   workflow_dispatch:
