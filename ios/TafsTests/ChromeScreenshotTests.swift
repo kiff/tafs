@@ -38,6 +38,35 @@ final class ChromeScreenshotTests: XCTestCase {
         XCTAssertNil(PlanqueClient.ChromeScreenshot.read(Data("{}".utf8), step: "st_1"), "not the shape")
     }
 
+    private func jpeg(_ size: Int = 64) -> Data {
+        var d = Data([0xFF, 0xD8, 0xFF, 0xE0])
+        d.append(Data(repeating: 7, count: size - 4))
+        return d
+    }
+
+    private func hostedAnswer(_ image: Data, hosted: Bool? = true, type: String? = "image/jpeg") -> Data {
+        var body: [String: Any] = ["step": "st_1", "run": "r1", "taken_at": "2026-12-10T17:20:00Z",
+                                   "sha256": SHA256.hash(data: image).map { String(format: "%02x", $0) }.joined(),
+                                   "image": ChromePairing.base64URL(image)]
+        if let hosted { body["hosted"] = hosted }
+        if let type { body["type"] = type }
+        return try! JSONSerialization.data(withJSONObject: body)
+    }
+
+    /// planque's hosted browser keeps a JPEG after a step that acted, and says so (`hosted: true`, `type: "image/jpeg"`).
+    /// The iPhone and iPad dropped every one of them while only WebP was read. Each kind is only what it says.
+    func testTheHostedBrowsersJPEGIsReadAndNeitherKindPassesForTheOther() throws {
+        let shot = try XCTUnwrap(PlanqueClient.ChromeScreenshot.read(hostedAnswer(jpeg()), step: "st_1"), "a hosted JPEG is read")
+        XCTAssertTrue(shot.hosted)
+        XCTAssertEqual(shot.image, jpeg())
+        XCTAssertFalse(try XCTUnwrap(PlanqueClient.ChromeScreenshot.read(answer(webp()), step: "st_1")).hosted, "a paired Chrome's WebP")
+        XCTAssertNil(PlanqueClient.ChromeScreenshot.read(answer(jpeg()), step: "st_1"), "a JPEG not marked hosted")
+        XCTAssertNil(PlanqueClient.ChromeScreenshot.read(hostedAnswer(webp()), step: "st_1"), "a WebP marked hosted")
+        XCTAssertNil(PlanqueClient.ChromeScreenshot.read(hostedAnswer(jpeg(), type: nil), step: "st_1"), "hosted with no type")
+        XCTAssertNil(PlanqueClient.ChromeScreenshot.read(hostedAnswer(jpeg(), type: "image/png"), step: "st_1"), "hosted, another type")
+        XCTAssertNil(PlanqueClient.ChromeScreenshot.read(hostedAnswer(jpeg(PlanqueClient.ChromeScreenshot.largest + 1)), step: "st_1"), "over 120 KB")
+    }
+
     func testAnAnswerForAnotherStepIsNotShown() {
         let image = webp()
         XCTAssertNotNil(PlanqueClient.ChromeScreenshot.read(answer(image), step: "st_1"))
