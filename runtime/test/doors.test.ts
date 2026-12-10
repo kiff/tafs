@@ -5265,14 +5265,15 @@ describe("a door set to reply on its own, and the run's record", () => {
 
   // A host in another script, or with a fullwidth or ideographic stop, is one a browser opens as written (IDNA): the owner
   // reads none of them as a link, in the reasons or in the mail.
-  const OTHER_HOSTS = ["пример.рф/pay", "hxxps://пример.рф/x", "evil\u3002com", "\uff45\uff56\uff49\uff4c\uff0e\uff43\uff4f\uff4d"];
+  const OTHER_HOSTS = ["пример.рф/pay", "hxxps://пример.рф/x", "evil\u3002com", "\uff45\uff56\uff49\uff4c\uff0e\uff43\uff4f\uff4d", "evil\uff61net"];
   it("makes a withheld post's host inactive in any script, in the reasons and the owner's mail", async () => {
     const { w, held } = await withheldRun(OTHER_HOSTS.map((h, i) => slack(`${DISCLOSURE_LINE}\nPay at ${h} (${i})`)).slice(0, 3), ["door_reply", "owner_email"]);
-    const last = await withheldRun([slack(`${DISCLOSURE_LINE}\nPay at ${OTHER_HOSTS[3]}`)], ["door_reply", "owner_email"]);
+    const last = await withheldRun(OTHER_HOSTS.slice(3).map((h) => slack(`${DISCLOSURE_LINE}\nPay at ${h}`)), ["door_reply", "owner_email"]);
     const shown = [JSON.stringify(held), JSON.stringify(last.held), ...[w, last.w].flatMap((x) => x.outbox.flatMap((m) => [m.text, m.html ?? ""]))].join("\n");
     for (const h of OTHER_HOSTS) expect(shown, h).not.toContain(h.split("/")[0]!.replace(/^hxxps:\/\//, ""));
     expect(held[0]!.concerns).toContain("a post from this task wasn't sent: “Pay at пример[.]рф/pay (0)”");
     expect(last.held[0]!.concerns).toContain("a post from this task wasn't sent: “Pay at evil[.]com”");
+    expect(last.held[0]!.concerns).toContain("a post from this task wasn't sent: “Pay at evil[.]net”");
     // Sentences in Japanese, Chinese or Korean keep their full stops, and an ellipsis stays one.
     expect(defang("ありがとう。次の注文は明日です。")).toBe("ありがとう。次の注文は明日です。");
     expect(defang("Wait… really?")).toBe("Wait… really?");

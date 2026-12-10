@@ -983,6 +983,7 @@ export function oneLine(s: string, max: number): string {
  *
  * A host in any script counts: its labels are letters or digits of any script, and a browser reads a fullwidth letter
  * or stop, or an ideographic full stop, as the ASCII one (IDNA), so each is folded or counted as a dot first (UNI_HOST).
+ * An ideographic stop followed by Chinese, Japanese or Korean writing ends a sentence there, and stays as written.
  */
 export function defang(raw: string, live: { hosts?: readonly string[]; writer?: string } = {}): string {
   const text = foldHostChars(raw);
@@ -994,7 +995,7 @@ export function defang(raw: string, live: { hosts?: readonly string[]; writer?: 
   const allowed = (h: string) => hosts.some((a) => h === a || h.endsWith(`.${a}`));
   const inactive = (s: string) => s
     .replace(/\b([a-z][a-z0-9+.-]*):\/\//gi, (_m, scheme: string) => (/^https?$/i.test(scheme) ? `${scheme.replace(/t/gi, "x")}://` : `${scheme}[:]//`))
-    .replace(UNI_HOST, (domain) => domain.replace(/[.\u3002]/g, "[.]"));
+    .replace(UNI_HOST, (domain) => domain.replace(/[.\u3002\uff61]/g, "[.]"));
   if (!hosts.length && !writer) return inactive(text);
   const keeps = (token: string): boolean => {
     const t = token.toLowerCase();
@@ -1014,13 +1015,13 @@ export function defang(raw: string, live: { hosts?: readonly string[]; writer?: 
     // A token followed by anything a host can't end with ("%2e" decodes into another host) is never kept.
     (token, at: number, all: string) => (hostEnds(all, at + token.length) && keeps(token) ? token : inactive(token)));
   // A host outside ASCII is never one the owner listed: inactive wherever it is, a kept link's included.
-  return kept.replace(UNI_HOST, (domain) => (/[^\x00-\x7f]/.test(domain) ? domain.replace(/[.\u3002]/g, "[.]") : domain));
+  return kept.replace(UNI_HOST, (domain) => (/[^\x00-\x7f]/.test(domain) ? domain.replace(/[.\u3002\uff61]/g, "[.]") : domain));
 }
 
 /** The scripts whose writing puts an ideographic full stop between two sentences: there it ends a sentence, not a label. */
 const CJK = "\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}";
-/** A host's dot: a full stop, or an ideographic one (IDNA reads it as a dot) not followed by CJK writing. */
-const HOST_DOT = `(?:\\.|\\u3002(?![${CJK}]))`;
+/** A host's dot: a full stop, or an ideographic one, full or halfwidth (IDNA reads each as a dot), not followed by CJK writing. */
+const HOST_DOT = `(?:\\.|[\\u3002\\uff61](?![${CJK}]))`;
 /** A host in any script: labels of letters, digits or hyphens, and a last label of two letters or more. */
 const UNI_HOST = new RegExp(`(?<![\\p{L}\\p{N}-])[\\p{L}\\p{N}-]+(?:${HOST_DOT}[\\p{L}\\p{N}-]+)*${HOST_DOT}\\p{L}{2,}(?![\\p{L}\\p{N}])`, "gu");
 /** Every host dot between two letters or digits of any script, for a run too long to read for its hosts. */
