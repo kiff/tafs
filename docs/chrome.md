@@ -1420,7 +1420,12 @@ behind the sealed-fill switch until all are in.
   AES-128-GCM, info `tafs-chrome/seal/v1`, made to the extension's own encryption key. It is `enc ‖ ciphertext ‖ tag`
   (65 + 256 + 16 bytes), so a value's length doesn't show. Its AAD binds the release's signed bytes, the saved detail's
   origin, the field, the part and the field's place. A seal moved to another release, origin, field, part or place doesn't
-  open; the vector's `must_fail_to_open` cases are each of those, plus a changed byte in each part of the seal.
+  open. The vector's `must_fail_to_open` cases are seals made under each of those changed contexts, opened in the honest
+  one (so they test a client's own AAD), plus a changed byte in each part of the seal.
+- **Unpadding is strict:** a length over 254, a non-zero byte after the value, or invalid UTF-8 is `seal_invalid`, never a
+  best-effort value (`must_fail_to_unpad`).
+- **A fresh ephemeral key for every seal.** Two seals under one ephemeral share an AES-GCM key and nonce, which exposes the
+  two values' XOR and lets a tag be forged. The extension refuses a release whose seals share an `enc`.
 - **The extension's encryption key** reaches the phone signed by its pinned signing key (`tafs-chrome/seal-key/v1` over
   `{chrome_id, seal_pub, created}`), so no server can swap in a key of its own. A key whose signature doesn't verify seals
   nothing.

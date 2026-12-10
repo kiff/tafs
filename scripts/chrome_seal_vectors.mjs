@@ -17,6 +17,7 @@ import { signingBytes, b64u, bytes, concat } from "../chrome/src/crypto.js";
 
 const ROOT = new URL("../", import.meta.url);
 const hex = (h) => Uint8Array.from(Buffer.from(h, "hex"));
+const fromB64uLocal = (t) => Uint8Array.from(Buffer.from(t.replace(/-/g, "+").replace(/_/g, "/"), "base64"));
 const toHex = (b) => Buffer.from(b).toString("hex");
 const i2osp = (n, len) => { const o = new Uint8Array(len); for (let i = len - 1; i >= 0; i--) { o[i] = n & 0xff; n >>>= 8; } return o; };
 
@@ -121,7 +122,7 @@ export function checkRfc(A31) {
   if (toHex(open(r, hex(A31.info), hex(A31.aad), s.sealed)) !== A31.pt) throw new Error("RFC 9180 A.3.1: open");
 }
 
-export { A31, INFO, deriveKeyPair, keyPair, seal, open, pad, aadOf, hex };
+export { A31, INFO, deriveKeyPair, keyPair, seal, open, pad, unpad, aadOf, hex };
 
 // 2. Our suite's use.
 const INFO = "tafs-chrome/seal/v1";
@@ -136,6 +137,15 @@ function pad(value) {
   out.set(i2osp(v.length, 2), 0);
   out.set(v, 2);
   return out;
+}
+// Unpad strictly: a length over 254, any non-zero byte after the value, or a value that isn't valid UTF-8 is
+// seal_invalid, never a best-effort value.
+function unpad(pt) {
+  if (pt.length !== BUCKET) throw new Error("seal_invalid: plaintext length");
+  const n = (pt[0] << 8) | pt[1];
+  if (n > BUCKET - 2) throw new Error("seal_invalid: value length");
+  if (pt.slice(2 + n).some((b) => b !== 0)) throw new Error("seal_invalid: padding");
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(pt.slice(2, 2 + n)); } catch { throw new Error("seal_invalid: not UTF-8"); }
 }
 const len4 = (b) => concat(i2osp(b.length, 4), b);
 // The AAD: len ‖ release_bytes ‖ len ‖ saved_origin ‖ len ‖ field_ref ‖ len ‖ part ‖ index, each len 4 bytes
@@ -194,36 +204,62 @@ const seals = release.fields.map(({ field_ref, part }, index) => {
   return { field_ref, part, index, value: values[part], aad: b64u(aad), seal: b64u(s.sealed), box: s.sealed, aadBytes: aad };
 });
 for (const s of seals) {
-  const pt = open(extension, bytes(INFO), s.aadBytes, s.box);
-  const n = (pt[0] << 8) | pt[1];
-  if (new TextDecoder().decode(pt.slice(2, 2 + n)) !== s.value || pt.slice(2 + n).some((b) => b !== 0)) throw new Error("open " + s.part);
+  if (unpad(open(extension, bytes(INFO), s.aadBytes, s.box)) !== s.value) throw new Error("open " + s.part);
 }
 
-// Each must fail to open: the extension's test runs every one.
+// Each must fail to open, and the extension's test runs every one through its real opener: aad is always the honest
+// context the opener builds itself (the first seal's: field f1, username, index 0, on the release and its origin). A
+// context case is a seal made under a changed context (made_with), so a client whose own AAD drops that part of the
+// context opens it and fails the test. Every seal here has its own ephemeral key, as the phone's must.
 const flip = (box, at) => { const b = box.slice(); b[at] ^= 0x01; return b; };
 const [u, p] = seals;
 const otherNonce = signingBytes(LABELS.release2, { ...release, nonce: "AAECAwQFBgcICQoLDA0OEA" });
+const v1Bytes = signingBytes("tafs-chrome/release/v1", release);
+const madeUnder = (k, aad, pt = pad(values.username)) => seal(deriveKeyPair(seed(`must-fail-${k}`)), extension.pk, bytes(INFO), aad, pt).sealed;
+const contexts = [
+  ["a seal made for another release (its nonce changed)", "release_bytes of the release with nonce AAECAwQFBgcICQoLDA0OEA", aadOf(otherNonce, origin, "f1", "username", 0)],
+  ["a seal made for another saved origin, opened on the release's own origin", "saved_origin https://other.example", aadOf(releaseBytes, "https://other.example", "f1", "username", 0)],
+  ["a seal made for the other part (password), opened as username", "part password", aadOf(releaseBytes, origin, "f1", "password", 0)],
+  ["a seal made for another field (f2), opened for f1", "field_ref f2", aadOf(releaseBytes, origin, "f2", "username", 0)],
+  ["a seal made for another place (index 1), opened at index 0", "index 1", aadOf(releaseBytes, origin, "f1", "username", 1)],
+  ["a seal made under release v1's label over the same body", "release_bytes under tafs-chrome/release/v1", aadOf(v1Bytes, origin, "f1", "username", 0)],
+];
 const mustFail = [
-  { name: "the two seals swapped", seal: p.box, aad: u.aadBytes },
-  { name: "a seal from another release (its nonce changed)", seal: u.box, aad: aadOf(otherNonce, origin, "f1", "username", 0) },
-  { name: "a seal made for another saved origin, opened on the release's own origin", seal: u.box, aad: aadOf(releaseBytes, "https://other.example", "f1", "username", 0) },
-  { name: "the part flipped, username to password", seal: u.box, aad: aadOf(releaseBytes, origin, "f1", "password", 0) },
-  { name: "another field", seal: u.box, aad: aadOf(releaseBytes, origin, "f2", "username", 0) },
-  { name: "another index", seal: u.box, aad: aadOf(releaseBytes, origin, "f1", "username", 1) },
-  { name: "one byte changed in enc", seal: flip(u.box, 10), aad: u.aadBytes },
-  { name: "one byte changed in the ciphertext", seal: flip(u.box, 65 + 3), aad: u.aadBytes },
-  { name: "one byte changed in the tag", seal: flip(u.box, u.box.length - 1), aad: u.aadBytes },
-  { name: "a release v1 label over the same body", seal: u.box, aad: aadOf(signingBytes("tafs-chrome/release/v1", release), origin, "f1", "username", 0) },
+  { name: "the two seals swapped: the password's seal opened as the username's", seal: p.box, made_with: "the second field's own context (f2, password, index 1)" },
+  ...contexts.map(([name, made_with, aad], k) => ({ name, seal: madeUnder(k, aad), made_with, made_with_aad: aad })),
+  { name: "one byte changed in enc", seal: flip(u.box, 10), made_with: "the honest context" },
+  { name: "one byte changed in the ciphertext", seal: flip(u.box, 65 + 3), made_with: "the honest context" },
+  { name: "one byte changed in the tag", seal: flip(u.box, u.box.length - 1), made_with: "the honest context" },
 ].map((c) => {
-  if (opens(extension, bytes(INFO), c.aad, c.seal)) throw new Error("opened, and must not: " + c.name);
-  return { name: c.name, seal: b64u(c.seal), aad: b64u(c.aad) };
+  if (opens(extension, bytes(INFO), u.aadBytes, c.seal)) throw new Error("opened, and must not: " + c.name);
+  if (c.made_with_aad && !opens(extension, bytes(INFO), c.made_with_aad, c.seal)) throw new Error("doesn't open in its own context: " + c.name);
+  const out = { name: c.name, made_with: c.made_with, seal: b64u(c.seal), aad: u.aad };
+  if (c.made_with_aad) out.made_with_aad = b64u(c.made_with_aad);
+  return out;
 });
+
+// Each opens under the honest context but must not unpad: seal_invalid, nothing filled.
+const badPlaintext = (n, body, tail = 0) => { const pt = new Uint8Array(BUCKET); pt.set(i2osp(n, 2), 0); pt.set(body, 2); if (tail) pt[BUCKET - 1] = tail; return pt; };
+const mustFailToUnpad = [
+  ["a value length of 255, over 254", badPlaintext(255, bytes("ana_test"))],
+  ["a non-zero byte in the padding", badPlaintext(8, bytes("ana_test"), 0x01)],
+  ["a value that isn't valid UTF-8", badPlaintext(2, new Uint8Array([0xc3, 0x28]))],
+].map(([name, pt], k) => {
+  const box = madeUnder(`unpad-${k}`, u.aadBytes, pt);
+  const opened = open(extension, bytes(INFO), u.aadBytes, box);
+  try { unpad(opened); } catch { return { name, seal: b64u(box), aad: u.aad }; }
+  throw new Error("unpadded, and must not: " + name);
+});
+
+const encs = [...seals.map((x) => x.box), ...mustFail.map((c) => fromB64uLocal(c.seal))].map((b) => toHex(b.slice(0, 65)));
+if (new Set(encs.slice(0, seals.length)).size !== seals.length) throw new Error("two seals share an ephemeral key");
 
 const sealVectors = {
   about: "The sealed fill's seal (docs/chrome.md, Sealed values): one HPKE seal per field of release v2, which the phone makes to the paired extension's encryption key and only the extension opens. RFC 9180 base mode, DHKEM(P-256, HKDF-SHA256), HKDF-SHA256, AES-128-GCM, single shot (sequence 0). A seal is enc ‖ ciphertext ‖ tag, base64url without padding: 65 + 256 + 16 bytes. Made by scripts/chrome_seal_vectors.mjs, which checks itself against RFC 9180 A.3.1 first. Every key here is a test key from a fixed seed. KIFF and planque carry seals unread and never log them.",
   suite: { mode: 0, kem_id: KEM_ID, kdf_id: KDF_ID, aead_id: AEAD_ID, info: INFO },
   rfc9180_a3_1: A31,
-  plaintext: { bucket: BUCKET, rule: "the value's UTF-8 length as 2 bytes big-endian, the value, then zero bytes up to 256; a value over 254 bytes isn't sealed (the phone refuses it before the fingerprint)" },
+  plaintext: { bucket: BUCKET, rule: "the value's UTF-8 length as 2 bytes big-endian, the value, then zero bytes up to 256; a value over 254 bytes isn't sealed (the phone refuses it before the fingerprint). Unpadding is strict: a length over 254, any non-zero byte after the value, or invalid UTF-8 is seal_invalid (must_fail_to_unpad)" },
+  ephemeral: "the phone makes a fresh ephemeral key pair for every seal, never reused within a release or across releases: two seals under one ephemeral share an AES-GCM key and nonce, which exposes the XOR of the two values and lets a tag be forged. A release whose seals share an enc is refused before opening",
   aad: { rule: "len ‖ release_bytes ‖ len ‖ saved_origin ‖ len ‖ field_ref ‖ len ‖ part ‖ index: each len 4 bytes big-endian, index one byte (the field's place in the release's fields); release_bytes are release v2's signed bytes (chrome-release.json v2.signed_bytes)" },
   extension_key: {
     about: "The extension's encryption key, as the phone reads it from the Chrome's record and takes it only under the pinned signing key's signature. sk is the test key's, for the opener's tests only.",
@@ -236,6 +272,7 @@ const sealVectors = {
   saved_origin: origin,
   seals: seals.map(({ field_ref, part, index, value, aad, seal: s }) => ({ field_ref, part, index, value, phone_ephemeral_ikm: b64u(seed(`phone-ephemeral-${index}`)), aad, seal: s })),
   must_fail_to_open: mustFail,
+  must_fail_to_unpad: mustFailToUnpad,
 };
 
 const releaseFile = new URL("vectors/chrome-release.json", ROOT);
@@ -246,7 +283,7 @@ releaseVectors.v2 = {
   body: release,
   signed_bytes: b64u(releaseBytes),
   act: { kind: "fill", fields: [{ ref: "f1", part: "username" }, { ref: "f2", part: "password" }] },
-  checks: "before opening: v is 1 or 2 and picks the label; fields has 1 or 2 entries with distinct field_ref and distinct part; seals is as long as fields; each seal decodes as strict base64url to exactly 65 + 256 + 16 bytes, enc starting 0x04; else seal_invalid and nothing is filled",
+  checks: "before opening: v is 1 or 2 and picks the label; fields has 1 or 2 entries with distinct field_ref and distinct part; seals is as long as fields; each seal decodes as strict base64url to exactly 65 + 256 + 16 bytes, enc starting 0x04; no two seals share an enc; else seal_invalid and nothing is filled",
 };
 
 const out = [

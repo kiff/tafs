@@ -35,15 +35,35 @@ test("each seal opens to its field's value, in a 256-byte bucket, bound to relea
     assert.equal(Buffer.from(aad).toString("base64url"), s.aad);
     const pt = opens(seal, aad);
     assert.ok(pt, s.part);
-    const n = (pt[0] << 8) | pt[1];
-    assert.equal(new TextDecoder().decode(pt.slice(2, 2 + n)), s.value);
-    assert.ok(pt.slice(2 + n).every((b) => b === 0));
+    assert.equal(gen.unpad(pt), s.value);
   }
+  const encs = v.seals.map((s) => Buffer.from(fromB64u(s.seal).slice(0, 65)).toString("hex"));
+  assert.equal(new Set(encs).size, encs.length, "each seal has its own ephemeral key");
 });
 
-test("a seal moved to another release, origin, field, part or place, or with any byte changed, doesn't open", () => {
-  assert.ok(v.must_fail_to_open.length >= 9);
-  for (const c of v.must_fail_to_open) assert.equal(opens(fromB64u(c.seal), fromB64u(c.aad)), null, c.name);
+test("a seal made for another release, origin, field, part, place or label, or with any byte changed, doesn't open in the honest context", () => {
+  assert.equal(v.must_fail_to_open.length, 10);
+  for (const c of v.must_fail_to_open) {
+    assert.equal(c.aad, v.seals[0].aad, "every case is opened in the honest context, as a real opener builds it: " + c.name);
+    assert.equal(opens(fromB64u(c.seal), fromB64u(c.aad)), null, c.name);
+    // A context case opens in the context it was made for, so it fails only because that context differs.
+    if (c.made_with_aad) assert.ok(opens(fromB64u(c.seal), fromB64u(c.made_with_aad)), "opens where it was made: " + c.name);
+  }
+  assert.equal(v.must_fail_to_open.filter((c) => c.made_with_aad).length, 6);
+});
+
+test("a seal that opens but doesn't unpad strictly is refused", () => {
+  assert.equal(v.must_fail_to_unpad.length, 3);
+  // Planted: an unpad that only reads the length, as a lax client would, takes the padding and UTF-8 cases.
+  const lax = (pt) => new TextDecoder().decode(pt.slice(2, 2 + Math.min((pt[0] << 8) | pt[1], 254)));
+  let laxTook = 0;
+  for (const c of v.must_fail_to_unpad) {
+    const pt = opens(fromB64u(c.seal), fromB64u(c.aad));
+    assert.ok(pt, "opens: " + c.name);
+    assert.throws(() => gen.unpad(pt), /seal_invalid/, c.name);
+    try { lax(pt); laxTook++; } catch { /* refused */ }
+  }
+  assert.equal(laxTook, 3, "the lax unpad takes all three, so the strict rule is what refuses them");
 });
 
 test("planted: a changed byte in the RFC's own vector is caught before anything is written", () => {
