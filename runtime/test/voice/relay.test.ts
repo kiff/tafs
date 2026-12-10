@@ -328,3 +328,22 @@ test("the voice's audio reaches the app in frames of at most 16 KB, whole sample
   assert.deepEqual(Buffer.concat(frames), pcm);
   assert.deepEqual(audioFrames(Buffer.alloc(0)), []);
 });
+
+// The owner's call (10 Dec): asked its name, the voice said ChatGPT, and it said dates in UTC. The redeem's name and
+// zone reach the voice's instructions in the call's first session.update; anything else in their place is dropped.
+test("the redeem's taf name and zone reach the voice's first session.update", async () => {
+  const sessionOf = async (redeemed: Record<string, unknown>) => {
+    const r = await relay({ apis: fakeAPIs({ redeemed }) });
+    r.ws.send(hello);
+    await until(() => r.voice.sent.some((e) => e.type === "session.update"));
+    r.ws.close();
+    return String(((r.voice.sent.find((e) => e.type === "session.update") as { session: { instructions: string } }).session).instructions);
+  };
+  const said = await sessionOf({ name: "Rae", zone: "Pacific/Kiritimati" });
+  assert.ok(said.includes(`You speak for the person's taf named "Rae". Asked your name or who or what you are, say in their language that you're Rae, their taf in tafs, and that you're an AI.`));
+  assert.match(said, /For the person it's [A-Z][a-z]+day, \d{1,2} [A-Z][a-z]+ \d{4} at \d\d:\d\d now \(Pacific\/Kiritimati\): say every date and time in their zone, never in UTC\./);
+  // Not strings: no name and no zone, so no "named" and no time line, and still the taf and an AI.
+  const plain = await sessionOf({ name: 42, zone: ["Pacific/Kiritimati"] });
+  assert.ok(!plain.includes("named") && !plain.includes("For the person it's"));
+  assert.ok(plain.includes("you're their taf in tafs, and that you're an AI."));
+});
