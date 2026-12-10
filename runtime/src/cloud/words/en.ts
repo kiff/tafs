@@ -713,6 +713,18 @@ export const en = {
   door_full_others: (door: string, n: number) => `Your ${door} door had ${n} messages from people who aren't paired today. More are dropped until tomorrow.`,
   door_handled: (who: string, place: string, taf: string) => `Handled ${who}'s message in ${place}; ${taf} posts its answer there itself.`,
   door_answered: (who: string, door: string) => `Answered ${who} through its ${door} door.`,
+  // A Slack door made at install (install-door.ts): what its link reads, by code, then the chosen Chrome's "ask not to sell" line (chrome-choices.ts).
+  door_link_door_missing: (channel: string) => `Your taf's Slack door isn't set up, so it can't hear #${channel}.`,
+  door_link_subscription_missing: (channel: string, app: string) => `Slack isn't sending #${channel}'s messages to ${app} yet, so your taf can't hear it.`,
+  door_link_bot_not_in_channel: (channel: string, app: string) => `Waiting for ${app} to be added to #${channel}.`,
+  door_link_bot_not_in_channel_fix: (channel: string, app: string) => `Add ${app} to #${channel} in Slack. Your taf hears it once ${app} is in.`,
+  door_link_subscription_missing_no_app: (channel: string) => `Slack isn't sending #${channel}'s messages to your taf yet, so it can't hear them.`,
+  door_link_bot_not_in_channel_no_app: (channel: string) => `Waiting for the Slack app your taf connects through to be added to #${channel}.`,
+  door_link_bot_not_in_channel_fix_no_app: (channel: string) => `Add the Slack app your taf connects through to #${channel} in Slack. Your taf hears it once the app is in.`,
+  door_link_no_event_yet: (channel: string) => `Set up for #${channel}. No message has reached your taf from there yet.`,
+  door_link_working: (channel: string) => `Wakes on Slack · any message in #${channel}`,
+  door_link_unread: (channel: string) => `We couldn't check #${channel}, so your taf may not hear it.`,
+  chrome_choice_ask_no_sale: "When your taf works on a site, its browser asks the site not to sell or share your data. Cookie banners stay yours to answer.",
   door_reply_not_sent: (who: string, taf: string) => `Your reply to ${who} wasn't sent. You can send it again from ${taf}.`,
   // A case whose run is paused on a call KIFF holds for the owner (cases.ts holding): where the answer goes.
   door_reply_holding: (who: string, taf: string) => `${taf} paused this until you answer it in Needs you. ${who} hasn't been answered yet.`,

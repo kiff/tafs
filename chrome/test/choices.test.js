@@ -28,13 +28,13 @@ test("from the vector's answer: only the Chrome with a yes to go on after you go
 
 test("an unanswered entry is no yes, whatever its choices read", () => {
   const laptop = v.get.chromes.find((c) => c.chrome_id === "chr_new00003");
-  const answer = { chromes: [{ ...laptop, choices: { refuse_cookies: true, go_on_after_you: true } }] };
+  const answer = { chromes: [{ ...laptop, choices: { ask_no_sale: true, go_on_after_you: true } }] };
   assert.equal(goesOnAfterYou(answer, "chr_new00003"), false);
 });
 
 test("a yes to other words, older or newer, is no yes", () => {
   const work = v.get.chromes.find((c) => c.chrome_id === "chr_work0001");
-  for (const version of ["0", "2", 1, undefined]) {
+  for (const version of ["1", "3", 2, undefined]) {
     assert.equal(goesOnAfterYou({ chromes: [{ ...work, version }] }, "chr_work0001"), false, `version ${version}`);
   }
 });
@@ -48,9 +48,9 @@ test("only this Chrome's own entry counts: another's yes, or two entries under i
 });
 
 test("a malformed answer is no yes", () => {
-  for (const answer of [null, undefined, {}, { chromes: null }, { chromes: "x" }, { chromes: [null] }, { chromes: [{ chrome_id: "chr_work0001", answered: true, version: "1" }] },
-    { chromes: [{ chrome_id: "chr_work0001", answered: true, version: "1", choices: { go_on_after_you: "true" } }] },
-    { chromes: [{ chrome_id: "chr_work0001", answered: "true", version: "1", choices: { go_on_after_you: true } }] }]) {
+  for (const answer of [null, undefined, {}, { chromes: null }, { chromes: "x" }, { chromes: [null] }, { chromes: [{ chrome_id: "chr_work0001", answered: true, version: "2" }] },
+    { chromes: [{ chrome_id: "chr_work0001", answered: true, version: "2", choices: { go_on_after_you: "true" } }] },
+    { chromes: [{ chrome_id: "chr_work0001", answered: "true", version: "2", choices: { go_on_after_you: true } }] }]) {
     assert.equal(goesOnAfterYou(answer, "chr_work0001"), false, JSON.stringify(answer));
   }
 });
@@ -142,5 +142,5 @@ test("the service worker gives the runner this Chrome's own yes, read afresh by 
   assert.match(sw, /new Coach\(\{ token, lang: chrome\.i18n\.getUILanguage\(\) \}\)/);
   assert.doesNotMatch(sw, /new Coach\(\{[^}]*base/);
   assert.doesNotMatch(sw, /PUT[^\n]*chromes|chromes\/[^\n]*\/choices/, "the extension never writes its choices");
-  assert.doesNotMatch(sw, /refuse_cookies/, "the cookie choice isn't read here");
+  assert.doesNotMatch(sw, /refuse_cookies|ask_no_sale/, "the privacy choice isn't read here yet");
 });

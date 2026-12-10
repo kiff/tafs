@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import type http from "node:http";
 import { liveConfig, type LiveConfig } from "../../src/voice/live.js";
 import { contract } from "../contract.js";
-import { audioFrames, managedIdentityToken, MAX_AUDIO, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
+import { audioFrames, managedIdentityToken, MAX_AUDIO, micCounts, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
 import type { LiveEvent } from "../../src/voice/responses.js";
 
 const live = liveConfig({ host: "kiff-voice.services.ai.azure.com" }) as LiveConfig;
@@ -190,7 +190,7 @@ test("a call: redeemed with the relay's token, Voice Live opened with its own, t
   for (const l of r.logs) assert.doesNotMatch(JSON.stringify(l), /dentist|vs|tk|secret|token/);
   // The messages the app got, in order; each message id fixed with its shape kept.
   const fromRelay = r.got.map((m) => ((m as { type?: string }).type === "sent" ? { ...(m as object), message: "<uuid>" } : m));
-  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}. From the relay, binary frames of the voice (16-bit PCM, 24 kHz, at most 16 KB each), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. The app decides nothing, masks nothing and holds no key.", {
+  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}, and every 5 s while the call is open {type: mic} with the app's own counts as whole numbers (buffers, converted, failed, bytes, channels, rate, sent, send_failed, processed as 1 or 0, peak as the loudest sample), which the relay logs on the call's end and which a relay that doesn't know it ignores. From the relay, binary frames of the voice (16-bit PCM, 24 kHz, at most 16 KB each), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. The app decides nothing, masks nothing and holds no key.", {
     from_app: [{ type: "hello", ticket: "<the start's ticket>", voice_session: "<the start's voice_session>" }, { type: "stop" }, { type: "hangup" }],
     from_relay: fromRelay,
   });
@@ -276,7 +276,7 @@ test("the call's end logs Voice Live's token counts with its seconds, and nothin
     frames_in: 0, bytes_in: 0, frames_early: 0, speech: 0 });
 });
 
-// The owner's iPad call (10 Dec) ended on quiet with no trace of whether its audio arrived: the token counts come only from
+// An iPad call once ended on quiet with no trace of whether its audio arrived: the token counts come only from
 // the voice's replies, so a call with none read 0 either way. The end's line now counts what reached it.
 test("the call's end logs the app's audio frames and bytes, those before the voice opened, and each start of speech heard", async () => {
   const r = await relay();
@@ -327,4 +327,61 @@ test("the voice's audio reaches the app in frames of at most 16 KB, whole sample
   assert.ok(frames.every((f) => f.length % 2 === 0));
   assert.deepEqual(Buffer.concat(frames), pcm);
   assert.deepEqual(audioFrames(Buffer.alloc(0)), []);
+});
+
+// Asked its name, the voice once said a model's name, and it said dates in UTC. The redeem's name and
+// zone reach the voice's instructions in the call's first session.update; anything else in their place is dropped.
+test("the redeem's taf name and zone reach the voice's first session.update", async () => {
+  const sessionOf = async (redeemed: Record<string, unknown>) => {
+    const r = await relay({ apis: fakeAPIs({ redeemed }) });
+    r.ws.send(hello);
+    await until(() => r.voice.sent.some((e) => e.type === "session.update"));
+    r.ws.close();
+    return String(((r.voice.sent.find((e) => e.type === "session.update") as { session: { instructions: string } }).session).instructions);
+  };
+  const said = await sessionOf({ name: "Rae", zone: "Pacific/Kiritimati" });
+  assert.ok(said.includes(`You speak for the person's taf named "Rae". Asked your name or who or what you are, say in their language that you're Rae, their taf in tafs, and that you're an AI.`));
+  assert.match(said, /For the person it's [A-Z][a-z]+day, \d{1,2} [A-Z][a-z]+ \d{4} at \d\d:\d\d now \(Pacific\/Kiritimati\): say every date and time in their zone, never in UTC\./);
+  // Not strings: no name and no zone, so no "named" and no time line, and still the taf and an AI.
+  const plain = await sessionOf({ name: 42, zone: ["Pacific/Kiritimati"] });
+  assert.ok(!plain.includes("named") && !plain.includes("For the person it's"));
+  assert.ok(plain.includes("you're their taf in tafs, and that you're an AI."));
+});
+
+// A call the relay ends on quiet never gets the app's hang-up, so the app's own counts come in a message of their own: its
+// microphone's buffers, how many converted, and its socket's sends tell where the audio stopped, as numbers only.
+test("the call's end logs the app's last microphone counts, whole numbers only, at most one message a second, also before the voice opens", async () => {
+  const micOf = (l: Record<string, string | number>) => Object.fromEntries(Object.entries(l).filter(([k]) => k.startsWith("mic_")));
+  // Before the voice is open: kept, as the app's microphone starts first, and logged when nothing comes after it.
+  const early = await relay();
+  early.ws.send(hello);
+  early.ws.send(JSON.stringify({ type: "mic", buffers: 3, converted: 0, failed: 3, bytes: 0, channels: 3, rate: 48000, sent: 0, send_failed: 0, processed: 0, peak: 0 }));
+  await until(() => early.got.some((m) => (m as { state?: string }).state === "listening"));
+  early.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => early.logs.some((l) => l.event === "ended"));
+  assert.deepEqual(micOf(early.logs.find((l) => l.event === "ended")!),
+    { mic_buffers: 3, mic_converted: 0, mic_failed: 3, mic_bytes: 0, mic_channels: 3, mic_rate: 48000, mic_sent: 0, mic_send_failed: 0, mic_processed: 0, mic_peak: 0 });
+
+  const r = await relay();
+  r.ws.send(hello);
+  r.ws.send(JSON.stringify({ type: "mic", buffers: 1, converted: 1, failed: 0, bytes: 960, channels: 1, rate: 24000, sent: 1, send_failed: 0 }));
+  await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+  await new Promise((ok) => setTimeout(ok, 1100));
+  // A second on: kept; what isn't a whole number in range, or isn't one of the counts, is left out.
+  r.ws.send(JSON.stringify({ type: "mic", buffers: 50, converted: 50, failed: 0, bytes: 48000, channels: 3, rate: 48000, sent: 50, send_failed: 2.5, processed: 1, peak: 32768, said: "qq-said-qq", extra: 7, words: ["qq-words-qq"], failed_text: "qq-text-qq" }));
+  // Within the same second as the last one kept: not kept.
+  r.ws.send(JSON.stringify({ type: "mic", buffers: 999, converted: 999, failed: 0, bytes: 1, channels: 1, rate: 24000, sent: 1, send_failed: 0 }));
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.logs.some((l) => l.event === "ended"));
+  const ended = r.logs.find((l) => l.event === "ended")!;
+  assert.deepEqual(micOf(ended), { mic_buffers: 50, mic_converted: 50, mic_failed: 0, mic_bytes: 48000, mic_channels: 3, mic_rate: 48000, mic_sent: 50, mic_processed: 1, mic_peak: 32768 });
+  assert.equal(ended.reason, "hangup");
+  assert.doesNotMatch(JSON.stringify(r.logs), /qq-|said|words|extra|failed_text/);
+  // A mic message neither ends a call nor reaches Voice Live.
+  assert.ok(!r.voice.sent.some((e) => JSON.stringify(e).includes("mic")));
+});
+
+test("an app's mic message is read as its counts, and any other message as none", () => {
+  assert.deepEqual(micCounts(JSON.stringify({ type: "mic", buffers: 0, rate: 0x7fffffff, bytes: 0x80000000, sent: -1, failed: "3" })), { mic_buffers: 0, mic_rate: 0x7fffffff });
+  for (const t of ['{"type":"hangup"}', '{"type":"stop"}', "not json", "null", '"mic"', '{"type":"MIC"}']) assert.equal(micCounts(t), undefined);
 });

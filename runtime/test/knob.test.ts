@@ -104,13 +104,14 @@ describe("the dial", () => {
   it("an app's event the live version wakes on has its own stop, named as the owner picked it", () => {
     const ev = { kind: "app_event" as const, grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", name: "HubSpot · new deal" };
     const k = knobOf({ ...base, setting: { wakes: [{ kind: "door" }, ev], busy: "skip", results: ["app"] } });
-    expect(k.wakes.find((w) => w.kind === "app_event")).toMatchObject({ grant: "grt_hub", label: "HubSpot", words: "Wakes on HubSpot · new deal", trigger: ev });
-    // Until the owner's phone approves it at planque, the stop says so and pressing the face approves.
+    // Until the owner's phone approves it at planque, the stop says so, never "Wakes on", and pressing the face approves.
+    expect(k.wakes.find((w) => w.kind === "app_event")).toMatchObject({ grant: "grt_hub", label: "HubSpot", words: "HubSpot · new deal · Needs your approval", trigger: ev });
     expect(k.wakes.find((w) => w.kind === "app_event")).toMatchObject({ on: false, ok: "approve",
       approval: { state: "needed", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", config: {} } });
     const ok = knobOf({ ...base, setting: { wakes: [ev], busy: "skip", results: ["app"] }, appEvents: [{ ...ev, subscription: "sub_1" }] });
     expect(ok.wakes.find((w) => w.kind === "app_event")).toMatchObject({ on: true, approval: { state: "approved", subscription: "sub_1" } });
     expect(ok.wakes.find((w) => w.kind === "app_event")!.ok).toBeUndefined();
+    expect(ok.wakes.find((w) => w.kind === "app_event")!.words).toBe("Wakes on HubSpot · new deal");
     // One that went unanswered while the tafs waited for credits says so on its stop, in tafs cloud's words.
     const missed = knobOf({ ...base, setting: { wakes: [ev], busy: "skip", results: ["app"] }, appEvents: [{ ...ev, subscription: "sub_1" }],
       unansweredEvents: [{ grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", line: "2 events went unanswered while your tafs waited for credits" }] });

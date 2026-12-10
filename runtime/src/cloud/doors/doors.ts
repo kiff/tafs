@@ -397,6 +397,12 @@ export async function arrive(given: Arrival, ctx: DoorsContext): Promise<Outcome
   // Once per sender: a message id is the sender's to choose, so someone else's can't spend it.
   const seen = doorKeys.seen(tenant, hash(a.route, a.from, a.id));
   if (!(await store.create(seen, 1, addDays(ctx.now, DOOR.seenDays)))) return "seen";
+  // A door made at install says it works once a message has come through it (install-door.ts): written once, on this
+  // arrival, never polled. Whatever comes of the message, its links carried it here.
+  if (door.link && door.link !== "working") {
+    await changeDoors(store, tenant, taf.id, (now) => now.map((d) => d.id === door.id ? { ...d, link: "working" as const } : d))
+      .catch((err) => console.error("door link not marked working:", errorKind(err)));
+  }
   let started = false;
   try {
     // Replies a lost note left owed go out with any message that comes in.
@@ -1541,7 +1547,8 @@ export function doorView(d: Door, app: DoorApp | undefined, today = { keys: 0, o
     replies: d.replies ?? "ask", proven_senders: d.provenSenders === true,
     words: doorWords(d, app, today, lang),
     // A Slack door names its connection, channel and planque subscription, for the app to undo it with the door.
-    ...(d.kind === "slack" ? { grant: d.grant, channel: d.channel, ...(d.trigger ? { trigger: d.trigger } : {}) } : {}),
+    ...(d.kind === "slack" ? { grant: d.grant, channel: d.channel, ...(d.trigger ? { trigger: d.trigger } : {}), ...(d.link ? { link: d.link } : {}),
+      ...(d.channelName ? { channel_name: d.channelName } : {}), ...(d.appName ? { app_name: d.appName } : {}) } : {}),
     // A Telegram door names its connection and planque subscription the same way.
     ...(d.kind === "telegram" ? { grant: d.grant, ...(d.trigger ? { trigger: d.trigger } : {}) } : {}),
   };
@@ -1587,7 +1594,7 @@ export function apiDoorView(d: Door, today = { keys: 0, others: 0 }, lang: Lang 
 export interface DoorSettingWords { title: string; line: string; on_prompt: string }
 
 export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, others: 0 }, lang: Lang = "en"): { state: string; tap: string; settings: string; pair_hint?: string; pair_from_knock?: string;
-  proven_senders?: DoorSettingWords; replies?: DoorSettingWords } {
+  proven_senders?: DoorSettingWords; replies?: DoorSettingWords; link?: string; link_fix?: string } {
   const w = wordsIn(lang);
   const name = w.door_name(app?.id ?? d.app, app?.label ?? d.app);
   const state = !d.open
@@ -1610,7 +1617,54 @@ export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, 
       proven_senders: { title: w.door_proven_title, line: w.door_proven_line, on_prompt: w.door_proven_prompt },
       replies: { title: w.door_replies_title, line: w.door_replies_line(DOOR.autoRepliesPerDay), on_prompt: w.door_replies_prompt },
     } : {}),
+    ...linkWords(d, w),
   };
+}
+
+/**
+ * A Slack door's link in words (made at install, with its channel's name): what's missing, or that it waits or works.
+ * The apps draw these, never their own. No channel name, no line; with no app name, the lines say "the Slack app your
+ * taf connects through", never a guessed name.
+ */
+function linkWords(d: Door, w: ReturnType<typeof wordsIn>): { link?: string; link_fix?: string } {
+  if (d.kind !== "slack" || !d.link || !d.channelName) return {};
+  const ch = d.channelName, app = d.appName;
+  switch (d.link) {
+    case "door_missing": return { link: w.door_link_door_missing(ch) };
+    case "subscription_missing": return { link: app ? w.door_link_subscription_missing(ch, app) : w.door_link_subscription_missing_no_app(ch) };
+    case "bot_not_in_channel": return app
+      ? { link: w.door_link_bot_not_in_channel(ch, app), link_fix: w.door_link_bot_not_in_channel_fix(ch, app) }
+      : { link: w.door_link_bot_not_in_channel_no_app(ch), link_fix: w.door_link_bot_not_in_channel_fix_no_app(ch) };
+    case "no_event_yet": return { link: w.door_link_no_event_yet(ch) };
+    case "working": return { link: w.door_link_working(ch) };
+  }
+}
+
+/** Another taf of the account, for a door's overlap: its name only when the person may see it. */
+export interface DoorNeighbour { id: string; name?: string; doors: Door[] | undefined }
+
+/**
+ * A taf's doors as Coach reads them (tafs_state): each door's kind and whether it's open, and a Slack door's channel,
+ * its names, its link and the door page's own line for it, so Coach says what's true and never guesses that a door made
+ * at install still waits for approval. `shared_with` names the account's other tafs listening on the same channel
+ * (each message there wakes each of them), and counts those the person may not see without naming them.
+ */
+export function coachDoors(own: Door[], taf: string, neighbours: DoorNeighbour[]): Array<Record<string, unknown>> {
+  const w = wordsIn("en");
+  return own.map((d) => {
+    if (d.kind !== "slack") return { kind: d.kind, open: d.open };
+    const lines = linkWords(d, w);
+    const same = d.channel
+      ? neighbours.filter((n) => n.id !== taf && (n.doors ?? []).some((o) => o.kind === "slack" && o.open && o.channel === d.channel))
+      : [];
+    const named = same.flatMap((n) => (n.name ? [n.name] : []));
+    return {
+      kind: d.kind, open: d.open, ...(d.channel ? { channel: d.channel } : {}),
+      ...(d.channelName ? { channel_name: d.channelName } : {}), ...(d.appName ? { app_name: d.appName } : {}),
+      ...(d.link ? { link: d.link } : {}), ...(lines.link ? { says: lines.link } : {}), ...(lines.link_fix ? { fix: lines.link_fix } : {}),
+      ...(same.length ? { shared_with: { tafs: named, ...(same.length > named.length ? { others: same.length - named.length } : {}) } } : {}),
+    };
+  });
 }
 
 /** An app's own lines (apps.ts) in the person's language: how it knows who writes, its pairing hint, its bot's words. */

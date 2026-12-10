@@ -1,15 +1,15 @@
 /**
  * This Chrome's own choices, kept by tafs cloud with the account (docs/chrome.md "Its choices", vectors/chrome-choices.json):
  * read, never written, here. Only `go_on_after_you` is read: whether a run the person paused by using its tab goes on by itself
- * once they stop, still under the six conditions (runner.js `goOn`). `refuse_cookies` isn't read: a consent banner stays the
- * person's in every case (docs/chrome.md "A consent wall").
+ * once they stop, still under the six conditions (runner.js `goOn`). `ask_no_sale` isn't read yet (the GPC signal comes in its
+ * own change), and never to answer a banner: a consent banner stays the person's in every case (docs/chrome.md "A consent wall").
  */
 
 /**
  * The choices' words' version this build knows: tafs cloud's CHROME_CHOICES_VERSION. A yes counts only to these words: an
  * entry to other words, older or newer, counts as no yes.
  */
-export const CHROME_CHOICES_VERSION = "1";
+export const CHROME_CHOICES_VERSION = "2";
 
 /** How long a read may take before the run waits for Resume, as with no yes. */
 export const CHOICES_READ_MS = 3000;

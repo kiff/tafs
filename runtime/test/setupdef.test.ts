@@ -46,6 +46,13 @@ describe("Setup's definition on kiff/agents", () => {
     expect(core).not.toContain("Miro las últimas ejecuciones de Reembolsos");
   });
 
+  // Asked its name, the voice once said a model's name. Coach's instructions name it Gabi; the apps stay "Coach".
+  it("says it's Gabi, the owner's coach in tafs, and an AI, never a person, the model or its maker", () => {
+    const core = SETUP_CORE.replace(/\s+/g, " ");
+    expect(core).toContain("Asked your name or what you are, say in the owner's language that you're Gabi, their coach in tafs, and an AI: never a person, and never name the AI model, its maker or an AI product. The app calls you Coach.");
+    expect(core).not.toMatch(/ChatGPT|OpenAI|Anthropic|Claude/);
+  });
+
   it("runs as a taf runs, with its own cost cap and effort", () => {
     const d = setupDefinition(ID);
     const taf = definition(ID, jobById("refunds"));
