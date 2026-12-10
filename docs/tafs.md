@@ -166,6 +166,13 @@ for). That is proof too: the agent is listed in `setting_up` by that name, with 
 with `discard` for the person the setup ran for. Without a name it isn't listed, and a kiff/agents
 without that route lists none from it. So a Card that acts is never left where no screen shows it.
 
+Once neither proof is left (the chat moved on and the draft lapsed), the row shows by the name
+tafs cloud kept alone, and no one is its starter on record. Anyone who may manage Cards on its
+agent (`cards.manage`, and KIFF's `manage` for that agent) gets its `discard` then, so a row Home
+shows always has a way off it. It's offered only when Coach's paused chats and the setup's drafts
+were both read, so never during an outage of either. Such a row is listed only while one of its
+Cards is in force or a call of it waits: an ended Card can't act, and keeps no row on Home.
+
 A taf's Cards (`card.cards`) come live first, then active, and within each the one that has used
 the most of its limit first (its money total or its calls, whichever is further along), then
 KIFF's order: the Card in front is the one at work, never an unused one at 200 of 200 while

@@ -11682,8 +11682,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // A read that fails shows neither: Home then lists no half-made taf and counts no Coach card.
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
   // A run tafs cloud ended (set aside, stale or discarded) that kiff/agents keeps PAUSED waits on no one.
-  const coachOpen = coach ? await notEndedHere(deps, me.tenantID, await deps.agents.pausedRuns(me.tenantID).catch(() => [] as Run[])) : [];
-  const halfMade = agents.length ? await halfMadeTafs(me, records, new Set(agents), deps, coachOpen) : new Map<string, HalfMade>();
+  let coachRead = true;
+  const coachOpen = coach ? await notEndedHere(deps, me.tenantID, await deps.agents.pausedRuns(me.tenantID).catch(() => { coachRead = false; return [] as Run[]; })) : [];
+  const halfMade = agents.length ? await halfMadeTafs(me, records, new Set(agents), deps, coachOpen, coachRead) : new Map<string, HalfMade>();
   // A card Coach waits on its person with (an approval, a sign-in, questions): in Needs you and its count, one per chat, so
   // Home never says "Nothing needs you." while Coach waits (docs/api.md, Coach waiting).
   // Each names its chat as Coach's history does: one read of each waiting chat, few at most. One that can't be read is unnamed.
@@ -11702,15 +11703,21 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const settingUp = agents.flatMap((agent) => {
     const half = halfMade.get(agent);
     if (!half) return [];
+    // Known by its kept name alone, it's listed only while one of its Cards is in force or a call of it waits: an ended Card
+    // can't act, and keeps no row on Home for the 180 days the name is kept.
+    if (half.kept && !(cards.get(agent) ?? []).some((c) => c.active) && !waiting.get(agent)) return [];
     const color = freeColor(taken);
     taken.push(color);
     // The chat to finish it in goes only to the person who started it (#879); anyone else sees the name alone.
     const w = wordsIn(langOf(event));
     // Its starter can also discard it (a Discard beside Finish setting up, 13 Nov): the phone revokes the Cards in force
-    // on its agent, listed here as Home lists a live taf's `card.ids`, then asks tafs cloud.
+    // on its agent, listed here as Home lists a live taf's `card.ids`, then asks tafs cloud. One known by its kept name alone
+    // (no chat or draft is left to say who started it) can be discarded by anyone who may manage Cards on its agent, so a row
+    // Home shows always has a way off it (the owner's "Qonto balance", 10 Dec).
+    const mayDiscard = half.own || (half.kept === true && me.capabilities.includes("cards.manage") && access.get(agent)?.manage === true);
     return [{ name: half.name, kiff_agent: agent, color, ...(half.coach && half.session ? {
       finish: { taf: half.coach, session: half.session, words: w.home_finish_setup },
-    } : {}), ...(half.own ? {
+    } : {}), ...(mayDiscard ? {
       discard: { cards: (cards.get(agent) ?? []).map((c) => c.id), words: { button: w.home_discard, title: w.home_discard_title, text: w.home_discard_text, yes: w.home_discard_yes, no: w.home_discard_no } },
     } : {}) }];
   });
@@ -11791,8 +11798,12 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
  * A taf Coach drafted whose setup stopped partway: the name Coach gave it, and the chat where it stopped while that
  * chat's result still waits (none once it expired: the name stays, from what tafs cloud kept).
  */
-/** `own`: its starter is the person reading, so Home offers Discard (and Finish, with the chat). */
-interface HalfMade { name: string; coach?: string; session?: string; own?: boolean }
+/**
+ * `own`: its starter is the person reading, so Home offers Discard (and Finish, with the chat). `kept`: shown by the name
+ * tafs cloud kept alone, read when Coach's paused chats and the setup's unclaimed drafts were both read and neither names
+ * it any more, so no one is its starter on record.
+ */
+interface HalfMade { name: string; coach?: string; session?: string; own?: boolean; kept?: boolean }
 
 /**
  * POST /v1/home/setting-up/{kiff_agent}/discard: a taf being set up, dropped by the person who started it (a Discard
@@ -11822,7 +11833,14 @@ async function discardHalfMade(event: HTTPEvent, me: KIFFIdentity, agent: string
   // No chat shows its result any more: the setup's own unclaimed draft for that agent, started by this person, proves it.
   const drafted = !found && coach ? (await (deps.agents.unclaimedDrafts?.(me.tenantID) ?? Promise.resolve([])).catch(() => []))
     .some((d) => d.agent_id === agent && d.requester?.kind === "member" && d.requester.id === me.subject) : false;
-  if ((!found && !drafted) || !coach) {
+  // Known by its kept name alone, as Home finds it (no chat or draft names it for anyone, and it isn't a taf): anyone who may
+  // manage Cards on its agent drops it, as Home offers them. There's no chat left to end; the name is forgotten.
+  const ours = (t: Taf) => t.kiffAgent === agent || `${t.kiffAgent}~trial` === agent;
+  const keptOnly = !found && !drafted && !records.some(ours)
+    && (await halfMadeTafs(me, records, new Set([agent]), deps, paused)).get(agent)?.kept === true
+    && me.capabilities.includes("cards.manage")
+    && (await readAccess(bearer(event), deps.fetch, deps.kiffBase).catch(() => new Map<string, Access>())).get(agent)?.manage === true;
+  if (!found && !drafted && !keptOnly) {
     // A discard of a draft this person already discarded (a phone's HTTP stack resends a POST on a dropped connection, and the
     // app sees only the resend's answer) answers done again, marked already: 404 stays for a draft that never was, or isn't theirs.
     const done = (await deps.coach?.get(discardedKey(me.tenantID, agent)).catch(() => undefined)) as { by?: string } | undefined;
@@ -11850,10 +11868,10 @@ async function discardHalfMade(event: HTTPEvent, me: KIFFIdentity, agent: string
   }
   // A run that already moved on is a chat that no longer waits: that's done too. One kiff/agents can't cancel (paused on its
   // result card) is kept as ended here (endCoachRun).
-  if (found) await endCoachRun(deps, me.tenantID, coach.id, found, deps.now?.() ?? new Date(), member(me)).catch((err) => agentsCall(() => Promise.reject(err)));
+  if (found && coach) await endCoachRun(deps, me.tenantID, coach.id, found, deps.now?.() ?? new Date(), member(me)).catch((err) => agentsCall(() => Promise.reject(err)));
   await deps.coach?.remove(halfMadeKey(me.tenantID, agent)).catch(() => undefined);
   await deps.coach?.put(discardedKey(me.tenantID, agent), { by: me.subject }, new Date((deps.now?.() ?? new Date()).getTime() + DISCARDED_KEPT_MS)).catch(() => undefined);
-  console.log(JSON.stringify({ event: "half_made_discard", tenant: me.tenantID, agent, ...(found ? { run: found.id } : { by: "draft" }) }));
+  console.log(JSON.stringify({ event: "half_made_discard", tenant: me.tenantID, agent, ...(found ? { run: found.id } : { by: keptOnly ? "kept" : "draft" }) }));
   await tellChange(me.tenantID, "taf", agent, deps);
   return { discarded: true, kiff_agent: agent };
 }
@@ -12270,13 +12288,15 @@ const HALF_MADE_KEPT_MS = 180 * 24 * 3600_000;
  * it). Reading that chat again hands it over (handOverShown). One read of the account's paused runs; a read that
  * fails finds none, and the agent shows as before. The chat to finish it in is given only to the person who started it.
  */
-async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string>, deps: Deps, coachPaused?: Run[]): Promise<Map<string, HalfMade>> {
+async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string>, deps: Deps, coachPaused?: Run[], coachRead = true): Promise<Map<string, HalfMade>> {
   const tenant = me.tenantID;
   const out = new Map<string, HalfMade>();
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
   // The agents a result still names this read: for them, the proof decides, and a kept name never stands in for it.
   const named = new Set<string>();
-  const paused = coachPaused ?? (coach ? await notEndedHere(deps, tenant, await deps.agents.pausedRuns(tenant).catch(() => [] as Run[])) : []);
+  // Whether both proofs were read: a name kept for an agent neither names is marked `kept` only then, never during an outage.
+  let read = coachPaused ? coachRead : true;
+  const paused = coachPaused ?? (coach ? await notEndedHere(deps, tenant, await deps.agents.pausedRuns(tenant).catch(() => { read = false; return [] as Run[]; })) : []);
   for (const r of paused) {
     if (!coach || r.agent !== coach.id) continue;
     for (const q of r.requirements ?? []) {
@@ -12300,7 +12320,8 @@ async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string
   // "never approved" before the Card was): no result names it, but kiff/agents still holds the setup's unclaimed draft for
   // that agent. That's proof too, so the agent is listed as being set up, with Discard for its starter, never left acting
   // where no screen shows it. A read that fails, or a kiff/agents without the route, adds none.
-  const drafts = coach ? await (deps.agents.unclaimedDrafts?.(tenant) ?? Promise.resolve([])).catch(() => []) : [];
+  if (coach && !deps.agents.unclaimedDrafts) read = false;
+  const drafts = coach && deps.agents.unclaimedDrafts ? await deps.agents.unclaimedDrafts(tenant).catch(() => { read = false; return []; }) : [];
   for (const d of drafts) {
     if (!agents.has(d.agent_id) || out.has(d.agent_id) || named.has(d.agent_id)) continue;
     const own = d.requester?.kind === "member" && d.requester.id === me.subject;
@@ -12323,7 +12344,7 @@ async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string
     if (found && kept?.name !== found.name) {
       await store.put(halfMadeKey(tenant, agent), { name: found.name }, new Date(at.getTime() + HALF_MADE_KEPT_MS)).catch(() => undefined);
     } else if (!found && !named.has(agent) && typeof kept?.name === "string" && kept.name) {
-      out.set(agent, { name: kept.name });
+      out.set(agent, { name: kept.name, ...(read ? { kept: true } : {}) });
     }
   }));
   return out;

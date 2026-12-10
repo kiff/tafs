@@ -9833,6 +9833,84 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect((await home()).setting_up).toEqual([]);
   });
 
+  // The owner's "Qonto balance" (10 Dec): a setup whose chat and draft were both gone, shown by the name tafs cloud kept, with no
+  // Finish and no Discard, so its row opened nothing and nothing could take it off Home. Anyone who may manage Cards on its agent
+  // can discard it now, and it's listed only while one of its Cards is in force or a call of it waits.
+  it("lets a Card manager discard a setup known by its kept name alone, and lists one only while it has a Card in force", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "balance-x" });
+    const run = await w.agents.api.startRun("t_acme", COACH, "Set up", { requester: { kind: "member", id: "u_ana" } });
+    Object.assign(w.agents.runs.find((r) => r.id === run.id)!, { status: "PAUSED", requirements: [{ call_id: "c", tool: "show", operation: "", expires: "2026-11-05T12:00:00Z", kind: "card",
+      input: { type: "result", id: "c", text: "Ready.", taf: { agent: "balance-x", name: "Balance", draft: "drf_s1", kickoff: "Read the balance." } } }] });
+    w.account.mandates = [{ id: "card_balance-x", subject: "balance-x", active: true, grants: [{ action: "lookup" }], aggregates: [] }];
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    const req = (method: string, path: string, token = "ana") => handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, "accept-language": "en" } }, deps);
+    const home = async (token = "ana") => JSON.parse((await req("GET", "/v1/home", token)).body) as { setting_up: Array<Record<string, unknown>> };
+    // While its chat shows the result, it's its starter's alone: another manager gets no Discard, and is refused one.
+    expect((await home()).setting_up[0]).toMatchObject({ name: "Balance", finish: expect.any(Object), discard: expect.any(Object) });
+    expect((await home("owner")).setting_up[0]).not.toHaveProperty("discard");
+    expect((await req("POST", "/v1/home/setting-up/balance-x/discard", "owner")).statusCode).toBe(404);
+    // Its chat moved on and its draft lapsed: only the kept name is left, and no one is its starter on record.
+    Object.assign(w.agents.runs.find((r) => r.id === run.id)!, { status: "COMPLETED", requirements: [] });
+    w.agents.setupDrafts.delete("drf_s1");
+    const kept = (await home("owner")).setting_up;
+    expect(kept).toEqual([{ name: "Balance", kiff_agent: "balance-x", color: expect.any(Number),
+      discard: { cards: ["card_balance-x"], words: { button: "Discard", title: "Discard this setup?", text: expect.any(String), yes: "Discard", no: "Keep it" } } }]);
+    expect((await home()).setting_up[0]).toHaveProperty("discard");
+    // Someone who can't manage Cards, or not on this agent, sees the name alone and is refused.
+    expect((await home("viewer")).setting_up[0]).not.toHaveProperty("discard");
+    expect((await req("POST", "/v1/home/setting-up/balance-x/discard", "viewer")).statusCode).toBe(404);
+    w.account.access = { "balance-x": { use: true, oversee: false, manage: false } };
+    expect((await home("owner")).setting_up[0]).not.toHaveProperty("discard");
+    expect((await req("POST", "/v1/home/setting-up/balance-x/discard", "owner")).statusCode).toBe(404);
+    w.account.access = undefined;
+    // Coach's chats or the setup's drafts can't be read: who started it can't be told, so no Discard is offered or taken.
+    w.agents.fail.set("pausedRuns", new Error("down"));
+    expect((await home("owner")).setting_up[0]).not.toHaveProperty("discard");
+    w.agents.api.unclaimedDrafts = async () => { throw new Error("down"); };
+    expect((await home("owner")).setting_up[0]).not.toHaveProperty("discard");
+    expect((await req("POST", "/v1/home/setting-up/balance-x/discard", "owner")).statusCode).toBe(404);
+    delete (w.agents.api as { unclaimedDrafts?: unknown }).unclaimedDrafts;
+    expect((await home("owner")).setting_up[0]).not.toHaveProperty("discard");
+    w.agents.api.unclaimedDrafts = async () => [];
+    // Its Card ended, never revoked: it can't act, so no row stays for it; a call of it still waiting keeps the row.
+    w.account.mandates = [{ ...w.account.mandates[0]!, active: false }];
+    expect((await home("owner")).setting_up).toEqual([]);
+    w.account.held = [{ id: "h1", subject: "balance-x", action: "lookup", created_at: "2026-12-10T12:00:00Z" } as never];
+    expect((await home("owner")).setting_up.map((t) => t.kiff_agent)).toEqual(["balance-x"]);
+    w.account.held = [];
+    w.account.mandates = [{ ...w.account.mandates[0]!, active: true }];
+    // While its Card is in force nothing ends; once the phone revoked it, the manager discards it: no chat to end, the name forgotten.
+    expect((await req("POST", "/v1/home/setting-up/balance-x/discard", "owner")).statusCode).toBe(409);
+    w.account.mandates = [{ ...w.account.mandates[0]!, revoked_at: "2026-12-10T12:40:00Z" }];
+    const cancels = w.agents.calls.filter((c) => c.startsWith("cancelRun")).length;
+    const done = await req("POST", "/v1/home/setting-up/balance-x/discard", "owner");
+    expect(done.statusCode).toBe(200);
+    expect(JSON.parse(done.body)).toEqual({ discarded: true, kiff_agent: "balance-x" });
+    expect(w.agents.calls.filter((c) => c.startsWith("cancelRun")).length).toBe(cancels);
+    expect(await coach.get("t_acme#half-made#balance-x")).toBeUndefined();
+    // A Card for that agent again finds no name: it isn't listed, never by its agent's id.
+    w.account.mandates = [{ ...w.account.mandates[0]!, revoked_at: undefined }];
+    expect((await home("owner")).setting_up).toEqual([]);
+  });
+
+  // A taf made since (the hand-over claimed its draft after the result expired) keeps no Discard from the name kept before.
+  it("never discards a taf by the name kept for it while it was being set up", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    w.tafs.held.set("t_acme#taf_bal", { id: "taf_bal", name: "Balance", job: "refunds", kiffAgent: "balance-x", nameClaim: "c2", created: "2026-12-01T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    w.account.mandates = [{ id: "card_balance-x", subject: "balance-x", active: true, grants: [{ action: "lookup" }], aggregates: [], revoked_at: "2026-12-10T12:40:00Z" }];
+    const coach = memoryCoach(() => w.now);
+    await coach.put("t_acme#half-made#balance-x", { name: "Balance" }, new Date("2027-06-01T00:00:00Z"));
+    const r = await handle({ rawPath: "/v1/home/setting-up/balance-x/discard", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer owner" } }, { ...depsOf(w), coach });
+    expect(r.statusCode).toBe(404);
+    expect(await coach.get("t_acme#half-made#balance-x")).toEqual({ name: "Balance" });
+  });
+
   // A Discard from a computer is signed by its passkey (KIFF-Passkey-Assertion), as a removal is: KIFF checks it in place of a signature.
   it("takes a computer's passkey on a discard, checked by KIFF in place of a signature", async () => {
     const w = world();
