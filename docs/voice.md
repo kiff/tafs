@@ -184,7 +184,7 @@ speech model's languages, and the Speech to text locales):
 
 ## What is kept
 
-No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. When a call ends, the taf's chat lands at its newest message, so what was said and answered is in view (the voice says the rest is in the chat). Words not sent live in the
+No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. When a call ends, the taf's chat is read again at once and lands at its newest message, so what was said and answered is in view with no tab switch (the voice says the rest is in the chat). Android reads it when the call ends on its own and when the person leaves it (`VoiceCalls`, `ended`). The call's start and a taf's message carry the device's IANA zone (`X-Time-Zone`), which tafs cloud checks and uses for the dates and times it says, else the account's zone. Words not sent live in the
 relay's memory for the call only. The relay's logs carry codes and counts, never a word anyone said, and never an
 error's own text.
 
