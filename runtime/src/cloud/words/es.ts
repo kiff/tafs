@@ -1287,5 +1287,12 @@ export const es: Words = {
     account_unread: "El registro de la cuenta en planque no está en esta descarga: no se pudo leer planque para ella. Vuelve a pedir la descarga.",
     pictures_unread: "Algunas imágenes no se pudieron leer y no están en esta descarga.",
     pictures_truncated: "Solo las imágenes más recientes están en esta descarga; el registro de la cuenta las lista todas.",
+    kiff_mine: "las llamadas retenidas que respondiste y tus dispositivos de aprobación, tal como los guarda KIFF",
+    kiff_account: "el registro de la cuenta en KIFF, para las personas que pueden exportar la cuenta",
+    kiff_mine_unread: "Tus datos en KIFF no están en esta descarga: no se pudo leer KIFF para ellos. Vuelve a pedir la descarga.",
+    kiff_mine_too_big: "Tus datos en KIFF no están en esta descarga: son demasiado grandes para incluirlos.",
+    kiff_mine_truncated: "Solo tus respuestas más recientes en KIFF están en esta descarga.",
+    kiff_account_unread: "El registro de la cuenta en KIFF no está en esta descarga: no se pudo leer KIFF para ella. Vuelve a pedir la descarga.",
+    kiff_account_too_big: "El registro de la cuenta en KIFF no está en esta descarga: es demasiado grande para incluirlo.",
   },
 };

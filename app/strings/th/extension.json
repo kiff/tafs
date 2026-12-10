@@ -15,6 +15,7 @@
   "extension.attach_uploading": "กำลังอัปโหลด…",
   "extension.bar_go": "ไปที่แท็บของมัน",
   "extension.bar_paused": "{taf} หยุดชั่วคราวแล้ว",
+  "extension.bar_waiting": "{taf} กำลังรอคำตอบของคุณ",
   "extension.chat_work_tries": {
     "other": "{count} ครั้งที่ลอง"
   },

@@ -164,6 +164,43 @@ button.quiet,
 .thread li.failed {
   padding: 8px 10px;
 }
+/* A taf's question its run waits on the person with: the taf's words and choices, outlined in amber as the phones draw it. */
+.thread li.question {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
+  border-radius: 12px;
+}
+.thread li.question p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.thread li.question .qtitle {
+  font-weight: 600;
+}
+.thread li.question .choices {
+  display: grid;
+  gap: 6px;
+}
+.thread li.question button.choice {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+}
+.thread li.question button.choice:hover,
+.thread li.question button.choice:focus-visible {
+  border-color: var(--amber);
+}
+.thread li.question button.choice:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .thread li.failed p {
   margin: 0;
 }

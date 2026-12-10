@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "Ilki sizden soraýar",
+  "may_do.cant": "Edip bilmeýär",
+  "may_do.category.change": "Bir zady üýtgetmek",
+  "may_do.category.data_leaving": "Maglumatlaryň daşary çykmagy",
+  "may_do.category.money": "Pul",
+  "may_do.category.read": "Okamak ýa-da geçmek",
+  "may_do.category.search": "Gözlemek ýa-da süzmek",
+  "may_do.category.send": "Ibermek ýa-da çap etmek",
+  "may_do.category.sign_in": "Giriş ýa-da şahsyýet",
+  "may_do.goes_ahead": "Soramazdan dowam edýär",
+  "may_do.hands_to_you": "Size tabşyrýar",
+  "may_do.heading": "Bu taf-yň näme etmäge rugsady bar",
+  "may_do.one_approval": "Bir tassyklama. Onuň näme edip biljegini üýtgetmek üçin islän wagtyňyz Coach-a öz sözleriňiz bilen aýdyň.",
+  "may_do.unclear_step": "Bir ädimiň näme etjegini anyklap bilmese, ony sizsiz etmeýär."
+}

@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Mengunggah…",
   "extension.bar_go": "Buka tabnya",
   "extension.bar_paused": "{taf} sedang dijeda",
+  "extension.bar_waiting": "{taf} menunggu jawaban Anda",
   "extension.chat_work_tries": {
     "other": "{count} percobaan"
   },

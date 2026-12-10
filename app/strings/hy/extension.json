@@ -15,6 +15,7 @@
   "extension.attach_uploading": "Վերբեռնվում է…",
   "extension.bar_go": "Անցնել նրա ներդիրին",
   "extension.bar_paused": "{taf}-ը դադարեցված է",
+  "extension.bar_waiting": "{taf}-ն սպասում է ձեր պատասխանին",
   "extension.chat_work_tries": {
     "one": "{count} փորձ",
     "other": "{count} փորձ"

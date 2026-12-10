@@ -15,6 +15,7 @@
   "extension.attach_uploading": "업로드 중…",
   "extension.bar_go": "해당 탭으로 이동",
   "extension.bar_paused": "{taf} 일시 중지됨",
+  "extension.bar_waiting": "{taf} 답변 대기 중",
   "extension.chat_work_tries": {
     "other": "{count}회 시도"
   },

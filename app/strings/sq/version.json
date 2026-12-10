@@ -20,7 +20,7 @@
   "version.go_back_body": "Card-i provë i versionit {version} ndalon menjëherë, dhe kjo bisedë fshihet. {taf} vazhdon të punojë siç është.",
   "version.go_back_body_cardless": "Prova e versionit {version} ndalon menjëherë, dhe kjo bisedë fshihet. {taf} vazhdon të punojë siç është.",
   "version.go_back_title": "Të ktheheni te versioni aktiv?",
-  "version.guide.give_task": "Jepini një detyrë që përdor ndryshimin, siç do ta bënit me {name} aktiv.",
+  "version.guide.give_task": "Jepini një detyrë që përdor ndryshimin, të llojit që merr {name} aktiv.",
   "version.guide.install_or_back": "Instalimi e bën versionin aktiv; Kthimi mbyll provën.",
   "version.guide.keeps_working": "{name} vazhdon të punojë siç është. Ajo që bën ky version është e vërtetë, nën Card-in e vet.",
   "version.guide.trial_ends": "Prova përfundon më {date} nëse nuk e përdorni.",

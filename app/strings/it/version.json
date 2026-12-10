@@ -20,7 +20,7 @@
   "version.go_back_body": "La Card di prova della versione {version} si ferma subito, e questa chat viene eliminata. {taf} continua a lavorare com'è.",
   "version.go_back_body_cardless": "La prova della versione {version} si ferma subito, e questa chat viene eliminata. {taf} continua a lavorare com'è.",
   "version.go_back_title": "Tornare alla versione attiva?",
-  "version.guide.give_task": "Dagli un'attività che usi la modifica, come faresti con {name} attivo.",
+  "version.guide.give_task": "Dagli un'attività che usi la modifica, del tipo che riceve {name} attivo.",
   "version.guide.install_or_back": "Installa la rende la versione attiva; Torna indietro termina la prova.",
   "version.guide.keeps_working": "{name} continua a lavorare com'è. Ciò che fa questa versione è reale, con la sua Card.",
   "version.guide.trial_ends": "La prova termina il {date} se non la usi.",

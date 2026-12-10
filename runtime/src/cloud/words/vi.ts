@@ -1278,5 +1278,12 @@ export const vi: Words = {
     account_unread: "Hồ sơ tài khoản tại planque không có trong bản tải xuống này: không đọc được planque cho bản tải xuống này. Hãy yêu cầu tải xuống lại.",
     pictures_unread: "Một số hình ảnh không đọc được và không có trong bản tải xuống này.",
     pictures_truncated: "Bản tải xuống này chỉ có các hình ảnh mới nhất; hồ sơ tài khoản liệt kê tất cả.",
+    kiff_mine: "các lệnh gọi bị giữ lại mà bạn đã trả lời và các thiết bị phê duyệt của bạn, như KIFF lưu giữ",
+    kiff_account: "hồ sơ tài khoản tại KIFF, dành cho những người được phép xuất tài khoản",
+    kiff_mine_unread: "Dữ liệu của bạn tại KIFF không có trong bản tải xuống này: không đọc được KIFF cho bản tải xuống này. Hãy yêu cầu tải xuống lại.",
+    kiff_mine_too_big: "Dữ liệu của bạn tại KIFF không có trong bản tải xuống này: dữ liệu quá lớn để đưa vào.",
+    kiff_mine_truncated: "Bản tải xuống này chỉ có các câu trả lời mới nhất của bạn tại KIFF.",
+    kiff_account_unread: "Hồ sơ tài khoản tại KIFF không có trong bản tải xuống này: không đọc được KIFF cho bản tải xuống này. Hãy yêu cầu tải xuống lại.",
+    kiff_account_too_big: "Hồ sơ tài khoản tại KIFF không có trong bản tải xuống này: hồ sơ quá lớn để đưa vào.",
   },
 };
