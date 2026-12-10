@@ -5,6 +5,7 @@ import bot.tafs.app.kiff.TafsCloud
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -30,6 +31,8 @@ class ItemPictureTest {
     val paths = vector.getValue("paths").jsonArray.map { it.jsonObject }
     val answers = vector.getValue("answers").jsonArray.map { it.jsonObject }
     assertTrue(paths.size >= 30 && answers.size >= 10)
+    // The most a picture is read at its link, the one number every app reads.
+    assertEquals("most_bytes", vector.getValue("most_bytes").jsonPrimitive.int, ItemPicture.MAX_BYTES)
     for (case in paths) {
       val src = case.getValue("src").jsonPrimitive.content
       assertEquals(case.getValue("id").jsonPrimitive.content, case.getValue("fetch").jsonPrimitive.boolean, ItemPicture.isPreviewPath(src))

@@ -134,6 +134,26 @@ describe("a run's plain answer, when it wrote no result (plain.ts answerOf)", ()
   });
 });
 
+describe("the record's count on a run's card (threadResult, countedLine)", () => {
+  const run = (status: string, tally?: Run["tally"]) => ({ id: "run_1", session: "ses_1", created: "2026-12-05T16:00:00Z", status, output: "All three refunded.", ...(tally ? { tally } : {}) }) as unknown as Run;
+  const view = (state: string) => ({ state }) as unknown as RequestView;
+  const tally = { refund: { sent: 1, held: 1, refused: 1 } };
+
+  it("goes on a run that waits or ended, in the reader's language, and never on one at work", () => {
+    expect(threadResult(run("COMPLETED", tally), view("done"), "Its schedule", []).counted).toBe("From the Record — done: 1 · waiting for you: 1 · refused: 1");
+    expect(threadResult(run("COMPLETED", tally), view("stopped"), "Its schedule", [], "de").counted).toBe("Laut Protokoll — erledigt: 1 · wartet auf dich: 1 · abgelehnt: 1");
+    expect(threadResult(run("PAUSED", tally), view("needs_you"), "Its schedule", []).counted).toBe("From the Record — done: 1 · waiting for you: 1 · refused: 1");
+    expect(threadResult(run("RUNNING", tally), view("working"), "Its schedule", []).counted).toBeUndefined();
+    expect(threadResult(run("RUNNING", tally), view("retrying"), "Its schedule", []).counted).toBeUndefined();
+  });
+
+  it("is absent when the record counted nothing, and never comes from the taf's words", () => {
+    expect(threadResult(run("COMPLETED"), view("done"), "Its schedule", []).counted).toBeUndefined();
+    expect(threadResult(run("COMPLETED", { refund: {} }), view("done"), "Its schedule", []).counted).toBeUndefined();
+    expect("counted" in threadResult(run("COMPLETED"), view("done"), "Its schedule", [])).toBe(false);
+  });
+});
+
 describe("who gets a result card (cardsResult)", () => {
   const run = (x: Partial<Run>) => ({ id: "run_2", session: "ses_2", created: "2026-12-05T16:00:00Z", trigger: "owner", ...x }) as Run;
 

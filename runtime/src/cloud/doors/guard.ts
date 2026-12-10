@@ -37,7 +37,7 @@ export interface GuardContext {
 }
 
 /** Why a reply can't go on its own: a code, worded in each language by `concernWords`. */
-export type Concern = { code: "doc_link" | "file_id" | "other_sender" } | { code: "names"; apps: string[] } | { code: "off_list_link"; host: string };
+export type Concern = { code: "doc_link" | "file_id" | "other_sender" | "record" } | { code: "names"; apps: string[] } | { code: "off_list_link"; host: string };
 
 /** Why a reply can't go on its own, or none: each a reason for the owner, never sent to the writer. */
 export function concernsOf(text: string, ctx: GuardContext): Concern[] {
@@ -117,13 +117,14 @@ export function hostEnds(text: string, at: number): boolean {
 }
 
 /** A concern in a language's words. The apps' names are product names, never translated. */
-export function concernWords(w: Pick<Words, "door_concern_doc_link" | "door_concern_file_id" | "door_concern_names" | "door_concern_other_sender" | "door_concern_off_list_link">, c: Concern): string {
+export function concernWords(w: Pick<Words, "door_concern_doc_link" | "door_concern_file_id" | "door_concern_names" | "door_concern_other_sender" | "door_concern_off_list_link" | "door_concern_record">, c: Concern): string {
   switch (c.code) {
     case "doc_link": return w.door_concern_doc_link;
     case "file_id": return w.door_concern_file_id;
     case "names": return w.door_concern_names(c.apps.join(", "));
     case "other_sender": return w.door_concern_other_sender;
     case "off_list_link": return w.door_concern_off_list_link(c.host);
+    case "record": return w.door_concern_record;
   }
 }
 

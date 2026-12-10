@@ -266,7 +266,7 @@ const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "
  * automatic replies, its caps), never nothing. It agrees to no tool, so a Card that covers a write after it is still
  * refused as one the owner never agreed (`missing`). A notice with no `rules` at all isn't a rules notice.
  */
-function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
+export function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
   if (c.type !== "notice" || !Array.isArray(c.rules) || c.rules.length > RULES_MAX) return undefined;
   const out: AgreedRule[] = [];
   for (const r of c.rules as unknown[]) {
@@ -971,11 +971,49 @@ function jobOf(name: string, suffix: string): { covers: (rule: string) => boolea
 }
 
 /** A figure on the Cards: `per` is "" on each call's and on a total over all items, else folded. */
-interface Figure { quantity: string; window: string; per: string; limit: number }
+interface Figure { quantity: string; window: string; per: string; limit: number; unit?: string; scale?: number }
 
 /** An agreed figure and a drafted one are the same limit: the same quantity, window and per (folded). */
 const sameFigure = (l: AgreedLimit, f: { quantity: string; window: string; per: string }) =>
   l.quantity === f.quantity && l.window === f.window && fold(l.per) === f.per;
+
+/** A Card figure's unit and scale, as KIFF wrote them beside it (`unit: "EUR"`, `scale: 2`), when it wrote them. */
+function unitOn(f: { unit?: unknown; scale?: unknown }): { unit?: string; scale?: number } {
+  return { ...(typeof f.unit === "string" ? { unit: f.unit } : {}), ...(typeof f.scale === "number" ? { scale: f.scale } : {}) };
+}
+
+/** A money figure's currency, as the Card that holds it says: its `unit`, and the `scale` its figure is in when given. */
+export interface CardUnit { unit: string; scale?: number }
+
+/**
+ * Each agreed money figure's currency as KIFF's Cards hold it: the Cards of `cards` covering the rule's tool, through
+ * `grants`' tools as the rules check maps them (ruleOf), and on them the figure the rules check matches (the same
+ * quantity, window and per). Said only when every such figure is the agreed one and carries the same unit, with one
+ * scale or none: the Card is the boundary KIFF holds, so its unit is what a line may say, never a currency the notice
+ * or the connection names. A count, a figure no Card holds, one on two units, or one a Card holds at another figure has
+ * none, and its line stays unsaid (`rules_unsaid`).
+ */
+export function cardUnitOf(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): (tool: string, l: AgreedLimit) => CardUnit | undefined {
+  return (tool, l) => {
+    if (!l.quantity.startsWith("sum(")) return undefined;
+    const found: CardUnit[] = [];
+    for (const g of grants) {
+      const suffix = grantSuffix(g.id);
+      for (const t of g.request.tools ?? []) {
+        const name = fold(t.name || t.tool);
+        if (!name || isCheckoutPay(t) || ruleOf(t, suffix, rules)?.tool !== tool) continue;
+        for (const f of figuresOn(cards.filter((raw) => covers(raw, name)), name)) {
+          if (!sameFigure(l, f)) continue;
+          if (f.limit !== l.limit || !f.unit) return undefined;
+          found.push({ unit: f.unit, ...(f.scale === undefined ? {} : { scale: f.scale }) });
+        }
+      }
+    }
+    const first = found[0];
+    if (!first || found.some((u) => u.unit !== first.unit || u.scale !== first.scale)) return undefined;
+    return first;
+  };
+}
 
 /**
  * The figures the Cards set on one tool (its KIFF name, folded): each call's, from its grants' `per_action_max`, the
@@ -995,14 +1033,14 @@ function figuresOn(cards: readonly unknown[], name: string): Figure[] {
     const mine = grants.filter((g) => fold(g.action) === name);
     if (!mine.length) continue;
     for (const g of mine) {
-      for (const m of (Array.isArray(g.per_action_max) ? g.per_action_max : []) as Array<{ quantity?: unknown; max?: unknown }>) {
-        out.push({ quantity: trim(m.quantity), window: "call", per: "", limit: num(m.max) });
+      for (const m of (Array.isArray(g.per_action_max) ? g.per_action_max : []) as Array<{ quantity?: unknown; max?: unknown; unit?: unknown; scale?: unknown }>) {
+        out.push({ quantity: trim(m.quantity), window: "call", per: "", limit: num(m.max), ...unitOn(m) });
       }
     }
-    for (const a of (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown }>) {
+    for (const a of (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown; unit?: unknown; scale?: unknown }>) {
       if (kiffsOwnCount(cards, card, a)) continue;
-      if (fold(a.per)) out.push({ quantity: trim(a.quantity), window: fold(a.window), per: fold(a.per), limit: num(a.limit) });
-      else if (fold(a.window) === "calendar_day") out.push({ quantity: trim(a.quantity), window: "calendar_day", per: "", limit: num(a.limit) });
+      if (fold(a.per)) out.push({ quantity: trim(a.quantity), window: fold(a.window), per: fold(a.per), limit: num(a.limit), ...unitOn(a) });
+      else if (fold(a.window) === "calendar_day") out.push({ quantity: trim(a.quantity), window: "calendar_day", per: "", limit: num(a.limit), ...unitOn(a) });
     }
   }
   return out;

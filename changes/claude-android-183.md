@@ -1,0 +1,2 @@
+- Android: a run's result card shows its record's count under the card ("From the Record — done: 1 · waiting for you: 2"), and ▶ reads it after the taf's words.
+- Android: a test holds the item picture's 10 MiB read cap to the shared vector's `most_bytes`.

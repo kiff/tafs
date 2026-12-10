@@ -450,8 +450,24 @@ export function signedDraft<B extends object, P extends { openings_digest?: stri
  * is still listed, with `active` false, so it doesn't count.
  */
 export async function activeCards(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<Set<string>> {
-  const out = await ask<{ mandates?: Array<{ id?: unknown; active?: unknown }> }>(token, "GET", "/v1/me/mandates", undefined, doFetch, base);
-  return new Set((out.mandates ?? []).flatMap((m) => (m.active === true && typeof m.id === "string" ? [m.id] : [])));
+  return new Set((await cardsInForce(token, doFetch, base)).keys());
+}
+
+/** A Card in force as KIFF lists it: what happens past its limits, and its limits. Either may be missing from a listing. */
+export interface CardInForce { on_exceed?: string; aggregates?: Array<{ quantity?: string; limit?: number; window?: string; per?: string | null; origin?: string | null }> }
+
+/** The account's Cards in force by id, with their terms, from one read of KIFF's list (`active` false doesn't count). */
+export async function cardsInForce(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<Map<string, CardInForce>> {
+  const out = await ask<{ mandates?: Array<{ id?: unknown; active?: unknown; on_exceed?: unknown; aggregates?: unknown }> }>(token, "GET", "/v1/me/mandates", undefined, doFetch, base);
+  const held = new Map<string, CardInForce>();
+  for (const m of out.mandates ?? []) {
+    if (m.active !== true || typeof m.id !== "string") continue;
+    held.set(m.id, {
+      ...(typeof m.on_exceed === "string" ? { on_exceed: m.on_exceed } : {}),
+      ...(Array.isArray(m.aggregates) ? { aggregates: m.aggregates as CardInForce["aggregates"] } : {}),
+    });
+  }
+  return held;
 }
 
 /**

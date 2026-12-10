@@ -5164,3 +5164,33 @@ describe("typed marks and doors", () => {
     expect(typed(cased)).toHaveLength(1);
   });
 });
+
+// Last in the file: its mails take numbers from the file's count, and the contracts above are written from theirs.
+describe("a door set to reply on its own, and the run's record", () => {
+  // A refund taf on Stripe's test mode tells Ben his refund went, and its record says KIFF refused it (past its Card): the
+  // reply waits for the owner, with why, and nothing reaches Ben. The same reply with every call through goes on its own.
+  it("holds a reply whose run's record has a call that didn't go through, whatever the reply says", async () => {
+    const answer = "Your refund of 80 euros went through today.";
+    const settled = async (tally: Run["tally"]) => {
+      const w = world();
+      await emailDoor(w, "auto");
+      await pairBen(w);
+      await emailHook(w, mail(w, { from: BEN }));
+      const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+      Object.assign(w.agents.runs.find((x) => x.id === run.id)!, { tally });
+      await finish(w, run, answer);
+      return { w, held: (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies as Array<Record<string, unknown>> };
+    };
+    for (const missed of [{ refused: 1 }, { held: 1 }, { failed: 1 }, { unknown: 1 }]) {
+      const { w, held } = await settled({ refund: missed, lookup: { sent: 1 } });
+      expect(w.outbox, JSON.stringify(missed)).toHaveLength(0);
+      expect(held, JSON.stringify(missed)).toHaveLength(1);
+      expect(held[0]!.concerns).toEqual(["the Record shows a call that didn't go through, or whose outcome isn't known"]);
+    }
+    const went = await settled({ refund: { sent: 1 } });
+    expect(went.held ?? []).toHaveLength(0);
+    expect(went.w.outbox.map((m) => m.to)).toContain("ben@partner.example");
+    const none = await settled(undefined);
+    expect(none.w.outbox.map((m) => m.to)).toContain("ben@partner.example");
+  });
+});

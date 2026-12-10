@@ -55,6 +55,9 @@ describe("A Setup draft's sealed claim (KIFF seals it, tafs cloud opens it)", ()
       ["no claim secret", await sealFor(keys, { ...plain, claim_secret: "" }), at],
       ["no expiry", await sealFor(keys, { ...plain, expires_at: undefined }), at],
       ["sealed without the kid in info", await sealFor(keys, plain, SEALED_CLAIM_INFO.trimEnd()), at],
+      // Sealed to this very key, but under another kid throughout (the wire, info and plaintext): only the wire's kid,
+      // compared with the key's, refuses it.
+      ["another kid, sealed to this key", await sealFor({ ...keys, kid: "other" }, { ...plain, kid: "other" }), at],
       ["too short", `${keys.kid}.${Buffer.alloc(40).toString("base64url")}`, at],
       ["no kid", Buffer.alloc(80).toString("base64url"), at],
     ] as Array<[string, string, Date, string?, string?]>) {

@@ -908,6 +908,7 @@ export const id: Words = {
   door_concern_names: (apps: string) => `balasan menyebut ${apps}`,
   door_concern_other_sender: "balasan menyebut orang lain yang menulis ke taf ini",
   door_concern_off_list_link: (host: string) => `balasan menautkan situs yang tidak diizinkan pintu ini (${host})`,
+  door_concern_record: "Catatan menunjukkan panggilan yang tidak berhasil, atau yang hasilnya tidak diketahui",
   door_cant_do_partial: (taf: string, who: string) => `${taf} menjawab sebagian dari pertanyaan ${who}. Sisanya menunggu Anda di sini.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} menjawab sebagian dari pertanyaan ${who}${about}. Sisanya menunggu Anda: buka aplikasi tafs untuk menjawabnya.`,
   door_api_label: "Dari aplikasi lain",

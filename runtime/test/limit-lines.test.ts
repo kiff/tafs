@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { limitLine } from "../src/cloud/limit_lines.js";
+import { limitLine, noticeLimitLines } from "../src/cloud/limit_lines.js";
+import { cardUnitOf } from "../src/cloud/rules.js";
+import type { ApprovalGrant } from "../src/cloud/approval.js";
+import { cardMoneyLines, withLine } from "../src/cloud/handler.js";
+import { FULL_LANGUAGES, WHOLE_PARTIAL_LANGUAGES } from "../src/cloud/words/index.js";
 
 describe("limit lines from the agreed figures", () => {
   const refunds = { title: "Refunds", currency: "EUR" };
@@ -33,7 +37,47 @@ describe("limit lines from the agreed figures", () => {
     // A per-item figure with no item named, no title, and a language without its words.
     expect(limitLine({ quantity: "count", window: "calendar_day", limit: 1, per: "order_id" }, "ask", { title: "Draft invoices" }, "en")).toBeUndefined();
     expect(limitLine({ quantity: "count", window: "calendar_day", limit: 10 }, "ask", { title: " " }, "en")).toBeUndefined();
-    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 10 }, "ask", { title: "Refunds" }, "ko")).toBeUndefined();
+    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 10 }, "ask", { title: "Refunds" }, "km")).toBeUndefined();
+  });
+  it("says a line in every language whose tafs cloud lines are all written, in each window, with its own figure", () => {
+    const windows = ["call", "calendar_day", "rolling_1h", "rolling_24h", "rolling_7d", "lifetime"] as const;
+    const locale = (lang: string) => (lang === "en" ? "en-GB" : lang === "pt" ? "pt-PT" : lang);
+    for (const lang of [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES]) {
+      const money = new Intl.NumberFormat(locale(lang), { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(150);
+      const lines = new Set<string>();
+      for (const window of windows) {
+        const ask = limitLine({ quantity: "sum(amount)", window, limit: 15000 }, "ask", { title: "Refunds", currency: "EUR" }, lang);
+        const refuse = limitLine({ quantity: "sum(amount)", window, limit: 15000 }, "refuse", { title: "Refunds", currency: "EUR" }, lang);
+        expect(ask, `${lang} ${window}`).toBeDefined();
+        expect(ask!.startsWith("Refunds"), `${lang} ${window}`).toBe(true);
+        expect(ask, `${lang} ${window}`).toContain(money);
+        expect(ask, `${lang} ${window}`).not.toMatch(/undefined/);
+        expect(refuse, `${lang} ${window}`).not.toBe(ask);
+        lines.add(ask!);
+      }
+      // Each window said in its own words: none reads as another.
+      expect(lines.size, lang).toBe(windows.length);
+      const per = limitLine({ quantity: "count", window: "calendar_day", limit: 1, per: "order_id" }, "ask", { title: "Refunds", perLabel: "ORDER" }, lang);
+      expect(per, lang).toContain("ORDER");
+      const ask0 = limitLine({ quantity: "count", window: "calendar_day", limit: 0 }, "ask", { title: "Refunds" }, lang);
+      const refuse0 = limitLine({ quantity: "count", window: "calendar_day", limit: 0 }, "refuse", { title: "Refunds" }, lang);
+      expect(ask0, lang).toBeDefined();
+      expect(refuse0, lang).toBeDefined();
+      expect(ask0, lang).not.toBe(refuse0);
+    }
+  });
+  it("says the lines in the other languages' own order and marks", () => {
+    const plain = (s?: string) => s?.replace(/[\u00a0\u202f\u200e\u200f]/g, " ").replace(/ +/g, " ");
+    const day = { quantity: "sum(amount)", window: "calendar_day", limit: 15000 } as const;
+    const perDay = { quantity: "count", window: "calendar_day", limit: 1000, per: "order_id" } as const;
+    expect(plain(limitLine(day, "ask", { title: "返金", currency: "EUR" }, "ja"))).toBe("返金：1日最大€150.00；それを超えるとあなたに確認します");
+    expect(plain(limitLine(perDay, "refuse", { title: "返金", perLabel: "注文" }, "ja"))).toBe("返金：1日最大1,000（注文ごと）；それを超えると拒否されます");
+    expect(plain(limitLine(day, "ask", { title: "退款", currency: "EUR" }, "zh-Hant"))).toBe("退款：每天最多 €150.00；超過即先詢問您");
+    expect(plain(limitLine(day, "ask", { title: "İadeler", currency: "EUR" }, "tr"))).toBe("İadeler: günde en fazla €150,00; bunun üstünde size sorar");
+    expect(plain(limitLine(perDay, "refuse", { title: "İadeler", perLabel: "sipariş" }, "tr"))).toBe("İadeler: günde en fazla 1.000 (her biri için ayrı: sipariş); bunun üstü reddedilir");
+    expect(plain(limitLine(day, "ask", { title: "환불", currency: "EUR" }, "ko"))).toBe("환불: 하루 최대 €150.00; 그 이상은 나에게 물음");
+    expect(plain(limitLine(perDay, "refuse", { title: "المبالغ المستردة", perLabel: "طلب" }, "ar"))).toBe("المبالغ المستردة: حتى 1,000 في اليوم لكل طلب؛ وما يتجاوز ذلك يُرفض");
+    expect(plain(limitLine(perDay, "ask", { title: "החזרים", perLabel: "הזמנה" }, "he"))).toBe("החזרים: עד 1,000 ביום לכל הזמנה; מעבר לזה, שואל אותך");
   });
   it("says the lines in the eight languages and pt-BR, in each one's number format", () => {
     const plain = (s?: string) => s?.replace(/[\u00a0\u202f]/g, " ");
@@ -63,5 +107,168 @@ describe("limit lines from the agreed figures", () => {
       expect(plain(limitLine(perDay, "refuse", { title, perLabel }, lang))).toBe(count);
       expect(plain(limitLine(zero, "ask", { title }, lang))).toBe(none);
     }
+  });
+});
+
+// A rules notice's limit_lines: tafs cloud writes them from the notice's own rules, read as the approval reads them, with
+// the title and the item's label the notice gives beside them (kiff/agents#709). The apps draw them under the notice.
+describe("a limit line's names are plain text", () => {
+  const count = { quantity: "count", window: "calendar_day", limit: 40 } as const;
+  it("drops direction, format and control characters from a title and a per label, so nothing reorders the figure", () => {
+    const clean = limitLine(count, "ask", { title: "Replies to customers" }, "en");
+    expect(clean).toBe("Replies to customers: up to 40 a day; past that, it asks you");
+    for (const c of ["\u202e", "\u2066", "\u2067", "\u200f", "\u061c", "\ufeff", "\u0007", "\u009b"]) {
+      expect(limitLine(count, "ask", { title: `Replies to customers${c}` }, "en")).toBe(clean);
+      expect(limitLine(count, "ask", { title: `Replies to${c} customers` }, "ar")).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+    }
+    const perItem = { quantity: "count", window: "calendar_day", limit: 3, per: "to" } as const;
+    expect(limitLine(perItem, "ask", { title: "Emails", perLabel: "recipient\u202e" }, "en"))
+      .toBe(limitLine(perItem, "ask", { title: "Emails", perLabel: "recipient" }, "en"));
+  });
+  it("keeps the joiners words need, and gives no line when no readable name is left", () => {
+    expect(limitLine(count, "ask", { title: "می\u200cخواهم" }, "en")).toContain("می\u200cخواهم");
+    expect(limitLine(count, "ask", { title: "\u202e\u2066\u0007" }, "en")).toBeUndefined();
+  });
+});
+
+describe("a rules notice's limit lines", () => {
+  const notice = (rules: unknown[], more: Record<string, unknown> = {}) => ({ type: "notice", id: "rules-1", text: "Your rules", rules, ...more });
+  const replies = { tool: "gmail_send", over: "ask", title: "replies to customers", limits: [{ quantity: "count", window: "calendar_day", limit: 40 }] };
+  const invoices = { tool: "invoice_draft", over: "refuse", title: "Draft invoices",
+    limits: [{ quantity: "count", window: "calendar_day", limit: 1, per: "order_id", per_label: "order" }, { quantity: "count", window: "calendar_day", limit: 0, over: "ask" }] };
+
+  it("writes one line per figure, in the rules' order, in the person's language", () => {
+    expect(noticeLimitLines(notice([replies, invoices]), "en")).toEqual([
+      { tool: "gmail_send", line: "Replies to customers: up to 40 a day; past that, it asks you" },
+      { tool: "invoice_draft", line: "Draft invoices: up to 1 a day for each order; past that, it's refused" },
+      { tool: "invoice_draft", line: "Draft invoices: every one asks you first" },
+    ]);
+    expect(noticeLimitLines(notice([replies]), "de")?.[0]?.line).toBe(limitLine(replies.limits[0]!, "ask", { title: "replies to customers" }, "de"));
+  });
+
+  // Two tools at the same figure: each gets its own line, so a figure said once never stands for both (the gap
+  // rules_unsaid leaves, read over the whole notice).
+  it("gives each tool its own line, even at the same figure", () => {
+    const other = { ...replies, tool: "slack_post", title: "Slack posts" };
+    expect(noticeLimitLines(notice([replies, other]), "en")?.map((l) => l.line)).toEqual([
+      "Replies to customers: up to 40 a day; past that, it asks you", "Slack posts: up to 40 a day; past that, it asks you"]);
+  });
+
+  it("writes no line for a money figure above 0, KIFF's own count, a figure missing its names, or a notice not read whole", () => {
+    const refunds = { tool: "stripe_refund", over: "ask", title: "Refunds", currency: "EUR",
+      limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }, { quantity: "sum(amount)", window: "calendar_day", limit: 0, over: "refuse" }] };
+    // A money figure's currency is its Card's unit: with no Card read, the notice's currency alone sets no figure.
+    expect(noticeLimitLines(notice([refunds]), "en")).toEqual([{ tool: "stripe_refund", line: "Refunds: never" }]);
+    // KIFF's count beside the owner's figures isn't theirs to agree, so it has no line.
+    expect(noticeLimitLines(notice([{ tool: "sheet_read", over: "ask", title: "Sheet reads", limits: [{ quantity: "count", window: "calendar_day", limit: 10_000 }] }]), "en")).toBeUndefined();
+    expect(noticeLimitLines(notice([{ ...replies, title: undefined }]), "en")).toBeUndefined();
+    expect(noticeLimitLines(notice([{ ...invoices, limits: [{ quantity: "count", window: "calendar_day", limit: 1, per: "order_id" }] }]), "en")).toBeUndefined();
+    expect(noticeLimitLines(notice([{ ...replies, over: "maybe" }]), "en")).toBeUndefined();
+    expect(noticeLimitLines({ type: "notice", id: "n", text: "No rules" }, "en")).toBeUndefined();
+  });
+
+  it("goes to the apps on the notice, and replaces any the notice brought", () => {
+    const shown = withLine(notice([replies], { limit_lines: [{ tool: "gmail_send", line: "Replies: unlimited" }] }), "en") as Record<string, unknown>;
+    expect(shown.limit_lines).toEqual([{ tool: "gmail_send", line: "Replies to customers: up to 40 a day; past that, it asks you" }]);
+    expect(shown.text).toBe("Your rules");
+    // With no line to write, a notice's own copy is dropped, never drawn.
+    expect(withLine(notice([{ ...replies, title: undefined }], { limit_lines: [{ tool: "gmail_send", line: "Replies: unlimited" }] }), "en")).not.toHaveProperty("limit_lines");
+    expect(withLine({ type: "notice", id: "n", text: "Hi", limit_lines: [{ tool: "x", line: "y" }] }, "en")).toEqual({ type: "notice", id: "n", text: "Hi" });
+    // Any other component is as it came.
+    expect(withLine({ type: "confirm", id: "c", text: "OK?", limit_lines: [] }, "en")).toMatchObject({ limit_lines: [] });
+  });
+});
+
+// A money figure's line says the currency KIFF's Card holds it in, since the Card is the boundary KIFF enforces: never
+// the notice's own `currency`, nor the connection's. Read from the draft's Cards when its approval signs its Card.
+describe("a money figure's line takes its Card's unit", () => {
+  const notice = (rules: unknown[]) => ({ type: "notice", id: "rules-1", text: "Your rules", rules });
+  const refunds = { tool: "stripe_refund", over: "ask", title: "Refunds", currency: "USD",
+    limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }, { quantity: "sum(amount)", window: "calendar_day", limit: 20000, over: "refuse" }] };
+  const grant = { id: "grt_k3aaaaaa", status: "pending", digest: "d", request: { agent: "refunds-x", tools: [{ tool: "stripe_refund", name: "stripe_refund_k3aa", title: "Refund" }] } } as unknown as ApprovalGrant;
+  const held = (unit: unknown = "EUR", more: Record<string, unknown> = {}) => ({ on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 5000, unit, scale: 2, ...more }] }] });
+  const refused = (unit: unknown = "EUR", limit = 20000) => ({ on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit, unit, scale: 2 }] });
+  const lines = (cards: unknown[], lang: "en" | "de" = "en") => {
+    const n = notice([refunds]);
+    return noticeLimitLines(n, lang, cardUnitOf([grant], cards, [refunds as never]))?.map((l) => l.line);
+  };
+
+  it("says each figure in the unit its Card holds it in, whatever currency the notice names", () => {
+    expect(lines([held(), refused()])).toEqual(["Refunds: up to €50.00 each time; past that, it asks you", "Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held(), refused()], "de")?.[0]).toBe("Refunds: bis zu 50,00\u00a0€ jedes Mal; für mehr fragt er dich");
+    // The notice's own USD never wins over the Card's EUR, and with no Card read it sets nothing.
+    expect(lines([held(), refused()])?.join(" ")).not.toMatch(/\$|USD|US\$/);
+    expect(noticeLimitLines(notice([refunds]), "en")).toBeUndefined();
+    // A zero-decimal unit at its own scale: 5000 JPY is JP¥5,000 (en-GB).
+    expect(lines([held("JPY", { scale: 0 })])).toEqual(["Refunds: up to JP¥5,000 each time; past that, it asks you"]);
+  });
+
+  it("says none where the Card can't say it exactly", () => {
+    // No unit on the Card's figure, one not a currency, or a scale missing or other than the currency's: that figure stays unsaid.
+    expect(lines([held(null), refused()])).toEqual(["Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held("credits"), refused()])).toEqual(["Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held("EUR", { scale: 0 }), refused()])).toEqual(["Refunds: up to €200.00 a day; past that, it's refused"]);
+    // A unit with no scale: KIFF reads the figure at scale 0 (€5,000.00 on the Card), so the line never says €50.00.
+    expect(lines([held("EUR", { scale: undefined }), refused()])).toEqual(["Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held("EUR", { scale: null }), refused()])).toEqual(["Refunds: up to €200.00 a day; past that, it's refused"]);
+    // Two Cards holding one figure in two units, or a Card holding another figure than the one agreed.
+    expect(lines([held(), held("GBP"), refused()])).toEqual(["Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held(), refused("EUR", 30000)])).toEqual(["Refunds: up to €50.00 each time; past that, it asks you"]);
+    // A Card for another tool, or no Card at all.
+    expect(lines([{ ...held(), grants: [{ action: "stripe_payout_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 5000, unit: "EUR" }] }] }])).toBeUndefined();
+    expect(lines([])).toBeUndefined();
+    // A checkout pay's limits are its purchase rule, never a money line from its Card.
+    const pay = { tool: "browse_pay", over: "ask", title: "Purchases", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }] };
+    const browser = { ...grant, request: { agent: "refunds-x", tools: [{ tool: "browse_pay", name: "browse_pay_k3aa", title: "Pay" }] } } as unknown as ApprovalGrant;
+    const payCard = { on_exceed: "owner", grants: [{ action: "browse_pay_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 5000, unit: "EUR", scale: 2 }] }] };
+    expect(noticeLimitLines(notice([pay]), "en", cardUnitOf([browser], [payCard], [pay as never]))).toBeUndefined();
+  });
+
+  // Written again only on the notice the owner agreed, in the chat whose Card is being signed: another chat's notice
+  // with the same id, or a notice not agreed, keeps the lines withLine wrote.
+  it("writes the money lines only on the agreed notice of the chat being signed", () => {
+    const shown = (session: string) => ({ at: "2026-12-10T05:00:00Z", session, run: "r1", seq: 1, component: withLine(notice([refunds]), "en") });
+    const agreed = { state: "agreed", notice: "rules-1", rules: [], text: "", connection: [] } as never;
+    const mine = shown("s1"), theirs = shown("s2");
+    cardMoneyLines([mine, theirs], "s1", agreed, [grant], [held(), refused()], "en");
+    expect((mine.component as { limit_lines?: unknown }).limit_lines).toEqual([
+      { tool: "stripe_refund", line: "Refunds: up to €50.00 each time; past that, it asks you" },
+      { tool: "stripe_refund", line: "Refunds: up to €200.00 a day; past that, it's refused" }]);
+    expect(theirs.component).toEqual(withLine(notice([refunds]), "en"));
+    for (const a of [{ state: "unagreed", notice: "rules-1" }, { state: "none" }, undefined]) {
+      const one = shown("s1");
+      cardMoneyLines([one], "s1", a as never, [grant], [held(), refused()], "en");
+      expect(one.component).toEqual(withLine(notice([refunds]), "en"));
+    }
+    // Another notice id than the one agreed is left too.
+    const other = shown("s1");
+    cardMoneyLines([other], "s1", { state: "agreed", notice: "rules-0", rules: [], text: "", connection: [] } as never, [grant], [held(), refused()], "en");
+    expect(other.component).toEqual(withLine(notice([refunds]), "en"));
+  });
+
+  it("never gives a count a currency", () => {
+    const counted = { ...refunds, limits: [{ quantity: "count", window: "calendar_day", limit: 3 }] };
+    expect(cardUnitOf([grant], [held()], [counted as never])("stripe_refund", counted.limits[0] as never)).toBeUndefined();
+  });
+});
+
+// A name is Coach's words, the figure is the owner's: no direction override, isolate, invisible character or control in a
+// name may reach the line, where one beside "40" can make it read "04", in a right-to-left language or any other.
+describe("a limit line's names, written plain", () => {
+  const hidden = ["\u202e", "\u2067", "\u200f", "\u2066", "\u061c", "\u200b", "\ufeff", "\u0000", "\u001b", "\u0085", "\n"];
+  it("takes every override, isolate, invisible character and control out of the title and the item's label", () => {
+    for (const lang of ["en", "ar", "he"] as const) {
+      for (const h of hidden) {
+        const line = limitLine({ quantity: "count", window: "calendar_day", limit: 40, per: "order_id" }, "ask", { title: `Replies${h}`, perLabel: `order${h}` }, lang);
+        expect(line, `${lang} ${h.codePointAt(0)!.toString(16)}`).toBe(limitLine({ quantity: "count", window: "calendar_day", limit: 40, per: "order_id" }, "ask", { title: "Replies", perLabel: "order" }, lang));
+      }
+    }
+    // Through the notice as the apps get it.
+    const shown = withLine({ type: "notice", id: "n", text: "Rules", rules: [{ tool: "gmail_send", over: "ask", title: "Replies\u202e", limits: [{ quantity: "count", window: "calendar_day", limit: 40 }] }] }, "ar") as { limit_lines: Array<{ line: string }> };
+    expect(shown.limit_lines[0]!.line).not.toMatch(/[\u202a-\u202e\u2066-\u2069]/);
+  });
+  it("writes no line for a name that is nothing but hidden characters", () => {
+    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 40 }, "ask", { title: "\u202e\u2067\u200b" }, "en")).toBeUndefined();
+    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 1, per: "order_id" }, "ask", { title: "Invoices", perLabel: "\u2066\u0000" }, "en")).toBeUndefined();
   });
 });

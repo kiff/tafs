@@ -9,6 +9,7 @@ import type { Run, SessionEvent } from "./agents.js";
 import type { RequestView } from "./work.js";
 import { ANSWER_MAX, forEveryone } from "./request.js";
 import { answerOf, line, plain } from "./plain.js";
+import { type Lang, wordsIn } from "./words/index.js";
 
 export { line, plain };
 
@@ -62,6 +63,12 @@ export interface ThreadResult {
   result?: TafResult;
   answer?: string;
   answer_cut?: true;
+  /**
+   * The run's count from its record (kiff/agents' `tally`), in tafs cloud's words (`countedLine`): drawn under the
+   * card and read after its words, so a total the taf got wrong never reaches the person as the run's. On a run that
+   * waits or ended, when it counted anything.
+   */
+  counted?: string;
 }
 
 const chars = (s: string) => [...s].length;
@@ -139,16 +146,38 @@ export function cardsResult(r: Run): boolean {
   return forEveryone(r);
 }
 
-/** A run's item in the taf's chat, from its request view (work.ts requestOf), where it came from, and its events. */
-export function threadResult(r: Run, view: RequestView, from: string, events: SessionEvent[]): ThreadResult {
+/**
+ * A run's count from its record (kiff/agents' `tally`), summed over its tools, in the owner's language: what the owner
+ * reads as the run's numbers, so a total the model got wrong never reaches them as the run's (Eval 43243736555). No line
+ * when the run counted nothing, or kiff/agents doesn't keep a count.
+ */
+export function countedLine(run: Pick<Run, "tally">, lang: Lang = "en"): string | undefined {
+  const n = { sent: 0, held: 0, refused: 0, failed: 0, unknown: 0 };
+  for (const t of Object.values(run.tally ?? {})) {
+    for (const k of Object.keys(n) as Array<keyof typeof n>) {
+      const v = t?.[k];
+      if (typeof v === "number" && Number.isFinite(v) && v > 0) n[k] += Math.floor(v);
+    }
+  }
+  if (!Object.values(n).some((v) => v > 0)) return undefined;
+  return wordsIn(lang).counted_line(n);
+}
+
+/**
+ * A run's item in the taf's chat, from its request view (work.ts requestOf), where it came from, and its events. Once
+ * it waits or ended, its record's count goes with it (`counted`), from the run kiff/agents listed: no other read.
+ */
+export function threadResult(r: Run, view: RequestView, from: string, events: SessionEvent[], lang: Lang = "en"): ThreadResult {
   const result = resultOf(events, r.id);
   const state: ThreadResult["state"] = view.state === "done" ? "done"
     : view.state === "working" || view.state === "retrying" ? "working"
     : view.state === "waiting" || view.state === "needs_you" ? "waiting" : "stopped";
+  const counted = state === "working" ? undefined : countedLine(r, lang);
   return {
     id: `result.${r.id}`, at: r.created, session: r.session, run: r.id, from, state,
     ...(state === "waiting" && view.waiting_for ? { waits_on: "app" as const } : {}),
     ...(result ? { result } : {}),
     ...(state === "done" && !result ? answerOf(r.output, ANSWER_MAX) : {}),
+    ...(counted ? { counted } : {}),
   };
 }

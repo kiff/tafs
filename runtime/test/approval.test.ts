@@ -3466,6 +3466,24 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   }
   afterEach(() => { delete process.env.TAFS_RULES_REQUIRED; });
 
+  // The agreed notice's money figure is said in the currency its draft's Card holds it in, once the Card's approval is
+  // read to be signed: never the notice's own currency. With no unit on the Card, it stays unsaid.
+  it("says the agreed notice's money figure in its Card's unit, never the notice's currency", async () => {
+    const notice = async (unit?: string) => {
+      const t = await setUp("refuse");
+      Object.assign((t.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000, ...(unit ? { unit, scale: 2 } : {}) }] });
+      t.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "Refunds", currency: "USD", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, { tool: "list_charges", over: "refuse" }], true, "Refunds are refused past €50 a day.");
+      const r = await t.w.call("GET", CHAT);
+      expect(r.status).toBe(200);
+      const comps = r.body.components as Array<{ component: { id?: string; signs?: unknown; limit_lines?: unknown } }>;
+      return { lines: comps.find((c) => c.component.id === "rules-1")?.component.limit_lines, signs: comps.find((c) => c.component.id === "a1")?.component.signs };
+    };
+    const held = await notice("EUR");
+    expect(held.signs).toMatchObject({ card: true });
+    expect(held.lines).toEqual([{ tool: "refund_charge", line: "Refunds: up to €50.00 a day; past that, it's refused" }]);
+    expect((await notice()).lines).toBeUndefined();
+  });
+
   it("a Card whose on_exceed is the agreed rule's is signed; one that isn't is refused, and Coach hears the fix", async () => {
     const ok = await setUp("refuse");
     ok.rules("rules-1", RULES);

@@ -292,11 +292,13 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       calls.push(`cancelSwitch ${id}`);
       return switching.delete(k(tenant, id));
     },
-    async startTrial(tenant, id, n, input, notify) {
+    async startTrial(tenant, id, n, input, notify, requester) {
       calls.push(`startTrial ${id} ${n}`);
       if (!(versions.get(k(tenant, id)) ?? []).some((v) => v.n === n)) throw gone();
       const s = openSession(tenant, id, "trial" as Session["kind"]).id;
       const run = newRun(tenant, id, s, "trial", input);
+      // As kiff/agents keeps it: the trial is its requester's own.
+      if (requester) Object.assign(run, { requester });
       trialWrites.set(run.id, []);
       if (notify) notified.set(run.id, notify);
       return run;

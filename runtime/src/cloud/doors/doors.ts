@@ -763,6 +763,9 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       const paired = door.keys.some((k) => k.id === reply.to);
       const concerns = concernsOf(text, { to: reply.to, others: door.keys.map((k) => k.id),
         ...(paired ? {} : { allowHosts: await ownerHosts(store, tenant, taf.id, door) }) });
+      // A reply is the taf's own words: one whose run's record has a call that didn't go through waits for the owner,
+      // so a writer is never told a refund went that KIFF refused, or held, or whose outcome isn't known.
+      if (recordMissed(r)) concerns.push({ code: "record" });
       // Part of what was asked is left for a person (FOR_OWNER): with nothing else to say, it waits as a can't-do;
       // else the reply goes and the message still waits for the owner, below.
       // A taf that asks for the owner's judgment (needs_you) sends nothing itself: its answer waits for the owner as a
@@ -1027,6 +1030,14 @@ export function holdsReply(door: Door, reply: Pick<Reply, "to">): boolean {
   if (!key) return true;
   if ((door.replies ?? "ask") === "auto") return false;
   return !key.auto;
+}
+
+/**
+ * Whether a run's record (kiff/agents' `tally`) has a call that didn't go through: held, refused, failed, or sent with
+ * no word on whether it took effect. Read from the record, never from what the taf wrote.
+ */
+export function recordMissed(r: Pick<Run, "tally">): boolean {
+  return Object.values(r.tally ?? {}).some((t) => ([t?.held, t?.refused, t?.failed, t?.unknown] as unknown[]).some((v) => typeof v === "number" && v > 0));
 }
 
 /**

@@ -915,6 +915,7 @@ export const ja: Words = {
   door_concern_names: (apps: string) => `${apps} の名前を含む`,
   door_concern_other_sender: "この taf に書いている別の人の名前を含む",
   door_concern_off_list_link: (host: string) => `この窓口で許可されていないサイト（${host}）へのリンクを含む`,
+  door_concern_record: "記録に、通らなかった呼び出し、または結果が不明な呼び出しがある",
   door_cant_do_partial: (taf: string, who: string) => `${taf}は${who}の質問の一部に答えました。残りはここであなたを待っています。`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf}は${who}${about}の質問の一部に答えました。残りはあなたを待っています。返信するには tafs アプリを開いてください。`,
   door_api_label: "別のアプリケーションから",
