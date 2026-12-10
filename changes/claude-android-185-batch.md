@@ -1,0 +1,1 @@
+- Android: a step picture whose pixels would take more than 64 MB to decode isn't drawn, as on Windows and Linux.

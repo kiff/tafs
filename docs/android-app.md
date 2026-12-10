@@ -2407,7 +2407,7 @@ The page as the Chrome showed it just before a taf's step acted, read from planq
 /v1/accounts/{tenant}/chromes/screenshots/{step}`, signed by this device as the Chromes list is; `AppModel.chromeScreenshot`).
 The bytes are shown only when they're the kind planque says (a Chrome's WebP; from Android 1.84, a hosted browser's step,
 `hosted: true` with `type: "image/jpeg"`, as JPEG bytes, and neither taken for the other), at most 120 KB, and hash to the
-`sha256` planque sent, and its pixels are decoded only once its header says it fits: no wider than 4096 and no taller than 8000, as Linux's reader bounds it, so a small file can't claim a huge picture (`shotBitmap`, Android 1.84)
+`sha256` planque sent, and its pixels are decoded only once its header says it fits: no wider than 4096, no taller than 8000, and its pixels within 64 MB decoded (four bytes each), as Windows' and Linux's readers bound it, so a small file can't claim a huge picture (`shotFits` and `shotBitmap`, Android 1.84; the 64 MB cap from 1.85)
 (`ChromeScreenshot.read`), and only when it is the step asked for. Under the picture: when it was taken, and "Kept for 30 days, then deleted." A 404 reads "No
 picture is kept for this step" (none taken, past its 30 days, or planque's switch off). Anything else, including a picture
 that doesn't check out or planque not ready to be asked, reads "The picture couldn't be loaded", never as a picture.

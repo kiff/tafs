@@ -110,14 +110,23 @@ private fun takenAtWords(shot: ChromeScreenshot): String =
 internal const val SHOT_MAX_WIDTH = 4096
 /** The tallest: a whole tall page. */
 internal const val SHOT_MAX_HEIGHT = 8000
+/**
+ * The most memory one picture's pixels may take once decoded, four bytes each: 64 MB, as Windows' and Linux's readers bound it.
+ * A picture at both the widest and the tallest would take about 131 MB, so it isn't decoded either.
+ */
+internal const val SHOT_MAX_DECODED_BYTES = 64L * 1024 * 1024
+
+/** Whether a picture of this size may be decoded: a size, no wider or taller than a page, and its pixels within 64 MB. */
+internal fun shotFits(width: Int, height: Int): Boolean =
+  width in 1..SHOT_MAX_WIDTH && height in 1..SHOT_MAX_HEIGHT && width.toLong() * height * 4 <= SHOT_MAX_DECODED_BYTES
 
 /**
- * The picture, decoded only once its header says it fits: a small file can claim a huge size, and decoding it would take that
- * much memory. Bounds first, then the pixels; anything past [SHOT_MAX_WIDTH] × [SHOT_MAX_HEIGHT], or with no size, draws nothing.
+ * The picture, decoded only once its header says it fits ([shotFits]): a small file can claim a huge size, and decoding it would
+ * take that much memory. Bounds first, then the pixels; anything else, or a picture with no size, draws nothing.
  */
 internal fun shotBitmap(bytes: ByteArray): android.graphics.Bitmap? {
   val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
   BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-  if (bounds.outWidth <= 0 || bounds.outHeight <= 0 || bounds.outWidth > SHOT_MAX_WIDTH || bounds.outHeight > SHOT_MAX_HEIGHT) return null
+  if (!shotFits(bounds.outWidth, bounds.outHeight)) return null
   return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
 }
