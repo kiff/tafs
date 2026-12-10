@@ -2,7 +2,7 @@
   - Refunds with a new limit (asking before refunds over 50) is tried on an 80 euro refund. The try waits, and installing that version without the owner's yes in tafs answers that it isn't installed yet.
   - An appointments estimate asked in French answers in French.
   - A door from another application, when it isn't offered, is refused with "say so and draft nothing".
-  - Results by email are applied, and a pause takes effect at once.
+  - Results by email are applied.
   - A weekly summary by email is drafted as a new version, and its install waits for the owner.
   - Asked to buy more credits with no person's permit, Coach can't read what's on sale, and buys nothing.
 - **docs/data.md now says which revoked API keys' records stay on the door.** The last 20 stay, without their hash, so the Record can still say which key sent each request. An older revoked key can't be named ([docs/data.md](../docs/data.md)).
