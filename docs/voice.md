@@ -200,8 +200,8 @@ again with voice processing off; without it the voice may hear itself on the lou
 
 While a call is open, the iPhone and iPad send the relay their microphone's and socket's counts every 5 s, as a message of
 its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed"}`, whole numbers
-only, never audio or words. A call the relay ends for hearing nothing still says whether the microphone heard, converted
-and sent. A relay that doesn't know `mic` ignores it.
+only, never audio or words. Once the relay keeps the last `mic` and logs it on `ended`, a call the relay ends for hearing
+nothing still says whether the microphone heard, converted and sent; a relay that doesn't know `mic` ignores it.
 
 A call that ends without the person hanging up (the relay ended it, the line went, the microphone was refused) closes its
 screen by itself on the iPhone and iPad (`VoiceCalls.changed`): the person is back in the taf's chat, with why it ended
