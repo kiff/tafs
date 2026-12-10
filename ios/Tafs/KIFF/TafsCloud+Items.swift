@@ -45,6 +45,8 @@ extension TafsCloud {
             var label: Said
             var display: String
             var by: String?
+            /// tafs cloud's mark on the facts a card shows (`card: true`, the first four); the rest show once it's opened.
+            var card: Bool?
             var quoted: Bool { by == "them" }
         }
 
@@ -53,14 +55,17 @@ extension TafsCloud {
             var by: String
             var state: State
             var atDisplay: String?
+            /// tafs cloud's mark on the step under way (`current: true`): the first not done, none once all are.
+            var current = false
             init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
                 text = try c.decode(String.self, forKey: .text)
                 by = (try? c.decodeIfPresent(String.self, forKey: .by)) ?? "taf"
                 state = try c.decode(State.self, forKey: .state)
                 atDisplay = (try? c.decodeIfPresent(String.self, forKey: .atDisplay)) ?? nil
+                current = ((try? c.decodeIfPresent(Bool.self, forKey: .current)) ?? nil) == true
             }
-            enum CodingKeys: String, CodingKey { case text, by, state, atDisplay = "at_display" }
+            enum CodingKeys: String, CodingKey { case text, by, state, atDisplay = "at_display", current }
         }
 
         struct Link: Decodable, Equatable {
@@ -308,6 +313,13 @@ extension TafsCloud {
         let stepsLine: String?
         let links: [TafItem.Link]
         let actions: [TafItem.Action]
+        /// The facts the card shows: those tafs cloud marks `card`, or every fact while it marks none (as before the
+        /// mark). The opened item shows `facts`, all of them.
+        var cardFacts: [TafItem.Value] { facts.contains { $0.card == true } ? facts.filter { $0.card == true } : facts }
+        /// The step under way, as tafs cloud marks it; none when it marks none. The app never picks one.
+        var currentStep: TafItem.Step? { steps.first { $0.current } }
+        /// An item waiting on the person (its state's tone `waiting_on_you`) outlines its card.
+        var waiting: Bool { tone == "waiting_on_you" }
 
         init(_ item: TafItem) {
             icon = TafItem.drawnIcon(item.icon)
