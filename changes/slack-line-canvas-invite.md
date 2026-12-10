@@ -1,1 +1,0 @@
-- **The AI line on more of a taf's Slack writing.** A file's comment when an upload completes, a new canvas, and the message on a workspace invite now start with the line too, through the Slack bot and through a person's own Slack alike. An edit to a canvas doesn't add another.
