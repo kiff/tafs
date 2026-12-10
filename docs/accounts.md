@@ -202,7 +202,8 @@ all of it.
 
 **Overview** (`OverviewView`) is today across the tafs the person uses or oversees: what
 needs them, and a line per taf with what it does now, its Card as its page says it, and its
-last result. Who uses the taf shows only to whoever manages it.
+last result. Who uses the taf shows only to whoever manages it. A last run that started and then stopped on an error shows
+tafs cloud's reason as its last result (its report has no words), on Android, Windows and Linux; never only when it ran.
 
 ## Credits and plans
 
