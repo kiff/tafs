@@ -368,7 +368,7 @@ final class VoiceCallTests: XCTestCase {
         let wire = try XCTUnwrap(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: VoiceRelay.sampleRate, channels: 1, interleaved: true))
         let layout = try XCTUnwrap(AVAudioChannelLayout(layoutTag: kAudioChannelLayoutTag_DiscreteInOrder | 3))
         let input = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000, interleaved: false, channelLayout: layout)
-        let converter = try XCTUnwrap(AVAudioConverter(from: input, to: wire))
+        let converter = try XCTUnwrap(PhoneVoiceAudio.micConverter(from: input, to: wire))
         let counts = VoiceMicCounts()
         counts.input(channels: Int(input.channelCount), rate: input.sampleRate)
 
@@ -392,6 +392,17 @@ final class VoiceCallTests: XCTestCase {
 
         let empty = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: input, frameCapacity: frames))
         XCTAssertNil(PhoneVoiceAudio.heard(empty, with: converter, to: wire, counts: counts))
+
+        // Through the tap block itself, as the engine calls it: what it hands on is counted, and what it counts is sent.
+        let tapped = VoiceMicCounts()
+        let handed = HandedPCM()
+        let tap = PhoneVoiceAudio.recording(try XCTUnwrap(PhoneVoiceAudio.micConverter(from: input, to: wire)), to: wire, counts: tapped) { pcm in
+            handed.add(pcm)
+        }
+        for _ in 0..<3 { tap(buffer, AVAudioTime(sampleTime: 0, atRate: 48_000)) }
+        XCTAssertEqual(tapped.line.buffers, 3)
+        XCTAssertEqual(tapped.line.bytes, handed.bytes)
+        XCTAssertGreaterThan(handed.bytes, 0)
 
         let c = counts.line
         XCTAssertEqual(c.buffers, 4)
@@ -489,4 +500,12 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(chat.contains("guard !awayUntilRead else { return }"))
         XCTAssertTrue(chat.contains("shownResults = model.chatStates[tafID]?.results ?? []\n                    awayUntilRead = false"))
     }
+}
+
+/// What a tap block handed on, from the audio thread.
+private final class HandedPCM: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+    func add(_ pcm: Data) { lock.lock(); count += pcm.count; lock.unlock() }
+    var bytes: Int { lock.lock(); defer { lock.unlock() }; return count }
 }

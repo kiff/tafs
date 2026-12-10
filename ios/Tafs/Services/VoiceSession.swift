@@ -361,7 +361,7 @@ final class PhoneVoiceAudio: VoiceAudio {
             let inFormat = input.outputFormat(forBus: 0)
             counts = VoiceMicCounts()
             counts.input(channels: Int(inFormat.channelCount), rate: inFormat.sampleRate)
-            guard inFormat.sampleRate > 0, let converter = AVAudioConverter(from: inFormat, to: wire) else {
+            guard inFormat.sampleRate > 0, let converter = Self.micConverter(from: inFormat, to: wire) else {
                 stop()
                 return false
             }
@@ -403,7 +403,16 @@ final class PhoneVoiceAudio: VoiceAudio {
     }
 
     /// The microphone's sound as the wire takes it, on the audio thread: 16-bit integers, mono, 24 kHz.
-    nonisolated private static func recording(_ converter: AVAudioConverter, to wire: AVAudioFormat, counts: VoiceMicCounts,
+    /// The microphone's converter to the wire. Voice processing can hand the tap several channels (an iPad gave 3 at
+    /// 48 kHz): the processed voice is on the first, and a converter left to itself turns such a discrete layout into
+    /// silence, so the first channel is mapped to the mono wire explicitly.
+    nonisolated static func micConverter(from input: AVAudioFormat, to wire: AVAudioFormat) -> AVAudioConverter? {
+        guard let converter = AVAudioConverter(from: input, to: wire) else { return nil }
+        if input.channelCount > 1 { converter.channelMap = [0] }
+        return converter
+    }
+
+    nonisolated static func recording(_ converter: AVAudioConverter, to wire: AVAudioFormat, counts: VoiceMicCounts,
                                               onPCM: @escaping @Sendable (Data) -> Void) -> AVAudioNodeTapBlock {
         nonisolated(unsafe) let converter = converter
         nonisolated(unsafe) let wire = wire
@@ -421,6 +430,8 @@ final class PhoneVoiceAudio: VoiceAudio {
     }
 
     nonisolated static func convert(_ buffer: AVAudioPCMBuffer, with converter: AVAudioConverter, to wire: AVAudioFormat) -> Data? {
+        // An empty buffer is nothing heard: never fed, so the resampler's held tail doesn't pass as sound.
+        guard buffer.frameLength > 0 else { return nil }
         let ratio = wire.sampleRate / buffer.format.sampleRate
         let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 32
         guard let out = AVAudioPCMBuffer(pcmFormat: wire, frameCapacity: capacity) else { return nil }
