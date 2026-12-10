@@ -238,7 +238,7 @@ export class RelayCall {
       // The call ended while Voice Live was opening: its socket closes here, never left open.
       if (this.ended) return void voice.close();
       this.voice = voice;
-      this.voice.send(liveSession(this.d.live, call.lang));
+      this.voice.send(liveSession(this.d.live, call.lang, { name: call.name, zone: call.zone, now: new Date() }));
       await Promise.race([updated, new Promise((_, no) => this.timers.push(setTimeout(() => no(new Error("voice_session")), VOICE_OPEN_MS)))]);
     } catch (err) {
       // A fixed code, never an error's own text.

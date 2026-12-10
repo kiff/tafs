@@ -10949,7 +10949,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     };
     const first = await send("ana_paris", { text: "Mondays at 9" });
     const text = (await firstMessage(w, first.session))!;
-    expect(text).toMatch(/\n\[tafs time zone\] The account's time zone is Europe\/Paris: it's [A-Z][a-z]+day \d\d:\d\d there now\. .*never convert it to UTC\.\nThe owner says: Mondays at 9$/);
+    expect(text).toMatch(/\n\[tafs time zone\] The account's time zone is Europe\/Paris: it's [A-Z][a-z]+day, \d{1,2} [A-Z][a-z]+ \d{4} at \d\d:\d\d there now\. .*never convert it to UTC\.\nThe owner says: Mondays at 9$/);
     expect(ownerWords(text)).toBe("Mondays at 9");
     // With nothing after "The owner says:" (an attachment alone, the line trimmed), nothing of the envelope is the owner's.
     expect(ownerWords(text.replace(/ Mondays at 9$/, ""))).toBe("");

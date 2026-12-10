@@ -133,7 +133,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    from the app on a signed-in phone or computer). Other refusals carry only their code and English error, among them
    `403 not_shared` (the person may see the taf but not use it: an admin shares it with them, as for a message) and
    `503 voice_unread` (the taf or KIFF's answer for it couldn't be read: try again; never said as "not yours"). A session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
-   long the call may last, the included seconds left and the credits a minute. Where a call in the app's language may
+   long the call may last, the included seconds left and the credits a minute. The body may carry the phone's
+   `time_zone` (an IANA zone) and `locale`: a zone this runtime knows is the call's, else the device's `X-Time-Zone`,
+   else the account's. Where a call in the app's language may
    go badly, it also answers `language_line` (below). It keeps only hashes of the ticket
    and the session, and the hold's key in the call's record, never in an answer or a log.
 2. **The socket:** the relay scales to zero between calls and takes longer to start than an app waits, so a start wakes it while KIFF answers: a GET of the relay's own `/healthz` (its `wss://` address's host), never awaited, its answer ignored, made only once the start's own checks have passed. The app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
@@ -147,7 +149,12 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    A start still being made, and a call the relay has redeemed and keeps checking, hold the account. A redeemed call with no check for two checks' time (30 s) since it opened or last checked has lost its relay (one that gave up on a redeem that answered late, or crashed): the next start ends it as `relay_silent` at the seconds already counted, and settles its hold there. A failed start frees only its own
    slot.
 3. **The voice:** the relay opens Azure Voice Live (EU Data Zone) with its own identity and sets what the voice is
-   told. The voice hands requests over and does no work itself.
+   told. The voice hands requests over and does no work itself. The redeem gives the relay the taf's `name` and the
+   call's `zone`: asked its name or who or what it is, the voice says in the person's language that it's that taf, in
+   tafs, and an AI (EU AI Act Art. 50(1)), never a person, and never names the AI model, its maker or an AI product.
+   It says every date and time in the person's zone, never in UTC. Each spoken message to the taf says that zone and
+   the time there too, as a typed message says the device's (`X-Time-Zone`, else the account's): kiff/agents' own date
+   line is in UTC. Coach's instructions name it Gabi, its answer to the same question; the apps call it Coach.
 
 ## Languages
 

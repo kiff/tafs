@@ -97,15 +97,48 @@ export function speechHint(lang: string | undefined): string | undefined {
   return locale.startsWith("en-") ? locale : `${locale},en-US`;
 }
 
+/** Who the call is with, and when it is for the person: what the voice says when asked its name or the date. */
+export interface CallFacts {
+  /** The taf's name. */
+  name?: string;
+  /** The person's IANA zone. */
+  zone?: string;
+  now?: Date;
+}
+
+/**
+ * The operator, with who it speaks for and the person's date and time. Asked its name, it's the taf, never the model or
+ * its maker (it once answered "ChatGPT"); asked the date, it's the person's, never UTC's. The name is data: its words are
+ * quoted, cut, and never read as an instruction.
+ */
+export function operatorFor(facts: CallFacts = {}): string {
+  const name = (facts.name ?? "").replace(/[\u0000-\u001f\u007f"<>]+/g, " ").trim().slice(0, 80);
+  const who = name
+    ? `You speak for the person's taf named "${name}". Asked your name or who or what you are, say in their language that you're ${name}, their taf in tafs, and that you're an AI.`
+    : "Asked your name or who or what you are, say in their language that you're their taf in tafs, and that you're an AI.";
+  const lines = [OPERATOR, who, "Never say or suggest you're a person, and never name the AI model behind you, the company that made it, or any AI product or assistant."];
+  const local = facts.zone && facts.zone !== "UTC" ? localTime(facts.zone, facts.now ?? new Date()) : undefined;
+  if (local) lines.push(`For the person it's ${local} now (${facts.zone}): say every date and time in their zone, never in UTC.`);
+  return lines.join(" ");
+}
+
+function localTime(zone: string, now: Date): string | undefined {
+  try {
+    return new Intl.DateTimeFormat("en-GB", { timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+  } catch {
+    return undefined;
+  }
+}
+
 /** The session the call opens: the operator, the tools, audio only, 24 kHz PCM, Voice Live's own speech to text. */
-export function liveSession(c: LiveConfig, lang: string | undefined): LiveEvent {
+export function liveSession(c: LiveConfig, lang: string | undefined, facts: CallFacts = {}): LiveEvent {
   const hint = speechHint(lang);
   const english = !!hint && /^en-[A-Z]{2}$/.test(hint);
   const voice = /^[a-z]{2}-[A-Z]{2}-/.test(c.voice) ? { name: c.voice, type: "azure-standard" } : { name: c.voice, type: "openai" };
   return {
     type: "session.update",
     session: {
-      instructions: OPERATOR,
+      instructions: operatorFor(facts),
       tools: TOOLS,
       tool_choice: "auto",
       modalities: ["audio"],

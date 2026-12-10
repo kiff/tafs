@@ -94,6 +94,10 @@ export interface VoiceCall {
   agent: string;
   lang: string;
   car: boolean;
+  /** The taf's name, which the call's voice answers as when asked who it is. */
+  name?: string;
+  /** The person's IANA zone, from the phone that started the call (else the account's): the call's dates and times are in it. */
+  zone?: string;
   state: "minted" | "open" | "ended";
   minted_at: string;
   opened_at?: string;
@@ -262,7 +266,9 @@ async function addToDay(deps: VoiceDeps, tenant: string, seconds: number, now: D
 
 export interface MintInput {
   me: KIFFIdentity;
-  taf: { id: string; kiffAgent?: string };
+  taf: { id: string; kiffAgent?: string; name?: string };
+  /** The person's IANA zone: the phone's, else the account's. */
+  zone?: string;
   /** Coach: never on a call. */
   coach: boolean;
   lang: string;
@@ -393,6 +399,7 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   const ticket = randomBytes(32).toString("base64url");
   const record: VoiceCall = {
     call, tenant: me.tenantID, subject: me.subject, taf: taf.id, agent: taf.kiffAgent, lang: input.lang, car: input.car,
+    ...(taf.name ? { name: taf.name.slice(0, 80) } : {}), ...(input.zone ? { zone: input.zone } : {}),
     state: "minted", minted_at: now.toISOString(), seconds: 0, max_seconds: maxSeconds, max_reason: maxReason, expires_at: expires.toISOString(),
     ticket_sha256: sha256(ticket), session_sha256: sha256(token), hold: hold.id, hold_key: hold.key,
   };
@@ -592,6 +599,7 @@ export async function redeemTicket(deps: VoiceDeps, relayToken: string, body: Re
   await deps.store.put(keys.credential(sha256(secret)), { tenant: record.tenant, call: record.call }, new Date(record.expires_at));
   return {
     call: record.call, taf: record.taf, agent: record.agent, lang: record.lang, car: record.car,
+    ...(record.name ? { name: record.name } : {}), ...(record.zone ? { zone: record.zone } : {}),
     credential: `${record.call}.${secret}`, max_seconds: record.max_seconds, max_reason: record.max_reason ?? "time", expires_at: record.expires_at,
     check_every_seconds: VOICE.checkSeconds,
   };

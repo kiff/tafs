@@ -34,7 +34,7 @@ import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards,
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
-import { baseLanguage, brandWordsIn, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
+import { baseLanguage, brandWordsIn, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
@@ -1255,7 +1255,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (may && !may.get(found.kiffAgent)?.use) throw notShared(found);
     const body = parseBody(event);
     if ("car" in body && typeof body.car !== "boolean") throw new HTTPError(400, "car is true or false");
-    return voiced(() => mintCall(voice, { me, taf: found, coach: found.job === SETUP_JOB, lang: langOf(event), car: body.car === true,
+    return voiced(() => mintCall(voice, { me, taf: found, zone: callZone(body, event, me), coach: found.job === SETUP_JOB, lang: langOf(event), car: body.car === true,
       bearer: bearer(event), fetch: deps.fetch ?? fetch, kiffBase: deps.kiffBase ?? KIFF_API, now: deps.now?.() ?? new Date() }));
   }
   const taf = await owned(me, parts[2] ?? "", deps);
@@ -2842,6 +2842,23 @@ async function rememberAccountZone(me: KIFFIdentity, deps: Deps): Promise<void> 
 async function keptAccountZone(tenant: string, deps: Deps): Promise<string | undefined> {
   const kept = deps.coach ? await deps.coach.get(accountZoneKey(tenant)).catch(() => undefined) as { zone?: unknown } | undefined : undefined;
   return typeof kept?.zone === "string" && validZone(kept.zone) ? kept.zone : undefined;
+}
+
+/**
+ * The person's own zone, for the dates and times a taf says to them: a call's, kept from the phone that started it; else
+ * the device's `X-Time-Zone`, when it's a zone this runtime knows; else the account's. Never a hand-made offset.
+ */
+function personZone(event: HTTPEvent, me: KIFFIdentity): string | undefined {
+  const call = voiceCalls.get(me)?.zone;
+  if (call) return call;
+  const device = (header(event, "x-time-zone") ?? "").trim();
+  return device && validZone(device) ? device : me.timeZone;
+}
+
+/** A call's zone: the phone's `time_zone` in the start's body, when it's a zone this runtime knows; else as `personZone`. */
+function callZone(body: Record<string, unknown>, event: HTTPEvent, me: KIFFIdentity): string | undefined {
+  const sent = typeof body.time_zone === "string" ? body.time_zone.trim() : "";
+  return sent && validZone(sent) ? sent : personZone(event, me);
 }
 
 /** A named IANA zone this runtime knows. */
@@ -7228,7 +7245,9 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   const page = await pageFor(event, me, taf, deps);
   withPage(at, page, taf);
   if (deps.doors) await keepBound(deps.doors, me.tenantID, ai, deps.now?.() ?? new Date());
-  const said = await withCoachSkills(me, taf, at, text, event, deps);
+  const coached = await withCoachSkills(me, taf, at, text, event, deps);
+  // A taf's message says the person's own date and time (Coach's says the account's zone, for its crons: withZone).
+  const said = taf.job === SETUP_JOB ? coached : withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date());
   // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
   const input = page ? withPageRead(said, page.host) : said;
   const told = notify ?? await tafChatNotify(event, me, taf, deps);
@@ -9647,7 +9666,7 @@ async function sendNext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: s
     // Every message says the reply-language rule, a chat's next one too: the person may switch language mid-chat.
     const said = taf.job === SETUP_JOB
       ? withLanguage(await withChatNotes(me, session, lines.text(text), deps), langOf(event))
-      : withReplyLanguage(lines.text(text), langOf(event), fromExtension(event));
+      : withReplyLanguage(withPersonTime(lines.text(text), personZone(event, me), deps.now?.() ?? new Date()), langOf(event), fromExtension(event));
     return await deps.agents.startRun(me.tenantID, taf.id, said, at, ai);
   } catch (err) {
     await lines.putBack();

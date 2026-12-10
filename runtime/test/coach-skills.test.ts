@@ -205,8 +205,9 @@ describe("Coach's core", () => {
     // 2,620 since 5 Dec: the map's line for connect-for-a-taf@1 (Connect apps' rules, read before offering a connection), with
     // connect-an-app@42 back under its own size, so a setup's start doesn't grow.
     // 2,650 since 7 Dec: the voice line (Talk is on every taf's chat): with none, Coach told account A's owner that
-    // reaching a taf by voice "depends on its doors in tafs".
-    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2650);
+    // reaching a taf by voice "depends on its doors in tafs". 2,700 since 10 Dec: who Coach is (Gabi, an AI, never the
+    // model or its maker), asked its name: with none, the voice said it was ChatGPT.
+    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2700);
     expect(SETUP_CORE).toContain(SKILLS_MAP);
     for (const s of COACH_SKILLS) expect(SETUP_CORE.includes(`  - ${s.name}: ${s.description}`), s.name).toBe(!NAMED_ONLY.includes(s.name));
     // The watch's skill is named-only: Coach's map never names it, so no phone conversation reads it (docs/watch-ask.md).
