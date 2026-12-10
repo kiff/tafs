@@ -5742,8 +5742,15 @@ class AppModel(
       }
       if (generation != accountGeneration) return null
       // The read proof, under the same confirmation: tafs cloud reads the account's grants through planque as this phone, to check
-      // the door's grant is the taf's own Slack bot. It signs and grants nothing there; without it the door goes as before.
-      val proof = runCatching { planque.grantsReadProof { signer.signConfirmed(it) } }.getOrNull()
+      // the door's grant is the taf's own Slack bot. It signs and grants nothing there; without it the door goes as before. A
+      // cancelled door stays cancelled: only a failed read is no proof.
+      val proof = try {
+        planque.grantsReadProof { signer.signConfirmed(it) }
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        null
+      }
       val door = try {
         // planque's subscription id goes with the door, so removing the door can remove it.
         cloud.addDoor(cloudId, app.id, mapOf("grant" to grant.id, "channel" to channel.id) + (trigger.key?.let { mapOf("trigger" to it) } ?: emptyMap()), proof)

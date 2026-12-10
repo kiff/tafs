@@ -95,7 +95,7 @@ class PlanCardsVectorTest {
 
   @Test fun everyGooglePlayCaseDrawsItsCardsAsTheVectorSays() {
     // An exact count, so a case added to the vector is never skipped here unseen.
-    assertEquals(18, cases.size)
+    assertEquals(19, cases.size)
     for (c in cases) {
       val name = c.getValue("name").jsonPrimitive.content
       val o = answer(c)

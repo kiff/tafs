@@ -85,7 +85,7 @@ fun ChromeShotSheet(load: suspend () -> ChromeScreenshot?, onClose: () -> Unit) 
       when (val p = phase) {
         ChromeShotPhase.Loading -> Box(Modifier.fillMaxWidth().heightIn(min = 160.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Theme.amber) }
         is ChromeShotPhase.Shown -> {
-          val bitmap = remember(p.shot) { BitmapFactory.decodeByteArray(p.shot.image, 0, p.shot.image.size) }
+          val bitmap = remember(p.shot) { shotBitmap(p.shot.image) }
           if (bitmap != null) {
             Image(
               bitmap.asImageBitmap(), contentDescription = Words.Chrome.shotTitle, contentScale = ContentScale.FillWidth,
@@ -105,3 +105,19 @@ fun ChromeShotSheet(load: suspend () -> ChromeScreenshot?, onClose: () -> Unit) 
 /** When the picture was taken, in this phone's zone and language, as iOS's abbreviated date with the time. */
 private fun takenAtWords(shot: ChromeScreenshot): String =
   DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault()).format(shot.takenAt)
+
+/** The widest step picture drawn, as the extension and planque keep them, and as Linux's reader bounds it. */
+internal const val SHOT_MAX_WIDTH = 4096
+/** The tallest: a whole tall page. */
+internal const val SHOT_MAX_HEIGHT = 8000
+
+/**
+ * The picture, decoded only once its header says it fits: a small file can claim a huge size, and decoding it would take that
+ * much memory. Bounds first, then the pixels; anything past [SHOT_MAX_WIDTH] × [SHOT_MAX_HEIGHT], or with no size, draws nothing.
+ */
+internal fun shotBitmap(bytes: ByteArray): android.graphics.Bitmap? {
+  val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+  BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+  if (bounds.outWidth <= 0 || bounds.outHeight <= 0 || bounds.outWidth > SHOT_MAX_WIDTH || bounds.outHeight > SHOT_MAX_HEIGHT) return null
+  return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+}
