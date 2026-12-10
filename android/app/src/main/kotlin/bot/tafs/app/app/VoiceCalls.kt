@@ -31,9 +31,17 @@ data class VoiceUi(
   val errorFor: String? = null,
   val tafId: String? = null,
   val call: VoiceCallState? = null,
+  /** Each taf chat's `voice.available` as tafs cloud last read it out, by the app's taf id; a taf with none read isn't in it. */
+  val offered: Map<String, Boolean> = emptyMap(),
 ) {
   /** The Talk bubble shows only where tafs cloud turned calls on, and consent A is given or can be drawn whole. */
   val talkable: Boolean get() = read?.on == true && (read.given || read.drawable)
+
+  /**
+   * Talk on [tafId]'s chat: [talkable], and only where that taf's chat read said a call would start. A read that said nothing
+   * draws no Talk, as on Linux and Windows.
+   */
+  fun talkableOn(tafId: String): Boolean = talkable && offered[tafId] == true
 }
 
 /**
@@ -59,6 +67,16 @@ class VoiceCalls(
 
   private var session: VoiceSession? = null
   private var following: Job? = null
+  private var onScreen = true
+
+  /**
+   * The app on screen or not, as the taf's chat sees it (the activity started or stopped, a recreate for a turned phone aside). Out
+   * of sight, an open call ends ([leave]), and a start still on its way opens nothing when it lands: no call runs unseen.
+   */
+  fun onScreen(visible: Boolean) {
+    onScreen = visible
+    if (!visible && _ui.value.call != null) leave()
+  }
 
   /** Reads whether calls are on and consent A, as tafs cloud serves it in the person's language. */
   suspend fun load() {
@@ -143,6 +161,21 @@ class VoiceCalls(
     session?.hangUp()
   }
 
+  /** [tafId]'s chat read said whether a call to it would start ([available]); null when tafs cloud didn't say. */
+  fun offered(tafId: String, available: Boolean?) =
+    _ui.update { it.copy(offered = if (available == null) it.offered - tafId else it.offered + (tafId to available)) }
+
+  /**
+   * End call, Back, or the app leaving the screen: the call ends and the screen goes at once, back to the chat, where its results
+   * are. [hangUp] alone leaves the screen up, saying the call ended, until [close].
+   */
+  fun leave() {
+    session?.hangUp()
+    following?.cancel()
+    session = null
+    _ui.update { it.copy(call = null, tafId = null) }
+  }
+
   /** The call screen closes once the call is over. */
   fun close() {
     if (_ui.value.call?.phase == VoiceCallState.Phase.Connecting || _ui.value.call?.phase == VoiceCallState.Phase.Open) return
@@ -185,6 +218,12 @@ class VoiceCalls(
       return
     } catch (e: Exception) {
       _ui.update { it.copy(busy = false, error = e.message, errorFor = tafId) }
+      return
+    }
+    // The app left the screen while the start was on its way: the session tafs cloud gave is never opened, so no microphone runs
+    // out of sight.
+    if (!onScreen) {
+      _ui.update { it.copy(busy = false) }
       return
     }
     val sound = audio()

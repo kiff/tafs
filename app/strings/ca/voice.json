@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs no pot fer servir el micròfon. Per parlar amb el teu taf, permet-ho a la configuració del dispositiu.",
   "voice.call.minutes_left": "Minuts inclosos que queden aquest mes: {minutes}",
   "voice.call.no_plan": "Les trucades de veu formen part d'un pla. Tria'n un per parlar amb els teus taf.",
+  "voice.call.note_label": "Nota de la veu · no s'envia al teu taf",
   "voice.call.speaking": "Parlant…",
   "voice.call.thinking": "Pensant…",
   "voice.call.unavailable": "La veu no està disponible ara mateix. Torna-ho a provar d'aquí a una estona.",

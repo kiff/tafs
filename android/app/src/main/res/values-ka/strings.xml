@@ -3142,6 +3142,7 @@
     <string name="voice_call_mic_refused">tafs-ს არ შეუძლია მიკროფონის გამოყენება. თქვენს taf-თან სასაუბროდ, დაუშვით ის მოწყობილობის პარამეტრებში.</string>
     <string name="voice_call_minutes_left">ამ თვეში დარჩენილი ჩართული წუთები: %1$s</string>
     <string name="voice_call_no_plan">ხმოვანი ზარები გეგმას მოყვება. აირჩიეთ გეგმა, რომ თქვენს taf-ებს ესაუბროთ.</string>
+    <string name="voice_call_note_label">ხმის შენიშვნა · არ იგზავნება თქვენს taf-თან</string>
     <string name="voice_call_speaking">საუბრობს…</string>
     <string name="voice_call_thinking">ფიქრობს…</string>
     <string name="voice_call_unavailable">ხმა ახლა მიუწვდომელია. სცადეთ ცოტა ხანში.</string>

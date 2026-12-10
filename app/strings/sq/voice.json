@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs nuk mund ta përdorë mikrofonin. Për të folur me taf-in tuaj, lejojeni te cilësimet e pajisjes.",
   "voice.call.minutes_left": "Minutat e përfshira të mbetura këtë muaj: {minutes}",
   "voice.call.no_plan": "Thirrjet zanore vijnë me një plan. Zgjidhni një për të folur me tafs-et tuaj.",
+  "voice.call.note_label": "Shënimi i zërit · nuk i dërgohet taf-it tuaj",
   "voice.call.speaking": "Po flet…",
   "voice.call.thinking": "Po mendon…",
   "voice.call.unavailable": "Zëri nuk ofrohet tani. Provoni sërish pas pak.",

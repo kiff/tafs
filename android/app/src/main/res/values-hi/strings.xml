@@ -3142,6 +3142,7 @@
     <string name="voice_call_mic_refused">tafs माइक्रोफ़ोन का इस्तेमाल नहीं कर सकता। अपने taf से बात करने के लिए, अपने डिवाइस की सेटिंग में इसकी अनुमति दें।</string>
     <string name="voice_call_minutes_left">इस महीने बचे शामिल मिनट: %1$s</string>
     <string name="voice_call_no_plan">वॉइस कॉल प्लान के साथ आती हैं। अपने taf से बात करने के लिए एक प्लान चुनें।</string>
+    <string name="voice_call_note_label">आवाज़ की टिप्पणी · आपके taf को नहीं भेजी जाती</string>
     <string name="voice_call_speaking">बोल रहा है…</string>
     <string name="voice_call_thinking">सोच रहा है…</string>
     <string name="voice_call_unavailable">वॉइस अभी उपलब्ध नहीं है। थोड़ी देर में फिर कोशिश करें।</string>

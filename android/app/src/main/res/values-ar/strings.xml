@@ -3462,6 +3462,7 @@
     <string name="voice_call_mic_refused">لا يستطيع tafs استخدام الميكروفون. للتحدث إلى taf، اسمح به في إعدادات جهازك.</string>
     <string name="voice_call_minutes_left">الدقائق المضمّنة المتبقية هذا الشهر: %1$s</string>
     <string name="voice_call_no_plan">المكالمات الصوتية تأتي مع خطة. اختر خطة لتتحدث إلى tafs لديك.</string>
+    <string name="voice_call_note_label">ملاحظة الصوت · لا تُرسَل إلى taf الخاص بك</string>
     <string name="voice_call_speaking">يتحدّث…</string>
     <string name="voice_call_thinking">يفكّر…</string>
     <string name="voice_call_unavailable">الصوت غير متاح الآن. حاول مرة أخرى بعد قليل.</string>

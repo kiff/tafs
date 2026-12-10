@@ -5,6 +5,7 @@
   "voice.call.line": "Enquanto você fala, sua voz e as respostas do seu taf vão, pelo relay do tafs cloud, para a Microsoft Azure na União Europeia; a voz não pode aprovar, recusar nem pagar, e você pode desativá-la em Conta.",
   "voice.call.listening": "Ouvindo…",
   "voice.call.mic_refused": "O tafs não consegue usar o microfone. Para falar com o seu taf, permita o acesso nas configurações do dispositivo.",
+  "voice.call.note_label": "Nota da voz · não é enviada ao seu taf",
   "voice.call.speaking": "Falando…",
   "voice.call.thinking": "Pensando…",
   "voice.dictation_not_add_keyboard_dictation": "O ditado ainda não está disponível neste {device}. Adicione um teclado com o ditado ativado em Ajustes › Geral › Teclado › Teclados, aguarde o download do idioma e tente novamente.",

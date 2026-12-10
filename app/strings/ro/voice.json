@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs nu poate folosi microfonul. Pentru a vorbi cu taful dvs., permiteți-l din setările dispozitivului.",
   "voice.call.minutes_left": "Minute incluse rămase luna aceasta: {minutes}",
   "voice.call.no_plan": "Apelurile vocale vin cu un plan. Alegeți unul ca să vorbiți cu tafurile dvs.",
+  "voice.call.note_label": "Nota vocii · nu este trimisă tafului dvs.",
   "voice.call.speaking": "Vorbește…",
   "voice.call.thinking": "Se gândește…",
   "voice.call.unavailable": "Vocea nu este disponibilă acum. Încercați din nou peste câteva momente.",
