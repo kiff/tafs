@@ -4053,7 +4053,8 @@ final class AppModel: ObservableObject {
                 return
             }
             let r = try await cloud.report(cloudTaf.id, session: session)
-            reports[cloudTaf.id] = RunReport(session: session, at: latest.at, status: r.status, text: r.text)
+            // A run that started and then stopped on an error says why on its row: its report has no text then.
+            reports[cloudTaf.id] = RunReport(session: session, at: latest.at, status: r.status, text: r.text, error: latest.error)
         } catch {
             var r = reports[cloudTaf.id] ?? RunReport()
             r.error = Words.Report.runsNotLoaded(why: "\(error.localizedDescription)")

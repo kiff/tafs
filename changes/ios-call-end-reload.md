@@ -1,0 +1,4 @@
+- **iPhone and iPad:** a call that ends reads its taf's chat again at once, so the call's words show as the screen closes; a call the relay ends closes its screen by itself and says why, and Talk can start again ([docs/voice.md](../docs/voice.md)).
+- **iPhone and iPad:** every request to tafs cloud carries the device's time zone (`X-Time-Zone`), so times a taf says are the person's own.
+- **iPhone and iPad:** an open call tells the relay what its microphone did every 5 s (`mic`: counts only, no audio or words); the microphone joins the audio engine's graph, and one that hears nothing for 3 s is captured again without voice processing.
+- **iPhone and iPad:** a run that started and then stopped on an error says why under Last result, in tafs cloud's words, instead of only when it ran.
