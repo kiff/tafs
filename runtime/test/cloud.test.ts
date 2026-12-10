@@ -28,6 +28,8 @@ import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, 
 import type { AccountEvent } from "../src/cloud/events.js";
 import { RECIPES } from "../src/recipes.js";
 import { contract } from "./contract.js";
+import { hpkeOpen } from "../src/cloud/sealed_claim.js";
+import { sealFor, testKeys } from "./sealed-claim-keys.js";
 import { stepWhyKey } from "../src/cloud/steps.js";
 import { connectsToday, servedToday } from "../src/cloud/recipes.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
@@ -1489,6 +1491,10 @@ describe("tafs cloud", () => {
     // At the tap: still unused, then in use once a held call names it; an agent's key and a viewer are refused.
     const unusedAtTap = await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`);
     expect(unusedAtTap.body).toEqual({ unused: true, grant: "g_old" });
+    // With no device proof for planque, the tap reads no grants: refused, never called unused.
+    const unproved = await handle({ rawPath: `/v1/tafs/${RAE}/connections/g_old/disconnect-check`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    expect(unproved.statusCode).toBe(409);
+    expect(JSON.parse(unproved.body)).not.toHaveProperty("unused");
     contract("disconnect-check", "POST /v1/tafs/{id}/connections/{grant}/disconnect-check, 200: still a connection no version uses and nothing waits on, read again at the owner's tap. It disconnects nothing.", unusedAtTap.body);
     const inUse = await req("POST", `/v1/tafs/${RAE}/connections/g_live/disconnect-check`);
     expect(inUse.status).toBe(409);
@@ -1976,6 +1982,26 @@ describe("tafs cloud", () => {
     // Bo started, so the draft is spent: it can't start a second taf.
     const other = await call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Cy", job: "refunds", draft_id: "drf_1", claim_secret: "dcs_1" } });
     expect(other.status).toBe(410);
+  });
+
+  it("resumes a held claim only with its own secret and for the taf it was starting", async () => {
+    const w = world();
+    w.agents.fail.set("putAgent", new Error("kiff/agents is down"));
+    w.agents.fail.set("deleteAgent", new Error("kiff/agents is down"));
+    expect((await call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Bo", job: "refunds", draft_id: "drf_1", claim_secret: "dcs_1" } })).status).toBe(502);
+    w.agents.fail.clear();
+    w.names.held.delete("t_acme#Bo");
+    const before = w.agents.calls.length;
+    // The kept key answers only the draft's own secret: anyone else holding the draft id starts nothing with it.
+    const wrong = await call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Bo", job: "refunds", draft_id: "drf_1", claim_secret: "dcs_other" } });
+    expect(wrong.status).toBe(401);
+    // And only for the name it was starting: the same draft can't start a second taf on the kept key.
+    w.names.held.delete("t_acme#Bo");
+    const renamed = await call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Cy", job: "refunds", draft_id: "drf_1", claim_secret: "dcs_1" } });
+    expect(renamed.status).toBe(409);
+    expect(w.agents.calls.slice(before).filter((c) => c.startsWith("putAgent"))).toEqual([]);
+    expect([...w.tafs.held.values()].map((t) => t.name)).not.toContain("Cy");
+    expect(w.claims.held.get("t_acme#drf_1")).toMatchObject({ name: "Bo", tafID: NEW });
   });
 
   it("says a draft is spent when its key was claimed and nothing kept it", async () => {
@@ -3352,6 +3378,73 @@ describe("Setup (kiff/agents#91)", () => {
     expect((await call(w, "GET", `/v1/tafs/${NEW}/conversation`, { token: "ana" })).status).toBe(200);
   });
 
+  // A computer that approves nothing starts Coach too (Coach helps; talking to it is no act), but never holds what mints
+  // its key: KIFF seals the claim to tafs cloud's own key, and only tafs cloud opens it, for this account and draft.
+  describe("from a device that can't approve: the claim sealed to tafs cloud", () => {
+    const sealedWorld = async () => {
+      const w = world();
+      const keys = await testKeys();
+      const deps = { ...depsOf(w), sealedClaim: { key: async () => keys.secret, open: hpkeOpen } };
+      const plain = { v: 1, kid: keys.kid, tenant_id: "t_acme", draft_id: "drf_setup", agent_id: "setup", claim_secret: "dcs_s", expires_at: new Date(w.now.getTime() + 3600_000).toISOString() };
+      return { w, keys, deps, plain };
+    };
+
+    it("starts Setup from a view-only session's sealed claim, opened here, as the phone's start does", async () => {
+      const { w, keys, deps, plain } = await sealedWorld();
+      const r = await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", sealed_claim: await sealFor(keys, plain) }, deps });
+      expect(r.status).toBe(200);
+      expect(r.body.setup).toMatchObject({ id: NEW, name: "Setup", kiff_agent: "setup-acme" });
+      expect(w.keys.held.get(`t_acme#${NEW}`)).toBe("key_setup");
+      expect(JSON.stringify(r.body)).not.toContain("dcs_s");
+    });
+
+    it("refuses another account's, draft's or agent's seal, an expired one and a flipped byte, with one refusal and nothing started", async () => {
+      const { w, keys, deps, plain } = await sealedWorld();
+      const good = await sealFor(keys, plain);
+      const flipped = good.slice(0, -2) + (good.at(-2) === "A" ? "B" : "A") + good.at(-1);
+      for (const [what, wire] of [
+        ["another account", await sealFor(keys, { ...plain, tenant_id: "t_other" })],
+        ["another draft", await sealFor(keys, { ...plain, draft_id: "drf_other" })],
+        ["another agent", await sealFor(keys, { ...plain, agent_id: "rae" })],
+        ["expired", await sealFor(keys, { ...plain, expires_at: w.now.toISOString() })],
+        ["a flipped byte", flipped],
+      ]) {
+        const r = await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", sealed_claim: wire }, deps });
+        expect(r.status, what).toBe(403);
+        expect(r.body.code, what).toBe("sealed_claim_refused");
+        expect(JSON.stringify(r.body), what).not.toContain(keys.secret.split(":")[1]);
+      }
+      expect(w.claimed).toEqual([]);
+      expect((await call(w, "GET", "/v1/setup", { token: "ana", deps })).body.setup).toBeNull();
+      // The name is free again: the right seal starts it after all.
+      expect((await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", sealed_claim: good }, deps })).status).toBe(200);
+    });
+
+    it("takes claim_secret or sealed_claim, never both, and no sealed claim from a device that approves", async () => {
+      const { w, keys, deps, plain } = await sealedWorld();
+      const sealed = await sealFor(keys, plain);
+      const both = await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", claim_secret: "dcs_s", sealed_claim: sealed }, deps });
+      expect(both.status).toBe(400);
+      for (const token of ["ana", "ana_passkey", "ana_devkey"]) {
+        const r = await call(w, "POST", "/v1/setup", { token, body: { draft_id: "drf_setup", sealed_claim: sealed }, deps });
+        expect(r.status, token).toBe(400);
+        expect(r.body.error, token).toMatch(/claim_secret/);
+      }
+      expect(w.claimed).toEqual([]);
+    });
+
+    it("answers sealed_claim_off with no key or no open configured, and the phone's claim_secret works as before", async () => {
+      const { w, keys, plain } = await sealedWorld();
+      const sealed = await sealFor(keys, plain);
+      for (const deps of [depsOf(w), { ...depsOf(w), sealedClaim: { key: async () => undefined, open: hpkeOpen } }, { ...depsOf(w), sealedClaim: { key: async () => "not a key", open: hpkeOpen } }]) {
+        const r = await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", sealed_claim: sealed }, deps });
+        expect(r.status).toBe(503);
+        expect(r.body.code).toBe("sealed_claim_off");
+      }
+      expect((await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP })).status).toBe(200);
+    });
+  });
+
   // The owner's top complaint, too many approvals: Coach's first start asked for three fingerprints (its empty draft,
   // its tools, then its Cards). With TAFS_COACH_START_ONE, the two requests come together, for one signature.
   it("gives a first start the tools batch and Coach's draft with its Cards, to sign once, and the draft alone when the tools are there", async () => {
@@ -3470,6 +3563,33 @@ describe("Setup (kiff/agents#91)", () => {
     }
   });
 
+  // Coach's box opens on a device that can't approve (talking to Coach is no act): KIFF takes its agent-alone draft from a
+  // view-only session and seals the claim to tafs cloud, so talks-first is offered there only while tafs cloud can open it.
+  // Its tools and Cards still need a device that approves.
+  it("offers a view-only session talks-first only while tafs cloud holds a key to open its sealed claim, and its tools stay another device's", async () => {
+    const w = world();
+    const keys = await testKeys();
+    const withKey = { ...depsOf(w), sealedClaim: { key: async () => keys.secret, open: hpkeOpen } };
+    const read = async (token: string, deps: Deps) => (await call(w, "GET", "/v1/setup", { token, headers: { host: "tafs.test" }, deps })).body;
+    process.env.TAFS_COACH_TALKS_FIRST = "on";
+    try {
+      expect((await read("ana_view", withKey)).start?.talks_first).toBe(true);
+      // Not a session with no approval mode, which isn't KIFF's view-only one, and not with the key missing or unusable.
+      expect((await read("ana_nomode", withKey)).start?.talks_first).toBeUndefined();
+      for (const deps of [depsOf(w), { ...depsOf(w), sealedClaim: { key: async () => undefined, open: hpkeOpen } }, { ...depsOf(w), sealedClaim: { key: async () => { throw new Error("no access"); }, open: hpkeOpen } }]) {
+        expect((await read("ana_view", deps)).start?.talks_first).toBeUndefined();
+      }
+      // Started from its sealed claim, Coach's tools and Cards are to give, but not from here: the view-only reader is told.
+      const plain = { v: 1, kid: keys.kid, tenant_id: "t_acme", draft_id: "drf_setup", agent_id: "setup", claim_secret: "dcs_s", expires_at: new Date(w.now.getTime() + 3600_000).toISOString() };
+      expect((await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", sealed_claim: await sealFor(keys, plain) }, deps: withKey })).status).toBe(200);
+      const viewer = await read("ana_view", withKey);
+      expect(viewer.tools).toMatchObject({ state: "to_give", talks_first: true, approves_here: false });
+      expect((await read("ana", withKey)).tools).not.toHaveProperty("approves_here");
+    } finally {
+      delete process.env.TAFS_COACH_TALKS_FIRST;
+    }
+  });
+
   // Coach talks before its own Cards (design/coach-talks-first-mockup, 8 Dec): the first start is Coach's agent alone,
   // with no Cards and no tools batch, so no fingerprint; its tools and Cards come later, as the first card, and are
   // never claimed, so Coach keeps one key.
@@ -3488,8 +3608,8 @@ describe("Setup (kiff/agents#91)", () => {
       // Nothing for the tools before Coach exists: no batch, no Cards, no fingerprint words.
       expect(JSON.stringify(start)).not.toMatch(/connections|cards|fingerprint/);
       expect((await read("viewer")).start).toBeUndefined();
-      // Only where KIFF takes the draft: a view-only session (a phone with no fingerprint) and one with no approval mode get
-      // the start as before, never talks-first's, whose first Send KIFF would refuse (view_only).
+      // Only where KIFF takes the draft: with no key to open a sealed claim, a view-only session (a computer with its key in
+      // software, a phone with no fingerprint) and one with no approval mode get the start as before, never talks-first's.
       for (const token of ["ana_view", "ana_nomode"]) expect((await read(token)).start?.talks_first, token).toBeUndefined();
       expect((await read("ana_passkey")).start?.talks_first).toBe(true);
       // A session from before approval modes (device_key), which KIFF doesn't hold view-only, gets it too.
@@ -4311,6 +4431,22 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.agents.calls.filter((c) => c.startsWith("claimTafDraft"))).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `claimTafDraft drf_s1 kiff/${NEW}`]);
   });
 
+  it("resumes a Setup draft's start only under the name it was starting, never as a second taf", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    w.agents.fail.set("putAgent", new Error("boom"));
+    w.agents.fail.set("deleteAgent", new Error("boom"));
+    expect((await call(w, "POST", "/v1/tafs", { token: "ana", body: BODY })).status).toBe(502);
+    w.agents.fail.clear();
+    w.names.held.delete("t_acme#Refunds"); // the earlier start's outcome is known: its name came free
+    const again = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, name: "Billing" } });
+    expect(again.status).toBe(200);
+    expect(again.body.taf).toMatchObject({ id: NEW, name: "Refunds" });
+    expect([...w.tafs.held.values()].map((t) => t.name)).not.toContain("Billing");
+    // Both attempts claim into the one key reference, so the draft's key stays with that taf alone.
+    expect(w.agents.calls.filter((c) => c.startsWith("claimTafDraft"))).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `claimTafDraft drf_s1 kiff/${NEW}`]);
+  });
+
   it("leaves no record for a draft Setup didn't submit, so the phone's own claim still works", async () => {
     const w = world();
     expect((await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, draft_id: "drf_1" } })).status).toBe(404);
@@ -4652,6 +4788,36 @@ describe("improving a taf (kiff/tafs#107)", () => {
     const none = await improveText();
     expect(none).not.toContain("trying");
     expect((await state()).trying).toBeUndefined();
+  });
+
+  // The Coach testing's run 3 (8 Dec): asked why the chat-only Coffee filter taf added nothing, Coach had no ended run to
+  // read (open_runs is only what runs now) and said a doorless taf "sends its results only as a reply through its door".
+  it("names each taf's latest run, ended or not, and says a taf with no door answers through none", async () => {
+    const w = world();
+    await w.agents.api.startRun("t_acme", RAE, "go");
+    const run = w.agents.runs[0]!;
+    // Ended with an answer and an error: last_run is shown for every taf, other people's too, so neither is in it.
+    Object.assign(run, { status: "COMPLETED", output: "Watered the plants: Monday's reminder sent", error: "one reminder not sent" });
+    const callOf = { tenant: "t_acme", coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
+    type Row = { id: string; open_runs: unknown[]; last_run?: { run: string; status: string }; results?: string[]; no_door?: true };
+    const rae = async (deps: Deps) => ((await coachTool("tafs_state", {}, callOf, deps)) as { tafs: Row[] }).tafs.find((t) => t.id === RAE)!;
+    const doorsHolding = (doors: unknown[]) => ({ store: { get: async () => ({ doors }), put: async () => undefined }, secrets: {}, config: async () => ({}) }) as unknown as Deps["doors"];
+    // Ended yesterday: not open, yet named, with how it stands only, for taf_run to read.
+    const ended = await rae(depsOf(w));
+    expect(ended.open_runs).toEqual([]);
+    expect(ended.last_run).toMatchObject({ run: run.id, status: "COMPLETED" });
+    expect(Object.keys(ended.last_run!).sort()).toEqual(["run", "started", "status", "trigger", "updated"]);
+    // No door: no results said, and no_door. With a door, its results as before; the doors unread, as before too.
+    const none = await rae({ ...depsOf(w), doors: doorsHolding([]) });
+    expect(none.no_door).toBe(true);
+    expect(none).not.toHaveProperty("results");
+    expect((await rae({ ...depsOf(w), doors: doorsHolding([{ id: "d1", kind: "email", open: true, keys: [] }]) })).results).toEqual(["door_reply"]);
+    expect(ended.results).toEqual(["door_reply"]);
+    // Doors that can't be read aren't "no door": results as before.
+    const broken = { store: { get: async () => { throw new Error("store unavailable"); }, put: async () => undefined }, secrets: {}, config: async () => ({}) } as unknown as Deps["doors"];
+    const unread = await rae({ ...depsOf(w), doors: broken });
+    expect(unread.results).toEqual(["door_reply"]);
+    expect(unread).not.toHaveProperty("no_door");
   });
 
   // 29 Nov: asked to keep version 5's instructions and change only its summary, Coach saw only the live version 3's,
@@ -5247,6 +5413,12 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const early = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" });
     expect(early.status).toBe(409);
     expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
+    // Confirmed, but KIFF says it's another agent's draft: its Card isn't this taf's to go live under.
+    w.account.drafts = { drf_v2: { status: "confirmed", agent_id: "someone-else" } };
+    const other = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" });
+    expect(other.status).toBe(409);
+    expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
+    expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
     w.account.drafts = { drf_v2: "confirmed" };
     const live = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" });
     expect(live).toMatchObject({ status: 200, body: { live: 2 } });
@@ -5896,6 +6068,16 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(ok.status).toBe(200);
     expect(ok.body.wakes.find((x: { kind: string }) => x.kind === "app_event")).toMatchObject({ on: true, approval: { state: "approved", subscription: "sub_1" } });
     expect(w.tafs.held.get(`t_acme#${RAE}`)!.appEvents).toEqual([{ ...ev, subscription: "sub_1" }]);
+    // Another version went live before its dial was applied here: an approval read from version n is refused, nothing recorded.
+    const vkey = `t_acme|${RAE}`, kept = w.agents.versions.get(vkey)!.map((v) => ({ ...v }));
+    w.agents.versions.set(vkey, [...kept.map((v) => ({ ...v, live: false })), { ...kept.find((v) => v.n === n)!, n: n + 1, live: true }]);
+    const applied = w.tafs.held.get(`t_acme#${RAE}`)!;
+    // Version n + 1 carries the same dial, not yet applied here.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...applied, knobs: { ...applied.knobs, [String(n + 1)]: applied.knobs![String(n)]! } });
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/knob/subscriptions`, { token: "ana", body: { trigger: "trg_event_1", subscription: "sub_stale", version: n } })).status).toBe(409);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.appEvents).toEqual([{ ...ev, subscription: "sub_1" }]);
+    w.agents.versions.set(vkey, kept);
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, knobs: applied.knobs });
     // Written again where it acts (a version going live, or the repair on read), it keeps the subscription.
     w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, knobApplied: undefined });
     await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" });
@@ -9580,6 +9762,17 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(JSON.parse(both.body)).toMatchObject({ code: "signature_twice" });
     expect(asked).toEqual([]);
     expect(w.agents.calls.some((c) => c.startsWith("cancelRun"))).toBe(false);
+    // Neither, with signed removal on: refused before anything is cancelled, as an unsigned removal is.
+    const was = process.env.TAFS_SIGNED_REMOVE;
+    process.env.TAFS_SIGNED_REMOVE = "on";
+    try {
+      const bare = await discard({});
+      expect(bare.statusCode).toBe(403);
+      expect(JSON.parse(bare.body)).toMatchObject({ code: "signature_required" });
+      expect(w.agents.calls.some((c) => c.startsWith("cancelRun"))).toBe(false);
+    } finally {
+      if (was === undefined) delete process.env.TAFS_SIGNED_REMOVE; else process.env.TAFS_SIGNED_REMOVE = was;
+    }
     // The passkey: KIFF is asked by `passkey` alone, and the discard is done.
     const r = await discard({ "kiff-passkey-assertion": passkey });
     expect(r.statusCode).toBe(200);
@@ -9679,7 +9872,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@81,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@82,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -9687,23 +9880,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@81,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@82,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@81,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@82,halting@1,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@82,halting@1,name-the-tools@24,set-up-a-taf@23,the-tafs@3,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,improve-a-taf@11,name-the-tools@24`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@82,halting@1,improve-a-taf@11,name-the-tools@24,the-tafs@3`);
     // An improvement of a taf that works on websites brings the browser setup's rules, read from tafs cloud's record.
     const raeHeld = w.tafs.held.get(`t_acme#${RAE}`)!;
     // Only the taf it opens on counts: another taf of the account on websites brings nothing to Rae's improvement.
@@ -9713,7 +9906,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete("t_acme#taf-shop");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@27,cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,improve-a-taf@11,name-the-tools@24`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@28,cards-and-holds@3,connect-an-app@43,draft-the-card@82,halting@1,improve-a-taf@11,name-the-tools@24,the-tafs@3`);
     // A message that only names the taf in its words isn't an improvement of it: no browser skill.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
     expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
@@ -9735,7 +9928,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,name-the-tools@24,set-up-a-taf@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@82,halting@1,name-the-tools@24,set-up-a-taf@2,the-tafs@0,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
@@ -9748,7 +9941,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Once the Upgrade names the lock's versions, a new chat asks for those.
     await w.agents.api.putAgent("t_acme", COACH, live);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Another one", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@22");
+    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@23");
   });
 
   // On #574, the owner's call (11:32): with no one named, a taf writes for the account's company,
@@ -10080,25 +10273,25 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The tool's own answer (here KIFF's refusal of the permit's read, which the fake doesn't serve) is untouched.
     const a = await coachTool("tafs_state", {}, callOf, deps).catch((e: Error) => ({ error: e.message }));
     expect(JSON.stringify(a)).not.toContain("Skill");
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@3"]);
     // Again, and another tool of the same skill: nothing more is added.
     await coachTool("tafs_state", {}, callOf, deps).catch(() => undefined);
     await coachTool("taf_run", { taf: RAE }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@3"]);
     expect(w.agents.calls.slice(before).filter((c) => c.startsWith("addSessionSkills")).length).toBe(1);
     // A second skill joins in the definition's order; a tool with no procedure, or a vendor's, adds none.
     await coachTool("taf_dial", { taf: RAE }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2", "the-dial@9"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@3", "the-dial@9"]);
     await coachTool("stripe_refund_k3f9", {}, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2", "the-dial@9"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@3", "the-dial@9"]);
     // kiff/agents failing the add leaves the tool's answer as it is, and the skill isn't marked loaded: the
     // next call adds it.
     w.agents.fail.set("addSessionSkills", new AgentsError(503, "down"));
     const b = await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch((e: Error) => ({ error: e.message }));
     expect(JSON.stringify(b)).not.toContain("Skill");
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2", "the-dial@9"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@3", "the-dial@9"]);
     await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2", "the-dial@9", "halting@1"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@3", "the-dial@9", "halting@1"]);
   });
 
   it("shows what a Coach conversation cost, summed from kiff/agents' usage events", async () => {
@@ -10131,7 +10324,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const r = await call(w, "POST", "/v1/setup/check-call", { token: "ana", body: { proposal: "p_1" } });
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ setup: COACH, new_session: true });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,did-this-happen@1,halting@1`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,did-this-happen@1,halting@1,the-tafs@3`);
     const input = (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text;
     expect(input.startsWith("[did this happen p_1]\n")).toBe(true);
     expect(input).toContain("KIFF's record of the call, as data:\n- The call: Refund a payment, at Stripe, 400.00 EUR, on payment pi_1, sent today 10:14.");
@@ -10943,6 +11136,80 @@ describe("the secure connection sheet's route (docs/secure-connection.md)", () =
     expect((await get(withPlanque(w, [qonto([])], []), "/v1/connect/grants/g_other/sheet")).statusCode).toBe(404);
     const oauth = { ...qonto([]), request: { agent: "rae", server: "https://mcp.example.com/mcp", tools: [] } };
     expect((await get(withPlanque(w, [oauth], []), "/v1/connect/grants/g_q/sheet")).statusCode).toBe(409);
+  });
+});
+
+describe("a taf's question that waits on its person", () => {
+  const AT = new Date("2026-11-11T17:00:00Z");
+  const ago = (m: number) => new Date(AT.getTime() - m * 60_000).toISOString();
+  const ASK = { type: "ask_owner", id: "size", text: "Which size should I order?", options: [{ value: "m", label: "Medium" }, { value: "l", label: "Large" }] };
+  const ASK_FR = { type: "ask_owner", id: "creneau", text: "Quel créneau dois-je réserver sur la page du coiffeur ?" };
+  const pausedOn = (id: string, card: Record<string, unknown>, opts: { requester?: string | null; since?: number; expires?: number; answered?: boolean; trigger?: string } = {}) => {
+    const since = opts.since ?? 30;
+    return { tenant: "t_acme", id, agent: RAE, session: `sess_${id}`, trigger: opts.trigger ?? "owner", status: "PAUSED" as const, cost_micro_usd: 0, turns: 2,
+      created: ago(since + 1), updated: ago(since),
+      ...(opts.requester === null ? {} : { requester: { kind: "member" as const, id: opts.requester ?? "u_ana" } }),
+      requirements: [{ call_id: `call_${id}`, tool: "show", operation: "", kind: "card", input: card,
+        expires: ago(opts.expires ?? since - 24 * 60), ...(opts.answered ? { answered: ago(1) } : {}) }] };
+  };
+  type Home = { needs_you?: { count: number; words: string }; replies_waiting?: Array<Record<string, unknown>> };
+  const home = async (w: World, token = "ana") => JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
+    headers: { Authorization: `Bearer ${token}` } }, { ...depsOf(w), coach: memoryCoach(() => w.now) })).body) as Home;
+
+  it("lists each one its person's own runs wait on, oldest first, counted once, opening its own chat: two unrelated questions, one in French, the same", async () => {
+    const w = world();
+    w.now = AT;
+    w.agents.runs.unshift(pausedOn("run_size", ASK, { since: 20 }), pausedOn("run_fr", ASK_FR, { since: 90 }));
+    const h = await home(w);
+    expect(h.replies_waiting).toEqual([
+      { taf: { id: RAE, name: "Rae" }, run: "run_fr", session: "sess_run_fr", card: "creneau", question: ASK_FR.text, choices: [], since: ago(90), until: ago(90 - 24 * 60),
+        words: { line: "Quel créneau dois-je réserver sur la page du coiffeur: Rae is waiting for your answer since 11 Nov.", open: "Open" } },
+      { taf: { id: RAE, name: "Rae" }, run: "run_size", session: "sess_run_size", card: "size", question: ASK.text, choices: ["Medium", "Large"], since: ago(20), until: ago(20 - 24 * 60),
+        words: { line: "Which size should I order: Rae is waiting for your answer since 11 Nov.", open: "Open" } },
+    ]);
+    expect(h.needs_you).toEqual({ count: 2, words: "2 need you." });
+    // In the person's language, the taf's own words as it wrote them.
+    const fr = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
+      headers: { Authorization: "Bearer ana", "Accept-Language": "fr" } }, { ...depsOf(w), coach: memoryCoach(() => w.now) })).body) as Home;
+    expect(fr.replies_waiting?.[1]?.words).toEqual({ line: "Which size should I order : Rae attend votre réponse depuis le 11 nov.", open: "Ouvrir" });
+  });
+
+  it("lists none that someone else's run, a run with no person, an answered or a lapsed question, or another card waits on", async () => {
+    for (const [what, run] of [
+      ["another person's run", pausedOn("r1", ASK, { requester: "u_bo" })],
+      ["a schedule's run, with no person", pausedOn("r1", ASK, { requester: null, trigger: "schedule" })],
+      ["an answered question", pausedOn("r1", ASK, { answered: true })],
+      ["a question past its day", pausedOn("r1", ASK, { since: 25 * 60 })],
+      ["plain questions", pausedOn("r1", { type: "questions", id: "q1", questions: [{ text: "Which size?" }] })],
+      ["a confirm", pausedOn("r1", { type: "confirm", id: "c1", text: "Order it?", options: [{ value: "yes", label: "Yes" }] })],
+    ] as const) {
+      const w = world();
+      w.now = AT;
+      w.agents.runs.unshift(run);
+      const h = await home(w);
+      expect(h.replies_waiting, what).toBeUndefined();
+      expect(h.needs_you, what).toEqual({ count: 0, words: expect.any(String) });
+    }
+  });
+
+  it("isn't waited on once its run went on: Needs you is as before", async () => {
+    const w = world();
+    w.now = AT;
+    w.agents.runs.unshift({ ...pausedOn("r1", ASK), status: "RUNNING" });
+    expect((await home(w)).replies_waiting).toBeUndefined();
+  });
+
+  it("stops with the chat's Stop, as any paused run: kiff/agents ends it and withdraws its holds", async () => {
+    const w = world();
+    w.now = AT;
+    // kiff/agents as it is now: a run paused on cards alone is cancelled (agents#465).
+    w.agents.old.refusesCards = false;
+    const run = await w.agents.api.startRun("t_acme", RAE, "Order the shirt", { requester: { kind: "member", id: "u_ana" } });
+    w.agents.ask(w.agents.runs.find((r) => r.id === run.id)!, ASK);
+    w.agents.calls.length = 0;
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/stop`, { token: "ana", body: { session: run.session } });
+    expect(r.body).toMatchObject({ stopped: true, run: run.id });
+    expect(w.agents.calls.filter((c) => c.startsWith("cancelRun"))).toHaveLength(1);
   });
 });
 
@@ -11845,5 +12112,215 @@ describe("an account deleted from KIFF's dashboard", () => {
     expect((await step(w, "drop", PENDING)).status).toBe(404);
     const r = await handle({ rawPath: "/v1/kiff-deletion/halt", requestContext: { http: { method: "GET" } }, headers: {} }, depsOf(w));
     expect(r.statusCode).toBe(404);
+  });
+});
+
+describe("a paired Chrome's choices, kept with the account (vectors/chrome-choices.json)", () => {
+  const V = JSON.parse(readFileSync(new URL("../../vectors/chrome-choices.json", import.meta.url), "utf8")) as {
+    planque_chromes: Array<{ chrome_id: string; name: string }>; kept: Record<string, unknown>; get: unknown;
+    put: Array<{ case: string; chrome_id: string; body: unknown; signed: boolean; status: number; code?: string; answered_at?: string; answered?: boolean }>;
+  };
+  const NOW = new Date("2026-12-08T16:10:00Z");
+  /** A world whose planque lists `chromes` (the connections answer, names and ids) and whose KIFF checks one signature. */
+  async function setup(chromes: unknown = V.planque_chromes, offered = true) {
+    const w = world();
+    const coach = memoryCoach(() => NOW);
+    for (const [id, kept] of Object.entries(V.kept)) await coach.putAt(`t_acme#chrome-choices#${id}`, { ...(kept as object), rev: 1 }, new Date("2036-01-01T00:00:00Z"), 0);
+    const signed: Array<Record<string, unknown>> = [];
+    const planque: string[] = [];
+    const base = depsOf(w);
+    const deps: Deps = { ...base, coach, now: () => NOW, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) {
+        signed.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+        return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      }
+      if (String(url).startsWith("https://planque.test/")) {
+        planque.push(`${url} as ${(init?.headers as Record<string, string>).authorization}`);
+        return new Response(JSON.stringify({ connections: [], ...(offered ? { chromes } : {}) }), { status: 200 });
+      }
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const get = async () => handle({ rawPath: "/v1/me/chromes/choices", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    const put = async (id: string, body: unknown, sign: boolean) => handle({ rawPath: `/v1/me/chromes/${id}/choices`, requestContext: { http: { method: "PUT" } },
+      headers: { Authorization: "Bearer ana", ...(sign ? { "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" } : {}) }, body: JSON.stringify(body) }, deps);
+    return { get, put, coach, signed, planque };
+  }
+
+  it("answers each of the account's Chromes as the vector does, read from planque with the person's own session", async () => {
+    const s = await setup();
+    const r = await s.get();
+    expect(r.statusCode).toBe(200);
+    expect(JSON.parse(r.body)).toEqual(V.get);
+    expect(s.planque).toEqual(["https://planque.test/v1/accounts/t_acme/connections as Bearer ana"]);
+  });
+
+  it("takes each PUT as the vector says: off with the session alone, on only with the phone's approval key", async () => {
+    for (const c of V.put) {
+      const s = await setup();
+      const r = await s.put(c.chrome_id, c.body, c.signed);
+      expect(r.statusCode, c.case).toBe(c.status);
+      if (c.code) expect(JSON.parse(r.body).code, c.case).toBe(c.code);
+      const kept = await s.coach.get(`t_acme#chrome-choices#${c.chrome_id}`) as { choices?: unknown; earlier?: unknown[] } | undefined;
+      if (c.status === 200) {
+        const view = JSON.parse(r.body).chrome;
+        expect(view, c.case).toMatchObject({ chrome_id: c.chrome_id, changed_at: NOW.toISOString(), choices: c.answered === false ? { refuse_cookies: false, go_on_after_you: false } : (c.body as { choices: unknown }).choices });
+        if (c.answered === false) expect(view.answered, c.case).toBe(false);
+        else expect(view.answered_at, c.case).toBe(c.answered_at === "now" ? NOW.toISOString() : c.answered_at);
+        expect(kept?.choices, c.case).toEqual((c.body as { choices: unknown }).choices);
+        // What was given before stays in the record, as proof.
+        if (V.kept[c.chrome_id]) expect(kept?.earlier?.[0], c.case).toEqual(V.kept[c.chrome_id]);
+        expect((kept as { rev?: number }).rev, c.case).toBe(V.kept[c.chrome_id] ? 2 : 1);
+        // KIFF is asked about exactly this request, only when it widens.
+        expect(s.signed.length, c.case).toBe(c.signed ? 1 : 0);
+        if (c.signed) expect(s.signed[0], c.case).toMatchObject({ method: "PUT", uri: `/v1/me/chromes/${c.chrome_id}/choices`, signature: "t=2026-12-08T16:10:00Z,v1=sig" });
+      } else {
+        // Nothing changes on a refusal.
+        expect(kept, c.case).toEqual(V.kept[c.chrome_id] ? { ...(V.kept[c.chrome_id] as object), rev: 1 } : undefined);
+      }
+    }
+  });
+
+  it("refuses a widening the phone's device key signed: the approval key only, behind the fingerprint", async () => {
+    const w = world();
+    const coach = memoryCoach(() => NOW);
+    const base = depsOf(w);
+    const deps: Deps = { ...base, coach, now: () => NOW, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "device" }), { status: 200 });
+      if (String(url).startsWith("https://planque.test/")) return new Response(JSON.stringify({ connections: [], chromes: V.planque_chromes }), { status: 200 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const r = await handle({ rawPath: "/v1/me/chromes/chr_new00003/choices", requestContext: { http: { method: "PUT" } },
+      headers: { Authorization: "Bearer ana", "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" }, body: JSON.stringify({ choices: { refuse_cookies: true, go_on_after_you: false }, version: "1", after: null }) }, deps);
+    expect(r.statusCode).toBe(403);
+    expect(JSON.parse(r.body).code).toBe("critical_key_required");
+    expect(await coach.get("t_acme#chrome-choices#chr_new00003")).toBeUndefined();
+  });
+
+  it("trusts no id while planque names the Chromes without one, and lists none while it offers no Chrome", async () => {
+    // planque's answer today: names only (planque grants.go). An id can't be checked against the account, so nothing is set.
+    const named = await setup([{ name: "Work Mac" }]);
+    expect((await named.get()).statusCode).toBe(503);
+    const put = await named.put("chr_work0001", { choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: null }, false);
+    expect(put.statusCode).toBe(503);
+    expect(JSON.parse(put.body).code).toBe("chromes_unread");
+    // One row without an id is enough: the ids aren't taken from the rest.
+    const mixed = await setup([{ chrome_id: "chr_work0001", name: "Work Mac" }, { name: "Home PC" }]);
+    expect((await mixed.get()).statusCode).toBe(503);
+    // The ids are the same rows as the names: a Chrome planque lists with no name is in neither, and both stop at ten.
+    const many = Array.from({ length: 12 }, (_, i) => ({ chrome_id: `chr_m${String(i).padStart(4, "0")}`, name: `Mac ${i}` }));
+    const capped = await setup([{ chrome_id: "chr_noname01", name: "" }, ...many]);
+    const listed = JSON.parse((await capped.get()).body).chromes as Array<{ chrome_id: string }>;
+    expect(listed.map((c) => c.chrome_id)).toEqual(many.slice(0, 10).map((c) => c.chrome_id));
+    // Chrome not offered to the account: no Chromes, and none to set.
+    const none = await setup(undefined, false);
+    expect(JSON.parse((await none.get()).body)).toEqual({ chromes: [] });
+    expect((await none.put("chr_work0001", { choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: null }, false)).statusCode).toBe(404);
+  });
+
+  it("lets only someone who manages the account's tafs turn a choice on; anyone may turn one off", async () => {
+    const w = world();
+    const coach = memoryCoach(() => NOW);
+    for (const [id, kept] of Object.entries(V.kept)) await coach.putAt(`t_acme#chrome-choices#${id}`, { ...(kept as object), rev: 1 }, new Date("2036-01-01T00:00:00Z"), 0);
+    const base = depsOf(w);
+    const signed: unknown[] = [];
+    const deps: Deps = { ...base, coach, now: () => NOW, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) { signed.push(init?.body); return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 }); }
+      if (String(url).startsWith("https://planque.test/")) return new Response(JSON.stringify({ connections: [], chromes: V.planque_chromes }), { status: 200 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const put = (body: unknown) => handle({ rawPath: "/v1/me/chromes/chr_home0002/choices", requestContext: { http: { method: "PUT" } },
+      headers: { Authorization: "Bearer viewer", "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" }, body: JSON.stringify(body) }, deps);
+    const on = await put({ choices: { refuse_cookies: true, go_on_after_you: true }, version: "1", after: "2026-12-08T16:05:00.000Z" });
+    expect(on.statusCode).toBe(403);
+    expect(JSON.parse(on.body).code).toBe("manage_needed");
+    expect(signed).toEqual([]);
+    const off = await put({ choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: "2026-12-08T16:05:00.000Z" });
+    expect(off.statusCode).toBe(200);
+  });
+
+  it("writes only over the record it read: of two PUTs that read the same record, the second is refused", async () => {
+    const s = await setup();
+    // Both read chr_work0001 at its changed_at; the narrowing lands between the other's read and its write.
+    const putAt = s.coach.putAt.bind(s.coach);
+    let raced = false;
+    s.coach.putAt = async (k: string, v: unknown, until: Date, from: number) => {
+      if (!raced && k === "t_acme#chrome-choices#chr_work0001") {
+        raced = true;
+        await putAt(k, { choices: { refuse_cookies: false, go_on_after_you: false }, changed_at: "2026-12-08T16:09:00.000Z", at: "2026-12-08T16:00:00.000Z", version: "1", rev: 2 }, until, 1);
+      }
+      return putAt(k, v, until, from);
+    };
+    const r = await s.put("chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: false }, version: "1", after: "2026-12-08T16:00:00.000Z" }, false);
+    expect(r.statusCode).toBe(409);
+    expect(JSON.parse(r.body)).toMatchObject({ code: "choices_changed", chrome: { changed_at: "2026-12-08T16:09:00.000Z", choices: { refuse_cookies: false, go_on_after_you: false } } });
+    // The narrowing stands.
+    expect(await s.coach.get("t_acme#chrome-choices#chr_work0001")).toMatchObject({ choices: { refuse_cookies: false, go_on_after_you: false }, rev: 2 });
+  });
+
+  it("reads a yes given to other words as not answered, so the person is asked again", async () => {
+    const s = await setup();
+    await s.coach.putAt("t_acme#chrome-choices#chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: true }, changed_at: "2026-11-01T00:00:00.000Z", at: "2026-11-01T00:00:00.000Z", version: "0", rev: 2 }, new Date("2036-01-01T00:00:00Z"), 1);
+    const work = (JSON.parse((await s.get()).body).chromes as Array<{ chrome_id: string; answered: boolean; choices: unknown }>).find((c) => c.chrome_id === "chr_work0001");
+    expect(work).toMatchObject({ answered: false, choices: { refuse_cookies: false, go_on_after_you: false } });
+    // And turning anything on from there widens: the old yes isn't carried over.
+    const r = await s.put("chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: false }, version: "1", after: "2026-11-01T00:00:00.000Z" }, false);
+    expect(r.statusCode).toBe(403);
+  });
+});
+
+describe("Needs you: a fill and click closed on the taf's Card", () => {
+  const withBrowser = (w: World, sites: string[], read: string[] = []) => ({ ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+    if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+    read.push(new URL(url).pathname);
+    return new Response(JSON.stringify({ connections: [{ agent: "rae", vendor: "browser", kind: "browser", status: "connected", sites }] }), { status: 200 });
+  }) as Deps["fetch"] });
+  const refusedRun = async (w: World, tally: Record<string, Record<string, number>> = { browse_act: { refused: 1 }, browse_read: { sent: 3 } }) => {
+    // The taf's scheduled run, as on the test buyer's taf.
+    const r = await w.agents.api.trigger("t_acme", RAE);
+    Object.assign(w.agents.runs.find((x) => x.id === r.id)!, { status: "COMPLETED", tally });
+    const fixture = JSON.parse(readFileSync(new URL("./fixtures/agents-called-category-closed.json", import.meta.url), "utf8")) as { body: Record<string, unknown> };
+    const list = w.agents.events.get(r.session)!;
+    list.push({ session: r.session, run: r.id, seq: list.length + 1, time: "2026-10-29T09:40:00.000Z", kind: "called", body: { ...fixture.body, input: { url: "https://www.decathlon.fr/p/tent", steps: [{ click: "l3" }] } } });
+    return r;
+  };
+
+  it("lists it on Home with its action, counted once, for whoever manages the taf", async () => {
+    const w = world();
+    const r = await refusedRun(w);
+    const home = await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["decathlon.fr"]) });
+    expect(home.status).toBe(200);
+    const item = {
+      id: `refusal:${r.id}:browse_act`, kind: "refusal", code: "mandate_category_closed", action: "open_card", taf: { id: RAE, name: "Rae" }, run: r.id, tool: "browse_act", site: "decathlon.fr",
+      since: "2026-10-29T09:40:00.000Z", ask: { taf: RAE, message: "Rae: It needs to fill in and click on decathlon.fr. Add it to its Card." },
+      words: { title: "It needs to fill in and click on decathlon.fr", body: "Its Card doesn't allow it yet. Coach drafts the change for you to sign.", add: "Add it to its Card" },
+    };
+    expect(home.body.refusals).toEqual([item]);
+    const without = await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(world(), ["decathlon.fr"]) });
+    if (home.body.needs_you && without.body.needs_you) expect(home.body.needs_you.count).toBe(without.body.needs_you.count + 1);
+    expect(home.body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ relevant_now: true });
+    contract("home-refusals", "GET /v1/home with one taf whose fill and click KIFF refused because it is closed on its Card: Needs you's refusal card, its words in the person's language, and the message its button writes in Coach for the owner to send.", { refusals: home.body.refusals });
+  });
+
+  it("is none for a viewer, a site the taf isn't signed for, or once the taf's next fill and click goes past the Card", async () => {
+    const w = world();
+    await refusedRun(w);
+    expect((await call(w, "GET", "/v1/home", { token: "viewer", deps: withBrowser(w, ["decathlon.fr"]) })).body.refusals).toBeUndefined();
+    expect((await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["other.example"]) })).body.refusals).toBeUndefined();
+    // Without planque's list there is no signed site to name, so no card.
+    expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.refusals).toBeUndefined();
+    await refusedRun(w, { browse_act: { sent: 1 } });
+    expect((await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["decathlon.fr"]) })).body.refusals).toBeUndefined();
+  });
+
+  it("reads no session and no connection list when no taf's newest fill and click was refused", async () => {
+    const w = world();
+    const read: string[] = [];
+    await refusedRun(w, { browse_act: { sent: 2 } });
+    let sessions = 0;
+    const deps = withBrowser(w, ["decathlon.fr"], read);
+    const agents = { ...deps.agents, session: async (...a: Parameters<Deps["agents"]["session"]>) => { sessions++; return deps.agents.session(...a); } };
+    expect((await call(w, "GET", "/v1/home", { token: "ana", deps: { ...deps, agents } })).body.refusals).toBeUndefined();
+    expect(sessions).toBe(0);
+    expect(read).toEqual([]);
   });
 });

@@ -17,6 +17,7 @@
   "chat.edit_and_send": "Redaktirläp iberiň",
   "chat.empty_cardless": "{taf}-dan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Siz synap görýärkäňiz, KIFF onuň synanyşýan her hereketini ret edýär, we hiç zat iberilmeýär.",
   "chat.empty_named": "{taf}-dan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Ol öz Card-ynyň içinde galýar. Söhbetdeşlikden ýa-da meýilleşdirilen işlemeden tassyklamagyňyzy talap edýän çagyryş hem şu ýerde görünýär.",
+  "chat.empty_trial": "{taf}-dan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Siz ony synap görýärkäňiz, Card-ynyň rugsat berýän ädimleri hakykatdan hem ýerine ýetirilýär. Ilki sizden soraljak ädim ýerine ýetirilmeýär we onuň ýerine bu ýerde aýdylýar.",
   "chat.empty_unnamed": "Ondan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Ol öz Card-ynyň içinde galýar. Söhbetdeşlikden ýa-da meýilleşdirilen işlemeden tassyklamagyňyzy talap edýän çagyryş hem şu ýerde görünýär.",
   "chat.export_not_what_tafs_cloud": "Eksport tafs cloud-yň iberýän zady däl.",
   "chat.failed.after": "{taf} ýarym ýolda durdy, şu geçeninden soň: {calls}.",

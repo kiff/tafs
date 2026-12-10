@@ -1,0 +1,8 @@
+Co robi tafs:
+• Coach tworzy tafa, agenta AI, do zadania, które opisujesz.
+• Każdy taf działa według Card, którą podpisujesz. Wszystko, co ważne, czeka na Twoje tak, odciskiem palca lub twarzą.
+• „Zablokuj” zatrzymuje jednego tafa albo wszystkie.
+Nowości:
+• „Pobierz moje dane” w Koncie: Twoje czaty, notatki i więcej w jednym pliku.
+• Wolny odcisk palca nie powoduje już niepowodzenia zatwierdzenia.
+• Elementy tafa wyświetlają się jako karty: dotknij jednej, aby zobaczyć całość.

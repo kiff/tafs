@@ -20,7 +20,7 @@
   "version.go_back_body": "Poskusna Card različice {version} se takoj ustavi in ta klepet se izbriše. {taf} še naprej dela, kot dela.",
   "version.go_back_body_cardless": "Preizkus različice {version} se takoj ustavi in ta klepet se izbriše. {taf} še naprej dela, kot dela.",
   "version.go_back_title": "Se vrnem na aktivno različico?",
-  "version.guide.give_task": "Dajte mu opravilo, ki uporabi spremembo, kot bi ga dali aktivnemu {name}.",
+  "version.guide.give_task": "Dajte mu opravilo, ki uporabi spremembo, takšno, kot ga dobi aktivni {name}.",
   "version.guide.install_or_back": "Namesti jo naredi za aktivno različico; Vrni se konča preizkus.",
   "version.guide.keeps_working": "{name} še naprej dela, kot dela. Kar naredi ta različica, je resnično, pod njeno lastno Card.",
   "version.guide.trial_ends": "Preizkus se konča {date}, če ga ne uporabite.",

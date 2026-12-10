@@ -20,7 +20,7 @@
   "version.go_back_body": "Skúšobná Card verzie {version} hneď skončí a tento chat sa odstráni. {taf} ďalej pracuje ako doteraz.",
   "version.go_back_body_cardless": "Skúška verzie {version} hneď skončí a tento chat sa odstráni. {taf} ďalej pracuje ako doteraz.",
   "version.go_back_title": "Vrátiť sa k aktívnej verzii?",
-  "version.guide.give_task": "Dajte mu úlohu, ktorá využije zmenu, ako by ste ju dali aktívnemu {name}.",
+  "version.guide.give_task": "Dajte mu úlohu, ktorá využije zmenu, takú, akú dostáva aktívny {name}.",
   "version.guide.install_or_back": "Inštalovať z nej urobí aktívnu verziu; Vrátiť sa ukončí skúšku.",
   "version.guide.keeps_working": "{name} ďalej pracuje ako doteraz. Čo robí táto verzia, je skutočné, pod jej vlastnou Card.",
   "version.guide.trial_ends": "Skúška skončí {date}, ak ju nepoužijete.",

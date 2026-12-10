@@ -197,9 +197,33 @@ Coach talks before its own Cards, on a session KIFF lets start it.
   served is offered, with no new sign-in. It's checked again whenever one of its terms changes: a key KIFF says it lost, an
   account read that says view-only, a sign-out. A start served to one session is never offered to the next. This gate holds until KIFF takes the draft from a view-only phone safely; the signed
   design's frame 2 (no fingerprint) stays the target.
+- **A device that approves nothing starts Coach too, with its claim sealed to tafs cloud.** Talking to Coach is no act, so its box
+  opens on a computer whose key is in software and on a phone with no fingerprint (KIFF's `approval_mode: view`). KIFF takes
+  that one draft from it, Coach's `no_tools` one while Coach has never held a key, and answers it with `sealed_claim` in place
+  of `claim_secret`, so the device never holds what mints Coach's key.
+  - **Only tafs cloud opens it:** HPKE (RFC 9180, base mode: DHKEM(X25519, HKDF-SHA256), HKDF-SHA256, AES-256-GCM, empty AAD,
+    info `kiff/sealed-claim/v1 <kid>`) with tafs cloud's private key, alone in its own secret
+    (`SEALED_CLAIM_SECRET_ID`, `<kid>:<base64url key>`), apart from tafs cloud's one secret so nothing else is read or
+    written with it. KIFF holds only the public half (`KIFF_TAFS_CLOUD_CLAIM_KEY`). On the wire it's
+    `<kid>.<base64url(enc ‖ ciphertext)>`, and its plaintext names what it's for:
+    `{"v":1,"kid","tenant_id","draft_id","agent_id","claim_secret","expires_at"}`. The open is the hpke-js library's (`runtime/src/cloud/sealed_claim.ts`), pinned, and CI checks every package's
+    registry signature (`npm audit signatures`). It's tested against RFC 9180's vector for the suite and KIFF's shared one
+    (`contracts/hpke-rfc9180-base-x25519-sha256-aes256gcm.json`, `contracts/sealed-claim-v1.json`).
+  - **`POST /v1/setup` takes `claim_secret` or `sealed_claim`, never both.** A `sealed_claim` from a session that approves is
+    refused (400): it gets `claim_secret`, so a phone's start can't be steered onto this path. The claim opens only for the
+    session's own account, the draft sent with it and Setup's agent, before its expiry. A wrong kid, a seal that doesn't open,
+    another version, account, draft or agent, or a late one all answer one refusal (403 `sealed_claim_refused`), and nothing starts. With no key set, or
+    one tafs cloud can't read, it's 503 `sealed_claim_off`. The key is never logged, and never in an answer.
+  - **`GET /v1/setup` offers a view-only session talks-first only while tafs cloud holds a key it can open with.** Without one,
+    such a session keeps the start as before.
+  - **Its tools and Cards are still another device's.** Their card is `tools.approves_here: false` for a view-only reader, so the
+    apps show their own "approve on another device" line and offer no Give there.
 - **Coach's screen shows its box at once:** no wall asking for a fingerprint first.
 - **The first Send starts Coach with nothing asked.** The phone signs its own `no_tools` draft with the device key alone, since
-  it grants no Card, and tafs cloud claims its key as ever. A session KIFF no longer holds the approval key for isn't offered
+  it grants no Card, and tafs cloud claims its key as ever. Talking first also skips the setup yes (`tafs.setup.v1`). So that
+  first Send also enrols this phone with planque, and on an account's first phone it mints planque's connector key in KIFF
+  (`POST /v1/keys`, on planque's `409 needs_key`), with nothing asked. The key holds no Card: what Coach may do is still asked
+  when its plan first needs a tool (Android: `startCoach`'s `asksNothing`, `enrolForCoach`). A session KIFF no longer holds the approval key for isn't offered
   it, and its Start stops as any start does.
 - **The tools aren't asked at the end of the start.** While they're still to give, tafs cloud's `tools.talks_first: true` keeps
   Coach's box open (without it, the box stays locked as before). They're asked when Coach's plan first needs one, as the
@@ -406,6 +430,10 @@ things (`runtime/src/cloud/approval.ts`):
   `redraft: true` on a refusal a new draft mends (below). It also says `checked_on_read`:
   whether the chat's read checks this card at all, by the rule below (`checkedOnReadFor`), with
   the `can` the caller sends, so the e2e takes the product's rule rather than a copy of it.
+  A taf with no app's approval (a draft and no grant) has its own:
+  `POST /v1/connect/drafts/{draft}/check` runs Approve's checks on that draft (no Card but the
+  item Cards, no planque grant for its agent, the version shown, the rules agreed), on the
+  approval card the caller's conversation shows for it, with nothing signed.
   The same checks run as the phone reads the chat, before an approval card over a draft is
   drawn (a connected app's Card alone, or the Card signed with added tools or a key, `tools_and_cards` and
   `key_and_cards`), with the grants that read has, read with the phone's proof. A refusal a new draft mends (no Card, a vendor name, a tool on no Card or a stray one,
@@ -1032,8 +1060,12 @@ day"), and asks only what it can't decide.
 
 A taf keeps its own records (`set-up-a-taf@8`). When it works from the owner's sheet or list, Coach
 proposes that it adds and updates its own columns there (who it wrote to, replies, do not contact), with a
-tool that writes to the sheet on its Card. Coach asks only what only the owner knows, never how they
-track the work: the owner talks to Coach and never types into the sheet.
+tool that writes to the sheet on its Card. Coach asks for that write only once planque lists it in the grant's
+catalog (`set-up-a-taf@23`): planque holds a write it has no reviewed row for on that server, and doesn't list
+it. Where it isn't listed, or planque refuses it as not served, the taf keeps the same record as its own items
+(where the account's item tools are connected), and Coach never asks the owner to change planque for it. Coach
+asks only what only the owner knows, never how they track the work: the owner talks to Coach and never types
+into the sheet.
 
 A taf finds things by id, never by name (`set-up-a-taf@10`, `the-dial@5`). What it makes and uses
 again, such as a sheet, it keeps by the id the call gives back; an app's guide names those (its
@@ -1284,6 +1316,13 @@ is not the site's permission (`a-browser-taf@22`). A browser taf's Site access i
 Full access isn't offered yet: Coach never proposes it, and asked for any site or for Full it says "For now, a
 taf works only on the sites you list." and asks which ones. The Full lines, where a taf may pay under it, and a new
 list waiting for approval on the phone come with the change that offers each (`a-browser-taf@23`).
+In the owner's Chrome a search is the site's own box, a fill then Enter, whether or not the owner says "box": the
+Chrome opens only the start page and the links a read gives, so a search address is written into a taf's instructions
+only in the hosted browser. A refused page is told in the owner's terms ("I couldn't use the shop's search box") with
+one way on, never an address, a tool or a Card line to allow; a change asked in a taf's words (its card's "let it open
+<address>") is drafted from the job, and Coach says what a taf can do only as its Card with that version allows
+(`a-browser-taf@28`). The tafs' shared instructions (`runtime/src/jobs.ts`) say the same to every taf: a refused search
+address falls back to the site's search field, and its ask_coach card asks for what the job needs, never to allow an address.
 Nothing in tafs moves a taf's way on its own: the way is the grant's (`browse.ts`). A request from the watch
 opens a conversation of its own with one skill, `ask-a-taf`, named-only: only tafs cloud's signed
 watch route loads it, never a message's text, Coach's map doesn't list it, and that conversation reads

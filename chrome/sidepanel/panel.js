@@ -1,7 +1,7 @@
 // The side panel: pairing by the phone's code, and while a taf works, what it's doing, with Pause, Resume and Stop. It
 // shows only what the service worker reports; it decides nothing.
 
-import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, idleDelay, tafOfTab, runOfTab, tafsAtWork, switchDraft, turnOver, stillPending, lapsed, turnFailed, retryOf, failedKey, whyLine } from "../src/coachchat.js";
+import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, idleDelay, tafOfTab, runOfTab, tafsAtWork, switchDraft, turnOver, waitingRuns, stillPending, lapsed, turnFailed, retryOf, failedKey, whyLine, consentWords, tafConsentWords } from "../src/coachchat.js";
 import { render as renderWords } from "../src/chatmd.js";
 import { appendParagraphs, paragraphDir, setWords } from "../src/paragraphs.js";
 import { groupCode } from "../src/pairing.js";
@@ -9,6 +9,7 @@ import { qrCode, qrPath } from "../src/qr.js";
 import { qrNext } from "../src/qrpair.js";
 import { ACCEPT, prepare, upload, readyIDs, uploading, counted, afterSent } from "../src/attach.js";
 import { wordsLanguage, direction } from "../src/direction.js";
+import { firstRunSteps, chosenWords } from "../src/firstrun.js";
 import { kiffErrorWords } from "../src/kiff.js";
 import { startsDay, timeLabel, dayLabel, workLine, workRows, pluralKey, canReport, reportBody, reportOutcome, ownerActions, cardShown, REPORT_NOTE_MAX } from "../src/chatrow.js";
 
@@ -131,6 +132,11 @@ let lastState = {};
 const STEP_WORDS = {
   open: (s) => t("step_open", hostOf(s.url)),
   read: () => t("step_read"),
+  // The structured read and its find read the page too; a look takes a picture of it. A view act is a click, a choice or a tick.
+  read_page: () => t("step_read"),
+  find: () => t("step_find"),
+  look: () => t("step_look"),
+  view: (s) => t(s.kind === "select" ? "step_act_select" : s.kind === "check" ? "step_act_check" : "step_act_click"),
   act: (s) => t("step_act_" + (s.kind || "click")),
   navigate: (s) => t("step_navigate", hostOf(s.url)),
   pause: (s) => t(s.by === "failures" ? "step_paused_failures" : s.by === "no_progress" ? "step_paused_no_progress" : "step_paused"),
@@ -150,8 +156,9 @@ function stepRefusedWords(code) {
   return own || t("step_refused", code);
 }
 
+/** A step in words: its op's own line, else "Worked on the page", never the op's code (`read_page` on the owner's screen). */
 function stepLine(s) {
-  const words = (STEP_WORDS[s.op] || (() => s.op))(s);
+  const words = (Object.hasOwn(STEP_WORDS, s.op) ? STEP_WORDS[s.op] : () => t("step_other"))(s);
   return s.error ? words + " · " + stepRefusedWords(s.error) : words;
 }
 
@@ -181,9 +188,14 @@ function draw(state) {
   if (!state.paired) {
     // The code from the phone is the default until the phones scan a QR; the QR is one button away.
     if (!qrPairing.on) qrPairing.fallBack();
+    // Unpaired: the next pairing is asked about its own first run.
+    firstRunAsked = false;
+    firstRunDone = false;
+    $("firstRun").hidden = true;
     return;
   }
   qrPairing.stop();
+  askFirstRun();
   $("pairedName").textContent = t("paired_title", state.name || "");
   const live = (state.runs || []).filter((r) => !r.stopped);
   // D2: the run of the tab in front first, so the card under the chat is the taf's whose tab this is.
@@ -761,6 +773,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (!$("report").hidden) return closeReport();
+  if (!$("firstRun").hidden) return closeFirstRun();
   if (!$("pageConsent").hidden) return closeConsent();
   if (!$("menu").hidden) {
     closeMenu();
@@ -769,10 +782,7 @@ document.addEventListener("keydown", (e) => {
 });
 // "Set up a new taf for this site" always opens a new conversation with Coach, in Coach's own view: never the one already
 // open, and never under the taf's chat. Back returns to the taf.
-$("menuSetup").onclick = () => {
-  showView("coach");
-  startFresh();
-};
+$("menuSetup").onclick = () => newCoachChat();
 $("menuChats").onclick = () => {
   backTo = opensFrom();
   showView("chats");
@@ -888,6 +898,7 @@ async function loadTafs() {
   pick.value = tafId || "";
   $("tafPickRow").hidden = tafs.length < 2;
   $("noTaf").hidden = tafs.length > 0 || !!r.error;
+  $("noTafNext").hidden = $("noTaf").hidden;
   $("tafForm").hidden = !tafId;
   $("tafRemove").hidden = !tafId;
   $("tafRemoveWhy").hidden = true;
@@ -927,6 +938,9 @@ async function readTaf() {
       session: null,
       taf: id,
     });
+    // The taf's question its run waits on the person with: its words and choices, under the chat it waits in.
+    const question = r.thread.question || null;
+    if (question) list.append(questionCard(question, id));
     $("tafPhone").hidden = !r.thread.waitsOnPhone;
     // A failed turn ends the turn: no working line under it, whatever the chat still says.
     tafWorking = !!r.thread.working && !turnFailed(r.thread);
@@ -938,7 +952,9 @@ async function readTaf() {
     if (tafLapsed === id) note.textContent = t("taf_error", tafName());
     const pending = tafPending && tafPending.taf === id ? tafPending.words : null;
     if (pending) showPending(list, pending);
-    if (pending || tafWorking) list.append(workingLine(t("working", tafName())));
+    // While its question waits, the taf is waiting for the person, never at work.
+    if (question && !pending) list.append(workingLine(t("bar_waiting", tafName())));
+    else if (pending || tafWorking) list.append(workingLine(t("working", tafName())));
     refocus(list, focused);
     if (atEnd) toEnd();
     // The taf's turn is over, in tafs cloud's word: its run here stops saying it works, rather than until the idle sweep, and its
@@ -951,6 +967,8 @@ async function readTaf() {
       overRuns.set(run, steps.length);
     }
     if (hidden && lastState && lastState.paired) draw(lastState);
+    // The run the taf's question waits for is kept, its tab with it, until the person answers (docs/chrome.md, "A taf's question").
+    for (const run of waitingRuns(id, r.thread, (lastState && lastState.runs) || [], tafs)) quietly({ type: "taf_waiting", run });
     for (const run of over) {
       quietly({ type: "turn_over", run }).then((out) => {
         // Its last step was a moment ago: the chat is read again once the run has been quiet long enough.
@@ -959,6 +977,56 @@ async function readTaf() {
     }
   }
   scheduleTaf();
+}
+
+// The questions whose choice is on its way to tafs cloud, by card: their choices stay disabled across the chat's redraws.
+const answering = new Set();
+
+/**
+ * A taf's question its run waits on the person with (docs/chrome.md, "A taf's question"): its words and its choices are the
+ * taf's, drawn as its message is, never as the extension's or KIFF's. A choice answers it, from the chat it waits in; a message
+ * typed in this chat answers it too. It's words, never an approval: nothing here signs, and answering it widens nothing.
+ */
+function questionCard(q, id) {
+  const li = document.createElement("li");
+  li.className = "taf question";
+  if (q.title) {
+    const title = document.createElement("p");
+    title.className = "qtitle";
+    title.dir = "auto";
+    title.textContent = q.title;
+    li.append(title);
+  }
+  const text = document.createElement("p");
+  text.dir = "auto";
+  text.textContent = q.text;
+  li.append(text);
+  if (q.choices.length) {
+    const row = document.createElement("div");
+    row.className = "choices";
+    const all = () => [...row.querySelectorAll("button")];
+    for (const c of q.choices) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice";
+      b.textContent = c.label;
+      b.dataset.key = "question:" + q.id + ":" + c.value;
+      b.dir = "auto";
+      b.disabled = answering.has(q.id);
+      b.onclick = async () => {
+        answering.add(q.id);
+        for (const x of all()) x.disabled = true;
+        const out = await send({ type: "taf_answer", taf: id, card: q.id, answer: c.value, session: q.session });
+        answering.delete(q.id);
+        // A card that waits no more (answered elsewhere, or past its day) is read again as it is, with nothing said.
+        if (out && out.error && out.status !== 409 && id === tafId) $("tafNote").textContent = t("taf_error", tafName());
+        if (id === tafId) readTaf();
+      };
+      row.append(b);
+    }
+    li.append(row);
+  }
+  return li;
 }
 
 function scheduleTaf() {
@@ -1072,13 +1140,18 @@ async function drawReads() {
   const ask = Boolean(r) && !consent && Boolean(readsHost) && !r.why;
   $("pageConsentOff").hidden = !ask;
   $("tafConsentOff").hidden = !ask || !forTaf;
+  const words = consentWords(activeTab, (lastState && lastState.runs) || [], forTaf, tafs);
+  $("pageConsentOff").querySelector("p").textContent = t(words);
+  // The taf's chat sends to the taf: its banner never says "to Coach".
+  $("tafConsentOff").querySelector("p").textContent = t(tafConsentWords(words), tafName());
   $("coachSendAlone").hidden = !consent || !readsHost || Boolean(r && r.why);
   if (!consent) {
     line.hidden = true;
     // The first time Coach could read a page (a page it may read is in front, and Coach is on show), the consent screen
     // comes up by itself, once per panel; Not now keeps the banner above the box for later. A taf's chat has the banner
     // only: the screen never comes up over a taf's work by itself.
-    if (current === "coach" && ask && !askedOnce()) openConsent();
+    // Once the first run is done, it has asked: the banner stays, the screen doesn't come up by itself again.
+    if (current === "coach" && ask && !firstRunDone && $("firstRun").hidden && !askedOnce()) openConsent();
     return;
   }
   closeConsent(false);
@@ -1126,6 +1199,93 @@ function closeConsent(giveFocus = true) {
   consentFrom = null;
 }
 
+// The first run (src/firstrun.js, docs/chrome.md "The first run"): once per pairing, right after the panel first reads it, a
+// screen over the panel like the page consent's: how tafs works here, the page in front (left out when it's allowed), and
+// ready. Skip, Done and either next step close it for good; "How tafs works in this Chrome" in Settings opens it again.
+let firstRunAsked = false; // this pairing's first run asked of the worker, once per panel
+let firstRunDone = false; // done on this pairing: the page consent's screen no longer comes up by itself
+let firstRunAt = 0;
+let firstRunOrder = [];
+let firstRunFrom = null; // what had the focus when it opened, to give it back
+
+async function askFirstRun() {
+  if (firstRunAsked) return;
+  firstRunAsked = true;
+  const r = await send({ type: "first_run" }).catch(() => null);
+  if (!r || r.error) return;
+  firstRunDone = !r.due;
+  if (r.due) openFirstRun();
+}
+
+async function pageAllowed() {
+  const r = await send({ type: "aside_status", tabId: activeTab, windowId: panelWindow }).catch(() => null);
+  return Boolean(r && r.consent);
+}
+
+async function openFirstRun() {
+  firstRunOrder = firstRunSteps(await pageAllowed());
+  closeMenu();
+  closeConsent(false);
+  if ($("firstRun").hidden) firstRunFrom = document.activeElement;
+  $("firstRun").hidden = false;
+  showFirstRunStep(0);
+}
+
+const FIRST_RUN_TITLE = { how: "onboard_how_title", page: "page_consent_title", ready: "onboard_ready_title" };
+
+async function showFirstRunStep(at) {
+  firstRunAt = at;
+  const step = firstRunOrder[at];
+  // Ready says what was chosen, read now: an Allow that didn't go through reads as off, never as on.
+  if (step === "ready") $("firstRunChosen").textContent = t(chosenWords(await pageAllowed()));
+  $("firstRunStep").textContent = t("onboard_step", String(at + 1), String(firstRunOrder.length));
+  $("firstRunTitle").textContent = t(FIRST_RUN_TITLE[step]);
+  $("firstRunHow").hidden = step !== "how";
+  $("firstRunPage").hidden = step !== "page";
+  $("firstRunReady").hidden = step !== "ready";
+  // The step's heading takes the focus, never a button: an Enter typed elsewhere allows nothing (as the consent's screen).
+  $("firstRunTitle").focus();
+}
+
+function firstRunNext() {
+  showFirstRunStep(Math.min(firstRunAt + 1, firstRunOrder.length - 1));
+}
+
+/** Closed for good on this pairing (kept with it, sw.js `FIRST_RUN`); Settings opens it again. */
+function closeFirstRun(giveFocus = true) {
+  if ($("firstRun").hidden) return;
+  $("firstRun").hidden = true;
+  firstRunDone = true;
+  send({ type: "first_run_done" }).catch(() => {});
+  if (giveFocus && firstRunFrom && firstRunFrom.isConnected) firstRunFrom.focus();
+  firstRunFrom = null;
+}
+
+/** "Talk to Coach" and "Set up a new taf for this site": each a new conversation with Coach, in its own view (as ⋮'s). */
+function newCoachChat() {
+  showView("coach");
+  startFresh();
+}
+
+$("firstRunNext").onclick = firstRunNext;
+$("firstRunSkip").onclick = () => closeFirstRun();
+$("firstRunNotNow").onclick = firstRunNext;
+// Allow is the page consent's own (allowPage): ready then says whether it holds.
+$("firstRunAllow").onclick = async () => {
+  await allowPage();
+  drawReads();
+  firstRunNext();
+};
+$("firstRunDone").onclick = () => closeFirstRun();
+for (const id of ["firstRunCoach", "firstRunSetup"]) {
+  $(id).onclick = () => {
+    closeFirstRun(false);
+    newCoachChat();
+  };
+}
+for (const id of ["noTafCoach", "noTafSetup"]) $(id).onclick = newCoachChat;
+$("firstRunAgain").onclick = () => openFirstRun();
+
 /** Settings: whether Coach reads the page in front, with its switch; and this Chrome, with Unpair. */
 async function drawSettings() {
   const r = await send({ type: "aside_status", tabId: activeTab, windowId: panelWindow }).catch(() => null);
@@ -1139,9 +1299,13 @@ $("pageConsentOpen").onclick = () => openConsent();
 $("tafConsentOpen").onclick = () => openConsent();
 $("settingsReadsAllow").onclick = () => openConsent();
 $("pageConsentNotNow").onclick = () => closeConsent();
-$("pageConsentAllow").onclick = async () => {
+/** The one place the page consent is given: a press on Allow, on its screen or the first run's step 2. True once it holds. */
+async function allowPage() {
   const r = await send({ type: "page_allow" }).catch(() => null);
-  if (!r || r.error || !r.allowed) $("coachNote").textContent = t("coach_error");
+  return Boolean(r && !r.error && r.allowed);
+}
+$("pageConsentAllow").onclick = async () => {
+  if (!(await allowPage())) $("coachNote").textContent = t("coach_error");
   closeConsent();
   drawReads();
   if (current === "settings") drawSettings();

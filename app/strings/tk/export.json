@@ -1,4 +1,12 @@
 {
+  "export.download_about": "Söhbetdeşlikleriňiz we bellikleriňiz, tassyklamalaryňyz we enjamlaryňyz, şeýle hem rolüňiziň hasabyň tafs-laryndan, Card-laryndan we birikmelerinden görmäge rugsat berýän zatlary, bir ýüklemede.",
+  "export.download_failed": "Maglumatlaryňyzy taýýarlap bolmady.",
+  "export.download_kept": "Ýüklenen faýl 24 sagat saklanýar. Täze ýükleme ony çalyşýar.",
+  "export.download_leave": "Bu ekrandan çykyp bilersiňiz. Taýýar bolanda şu ýerde bolar.",
+  "export.download_preparing": "Maglumatlaryňyz taýýarlanýar…",
+  "export.download_ready": "Taýýar · {size}",
+  "export.download_row": "Maglumatlarymy ýükläp al",
+  "export.kiff_export": "Card-lar, kararlar we ýazgylar KIFF-iň eksportynda. Ony admin {page} salgysyndan ýükläp alýar.",
   "export.not_exported": "Söhbetdeşlikleriňiz eksport edilmedi. {why}",
   "export.not_offered": "Faýllar bu telefonda saklanyp bilinmedi. Birneme ýer boşadyň, soňra täzeden synanyşyň.",
   "export.own_chats_each_taf_coach": "Her taf bilen, Coach bilen hem, öz söhbetdeşlikleriňiz, goşan faýllaryňyzyň atlary we bellikleriňiz, okalýan faýl we JSON görnüşinde. Olary diňe siz eksport edip bilersiňiz.",

@@ -1,4 +1,4 @@
-import { hasItemCards, ITEM_ACTIONS, itemCardsRefusal, onlyItemCards } from "./items-mcp.js";
+import { hasItemCards, ITEM_ACTIONS, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
 import { grantSuffix, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
@@ -255,7 +255,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     const ready = await itemsReadyOf(ctx, draft.agent, draft.cards);
     if (ready === ITEMS_UNREAD) return itemsUnread(W);
     const itemsReady = ready;
-    const items = itemCardsRefusal(draft.cards, draft.agent, itemsReady);
+    const items = itemCardsCheck(draft.cards, draft.agent, itemsReady);
     if (items) return itemCardsRefused(items, W);
     const stray = strayAction(grant, others, draft.cards, itemsReady ? new Set([...inForce, ...ITEM_ACTIONS]) : inForce);
     if (stray) {
@@ -1600,7 +1600,9 @@ function itemsUnread(W: ReturnType<typeof approvalWords>): Decision {
   return { outcome: "answered", answer: "failed: tafs cloud couldn't read whether the account's item tools are ready, so the item Cards aren't signed and nothing was approved. Show the same approval again in a moment; never draft it again without the item Cards.", note: W.cardsUnread, code: "items_unread" };
 }
 
-function itemCardsRefused(why: string, W: ReturnType<typeof approvalWords>): Decision {
+function itemCardsRefused({ check, why }: { check: string; why: string }, W: ReturnType<typeof approvalWords>): Decision {
+  // Which check refused, by name only (ITEM_CARD_CHECKS): the decision's code stays the one the logs and apps know.
+  console.log(JSON.stringify({ event: "item_cards_refused", check }));
   return { outcome: "answered", answer: `failed: ${why}, so the draft isn't signed. Draft it again with the item Cards exactly as tafs cloud gives them; never without them while the agreed rules say the taf keeps something. If it can't have them yet, say so and show no approval.`, note: W.stray(ITEM_ACTIONS[0]!), code: "item_cards" };
 }
 
@@ -1612,6 +1614,33 @@ function itemCardsRefused(why: string, W: ReturnType<typeof approvalWords>): Dec
  * were shown, are agreed. Nothing with a scope or a limit is signed here: there's none to sign.
  */
 async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
+  const checked = await noAppChecks(ask, ctx);
+  if ("outcome" in checked) return checked;
+  const { draft } = checked;
+  const W = approvalWords(ctx.lang);
+  const id = ctx.newID();
+  const key = draft.confirmKey ?? "critical";
+  const pending: Pending = { step: "cards", grant: "", vendor: "", draft: checked.id, version: draft.version, made: ctx.now.toISOString(), key };
+  await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
+  return { outcome: "sign", ask: { id, step: "cards", message: `tafs.cards.v1|${ctx.tenant}|${checked.id}|${draft.version}`,
+    reason: W.reasonNoApp(await nameOf(ctx, draft.agent, draft.label, undefined)), key, kiff: { draft: checked.id, version: draft.version } } };
+}
+
+/**
+ * The checks Approve makes on a taf with no app's draft before it asks for a signature (decideNoApp), with nothing signed
+ * or kept: for a caller that confirms the draft itself, the e2e, as checkDraft is for a draft with a grant. `card` is the
+ * approval card the caller shows for this draft, from the conversation it sends: a card with no grant whose draft is this
+ * one, or the check is refused as Approve refuses another card's draft (`other_draft`).
+ */
+export async function checkNoApp(ask: { draft: string; shown_draft: string; card?: { draft?: string; grant?: string } }, ctx: DecideContext): Promise<DraftCheck> {
+  const checked = await noAppChecks({ grant: "", draft: ask.draft, shown_draft: ask.shown_draft, ...(ask.card ? { card: ask.card } : {}) }, ctx);
+  if (!("outcome" in checked)) return { outcome: "ok", version: checked.draft.version };
+  if (checked.outcome === "sign") return { outcome: "read_again", note: approvalWords(ctx.lang).outOfDate, code: "out_of_date" };
+  return { ...checked, code: checked.code ?? "refused" };
+}
+
+/** decideNoApp's checks: a refusal with its code, or the draft as KIFF shows it, at the version the card showed. */
+async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision | { id: string; draft: NonNullable<Awaited<ReturnType<typeof draftInfo>>> & { version: string } }> {
   const W = approvalWords(ctx.lang);
   if (!ask.draft || !ask.shown_draft) return { outcome: "answered", answer: "failed: an approval with no app names its draft and the version it showed", note: W.noDraft, code: "no_draft" };
   // The draft is the tapped card's own, on a card with no grant: never another card's draft, nor another conversation's.
@@ -1640,7 +1669,7 @@ async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
     }
     const ready = await itemsReadyOf(ctx, draft.agent, draft.cards);
     if (ready === ITEMS_UNREAD) return itemsUnread(W);
-    const items = itemCardsRefusal(draft.cards, draft.agent, ready);
+    const items = itemCardsCheck(draft.cards, draft.agent, ready);
     if (items) return itemCardsRefused(items, W);
   }
   // A taf with an app is approved with its grant: an agent planque holds a grant for is never approved with no app.
@@ -1659,12 +1688,7 @@ async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
     if (!agreement) return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
     if (agreement.state === "unagreed") return { outcome: "answered", answer: unagreedAnswer(agreement.notice), note: W.rulesUnagreed, code: "rules_unagreed" };
   }
-  const id = ctx.newID();
-  const key = draft.confirmKey ?? "critical";
-  const pending: Pending = { step: "cards", grant: "", vendor: "", draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key };
-  await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
-  return { outcome: "sign", ask: { id, step: "cards", message: `tafs.cards.v1|${ctx.tenant}|${ask.draft}|${draft.version}`,
-    reason: W.reasonNoApp(await nameOf(ctx, draft.agent, draft.label, undefined)), key, kiff: { draft: ask.draft, version: draft.version } } };
+  return { id: ask.draft, draft: { ...draft, version: draft.version } };
 }
 
 /**

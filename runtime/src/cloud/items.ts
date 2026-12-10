@@ -38,7 +38,7 @@ export const ITEM_LIMITS = {
   items: 1000,
   /** Versions kept per item. */
   versions: 10,
-  /** Days an item is kept after its last change. */
+  /** Days a done item is kept after its last change; an item that isn't done is kept until it is, or its taf is removed. */
   keep_days: 30,
   /** A whole item, as kept, in UTF-8 bytes. */
   item_bytes: 16 * 1024,
@@ -543,11 +543,16 @@ function servedState(code: ItemStateCode, lang: Lang): { code: ItemStateCode; la
   return { code, ...(label ? { label } : {}), tone: TONES[code] };
 }
 
+/** How many of an item's facts its card shows, first ones first; every fact shows once it's opened (design/typed-items-mockup). */
+export const CARD_FACTS = 4;
+
 /** The item as every app gets it: the taf's words marked as theirs, every word of tafs cloud's and every value served for the viewer. */
 export function served(item: StoredItem, v: ItemViewer) {
   const f = item.fields, w = wordsIn(v.lang);
   const st = servedState(f.state.code, v.lang);
   const done = f.steps?.filter((s) => s.state.code === "done").length ?? 0;
+  // The step the bar names beside its line: the first that isn't done, none once all are. Served, so no app has a rule.
+  const current = f.steps?.findIndex((s) => s.state.code !== "done") ?? -1;
   const preview = !f.preview ? undefined
     : f.preview.type === "text" ? { type: "text", text: f.preview.text, by: byOf(f.preview) }
       : f.preview.type === "table" ? { type: "table", columns: f.preview.columns, rows: f.preview.rows, by: "taf" as By }
@@ -568,17 +573,20 @@ export function served(item: StoredItem, v: ItemViewer) {
     source: { line: w.item_source(v.taf) },
     ...(f.headline ? { headline: { label: { text: f.headline.label, by: "taf" as By }, value: f.headline.value, display: display(f.headline.value, v.lang, v.zone) } } : {}),
     ...(f.facts?.length ? {
-      facts: f.facts.map((x) => ({
+      facts: f.facts.map((x, i) => ({
         label: { text: x.label, by: "taf" as By },
         value: x.value,
         display: x.value.type === "text" ? x.value.text : display(x.value, v.lang, v.zone),
         ...(x.value.type === "text" ? { by: byOf(x.value) } : {}),
+        // The card shows these; the rest once the item is opened (CARD_FACTS). Served, so no app counts.
+        ...(i < CARD_FACTS ? { card: true as const } : {}),
       })),
     } : {}),
     ...(preview ? { preview } : {}),
     ...(f.steps?.length ? {
-      steps: f.steps.map((s) => ({
+      steps: f.steps.map((s, i) => ({
         text: s.text, by: "taf" as By, state: servedState(s.state.code, v.lang),
+        ...(i === current ? { current: true as const } : {}),
         ...(s.at ? { at: s.at, at_display: display({ type: "datetime", at: s.at }, v.lang, v.zone) } : {}),
       })),
       steps_line: w.item_steps_line(done, f.steps.length, plural(v.lang, f.steps.length)),

@@ -78,15 +78,37 @@ export function tafOfRun(run, tafs) {
 
 /**
  * The runs of taf [tafId] here whose turn is over, in tafs cloud's word: its chat, as the panel just read it, says it isn't
- * working, and it isn't waiting on the person's phone (a step held for their answer goes on in the same tab once they answer).
- * Only the taf's own runs, by their grant, never another's; the runner then ends each only if it has had no step for a while
- * (runner.endTurn). Empty while the chat says it works, or when it couldn't be read.
+ * working, it isn't waiting on the person's phone (a step held for their answer goes on in the same tab once they answer),
+ * and no question of the taf's waits on the person (its run goes on in the same tab once they answer: docs/chrome.md, "A
+ * taf's question"). A run the person paused ends with its turn too: nothing will resume it. A hand-over open stays: its Done
+ * still reaches the page. Only the taf's own runs, by their grant, never another's; the runner then ends each only if it has
+ * had no step for a while (runner.endTurn). Empty while the chat says it works, or when it couldn't be read.
  */
 export function turnOver(tafId, thread, runs, tafs) {
-  if (!tafId || !thread || thread.waitsOnPhone) return [];
+  if (!tafId || !thread || thread.waitsOnPhone || thread.question) return [];
   // A turn that failed is over too, whatever the chat still says of its work (tafs cloud's `failed`, `turnFailed`).
   if (thread.working !== false && !turnFailed(thread)) return [];
-  return (runs || []).filter((r) => r && !r.stopped && !r.paused && !r.hand && (tafOfRun(r, tafs) || {}).id === tafId).map((r) => r.id);
+  return (runs || []).filter((r) => r && !r.stopped && !r.hand && (tafOfRun(r, tafs) || {}).id === tafId).map((r) => r.id);
+}
+
+/**
+ * The runs of taf [tafId] here that its question waits for (docs/chrome.md, "A taf's question"): the chat, as the panel just
+ * read it, shows the taf's unanswered question, and the run is the one the question's kiff/agents run sends its steps under
+ * (`agentRun`). Only the taf's own runs, by their grant. Empty when no question waits.
+ */
+export function waitingRuns(tafId, thread, runs, tafs) {
+  if (!tafId) return [];
+  return (runs || []).filter((r) => r && !r.stopped && waitsForQuestion(r, thread) && (tafOfRun(r, tafs) || {}).id === tafId).map((r) => r.id);
+}
+
+/**
+ * Whether run [run]'s taf waits on the person's answer to its question, as its chat [thread] was just read: the chat's
+ * unanswered question was asked by the very kiff/agents run this run sends its steps under (`agentRun`), never by another run
+ * of the same taf. The panel (waitingRuns) and the sweep (sw.js waitsOnPerson) both decide by it.
+ */
+export function waitsForQuestion(run, thread) {
+  const q = thread && thread.question;
+  return !!(run && typeof run.agentRun === "string" && run.agentRun && q && q.run === run.agentRun);
 }
 
 /** How long a message just sent stays on show at most, whatever the chat says: a pending copy never stays for good. */
@@ -186,6 +208,27 @@ export function runOfTab(tabId, runs) {
   if (typeof tabId !== "number") return null;
   const live = (runs || []).filter((r) => r && !r.stopped);
   return live.find((r) => r.tab === tabId) || live.find((r) => Array.isArray(r.tabs) && r.tabs.includes(tabId)) || null;
+}
+
+/**
+ * The words of the banner above the message box while the page consent isn't given. While a run nobody started from a panel
+ * here (the phone, a schedule) is on show, in the tab in front or as the taf on show, the page going with a message is a
+ * choice the run doesn't wait on, and the banner says so (`page_send_optional`): it never reads as a step asking the person.
+ * Otherwise, `page_consent_off`.
+ */
+export function consentWords(tabId, runs, tafId, tafs) {
+  const theirs = (runs || []).filter((r) => r && !r.stopped && !r.fromPanel);
+  const shown = theirs.some((r) => (typeof tabId === "number" && (r.tab === tabId || (Array.isArray(r.tabs) && r.tabs.includes(tabId)))) ||
+    (tafId && (tafOfRun(r, tafs) || {}).id === tafId));
+  return shown ? "page_send_optional" : "page_consent_off";
+}
+
+/**
+ * The same banner's words in a taf's own chat, for [key] as consentWords gives it. There the page would go to that taf, never to
+ * Coach, so the optional line is the taf's own (`page_send_optional_taf`, with the taf's name); any other line is the same in both.
+ */
+export function tafConsentWords(key) {
+  return key === "page_send_optional" ? "page_send_optional_taf" : key;
 }
 
 /** The taf whose tab [tabId] is, or null: the panel then keeps the person's own pick. */
