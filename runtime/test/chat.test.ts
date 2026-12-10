@@ -1237,6 +1237,11 @@ describe("a held call answered (kiff/tafs#206)", () => {
     w.agents.api.session = async (tenant, id) => lenient(tenant, id);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_door/continue`, { token: "approver" })).body).toEqual({ run: doorOwned.id, status: "PAUSED" });
     w.agents.api.session = lenient;
+    // Bo's own chat, but with another taf: the held call is this taf's, so it names no chat of another's.
+    const elsewhere = await w.agents.api.startRun("t_acme", RAE, "Ask Max", BO);
+    (await w.agents.api.session("t_acme", elsewhere.session)).session.agent = MAX;
+    paused(elsewhere.id, "exc_elsewhere");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_elsewhere/continue`, { token: "approver" })).body).toEqual({ run: elsewhere.id, status: "PAUSED" });
     // A job's run, with no one who asked.
     const job = await w.agents.api.startRun("t_acme", RAE, "Daily refunds");
     paused(job.id, "exc_job");
