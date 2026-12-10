@@ -196,7 +196,7 @@ class TafsCloud(
    * ([VoiceRefusal]).
    */
   suspend fun startVoice(id: String, lang: String): VoiceStart = KiffClient.json.decodeFromString(
-    String(sendJson("POST", "/v1/tafs/${escaped(id)}/voice/session", kotlinx.serialization.json.JsonObject(mapOf("lang" to kotlinx.serialization.json.JsonPrimitive(lang))))),
+    String(sendJson("POST", "/v1/tafs/${escaped(id)}/voice/session", kotlinx.serialization.json.JsonObject(mapOf("lang" to kotlinx.serialization.json.JsonPrimitive(lang))), zone())),
   )
 
   /**
@@ -309,7 +309,7 @@ class TafsCloud(
    * run; into [session], a chat the owner reopened; or, with [newChat], a new one (kiff/tafs#73).
    */
   suspend fun sendMessage(id: String, text: String, files: List<AttachmentRef> = emptyList(), session: String? = null, newChat: Boolean = false, followsNewChat: Boolean = false, clientMessageId: String? = null): Sent =
-    KiffClient.json.decodeFromString(String(sendJson("POST", "/v1/tafs/${escaped(id)}/messages", messageBody(text, files, session, newChat, followsNewChat, clientMessageId))))
+    KiffClient.json.decodeFromString(String(sendJson("POST", "/v1/tafs/${escaped(id)}/messages", messageBody(text, files, session, newChat, followsNewChat, clientMessageId), zone())))
 
   /** A message's body: its words, its files by id when it has any, and the chat it goes into when it isn't the live one. */
   /**
@@ -1412,8 +1412,14 @@ class TafsCloud(
     return response.body.takeIf { response.status in 200..299 }
   }
 
-  private suspend fun sendJson(method: String, path: String, body: kotlinx.serialization.json.JsonObject): ByteArray =
-    send(method, path, KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), body).toByteArray())
+  private suspend fun sendJson(method: String, path: String, body: kotlinx.serialization.json.JsonObject, extra: Map<String, String> = emptyMap()): ByteArray =
+    send(method, path, KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), body).toByteArray(), extra)
+
+  /**
+   * This phone's IANA time zone, as tafs cloud reads it (`X-Time-Zone`) to say dates and times in the person's own zone, on a call
+   * and in a taf's answer (the owner, 10 Dec: the voice said the date in UTC). tafs cloud checks it and falls back to the account's.
+   */
+  private fun zone(): Map<String, String> = mapOf("X-Time-Zone" to java.time.ZoneId.systemDefault().id)
 
   private suspend inline fun <reified T> post(path: String, body: Map<String, String>, extra: Map<String, String> = emptyMap()): T {
     val payload = KiffClient.json.encodeToString(

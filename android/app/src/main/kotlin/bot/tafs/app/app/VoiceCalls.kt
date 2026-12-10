@@ -61,6 +61,12 @@ class VoiceCalls(
    * a taf by its KIFF agent, and tafs cloud's routes take its own id, as the chat's reads do: the call is started with that.
    */
   private val cloudId: (String) -> String?,
+  /**
+   * A call with [tafId] (the app's id) is over: tafs cloud has its exchanges in the taf's chat, so the chat is read again at once,
+   * with no tab switch (the owner, 10 Dec). Called when a call ends on its own while its screen is up, and when the person leaves
+   * one; the chat itself lands at its newest when the screen goes.
+   */
+  private val ended: suspend (String) -> Unit = {},
 ) {
   private val _ui = MutableStateFlow(VoiceUi())
   val ui: StateFlow<VoiceUi> = _ui.asStateFlow()
@@ -170,10 +176,12 @@ class VoiceCalls(
    * are. [hangUp] alone leaves the screen up, saying the call ended, until [close].
    */
   fun leave() {
+    val was = _ui.value.tafId?.takeIf { session != null }
     session?.hangUp()
     following?.cancel()
     session = null
     _ui.update { it.copy(call = null, tafId = null) }
+    was?.let { id -> scope.launch { ended(id) } }
   }
 
   /** The call screen closes once the call is over. */
@@ -234,7 +242,16 @@ class VoiceCalls(
     val call = VoiceSession(started, dialer, sound, scope)
     session = call
     following?.cancel()
-    following = scope.launch { call.state.collect { s -> _ui.update { it.copy(call = s) } } }
+    following = scope.launch {
+      var over = false
+      call.state.collect { s ->
+        _ui.update { it.copy(call = s) }
+        if (!over && (s.phase == VoiceCallState.Phase.Ended || s.phase == VoiceCallState.Phase.MicRefused)) {
+          over = true
+          ended(tafId)
+        }
+      }
+    }
     _ui.update { it.copy(busy = false, tafId = tafId, call = call.state.value) }
     call.open()
   }

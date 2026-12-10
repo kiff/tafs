@@ -154,6 +154,63 @@ class VoiceCallsTest {
     assertEquals(VoiceCalls.ACCOUNT, voice.ui.value.errorFor)
   }
 
+  private val reloaded = mutableListOf<String>()
+  private val reading = VoiceCalls(cloud, scope, audio = { Sound() }, dialer = VoiceDialer { _, l -> listener = l; line }, language = { "fr" }, cloudId = { it }, ended = { reloaded += it })
+
+  private fun openCall() {
+    transport.answer("GET /v1/me/voice", 200, given())
+    kotlinx.coroutines.runBlocking { reading.load() }
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 200, start)
+    reading.talk("taf_1")
+    scope.runCurrent()
+    listener!!.onOpen()
+    scope.runCurrent()
+  }
+
+  /** A call that ends on its own reads its taf's chat again at once (the owner, 10 Dec: the exchanges showed only after a tab switch). */
+  @Test fun aCallThatEndsReadsItsChatAgainAtOnce() {
+    openCall()
+    assertTrue("nothing read again while the call is on", reloaded.isEmpty())
+    listener!!.onText("""{"type":"ended","reason":"time"}""")
+    scope.runCurrent()
+    assertEquals(VoiceCallState.Phase.Ended, reading.ui.value.call?.phase)
+    assertEquals(listOf("taf_1"), reloaded)
+    // Its screen closing reads nothing more: the chat was read when the call ended.
+    reading.close()
+    scope.runCurrent()
+    assertEquals(listOf("taf_1"), reloaded)
+  }
+
+  /** End call (or Back) on an open call reads its taf's chat again too. */
+  @Test fun leavingAnOpenCallReadsItsChatAgain() {
+    openCall()
+    reading.leave()
+    scope.runCurrent()
+    assertEquals(listOf("taf_1"), reloaded)
+  }
+
+  /** Leaving with no call reads nothing. */
+  @Test fun leavingWithNoCallReadsNothing() {
+    reading.leave()
+    scope.runCurrent()
+    assertTrue(reloaded.isEmpty())
+  }
+
+  /** The call and a taf's message carry this phone's IANA zone, so tafs cloud says dates and times in it (the owner, 10 Dec: the date came in UTC). */
+  @Test fun theCallAndAMessageCarryThisPhonesTimeZone() {
+    val was = java.util.TimeZone.getDefault()
+    java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Pacific/Kiritimati"))
+    try {
+      openCall()
+      assertEquals("Pacific/Kiritimati", transport.requestsTo("POST /v1/tafs/taf_1/voice/session").single().headers["X-Time-Zone"])
+      transport.answer("POST /v1/tafs/taf_1/messages", 200, "{}")
+      kotlinx.coroutines.runBlocking { runCatching { cloud.sendMessage("taf_1", "what's the date?") } }
+      assertEquals("Pacific/Kiritimati", transport.requestsTo("POST /v1/tafs/taf_1/messages").single().headers["X-Time-Zone"])
+    } finally {
+      java.util.TimeZone.setDefault(was)
+    }
+  }
+
   /** A call that closes brings the chat back at its newest, following again, where the call's words and the answer are. */
   @Test fun theChatComesBackAtItsNewestAfterACall() {
     val chat = java.io.File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()

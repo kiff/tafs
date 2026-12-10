@@ -1,0 +1,1 @@
+- Android: a call's exchanges show in the taf's chat as soon as the call ends, with no tab switch, and the call and a taf's message carry the phone's time zone.
