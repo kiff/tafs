@@ -1020,13 +1020,13 @@ test("a fenced tab's rule ids are small whatever the tab id is, a rule's id neve
   await r.handle(step());
   c.setNextTab(1_900_000_000);
   await r.handle(step({ run: "run_2", id: "op2" }));
-  assert.equal(added.length, 2 * (FENCE_RULES - 9), "a tab's rules but the allowance's, a view act's three send blocks, a GET form's two and a form's held submit's three (FENCE_RULES ids kept for each)");
+  assert.equal(added.length, 2 * (FENCE_RULES - 10), "a tab's rules but the allowance's, a view act's three send blocks, a held address's three and a form's held submit's three (FENCE_RULES ids kept for each)");
   assert.ok(added.every((id) => Number.isInteger(id) && id >= 1 && id <= 2 ** 31 - 1), "every rule id is a valid int32");
-  assert.equal(new Set(added).size, 2 * (FENCE_RULES - 9), "no id repeated across two tabs");
+  assert.equal(new Set(added).size, 2 * (FENCE_RULES - 10), "no id repeated across two tabs");
   const removals = c.calls.filter((x) => x[0] === "dnr" && !x[1].addRules);
   assert.deepEqual(removals[0][1].removeRuleIds, [77, 78], "rules an earlier service worker left are cleared first");
   await r.stop("run_1");
-  assert.deepEqual(c.calls.filter((x) => x[0] === "dnr").at(-1)[1].removeRuleIds, fenceIdsFrom(added.slice(0, FENCE_RULES - 7)), "its own rules, not the other run's");
+  assert.deepEqual(c.calls.filter((x) => x[0] === "dnr").at(-1)[1].removeRuleIds, fenceIdsFrom(added.slice(0, FENCE_RULES - 10)), "its own rules, not the other run's");
 });
 
 test("a window that can't be set up (the fence refuses) is closed, not left open and blank, and the step says why", async () => {
@@ -3370,10 +3370,10 @@ test("a fence holds FENCE_RULES ids a tab, all of them go with the tab and at un
   const tab = r.runs.get("run_1").tab;
   const first = c.calls.find((x) => x[0] === "dnr" && x[1].addRules)[1];
   assert.deepEqual(first.removeRuleIds, fenceIdsFrom(first.addRules.map((x) => x.id)), "every id of the tab's is cleared first");
-  assert.equal(first.addRules.length, FENCE_RULES - 9, "no allowance, no rule for it, and the send, form and hold rules only during an act");
+  assert.equal(first.addRules.length, FENCE_RULES - 10, "no allowance, no rule for it, and the send, held-address and hold rules only during an act");
   await r.fence({ sites: ["example.com"], allowed: ["bank.example.com"] }, tab);
   const second = c.calls.filter((x) => x[0] === "dnr" && x[1].addRules).at(-1)[1];
-  assert.equal(second.addRules.length, FENCE_RULES - 8);
+  assert.equal(second.addRules.length, FENCE_RULES - 9);
   assert.deepEqual(second.addRules.find((x) => x.priority === 4).condition.requestDomains, ["bank.example.com"]);
   await r.stopAll();
   const removed = c.calls.filter((x) => x[0] === "dnr" && !x[1].addRules).flatMap((x) => x[1].removeRuleIds);
@@ -3486,8 +3486,8 @@ test("a view act blocks the tab's sends, its site's worker's and new sockets whi
   assert.equal(out.page.in_address, false);
   const [added] = viewRules(c);
   const rules = added[1].addRules;
-  const label = (x) => (x.condition.tabIds[0] === -1 ? "worker " : "tab ") + (x.condition.excludedRequestMethods ? "sends" : x.condition.resourceTypes[0] === "websocket" ? "socket" : "pages");
-  assert.deepEqual(rules.map(label), ["tab sends", "worker sends", "tab socket", "tab pages", "tab pages"]);
+  const label = (x) => (x.condition.tabIds[0] === -1 ? "worker " : "tab ") + (x.condition.excludedRequestMethods ? "sends" : x.condition.resourceTypes[0] === "websocket" ? "socket" : x.condition.resourceTypes.length === 1 && x.condition.resourceTypes[0] === "sub_frame" ? "frames" : "pages");
+  assert.deepEqual(rules.map(label), ["tab sends", "worker sends", "tab socket", "tab pages", "tab pages", "tab frames"]);
   assert.deepEqual(rules[0].condition.excludedRequestMethods, ["get", "head"]);
   // Every type named, the page's own main_frame (a form a script submits) included: never an empty exclusion, which Chrome
   // reads as its default, without main_frame.
@@ -3503,7 +3503,7 @@ test("a view act blocks the tab's sends, its site's worker's and new sockets whi
 });
 
 test("every view act but a link holds the tab's pages to the address it starts on, but for its query; a link doesn't", async () => {
-  const pagesOf = (c) => viewRules(c).at(-1)[1].addRules.filter((x) => x.condition.resourceTypes.length === 1 && x.condition.resourceTypes[0] === "main_frame");
+  const pagesOf = (c) => viewRules(c).at(-1)[1].addRules.filter((x) => x.condition.resourceTypes.includes("main_frame") && !x.condition.excludedRequestMethods);
   const c = fakeChrome();
   const { r, read } = await viewRun(c);
   const start = (await c.tabs.get(100)).url;
@@ -3518,6 +3518,18 @@ test("every view act but a link holds the tab's pages to the address it starts o
     `https://${u.host}${u.pathname}/x`, `https://${u.host}/logout`, `https://${u.host}/TV`,
     `http://${u.host}${u.pathname}`, `https://pay.${u.host}${u.pathname}`, `https://${u.host}.evil${u.pathname}`, `https://x@${u.host}${u.pathname}`,
   ].map((x) => same.test(x)), [true, true, true, false, false, false, false, false, false, false]);
+  assert.deepEqual(allow.condition.resourceTypes, ["main_frame", "sub_frame"], "a frame at the page's own address loads too");
+  // A frame of the page's own host is held to its path as well: blocked at any other path, whatever its scheme or user info; a
+  // frame on another host of the run's sites isn't this rule's (the tab's fence holds frames off the run's sites).
+  const frames = viewRules(c).at(-1)[1].addRules.filter((x) => x.condition.resourceTypes.length === 1 && x.condition.resourceTypes[0] === "sub_frame");
+  assert.equal(frames.length, 1);
+  assert.deepEqual([frames[0].action.type, frames[0].priority, frames[0].condition.tabIds], ["block", 10, [100]]);
+  const frame = new RegExp(frames[0].condition.regexFilter, "i");
+  assert.deepEqual([
+    `https://${u.host}/compte/deconnexion`, `https://${u.hostname}:8443/x`, `http://${u.host}/x`, `https://x@${u.host}/x`, `https://${u.host.toUpperCase()}/x`, `https://${u.host}?a`,
+    `https://${u.hostname}./x`, `https://${u.hostname}.:8443/x`,
+    `https://pay.${u.host}/x`, `https://${u.host}.evil/x`, `https://${u.hostname}..x/`, `https://other.example/${u.host}/x`, `https://other.example/?u=https://${u.host}/x`,
+  ].map((x) => frame.test(x)), [true, true, true, true, true, true, true, true, false, false, false, false, false]);
   const l = fakeChrome();
   const linked = await viewRun(l);
   assert.equal((await linked.r.handle(view(linked.read, { ref: "e1", kind: "link" }))).error, undefined);
@@ -3532,6 +3544,11 @@ test("a view act whose page goes to another path answers not_a_view, to another 
     [page("https://pay.shop.example/tv"), "off_site"],
     [page("https://other.example/tv"), "off_site"],
     [page("https://shop.example/tv", "POST"), "sent_data"],
+    // A frame of the page's own host at another path, stopped by the act's frame rule: no view. A frame the tab's own fence
+    // stopped off the run's sites leaves the act as it was.
+    [{ ...page("https://shop.example/compte/deconnexion"), type: "sub_frame" }, "not_a_view"],
+    [{ ...page("https://shop.example./cuenta/salir?x=1"), type: "sub_frame" }, "not_a_view"],
+    [{ ...page("https://other.example/ad"), type: "sub_frame" }, undefined],
   ]) {
     const c = fakeChrome();
     const { r, read } = await viewRun(c);
@@ -3607,11 +3624,28 @@ test("a view act needs the latest structured read, a node marked with its kind, 
   assert.ok(!blind.calls.some((x) => x[0] === "page" && x[1] === "viewAct"), "never runs blind");
 });
 
-test("after a sort or show-more, an address in a cart answers refused_word; a link's new address answers in_address", async () => {
+test("after a sort or show-more, an address at another path or host answers not_a_view; a cart's own query refused_word; a link's in_address", async () => {
+  // The page's own history moves the address with no request (pushState): a view act but a link is held to its host and path.
+  for (const [to, code] of [
+    ["https://shop.example/konto/abmelden", "not_a_view"],
+    ["https://shop.example/warenkorb?added=1", "not_a_view"],
+    ["https://pay.shop.example/", "not_a_view"],
+    ["https://shop.example/?ansicht=kacheln", undefined],
+    ["https://shop.example/#more", undefined],
+  ]) {
+    const m = fakeChrome();
+    const v = await viewRun(m);
+    m.moveTo = to;
+    const out = await v.r.handle(view(v.read, { ref: "e0", kind: "select", choose: "Price" }));
+    assert.equal(out.error && out.error.code, code, to);
+    if (!code) assert.equal(out.page.in_address, true, to);
+  }
   const c = fakeChrome();
-  const { r, read } = await viewRun(c);
+  const r = runner(c);
+  await r.handle(step({ url: "https://shop.example/warenkorb" }));
+  const tree = await r.handle(step({ id: "rp", op: "read_page" }));
   c.moveTo = "https://shop.example/warenkorb?added=1";
-  assert.equal((await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }))).error.code, "refused_word");
+  assert.equal((await r.handle(view(tree.page, { ref: "e0", kind: "select", choose: "Price" }))).error.code, "refused_word");
   const d = fakeChrome();
   const v = await viewRun(d);
   d.moveTo = "https://shop.example/2";
