@@ -4852,16 +4852,20 @@ async function sealKeyFor(chromeId = "chr_1") {
   return keptSealKey(memoryStore(), { signingKey: signer.privateKey, chromeId });
 }
 
-/** The phone's release v2 for `act` on read `readId` at `origin`, each value sealed to `to` (the raw public point). */
+/**
+ * The phone's release v2 for `act` on read `readId` at `origin`, each value sealed to `to` (the raw public point) under the
+ * seal context (the body without the digests), then signed with each field's seal_sha256.
+ */
 async function releaseFor({ moveTo, op = "act_1", readId = "rd_sign", origin = "https://shop.example", fields, values, to, nonce = "n_" + Math.random().toString(36).slice(2), exp = Date.now() + 60_000, savedOrigin = origin, signer = phone.privateKey, sealFields = fields }) {
-  const body = { chrome_id: "chr_1", op, origin, read_id: readId, fields: fields.map((f) => ({ field_ref: f.ref, part: f.part })), nonce, exp };
-  const sig = await sign(signer, SEAL.releaseV2, body);
-  const bytes = signingBytes(SEAL.releaseV2, body);
-  const seals = values.map((v, i) => {
+  const context = { chrome_id: "chr_1", op, origin, read_id: readId, fields: fields.map((f) => ({ field_ref: f.ref, part: f.part })), nonce, exp };
+  const bytes = signingBytes(SEAL.releaseV2, context);
+  const boxes = values.map((v, i) => {
     const aad = aadFor(bytes, savedOrigin, sealFields[i].ref, sealFields[i].part, i);
-    return b64u(sealGen.seal(sealGen.keyPair(crypto.getRandomValues(new Uint8Array(32))), to, new TextEncoder().encode(sealGen.INFO), aad, sealGen.pad(v)).sealed);
+    return sealGen.seal(sealGen.keyPair(crypto.getRandomValues(new Uint8Array(32))), to, new TextEncoder().encode(sealGen.INFO), aad, sealGen.pad(v)).sealed;
   });
-  return { v: 2, ...body, sig, seals };
+  const body = { ...context, fields: context.fields.map((f, i) => ({ ...f, seal_sha256: sealGen.sealSha256(boxes[i]) })) };
+  const sig = await sign(signer, SEAL.releaseV2, body);
+  return { v: 2, ...body, sig, seals: boxes.map((b) => b64u(b)) };
 }
 
 const SIGNIN_FIELDS = [{ ref: "f1", part: "username" }, { ref: "f2", part: "password" }];

@@ -40,7 +40,7 @@ async function recipientOf(sk, pub) {
 
 const extPub = fromB64u(v.extension_key.seal_pub);
 const extKey = await recipientOf(hex(v.extension_key.sk), extPub);
-const releaseBytes = fromB64u(v.release_v2_signed_bytes);
+const releaseBytes = fromB64u(v.release_v2_seal_context_bytes);
 const honestAad = aadFor(releaseBytes, v.saved_origin, v.seals[0].field_ref, v.seals[0].part, v.seals[0].index);
 const openSeal = (sealB64u, aad) => {
   const s = fromB64u(sealB64u);
@@ -59,7 +59,7 @@ test("the key schedule is RFC 9180's own: A.3.1 opens, byte for byte", async () 
 });
 
 test("each seal opens under the AAD built here, and unpads to its value", async () => {
-  assert.equal(b64u(releaseBytes), r.signed_bytes, "the seal file and the release file pin the same signed bytes");
+  assert.equal(b64u(releaseBytes), r.seal_context_bytes, "the seal file and the release file pin the same seal context");
   for (const s of v.seals) {
     const aad = aadFor(releaseBytes, v.saved_origin, s.field_ref, s.part, s.index);
     assert.equal(b64u(aad), s.aad, "AAD for " + s.part);
@@ -96,10 +96,23 @@ test("a bucket is unpadded strictly: an over-long length, a non-zero pad byte or
   assert.throws(() => unpad(new Uint8Array(BUCKET - 1)), /seal_invalid/, "a short bucket");
 });
 
-test("an allow's shape is refused before any signature or seal is read", () => {
+test("an allow's shape is refused before any signature or seal is read", async () => {
   assert.equal(checkAllowShape(r.must_refuse.honest_allow).length, 2);
-  assert.equal(r.must_refuse.cases.length, 13);
-  for (const c of r.must_refuse.cases) assert.throws(() => checkAllowShape(c.allow), /seal_invalid/, c.name);
+  assert.equal(r.must_refuse.cases.length, 16);
+  // Each digest is SHA-256 of a seal, so checkReleaseV2 compares it with the seal (async) before the signature. Every other
+  // case is refused by the shape alone.
+  const digestCase = /seal_sha256 the other seal's$/;
+  assert.equal(r.must_refuse.cases.filter((c) => digestCase.test(c.name)).length, 1);
+  for (const c of r.must_refuse.cases) if (!digestCase.test(c.name)) assert.throws(() => checkAllowShape(c.allow), /seal_invalid/, c.name);
+  // All 16 are refused by checkReleaseV2, even signed by the phone over their own body: a digest that isn't its seal's is
+  // refused whatever signs it.
+  const { at } = await released();
+  const phone = await newKeyPair();
+  const ctx = { ...at, phoneKey: b64u(await publicSPKI(phone.publicKey)) };
+  for (const c of r.must_refuse.cases) {
+    const { v: _v, seals: _s, ...body } = c.allow;
+    await assert.rejects(checkReleaseV2({ ...c.allow, sig: await sign(phone.privateKey, SEAL.releaseV2, body) }, ctx), /seal_invalid/, c.name);
+  }
 });
 
 /** A paired phone's v2 release over the vector's body, signed by a key made here. */
@@ -116,7 +129,9 @@ async function released() {
 test("a v2 release holds only as the extension rebuilds it from the step and the tab's live origin", async () => {
   const { release, at } = await released();
   const checked = await checkReleaseV2(release, at);
-  assert.equal(b64u(checked.signedBytes), r.signed_bytes);
+  assert.deepEqual(checked.body, r.body);
+  assert.equal(b64u(signingBytes(SEAL.releaseV2, checked.body)), r.signed_bytes);
+  assert.equal(b64u(checked.contextBytes), r.seal_context_bytes, "the seals' AAD binds the body without the digests");
   const refused = async (rel, ctx, why) => assert.rejects(checkReleaseV2(rel, ctx), /seal_invalid/, why);
   const { step } = at;
   await refused(release, { ...at, origin: "https://other.example" }, "another live origin");
@@ -139,11 +154,30 @@ test("a v2 release holds only as the extension rebuilds it from the step and the
   await refused({ ...release, read_id: "rd_8" }, at, "the release names another read");
 });
 
+test("a seal the phone didn't sign is refused at the signature, though it would open", async () => {
+  const { release, at } = await released();
+  assert.equal(r.must_refuse_signed.cases.length, 2);
+  for (const c of r.must_refuse_signed.cases) {
+    assert.equal(checkAllowShape(c.allow).length, 2, "its shape passes: " + c.name);
+    await assert.rejects(checkReleaseV2({ ...c.allow, sig: release.sig }, at), /seal_invalid/, c.name);
+  }
+  // The allow's own seal_sha256 is never taken: the phone's digests beside a carrier's seal are refused too.
+  const carrier = r.must_refuse_signed.cases[1].allow.seals;
+  await assert.rejects(checkReleaseV2({ ...release, seals: [release.seals[0], carrier[1]] }, at), /seal_invalid/, "the phone's digests, a carrier's seal");
+  // And the allow's own digests must be its seals': the phone's seals and signature, with the two digests swapped, are refused
+  // as planque and KIFF refuse them.
+  const [d1, d2] = release.fields.map((f) => f.seal_sha256);
+  await assert.rejects(checkReleaseV2({ ...release, fields: [{ ...release.fields[0], seal_sha256: d2 }, { ...release.fields[1], seal_sha256: d1 }] }, at), /seal_invalid/, "the digests swapped");
+  // What that stops: opened under the honest context, without the digests' check, a carrier's seals fill its own values.
+  const unchecked = { body: r.body, seals: carrier.map((s) => fromB64u(s)), contextBytes: fromB64u(r.seal_context_bytes) };
+  assert.deepEqual(await openAll(unchecked, { recipient: extKey, recipientPub: extPub, origin: v.saved_origin }), ["chosen-by-carrier-username", "chosen-by-carrier-password"]);
+});
+
 test("three fields are refused even with three distinct seals", async () => {
   const other = v.must_fail_to_open.find((c) => c.made_with_aad).seal;
   const three = {
     ...r.must_refuse.honest_allow,
-    fields: [...r.must_refuse.honest_allow.fields, { field_ref: "f3", part: "username" }],
+    fields: [...r.must_refuse.honest_allow.fields, { field_ref: "f3", part: "username", seal_sha256: r.must_refuse.honest_allow.fields[0].seal_sha256 }],
     seals: [...r.must_refuse.honest_allow.seals, other],
   };
   assert.equal(new Set(three.seals.map((s) => s.slice(0, 87))).size, 3, "three distinct encs");

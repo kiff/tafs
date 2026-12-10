@@ -6,7 +6,7 @@
 // AES-GCM but not HPKE, and its HKDF doesn't give Extract and Expand apart, so the key schedule is built on HMAC here, with
 // no library. It is checked against RFC 9180's own A.3.1 vector and vectors/chrome-seal.json.
 
-import { bytes, concat, fromB64u, b64u, sign, signingBytes, verify } from "./crypto.js";
+import { bytes, concat, fromB64u, b64u, sha256, sign, signingBytes, verify } from "./crypto.js";
 import { RELEASE_MAX_AHEAD_MS } from "./protocol.js";
 
 export const SEAL = Object.freeze({
@@ -138,7 +138,7 @@ export function unpad(bucket) {
 
 /**
  * An allow's shape, before its signature or any seal is read: v 2; 1 or 2 fields with distinct field_ref and distinct part,
- * each part username or password; as many seals as fields, each strict base64url of exactly 337 bytes with enc starting 0x04;
+ * each part username or password, each with a seal_sha256 of 43 strict base64url characters; as many seals as fields, each strict base64url of exactly 337 bytes with enc starting 0x04;
  * no two seals sharing an enc. Returns the decoded seals; anything else is `seal_invalid`.
  */
 export function checkAllowShape(allow) {
@@ -147,6 +147,7 @@ export function checkAllowShape(allow) {
   if (!Array.isArray(fields) || fields.length < 1 || fields.length > 2) return refuse();
   for (const f of fields) {
     if (!f || typeof f !== "object" || typeof f.field_ref !== "string" || !f.field_ref || !PARTS.includes(f.part)) return refuse();
+    if (typeof f.seal_sha256 !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(f.seal_sha256)) return refuse();
   }
   if (new Set(fields.map((f) => f.field_ref)).size !== fields.length) return refuse();
   if (new Set(fields.map((f) => f.part)).size !== fields.length) return refuse();
@@ -174,10 +175,13 @@ export function fieldsOf(step) {
 }
 
 /**
- * Checks a v2 release for this step, live: the shape; the fields the step names are the release's, in order; the phone's
- * `tafs-chrome/release/v2` signature over the body rebuilt from the step and the tab's live top-level `origin`, taking only
- * `nonce` and `exp` from the release; and `exp` within its window. Returns the signed bytes (the seals' AAD binds them) and
- * the decoded seals, or throws `seal_invalid`. An act with `sealed` (v1) never comes here.
+ * Checks a v2 release for this step, live: the shape; the fields the step names are the release's, in order; each field's
+ * `seal_sha256` is the SHA-256 of the seal it received; the phone's `tafs-chrome/release/v2` signature over the body rebuilt
+ * from the step, those digests and the tab's live top-level `origin`, taking only `nonce` and `exp` from the release; and
+ * `exp` within its window. HPKE base mode lets anyone with this extension's public key make a seal that opens, so only the
+ * digests inside the signature say the seals are the phone's. Returns the signed body, the decoded seals and the seals'
+ * context (the signed bytes without the digests, which their AAD binds), or throws `seal_invalid`. An act with `sealed`
+ * (v1) never comes here.
  */
 export async function checkReleaseV2(release, { phoneKey, chromeId, step, origin, now = Date.now() }) {
   const seals = checkAllowShape(release);
@@ -187,14 +191,18 @@ export async function checkReleaseV2(release, { phoneKey, chromeId, step, origin
   if (!fields || JSON.stringify(fields) !== JSON.stringify(release.fields.map((f) => ({ field_ref: f.field_ref, part: f.part })))) return refuse();
   if (typeof release.nonce !== "string" || typeof release.exp !== "number" || release.exp < now || release.exp > now + RELEASE_MAX_AHEAD_MS) return refuse();
   if (release.chrome_id !== chromeId || release.op !== step.id || release.origin !== origin || release.read_id !== step.read_id) return refuse();
-  const body = { chrome_id: chromeId, op: step.id, origin, read_id: step.read_id, fields, nonce: release.nonce, exp: release.exp };
+  // Each digest is computed here from the seal received, never taken from the release.
+  const digests = await Promise.all(seals.map(async (seal) => b64u(await sha256(seal))));
+  if (digests.some((d, i) => release.fields[i].seal_sha256 !== d)) return refuse();
+  const context = { chrome_id: chromeId, op: step.id, origin, read_id: step.read_id, fields, nonce: release.nonce, exp: release.exp };
+  const body = { ...context, fields: fields.map((f, i) => ({ ...f, seal_sha256: digests[i] })) };
   if (!(await verify(phoneKey, SEAL.releaseV2, body, release.sig))) return refuse();
-  // The same bytes verify() checked: label ‖ 0x00 ‖ JCS(body).
-  return { body, seals, signedBytes: signingBytes(SEAL.releaseV2, body) };
+  // The seals' context: label ‖ 0x00 ‖ JCS of the body without the digests (a seal can't be in its own AAD).
+  return { body, seals, contextBytes: signingBytes(SEAL.releaseV2, context) };
 }
 
 /**
- * Opens every seal of a checked release, in fields order, each under the AAD built here from the signed bytes, the tab's
+ * Opens every seal of a checked release, in fields order, each under the AAD built here from the seals' context, the tab's
  * live origin (the saved detail's origin must be the page's, exactly), the field, the part and its place. Returns the
  * values, or throws `seal_invalid` at the first that doesn't open or unpad, having zeroed what it opened.
  */
@@ -204,7 +212,7 @@ export async function openAll(checked, { recipient, recipientPub, origin }) {
     for (let i = 0; i < checked.seals.length; i++) {
       const { field_ref, part } = checked.body.fields[i];
       const seal = checked.seals[i];
-      const aad = aadFor(checked.signedBytes, origin, field_ref, part, i);
+      const aad = aadFor(checked.contextBytes, origin, field_ref, part, i);
       values.push(unpad(await open(recipient, recipientPub, seal.subarray(0, ENC_BYTES), seal.subarray(ENC_BYTES), aad)));
     }
     return values;

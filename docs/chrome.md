@@ -52,7 +52,7 @@ it changes all three.
 | `tafs-chrome/step/v1` | planque | a step |
 | `tafs-chrome/result/v1` | the extension | a step's answer |
 | `tafs-chrome/release/v1` | the phone | one sealed value for one fill |
-| `tafs-chrome/release/v2` | the phone | a sealed fill of 1 or 2 fields of one read: `{chrome_id, op, origin, read_id, fields, nonce, exp}` ("Release v2 and the seal") |
+| `tafs-chrome/release/v2` | the phone | a sealed fill of 1 or 2 fields of one read, each field with its seal's digest: `{chrome_id, op, origin, read_id, fields, nonce, exp}` ("Release v2 and the seal") |
 | `tafs-chrome/seal-key/v1` | the extension | its encryption key, for the phone to seal to: `{chrome_id, seal_pub, created}` |
 | `tafs-chrome/unpair/v1` | the extension | its own unpairing |
 | `tafs-chrome/sensitive/v1` | the phone | one sensitive site allowed for one grant: `{chrome_id, grant, site}` |
@@ -1424,13 +1424,21 @@ behind the sealed-fill switch until all are in. The extension's half is built (b
 are not yet.
 
 - **Release v2** covers 1 or 2 fields of one read on one origin, under one sheet and one fingerprint. It is signed as
-  `tafs-chrome/release/v2` ‖ 0x00 ‖ JCS of `{chrome_id, op, origin, read_id, fields: [{field_ref, part}], nonce, exp}`, where
-  `part` is `username` or `password`. A v2 act is one step carrying `fields: [{ref, part}]`, signed by planque; the
+  `tafs-chrome/release/v2` ‖ 0x00 ‖ JCS of `{chrome_id, op, origin, read_id, fields: [{field_ref, part, seal_sha256}], nonce,
+  exp}`, where `part` is `username` or `password` and `seal_sha256` is the SHA-256 of that field's seal, all 337 bytes, in
+  base64url without padding. A v2 act is one step carrying `fields: [{ref, part}]`, signed by planque; the
   extension rebuilds the signed body from that step and the tab's live origin, so a step whose fields aren't the release's
   fails the signature. An act with `fields` takes only a v2 release and one with `sealed` only a v1: they never mix.
+- **The phone signs its seals, not just their places.** HPKE base mode has no sender: anyone holding the extension's
+  `seal_pub` (sent with every hello) can make a seal that opens, and the AAD binds only bytes a carrier already holds. So the
+  extension computes each seal's digest itself and rebuilds the signed body with them. A seal that planque or KIFF made in
+  place of the phone's fails the signature, and nothing is opened (`v2.must_refuse_signed`). planque and KIFF also refuse a
+  release whose `seal_sha256` isn't its seal's, before it reaches the Chrome. planque's hold block still names the fields
+  as `{field_ref, part}`: the phone adds the digests when it seals.
 - **The seal**, one per field in `fields` order, is RFC 9180 HPKE in base mode, DHKEM(P-256, HKDF-SHA256), HKDF-SHA256,
   AES-128-GCM, info `tafs-chrome/seal/v1`, made to the extension's own encryption key. It is `enc ‖ ciphertext ‖ tag`
-  (65 + 256 + 16 bytes), so a value's length doesn't show. Its AAD binds the release's signed bytes, the saved detail's
+  (65 + 256 + 16 bytes), so a value's length doesn't show. Its AAD binds the release's seal context (the signed body with
+  each field as `{field_ref, part}` only, `v2.seal_context_bytes`: a seal can't be in its own AAD), the saved detail's
   origin, the field, the part and the field's place. A seal moved to another release, origin, field, part or place doesn't
   open. The vector's `must_fail_to_open` cases are seals made under each of those changed contexts, opened in the honest
   one (so they test a client's own AAD), plus a changed byte in each part of the seal.
@@ -1442,8 +1450,9 @@ are not yet.
   `{chrome_id, seal_pub, created}`), so no server can swap in a key of its own. A key whose signature doesn't verify seals
   nothing.
 - **The allow's shape is checked first,** before its signature or any seal: `v` 1 or 2; 1 or 2 fields with distinct
-  `field_ref` and part; as many seals as fields; each strict base64url of exactly 65 + 256 + 16 bytes, `enc` starting
-  0x04; no shared `enc`; no seals on a v1. Anything else is `seal_invalid` (`v2.must_refuse`, 13 cases).
+  `field_ref` and part, each with a `seal_sha256` of 43 strict base64url characters; as many seals as fields; each strict
+  base64url of exactly 65 + 256 + 16 bytes, `enc` starting 0x04; no shared `enc`; each field's `seal_sha256` its own
+  seal's; no seals on a v1. Anything else is `seal_invalid` (`v2.must_refuse`, 16 cases).
 - **The allow** carries `release: {v: 2, chrome_id, op, origin, read_id, fields, nonce, exp, sig, seals}`. KIFF and planque
   carry the seals unread: neither has a key that opens one, and neither logs, shows or exports one.
 
@@ -1456,13 +1465,13 @@ are not yet.
   1. the switch, the pairing and the seal key (`secret_field` without them);
   2. the person's tab as it is now, as for any act;
   3. the tab's live top-level origin, https, equal to the release's (`seal_origin`);
-  4. the allow's shape, then the phone's signature over the body rebuilt from this step and that origin, its fields, read and
-     `exp` (`seal_invalid`);
+  4. the allow's shape, each seal's digest computed here, then the phone's signature over the body rebuilt from this step,
+     those digests and that origin, its fields, read and `exp` (`seal_invalid`);
   5. each field in the read, of a kind its part fits: a password field for `password`; a text, email or username field for
      `username` (`ref_unknown`, `secret_field`);
   6. the release's nonce, taken once and kept in `chrome.storage.session`, so a worker that starts again still refuses a
      replay (`seal_invalid`);
-  7. each seal opened here, in the service worker, where the key is, under the AAD built from the signed bytes and the tab's
+  7. each seal opened here, in the service worker, where the key is, under the AAD built from the seal context and the tab's
      origin (`seal_invalid`). The opened buckets are zeroed.
 - **The page:** the values go once, as one `executeScript` argument, to `page.js` `fillSealed`, under the send fence, so a page
   that sends on their input fails the step (`sent_data`). With them go the run's marks of them (below). The page checks every
