@@ -980,17 +980,21 @@ export function oneLine(s: string, max: number): string {
  * What the owner stands behind stays as written (`live`): a link, domain or address on one of `hosts` (each with its
  * subdomains), and the writer's own address, which only starts a mail to them. A link stays live only when it's
  * http(s), its host is plain (no userinfo, no backslash) and every host in it is allowed; anything else is inactive.
+ *
+ * A host in any script counts: its labels are letters or digits of any script, and a browser reads a fullwidth letter
+ * or stop, or an ideographic full stop, as the ASCII one (IDNA), so each is folded or counted as a dot first (UNI_HOST).
  */
-export function defang(text: string, live: { hosts?: readonly string[]; writer?: string } = {}): string {
+export function defang(raw: string, live: { hosts?: readonly string[]; writer?: string } = {}): string {
+  const text = foldHostChars(raw);
   // A run too long to read in time (linkruns.ts): nothing stays live, every "://" loses its colon and every dot between
   // a host's characters becomes [.], in one linear pass.
-  if (hasLongLinkRun(text)) return text.replace(/:\/\//g, "[:]//").replace(/(?<=[a-z0-9-])\.(?=[a-z0-9-])/gi, "[.]");
+  if (hasLongLinkRun(text)) return text.replace(/:\/\//g, "[:]//").replace(HOST_DOT_ANY, "[.]");
   const hosts = (live.hosts ?? []).map((h) => h.toLowerCase());
   const writer = (live.writer ?? "").toLowerCase();
   const allowed = (h: string) => hosts.some((a) => h === a || h.endsWith(`.${a}`));
   const inactive = (s: string) => s
     .replace(/\b([a-z][a-z0-9+.-]*):\/\//gi, (_m, scheme: string) => (/^https?$/i.test(scheme) ? `${scheme.replace(/t/gi, "x")}://` : `${scheme}[:]//`))
-    .replace(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi, (domain) => domain.replace(/\./g, "[.]"));
+    .replace(UNI_HOST, (domain) => domain.replace(/[.\u3002]/g, "[.]"));
   if (!hosts.length && !writer) return inactive(text);
   const keeps = (token: string): boolean => {
     const t = token.toLowerCase();
@@ -1006,9 +1010,32 @@ export function defang(text: string, live: { hosts?: readonly string[]; writer?:
       return false;
     }
   };
-  return text.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"']*|[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}\b|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi,
+  const kept = text.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"']*|[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}\b|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi,
     // A token followed by anything a host can't end with ("%2e" decodes into another host) is never kept.
     (token, at: number, all: string) => (hostEnds(all, at + token.length) && keeps(token) ? token : inactive(token)));
+  // A host outside ASCII is never one the owner listed: inactive wherever it is, a kept link's included.
+  return kept.replace(UNI_HOST, (domain) => (/[^\x00-\x7f]/.test(domain) ? domain.replace(/[.\u3002]/g, "[.]") : domain));
+}
+
+/** The scripts whose writing puts an ideographic full stop between two sentences: there it ends a sentence, not a label. */
+const CJK = "\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}";
+/** A host's dot: a full stop, or an ideographic one (IDNA reads it as a dot) not followed by CJK writing. */
+const HOST_DOT = `(?:\\.|\\u3002(?![${CJK}]))`;
+/** A host in any script: labels of letters, digits or hyphens, and a last label of two letters or more. */
+const UNI_HOST = new RegExp(`(?<![\\p{L}\\p{N}-])[\\p{L}\\p{N}-]+(?:${HOST_DOT}[\\p{L}\\p{N}-]+)*${HOST_DOT}\\p{L}{2,}(?![\\p{L}\\p{N}])`, "gu");
+/** Every host dot between two letters or digits of any script, for a run too long to read for its hosts. */
+const HOST_DOT_ANY = new RegExp(`(?<=[\\p{L}\\p{N}-])${HOST_DOT}(?=[\\p{L}\\p{N}-])`, "gu");
+
+/**
+ * Each character a browser reads as one ASCII character of a link (NFKC: a fullwidth or circled letter, a fullwidth or
+ * one-dot-leader stop, a fullwidth colon or slash), as that character, so the checks after it read the host as a browser
+ * would. Nothing else changes: an ellipsis, a fraction or a symbol that folds into more than one character stays as written.
+ */
+export function foldHostChars(s: string): string {
+  return s.replace(/[^\x00-\x7f]/gu, (c) => {
+    const n = c.normalize("NFKC");
+    return n.length === 1 && /[A-Za-z0-9.:/@-]/.test(n) ? n : c;
+  });
 }
 
 /**

@@ -5263,6 +5263,26 @@ describe("a door set to reply on its own, and the run's record", () => {
     expect(told[0]!.text).not.toContain("80 euros");
   });
 
+  // A host in another script, or with a fullwidth or ideographic stop, is one a browser opens as written (IDNA): the owner
+  // reads none of them as a link, in the reasons or in the mail.
+  const OTHER_HOSTS = ["пример.рф/pay", "hxxps://пример.рф/x", "evil\u3002com", "\uff45\uff56\uff49\uff4c\uff0e\uff43\uff4f\uff4d"];
+  it("makes a withheld post's host inactive in any script, in the reasons and the owner's mail", async () => {
+    const { w, held } = await withheldRun(OTHER_HOSTS.map((h, i) => slack(`${DISCLOSURE_LINE}\nPay at ${h} (${i})`)).slice(0, 3), ["door_reply", "owner_email"]);
+    const last = await withheldRun([slack(`${DISCLOSURE_LINE}\nPay at ${OTHER_HOSTS[3]}`)], ["door_reply", "owner_email"]);
+    const shown = [JSON.stringify(held), JSON.stringify(last.held), ...[w, last.w].flatMap((x) => x.outbox.flatMap((m) => [m.text, m.html ?? ""]))].join("\n");
+    for (const h of OTHER_HOSTS) expect(shown, h).not.toContain(h.split("/")[0]!.replace(/^hxxps:\/\//, ""));
+    expect(held[0]!.concerns).toContain("a post from this task wasn't sent: “Pay at пример[.]рф/pay (0)”");
+    expect(last.held[0]!.concerns).toContain("a post from this task wasn't sent: “Pay at evil[.]com”");
+    // Sentences in Japanese, Chinese or Korean keep their full stops, and an ellipsis stays one.
+    expect(defang("ありがとう。次の注文は明日です。")).toBe("ありがとう。次の注文は明日です。");
+    expect(defang("Wait… really?")).toBe("Wait… really?");
+    expect(defang("\u24d4\u24e5\u24d8\u24db.\u24d2\u24de\u24dc and 注文\u3002com")).toBe("evil[.]com and 注文[.]com");
+    // A link the owner stands behind stays live; one in another script beside it doesn't.
+    expect(defang("https://acme.example/x or https://пример.рф", { hosts: ["acme.example"] })).toBe("https://acme.example/x or hxxps://пример[.]рф");
+    // Bare too, as a held reply's text is mailed with the owner's hosts live.
+    expect(defang("see acme.example, пример.рф/pay or evil\u3002com", { hosts: ["acme.example"], writer: "ben@partner.example" })).toBe("see acme.example, пример[.]рф/pay or evil[.]com");
+  });
+
   it("says a post whose words it can't find as the record's call, and quotes at most three", async () => {
     // No field starts with the AI line (a post that brought none, or a tool tafs doesn't know): nothing quoted.
     const bare = await withheldRun([{ call_id: "p1_end", tool: "OTHER_SEND", input: { text: "Refund done!" } }]);
