@@ -10611,7 +10611,9 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         // handed over by tafs cloud with no phone needed (handOver).
         // Any other taf's chat run says when it answers, so the person's phones tell their watch (tafChatNotify).
         const notify = taf.job === SETUP_JOB && deps.publicURL ? { url: `${deps.publicURL}/v1/runs/ended`, ref: newRef(me.tenantID) } : await tafChatNotify(event, me, taf, deps);
-        const said = await withCoachSkills(me, taf, at, text, event, deps);
+        const coached = await withCoachSkills(me, taf, at, text, event, deps);
+        // A taf's message says the person's own date and time, as startMessage's does (Coach's says the account's zone).
+        const said = taf.job === SETUP_JOB ? coached : withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date());
         // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
         const input = page ? withPageRead(said, page.host) : said;
         timing.mark("skills");
