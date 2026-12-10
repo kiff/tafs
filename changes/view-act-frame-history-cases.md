@@ -1,0 +1,1 @@
+- **Chrome:** a view act (a sort, a filter, a menu item, a show-more) is now refused when the page loads a frame at another path of its own address, or moves its address to another path with its own history, as the hosted browser refuses it. The shared vector's three cases for these now run in the real extension ([docs/chrome.md](../docs/chrome.md), "View acts").

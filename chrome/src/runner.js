@@ -51,7 +51,7 @@ function doneKey(run) {
 }
 
 /** How many fence rules a tab takes (`Runner.fence`), and their ids from a tab's first. */
-export const FENCE_RULES = 16 + SENSITIVE_LABELS_URLS.length;
+export const FENCE_RULES = 17 + SENSITIVE_LABELS_URLS.length;
 
 /**
  * Every request type a tab makes, named, for a rule that must match them all. Named, never `excludedResourceTypes: []`:
@@ -69,9 +69,10 @@ export const KIFF_USER = "KIFF-User/1 (+https://agent.kiff.dev)";
 /** The ids, from a tab's first, of the rules a view act adds while it runs (`Runner.view`): the tab's sends, its site's service
  * worker's sends, and new WebSockets. A shared worker's sockets Chrome shows to no extension (docs/chrome.md). */
 const VIEW_RULES = [7, 8, 9];
-/** The ids, from a tab's first, of the two rules a step that holds its tab to one address adds while it runs (`Runner.sendFence`,
- * `stay`): the tab's pages held to a GET form's own host, or to a view act's starting host and path. */
-const FORM_RULES = [11 + SENSITIVE_LABELS_URLS.length, 12 + SENSITIVE_LABELS_URLS.length];
+/** The ids, from a tab's first, of the rules a step that holds its tab to one address adds while it runs (`Runner.sendFence`,
+ * `stay`): the tab's pages held to a GET form's own host (the first two), or to a view act's starting host and path (all three:
+ * the third holds the frames of that host to its path too). */
+const FORM_RULES = [11 + SENSITIVE_LABELS_URLS.length, 12 + SENSITIVE_LABELS_URLS.length, 16 + SENSITIVE_LABELS_URLS.length];
 /** The ids, from a tab's first, of the three rules any step that says its form adds while its submit is held (`Runner.formHold`):
  * every page of the tab blocked, the mark's own request allowed, and that request's KIFF-User header. */
 const HOLD_RULES = [13 + SENSITIVE_LABELS_URLS.length, 14 + SENSITIVE_LABELS_URLS.length, 15 + SENSITIVE_LABELS_URLS.length];
@@ -2310,6 +2311,9 @@ export class Runner {
       if (run.taken.size) return { error: { code: "given_back" } };
       const after = await this.chrome.tabs.get(tabId).catch(() => null);
       const moved = !!after && !sameAddress(after.url || "", before.url || "");
+      // The page's own history (pushState, replaceState) moves the address with no request the fence sees: a view act but a
+      // link that ends at another host or path than its page's isn't a view either.
+      if (moved && v.kind !== "link" && !samePlace(after.url || "", before.url || "")) return { error: { code: "not_a_view" } };
       if (moved && v.kind !== "link" && cartPath(after.url || "")) return { error: { code: "refused_word" } };
       const read = await this.readTree(run, { ran: true });
       if (fence.sent) return { error: { code: "sent_data" } };
@@ -2451,7 +2455,8 @@ export class Runner {
       ...(granted.length ? [{ id: sendIds[1], priority: 10, action: { type: "block" }, condition: { tabIds: [-1], initiatorDomains: granted, ...sends } }] : []),
       { id: sendIds[2], priority: 10, action: { type: "block" }, condition: { tabIds: [tabId], resourceTypes: ["websocket"] } },
     ];
-    const formIds = stay ? FORM_RULES.map((i) => ids[i]) : [];
+    // A GET form takes the first two (its host), a view act all three (its host and path, and its host's frames).
+    const formIds = stay ? FORM_RULES.slice(0, stay.path ? 3 : 2).map((i) => ids[i]) : [];
     let held = null;
     if (stay) {
       try {
@@ -2468,11 +2473,16 @@ export class Runner {
         // Exactly this host and this path: every page of the tab is stopped, but a GET of the same https host and path with any
         // query (a fragment is never requested). The allow is above the tab's own fence (its blocks are by host, scheme and
         // user info, none of which this address can differ in), and the tab's user agent header is above it in turn.
+        // A frame of the page's own host is held to the same path: a frame at another of its paths is a page load as much as
+        // the tab's own (a frame on another host of the run's sites loads, as in the hosted browser; the tab's fence holds the rest).
         rules.push({ id: formIds[0], priority: 10, action: { type: "block" }, condition: pages });
         rules.push({
           id: formIds[1], priority: 11, action: { type: "allow" },
-          condition: { ...pages, requestMethods: ["get"], isUrlFilterCaseSensitive: true, regexFilter: "^https://" + h + "(:[0-9]+)?" + re(held.path) + "([?].*)?$" },
+          condition: { ...pages, resourceTypes: ["main_frame", "sub_frame"], requestMethods: ["get"], isUrlFilterCaseSensitive: true, regexFilter: "^https://" + h + "(:[0-9]+)?" + re(held.path) + "([?].*)?$" },
         });
+        // The host with or without its trailing dot, as the hosted browser compares it.
+        const bare = re(held.host.replace(/\.$/, ""));
+        rules.push({ id: formIds[2], priority: 10, action: { type: "block" }, condition: { tabIds: [tabId], resourceTypes: ["sub_frame"], regexFilter: "^[a-z]+://([^/?#]*@)?" + bare + "\\.?([:/?#]|$)" } });
       } else {
         rules.push({ id: formIds[0], priority: 10, action: { type: "block" }, condition: { ...pages, excludedRequestDomains: [held.host] } });
         rules.push({ id: formIds[1], priority: 10, action: { type: "block" }, condition: { ...pages, requestDomains: [held.host], regexFilter: "^https?://[^/?#]+\\." + h + "([:/?#]|$)" } });
@@ -2496,6 +2506,18 @@ export class Runner {
         }
         if (!to || to.hostname.toLowerCase() !== held.host) state.off = "off_site";
         else if (!stay.path || to.pathname !== held.path) state.off = stay.path ? "not_a_view" : "off_site";
+      }
+      // A frame of the page's own host stopped at another path (the third rule above): the act isn't a view either. A frame the
+      // tab's own fence stopped (off the run's sites) leaves the act as it is, as it always has.
+      if (held && stay.path && d.type === "sub_frame") {
+        let to = null;
+        try {
+          to = new URL(d.url);
+        } catch {
+          to = null;
+        }
+        const host = (x) => x.toLowerCase().replace(/\.$/, "");
+        if (to && host(to.hostname) === host(held.host) && to.pathname !== held.path) state.off = "not_a_view";
       }
       // A new WebSocket the fence stopped is a send, wherever it went: what it would carry isn't seen (as the hosted
       // browser answers, 0.2.28).
@@ -2538,6 +2560,18 @@ export class Runner {
       },
       lift,
     };
+  }
+}
+
+/** Whether two addresses have the same host and path (their queries and fragments aside), as a view act holds its page to. */
+function samePlace(a, b) {
+  try {
+    const x = new URL(a);
+    const y = new URL(b);
+    const host = (u) => u.hostname.toLowerCase().replace(/\.$/, "");
+    return host(x) === host(y) && x.pathname === y.pathname;
+  } catch {
+    return false;
   }
 }
 

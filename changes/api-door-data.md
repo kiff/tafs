@@ -1,0 +1,1 @@
+- **What tafs keeps for a door from another application, written down** ([docs/data.md](../docs/data.md)). Three rows: the door's keys (found by a hash, the key itself shown once on the owner's phone), Coach's draft of a door (7 days), and the requests an application sent (30 days from the 202, with the queue and each minute's count). Nothing changes in what's kept.
