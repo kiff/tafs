@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { b64u, fromB64u, newKeyPair, publicSPKI, sign, signingBytes } from "../src/crypto.js";
+import { memoryStore } from "../src/store.js";
 import {
   BUCKET,
   SEAL,
@@ -15,6 +16,7 @@ import {
   checkAllowShape,
   checkReleaseV2,
   checkSealKey,
+  keptSealKey,
   newSealKey,
   open,
   openAll,
@@ -178,4 +180,29 @@ test("the encryption key reaches the phone only under the extension's pinned sig
   const stranger = await newKeyPair();
   assert.equal(await checkSealKey(signed, { signingPublic: b64u(await publicSPKI(stranger.publicKey)), chromeId: "chr_a" }), false, "another signer");
   assert.equal(await checkSealKey({ ...signed, seal_pub: b64u(enc("not a point")) }, { signingPublic, chromeId: "chr_a" }), false, "not a point");
+});
+
+test("the encryption key is made once per pairing, kept unexported, and remade for another pairing", async () => {
+  const store = memoryStore();
+  const signer = await newKeyPair();
+  const signingPublic = b64u(await publicSPKI(signer.publicKey));
+  const first = await keptSealKey(store, { signingKey: signer.privateKey, chromeId: "chr_a", now: 1795430400000 });
+  assert.equal(first.recipient.extractable, false);
+  assert.equal(await checkSealKey(first.signed, { signingPublic, chromeId: "chr_a" }), true);
+  assert.equal(first.signed.created, 1795430400000);
+  const again = await keptSealKey(store, { signingKey: signer.privateKey, chromeId: "chr_a", now: 1795430500000 });
+  assert.equal(again.signed.seal_pub, first.signed.seal_pub, "the same key while the pairing stands");
+  assert.equal(again.recipient, first.recipient);
+  const other = await keptSealKey(store, { signingKey: signer.privateKey, chromeId: "chr_b", now: 1795430600000 });
+  assert.notEqual(other.signed.seal_pub, first.signed.seal_pub, "a new pairing gets a new key");
+  assert.equal(other.signed.chrome_id, "chr_b");
+  // The kept key opens what's sealed to its signed public point, by the generator's own node:crypto sealer (as a phone).
+  const gen = await import("../../scripts/chrome_seal_vectors.mjs");
+  const aad = aadFor(releaseBytes, v.saved_origin, "f1", "username", 0);
+  const box = gen.seal(gen.keyPair(crypto.getRandomValues(new Uint8Array(32))), fromB64u(other.signed.seal_pub), enc(gen.INFO), aad, gen.pad("ana_test")).sealed;
+  assert.equal(unpad(await open(other.recipient, other.recipientPub, box.subarray(0, 65), box.subarray(65), aad)), "ana_test");
+  await assert.rejects(open(first.recipient, first.recipientPub, box.subarray(0, 65), box.subarray(65), aad), /seal_invalid/, "the first pairing's key doesn't open it");
+  await store.wipe();
+  const fresh = await keptSealKey(store, { signingKey: signer.privateKey, chromeId: "chr_b", now: 1795430700000 });
+  assert.notEqual(fresh.signed.seal_pub, other.signed.seal_pub, "unpairing wipes it");
 });

@@ -246,3 +246,20 @@ export async function checkSealKey(signed, { signingPublic, chromeId }) {
   return verify(signingPublic, SEAL.sealKey, { chrome_id: signed.chrome_id, seal_pub: signed.seal_pub, created: signed.created }, signed.sig);
 }
 
+
+/**
+ * This extension's encryption key for its pairing, kept in `store` (the kept IndexedDB store, wiped with the pairing) under
+ * `seal_key`: made once per pairing, its private half not extractable, and signed by the pairing's signing key for that
+ * `chrome_id`. A kept key signed for another pairing is replaced. Returns `{recipient, recipientPub, signed}`.
+ */
+export async function keptSealKey(store, { signingKey, chromeId, now = Date.now() }) {
+  const kept = await store.get("seal_key");
+  if (kept && kept.signed && kept.signed.chrome_id === chromeId && kept.privateKey && kept.pub instanceof Uint8Array) {
+    return { recipient: kept.privateKey, recipientPub: kept.pub, signed: kept.signed };
+  }
+  const pair = await newSealKey();
+  const pub = await sealPub(pair.publicKey);
+  const signed = await signedSealKey(signingKey, { chromeId, sealPublic: pub, created: now });
+  await store.set("seal_key", { privateKey: pair.privateKey, pub, signed });
+  return { recipient: pair.privateKey, recipientPub: pub, signed };
+}
