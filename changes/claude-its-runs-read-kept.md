@@ -1,1 +1,0 @@
-- Android: a taf's Its runs list is read when it opens, instead of spinning with nothing read when the read takes a moment.

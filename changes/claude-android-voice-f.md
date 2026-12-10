@@ -2,3 +2,4 @@
 - **Android: Home's rows lead with the mascot.** Each taf on Home now shows the mascot with the face for what it's doing: working, waiting for you, or at rest, still in the list, as the voice design draws Home. Other screens keep the taf's coloured initial ([docs/android-app.md](../docs/android-app.md#a-tafs-row)).
 - **Android: a call waits for a voice relay that is starting.** The call screen now stays on connecting for up to 30 seconds while the relay wakes, and tries the connection once more if the first attempt fails before it opens, instead of saying "The call ended." after a few seconds ([docs/voice.md](../docs/voice.md)).
 - **Android: after a call, the chat opens at its newest message,** where the call's words and the taf's answer are.
+- Android: a taf's Its runs list is read when it opens, instead of spinning with nothing read when the read takes a moment.
