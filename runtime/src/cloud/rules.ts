@@ -266,7 +266,7 @@ const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "
  * automatic replies, its caps), never nothing. It agrees to no tool, so a Card that covers a write after it is still
  * refused as one the owner never agreed (`missing`). A notice with no `rules` at all isn't a rules notice.
  */
-function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
+export function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
   if (c.type !== "notice" || !Array.isArray(c.rules) || c.rules.length > RULES_MAX) return undefined;
   const out: AgreedRule[] = [];
   for (const r of c.rules as unknown[]) {

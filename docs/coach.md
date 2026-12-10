@@ -557,6 +557,16 @@ things (`runtime/src/cloud/approval.ts`):
   the owner's figures and as the Card will have them, and its confirm `agrees` with its id, with
   options Agree (value `agree`) and Change something. kiff/agents' component schema takes the
   fields; before that skill, nothing carried them, and every draft was approved as before.
+  **The limit lines** (`limit_lines.ts`, `noticeLimitLines`). Every rules notice tafs cloud sends the apps (the chat's
+  read and its stream) carries `limit_lines: [{tool, line}]`, one line per figure the owner agrees, in the rules' order
+  and the person's language, written by tafs cloud from the rules themselves as the approval reads them ("Replies to
+  customers: up to 40 a day; past that, it asks you"). The names a figure can't carry come from the notice, as
+  kiff/agents' show takes them (kiff/agents#709): the rule's `title` and a per-item figure's `per_label`. KIFF's own
+  count gets no line, and neither does a money figure above 0 yet: its currency must be the connection's own, which tafs
+  cloud can't read yet, so the notice's `currency` alone never sets a figure the owner reads. A figure with no line, a
+  notice not read whole, or a language without its words keeps the notice's own check (`rules_unsaid`), which stays
+  until every app draws the lines. Any `limit_lines` a notice brings is dropped: only tafs cloud's are drawn. The apps
+  draw each line under its rule's row.
   **The figures the owner agreed.** A rule may also carry the figures the owner read,
   `limits: [{quantity, window, limit}]`, 1 to 4: `quantity` as a Card writes it (`count` or
   `sum(<arg>)`, the argument 1 to 64 letters, digits, `_` or `.`, as kiff/agents' schema takes it; matched exactly, so `sum( amount )` is another quantity), `window` `call` (each

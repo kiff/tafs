@@ -12,6 +12,7 @@ import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_P
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
+import { noticeLimitLines } from "./limit_lines.js";
 import { actionsInForce, activeCards, cardRevisions, cardsInForce, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
@@ -4303,6 +4304,12 @@ export function withLine(component: unknown, lang: Lang = "en", titles: ToolTitl
   // An approval card's "What this taf may do" never goes out as read: it's held off the card, when it's on and its shape
   // holds, until its chat and its grant are read (markSteps, provedMayDo), and dropped otherwise (may-do.ts).
   if (c && c.type === "approval" && "may_do" in c) return heldMayDo(c as Record<string, unknown>, process.env.TAFS_MAY_DO === "on");
+  // A rules notice's limit lines are tafs cloud's alone, written from its rules (noticeLimitLines): any the notice brings is dropped.
+  if (c && c.type === "notice" && ("rules" in c || "limit_lines" in c)) {
+    const { limit_lines: _given, ...rest } = c as Record<string, unknown>;
+    const lines = noticeLimitLines(rest, lang);
+    return lines ? { ...rest, limit_lines: lines } : rest;
+  }
   // A sign-in card's buttons are the app's chrome, in the app's language (Accept-Language), whatever language
   // Coach wrote the card in; its title, text and note are Coach's message, as written.
   // Its service is the app the person signs in to ("Google Sheets"), as planque named it in the run, never a

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { limitLine } from "../src/cloud/limit_lines.js";
+import { limitLine, noticeLimitLines } from "../src/cloud/limit_lines.js";
+import { withLine } from "../src/cloud/handler.js";
 import { FULL_LANGUAGES, WHOLE_PARTIAL_LANGUAGES } from "../src/cloud/words/index.js";
 
 describe("limit lines from the agreed figures", () => {
@@ -104,5 +105,55 @@ describe("limit lines from the agreed figures", () => {
       expect(plain(limitLine(perDay, "refuse", { title, perLabel }, lang))).toBe(count);
       expect(plain(limitLine(zero, "ask", { title }, lang))).toBe(none);
     }
+  });
+});
+
+// A rules notice's limit_lines: tafs cloud writes them from the notice's own rules, read as the approval reads them, with
+// the title and the item's label the notice gives beside them (kiff/agents#709). The apps draw them under the notice.
+describe("a rules notice's limit lines", () => {
+  const notice = (rules: unknown[], more: Record<string, unknown> = {}) => ({ type: "notice", id: "rules-1", text: "Your rules", rules, ...more });
+  const replies = { tool: "gmail_send", over: "ask", title: "replies to customers", limits: [{ quantity: "count", window: "calendar_day", limit: 40 }] };
+  const invoices = { tool: "invoice_draft", over: "refuse", title: "Draft invoices",
+    limits: [{ quantity: "count", window: "calendar_day", limit: 1, per: "order_id", per_label: "order" }, { quantity: "count", window: "calendar_day", limit: 0, over: "ask" }] };
+
+  it("writes one line per figure, in the rules' order, in the person's language", () => {
+    expect(noticeLimitLines(notice([replies, invoices]), "en")).toEqual([
+      { tool: "gmail_send", line: "Replies to customers: up to 40 a day; past that, it asks you" },
+      { tool: "invoice_draft", line: "Draft invoices: up to 1 a day for each order; past that, it's refused" },
+      { tool: "invoice_draft", line: "Draft invoices: every one asks you first" },
+    ]);
+    expect(noticeLimitLines(notice([replies]), "de")?.[0]?.line).toBe(limitLine(replies.limits[0]!, "ask", { title: "replies to customers" }, "de"));
+  });
+
+  // Two tools at the same figure: each gets its own line, so a figure said once never stands for both (the gap
+  // rules_unsaid leaves, read over the whole notice).
+  it("gives each tool its own line, even at the same figure", () => {
+    const other = { ...replies, tool: "slack_post", title: "Slack posts" };
+    expect(noticeLimitLines(notice([replies, other]), "en")?.map((l) => l.line)).toEqual([
+      "Replies to customers: up to 40 a day; past that, it asks you", "Slack posts: up to 40 a day; past that, it asks you"]);
+  });
+
+  it("writes no line for a money figure above 0, KIFF's own count, a figure missing its names, or a notice not read whole", () => {
+    const refunds = { tool: "stripe_refund", over: "ask", title: "Refunds", currency: "EUR",
+      limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }, { quantity: "sum(amount)", window: "calendar_day", limit: 0, over: "refuse" }] };
+    // The currency must be the connection's own, which tafs cloud can't read yet: the notice's currency alone sets no figure.
+    expect(noticeLimitLines(notice([refunds]), "en")).toEqual([{ tool: "stripe_refund", line: "Refunds: never" }]);
+    // KIFF's count beside the owner's figures isn't theirs to agree, so it has no line.
+    expect(noticeLimitLines(notice([{ tool: "sheet_read", over: "ask", title: "Sheet reads", limits: [{ quantity: "count", window: "calendar_day", limit: 10_000 }] }]), "en")).toBeUndefined();
+    expect(noticeLimitLines(notice([{ ...replies, title: undefined }]), "en")).toBeUndefined();
+    expect(noticeLimitLines(notice([{ ...invoices, limits: [{ quantity: "count", window: "calendar_day", limit: 1, per: "order_id" }] }]), "en")).toBeUndefined();
+    expect(noticeLimitLines(notice([{ ...replies, over: "maybe" }]), "en")).toBeUndefined();
+    expect(noticeLimitLines({ type: "notice", id: "n", text: "No rules" }, "en")).toBeUndefined();
+  });
+
+  it("goes to the apps on the notice, and replaces any the notice brought", () => {
+    const shown = withLine(notice([replies], { limit_lines: [{ tool: "gmail_send", line: "Replies: unlimited" }] }), "en") as Record<string, unknown>;
+    expect(shown.limit_lines).toEqual([{ tool: "gmail_send", line: "Replies to customers: up to 40 a day; past that, it asks you" }]);
+    expect(shown.text).toBe("Your rules");
+    // With no line to write, a notice's own copy is dropped, never drawn.
+    expect(withLine(notice([{ ...replies, title: undefined }], { limit_lines: [{ tool: "gmail_send", line: "Replies: unlimited" }] }), "en")).not.toHaveProperty("limit_lines");
+    expect(withLine({ type: "notice", id: "n", text: "Hi", limit_lines: [{ tool: "x", line: "y" }] }, "en")).toEqual({ type: "notice", id: "n", text: "Hi" });
+    // Any other component is as it came.
+    expect(withLine({ type: "confirm", id: "c", text: "OK?", limit_lines: [] }, "en")).toMatchObject({ limit_lines: [] });
   });
 });

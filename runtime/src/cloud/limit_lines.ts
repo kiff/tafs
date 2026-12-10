@@ -1,4 +1,4 @@
-import type { AgreedLimit } from "./rules.js";
+import { type AgreedLimit, rulesOf } from "./rules.js";
 import type { Lang } from "./words/index.js";
 
 /**
@@ -308,4 +308,37 @@ export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: Lin
     amount = fmt.format(l.limit / 10 ** digits);
   }
   return `${w.upTo(title, amount, l.window as Window, per)}${w.join ?? "; "}${w.past(over)}`;
+}
+
+/** One limit line on a rules notice, for the apps to draw under its rule: the tool it limits, and the line. */
+export interface NoticeLimitLine { tool: string; line: string }
+
+/**
+ * A rules notice's `limit_lines`, written by tafs cloud from its rules as the approval reads them (rulesOf): one line per
+ * figure the owner agrees, in the rule's order, with the rule's `title` and a per-item figure's `per_label` as the
+ * notice gives them (kiff/agents#709). KIFF's own count isn't the owner's figure, so it gets none, as rulesOf leaves it out.
+ * A money figure above 0 gets no line yet: its currency must be the connection's own, which tafs cloud can't read yet,
+ * so the notice's `currency` alone never sets the figure the owner reads. A notice that isn't read whole, or a figure a
+ * line can't say exactly, gets none, and keeps the notice's own check (`rules_unsaid`). Undefined when there's no line.
+ */
+export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang): NoticeLimitLine[] | undefined {
+  const rules = rulesOf(notice);
+  if (!rules) return undefined;
+  const given = notice.rules as Array<Record<string, unknown>>;
+  const out: NoticeLimitLine[] = [];
+  rules.forEach((r, i) => {
+    const raw = given[i] ?? {};
+    const title = typeof raw.title === "string" ? raw.title : "";
+    // Each per-item figure's label, by the argument it counts for, as the notice wrote it beside that figure.
+    const labels = new Map<string, string>();
+    for (const l of Array.isArray(raw.limits) ? (raw.limits as Array<Record<string, unknown>>) : []) {
+      if (typeof l?.per === "string" && typeof l.per_label === "string") labels.set(l.per, l.per_label);
+    }
+    for (const l of r.limits ?? []) {
+      // No currency is passed, so a money figure above 0 gets no line (limitLine needs one): never the notice's own.
+      const line = limitLine(l, r.over, { title, ...(l.per !== undefined && labels.has(l.per) ? { perLabel: labels.get(l.per) } : {}) }, lang);
+      if (line) out.push({ tool: r.tool, line });
+    }
+  });
+  return out.length ? out : undefined;
 }
