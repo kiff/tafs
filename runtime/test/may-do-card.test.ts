@@ -38,6 +38,13 @@ describe("an approval card's \"What this taf may do\", checked by ids and shape,
     expect(mayDoBlockOff(edit(CABLE, (b) => { b.opened = ["read"]; }))).toEqual({ code: "may_do_opened_shape" });
     expect(mayDoBlockOff(edit(CABLE, (b) => { b.opened[1].words = "  "; }))).toEqual({ code: "may_do_opened_shape" });
     expect(mayDoBlockOff(edit(CABLE, (b) => { b.opened[1].words = "x".repeat(501); }))).toEqual({ code: "may_do_opened_shape" });
+    // A floor on the person's words, by letters and digits alone: a short token is found whole in nearly any message.
+    for (const words of ["a", "to", "to it", "  b  u  y  ", "a-b-c-d-e"]) {
+      expect(mayDoBlockOff(edit(CABLE, (b) => { b.opened[1].words = words; })), words).toEqual({ code: "may_do_opened_shape" });
+    }
+    expect(mayDoBlockOff(edit(CABLE, (b) => { b.opened[1].words = "buy it"; })), "five letters").toEqual({ code: "may_do_opened_shape" });
+    expect(mayDoBlockOff(edit(CABLE, (b) => { b.opened[1].words = "buy it now"; }))).toBeUndefined();
+    expect(mayDoBlockOff(edit(CABLE, (b) => { b.opened[1].words = "ケーブルを探す"; }))).toBeUndefined();
     expect(mayDoBlockOff(edit(CABLE, (b) => { b.opened[1].site = "shop.example"; }))).toEqual({ code: "may_do_opened_shape" });
     expect(mayDoBlockOff(edit(CABLE, (b) => { b.opened[2].category = "delete"; }))).toEqual({ code: "may_do_opened_shape" });
     expect(mayDoBlockOff(edit(CABLE, (b) => { b.opened.push({ category: "read", words: "again" }); }))).toEqual({ code: "may_do_opened_shape" });
@@ -174,7 +181,7 @@ describe("the words a card's block is checked against are the person's, typed in
   const CARD = { at: "2026-12-09T10:05:00.000Z", session: "s1" };
 
   it("takes their messages in the card's chat up to the card, and nothing else", () => {
-    expect(typedBefore([msg({}), msg({ at: CARD.at, text: "same time" })], CARD)).toEqual(["typed", "same time"]);
+    expect(typedBefore([msg({}), msg({ at: CARD.at, text: "same time" })], CARD).map((m) => m.text)).toEqual(["typed", "same time"]);
     expect(typedBefore([
       msg({ text: "Coach's", from: "taf" }),
       msg({ text: "another chat's", session: "s2" }),
