@@ -647,7 +647,7 @@ on, and a task Coach hands the taf in a person's chat that person's words, so no
 - **Where:** `GET /v1/tafs/{id}/conversation` (and `/conversation/{session}` for a run's own session) carries
   `results` (left out when there are none), oldest first, beside `messages` and `components`: one item per run the thread reads, among the newest
   runs. It's its own list, so `messages[].from` stays the owner or the taf.
-- **The item:** `{id: "result.<run>", at, session, run, from, state, waits_on?, result?, answer?, answer_cut?}`. The
+- **The item:** `{id: "result.<run>", at, session, run, from, state, waits_on?, result?, answer?, answer_cut?, counted?}`. The
   apps key the card by `id` and replace it in place, never draw a second one; a second app event is its own run, so its
   own card.
   - `from` is where the run came from, in tafs cloud's words, the same as a request's (`By Outlook · new email`, "Its
@@ -656,6 +656,12 @@ on, and a task Coach hands the taf in a person's chat that person's words, so no
     otherwise on the person, as Needs you says), `done` or `stopped` (failed, stopped or cut short).
   - `result` once the run kept one; with none, or one that doesn't check, a `done` run carries `answer` (the run's
     plain answer, at most 20,000 characters, with `answer_cut` when longer), as a request does.
+  - `counted` is the run's count from kiff/agents' record (its `tally`), summed over its tools, in tafs cloud's words
+    and the person's language ("From the Record — done: 1 · waiting for you: 2"), as a job run's report carries it. It's
+    on a run that waits or ended, and absent while it works or when it counted nothing. The result is the taf's own
+    words, so a total it got wrong would otherwise read as the run's: the apps draw `counted` under the card, never
+    inside the taf's words, and the voice reads it after `spoken`. The stream's `result` event has none; the next read
+    of the thread brings it.
   - **▶ (read aloud):** an app with a voice offers it on a card with a `result` whose `state` isn't `working`, so a
     waiting, done or stopped run's result can be read; a plain `answer` has none (`read_aloud` in the vectors).
 - **`result`:** `{kind: "summary" | "list" | "table" | "file", of?, title, spoken: {short, more?}, body?, file?}`, the

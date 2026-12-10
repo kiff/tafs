@@ -40,7 +40,9 @@ import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
 import { dayIn, DOES, knobOf, type KnobSetting, recipeOf, settingWords, type WaitOnOwner, waitsOnOwner } from "./knob.js";
 import { fromOf, handedByOf, requestDetail } from "./request.js";
-import { cardsResult, checkedResult, threadResult, type ThreadResult } from "./result.js";
+import { cardsResult, checkedResult, countedLine, threadResult, type ThreadResult } from "./result.js";
+
+export { countedLine };
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
 import { allowOffer } from "./allow.js";
@@ -3710,23 +3712,6 @@ function report(run: Run, lang: Lang = "en") {
   return { status, text: run.output ?? "", ...(counted ? { counted } : {}) };
 }
 
-/**
- * A run's count from its record (kiff/agents' `tally`), summed over its tools, in the owner's language: what the owner
- * reads as the run's numbers, so a total the model got wrong never reaches them as the run's (Eval 43243736555). No line
- * when the run counted nothing, or kiff/agents doesn't keep a count.
- */
-export function countedLine(run: Pick<Run, "tally">, lang: Lang = "en"): string | undefined {
-  const n = { sent: 0, held: 0, refused: 0, failed: 0, unknown: 0 };
-  for (const t of Object.values(run.tally ?? {})) {
-    for (const k of Object.keys(n) as Array<keyof typeof n>) {
-      const v = t?.[k];
-      if (typeof v === "number" && Number.isFinite(v) && v > 0) n[k] += Math.floor(v);
-    }
-  }
-  if (!Object.values(n).some((v) => v > 0)) return undefined;
-  return wordsIn(lang).counted_line(n);
-}
-
 /** A message in a taf's thread. A run's opening instruction is the owner's, of kind "kickoff". */
 /**
  * A component the agent showed in the chat (kiff/agents#91, contract 1): the
@@ -4203,7 +4188,7 @@ async function resultsOf(me: KIFFIdentity, taf: Taf, deps: Deps, read: Array<{ s
     [id, (await deps.tafs.get(me.tenantID, id).catch(() => undefined))?.name] as const)));
   return mine.map((r) => {
     const by = handedByOf(r);
-    return threadResult(r, requestOf(r, zone, now, [], new Set(), [], lang), fromOf(r, lang, by ? handed.get(by) : undefined, appEvent), sessions.get(r.session) ?? []);
+    return threadResult(r, requestOf(r, zone, now, [], new Set(), [], lang), fromOf(r, lang, by ? handed.get(by) : undefined, appEvent), sessions.get(r.session) ?? [], lang);
   }).sort((a, b) => a.at.localeCompare(b.at));
 }
 
