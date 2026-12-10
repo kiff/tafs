@@ -288,7 +288,7 @@ Bezahle meine Rechnungen unter 100 EUR.
     }
     expect(servedToday({ connections: [["stripe"], ["gmail", "outlook"]], unserved: ["stripe"] })).toBe(false);
     // An alternative that is served still does for its connection.
-    expect(servedToday({ connections: [["stripe", "qonto"], ["gmail"]], unserved: ["stripe"] })).toBe(true);
+    expect(servedToday({ connections: [["stripe", "shippo"], ["gmail"]], unserved: ["stripe"] })).toBe(true);
     expect(servedToday({ connections: [["stripe"]] })).toBe(true);
     const file = (extra: string) => `---\nid: x\ntitle: X\ncategory: money\norder: 9\nline: L\nheadline: H\ntoday: T\nconnections:\n  - stripe\n${extra}card:\n  allows:\n    - A\n  holds:\n  never:\n---\nDo it.\n`;
     expect(parseRecipe(file("unserved:\n  - stripe\n"), "x.md")).toMatchObject({ unserved: ["stripe"] });
@@ -341,7 +341,7 @@ Bezahle meine Rechnungen unter 100 EUR.
     expect(ids).toEqual(expect.arrayContaining(["failed-card-payments", "late-parcels"]));
   });
 
-  // tafs proposes no bank connection and reads no bank data: no recipe needs Qonto, and the payouts-to-the-bank job is gone.
+  // tafs offers no bank connection: no recipe needs Qonto, and the payouts-to-the-bank job is gone.
   it("offers no recipe that needs a bank: none connects Qonto, even where the catalog marks it proved", () => {
     expect(RECIPES.some((r) => r.id === "payouts-matched-to-the-bank")).toBe(false);
     expect(RECIPES.filter((r) => r.connections.flat().includes("qonto")).map((r) => r.id)).toEqual([]);

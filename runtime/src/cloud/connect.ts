@@ -10,11 +10,11 @@ import type { GrantView } from "./taf-setup.js";
 /** One catalog entry as the apps show it. */
 export interface CatalogApp {
   entry: string;
-  /** planque's key for the app: a reviewed entry's vendor ("Qonto"), a managed app's slug ("gmail"). Not for people. */
+  /** planque's key for the app: a reviewed entry's vendor ("GitHub"), a managed app's slug ("gmail"). Not for people. */
   vendor: string;
-  /** planque's title, as it gives it ("Qonto invoicing: reads, and invoice drafts from quotes"); kept for apps that draw it. */
+  /** planque's title, as it gives it ("GitHub issues: reads, and drafts from notes"); kept for apps that draw it. */
   title: string;
-  /** The app's name for people, what a row reads as: "Qonto", "Gmail". */
+  /** The app's name for people, what a row reads as: "GitHub", "Gmail". */
   name: string;
   /** What this entry of the app is, under its name ("Invoicing: reads, and invoice drafts from quotes"); absent when the title is the name. */
   subtitle?: string;
@@ -52,7 +52,7 @@ export interface Proof {
 export const NEEDS_SETUP_WORDS = "Needs setting up first. Ask tafs to enable it.";
 
 /**
- * Qonto is offered to no account: tafs proposes no bank connection and reads no bank data. It isn't listed to start,
+ * Qonto is offered to no account: tafs offers no bank connection. It isn't listed to start,
  * isn't started, no recipe needs it, and Coach is told it isn't available. A Qonto connection an account already has
  * stays listed, so the owner can see and remove it. planque refuses it too: this is what tafs shows, not the only lock.
  */
@@ -365,8 +365,8 @@ function provedOf(v: unknown): { proved?: Proof } {
 }
 
 /**
- * A row's name and subtitle. A reviewed entry's vendor is the app's name, as people write it ("Qonto"), and its
- * title says what the entry does after that name ("Qonto invoicing: reads, …"): the row reads as the vendor, the
+ * A row's name and subtitle. A reviewed entry's vendor is the app's name, as people write it ("GitHub"), and its
+ * title says what the entry does after that name ("GitHub issues: reads, …"): the row reads as the vendor, the
  * rest of the title under it. A managed app's vendor is its slug ("gmail") and its title is its name ("Gmail"); a
  * title that doesn't start with the vendor as written ("Use websites") is the name itself. Neither has a subtitle.
  */
@@ -374,7 +374,7 @@ export function displayName(entry: string, vendor: string, title: string): { nam
   const name = vendor.trim();
   if (entry.startsWith("connector:") || !name || !title.startsWith(name)) return { name: title };
   const after = title.slice(name.length);
-  // "Qonto invoicing", "Qonto: invoicing", "Qonto, read only", "Qonto – invoicing": never "Qontoapp".
+  // "GitHub issues", "GitHub: issues", "GitHub, read only", "GitHub – issues": never "GitHubapp".
   if (!/^[\s:,;.\u2013\u2014-]/.test(after)) return { name: title };
   const rest = after.replace(/^[\s:,;.\u2013\u2014-]+/, "").trim();
   return rest ? { name, subtitle: rest.charAt(0).toLocaleUpperCase("en") + rest.slice(1) } : { name };

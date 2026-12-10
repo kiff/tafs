@@ -4,7 +4,7 @@ import { qontoLine } from "../src/cloud/connections.js";
 import { CONNECTS_TODAY, connectsFor, connectsToday } from "../src/cloud/recipes.js";
 
 /*
- * Qonto is offered to no account: tafs proposes no bank connection and reads no bank data. No account is shown it to
+ * Qonto is offered to no account: tafs offers no bank connection. No account is shown it to
  * start, none can start it, no recipe needs it, and Coach is told it isn't available. A Qonto connection an account
  * already has stays listed, so the owner can see and remove it. planque refuses it too; this is what tafs shows.
  */
@@ -44,6 +44,9 @@ describe("Qonto, offered to no account", () => {
       vi.stubEnv("TAFS_QONTO_ACCOUNTS", v);
       for (const account of [OWNER, CUSTOMER]) expect((await listApps(fetchFn, PLANQUE, account, "tok", "")).apps.map((a) => a.vendor), `${v} ${account}`).toEqual(["Stripe"]);
     }
+    // Known by its vendor too: an entry whose slug doesn't say Qonto, with Qonto as its vendor, isn't listed to start either.
+    const byVendor = catalog([{ ...QONTO, entry: "invoices-key@1" }, STRIPE]);
+    expect((await listApps(byVendor.fetchFn, PLANQUE, OWNER, "tok", "")).apps.map((a) => a.entry)).toEqual(["stripe@1"]);
     const kept = catalog([had, STRIPE]);
     expect((await listApps(kept.fetchFn, PLANQUE, OWNER, "tok", "")).apps.map((a) => [a.vendor, a.state])).toEqual([["Qonto", "connected"], ["Stripe", "available"]]);
   });

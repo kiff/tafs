@@ -146,10 +146,10 @@ describe("the guides of the apps the account already holds, as Coach starts with
     const uses = app === "gmail" ? 3 : app === "googlesheets" ? 2 : 1;
     for (let n = 0; n < uses; n++) conns.push({ agent: `agt_${i}_${n}`, vendor: app, kind: "provider", entry: `connector:composio:${app}`, status: "connected" });
   });
-  conns.push({ agent: "hidden", vendor: "qonto", kind: "key", entry: "qonto-key@2", status: "connected" });
-  conns.push({ agent: "hidden", vendor: "qonto", kind: "key", entry: "qonto-key@2", status: "connected" });
-  conns.push({ agent: "hidden", vendor: "qonto", kind: "key", entry: "qonto-key@2", status: "connected" });
-  conns.push({ agent: "hidden", vendor: "qonto", kind: "key", entry: "qonto-key@2", status: "connected" });
+  conns.push({ agent: "hidden", vendor: "github", kind: "key", entry: "github-key@2", status: "connected" });
+  conns.push({ agent: "hidden", vendor: "github", kind: "key", entry: "github-key@2", status: "connected" });
+  conns.push({ agent: "hidden", vendor: "github", kind: "key", entry: "github-key@2", status: "connected" });
+  conns.push({ agent: "hidden", vendor: "github", kind: "key", entry: "github-key@2", status: "connected" });
   const tafs = new Map(conns.filter((c) => c.agent !== "hidden").map((c) => [c.agent, `taf ${c.agent}`]));
 
   it("reads at most five, the most used first, for the tafs the person may see, and leaves out an app with none", async () => {
@@ -165,7 +165,7 @@ describe("the guides of the apps the account already holds, as Coach starts with
     expect(asked).toHaveLength(MAX_GUIDES);
     expect(asked[0]).toBe("https://planque.test/v1/accounts/t_acme/catalog/connector%3Acomposio%3Agmail/guide");
     expect(asked[1]).toContain("googlesheets");
-    expect(asked.some((u) => u.includes("qonto"))).toBe(false); // only a taf the person may see counts
+    expect(asked.some((u) => u.includes("github"))).toBe(false); // only a taf the person may see counts
     expect(got.map((g) => g.app)).toEqual(["gmail", "googlesheets", "notion", "hubspot"]); // slack has none yet
   });
 
@@ -191,57 +191,57 @@ describe("the guides of the apps the account already holds, as Coach starts with
 });
 
 describe("connections no taf uses", () => {
-  const qonto: AccountConnection = { agent: "qonto-balance-k3f9x2a1", vendor: "Qonto", kind: "vendor_sign_in", server: "https://mcp.qonto.com", status: "listed", since: "2026-11-27" };
+  const github: AccountConnection = { agent: "github-balance-k3f9x2a1", vendor: "GitHub", kind: "vendor_sign_in", server: "https://mcp.github.com", status: "listed", since: "2026-11-27" };
 
   it("are offered to a new conversation by their vendor when signed in, never a live taf's or one not signed in", () => {
     const conns: AccountConnection[] = [
-      qonto,
+      github,
       { ...stripe, since: "2026-11-20" },
       // The other form of a live taf's agent name is that taf's.
-      { ...qonto, agent: "cb-k3f9x2a1", vendor: "Stripe" },
-      { ...qonto, agent: "waiting", status: "pending" },
-      { ...qonto, agent: "no-day", since: undefined },
+      { ...github, agent: "cb-k3f9x2a1", vendor: "Stripe" },
+      { ...github, agent: "waiting", status: "pending" },
+      { ...github, agent: "no-day", since: undefined },
     ];
     expect(connectionLines(conns, new Map([["cb", "Chargebacks"]]), new Set(["cb"]))).toEqual([
-      "- Qonto, for no taf yet (asked 2026-11-27): vendor_sign_in, server https://mcp.qonto.com; holds: tafs keeps it encrypted; listed",
+      "- GitHub, for no taf yet (asked 2026-11-27): vendor_sign_in, server https://mcp.github.com; holds: tafs keeps it encrypted; listed",
       "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
     ]);
     // Without the live tafs, as before: only the tafs the person may see.
     expect(connectionLines(conns, new Map([["cb", "Chargebacks"]]))).toEqual(["- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted"]);
     // A live taf the person may not see is still a taf's: never offered as no taf's.
-    expect(connectionLines([{ ...qonto, agent: "hidden" }], new Map(), new Set(["hidden"]))).toEqual([]);
+    expect(connectionLines([{ ...github, agent: "hidden" }], new Map(), new Set(["hidden"]))).toEqual([]);
   });
 
   // By the agent the request's answer names, never by the `name` Coach sent: kiff/agents makes the id from taf_name and a
-  // random part (27 Nov: matched by `name`, a chat's Qonto sign-in stayed after its delete).
+  // random part (27 Nov: matched by `name`, a chat's GitHub sign-in stayed after its delete).
   it("are ended with the chat that asked for them: the agents its own successful requests' answers name, never a live taf's", () => {
-    const call = (id: string, name: string, action = "request") => ({ kind: "tool_call", body: { call_id: id, tool: "planque", input: { action, name, taf_name: "Qonto balance" } } });
+    const call = (id: string, name: string, action = "request") => ({ kind: "tool_call", body: { call_id: id, tool: "planque", input: { action, name, taf_name: "GitHub balance" } } });
     const result = (id: string, agent: string, is_error = false) => ({ kind: "tool_result", body: { call_id: id, text: JSON.stringify({ id: `grt_${id}`, status: "pending", agent }), ...(is_error ? { is_error } : {}) } });
-    const events = [call("c1", "qonto-morning"), result("c1", "qonto-balance-k3f9x2a1"), call("c2", "refused-one"), result("c2", "refused-one", true),
+    const events = [call("c1", "github-morning"), result("c1", "github-balance-k3f9x2a1"), call("c2", "refused-one"), result("c2", "refused-one", true),
       call("c3", "cb", "status"), result("c3", "cb"),
       { kind: "tool_call", body: { call_id: "c4", tool: "other", input: { action: "request", name: "other-tool" } } }, result("c4", "other-tool"),
       // A browser request's answer nests its grant.
       call("c5", "shop"), { kind: "tool_result", body: { call_id: "c5", text: JSON.stringify({ grant: { id: "grt_c5", agent: "shop-runner-example3" } }) } },
       // An answer that isn't JSON, or names an agent no id could be, names none.
-      call("c6", "odd"), { kind: "tool_result", body: { call_id: "c6", text: "agent: qonto-morning" } },
+      call("c6", "odd"), { kind: "tool_result", body: { call_id: "c6", text: "agent: github-morning" } },
       call("c7", "odd"), result("c7", "Not An Id!"),
       // An answer cut short after its agent, inside the guide that follows it, still names it.
-      call("c8", "cut"), { kind: "tool_result", body: { call_id: "c8", text: '{"agent":"cut-short-example2","guide":{"text":"Qonto is' } }];
+      call("c8", "cut"), { kind: "tool_result", body: { call_id: "c8", text: '{"agent":"cut-short-example2","guide":{"text":"GitHub is' } }];
     const conns: AccountConnection[] = [
-      qonto,
+      github,
       // The name Coach sent is no agent of this chat's.
-      { ...qonto, agent: "qonto-morning" },
-      { ...qonto, agent: "refused-one" },
-      { ...qonto, agent: "other-tool" },
-      { ...qonto, agent: "shop-runner-example3", kind: "browser" },
-      { ...qonto, agent: "cut-short-example2" },
+      { ...github, agent: "github-morning" },
+      { ...github, agent: "refused-one" },
+      { ...github, agent: "other-tool" },
+      { ...github, agent: "shop-runner-example3", kind: "browser" },
+      { ...github, agent: "cut-short-example2" },
       { ...stripe, since: "2026-11-27" },
     ];
-    expect(chatLeftAgents(requestedAgents(events), conns, new Set(["cb"]), "2026-11-27T20:44:00.000Z")).toEqual(["qonto-balance-k3f9x2a1", "shop-runner-example3", "cut-short-example2"]);
+    expect(chatLeftAgents(requestedAgents(events), conns, new Set(["cb"]), "2026-11-27T20:44:00.000Z")).toEqual(["github-balance-k3f9x2a1", "shop-runner-example3", "cut-short-example2"]);
     // The taf it made is live: its connections stay.
-    expect(chatLeftAgents(requestedAgents(events), conns, new Set(["qonto-balance-k3f9x2a1"]), "2026-11-27T20:44:00.000Z")).toEqual(["shop-runner-example3", "cut-short-example2"]);
+    expect(chatLeftAgents(requestedAgents(events), conns, new Set(["github-balance-k3f9x2a1"]), "2026-11-27T20:44:00.000Z")).toEqual(["shop-runner-example3", "cut-short-example2"]);
     // An agent with one connection asked before the chat began isn't the chat's alone.
-    expect(chatLeftAgents(requestedAgents(events), [qonto, { ...qonto, since: "2026-11-26" }], new Set(), "2026-11-27T20:44:00.000Z")).toEqual([]);
+    expect(chatLeftAgents(requestedAgents(events), [github, { ...github, since: "2026-11-26" }], new Set(), "2026-11-27T20:44:00.000Z")).toEqual([]);
     expect(chatLeftAgents(new Set(), conns, new Set(), "2026-11-27T20:44:00.000Z")).toEqual([]);
     expect(chatLeftAgents(requestedAgents(events), conns, new Set(), "")).toEqual([]);
   });

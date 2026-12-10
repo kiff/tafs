@@ -3275,7 +3275,7 @@ async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
 }
 
 /**
- * The confirmation's words for what goes with a taf and what stays: "Qonto goes with it. Stripe stays:
+ * The confirmation's words for what goes with a taf and what stays: "GitHub goes with it. Stripe stays:
  * Chargebacks uses it." One app named once, whatever its connections; `words` null when nothing could be read.
  */
 export function removalWords(r: { ended: Array<{ vendor: string }>; kept: Array<{ vendor: string; used_by: string[] }> } | null, lang: Lang = "en"):

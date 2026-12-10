@@ -105,12 +105,12 @@ describe("Connect apps", () => {
   it("never cuts a managed app's title, nor a name that only starts with the vendor", async () => {
     const { displayName } = await import("../src/cloud/connect.js");
     expect(displayName("connector:composio:hubspot", "HubSpot", "HubSpot CRM")).toEqual({ name: "HubSpot CRM" });
-    expect(displayName("qontoapp@1", "Qonto", "Qontoapp")).toEqual({ name: "Qontoapp" });
-    expect(displayName("qonto@1", "Qonto", "Qonto")).toEqual({ name: "Qonto" });
+    expect(displayName("githubapp@1", "GitHub", "GitHubapp")).toEqual({ name: "GitHubapp" });
+    expect(displayName("github@1", "GitHub", "GitHub")).toEqual({ name: "GitHub" });
   });
 
   it("opens Discover on the first apps people connect, in apps.md's order, then the rest by name", async () => {
-    // planque answers by entry id: alphabetical, its own Stripe and Qonto after every managed app.
+    // planque answers by entry id: alphabetical, its own Stripe and GitHub after every managed app.
     const entries = [
       { entry: "browser", vendor: "Browser", title: "Use websites", how: "oauth" },
       { entry: "connector:composio:agent_mail", vendor: "agent_mail", title: "Agent Mail", how: "oauth" },
@@ -253,11 +253,11 @@ describe("Connect apps", () => {
     });
 
     it("offers a sign-in first, before a key, whether or not a check proved the key", () => {
-      const key = app("qonto-key@1", "Qonto", "Qonto", { how: "key" });
-      const signIn = app("qonto@2", "Qonto", "Qonto");
-      expect(oneRowPerApp([key, signIn])[0]!.route).toBe("qonto@2");
+      const key = app("github-key@1", "GitHub", "GitHub", { how: "key" });
+      const signIn = app("github@2", "GitHub", "GitHub");
+      expect(oneRowPerApp([key, signIn])[0]!.route).toBe("github@2");
       const provedKey = { ...key, proved: { at: "2026-12-01T00:00:00Z", how: "key" as const } };
-      expect(oneRowPerApp([provedKey, signIn])[0]!.route).toBe("qonto@2");
+      expect(oneRowPerApp([provedKey, signIn])[0]!.route).toBe("github@2");
       // Our own key before a managed sign-in once did: the sign-in leads now, and the key is under it.
       const managed = app("connector:composio:github", "github", "GitHub");
       const ownKey = app("github@1", "GitHub", "GitHub", { how: "key" });
