@@ -9564,7 +9564,7 @@ async function askingChat(me: KIFFIdentity, taf: Taf, run: Run, deps: Deps): Pro
   if (run.requester?.kind !== "member" || run.requester.id !== me.subject || !run.session) return undefined;
   try {
     const { session } = await deps.agents.session(me.tenantID, run.session, ownerKey(me));
-    if (session.agent !== taf.id || session.kind !== "chat" || session.only || session.archived) return undefined;
+    if (session.owner !== ownerKey(me) || session.agent !== taf.id || session.kind !== "chat" || session.only || session.archived) return undefined;
     return { taf: taf.id, session: session.id };
   } catch {
     return undefined;

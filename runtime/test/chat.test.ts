@@ -1222,6 +1222,21 @@ describe("a held call answered (kiff/tafs#206)", () => {
     (await w.agents.api.session("t_acme", away.session)).session.archived = true;
     paused(away.id, "exc_away");
     expect((await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_away/continue`, { token: "approver" })).body).toEqual({ run: away.id, status: "PAUSED" });
+    // Bo's own run, but in a session held to what it was opened with (a watch request's), never one of his chats.
+    const held = await w.agents.api.startRun("t_acme", RAE, "Watch the refunds", BO);
+    (await w.agents.api.session("t_acme", held.session)).session.only = { tools: [] } as never;
+    paused(held.id, "exc_only");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_only/continue`, { token: "approver" })).body).toEqual({ run: held.id, status: "PAUSED" });
+    // Bo asked for the run, but the session it sits in is another's (a door's): tafs cloud checks the owner itself, even
+    // when the session read gives it back.
+    const doorOwned = await w.agents.api.startRun("t_acme", RAE, "Answer the door", BO);
+    const s = (await w.agents.api.session("t_acme", doorOwned.session)).session;
+    s.owner = "door:d_1";
+    paused(doorOwned.id, "exc_door");
+    const lenient = w.agents.api.session;
+    w.agents.api.session = async (tenant, id) => lenient(tenant, id);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_door/continue`, { token: "approver" })).body).toEqual({ run: doorOwned.id, status: "PAUSED" });
+    w.agents.api.session = lenient;
     // A job's run, with no one who asked.
     const job = await w.agents.api.startRun("t_acme", RAE, "Daily refunds");
     paused(job.id, "exc_job");
