@@ -3005,6 +3005,63 @@ describe("an api door's keys and signed steps", () => {
       expect(held).not.toContain(last.body.request_id);
     }));
 
+    it("never gives a new door the id of a removed one whose mark is kept", () => withFlag(async () => {
+      const w = world();
+      const s = signing(w);
+      // The new door's random id is one a removed door had: its mark is there, so the door isn't added.
+      const get = w.store.get.bind(w.store);
+      let asked = 0;
+      w.store.get = async (key) => {
+        if (key.includes("#door-api-gone#")) { asked++; return { at: NOW.toISOString(), days: [] }; }
+        return get(key);
+      };
+      const made = await s.call("POST", doorsPath, { body: await apiBody(w), headers: SIG });
+      expect(asked).toBe(1);
+      expect(made.status).toBe(503);
+      expect((await s.call("GET", doorsPath)).body.doors ?? []).toEqual([]);
+      expect([...w.store.held.keys()].some((k) => k.startsWith("door-api-key#"))).toBe(false);
+    }));
+
+    it("takes back a request accepted while its door was removed, after the sweep had finished", () => withFlag(async () => {
+      const c = await caller();
+      // The removal lands between the gone check and the write: its mark is set, and its sweep has nothing to find yet.
+      const put = c.w.store.put.bind(c.w.store);
+      let removed = false;
+      c.w.store.put = async (key, value, until) => {
+        await put(key, value, until);
+        if (!removed && key.includes("#door-api-request#")) {
+          removed = true;
+          await put(doorKeys.apiGone("t_acme", c.door), { at: NOW.toISOString(), days: [] });
+        }
+      };
+      const r = await c.submit("k1");
+      expect(removed).toBe(true);
+      expect(r.status).toBe(404);
+      expect(apiKeysHeld(c.w, c.door).filter((k) => !k.includes("#door-api-ids#"))).toEqual([]);
+      expect(c.w.agents.runs.filter((x) => x.source === "api")).toEqual([]);
+    }));
+
+    it("takes back the queue entry of a request whose door was removed as it was queued", () => withFlag(async () => {
+      const c = await caller();
+      // The removal lands just after the request joins the queue, its sweep already past this door: nothing else would
+      // delete the queue's entry before its ttl.
+      const swap = c.w.store.swap.bind(c.w.store);
+      let removed = false;
+      c.w.store.swap = async (key, prev, next, at) => {
+        const ok = await swap(key, prev, next, at);
+        if (ok && !removed && key.includes("#door-api-queue#")) {
+          removed = true;
+          await c.w.store.put(doorKeys.apiGone("t_acme", c.door), { at: NOW.toISOString(), days: [] });
+        }
+        return ok;
+      };
+      const r = await c.submit("k1");
+      expect(removed).toBe(true);
+      expect(r.status).toBe(404);
+      expect(apiKeysHeld(c.w, c.door).filter((k) => !k.includes("#door-api-ids#"))).toEqual([]);
+      expect(c.w.agents.runs.filter((x) => x.source === "api")).toEqual([]);
+    }));
+
     it("removes a door's requests with its taf", () => withFlag(async () => {
       const c = await caller();
       await c.submit("k1");
