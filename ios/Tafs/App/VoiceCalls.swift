@@ -39,6 +39,9 @@ final class VoiceCalls: ObservableObject {
     /// Which account's calls these are: a sign-out moves it on, so an answer that comes back after it (a start, a yes, a
     /// read) is dropped, never opened or kept for the next person.
     private var generation = 0
+    /// Told once a call is over, with its taf's tafs cloud id: the words of the call are that taf's chat messages, so
+    /// the app reads its chat again then, as Windows, Linux and Android do, and doesn't wait for the next read.
+    var onEnded: ((String) -> Void)?
     /// Whether the app is on screen (the app's scene phase): a start that lands while it's away opens no microphone, as
     /// Android's `onScreen`. No call runs unseen.
     var onScreen = true
@@ -223,7 +226,9 @@ final class VoiceCalls: ObservableObject {
         call = Call(cloudID: cloudID, name: name, state: session.state)
         session.onChange = { [weak self] state in
             guard let self, self.call?.cloudID == cloudID else { return }
+            let wasOver = self.call?.state.over == true
             self.call?.state = state
+            if state.over, !wasOver { self.onEnded?(cloudID) }
         }
         session.open()
     }

@@ -190,3 +190,7 @@ error's own text.
 
 When the call screen closes, Android's chat comes back at its newest message, where the call's sent words and the taf's
 answer are, and follows what arrives next, whatever was read back before the call (`TafChatView`).
+
+On the iPhone and iPad, the moment a call is over (the relay ended it, or the person hung up) the app reads that taf's chat
+again (`VoiceCalls.onEnded`, `AppModel.callEnded`), so the call's words are there as the screen closes, not at the
+chat's next read, which waits while nothing is at work.

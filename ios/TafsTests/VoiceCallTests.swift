@@ -141,6 +141,54 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertFalse(coach.contains("TalkButton"))
     }
 
+    /// A call's words are its taf's chat messages: once the call is over (the relay ended it, or the person hung up), the
+    /// app is told once, with tafs cloud's id for the taf, and reads that chat again then, as Windows, Linux and Android
+    /// do. The owner's phone call on 10 Dec showed its words in the chat only later.
+    func testACallThatEndsTellsTheAppOnceWithItsTafsId() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        var ended: [String] = []
+        voice.onEnded = { ended.append($0) }
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        let line = try XCTUnwrap(dialer.listener)
+        line.lineOpened()
+        line.lineText(#"{"type":"state","state":"listening"}"#)
+        XCTAssertEqual(voice.call?.state.state, "listening")
+        XCTAssertEqual(ended, [], "an open call that changes state isn't over")
+        line.lineText(#"{"type":"ended","reason":"hangup"}"#)
+        XCTAssertEqual(ended, ["taf_1"], "over: told once, with tafs cloud's id")
+        voice.hangUp()
+        line.lineText(#"{"type":"ended","reason":"time"}"#)
+        XCTAssertEqual(ended, ["taf_1"], "and only once")
+
+        // The app reads that taf's chat again then.
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("voice.onEnded = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }"))
+        XCTAssertTrue(model.contains("guard mode == .kiff, let tafID = tafID(cloud: cloudID) else { return }\n        Task { await loadChat(tafID) }"))
+    }
+
+    func testAPersonsHangUpTellsTheAppToo() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_2/voice/session"] = (200, #"{"call":"c2","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { true }, language: { "en" })
+        var ended: [String] = []
+        voice.onEnded = { ended.append($0) }
+        await voice.load()
+        await voice.talk(cloudID: "taf_2", name: "Front desk")
+        try XCTUnwrap(dialer.listener).lineOpened()
+        voice.hangUp()
+        XCTAssertEqual(ended, ["taf_2"])
+        voice.close()
+        XCTAssertNil(voice.call)
+        XCTAssertEqual(ended, ["taf_2"], "closing the screen after isn't a second end")
+    }
+
     /// A taf's chat read says whether Talk can be drawn on it (`voice.available`): false, or sent but unreadable, hides it
     /// (as on Android); absent reads as nil, which draws no Talk either (docs/voice.md).
     func testTheChatReadSaysWhetherTalkCanBeDrawn() async throws {

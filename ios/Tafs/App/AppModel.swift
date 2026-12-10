@@ -281,7 +281,18 @@ final class AppModel: ObservableObject {
     let cloud: TafsCloud
     /// Talking to a taf (docs/voice.md): Talk, consent A and the call, beside the model as Dictation is. Its calls go to
     /// tafs cloud with tafs cloud's id for the taf (`cloudTaf(for:)`), never the KIFF agent.
-    lazy var voice = VoiceCalls(cloud: { [unowned self] in self.cloud })
+    lazy var voice: VoiceCalls = {
+        let voice = VoiceCalls(cloud: { [unowned self] in self.cloud })
+        // A call that ends reads its taf's chat again at once: what was said in it is there (docs/voice.md).
+        voice.onEnded = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }
+        return voice
+    }()
+
+    /// A call with the taf behind `cloudID` is over: its chat is read again now, not at the next read.
+    func callEnded(cloudID: String) {
+        guard mode == .kiff, let tafID = tafID(cloud: cloudID) else { return }
+        Task { await loadChat(tafID) }
+    }
     /// planque, which keeps each taf's vendor sign-ins (kiff/planque, #51).
     let planque: PlanqueClient
     /// The vendor's sign-in page, opened for a connection the owner approved.
