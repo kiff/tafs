@@ -1429,6 +1429,9 @@ behind the sealed-fill switch until all are in.
 - **The extension's encryption key** reaches the phone signed by its pinned signing key (`tafs-chrome/seal-key/v1` over
   `{chrome_id, seal_pub, created}`), so no server can swap in a key of its own. A key whose signature doesn't verify seals
   nothing.
+- **The allow's shape is checked first,** before its signature or any seal: `v` 1 or 2; 1 or 2 fields with distinct
+  `field_ref` and part; as many seals as fields; each strict base64url of exactly 65 + 256 + 16 bytes, `enc` starting
+  0x04; no shared `enc`; no seals on a v1. Anything else is `seal_invalid` (`v2.must_refuse`, 13 cases).
 - **The allow** carries `release: {v: 2, chrome_id, op, origin, read_id, fields, nonce, exp, sig, seals}`. KIFF and planque
   carry the seals unread: neither has a key that opens one, and neither logs, shows or exports one.
 

@@ -122,7 +122,7 @@ export function checkRfc(A31) {
   if (toHex(open(r, hex(A31.info), hex(A31.aad), s.sealed)) !== A31.pt) throw new Error("RFC 9180 A.3.1: open");
 }
 
-export { A31, INFO, deriveKeyPair, keyPair, seal, open, pad, unpad, aadOf, hex };
+export { A31, INFO, deriveKeyPair, keyPair, seal, open, pad, unpad, aadOf, hex, checkAllowShape };
 
 // 2. Our suite's use.
 const INFO = "tafs-chrome/seal/v1";
@@ -146,6 +146,27 @@ function unpad(pt) {
   if (n > BUCKET - 2) throw new Error("seal_invalid: value length");
   if (pt.slice(2 + n).some((b) => b !== 0)) throw new Error("seal_invalid: padding");
   try { return new TextDecoder("utf-8", { fatal: true }).decode(pt.slice(2, 2 + n)); } catch { throw new Error("seal_invalid: not UTF-8"); }
+}
+// The allow's shape, checked before its signature and before anything is opened (chrome-release.json v2.checks). Throws
+// seal_invalid on the first thing wrong.
+const PARTS = ["username", "password"];
+function checkAllowShape(allow) {
+  const bad = (why) => { throw new Error("seal_invalid: " + why); };
+  if (allow.v === 1) { if ("seals" in allow || "fields" in allow) bad("v1 with seals or fields"); return; }
+  if (allow.v !== 2) bad("v");
+  const f = allow.fields;
+  if (!Array.isArray(f) || f.length < 1 || f.length > 2) bad("fields count");
+  if (f.some((x) => typeof x?.field_ref !== "string" || !x.field_ref || !PARTS.includes(x?.part))) bad("field");
+  if (new Set(f.map((x) => x.field_ref)).size !== f.length || new Set(f.map((x) => x.part)).size !== f.length) bad("repeated field_ref or part");
+  if (!Array.isArray(allow.seals) || allow.seals.length !== f.length) bad("seals count");
+  const encs = allow.seals.map((t) => {
+    if (typeof t !== "string" || !/^[A-Za-z0-9_-]+$/.test(t)) bad("not strict base64url");
+    const b = Uint8Array.from(Buffer.from(t, "base64url"));
+    if (b.length !== 65 + BUCKET + NT || Buffer.from(b).toString("base64url") !== t) bad("seal length");
+    if (b[0] !== 0x04) bad("enc not uncompressed");
+    return Buffer.from(b.slice(0, 65)).toString("hex");
+  });
+  if (new Set(encs).size !== encs.length) bad("two seals share an enc");
 }
 const len4 = (b) => concat(i2osp(b.length, 4), b);
 // The AAD: len ‖ release_bytes ‖ len ‖ saved_origin ‖ len ‖ field_ref ‖ len ‖ part ‖ index, each len 4 bytes
@@ -251,6 +272,32 @@ const mustFailToUnpad = [
   throw new Error("unpadded, and must not: " + name);
 });
 
+// Allows whose shape is refused before the signature or any seal is read (v2.checks): the extension and the phones run
+// the same list. Each starts from the honest allow and changes one thing.
+const honest = { v: 2, ...release, seals: seals.map((x) => x.seal) };
+checkAllowShape(honest);
+const sealBytes = (t) => Uint8Array.from(Buffer.from(t, "base64url"));
+const third = { field_ref: "f3", part: "username" };
+const mustRefuse = [
+  ["no fields", { fields: [], seals: [] }],
+  ["three fields", { fields: [...release.fields, third], seals: [...honest.seals, honest.seals[0]] }],
+  ["a repeated field_ref", { fields: [release.fields[0], { field_ref: "f1", part: "password" }] }],
+  ["a repeated part", { fields: [release.fields[0], { field_ref: "f2", part: "username" }] }],
+  ["a part that isn't username or password", { fields: [release.fields[0], { field_ref: "f2", part: "token" }] }],
+  ["fewer seals than fields", { seals: [honest.seals[0]] }],
+  ["a seal one byte short", { seals: [b64u(sealBytes(honest.seals[0]).slice(0, -1)), honest.seals[1]] }],
+  ["a seal one byte long", { seals: [b64u(concat(sealBytes(honest.seals[0]), new Uint8Array([0]))), honest.seals[1]] }],
+  ["enc not starting 0x04", { seals: [b64u((() => { const b = sealBytes(honest.seals[0]); b[0] = 0x02; return b; })()), honest.seals[1]] }],
+  ["a seal in padded base64", { seals: [Buffer.from(sealBytes(honest.seals[0])).toString("base64"), honest.seals[1]] }],
+  ["two seals sharing an enc", { seals: [honest.seals[0], b64u(concat(sealBytes(honest.seals[0]).slice(0, 65), sealBytes(honest.seals[1]).slice(65)))] }],
+  ["v1 carrying seals", { v: 1 }],
+  ["v 3", { v: 3 }],
+].map(([name, change]) => {
+  const allow = { ...honest, ...change };
+  try { checkAllowShape(allow); } catch { return { name, allow }; }
+  throw new Error("shape accepted, and must not be: " + name);
+});
+
 const encs = [...seals.map((x) => x.box), ...mustFail.map((c) => fromB64uLocal(c.seal))].map((b) => toHex(b.slice(0, 65)));
 if (new Set(encs.slice(0, seals.length)).size !== seals.length) throw new Error("two seals share an ephemeral key");
 
@@ -283,6 +330,7 @@ releaseVectors.v2 = {
   body: release,
   signed_bytes: b64u(releaseBytes),
   act: { kind: "fill", fields: [{ ref: "f1", part: "username" }, { ref: "f2", part: "password" }] },
+  must_refuse: { about: "each refused as seal_invalid from its shape alone, before the signature (sig is left out) and before any seal is opened; each changes one thing in the honest allow (honest_allow)", honest_allow: honest, cases: mustRefuse },
   checks: "before opening: v is 1 or 2 and picks the label; fields has 1 or 2 entries with distinct field_ref and distinct part; seals is as long as fields; each seal decodes as strict base64url to exactly 65 + 256 + 16 bytes, enc starting 0x04; no two seals share an enc; else seal_invalid and nothing is filled",
 };
 
