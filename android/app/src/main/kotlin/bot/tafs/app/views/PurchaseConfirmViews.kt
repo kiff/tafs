@@ -81,7 +81,7 @@ internal fun PurchaseConfirmContent(confirm: PurchaseConfirm, offering: Offering
       Text(Words.Billing.confirmedStart, style = scaled(15, color = Theme.soft), textAlign = TextAlign.Center)
       PrimaryButton(Words.Common.done, onDone, Modifier.fillMaxWidth().testTag(PURCHASE_DONE))
     } else {
-      if (confirm.words == null) CircularProgressIndicator(Modifier.size(40.dp), color = Theme.amber)
+      if (confirm.words == null) CircularProgressIndicator(Modifier.size(40.dp), color = Theme.amber, trackColor = Theme.amber.copy(alpha = 0.15f))
       Text(Words.Billing.almostTitle, style = scaled(22, FontWeight.Bold, Theme.ink), textAlign = TextAlign.Center)
       Text(KiffMapping.visible(confirm.words ?: Words.Billing.almostPlay), style = scaled(15, color = Theme.soft), textAlign = TextAlign.Center)
       OutlineButton(Words.Common.done, onDone, Modifier.fillMaxWidth().testTag(PURCHASE_DONE))
