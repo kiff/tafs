@@ -226,6 +226,14 @@ async function submit(req: { header: (name: string) => string; body: string }, c
     await store.remove(apiKeys.request(k.tenant, k.door.id, request.id));
     return (await firstAnswer(ctx, k, idemKey, digest)) ?? refused(503, "unavailable", "try again with the same Idempotency-Key");
   }
+  // The door removed while this was accepted: its sweep may have finished already, so nothing would delete what was just
+  // written before its ttl. Taken back here as the removal takes the rest, and answered as every request of a removed
+  // door is. Its id in the day's index deletes nothing.
+  if (await goneDoor(ctx, k.tenant, k.door.id)) {
+    await store.remove(apiKeys.request(k.tenant, k.door.id, request.id));
+    await store.remove(idemKey);
+    return refused(404, "not_found", "not found");
+  }
   await changeQueue(ctx, k.tenant, k.door.id, (ids) => [...ids, request.id]);
   await noteDoor(ctx, k.tenant, k.taf, k.door.id, { status: "accepted", at: request.accepted }, k.key);
   console.log(JSON.stringify({ event: "door_api_request", tenant: k.tenant, door: k.door.id, status: "accepted" }));

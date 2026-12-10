@@ -3005,6 +3005,25 @@ describe("an api door's keys and signed steps", () => {
       expect(held).not.toContain(last.body.request_id);
     }));
 
+    it("takes back a request accepted while its door was removed, after the sweep had finished", () => withFlag(async () => {
+      const c = await caller();
+      // The removal lands between the gone check and the write: its mark is set, and its sweep has nothing to find yet.
+      const put = c.w.store.put.bind(c.w.store);
+      let removed = false;
+      c.w.store.put = async (key, value, until) => {
+        await put(key, value, until);
+        if (!removed && key.includes("#door-api-request#")) {
+          removed = true;
+          await put(doorKeys.apiGone("t_acme", c.door), { at: NOW.toISOString(), days: [] });
+        }
+      };
+      const r = await c.submit("k1");
+      expect(removed).toBe(true);
+      expect(r.status).toBe(404);
+      expect(apiKeysHeld(c.w, c.door).filter((k) => !k.includes("#door-api-ids#"))).toEqual([]);
+      expect(c.w.agents.runs.filter((x) => x.source === "api")).toEqual([]);
+    }));
+
     it("removes a door's requests with its taf", () => withFlag(async () => {
       const c = await caller();
       await c.submit("k1");
