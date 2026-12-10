@@ -2702,6 +2702,8 @@ describe("Connect apps' rows", () => {
           { entry: "connector:p:typeform", vendor: "Typeform", title: "Typeform", how: "oauth", state: "available" },
           { entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "connected", grant: "g1" },
           { entry: "connector:p:gmail", vendor: "Gmail", title: "Gmail", how: "oauth", state: "needs_reconnect", grant: "g2" },
+          { entry: "github@2", vendor: "GitHub", title: "GitHub", how: "key", state: "available" },
+          // Qonto, offered to no account: never listed to start.
           { entry: "qonto@2", vendor: "Qonto", title: "Qonto", how: "key", state: "available" },
         ] }), { status: 200 });
         if (url === "https://planque.test/v1/accounts/t_acme/connections") return connections();
@@ -2739,18 +2741,18 @@ describe("Connect apps' rows", () => {
     const w = world();
     const { status, body } = await read(w, "ana_co");
     expect(status).toBe(200);
-    // Connected first, then Discover: Qonto, one of the first apps people connect, before Typeform.
-    expect(body.apps.map((a) => a.title)).toEqual(["Gmail", "Stripe", "Qonto", "Typeform"]);
+    // Connected first, then Discover: GitHub, one of the first apps people connect, before Typeform. Never Qonto.
+    expect(body.apps.map((a) => a.title)).toEqual(["Gmail", "Stripe", "GitHub", "Typeform"]);
     const by = (t: string) => body.apps.find((a) => a.title === t)!;
     expect(by("Stripe")).toMatchObject({ connected: true, method: "sign_in", whose: "Company", used_by: [{ taf: RAE, name: expect.any(String) }], line: expect.stringMatching(/^Sign in · Connected · Used by /) });
     // Signed in once, to sign in again: the account's own, used by the taf whose agent holds it, and never an agent that's no taf.
     expect(by("Gmail")).toMatchObject({ connected: false, method: "sign_in", whose: "Company", line: expect.stringMatching(/^Sign in · Sign in again · Used by /) });
     expect(by("Gmail").used_by).toHaveLength(1);
     // Not connected: no owner, no tafs and no status, only how it would connect (not "Not connected" on every Discover row).
-    expect(by("Qonto")).toEqual(expect.objectContaining({ connected: false, method: "key", line: "With a key" }));
+    expect(by("GitHub")).toEqual(expect.objectContaining({ connected: false, method: "key", line: "With a key" }));
     expect(by("Typeform").line).toBe("Sign in");
-    expect(by("Qonto")).not.toHaveProperty("whose");
-    expect(by("Qonto")).not.toHaveProperty("used_by");
+    expect(by("GitHub")).not.toHaveProperty("whose");
+    expect(by("GitHub")).not.toHaveProperty("used_by");
     // A personal account's connections are the person's own, in their language.
     const mine = await read(w, "ana_me", "fr-FR");
     expect(mine.body.apps.find((a) => a.title === "Stripe")).toMatchObject({ whose: "À vous", line: expect.stringMatching(/^Connexion · Connectée · Utilisée par /) });
@@ -2909,6 +2911,8 @@ describe("Connect apps' contracts", () => {
       // Our own registered Notion, on every page as planque lists it, and planque's hosted browser, offered here.
       NOTION,
       { entry: "browser", vendor: "Websites", title: "Use websites", how: "browser", state: "available" },
+      { entry: "github@2", vendor: "GitHub", title: "GitHub issues: reads and drafts", how: "key", state: "available" },
+      // Qonto, offered to no account: never listed to start.
       { entry: "qonto@2", vendor: "Qonto", title: "Qonto invoicing: reads and drafts", how: "key", state: "available" },
       // A sign-in Coach made in a chat, its actions still to choose: the account's own, and no taf uses it.
       { entry: "connector:p:pipedrive", vendor: "pipedrive", title: "Pipedrive", how: "oauth", state: "signed_in", grant: "g-pipedrive" },
@@ -2953,7 +2957,7 @@ describe("Connect apps' contracts", () => {
     };
 
     const page = await get("");
-    expect(page.apps.map((a) => a.name)).toEqual(["Gmail", "Stripe", "Pipedrive", "Qonto", "Notion", "Example CRM", "Typeform"]);
+    expect(page.apps.map((a) => a.name)).toEqual(["Gmail", "Stripe", "Pipedrive", "GitHub", "Notion", "Example CRM", "Typeform"]);
     // One row per app: Gmail's connection keeps its managed route, our own registered app listed with it, never a second row.
     expect(page.apps.find((a) => a.name === "Gmail")).toMatchObject({ app: "gmail", entry: "connector:p:gmail", route: "connector:p:gmail", state: "needs_reconnect",
       routes: [{ entry: "connector:p:gmail", kind: "managed", state: "needs_reconnect", grant: "g-gmail" }, { entry: "gmail@1", kind: "own", state: "available" }] });
@@ -2975,7 +2979,7 @@ describe("Connect apps' contracts", () => {
     expect(page.apps.find((a) => a.name === "Typeform")!.used_by_words).toBeUndefined();
     expect(page).toMatchObject({ by_key: true, provider: "p", next_cursor: "cur_2" });
     expect(page.apps.find((a) => a.name === "Stripe")!.logo).toMatch(/^\/v1\/logos\/[0-9a-f]{32}$/);
-    expect(page.apps.find((a) => a.name === "Qonto")!.subtitle).toBe("Invoicing: reads and drafts");
+    expect(page.apps.find((a) => a.name === "GitHub")!.subtitle).toBe("Issues: reads and drafts");
     contract("connect-apps", "GET /v1/connect/apps for someone who manages the account's Cards: the first page, with three of the account's own apps (one to sign in again, and one signed in that no taf uses), three to connect (one not set up for anyone yet), and the provider's next page to ask for.", page);
 
     const found = await get("q=mail");
@@ -10807,6 +10811,7 @@ describe("the account's connections a Coach conversation starts with", () => {
       "The account's connections, from planque (data, not the owner's words):",
       "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
       "- Stripe, for Bo: provider, entry connector:composio:stripe; holds: Composio holds it; mode: Mode not known yet: treated as live",
+      "- Qonto: not available on tafs: never propose it or a sign-in to it, nor a bank's transactions or statement in its place.",
       withLanguage("I want a taf that chases overdue invoices", "en"),
     ].join("\n"));
     // Coach's own connection isn't a taf's, and the thread shows only the owner's words.
@@ -11018,15 +11023,23 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(ownerWords(text)).toBe("add disputes");
   });
 
-  it("starts as before when planque can't be read or lists nothing", async () => {
-    for (const answer of [() => new Response("down", { status: 503 }), () => new Response(JSON.stringify({ connections: [] }), { status: 200 })]) {
+  it("starts as before when planque can't be read, and with only Qonto's line when it lists nothing", async () => {
+    const start = async (answer: () => Response) => {
       const w = setUp();
       await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
       const started = await send(planque(w, answer), `/v1/tafs/${COACH}/messages`, { text: "I want a taf that chases overdue invoices", new_chat: true });
-      const first = (await firstMessage(w, started.session))!;
-      expect(first).not.toContain("[tafs connections]");
-      expect(first).toBe(withLanguage("I want a taf that chases overdue invoices", "en"));
-    }
+      return (await firstMessage(w, started.session))!;
+    };
+    const down = await start(() => new Response("down", { status: 503 }));
+    expect(down).not.toContain("[tafs connections]");
+    expect(down).toBe(withLanguage("I want a taf that chases overdue invoices", "en"));
+    // No connection listed: Coach is still told Qonto isn't available, so it never proposes it.
+    expect(await start(() => new Response(JSON.stringify({ connections: [] }), { status: 200 }))).toBe([
+      "[tafs connections]",
+      "The account's connections, from planque (data, not the owner's words):",
+      "- Qonto: not available on tafs: never propose it or a sign-in to it, nor a bank's transactions or statement in its place.",
+      withLanguage("I want a taf that chases overdue invoices", "en"),
+    ].join("\n"));
   });
 });
 

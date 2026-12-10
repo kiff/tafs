@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { RECIPES } from "../src/recipes.js";
-import { CATEGORIES, categoriesIn, connectsOf, connectsToday, CONNECTS_TODAY, labelsIn, recipesFor, servedToday, vendorOf, welcomeVideo, withApps } from "../src/cloud/recipes.js";
+import { CATEGORIES, categoriesIn, connectsFor, connectsOf, connectsToday, CONNECTS_TODAY, labelsIn, recipesFor, servedToday, vendorOf, welcomeVideo, withApps } from "../src/cloud/recipes.js";
 import type { CatalogApp } from "../src/cloud/connect.js";
 import { baseLanguage, FULL_LANGUAGES, LANGUAGES, PARTIAL_LANGUAGES } from "../src/cloud/words/index.js";
 // The generator is plain JavaScript, so the script and the test parse the files the same way.
@@ -245,7 +245,7 @@ Bezahle meine Rechnungen unter 100 EUR.
 
   it("keeps the apps' order: by category, then each recipe's place, with refunds leading Money", () => {
     expect(RECIPES.map((r) => r.id)).toEqual([
-      "refunds-within-a-limit", "chargebacks-with-evidence", "chase-overdue-invoices", "save-a-customer-who-cancels", "failed-card-payments", "payouts-matched-to-the-bank",
+      "refunds-within-a-limit", "chargebacks-with-evidence", "chase-overdue-invoices", "save-a-customer-who-cancels", "failed-card-payments",
       "answer-questions-about-orders", "follow-up-new-leads", "acknowledge-every-ticket", "returns-by-email", "late-parcels",
       "book-and-move-appointments", "ship-when-green",
       "file-receipts",
@@ -335,14 +335,18 @@ Bezahle meine Rechnungen unter 100 EUR.
     expect(recipesFor(undefined, "en", true, noSheets).recipes.map((r) => r.id)).not.toContain("file-receipts");
   });
 
-  // Three jobs for small shops that need only apps that connect today: listed now, with no proof run.
-  it("lists failed card payments, payouts matched to the bank and late parcels with today's apps", () => {
+  // Jobs for small shops that need only apps that connect today: listed now, with no proof run.
+  it("lists failed card payments and late parcels with today's apps", () => {
     const ids = recipesFor(undefined).recipes.map((r) => r.id);
-    expect(ids).toEqual(expect.arrayContaining(["failed-card-payments", "payouts-matched-to-the-bank", "late-parcels"]));
-    // A read-only job holds nothing: its Card allows reads and refuses every move of money.
-    const payouts = RECIPES.find((r) => r.id === "payouts-matched-to-the-bank")!;
-    expect(payouts.card.holds).toEqual([]);
-    for (const lang of Object.keys(payouts.languages)) expect(payouts.languages[lang as keyof typeof payouts.languages].card.holds, lang).toEqual([]);
+    expect(ids).toEqual(expect.arrayContaining(["failed-card-payments", "late-parcels"]));
+  });
+
+  // tafs proposes no bank connection and reads no bank data: no recipe needs Qonto, and the payouts-to-the-bank job is gone.
+  it("offers no recipe that needs a bank: none connects Qonto, even where the catalog marks it proved", () => {
+    expect(RECIPES.some((r) => r.id === "payouts-matched-to-the-bank")).toBe(false);
+    expect(RECIPES.filter((r) => r.connections.flat().includes("qonto")).map((r) => r.id)).toEqual([]);
+    expect(CONNECTS_TODAY.has("qonto")).toBe(false);
+    expect(connectsFor(new Set(["stripe", "qonto"]))).toEqual(new Set(["stripe"]));
   });
 
   // Returns by email: small shops on a store app handle each return by hand. It stays out until the store app is proved.

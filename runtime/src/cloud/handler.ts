@@ -46,7 +46,7 @@ export { countedLine };
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
 import { allowOffer } from "./allow.js";
-import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, listApps, oneRowPerApp, type Proof, qontoOffered, startApp, TAFS_KEEPER, validLogin } from "./connect.js";
+import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, listApps, oneRowPerApp, type Proof, startApp, TAFS_KEEPER, validLogin } from "./connect.js";
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsFor, connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
@@ -6981,7 +6981,7 @@ async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps):
     // likewise, with whether it pays, so Coach's rules for a browser that can't pay carry no payment line (kiff/tafs#2238).
     // A signed-in connection no taf uses (an earlier conversation's, whose taf was never made) is offered too, by its vendor.
     const live = new Set(records.filter((t) => !t.removing && t.kiffAgent).map((t) => t.kiffAgent!));
-    return { lines: [...connectionLines(conns, tafs, live, wordsIn(langOf(event))), ...chromeLine(chromes), ...browserLine(browser), ...qontoLine(qontoOffered(me.tenantID))], guides };
+    return { lines: [...connectionLines(conns, tafs, live, wordsIn(langOf(event))), ...chromeLine(chromes), ...browserLine(browser), ...qontoLine()], guides };
   } catch (err) {
     console.error(`coach connections for ${me.tenantID}:`, errorKind(err));
     return { lines: [], guides: [] };
@@ -16539,7 +16539,7 @@ async function recipes(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<
   if (suggestions.reason !== "on") return { ...noRecipes(suggestions, lang, manages), ...welcomeVideo() };
   const read = await wholeCatalog(event, me, deps);
   const catalog = read?.apps;
-  const connects = connectsFor(connectsOf(read, provedFromCatalog()), me.tenantID);
+  const connects = connectsFor(connectsOf(read, provedFromCatalog()));
   const view = recipesFor(catalog, lang, manages, connects);
   const logos = await nameLogos(deps.coach, iconsFor(view.recipes, catalog), new Date());
   const running = manages ? (await runningRecipes(me, deps)).running : undefined;
@@ -16556,7 +16556,7 @@ async function gallery(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<
   const manages = me.capabilities.includes("cards.manage");
   const [read, suggestions, tafs] = await Promise.all([wholeCatalog(event, me, deps), suggestionsOf(me, deps, lang), runningRecipes(me, deps)]);
   const catalog = read?.apps;
-  const connects = connectsFor(connectsOf(read, provedFromCatalog()), me.tenantID);
+  const connects = connectsFor(connectsOf(read, provedFromCatalog()));
   const all = recipesFor(catalog, lang, manages, connects).recipes;
   const logos = await nameLogos(deps.coach, iconsFor(all, catalog), new Date());
   return galleryFor(catalog, lang, { manages, live: tafs.live, suggestions: suggestions.show, ...(manages ? { running: tafs.running } : {}) }, logos, connects);

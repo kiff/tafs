@@ -295,12 +295,11 @@ export function holdsWords(c: Pick<AccountConnection, "kind" | "entry">, w: Word
 }
 
 /**
- * The line saying Qonto isn't available on the account (qontoOffered): Coach never proposes it, nor a sign-in to it,
- * and a job that matches payouts to the bank reads a statement the owner exports and attaches instead. None where it's
- * offered.
+ * The line saying Qonto isn't available: Coach never proposes it, a sign-in to it, or a bank's data in its place (a
+ * statement the owner attaches included). tafs proposes no bank connection and reads no bank data.
  */
-export function qontoLine(offered: boolean): string[] {
-  return offered ? [] : ["- Qonto: not available on this account yet: never propose it or a sign-in to it. To match payouts to the bank, the owner exports a statement from their bank and attaches it in the taf's chat; the taf reads only that file."];
+export function qontoLine(): string[] {
+  return ["- Qonto: not available on tafs: never propose it or a sign-in to it, nor a bank's transactions or statement in its place."];
 }
 
 /**
