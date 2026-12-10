@@ -16,7 +16,7 @@ import type { KIFFIdentity } from "./kiff.js";
 import type { CoachStore } from "./coach.js";
 import type { Access } from "./home.js";
 import type { ExportData } from "./handler.js";
-import { asAtTap, type KiffLeftOut, type KiffParts, type PlanqueParts, DATA_EXPORT_KEPT_MS, DATA_EXPORT_STALE_MS, DATA_EXPORT_START_MS, type DataExportJob, exportEntries, jobIdKey, jobKey, jobKiffKey, jobRunKey, readmeLang } from "./data-export.js";
+import { asAtTap, type KiffLeftOut, type KiffParts, type KiffReadCode, type PlanqueParts, DATA_EXPORT_KEPT_MS, DATA_EXPORT_STALE_MS, DATA_EXPORT_START_MS, type DataExportJob, exportEntries, jobIdKey, jobKey, jobKiffKey, jobRunKey, readmeLang } from "./data-export.js";
 import type { Lang } from "./words/index.js";
 import { zip } from "./zip.js";
 
@@ -112,7 +112,8 @@ export async function startDataExport(me: KIFFIdentity, access: Map<string, Acce
   if (isJob(kept) && kept.status === "preparing" && now.getTime() - Date.parse(kept.at) < DATA_EXPORT_STALE_MS) return { status: "preparing", at: kept.at };
   const from = isJob(kept) ? kept.version : 0;
   // KIFF's part, read now with the person's session, which the job never keeps: only for a job about to be written.
-  const kiffKept = kiff ? packKiff(await kiff()) : undefined;
+  const kiffRead = kiff ? await kiff() : undefined;
+  const kiffKept = kiffRead ? packKiff(kiffRead) : undefined;
   const job: DataExportJob = {
     id: randomUUID(), tenant: me.tenantID, subject: me.subject, capabilities: [...me.capabilities],
     access: [...access].map(([agent, a]) => [agent, { use: a.use === true, oversee: a.oversee === true, manage: a.manage === true }]),
@@ -129,7 +130,8 @@ export async function startDataExport(me: KIFFIdentity, access: Map<string, Acce
     if (kiffKept) {
       // Kept no longer than the job may start: an unclaimed job's part goes with its ttl.
       await deps.store.put(jobKiffKey(job.tenant, job.id), { subject: job.subject, ...kiffKept.kept }, new Date(now.getTime() + DATA_EXPORT_STALE_MS));
-      (deps.log ?? ((l) => console.log(JSON.stringify(l))))({ event: "data_export_kiff", ...kiffKept.sizes, left_out: kiffKept.kept.leftOut });
+      (deps.log ?? ((l) => console.log(JSON.stringify(l))))({ event: "data_export_kiff", ...kiffKept.sizes, left_out: kiffKept.kept.leftOut,
+        ...(kiffRead?.failed ? { failed: kiffRead.failed } : {}) });
     }
     await deps.invoke({ data_export_job: { tenant: job.tenant, id: job.id } });
   } catch (err) {
@@ -311,41 +313,54 @@ export const KIFF_KEPT_MAX = 300_000;
 /** The capability whose session may export the account (KIFF's CapExport); KIFF checks it again on its own read. */
 export const KIFF_EXPORT_CAPABILITY = "account.export";
 
-type KiffRead = { text: string; value: unknown } | { why: "unread" | "too_big" };
+type KiffRead = { text: string; value: unknown } | { why: "unread"; code: KiffReadCode } | { why: "too_big" };
+
+/** A read's end that isn't an answer: past the time limit, or the network's. */
+const stopped = (err: unknown): KiffReadCode => (err as { name?: string } | null)?.name === "TimeoutError" ? "timeout" : "network";
 
 /** One KIFF export read with the person's session, as JSON text. Redirects are never followed: the session would go along. */
 async function kiffJSON(net: typeof fetch, url: string, token: string, limitMs: number): Promise<KiffRead> {
   let res: Response;
   // The limit covers the body too: a KIFF that stops mid-answer leaves the part out, it never holds the tap.
   const signal = AbortSignal.timeout(limitMs);
-  try { res = await net(url, { headers: { authorization: `Bearer ${token}`, accept: "application/json" }, redirect: "manual", signal }); } catch { return { why: "unread" }; }
-  if (!res.ok) return { why: "unread" };
+  try { res = await net(url, { headers: { authorization: `Bearer ${token}`, accept: "application/json" }, redirect: "manual", signal }); } catch (err) { return { why: "unread", code: stopped(err) }; }
+  if (res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) return { why: "unread", code: "redirect" };
+  if (!res.ok) return { why: "unread", code: res.status };
   let text: string;
-  try { text = await res.text(); } catch { return { why: "unread" }; }
+  try { text = await res.text(); } catch (err) { return { why: "unread", code: stopped(err) }; }
   if (text.length > KIFF_ANSWER_MAX) return { why: "too_big" };
   let value: unknown;
-  try { value = JSON.parse(text); } catch { return { why: "unread" }; }
+  try { value = JSON.parse(text); } catch { return { why: "unread", code: "not_json" }; }
   return { text, value };
 }
 
 /**
  * KIFF's part, at the person's tap with their own session: their own, and the account's only when that session may
- * export it. Never throws: what can't be read is left out with its code.
+ * export it. Never throws: what can't be read is left out with its code, and why it gave nothing is kept for the log.
  */
 export async function readKiffParts(token: string, capabilities: readonly string[], net: typeof fetch, base: string, limitMs = KIFF_READ_MS): Promise<KiffParts> {
   const root = base.replace(/\/$/, "");
   const parts: KiffParts = { leftOut: [] };
+  const failed: NonNullable<KiffParts["failed"]> = {};
   const mine = await kiffJSON(net, `${root}/v1/me/export/mine`, token, limitMs);
   if ("text" in mine) {
     parts.mine = mine.text;
     // KIFF stops a person's answers at its cap and says so: the README says only the newest are here.
     const cut = (mine.value as { truncated?: { answers?: unknown } } | null)?.truncated;
     if (typeof cut === "object" && cut !== null && cut.answers === true) parts.leftOut.push("kiff_mine_truncated");
-  } else parts.leftOut.push(mine.why === "too_big" ? "kiff_mine_too_big" : "kiff_mine_unread");
+  } else {
+    parts.leftOut.push(mine.why === "too_big" ? "kiff_mine_too_big" : "kiff_mine_unread");
+    if (mine.why === "unread") failed.mine = mine.code;
+  }
   if (capabilities.includes(KIFF_EXPORT_CAPABILITY)) {
     const account = await kiffJSON(net, `${root}/v1/me/export`, token, limitMs);
-    if ("text" in account) parts.account = account.text; else parts.leftOut.push(account.why === "too_big" ? "kiff_account_too_big" : "kiff_account_unread");
+    if ("text" in account) parts.account = account.text;
+    else {
+      parts.leftOut.push(account.why === "too_big" ? "kiff_account_too_big" : "kiff_account_unread");
+      if (account.why === "unread") failed.account = account.code;
+    }
   }
+  if (failed.mine !== undefined || failed.account !== undefined) parts.failed = failed;
   return parts;
 }
 

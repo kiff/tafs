@@ -126,7 +126,12 @@ export interface KiffParts {
   mine?: string;
   account?: string;
   leftOut: KiffLeftOut[];
+  /** Why a read gave nothing, for the log only: KIFF's HTTP status, or what stopped it. Never in the zip. */
+  failed?: { mine?: KiffReadCode; account?: KiffReadCode };
 }
+
+/** What stopped one of KIFF's reads: its HTTP status, a redirect, the time limit, the network, or a body that isn't JSON. */
+export type KiffReadCode = number | "redirect" | "timeout" | "network" | "not_json";
 
 /** KIFF's files and README.txt's lines for them, in the language of the tap, as planqueEntries does for planque's. */
 export function kiffEntries(parts: KiffParts, lang: Lang = "en"): { files: ZipEntry[]; readme: string[] } {
