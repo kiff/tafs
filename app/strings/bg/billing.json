@@ -46,6 +46,7 @@
     "one": "{count} година",
     "other": "{count} години"
   },
+  "billing.not_added_play": "KIFF има покупката ви, но още не е добавил плана ви. Опитайте отново след малко. Ако все още го няма, пишете на поддръжката на support@kiff.dev.",
   "billing.not_bought": "Покупката не мина: {why}",
   "billing.not_restored": "Покупките не можаха да бъдат възстановени: {why}",
   "billing.not_signed_in": "Не сте влезли.",

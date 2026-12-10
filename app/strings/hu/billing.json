@@ -46,6 +46,7 @@
     "one": "{count} év",
     "other": "{count} év"
   },
+  "billing.not_added_play": "A KIFF-nél megvan a vásárlásod, de a csomagodat még nem adta hozzá. Próbáld újra egy kicsit később. Ha még mindig nincs ott, írj az ügyfélszolgálatnak: support@kiff.dev.",
   "billing.not_bought": "A vásárlás nem sikerült: {why}",
   "billing.not_restored": "A vásárlásokat nem sikerült visszaállítani: {why}",
   "billing.not_signed_in": "Nem vagy bejelentkezve.",

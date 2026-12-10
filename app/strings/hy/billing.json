@@ -46,6 +46,7 @@
     "one": "{count} տարի",
     "other": "{count} տարի"
   },
+  "billing.not_added_play": "KIFF-ն ունի ձեր գնումը, բայց դեռ չի ավելացրել ձեր պլանը։ Փորձեք մի պահ անց։ Եթե այն դեռ չկա, գրեք աջակցությանը՝ support@kiff.dev։",
   "billing.not_bought": "Գնումը չանցավ՝ {why}",
   "billing.not_restored": "Գնումները չկարողացան վերականգնվել՝ {why}",
   "billing.not_signed_in": "Մուտք գործած չեք։",

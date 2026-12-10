@@ -50,6 +50,7 @@
     "few": "{count} metai",
     "other": "{count} metų"
   },
+  "billing.not_added_play": "KIFF turi jūsų pirkinį, bet dar nepridėjo jūsų plano. Netrukus bandykite dar kartą. Jei jo vis dar nėra, parašykite pagalbos tarnybai adresu support@kiff.dev.",
   "billing.not_bought": "Pirkimas neįvyko: {why}",
   "billing.not_restored": "Nepavyko atkurti pirkinių: {why}",
   "billing.not_signed_in": "Neprisijungta.",

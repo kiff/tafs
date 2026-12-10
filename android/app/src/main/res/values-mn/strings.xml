@@ -241,6 +241,7 @@
         <item quantity="one">%1$s жил</item>
         <item quantity="other">%1$s жил</item>
     </plurals>
+    <string name="billing_not_added_play">Таны худалдан авалт KIFF-д байгаа ч таны багцыг хараахан нэмээгүй байна. Түр хүлээгээд дахин оролдоно уу. Одоо ч харагдахгүй бол support@kiff.dev хаягаар тусламж руу бичнэ үү.</string>
     <string name="billing_not_bought">Худалдан авалт амжилтгүй болсон: %1$s</string>
     <string name="billing_not_restored">Худалдан авалтыг сэргээж чадсангүй: %1$s</string>
     <string name="billing_not_signed_in">Нэвтрээгүй байна.</string>

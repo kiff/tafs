@@ -255,6 +255,7 @@
         <item quantity="many">%1$s metų</item>
         <item quantity="other">%1$s metų</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF turi jūsų pirkinį, bet dar nepridėjo jūsų plano. Netrukus bandykite dar kartą. Jei jo vis dar nėra, parašykite pagalbos tarnybai adresu support@kiff.dev.</string>
     <string name="billing_not_bought">Pirkimas neįvyko: %1$s</string>
     <string name="billing_not_restored">Nepavyko atkurti pirkinių: %1$s</string>
     <string name="billing_not_signed_in">Neprisijungta.</string>

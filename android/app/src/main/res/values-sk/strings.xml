@@ -255,6 +255,7 @@
         <item quantity="many">%1$s rokov</item>
         <item quantity="other">%1$s rokov</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF má váš nákup, ale tarif zatiaľ nepridal. Skúste to o chvíľu. Ak tam stále nie je, napíšte podpore na support@kiff.dev.</string>
     <string name="billing_not_bought">Nákup neprešiel: %1$s</string>
     <string name="billing_not_restored">Nákupy sa nepodarilo obnoviť: %1$s</string>
     <string name="billing_not_signed_in">Neprihlásené.</string>

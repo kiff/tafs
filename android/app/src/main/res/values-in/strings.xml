@@ -234,6 +234,7 @@
     <plurals name="billing_length_years">
         <item quantity="other">%1$s tahun</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF sudah menerima pembelian Anda, tetapi belum menambahkan paket Anda. Coba lagi sebentar lagi. Jika masih belum ada, tulis ke dukungan di support@kiff.dev.</string>
     <string name="billing_not_bought">Pembelian tidak berhasil: %1$s</string>
     <string name="billing_not_restored">Pembelian tidak dapat dipulihkan: %1$s</string>
     <string name="billing_not_signed_in">Belum masuk.</string>

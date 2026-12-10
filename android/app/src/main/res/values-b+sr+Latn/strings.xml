@@ -248,6 +248,7 @@
         <item quantity="few">%1$s godine</item>
         <item quantity="other">%1$s godina</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF ima vašu kupovinu, ali još nije dodao vaš plan. Pokušajte ponovo za trenutak. Ako ga i dalje nema, pišite podršci na support@kiff.dev.</string>
     <string name="billing_not_bought">Kupovina nije prošla: %1$s</string>
     <string name="billing_not_restored">Kupovine nisu mogle da se vrate: %1$s</string>
     <string name="billing_not_signed_in">Niste prijavljeni.</string>

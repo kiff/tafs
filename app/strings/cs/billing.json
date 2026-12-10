@@ -50,6 +50,7 @@
     "few": "{count} roky",
     "other": "{count} let"
   },
+  "billing.not_added_play": "KIFF má váš nákup, ale tarif zatím nepřidal. Zkuste to za chvíli. Pokud tam pořád není, napište podpoře na support@kiff.dev.",
   "billing.not_bought": "Nákup neprošel: {why}",
   "billing.not_restored": "Nákupy se nepodařilo obnovit: {why}",
   "billing.not_signed_in": "Nepřihlášeno.",

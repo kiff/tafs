@@ -50,6 +50,7 @@
     "two": "שנתיים",
     "other": "{count} שנים"
   },
+  "billing.not_added_play": "הרכישה שלך נמצאת ב-KIFF, אבל התוכנית שלך עדיין לא נוספה. יש לנסות שוב בעוד רגע. אם היא עדיין לא מופיעה, אפשר לכתוב לתמיכה בכתובת support@kiff.dev.",
   "billing.not_bought": "הרכישה לא עברה: {why}",
   "billing.not_restored": "לא ניתן היה לשחזר רכישות: {why}",
   "billing.not_signed_in": "לא נכנסת לחשבון.",

@@ -42,6 +42,7 @@
   "billing.length.years": {
     "other": "{count} 年"
   },
+  "billing.not_added_play": "KIFF 已收到您的購買，但尚未加入您的方案。請稍後再試。如果仍然沒有出現，請寫信到 support@kiff.dev 聯絡支援團隊。",
   "billing.not_bought": "購買未成功：{why}",
   "billing.not_restored": "無法回復購買項目：{why}",
   "billing.not_signed_in": "尚未登入。",

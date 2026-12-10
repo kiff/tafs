@@ -268,6 +268,7 @@ object Words {
       fun weeks(count: Int): String = Res.p(R.plurals.billing_length_weeks, count, Res.number(count))
       fun years(count: Int): String = Res.p(R.plurals.billing_length_years, count, Res.number(count))
     }
+    val notAddedPlay: String get() = Res.s(R.string.billing_not_added_play)
     fun notBought(why: String): String = Res.s(R.string.billing_not_bought, why)
     fun notRestored(why: String): String = Res.s(R.string.billing_not_restored, why)
     val notSignedIn: String get() = Res.s(R.string.billing_not_signed_in)

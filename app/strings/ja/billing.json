@@ -42,6 +42,7 @@
   "billing.length.years": {
     "other": "{count}年"
   },
+  "billing.not_added_play": "KIFFは購入を受け取っていますが、まだプランを追加していません。少し待ってからもう一度お試しください。それでも表示されない場合は、support@kiff.devまでサポートにご連絡ください。",
   "billing.not_bought": "購入は完了しませんでした：{why}",
   "billing.not_restored": "購入を復元できませんでした：{why}",
   "billing.not_signed_in": "サインインしていません。",

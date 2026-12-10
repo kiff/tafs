@@ -42,6 +42,7 @@
   "billing.length.years": {
     "other": "{count} ปี"
   },
+  "billing.not_added_play": "KIFF ได้รับการซื้อของคุณแล้ว แต่ยังไม่ได้เพิ่มแพ็กเกจของคุณ ลองอีกครั้งในอีกสักครู่ หากยังไม่ขึ้น โปรดเขียนถึงฝ่ายสนับสนุนที่ support@kiff.dev",
   "billing.not_bought": "การซื้อไม่สำเร็จ: {why}",
   "billing.not_restored": "กู้คืนการซื้อไม่ได้: {why}",
   "billing.not_signed_in": "ยังไม่ได้เข้าสู่ระบบ",

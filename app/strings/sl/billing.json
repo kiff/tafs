@@ -54,6 +54,7 @@
     "few": "{count} leta",
     "other": "{count} let"
   },
+  "billing.not_added_play": "KIFF ima vaš nakup, vašega paketa pa še ni dodal. Poskusite čez trenutek. Če ga še vedno ni, pišite podpori na support@kiff.dev.",
   "billing.not_bought": "Nakup ni uspel: {why}",
   "billing.not_restored": "Nakupov ni bilo mogoče obnoviti: {why}",
   "billing.not_signed_in": "Niste prijavljeni.",

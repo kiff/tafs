@@ -248,6 +248,7 @@
         <item quantity="two">שנתיים</item>
         <item quantity="other">%1$s שנים</item>
     </plurals>
+    <string name="billing_not_added_play">הרכישה שלך נמצאת ב-KIFF, אבל התוכנית שלך עדיין לא נוספה. יש לנסות שוב בעוד רגע. אם היא עדיין לא מופיעה, אפשר לכתוב לתמיכה בכתובת support@kiff.dev.</string>
     <string name="billing_not_bought">הרכישה לא עברה: %1$s</string>
     <string name="billing_not_restored">לא ניתן היה לשחזר רכישות: %1$s</string>
     <string name="billing_not_signed_in">לא נכנסת לחשבון.</string>

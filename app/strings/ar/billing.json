@@ -62,6 +62,7 @@
     "many": "{count} سنة",
     "other": "{count} سنة"
   },
+  "billing.not_added_play": "لدى KIFF عملية الشراء، لكنه لم يضف خطتك بعد. حاول مرة أخرى بعد قليل. إن لم تظهر بعد ذلك، فراسل الدعم على support@kiff.dev.",
   "billing.not_bought": "لم تتم عملية الشراء: {why}",
   "billing.not_restored": "تعذّرت استعادة المشتريات: {why}",
   "billing.not_signed_in": "لم تسجّل الدخول.",

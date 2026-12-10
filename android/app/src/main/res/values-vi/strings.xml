@@ -234,6 +234,7 @@
     <plurals name="billing_length_years">
         <item quantity="other">%1$s năm</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF đã có giao dịch mua của bạn nhưng chưa thêm gói của bạn. Hãy thử lại sau giây lát. Nếu vẫn chưa thấy, hãy viết cho bộ phận hỗ trợ tại support@kiff.dev.</string>
     <string name="billing_not_bought">Giao dịch mua không thành công: %1$s</string>
     <string name="billing_not_restored">Không thể khôi phục các giao dịch mua: %1$s</string>
     <string name="billing_not_signed_in">Chưa đăng nhập.</string>
