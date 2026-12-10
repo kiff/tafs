@@ -3,8 +3,9 @@ import ImageIO
 @testable import Tafs
 import XCTest
 
-/// A picture is decoded only when its header declares at most 16,777,216 pixels (64 MB at 4 bytes), whatever the file
-/// weighs: planque's pictures are small files, and a small file can declare a picture far too large to decode.
+/// A picture is decoded only when its header declares at most 4096 wide, 8000 tall and 16,777,216 pixels (64 MB at 4
+/// bytes), whatever the file weighs, as Android and Linux draw: planque's pictures are small files, and a small file can
+/// declare a picture far too large to decode.
 final class PictureBoundTests: XCTestCase {
     /// A real JPEG of this size, made here.
     private func jpeg(width: Int, height: Int) throws -> Data {
@@ -44,7 +45,7 @@ final class PictureBoundTests: XCTestCase {
         XCTAssertNotNil(PictureBound.image(small))
     }
 
-    func testTheBoundIsSixteenMillionPixelsByTheHeaderNotTheFileSize() throws {
+    func testTheBoundsAreAndroidsByTheHeaderNotTheFileSize() throws {
         let small = try jpeg(width: 4, height: 3)
         let atTheBound = try declaring(small, width: 4096, height: 4096)
         XCTAssertEqual(atTheBound.count, small.count, "the same small file")
@@ -53,7 +54,11 @@ final class PictureBoundTests: XCTestCase {
         XCTAssertFalse(PictureBound.fits(try declaring(small, width: 4097, height: 4096)), "one column over")
         XCTAssertFalse(PictureBound.fits(try declaring(small, width: 8192, height: 8192)))
         XCTAssertNil(PictureBound.image(try declaring(small, width: 8192, height: 8192)), "never handed to UIImage")
-        XCTAssertTrue(PictureBound.fits(try declaring(small, width: 30000, height: 1)), "a long strip under the bound fits")
+        XCTAssertFalse(PictureBound.fits(try declaring(small, width: 30000, height: 1)), "a side past 4096 wide, as Android")
+        XCTAssertFalse(PictureBound.fits(try declaring(small, width: 4097, height: 10)), "one past the widest")
+        XCTAssertTrue(PictureBound.fits(try declaring(small, width: 2000, height: 8000)), "the tallest, under the pixels")
+        XCTAssertFalse(PictureBound.fits(try declaring(small, width: 10, height: 8001)), "one past the tallest")
+        XCTAssertFalse(PictureBound.fits(try declaring(small, width: 4096, height: 8000)), "both sides in, too many pixels")
     }
 
     func testAHeaderTooLargeToReadOrNoHeaderIsNeverDrawn() throws {
