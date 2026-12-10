@@ -1043,12 +1043,27 @@ jobs:
             done
             # A product search's picks, beside design/product-cards-mockup frame 2.
             shoot products-picks -screenshots YES -screen products
+            # A taf's items as cards and one opened, beside design/typed-items-mockup frames 2 and 3.
+            shoot items -screenshots YES -screen items
+            shoot item-opened -screenshots YES -screen item-opened
+            # Delete account's "First" row, Download my data ready, beside design/download-my-data-mockup frame 1.
+            shoot delete-account-ready -screenshots YES -screen delete-account -download ready
+            # Talk on a taf's chat and the call, beside design/voice-f-mockup 11 and 11b; Coach talking first.
+            shoot 11-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
+            shoot 11b-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
+            shoot coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance dark
             shoot dark-tab-tafs -screenshots YES -tab tafs
             shoot dark-taf -screenshots YES -tab tafs -screen taf
             shoot dark-setup -screenshots YES -tab tafs -screen setup
             shoot dark-tab-account -screenshots YES -tab account
             shoot dark-products-picks -screenshots YES -screen products
+            shoot dark-items -screenshots YES -screen items
+            shoot dark-item-opened -screenshots YES -screen item-opened
+            shoot dark-delete-account-ready -screenshots YES -screen delete-account -download ready
+            shoot dark-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
+            shoot dark-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
+            shoot dark-coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance light
             small_pass
             ls -la "$RUNNER_TEMP/shots"
