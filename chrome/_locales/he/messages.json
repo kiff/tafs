@@ -140,7 +140,7 @@
   "pair_from_phone": { "message": "הטלפון מציג קוד? הקלד אותו כאן" },
   "pair_match_lead": { "message": "הטלפון שואל אם ה-Chrome הזה מציג:" },
   "pair_match_then": { "message": "אם זה אותו קוד, הקש כן בטלפון ואשר בטביעת אצבע או בזיהוי פנים. אם לא, הקש לא: ה-Chrome שמצומד אינו זה." },
-  "pair_profile": { "message": "tafs פועל בפרופיל Chrome משלו. יש להיכנס שם רק לאתרים שרצית שה-taf שלך ישתמשו בהם." },
+  "pair_profile": { "message": "tafs פועל בפרופיל Chrome משלו. היכנס שם רק לאתרים שאתה רוצה שה-taf שלך ישתמשו בהם." },
   "pair_qr_accepted": { "message": "עכשיו אשר בטלפון." },
   "pair_qr_account": { "message": "לצמד את ה-Chrome הזה ל-$ACCOUNT$? רק אם זה החשבון שלך והטלפון שלך שואל עכשיו על הקוד הזה בדיוק.", "placeholders": { "account": { "content": "$1" } } },
   "pair_qr_account_unnamed": { "message": "לצמד את ה-Chrome הזה? רק אם הטלפון שלך שואל עכשיו על הקוד הזה בדיוק." },

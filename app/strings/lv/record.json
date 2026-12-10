@@ -98,7 +98,7 @@
   "record.refused_by_you": "Tu atteici · {at} · {summary}",
   "record.refused_next_step": "Tu atteici · {at}, ar nākamo soli · {summary}",
   "record.refused_next_step_detail": "Atteikts, ar nākamo soli taf: {step}",
-  "record.refused_with_words": "Atteikts, ar jūsu vārdiem taf: “{words}”",
+  "record.refused_with_words": "Atteikts, ar taviem vārdiem taf: “{words}”",
   "record.removed.detail": "Grafiks, atmiņa un atslēga dzēsti; nosaukums brīvs",
   "record.removed.title": "Tu noņēmi {taf}",
   "record.report.button": "Ziņot par šo maksājumu",
