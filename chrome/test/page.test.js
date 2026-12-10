@@ -755,6 +755,204 @@ test("a step that says what its form sends is held to it at the submit: a form t
   await page.close();
 });
 
+// The form hold: the bytes a submit sends are compared with the read's, built without the page's `formdata`
+// event, and a GET's exact address is what the request hold lets through. A form of every kind of entry: the address the page
+// says (`formRequest`) must be the one Chrome itself asks for.
+const FORM_ZOO = `<!doctype html><html><body>
+<form id="z" action="/search?old=1#frag">
+  <input name="q" aria-label="Find" value="red boots &amp; más ü 😀 a+b">
+  <input type="hidden" name="h" value="a+b c%20d;e=f&amp;g">
+  <input type="hidden" name="_charset_">
+  <input type="checkbox" name="c1" checked><input type="checkbox" name="c2" value="v" checked><input type="checkbox" name="c3">
+  <input type="radio" name="r" value="1"><input type="radio" name="r" value="2" checked>
+  <select name="s" multiple aria-label="Pick"><option selected>A</option><option value="b" selected>B</option><option selected disabled>C</option></select>
+  <select name="s2" aria-label="Off"><optgroup disabled label="g"><option selected>X</option></optgroup><option>Y</option></select>
+  <textarea name="t" aria-label="Note">one
+two</textarea>
+  <input name="dis" disabled value="x"><fieldset disabled><input name="fd" value="y"></fieldset>
+  <input name="" value="noname"><input value="unnamed">
+  <datalist><input name="dl" value="z"></datalist>
+  <input type="number" name="n" value="12">
+  <input type="search" name="q" value="second q">
+  <input type="reset" name="rs" value="r">
+  <button name="b" value="go">Go</button><button name="other" value="no">Other</button>
+</form>
+<input form="z" name="outside" value="o">
+</body></html>`;
+
+/** Acts [a] on the item the read names [label], with the read's own mark unless [a] says one; the page's answer. */
+async function formAct(page, a, label) {
+  const read = await page.evaluate(() => TafsPage.read());
+  const item = read.controls.find((c) => c.label === label) || read.fields.find((f) => f.label === label);
+  const x = { ...a, ref: item.ref, form: a.form === undefined ? item.form : a.form };
+  const exact = await page.evaluate(([y, id]) => TafsPage.formRequest(y, id), [x, read.read_id]);
+  return { read, item, exact, answer: () => page.evaluate(([y, id]) => TafsPage.act(y, id), [x, read.read_id]) };
+}
+
+test("the exact address a GET step's submit sends is the one Chrome asks for: every kind of entry, a click and a typed Enter", { skip: !playwright }, async () => {
+  for (const [a, label, typed] of [[{ kind: "click", submits: true }, "Go", null], [{ kind: "fill", keys: true, value: "trail shoes; x=1\n", submits: true }, "Find", "trail shoes; x=1"]]) {
+    const page = await openHTML(FORM_ZOO);
+    const { exact, answer } = await formAct(page, a, label);
+    assert.equal(exact.ok, true, JSON.stringify(exact));
+    const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/search");
+    assert.deepEqual(await answer(), { ok: true }, label);
+    const url = (await asked).url();
+    assert.equal(url, exact.url, label + ": byte for byte");
+    const sent = new URL(url).searchParams;
+    assert.equal(sent.get("q"), typed || "red boots & más ü 😀 a+b");
+    assert.equal(sent.get("t"), "one\r\ntwo", "line breaks as CRLF");
+    assert.equal(sent.get("_charset_"), "UTF-8");
+    assert.deepEqual(sent.getAll("s"), ["A", "b"]);
+    assert.equal(sent.has("old"), false, "a GET's fields replace the action's query");
+    assert.equal(url.includes("#"), false, "no fragment");
+    await page.close();
+  }
+});
+
+test("a submit whose entries aren't the read's is stopped at the submit: an added, dropped, renamed or changed field, or a ; in a value", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body><form id="s" action="/search"><input name="q" aria-label="Find" value="boots"><input type="hidden" name="dry_run" value="1"><button name="go" value="1">Go</button></form></body></html>`;
+  for (const [why, change] of [
+    ["c: a field added", () => document.forms.s.insertAdjacentHTML("beforeend", '<input type="hidden" name="member" value="m-1001">')],
+    ["a field dropped", () => document.querySelector("[name=dry_run]").remove()],
+    ["a field renamed", () => document.querySelector("[name=dry_run]").setAttribute("name", "dry")],
+    ["c4: a name repeated", () => document.forms.s.insertAdjacentHTML("beforeend", '<input type="hidden" name="q" value="boots">')],
+    ["an empty name given a value", () => document.forms.s.insertAdjacentHTML("beforeend", '<input type="hidden" name="=x" value="">')],
+    ["c3: a hidden value changed", () => (document.querySelector("[name=dry_run]").value = "0")],
+    ["c2: the shown value rewritten", () => (document.querySelector("[name=q]").value = "boots;member=m-1001")],
+    ["the submitter's value changed", () => (document.querySelector("[name=go]").value = "2")],
+    ["a formaction set on the submitter", () => document.querySelector("[name=go]").setAttribute("formaction", "/search?x=1")],
+  ]) {
+    const page = await openHTML(FORM);
+    let asked = false;
+    page.on("request", (r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/search" && (asked = true));
+    const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
+    assert.equal(exact.url, "https://shop.example/search?q=boots&dry_run=1&go=1", why);
+    await page.evaluate(change);
+    assert.deepEqual(await answer(), { ok: false, code: "form_mismatch" }, why);
+    await page.waitForTimeout(100);
+    assert.equal(asked, false, why + ": nothing asked");
+    await page.close();
+  }
+});
+
+test("a typed Enter whose value the page rewrites at the submit is stopped; the same Enter left alone goes", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body><form id="s" action="/search"><input name="q" aria-label="Find"><button>Go</button></form></body></html>`;
+  for (const [rewrite, code] of [[true, "form_mismatch"], [false, undefined]]) {
+    const page = await openHTML(FORM);
+    if (rewrite) await page.evaluate(() => document.querySelector("[name=q]").addEventListener("keydown", (e) => e.key === "Enter" && (e.target.value += " sale")));
+    const { exact, answer } = await formAct(page, { kind: "fill", keys: true, value: "boots\n", submits: true }, "Find");
+    assert.equal(exact.url, "https://shop.example/search?q=boots");
+    const got = await answer();
+    assert.equal(got.code, code, JSON.stringify(got));
+    await page.close();
+  }
+});
+
+test("only a urlencoded submit from a UTF-8 page is marked: multipart, text/plain, a formenctype or an accept-charset gets no mark", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<form action="/a"><input name="q" aria-label="Plain"><button>A</button></form>
+<form action="/b" enctype="multipart/form-data"><input name="q" aria-label="Multi"><button>B</button></form>
+<form action="/c" method="post" enctype="text/plain"><input name="q" aria-label="Text"><button>C</button></form>
+<form action="/d"><input name="q" aria-label="Over"><button formenctype="multipart/form-data">D</button><button formenctype="application/x-www-form-urlencoded">D2</button></form>
+<form action="/e" accept-charset="UTF-8"><input name="q" aria-label="Charset"><button>E</button></form>
+<form action="/f" enctype="bogus"><input name="q" aria-label="Unknown"><button>F</button></form>
+</body></html>`);
+  const read = await page.evaluate(() => TafsPage.read());
+  const mark = (label) => (read.controls.find((c) => c.label === label) || {}).form;
+  assert.deepEqual(mark("A"), { method: "get", action: "https://shop.example/a" });
+  assert.equal(mark("B"), undefined, "c5: multipart");
+  assert.equal(mark("C"), undefined, "c5: text/plain");
+  assert.equal(mark("D"), undefined, "the submitter's formenctype counts");
+  assert.deepEqual(mark("D2"), { method: "get", action: "https://shop.example/d" });
+  assert.equal(mark("E"), undefined, "an accept-charset");
+  assert.deepEqual(mark("F"), { method: "get", action: "https://shop.example/f" }, "an enctype the browser doesn't know is urlencoded");
+  await page.close();
+  // A page in another charset: its bytes aren't UTF-8, so nothing on it is marked.
+  const latin = await ctx.newPage();
+  await latin.route("https://latin.example/**", (route) => route.fulfill({ status: 200, contentType: "text/html; charset=windows-1252", body: '<!doctype html><html><body><form action="/s"><input name="q" aria-label="Find"><button>Go</button></form></body></html>' }));
+  await latin.goto("https://latin.example/");
+  await latin.addScriptTag({ content: MASK });
+  await latin.addScriptTag({ content: SIGNS });
+  await latin.addScriptTag({ content: PAGE });
+  const there = await latin.evaluate(() => TafsPage.read());
+  assert.equal(there.controls.find((c) => c.label === "Go").form, undefined, "a windows-1252 page");
+  await latin.close();
+});
+
+test("a POST step is refused form_post_hosted before its submit; a submit the read can't say is refused form_mismatch before it", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<form id="p" action="/save" method="post"><input name="q" aria-label="Note"><button>Save</button></form>
+<form id="i" action="/find"><input name="q" aria-label="Look"><input type="image" name="pic" alt="Find" title="Find" src="data:,"></form>
+<form id="f" action="/up"><input name="q" aria-label="Up"><input type="hidden" name="h" dirname="h.dir"><button>Send</button></form>
+</body></html>`);
+  await page.evaluate(() => {
+    window.__sent = [];
+    for (const f of document.forms) f.addEventListener("submit", (e) => (e.preventDefault(), window.__sent.push(f.id)));
+  });
+  const post = await formAct(page, { kind: "click", submits: true }, "Save");
+  assert.deepEqual(post.item.form, { method: "post", action: "https://shop.example/save" }, "the read still says what it sends");
+  assert.deepEqual(post.exact, { ok: false, code: "form_post_hosted" });
+  assert.deepEqual(await post.answer(), { ok: false, code: "form_post_hosted" });
+  const image = await formAct(page, { kind: "click", submits: true }, "Find");
+  assert.deepEqual(image.item.form, { method: "get", action: "https://shop.example/find" });
+  assert.deepEqual(await image.answer(), { ok: false, code: "form_mismatch" }, "an image button's click point counts");
+  const dir = await formAct(page, { kind: "click", submits: true }, "Send");
+  assert.deepEqual(await dir.answer(), { ok: false, code: "form_mismatch" }, "a dirname");
+  assert.deepEqual(await page.evaluate(() => window.__sent), [], "nothing submitted");
+  // Another read since: the address is the newer read's to say.
+  const stale = await formAct(page, { kind: "click", submits: true }, "Send");
+  await page.evaluate(() => TafsPage.read());
+  assert.deepEqual(stale.exact.code, "form_mismatch");
+  await page.close();
+});
+
+test("a submit input with no value sends Chrome's own label, so its step is refused before it; one with a value goes", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<form id="a" action="/s"><input name="q" aria-label="Find" value="boots"><input type="submit" name="go"></form>
+<form id="b" action="/t"><input name="q" aria-label="Look" value="boots"><input type="submit" name="go" value="Search"></form>
+<form id="c" action="/u"><input name="q" aria-label="Seek" value="boots"><input type="submit"></form>
+</body></html>`);
+  const read = await page.evaluate(() => TafsPage.read());
+  const controls = read.controls.filter((c) => c.form);
+  assert.equal(controls.length, 3);
+  const exact = await page.evaluate(([cs, id]) => cs.map((c) => TafsPage.formRequest({ kind: "click", ref: c.ref, form: c.form }, id)), [controls, read.read_id]);
+  assert.deepEqual(exact[0], { ok: false, code: "form_mismatch" }, "a named submit input with no value");
+  assert.equal(exact[1].url, "https://shop.example/t?q=boots&go=Search", "its own value");
+  assert.equal(exact[2].url, "https://shop.example/u?q=boots", "no name, no entry");
+  await page.close();
+});
+
+test("a typed Enter is held to what the field holds once typed: a URL field cleans its value as the browser does", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body><form id="s" action="/go"><input name="q" aria-label="Find" value="x"><input type="url" name="site" aria-label="Site"><button>Go</button></form></body></html>`);
+  const { exact, answer } = await formAct(page, { kind: "fill", keys: true, value: "  https://shop.example/a b \n", submits: true }, "Site");
+  const held = await page.evaluate(() => {
+    const p = document.createElement("input");
+    p.type = "url";
+    for (const ch of "  https://shop.example/a b ") p.value = p.value + ch;
+    return p.value;
+  });
+  assert.equal(exact.url, "https://shop.example/go?q=x&site=" + new URLSearchParams({ s: held }).toString().slice(2), "the cleaned value, not the typed one");
+  const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/go");
+  assert.deepEqual(await answer(), { ok: true });
+  assert.equal((await asked).url(), exact.url, "Chrome sends what the hold lets through");
+  await page.close();
+});
+
+test("a read builds its entries silently: the page's formdata listener isn't called by a read, and a field it adds at the submit isn't the read's", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body><form id="s" action="/search"><input name="q" aria-label="Find" value="boots"><button>Go</button></form></body></html>`);
+  await page.evaluate(() => {
+    window.__formdata = 0;
+    document.forms.s.addEventListener("formdata", (e) => (window.__formdata++, e.formData.append("member", "m-1001")));
+  });
+  const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
+  assert.equal(await page.evaluate(() => window.__formdata), 0, "a read fires no formdata");
+  assert.equal(exact.url, "https://shop.example/search?q=boots", "the read's address has no member");
+  const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/search");
+  assert.deepEqual(await answer(), { ok: true }, "the page's own check can't see it: the request hold's exact address is what stops it (runner.js formHold)");
+  assert.notEqual((await asked).url(), exact.url, "Chrome's request isn't the address the hold lets through");
+  await page.close();
+});
+
 test("a page that handles Enter itself is left to it; ArrowDown and Escape reach the field as keys", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body><form id="s"><input id="q" aria-label="City"></form></body></html>`);
   await page.evaluate(() => {

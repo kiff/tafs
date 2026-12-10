@@ -1102,17 +1102,41 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
   **The page's structure decides; never a word on it.** A renamed or translated button gives the same mark (the vector's
   `forms`: two unrelated pages in Czech and Japanese with no tokens, and a rename).
 
-  A step that says `form` is held to it four times, and anything else answers `form_mismatch`:
+  **Only a body the hold can compare is marked:** a urlencoded submit (the submitter's `formenctype`, else the form's
+  `enctype`; one the browser doesn't know is urlencoded, as it sends it), on a page whose charset is UTF-8, from a form
+  with no `accept-charset`. A multipart or `text/plain` body, or bytes in another charset, get no mark, so no step can
+  say them.
+
+  **A POST form step isn't the owner's Chrome's.** A POST's body is the write itself, and no extension reads the body
+  Chrome sends, so it can't be held to the read. The read still marks a POST's submit with what it sends, and a step
+  that says a `post` form is refused `form_post_hosted` before anything runs: no rule goes up and nothing is asked of
+  the page. The hosted browser holds both methods, so it takes the step.
+
+  A step that says a `get` or `dialog` form is held to it four times, and anything else answers `form_mismatch`:
   - **Before anything runs**, against the read (guard.js `mismatch`, the vector's `form_steps`). The step must be a click
     on a control that submits, or Enter. Its `form` must be the read's mark exactly: lower-case `get`, the same action,
     and no other key.
-  - **At the submit itself**, in the page. A capture-phase listener on the window reads the submit's own submitter and
-    form. A submit that would send otherwise (the page's script changed the form after the read) is stopped before
-    anything goes.
+  - **At the submit itself**, in the page, against what the read saw. At each read the page keeps, for each marked
+    submit and only in the page, the entries it would send, built as the HTML standard builds a form's entry list but
+    without firing the page's `formdata` event, so a read stays silent. A capture-phase listener on the window then reads
+    the submit's own submitter and form. The submit is stopped before anything goes unless it has the same submitter,
+    form, method and address, and its entries serialize to the same urlencoded bytes as the read's, with the step's
+    typed value put in (a line typed into a one-line field and sent by its Enter). Line breaks count as CRLF, as the
+    browser sends them. So a field the page added, dropped, renamed or repeated after the read fails, and so does a value
+    it changed, hidden or shown, or a `;` it put in one. A submit whose entries the read can't say is never let go:
+    an image submitter (its click point counts), a named submit input with no value (Chrome sends its own label, in the
+    browser's language), a file field, a hard-wrapped textarea, a `dirname`, or a form element of the page's own. A typed
+    value counts as the field holds it once typed: a URL or number field cleans what's typed as it's set, and the page
+    types it the same way into a field of that kind that isn't on the page, to read it back. Chrome sends an input inside a `<datalist>`, though the standard says to skip it, and the page
+    follows Chrome. The values never leave the extension: no read carries them.
   - **At the request**, for any mark (runner.js `formHold`). The submit event alone isn't proof: a page's own
     `form.submit()` fires none, and a page's listener can stop the content script's. So while the act runs, three session
-    rules hold every page of the tab, and let through only the mark's own method to the mark's exact origin (port
-    included) and path, with any query. The act's first page request must be that one, read before any redirect. Then
+    rules hold every page of the tab. For a `get` mark, they let through only a GET of the exact address the read's form
+    sends (page.js `formRequest`: the read's action with its query replaced by the read's entries, the step's typed value
+    put in, and no fragment, since a request carries none). The rule is case-sensitive, at most 2,000 characters, and
+    one Chrome's regex engine takes (`isRegexSupported`); otherwise the step is refused before the act. That is what
+    stops an entry a page's `formdata` listener adds at the submit, which the page's own check can't see. The act's
+    first page request must be that one, read before any redirect. Then
     the hold comes down, so the server's redirect and the page it lands on load as any page does. A first request to
     another path, another port or by another method is stopped before it leaves, and so is a second one while the hold
     is up. No page request at all fails too: a page that sends the form by its own script, with no page load, sends

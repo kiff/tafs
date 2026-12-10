@@ -23,6 +23,8 @@
   // What each ref's element was when it was read (its tag, kind, words and target): an act on a ref whose element has since
   // changed into something else is refused, not done.
   let prints = new Map();
+  // What the last read saw each marked submit would send, by its ref (`expectOf`): held only here.
+  let expects = new Map();
   let current = null; // {read_id, href}
   let dialog = null; // the last dialog the page raised since the last read
 
@@ -222,9 +224,16 @@
       if (personalField(el)) field.personal = true;
       // Enter in a one-line field sends its form as its default button would (`enter`).
       if (el.tagName === "INPUT" && el.form) {
-        if (!marks.has(el.form)) marks.set(el.form, formMark(defaultButton(el.form), el.form));
-        const form = marks.get(el.form);
-        if (form) field.form = form;
+        if (!marks.has(el.form)) {
+          const button = defaultButton(el.form);
+          const sent = formSends(button, el.form);
+          marks.set(el.form, sent && expectOf(button, el.form, sent));
+        }
+        const expected = marks.get(el.form);
+        if (expected) {
+          field.form = expected.mark;
+          expects.set(ref, expected);
+        }
       }
       out.push(field);
     }
@@ -279,11 +288,13 @@
   // A form's and a submitter's own getters, from their prototypes: a field the page names "method" or "action" is also a
   // property of its form, and must never stand in for what the browser sends.
   const getterOf = (proto, name) => Object.getOwnPropertyDescriptor(proto, name).get;
-  const FORM_GETS = { method: getterOf(HTMLFormElement.prototype, "method"), action: getterOf(HTMLFormElement.prototype, "action") };
+  const FORM_GETS = { method: getterOf(HTMLFormElement.prototype, "method"), action: getterOf(HTMLFormElement.prototype, "action"), enctype: getterOf(HTMLFormElement.prototype, "enctype"), elements: getterOf(HTMLFormElement.prototype, "elements") };
   const SUBMITTER_GETS = {
-    BUTTON: { method: getterOf(HTMLButtonElement.prototype, "formMethod"), action: getterOf(HTMLButtonElement.prototype, "formAction") },
-    INPUT: { method: getterOf(HTMLInputElement.prototype, "formMethod"), action: getterOf(HTMLInputElement.prototype, "formAction") },
+    BUTTON: { method: getterOf(HTMLButtonElement.prototype, "formMethod"), action: getterOf(HTMLButtonElement.prototype, "formAction"), enctype: getterOf(HTMLButtonElement.prototype, "formEnctype") },
+    INPUT: { method: getterOf(HTMLInputElement.prototype, "formMethod"), action: getterOf(HTMLInputElement.prototype, "formAction"), enctype: getterOf(HTMLInputElement.prototype, "formEnctype") },
   };
+  /** The one body a form step may send: the bytes its hold compares are this serializer's, in UTF-8. */
+  const URLENCODED = "application/x-www-form-urlencoded";
   const FORM_METHODS = ["get", "post", "dialog"];
   const FORM_UNHELD = new Set(["hidden", "submit", "button", "image", "reset"]);
   const FORM_SHOWN_TYPES = new Set(["text", "search"]);
@@ -372,6 +383,18 @@
    * action isn't https. The page's structure decides; never a word on the page.
    */
   function formMark(submitter, form) {
+    const sent = formSends(submitter, form);
+    return sent ? sent.mark : null;
+  }
+
+  /**
+   * What [formMark] reads, with what only this page keeps (`formSends`): `{mark, method, action}`, `action` the submit's own
+   * absolute address as the browser has it (unmasked, its query and fragment kept), or null as formMark. Only a urlencoded submit
+   * (the submitter's `formenctype`, else the form's `enctype`) on a UTF-8 page and from a form with no `accept-charset` is marked:
+   * a multipart or `text/plain` body, or bytes in another charset, can't be compared with the read's, so such a submit is never
+   * one a step can say.
+   */
+  function formSends(submitter, form) {
     if (!(form instanceof HTMLFormElement)) return null;
     const fields = Array.from(document.querySelectorAll("input, textarea, select")).filter((x) => x.form === form);
     const held = fields.some((x) => {
@@ -394,16 +417,85 @@
     method = typeof method === "string" ? method.toLowerCase() : "";
     if (!FORM_METHODS.includes(method)) method = "post";
     if (method === "get" && !fields.some(shownField)) return null;
+    let enctype;
+    try {
+      enctype = own && submitter.hasAttribute("formenctype") ? own.enctype.call(submitter) : FORM_GETS.enctype.call(form);
+    } catch {
+      return null;
+    }
+    if (enctype !== URLENCODED) return null;
+    if (document.characterSet !== "UTF-8" || form.hasAttribute("accept-charset")) return null;
     let to;
     try {
       to = new URL(String(action));
     } catch {
       return null;
     }
+    const raw = to.href;
     to.search = "";
     to.hash = "";
     const shown = M.maskURL(to.href);
-    return shown ? { method, action: shown } : null;
+    return shown ? { mark: { method, action: shown }, method, action: raw } : null;
+  }
+
+  // The kinds of a form's listed elements that send nothing, and those whose entries `entriesOf` builds.
+  const LISTED_SILENT = new Set(["FIELDSET", "OUTPUT", "OBJECT"]);
+  const ENTRY_BUTTONS = new Set(["submit", "image", "reset", "button"]);
+
+  /**
+   * The entries a submit of [form] by [submitter] sends, as the HTML standard constructs a form's entry list, built here so that a
+   * read stays silent (a `FormData` would fire the page's `formdata` event): `[{el, name, value}]`, in tree order. Null when what
+   * it sends can't be said here, so such a submit is never let go: a file field, an image submitter (its click point counts), a
+   * hard-wrapped textarea, a `dirname`, or a form-associated element of the page's own. A page's `formdata` listener that adds an
+   * entry at the submit is the request hold's to stop (`Runner.formHold`, the exact address).
+   */
+  function entriesOf(form, submitter) {
+    // `form.elements` leaves image buttons out: an image submitter is said here, as one that sends its click point.
+    if (submitter && submitter.tagName === "INPUT" && String(submitter.type) === "image") return null;
+    const out = [];
+    let listed;
+    try {
+      listed = Array.from(FORM_GETS.elements.call(form));
+    } catch {
+      return null;
+    }
+    for (const el of listed) {
+      if (LISTED_SILENT.has(el.tagName)) continue;
+      if (el.tagName !== "INPUT" && el.tagName !== "BUTTON" && el.tagName !== "SELECT" && el.tagName !== "TEXTAREA") return null;
+      if (el.matches(":disabled")) continue;
+      const type = el.tagName === "INPUT" || el.tagName === "BUTTON" ? String(el.type) : "";
+      if ((el.tagName === "BUTTON" || ENTRY_BUTTONS.has(type)) && el !== submitter) continue;
+      if (el.hasAttribute("dirname")) return null;
+      if ((type === "checkbox" || type === "radio") && !el.checked) continue;
+      if (type === "file") return null;
+      const name = el.getAttribute("name") || "";
+      if (!name) continue;
+      if (el.tagName === "SELECT") {
+        for (const o of Array.from(el.options)) if (o.selected && !o.matches(":disabled")) out.push({ el, name, value: o.value });
+        continue;
+      }
+      if (el.tagName === "TEXTAREA" && (el.getAttribute("wrap") || "").toLowerCase() === "hard") return null;
+      // A submit or reset input with no value sends Chrome's own label for it, in the browser's language: not one said here.
+      if (el.tagName === "INPUT" && (type === "submit" || type === "reset") && !el.hasAttribute("value")) return null;
+      const value = type === "hidden" && name.toLowerCase() === "_charset_" ? "UTF-8" : String(el.value);
+      out.push({ el, name, value });
+    }
+    return out;
+  }
+
+  /** [entries] as the browser sends them in a urlencoded submit: line breaks as CRLF, then the urlencoded serializer's bytes. */
+  function urlencoded(entries) {
+    const crlf = (x) => x.replace(/\r\n|\r|\n/g, "\r\n");
+    return new URLSearchParams(entries.map((e) => [crlf(e.name), crlf(e.value)])).toString();
+  }
+
+  /**
+   * What the read saw a marked submit would send (`expects`, by the ref of its control or field): `{form, submitter, method,
+   * action, entries}`, `entries` null when it can't be said. Kept in this page only, never in a read and never sent anywhere:
+   * its values are the person's.
+   */
+  function expectOf(submitter, form, sent) {
+    return { form, submitter, mark: sent.mark, method: sent.method, action: sent.action, entries: entriesOf(form, submitter) };
   }
 
   /** Whether a step's `form` is exactly the mark the page gives: its two keys and nothing else. */
@@ -427,8 +519,11 @@
       const control = { ref, label: M.maskText(label), submits };
       if (placesOrder(el, formSubmit)) control.places_order = true;
       if (formSubmit && el.form) {
-        const form = formMark(el, el.form);
-        if (form) control.form = form;
+        const sent = formSends(el, el.form);
+        if (sent) {
+          control.form = sent.mark;
+          expects.set(ref, expectOf(el, el.form, sent));
+        }
       }
       out.push(control);
     }
@@ -829,6 +924,7 @@
     previousPrints = prints;
     refs = new Map();
     prints = new Map();
+    expects = new Map();
     const text = M.maskText(bodyText(!!(opts && opts.withoutEditable)).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim());
     const start = Number.isSafeInteger(offset) && offset > 0 ? Math.min(offset, text.length) : 0;
     // A window never ends inside a surrogate pair (an emoji): it stops one short, and the next starts with the whole character.
@@ -1084,8 +1180,15 @@
       if (why) return { ok: false, code: why, url: bare(to.href) };
     }
     // A step that says what its form sends (`form`, row 5) is held to it at the submit itself: the page's script may have changed
-    // the form since the read. A submit that would send otherwise is stopped before it goes, and the act answers form_mismatch.
-    const watch = a.form !== undefined ? watchSubmit(a.form) : null;
+    // the form since the read. A submit that would send otherwise than the read saw, its entries' bytes included, is stopped
+    // before it goes, and the act answers form_mismatch. One the read couldn't say, or a POST, doesn't start.
+    let expected = null;
+    if (a.form !== undefined) {
+      const got = expectedFor(a, readId);
+      if (!got.expected) return { ok: false, code: got.code };
+      expected = got.expected;
+    }
+    const watch = expected ? watchSubmit(a.form, expected) : null;
     try {
       const done = actOn(el, kind, a);
       if (done) return done;
@@ -1098,13 +1201,74 @@
   }
 
   /**
-   * While an act whose step says `form` runs: every submit the page makes is checked first (capture phase, on the window), and
-   * one whose submitter and form send otherwise than `want` (`formMark`) is stopped before anything goes.
+   * What act [a] on the read [readId] would send, as that read saw it (`expects`), the act's own typed value put in (a line typed
+   * into a one-line field and sent by its Enter): `{expected: {form, submitter, method, action, body}}`, `body` the urlencoded
+   * bytes, or `{code}`. A POST isn't one the owner's Chrome sends: no extension reads the body Chrome sends, so it can't be held to
+   * the read, and the hosted browser takes it (`form_post_hosted`). A submit whose entries the read couldn't say (`entriesOf`), or
+   * whose mark isn't the step's, is form_mismatch.
    */
-  function watchSubmit(want) {
+  function expectedFor(a, readId) {
+    if (!current || current.read_id !== readId || current.href !== location.href) return { code: "page_changed" };
+    const seen = expects.get(a.ref);
+    if (!seen || !sameMark(seen.mark, a.form)) return { code: "form_mismatch" };
+    if (seen.method === "post") return { code: "form_post_hosted" };
+    if (!seen.entries) return { code: "form_mismatch" };
+    const el = refs.get(a.ref);
+    let entries = seen.entries;
+    if (el && typedEnter(el, a)) {
+      const typed = typedValue(el, String(a.value).replace(/[\r\n]+$/, ""));
+      entries = entries.map((e) => (e.el === el ? { ...e, value: typed } : e));
+    }
+    return { expected: { form: seen.form, submitter: seen.submitter, method: seen.method, action: seen.action, body: urlencoded(entries) } };
+  }
+
+  /**
+   * What [el] holds once [text] is typed into it as `typeInto` types it, one character at a time: the browser cleans a value
+   * as it's set (a number, an email, a URL field), so it's typed the same way into a field of the same kind that isn't on
+   * the page, and read back.
+   */
+  function typedValue(el, text) {
+    const probe = document.createElement("input");
+    probe.type = el.getAttribute("type") || "text";
+    if (el.hasAttribute("multiple")) probe.multiple = true;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+    setter.call(probe, "");
+    for (const ch of text) setter.call(probe, probe.value + ch);
+    return probe.value;
+  }
+
+  /**
+   * The exact address a GET step's submit loads (runner.js `formHold` lets that one through and nothing else): `{ok, url}`, the
+   * read's action with its query replaced by the read's entries, as the browser builds it, and no fragment (a request carries
+   * none); or the refusal. It goes to the extension's own hold only, never in a read or an answer: its values are the person's.
+   */
+  function formRequest(a, readId) {
+    const got = expectedFor(a, readId);
+    if (!got.expected) return { ok: false, code: got.code };
+    if (got.expected.method !== "get") return { ok: false, code: "form_mismatch" };
+    let to;
+    try {
+      to = new URL(got.expected.action);
+    } catch {
+      return { ok: false, code: "form_mismatch" };
+    }
+    to.search = "";
+    to.hash = "";
+    return { ok: true, url: to.href + "?" + got.expected.body };
+  }
+
+  /**
+   * While an act whose step says `form` runs: every submit the page makes is checked first (capture phase, on the window), and
+   * one whose submitter, form, mark, address or entries' bytes aren't what the read saw ([expected], `expectedFor`) is stopped
+   * before anything goes. A page's `formdata` listener that adds an entry after this check is the request hold's to stop.
+   */
+  function watchSubmit(want, expected) {
     const state = { off: false, stop: null };
     const check = (e) => {
-      if (sameMark(formMark(e.submitter || null, e.target), want)) return;
+      const submitter = e.submitter || null;
+      const sent = e.target === expected.form && submitter === expected.submitter ? formSends(submitter, e.target) : null;
+      const entries = sent && sent.method === expected.method && sent.action === expected.action ? entriesOf(e.target, submitter) : null;
+      if (entries && sameMark(sent.mark, want) && urlencoded(entries) === expected.body) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       state.off = true;
@@ -2410,7 +2574,7 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, formRequest, kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
     viewWords: { refused: REFUSED_WORDS },
     actWords: { submit: SUBMIT_WORDS, personalTypes: PERSONAL_TYPES, personalAutocomplete: PERSONAL_AUTOCOMPLETE } };
 })(globalThis);

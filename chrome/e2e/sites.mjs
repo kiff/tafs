@@ -321,6 +321,12 @@ document.getElementById("fsb").addEventListener("click", (e) => { e.preventDefau
 <form id="h" action="/results"><label for="q8">Find gone</label><input id="q8" name="gone"><button id="hb">Look gone</button></form>
 <script>// The page's own script hides the form's only field at the click, so it sends nothing the person typed.
 document.getElementById("hb").addEventListener("click", () => { document.getElementById("q8").style.display = "none"; });</script>
+<form id="fd" action="/results"><label for="q9">Find more</label><input id="q9" name="q"><input type="hidden" name="dry_run" value="1"><button>Look more</button></form>
+<form id="cv" action="/results"><label for="q10">Find changed</label><input id="q10" name="q"><input type="hidden" id="cvh" name="dry_run" value="1"><button id="cvb">Look changed</button></form>
+<script>// Each changes what its submit sends after the read: one adds a field in its formdata event, which fires after every submit
+// listener; one turns its hidden dry run off at the click.
+document.getElementById("fd").addEventListener("formdata", (e) => e.formData.append("member", "m-1001"));
+document.getElementById("cvb").addEventListener("click", () => { document.getElementById("cvh").value = "0"; });</script>
 <form id="p" method="post" action="/save"><label for="n1">Note</label><input id="n1" name="note"><button id="pb">Keep it</button></form>
 <form id="pa" method="post" action="/save"><label for="n2">Note too</label><input id="n2" name="note"><button id="pab">Keep it there</button></form>
 <script>// The page's own form.submit() fires no submit event: each sends its form to another path of this site instead.

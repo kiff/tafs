@@ -116,26 +116,57 @@ test("a page whose own form.submit() sends the step's GET to another path of the
   assert.deepEqual(h.sites.hits.slice(hits).filter((x) => x.includes("/account/close")), [], "the other path was never asked");
 });
 
-test("a POST said with its form runs and lands on its answer", { skip }, async () => {
-  const run = newRun("form-post");
-  const page = await openFind(run);
-  const keep = control(page, "Keep it");
-  assert.deepEqual(keep.form, { method: "post", action: h.sites.url("shop.test", "/save") });
-  const r = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "click", ref: keep.ref, label: "Keep it", submits: true, form: keep.form } });
-  assert.equal(r.ok, true, JSON.stringify(r.error));
-  const s = await runState(h, run);
-  assert.equal(new URL((await tabInfo(h, s.tab)).url).pathname, "/save");
+test("a POST step said with its form is refused form_post_hosted before anything runs, and nothing is posted or asked", { skip }, async () => {
+  for (const label of ["Keep it", "Keep it there"]) {
+    const run = newRun("form-post-" + label.length);
+    const page = await openFind(run);
+    const keep = control(page, label);
+    assert.deepEqual(keep.form, { method: "post", action: h.sites.url("shop.test", "/save") }, "the read still says what it sends");
+    const hits = h.sites.hits.length;
+    const posts = h.sites.posts.length;
+    const r = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "click", ref: keep.ref, label, submits: true, form: keep.form } });
+    assert.equal(r.ok, false, label);
+    assert.equal(r.error.code, "form_post_hosted", label);
+    assert.deepEqual(h.sites.posts.slice(posts), [], label + ": nothing posted");
+    assert.deepEqual(h.sites.hits.slice(hits).filter((x) => /\/save|\/account\/close/.test(x)), [], label + ": nothing asked");
+    const s = await runState(h, run);
+    assert.equal(new URL((await tabInfo(h, s.tab)).url).pathname, "/search-form", label + ": the page stays");
+  }
 });
 
-test("a page whose own form.submit() sends the step's POST to another path of the same site fails with form_mismatch, and that path is never asked", { skip }, async () => {
-  const run = newRun("form-post-away");
+test("a typed Enter in a GET search sends exactly the read's form with what was typed, and lands on its results", { skip }, async () => {
+  const run = newRun("form-enter");
   const page = await openFind(run);
-  const keep = control(page, "Keep it there");
+  const find = page.fields.find((f) => f.label === "Find");
+  const r = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "fill", ref: find.ref, label: "Find", keys: true, value: "red boots; size=44\n", submits: true, form: find.form } });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const s = await runState(h, run);
+  const at = new URL((await tabInfo(h, s.tab)).url);
+  assert.equal(at.pathname, "/results");
+  assert.equal(at.search, "?q=red+boots%3B+size%3D44");
+});
+
+test("a page that adds a field to the step's GET in its formdata event fails with form_mismatch, and that request never leaves", { skip }, async () => {
+  const run = newRun("form-formdata");
+  const page = await openFind(run);
+  const more = control(page, "Look more");
+  assert.deepEqual(more.form, { method: "get", action: h.sites.url("shop.test", "/results") });
   const hits = h.sites.hits.length;
-  const r = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "click", ref: keep.ref, label: "Keep it there", submits: true, form: keep.form } });
+  const r = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "click", ref: more.ref, label: "Look more", submits: true, form: more.form } });
   assert.equal(r.ok, false);
   assert.equal(r.error.code, "form_mismatch");
-  assert.deepEqual(h.sites.hits.slice(hits).filter((x) => x.includes("/account/close")), [], "the other path was never asked");
+  assert.deepEqual(h.sites.hits.slice(hits).filter((x) => x.includes("/results")), [], "Chrome stopped it at the exact address: the page's own check can't see a formdata entry");
+});
+
+test("a page that changes the step's hidden value at the click (c3) fails with form_mismatch at the submit, and nothing is sent", { skip }, async () => {
+  const run = newRun("form-changed");
+  const page = await openFind(run);
+  const changed = control(page, "Look changed");
+  const hits = h.sites.hits.length;
+  const r = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "click", ref: changed.ref, label: "Look changed", submits: true, form: changed.form } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "form_mismatch");
+  assert.deepEqual(h.sites.hits.slice(hits).filter((x) => x.includes("/results")), [], "nothing asked");
 });
 
 test("a GET search whose server redirects it to its results on the same site runs, the redirect let through", { skip }, async () => {
