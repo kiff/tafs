@@ -12,6 +12,9 @@ export const ENVIRONMENTS = Object.freeze({
     // The look (docs/chrome.md, "The look"): a picture of the page, taken only when planque's step asks for one after a read, for
     // the taf's model to see once. A build with it on or off is a new build, as above.
     look: true,
+    // The sealed fill (docs/chrome.md, "What the extension does with one"): a saved sign-in the phone seals to this Chrome, opened here and typed into
+    // its field, never seen by the taf. Off until the phone, planque and the Privacy page are ready; a build with it on is a new build.
+    sealedFill: false,
     planqueKey: "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExS_lxBTwDdO8wf8ksu6kkIF8r3Z-Vp3tWZUKjlBjQezW0BhCCW_0tkGqRewu0qBL8KDggls0cjFF-NDcnAjH7g", // planque's tafs-chrome step key (SPKI, base64url): a public key
   },
 });
@@ -27,6 +30,7 @@ export function config() {
     planqueKey: env.planqueKey,
     screenshots: env.screenshots === true,
     look: env.look === true,
+    sealedFill: env.sealedFill === true,
     version: manifest.version,
   };
 }

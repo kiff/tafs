@@ -25,15 +25,16 @@ test("the generator writes exactly the vectors in the repository", () => {
   assert.equal(run.status, 0, run.stderr);
 });
 
-test("each seal opens to its field's value, in a 256-byte bucket, bound to release v2's signed bytes", () => {
-  assert.equal(v.release_v2_signed_bytes, r.v2.signed_bytes);
+test("each seal opens to its field's value, in a 256-byte bucket, bound to release v2's seal context", () => {
+  assert.equal(v.release_v2_seal_context_bytes, r.v2.seal_context_bytes);
+  assert.equal(Buffer.from(signingBytes(r.v2.label, r.v2.seal_context)).toString("base64url"), r.v2.seal_context_bytes);
   assert.equal(v.extension_key.seal_pub, Buffer.from(extension.pk).toString("base64url"));
   assert.deepEqual(v.seals.map((s) => [s.field_ref, s.part]), r.v2.body.fields.map((f) => [f.field_ref, f.part]));
   for (const [i, s] of v.seals.entries()) {
     assert.equal(s.index, i);
     const seal = fromB64u(s.seal);
     assert.equal(seal.length, 65 + 256 + 16, "a seal's length never shows the value's");
-    const aad = gen.aadOf(fromB64u(r.v2.signed_bytes), v.saved_origin, s.field_ref, s.part, i);
+    const aad = gen.aadOf(fromB64u(r.v2.seal_context_bytes), v.saved_origin, s.field_ref, s.part, i);
     assert.equal(Buffer.from(aad).toString("base64url"), s.aad);
     const pt = opens(seal, aad);
     assert.ok(pt, s.part);
@@ -69,7 +70,35 @@ test("the vectors' case lists are exactly these, so a dropped case fails", () =>
   ]);
   assert.deepEqual(v.must_fail_to_unpad.map((c) => c.name), ["a value length of 255, over 254", "a non-zero byte in the padding", "a value that isn't valid UTF-8"]);
   assert.deepEqual(v.extension_key.must_not_seal.map((c) => c.name), ["the signature over another chrome_id"]);
-  assert.equal(r.v2.must_refuse.cases.length, 13);
+  assert.equal(r.v2.must_refuse.cases.length, 16);
+  assert.deepEqual(r.v2.must_refuse_signed.cases.map((c) => c.name), [
+    "the password's seal made by the carrier from seal_pub alone, with its own seal_sha256",
+    "both seals made by the carrier, each with its own seal_sha256",
+  ]);
+});
+
+test("the phone signs each seal's digest, and a seal the carrier made opens but isn't what the phone signed", () => {
+  const { seal_context: context, body } = r.v2;
+  // The signed body is the seal context with each field's seal_sha256: SHA-256 of that seal's 337 bytes.
+  assert.deepEqual(body.fields.map(({ field_ref, part }) => ({ field_ref, part })), context.fields);
+  assert.deepEqual({ ...body, fields: context.fields }, context);
+  assert.deepEqual(body.fields.map((f) => f.seal_sha256), v.seals.map((s) => gen.sealSha256(fromB64u(s.seal))));
+  assert.equal(Buffer.from(signingBytes(r.v2.label, body)).toString("base64url"), r.v2.signed_bytes);
+  assert.notEqual(r.v2.signed_bytes, r.v2.seal_context_bytes);
+  const honestSeals = r.v2.must_refuse.honest_allow.seals;
+  for (const c of r.v2.must_refuse_signed.cases) {
+    gen.checkAllowShape(c.allow);
+    const { v: _v, seals, ...rebuilt } = c.allow;
+    assert.notEqual(Buffer.from(signingBytes(r.v2.label, rebuilt)).toString("base64url"), r.v2.signed_bytes, c.name);
+    // What the digest stops: each seal not the phone's still opens in the honest context, to a value the carrier chose.
+    const carried = seals.map((s, i) => [s, i]).filter(([s, i]) => s !== honestSeals[i]);
+    assert.ok(carried.length >= 1, c.name);
+    for (const [s, i] of carried) {
+      const pt = opens(fromB64u(s), fromB64u(v.seals[i].aad));
+      assert.ok(pt, "a carrier's seal opens: " + c.name);
+      assert.match(gen.unpad(pt), /^chosen-by-carrier-/);
+    }
+  }
 });
 
 test("the extension's encryption key verifies under its pinned signing key, and the must-not-seal case doesn't", () => {
