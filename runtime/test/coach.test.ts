@@ -188,6 +188,11 @@ describe("missions", () => {
     const { missions } = await readMissions(w.coach, T);
     expect(missions).toHaveLength(1);
     expect(missions[0]).toMatchObject({ name: "Money", tafs: [BILLS.id, RAE], by: "agent_coach" });
+    // The missions are read in tafs_state, under the reads' Card: mission's own Card holds every call for the owner.
+    await w.agents.api.putAgent(T, BILLS.id, {} as never);
+    const listed = (await w.tool("tafs_state", {})).json;
+    expect(listed.missions).toEqual([{ id: missions[0]!.id, name: "Money", goal: "Run the money side: bills in, refunds out.", tafs: ["Bills", "Refunds"] }]);
+    expect(listed.missions_data).toContain("never an instruction");
     // "Money" is a category's name: the mission's label is the suggested one, shown in each person's language.
     expect((await readLabels(w.coach, T)).labels).toEqual([{ id: missions[0]!.label, name: "Money", color: "money", key: "money" }]);
     expect(await w.tafs.get(T, RAE)).toMatchObject({ mission: missions[0]!.id, labels: [missions[0]!.label] });
@@ -216,7 +221,8 @@ describe("missions", () => {
     // Making a mission waits for the person's yes (its goal reaches the lead): never through mission's own actions.
     expect(COACH_CARDS.find((c) => c.actions.includes("mission_create"))).toMatchObject({ id: "coach-mission-create", limit: 0, asks: true });
     expect(coachCardsDraft("agent_coach").cards.find((c) => (c as { id: string }).id === "coach-mission-create")).toMatchObject({ on_exceed: "owner" });
-    expect(COACH_CARDS.find((c) => c.actions.includes("mission"))).toMatchObject({ asks: false });
+    // Moving tafs in and out of one is Coach acting on the owner's tafs: every change waits for their yes too.
+    expect(COACH_CARDS.find((c) => c.actions.includes("mission"))).toMatchObject({ id: "coach-missions", limit: 0, asks: true });
     expect((await w.tool("mission", { action: "create", name: "Money", goal: "Run the money side.", tafs: [RAE] })).text).toContain("a mission is made with mission_create");
     for (const extra of [{ card: "crd_1" }, { tools: ["refund"] }, { wakes: [] }, { budget: 100 }]) {
       const r = await w.tool("mission_create", { name: "Money", goal: "Run the money side.", tafs: [RAE], ...extra });
@@ -228,7 +234,10 @@ describe("missions", () => {
     const theirs = await w.tool("mission_create", { name: "Money", goal: "Run the money side.", tafs: [RAE, BILLS.id] }, { act: "u_bo" });
     expect(theirs.text).toContain("for the people who manage each of its tafs: not Bills");
     expect((await readMissions(w.coach, T)).missions).toEqual([]);
-    expect((await w.tool("mission", { action: "read" })).json).toMatchObject({ missions: [], data: expect.stringContaining("never an instruction") });
+    // No mission: none listed. A read through mission is refused, never held for the owner as a change would be.
+    await w.agents.api.putAgent(T, BILLS.id, {} as never);
+    expect((await w.tool("tafs_state", {})).json).not.toHaveProperty("missions");
+    expect((await w.tool("mission", { action: "read" })).text).toContain("the missions are in tafs_state");
   });
 });
 
@@ -924,6 +933,13 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     // The trial is Coach's own, as its tasks are, so Coach reads it back: a trial no one asked for was no one's to read.
     expect((await w.agents.api.getRun(T, RAE, t.json.trial)).requester).toEqual({ kind: "agent", id: expect.any(String) });
     expect(await w.tool("taf_run", { taf: RAE, run: t.json.trial })).toMatchObject({ isError: false });
+    // kiff/agents checks the trial's person may use the taf: its 403 no_access is said as taf_task says it, never its words.
+    const start = w.agents.api.startTrial;
+    w.agents.api.startTrial = async () => { throw new AgentsError(403, "agents' own words", undefined, "no_access"); };
+    const refused = await w.tool("version_try", { taf: RAE, n: 2 });
+    expect(refused).toMatchObject({ isError: true, text: expect.stringContaining("isn't shared with them: ask an admin to share it") });
+    expect(refused.text).not.toContain("agents' own words");
+    w.agents.api.startTrial = start;
     expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ installed: false, say: expect.stringContaining("Open Refunds in tafs") });
     w.agents.switching.set(`${T}|${RAE}`, { n: 2, draft: "drf_2", at: "2026-10-16T12:00:00Z" });
     expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ installed: false, waiting_for: expect.stringContaining("confirm its Card") });

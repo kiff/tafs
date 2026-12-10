@@ -24,11 +24,10 @@ An account has at most 10 missions. A taf is in one mission at most (its `missio
 
 **`mission_create`** (`name`, `goal`, `tafs`) makes a mission and puts its label on its tafs. A label the account already has by that name is used. It's on its own Card, `coach-mission-create`, at limit 0, so **KIFF holds every one for the person's yes**, with the name, goal and tafs shown. The goal reaches the lead's runs, so only a person puts those words there.
 
-**`mission`** moves tafs and labels and ends missions. It's on its own Card, `coach-missions`, at 50 changes a day. There's no fingerprint and no hold, since it changes no authority and sets no words.
+**`mission`** moves tafs and labels and ends missions. It's on its own Card, `coach-missions`, at a count of 0 that asks, so **KIFF holds every change for the owner's yes** in tafs. It changes no authority and sets no words, but it's Coach acting on the owner's tafs, so it waits as a stop or a pause does. An account holding the older Card (50 changes a day, no hold) is offered the new one in Coach's next Cards draft. Coach reads the missions in `tafs_state` (`missions: [{id, name, goal, tafs}]`, under the reads' Card), never through `mission`, so a read never waits for the owner; `mission` refuses `read` with where to look.
 
 | Action | Takes | Does |
 |---|---|---|
-| `read` | nothing | The missions, each with its goal and tafs |
 | `add` | `mission`, `taf` | Adds a taf, and puts the label on it |
 | `remove` | `mission`, `taf` | Takes a taf out, and the label off it |
 | `end` | `mission` | Ends it: the label comes off every taf |

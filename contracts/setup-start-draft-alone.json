@@ -337,7 +337,8 @@
                 "id": "coach-missions",
                 "subject": "setup",
                 "domain": "gateway",
-                "on_exceed": "refuse",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
                 "grants": [
                   {
                     "action": "mission"
@@ -346,7 +347,7 @@
                 "aggregates": [
                   {
                     "quantity": "count",
-                    "limit": 50,
+                    "limit": 0,
                     "window": "calendar_day"
                   }
                 ]
@@ -637,12 +638,12 @@
               },
               {
                 "name": "Change a mission's tafs",
-                "does": "Add a taf to a mission or take one out, or end a mission. Each taf keeps its own job, apps and Card. Up to 50 a day.",
+                "does": "Add a taf to a mission or take one out, or end a mission. Each taf keeps its own job, apps and Card. Each one waits for your approval.",
                 "why": "It changes nothing a taf may do.",
                 "tool": "mission",
                 "card": "coach-missions",
-                "limit": 50,
-                "asks": false,
+                "limit": 0,
+                "asks": true,
                 "in_draft": true
               },
               {

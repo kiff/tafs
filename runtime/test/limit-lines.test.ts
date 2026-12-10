@@ -157,3 +157,24 @@ describe("a rules notice's limit lines", () => {
     expect(withLine({ type: "confirm", id: "c", text: "OK?", limit_lines: [] }, "en")).toMatchObject({ limit_lines: [] });
   });
 });
+
+// A name is Coach's words, the figure is the owner's: no direction override, isolate, invisible character or control in a
+// name may reach the line, where one beside "40" can make it read "04", in a right-to-left language or any other.
+describe("a limit line's names, written plain", () => {
+  const hidden = ["‮", "⁧", "‏", "⁦", "؜", "​", "﻿", "\u0000", "\u001b", "\u0085", "\n"];
+  it("takes every override, isolate, invisible character and control out of the title and the item's label", () => {
+    for (const lang of ["en", "ar", "he"] as const) {
+      for (const h of hidden) {
+        const line = limitLine({ quantity: "count", window: "calendar_day", limit: 40, per: "order_id" }, "ask", { title: `Replies${h}`, perLabel: `order${h}` }, lang);
+        expect(line, `${lang} ${h.codePointAt(0)!.toString(16)}`).toBe(limitLine({ quantity: "count", window: "calendar_day", limit: 40, per: "order_id" }, "ask", { title: "Replies", perLabel: "order" }, lang));
+      }
+    }
+    // Through the notice as the apps get it.
+    const shown = withLine({ type: "notice", id: "n", text: "Rules", rules: [{ tool: "gmail_send", over: "ask", title: "Replies‮", limits: [{ quantity: "count", window: "calendar_day", limit: 40 }] }] }, "ar") as { limit_lines: Array<{ line: string }> };
+    expect(shown.limit_lines[0]!.line).not.toMatch(/[‪-‮⁦-⁩]/);
+  });
+  it("writes no line for a name that is nothing but hidden characters", () => {
+    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 40 }, "ask", { title: "‮⁧​" }, "en")).toBeUndefined();
+    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 1, per: "order_id" }, "ask", { title: "Invoices", perLabel: "⁦\u0000" }, "en")).toBeUndefined();
+  });
+});

@@ -5411,8 +5411,10 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const w = twoVersions();
     const started = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/trial`, { token: "ana", body: {} });
     expect(started.status).toBe(200);
-    const run = started.body.run as { id: string; trigger: string; session: string };
+    const run = started.body.run as { id: string; trigger: string; session: string; requester?: unknown };
     expect(run.trigger).toBe("trial");
+    // The trial is the person's own run, so they read it back, and kiff/agents checks they may use the taf.
+    expect(run.requester).toEqual({ kind: "member", id: expect.any(String) });
     expect((w.agents.events.get(run.session)?.[0]?.body as { text: string }).text).toBe(jobById("refunds").kickoff);
     w.agents.trialWrites.set(run.id, [{ tool: "create_refund_k3f9", title: "Create refund", arguments: { amount: 3000 }, decision: "allowed" }]);
     const read = await call(w, "GET", `/v1/tafs/${RAE}/trials/${run.id}`, { token: "ana" });
@@ -5421,6 +5423,11 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await call(w, "GET", `/v1/tafs/${RAE}/trials/${run.id}`, { token: "viewer" })).status).toBe(403);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/9/trial`, { token: "ana", body: {} })).status).toBe(404);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/trial`, { token: "viewer", body: {} })).status).toBe(403);
+    // kiff/agents' 403 no_access (the account doesn't let them use it) is tafs cloud's not_shared, never its words.
+    w.agents.api.startTrial = async () => { throw new AgentsError(403, "agents' own words", undefined, "no_access"); };
+    const refused = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/trial`, { token: "ana", body: {} });
+    expect(refused).toMatchObject({ status: 403, body: { code: "not_shared" } });
+    expect(JSON.stringify(refused.body)).not.toContain("agents' own words");
   });
 
   it("makes a version live only once KIFF says its Card revision is confirmed", async () => {

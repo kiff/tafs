@@ -1,5 +1,6 @@
 import { type AgreedLimit, rulesOf } from "./rules.js";
 import type { Lang } from "./words/index.js";
+import { INVISIBLE } from "./plain.js";
 
 /**
  * The rules notice's limit lines, written by tafs cloud from the agreed figures themselves (kiff/tafs#1563), never from
@@ -281,14 +282,25 @@ export function minorUnit(code: string): number | undefined {
  * exactly: a language without its words, no title, a `sum` with no valid currency, a per-item figure with no per label,
  * or a window a line doesn't name. `over` is the figure's own, else its rule's.
  */
+/** C0 and C1 controls, line ends and tabs included: a name in a line is one plain run of text. */
+const CONTROLS = /[\u0000-\u001f\u007f-\u009f]/g;
+
+/**
+ * A name as a line writes it: no direction override or isolate, no invisible character and no control, so nothing in
+ * Coach's words can reorder or hide the figure beside it ("40" read as "04"), then its spaces collapsed.
+ */
+function plainName(s: string | undefined): string {
+  return (s ?? "").replace(INVISIBLE, "").replace(CONTROLS, " ").replace(/\s+/g, " ").trim();
+}
+
 export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: LineNames, lang: Lang): string | undefined {
   const w = WORDS[lang];
   // The line starts with the title, so its first letter is a capital, as the notice's own words may not be ("replies to customers").
-  const named = names.title?.replace(/\s+/g, " ").trim();
+  const named = plainName(names.title);
   const title = named ? named.charAt(0).toLocaleUpperCase(locale(lang)) + named.slice(1) : "";
   if (!w || !title) return undefined;
   if (!(l.window in EN_WINDOW)) return undefined;
-  const per = l.per !== undefined ? names.perLabel?.replace(/\s+/g, " ").trim() : undefined;
+  const per = l.per !== undefined ? plainName(names.perLabel) : undefined;
   if (l.per !== undefined && !per) return undefined;
   const over = l.over ?? ruleOver;
   if (l.limit === 0) return w.none(title, over, per);

@@ -379,12 +379,12 @@
               },
               {
                 "name": "Change a mission's tafs",
-                "does": "Add a taf to a mission or take one out, or end a mission. Each taf keeps its own job, apps and Card. Up to 50 a day.",
+                "does": "Add a taf to a mission or take one out, or end a mission. Each taf keeps its own job, apps and Card. Each one waits for your approval.",
                 "why": "It changes nothing a taf may do.",
                 "tool": "mission",
                 "card": "coach-missions",
-                "limit": 50,
-                "asks": false,
+                "limit": 0,
+                "asks": true,
                 "in_draft": false
               },
               {
