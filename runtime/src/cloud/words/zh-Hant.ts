@@ -909,6 +909,8 @@ export const zhHant: Words = {
   door_concern_other_sender: "提及另一位寫信給此 taf 的人",
   door_concern_off_list_link: (host: string) => `含有此門不允許的網站連結（${host}）`,
   door_concern_record: "紀錄顯示有呼叫未通過，或結果未知",
+  door_concern_record_post: (text: string) => `此任務的一則貼文未送出：「${text}」`,
+  door_concern_record_post_app: (app: string) => `此任務傳送至 ${app} 的一則貼文未送出`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} 已回答 ${who} 所問的部分內容，其餘的在這裡等您。`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} 已回答 ${who}${about} 所問的部分內容，其餘的正在等您：請開啟 tafs 應用程式來回覆。`,
   door_api_label: "來自其他應用程式",
