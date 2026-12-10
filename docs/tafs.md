@@ -173,6 +173,11 @@ shows always has a way off it. It's offered only when Coach's paused chats and t
 were both read, so never during an outage of either. Such a row is listed only while one of its
 Cards is in force or a call of it waits: an ended Card can't act, and keeps no row on Home.
 
+A row with neither `finish` nor `discard` for the person reading carries `note`, tafs cloud's line
+saying who can act on it: someone else is setting it up, or only someone who can manage its Cards
+can discard it. The apps draw it under the name, and the row takes no tap. When its starter can't
+be told (a read failed), there's no `note`.
+
 A taf's Cards (`card.cards`) come live first, then active, and within each the one that has used
 the most of its limit first (its money total or its calls, whichever is further along), then
 KIFF's order: the Card in front is the one at work, never an unused one at 200 of 200 while

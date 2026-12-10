@@ -9898,21 +9898,31 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.account.mandates = [{ id: "card_balance-x", subject: "balance-x", active: true, grants: [{ action: "lookup" }], aggregates: [] }];
     const coach = memoryCoach(() => w.now);
     const deps = { ...depsOf(w), coach };
+    const fakeDrafts = w.agents.api.unclaimedDrafts;
     const req = (method: string, path: string, token = "ana") => handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, "accept-language": "en" } }, deps);
     const home = async (token = "ana") => JSON.parse((await req("GET", "/v1/home", token)).body) as { setting_up: Array<Record<string, unknown>> };
     // While its chat shows the result, it's its starter's alone: another manager gets no Discard, and is refused one.
     expect((await home()).setting_up[0]).toMatchObject({ name: "Balance", finish: expect.any(Object), discard: expect.any(Object) });
+    expect((await home()).setting_up[0]).not.toHaveProperty("note");
+    expect((await home("owner")).setting_up[0]).not.toHaveProperty("discard");
+    // With no way in, it says whose it is, in tafs cloud's words: the row takes no tap.
+    expect((await home("owner")).setting_up[0]).toMatchObject({ note: "Someone else is setting this up. Only they can finish or discard it." });
+    expect((await req("POST", "/v1/home/setting-up/balance-x/discard", "owner")).statusCode).toBe(404);
+    // The chat alone names its starter (kiff/agents lists no draft for it): still theirs alone, never taken as kept.
+    w.agents.api.unclaimedDrafts = async () => [];
     expect((await home("owner")).setting_up[0]).not.toHaveProperty("discard");
     expect((await req("POST", "/v1/home/setting-up/balance-x/discard", "owner")).statusCode).toBe(404);
+    w.agents.api.unclaimedDrafts = fakeDrafts;
     // Its chat moved on and its draft lapsed: only the kept name is left, and no one is its starter on record.
     Object.assign(w.agents.runs.find((r) => r.id === run.id)!, { status: "COMPLETED", requirements: [] });
     w.agents.setupDrafts.delete("drf_s1");
     const kept = (await home("owner")).setting_up;
     expect(kept).toEqual([{ name: "Balance", kiff_agent: "balance-x", color: expect.any(Number),
-      discard: { cards: ["card_balance-x"], words: { button: "Discard", title: "Discard this setup?", text: expect.any(String), yes: "Discard", no: "Keep it" } } }]);
+      discard: { cards: ["card_balance-x"], words: { button: "Discard", title: "Discard this setup?", text: "Its Card is revoked. Nothing runs.", yes: "Discard", no: "Keep it" } } }]);
     expect((await home()).setting_up[0]).toHaveProperty("discard");
     // Someone who can't manage Cards, or not on this agent, sees the name alone and is refused.
     expect((await home("viewer")).setting_up[0]).not.toHaveProperty("discard");
+    expect((await home("viewer")).setting_up[0]).toMatchObject({ note: "Only someone who can manage its Cards can discard it." });
     expect((await req("POST", "/v1/home/setting-up/balance-x/discard", "viewer")).statusCode).toBe(404);
     w.account.access = { "balance-x": { use: true, oversee: false, manage: false } };
     expect((await home("owner")).setting_up[0]).not.toHaveProperty("discard");
@@ -9920,7 +9930,9 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.account.access = undefined;
     // Coach's chats or the setup's drafts can't be read: who started it can't be told, so no Discard is offered or taken.
     w.agents.fail.set("pausedRuns", new Error("down"));
-    expect((await home("owner")).setting_up[0]).not.toHaveProperty("discard");
+    const unread = (await home("owner")).setting_up[0];
+    expect(unread).not.toHaveProperty("discard");
+    expect(unread).not.toHaveProperty("note");
     w.agents.api.unclaimedDrafts = async () => { throw new Error("down"); };
     expect((await home("owner")).setting_up[0]).not.toHaveProperty("discard");
     expect((await req("POST", "/v1/home/setting-up/balance-x/discard", "owner")).statusCode).toBe(404);

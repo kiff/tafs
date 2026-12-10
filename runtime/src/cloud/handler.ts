@@ -11715,11 +11715,15 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // (no chat or draft is left to say who started it) can be discarded by anyone who may manage Cards on its agent, so a row
     // Home shows always has a way off it (the owner's "Qonto balance", 10 Dec).
     const mayDiscard = half.own || (half.kept === true && me.capabilities.includes("cards.manage") && access.get(agent)?.manage === true);
-    return [{ name: half.name, kiff_agent: agent, color, ...(half.coach && half.session ? {
-      finish: { taf: half.coach, session: half.session, words: w.home_finish_setup },
-    } : {}), ...(mayDiscard ? {
-      discard: { cards: (cards.get(agent) ?? []).map((c) => c.id), words: { button: w.home_discard, title: w.home_discard_title, text: w.home_discard_text, yes: w.home_discard_yes, no: w.home_discard_no } },
-    } : {}) }];
+    const finish = half.coach && half.session ? { taf: half.coach, session: half.session, words: w.home_finish_setup } : undefined;
+    // A row with no way in and no Discard for this reader says who can act on it (`note`), so the apps draw it under the name
+    // and the row takes no tap: someone else's setup, or one known by its kept name for someone who can't manage its Cards.
+    // A row whose starter can't be told (a read failed) says nothing.
+    const note = finish || mayDiscard ? undefined : half.kept ? w.home_setting_up_managers : half.theirs ? w.home_setting_up_theirs : undefined;
+    return [{ name: half.name, kiff_agent: agent, color, ...(finish ? { finish } : {}), ...(mayDiscard ? {
+      // No chat is left to end on a row known by its kept name: its confirm says only what a discard does there.
+      discard: { cards: (cards.get(agent) ?? []).map((c) => c.id), words: { button: w.home_discard, title: w.home_discard_title, text: half.kept ? w.home_discard_text_kept : w.home_discard_text, yes: w.home_discard_yes, no: w.home_discard_no } },
+    } : {}), ...(note ? { note } : {}) }];
   });
   // Apps from before setting_up read the same tafs from others, as they drew them there (Android 77, iPhone and iPad).
   const others = settingUp.map((t) => {
@@ -11801,9 +11805,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
 /**
  * `own`: its starter is the person reading, so Home offers Discard (and Finish, with the chat). `kept`: shown by the name
  * tafs cloud kept alone, read when Coach's paused chats and the setup's unclaimed drafts were both read and neither names
- * it any more, so no one is its starter on record.
+ * it any more, so no one is its starter on record. `theirs`: a chat or draft names another member as its starter.
  */
-interface HalfMade { name: string; coach?: string; session?: string; own?: boolean; kept?: boolean }
+interface HalfMade { name: string; coach?: string; session?: string; own?: boolean; kept?: boolean; theirs?: boolean }
 
 /**
  * POST /v1/home/setting-up/{kiff_agent}/discard: a taf being set up, dropped by the person who started it (a Discard
@@ -12313,7 +12317,8 @@ async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string
       // The chat opens only for the person who started it (ownChat): anyone else sees the name, with no way in that
       // would answer "no such chat" (#873).
       const own = r.requester?.kind === "member" && r.requester.id === me.subject;
-      out.set(agent, { name: name.trim(), ...(own ? { coach: coach.id, session: r.session, own } : {}) });
+      const theirs = r.requester?.kind === "member" && r.requester.id !== me.subject;
+      out.set(agent, { name: name.trim(), ...(own ? { coach: coach.id, session: r.session, own } : theirs ? { theirs } : {}) });
     }
   }
   // A Card approved for the setup's draft whose chat never showed its result (it ended first, or its result was answered
@@ -12331,7 +12336,8 @@ async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string
     // Listed by the name Coach gave it, never by its agent's id: without one it stays as before.
     if (!shown) continue;
     named.add(d.agent_id);
-    out.set(d.agent_id, { name: shown, ...(own ? { own } : {}) });
+    const theirs = d.requester?.kind === "member" && d.requester.id !== me.subject;
+    out.set(d.agent_id, { name: shown, ...(own ? { own } : theirs ? { theirs } : {}) });
   }
   if (!deps.coach) return out;
   const store = deps.coach;
