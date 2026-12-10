@@ -749,9 +749,9 @@ class TafsCloud(
    * nothing. Null when there's no picture, and the item's words stand for it.
    */
   suspend fun itemPicture(src: String): ByteArray? {
-    if (!ITEM_PREVIEW.matches(src) || src.split('/').any { it == "." || it == ".." }) return null
+    if (!ItemPicture.isPreviewPath(src)) return null
     val url = try {
-      ((KiffClient.json.parseToJsonElement(String(send("GET", src))) as? JsonObject)?.get("url") as? JsonPrimitive)?.takeIf { it.isString }?.content
+      ItemPicture.previewUrl(String(send("GET", src)))
     } catch (e: kotlin.coroutines.cancellation.CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -1589,7 +1589,6 @@ class TafsCloud(
 
   companion object {
     /** tafs cloud's preview route for an item's picture, as `preview.src` names it: nothing else is asked for one. */
-    private val ITEM_PREVIEW = Regex("^/v1/tafs/[^/?#]+/items/[^/?#]+/preview$")
 
     const val DEFAULT_URL = "https://cloud.tafs.kiff.dev"
 

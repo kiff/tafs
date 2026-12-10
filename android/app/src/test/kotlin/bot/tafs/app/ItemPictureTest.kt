@@ -3,6 +3,11 @@ package bot.tafs.app
 import bot.tafs.app.kiff.ItemPicture
 import bot.tafs.app.kiff.TafsCloud
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -16,6 +21,25 @@ import org.junit.Test
  * at most [ItemPicture.MAX_BYTES]. Anything else is no picture, and the item's words stand for it.
  */
 class ItemPictureTest {
+  /**
+   * Every case in the apps' shared vector (vectors/item-preview.json, which tafs cloud's, Linux's and Windows's tests read too): each
+   * path asked or never asked, and each preview answer's address read or refused, as the vector says.
+   */
+  @Test fun everyPreviewCaseReadsAsTheSharedVectorSays() {
+    val vector = bot.tafs.app.kiff.KiffClient.json.parseToJsonElement(java.io.File("../../vectors/item-preview.json").readText()).jsonObject
+    val paths = vector.getValue("paths").jsonArray.map { it.jsonObject }
+    val answers = vector.getValue("answers").jsonArray.map { it.jsonObject }
+    assertTrue(paths.size >= 30 && answers.size >= 10)
+    for (case in paths) {
+      val src = case.getValue("src").jsonPrimitive.content
+      assertEquals(case.getValue("id").jsonPrimitive.content, case.getValue("fetch").jsonPrimitive.boolean, ItemPicture.isPreviewPath(src))
+    }
+    for (case in answers) {
+      val url = case["url"]?.jsonPrimitive?.contentOrNull
+      assertEquals(case.getValue("id").jsonPrimitive.content, url, ItemPicture.previewUrl(case.getValue("body").jsonPrimitive.content))
+    }
+  }
+
   @Test fun onlyAnHttpsLinkToANamedHostWithNoUserInfoIsRead() {
     assertNotNull(ItemPicture.checked("https://files.example.com/a.png?X-Amz-Signature=x"))
     for (bad in listOf(
