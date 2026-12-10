@@ -2232,6 +2232,11 @@ describe("tafs cloud", () => {
     expect(runs.body.runs.find((r: { session: string }) => r.session === first.body.session).error).toBe("The taf stopped before it finished: the app didn't answer.");
     expect(runs.body.runs.find((r: { session: string }) => r.session === second.body.session).error).toBeNull();
     contract("taf-runs", "GET /v1/tafs/{id}/runs for someone who may use the taf: two runs, one that stopped on an error and one with none.", runs.body);
+    // A run stopped with a code tafs cloud words is said in the person's language, never kiff/agents' English.
+    Object.assign(failed, { code: "ai_unavailable", error: "The AI provider is not serving requests." });
+    const de = await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", headers: { "accept-language": "de" } });
+    expect(de.body.runs.find((r: { session: string }) => r.session === first.body.session).error).toBe(wordsIn("de").code_ai_unavailable);
+    Object.assign(failed, { code: undefined, error: "The taf stopped before it finished: the app didn't answer." });
 
     const read = (session: string) => call(w, "GET", `/v1/tafs/${RAE}/runs/${session}`, { token: "ana" });
     const running = await read(second.body.session);

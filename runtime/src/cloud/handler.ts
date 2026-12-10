@@ -1584,7 +1584,11 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return noRun(fired, langOf(event));
   }
   if (parts.length === 4 && method === "GET" && action === "runs") {
-    return { runs: (await jobRuns(me, taf, deps)).map((r) => ({ session: r.session, at: iso(r.created), error: r.error || null })) };
+    // Why a run stopped: a run with a code tafs cloud words (work.ts runFailure: the AI provider down, a day's AI
+    // limit) is said in the person's language and zone; any other passes kiff/agents' words on, as before.
+    const lang = langOf(event), now = deps.now?.() ?? new Date();
+    return { runs: (await jobRuns(me, taf, deps)).map((r) => ({ session: r.session, at: iso(r.created),
+      error: r.error ? runFailure(r, lang, { zone: me.timeZone ?? "UTC", now })?.words ?? r.error : null })) };
   }
   if (parts.length === 5 && method === "GET" && action === "runs") {
     const session = parts[4] ?? "";
