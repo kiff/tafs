@@ -11682,8 +11682,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // A read that fails shows neither: Home then lists no half-made taf and counts no Coach card.
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
   // A run tafs cloud ended (set aside, stale or discarded) that kiff/agents keeps PAUSED waits on no one.
-  const coachOpen = coach ? await notEndedHere(deps, me.tenantID, await deps.agents.pausedRuns(me.tenantID).catch(() => [] as Run[])) : [];
-  const halfMade = agents.length ? await halfMadeTafs(me, records, new Set(agents), deps, coachOpen) : new Map<string, HalfMade>();
+  let coachRead = true;
+  const coachOpen = coach ? await notEndedHere(deps, me.tenantID, await deps.agents.pausedRuns(me.tenantID).catch(() => { coachRead = false; return [] as Run[]; })) : [];
+  const halfMade = agents.length ? await halfMadeTafs(me, records, new Set(agents), deps, coachOpen, coachRead) : new Map<string, HalfMade>();
   // A card Coach waits on its person with (an approval, a sign-in, questions): in Needs you and its count, one per chat, so
   // Home never says "Nothing needs you." while Coach waits (docs/api.md, Coach waiting).
   // Each names its chat as Coach's history does: one read of each waiting chat, few at most. One that can't be read is unnamed.
@@ -11702,17 +11703,27 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const settingUp = agents.flatMap((agent) => {
     const half = halfMade.get(agent);
     if (!half) return [];
+    // Known by its kept name alone, it's listed only while one of its Cards is in force or a call of it waits: an ended Card
+    // can't act, and keeps no row on Home for the 180 days the name is kept.
+    if (half.kept && !(cards.get(agent) ?? []).some((c) => c.active) && !waiting.get(agent)) return [];
     const color = freeColor(taken);
     taken.push(color);
     // The chat to finish it in goes only to the person who started it (#879); anyone else sees the name alone.
     const w = wordsIn(langOf(event));
     // Its starter can also discard it (a Discard beside Finish setting up, 13 Nov): the phone revokes the Cards in force
-    // on its agent, listed here as Home lists a live taf's `card.ids`, then asks tafs cloud.
-    return [{ name: half.name, kiff_agent: agent, color, ...(half.coach && half.session ? {
-      finish: { taf: half.coach, session: half.session, words: w.home_finish_setup },
-    } : {}), ...(half.own ? {
-      discard: { cards: (cards.get(agent) ?? []).map((c) => c.id), words: { button: w.home_discard, title: w.home_discard_title, text: w.home_discard_text, yes: w.home_discard_yes, no: w.home_discard_no } },
-    } : {}) }];
+    // on its agent, listed here as Home lists a live taf's `card.ids`, then asks tafs cloud. One known by its kept name alone
+    // (no chat or draft is left to say who started it) can be discarded by anyone who may manage Cards on its agent, so a row
+    // Home shows always has a way off it (the owner's "Qonto balance", 10 Dec).
+    const mayDiscard = half.own || (half.kept === true && me.capabilities.includes("cards.manage") && access.get(agent)?.manage === true);
+    const finish = half.coach && half.session ? { taf: half.coach, session: half.session, words: w.home_finish_setup } : undefined;
+    // A row with no way in and no Discard for this reader says who can act on it (`note`), so the apps draw it under the name
+    // and the row takes no tap: someone else's setup, or one known by its kept name for someone who can't manage its Cards.
+    // A row whose starter can't be told (a read failed) says nothing.
+    const note = finish || mayDiscard ? undefined : half.kept ? w.home_setting_up_managers : half.theirs ? w.home_setting_up_theirs : undefined;
+    return [{ name: half.name, kiff_agent: agent, color, ...(finish ? { finish } : {}), ...(mayDiscard ? {
+      // No chat is left to end on a row known by its kept name: its confirm says only what a discard does there.
+      discard: { cards: (cards.get(agent) ?? []).map((c) => c.id), words: { button: w.home_discard, title: w.home_discard_title, text: half.kept ? w.home_discard_text_kept : w.home_discard_text, yes: w.home_discard_yes, no: w.home_discard_no } },
+    } : {}), ...(note ? { note } : {}) }];
   });
   // Apps from before setting_up read the same tafs from others, as they drew them there (Android 77, iPhone and iPad).
   const others = settingUp.map((t) => {
@@ -11791,8 +11802,12 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
  * A taf Coach drafted whose setup stopped partway: the name Coach gave it, and the chat where it stopped while that
  * chat's result still waits (none once it expired: the name stays, from what tafs cloud kept).
  */
-/** `own`: its starter is the person reading, so Home offers Discard (and Finish, with the chat). */
-interface HalfMade { name: string; coach?: string; session?: string; own?: boolean }
+/**
+ * `own`: its starter is the person reading, so Home offers Discard (and Finish, with the chat). `kept`: shown by the name
+ * tafs cloud kept alone, read when Coach's paused chats and the setup's unclaimed drafts were both read and neither names
+ * it any more, so no one is its starter on record. `theirs`: a chat or draft names another member as its starter.
+ */
+interface HalfMade { name: string; coach?: string; session?: string; own?: boolean; kept?: boolean; theirs?: boolean }
 
 /**
  * POST /v1/home/setting-up/{kiff_agent}/discard: a taf being set up, dropped by the person who started it (a Discard
@@ -11822,7 +11837,14 @@ async function discardHalfMade(event: HTTPEvent, me: KIFFIdentity, agent: string
   // No chat shows its result any more: the setup's own unclaimed draft for that agent, started by this person, proves it.
   const drafted = !found && coach ? (await (deps.agents.unclaimedDrafts?.(me.tenantID) ?? Promise.resolve([])).catch(() => []))
     .some((d) => d.agent_id === agent && d.requester?.kind === "member" && d.requester.id === me.subject) : false;
-  if ((!found && !drafted) || !coach) {
+  // Known by its kept name alone, as Home finds it (no chat or draft names it for anyone, and it isn't a taf): anyone who may
+  // manage Cards on its agent drops it, as Home offers them. There's no chat left to end; the name is forgotten.
+  // A taf's trial agent ("<agent>~trial") never gets here: the agent pattern above refuses "~", so it's 404 before any read.
+  const keptOnly = !found && !drafted && !records.some((t) => t.kiffAgent === agent)
+    && (await halfMadeTafs(me, records, new Set([agent]), deps, paused)).get(agent)?.kept === true
+    && me.capabilities.includes("cards.manage")
+    && (await readAccess(bearer(event), deps.fetch, deps.kiffBase).catch(() => new Map<string, Access>())).get(agent)?.manage === true;
+  if (!found && !drafted && !keptOnly) {
     // A discard of a draft this person already discarded (a phone's HTTP stack resends a POST on a dropped connection, and the
     // app sees only the resend's answer) answers done again, marked already: 404 stays for a draft that never was, or isn't theirs.
     const done = (await deps.coach?.get(discardedKey(me.tenantID, agent)).catch(() => undefined)) as { by?: string } | undefined;
@@ -11850,10 +11872,10 @@ async function discardHalfMade(event: HTTPEvent, me: KIFFIdentity, agent: string
   }
   // A run that already moved on is a chat that no longer waits: that's done too. One kiff/agents can't cancel (paused on its
   // result card) is kept as ended here (endCoachRun).
-  if (found) await endCoachRun(deps, me.tenantID, coach.id, found, deps.now?.() ?? new Date(), member(me)).catch((err) => agentsCall(() => Promise.reject(err)));
+  if (found && coach) await endCoachRun(deps, me.tenantID, coach.id, found, deps.now?.() ?? new Date(), member(me)).catch((err) => agentsCall(() => Promise.reject(err)));
   await deps.coach?.remove(halfMadeKey(me.tenantID, agent)).catch(() => undefined);
   await deps.coach?.put(discardedKey(me.tenantID, agent), { by: me.subject }, new Date((deps.now?.() ?? new Date()).getTime() + DISCARDED_KEPT_MS)).catch(() => undefined);
-  console.log(JSON.stringify({ event: "half_made_discard", tenant: me.tenantID, agent, ...(found ? { run: found.id } : { by: "draft" }) }));
+  console.log(JSON.stringify({ event: "half_made_discard", tenant: me.tenantID, agent, ...(found ? { run: found.id } : { by: keptOnly ? "kept" : "draft" }) }));
   await tellChange(me.tenantID, "taf", agent, deps);
   return { discarded: true, kiff_agent: agent };
 }
@@ -12270,13 +12292,15 @@ const HALF_MADE_KEPT_MS = 180 * 24 * 3600_000;
  * it). Reading that chat again hands it over (handOverShown). One read of the account's paused runs; a read that
  * fails finds none, and the agent shows as before. The chat to finish it in is given only to the person who started it.
  */
-async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string>, deps: Deps, coachPaused?: Run[]): Promise<Map<string, HalfMade>> {
+async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string>, deps: Deps, coachPaused?: Run[], coachRead = true): Promise<Map<string, HalfMade>> {
   const tenant = me.tenantID;
   const out = new Map<string, HalfMade>();
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
   // The agents a result still names this read: for them, the proof decides, and a kept name never stands in for it.
   const named = new Set<string>();
-  const paused = coachPaused ?? (coach ? await notEndedHere(deps, tenant, await deps.agents.pausedRuns(tenant).catch(() => [] as Run[])) : []);
+  // Whether both proofs were read: a name kept for an agent neither names is marked `kept` only then, never during an outage.
+  let read = coachPaused ? coachRead : true;
+  const paused = coachPaused ?? (coach ? await notEndedHere(deps, tenant, await deps.agents.pausedRuns(tenant).catch(() => { read = false; return [] as Run[]; })) : []);
   for (const r of paused) {
     if (!coach || r.agent !== coach.id) continue;
     for (const q of r.requirements ?? []) {
@@ -12293,14 +12317,16 @@ async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string
       // The chat opens only for the person who started it (ownChat): anyone else sees the name, with no way in that
       // would answer "no such chat" (#873).
       const own = r.requester?.kind === "member" && r.requester.id === me.subject;
-      out.set(agent, { name: name.trim(), ...(own ? { coach: coach.id, session: r.session, own } : {}) });
+      const theirs = r.requester?.kind === "member" && r.requester.id !== me.subject;
+      out.set(agent, { name: name.trim(), ...(own ? { coach: coach.id, session: r.session, own } : theirs ? { theirs } : {}) });
     }
   }
   // A Card approved for the setup's draft whose chat never showed its result (it ended first, or its result was answered
   // "never approved" before the Card was): no result names it, but kiff/agents still holds the setup's unclaimed draft for
   // that agent. That's proof too, so the agent is listed as being set up, with Discard for its starter, never left acting
   // where no screen shows it. A read that fails, or a kiff/agents without the route, adds none.
-  const drafts = coach ? await (deps.agents.unclaimedDrafts?.(tenant) ?? Promise.resolve([])).catch(() => []) : [];
+  if (coach && !deps.agents.unclaimedDrafts) read = false;
+  const drafts = coach && deps.agents.unclaimedDrafts ? await deps.agents.unclaimedDrafts(tenant).catch(() => { read = false; return []; }) : [];
   for (const d of drafts) {
     if (!agents.has(d.agent_id) || out.has(d.agent_id) || named.has(d.agent_id)) continue;
     const own = d.requester?.kind === "member" && d.requester.id === me.subject;
@@ -12310,7 +12336,8 @@ async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string
     // Listed by the name Coach gave it, never by its agent's id: without one it stays as before.
     if (!shown) continue;
     named.add(d.agent_id);
-    out.set(d.agent_id, { name: shown, ...(own ? { own } : {}) });
+    const theirs = d.requester?.kind === "member" && d.requester.id !== me.subject;
+    out.set(d.agent_id, { name: shown, ...(own ? { own } : theirs ? { theirs } : {}) });
   }
   if (!deps.coach) return out;
   const store = deps.coach;
@@ -12323,7 +12350,7 @@ async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string
     if (found && kept?.name !== found.name) {
       await store.put(halfMadeKey(tenant, agent), { name: found.name }, new Date(at.getTime() + HALF_MADE_KEPT_MS)).catch(() => undefined);
     } else if (!found && !named.has(agent) && typeof kept?.name === "string" && kept.name) {
-      out.set(agent, { name: kept.name });
+      out.set(agent, { name: kept.name, ...(read ? { kept: true } : {}) });
     }
   }));
   return out;
@@ -16102,15 +16129,33 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
   try {
     if (parts.length === 3 && method === "GET") {
       const query = new URLSearchParams(event.rawQueryString ?? "");
+      // Every read that needs no other's answer starts at once (it waited in four rounds, one after another: the owner's iPad,
+      // 10 Dec, "several seconds"). The account's tafs are read once for all of them; logos wait only for the catalog, and
+      // the saved sign-ins and the timetables' sign-in check only for planque's grants. Each part's milliseconds are logged.
+      const started = Date.now();
+      const ms: Record<string, number> = {};
+      const timed = <T,>(part: string, work: Promise<T>) => work.finally(() => { ms[part] = Date.now() - started; });
+      const tafList = shared(() => deps.tafs.list(me.tenantID));
+      const once: Deps = { ...deps, tafs: Object.create(deps.tafs, { list: { value: (tenant: string) => tenant === me.tenantID ? tafList() : deps.tafs.list(tenant) } }) as Tafs };
       // planque's grants and the Cards, read once with the phone's proof, for both removed_tafs and needed_by.
-      const reads = shared(() => proofReads(event, me, deps));
-      const [page, removed] = await Promise.all([
-        listApps(fetchFn, deps.planqueBase, me.tenantID, bearer(event), query.get("q") ?? "",
-          { cursor: query.get("cursor") ?? undefined, provider: query.get("provider") ?? undefined, lang: langOf(event) }),
-        removedTafs(event, me, deps, reads),
+      const reads = shared(() => proofReads(event, me, once));
+      const pageRead = timed("catalog", listApps(fetchFn, deps.planqueBase, me.tenantID, bearer(event), query.get("q") ?? "",
+        { cursor: query.get("cursor") ?? undefined, provider: query.get("provider") ?? undefined, lang: langOf(event) }));
+      const signIns = timed("sign_ins", reads().then(async (got) => {
+        const granted = got?.grants;
+        const [saved] = await Promise.all([savedSignIns(event, me, granted ?? [], once),
+          granted && me.capabilities.includes("cards.manage") ? syncSignIn(me, await tafList().catch(() => []), granted, once) : undefined]);
+        return saved;
+      }));
+      const [page, removed, logos, uses, needs, saved] = await Promise.all([
+        pageRead,
+        timed("removed", removedTafs(event, me, once, reads)),
+        timed("logos", pageRead.then((p) => nameLogos(deps.coach, p.apps.map((a) => a.icon), new Date()))),
+        timed("uses", connectionUses(event, me, once)),
+        timed("needs", needContext(event, me, once, reads)),
+        signIns,
       ]);
-      // Each app's logo as a path on tafs cloud, and never planque's icon URL: no phone loads anything from a third party.
-      const [logos, uses, needs] = await Promise.all([nameLogos(deps.coach, page.apps.map((a) => a.icon), new Date()), connectionUses(event, me, deps), needContext(event, me, deps, reads)]);
+      console.log(JSON.stringify({ event: "connect_apps_timing", total: Date.now() - started, ...ms }));
       // A proof is tafs cloud's for the gallery (connectsOf), never served to the apps.
       // One row per app (connect.ts oneRowPerApp): the chosen route at the top, every route in `routes`.
       // Each app's connections under the tafs they're for, with the phone's signed grants read (connect.ts appConnections),
@@ -16129,9 +16174,6 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       // its hosted browser on every page it's offered on; a search that left it out says nothing either way.
       const cloudOffered = page.browser ? true : (query.get("q") ?? "").trim() ? undefined : false;
       const ways = waysView((await reads())?.grants, langOf(event), cloudOffered);
-      const saved = await savedSignIns(event, me, (await reads())?.grants ?? [], deps);
-      const granted = (await reads())?.grants;
-      if (granted && me.capabilities.includes("cards.manage")) await syncSignIn(me, await deps.tafs.list(me.tenantID).catch(() => []), granted, deps);
       return { ...listed, apps, ways, ...(saved.length ? { saved_sign_ins: saved } : {}), removed_tafs: removed.removed, ...(removed.unread ? { removed_tafs_unread: true, removed_tafs_note: wordsIn(langOf(event)).connect_removed_unread } : {}) };
     }
     if (parts.length === 4 && method === "POST") {
