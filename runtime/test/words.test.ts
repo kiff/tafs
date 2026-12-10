@@ -299,7 +299,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     expect(ownerWords(both)).toBe("lundi à 9 h");
   });
 
-  // The owner's call (10 Dec): a taf said the date in UTC, kiff/agents' only clock. A taf's message says the person's.
+  // A taf once said the date in UTC, kiff/agents' only clock. A taf's message says the person's.
   it("tells a taf the person's zone and their date and time, on either side of midnight UTC, and the owner's words stay theirs", () => {
     const at = new Date("2026-12-06T23:30:00Z");
     for (const zone of [undefined, "UTC", "Not/AZone"]) expect(withPersonTime("hello", zone, at)).toBe("hello");

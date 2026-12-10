@@ -70,7 +70,7 @@ test("a line is never a tool call nor kept; a tool's answer is the relay's own",
   assert.deepEqual(JSON.parse((o.item as { output: string }).output), { status: "accepted", note: "say nothing" });
 });
 
-// The owner's call (10 Dec): asked "what's your name?", the voice said ChatGPT, and it said the date in UTC.
+// Asked "what's your name?", the voice once said a model's name, and it said the date in UTC.
 test("the voice says it's the taf and an AI, never a person, the model or its maker, and says the person's date and time", () => {
   const c = liveConfig({ host: "kiff-voice.services.ai.azure.com" });
   assert.ok(typeof c !== "string");

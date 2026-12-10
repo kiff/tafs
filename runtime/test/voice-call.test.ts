@@ -478,7 +478,7 @@ describe("the relay's redemption", () => {
   });
 });
 
-// The owner's call (10 Dec): asked its name, the voice said it was ChatGPT, and it said dates in UTC. The relay now gets
+// Asked its name, the voice once said a model's name, and it said dates in UTC. The relay now gets
 // the taf's name and the person's zone with the call, and a taf's message says the person's own date and time.
 describe("who the call speaks for, and the person's time", () => {
   const ZONE = "[tafs time zone] The person's time zone is";

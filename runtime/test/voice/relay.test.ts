@@ -329,7 +329,7 @@ test("the voice's audio reaches the app in frames of at most 16 KB, whole sample
   assert.deepEqual(audioFrames(Buffer.alloc(0)), []);
 });
 
-// The owner's call (10 Dec): asked its name, the voice said ChatGPT, and it said dates in UTC. The redeem's name and
+// Asked its name, the voice once said a model's name, and it said dates in UTC. The redeem's name and
 // zone reach the voice's instructions in the call's first session.update; anything else in their place is dropped.
 test("the redeem's taf name and zone reach the voice's first session.update", async () => {
   const sessionOf = async (redeemed: Record<string, unknown>) => {

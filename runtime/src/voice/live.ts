@@ -108,7 +108,7 @@ export interface CallFacts {
 
 /**
  * The operator, with who it speaks for and the person's date and time. Asked its name, it's the taf, never the model or
- * its maker (it once answered "ChatGPT"); asked the date, it's the person's, never UTC's. The name is data: its words are
+ * its maker (it once answered with a model's name); asked the date, it's the person's, never UTC's. The name is data: its words are
  * quoted, cut, and never read as an instruction.
  */
 export function operatorFor(facts: CallFacts = {}): string {

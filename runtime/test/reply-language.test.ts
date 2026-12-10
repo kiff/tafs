@@ -149,7 +149,7 @@ describe("a taf's reply language", () => {
     expect(said.split("[tafs language]")).toHaveLength(2);
   });
 
-  // The owner's call (10 Dec): a taf said dates in UTC. A chat's next message says the person's time too, once.
+  // A taf once said dates in UTC. A chat's next message says the person's time too, once.
   it("a message held for a run that's over goes with the person's date and time from their device's zone, once", async () => {
     const w = await world();
     const chat = await w.agents.api.startRun("t_acme", ROWS, "Add the morning orders", { requester: { kind: "member", id: "u_ana" } });
