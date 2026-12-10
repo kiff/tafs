@@ -86,6 +86,22 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     for (const { s, body } of fakes) expect(/^(.)\1*$/.test(body) || body.endsWith("EXAMPLE"), s).toBe(true);
   });
 
+  // taf_results replaces every place a taf's results go at once, so a turn that also drafts a change (taf_dial), whose
+  // own steps may deliver them, can drop a place the owner kept (the door's reply) while meaning only to add one. A
+  // replay is golden, so it must never record the two together: each is its own turn, with the owner's word between.
+  const draftsAndSetsResults = (r: Replay) => r.turns.findIndex((t) => t.calls.some((c) => c.tool === "taf_dial") && t.calls.some((c) => c.tool === "taf_results"));
+  it("never drafts a change and sets where results go in one turn", () => {
+    for (const f of files) {
+      const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
+      expect(draftsAndSetsResults(r), `${f}: turn ${draftsAndSetsResults(r) + 1}`).toBe(-1);
+    }
+    // It sees the two together, and only together.
+    const turn = (...tools: string[]) => ({ owner: "x", calls: tools.map((tool) => ({ tool, input: {} })) });
+    const of = (...turns: Replay["turns"]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns } as unknown as Replay);
+    expect(draftsAndSetsResults(of(turn("taf_get"), turn("taf_dial", "taf_results")))).toBe(1);
+    expect(draftsAndSetsResults(of(turn("taf_dial"), turn("taf_results")))).toBe(-1);
+  });
+
   for (const f of files) {
     it(`answers ${f} as recorded`, async () => {
       const url = new URL(f, DIR);
