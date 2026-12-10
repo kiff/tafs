@@ -1,1 +1,2 @@
 - Android: a step picture whose pixels would take more than 64 MB to decode isn't drawn, as on Windows and Linux.
+- Android: the run watch's frame and every logo are decoded only once their header fits, as a step picture is: a small file that claims a huge size draws nothing, or is read down to 2,048 pixels a side.

@@ -1,6 +1,5 @@
 package bot.tafs.app.views
 
-import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -40,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -150,7 +148,7 @@ private fun swatch(hex: String): Color? = Brand.colour(hex)?.let { Color(0xFF000
 
 /** The signed logo as drawn: only from bytes that hash to [sha256], here as well as where they were read, never other bytes. */
 private fun signedLogo(bytes: ByteArray?, sha256: String): ImageBitmap? =
-  bytes?.takeIf { Brand.logoMatches(it, sha256) }?.let { runCatching { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() }.getOrNull() }
+  bytes?.takeIf { Brand.logoMatches(it, sha256) }?.let { itemBitmap(it) }
 
 /** The Brand row in Account: shown once tafs cloud's read gives its title, with the signed kit's sender name. */
 @Composable

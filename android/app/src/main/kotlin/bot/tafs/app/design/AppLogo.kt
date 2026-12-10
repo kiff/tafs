@@ -4,7 +4,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,9 +14,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
+import bot.tafs.app.design.Text
 import bot.tafs.app.kiff.TafsCloud
+import bot.tafs.app.views.itemBitmap
 import java.io.File
 
 /**
@@ -56,7 +56,7 @@ fun rememberLogo(logo: String?): ImageBitmap? {
   val store = LocalLogos.current
   var image by remember(logo) { mutableStateOf<ImageBitmap?>(null) }
   LaunchedEffect(logo, store) {
-    image = store?.bytes(logo)?.let { b -> runCatching { android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size)?.asImageBitmap() }.getOrNull() }
+    image = store?.bytes(logo)?.let { b -> itemBitmap(b) }
   }
   return image
 }

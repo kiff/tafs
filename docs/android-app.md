@@ -141,7 +141,9 @@ person's language.
 - **The words** are tafs cloud's; the app's own (`HomeWords`) stand in only while it sends none.
 - **Logos** (`LogoStore`, `AppWithLogo`) load only tafs cloud's own `/v1/logos/{key}` paths, with no
   session: any other value, a URL included, draws the name alone, so no request ever leaves for a
-  third party. They're kept in memory and on disk for a week, as tafs cloud's `max-age` says.
+  third party. They're kept in memory and on disk for a week, as tafs cloud's `max-age` says. A logo is decoded through
+  `itemBitmap`: its header first, then read down to at most 2,048 pixels a side, so a small file can't claim a huge picture
+  (from Android 1.85; the signed brand logo the same way).
   Connect apps shows an app's logo in place of its initial when tafs cloud sends one
   (`GalleryTest`, `GalleryScreenTest`).
 
@@ -2254,8 +2256,9 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   - **The poll:** `GET {link}/frame`, unsigned and never cached (`runWatchFrame`, read by `RunWatchFrame.read`). A JPEG of at
     most 300 KB with its step in `Watch-Step` (base64) and its time in `Watch-At`, or `{held}` (a payment page says so in
     its own line), `{idle}` or `{ended}`, and a 404 is ended. A picture that isn't a JPEG, or any other answer, is never
-    shown; one over 300 KB reads as held. Three failed polls in a row say so, with Try again; ended offers Watch again,
-    which asks for a new link (`RunWatchTest`).
+    shown; one over 300 KB reads as held. A frame is decoded only once its header fits the step picture's bounds (`shotBitmap`:
+    4096 wide, 8000 tall, 64 MB decoded, from Android 1.85). Three failed polls in a row say so, with Try again; ended offers Watch again,
+    which asks for a new link (`RunWatchTest`, `PictureDecodeSourceTest`).
 
 ## Help: Chrome and the emailed code (Android follows)
 
