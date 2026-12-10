@@ -982,6 +982,13 @@ No drawing is chosen by an item's kind or look (`TafItemsTest` reads the sources
 The fallbacks:
 - An icon the contract doesn't name is drawn as `item`, a tone it doesn't name as `neutral`.
 - A preview of a type the app doesn't know is left out; a picture is its `alt` until its bytes are read.
+- A picture is read in two steps (`TafsCloud.itemPicture`, `ItemPicture`). Its `src` is asked of tafs cloud, with the
+  session, only when it is tafs cloud's own preview route as the apps' shared vector says (`vectors/item-preview.json`:
+  `/v1/tafs/{taf}/items/{item}/preview`, the ids within their letters and lengths, the item's id decoded never `.` or `..`
+  and holding no slash, backslash, `?`, `#` or control character). The link it answers is then read bare: https to a named
+  host with no user info, no sign-in or cookie, no redirect, and at most 10 MiB, what a delivered file may weigh, checked
+  from the answer's length and again while reading. It's decoded off the main thread, at most 2,048 pixels a side. Anything
+  else leaves the `alt`.
 - A product search's preview (`type: "products"`, the purchase companion's picks) is drawn as its picks, the ranked ones by
   rank and then the late finds, with its `how` under them. Each pick is its own rounded card, as design/product-cards-mockup
   frame 2 draws it: the rank in the viewer's language (`commerce.rank`; a late find has none), the title in plain bold

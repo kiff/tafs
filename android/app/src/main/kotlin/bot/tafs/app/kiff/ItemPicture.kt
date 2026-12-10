@@ -9,8 +9,8 @@ import kotlin.coroutines.cancellation.CancellationException
  * at most [MAX_BYTES]. Anything else is no picture, and the item's words stand for it, as before.
  */
 object ItemPicture {
-  /** The most a picture may be: a file's first page or a chart, never a whole file. */
-  const val MAX_BYTES = 8 * 1024 * 1024
+  /** The most a picture is read at its link: 10 MiB, what a file a taf delivers may weigh, the one number every app reads. */
+  const val MAX_BYTES = 10 * 1024 * 1024
 
   /**
    * The link as checked, or null: https, a host, no user info. What's fetched is this parsed address, never the served string, so
