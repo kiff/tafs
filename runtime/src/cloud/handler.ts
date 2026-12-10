@@ -9558,11 +9558,13 @@ async function allowRoute(event: HTTPEvent, taf: Taf, exception: string, deps: D
  * The chat that asked for a held call, for the app to go back to once the person answered it on Needs you: the paused
  * run's session, only when it is this person's own chat with this taf (kiff/agents keeps the session's owner and kind).
  * A run a door, a schedule or another person started, a trial, a chat put away, or one that can't be read gives none, and the app
- * stays where it is. Reading it never changes the answer itself.
+ * stays where it is. Reading it never changes the answer itself. kiff/agents answers a background continue with the whole run
+ * (its viewRun); an answer without the run's session is read again whole, so a shorter answer never hides the chat.
  */
-async function askingChat(me: KIFFIdentity, taf: Taf, run: Run, deps: Deps): Promise<{ taf: string; session: string } | undefined> {
-  if (run.requester?.kind !== "member" || run.requester.id !== me.subject || !run.session) return undefined;
+async function askingChat(me: KIFFIdentity, taf: Taf, out: Run, deps: Deps): Promise<{ taf: string; session: string } | undefined> {
   try {
+    const run = out.session ? out : await deps.agents.getRun(me.tenantID, taf.id, out.id);
+    if (run.requester?.kind !== "member" || run.requester.id !== me.subject || !run.session) return undefined;
     const { session } = await deps.agents.session(me.tenantID, run.session, ownerKey(me));
     if (session.owner !== ownerKey(me) || session.agent !== taf.id || session.kind !== "chat" || session.only || session.archived) return undefined;
     return { taf: taf.id, session: session.id };

@@ -1243,6 +1243,31 @@ describe("a held call answered (kiff/tafs#206)", () => {
     expect((await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_job/continue`, { token: "approver" })).body).toEqual({ run: job.id, status: "PAUSED" });
   });
 
+  it("reads the run again when kiff/agents' continue answers without its session, and still names the chat that asked", async () => {
+    const w = world();
+    const BO = { requester: { kind: "member" as const, id: "u_bo" } };
+    const run = await w.agents.api.startRun("t_acme", RAE, "Install version 2", BO);
+    Object.assign(w.agents.runs.find((x) => x.id === run.id)!, {
+      status: "PAUSED",
+      requirements: [{ call_id: "c1", tool: "version_install", input: {}, operation: "op1", exception: "exc_x" }],
+    });
+    const whole = w.agents.api.continueHeld;
+    w.agents.api.continueHeld = async (tenant, agent, exception) => {
+      const r = await whole(tenant, agent, exception);
+      return { id: r.id, status: r.status } as typeof r;
+    };
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_x/continue`, { token: "approver" });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ run: run.id, status: "PAUSED", chat: { taf: RAE, session: run.session } });
+
+    // Unread, the run goes on all the same, and no chat is named.
+    w.agents.fail.set("getRun", new Error("down"));
+    Object.assign(w.agents.runs.find((x) => x.id === run.id)!, { status: "PAUSED" });
+    const again = await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_x/continue`, { token: "approver" });
+    expect(again.status).toBe(200);
+    expect(again.body).toEqual({ run: run.id, status: "PAUSED" });
+  });
+
   it("still lets the run go on when the chat can't be read", async () => {
     const w = world();
     const BO = { requester: { kind: "member" as const, id: "u_bo" } };

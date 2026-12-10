@@ -175,7 +175,9 @@ describe("Coach's skills, as files", () => {
       // 48394161836, desk: 4 rules on one line, refused by show's row count, and the confirm counted as agreed to nothing).
       // the-dial at 2,060 (@10), 10 Dec: a Slack door hears only through the taf's Slackbot connection, and a door that answers
       // carries the bot's post on its Card, else says it can't answer (a door drafted with only "Find a channel" read nothing back).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 3830, "name-the-tools": 2160, "a-browser-taf": 2870, "the-dial": 2060 };
+      // a-browser-taf at 2,900 (@29), 10 Dec: a consent banner is the owner's, handed over in their Chrome by a taf that can,
+      // and in the hosted browser told and stopped on that site (it has no hand-over for one), never the least consent.
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 3830, "name-the-tools": 2160, "a-browser-taf": 2900, "the-dial": 2060 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -601,7 +603,7 @@ describe("Coach's core", () => {
     expect(browser).toContain("its instructions say a failed browser call is told as its answer says, never a guessed cause (busy, stuck, closed, asleep), and a pause because the owner used its tab is told as that: resume it in Chrome's tafs panel; never as \"didn't answer\".");
     // A banner is refused as an act in both browsers and handed over (consent_wall): the taf's instructions promise no
     // step it can't take, and Coach names no cookie setting that no app shows yet (a-browser-taf@29).
-    expect(browser).toContain("A cookie or consent banner is the owner's to answer: it's handed to them.");
+    expect(browser).toContain("A cookie or consent banner is the owner's to answer, never the taf's. In their Chrome a taf that can hand a step over hands it to them. Otherwise, and in this browser, it tells them and goes no further on that site.");
     expect(browser).not.toContain("least consent");
     expect(browser).toContain("Reading the page they're on, going on after they use its tab: those are in Settings");
     expect(browser).not.toMatch(/cookie banners[^.]*in Settings/);
