@@ -3756,6 +3756,7 @@ test("a step whose form sends a GET is fenced, its pages held to the form's own 
   for (const [act, fenced, requests] of [
     [{ kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }, true, [OWN_SEARCH]],
     [{ kind: "press", ref: "f1", value: "Enter", submits: true, label: "Search", form: SEARCH }, true, [OWN_SEARCH]],
+    [{ kind: "click", ref: "c2", submits: true, label: "Send" }, false, []],
   ]) {
     const c = fakeChrome();
     const { r, read } = await formRun(c);
@@ -3866,29 +3867,6 @@ test("a page that sends the step's form elsewhere, or otherwise, or sends nothin
   c.requests = [];
   c.blocked = [{ url: "https://shop.example/search?q=boots&member=m-1001", method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
   assert.equal((await r.handle(fencedAct(read, get))).error.code, "form_mismatch", "a page the hold stopped");
-});
-
-test("a submit of a form the read marks GET from a step that doesn't say its form is refused form_mismatch before anything runs", async () => {
-  for (const act of [
-    { kind: "click", ref: "c2", submits: true, label: "Send" },
-    { kind: "click", ref: "c2" },
-    { kind: "press", ref: "f1", value: "Enter", submits: true, label: "Search" },
-    { kind: "fill", ref: "f1", value: "boots\n", keys: true },
-  ]) {
-    const c = fakeChrome();
-    const { r, read } = await formRun(c);
-    const before = c.calls.length;
-    c.requests = [OWN_SEARCH];
-    const out = await r.handle(fencedAct(read, act));
-    assert.deepEqual(out.error, { code: "form_mismatch" }, JSON.stringify(act));
-    const after = c.calls.slice(before);
-    assert.equal(after.filter((x) => x[0] === "dnr" && x[1].addRules).length, 0, "no rule went up");
-    assert.equal(after.filter(ranInPage).length, 0, "nothing ran in the page");
-  }
-  // A fill that types no line break sends nothing: it runs, as before.
-  const c = fakeChrome();
-  const { r, read } = await formRun(c);
-  assert.equal((await r.handle(fencedAct(read, { kind: "fill", ref: "f1", value: "boots" }))).error, undefined);
 });
 
 // Every POST is marked by the read (page.js `formSends`): a multipart submit, a urlencoded POST's field, and a GET form's button

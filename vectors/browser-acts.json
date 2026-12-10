@@ -668,7 +668,7 @@
       ]
     },
     {
-      "name": "forms no step may name: a GET holding a personal or password field, and one that sends to plain http; a POST holding a file field is marked, as every POST is, for the read to refuse it",
+      "name": "forms no step may name: a GET holding a personal or password field, and one that sends to plain http; a POST holding a file field is marked, as every https POST is, and a step naming it gets form_post_hosted",
       "html": "<form action=\"/s\"><input type=\"email\" aria-label=\"Mail\"><button>One</button></form><form action=\"/s\"><input type=\"password\" aria-label=\"Word\"><button>Two</button></form><form action=\"/s\" method=\"post\"><input type=\"file\" aria-label=\"File\"><button>Three</button></form><form action=\"http://shop.example/s\"><input aria-label=\"Plain\"><button>Four</button></form>",
       "marks": [
         {
@@ -1005,7 +1005,7 @@
       "answer": null
     },
     {
-      "name": "a POST said as a POST runs (KIFF keeps it irreversible)",
+      "name": "a POST said as a POST matches the read (the runner then refuses it, form_post_hosted)",
       "act": {
         "kind": "click",
         "ref": "c2",

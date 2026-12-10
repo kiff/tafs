@@ -394,10 +394,10 @@
    * `enctype` that goes out: a GET's entries always go as a urlencoded query, whatever the form's `enctype` or the submitter's
    * `formenctype`; a POST's and a dialog's are the submitter's `formenctype`, else the form's `enctype`.
    *
-   * Every submit whose method is POST is marked, whatever it holds or sends (a multipart or `text/plain` body, a password or
-   * file field, another charset, an address that isn't https, its `action` then ""), so KIFF sees the method that goes out
-   * and never lowers it. A GET is marked only when its address can be said byte for byte: on a UTF-8 page, from a form with no
-   * `accept-charset`.
+   * Every submit whose method is POST to an https address is marked, whatever it holds or sends (a multipart or `text/plain`
+   * body, a password or file field, another charset), so KIFF sees the method that goes out and never lowers it; one to an
+   * address that isn't https takes no mark, as any form's, and stays irreversible. A GET is marked only when its address can be
+   * said byte for byte: on a UTF-8 page, from a form with no `accept-charset`.
    */
   function formSends(submitter, form) {
     if (!(form instanceof HTMLFormElement)) return null;
@@ -431,7 +431,7 @@
     } catch {
       raw = "";
     }
-    if (method === "post") return { mark: { method, action: shown || "", enctype }, method, action: raw };
+    if (method === "post") return shown ? { mark: { method, action: shown, enctype }, method, action: raw } : null;
     const fields = Array.from(document.querySelectorAll("input, textarea, select")).filter((x) => x.form === form);
     const held = fields.some((x) => {
       const type = (x.getAttribute("type") || "").toLowerCase();
@@ -1194,12 +1194,6 @@
     // A step that says what its form sends (`form`, row 5) is held to it at the submit itself: the page's script may have changed
     // the form since the read. A submit that would send otherwise than the read saw, its entries' bytes included, is stopped
     // before it goes, and the act answers form_mismatch. One the read couldn't say, or a POST, doesn't start.
-    // A submit of a form the read marks GET from a step that doesn't say it is refused here too (guard.js `formRefusal`): its
-    // hold would be skipped, and KIFF lowers a GET only when it was held. An Enter that would pay is refused as payment_step
-    // below (`enterPays`), first.
-    const sendsForm = (a.kind === "click" && formSubmits(el)) || (a.kind === "press" && a.value === "Enter") || typedEnter(el, a);
-    const seen = sendsForm && a.form === undefined && !(a.kind !== "click" && enterPays(el, typedEnter(el, a))) ? expects.get(a.ref) : null;
-    if (seen && seen.method === "get") return { ok: false, code: "form_mismatch" };
     let expected = null;
     if (a.form !== undefined) {
       const got = expectedFor(a, readId);

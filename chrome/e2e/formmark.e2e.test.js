@@ -233,18 +233,3 @@ test("every POST is marked, whatever its enctype, and a step that names that mar
     assert.equal(new URL((await tabInfo(h, s.tab)).url).pathname, "/search-form", label + ": the page stays");
   }
 });
-
-test("a GET search clicked, or sent by Enter, from a step that doesn't say its form is refused form_mismatch, and nothing is asked", { skip }, async () => {
-  const run = newRun("form-unsaid");
-  const page = await openFind(run);
-  const look = control(page, "Look");
-  const hits = h.sites.hits.length;
-  const r = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "click", ref: look.ref, label: "Look", submits: true } });
-  assert.equal(r.ok, false);
-  assert.equal(r.error.code, "form_mismatch");
-  const find = page.fields.find((f) => f.label === "Find");
-  const e = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "press", ref: find.ref, value: "Enter", label: "Find", submits: true } });
-  assert.equal(e.ok, false);
-  assert.equal(e.error.code, "form_mismatch");
-  assert.deepEqual(h.sites.hits.slice(hits).filter((x) => x.includes("/results")), [], "nothing asked");
-});

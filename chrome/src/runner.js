@@ -2142,8 +2142,8 @@ export class Runner {
     if (off) return { error: { code: off.code } };
     // A POST form step isn't the owner's Chrome's: a POST's body is the write itself, and no extension reads the body Chrome
     // sends, so it can't be held to the read. A step that names a POST `form` is refused before anything runs, the pointer and
-    // the picture included, and the hosted browser, which holds both methods, takes it (`form_post_hosted`). A submit the read
-    // marks GET from a step that doesn't name its form is form_mismatch: it would skip the hold (guard.js `formRefusal`).
+    // the picture included, and the hosted browser, which holds both methods, takes it (`form_post_hosted`, guard.js
+    // `formRefusal`).
     const formOut = formRefusal(page, step.act);
     if (formOut) return { error: { code: formOut.code } };
     // A form step whose form sends off the run's sites is refused before its hold goes up: the hold lets exactly the form's

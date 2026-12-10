@@ -693,11 +693,7 @@ test("Enter submits a field's form as the browser would; on a form that takes a 
   });
   let read = await page.evaluate(() => TafsPage.read());
   const ref = (label) => read.fields.find((f) => f.label === label).ref;
-  // A GET form's Enter says the form the read marks: one that doesn't is refused, and nothing is sent.
-  const search = read.fields.find((f) => f.label === "Search");
-  assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.act({ kind: "press", ref: r, value: "Enter" }, id), [search.ref, read.read_id]), { ok: false, code: "form_mismatch" });
-  read = await page.evaluate(() => TafsPage.read());
-  assert.deepEqual(await page.evaluate(([r, f, id]) => TafsPage.act({ kind: "press", ref: r, value: "Enter", form: f }, id), [ref("Search"), search.form, read.read_id]), { ok: true });
+  assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.act({ kind: "press", ref: r, value: "Enter" }, id), [ref("Search"), read.read_id]), { ok: true });
   read = await page.evaluate(() => TafsPage.read());
   assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.act({ kind: "press", ref: r, value: "Enter" }, id), [ref("Name on card"), read.read_id]), { ok: false, code: "payment_step" });
   read = await page.evaluate(() => TafsPage.read());
@@ -881,7 +877,7 @@ test("a GET is marked whatever its enctype, as the urlencoded query it sends; ev
   assert.deepEqual(mark("Turned"), { method: "post", action: "https://shop.example/h", enctype: "multipart/form-data" }, "Enter in its field sends as its default button");
   assert.deepEqual(mark("Outside"), { method: "post", action: "https://shop.example/o", enctype: U }, "a button outside its form, by form=");
   assert.deepEqual(mark("Far"), { method: "post", action: "https://shop.example/o", enctype: U });
-  assert.deepEqual(mark("I"), { method: "post", action: "", enctype: U }, "a POST to plain http is marked with no address");
+  assert.equal(mark("I"), undefined, "a POST to plain http takes no mark, as any form's: it stays irreversible");
   await page.close();
   // A page in another charset: a GET's bytes aren't UTF-8, so it's not marked; a POST still is.
   const latin = await ctx.newPage();

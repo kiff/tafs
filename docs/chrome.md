@@ -1110,21 +1110,18 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
   it). A step's `form` may leave `enctype` out; one it says must be the read's.
 
   **Every POST is marked; a POST form step isn't the owner's Chrome's.** The read marks every submit whose method is POST
-  (the submitter's `formmethod`, else the form's), whatever it sends or holds: a multipart or `text/plain` body, a
-  password or file field, another charset, and an address that isn't https (its `action` is then empty). So KIFF sees the
-  method that goes out, and it never lowers a POST. A step that names a `post` form is refused `form_post_hosted` before
-  anything runs (guard.js `formRefusal`): no picture is taken, the pointer never moves, no rule goes up and nothing is asked
-  of the page. A POST's body is the write itself, and no extension reads the body Chrome sends, so it can't be held to the
-  read; the hosted browser holds both methods, so it takes the step. A POST submit from a step that names no `form` runs
-  as before: an irreversible submit the owner approved on the Card, on the run's sites, never lowered (the owner's
-  booking, cart and mail jobs).
+  (the submitter's `formmethod`, else the form's) to an https address, whatever it sends or holds: a multipart or
+  `text/plain` body, a password or file field, another charset. So KIFF sees the method that goes out, and it never lowers
+  a POST. One to an address that isn't https takes no mark, as any form's, and stays irreversible. A step that names a
+  `post` form is refused `form_post_hosted` before anything runs (guard.js `formRefusal`): no picture is taken, the
+  pointer never moves, no rule goes up and nothing is asked of the page. A POST's body is the write itself, and no
+  extension reads the body Chrome sends, so it can't be held to the read; the hosted browser holds both methods, so it
+  takes the step. A POST submit from a step that names no `form` runs as before: an irreversible submit the owner
+  approved on the Card, on the run's sites, never lowered (the owner's booking, cart and mail jobs).
 
-  **A submit of a form the read marks GET says its form.** KIFF lowers a GET only when its hold ran. So a step that would
-  send one (a click on its control, or Enter in one of its fields or on the control) and names no `form` is refused
-  `form_mismatch` before anything runs, and the page refuses it again before the act: leaving `form` out never skips the
-  holds below. A GET form the read can't mark (a personal or secret field, another charset) stays as before, and its
-  submit is never counted as proof of what was sent. A form step whose form sends off the run's sites is refused before
-  its hold goes up, with the run's own refusal (`site_not_listed`, `site_blocked`).
+  **A form step whose form sends off the run's sites** is refused before its hold goes up, with the run's own refusal
+  (`site_not_listed`, `site_blocked`): the hold lets exactly the form's address through, and that address is never one
+  the run may reach.
 
   A step that says a `get` or `dialog` form is held to it four times, and anything else answers `form_mismatch`:
   - **Before anything runs**, against the read (guard.js `mismatch`, the vector's `form_steps`). The step must be a click

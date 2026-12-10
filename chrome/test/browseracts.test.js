@@ -133,14 +133,14 @@ test("a step's form may leave out the mark's enctype or say it; another enctype,
   }
 });
 
-test("formRefusal: a POST form named is form_post_hosted; a marked GET submit with no form named is form_mismatch; a POST with none runs", () => {
+test("formRefusal: a POST form named is form_post_hosted; a submit that names no form, POST or GET, runs as before", () => {
   const page = VECTOR.form_page;
   for (const [act, code] of [
     [{ kind: "click", ref: "c2", label: "Save", submits: true, form: { method: "post", action: "https://shop.example/save" } }, "form_post_hosted"],
     [{ kind: "click", ref: "c2", label: "Save", submits: true }, null],
-    [{ kind: "click", ref: "c1", label: "Go", submits: true }, "form_mismatch"],
-    [{ kind: "press", ref: "f1", value: "Enter", label: "Find", submits: true }, "form_mismatch"],
-    [{ kind: "fill", ref: "f1", value: "boots\n", keys: true }, "form_mismatch"],
+    [{ kind: "click", ref: "c1", label: "Go", submits: true }, null],
+    [{ kind: "press", ref: "f1", value: "Enter", label: "Find", submits: true }, null],
+    [{ kind: "fill", ref: "f1", value: "boots\n", keys: true }, null],
     [{ kind: "fill", ref: "f1", value: "boots" }, null],
     [{ kind: "click", ref: "c1", label: "Go", submits: true, form: page.controls[0].form }, null],
     [{ kind: "click", ref: "c3", label: "Send", submits: true }, null],

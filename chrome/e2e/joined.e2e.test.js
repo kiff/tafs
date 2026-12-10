@@ -130,10 +130,9 @@ test("the taf's acts in the person's tab stay inside the run's sites: a link on 
   assert.equal(r.error && r.error.code, "given_back");
   await h.fromPanel({ type: "stop", run });
 
-  // A form whose action is on another site, in a new run from the panel, clicked by a step that doesn't name the GET form the
-  // read marks: refused before anything runs, since it would skip the form's hold. The person's tab is never sent anywhere by
-  // the extension (no about:blank, no tabs.update with an address, no back or forward), and other.test is asked for nothing.
-  // (The same submit with its form named, stopped by the page's own check of the run's sites, is the next test's.)
+  // A form whose action is on another site, in a new run from the panel: refused in the page before it's submitted. The person's
+  // tab is never sent anywhere by the extension (no about:blank, no tabs.update with an address, no back or forward), and
+  // other.test is asked for nothing. (Whether their page stays as it was is the next test's.)
   const again = await sendFromPanel(url);
   const run2 = newRun("acts-form");
   r = await step({ op: "open", run: run2, url, agent_run: again.agentRun });
@@ -141,8 +140,8 @@ test("the taf's acts in the person's tab stay inside the run's sites: a link on 
   await watchMoves();
   const asked = otherHits().length;
   r = await step({ op: "act", run: run2, agent_run: again.agentRun, read_id: r.page.read_id, act: { kind: "click", ref: ref(r.page, "Ask elsewhere", "controls") } });
-  assert.equal(r.ok, false, "the submit went nowhere");
-  assert.equal(r.error.code, "form_mismatch", JSON.stringify(r.error));
+  assert.notEqual(r.ok, true, "the submit went nowhere the taf can read");
+  await until(async () => (await runState(h, run2)).steps.some((x) => x.op === "navigate" && x.url === h.sites.url("other.test", "/") && x.error === "site_not_listed"), "the refused move's record");
   assert.equal(otherHits().length, asked, "other.test was never asked for anything");
   assert.deepEqual(h.sites.posts, []);
   const tab = await tabInfo(h, again.tabId);
@@ -152,7 +151,7 @@ test("the taf's acts in the person's tab stay inside the run's sites: a link on 
   await stopAndGiveBack(run2, again.tabId, tab.url);
 });
 
-test("an off-site submit stopped in the person's tab leaves their page as it was", { skip }, async () => {
+test("an off-site submit the fence stops in the person's tab leaves their page as it was", { skip }, async () => {
   const url = h.sites.url("news.test", "/hub?case=acts-stay");
   const { agentRun, tabId } = await sendFromPanel(url);
   const run = newRun("acts-stay");
@@ -161,11 +160,8 @@ test("an off-site submit stopped in the person's tab leaves their page as it was
     assert.equal(r.ok, true, JSON.stringify(r.error));
     const entries = await owner.evaluate(() => history.length);
     const asked = otherHits().length;
-    const ask = r.page.controls.find((c) => c.label === "Ask elsewhere");
-    // The step names the GET form the read marks, whose address is off the run's sites: refused before its hold goes up.
-    r = await step({ op: "act", run, agent_run: agentRun, read_id: r.page.read_id, act: { kind: "click", ref: ask.ref, label: ask.label, submits: true, form: ask.form } });
-    assert.equal(r.ok, false);
-    assert.equal(r.error.code, "site_not_listed", JSON.stringify(r.error));
+    r = await step({ op: "act", run, agent_run: agentRun, read_id: r.page.read_id, act: { kind: "click", ref: ref(r.page, "Ask elsewhere", "controls") } });
+    await until(async () => (await runState(h, run)).steps.some((x) => x.op === "navigate" && x.error === "site_not_listed"), "the refused move's record");
     assert.equal(otherHits().length, asked);
     assert.equal((await tabInfo(h, tabId)).url, url, "the person's tab is still at their page");
     assert.equal(owner.url(), url, "showing it, not Chrome's error page");
