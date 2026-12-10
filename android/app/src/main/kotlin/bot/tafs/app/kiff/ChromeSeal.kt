@@ -92,11 +92,12 @@ object ChromeSeal {
   fun freshEphemeral(): KeyPair = KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp256r1")) }.generateKeyPair()
 
   /**
-   * [plaintext] (a [pad]ded value) sealed to [recipient] (the extension's 65-byte encryption key) under [aad]; null when the key
-   * isn't a P-256 point. [ephemeral] is the seal's own key pair, fresh unless a test fixes it.
+   * [plaintext] (a [pad]ded value, exactly [BUCKET] bytes) sealed to [recipient] (the extension's 65-byte encryption key) under
+   * [aad]; null when the key isn't a P-256 point or the plaintext isn't one bucket, so no value's length ever shows.
+   * [ephemeral] is the seal's own key pair, fresh unless a test fixes it.
    */
   fun seal(recipient: ByteArray, aad: ByteArray, plaintext: ByteArray, ephemeral: KeyPair = freshEphemeral()): ByteArray? =
-    sealWith(INFO.toByteArray(Charsets.UTF_8), recipient, aad, plaintext, ephemeral)
+    if (plaintext.size != BUCKET) null else sealWith(INFO.toByteArray(Charsets.UTF_8), recipient, aad, plaintext, ephemeral)
 
   internal fun sealWith(info: ByteArray, recipient: ByteArray, aad: ByteArray, plaintext: ByteArray, ephemeral: KeyPair): ByteArray? {
     val pkR = publicKey(recipient) ?: return null

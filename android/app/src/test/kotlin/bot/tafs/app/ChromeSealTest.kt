@@ -241,6 +241,33 @@ class ChromeSealTest {
     assertNull("empty", ChromeSeal.seal(ByteArray(0), aad, pad))
   }
 
+  @Test fun aPlaintextThatIsntOneBucketSealsNothing() {
+    val aad = ChromeSeal.aad(contextBytes(), "https://shop.example", "f1", "username", 0)
+    assertNull("an unpadded value", ChromeSeal.seal(sealPub, aad, "ana_test".toByteArray()))
+    assertNull("one byte short", ChromeSeal.seal(sealPub, aad, ByteArray(ChromeSeal.BUCKET - 1)))
+    assertNull("one byte over", ChromeSeal.seal(sealPub, aad, ByteArray(ChromeSeal.BUCKET + 1)))
+    assertNotNull("one bucket", ChromeSeal.seal(sealPub, aad, ByteArray(ChromeSeal.BUCKET)))
+  }
+
+  @Test fun theSignedBytesRefuseAFieldWithNoDigest() {
+    val f = fields(body, true)
+    val one = listOf(f[0], f[1].copy(sealSha256 = null))
+    try {
+      SealedReleaseV2.signedBytes(body.s("chrome_id"), body.s("op"), body.s("origin"), body.s("read_id"), one, body.s("nonce"), body["exp"]!!.jsonPrimitive.long)
+      fail("a field with no digest is never signed")
+    } catch (e: IllegalArgumentException) {
+      // refused
+    }
+  }
+
+  @Test fun theSealContextIsTheSameWhateverTheFieldsCarry() {
+    val withDigests = SealedReleaseV2.contextBytes(
+      body.s("chrome_id"), body.s("op"), body.s("origin"), body.s("read_id"), fields(body, true), body.s("nonce"), body["exp"]!!.jsonPrimitive.long,
+    )
+    assertArrayEquals(contextBytes(), withDigests)
+    assertArrayEquals(b64u(releaseV.s("seal_context_bytes")), withDigests)
+  }
+
   @Test fun aReleasesFieldsAreOneOrTwoDistinctParts() {
     assertTrue(SealedReleaseV2.shaped(listOf(Field("f1", "password"))))
     assertTrue(SealedReleaseV2.shaped(listOf(Field("f1", "username"), Field("f2", "password"))))
