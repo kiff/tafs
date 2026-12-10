@@ -48,6 +48,9 @@ jobs:
           cache: npm
           cache-dependency-path: runtime/package-lock.json
       - run: npm ci
+      # Every installed package carries its registry signature, and those that publish one their provenance: a tarball
+      # without it fails here (the sealed claim's HPKE library among them).
+      - run: npm audit signatures
       - run: npm run typecheck
       - run: npm test
       # The tests run the TypeScript; Lambda runs the bundle. A bundle that can't load answers 502 to
@@ -104,7 +107,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: runtime/package-lock.json
-      - run: npm ci && npm run bundle
+      - run: npm ci && npm audit signatures && npm run bundle
         if: steps.newest.outputs.deploy == 'true'
       # The commit beside the bundle, which every answer then names (`tafs-commit`, src/cloud/commit.ts), so a deploy
       # reads back by header.

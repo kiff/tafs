@@ -28,6 +28,8 @@ import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, 
 import type { AccountEvent } from "../src/cloud/events.js";
 import { RECIPES } from "../src/recipes.js";
 import { contract } from "./contract.js";
+import { hpkeOpen } from "../src/cloud/sealed_claim.js";
+import { sealFor, testKeys } from "./sealed-claim-keys.js";
 import { stepWhyKey } from "../src/cloud/steps.js";
 import { connectsToday, servedToday } from "../src/cloud/recipes.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
@@ -3376,6 +3378,72 @@ describe("Setup (kiff/agents#91)", () => {
     expect((await call(w, "GET", `/v1/tafs/${NEW}/conversation`, { token: "ana" })).status).toBe(200);
   });
 
+  // A computer that approves nothing starts Coach too (Coach helps; talking to it is no act), but never holds what mints
+  // its key: KIFF seals the claim to tafs cloud's own key, and only tafs cloud opens it, for this account and draft.
+  describe("from a device that can't approve: the claim sealed to tafs cloud", () => {
+    const sealedWorld = async () => {
+      const w = world();
+      const keys = await testKeys();
+      const deps = { ...depsOf(w), sealedClaim: { key: async () => keys.secret, open: hpkeOpen } };
+      const plain = { v: 1, kid: keys.kid, tenant_id: "t_acme", draft_id: "drf_setup", claim_secret: "dcs_s", expires_at: new Date(w.now.getTime() + 3600_000).toISOString() };
+      return { w, keys, deps, plain };
+    };
+
+    it("starts Setup from a view-only session's sealed claim, opened here, as the phone's start does", async () => {
+      const { w, keys, deps, plain } = await sealedWorld();
+      const r = await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", sealed_claim: await sealFor(keys, plain) }, deps });
+      expect(r.status).toBe(200);
+      expect(r.body.setup).toMatchObject({ id: NEW, name: "Setup", kiff_agent: "setup-acme" });
+      expect(w.keys.held.get(`t_acme#${NEW}`)).toBe("key_setup");
+      expect(JSON.stringify(r.body)).not.toContain("dcs_s");
+    });
+
+    it("refuses another account's or draft's seal, an expired one and a flipped byte, with one refusal and nothing started", async () => {
+      const { w, keys, deps, plain } = await sealedWorld();
+      const good = await sealFor(keys, plain);
+      const flipped = good.slice(0, -2) + (good.at(-2) === "A" ? "B" : "A") + good.at(-1);
+      for (const [what, wire] of [
+        ["another account", await sealFor(keys, { ...plain, tenant_id: "t_other" })],
+        ["another draft", await sealFor(keys, { ...plain, draft_id: "drf_other" })],
+        ["expired", await sealFor(keys, { ...plain, expires_at: w.now.toISOString() })],
+        ["a flipped byte", flipped],
+      ]) {
+        const r = await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", sealed_claim: wire }, deps });
+        expect(r.status, what).toBe(403);
+        expect(r.body.code, what).toBe("sealed_claim_refused");
+        expect(JSON.stringify(r.body), what).not.toContain(keys.secret.split(":")[1]);
+      }
+      expect(w.claimed).toEqual([]);
+      expect((await call(w, "GET", "/v1/setup", { token: "ana", deps })).body.setup).toBeNull();
+      // The name is free again: the right seal starts it after all.
+      expect((await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", sealed_claim: good }, deps })).status).toBe(200);
+    });
+
+    it("takes claim_secret or sealed_claim, never both, and no sealed claim from a device that approves", async () => {
+      const { w, keys, deps, plain } = await sealedWorld();
+      const sealed = await sealFor(keys, plain);
+      const both = await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", claim_secret: "dcs_s", sealed_claim: sealed }, deps });
+      expect(both.status).toBe(400);
+      for (const token of ["ana", "ana_passkey", "ana_devkey"]) {
+        const r = await call(w, "POST", "/v1/setup", { token, body: { draft_id: "drf_setup", sealed_claim: sealed }, deps });
+        expect(r.status, token).toBe(400);
+        expect(r.body.error, token).toMatch(/claim_secret/);
+      }
+      expect(w.claimed).toEqual([]);
+    });
+
+    it("answers sealed_claim_off with no key or no open configured, and the phone's claim_secret works as before", async () => {
+      const { w, keys, plain } = await sealedWorld();
+      const sealed = await sealFor(keys, plain);
+      for (const deps of [depsOf(w), { ...depsOf(w), sealedClaim: { key: async () => undefined, open: hpkeOpen } }, { ...depsOf(w), sealedClaim: { key: async () => "not a key", open: hpkeOpen } }]) {
+        const r = await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", sealed_claim: sealed }, deps });
+        expect(r.status).toBe(503);
+        expect(r.body.code).toBe("sealed_claim_off");
+      }
+      expect((await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP })).status).toBe(200);
+    });
+  });
+
   // The owner's top complaint, too many approvals: Coach's first start asked for three fingerprints (its empty draft,
   // its tools, then its Cards). With TAFS_COACH_START_ONE, the two requests come together, for one signature.
   it("gives a first start the tools batch and Coach's draft with its Cards, to sign once, and the draft alone when the tools are there", async () => {
@@ -3494,6 +3562,33 @@ describe("Setup (kiff/agents#91)", () => {
     }
   });
 
+  // Coach's box opens on a device that can't approve (talking to Coach is no act): KIFF takes its agent-alone draft from a
+  // view-only session and seals the claim to tafs cloud, so talks-first is offered there only while tafs cloud can open it.
+  // Its tools and Cards still need a device that approves.
+  it("offers a view-only session talks-first only while tafs cloud holds a key to open its sealed claim, and its tools stay another device's", async () => {
+    const w = world();
+    const keys = await testKeys();
+    const withKey = { ...depsOf(w), sealedClaim: { key: async () => keys.secret, open: hpkeOpen } };
+    const read = async (token: string, deps: Deps) => (await call(w, "GET", "/v1/setup", { token, headers: { host: "tafs.test" }, deps })).body;
+    process.env.TAFS_COACH_TALKS_FIRST = "on";
+    try {
+      expect((await read("ana_view", withKey)).start?.talks_first).toBe(true);
+      // Not a session with no approval mode, which isn't KIFF's view-only one, and not with the key missing or unusable.
+      expect((await read("ana_nomode", withKey)).start?.talks_first).toBeUndefined();
+      for (const deps of [depsOf(w), { ...depsOf(w), sealedClaim: { key: async () => undefined, open: hpkeOpen } }, { ...depsOf(w), sealedClaim: { key: async () => { throw new Error("no access"); }, open: hpkeOpen } }]) {
+        expect((await read("ana_view", deps)).start?.talks_first).toBeUndefined();
+      }
+      // Started from its sealed claim, Coach's tools and Cards are to give, but not from here: the view-only reader is told.
+      const plain = { v: 1, kid: keys.kid, tenant_id: "t_acme", draft_id: "drf_setup", claim_secret: "dcs_s", expires_at: new Date(w.now.getTime() + 3600_000).toISOString() };
+      expect((await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", sealed_claim: await sealFor(keys, plain) }, deps: withKey })).status).toBe(200);
+      const viewer = await read("ana_view", withKey);
+      expect(viewer.tools).toMatchObject({ state: "to_give", talks_first: true, approves_here: false });
+      expect((await read("ana", withKey)).tools).not.toHaveProperty("approves_here");
+    } finally {
+      delete process.env.TAFS_COACH_TALKS_FIRST;
+    }
+  });
+
   // Coach talks before its own Cards (design/coach-talks-first-mockup, 8 Dec): the first start is Coach's agent alone,
   // with no Cards and no tools batch, so no fingerprint; its tools and Cards come later, as the first card, and are
   // never claimed, so Coach keeps one key.
@@ -3512,8 +3607,8 @@ describe("Setup (kiff/agents#91)", () => {
       // Nothing for the tools before Coach exists: no batch, no Cards, no fingerprint words.
       expect(JSON.stringify(start)).not.toMatch(/connections|cards|fingerprint/);
       expect((await read("viewer")).start).toBeUndefined();
-      // Only where KIFF takes the draft: a view-only session (a phone with no fingerprint) and one with no approval mode get
-      // the start as before, never talks-first's, whose first Send KIFF would refuse (view_only).
+      // Only where KIFF takes the draft: with no key to open a sealed claim, a view-only session (a computer with its key in
+      // software, a phone with no fingerprint) and one with no approval mode get the start as before, never talks-first's.
       for (const token of ["ana_view", "ana_nomode"]) expect((await read(token)).start?.talks_first, token).toBeUndefined();
       expect((await read("ana_passkey")).start?.talks_first).toBe(true);
       // A session from before approval modes (device_key), which KIFF doesn't hold view-only, gets it too.

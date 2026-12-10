@@ -197,6 +197,26 @@ Coach talks before its own Cards, on a session KIFF lets start it.
   served is offered, with no new sign-in. It's checked again whenever one of its terms changes: a key KIFF says it lost, an
   account read that says view-only, a sign-out. A start served to one session is never offered to the next. This gate holds until KIFF takes the draft from a view-only phone safely; the signed
   design's frame 2 (no fingerprint) stays the target.
+- **A device that approves nothing starts Coach too, with its claim sealed to tafs cloud.** Talking to Coach is no act, so its box
+  opens on a computer whose key is in software and on a phone with no fingerprint (KIFF's `approval_mode: view`). KIFF takes
+  that one draft from it, Coach's `no_tools` one while Coach has never held a key, and answers it with `sealed_claim` in place
+  of `claim_secret`, so the device never holds what mints Coach's key.
+  - **Only tafs cloud opens it:** HPKE (RFC 9180, base mode: DHKEM(X25519, HKDF-SHA256), HKDF-SHA256, AES-256-GCM, empty AAD,
+    info `kiff/sealed-claim/v1 <kid>`) with tafs cloud's private key, part `sealed_claim` of its one secret
+    (`<kid>:<base64url key>`). KIFF holds only the public half (`KIFF_TAFS_CLOUD_CLAIM_KEY`). On the wire it's
+    `<kid>.<base64url(enc ‖ ciphertext)>`, and its plaintext names what it's for:
+    `{"v":1,"kid","tenant_id","draft_id","claim_secret","expires_at"}`. The open is the hpke-js library's (`runtime/src/cloud/sealed_claim.ts`), pinned, and CI checks every package's
+    registry signature (`npm audit signatures`). It's tested against RFC 9180's vector for the suite and KIFF's shared one
+    (`contracts/hpke-rfc9180-base-x25519-sha256-aes256gcm.json`, `contracts/sealed-claim-v1.json`).
+  - **`POST /v1/setup` takes `claim_secret` or `sealed_claim`, never both.** A `sealed_claim` from a session that approves is
+    refused (400): it gets `claim_secret`, so a phone's start can't be steered onto this path. The claim opens only for the
+    session's own account and the draft sent with it, before its expiry. A wrong kid, a seal that doesn't open, another version,
+    account or draft, or a late one all answer one refusal (403 `sealed_claim_refused`), and nothing starts. With no key set, or
+    one tafs cloud can't read, it's 503 `sealed_claim_off`. The key is never logged, and never in an answer.
+  - **`GET /v1/setup` offers a view-only session talks-first only while tafs cloud holds a key it can open with.** Without one,
+    such a session keeps the start as before.
+  - **Its tools and Cards are still another device's.** Their card is `tools.approves_here: false` for a view-only reader, so the
+    apps show their own "approve on another device" line and offer no Give there.
 - **Coach's screen shows its box at once:** no wall asking for a fingerprint first.
 - **The first Send starts Coach with nothing asked.** The phone signs its own `no_tools` draft with the device key alone, since
   it grants no Card, and tafs cloud claims its key as ever. Talking first also skips the setup yes (`tafs.setup.v1`). So that
