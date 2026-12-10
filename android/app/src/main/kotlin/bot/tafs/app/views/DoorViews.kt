@@ -117,6 +117,8 @@ class DoorActions(
   val openCase: suspend (String, String) -> Unit = { _, _ -> },
   val closeCase: (String) -> Unit = {},
   val actOnCase: suspend (String, bot.tafs.app.kiff.CaseView, bot.tafs.app.kiff.CaseAction, String?) -> Boolean = { _, _, _, _ -> false },
+  /** An action from a case's card in Activity (taf, case, action, the owner's words for Do it): only one the card offers, never signed. */
+  val actOnCaseRow: suspend (String, bot.tafs.app.kiff.CaseRow, bot.tafs.app.kiff.CaseAction, String?) -> Boolean = { _, _, _, _ -> false },
   /** A writer the taf couldn't answer: the owner's own answer (signed over its hash), Ignore, and Connect an app. */
   val answerUnanswered: suspend (String, bot.tafs.app.kiff.Unanswered, String) -> Boolean = { _, _, _ -> false },
   val ignoreUnanswered: suspend (String, bot.tafs.app.kiff.Unanswered) -> Boolean = { _, _ -> false },
@@ -287,7 +289,9 @@ fun KnocksPanel(taf: Taf, state: AppState, actions: DoorActions) {
   }
   // A failed read of the threads keeps the last list and says so: what a case covers shows nowhere else.
   doors.casesError?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("cases-error")) }
-  doors.cases.forEach { row -> CaseRowCard(row) { scope.launch { actions.openCase(taf.id, row.id) } } }
+  doors.cases.forEach { row ->
+    CaseRowCard(row, doors.busy, { scope.launch { actions.openCase(taf.id, row.id) } }) { action, say -> actions.actOnCaseRow(taf.id, row, action, say) }
+  }
   // Replies the taf wrote to someone outside, held for the owner: the exact text that would go, then Send or Don't send, in
   // tafs cloud's words. One from a tafs cloud that sends no words isn't drawn: the app has none of its own for it.
   doors.shownReplies.filter { it.words != null }.forEach { reply -> HeldReplyCard(reply, doors.busy, { actions.sendReply(taf.id, reply) }, { actions.discardReply(taf.id, reply) }) }

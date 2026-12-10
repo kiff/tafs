@@ -716,6 +716,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       openCase = model::openCase,
       closeCase = model::closeCase,
       actOnCase = model::actOnCase,
+      actOnCaseRow = model::actOnCaseRow,
       answerUnanswered = model::answerUnanswered,
       ignoreUnanswered = model::ignoreUnanswered,
       // Connect an app, for a writer the taf couldn't answer because an app isn't connected: the account's Connect apps.
