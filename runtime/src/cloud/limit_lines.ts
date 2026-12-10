@@ -328,7 +328,8 @@ export interface NoticeLimitLine { tool: string; line: string }
  * figure the owner agrees, in the rule's order, with the rule's `title` and a per-item figure's `per_label` as the
  * notice gives them (kiff/agents#709). KIFF's own count isn't the owner's figure, so it gets none, as rulesOf leaves it out.
  * A money figure above 0 gets a line only in the currency KIFF's Card holds it in (`unitOf`, from the draft's Cards:
- * rules.ts `cardUnitOf`), at the scale that currency's figures are in, since the Card is the boundary KIFF enforces. The
+ * rules.ts `cardUnitOf`), with the Card's scale given and the one that currency's figures are in (KIFF reads a figure
+ * with no scale at 0), since the Card is the boundary KIFF enforces. The
  * notice's own `currency` never sets it, nor the connection's. With no Card read, or a Card with no unit for the figure,
  * it gets none. A notice that isn't read whole, or a figure a line can't say exactly, gets none, and keeps the notice's
  * own check (`rules_unsaid`). Undefined when there's no line.
@@ -347,9 +348,10 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, un
       if (typeof l?.per === "string" && typeof l.per_label === "string") labels.set(l.per, l.per_label);
     }
     for (const l of r.limits ?? []) {
-      // A money figure's currency is its Card's unit alone, at the scale the currency's figures are in: never the notice's own.
+      // A money figure's currency is its Card's unit alone, given with the scale the currency's figures are in: never the
+      // notice's own. A Card with no scale is read by KIFF at scale 0, so a line at the currency's decimals would differ.
       const held = l.quantity !== "count" ? unitOf?.(r.tool, l) : undefined;
-      const currency = held && (held.scale === undefined || held.scale === minorUnit(held.unit)) ? held.unit : undefined;
+      const currency = held && held.scale !== undefined && held.scale === minorUnit(held.unit) ? held.unit : undefined;
       const line = limitLine(l, r.over, { title, ...(currency ? { currency } : {}), ...(l.per !== undefined && labels.has(l.per) ? { perLabel: labels.get(l.per) } : {}) }, lang);
       if (line) out.push({ tool: r.tool, line });
     }
