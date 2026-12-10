@@ -1,0 +1,1 @@
+- **A request sent through a door from another application just as the door is removed is no longer kept.** One accepted in the same moment the door or its taf was removed could stay its full 30 days, never read or started. It's now deleted as it's accepted and answered as every request of a removed door is, not found ([docs/data.md](../docs/data.md)).
