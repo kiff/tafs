@@ -1,5 +1,6 @@
 import { type AgreedLimit, rulesOf } from "./rules.js";
 import type { Lang } from "./words/index.js";
+import { line } from "./plain.js";
 
 /**
  * The rules notice's limit lines, written by tafs cloud from the agreed figures themselves (kiff/tafs#1563), never from
@@ -277,6 +278,15 @@ export function minorUnit(code: string): number | undefined {
 }
 
 /**
+ * A name from the notice (a rule's title, a per-item label) as the line carries it, as plain text (plain.ts `line`):
+ * no control, format or direction character, which could reorder or hide the figure beside it ("40" read as "04"),
+ * keeping the joiners words need, and its spaces made one. Empty when nothing readable is left, so the rule gets no line.
+ */
+function nameOf(s: string | undefined): string | undefined {
+  return s === undefined ? undefined : line(s);
+}
+
+/**
  * One figure's line ("Refunds: up to €50.00 each time; past that, it asks you"), or undefined when it can't be said
  * exactly: a language without its words, no title, a `sum` with no valid currency, a per-item figure with no per label,
  * or a window a line doesn't name. `over` is the figure's own, else its rule's.
@@ -284,11 +294,11 @@ export function minorUnit(code: string): number | undefined {
 export function limitLine(l: AgreedLimit, ruleOver: "ask" | "refuse", names: LineNames, lang: Lang): string | undefined {
   const w = WORDS[lang];
   // The line starts with the title, so its first letter is a capital, as the notice's own words may not be ("replies to customers").
-  const named = names.title?.replace(/\s+/g, " ").trim();
+  const named = nameOf(names.title);
   const title = named ? named.charAt(0).toLocaleUpperCase(locale(lang)) + named.slice(1) : "";
   if (!w || !title) return undefined;
   if (!(l.window in EN_WINDOW)) return undefined;
-  const per = l.per !== undefined ? names.perLabel?.replace(/\s+/g, " ").trim() : undefined;
+  const per = l.per !== undefined ? nameOf(names.perLabel) : undefined;
   if (l.per !== undefined && !per) return undefined;
   const over = l.over ?? ruleOver;
   if (l.limit === 0) return w.none(title, over, per);
