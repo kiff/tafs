@@ -60,7 +60,7 @@ export function addUsage(t: Tokens, ev: LiveEvent): void {
 }
 
 /** The counts an app's `mic` message may carry: its microphone's buffers and what became of them, and its socket's sends. */
-export const MIC_KEYS = ["buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed"] as const;
+export const MIC_KEYS = ["buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed", "processed", "peak"] as const;
 /** How often an app's `mic` message is kept: one a second at most, whatever the app sends. */
 export const MIC_EVERY_MS = 1000;
 
