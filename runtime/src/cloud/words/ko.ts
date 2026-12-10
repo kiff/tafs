@@ -640,6 +640,7 @@ export const ko: Words = {
   door_handled: (who: string, place: string, taf: string) => `${place}에서 ${who}의 메시지를 처리했습니다. ${taf}이(가) 그곳에 직접 답을 올립니다.`,
   door_answered: (who: string, door: string) => `${door} 창구로 ${who}에게 답했습니다.`,
   door_reply_not_sent: (who: string, taf: string) => `${who}에게 보낸 내 답장이 전송되지 않았습니다. ${taf}에서 다시 보낼 수 있습니다.`,
+  door_reply_holding: (who: string, taf: string) => `${taf}이(가) '확인 필요'에서 답할 때까지 이 일을 멈췄어요. ${who}에게는 아직 답장하지 않았어요.`,
   door_reply_waiting: (who: string, taf: string) => `${taf}이(가) ${who}에게 보낼 답장을 썼습니다. 보내기를 기다리고 있습니다.`,
   door_reply_send: "보내기",
   door_reply_discard: "보내지 않기",

@@ -663,6 +663,7 @@ export const he: Partial<Words> = {
   door_handled: (who, place, taf) => `ההודעה של ${who} ב-${place} טופלה; ${taf} מפרסם שם את התשובה שלו בעצמו.`,
   door_answered: (who, door) => `ענה ל-${who} דרך דלת ${door} שלו.`,
   door_reply_not_sent: (who, taf) => `התשובה שלך ל-${who} לא נשלחה. אפשר לשלוח אותה שוב מ-${taf}.`,
+  door_reply_holding: (who, taf) => `${taf} השהה את זה עד לתשובה שלך ב„צריך אותך“. עדיין לא נשלחה תשובה ל-${who}.`,
   door_reply_waiting: (who, taf) => `${taf} כתב תשובה ל-${who}. היא ממתינה שתשלח אותה.`,
   door_mail_about: (subject: string) => ` בנושא "${subject}"`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: נשלחה תשובה ל-${who}`,

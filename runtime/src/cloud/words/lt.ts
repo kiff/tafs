@@ -636,6 +636,7 @@ export const lt: Words = {
   door_handled: (who: string, place: string, taf: string) => `Apdorojau ${who} žinutę vietoje ${place}; ${taf} pats paskelbia atsakymą ten.`,
   door_answered: (who: string, door: string) => `Atsakyta ${who} per duris (${door}).`,
   door_reply_not_sent: (who: string, taf: string) => `Jūsų atsakymas ${who} nebuvo išsiųstas. Galite jį išsiųsti dar kartą iš ${taf}.`,
+  door_reply_holding: (who: string, taf: string) => `${taf} tai pristabdė, kol atsakysite skiltyje „Laukia jūsų“. Asmeniui ${who} dar neatsakyta.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} parašė atsakymą ${who}. Jis laukia, kol jį išsiųsite.`,
   door_reply_send: "Siųsti",
   door_reply_discard: "Nesiųsti",

@@ -387,6 +387,7 @@ export const ptBR: Words = {
   door_full_others: (door, n) => `Sua porta de ${door} recebeu hoje ${n} mensagens de pessoas não associadas. As seguintes são descartadas até amanhã.`,
   door_handled: (who, place, taf) => `Mensagem de ${who} tratada no ${place}; ${taf} publica lá sua resposta.`,
   door_reply_not_sent: (who, taf) => `Sua resposta a ${who} não foi enviada. Pode enviá-la novamente a partir de ${taf}.`,
+  door_reply_holding: (who, taf) => `${taf} pausou isso até você responder em "Precisa de você". ${who} ainda não recebeu resposta.`,
   unanswered_dial: (n, form, event) => `${n} ${event ? (form === "one" ? "evento ficou" : "eventos ficaram") : form === "one" ? "mensagem ficou" : "mensagens ficaram"} sem resposta enquanto seus tafs esperavam por créditos`,
   unanswered_door: (who, door) => `Uma mensagem de ${who} por ${door} ficou sem resposta: seus tafs esperavam por créditos.`,
   unanswered_event: (name) => `Um evento de ${name} ficou sem resposta: seus tafs esperavam por créditos.`,

@@ -642,6 +642,7 @@ export const nl: Words = {
   door_handled: (who, place, taf) => `Het bericht van ${who} in ${place} is afgehandeld; ${taf} plaatst het antwoord daar zelf.`,
   door_answered: (who, door) => `${who} beantwoord via de ${door}-deur.`,
   door_reply_not_sent: (who, taf) => `Je antwoord aan ${who} is niet verzonden. Je kunt het opnieuw verzenden vanuit ${taf}.`,
+  door_reply_holding: (who, taf) => `${taf} heeft dit gepauzeerd tot je antwoordt in 'Wacht op jou'. ${who} heeft nog geen antwoord gekregen.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} schreef een antwoord aan ${who}. Het wacht tot je het verstuurt.`,
   door_reply_send: "Versturen",
   door_reply_discard: "Niet versturen",

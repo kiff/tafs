@@ -636,6 +636,7 @@ export const hr: Words = {
   door_handled: (who: string, place: string, taf: string) => `Obradio sam poruku korisnika ${who} u ${place}; ${taf} tamo sam objavljuje odgovor.`,
   door_answered: (who: string, door: string) => `Odgovoreno korisniku ${who} putem vrata (${door}).`,
   door_reply_not_sent: (who: string, taf: string) => `Vaš odgovor korisniku ${who} nije poslan. Možete ga ponovno poslati iz ${taf}.`,
+  door_reply_holding: (who: string, taf: string) => `${taf} ovo drži na čekanju dok ne odgovorite u „Treba vas“. Osobi ${who} još nije odgovoreno.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} je napisao odgovor za ${who}. Čeka da ga pošaljete.`,
   door_reply_send: "Pošalji",
   door_reply_discard: "Ne šalji",

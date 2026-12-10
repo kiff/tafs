@@ -642,6 +642,7 @@ export const es: Words = {
   door_handled: (who, place, taf) => `Mensaje de ${who} atendido en ${place}; ${taf} publica allí su respuesta.`,
   door_answered: (who, door) => `Respondido a ${who} por su puerta de ${door}.`,
   door_reply_not_sent: (who, taf) => `Tu respuesta a ${who} no se envió. Puedes volver a enviarla desde ${taf}.`,
+  door_reply_holding: (who, taf) => `${taf} pausó esto hasta que respondas en «Te necesita». Aún no se le ha respondido a ${who}.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} escribió una respuesta a ${who}. Espera a que la envíes.`,
   door_reply_send: "Enviar",
   door_reply_discard: "No enviar",

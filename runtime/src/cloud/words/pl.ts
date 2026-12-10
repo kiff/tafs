@@ -642,6 +642,7 @@ export const pl: Words = {
   door_handled: (who, place, taf) => `Obsłużono wiadomość od: ${who} w ${place}; ${taf} sam publikuje tam odpowiedź.`,
   door_answered: (who, door) => `Odpowiedziano (${who}) przez drzwi ${door}.`,
   door_reply_not_sent: (who, taf) => `Twoja odpowiedź (${who}) nie została wysłana. Możesz wysłać ją ponownie z: ${taf}.`,
+  door_reply_holding: (who, taf) => `${taf} wstrzymuje to, dopóki nie odpowiesz w „Czeka na Ciebie”. Osobie ${who} nikt jeszcze nie odpowiedział.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} napisał odpowiedź do ${who}. Czeka, aż ją wyślesz.`,
   door_reply_send: "Wyślij",
   door_reply_discard: "Nie wysyłaj",
