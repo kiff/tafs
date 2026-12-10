@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import XCTest
 @testable import Tafs
@@ -360,6 +361,58 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(open.state.stateWords, Words.Voice.Call.ended)
     }
 
+    /// The iPad's call that listened and heard nothing (10 Dec, 6272): voice processing can hand the tap several channels
+    /// at 48 kHz. The voice on the first channel still reaches the wire as 24 kHz mono, loud enough to be speech, and every
+    /// buffer is counted: converted, or not (an empty one gives nothing and is counted as failed).
+    func testAThreeChannelMicrophoneReachesTheWireAsMonoAndEveryBufferIsCounted() throws {
+        let wire = try XCTUnwrap(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: VoiceRelay.sampleRate, channels: 1, interleaved: true))
+        let layout = try XCTUnwrap(AVAudioChannelLayout(layoutTag: kAudioChannelLayoutTag_DiscreteInOrder | 3))
+        let input = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000, interleaved: false, channelLayout: layout)
+        let converter = try XCTUnwrap(PhoneVoiceAudio.micConverter(from: input, to: wire))
+        let counts = VoiceMicCounts()
+        counts.input(channels: Int(input.channelCount), rate: input.sampleRate)
+
+        // 100 ms of a 440 Hz tone on the first channel, silence on the others.
+        let frames: AVAudioFrameCount = 4_800
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: input, frameCapacity: frames))
+        buffer.frameLength = frames
+        let channels = try XCTUnwrap(buffer.floatChannelData)
+        for i in 0..<Int(frames) {
+            channels[0][i] = 0.5 * Float(sin(2 * Double.pi * 440 * Double(i) / 48_000))
+            channels[1][i] = 0
+            channels[2][i] = 0
+        }
+        var sent = Data()
+        for _ in 0..<3 { if let pcm = PhoneVoiceAudio.heard(buffer, with: converter, to: wire, counts: counts) { sent.append(pcm) } }
+        XCTAssertGreaterThan(sent.count, 0, "the voice reaches the wire")
+        let loudest = sent.withUnsafeBytes { raw in
+            (0..<(raw.count / 2)).map { abs(Int(Int16(littleEndian: raw.loadUnaligned(fromByteOffset: $0 * 2, as: Int16.self)))) }.max() ?? 0
+        }
+        XCTAssertGreaterThan(loudest, 4_000, "the first channel's voice, not silence")
+
+        let empty = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: input, frameCapacity: frames))
+        XCTAssertNil(PhoneVoiceAudio.heard(empty, with: converter, to: wire, counts: counts))
+
+        // Through the tap block itself, as the engine calls it: what it hands on is counted, and what it counts is sent.
+        let tapped = VoiceMicCounts()
+        let handed = HandedPCM()
+        let tap = PhoneVoiceAudio.recording(try XCTUnwrap(PhoneVoiceAudio.micConverter(from: input, to: wire)), to: wire, counts: tapped) { pcm in
+            handed.add(pcm)
+        }
+        for _ in 0..<3 { tap(buffer, AVAudioTime(sampleTime: 0, atRate: 48_000)) }
+        XCTAssertEqual(tapped.line.buffers, 3)
+        XCTAssertEqual(tapped.line.bytes, handed.bytes)
+        XCTAssertGreaterThan(handed.bytes, 0)
+
+        let c = counts.line
+        XCTAssertEqual(c.buffers, 4)
+        XCTAssertEqual(c.converted + c.failed, 4)
+        XCTAssertGreaterThanOrEqual(c.failed, 1)
+        XCTAssertEqual(c.bytes, sent.count)
+        XCTAssertEqual(c.channels, 3)
+        XCTAssertEqual(c.rate, 48_000)
+    }
+
     func testRecordedSoundGoesInEvenFramesOfAtMost16KB() {
         let frames = VoiceRelay.frames(Data(count: VoiceRelay.maxFrameBytes * 2 + 3))
         XCTAssertEqual(frames.map(\.count), [VoiceRelay.maxFrameBytes, VoiceRelay.maxFrameBytes, 2])
@@ -447,4 +500,12 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(chat.contains("guard !awayUntilRead else { return }"))
         XCTAssertTrue(chat.contains("shownResults = model.chatStates[tafID]?.results ?? []\n                    awayUntilRead = false"))
     }
+}
+
+/// What a tap block handed on, from the audio thread.
+private final class HandedPCM: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+    func add(_ pcm: Data) { lock.lock(); count += pcm.count; lock.unlock() }
+    var bytes: Int { lock.lock(); defer { lock.unlock() }; return count }
 }

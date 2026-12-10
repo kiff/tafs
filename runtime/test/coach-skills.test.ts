@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@28", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@82", "drive-the-app@3", "halting@2", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@23", "the-dial@9", "the-tafs@4", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@29", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@82", "drive-the-app@3", "halting@2", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@23", "the-dial@10", "the-tafs@4", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -173,7 +173,11 @@ describe("Coach's skills, as files", () => {
       // "already has the tools", and KIFF refused the first fill as closed).
       // draft-the-card at 3,830 (@82), 9 Dec: a rules notice's lines shown by example, a read's rule on its own line too (Eval
       // 48394161836, desk: 4 rules on one line, refused by show's row count, and the confirm counted as agreed to nothing).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 3830, "name-the-tools": 2160, "a-browser-taf": 2870, "the-dial": 1920 };
+      // the-dial at 2,060 (@10), 10 Dec: a Slack door hears only through the taf's Slackbot connection, and a door that answers
+      // carries the bot's post on its Card, else says it can't answer (a door drafted with only "Find a channel" read nothing back).
+      // a-browser-taf at 2,900 (@29), 10 Dec: a consent banner is the owner's, handed over in their Chrome by a taf that can,
+      // and in the hosted browser told and stopped on that site (it has no hand-over for one), never the least consent.
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 3830, "name-the-tools": 2160, "a-browser-taf": 2900, "the-dial": 2060 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -392,6 +396,16 @@ describe("Coach's core", () => {
 
   // A taf that writes from its email door (the-dial@9 on): tafs offers its two tools and drafts their Cards on the
   // taf's doors; Coach never connects them and never drafts those Cards, so what the owner signs is tafs cloud's.
+  // A Slack door (the-dial@10): it hears only through the taf's Slackbot connection; a door that answers gets the bot's
+  // post on its Card, and one that only reads says it can't answer, so nobody approves a door expecting replies it can't send.
+  it("drafts a Slack door that answers with the bot's post on its Card, and says so when it only reads", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("A Slack door listens only through the taf's Slackbot connection, never the owner's own Slack sign-in.");
+    expect(body).toContain("the version's Card also holds that bot's post-a-message tool, as planque lists it for the connection");
+    expect(body).toContain("\"It reads every message in <channel>, but it can't answer there: nothing on its Card can post.\"");
+    expect(body).toContain("Which one is the owner's to say: when their words don't, ask it in the questions card.");
+  });
+
   it("leaves a door's own send to the doors in tafs: never connects its tools or drafts their Cards", () => {
     const body = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
     expect(body).toContain("with their Cards, which tafs drafts: door_answer only to the door's paired addresses, door_send waiting for the owner each time.");
@@ -587,7 +601,12 @@ describe("Coach's core", () => {
     // The taf's own words, in the instructions Coach writes for it (Chrome T1, 7 Dec: a pause in the extension came back as
     // "Chrome didn't answer", then a guessed cause): the taf, not only Coach, names no cause and says a pause as a pause.
     expect(browser).toContain("its instructions say a failed browser call is told as its answer says, never a guessed cause (busy, stuck, closed, asleep), and a pause because the owner used its tab is told as that: resume it in Chrome's tafs panel; never as \"didn't answer\".");
-    expect(browser).toContain("A cookie or consent banner gets the least consent (reject, continue without accepting), never accept all.");
+    // A banner is refused as an act in both browsers and handed over (consent_wall): the taf's instructions promise no
+    // step it can't take, and Coach names no cookie setting that no app shows yet (a-browser-taf@29).
+    expect(browser).toContain("A cookie or consent banner is the owner's to answer, never the taf's. In their Chrome a taf that can hand a step over hands it to them. Otherwise, and in this browser, it tells them and goes no further on that site.");
+    expect(browser).not.toContain("least consent");
+    expect(browser).toContain("Reading the page they're on, going on after they use its tab: those are in Settings");
+    expect(browser).not.toMatch(/cookie banners[^.]*in Settings/);
   });
 
   it("offers a website as a source only in a way the start says is offered", () => {
@@ -1201,7 +1220,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@82", "halting@2", "name-the-tools@24", "set-up-a-taf@23", "the-tafs@4", "usage-and-plans@9"]);
     expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@82", "halting@2", "improve-a-taf@11", "name-the-tools@24", "the-tafs@4"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@28", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@82", "halting@2", "improve-a-taf@11", "name-the-tools@24", "the-tafs@4"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@29", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@82", "halting@2", "improve-a-taf@11", "name-the-tools@24", "the-tafs@4"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@3", "halting@2", "the-tafs@4"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
@@ -1249,7 +1268,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     // planque's and KIFF's tools never reach tafs cloud (KIFF's gateway serves them): their skills come with the start.
     expect(toolSkills("kiff_draft")).toEqual([]);
     expect(toolSkills("catalog")).toEqual([]);
-    expect(toolSkills("taf_dial")).toEqual(["the-dial@9"]);
+    expect(toolSkills("taf_dial")).toEqual(["the-dial@10"]);
     expect(toolSkills("taf_task")).toEqual(["the-tafs@4"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@2"]);
     expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@9"]);

@@ -166,6 +166,18 @@ for). That is proof too: the agent is listed in `setting_up` by that name, with 
 with `discard` for the person the setup ran for. Without a name it isn't listed, and a kiff/agents
 without that route lists none from it. So a Card that acts is never left where no screen shows it.
 
+Once neither proof is left (the chat moved on and the draft lapsed), the row shows by the name
+tafs cloud kept alone, and no one is its starter on record. Anyone who may manage Cards on its
+agent (`cards.manage`, and KIFF's `manage` for that agent) gets its `discard` then, so a row Home
+shows always has a way off it. It's offered only when Coach's paused chats and the setup's drafts
+were both read, so never during an outage of either. Such a row is listed only while one of its
+Cards is in force or a call of it waits: an ended Card can't act, and keeps no row on Home.
+
+A row with neither `finish` nor `discard` for the person reading carries `note`, tafs cloud's line
+saying who can act on it: someone else is setting it up, or only someone who can manage its Cards
+can discard it. The apps draw it under the name, and the row takes no tap. When its starter can't
+be told (a read failed), there's no `note`.
+
 A taf's Cards (`card.cards`) come live first, then active, and within each the one that has used
 the most of its limit first (its money total or its calls, whichever is further along), then
 KIFF's order: the Card in front is the one at work, never an unused one at 200 of 200 while
@@ -285,7 +297,7 @@ to revoke each of the taf's Cards (`POST /v1/me/mandates/{id}/revoke`, unsigned,
 takes authority away) and shows the taf stopped only once KIFF has. Remove for good takes
 one confirmation and a fingerprint, every time, before anything is undone. The confirmation
 says what goes with it in tafs cloud's words, read as it opens (`GET /v1/tafs/{id}/removal`,
-`words`: "Qonto goes with it. Stripe stays: Chargebacks uses it."; Android:
+`words`: "GitHub goes with it. Stripe stays: Chargebacks uses it."; Android:
 `AppModel.removalWords`). With none sent, or from a tafs cloud from before the route, it says
 only that the taf goes. The dialog removes
 the taf it named when it opened, by its id. It closes, removing nothing, if a refresh changes

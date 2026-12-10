@@ -3,6 +3,7 @@ import { DISCLOSURE_LINE, disclosureLines, JOBS, jobById, SHARED_INSTRUCTIONS, s
 import { KIFF_SKILL } from "../src/kiff-skill.js";
 import {
   BOT_POSTS,
+  discloseIn,
   CALL_INSTRUCTIONS,
   DEFAULT_BUDGET_CENTS,
   definition,
@@ -59,6 +60,38 @@ describe("a taf's definition on kiff/agents", () => {
     } finally {
       if (before === undefined) delete process.env.TAFS_ASK_OWNER; else process.env.TAFS_ASK_OWNER = before;
     }
+  });
+
+  // A Slack door's answer is told to go out through the bot, but a taf that also holds the person's own Slack could post
+  // it with that: as the person, and with no line. Every post a taf writes in Slack carries it, whichever sign-in sends it.
+  it("puts the AI line on a taf's posts through the person's own Slack as well as through the Slack bot", () => {
+    const person = [
+      ["SLACK_SEND_MESSAGE", "markdown_text"], ["SLACK_SEND_EPHEMERAL_MESSAGE", "markdown_text"], ["SLACK_SCHEDULE_MESSAGE", "markdown_text"],
+      ["SLACK_UPDATES_A_SLACK_MESSAGE", "markdown_text"], ["SLACK_SEND_ME_MESSAGE", "text"], ["SLACK_UPLOAD_OR_CREATE_A_FILE_IN_SLACK", "initial_comment"],
+      ["SLACK_CREATE_A_REMINDER", "text"],
+    ] as const;
+    const inRefunds = definition(ID, jobById("refunds")).disclose?.in ?? [];
+    for (const [tool, field] of person) {
+      expect(inRefunds).toContainEqual({ tool, fields: [field] });
+      // The bot's tool for the same post is there too (the bot's update tool has its own name).
+      const bot = tool === "SLACK_UPDATES_A_SLACK_MESSAGE" ? "SLACKBOT_UPDATES_A_MESSAGE" : tool.replace(/^SLACK_/, "SLACKBOT_");
+      expect(inRefunds.some((d) => d.tool === bot)).toBe(true);
+    }
+    // A file's comment when a two-step upload completes, a new canvas and a link preview's message to the person who
+    // shared it, through either sign-in, and a person's invite message: words read as the sender's. Editing a canvas and
+    // a channel's topic or purpose aren't.
+    for (const [tool, field] of [["SLACK_COMPLETE_EXTERNAL_FILE_UPLOAD", "initial_comment"], ["SLACKBOT_COMPLETE_EXTERNAL_FILE_UPLOAD", "initial_comment"],
+      ["SLACK_CREATE_CANVAS", "document_content"], ["SLACKBOT_CREATE_CANVAS", "document_content"], ["SLACK_INVITE_USER_TO_WORKSPACE", "custom_message"],
+      ["SLACK_CUSTOMIZE_URL_UNFURL", "user_auth_message"], ["SLACKBOT_CUSTOMIZE_URL_UNFURL", "user_auth_message"]] as const) {
+      expect(inRefunds).toContainEqual({ tool, fields: [field] });
+    }
+    for (const tool of ["SLACK_EDIT_CANVAS", "SLACKBOT_EDIT_CANVAS", "SLACK_SET_THE_TOPIC_OF_A_CONVERSATION", "SLACKBOT_SET_THE_TOPIC_OF_A_CONVERSATION",
+      "SLACK_SET_CONVERSATION_PURPOSE", "SLACKBOT_SET_CONVERSATION_PURPOSE"]) {
+      expect(inRefunds.some((d) => d.tool === tool)).toBe(false);
+    }
+    // A job that names one of them itself keeps its own fields, and the shared entry isn't added twice.
+    const own = discloseIn({ disclose: [{ tool: "SLACK_SEND_MESSAGE", fields: ["markdown_text", "blocks"] }] });
+    expect(own.filter((d) => d.tool === "SLACK_SEND_MESSAGE")).toEqual([{ tool: "SLACK_SEND_MESSAGE", fields: ["markdown_text", "blocks"] }]);
   });
 
   // Eval 42193895936: a dispute's evidence reached the card network with no word that an AI agent wrote it.

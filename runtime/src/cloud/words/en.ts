@@ -438,6 +438,9 @@ export const en = {
   home_discard_text: "Its Card is revoked and the chat that set it up ends. Nothing runs.",
   home_discard_yes: "Discard",
   home_discard_no: "Keep it",
+  home_setting_up_theirs: "Someone else is setting this up. Only they can finish or discard it.",
+  home_setting_up_managers: "Only someone who can manage its Cards can discard it.",
+  home_discard_text_kept: "Its Card is revoked. Nothing runs.",
   home_needs_you_none: "Nothing needs you.",
   labels_all: "All",
   // Your brief (docs/missions.md, Your brief): its headings, Later, and the decisions made from held calls and steps.

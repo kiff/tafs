@@ -228,6 +228,9 @@ export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundR
   return fail(404, "not found");
 }
 
+/** planque's Slack bot triggers a Slack door listens through: a channel's messages and the bot's direct messages. */
+export const SLACK_DOOR_TRIGGERS: readonly string[] = ["SLACKBOT_CHANNEL_MESSAGE_RECEIVED", "SLACKBOT_DIRECT_MESSAGE_RECEIVED"];
+
 /**
  * planque's handover, as an arrival on the door its grant names: a Slack door's grant and channel, or a Telegram
  * door's grant (`app: "telegram"`, kiff/tafs#472). Undefined when it isn't one.
@@ -238,6 +241,9 @@ export function planqueArrival(v: unknown, eventID: string): { tenant: string; a
   if (b.app === "telegram") return telegramArrival(b, s, eventID);
   if (b.v !== "planque.door.v1" || !s("id") || s("id") !== eventID || !s("tenant") || !s("agent") || !s("grant") || !s("channel") || !s("sender")) return undefined;
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(s("grant")) || !/^[CGD][A-Z0-9]{2,30}$/.test(s("channel").toUpperCase())) return undefined;
+  // Only the Slack bot's door triggers: a message heard through a person's own Slack sign-in is no door's, whatever its
+  // grant and channel name. planque subscribes and hands over only these; this holds here too.
+  if (!SLACK_DOOR_TRIGGERS.includes(s("trigger_slug"))) return undefined;
   const channel = s("channel").toUpperCase();
   const route = `slack:${s("grant")}:${channel}`;
   // A message in a thread answers in that thread; one that isn't starts its own, under itself (its ts).

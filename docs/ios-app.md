@@ -379,7 +379,7 @@ the app in sample mode.
   this Card, use a device that can approve." in its place, as Android 104; docs/approvals.md). Setup: The job
   (Improve in Coach), Starts when, Connected apps (`ConnectionsPanel`: **Choose actions**, through Coach, for one signed in with none chosen, then **Connect an app…**), Results go to, what it
   remembers, Versions, Pause (sample mode) and Remove for good. Remove's confirmation says what goes with the taf
-  before Face ID: tafs cloud's words from `GET /v1/tafs/{id}/removal` ("Qonto goes with it. Stripe stays: Chargebacks
+  before Face ID: tafs cloud's words from `GET /v1/tafs/{id}/removal` ("GitHub goes with it. Stripe stays: Chargebacks
   uses it."), read when Remove is tapped and ending nothing (`AppModel.removalWords`). Without them, it says only
   what always goes.
   The removal leaves the taf's connections to tafs cloud, which ends them in every status as one of its steps: the
@@ -785,8 +785,8 @@ The same rows as Android, from the same tafs cloud fields (`GET /v1/connect/apps
   a long label ("Volver a iniciar sesión", "Preguntar a Coach") never squeezes a status to a sliver or cuts an app's
   name, on a phone, an iPad or a Mac.
 - **An app's name is tafs cloud's `name`, else its `title`** (`App.displayName`), with `subtitle` under it when sent,
-  in a smaller, softer style on up to two lines: a reviewed entry reads as "Qonto", with "Invoicing: reads, and
-  invoice drafts from quotes" under it; a managed app keeps its name ("Gmail") with nothing under it. Both are read
+  in a smaller, softer style on up to two lines: a reviewed entry reads as "GitHub", with "Issues: reads, and
+  drafts from notes" under it; a managed app keeps its name ("Gmail") with nothing under it. Both are read
   leniently: blank or not words reads as none, so a tafs cloud before them, or a blank `name`, draws the `title` as
   sent. The app never cuts titles apart itself (`vendor` is planque's key, sometimes a slug such as `gmail`), and
   `title` and `vendor` still match an app across its catalog forms. The same name heads the app's own screen and

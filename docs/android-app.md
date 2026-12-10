@@ -1763,8 +1763,8 @@ pairing is the person's own touch. When tafs cloud leaves `paired` out (it could
 - **Yours, then Discover.** The account's own apps (connected, signed in, or to sign in again) come first under **Yours**,
   with **Connected ✓**. The rest of the catalog follows under **Discover**. Within each list, tafs cloud's order is kept.
 - **Each row has two lines:** the app's name, then tafs cloud's `line` as sent ("Sign in · Connected · Used by Refunds").
-  The name is tafs cloud's `name` ("Qonto"), with its `subtitle` under it when sent ("Invoicing: reads, and invoice drafts from
-  quotes"); a tafs cloud from before `name` leaves `title` (`ConnectApps.App.displayName`, Android 1.27.7, as iPhone and iPad).
+  The name is tafs cloud's `name` ("GitHub"), with its `subtitle` under it when sent ("Issues: reads, and drafts from
+  notes"); a tafs cloud from before `name` leaves `title` (`ConnectApps.App.displayName`, Android 1.27.7, as iPhone and iPad).
   - Without `line`, the same shared words are put together here: how it connects (`method`, else `how`: **Sign in** or
     **With a key**), `whose` as sent, where it stands (**Connected**, or **Sign in again**), and, for an app that's
     yours, **Used by** the tafs that use it, as a list in the app's language. iPhone and iPad put it together the same way.

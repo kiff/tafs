@@ -253,7 +253,7 @@ const UNUSED_OFFERED = new Set(["listed", "connected"]);
  * server https://…". None when there's nothing to say. `tafs` maps a taf's KIFF agent to its name.
  *
  * With `live` (every live taf's KIFF agent, whether or not the person may see it), also the account's signed-in
- * connections no taf uses, left by an earlier conversation that made no taf: "- Qonto, for no taf yet (asked
+ * connections no taf uses, left by an earlier conversation that made no taf: "- GitHub, for no taf yet (asked
  * 2026-11-27): vendor_sign_in, …; listed", so a new conversation offers that sign-in by its vendor instead of asking
  * for a new one (connect-an-app@39). Never one under a live taf's agent or the other form of its name, one that
  * isn't signed in, or one with no day it was asked.
@@ -295,12 +295,11 @@ export function holdsWords(c: Pick<AccountConnection, "kind" | "entry">, w: Word
 }
 
 /**
- * The line saying Qonto isn't available on the account (qontoOffered): Coach never proposes it, nor a sign-in to it,
- * and a job that matches payouts to the bank reads a statement the owner exports and attaches instead. None where it's
- * offered.
+ * The line saying Qonto isn't available: Coach never proposes it, a sign-in to it, or a bank's data in its place (a
+ * statement the owner attaches included). tafs offers no bank connection.
  */
-export function qontoLine(offered: boolean): string[] {
-  return offered ? [] : ["- Qonto: not available on this account yet: never propose it or a sign-in to it. To match payouts to the bank, the owner exports a statement from their bank and attaches it in the taf's chat; the taf reads only that file."];
+export function qontoLine(): string[] {
+  return ["- Qonto: not available on tafs: never propose it or a sign-in to it, nor a bank's transactions or statement in its place."];
 }
 
 /**

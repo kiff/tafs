@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { mixedConnections } from "../src/cloud/handler.js";
 
-const relay = (name: string, grant: string, app = "qonto") => ({ name, url: "https://planque.example/v1/relay", app, audience: `https://planque.example/mcp/t_acme/${grant}` });
+const relay = (name: string, grant: string, app = "github") => ({ name, url: "https://planque.example/v1/relay", app, audience: `https://planque.example/mcp/t_acme/${grant}` });
 const card = (...actions: string[]) => ({ grants: actions.map((action) => ({ action })) });
 
-// A version 2 trial read through the old Qonto connection (…_aaa1) while its own new one (…_bbb2) was never called: its
+// A version 2 trial read through the old GitHub connection (…_aaa1) while its own new one (…_bbb2) was never called: its
 // draft named tools of both. A version that brings in a new connection to an app uses it alone; a taf that already works
 // with one app through two connections (two inboxes) keeps both.
 describe("a version's Card and its connections", () => {
@@ -13,8 +13,8 @@ describe("a version's Card and its connections", () => {
   const inForce = new Set(["list_client_invoices_aaa1", "send_email_a1", "send_email_b2"]);
 
   it("names the app whose draft brings a new connection beside the one its Cards in force use", () => {
-    expect(mixedConnections([card("list_client_invoices_aaa1"), card("create_client_invoice_bbb2")], conns, inForce)).toBe("Qonto");
-    expect(mixedConnections([card("List_Client_Invoices_AAA1 ", "create_client_invoice_bbb2")], conns, inForce)).toBe("Qonto");
+    expect(mixedConnections([card("list_client_invoices_aaa1"), card("create_client_invoice_bbb2")], conns, inForce)).toBe("Github");
+    expect(mixedConnections([card("List_Client_Invoices_AAA1 ", "create_client_invoice_bbb2")], conns, inForce)).toBe("Github");
   });
 
   it("lets the new connection alone through, and a taf's two connections in use", () => {

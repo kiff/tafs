@@ -169,7 +169,7 @@ describe("why a step failed, in the owner's words (kiff/tafs#476, gap 9)", () =>
     const refused = (vendor: string) => ({ vendor, reason: "Why: managed sign-in isn't set up", next: `Next: ask Coach to connect ${vendor} with its key instead, or to use another app.` });
     const whys = [
       { call: "c1", tool: "planque", why: "Coach couldn't connect Shippo yet", refused: refused("Shippo"), resolved: true as const },
-      { call: "c2", tool: "planque", why: "Coach couldn't connect Qonto yet", refused: refused("Qonto") },
+      { call: "c2", tool: "planque", why: "Coach couldn't connect GitHub yet", refused: refused("GitHub") },
       { call: "c3", tool: "get_order", why: "Not found." },
     ];
     const steps = [
@@ -177,8 +177,8 @@ describe("why a step failed, in the owner's words (kiff/tafs#476, gap 9)", () =>
       { tool: "planque", inputHash: "c" }, { tool: "get_order", error: true as const },
     ];
     const { steps: left, refused: said } = takeRefused(attachWhys(steps, whys));
-    // Qonto's, not connected since; Shippo's was, so it isn't said. The step's words, the reason, what to do next.
-    expect(said).toEqual({ words: "Coach couldn't connect Qonto yet", why: "Why: managed sign-in isn't set up", next: "Next: ask Coach to connect Qonto with its key instead, or to use another app." });
+    // GitHub's, not connected since; Shippo's was, so it isn't said. The step's words, the reason, what to do next.
+    expect(said).toEqual({ words: "Coach couldn't connect GitHub yet", why: "Why: managed sign-in isn't set up", next: "Next: ask Coach to connect GitHub with its key instead, or to use another app." });
     // The steps keep their own words and no lines; the later read still folds the refused tries away.
     expect(left.every((s) => !("refused" in s))).toBe(true);
     expect(foldRetried(left)).toEqual([{ tool: "planque", inputHash: "c" }, { tool: "get_order", error: true, failed: true, why: "Not found." }]);
@@ -211,7 +211,7 @@ describe("why a step failed, in the owner's words (kiff/tafs#476, gap 9)", () =>
     expect(connectsRefused({ vendor: "" }, { vendor: "" })).toBe(false);
     // A status read on Stripe's grant refused, then a new Stripe request through: the same app, by its known name.
     expect(connectsRefused({ vendor: "Stripe", key: "grt_1" }, { vendor: "Stripe", key: "https://mcp.stripe.com/v1" })).toBe(true);
-    expect(connectsRefused({ vendor: "Stripe" }, { vendor: "Qonto", key: "https://thirdparty.qonto.com/openapi.json" })).toBe(false);
+    expect(connectsRefused({ vendor: "Stripe" }, { vendor: "GitHub", key: "https://thirdparty.github.com/openapi.json" })).toBe(false);
   });
 
   it("folds a failed call into a real retry only: the same tool with the same input digest", () => {
@@ -293,6 +293,10 @@ describe("Coach's own reads not set up after a connection that worked (15 Nov, S
     expect(JSON.stringify(lines)).not.toMatch(/sign in|connect Stripe/i);
     // KIFF's other code for the same, and the words in each language.
     expect(s.connectionWhy("c2", "Refused by KIFF (refused: mandate_not_covered).")).toBe("Coach's reads of Stripe couldn't be set up");
+    // A read Card from a finished setup, past its end (KIFF's mandate_expired), is the same: never a sign-in.
+    const ended = "Refused by KIFF (refused: mandate_expired). Nothing was sent to the tool.";
+    expect(s.connectionWhy("c2", ended)).toBe("Coach's reads of Stripe couldn't be set up");
+    expect(JSON.stringify(s.connectionRefusal("c2", ended))).not.toMatch(/sign in|connect Stripe/i);
     for (const lang of ["es", "fr", "de", "it", "nl", "pl", "pt"] as const) {
       const t = new Steps(undefined, lang);
       t.call("planque", { action: "read", grant: "grt_x", tool: "list_customers" }, "r");
@@ -321,9 +325,9 @@ describe("a refused connection's way forward (go-to-market job 3, 13 Nov)", () =
     expect(s.connectionRefusal("c1", "LinkedIn refused it (it answered 403): You don't have permission to access organization ACLs. Ensure you have the scope.")?.next).toBe("Next: ask Coach what Linkedin can do instead, or to use another app.");
     // An app planque listed with a key path in this chat: its key is offered.
     s.call("planque", { action: "search", q: "invoices" }, "c2");
-    s.result("c2", JSON.stringify({ apps: [{ entry: "qonto@2", vendor: "Qonto", title: "Qonto", how: "key" }] }));
-    s.call("planque", { action: "request", server: "https://mcp.qonto.com" }, "c3");
-    expect(s.connectionRefusal("c3", "managed sign-in isn't set up")?.next).toBe("Next: ask Coach to connect Qonto with its key instead, or to use another app.");
+    s.result("c2", JSON.stringify({ apps: [{ entry: "github@2", vendor: "GitHub", title: "GitHub", how: "key" }] }));
+    s.call("planque", { action: "request", server: "https://mcp.github.com" }, "c3");
+    expect(s.connectionRefusal("c3", "managed sign-in isn't set up")?.next).toBe("Next: ask Coach to connect Github with its key instead, or to use another app.");
     // A refused key request: connect it again.
     s.call("planque", { action: "request", api: { url: "https://api.example.org/openapi.json" } }, "c4");
     expect(s.connectionRefusal("c4", "the body must be a JSON object")?.next).toMatch(/^Next: ask Coach to connect .* again, or to use another app\.$/);
@@ -423,7 +427,7 @@ describe("a refusal's kind from planque's own code, never its words", () => {
   });
 
   it("reads a step only the owner takes as theirs to finish in the app, and an unclear account as a sign-in, never as Coach's", () => {
-    const draft = "Refused by planque: status would send or finalize the invoice: a Qonto client invoice is created only as a draft, which the owner sends. Nothing was sent.";
+    const draft = "Refused by planque: status would send or finalize the invoice: a GitHub client invoice is created only as a draft, which the owner sends. Nothing was sent.";
     expect(coachGuard("draft_only")).toBe(false);
     expect(refusalKind(draft, "draft_only")).toBe("draft");
     // The person reads that it's theirs to finish in the app, never that the app doesn't allow it.
@@ -439,7 +443,7 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(told).toBeDefined();
     expect(told!.next).toMatch(/^Next: open .+ to finalize or send it yourself\.$/);
     expect(told!.reason).toBeUndefined();
-    expect(JSON.stringify([title, told])).not.toMatch(/doesn't allow|Qonto client invoice|planque/);
+    expect(JSON.stringify([title, told])).not.toMatch(/doesn't allow|GitHub client invoice|planque/);
     const account = "Refused by planque: stripe_api_read acts in one Stripe account, and this connection doesn't cover exactly one. Nothing was sent.";
     expect(coachGuard("account_unclear")).toBe(false);
     expect(refusalKind(account, "account_unclear")).toBe("sign_in");
