@@ -160,6 +160,69 @@ class TafItemsTest {
     assertTrue("the right-to-left fixtures' displays", checked > 0)
   }
 
+  /**
+   * A product search (contracts/items-products.json, as tafs cloud serves it) draws its picks in the served order, each price as
+   * the shop's `display`, "from" and the shop's earlier price only where served; a pick that doesn't read is left out, never the
+   * list, and a list with none that read is drawn as nothing.
+   */
+  @Test fun aProductSearchDrawsItsPicksAsServed() {
+    val served = json("items-products.json").getValue("served").jsonObject
+    val products = item(served).preview as TafItem.Preview.Products
+    assertEquals(listOf("prd_ex_a1", "prd_ex_b2", "prd_ex_a3"), products.picks.map { it.product })
+    assertEquals(TafItem.Said("From the shops that answered, by price with delivery, delivery time and returns.", "tafs"), products.how)
+    val a = products.picks[0]
+    assertEquals(TafItem.Said("55\" 4K LED TV, model A", "them"), a.title)
+    assertEquals(listOf("€379", "tv-shop-a.example", "€399"), listOf(a.price, a.shop, a.was))
+    assertEquals(1, a.rank)
+    assertFalse(a.from)
+    assertTrue("a lowest-of-several price says from", products.picks[1].from)
+    assertNull("no earlier price unless the shop states one", products.picks[1].was)
+    assertEquals(products, TafItemCard.of(item(served)).preview)
+
+    val items = served.getValue("preview").jsonObject.getValue("items").jsonArray
+    val broken = items[1].jsonObject.with("price", JsonObject(emptyMap()))
+    val one = served.with("preview", served.getValue("preview").jsonObject.with("items", JsonArray(listOf(items[0], broken))))
+    assertEquals(listOf("prd_ex_a1"), (item(one).preview as TafItem.Preview.Products).picks.map { it.product })
+    val none = served.with("preview", served.getValue("preview").jsonObject.with("items", JsonArray(listOf(broken))))
+    assertEquals(TafItem.Preview.Unknown, item(none).preview)
+  }
+
+  /**
+   * The picks as the contract allows them (contracts/taf-item.json, the `products` preview), read as the other apps read them:
+   * no shop, a rank outside 1 to 8, both a rank and `late` or neither leaves that pick out; an earlier price in another currency
+   * isn't drawn; the ranked picks come by rank, then the late finds.
+   */
+  @Test fun aProductSearchKeepsOnlyThePicksTheContractAllows() {
+    val served = json("items-products.json").getValue("served").jsonObject
+    val preview = served.getValue("preview").jsonObject
+    val items = preview.getValue("items").jsonArray.map { it.jsonObject }
+    fun picks(vararg list: JsonObject) =
+      (item(served.with("preview", preview.with("items", JsonArray(list.toList())))).preview as? TafItem.Preview.Products)?.picks.orEmpty()
+    val a = items[0]
+    assertEquals("no shop", emptyList<TafItem.Preview.Pick>(), picks(a.with("shop_domain", null)))
+    assertEquals("rank 9", emptyList<TafItem.Preview.Pick>(), picks(a.with("rank", JsonPrimitive(9))))
+    assertEquals("rank 0", emptyList<TafItem.Preview.Pick>(), picks(a.with("rank", JsonPrimitive(0))))
+    assertEquals("a rank and late", emptyList<TafItem.Preview.Pick>(), picks(a.with("late", JsonPrimitive(true))))
+    assertEquals("neither", emptyList<TafItem.Preview.Pick>(), picks(a.with("rank", null)))
+    val late = picks(a.with("rank", null).with("late", JsonPrimitive(true)).with("product", JsonPrimitive("prd_late"))).single()
+    assertTrue(late.late)
+    assertNull(late.rank)
+    // An earlier price in another currency isn't the shop's claim about this price.
+    val usd = a.getValue("was").jsonObject.let { w -> w.with("value", w.getValue("value").jsonObject.with("currency", JsonPrimitive("USD"))) }
+    assertNull(picks(a.with("was", usd)).single().was)
+    assertEquals("€399", picks(a).single().was)
+    // By rank, then the late finds, whatever order they were served in.
+    val lateFind = a.with("rank", null).with("late", JsonPrimitive(true)).with("product", JsonPrimitive("prd_late"))
+    assertEquals(listOf("prd_ex_a1", "prd_ex_b2", "prd_ex_a3", "prd_late"), picks(lateFind, items[2], items[0], items[1]).map { it.product })
+    // A rank drawn once: a second product with it is left out.
+    assertEquals(listOf("prd_ex_a1"), picks(a, a.with("product", JsonPrimitive("prd_twin")).with("rank", JsonPrimitive(1))).map { it.product })
+    // At most 12 read, as the contract's maxItems: the 13th is never drawn.
+    val many = (1..13).map { n -> a.with("rank", null).with("late", JsonPrimitive(true)).with("product", JsonPrimitive("prd_$n")) }
+    assertEquals(12, picks(*many.toTypedArray()).size)
+    // `how` is required: without it the preview reads as unknown.
+    assertEquals(TafItem.Preview.Unknown, item(served.with("preview", preview.with("how", null))).preview)
+  }
+
   @Test fun aPreviewOfATypeThisAppDoesntKnowIsDrawnAsNothingAndTheItemStillReads() {
     val served = fixtures.first().served.with("preview", JsonObject(mapOf("type" to JsonPrimitive("hologram"), "src" to JsonPrimitive("x"))))
     val it = item(served)

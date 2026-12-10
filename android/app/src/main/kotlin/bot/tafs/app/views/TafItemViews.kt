@@ -21,6 +21,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import bot.tafs.app.drive.DriveSheet
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -78,6 +80,7 @@ internal const val ITEM_STEPS_BAR = "item-steps-bar"
 internal const val ITEM_FACTS = "item-facts"
 internal const val ITEM_READ_ROW = "item-read-row"
 internal const val ITEM_PICTURE = "item-picture"
+internal const val ITEM_PICK = "item-pick"
 
 /**
  * What a taf made and keeps up to date, on its Activity: one generic card each ([TafItemCardView]), newest change first, drawn
@@ -355,6 +358,11 @@ private fun ItemPreview(preview: TafItem.Preview) {
         }
       }
     }
+    is TafItem.Preview.Products -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      preview.picks.forEach { ItemPick(it) }
+      // How they were picked, under the picks, as frame 2 has it.
+      ItemSaid(preview.how, size = 12, color = Theme.dim)
+    }
     TafItem.Preview.Unknown -> Spacer(Modifier.size(0.dp))
   }
 }
@@ -376,6 +384,29 @@ internal fun itemBitmap(bytes: ByteArray): ImageBitmap? = try {
   }
 } catch (e: Exception) {
   null
+}
+
+/**
+ * One pick of a product search, as design/product-cards-mockup frame 2 draws it: its own rounded card, the rank in the viewer's
+ * language (`commerce.rank`, none for a late find), the title in plain bold (the shop is named under it), the price as the shop's
+ * `display` ("from …" when it's a lowest-of-several), the earlier price only as the shop states it, and the shop. No buy button:
+ * what happens next is the taf's offer.
+ */
+@Composable
+private fun ItemPick(pick: TafItem.Preview.Pick) {
+  Column(
+    // Frame 2: the panel itself, edged with the line, so the earlier price (dim) keeps its contrast, light and dark.
+    Modifier.fillMaxWidth().testTag(ITEM_PICK).background(Theme.panel, RoundedCornerShape(12.dp)).border(1.dp, Theme.line, RoundedCornerShape(12.dp)).padding(12.dp),
+    verticalArrangement = Arrangement.spacedBy(2.dp),
+  ) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+      pick.rank?.let { Text(Words.Commerce.rank(it.toString()), style = scaled(14, FontWeight.Bold, Theme.blue)) }
+      Text(KiffMapping.visible(pick.title.text), style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.weight(1f))
+    }
+    Text(KiffMapping.visible(if (pick.from) Words.Commerce.priceFrom(pick.price) else pick.price), style = scaled(15, FontWeight.Bold, Theme.ink))
+    pick.was?.let { Text(KiffMapping.visible(Words.Commerce.priceWas(it)), style = scaled(12, color = Theme.dim)) }
+    Text(KiffMapping.visible(pick.shop), style = scaled(12, color = Theme.soft))
+  }
 }
 
 /** The contract's tones as the app's colours, as the other apps': `neutral` (dim) for any other. */

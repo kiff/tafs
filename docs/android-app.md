@@ -982,6 +982,15 @@ No drawing is chosen by an item's kind or look (`TafItemsTest` reads the sources
 The fallbacks:
 - An icon the contract doesn't name is drawn as `item`, a tone it doesn't name as `neutral`.
 - A preview of a type the app doesn't know is left out; a picture is its `alt` until its bytes are read.
+- A product search's preview (`type: "products"`, the purchase companion's picks) is drawn as its picks, the ranked ones by
+  rank and then the late finds, with its `how` under them. Each pick is its own rounded card, as design/product-cards-mockup
+  frame 2 draws it: the rank in the viewer's language (`commerce.rank`; a late find has none), the title in plain bold
+  (the shop is named under it, so no quotation bar), the price as the shop's `display`
+  ("from …" when `from` is set), the shop, and the earlier price only where the shop states one in the price's own currency
+  (`commerce.price_was`). The thumbnail isn't drawn yet. A pick the contract doesn't allow (no product, title, price,
+  currency or shop; a `rank` outside 1 to 8; both a rank and `late`, or neither; a rank already drawn) is left out, as the
+  other apps leave it out. At most 12 are read (the contract's `maxItems`). A preview without its `how`, or with none left,
+  is drawn as nothing. No pick has a buy button: buying starts with the taf's offer.
 - An action the app doesn't know draws no button. None are known yet: tafs cloud serves none, and a case's Do it comes
   with the first producer that serves one, with its route.
 
@@ -1326,6 +1335,12 @@ KIFF, and opens the trial with `PUT …/trial {n}` and no draft. On a trial that
 The install and go-back dialogs, and the trial chat's empty hint, say no Card (`version.install_body_cardless`, `version.go_back_body_cardless`, `chat.empty_cardless`). A Try
 answer with no draft that isn't `cardless` reads as one the app can't read, and nothing opens (the next Android release;
 iPhone and iPad, and the Mac, follow).
+
+**A trial's empty chat never says the live taf's line.** With a Card of its own, it says `chat.empty_trial`: the steps
+its Card allows really happen, and a step that would ask you first isn't done and says so in the chat. A trial never
+waits on the owner, so it doesn't say that an approval "shows here too". With no Card, it says `chat.empty_cardless`.
+Which one is shown comes from the open trial's `cardless`, as tafs cloud serves it (`TafChatView`, `TrialEmptyLineTest`;
+iPhone and iPad alike, `TafChatView.emptyLine`, `TrialTests.testTheEmptyChatSaysWhatATrialDoes`).
 **Going back from a version Coach installed itself** (install line B, behind tafs cloud's `TAFS_INSTALL_LINE_B`): tafs
 cloud's alert for it (`event: installed_unattended`, with `from`, `to`, `go_back`, `go_back_until` and `go_back_label`) gets a
 button named by `go_back_label` (`AlertPayload.parse`, `Alert.GoBack`). It's there only when every part is there and well formed,
