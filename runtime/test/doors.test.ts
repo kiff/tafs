@@ -5851,6 +5851,20 @@ describe("reads only someone who manages the taf gets", () => {
     expect(viewer).toContain("run_now");
   });
 
+  it("Coach, which has no KIFF agent, is managed by the account's role: someone without it sees none of its doors", async () => {
+    const w = world();
+    await emailDoor(w);
+    const key = `t_acme#${REFUNDS}`;
+    const taf = w.tafs.held.get(key)!;
+    expect(taf.kiffAgent).toBeTruthy();
+    // Only Coach's page skips KIFF's list (any other taf with no agent is no such taf), so its manage goes by the role.
+    w.tafs.held.set(key, { ...taf, job: "setup", kiffAgent: undefined as unknown as string });
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.length).toBeGreaterThan(0);
+    const viewer = await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "viewer" });
+    expect(viewer.status).toBe(200);
+    expect(viewer.body).toEqual({ doors: [], apps: [], knocks: [] });
+  });
+
   it("a taf's answer in a door's thread is no answer to report for someone the taf is only shared with", async () => {
     const w = world();
     await emailDoor(w);
