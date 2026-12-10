@@ -5380,6 +5380,11 @@ describe("a door set to reply on its own, and the run's record", () => {
     expect(withheldConcerns({ withheld: posts }, undefined)).toEqual([
       { code: "record_post", text: "one" }, { code: "record_post", text: "The customer got the parcel." }, { code: "record_post", text: "two" }, { code: "record" },
     ]);
+    // Three posts quoted and a fourth the same as one of them: nothing is left unsaid, so no record's line.
+    const repeated = [slack(`${DISCLOSURE_LINE}\none`), slack(`${DISCLOSURE_LINE}\ntwo`), slack(`${DISCLOSURE_LINE}\nthree`), slack(`${DISCLOSURE_LINE}\ntwo`)];
+    expect(withheldConcerns({ withheld: repeated }, undefined)).toEqual([
+      { code: "record_post", text: "one" }, { code: "record_post", text: "two" }, { code: "record_post", text: "three" },
+    ]);
     expect(withheldConcerns({ withheld: [] }, undefined)).toEqual([]);
     expect(withheldConcerns({}, undefined)).toEqual([]);
     // Only the AI line goes: a post that is that line alone has no words to quote.

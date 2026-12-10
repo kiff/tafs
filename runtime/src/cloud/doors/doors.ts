@@ -1338,16 +1338,17 @@ export function withheldConcerns(r: Pick<Run, "withheld">, writesFor: string | u
   const posts = Array.isArray(r.withheld) ? r.withheld : [];
   if (!posts.length) return [];
   const lines = new Set([...Object.values(disclosureLines({ writesFor })), disclosureLine({ writesFor }), DISCLOSURE_LINE].map((l) => line(l)));
-  const out: Concern[] = [];
+  const said = new Set<string>();
   let unread = false;
   for (const p of posts) {
     const text = postWords(p?.input, lines);
-    if (!text) { unread = true; continue; }
-    if (out.length < WITHHELD.posts && !out.some((c) => c.code === "record_post" && c.text === text)) out.push({ code: "record_post", text });
+    if (text) said.add(text);
+    else unread = true;
   }
-  // More posts than are quoted: the rest is said as the record's call that didn't go through.
-  const more = out.length === WITHHELD.posts && posts.length > out.length;
-  return unread || more ? [...out, { code: "record" }] : out;
+  // Each post once, at most WITHHELD.posts of them; more distinct posts than are quoted are said as the record's call
+  // that didn't go through. A post the same as one quoted adds nothing.
+  const out: Concern[] = [...said].slice(0, WITHHELD.posts).map((text) => ({ code: "record_post", text }));
+  return unread || said.size > out.length ? [...out, { code: "record" }] : out;
 }
 
 /** The words of a kept post: the first string in its input, a few levels deep, whose first line is the AI line, that line off. */
