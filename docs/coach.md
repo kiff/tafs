@@ -562,8 +562,11 @@ things (`runtime/src/cloud/approval.ts`):
   and the person's language, written by tafs cloud from the rules themselves as the approval reads them ("Replies to
   customers: up to 40 a day; past that, it asks you"). The names a figure can't carry come from the notice, as
   kiff/agents' show takes them (kiff/agents#709): the rule's `title` and a per-item figure's `per_label`. KIFF's own
-  count gets no line, and neither does a money figure above 0 yet: its currency must be the connection's own, which tafs
-  cloud can't read yet, so the notice's `currency` alone never sets a figure the owner reads. A figure with no line, a
+  count gets no line. A money figure above 0 is said in the currency KIFF's Card holds it in, since the Card is the
+  boundary KIFF enforces: when the chat is read for an approval that signs its Card, the agreed notice's lines are written
+  again from that draft's Cards (`cardUnitOf`), where every Card figure the rules check matches is the agreed one, in one
+  `unit`, at that currency's scale. The notice's `currency` never sets it, nor the connection's: with no Card read, or no
+  unit on the Card's figure, the figure has no line. A figure with no line, a
   notice not read whole, or a language without its words keeps the notice's own check (`rules_unsaid`), which stays
   until every app draws the lines. Any `limit_lines` a notice brings is dropped: only tafs cloud's are drawn. The apps
   draw each line under its rule's row.

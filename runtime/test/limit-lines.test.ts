@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { limitLine, noticeLimitLines } from "../src/cloud/limit_lines.js";
+import { cardUnitOf } from "../src/cloud/rules.js";
+import type { ApprovalGrant } from "../src/cloud/approval.js";
 import { withLine } from "../src/cloud/handler.js";
 import { FULL_LANGUAGES, WHOLE_PARTIAL_LANGUAGES } from "../src/cloud/words/index.js";
 
@@ -155,7 +157,7 @@ describe("a rules notice's limit lines", () => {
   it("writes no line for a money figure above 0, KIFF's own count, a figure missing its names, or a notice not read whole", () => {
     const refunds = { tool: "stripe_refund", over: "ask", title: "Refunds", currency: "EUR",
       limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }, { quantity: "sum(amount)", window: "calendar_day", limit: 0, over: "refuse" }] };
-    // The currency must be the connection's own, which tafs cloud can't read yet: the notice's currency alone sets no figure.
+    // A money figure's currency is its Card's unit: with no Card read, the notice's currency alone sets no figure.
     expect(noticeLimitLines(notice([refunds]), "en")).toEqual([{ tool: "stripe_refund", line: "Refunds: never" }]);
     // KIFF's count beside the owner's figures isn't theirs to agree, so it has no line.
     expect(noticeLimitLines(notice([{ tool: "sheet_read", over: "ask", title: "Sheet reads", limits: [{ quantity: "count", window: "calendar_day", limit: 10_000 }] }]), "en")).toBeUndefined();
@@ -177,10 +179,53 @@ describe("a rules notice's limit lines", () => {
   });
 });
 
+// A money figure's line says the currency KIFF's Card holds it in, since the Card is the boundary KIFF enforces: never
+// the notice's own `currency`, nor the connection's. Read from the draft's Cards when its approval signs its Card.
+describe("a money figure's line takes its Card's unit", () => {
+  const notice = (rules: unknown[]) => ({ type: "notice", id: "rules-1", text: "Your rules", rules });
+  const refunds = { tool: "stripe_refund", over: "ask", title: "Refunds", currency: "USD",
+    limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }, { quantity: "sum(amount)", window: "calendar_day", limit: 20000, over: "refuse" }] };
+  const grant = { id: "grt_k3aaaaaa", status: "pending", digest: "d", request: { agent: "refunds-x", tools: [{ tool: "stripe_refund", name: "stripe_refund_k3aa", title: "Refund" }] } } as unknown as ApprovalGrant;
+  const held = (unit: unknown = "EUR", more: Record<string, unknown> = {}) => ({ on_exceed: "owner", grants: [{ action: "stripe_refund_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 5000, unit, scale: 2, ...more }] }] });
+  const refused = (unit: unknown = "EUR", limit = 20000) => ({ on_exceed: "refuse", grants: [{ action: "stripe_refund_k3aa" }], aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit, unit, scale: 2 }] });
+  const lines = (cards: unknown[], lang: "en" | "de" = "en") => {
+    const n = notice([refunds]);
+    return noticeLimitLines(n, lang, cardUnitOf([grant], cards, [refunds as never]))?.map((l) => l.line);
+  };
+
+  it("says each figure in the unit its Card holds it in, whatever currency the notice names", () => {
+    expect(lines([held(), refused()])).toEqual(["Refunds: up to €50.00 each time; past that, it asks you", "Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held(), refused()], "de")?.[0]).toBe("Refunds: bis zu 50,00\u00a0€ jedes Mal; für mehr fragt er dich");
+    // The notice's own USD never wins over the Card's EUR, and with no Card read it sets nothing.
+    expect(lines([held(), refused()])?.join(" ")).not.toMatch(/\$|USD|US\$/);
+    expect(noticeLimitLines(notice([refunds]), "en")).toBeUndefined();
+    // A zero-decimal unit at its own scale: 5000 JPY is JP¥5,000 (en-GB).
+    expect(lines([held("JPY", { scale: 0 })])).toEqual(["Refunds: up to JP¥5,000 each time; past that, it asks you"]);
+  });
+
+  it("says none where the Card can't say it exactly", () => {
+    // No unit on the Card's figure, one not a currency, or a scale other than the currency's: that figure stays unsaid.
+    expect(lines([held(null), refused()])).toEqual(["Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held("credits"), refused()])).toEqual(["Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held("EUR", { scale: 0 }), refused()])).toEqual(["Refunds: up to €200.00 a day; past that, it's refused"]);
+    // Two Cards holding one figure in two units, or a Card holding another figure than the one agreed.
+    expect(lines([held(), held("GBP"), refused()])).toEqual(["Refunds: up to €200.00 a day; past that, it's refused"]);
+    expect(lines([held(), refused("EUR", 30000)])).toEqual(["Refunds: up to €50.00 each time; past that, it asks you"]);
+    // A Card for another tool, or no Card at all.
+    expect(lines([{ ...held(), grants: [{ action: "stripe_payout_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 5000, unit: "EUR" }] }] }])).toBeUndefined();
+    expect(lines([])).toBeUndefined();
+  });
+
+  it("never gives a count a currency", () => {
+    const counted = { ...refunds, limits: [{ quantity: "count", window: "calendar_day", limit: 3 }] };
+    expect(cardUnitOf([grant], [held()], [counted as never])("stripe_refund", counted.limits[0] as never)).toBeUndefined();
+  });
+});
+
 // A name is Coach's words, the figure is the owner's: no direction override, isolate, invisible character or control in a
 // name may reach the line, where one beside "40" can make it read "04", in a right-to-left language or any other.
 describe("a limit line's names, written plain", () => {
-  const hidden = ["‮", "⁧", "‏", "⁦", "؜", "​", "﻿", "\u0000", "\u001b", "\u0085", "\n"];
+  const hidden = ["\u202e", "\u2067", "\u200f", "\u2066", "\u061c", "\u200b", "\ufeff", "\u0000", "\u001b", "\u0085", "\n"];
   it("takes every override, isolate, invisible character and control out of the title and the item's label", () => {
     for (const lang of ["en", "ar", "he"] as const) {
       for (const h of hidden) {
@@ -189,11 +234,11 @@ describe("a limit line's names, written plain", () => {
       }
     }
     // Through the notice as the apps get it.
-    const shown = withLine({ type: "notice", id: "n", text: "Rules", rules: [{ tool: "gmail_send", over: "ask", title: "Replies‮", limits: [{ quantity: "count", window: "calendar_day", limit: 40 }] }] }, "ar") as { limit_lines: Array<{ line: string }> };
-    expect(shown.limit_lines[0]!.line).not.toMatch(/[‪-‮⁦-⁩]/);
+    const shown = withLine({ type: "notice", id: "n", text: "Rules", rules: [{ tool: "gmail_send", over: "ask", title: "Replies\u202e", limits: [{ quantity: "count", window: "calendar_day", limit: 40 }] }] }, "ar") as { limit_lines: Array<{ line: string }> };
+    expect(shown.limit_lines[0]!.line).not.toMatch(/[\u202a-\u202e\u2066-\u2069]/);
   });
   it("writes no line for a name that is nothing but hidden characters", () => {
-    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 40 }, "ask", { title: "‮⁧​" }, "en")).toBeUndefined();
-    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 1, per: "order_id" }, "ask", { title: "Invoices", perLabel: "⁦\u0000" }, "en")).toBeUndefined();
+    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 40 }, "ask", { title: "\u202e\u2067\u200b" }, "en")).toBeUndefined();
+    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 1, per: "order_id" }, "ask", { title: "Invoices", perLabel: "\u2066\u0000" }, "en")).toBeUndefined();
   });
 });

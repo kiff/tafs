@@ -1,12 +1,12 @@
-import { type AgreedLimit, rulesOf } from "./rules.js";
+import { type AgreedLimit, type CardUnit, rulesOf } from "./rules.js";
 import type { Lang } from "./words/index.js";
 import { line } from "./plain.js";
 
 /**
  * The rules notice's limit lines, written by tafs cloud from the agreed figures themselves (kiff/tafs#1563), never from
  * Coach's prose: one line per figure, in the owner's language and number format, so the words the owner agrees to and the
- * figures a Card holds come from one source. Coach gives only the names a figure can't carry (the tool's `title`, a `sum`
- * figure's `currency`, a per-item figure's `per_label`); a figure missing what it needs gets no line, and the notice keeps
+ * figures a Card holds come from one source. Coach gives only the names a figure can't carry (the tool's `title`, a
+ * per-item figure's `per_label`); a `sum` figure's currency is its Card's unit. A figure missing what it needs gets no line, and the notice keeps
  * today's check (`rules_unsaid`). A language whose lines aren't written yet gets none either.
  */
 
@@ -14,7 +14,7 @@ import { line } from "./plain.js";
 export interface LineNames {
   /** The tool as the notice's own line names it ("Replies to customers"). */
   title: string;
-  /** A `sum(…)` figure's currency (ISO 4217), already checked against the connection's own by the caller. */
+  /** A `sum(…)` figure's currency (ISO 4217): the unit KIFF's Card holds it in (noticeLimitLines), never the notice's. */
   currency?: string;
   /** A per-item figure's item, in the notice's words ("order"). */
   perLabel?: string;
@@ -327,11 +327,13 @@ export interface NoticeLimitLine { tool: string; line: string }
  * A rules notice's `limit_lines`, written by tafs cloud from its rules as the approval reads them (rulesOf): one line per
  * figure the owner agrees, in the rule's order, with the rule's `title` and a per-item figure's `per_label` as the
  * notice gives them (kiff/agents#709). KIFF's own count isn't the owner's figure, so it gets none, as rulesOf leaves it out.
- * A money figure above 0 gets no line yet: its currency must be the connection's own, which tafs cloud can't read yet,
- * so the notice's `currency` alone never sets the figure the owner reads. A notice that isn't read whole, or a figure a
- * line can't say exactly, gets none, and keeps the notice's own check (`rules_unsaid`). Undefined when there's no line.
+ * A money figure above 0 gets a line only in the currency KIFF's Card holds it in (`unitOf`, from the draft's Cards:
+ * rules.ts `cardUnitOf`), at the scale that currency's figures are in, since the Card is the boundary KIFF enforces. The
+ * notice's own `currency` never sets it, nor the connection's. With no Card read, or a Card with no unit for the figure,
+ * it gets none. A notice that isn't read whole, or a figure a line can't say exactly, gets none, and keeps the notice's
+ * own check (`rules_unsaid`). Undefined when there's no line.
  */
-export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang): NoticeLimitLine[] | undefined {
+export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang, unitOf?: (tool: string, l: AgreedLimit) => CardUnit | undefined): NoticeLimitLine[] | undefined {
   const rules = rulesOf(notice);
   if (!rules) return undefined;
   const given = notice.rules as Array<Record<string, unknown>>;
@@ -345,8 +347,10 @@ export function noticeLimitLines(notice: Record<string, unknown>, lang: Lang): N
       if (typeof l?.per === "string" && typeof l.per_label === "string") labels.set(l.per, l.per_label);
     }
     for (const l of r.limits ?? []) {
-      // No currency is passed, so a money figure above 0 gets no line (limitLine needs one): never the notice's own.
-      const line = limitLine(l, r.over, { title, ...(l.per !== undefined && labels.has(l.per) ? { perLabel: labels.get(l.per) } : {}) }, lang);
+      // A money figure's currency is its Card's unit alone, at the scale the currency's figures are in: never the notice's own.
+      const held = l.quantity !== "count" ? unitOf?.(r.tool, l) : undefined;
+      const currency = held && (held.scale === undefined || held.scale === minorUnit(held.unit)) ? held.unit : undefined;
+      const line = limitLine(l, r.over, { title, ...(currency ? { currency } : {}), ...(l.per !== undefined && labels.has(l.per) ? { perLabel: labels.get(l.per) } : {}) }, lang);
       if (line) out.push({ tool: r.tool, line });
     }
   });
