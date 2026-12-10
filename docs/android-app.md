@@ -285,6 +285,9 @@ rows as before (`PlansPanel`), and anyone else reads Plan & usage's own lines (w
     product (`cardPrice`).
   - **The slot** is one per card, never empty (`cardSlot`, `CardSlot`):
     - **Current plan** on the account's plan;
+    - KIFF's item `scheduled_line` on a plan KIFF marks `scheduled`: the store already holds the account's move to it at the
+      renewal (a downgrade chosen in the period), so there's no Choose, which would ask for the same change again. A mark with
+      no line is drawn as any other card (vectors/plan-cards.json's `scheduled`; Android 1.84);
     - **Choose** where a tap would buy (`Offering.buyable`) and Play priced it with its period, else the app's
       not-priced line;
     - on any other card, KIFF's `words.billed_elsewhere` where another store bills the plan and KIFF sent it, else "Not
@@ -2919,8 +2922,10 @@ A simpler first run (Android 1.20), drawn from tafs cloud's words ([coach.md](co
   `setting_up` ([tafs.md](tafs.md#the-home-list)), by the name Coach gave it, with no state. Home draws it among the tafs with
   no state pill. The person whose Coach chat it was gets `finish: {taf, session, words}`: the row shows `finish.words`
   ("Finish setting up") in amber, and a tap opens Coach on that chat (`AppModel.finishSetup`), only for Coach's own chat and
-  someone who may use Coach, as on iPhone and iPad. Reading the chat makes the taf at tafs cloud. Anyone else sees the name
-  alone. When `setting_up` is sent, `others` only repeats it for apps from before, so it isn't drawn; a tafs cloud from before
+  someone who may use Coach, as on iPhone and iPad. Reading the chat makes the taf at tafs cloud. Anyone else sees the name,
+  with tafs cloud's `note` under it where it sends one (why there's no way in, such as "Someone else is setting this up.
+  Only they can finish or discard it."), as sent, on up to three lines. A row that has no Finish to open here takes no tap and
+  has no click role (Android 1.84; before, it took a tap that did nothing). When `setting_up` is sent, `others` only repeats it for apps from before, so it isn't drawn; a tafs cloud from before
   `setting_up` still has its `others` drawn under "Other agents with Cards".
   - **Discard** (Android 1.21): for the person who started it, tafs cloud also sends `discard: {cards, words}`. Under the row,
     `words.button` asks `words.title` and `words.text`, with `words.yes` and `words.no`; with any word missing there's no button.

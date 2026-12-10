@@ -1108,6 +1108,8 @@ data class HomeSettingUp(
   val finish: HomeFinish? = null,
   /** For the person who started it only: dropping it, in tafs cloud's words, and the Cards the phone revokes first. */
   val discard: HomeDiscard? = null,
+  /** With neither finish nor discard: why there's no way in, in tafs cloud's words ("Someone else is setting this up…"). */
+  val note: String? = null,
 )
 
 /** Discarding a taf being set up (docs/api.md): the Cards in force on its agent, and every word the button and its question say. */

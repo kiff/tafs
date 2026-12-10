@@ -225,7 +225,9 @@ fun HomeView(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
               state.settingUp.forEach { taf ->
                 val finish = taf.finish?.takeIf { state.mayUseCoach && it.taf == state.coachCloudId }
-                TafRow(taf, showState = false) { if (finish != null && onFinishSetup != null) onFinishSetup(finish) }
+                // Only a Finish opens it; with none, tafs cloud's note says why, and the row takes no tap.
+                val opens = finish != null && onFinishSetup != null
+                TafRow(taf, showState = false, tappable = opens, lineLines = 3) { if (finish != null && onFinishSetup != null) onFinishSetup(finish) }
                 // Discard beside it, only when tafs cloud sends it (to the person who started it), with every word its own.
                 val discard = taf.discard
                 if (discard != null && onDiscardSetup != null) DiscardSetup(taf.id, discard.words, onDiscardSetup)
@@ -428,7 +430,18 @@ private fun NeedsYouStrip(call: HeldCall, taf: Taf, onClick: () -> Unit) {
 
 @Composable
 /** [onHalted]: a halted taf's chip opens Halt, where it's resumed; the rest of the row opens the taf. */
-fun TafRow(taf: Taf, signedOut: String? = null, onHalted: (() -> Unit)? = null, showState: Boolean = true, tags: List<String> = emptyList(), onClick: () -> Unit) {
+fun TafRow(
+  taf: Taf,
+  signedOut: String? = null,
+  onHalted: (() -> Unit)? = null,
+  showState: Boolean = true,
+  tags: List<String> = emptyList(),
+  /** Whether the row opens anything: a taf being set up with no Finish here has no way in, so no tap and no click role. */
+  tappable: Boolean = true,
+  /** The line's lines: one for a taf's state, more for tafs cloud's note on a taf being set up, never cut short. */
+  lineLines: Int = 1,
+  onClick: () -> Unit,
+) {
   val shape = RoundedCornerShape(18.dp)
   Column(
     Modifier
@@ -436,7 +449,7 @@ fun TafRow(taf: Taf, signedOut: String? = null, onHalted: (() -> Unit)? = null, 
       .clip(shape)
       .background(Theme.panel)
       .border(BorderStroke(1.dp, Theme.line), shape)
-      .tapping(onClick = onClick)
+      .then(if (tappable) Modifier.tapping(onClick = onClick) else Modifier)
       .padding(12.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
@@ -456,7 +469,7 @@ fun TafRow(taf: Taf, signedOut: String? = null, onHalted: (() -> Unit)? = null, 
         // A connection its vendor signed out says so, in planque's words, in place of what it's doing: it waits on the owner.
         // At risk or failing, tafs cloud's first reason, amber or red.
         val tone = tafLineTone(taf, signedOut)
-        (signedOut ?: taf.now).takeIf { it.isNotEmpty() }?.let { Text(it, style = scaled(13, color = tone), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        (signedOut ?: taf.now).takeIf { it.isNotEmpty() }?.let { Text(it, style = scaled(13, color = tone), maxLines = lineLines, overflow = TextOverflow.Ellipsis) }
         // Its labels, as chips (docs/android-app.md, Labels).
         LabelTags(tags)
       }
