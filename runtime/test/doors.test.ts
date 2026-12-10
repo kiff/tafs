@@ -5078,7 +5078,8 @@ describe("a door's cases", () => {
     const w = casesWorld();
     await emailDoor(w, "auto");
     await pairBen(w);
-    await emailHook(w, mail(w, { from: BEN }));
+    // Its own Message-ID: the case's id, in the apps' contract, stays the same whatever tests run before it.
+    await emailHook(w, mail(w, { from: BEN, messageID: "<held-call@mail.acme.example>" }));
     const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
     expect((await cases(w)).cases[0]).toMatchObject({ status: "working", actions: [] });
     // KIFF held a call of the run for the owner (a post kept until the run's end, or a refund): the run pauses on it,
