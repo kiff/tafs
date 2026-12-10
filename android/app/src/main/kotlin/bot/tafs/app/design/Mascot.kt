@@ -73,13 +73,16 @@ enum class MascotMotion {
 
 /**
  * A taf's face, from its state as tafs cloud names it: Working while it runs, Needs you while it waits, else Idle. Talk and Home's
- * rows draw it; Success, when a result arrives in the taf's chat, is a follow-up.
+ * rows draw it. Success shows only on the open chat's Talk, when a result arrives there (`resultArrived`).
  */
 fun mascotFace(state: bot.tafs.app.model.TafState?): MascotState = when (state) {
   bot.tafs.app.model.TafState.working -> MascotState.Working
   bot.tafs.app.model.TafState.waiting -> MascotState.NeedsYou
   else -> MascotState.Idle
 }
+
+/** How the mascots on screen move, as tafs cloud last said on Home (`look.mascot_motion`); `simple` until it's read. */
+val LocalMascotMotion = androidx.compose.runtime.compositionLocalOf { MascotMotion.simple }
 
 /**
  * `simple`'s timing, the values every app shares, as `vectors/mascot-motion.json` says them (MascotMotionTest reads the file and

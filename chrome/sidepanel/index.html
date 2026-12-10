@@ -86,6 +86,11 @@
           </div>
         </form>
         <p id="noTaf" class="note" data-m="no_taf_here" hidden></p>
+        <!-- With no taf here yet, the two next steps stay under it (the first run's step 3 has the same two). -->
+        <div id="noTafNext" class="next" hidden>
+          <button type="button" id="noTafCoach" class="quiet" data-m="coach_empty_title"></button>
+          <button type="button" id="noTafSetup" class="quiet" data-m="setup_taf"></button>
+        </div>
         <div id="tafRemove" hidden>
           <button type="button" id="tafRemoveBtn" class="quiet" data-m="taf_remove"></button>
           <p id="tafRemoveWhy" class="note" data-m="taf_remove_on_phone" hidden></p>
@@ -109,6 +114,7 @@
         <div class="dock">
         <div id="pageConsentOff" class="banner" hidden>
           <p data-m="page_consent_off"></p>
+          <p class="note" data-m="page_send_optional"></p>
           <button type="button" id="pageConsentOpen" data-m="page_consent_turn_on"></button>
         </div>
         <p id="coachReads" class="note" hidden><span id="coachReadsWords"></span> <button type="button" id="coachReadsSwitch" class="quiet small" hidden></button> <button type="button" id="coachReadsStop" class="quiet small" data-m="page_consent_withdraw"></button></p>
@@ -154,6 +160,7 @@
         <section class="card">
           <h3 data-m="settings_chrome_title"></h3>
           <p class="note" data-m="paired_body"></p>
+          <button type="button" id="firstRunAgain" class="quiet" data-m="onboard_how_title"></button>
           <button type="button" id="unpair" class="quiet danger" data-m="unpair"></button>
           <p id="unpairNote" class="note" role="status" hidden></p>
         </section>
@@ -174,6 +181,49 @@
         <div class="buttons">
           <button type="button" id="pageConsentAllow" data-m="page_consent_allow"></button>
           <button type="button" id="pageConsentNotNow" class="quiet" data-m="page_consent_not_now"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- The first run (src/firstrun.js): once per pairing, a screen over the panel like the page consent's. -->
+    <section id="firstRun" class="sheet" role="dialog" aria-modal="true" aria-labelledby="firstRunTitle" hidden>
+      <div class="sheetbody">
+        <p id="firstRunStep" class="stepof"></p>
+        <h2 id="firstRunTitle" tabindex="-1"></h2>
+        <div id="firstRunHow" hidden>
+          <ul>
+            <li data-m="paired_body"></li>
+            <li data-m="onboard_run_tabs"></li>
+            <li data-m="onboard_reopen"></li>
+          </ul>
+          <div class="buttons">
+            <button type="button" id="firstRunNext" data-m="onboard_next"></button>
+            <button type="button" id="firstRunSkip" class="quiet" data-m="onboard_skip"></button>
+          </div>
+        </div>
+        <div id="firstRunPage" hidden>
+          <ul>
+            <li data-m="page_consent_what"></li>
+            <li data-m="page_consent_when"></li>
+            <li data-m="page_consent_never"></li>
+            <li data-m="onboard_runs_dont_need"></li>
+            <li data-m="page_consent_change"></li>
+          </ul>
+          <div class="buttons">
+            <button type="button" id="firstRunAllow" data-m="page_consent_allow"></button>
+            <button type="button" id="firstRunNotNow" class="quiet" data-m="page_consent_not_now"></button>
+          </div>
+        </div>
+        <div id="firstRunReady" hidden>
+          <p id="firstRunChosen" class="note"></p>
+          <p><strong data-m="onboard_whats_next"></strong></p>
+          <div class="next">
+            <button type="button" id="firstRunCoach" class="quiet" data-m="coach_empty_title"></button>
+            <button type="button" id="firstRunSetup" class="quiet" data-m="setup_taf"></button>
+          </div>
+          <div class="buttons">
+            <button type="button" id="firstRunDone" data-m="onboard_done"></button>
+          </div>
         </div>
       </div>
     </section>

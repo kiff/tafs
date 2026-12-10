@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs negali naudoti mikrofono. Kad galėtumėte kalbėti su savo taf, leiskite tai įrenginio nustatymuose.",
   "voice.call.minutes_left": "Šį mėnesį liko įskaičiuotų minučių: {minutes}",
   "voice.call.no_plan": "Balso skambučiai suteikiami su planu. Pasirinkite planą, kad galėtumėte kalbėti su savo taf.",
+  "voice.call.note_label": "Balso pastaba · nesiunčiama jūsų taf",
   "voice.call.speaking": "Kalba…",
   "voice.call.thinking": "Galvoja…",
   "voice.call.unavailable": "Balsas šiuo metu nepasiekiamas. Netrukus bandykite dar kartą.",

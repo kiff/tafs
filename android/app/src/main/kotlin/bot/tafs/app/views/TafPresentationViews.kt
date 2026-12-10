@@ -323,9 +323,10 @@ private fun RunRow(row: bot.tafs.app.model.Chat.WorkRow, taf: Taf, actions: TafA
 private fun RetainedRuns(taf: Taf, state: AppState, actions: TafActions) {
   var all by rememberSaveable(taf.id) { mutableStateOf(false) }
   val source = state.runPages["${taf.id}:false"]
-  // Read again whenever there's nothing kept: a change of the account's time zone drops what was read, and the list is read in it.
-  LaunchedEffect(taf.id, source == null) { if (source == null) actions.loadRuns(taf.id, false, false) }
   val scope = rememberCoroutineScope()
+  // Read again whenever there's nothing kept: a change of the account's time zone drops what was read, and the list is read in it.
+  // The read runs in this view's scope, not the effect's: marking it under way changes the effect's key, which would cancel it.
+  LaunchedEffect(taf.id, source == null) { if (source == null) scope.launch { actions.loadRuns(taf.id, false, false) } }
   Panel {
     Eyebrow(source?.pages?.firstOrNull()?.title ?: Words.Taf.itsWork)
     // Its runs, with the firings that started no run in their place (a failed Run now's check), as tafs cloud words them.
@@ -341,13 +342,14 @@ private fun RetainedRuns(taf: Taf, state: AppState, actions: TafActions) {
   }
   if (all) DriveSheet(onDismissRequest = { all = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Theme.background) {
     val cache = state.runPages["${taf.id}:true"]; val list = rememberLazyListState()
-    LaunchedEffect(taf.id, cache == null) { if (cache == null) actions.loadRuns(taf.id, false, true) }
+    LaunchedEffect(taf.id, cache == null) { if (cache == null) scope.launch { actions.loadRuns(taf.id, false, true) } }
     val next = cache?.pages?.lastOrNull()?.nextCursor
     val end by remember { derivedStateOf { (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - 3 } }
     val loading = cache?.loading == true; val failed = cache?.error != null
     LaunchedEffect(end, next, loading, failed) { if (end && next != null && !loading && !failed) scope.launch { actions.loadRuns(taf.id, true, true) } }
     LazyColumn(Modifier.fillMaxWidth().heightIn(min = 160.dp, max = 600.dp), state = list, contentPadding = PaddingValues(16.dp)) {
-      item { Text(Words.Taf.itsWork, style = scaled(24, FontWeight.Bold, Theme.ink)) }
+      // Its title as tafs cloud serves it, as the card's eyebrow has it.
+      item { Text(cache?.pages?.firstOrNull()?.title ?: Words.Taf.itsWork, style = scaled(24, FontWeight.Bold, Theme.ink)) }
       cache?.pages?.forEach { page ->
         items(bot.tafs.app.model.Chat.runRows(page), key = { row -> when (row) { is bot.tafs.app.model.Chat.WorkRow.Request -> row.request.id; is bot.tafs.app.model.Chat.WorkRow.Skipped -> "skipped|" + row.firing.due } }) { row -> RunRow(row, taf, actions) }
       }

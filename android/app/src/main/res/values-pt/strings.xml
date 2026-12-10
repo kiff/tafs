@@ -3142,6 +3142,7 @@
     <string name="voice_call_mic_refused">O tafs não consegue usar o microfone. Para falar com o seu taf, permita-o nas definições do dispositivo.</string>
     <string name="voice_call_minutes_left">Minutos incluídos restantes este mês: %1$s</string>
     <string name="voice_call_no_plan">As chamadas de voz vêm com um plano. Escolha um para falar com os seus tafs.</string>
+    <string name="voice_call_note_label">Nota da voz · não é enviada ao seu taf</string>
     <string name="voice_call_speaking">A falar…</string>
     <string name="voice_call_thinking">A pensar…</string>
     <string name="voice_call_unavailable">A voz não está disponível neste momento. Tente novamente daqui a pouco.</string>

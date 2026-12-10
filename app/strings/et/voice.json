@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs ei saa mikrofoni kasutada. Et oma tafiga rääkida, luba see oma seadme seadetes.",
   "voice.call.minutes_left": "Sel kuul alles jäänud paketi minutid: {minutes}",
   "voice.call.no_plan": "Häälkõned kuuluvad paketti. Vali pakett, et oma tafidega rääkida.",
+  "voice.call.note_label": "Hääle märkus · su tafile seda ei saadeta",
   "voice.call.speaking": "Räägib…",
   "voice.call.thinking": "Mõtleb…",
   "voice.call.unavailable": "Hääl pole praegu saadaval. Proovi hetke pärast uuesti.",

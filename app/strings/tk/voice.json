@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs mikrofony ulanyp bilmeýär. Taf-yňyz bilen gürleşmek üçin enjamyňyzyň sazlamalarynda oňa rugsat beriň.",
   "voice.call.minutes_left": "Şu aý galan goşulan minutlar: {minutes}",
   "voice.call.no_plan": "Sesli jaňlar meýilnama bilen gelýär. tafs-laryňyz bilen gürleşmek üçin birini saýlaň.",
+  "voice.call.note_label": "Sesiň belligi · taf-yňyza iberilmeýär",
   "voice.call.speaking": "Gürleýär…",
   "voice.call.thinking": "Pikirlenýär…",
   "voice.call.unavailable": "Ses häzir elýeterli däl. Birazdan täzeden synanyşyň.",

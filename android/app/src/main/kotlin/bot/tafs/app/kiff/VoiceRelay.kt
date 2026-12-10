@@ -45,8 +45,17 @@ object VoiceRelay {
   /** A binary frame from the app is at most 16 KB, and an even size: whole 16-bit samples. */
   const val MAX_FRAME_BYTES = 16 * 1024
 
-  /** The hello goes first on the socket, within 5 s: the start's ticket and the call's session, nothing else. */
+  /** The hello goes first on the socket, within 5 s of it opening: the start's ticket and the call's session, nothing else. */
   const val HELLO_WITHIN_MS = 5_000L
+
+  /**
+   * How long the socket may take to open, retry included. The relay may be waking from zero (about 24 s), so the call screen
+   * stays on connecting until then; the start's ticket lasts 60 s and is used only by the hello, after the open.
+   */
+  const val OPEN_WITHIN_MS = 30_000L
+
+  /** The pause before the one redial, when the first socket fails before it opens. */
+  const val REDIAL_AFTER_MS = 1_000L
 
   /** The relay's message, read by its `type`; null for one the app doesn't know or can't read, never guessed at (the session ends the call on it). */
   fun read(text: String): RelayEvent? {
