@@ -22,6 +22,7 @@ import { Looks } from "./look.js";
 import { kiffOffer, claimProof, claim, logout as kiffLogout, signOut as kiffSignOut } from "./kiff.js";
 import { Panels, joinFront } from "./panels.js";
 import { firstRunDue } from "./firstrun.js";
+import { goOnAfterUseOf } from "./choices.js";
 
 const WAKE = "tafs-wake";
 
@@ -88,7 +89,14 @@ const panel = {
   isOpen: (windowId) => panels.isOpen(windowId),
   off: () => asideOff(),
 };
-const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, looks, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}), waitsOnPerson });
+/**
+ * Whether a run the person paused by using its tab may go on by itself once they stop (choices.js): this Chrome's own yes at tafs
+ * cloud, read afresh at each such pause with the pairing's view-only session, never on a timer and never kept. No session, no
+ * pairing id, or any failure: it waits for Resume.
+ */
+const goOnHere = goOnAfterUseOf({ pairing: () => kept.pairing, choices: async () => (await coach()).chromeChoices() });
+
+const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, looks, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}), waitsOnPerson, goOnAfterUse: goOnHere });
 // A session cookie set on a run's sites while the person uses its tab: they may have signed in, so a pause their use caused
 // waits for Resume (condition 4, docs/chrome.md "When you use its tab"). Only the cookie's name, site and flags are read, never its value.
 if (chrome.cookies && chrome.cookies.onChanged) chrome.cookies.onChanged.addListener((change) => runner.cookieChanged(change));

@@ -269,6 +269,26 @@ export class Coach {
     return consent || { given: false };
   }
 
+  /**
+   * This account's Chromes' choices at tafs cloud (`GET /v1/me/chromes/choices`, choices.js): read, never written, here. Only from
+   * this build's own base, with no redirect followed, no cookie sent and nothing cached, and only a 200 is an answer: any other
+   * status, or a redirect a fetch followed anyway, throws, so it reads as no yes.
+   */
+  async chromeChoices() {
+    const res = await this.fetch(this.base + "/v1/me/chromes/choices", {
+      method: "GET",
+      headers: { authorization: "Bearer " + this.token, accept: "application/json" },
+      redirect: "error",
+      credentials: "omit",
+      cache: "no-store",
+    });
+    if (res.redirected || res.status !== 200) {
+      const data = await Promise.resolve().then(() => res.json()).catch(() => ({}));
+      throw Object.assign(new Error("tafs cloud answered " + res.status), { status: res.status, code: (data && data.code) || (res.redirected ? "redirected" : undefined) });
+    }
+    return res.json();
+  }
+
   /** They allow it, to `version`'s words, from this extension's own screen. */
   async allowPage(version) {
     const { consent } = await this.call("POST", "/v1/me/page-consent", { version });

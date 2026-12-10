@@ -578,8 +578,9 @@ was done.
   "When you use its tab").
 - **When you use its tab** (the owner's choice, 8 Dec; being built, off). A pause the person's own use of the run's tab
   caused goes on by itself `TURN_QUIET_MS` (10 s) after their last input in that tab, and only that pause: a Pause, a pause for
-  three failures or for no progress waits for Resume as always. It's off unless the person said yes in Coach's one card (the
-  choices tafs cloud keeps for this Chrome, read in the next batch: `Runner` `goOnAfterUse`, which answers no until then). The
+  three failures or for no progress waits for Resume as always. It's off unless the person said yes in Coach's one card: this
+  Chrome's `go_on_after_you` in the choices tafs cloud keeps for it ("Its choices" below), read afresh at each such pause
+  (`choices.js`, `Runner` `goOnAfterUse`). It stays off until Chrome's `cookies` permission is in the manifest (condition 4). The
   bar counts down, "Going on in 8 s · Pause stops it", with Pause on every tab; Pause, Stop or any new input stops the count,
   and the next step is fenced as any act is. It waits for Resume instead, the bar saying the taf is paused, when (the six
   conditions):
@@ -1415,6 +1416,14 @@ A paired Chrome's choices are kept by tafs cloud with the account, one record pe
   - **They're the account's Chrome's,** for every taf, as planque's pairing is the account's: turning a choice on is for someone who manages the account's tafs (`403 manage_needed` otherwise).
   - **Turning one off narrows,** and takes the session alone, from anyone on the account. Only a signed PUT records the yes (`answered_at`, `version`); a narrowing keeps the last one.
   - The record keeps what was given before, as proof.
+- **What the extension reads** (`choices.js`): only its own `go_on_after_you`, never `refuse_cookies` (a consent banner stays
+  the person's, "A consent wall"), and it never writes the choices. At each pause the person's use of a run's tab caused, it
+  reads `GET /v1/me/chromes/choices` afresh, with the pairing's view-only session, from the build's own tafs cloud, with no
+  redirect followed, no cookie sent and nothing cached; nothing is kept between pauses, so a choice turned off on the phone
+  holds from the next pause. A yes counts only from this Chrome's own entry, found by the id kept with its pairing (never one
+  the answer offers), with `answered: true`, the words this build knows (`CHROME_CHOICES_VERSION`, "1") and
+  `go_on_after_you: true`. Anything else is no and the run waits for Resume: no session or pairing id, no entry, any status
+  but a 200 (`503 chromes_unread` included), a redirect, a body that doesn't parse, or no answer within 3 s.
 
 ## A consent wall
 
