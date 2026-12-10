@@ -486,6 +486,7 @@ as signed, at once, and makes the door with the trigger planque answers. The ins
 `link` reads the first link missing:
 - `subscription_missing`: planque refused the forward (late, the connection changed). Setup's repair step signs it again. A door
   that already has its subscription keeps it when a forward is refused (the same signature sent again).
+- **Its words:** the pair may also carry `channel_name` and `app_name`, the channel's and the Slack app's names as Slack shows them, signed with the install. Each is trimmed (a channel's leading `#` dropped), at most 80 characters, and refused (400 `door_pair_invalid`) with a control, format or line-separator character. The door keeps them and gives `channel_name`, `app_name` and `words.link` (with `words.link_fix` for `bot_not_in_channel`), its link in the person's language, for the apps to draw as they are. With no channel name there is no line, and a line that would name the app is given only with its name.
 - `door_missing`: the door couldn't be made (the channel became another taf's since the checks). When planque made its subscription all the same, the answer names it (`door: {id, link, trigger}`), for the app to delete it as it deletes a door's.
 - `no_event_yet`: set up, and no message has come through it yet.
 - `working`: written once, on the first message that arrives. Nothing is polled.

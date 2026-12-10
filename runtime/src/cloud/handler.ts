@@ -8126,16 +8126,21 @@ async function doorAtInstall(event: HTTPEvent, me: KIFFIdentity, taf: Taf, pair:
   const owner: Owner = { tenant: me.tenantID, ...(me.email ? { email: me.email, subject: me.subject } : {}), say: (text) => startMessage(event, me, taf, text, deps) };
   const store = ctx.doors.store;
   const existing = (await doorsOf(store, me.tenantID, taf.id)).find((d) => d.kind === "slack");
+  // The names the door's lines show, signed with the install: kept as given, never read back from Slack here.
+  const named = { ...(pair.channelName ? { channelName: pair.channelName } : {}), ...(pair.appName ? { appName: pair.appName } : {}) };
   if (existing && existing.grant === pair.grant && existing.channel === pair.channel) {
     // The same door again (an install after one before it): a new trigger moves it to this install's. A refused forward
     // (the same signature again) leaves a door that has its subscription as it was: never said missing while it listens.
-    if (!trigger && existing.trigger) return { id: existing.id, link: existing.link ?? "no_event_yet" };
-    await changeDoors(store, me.tenantID, taf.id, (now) => now.map((d) => d.id === existing.id ? { ...d, link, ...(trigger ? { trigger } : {}) } : d));
+    if (!trigger && existing.trigger) {
+      if (named.channelName || named.appName) await changeDoors(store, me.tenantID, taf.id, (now) => now.map((d) => d.id === existing.id ? { ...d, ...named } : d));
+      return { id: existing.id, link: existing.link ?? "no_event_yet" };
+    }
+    await changeDoors(store, me.tenantID, taf.id, (now) => now.map((d) => d.id === existing.id ? { ...d, link, ...named, ...(trigger ? { trigger } : {}) } : d));
     return { id: existing.id, link };
   }
   try {
     const made = await addDoor(ctx, owner, taf, { app: "slack", grant: pair.grant, channel: pair.channel, ...(trigger ? { trigger } : {}) });
-    await changeDoors(store, me.tenantID, taf.id, (now) => now.map((d) => d.id === made.door.id ? { ...d, link } : d));
+    await changeDoors(store, me.tenantID, taf.id, (now) => now.map((d) => d.id === made.door.id ? { ...d, link, ...named } : d));
     return { id: made.door.id, link };
   } catch (err) {
     // Live, but with no door to hear the channel (a race on the door or its route since the checks): said as that. A

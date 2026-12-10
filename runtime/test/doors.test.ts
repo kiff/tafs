@@ -5947,6 +5947,46 @@ describe("a Slack door made at install (install-door.ts)", () => {
     expect(t.w.agents.versions.get(`t_acme|${REFUNDS}`)!.find((v) => v.n === 2)!.live).toBe(false);
   });
 
+  it("keeps the channel's and the Slack app's names signed with the install, and says the door's link in words with them", async () => {
+    const t = installWorld();
+    const door = { grant: "grt_bot", channel: "C0REFUNDS", subscribe: body(), channel_name: " #refunds ", app_name: "Acme Helper" };
+    expect((await t.install(door, t.pairHeaders(body()))).body.door).toEqual({ id: "slack", link: "no_event_yet" });
+    const slack = async (lang = "en") => (await send(t.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers: { "accept-language": lang } })).body.doors.find((d: { kind: string }) => d.kind === "slack");
+    const made = await slack();
+    expect(made).toMatchObject({ channel_name: "refunds", app_name: "Acme Helper", link: "no_event_yet" });
+    expect(made.words.link).toBe(wordsIn("en").door_link_no_event_yet("refunds"));
+    expect((await slack("fr")).words.link).toBe(wordsIn("fr").door_link_no_event_yet("refunds"));
+    await slackHook(t.w, { id: "ev_named", channel: "C0REFUNDS", grant: "grt_bot", agent: "refunds" });
+    expect((await slack()).words.link).toBe("Wakes on Slack · any message in #refunds");
+    // A refused forward names the app the person adds in Slack, by the name they were shown.
+    const refused = installWorld({ refuse: true });
+    await refused.install(door, refused.pairHeaders(body()));
+    const kept = (await send(refused.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "slack");
+    expect(kept.words.link).toBe(wordsIn("en").door_link_subscription_missing("refunds", "Acme Helper"));
+    // With the channel's name and no app's, the line that would name the app is never guessed.
+    const unnamed = installWorld({ refuse: true });
+    await unnamed.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body(), channel_name: "refunds" }, unnamed.pairHeaders(body()));
+    const noApp = (await send(unnamed.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "slack");
+    expect(noApp).toMatchObject({ link: "subscription_missing", channel_name: "refunds" });
+    expect(noApp.words.link).toBeUndefined();
+    // No names: the code alone, and no line an app could take for its own.
+    const bare = installWorld();
+    await bare.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, bare.pairHeaders(body()));
+    const plain = (await send(bare.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "slack");
+    expect(plain.link).toBe("no_event_yet");
+    expect(plain.words.link).toBeUndefined();
+    expect(plain.channel_name).toBeUndefined();
+  });
+
+  it("refuses a name that can't be shown as it is: a direction or control character, a line break, too long, or not a string", async () => {
+    for (const [field, bad] of [["channel_name", "refunds\u202e"], ["app_name", "Acme\u0007"], ["app_name", "Acme\u2028Helper"], ["channel_name", "x".repeat(81)], ["app_name", 7], ["channel_name", "  # "]] as const) {
+      const t = installWorld();
+      const r = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body(), [field]: bad }, t.pairHeaders(body()));
+      expect(r.body.code, `${field} ${JSON.stringify(bad)}`).toBe("door_pair_invalid");
+      expect(t.subscribes).toEqual([]);
+    }
+  });
+
   it("refuses, before planque is asked, a door addDoor would refuse: a channel past its length, or a deployment without Slack", async () => {
     const long = `C${"A".repeat(34)}`;
     const t = installWorld();

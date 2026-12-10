@@ -1547,7 +1547,8 @@ export function doorView(d: Door, app: DoorApp | undefined, today = { keys: 0, o
     replies: d.replies ?? "ask", proven_senders: d.provenSenders === true,
     words: doorWords(d, app, today, lang),
     // A Slack door names its connection, channel and planque subscription, for the app to undo it with the door.
-    ...(d.kind === "slack" ? { grant: d.grant, channel: d.channel, ...(d.trigger ? { trigger: d.trigger } : {}), ...(d.link ? { link: d.link } : {}) } : {}),
+    ...(d.kind === "slack" ? { grant: d.grant, channel: d.channel, ...(d.trigger ? { trigger: d.trigger } : {}), ...(d.link ? { link: d.link } : {}),
+      ...(d.channelName ? { channel_name: d.channelName } : {}), ...(d.appName ? { app_name: d.appName } : {}) } : {}),
     // A Telegram door names its connection and planque subscription the same way.
     ...(d.kind === "telegram" ? { grant: d.grant, ...(d.trigger ? { trigger: d.trigger } : {}) } : {}),
   };
@@ -1593,7 +1594,7 @@ export function apiDoorView(d: Door, today = { keys: 0, others: 0 }, lang: Lang 
 export interface DoorSettingWords { title: string; line: string; on_prompt: string }
 
 export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, others: 0 }, lang: Lang = "en"): { state: string; tap: string; settings: string; pair_hint?: string; pair_from_knock?: string;
-  proven_senders?: DoorSettingWords; replies?: DoorSettingWords } {
+  proven_senders?: DoorSettingWords; replies?: DoorSettingWords; link?: string; link_fix?: string } {
   const w = wordsIn(lang);
   const name = w.door_name(app?.id ?? d.app, app?.label ?? d.app);
   const state = !d.open
@@ -1616,7 +1617,25 @@ export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, 
       proven_senders: { title: w.door_proven_title, line: w.door_proven_line, on_prompt: w.door_proven_prompt },
       replies: { title: w.door_replies_title, line: w.door_replies_line(DOOR.autoRepliesPerDay), on_prompt: w.door_replies_prompt },
     } : {}),
+    ...linkWords(d, w),
   };
+}
+
+/**
+ * A Slack door's link in words (made at install, with its channel's name): what's missing, or that it waits or works.
+ * The apps draw these, never their own. No channel name, no line; with no app name, the lines that would name it
+ * aren't given.
+ */
+function linkWords(d: Door, w: ReturnType<typeof wordsIn>): { link?: string; link_fix?: string } {
+  if (d.kind !== "slack" || !d.link || !d.channelName) return {};
+  const ch = d.channelName, app = d.appName;
+  switch (d.link) {
+    case "door_missing": return { link: w.door_link_door_missing(ch) };
+    case "subscription_missing": return app ? { link: w.door_link_subscription_missing(ch, app) } : {};
+    case "bot_not_in_channel": return app ? { link: w.door_link_bot_not_in_channel(ch, app), link_fix: w.door_link_bot_not_in_channel_fix(ch, app) } : {};
+    case "no_event_yet": return { link: w.door_link_no_event_yet(ch) };
+    case "working": return { link: w.door_link_working(ch) };
+  }
 }
 
 /** An app's own lines (apps.ts) in the person's language: how it knows who writes, its pairing hint, its bot's words. */

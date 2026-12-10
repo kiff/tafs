@@ -14,6 +14,9 @@ export interface DoorPair {
   /** planque's subscribe body, byte for byte as the phone signed it, and its Planque-Device-Signature. */
   subscribe: string;
   signature: string;
+  /** The channel's and the Slack app's names, as Slack shows them, for the door's lines only: signed with the install. */
+  channelName?: string;
+  appName?: string;
 }
 
 /** What a Slack door's links read: the first one missing, else that it's set up and waits for a message, else working. */
@@ -38,11 +41,27 @@ export function doorPairOf(v: unknown, signature: string | undefined): DoorPair 
   const grant = typeof d.grant === "string" ? d.grant : "";
   const channel = typeof d.channel === "string" ? d.channel : "";
   const subscribe = typeof d.subscribe === "string" ? d.subscribe : "";
-  if (!GRANT.test(grant) || !CHANNEL.test(channel) || !subscribe || subscribe.length > 4096 || Object.keys(d).some((k) => !["grant", "channel", "subscribe"].includes(k))) {
+  const channelName = shownName(d.channel_name, true);
+  const appName = shownName(d.app_name, false);
+  if (!GRANT.test(grant) || !CHANNEL.test(channel) || !subscribe || subscribe.length > 4096 || channelName === null || appName === null
+    || Object.keys(d).some((k) => !["grant", "channel", "subscribe", "channel_name", "app_name"].includes(k))) {
     throw new PairError("door_pair_invalid", "a door at install names its Slack bot connection, its channel and planque's subscribe body");
   }
   if (!signature || signature.length > 4096) throw new PairError("door_pair_unsigned", "a door at install comes with planque's subscription, signed with the install");
-  return { grant, channel, subscribe, signature };
+  return { grant, channel, subscribe, signature, ...(channelName ? { channelName } : {}), ...(appName ? { appName } : {}) };
+}
+
+/**
+ * A name a door's lines show (the channel's, the Slack app's): undefined when not given, null when it can't be shown.
+ * Trimmed, a channel's leading # dropped, at most 80 characters, and no control, format (direction) or line-separator
+ * character, so a name never reorders or breaks the line it's in.
+ */
+function shownName(v: unknown, channel: boolean): string | undefined | null {
+  if (v === undefined) return undefined;
+  if (typeof v !== "string") return null;
+  const name = (channel ? v.trim().replace(/^#/, "") : v).trim();
+  if (!name || [...name].length > 80 || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(name)) return null;
+  return name;
 }
 
 /** planque's request message (planque `internal/device` Message): what its subscribe's signature covers. */
