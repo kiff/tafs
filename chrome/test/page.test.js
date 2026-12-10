@@ -855,6 +855,57 @@ test("a submit whose entries aren't the read's is stopped at the submit: an adde
   }
 });
 
+test("a field's kind and identity are held at both layers: before the step (the exact address) and at the submit (the page's own click listener)", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body><form id="s" action="/search"><input name="q" aria-label="Find" value="boots"><input type="hidden" name="dry_run" value="1"><button name="go" value="1">Go</button></form></body></html>`;
+  const CHANGES = {
+    "a hidden field shown": () => (document.querySelector("[name=dry_run]").type = "text"),
+    "a field swapped for a new one with the same name and value": () => document.querySelector("[name=dry_run]").replaceWith(Object.assign(document.createElement("input"), { type: "hidden", name: "dry_run", value: "1" })),
+  };
+  for (const [why, change] of Object.entries(CHANGES)) {
+    // After the read, before the step: the step's own check refuses it, before any hold or submit.
+    let page = await openHTML(FORM);
+    let read = await page.evaluate(() => TafsPage.read());
+    let go = read.controls.find((c) => c.label === "Go");
+    await page.evaluate(change);
+    const a = { kind: "click", ref: go.ref, submits: true, form: go.form };
+    assert.deepEqual(await page.evaluate(([y, id]) => TafsPage.formRequest(y, id), [a, read.read_id]), { ok: false, code: "form_mismatch" }, why + ": before the step");
+    await page.close();
+    // In the page's own click listener, after the step's check: the submit itself is stopped.
+    page = await openHTML(FORM);
+    await page.evaluate((src) => document.querySelector("[name=go]").addEventListener("click", new Function(src)), `(${change.toString()})()`);
+    const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
+    assert.equal(exact.ok, true, why + ": the step's check passes, the form unchanged yet");
+    let asked = false;
+    page.on("request", (r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/search" && (asked = true));
+    assert.deepEqual(await answer(), { ok: false, code: "form_mismatch" }, why + ": at the submit");
+    await page.waitForTimeout(100);
+    assert.equal(asked, false, why + ": nothing asked");
+    await page.close();
+  }
+});
+
+test("a choice the step set without changing it is held too: a box already ticked, a radio already picked, then switched by the page", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body><form action="/find"><input name="q" aria-label="Find" value="tea">
+<input type="checkbox" name="w" value="weekly" aria-label="Weekly" checked>
+<input type="radio" name="pack" value="one" aria-label="One" checked><input type="radio" name="pack" value="six" aria-label="Six">
+<button>Go</button></form></body></html>`;
+  for (const [label, sw] of [["Weekly", () => (document.querySelector("[name=w]").checked = false)], ["One", () => (document.querySelector("[value=six]").checked = true)]]) {
+    const page = await openHTML(FORM);
+    const read = await page.evaluate(() => TafsPage.read());
+    const f = read.fields.find((x) => x.label === label);
+    assert.deepEqual(await page.evaluate(([y, id]) => TafsPage.act(y, id), [{ kind: "check", ref: f.ref, value: "checked" }, read.read_id]), { ok: true }, label);
+    await page.evaluate(sw);
+    let asked = false;
+    page.on("request", (r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/find" && (asked = true));
+    const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
+    assert.deepEqual(exact, { ok: false, code: "form_mismatch" }, label);
+    assert.deepEqual(await answer(), { ok: false, code: "form_mismatch" }, label);
+    await page.waitForTimeout(100);
+    assert.equal(asked, false, label + ": nothing asked");
+    await page.close();
+  }
+});
+
 test("a typed Enter whose value the page rewrites at the submit is stopped; the same Enter left alone goes", { skip: !playwright }, async () => {
   const FORM = `<!doctype html><html><body><form id="s" action="/search"><input name="q" aria-label="Find"><button>Go</button></form></body></html>`;
   for (const [rewrite, code] of [[true, "form_mismatch"], [false, undefined]]) {
@@ -954,6 +1005,41 @@ test("a marked submit goes only while what the taf typed or chose still holds wh
     }
     await page.close();
   }
+});
+
+test("a pin never refuses the taf's own later act or the person's edit: a date or number set in one go, a re-picked radio, a box clicked, a field the person retyped", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body><form action="/find">
+<input name="q" aria-label="Find"><input type="date" name="d" aria-label="Day"><input type="number" name="n" step="any" aria-label="Count">
+<textarea name="t" aria-label="Note"></textarea>
+<input type="checkbox" name="w" value="weekly" aria-label="Weekly">
+<input type="radio" name="pack" value="one" aria-label="One" checked><input type="radio" name="pack" value="six" aria-label="Six">
+<button>Go</button></form></body></html>`;
+  const step = async (page, a, label) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const f = read.fields.find((x) => x.label === label) || read.controls.find((x) => x.label === label);
+    return page.evaluate(([y, id]) => TafsPage.act(y, id), [{ ...a, ref: f.ref }, read.read_id]);
+  };
+  const page = await openHTML(FORM);
+  for (const [a, label] of [
+    [{ kind: "fill", value: "tea" }, "Find"],
+    [{ kind: "fill", value: "2026-12-10" }, "Day"],
+    [{ kind: "fill", value: "-1.5" }, "Count"],
+    [{ kind: "fill", keys: true, value: "a\r\nb" }, "Note"],
+    [{ kind: "check", value: "checked" }, "Weekly"],
+    [{ kind: "check", value: "checked" }, "Six"],
+    [{ kind: "check", value: "checked" }, "One"], // the taf picks again: Six isn't held to its old pick
+    [{ kind: "click" }, "Weekly"], // a click on the box unticks it as the click lands: no step's pin holds it now
+  ]) assert.deepEqual(await step(page, a, label), { ok: true }, label);
+  // The person retypes the search: their keys make the field theirs (focus moves there with no press, so the keys alone do it).
+  await page.focus("[name=q]");
+  await page.keyboard.press("End");
+  await page.keyboard.type(" green");
+  const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
+  assert.equal(exact.url, "https://shop.example/find?q=tea+green&d=2026-12-10&n=-1.5&t=a%0D%0A%0D%0Ab&pack=one", JSON.stringify(exact));
+  const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/find");
+  assert.deepEqual(await answer(), { ok: true });
+  assert.equal((await asked).url(), exact.url, "byte for byte");
+  await page.close();
 });
 
 test("a GET form's address is Chrome's byte for byte whatever its enctype: a multipart form, and a submitter's formenctype=text/plain", { skip: !playwright }, async () => {

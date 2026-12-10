@@ -328,6 +328,26 @@
     return el.checked ? "checked" : "";
   }
 
+  /** The radios of [el]'s group, [el] included: the same form (or none) and the same name, as the browser groups them. */
+  function radioGroup(el) {
+    const name = el.getAttribute("name");
+    if (!name) return [el];
+    let scope;
+    try {
+      scope = el.form ? Array.from(FORM_GETS.elements.call(el.form)) : Array.from(document.querySelectorAll("input")).filter((r) => !r.form);
+    } catch {
+      return [el];
+    }
+    return scope.filter((r) => r.tagName === "INPUT" && String(r.type) === "radio" && r.getAttribute("name") === name);
+  }
+
+  /** [el]'s choice, and its group's for a radio, no longer held to a step: something other than a select or check step set it. */
+  function unpin(el) {
+    if (!el || el.tagName !== "INPUT" && el.tagName !== "SELECT" && el.tagName !== "TEXTAREA") return;
+    TYPED.delete(el);
+    for (const r of el.tagName === "INPUT" && String(el.type) === "radio" ? radioGroup(el) : [el]) CHOSEN.delete(r);
+  }
+
   /**
    * Whether every field of [form] the taf's own acts set still holds what they set: the words typed (`TYPED`) and each choice
    * (`CHOSEN`). [skip] is the field this act types into itself. A page that rewrote typed words or switched a choice after the
@@ -1504,7 +1524,7 @@
     if (!actPinsHold(seen.form, el && typedEnter(el, a) ? el : null)) return { code: "form_mismatch" };
     let entries = seen.entries;
     if (el && typedEnter(el, a)) {
-      const typed = typedValue(el, String(a.value).replace(/[\r\n]+$/, ""));
+      const typed = stepValue(el, String(a.value).replace(/[\r\n]+$/, ""), true);
       entries = entries.map((e) => (e.el === el ? { ...e, value: typed } : e));
     }
     // The fields themselves must be the read's, in kind too: a hidden field turned into a shown one isn't what the read saw.
@@ -1513,25 +1533,27 @@
     return { expected: { form: seen.form, submitter: seen.submitter, method: seen.method, action: seen.action, body: urlencoded(entries), shape: shapeOf(seen.entries), els: seen.entries.map((e) => e.el) } };
   }
 
-  /** What a fill of [text] sets [el] to, before any page script: a textarea keeps its line breaks as LF, a field cleans as its kind does. */
-  function stepValue(el, text) {
-    return el.tagName === "TEXTAREA" ? text.replace(/\r\n?/g, "\n") : typedValue(el, text);
-  }
-
   /**
-   * What [el] holds once [text] is typed into it as `typeInto` types it, one character at a time: the browser cleans a value
-   * as it's set (a number, an email, a URL field), so it's typed the same way into a field of the same kind that isn't on
-   * the page, and read back.
+   * What a fill of [text] sets [el] to before any page script runs, done the same way on a field of the same kind that isn't on
+   * the page: in one go as `setValue` sets it, or one character at a time as `typeInto` types it ([typed]). The browser cleans
+   * each value it's given (a date, a number, a textarea's line breaks), so only the same steps give the same value.
    */
-  function typedValue(el, text) {
-    const probe = document.createElement("input");
-    probe.type = el.getAttribute("type") || "text";
-    if (el.hasAttribute("multiple")) probe.multiple = true;
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+  function stepValue(el, text, typed) {
+    const probe = el.tagName === "TEXTAREA" ? document.createElement("textarea") : document.createElement("input");
+    if (probe.tagName === "INPUT") {
+      probe.type = el.getAttribute("type") || "text";
+      if (el.hasAttribute("multiple")) probe.multiple = true;
+    }
+    const setter = Object.getOwnPropertyDescriptor(probe.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set;
+    if (!typed) {
+      setter.call(probe, text);
+      return probe.value;
+    }
     setter.call(probe, "");
     for (const ch of text) setter.call(probe, probe.value + ch);
     return probe.value;
   }
+
 
   /**
    * The exact address a GET step's submit loads (runner.js `formHold` lets that one through and nothing else): `{ok, url}`, the
@@ -1584,6 +1606,8 @@
         if (el.form && el.form.target) el.form.target = "_self";
         // A submitter's own formtarget wins over its form's target: it goes in this tab too.
         if (el.form && el.formTarget) el.formTarget = "_self";
+        // A click on a box or a radio, or on its label, sets it as the click lands, not as a step said: it's held to nothing.
+        unpin(el.tagName === "LABEL" ? el.control : el.matches("input[type=checkbox], input[type=radio]") ? el : null);
         press(el);
         break;
       case "fill":
@@ -1604,7 +1628,7 @@
         else setValue(el, String(a.value));
         // What the step typed, as the field's kind cleans it, not what the page's listeners left: a page that rewrote it isn't
         // the taf's (`actPinsHold`, `typedByTaf`).
-        TYPED.set(el, typedEnter(el, a) ? typedValue(el, String(a.value).replace(/[\r\n]+$/, "")) : stepValue(el, String(a.value)));
+        TYPED.set(el, typedEnter(el, a) ? stepValue(el, String(a.value).replace(/[\r\n]+$/, ""), true) : stepValue(el, String(a.value), a.keys === true));
         break;
       case "press": {
         if (!KEYS.has(a.value)) return { ok: false, code: "bad_step" };
@@ -1641,10 +1665,11 @@
         // nothing (0.2.20).
         if (kind === "radio" && a.value === "unchecked" && el.checked) return { ok: false, code: "bad_step" };
         {
-          // What the step set, whatever the page's click listeners then do. A radio's whole group is held by it: checking any other
-          // radio of the group unchecks this one.
+          // What the step set, whatever the page's click listeners then do. A radio checked sets its whole group: it checked, the
+          // rest not, so a radio the taf picked before in the group isn't held to its old pick.
           const on = a.value !== "unchecked";
-          CHOSEN.set(el, on ? "checked" : "");
+          if (kind === "radio" && on) for (const r of radioGroup(el)) CHOSEN.set(r, r === el ? "checked" : "");
+          else CHOSEN.set(el, on ? "checked" : "");
           if (el.checked !== on) press(el);
         }
         break;
@@ -1670,6 +1695,13 @@
     // A press on the floating bar is the person answering the run, not using the page: its buttons say so themselves.
     if (e.composedPath().some(ourBar)) return;
     const el = typedInto(e);
+    // What the person typed into, or pressed on (a box, a radio, a select or a label), is theirs now: no step's pin holds it.
+    if (el) unpin(el);
+    else if (e.type === "pointerdown") {
+      const at = e.composedPath()[0];
+      const hit = at && at.nodeType === 1 ? at.closest("input, select, textarea, label") : null;
+      unpin(hit && hit.tagName === "LABEL" ? hit.control : hit);
+    }
     const info = {};
     if (el) {
       if (secretField(el)) info.secret = true;

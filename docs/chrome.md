@@ -1151,8 +1151,13 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
     shown one, or a field swapped for a new one with the same name and value, fails). And what the run's own steps set
     must still hold what they set: the words a fill typed, as the field's kind cleans them (not what the page's listeners
     left), a select's chosen option, and a box's or radio's checked state (a radio holds its group, since checking another
-    unchecks it). A page that switched any of them after the step, before or after the read, sends nothing: the act
-    answers `form_mismatch`.
+    unchecks it). A choice the step set without changing it (a box already ticked) is held the same way. A page that
+    switched any of them after the step, before or after the read, sends nothing: the act answers `form_mismatch`. A pin
+    holds only the taf's own steps: a field the person types into or presses on is theirs from then on, a later step of
+    the taf's sets its own pin again (a radio picked sets its whole group), and a click on a box or radio drops its pin.
+    The field-kind check runs before the step (no hold goes up) and again at the submit, after the page's own click
+    listeners. The refusals before the act (a POST form named, a form sending off the run's sites) come after the
+    owner's own checks, so a run that went on by itself still pauses for them first.
   - **At the request**, for any mark (runner.js `formHold`). The submit event alone isn't proof: a page's own
     `form.submit()` fires none, and a page's listener can stop the content script's. So while the act runs, three session
     rules hold every page of the tab. For a `get` mark, they let through only a GET of the exact address the read's form

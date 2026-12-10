@@ -3934,6 +3934,25 @@ test("a GET form step whose form sends off the run's sites is refused before its
   }
 });
 
+test("a run that went on by itself pauses for the owner before a form step's own refusals: off its sites, or a POST form named", async () => {
+  for (const [form, why] of [
+    [{ method: "get", action: "https://other.example/search", enctype: "application/x-www-form-urlencoded" }, "off the run's sites"],
+    [{ method: "post", action: "https://shop.example/save", enctype: "application/x-www-form-urlencoded" }, "a POST form"],
+  ]) {
+    const c = fakeChrome();
+    c.setPage({ ...ACT_PAGE("rd_went"), fields: [{ ref: "f1", label: "Search", kind: "search", form }], controls: [{ ref: "c2", label: "Send", submits: true, form }] });
+    const r = runner(c);
+    const opened = await r.handle(step());
+    const run = [...r.runs.values()][0];
+    // The person used the tab and the run went on by itself: its next submit waits for them.
+    run.wentOn = { fields: new Set(["f1"]), next: true };
+    const out = await r.handle(fencedAct(opened.page, { kind: "click", ref: "c2", submits: true, label: "Send", form }));
+    assert.deepEqual(out.error, { code: "paused_by_owner" }, why);
+    assert.equal(run.paused, "owner", why);
+    assert.ok(run.steps.some((x) => x.op === "pause" && x.by === "owner"), why + ": the pause is recorded");
+  }
+});
+
 test("a step that names the POST mark the read gives is refused form_post_hosted: no picture, no pointer, nothing asked of the page", async () => {
   for (const [act, form, why] of POST_ACTS) {
     const events = [];

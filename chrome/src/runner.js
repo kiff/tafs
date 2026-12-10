@@ -2152,7 +2152,18 @@ export class Runner {
     // was shown is what acts.
     const off = mismatch(page, step.act);
     if (off) return { error: { code: off.code } };
-    // A POST form step isn't the owner's Chrome's: a POST's body is the write itself, and no extension reads the body Chrome
+    // A run that went on by itself never touches what the person filled, and its next step submits nothing: it pauses again.
+    if (this.heldField(run, page, step.act)) {
+      run.paused = "owner";
+      run.at = this.now();
+      this.record(run, { op: "pause", by: "owner" });
+      return { error: { code: "paused_by_owner" } };
+    }
+    // The person's own tab is checked again as it is now: they may have moved it since the read, or switched its site off.
+    const theirs = await this.joinedNow(run, run.tab);
+    if (theirs) return { error: { code: theirs } };
+    // After the owner's own pause and their tab's check, so a run that should pause still does. A POST form step isn't the
+    // owner's Chrome's: a POST's body is the write itself, and no extension reads the body Chrome
     // sends, so it can't be held to the read. A step that names a POST `form` is refused before anything runs, the pointer and
     // the picture included, and the hosted browser, which holds both methods, takes it (`form_post_hosted`, guard.js
     // `formRefusal`).
@@ -2164,16 +2175,6 @@ export class Runner {
       const off = refuseURL(step.act.form.action, run.sites, run.allowed);
       if (off) return { error: { code: off.code } };
     }
-    // A run that went on by itself never touches what the person filled, and its next step submits nothing: it pauses again.
-    if (this.heldField(run, page, step.act)) {
-      run.paused = "owner";
-      run.at = this.now();
-      this.record(run, { op: "pause", by: "owner" });
-      return { error: { code: "paused_by_owner" } };
-    }
-    // The person's own tab is checked again as it is now: they may have moved it since the read, or switched its site off.
-    const theirs = await this.joinedNow(run, run.tab);
-    if (theirs) return { error: { code: theirs } };
     // Back (gap 7): where the tab was before, read and fenced as any page is; nothing is clicked or typed. It submits nothing, so
     // it goes under the send fence too: a page that would send on the way back fails it (`sent_data`).
     if (step.act.kind === "back") {
