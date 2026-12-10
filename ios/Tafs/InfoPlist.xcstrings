@@ -614,13 +614,13 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs pretvara vaš glas u tekst na ovom uređaju. Vaš glas ne šalje se nikamo."
+            "value": "tafs pretvara vaš glas u tekst na ovom uređaju. Vaš glas se nikamo ne šalje."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A tafs ezen az eszközön alakítja szöveggé a hangodat. A hangod sehová sem kerül el."
+            "value": "A tafs ezen az eszközön alakítja szöveggé a hangodat. A hangodat nem küldi el sehová."
           }
         },
         "hy": {
@@ -722,7 +722,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O tafs transforma a sua voz em texto neste dispositivo. A sua voz não é enviada para lado nenhum."
+            "value": "O tafs transforma sua voz em texto neste dispositivo. Sua voz não é enviada a lugar nenhum."
           }
         },
         "ro": {
@@ -752,7 +752,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs pretvara vaš glas u tekst na ovom uređaju. Vaš glas ne šalje se nikamo."
+            "value": "tafs pretvara vaš glas u tekst na ovom uređaju. Vaš glas se nikuda ne šalje."
           }
         },
         "th": {

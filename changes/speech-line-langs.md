@@ -1,0 +1,1 @@
+- **The speech recognition prompt reads right in Brazilian Portuguese, Serbian, Croatian and Hungarian (iOS, Mac).** Brazilian Portuguese had the European Portuguese line and Serbian the Croatian one; Croatian now uses the usual word order, and Hungarian says plainly that your voice isn't sent anywhere. See [iOS app](docs/ios-app.md).
