@@ -12449,7 +12449,7 @@ describe("an account deleted from KIFF's dashboard", () => {
 
 describe("a paired Chrome's choices, kept with the account (vectors/chrome-choices.json)", () => {
   const V = JSON.parse(readFileSync(new URL("../../vectors/chrome-choices.json", import.meta.url), "utf8")) as {
-    planque_chromes: Array<{ chrome_id: string; name: string }>; kept: Record<string, unknown>; get: unknown;
+    planque_chromes: Array<{ chrome_id: string; name: string }>; kept: Record<string, unknown>; get: { chromes: unknown; words: unknown };
     put: Array<{ case: string; chrome_id: string; body: unknown; signed: boolean; status: number; code?: string; answered_at?: string; answered?: boolean }>;
   };
   const NOW = new Date("2026-12-08T16:10:00Z");
@@ -12472,7 +12472,7 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
       }
       return (base.fetch as typeof fetch)(url, init);
     }) as typeof fetch };
-    const get = async () => handle({ rawPath: "/v1/me/chromes/choices", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    const get = async (lang?: string) => handle({ rawPath: "/v1/me/chromes/choices", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...(lang ? { "accept-language": lang } : {}) } }, deps);
     const put = async (id: string, body: unknown, sign: boolean) => handle({ rawPath: `/v1/me/chromes/${id}/choices`, requestContext: { http: { method: "PUT" } },
       headers: { Authorization: "Bearer ana", ...(sign ? { "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" } : {}) }, body: JSON.stringify(body) }, deps);
     return { get, put, coach, signed, planque };
@@ -12484,6 +12484,16 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     expect(r.statusCode).toBe(200);
     expect(JSON.parse(r.body)).toEqual(V.get);
     expect(s.planque).toEqual(["https://planque.test/v1/accounts/t_acme/connections as Bearer ana"]);
+  });
+
+  it("answers the ask-not-to-sell line in the person's language, for the phone to show: the extension draws none", async () => {
+    const s = await setup();
+    const fr = JSON.parse((await s.get("fr-FR,fr;q=0.9")).body) as { chromes: unknown; words: { ask_no_sale: string } };
+    expect(fr.words).toEqual({ ask_no_sale: wordsIn("fr").chrome_choice_ask_no_sale });
+    expect(fr.words.ask_no_sale).not.toBe(wordsIn("en").chrome_choice_ask_no_sale);
+    expect(fr.chromes).toEqual(V.get.chromes);
+    // A partial language reads English, never a key or nothing.
+    expect(JSON.parse((await s.get("xx")).body).words.ask_no_sale).toBe(wordsIn("en").chrome_choice_ask_no_sale);
   });
 
   it("takes each PUT as the vector says: off with the session alone, on only with the phone's approval key", async () => {
@@ -12545,7 +12555,7 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     expect(listed.map((c) => c.chrome_id)).toEqual(many.slice(0, 10).map((c) => c.chrome_id));
     // Chrome not offered to the account: no Chromes, and none to set.
     const none = await setup(undefined, false);
-    expect(JSON.parse((await none.get()).body)).toEqual({ chromes: [] });
+    expect(JSON.parse((await none.get()).body)).toEqual({ chromes: [], words: V.get.words });
     expect((await none.put("chr_work0001", { choices: { ask_no_sale: false, go_on_after_you: false }, version: "2", after: null }, false)).statusCode).toBe(404);
   });
 

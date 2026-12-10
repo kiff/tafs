@@ -72,7 +72,10 @@
           "go_on_after_you": false
         }
       }
-    ]
+    ],
+    "words": {
+      "ask_no_sale": "When your taf works on a site, its browser asks the site not to sell or share your data. Cookie banners stay yours to answer."
+    }
   },
   "put": [
     {

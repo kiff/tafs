@@ -1102,7 +1102,11 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (read.chromes && read.chromes.names.length && !read.chromes.ids) throw new HTTPError(503, "planque doesn't name this account's Chromes by id yet", { code: "chromes_unread" });
     const chromes = read.chromes?.ids ?? [];
     if (method === "GET") {
-      return { chromes: await Promise.all(chromes.map(async (c) => chromeChoicesView(c, await chromeChoicesOf(deps.coach!, me.tenantID, c.chrome_id)))) };
+      // The choice's words in the person's language, for the phone to show above its switch: the extension draws none.
+      return {
+        chromes: await Promise.all(chromes.map(async (c) => chromeChoicesView(c, await chromeChoicesOf(deps.coach!, me.tenantID, c.chrome_id)))),
+        words: { ask_no_sale: wordsIn(langOf(event)).chrome_choice_ask_no_sale },
+      };
     }
     const id = decodeURIComponent(parts[3] ?? "");
     const chrome = chromeIdOk(id) ? chromes.find((c) => c.chrome_id === id) : undefined;
