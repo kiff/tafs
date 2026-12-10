@@ -75,7 +75,7 @@
   "extension.page_consent_off": "Stránka, na které jste, s vašimi zprávami nejde.",
   "extension.page_consent_title": "Mají Coach a vaše tafy při odeslání číst stránku vpředu?",
   "extension.page_consent_turn_on": "Povolit Coachovi a vašim tafům číst stránku…",
-  "extension.page_consent_what": "Když tady pošlete zprávu Coachovi nebo tafu na některém z jeho webů, půjde s ní text karty vpředu v tomto okně: její adresa (bez čehokoli za ? nebo #), název a slova. Hodnoty polí a hesla se nečtou; čísla karet se zkracují na poslední čtyři číslice; klíče a označená tajemství se maskují. Maskují se i jednorázové kódy, které text stránky jako takové označuje anglicky, francouzsky, španělsky nebo německy. Taf, kterému tu napíšete, pak může v té kartě pracovat, jen na svých webech, a jakoukoli jinou stránku otevře ve vlastní kartě.",
+  "extension.page_consent_what": "Když tady pošlete zprávu Coachovi nebo tafu na některém z jeho webů, půjde s ní text karty vpředu v tomto okně: její adresa (bez čehokoli za ? nebo #), název a slova. Hodnoty polí a hesla se nečtou; čísla karet se zkracují na poslední čtyři číslice; klíče a označená tajemství se maskují. Maskují se i jednorázové kódy, které text stránky jako takové označuje, a to v 35 jazycích. Taf, kterému tu napíšete, pak může v té kartě pracovat, jen na svých webech, a jakoukoli jinou stránku otevře ve vlastní kartě.",
   "extension.page_consent_when": "Jen při odeslání, jen ta karta a nikdy finanční web, web pro dospělé, pirátský web, správce hesel ani web, který jste vypnuli.",
   "extension.page_consent_withdraw": "Přestat číst stránky",
   "extension.page_send_optional": "Volitelné: posílejte Coachovi spolu se zprávami stránku, na které jste. Vaše tafy to k práci nepotřebují.",

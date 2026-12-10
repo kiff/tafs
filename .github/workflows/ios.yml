@@ -268,8 +268,8 @@ jobs:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false'
     # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
-    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does, and the UI tests
-    # keep the cloud Mac that passes them (ui-tests, `ui-ax`). Only pull_request, never pull_request_target.
+    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does, and the iPad's list
+    # tests stay on the cloud Mac. Only pull_request, never pull_request_target.
     runs-on: macos-26
     # The unit and UI tests took 20 to 29 minutes together on GitHub's macOS runners, so 30 cancelled a
     # slow runner's whole release dispatch with nothing failing. 45 leaves room without hiding a hang for long.
@@ -360,13 +360,11 @@ jobs:
       && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
       && (needs.changes.outputs.ui == 'true' || needs.changes.outputs.walk == 'true')
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
-    # On the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain), for main and this
-    # repository's own branches, on a cloud Mac that also carries `ui-ax`: hosts 2 and 4 only. A fork's pull request
-    # stays on GitHub's runners. Every
-    # ui-tests run on hosts 1 and 3 timed out waiting for the simulator's accessibility ("Timed out waiting for AX loaded
-    # notification"), 9 of 9 on 9 Dec, with no test run, booted or not, while every run on hosts 2 and 4 reached the tests.
-    # Their setup reads the same. Remove `ui-ax` here when hosts 1 and 3 pass a ui-tests run.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["cloud-mac-ci", "ui-ax"]') || 'macos-26' }}
+    # On GitHub's macOS runners (macos-26), as test, watch and screenshots (#3183): free on this public repository. The
+    # cloud Macs' `ui-ax` hosts (2 and 4) were the only ones where the UI tests reached the simulator's accessibility, and
+    # both are gone (host 4 released 10 Dec, no new host-day while the owner is away), so a ui-tests job waited for a
+    # runner that no longer exists. GitHub's runners ran the unit and UI tests in 20 to 29 minutes together.
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -459,8 +457,8 @@ jobs:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.watch == 'true'
     # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
-    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does, and the UI tests
-    # keep the cloud Mac that passes them (ui-tests, `ui-ax`). Only pull_request, never pull_request_target.
+    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does, and the iPad's list
+    # tests stay on the cloud Mac. Only pull_request, never pull_request_target.
     runs-on: macos-26
     timeout-minutes: 25
     steps:
@@ -628,8 +626,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.shots != 'none' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
-    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does, and the UI tests
-    # keep the cloud Mac that passes them (ui-tests, `ui-ax`). Only pull_request, never pull_request_target.
+    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does, and the iPad's list
+    # tests stay on the cloud Mac. Only pull_request, never pull_request_target.
     runs-on: macos-26
     timeout-minutes: 60
     steps:

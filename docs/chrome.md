@@ -1724,7 +1724,7 @@ The side panel talks to Coach: the same chat the apps use, through tafs cloud's 
     once per panel), and from the banner right above the box (0.2.22; at the top of Coach's chat before), shown while a page
     that could go is in front ("The page you're on doesn't go with your messages.", with "Let Coach and your tafs read the
     page…"), the same banner above a taf's box, the line under a message that went without the page, or Settings. It says what goes (the tab's address without query or fragment, its title and words; field values and
-    passwords aren't read, card numbers are cut to their last four digits, keys and labelled secrets are masked, and so are one-time codes named as one in English, French, Spanish or German in the page's text), when (only on Send, only that tab, never a refused site), where (tafs, then
+    passwords aren't read, card numbers are cut to their last four digits, keys and labelled secrets are masked, and so are one-time codes named as one in the page's text, in the 35 languages whose words have had a native read), when (only on Send, only that tab, never a refused site), where (tafs, then
     the Claude AI model, as the message does; tafs keeps only the host), and that sending alone and stopping are always there.
     **Allow** records it at tafs cloud (`POST /v1/me/page-consent {version}`) and here, for this pairing's person, in the
     pairing's own store, so an unpair (which is also the sign-out) takes it. **Both must hold before the tab is touched**
