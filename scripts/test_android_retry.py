@@ -1,8 +1,12 @@
 """The rule for one automatic re-run of an Android pull request run (android_retry.py), on synthetic runs, jobs and logs
 shaped as GitHub's API answers them: the lines are from real Android CI logs, cut down to the ones the rule reads."""
+import os
+import re
 import unittest
 
 import android_retry as r
+
+WORKFLOW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows", "android-retry.yml")
 
 HEAD = "a" * 40
 RUN = {"event": "pull_request", "run_attempt": 1, "conclusion": "failure", "head_sha": HEAD}
@@ -125,6 +129,27 @@ class Decide(unittest.TestCase):
         self.assertEqual((False, "a newer commit replaced this run"), r.decide(RUN, jobs, logs, "b" * 40))
         self.assertEqual((False, "a newer commit replaced this run"), r.decide(RUN, jobs, logs, None))
 
+    def test_a_boot_that_never_started_the_tests_is_a_real_red(self):
+        # The emulator booted, then the test APK didn't build: a build error, not the emulator's.
+        log = chr(10).join(["Emulator booted.", "> Task :app:compileDebugAndroidTestKotlin FAILED", "Compilation error. See log for more details"]) + chr(10)
+        jobs = [shard(0, "failure", r.EMULATOR_STEP), shard(1), gate()]
+        rerun, why = r.decide(RUN, jobs, {100: log}, HEAD)
+        self.assertFalse(rerun)
+        self.assertIn("a real red: ui shard 0", why)
+
+    def test_tests_that_started_with_no_boot_line_are_a_real_red(self):
+        log = chr(10).join(["> Task :app:connectedDebugAndroidTest", "> Task :app:connectedDebugAndroidTest FAILED"]) + chr(10)
+        jobs = [shard(0, "failure", r.EMULATOR_STEP), shard(1), gate()]
+        self.assertFalse(r.decide(RUN, jobs, {100: log}, HEAD)[0])
+
+    def test_the_gate_red_on_another_step_is_a_real_red(self):
+        broken = gate()
+        broken["steps"] = [step("Set up job"), step("Read the shards' results", "failure")]
+        jobs = [shard(0, "failure", r.EMULATOR_STEP), shard(1), broken]
+        rerun, why = r.decide(RUN, jobs, {100: NOT_STARTED}, HEAD)
+        self.assertFalse(rerun)
+        self.assertIn("ui", why)
+
     def test_no_red_job_is_no_rerun(self):
         self.assertEqual((False, "no red job"), r.decide(RUN, [shard(0), shard(1)], {}, HEAD))
 
@@ -137,6 +162,31 @@ class Signature(unittest.TestCase):
 
     def test_a_green_job_has_no_signature(self):
         self.assertIsNone(r.signature(ok("test", 1), NOT_STARTED))
+
+
+class TheWorkflow(unittest.TestCase):
+    def setUp(self):
+        with open(WORKFLOW, encoding="utf-8") as f:
+            self.text = f.read()
+
+    def test_it_starts_only_when_an_android_run_ends(self):
+        triggers = re.search(r"^on:\n((?:[ #].*\n|\n)*)", self.text, re.M).group(1)
+        self.assertEqual(re.findall(r"^  ([a-z_]+):", triggers, re.M), ["workflow_run"])
+        self.assertIn("workflows: [Android]", triggers)
+
+    def test_it_runs_mains_rule_with_a_token_that_only_re_runs(self):
+        self.assertIn("ref: main", self.text)
+        self.assertIn("persist-credentials: false", self.text)
+        self.assertIn("permissions: {}", self.text)
+        job_permissions = re.search(r"    permissions:\n((?:      .*\n)+)", self.text).group(1)
+        self.assertEqual(sorted(l.strip() for l in job_permissions.splitlines()),
+                         ["actions: write", "contents: read", "pull-requests: read"])
+        self.assertNotIn("secrets.", self.text)
+
+    def test_its_gate_is_a_pull_requests_first_red_attempt(self):
+        gate = re.search(r"    if: >-\n((?:      .*\n)+)", self.text).group(1)
+        self.assertIn("github.event.workflow_run.event == 'pull_request'", gate)
+        self.assertIn("github.event.workflow_run.run_attempt == 1", gate)
 
 
 if __name__ == "__main__":

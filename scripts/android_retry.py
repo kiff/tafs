@@ -68,8 +68,6 @@ def decide(run, jobs, logs, pr_head):
     gates = [j for j in red if j.get("name") == GATE_JOB and failed_steps(j) == [GATE_STEP]]
     if gates and not any(name.startswith("ui shard") for name in found):
         return False, "a real red: ui (no shard of its was the runner's)"
-    if not found:
-        return False, "a real red: ui"
     for g in gates:
         found[g["name"]] = "follows_shards"
     return True, "; ".join(f"{name}: {sig}" for name, sig in sorted(found.items()))
