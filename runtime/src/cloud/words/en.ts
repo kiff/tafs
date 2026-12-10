@@ -1021,6 +1021,9 @@ export const en = {
   door_concern_names: (apps: string) => `it names ${apps}`,
   door_concern_other_sender: "it names someone else who writes to this taf",
   door_concern_off_list_link: (host: string) => `it links a site this door doesn't allow (${host})`,
+  // The run's record (kiff/agents' tally) has a call that didn't go through, or whose outcome isn't known: the taf's reply
+  // may say it did, so it waits for the owner, however the door replies.
+  door_concern_record: "the Record shows a call that didn't go through, or whose outcome isn't known",
   // A door's reply that answered part of what was asked and left the rest for a person (the taf said FOR_OWNER).
   door_cant_do_partial: (taf: string, who: string) => `${taf} answered part of what ${who} asked. The rest waits here for you.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} answered part of what ${who} asked${about}. The rest is waiting for you: open the tafs app to answer it.`,

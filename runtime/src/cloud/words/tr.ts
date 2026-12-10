@@ -908,6 +908,7 @@ export const tr: Words = {
   door_concern_names: (apps: string) => `şunun adını geçiriyor: ${apps}`,
   door_concern_other_sender: "bu taf'a yazan başka birinin adını geçiriyor",
   door_concern_off_list_link: (host: string) => `bu kapının izin vermediği bir siteye bağlantı veriyor (${host})`,
+  door_concern_record: "kayıt, gerçekleşmeyen ya da sonucu bilinmeyen bir çağrı gösteriyor",
   door_cant_do_partial: (taf: string, who: string) => `${taf}, ${who} kişisinin sorduklarının bir kısmını yanıtladı. Kalanı burada sizi bekliyor.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf}, ${who} kişisinin sorduklarının bir kısmını yanıtladı${about}. Kalanı sizi bekliyor: yanıtlamak için tafs uygulamasını açın.`,
   door_api_label: "Başka bir uygulamadan",

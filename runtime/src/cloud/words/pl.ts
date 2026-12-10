@@ -913,6 +913,7 @@ export const pl: Words = {
   door_concern_names: (apps: string) => `wymienia ${apps}`,
   door_concern_other_sender: "wymienia kogoś innego, kto pisze do tego tafa",
   door_concern_off_list_link: (host: string) => `zawiera link do witryny, na którą te drzwi nie pozwalają (${host})`,
+  door_concern_record: "rejestr pokazuje wywołanie, które nie przeszło lub którego wynik jest nieznany",
   door_cant_do_partial: (taf: string, who: string) => `${taf} odpowiedział na część pytania od ${who}. Reszta czeka tu na Ciebie.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} odpowiedział na część pytania od ${who}${about}. Reszta czeka na Ciebie: otwórz aplikację tafs, aby odpowiedzieć.`,
   door_api_label: "Z innej aplikacji",

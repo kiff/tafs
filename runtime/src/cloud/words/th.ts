@@ -908,6 +908,7 @@ export const th: Words = {
   door_concern_names: (apps: string) => `เอ่ยถึง ${apps}`,
   door_concern_other_sender: "เอ่ยถึงคนอื่นที่เขียนถึง taf นี้",
   door_concern_off_list_link: (host: string) => `มีลิงก์ไปยังไซต์ที่ประตูนี้ไม่อนุญาต (${host})`,
+  door_concern_record: "บันทึกแสดงการเรียกที่ไม่ผ่าน หรือไม่ทราบผล",
   door_cant_do_partial: (taf: string, who: string) => `${taf} ตอบคำถามของ ${who} ไปบางส่วนแล้ว ส่วนที่เหลือรอคุณอยู่ที่นี่`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} ตอบคำถามของ ${who}${about} ไปบางส่วนแล้ว ส่วนที่เหลือรอคุณอยู่ เปิดแอป tafs เพื่อตอบ`,
   door_api_label: "จากแอปพลิเคชันอื่น",
