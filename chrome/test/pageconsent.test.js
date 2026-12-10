@@ -102,5 +102,12 @@ test("the consent says how many languages' one-time codes are masked, the number
   for (const lang of langs) {
     const what = JSON.parse(readFileSync(new URL(`${lang}/messages.json`, dir), "utf8")).page_consent_what.message;
     assert.deepEqual(what.match(/\d+/g), [String(held)], `${lang}: ${what}`);
+    // A language still waiting for its native read says its own isn't masked yet, by naming itself; one the readers
+    // hold doesn't. Its name is the platform's own (Intl.DisplayNames), so a read that lands without its line changing
+    // fails here.
+    const code = lang.replace("_", "-");
+    const name = new Intl.DisplayNames([code], { type: "language" }).of(code.split("-")[0]).toLocaleLowerCase(code);
+    const pending = codes.native_read_pending.includes(code);
+    assert.equal(what.toLocaleLowerCase(code).includes(name), pending, `${lang} names ${name}: ${pending}`);
   }
 });
