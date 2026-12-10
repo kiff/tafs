@@ -59,6 +59,39 @@ defaults:
     working-directory: android
 
 jobs:
+  # What a pull request changed (the owner's words-fast CI, d-2026-12-09-owner-words-fast-ci): `app` is true when it
+  # changes something the Android app is built or tested from (android/, contracts/, vectors/, this workflow), other than
+  # the words the strings generator writes (app/strings/android.py: each values*/strings.xml, locales_config.xml and the
+  # two Words.kt) and Play's store text and images. When it's false, the emulator's UI shards and the release build skip;
+  # the unit tests (the strings and source checks among them) still run, and main's run after the merge runs everything.
+  # Any other event, an empty diff or a diff that can't be read: true. A failed `changes` leaves `app` empty, which
+  # isn't 'false', so the jobs below still run. Tested by scripts/test_android_changes.py, the step run as written here.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: diff
+        working-directory: .
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then echo app=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(git diff --name-only "$BASE...$HEAD") || { echo app=true >> "$GITHUB_OUTPUT"; exit 0; }
+          built='^(android/|contracts/|vectors/|\.github/workflows/android\.yml$)'
+          words='^android/((app|wear)/src/main/res/values[^/]*/strings\.xml|app/src/main/res/xml/locales_config\.xml|app/src/main/kotlin/bot/tafs/app/model/Words\.kt|wear/src/main/kotlin/bot/tafs/wear/Words\.kt|play/(release-notes|listing|phone-frames|phone-screenshots|wear-screenshots|feature-graphic)/.*)$'
+          if [ -z "$files" ] || printf '%s\n' "$files" | grep -E "$built" | grep -qvE "$words"; then app=true; else app=false; fi
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "$(printf '%s\n' "$files" | grep -c .) files changed; app=$app"
+
   # The unit tests (the app's logic against a fake KIFF and tafs cloud, no phone), and a
   # debug build of the app and of its UI tests.
   test:
@@ -162,6 +195,9 @@ jobs:
     # one of a pull request's two build jobs leaves GitHub's runners to main and the UI shards. Unsigned, and it reads only
     # GOOGLE_SERVICES_JSON, as `test` does; on a pull request its Gradle cache is read-only, so nothing it does
     # reaches main. Its APK goes up as a run artifact for `release-start`, which stays on GitHub's runners.
+    # A pull request of words, docs or images only skips it (`changes`), and `release-start` with it.
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.app != 'false') }}
     runs-on: ${{ vars.PC_CI == 'on' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'kiff/tafs' && github.event.pull_request.user.login != 'dependabot[bot]' && fromJSON('["self-hosted","pc-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
@@ -238,8 +274,9 @@ jobs:
   ui-shard:
     name: ui shard ${{ matrix.shard }}
     # The emulator's tests wait for a pull request to be ready for review;
-    # a draft gets the build and the unit tests only.
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    # a draft gets the build and the unit tests only, and so does a pull request of words, docs or images (`changes`).
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && needs.changes.outputs.app != 'false')) }}
     # Always GitHub's runners: the emulator doesn't start on pc-ci yet (docs/android-app.md "The PC runner").
     runs-on: ubuntu-latest
     timeout-minutes: 45

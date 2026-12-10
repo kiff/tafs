@@ -367,7 +367,11 @@ Android Gradle plugin 9.5 on Gradle 9.6.0, which the wrapper fetches and checks 
 checksum; Android Studio needs to support that plugin version to open the project. On Windows,
 `gradlew.bat`. CI (`.github/workflows/android.yml`) runs the unit tests and the debug
 builds on every pull request that touches `android/`, and the UI tests on emulators, in two shards side by side
-(`ui-shard`, AndroidJUnitRunner's `numShards`/`shardIndex`), with one `ui` check that passes only when both did. A shard
+(`ui-shard`, AndroidJUnitRunner's `numShards`/`shardIndex`), with one `ui` check that passes only when both did. A pull
+request that changes only words (`app/strings/` and what the generator writes from it: each `values*/strings.xml`,
+`locales_config.xml`, the two `Words.kt`), Play's store text and images, or files Android isn't built from, starts neither
+the shards nor `release-build` (the `changes` job, tested by `scripts/test_android_changes.py`): the unit tests still run,
+and main's run after the merge runs everything. A failed `changes` runs them all. A shard
 that fails keeps its report and each test's logcat as `android-ui-test-results-<shard>`. Beside them,
 `release-build` makes the unsigned release build and checks it keeps the watch's link and K5, and the `release-start`
 job takes the release APK that job built (minified by R8, the one artifact), signs it with the debug key, installs it on
