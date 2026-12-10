@@ -1181,7 +1181,7 @@ export const ko: Words = {
   // The lines a yes at version 2 agreed to, shown to whoever gave it until they answer version 3.
   ai_consent_lines_v2: ["tafs는 Coach와 내 tafs에 Anthropic의 Claude AI를 사용합니다.","Claude는 Anthropic 또는 저희 하위 처리자 페이지에 있는 클라우드 제공업체 중 하나가 저희를 위해 실행합니다. 어느 곳이 어디서 실행하는지는 그 페이지에 나와 있습니다.","Coach와 내 tafs는 AI 에이전트입니다. 이들이 쓰는 내용은 AI가 생성하며 틀릴 수 있습니다. taf가 내 회사 밖으로 보내는 메시지에는 AI 에이전트가 작성했다고 밝힙니다.","AI에 보내는 것: 내가 Coach와 내 tafs에 쓰는 내용, 내가 첨부하는 파일, taf가 작업하는 동안 연결된 앱이 taf에 돌려주는 내용, Coach가 앱에서 나를 돕는 동안 내 화면에 있는 내용.","절대 보내지 않는 것: 연결된 앱이 사용하는 비밀번호와 키, 내 지문.","Claude를 실행하는 회사는 이를 답변하는 데 사용하고 30일 이내에 삭제합니다. 다만 그 회사의 이용 규칙 위반으로 표시되었거나 법률상 보관해야 하는 경우는 예외입니다.","내가 허용하기 전에는 아무것도 보내지 않습니다. 계정에서 철회할 수 있습니다."],
   // Shown once to whoever gave a yes at version 2, with Allow and Not now: Not now keeps their yes at 2.
-  ai_consent_whats_new: "새 기능: tafs가 웹사이트 이미지를 AI에 보내 AI가 나처럼 페이지를 볼 수 있습니다. '지금은 안 함'을 선택하면 내 tafs는 이미지 없이 계속 작동합니다. AI는 이미 taf나 Coach가 나를 위해 여는 웹사이트의 텍스트를 읽고 있으며, 보내는 내용에 관한 줄에 이제 그렇게 적혀 있습니다.",
+  ai_consent_whats_new: "새 기능: tafs가 웹사이트 이미지를 AI에 보내 AI가 페이지가 어떻게 생겼는지 볼 수 있습니다. '지금은 안 함'을 선택하면 내 tafs는 이미지 없이 계속 작동합니다. AI는 이미 taf나 Coach가 나를 위해 여는 웹사이트의 텍스트를 읽고 있으며, 보내는 내용에 관한 줄에 이제 그렇게 적혀 있습니다.",
   ai_consent_whats_new_v3: "더 분명히 말하면: AI는 taf나 Coach가 나를 위해 여는 웹사이트의 이미지뿐 아니라 텍스트도 읽습니다. 전보다 더 보내는 것은 없습니다.",
   ai_consent_now_anthropic: "현재: Anthropic 직접(미국 및 기타 국가).",
   ai_consent_now_bedrock: "현재: Amazon Web Services(EU 내).",
