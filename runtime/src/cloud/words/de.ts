@@ -1295,5 +1295,6 @@ export const de: Words = {
     kiff_mine_truncated: "Nur deine neuesten Antworten bei KIFF sind in diesem Download.",
     kiff_account_unread: "Der Eintrag des Kontos bei KIFF ist nicht in diesem Download: KIFF konnte dafür nicht gelesen werden. Fordere den Download erneut an.",
     kiff_account_too_big: "Der Eintrag des Kontos bei KIFF ist nicht in diesem Download: Er ist zu groß, um ihn aufzunehmen.",
+    kiff_account_on_kiff: "Der Eintrag des Kontos bei KIFF ist nicht in diesem Download: Die App kann ihn nicht abrufen. Du kannst ihn auf kiff.dev herunterladen, unter Settings → Data & deletion → Export my data.",
   },
 };

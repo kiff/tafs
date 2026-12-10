@@ -111,6 +111,21 @@ describe("Download my data: README.txt in the language of the tap", () => {
     }
   });
 
+  // An app's session can't fetch the account's record at KIFF (KIFF's own export, an admin's): README.txt says where it
+  // is instead, kiff.dev's dashboard, by the labels that page shows, in English as it shows them.
+  it("says where the account's record at KIFF is exported, on kiff.dev, in each language, not that KIFF couldn't be read", () => {
+    const where = "Settings → Data & deletion → Export my data";
+    for (const lang of LANGUAGES) {
+      const w = wordsIn(lang).export_readme;
+      expect(w.kiff_account_on_kiff, lang).toContain("kiff.dev");
+      expect(w.kiff_account_on_kiff, lang).toContain(where);
+      expect(w.kiff_account_on_kiff, lang).toContain("KIFF");
+      expect(w.kiff_account_on_kiff, lang).not.toMatch(/\d/);
+      expect(w.kiff_account_on_kiff, lang).not.toBe(w.kiff_account_unread);
+    }
+    expect(en.export_readme.kiff_account_on_kiff).not.toMatch(/couldn't be read|again/);
+  });
+
   it("is in the job's recorded language, and in English for one tafs cloud doesn't have or a job from before", () => {
     expect(readmeLang({ lang: "ja" })).toBe("ja");
     expect(readmeLang({ lang: "pt-BR" })).toBe("pt-BR");
