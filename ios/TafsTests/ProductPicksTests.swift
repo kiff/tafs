@@ -49,6 +49,27 @@ final class ProductPicksTests: XCTestCase {
         XCTAssertEqual(how?.text, "From the shops that answered, by price with delivery, delivery time and returns.")
     }
 
+    /// A pick keeps its picture only where tafs cloud serves it at its own `/v1/thumbs/`: a shop's address, a path out of
+    /// the route, or a picture with no words is none, so the phone never asks a shop for anything.
+    func testAPicksPictureIsTafsCloudsThumbOnly() throws {
+        guard case .products(let fixture, _) = try item(served()).preview else { return XCTFail("products preview") }
+        XCTAssertEqual(fixture.map(\.pictureAlt), ["55\" 4K LED TV, model A", "55\" 4K QLED TV, model B", "55\" 4K QLED TV, model C"])
+        func picture(_ src: String, alt: String? = "A TV") throws -> String? {
+            var p = pick("p1", rank: 1)
+            var thumb: [String: Any] = ["src": src]
+            if let alt { thumb["alt"] = alt }
+            p["thumb"] = thumb
+            return try XCTUnwrap(picks([p])).first?.pictureAlt
+        }
+        XCTAssertEqual(try picture("/v1/thumbs/th_ok-1"), "A TV")
+        XCTAssertNil(try picture("https://www.tv-shop-a.example/img.jpg"), "a shop's address")
+        XCTAssertNil(try picture("//tv-shop-a.example/img.jpg"), "a shop's address without a scheme")
+        XCTAssertNil(try picture("/v1/thumbs/../x"), "out of the route")
+        XCTAssertNil(try picture("/v1/thumbs/th_ok?u=https://shop.example"), "more than a ref")
+        XCTAssertNil(try picture("/v1/thumbs/th_ok", alt: nil), "no words for it")
+        XCTAssertNil(try XCTUnwrap(picks([pick("p2", rank: 1)])).first?.pictureAlt, "none served, none drawn")
+    }
+
     /// Ranked by rank, then the late finds as served.
     func testRankedFirstThenLate() throws {
         let got = try XCTUnwrap(try picks([pick("late1", late: true), pick("r2", rank: 2), pick("r1", rank: 1), pick("late2", late: true)]))

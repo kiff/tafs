@@ -103,9 +103,18 @@ extension TafsCloud {
             var from: Bool
             var shop: String
             var was: String?
+            /// The pick's picture, as its words (`thumb.alt`): kept only when tafs cloud serves it at its own
+            /// `/v1/thumbs/` (contracts/taf-item.json), never a shop's address, so no request ever goes to a shop.
+            var pictureAlt: String? = nil
+        }
+
+        /// A picture's address as the contract allows it: tafs cloud's own thumbs route and a ref, nothing else.
+        static func thumbAllowed(_ src: String) -> Bool {
+            src.range(of: #"^/v1/thumbs/[A-Za-z0-9_-]{1,128}$"#, options: .regularExpression) != nil
         }
 
         struct RawPick: Decodable {
+            struct Thumb: Decodable { var src: String?; var alt: String? }
             struct Money: Decodable { var currency: String? }
             struct Price: Decodable { var value: Money?; var display: String?; var from: Bool? }
             var product: String?
@@ -115,6 +124,7 @@ extension TafsCloud {
             var price: Price?
             var shop_domain: String?
             var was: Price?
+            var thumb: Thumb?
 
             /// The pick, or nil for one the contract doesn't allow.
             var pick: Pick? {
@@ -132,7 +142,12 @@ extension TafsCloud {
                 }
                 let shown = KIFFMapping.visible(display)
                 guard !shown.isEmpty else { return nil }
-                return Pick(product: product, rank: rank, title: title, price: shown, from: price.from == true, shop: shop, was: was)
+                let picture = thumb.flatMap { t -> String? in
+                    guard let src = t.src, TafItem.thumbAllowed(src), let alt = t.alt.map(KIFFMapping.visible), !alt.isEmpty else { return nil }
+                    return alt
+                }
+                return Pick(product: product, rank: rank, title: title, price: shown, from: price.from == true, shop: shop, was: was,
+                            pictureAlt: picture)
             }
         }
 

@@ -243,6 +243,15 @@ enum TafItemParts {
         case .products(let picks, let how):
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(picks.enumerated()), id: \.offset) { _, pick in
+                    HStack(alignment: .top, spacing: 10) {
+                    // Its picture, as frame 2 draws one on each pick: tafs cloud's own thumb, its words standing for it
+                    // until the bytes are read here, as an item's other pictures. None when tafs cloud serves none.
+                    if let alt = pick.pictureAlt {
+                        RoundedRectangle(cornerRadius: 8).fill(Theme.background)
+                            .frame(width: 56, height: 56)
+                            .overlay(Image(systemName: "photo").foregroundColor(Theme.dim))
+                            .accessibilityLabel(Text(verbatim: alt))
+                    }
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             // Its place, as frame 2 numbers the picks, written as each language writes one; a late find has none.
@@ -261,8 +270,8 @@ enum TafItemParts {
                             Text(verbatim: Words.Commerce.priceWas(price: was)).scaledFont(12).foregroundColor(Theme.dim)
                         }
                     }
-                    // Each pick its own rounded card, as frame 2 draws them (the picture comes once tafs cloud's
-                    // thumbnails are read here).
+                    }
+                    // Each pick its own rounded card, as frame 2 draws them.
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // Panel with a line, as frame 2: the secondary lines keep their 4.5:1 on it, light and dark.
