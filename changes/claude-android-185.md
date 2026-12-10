@@ -1,0 +1,1 @@
+- Android: a taf whose last run started and then stopped on an error says why on its row, not only when it ran.

@@ -1331,6 +1331,8 @@ class AppModel(
     language = { bot.tafs.app.model.Res.language },
     // The call goes to tafs cloud's id for the taf, as the chat's reads do, never the KIFF agent the app keys it by.
     cloudId = { _state.value.taf(it)?.cloudId },
+    // When a call is over, the chat is read again so its exchanges show at once not only after a tab switch.
+    ended = { loadChat(it) },
   )
 
   private val _state = MutableStateFlow(AppState())
@@ -3150,7 +3152,8 @@ class AppModel(
         RunReport(at = runs.firstOrNull()?.at, error = runs.firstOrNull()?.error)
       } else {
         val r = cloud.report(cloudId, session)
-        RunReport(session = session, at = latest.at, status = r.status, text = r.text)
+        // A run that started and stopped on an error keeps why: its report has no words, and Last result says the error.
+        RunReport(session = session, at = latest.at, status = r.status, text = r.text, error = latest.error)
       }
     } catch (e: CancellationException) {
       throw e
