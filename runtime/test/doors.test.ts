@@ -5907,6 +5907,8 @@ describe("a Slack door made at install (install-door.ts)", () => {
     // Not signed together (a v1 install signature), or planque's half missing.
     expect((await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, { "kiff-device-signature": `t=${AT},v1=c2ln`, "planque-subscribe-signature": planqueSig })).body.code).toBe("door_pair_unsigned");
     expect((await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, { "kiff-device-signature": kiffSig(body()) })).body.code).toBe("door_pair_unsigned");
+    // A computer's passkey install carries no device signature, so it can't carry a door yet.
+    expect((await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, { "kiff-passkey-assertion": "e30", "planque-subscribe-signature": planqueSig })).body.code).toBe("door_pair_unsigned");
     // Another taf's bot, or the person's own Slack, signed as a pair all the same.
     expect((await t.install({ grant: "grt_other_taf", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body(), "grt_other_taf"))).body.code).toBe("door_not_in_version");
     const t2 = installWorld();
@@ -6086,7 +6088,7 @@ describe("a Slack door made at install (install-door.ts)", () => {
     const paused = JSON.parse((await handle({ rawPath: `/v1/tafs/${REFUNDS}/knob`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_key" } }, t.deps)).body);
     expect(paused.waits_on_owner).toEqual([]);
     const pausedStop = paused.wakes.find((x: { id: string }) => x.id === "trg_event_1");
-    expect(pausedStop).toMatchObject({ on: false, approval: { state: "needed" } });
+    expect(pausedStop).toMatchObject({ on: false, state: "Paused", words: "Slack · any message in #refunds · Paused", approval: { state: "needed" } });
     expect(pausedStop.ok).toBeUndefined();
     await changeDoors(t.deps.doors!.store, "t_acme", REFUNDS, (ds) => ds.map((d) => (d.kind === "slack" ? { ...d, open: true } : d)));
     expect(await answer()).toBe(200);
@@ -6097,7 +6099,7 @@ describe("a Slack door made at install (install-door.ts)", () => {
     const r = JSON.parse((await handle({ rawPath: `/v1/tafs/${REFUNDS}/knob`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_key" } }, refused.deps)).body);
     expect(r.waits_on_owner).toEqual([]);
     const missing = r.wakes.find((x: { id: string }) => x.id === "trg_event_1");
-    expect(missing).toMatchObject({ on: false, approval: { state: "needed" } });
+    expect(missing).toMatchObject({ on: false, state: "Off", words: "Slack · any message in #refunds · Off", approval: { state: "needed" } });
     expect(missing.ok).toBeUndefined();
   });
 

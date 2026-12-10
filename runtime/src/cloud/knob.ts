@@ -283,7 +283,6 @@ export function knobOf(input: KnobInput): Knob {
   // Any connected app's event the live version wakes on: its own stop, named as the owner picked it.
   for (const [i, t] of (k.setting?.wakes ?? []).filter((x) => x.kind === "app_event").entries()) {
     const name = (t.name ?? t.event ?? "").slice(0, 100);
-    // A Slack door's event is heard through the door's own subscription: on, with nothing to approve.
     // A Slack door's event is heard through the door's own subscription, while the door is open: nothing to approve, and
     // no tap that would ask planque for a subscription it gives a door only.
     const door = doorFor(t, k.heard);
@@ -293,10 +292,13 @@ export function knobOf(input: KnobInput): Knob {
     const unanswered = k.unansweredEvents?.find((u) => u.grant === t.grant && u.event === t.event)?.line;
     // "Wakes on …" only once planque's subscription is recorded: until then nothing comes from the app, so the stop is
     // named with what it waits for, never as listening (a Slack door drafted as an app event read "Wakes on Slack" deaf).
-    const said = subscription ? triggerWords(t, lang) : `${name.replace(/[\u0000-\u001f\u007f]+/g, " ") || w.dial_an_app_event} · ${w.dial_needs_approval}`;
+    // A Slack door's event that isn't heard has nothing to approve: it says Paused (the door closed) or Off (no
+    // subscription yet), and the door's own line says what to do.
+    const waits = !door ? w.dial_needs_approval : door.open === false ? w.dial_paused : w.dial_off;
+    const said = subscription ? triggerWords(t, lang) : `${name.replace(/[\u0000-\u001f\u007f]+/g, " ") || w.dial_an_app_event} · ${waits}`;
     wakes.push({ id: `trg_event_${i + 1}`, kind: "app_event", ...(t.grant ? { grant: t.grant } : {}), label: name.split(" · ")[0] || name,
       words: unanswered ? `${said} · ${unanswered}` : said,
-      on: !!subscription, state: subscription ? w.dial_on : w.dial_needs_approval, approval, ...(subscription || door ? {} : { ok: "approve" as const, tap: w.dial_approve_tap }), trigger: t });
+      on: !!subscription, state: subscription ? w.dial_on : waits, approval, ...(subscription || door ? {} : { ok: "approve" as const, tap: w.dial_approve_tap }), trigger: t });
   }
   for (const f of k.followUps ?? []) {
     const check = f.input.trim().replace(/\s+/g, " ");
