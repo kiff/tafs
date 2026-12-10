@@ -6077,7 +6077,7 @@ describe("a Slack door made at install (install-door.ts)", () => {
     expect(live.text).not.toContain("Slack door");
   });
 
-  // The Phase A runs (10 Dec): after the install made the door, Coach said it was "still waiting for your approval", and
+  // In earlier runs, after the install made the door, Coach said it was "still waiting for your approval", and
   // the dial offered Approve on the door's event, which planque subscribes for a door only.
   it("tells Coach the install made the door, with nothing waiting, and the dial offers no approval for the door's event", async () => {
     const t = installWorld();

@@ -8224,7 +8224,7 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
   await applyKnob(me, taf, n, deps);
   await keepNotes(me, taf, n, deps);
   // What the install does once live (its Slack door), before Coach is told: Coach's line then reads the door as made,
-  // never its event as waiting for the owner's approval (the Phase A runs, 10 Dec).
+  // never its event as waiting for the owner's approval (as it once did).
   // The version is live whatever it does: a failure there is answered after Coach and the apps are told, as before.
   let failed: { err: unknown } | undefined;
   const also = live ? await live().catch((err: unknown) => { failed = { err }; return undefined; }) : undefined;
@@ -11877,7 +11877,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // Its starter can also discard it (a Discard beside Finish setting up, 13 Nov): the phone revokes the Cards in force
     // on its agent, listed here as Home lists a live taf's `card.ids`, then asks tafs cloud. One known by its kept name alone
     // (no chat or draft is left to say who started it) can be discarded by anyone who may manage Cards on its agent, so a row
-    // Home shows always has a way off it (the owner's "Qonto balance", 10 Dec).
+    // Home shows always has a way off it (one once stayed on Home with no way off).
     const mayDiscard = half.own || (half.kept === true && me.capabilities.includes("cards.manage") && access.get(agent)?.manage === true);
     const finish = half.coach && half.session ? { taf: half.coach, session: half.session, words: w.home_finish_setup } : undefined;
     // A row with no way in and no Discard for this reader says who can act on it (`note`), so the apps draw it under the name

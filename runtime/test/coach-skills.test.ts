@@ -175,9 +175,9 @@ describe("Coach's skills, as files", () => {
       // 48394161836, desk: 4 rules on one line, refused by show's row count, and the confirm counted as agreed to nothing).
       // the-dial at 2,060 (@10), 10 Dec: a Slack door hears only through the taf's Slackbot connection, and a door that answers
       // carries the bot's post on its Card, else says it can't answer (a door drafted with only "Find a channel" read nothing back).
-      // a-browser-taf at 2,900 (@29), 10 Dec: a consent banner is the owner's, handed over in their Chrome by a taf that can,
+      // a-browser-taf at 2,900 (@29): a consent banner is the owner's, handed over in their Chrome by a taf that can,
       // and in the hosted browser told and stopped on that site (it has no hand-over for one), never the least consent.
-      // the-dial at 2,300 (@11), 10 Dec: a Slack door's channel picked by name at install, what Slack needs, the door read back
+      // the-dial at 2,300 (@11): a Slack door's channel picked by name at install, what Slack needs, the door read back
       // from tafs_state and other tafs on its channel, never the owner's own Slack (the Phase A runs: "still waiting for your
       // approval" after the install, and an id asked for).
       const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 3830, "name-the-tools": 2160, "a-browser-taf": 2900, "the-dial": 2300 };
@@ -410,7 +410,7 @@ describe("Coach's core", () => {
     expect(body).toContain("Which one is the owner's to say: when their words don't, ask it in the questions card.");
   });
 
-  // The Phase A runs (the-dial@11, 10 Dec): Coach asked for a channel's id, said a door made at install still waited for
+  // In earlier runs (the-dial@11), Coach asked for a channel's id, said a door made at install still waited for
   // approval, and offered the owner's own Slack after they declined the bot.
   it("takes a Slack door's channel by name, reads the door back after the install, and never offers the owner's own Slack", () => {
     const body = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");

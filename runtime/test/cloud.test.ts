@@ -1696,7 +1696,7 @@ describe("tafs cloud", () => {
     expect(await offered()).toEqual(["g_old"]);
   });
 
-  // The owner's iPad (10 Dec): Connect apps took several seconds. Its reads waited in four rounds, one after another; now each
+  // On an iPad, Connect apps once took several seconds. Its reads waited in four rounds, one after another; now each
   // that needs no other's answer starts at once. The catalog here answers only once the saved sign-ins' health and the
   // timetables' sign-in check have started: in rounds, they waited for it, and the list never came.
   it("starts Connect apps' reads at once, reads the account's tafs once, and logs each part's time with no id", async () => {
@@ -9930,7 +9930,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect((await home()).setting_up).toEqual([]);
   });
 
-  // The owner's "GitHub balance" (10 Dec): a setup whose chat and draft were both gone, shown by the name tafs cloud kept, with no
+  // A setup whose chat and draft were both gone, shown by the name tafs cloud kept, with no
   // Finish and no Discard, so its row opened nothing and nothing could take it off Home. Anyone who may manage Cards on its agent
   // can discard it now, and it's listed only while one of its Cards is in force or a call of it waits.
   it("lets a Card manager discard a setup known by its kept name alone, and lists one only while it has a Card in force", async () => {

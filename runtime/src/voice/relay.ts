@@ -59,6 +59,33 @@ export function addUsage(t: Tokens, ev: LiveEvent): void {
   t.out_audio += n(o.audio_tokens);
 }
 
+/** The counts an app's `mic` message may carry: its microphone's buffers and what became of them, and its socket's sends. */
+export const MIC_KEYS = ["buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed"] as const;
+/** How often an app's `mic` message is kept: one a second at most, whatever the app sends. */
+export const MIC_EVERY_MS = 1000;
+
+/**
+ * An app's `mic` message as the counts its call's end logs (`mic_buffers`…): only MIC_KEYS, each a whole number from 0
+ * to 2^31 − 1, anything else left out; undefined for any other message. Numbers only, so nothing the person said or any
+ * text of the app's reaches the log. A call the relay ends (quiet) then still says whether the app's microphone gave
+ * buffers, whether they converted, and whether its socket sent them.
+ */
+export function micCounts(text: string): Record<string, number> | undefined {
+  let m: unknown;
+  try {
+    m = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (!m || typeof m !== "object" || (m as { type?: unknown }).type !== "mic") return undefined;
+  const out: Record<string, number> = {};
+  for (const k of MIC_KEYS) {
+    const v = (m as Record<string, unknown>)[k];
+    if (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 0x7fffffff) out[`mic_${k}`] = v;
+  }
+  return out;
+}
+
 /** Voice Live, as the relay holds it: send an event, hear events, close. */
 export interface VoiceSocket {
   send(ev: LiveEvent): void;
@@ -134,9 +161,12 @@ export class RelayCall {
   /**
    * What reached the call, for its end's log line, counts only: the app's audio frames and their bytes taken, those that came
    * before the voice was open (dropped), and the times Voice Live heard speech start. A call that ends on quiet then says
-   * whether no audio came, or audio came and no speech was heard in it (the owner's iPad call, 10 Dec).
+   * whether no audio came, or audio came and no speech was heard in it.
    */
   private readonly heard = { frames_in: 0, bytes_in: 0, frames_early: 0, speech: 0 };
+  /** The app's own microphone and send counts, from its last `mic` message (micCounts), for the end's log line. */
+  private mic: Record<string, number> = {};
+  private micAt = 0;
   private timers: NodeJS.Timeout[] = [];
   private ended = false;
   private hello = false;
@@ -175,6 +205,15 @@ export class RelayCall {
       this.hello = true;
       void this.begin(h.ticket, h.voice_session);
       return;
+    }
+    if (f.kind === "text") {
+      // The app's counts may come before the voice is open, as its microphone starts first: kept, at most one a second.
+      const mic = micCounts(f.text);
+      if (mic) {
+        const now = Date.now();
+        if (now - this.micAt >= MIC_EVERY_MS) [this.mic, this.micAt] = [mic, now];
+        return;
+      }
     }
     if (!this.engine || !this.voice) { // audio before the voice is open is dropped
       if (f.kind === "binary") this.heard.frames_early++;
@@ -311,7 +350,7 @@ export class RelayCall {
     try {
       this.voice?.close();
     } catch { /* already closed */ }
-    this.log({ event: "ended", reason, seconds, ...this.tokens, ...this.heard });
+    this.log({ event: "ended", reason, seconds, ...this.tokens, ...this.heard, ...this.mic });
     await this.link?.end(reason, seconds);
   }
 }

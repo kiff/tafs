@@ -187,7 +187,13 @@ speech model's languages, and the Speech to text locales):
    90 s of silence, at the last count plus 15 s. Then the relay signs the call's session out and logs the call's
    seconds and Voice Live's token counts, and what reached it, counts only: the app's audio frames and their bytes, the
    frames that came before the voice was open (dropped), and the times Voice Live heard speech start. A call that ended
-   on quiet then says whether no audio came, or audio came and no speech was heard in it.
+   on quiet then says whether no audio came, or audio came and no speech was heard in it. Voice Live's token counts
+   come only from its answers, so a call it answered nothing in reads 0 whether audio came or not.
+   While a call is open, the app sends `{type: mic}` every 5 s with its own counts, whole numbers only: its
+   microphone's buffers, how many converted and failed, their bytes, the channels and rate it captured at, and its
+   socket's sends and failed sends. The relay keeps the last one (at most one a second, also before the voice is open)
+   and logs it on the call's end as `mic_*`, anything else in it left out, so a call the relay ends, which never gets
+   the app's hang-up, still says where the audio stopped. A relay that doesn't know the message ignores it.
 
 ## What is kept
 
