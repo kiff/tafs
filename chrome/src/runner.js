@@ -26,7 +26,7 @@ function sameAddress(a, b) {
     return false;
   }
 }
-import { refuse, mismatch, submitting } from "./guard.js";
+import { refuse, mismatch, submitting, formRefusal } from "./guard.js";
 import { installDialogGuard } from "./dialogs.js";
 import { randomId } from "./crypto.js";
 import { Nonces, checkAllowances, checkSites } from "./protocol.js";
@@ -78,6 +78,8 @@ const FORM_RULES = [11 + SENSITIVE_LABELS_URLS.length, 12 + SENSITIVE_LABELS_URL
 /** The ids, from a tab's first, of the three rules any step that says its form adds while its submit is held (`Runner.formHold`):
  * every page of the tab blocked, the mark's own request allowed, and that request's KIFF-User header. */
 const HOLD_RULES = [13 + SENSITIVE_LABELS_URLS.length, 14 + SENSITIVE_LABELS_URLS.length, 15 + SENSITIVE_LABELS_URLS.length];
+/** The longest exact address a form hold lets through: Chrome takes a rule's regexFilter of at most 2 KB. */
+const HOLD_PATTERN_MAX = 2000;
 /** Payment hosts: a blocked send to one fails a view act like a send to the shop (vectors/browser-read.json `payment_hosts`). */
 export const PAYMENT_HOSTS = ["stripe.com", "stripe.network", "paypal.com", "adyen.com", "braintreegateway.com", "checkout.com", "klarna.com", "pay.google.com", "mollie.com", "squareup.com", "apple-pay-gateway.apple.com", "pay.amazon.com", "payments.amazon.com", "pay-api.amazon.com"];
 /** Words in an address's path that mean a cart or checkout (vectors/browser-read.json `cart_paths`). */
@@ -2160,6 +2162,19 @@ export class Runner {
     // The person's own tab is checked again as it is now: they may have moved it since the read, or switched its site off.
     const theirs = await this.joinedNow(run, run.tab);
     if (theirs) return { error: { code: theirs } };
+    // After the owner's own pause and their tab's check, so a run that should pause still does. A POST form step isn't the
+    // owner's Chrome's: a POST's body is the write itself, and no extension reads the body Chrome
+    // sends, so it can't be held to the read. A step that names a POST `form` is refused before anything runs, the pointer and
+    // the picture included, and the hosted browser, which holds both methods, takes it (`form_post_hosted`, guard.js
+    // `formRefusal`).
+    const formOut = formRefusal(page, step.act);
+    if (formOut) return { error: { code: formOut.code } };
+    // A form step whose form sends off the run's sites is refused before its hold goes up: the hold lets exactly the form's
+    // address through, and that address is never one the run may reach.
+    if (step.act.form && typeof step.act.form.action === "string") {
+      const off = refuseURL(step.act.form.action, run.sites, run.allowed);
+      if (off) return { error: { code: off.code } };
+    }
     // Back (gap 7): where the tab was before, read and fenced as any page is; nothing is clicked or typed. It submits nothing, so
     // it goes under the send fence too: a page that would send on the way back fails it (`sent_data`).
     if (step.act.kind === "back") {
@@ -2206,12 +2221,23 @@ export class Runner {
     // submit) runs under the send fence too, with the tab's pages held to that form's own host: a script that sends anything
     // else instead, or takes the tab elsewhere, is stopped, and the step fails form_mismatch.
     const getForm = step.act.form && step.act.form.method === "get" ? step.act.form : null;
-    // And any step that says its form, GET or POST, has its submit held at the request (`formHold`): the tab's first page request
-    // in the act must be the mark's method to the mark's exact origin and path. A page's own `form.submit()` fires no submit
-    // event, and a page's listener can stop ours, so the event alone isn't proof of what was sent.
+    // And a step that says its form (a GET or a dialog: a POST never gets here) has its submit held at the request (`formHold`):
+    // a GET's first page request in the act must be the exact address the read's form sends, and a dialog's makes none. A page's
+    // own `form.submit()` fires no submit event, a page's listener can stop ours, and a page's `formdata` listener adds entries
+    // after ours has looked, so the event alone isn't proof of what was sent.
     let hold = null;
     try {
-      if (step.act.form) hold = await this.formHold(run, tabId, step.act.form);
+      if (step.act.form) {
+        // A GET's whole request is its address: the page gives the exact one the read's form sends (page.js `formRequest`, the
+        // step's typed value put in), kept in this extension only, and the hold lets that address through and nothing else.
+        let exact = null;
+        if (step.act.form.method === "get") {
+          const req = await this.inTab(tabId, (a, id) => globalThis.TafsPage.formRequest(a, id), [step.act, step.read_id]);
+          if (!req || !req.ok || typeof req.url !== "string") return { error: refusalOf((req && req.code) || "form_mismatch", req) };
+          exact = req.url;
+        }
+        hold = await this.formHold(run, tabId, step.act.form, exact);
+      }
       if (hold && hold.refused) return { error: hold.refused };
       if (!submitting(page, step.act) || getForm) fence = await this.sendFence(run, tabId, getForm && { url: getForm.action }, hold && hold.claims);
       // In the person's tab, the run's sites go with the act: a link or a form's submit that would leave them is refused in the page
@@ -2428,7 +2454,7 @@ export class Runner {
    * subdomains): a GET form's action. With `path`, to its host and its path too, only the query free to change: the page a view
    * act starts on. `off` then says a page elsewhere was stopped, `off_site` (another host) or `not_a_view` (another path).
    */
-  async formHold(run, tabId, form) {
+  async formHold(run, tabId, form, exact = null) {
     const dnr = this.chrome.declarativeNetRequest;
     const wr = this.chrome.webRequest;
     // A mark that can't be held is refused as the step's answer, never thrown (a throw would read as Chrome being unavailable).
@@ -2441,7 +2467,17 @@ export class Runner {
     } catch {
       u = null;
     }
-    if (!u || u.protocol !== "https:" || u.username || u.password || !/^(get|post|dialog)$/.test(method)) return refusal("form_mismatch");
+    if (!u || u.protocol !== "https:" || u.username || u.password || !/^(get|dialog)$/.test(method)) return refusal(method === "post" ? "form_post_hosted" : "form_mismatch");
+    // A GET is let through only at the exact address the read's form sends, on the mark's own origin and path.
+    let want = null;
+    if (method === "get") {
+      try {
+        want = new URL(exact);
+      } catch {
+        want = null;
+      }
+      if (!want || want.origin !== u.origin || want.pathname !== u.pathname || want.hash || want.href !== exact) return refusal("form_mismatch");
+    }
     // The mark's own request is let through the hold at a priority above the tab's fence, so it must be one the fence lets through
     // itself: refused as `refuseURL` refuses it, it's refused here, before anything runs.
     const refused = refuseURL(u.href, run.sites, run.allowed);
@@ -2452,7 +2488,14 @@ export class Runner {
     const ids = (await this.ruleIds(tabId)).filter((_, i) => HOLD_RULES.includes(i));
     const pages = { tabIds: [tabId], resourceTypes: ["main_frame"] };
     const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const own = { ...pages, requestDomains: [host], requestMethods: [method], regexFilter: "^https://" + esc(host) + (port ? ":" + port : "(:443)?") + esc(path) + "([?#].*)?$" };
+    // Exact, byte for byte and case for case: one more field, a value the page changed, an alias of a name (`%71` for `q`) or a
+    // `;` inside a value is another address, and it's blocked. A request carries no fragment.
+    const own = { ...pages, requestDomains: [host], requestMethods: [method], isUrlFilterCaseSensitive: true, regexFilter: "^" + esc(want ? want.href : u.origin + path) + "$" };
+    if (own.regexFilter.length > HOLD_PATTERN_MAX) return refusal("form_mismatch");
+    if (want && dnr.isRegexSupported) {
+      const ok = await dnr.isRegexSupported({ regex: own.regexFilter, isCaseSensitive: true }).catch(() => null);
+      if (!ok || !ok.isSupported) return refusal("form_mismatch");
+    }
     // The tab's frames' pages are held too, and none is let through: a form a page's script sends into a frame (its target, or
     // its submitter's formtarget, set after the click reset them) sends nothing. A frame stopped isn't the act's page request, so
     // it doesn't fail the step by itself; with no page request in the tab, the step isn't held (`held`), and sent nothing.
@@ -2470,6 +2513,8 @@ export class Runner {
       } catch {
         return false;
       }
+      r.hash = "";
+      if (want) return String(d.method || "").toLowerCase() === method && r.href === want.href;
       return String(d.method || "").toLowerCase() === method && r.protocol === "https:" && !r.username && !r.password && r.hostname.toLowerCase() === host && r.port === port && r.pathname === path;
     };
     // Observing only, and only while this act runs: the first page request's method and address, read before any redirect
