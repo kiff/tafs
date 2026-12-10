@@ -1,6 +1,6 @@
-"""Where ios.yml's jobs run: the unit, watch, screenshot and UI tests on GitHub's macOS runners (free on this public
-repository), the iPad's list tests and the release on the cloud Mac. The UI tests moved when the `ui-ax` hosts went, 10 Dec:
-a job asking for a label no runner carries waits forever, so the move can't drift back silently."""
+"""Where ios.yml's jobs run: every job but the release on GitHub's macOS runners (free on this public repository), the
+release on the cloud Mac. The UI tests moved when the `ui-ax` hosts went, 10 Dec, and the iPad's list tests and the watch's
+store shots after them: a job asking for a label no runner carries waits forever, so the move can't drift back silently."""
 import os
 import re
 import unittest
@@ -34,10 +34,21 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
 
     def test_unit_watch_and_screenshots_run_on_githubs_macs(self):
         # GitHub's macOS runners: free on this public repository and several at once. None of these needs Xcode 27.
-        for name in ("test", "watch", "screenshots", "ui-tests"):
+        for name in ("test", "watch", "screenshots", "ui-tests", "ipad", "watch-store-shots"):
             self.assertEqual(runs_on(job(self.text, name)), "runs-on: macos-26", name)
-        # The iPad's list tests stay on the cloud Mac for now: macos-26 (Xcode 26.6) lists only a placeholder iPad.
-        self.assertIn("vars.CLOUD_MAC == 'on'", runs_on(job(self.text, "ipad")))
+
+    def test_no_job_but_the_release_asks_for_a_cloud_mac(self):
+        # No cloud Mac host exists: a job asking for cloud-mac-ci would wait for a runner that never comes.
+        for line in self.text.splitlines():
+            if line.strip().startswith("runs-on:") and "cloud-mac-ci" in line:
+                self.fail(line.strip())
+
+    def test_the_ipad_is_one_xcode_lists(self):
+        # On macos-26 the newest runtime's iPad booted, but Xcode 26.6 couldn't test on it (9 Dec): the iPad is picked
+        # from `xcodebuild -showdestinations`, never from simctl's list alone.
+        steps = "\n".join(job(self.text, "ipad"))
+        self.assertIn("xcodebuild -showdestinations -project Tafs.xcodeproj -scheme Tafs", steps)
+        self.assertNotIn("simctl list devices", steps)
 
     def test_the_release_stays_on_the_cloud_mac(self):
         # The release needs Xcode 27 and the signing keychain.

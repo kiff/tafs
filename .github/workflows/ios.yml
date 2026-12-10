@@ -268,8 +268,8 @@ jobs:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false'
     # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
-    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does, and the iPad's list
-    # tests stay on the cloud Mac. Only pull_request, never pull_request_target.
+    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does.
+    # Only pull_request, never pull_request_target.
     runs-on: macos-26
     # The unit and UI tests took 20 to 29 minutes together on GitHub's macOS runners, so 30 cancelled a
     # slow runner's whole release dispatch with nothing failing. 45 leaves room without hiding a hang for long.
@@ -457,8 +457,8 @@ jobs:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.watch == 'true'
     # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
-    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does, and the iPad's list
-    # tests stay on the cloud Mac. Only pull_request, never pull_request_target.
+    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does.
+    # Only pull_request, never pull_request_target.
     runs-on: macos-26
     timeout-minutes: 25
     steps:
@@ -549,10 +549,11 @@ jobs:
   ipad:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.ipad == 'true' && needs.changes.outputs.ipad_tested != 'true'
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
-    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
-    # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    # On GitHub's macOS runners (macos-26), as test, ui-tests and screenshots: no cloud Mac host exists now (the last
+    # released 10 Dec), so a job asking for cloud-mac-ci would wait for a runner that never comes. The iPad is picked from
+    # the destinations Xcode itself lists for the scheme: on 9 Dec the newest runtime's iPad (iPad Pro 13-inch (M5))
+    # booted, but Xcode 26.6 couldn't test on it and listed only a placeholder.
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -574,19 +575,22 @@ jobs:
         run: |
           set -o pipefail
           cd ios
-          DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          devices = json.load(sys.stdin)["devices"]
-          ios = sorted(k for k in devices if "iOS" in k)
-          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
-          for k in reversed(ios):
-              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
-              if ipads:
-                  break
-          else:
-              sys.exit("no iPad simulator in any available iOS runtime")
-          print(next((d for d in ipads if "13-inch" in d["name"]), ipads[0])["udid"])
+          # An iPad Xcode can test this scheme on: one from its own destinations, the newest OS's, the 13-inch when
+          # there is one. A simulator listed by simctl alone may be one this Xcode can't run.
+          DEVICE_ID=$(xcodebuild -showdestinations -project Tafs.xcodeproj -scheme Tafs 2>/dev/null | python3 -c '
+          import re, sys
+          ipads = []
+          for line in sys.stdin:
+              m = re.search(r"platform:iOS Simulator,.*\bid:([0-9A-F-]{36}),.*\bOS:([0-9.]+),.*\bname:(iPad[^}]*?)\s*\}", line)
+              if m:
+                  ipads.append((tuple(int(x) for x in m.group(2).split(".")), m.group(3), m.group(1)))
+          if not ipads:
+              sys.exit("no iPad simulator among the destinations Xcode lists for Tafs")
+          newest = max(os for os, _, _ in ipads)
+          ipads = [(name, udid) for os, name, udid in ipads if os == newest]
+          print(next((udid for name, udid in ipads if "13-inch" in name), ipads[0][1]))
           ')
+          echo "The iPad: $DEVICE_ID"
           # Booted before the tests start, so the first launch doesn't race the boot.
           xcrun simctl boot "$DEVICE_ID" || true
           xcrun simctl bootstatus "$DEVICE_ID" -b
@@ -626,8 +630,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.shots != 'none' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
-    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does, and the iPad's list
-    # tests stay on the cloud Mac. Only pull_request, never pull_request_target.
+    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does.
+    # Only pull_request, never pull_request_target.
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -1171,10 +1175,9 @@ jobs:
   # to App Store Connect, and no secret is read.
   watch-store-shots:
     if: github.event_name == 'workflow_dispatch' && inputs.watch_shots
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
-    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
-    # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    # On GitHub's macOS runners (macos-26), as the other screenshot jobs: no cloud Mac host exists now, so a job asking
+    # for cloud-mac-ci would wait for a runner that never comes.
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
