@@ -2427,6 +2427,13 @@ The phone's half of release v2 (docs/chrome.md, "Release v2 and the seal"), buil
   it) and an origin that isn't exact. Each ciphertext is bound to its entry's id and origin (GCM's AAD), so an entry moved to
   another site's in the file opens nothing. A key made invalid on a save removes every entry, and a key made new drops what the
   old one sealed, so none is left to fail as locked. Its file, `tafs_saved_signins.xml`, is out of every backup.
+- **The release** (`SealedFillV2.release`): every check comes first, with no touch: the hold's fields, the block, a paired Chrome,
+  not expired, an exact https origin, a live connection of this phone's own signature, not a sensitive site, the Chrome's
+  encryption key under its pin, and a saved sign-in for exactly that origin. Then one touch, through the approval key's
+  `signCritical` (never the demo path). Only in its success, inside the signer's plain (not suspending) `built`, the
+  `ApprovalUnlock` for this release's nonce is made, the saved sign-in opened, both parts sealed into this release, the values
+  wiped whatever happens, and the signed bytes built with each seal's digest. A store that won't open then signs nothing. The
+  card that draws it (frames 7 to 9) comes next.
 - **Tests** (`ChromeSealTest`): RFC 9180's A.3.1 (DeriveKeyPair and the seal), and `vectors/chrome-seal.json` and
   `chrome-release.json` `v2` byte for byte (the AAD, each seal from its seed, the digests, the seal context and the signed
   bytes); the vector's test key opens a seal made with a fresh key, and not at another place; the bucket's edge (254 and 255
@@ -2438,7 +2445,9 @@ The phone's half of release v2 (docs/chrome.md, "Release v2 and the seal"), buil
   lookalike, the deviation letters, and what isn't a bare https origin. `SavedSignInsTest`: the key's settings, one ciphertext
   and no value in the file, wiping, the exact origin, the part's most, a locked key, a new enrolment, an edited origin, a key made invalid or new, and a source
   check that
-  only `open` decrypts and nothing in the app makes an `ApprovalUnlock`.
+  only `open` decrypts, and only the release makes an `ApprovalUnlock`. `SealedFillV2Test`: the release opened by the extension's
+  key at each field, every refusal with no touch and no decrypt, no touch opening nothing, a store that won't open signing nothing,
+  a nonce and seals per release, and the unlock made only in the touch's success, never kept, with the values wiped.
 
 ### A held step in Chrome
 

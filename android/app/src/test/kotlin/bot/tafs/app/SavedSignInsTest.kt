@@ -205,7 +205,8 @@ class SavedSignInsTest {
     for (f in main) {
       val text = f.readText()
       if (f.name != "SavedSignIns.kt") {
-        assertFalse("${f.name} makes an unlock", text.contains("ApprovalUnlock("))
+        // The one maker is the fill's release, in the touch's success (SealedFillV2Test pins where).
+        if (f.name != "SealedFillV2.kt") assertFalse("${f.name} makes an unlock", text.contains("ApprovalUnlock("))
         assertFalse("${f.name} decrypts saved sign-ins", text.contains("ValueCipher") && text.contains(".decrypt("))
       }
     }

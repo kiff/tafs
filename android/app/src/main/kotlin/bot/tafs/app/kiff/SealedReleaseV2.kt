@@ -83,8 +83,30 @@ object SealedReleaseV2 {
     sealPub: ByteArray,
     ephemeral: (Int) -> java.security.KeyPair = { ChromeSeal.freshEphemeral() },
   ): Pair<List<ByteArray>, List<Field>>? {
+    val bytes = values.map { it.toByteArray(Charsets.UTF_8) }
+    return try {
+      sealBytes(chromeId, op, origin, readId, fields, nonce, exp, savedOrigin, bytes, sealPub, ephemeral)
+    } finally {
+      bytes.forEach { it.fill(0) }
+    }
+  }
+
+  /** As [seal], for values already in UTF-8 bytes (a saved sign-in's, which the caller wipes). */
+  fun sealBytes(
+    chromeId: String,
+    op: String,
+    origin: String,
+    readId: String,
+    fields: List<Field>,
+    nonce: String,
+    exp: Long,
+    savedOrigin: String,
+    values: List<ByteArray>,
+    sealPub: ByteArray,
+    ephemeral: (Int) -> java.security.KeyPair = { ChromeSeal.freshEphemeral() },
+  ): Pair<List<ByteArray>, List<Field>>? {
     if (!shaped(fields) || values.size != fields.size) return null
-    val padded = values.mapNotNull { ChromeSeal.pad(it) }
+    val padded = values.mapNotNull { ChromeSeal.padBytes(it) }
     if (padded.size != values.size) {
       padded.forEach { it.fill(0) }
       return null

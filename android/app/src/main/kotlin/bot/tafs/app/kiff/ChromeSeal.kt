@@ -57,12 +57,16 @@ object ChromeSeal {
   /** The value as the seal carries it: its UTF-8 length in 2 bytes big-endian, the value, zeros to [BUCKET]; null over [LONGEST]. */
   fun pad(value: String): ByteArray? {
     val bytes = value.toByteArray(Charsets.UTF_8)
+    return try { padBytes(bytes) } finally { bytes.fill(0) }
+  }
+
+  /** As [pad], for a value already in UTF-8 bytes (a saved sign-in's, which the caller wipes); null over [LONGEST]. */
+  fun padBytes(bytes: ByteArray): ByteArray? {
     if (bytes.size > LONGEST) return null
     val out = ByteArray(BUCKET)
     out[0] = (bytes.size ushr 8).toByte()
     out[1] = bytes.size.toByte()
     bytes.copyInto(out, 2)
-    bytes.fill(0)
     return out
   }
 
