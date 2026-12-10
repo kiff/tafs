@@ -3,7 +3,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, cardUnitOf, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere } from "./rules.js";
+import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, relayCall, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
@@ -4721,7 +4721,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
       }
     }
     // The rules this Card was checked against say their money figures in the currency its draft's Cards hold them in.
-    if (signsCard && info?.cards && agreement?.state === "agreed") cardMoneyLines(components, c.session, agreement.notice, grants, info.cards, lang);
+    if (info?.cards) cardMoneyLines(components, c.session, agreement, grants, info.cards, lang);
     const takes = takesOf(step, confirmKey);
     c.component = { ...card, signs: { ...signsOf(step, draft, lang, grant), ...(takes ? { takes } : {}) } };
   }
@@ -4732,10 +4732,12 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
  * them in (rules.ts `cardUnitOf`), once the draft is read for an approval that signs its Card. The notice's own
  * `currency` never counts. Its count lines are as before; a figure no Card holds in one unit stays unsaid.
  */
-function cardMoneyLines(components: ThreadComponent[], session: string, notice: string, grants: ApprovalGrant[], cards: unknown[], lang: Lang): void {
+export function cardMoneyLines(components: ThreadComponent[], session: string, agreement: RulesAgreement | undefined, grants: ApprovalGrant[], cards: unknown[], lang: Lang): void {
+  // Only the notice the owner agreed in this chat: a newer one not agreed, or another chat's with the same id, is left as read.
+  if (agreement?.state !== "agreed") return;
   for (const n of components) {
     const c = n.component as Record<string, unknown> | null | undefined;
-    if (n.session !== session || !c || c.type !== "notice" || c.id !== notice || !("rules" in c)) continue;
+    if (n.session !== session || !c || c.type !== "notice" || c.id !== agreement.notice || !("rules" in c)) continue;
     const { limit_lines: _shown, ...rest } = c;
     const rules = rulesOf(rest);
     if (!rules) continue;

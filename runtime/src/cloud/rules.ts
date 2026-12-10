@@ -977,14 +977,6 @@ interface Figure { quantity: string; window: string; per: string; limit: number;
 const sameFigure = (l: AgreedLimit, f: { quantity: string; window: string; per: string }) =>
   l.quantity === f.quantity && l.window === f.window && fold(l.per) === f.per;
 
-/**
- * The figures the Cards set on one tool (its KIFF name, folded): each call's, from its grants' `per_action_max`, the
- * day's totals, from the Cards' `aggregates` with `window: calendar_day` and no `per`, and the totals for each item,
- * from those with a `per`, in the window they name (a total for each recipient or customer is another total, never
- * the day's). Quantities are as written, trimmed, never folded further, so
- * `sum( amount )` is another quantity than `sum(amount)`. A figure that isn't a number is read as -1, which no
- * agreed figure equals.
- */
 /** A Card figure's unit and scale, as KIFF wrote them beside it (`unit: "EUR"`, `scale: 2`), when it wrote them. */
 function unitOn(f: { unit?: unknown; scale?: unknown }): { unit?: string; scale?: number } {
   return { ...(typeof f.unit === "string" ? { unit: f.unit } : {}), ...(typeof f.scale === "number" ? { scale: f.scale } : {}) };
@@ -1023,6 +1015,14 @@ export function cardUnitOf(grants: readonly ApprovalGrant[], cards: readonly unk
   };
 }
 
+/**
+ * The figures the Cards set on one tool (its KIFF name, folded): each call's, from its grants' `per_action_max`, the
+ * day's totals, from the Cards' `aggregates` with `window: calendar_day` and no `per`, and the totals for each item,
+ * from those with a `per`, in the window they name (a total for each recipient or customer is another total, never
+ * the day's). Quantities are as written, trimmed, never folded further, so
+ * `sum( amount )` is another quantity than `sum(amount)`. A figure that isn't a number is read as -1, which no
+ * agreed figure equals.
+ */
 function figuresOn(cards: readonly unknown[], name: string): Figure[] {
   const out: Figure[] = [];
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : -1);

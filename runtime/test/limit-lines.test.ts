@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { limitLine, noticeLimitLines } from "../src/cloud/limit_lines.js";
 import { cardUnitOf } from "../src/cloud/rules.js";
 import type { ApprovalGrant } from "../src/cloud/approval.js";
-import { withLine } from "../src/cloud/handler.js";
+import { cardMoneyLines, withLine } from "../src/cloud/handler.js";
 import { FULL_LANGUAGES, WHOLE_PARTIAL_LANGUAGES } from "../src/cloud/words/index.js";
 
 describe("limit lines from the agreed figures", () => {
@@ -217,6 +217,33 @@ describe("a money figure's line takes its Card's unit", () => {
     // A Card for another tool, or no Card at all.
     expect(lines([{ ...held(), grants: [{ action: "stripe_payout_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 5000, unit: "EUR" }] }] }])).toBeUndefined();
     expect(lines([])).toBeUndefined();
+    // A checkout pay's limits are its purchase rule, never a money line from its Card.
+    const pay = { tool: "browse_pay", over: "ask", title: "Purchases", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }] };
+    const browser = { ...grant, request: { agent: "refunds-x", tools: [{ tool: "browse_pay", name: "browse_pay_k3aa", title: "Pay" }] } } as unknown as ApprovalGrant;
+    const payCard = { on_exceed: "owner", grants: [{ action: "browse_pay_k3aa", per_action_max: [{ quantity: "sum(amount)", max: 5000, unit: "EUR", scale: 2 }] }] };
+    expect(noticeLimitLines(notice([pay]), "en", cardUnitOf([browser], [payCard], [pay as never]))).toBeUndefined();
+  });
+
+  // Written again only on the notice the owner agreed, in the chat whose Card is being signed: another chat's notice
+  // with the same id, or a notice not agreed, keeps the lines withLine wrote.
+  it("writes the money lines only on the agreed notice of the chat being signed", () => {
+    const shown = (session: string) => ({ at: "2026-12-10T05:00:00Z", session, run: "r1", seq: 1, component: withLine(notice([refunds]), "en") });
+    const agreed = { state: "agreed", notice: "rules-1", rules: [], text: "", connection: [] } as never;
+    const mine = shown("s1"), theirs = shown("s2");
+    cardMoneyLines([mine, theirs], "s1", agreed, [grant], [held(), refused()], "en");
+    expect((mine.component as { limit_lines?: unknown }).limit_lines).toEqual([
+      { tool: "stripe_refund", line: "Refunds: up to €50.00 each time; past that, it asks you" },
+      { tool: "stripe_refund", line: "Refunds: up to €200.00 a day; past that, it's refused" }]);
+    expect(theirs.component).toEqual(withLine(notice([refunds]), "en"));
+    for (const a of [{ state: "unagreed", notice: "rules-1" }, { state: "none" }, undefined]) {
+      const one = shown("s1");
+      cardMoneyLines([one], "s1", a as never, [grant], [held(), refused()], "en");
+      expect(one.component).toEqual(withLine(notice([refunds]), "en"));
+    }
+    // Another notice id than the one agreed is left too.
+    const other = shown("s1");
+    cardMoneyLines([other], "s1", { state: "agreed", notice: "rules-0", rules: [], text: "", connection: [] } as never, [grant], [held(), refused()], "en");
+    expect(other.component).toEqual(withLine(notice([refunds]), "en"));
   });
 
   it("never gives a count a currency", () => {
