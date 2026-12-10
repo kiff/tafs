@@ -1,1 +1,0 @@
-- **iPhone and iPad: a taf's row in the tafs list shows the mascot for what it's doing:** Working while it runs, Needs you while it waits, else Idle, as a still, never moving (Your tafs on the iPhone, the sidebar on the iPad). Other screens keep the taf's coloured initial.
