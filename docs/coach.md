@@ -205,13 +205,13 @@ Coach talks before its own Cards, on a session KIFF lets start it.
     info `kiff/sealed-claim/v1 <kid>`) with tafs cloud's private key, part `sealed_claim` of its one secret
     (`<kid>:<base64url key>`). KIFF holds only the public half (`KIFF_TAFS_CLOUD_CLAIM_KEY`). On the wire it's
     `<kid>.<base64url(enc ‖ ciphertext)>`, and its plaintext names what it's for:
-    `{"v":1,"kid","tenant_id","draft_id","claim_secret","expires_at"}`. The open is the hpke-js library's (`runtime/src/cloud/sealed_claim.ts`), pinned, and CI checks every package's
+    `{"v":1,"kid","tenant_id","draft_id","agent_id","claim_secret","expires_at"}`. The open is the hpke-js library's (`runtime/src/cloud/sealed_claim.ts`), pinned, and CI checks every package's
     registry signature (`npm audit signatures`). It's tested against RFC 9180's vector for the suite and KIFF's shared one
     (`contracts/hpke-rfc9180-base-x25519-sha256-aes256gcm.json`, `contracts/sealed-claim-v1.json`).
   - **`POST /v1/setup` takes `claim_secret` or `sealed_claim`, never both.** A `sealed_claim` from a session that approves is
     refused (400): it gets `claim_secret`, so a phone's start can't be steered onto this path. The claim opens only for the
-    session's own account and the draft sent with it, before its expiry. A wrong kid, a seal that doesn't open, another version,
-    account or draft, or a late one all answer one refusal (403 `sealed_claim_refused`), and nothing starts. With no key set, or
+    session's own account, the draft sent with it and Setup's agent, before its expiry. A wrong kid, a seal that doesn't open,
+    another version, account, draft or agent, or a late one all answer one refusal (403 `sealed_claim_refused`), and nothing starts. With no key set, or
     one tafs cloud can't read, it's 503 `sealed_claim_off`. The key is never logged, and never in an answer.
   - **`GET /v1/setup` offers a view-only session talks-first only while tafs cloud holds a key it can open with.** Without one,
     such a session keeps the start as before.

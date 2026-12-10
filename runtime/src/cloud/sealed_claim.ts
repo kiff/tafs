@@ -5,7 +5,7 @@
  *
  * The seal is HPKE (RFC 9180), base mode, single-shot: DHKEM(X25519, HKDF-SHA256), HKDF-SHA256, AES-256-GCM, empty
  * AAD, info `kiff/sealed-claim/v1 <kid>`. On the wire: `<kid>.<base64url, no padding, of enc (32 bytes) ‖ ciphertext>`.
- * Its plaintext names what it's for: `{"v":1,"kid","tenant_id","draft_id","claim_secret","expires_at"}`.
+ * Its plaintext names what it's for: `{"v":1,"kid","tenant_id","draft_id","agent_id","claim_secret","expires_at"}`.
  *
  * Every way it can be wrong answers the same refusal, so a caller learns nothing from which check failed.
  */
@@ -19,7 +19,7 @@ const ENC_BYTES = 32;
 /** AES-256-GCM's tag: a ciphertext shorter than it holds nothing. */
 const TAG_BYTES = 16;
 
-/** One refusal for every failure: the kid, the seal, the version, the account, the draft or the time. */
+/** One refusal for every failure: the kid, the seal, the version, the account, the draft, the agent or the time. */
 export class SealedClaimRefused extends Error {
   constructor() { super("that sealed claim can't be opened here"); }
 }
@@ -41,9 +41,9 @@ export function openingKeyOf(text: string): OpeningKey {
 
 /**
  * The claim secret inside `wire`, once every check holds: the wire's kid is this key's, the seal opens, the plaintext is
- * version 1 and names the same kid, `tenant` and `draft`, and `now` is before its expiry.
+ * version 1 and names the same kid, `tenant`, `draft` and `agent`, and `now` is before its expiry.
  */
-export async function openSealedClaim(wire: string, key: OpeningKey, expect: { tenant: string; draft: string; now: Date }, open: HPKEOpen): Promise<string> {
+export async function openSealedClaim(wire: string, key: OpeningKey, expect: { tenant: string; draft: string; agent: string; now: Date }, open: HPKEOpen): Promise<string> {
   const dot = wire.indexOf(".");
   const kid = dot > 0 ? wire.slice(0, dot) : "";
   const body = dot > 0 ? wire.slice(dot + 1) : "";
@@ -63,7 +63,7 @@ export async function openSealedClaim(wire: string, key: OpeningKey, expect: { t
     throw new SealedClaimRefused();
   }
   const expires = typeof p.expires_at === "string" ? Date.parse(p.expires_at) : NaN;
-  if (p.v !== 1 || p.kid !== kid || p.tenant_id !== expect.tenant || p.draft_id !== expect.draft ||
+  if (p.v !== 1 || p.kid !== kid || p.tenant_id !== expect.tenant || p.draft_id !== expect.draft || p.agent_id !== expect.agent ||
       typeof p.claim_secret !== "string" || !p.claim_secret || !Number.isFinite(expires) || expect.now.getTime() >= expires) {
     throw new SealedClaimRefused();
   }

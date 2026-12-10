@@ -3385,7 +3385,7 @@ describe("Setup (kiff/agents#91)", () => {
       const w = world();
       const keys = await testKeys();
       const deps = { ...depsOf(w), sealedClaim: { key: async () => keys.secret, open: hpkeOpen } };
-      const plain = { v: 1, kid: keys.kid, tenant_id: "t_acme", draft_id: "drf_setup", claim_secret: "dcs_s", expires_at: new Date(w.now.getTime() + 3600_000).toISOString() };
+      const plain = { v: 1, kid: keys.kid, tenant_id: "t_acme", draft_id: "drf_setup", agent_id: "setup", claim_secret: "dcs_s", expires_at: new Date(w.now.getTime() + 3600_000).toISOString() };
       return { w, keys, deps, plain };
     };
 
@@ -3398,13 +3398,14 @@ describe("Setup (kiff/agents#91)", () => {
       expect(JSON.stringify(r.body)).not.toContain("dcs_s");
     });
 
-    it("refuses another account's or draft's seal, an expired one and a flipped byte, with one refusal and nothing started", async () => {
+    it("refuses another account's, draft's or agent's seal, an expired one and a flipped byte, with one refusal and nothing started", async () => {
       const { w, keys, deps, plain } = await sealedWorld();
       const good = await sealFor(keys, plain);
       const flipped = good.slice(0, -2) + (good.at(-2) === "A" ? "B" : "A") + good.at(-1);
       for (const [what, wire] of [
         ["another account", await sealFor(keys, { ...plain, tenant_id: "t_other" })],
         ["another draft", await sealFor(keys, { ...plain, draft_id: "drf_other" })],
+        ["another agent", await sealFor(keys, { ...plain, agent_id: "rae" })],
         ["expired", await sealFor(keys, { ...plain, expires_at: w.now.toISOString() })],
         ["a flipped byte", flipped],
       ]) {
@@ -3579,7 +3580,7 @@ describe("Setup (kiff/agents#91)", () => {
         expect((await read("ana_view", deps)).start?.talks_first).toBeUndefined();
       }
       // Started from its sealed claim, Coach's tools and Cards are to give, but not from here: the view-only reader is told.
-      const plain = { v: 1, kid: keys.kid, tenant_id: "t_acme", draft_id: "drf_setup", claim_secret: "dcs_s", expires_at: new Date(w.now.getTime() + 3600_000).toISOString() };
+      const plain = { v: 1, kid: keys.kid, tenant_id: "t_acme", draft_id: "drf_setup", agent_id: "setup", claim_secret: "dcs_s", expires_at: new Date(w.now.getTime() + 3600_000).toISOString() };
       expect((await call(w, "POST", "/v1/setup", { token: "ana_view", body: { draft_id: "drf_setup", sealed_claim: await sealFor(keys, plain) }, deps: withKey })).status).toBe(200);
       const viewer = await read("ana_view", withKey);
       expect(viewer.tools).toMatchObject({ state: "to_give", talks_first: true, approves_here: false });

@@ -2963,9 +2963,9 @@ async function opensSealedClaims(deps: Deps): Promise<boolean> {
 }
 
 /**
- * A view-only session's Setup claim, opened with tafs cloud's own key (sealed_claim.ts): only for this account and this
- * draft, before its expiry. Every way it fails is one refusal (403 `sealed_claim_refused`); with no key or no open
- * configured, 503 `sealed_claim_off`. The key is read here and never logged.
+ * A view-only session's Setup claim, opened with tafs cloud's own key (sealed_claim.ts): only for this account, this
+ * draft and Setup's agent, before its expiry. Every way it fails is one refusal (403 `sealed_claim_refused`); with no
+ * key or no open configured, 503 `sealed_claim_off`. The key is read here and never logged.
  */
 async function sealedClaimOpened(wire: string, me: KIFFIdentity, draftID: string, deps: Deps): Promise<string> {
   const off = () => new HTTPError(503, "Coach can't start from this device yet: start it on your phone", { code: "sealed_claim_off" });
@@ -2976,7 +2976,7 @@ async function sealedClaimOpened(wire: string, me: KIFFIdentity, draftID: string
   let key;
   try { key = openingKeyOf(text); } catch { console.error("sealed claim: the key in the secret isn't usable"); throw off(); }
   try {
-    return await openSealedClaim(wire, key, { tenant: me.tenantID, draft: draftID, now: deps.now?.() ?? new Date() }, deps.sealedClaim.open);
+    return await openSealedClaim(wire, key, { tenant: me.tenantID, draft: draftID, agent: COACH_AGENT_ID, now: deps.now?.() ?? new Date() }, deps.sealedClaim.open);
   } catch (err) {
     if (err instanceof SealedClaimRefused) throw new HTTPError(403, err.message, { code: "sealed_claim_refused" });
     throw err;
