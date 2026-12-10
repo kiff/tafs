@@ -12495,7 +12495,7 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
       const kept = await s.coach.get(`t_acme#chrome-choices#${c.chrome_id}`) as { choices?: unknown; earlier?: unknown[] } | undefined;
       if (c.status === 200) {
         const view = JSON.parse(r.body).chrome;
-        expect(view, c.case).toMatchObject({ chrome_id: c.chrome_id, changed_at: NOW.toISOString(), choices: c.answered === false ? { refuse_cookies: false, go_on_after_you: false } : (c.body as { choices: unknown }).choices });
+        expect(view, c.case).toMatchObject({ chrome_id: c.chrome_id, changed_at: NOW.toISOString(), choices: c.answered === false ? { ask_no_sale: false, go_on_after_you: false } : (c.body as { choices: unknown }).choices });
         if (c.answered === false) expect(view.answered, c.case).toBe(false);
         else expect(view.answered_at, c.case).toBe(c.answered_at === "now" ? NOW.toISOString() : c.answered_at);
         expect(kept?.choices, c.case).toEqual((c.body as { choices: unknown }).choices);
@@ -12522,7 +12522,7 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
       return (base.fetch as typeof fetch)(url, init);
     }) as typeof fetch };
     const r = await handle({ rawPath: "/v1/me/chromes/chr_new00003/choices", requestContext: { http: { method: "PUT" } },
-      headers: { Authorization: "Bearer ana", "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" }, body: JSON.stringify({ choices: { refuse_cookies: true, go_on_after_you: false }, version: "1", after: null }) }, deps);
+      headers: { Authorization: "Bearer ana", "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" }, body: JSON.stringify({ choices: { ask_no_sale: true, go_on_after_you: false }, version: "2", after: null }) }, deps);
     expect(r.statusCode).toBe(403);
     expect(JSON.parse(r.body).code).toBe("critical_key_required");
     expect(await coach.get("t_acme#chrome-choices#chr_new00003")).toBeUndefined();
@@ -12532,7 +12532,7 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     // planque's answer today: names only (planque grants.go). An id can't be checked against the account, so nothing is set.
     const named = await setup([{ name: "Work Mac" }]);
     expect((await named.get()).statusCode).toBe(503);
-    const put = await named.put("chr_work0001", { choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: null }, false);
+    const put = await named.put("chr_work0001", { choices: { ask_no_sale: false, go_on_after_you: false }, version: "2", after: null }, false);
     expect(put.statusCode).toBe(503);
     expect(JSON.parse(put.body).code).toBe("chromes_unread");
     // One row without an id is enough: the ids aren't taken from the rest.
@@ -12546,7 +12546,7 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     // Chrome not offered to the account: no Chromes, and none to set.
     const none = await setup(undefined, false);
     expect(JSON.parse((await none.get()).body)).toEqual({ chromes: [] });
-    expect((await none.put("chr_work0001", { choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: null }, false)).statusCode).toBe(404);
+    expect((await none.put("chr_work0001", { choices: { ask_no_sale: false, go_on_after_you: false }, version: "2", after: null }, false)).statusCode).toBe(404);
   });
 
   it("lets only someone who manages the account's tafs turn a choice on; anyone may turn one off", async () => {
@@ -12562,11 +12562,11 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     }) as typeof fetch };
     const put = (body: unknown) => handle({ rawPath: "/v1/me/chromes/chr_home0002/choices", requestContext: { http: { method: "PUT" } },
       headers: { Authorization: "Bearer viewer", "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" }, body: JSON.stringify(body) }, deps);
-    const on = await put({ choices: { refuse_cookies: true, go_on_after_you: true }, version: "1", after: "2026-12-08T16:05:00.000Z" });
+    const on = await put({ choices: { ask_no_sale: true, go_on_after_you: true }, version: "2", after: "2026-12-08T16:05:00.000Z" });
     expect(on.statusCode).toBe(403);
     expect(JSON.parse(on.body).code).toBe("manage_needed");
     expect(signed).toEqual([]);
-    const off = await put({ choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: "2026-12-08T16:05:00.000Z" });
+    const off = await put({ choices: { ask_no_sale: false, go_on_after_you: false }, version: "2", after: "2026-12-08T16:05:00.000Z" });
     expect(off.statusCode).toBe(200);
   });
 
@@ -12578,24 +12578,24 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     s.coach.putAt = async (k: string, v: unknown, until: Date, from: number) => {
       if (!raced && k === "t_acme#chrome-choices#chr_work0001") {
         raced = true;
-        await putAt(k, { choices: { refuse_cookies: false, go_on_after_you: false }, changed_at: "2026-12-08T16:09:00.000Z", at: "2026-12-08T16:00:00.000Z", version: "1", rev: 2 }, until, 1);
+        await putAt(k, { choices: { ask_no_sale: false, go_on_after_you: false }, changed_at: "2026-12-08T16:09:00.000Z", at: "2026-12-08T16:00:00.000Z", version: "2", rev: 2 }, until, 1);
       }
       return putAt(k, v, until, from);
     };
-    const r = await s.put("chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: false }, version: "1", after: "2026-12-08T16:00:00.000Z" }, false);
+    const r = await s.put("chr_work0001", { choices: { ask_no_sale: true, go_on_after_you: false }, version: "2", after: "2026-12-08T16:00:00.000Z" }, false);
     expect(r.statusCode).toBe(409);
-    expect(JSON.parse(r.body)).toMatchObject({ code: "choices_changed", chrome: { changed_at: "2026-12-08T16:09:00.000Z", choices: { refuse_cookies: false, go_on_after_you: false } } });
+    expect(JSON.parse(r.body)).toMatchObject({ code: "choices_changed", chrome: { changed_at: "2026-12-08T16:09:00.000Z", choices: { ask_no_sale: false, go_on_after_you: false } } });
     // The narrowing stands.
-    expect(await s.coach.get("t_acme#chrome-choices#chr_work0001")).toMatchObject({ choices: { refuse_cookies: false, go_on_after_you: false }, rev: 2 });
+    expect(await s.coach.get("t_acme#chrome-choices#chr_work0001")).toMatchObject({ choices: { ask_no_sale: false, go_on_after_you: false }, rev: 2 });
   });
 
   it("reads a yes given to other words as not answered, so the person is asked again", async () => {
     const s = await setup();
-    await s.coach.putAt("t_acme#chrome-choices#chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: true }, changed_at: "2026-11-01T00:00:00.000Z", at: "2026-11-01T00:00:00.000Z", version: "0", rev: 2 }, new Date("2036-01-01T00:00:00Z"), 1);
+    await s.coach.putAt("t_acme#chrome-choices#chr_work0001", { choices: { ask_no_sale: true, go_on_after_you: true }, changed_at: "2026-11-01T00:00:00.000Z", at: "2026-11-01T00:00:00.000Z", version: "0", rev: 2 }, new Date("2036-01-01T00:00:00Z"), 1);
     const work = (JSON.parse((await s.get()).body).chromes as Array<{ chrome_id: string; answered: boolean; choices: unknown }>).find((c) => c.chrome_id === "chr_work0001");
-    expect(work).toMatchObject({ answered: false, choices: { refuse_cookies: false, go_on_after_you: false } });
+    expect(work).toMatchObject({ answered: false, choices: { ask_no_sale: false, go_on_after_you: false } });
     // And turning anything on from there widens: the old yes isn't carried over.
-    const r = await s.put("chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: false }, version: "1", after: "2026-11-01T00:00:00.000Z" }, false);
+    const r = await s.put("chr_work0001", { choices: { ask_no_sale: true, go_on_after_you: false }, version: "2", after: "2026-11-01T00:00:00.000Z" }, false);
     expect(r.statusCode).toBe(403);
   });
 });

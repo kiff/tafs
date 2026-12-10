@@ -1108,7 +1108,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const chrome = chromeIdOk(id) ? chromes.find((c) => c.chrome_id === id) : undefined;
     if (!chrome) throw new HTTPError(404, "no Chrome with that id is paired with this account", { code: "chrome_not_paired" });
     const asked = parseChoices(parseBody(event));
-    if (asked === "bad") throw new HTTPError(400, "choices: each of refuse_cookies and go_on_after_you, true or false, and after: the record's changed_at, or null");
+    if (asked === "bad") throw new HTTPError(400, "choices: each of ask_no_sale and go_on_after_you, true or false, and after: the record's changed_at, or null");
     if (asked === "stale") throw new HTTPError(409, "the choices' words changed: read them again", { version: CHROME_CHOICES_VERSION });
     const before = await chromeChoicesOf(deps.coach, me.tenantID, id);
     // Only over the record the caller read: a change since (a narrowing, say) refuses an older request, signed or not.
