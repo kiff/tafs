@@ -582,6 +582,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val state by model.state.collectAsState()
   // App 1.2's reads (KIFF's offering, "Get tafs ready"), a flow beside the state's.
   val planAndReady by model.planAndReady.collectAsState()
+  val purchaseConfirm by model.purchaseConfirm.collectAsState()
   val goBacks by model.goBacks.collectAsState()
   val scope = rememberCoroutineScope()
   var tab by rememberSaveable { mutableStateOf(Tab.Tafs) }
@@ -656,6 +657,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       restorePurchases = model::restorePurchases,
       buyPlan = model::buyPlan,
       buyOffered = model::buyOffered,
+      awaitPurchaseConfirmed = model::awaitPurchaseConfirmed,
+      dismissPurchaseConfirm = model::dismissPurchaseConfirm,
       askForPack = model::askForPack,
       withdrawRequest = model::withdrawRequest,
       approveRequest = { product, request -> model.buy(product, request) },
@@ -1422,7 +1425,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       }
     }
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides wide) {
-      if (usageOpen) UsageSheet(state, account, planAndReady = planAndReady, startOnPlans = usageOnPlans, at = usageAt, onClose = { usageOpen = false; usageOnPlans = false; usageAt = null; model.closeTafCredits() })
+      if (usageOpen) UsageSheet(state, account, planAndReady = planAndReady, confirm = purchaseConfirm, startOnPlans = usageOnPlans, at = usageAt, onClose = { usageOpen = false; usageOnPlans = false; usageAt = null; model.closeTafCredits() })
     }
     // A taf's runs: over Plan & usage from its Credits row, or over its page from its Usage row.
     state.tafCredits?.let { CreditsRunsSheet(it, state, account, onClose = model::closeTafCredits) }

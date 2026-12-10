@@ -2,8 +2,10 @@ package bot.tafs.app
 
 import androidx.test.core.app.ApplicationProvider
 import bot.tafs.app.app.AppModel
+import bot.tafs.app.app.PurchaseConfirm
 import bot.tafs.app.app.PurchaseNote
 import bot.tafs.app.billing.PlanChange
+import bot.tafs.app.billing.PlayStore
 import bot.tafs.app.billing.Purchases
 import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
@@ -13,6 +15,7 @@ import com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -132,11 +135,56 @@ class OfferBuyTest {
   }
 
   /** From no plan: a first purchase, with no change; Solo bought from its card says "Solo is on" once KIFF reads it so. */
-  @Test fun fromNoPlanSoloIsBoughtFreshAndSaysSoloIsOn() = runTest {
+  /**
+   * Solo bought from no plan (design/purchase-confirm-mockup): Choose a plan gives way to the confirmation sheet, which waits until
+   * KIFF reads Solo as the account's (frame 3), then confirms it (frame 2). Done closes it and leaves "Solo is on" on the buy panel,
+   * only because KIFF read Solo. Plant: the note set at the buy, before KIFF has the plan, fails here.
+   */
+  @Test fun fromNoPlanSoloIsBoughtFreshAndConfirmedOnceKiffReadsIt() = runTest {
     val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
     m.buyOffered("solo")
     assertEquals(listOf(solo to "acct_1"), play.asked)
     assertEquals(listOf<PlanChange?>(null), play.changes)
+    assertEquals(PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
+    assertNull("no note on the list while the sheet waits", m.state.value.purchaseNote)
+    // KIFF now has Solo: the sheet's read turns it into frame 2.
+    transport.answer("GET /v1/offering", 200, offering(null, plan("solo", solo, current = true), plan("solo_plus", plus)))
+    m.awaitPurchaseConfirmed()
+    assertEquals(PurchaseConfirm("solo", waiting = false), m.purchaseConfirm.value)
+    m.dismissPurchaseConfirm()
+    assertNull(m.purchaseConfirm.value)
     assertEquals(PurchaseNote.SOLO_ON, m.state.value.purchaseNote?.at)
+  }
+
+  @Test fun aPlanKiffDoesntReadYetStaysAlmostThereAndDoneSaysNothing() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    val before = transport.requestsTo("GET /v1/offering").size
+    m.awaitPurchaseConfirmed()
+    assertEquals(PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
+    assertEquals("read again while it waits, and no more", before + AppModel.CONFIRM_READS, transport.requestsTo("GET /v1/offering").size)
+    m.dismissPurchaseConfirm()
+    assertNull(m.purchaseConfirm.value)
+    assertNull("Done says nothing until KIFF has the plan", m.state.value.purchaseNote)
+  }
+
+  @Test fun aPlanPlayStillHoldsSaysSoInItsOwnWordsAndIsntReadAgain() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    play.bought = { PlayStore.Bought(null, pending = true) }
+    m.buyOffered("solo")
+    assertEquals(PurchaseConfirm("solo", waiting = true, words = Words.Billing.pendingCredits), m.purchaseConfirm.value)
+    val reads = transport.requestsTo("GET /v1/offering").size
+    m.awaitPurchaseConfirmed()
+    assertEquals(reads, transport.requestsTo("GET /v1/offering").size)
+  }
+
+  @Test fun aPackOrACancelledPlanKeepsTodaysLinesWithNoSheet() = runTest {
+    val pack = """{"id":"pack_s","kind":"pack","name":"Pack S","credits":200,"product":"pack_s","buy":true}"""
+    val m = model(offering(null, plan("solo", solo), pack), plan = "trial")
+    m.buyOffered("pack_s")
+    assertNull(m.purchaseConfirm.value)
+    play.bought = { PlayStore.Bought(null) }
+    m.buyOffered("solo")
+    assertNull(m.purchaseConfirm.value)
   }
 }

@@ -1370,6 +1370,10 @@ class AppModel(
   private val _planAndReady = MutableStateFlow(PlanAndReady())
   val planAndReady: StateFlow<PlanAndReady> = _planAndReady
 
+  /** The sheet after a plan bought in Choose a plan (work#531's frames 2 and 3), kept apart from [AppState] (its size limit). */
+  private val _purchaseConfirm = MutableStateFlow<PurchaseConfirm?>(null)
+  val purchaseConfirm: StateFlow<PurchaseConfirm?> = _purchaseConfirm
+
   /** The account KIFF signed this session in to, for signed requests. */
   private var kiffTenant: String? = null
 
@@ -1445,6 +1449,7 @@ class AppModel(
     // Drawn at once, saying it is loading, not after the network: the owner never waits on a blank screen.
     _state.update { it.copy(mode = Mode.kiff, ready = true, sessionHasKey = keyed, alertsAvailable = push.available, alertSound = secrets.load(ALERT_SOUND) != "0", alertsOffered = alertsOfferedOn(tenant), watchServed = servesWatch()) }
     _planAndReady.value = PlanAndReady(readyHidden = readyHiddenOn(tenant))
+    _purchaseConfirm.value = null
     if (keyGone) lostApprovalKey()
     refresh()
     loadAIConsent(ask = true)
@@ -1776,6 +1781,7 @@ class AppModel(
     _heldUnread.value = 0
     _state.value = AppState(mode = Mode.kiff, ready = true, sessionHasKey = tenant != null, alertsAvailable = push.available, alertSound = secrets.load(ALERT_SOUND) != "0", alertsOffered = alertsOfferedOn(tenant), watchServed = servesWatch())
     _planAndReady.value = PlanAndReady(readyHidden = readyHiddenOn(tenant))
+    _purchaseConfirm.value = null
     // The welcome's answer first, apart from the reads below, so the celebration never waits on the account's load.
     startWelcomeRead()
     // This sign-in, so a later one that overtook it while it read gets nothing of it: no alert registration, no notice.
@@ -2401,6 +2407,7 @@ class AppModel(
     _heldUnread.value = 0
     _goBacks.value = emptyMap()
     _planAndReady.value = PlanAndReady()
+    _purchaseConfirm.value = null
     // Nothing the person attached and opened stays on the phone after them, nor their export of their chats, nor a copy of a
     // delivered file they shared from Files (beside it, `kept-files`: Files' "no copy kept" holds for the phone too).
     openedFiles.deleteRecursively()
@@ -2419,6 +2426,7 @@ class AppModel(
     val saved = store?.load()
     if (saved != null) {
       _planAndReady.value = PlanAndReady()
+      _purchaseConfirm.value = null
       _state.value = AppState(mode = Mode.sample, ready = true, tafs = saved.tafs, held = saved.held, record = saved.record,
         scriptPosition = saved.scriptPosition, templateOf = saved.templateOf, briefLabel = _state.value.briefLabel)
       showSampleBrief()
@@ -11476,10 +11484,47 @@ class AppModel(
     val soloOn = outcome == PurchaseOutcome.Done && product == _state.value.usage?.store?.googleSoloProduct &&
       _state.value.balance?.balance?.let { it.offers("packs") && !it.offers("solo") } == true
     val words = if (outcome == PurchaseOutcome.Scheduled) item.changeNote else buyWords(outcome)
+    // A plan Play took (done, held, or changing at the renewal): Choose a plan closes and the confirmation sheet says so, in place of
+    // a note on the list. Done waits for KIFF to read the plan as the account's; held and scheduled keep their own words. Anything
+    // else (not recorded, not added, cancelled, failed) keeps today's lines, with Choose a plan open.
+    if (item.kind == bot.tafs.app.kiff.OfferItem.PLAN && (outcome == PurchaseOutcome.Done || outcome == PurchaseOutcome.Pending || outcome == PurchaseOutcome.Scheduled)) {
+      _state.update { it.copy(buying = null, purchaseNote = null) }
+      _purchaseConfirm.value = PurchaseConfirm(item.id, waiting = !planCurrent(item.id), words = if (outcome == PurchaseOutcome.Done) null else words)
+      return
+    }
     _state.update {
       if (soloOn) it.copy(buying = null, purchaseNote = PurchaseNote(PurchaseNote.SOLO_ON, Words.Billing.soloOn))
       else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome.offersRestore) })
     }
+  }
+
+  /** Whether KIFF's offering, as last read, marks this plan as the account's. */
+  private fun planCurrent(item: String): Boolean = _planAndReady.value.offering?.items?.any { it.id == item && it.current } == true
+
+  /**
+   * Reads KIFF's plan again while the confirmation waits on it (frame 3), every [CONFIRM_EVERY_MS], at most [CONFIRM_READS] times:
+   * once KIFF marks the bought plan current, the sheet turns into frame 2 in place. Run by the sheet, so it stops when the sheet goes;
+   * a sheet held in Play's own words is never read again.
+   */
+  suspend fun awaitPurchaseConfirmed() {
+    val generation = accountGeneration
+    repeat(CONFIRM_READS) {
+      val shown = _purchaseConfirm.value ?: return
+      if (!shown.waiting || shown.words != null) return
+      refreshUsage()
+      if (generation != accountGeneration) return
+      if (planCurrent(shown.item)) { _purchaseConfirm.update { c -> if (c?.item == shown.item) c.copy(waiting = false) else c }; return }
+      kotlinx.coroutines.delay(CONFIRM_EVERY_MS)
+    }
+  }
+
+  /** Done: the sheet closes on Plan & usage and opens nothing else. Solo, once KIFF reads it, keeps "Solo is on" on the buy panel. */
+  fun dismissPurchaseConfirm() {
+    val shown = _purchaseConfirm.value ?: return
+    _purchaseConfirm.value = null
+    val item = _planAndReady.value.offering?.items?.firstOrNull { it.id == shown.item }
+    val solo = item?.product != null && item.product == _state.value.usage?.store?.googleSoloProduct
+    if (solo && !shown.waiting && shown.words == null) _state.update { it.copy(purchaseNote = PurchaseNote(PurchaseNote.SOLO_ON, Words.Billing.soloOn)) }
   }
 
 
@@ -11807,6 +11852,9 @@ class AppModel(
   }
 
   companion object {
+    /** How often, and how many times, the purchase confirmation reads KIFF's plan again while it waits (about a minute). */
+    const val CONFIRM_EVERY_MS = 3_000L
+    const val CONFIRM_READS = 20
     /** The change a held-call push names for an open app: Needs you and the chat read KIFF's held calls again. */
     const val HELD_CHANGE = "held"
     /** tafs cloud's codes for a run that waits on credits. */
@@ -12182,6 +12230,13 @@ data class KeyForCard(val card: SetupComponent, val draft: String?)
 
 /** "Allow this from now on", open on [call]: tafs cloud's answer, KIFF's draft as this phone read it, and whether it's what was offered. */
 /** App 1.2's reads, kept together so [AppState] stays under the JVM's 255 constructor slots. */
+/**
+ * After a plan bought in Choose a plan (design/purchase-confirm-mockup): [item], KIFF's offered plan by its id. [waiting] until
+ * KIFF's offering marks it `current` (frame 3), then frame 2. [words]: a purchase Play still holds, or a change at the renewal,
+ * in its own words; that sheet stays frame 3 and isn't read again. The sheet confirms and opens nothing else.
+ */
+data class PurchaseConfirm(val item: String, val waiting: Boolean, val words: String? = null)
+
 data class PlanAndReady(
   /** What KIFF sells this account on Google Play (`GET /v1/offering`), once read; null before, or from a KIFF without it. */
   val offering: bot.tafs.app.kiff.Offering? = null,

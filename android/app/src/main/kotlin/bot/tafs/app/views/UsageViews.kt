@@ -87,6 +87,8 @@ fun UsageSheet(
   state: AppState,
   actions: AccountActions,
   planAndReady: bot.tafs.app.app.PlanAndReady = bot.tafs.app.app.PlanAndReady(),
+  /** The sheet after a plan bought in Choose a plan, while it shows ([PurchaseConfirmSheet]). */
+  confirm: bot.tafs.app.app.PurchaseConfirm? = null,
   startOnPlans: Boolean = false,
   /** Where a credits warning's button opened it: `packs` brings the packs into view; `limit`'s Raise the limit is at the top. */
   at: String? = null,
@@ -102,6 +104,9 @@ fun UsageSheet(
   val kiffPlans = planAndReady.offering?.takeIf { state.mode == Mode.kiff && it.plans.isNotEmpty() }
   val row = plansRow(state)
   var plansOpen by remember { mutableStateOf(startOnPlans) }
+  // A plan bought: Choose a plan closes, and the confirmation sheet sits over Plan & usage (design/purchase-confirm-mockup).
+  LaunchedEffect(confirm != null) { if (confirm != null) plansOpen = false }
+  confirm?.let { PurchaseConfirmSheet(it, planAndReady.offering, actions) }
   if (plansOpen && row) {
     PlansScreen(state, actions, planAndReady, onClose = { plansOpen = false })
     return

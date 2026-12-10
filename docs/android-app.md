@@ -304,7 +304,18 @@ rows as before (`PlansPanel`), and anyone else reads Plan & usage's own lines (w
   account. With no current plan listed (KIFF leaves out a plan whose sale is switched off), no token, or a mode this app
   doesn't know, nothing is bought ("Google Play couldn't be read."), never a second subscription beside the first
   (`OfferBuyTest`). Every Google Play case of the shared buy vector (`vectors/offering-buy.json`) runs in
-  `OfferingBuyVectorTest`: what each card draws and what a tap buys through Play. Solo bought from its card says "Solo is on" once KIFF reads it so, as Solo's own button does. With the cards shown, Solo is chosen
+  `OfferingBuyVectorTest`: what each card draws and what a tap buys through Play. - **After a plan bought there** (`design/purchase-confirm-mockup`, frames 2 and 3; `PurchaseConfirmViews.kt`):
+  - Play done, held (Pending) or changing at the renewal (Scheduled): Choose a plan closes, and a sheet over Plan & usage
+    confirms it (`AppModel.purchaseConfirm`, kept outside `AppState`).
+  - While KIFF's offering doesn't yet mark the bought plan `current`, it shows "Almost there" and Google Play's line, reading
+    KIFF's plan again every 3 seconds, 20 times at most. Once KIFF has the plan it turns in place into a tick, "You're on
+    {plan}" with KIFF's name for it, KIFF's credits line for it, "They start today." and Done. Never a price.
+  - A purchase Play still holds, or a change at the renewal, says so in its own words and isn't read again.
+  - Done closes it on Plan & usage and opens nothing else: not Coach, not Coach's tools. Solo, once KIFF reads it, keeps "Solo
+    is on" on the buy panel.
+  - Not recorded, not added, cancelled or failed keep today's lines, with Choose a plan open. A pack keeps its note.
+  - Tests: `OfferBuyTest` (what the buy leaves) and `PurchaseConfirmScreenshot` (both frames).
+- With the cards shown, Solo is chosen
   there and the buy panel keeps the packs.
 - The app sends Play's billing country (`BillingClient.getBillingConfigAsync`, two capitals only) as `?country=`, for
   KIFF's words alone; it never changes what's sold or charged.
