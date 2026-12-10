@@ -5850,4 +5850,27 @@ describe("reads only someone who manages the taf gets", () => {
     expect(viewer).not.toContain("add_door");
     expect(viewer).toContain("run_now");
   });
+
+  it("a taf's answer in a door's thread is no answer to report for someone the taf is only shared with", async () => {
+    const w = world();
+    await emailDoor(w);
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, text: "Please refund order 4471" }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    await finish(w, run, "Refunded the duplicate $180 on order 4471.");
+    const thread = await send(w, "GET", `/v1/tafs/${REFUNDS}/conversation`, { token: "ana" });
+    const answer = (thread.body.messages as { id: string; from: string; text: string }[]).find((m) => m.from === "taf" && m.text.includes("Refunded the duplicate"))!;
+    expect(answer).toBeDefined();
+    const kept = new Map<string, unknown>();
+    const reports = { store: { create: async (k: string, v: unknown) => !kept.has(k) && !!kept.set(k, v), get: async (k: string) => kept.get(k) } };
+    const report = async (token: string) => {
+      const event: HTTPEvent = { rawPath: `/v1/tafs/${REFUNDS}/messages/${answer.id}/report`, requestContext: { http: { method: "POST" } },
+        headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ reason: "wrong" }) };
+      return (await handle(event, { ...depsOf(w), reports } as Deps)).statusCode;
+    };
+    expect(await report("viewer")).toBe(404);
+    expect(kept.size).toBe(0);
+    expect(await report("ana")).toBe(200);
+    expect(kept.size).toBe(1);
+  });
 });
