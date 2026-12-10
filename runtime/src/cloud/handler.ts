@@ -9554,11 +9554,29 @@ async function allowRoute(event: HTTPEvent, taf: Taf, exception: string, deps: D
   });
 }
 
+/**
+ * The chat that asked for a held call, for the app to go back to once the person answered it on Needs you: the paused
+ * run's session, only when it is this person's own chat with this taf (kiff/agents keeps the session's owner and kind).
+ * A run a door, a schedule or another person started, a trial, a chat put away, or one that can't be read gives none, and the app
+ * stays where it is. Reading it never changes the answer itself.
+ */
+async function askingChat(me: KIFFIdentity, taf: Taf, run: Run, deps: Deps): Promise<{ taf: string; session: string } | undefined> {
+  if (run.requester?.kind !== "member" || run.requester.id !== me.subject || !run.session) return undefined;
+  try {
+    const { session } = await deps.agents.session(me.tenantID, run.session, ownerKey(me));
+    if (session.agent !== taf.id || session.kind !== "chat" || session.only || session.archived) return undefined;
+    return { taf: taf.id, session: session.id };
+  } catch {
+    return undefined;
+  }
+}
+
 async function goOn(me: KIFFIdentity, taf: Taf, exception: string, deps: Deps, lang: Lang): Promise<unknown> {
   if (!exception) throw new HTTPError(404, "not found");
   try {
     const out = await deps.agents.continueHeld(me.tenantID, taf.id, exception);
-    return { run: out.id, status: out.status };
+    const chat = await askingChat(me, taf, out, deps);
+    return { run: out.id, status: out.status, ...(chat ? { chat } : {}) };
   } catch (err) {
     if (refused(err, "waiting_for_kiff", "run_changed")) return { status: "waiting" };
     if (err instanceof AgentsError && err.status === 409) throw new HTTPError(409, err.message);

@@ -1184,6 +1184,64 @@ describe("a held call answered (kiff/tafs#206)", () => {
     expect(w.agents.calls).toEqual([`continueHeld ${RAE} exc_1`]);
   });
 
+  it("names the chat that asked when the paused run is the answering person's own chat, so the app goes back to it", async () => {
+    const w = world();
+    const BO = { requester: { kind: "member" as const, id: "u_bo" } };
+    const run = await w.agents.api.startRun("t_acme", RAE, "Install version 2", BO);
+    Object.assign(w.agents.runs.find((x) => x.id === run.id)!, {
+      status: "PAUSED",
+      requirements: [{ call_id: "c1", tool: "version_install", input: {}, operation: "op1", exception: "exc_own" }],
+    });
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_own/continue`, { token: "approver" });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ run: run.id, status: "PAUSED", chat: { taf: RAE, session: run.session } });
+  });
+
+  it("names no chat for another person's chat, a trial or a job's run: the app stays on Needs you", async () => {
+    const w = world();
+    const paused = (id: string, exception: string) => Object.assign(w.agents.runs.find((x) => x.id === id)!, {
+      status: "PAUSED", requirements: [{ call_id: "c1", tool: "refund", input: {}, operation: "op1", exception }],
+    });
+    // Ana's chat, answered by Bo: not even read, since it isn't his.
+    const ana = await w.agents.api.startRun("t_acme", RAE, "Refund pi_1", ANA);
+    paused(ana.id, "exc_ana");
+    const read = w.agents.api.session;
+    const sessionsRead: string[] = [];
+    w.agents.api.session = async (tenant, id, owner) => { sessionsRead.push(id); return read(tenant, id, owner); };
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_ana/continue`, { token: "approver" })).body).toEqual({ run: ana.id, status: "PAUSED" });
+    expect(sessionsRead).not.toContain(ana.session);
+    w.agents.api.session = read;
+    // Bo's own run, but in a trial: not a chat to go back to.
+    const BO = { requester: { kind: "member" as const, id: "u_bo" } };
+    const trial = await w.agents.api.startRun("t_acme", RAE, "Try version 2", BO);
+    (await w.agents.api.session("t_acme", trial.session)).session.kind = "trial";
+    paused(trial.id, "exc_trial");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_trial/continue`, { token: "approver" })).body).toEqual({ run: trial.id, status: "PAUSED" });
+    // Bo's own chat, but put away since.
+    const away = await w.agents.api.startRun("t_acme", RAE, "Install version 3", BO);
+    (await w.agents.api.session("t_acme", away.session)).session.archived = true;
+    paused(away.id, "exc_away");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_away/continue`, { token: "approver" })).body).toEqual({ run: away.id, status: "PAUSED" });
+    // A job's run, with no one who asked.
+    const job = await w.agents.api.startRun("t_acme", RAE, "Daily refunds");
+    paused(job.id, "exc_job");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_job/continue`, { token: "approver" })).body).toEqual({ run: job.id, status: "PAUSED" });
+  });
+
+  it("still lets the run go on when the chat can't be read", async () => {
+    const w = world();
+    const BO = { requester: { kind: "member" as const, id: "u_bo" } };
+    const run = await w.agents.api.startRun("t_acme", RAE, "Install version 2", BO);
+    Object.assign(w.agents.runs.find((x) => x.id === run.id)!, {
+      status: "PAUSED",
+      requirements: [{ call_id: "c1", tool: "version_install", input: {}, operation: "op1", exception: "exc_x" }],
+    });
+    w.agents.api.session = async () => { throw new Error("unreadable"); };
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_x/continue`, { token: "approver" });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ run: run.id, status: "PAUSED" });
+  });
+
   it("says waiting when the run went on already, and 404 for a call no run of this taf waits on", async () => {
     const w = world();
     const run = await w.agents.api.startRun("t_acme", RAE, "Refund pi_1", ANA);

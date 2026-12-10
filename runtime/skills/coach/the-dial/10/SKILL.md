@@ -96,6 +96,14 @@ Changes where a taf's results go and what wakes it, as a version of its dial: th
   instructions are on the door in tafs, without the key. When taf_door_api
   is refused because the door isn't offered here, say so in one sentence
   and stop.
+- A Slack door listens only through the taf's Slackbot connection, never the
+  owner's own Slack sign-in. When the owner wants the taf to answer in the
+  channel, the version's Card also holds that bot's post-a-message tool, as
+  planque lists it for the connection, with the limits the owner agrees
+  (draft-the-card). When they want it only to read, its draft says so: "It
+  reads every message in <channel>, but it can't answer there: nothing on its
+  Card can post." Which one is the owner's to say: when their words don't,
+  ask it in the questions card.
 - A taf that writes from its email door: its doors in tafs offer its two
   tools, door_answer (a fixed answer the owner approved) and door_send (a
   mail the taf wrote), with their Cards, which tafs drafts: door_answer only
