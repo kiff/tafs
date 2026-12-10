@@ -286,26 +286,48 @@
   };
   const FORM_METHODS = ["get", "post", "dialog"];
   const FORM_UNHELD = new Set(["hidden", "submit", "button", "image", "reset"]);
+  const FORM_SHOWN_TYPES = new Set(["text", "search"]);
+  const FORM_SHOWN_MIN = 8;
+
+  /**
+   * Whether [x] is a field the person can see and type in or choose from: a one-line text or search field (by the input's own
+   * `type` getter, so a type the browser doesn't know reads as text), a textarea or a select; enabled (a disabled fieldset
+   * included) and not read-only; rendered, with no hidden, collapsed or fully transparent box on it or above it; at least
+   * FORM_SHOWN_MIN pixels each way (a visually hidden one-pixel field doesn't count); and inside the page's own area, not
+   * placed off it (one further down the page counts: scrolling reaches it).
+   */
+  function shownField(x) {
+    if (x.tagName === "INPUT" ? !FORM_SHOWN_TYPES.has(x.type) : x.tagName !== "TEXTAREA" && x.tagName !== "SELECT") return false;
+    if (x.matches(":disabled") || x.readOnly === true) return false;
+    if (typeof x.checkVisibility !== "function" || !x.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true })) return false;
+    const r = x.getBoundingClientRect();
+    if (r.width < FORM_SHOWN_MIN || r.height < FORM_SHOWN_MIN) return false;
+    const page = document.documentElement;
+    const left = r.left + window.scrollX;
+    const top = r.top + window.scrollY;
+    return left + r.width > 0 && top + r.height > 0 && left < Math.max(page.scrollWidth, page.clientWidth) && top < Math.max(page.scrollHeight, page.clientHeight);
+  }
 
   /**
    * What a submit of [form] by [submitter] sends, as the browser decides it (row 5, `form`): `{method, action}`, from the
    * submitter's own `formmethod` and `formaction` when it has them, else the form's. `method` is `get`, `post` or `dialog`; one
    * that can't be read is `post`, the strictest. `action` is the absolute https address with no query or fragment (a GET's fields
    * replace its query), as a read shows an address. Null, so no step can say it, when the form holds a password, card, code,
-   * personal or file field (KIFF can't see the fields), or when its action isn't https. The page's structure decides; never a
-   * word on the page.
+   * personal or file field (KIFF can't see the fields), when it shows no field to type in or choose from (`shownField`: a form
+   * of only buttons and hidden fields, an unsubscribe or a confirm, sends what the page chose, not a search), or when its action
+   * isn't https. The page's structure decides; never a word on the page.
    */
   function formMark(submitter, form) {
     if (!(form instanceof HTMLFormElement)) return null;
-    const held = Array.from(document.querySelectorAll("input, textarea, select")).some((x) => {
-      if (x.form !== form) return false;
+    const fields = Array.from(document.querySelectorAll("input, textarea, select")).filter((x) => x.form === form);
+    const held = fields.some((x) => {
       const type = (x.getAttribute("type") || "").toLowerCase();
       if (x.tagName === "INPUT" && FORM_UNHELD.has(type)) return false;
       if (type === "file") return true;
       const kind = kindOf(x);
       return kind === "password" || kind === "card" || kind === "code" || personalField(x);
     });
-    if (held) return null;
+    if (held || !fields.some(shownField)) return null;
     const own = submitter ? SUBMITTER_GETS[submitter.tagName] : null;
     let method;
     let action;

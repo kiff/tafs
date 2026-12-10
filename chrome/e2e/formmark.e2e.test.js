@@ -68,6 +68,31 @@ test("a step whose form isn't the page's is refused before anything runs", { ski
   assert.deepEqual(h.sites.hits.slice(hits).filter((x) => x.includes("/elsewhere") || x.includes("/results")), [], "nothing was sent");
 });
 
+test("a form of only a button and hidden fields takes no mark, and a step that says one is refused before anything is sent", { skip }, async () => {
+  const run = newRun("form-unshown");
+  const page = await openFind(run);
+  const leave = control(page, "Leave the list");
+  assert.ok(leave && leave.submits, JSON.stringify(leave));
+  assert.equal(leave.form, undefined, "an unsubscribe of only hidden fields takes no mark");
+  const hits = h.sites.hits.length;
+  const r = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "click", ref: leave.ref, label: "Leave the list", submits: true, form: { method: "get", action: h.sites.url("shop.test", "/unsubscribe") } } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "form_mismatch");
+  assert.deepEqual(h.sites.hits.slice(hits).filter((x) => x.includes("/unsubscribe")), [], "nothing was sent");
+});
+
+test("a search whose own script hides its only field at the click fails with form_mismatch at the submit, and nothing is sent", { skip }, async () => {
+  const run = newRun("form-hidden-at-click");
+  const page = await openFind(run);
+  const look = control(page, "Look gone");
+  assert.deepEqual(look.form, { method: "get", action: h.sites.url("shop.test", "/results") });
+  const hits = h.sites.hits.length;
+  const r = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "click", ref: look.ref, label: "Look gone", submits: true, form: look.form } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "form_mismatch");
+  assert.deepEqual(h.sites.hits.slice(hits).filter((x) => x.includes("gone=")), [], "nothing was sent");
+});
+
 test("a page whose script takes a GET search to another of the run's sites fails the step with form_mismatch, and that site is never asked", { skip }, async () => {
   const run = newRun("form-there");
   const page = await openFind(run);

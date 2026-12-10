@@ -1073,6 +1073,14 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
     stand in for them.
   - **No mark** on a form that holds a password, card, code, personal or file field (KIFF can't see the fields), or whose
     action isn't https. No step can name one.
+  - **No mark** either on a form that shows no field to type in or choose from (page.js `shownField`). The fields that
+    count are a one-line text or search field (the input's own `type`, so one the browser doesn't know is text), a
+    textarea or a select. Each has to be enabled (a disabled fieldset included) and not read-only, and rendered: no
+    hidden, collapsed or fully transparent box on it or above it. It has to be at least 8 pixels each way, and inside the
+    page's own area. One further down counts, since scrolling reaches it; one placed off the page doesn't. A form of only
+    buttons and hidden fields, such as an unsubscribe or a confirm, sends what the page chose, not a search, and KIFF
+    reads a GET form's submit as a write only by this mark. The vector's `forms` test each case, in Dutch and Polish.
+    planque's hosted browser reads the same.
 
   **The page's structure decides; never a word on it.** A renamed or translated button gives the same mark (the vector's
   `forms`: two unrelated pages in Czech and Japanese with no tokens, and a rename).
