@@ -68,7 +68,7 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   waits for the owner whatever the door's `replies`, and so does one past the day's 20, held, never dropped. A reply to
   the owner's own address and the owner's own sends count toward none, and a try again after the provider didn't take
   a reply was counted on its first try. The count is taken before the send, so a reply the provider refuses for good
-  still uses one of the day's 20: it errs toward holding. The content check still holds one that names the setup. One message, one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
+  still uses one of the day's 20: it errs toward holding. The content check still holds one that names the setup. So does a reply whose run's record (kiff/agents' `tally`) has a call that didn't go through, held, refused, failed or sent with no word on whether it took effect: the reply is the taf's own words, and may say it went. It waits for the owner whatever the door's `replies`, with the reason `the Record shows a call that didn't go through, or whose outcome isn't known` in the person's language. One message, one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
   boolean}`, by someone who manages the taf: turning either on is signed on the phone, as an `api` door's
   steps are; turning either off isn't. The doors list carries both on each door, and an email door that proves
   who writes carries each one's lines in `words.proven_senders` and `words.replies` (`{title, line, on_prompt}`,

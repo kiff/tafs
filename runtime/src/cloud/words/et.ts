@@ -908,6 +908,7 @@ export const et: Words = {
   door_concern_names: (apps: string) => `see nimetab: ${apps}`,
   door_concern_other_sender: "see nimetab kedagi teist, kes sellele tafile kirjutab",
   door_concern_off_list_link: (host: string) => `see viitab saidile, mida see uks ei luba (${host})`,
+  door_concern_record: "kirje näitab kutset, mis ei läinud läbi või mille tulemus pole teada",
   door_cant_do_partial: (taf: string, who: string) => `${taf} vastas osale sellest, mida ${who} küsis. Ülejäänu ootab sind siin.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} vastas osale sellest, mida ${who}${about} küsis. Ülejäänu ootab sind: vastamiseks ava tafsi rakendus.`,
   door_api_label: "Teisest rakendusest",
