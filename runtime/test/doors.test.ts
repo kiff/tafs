@@ -6055,6 +6055,28 @@ describe("a Slack door made at install (install-door.ts)", () => {
     const line = t.logs.find((l) => l.includes('"door_missing"'))!;
     expect(JSON.parse(line)).toEqual({ event: "door_at_install", taf: REFUNDS, link: "door_missing", door_status: 409, trigger: "ti_1" });
   });
+  it("answers a door step that throws after Coach and the apps are told, with the version live", async () => {
+    const t = installWorld();
+    const coach = memoryCoach(() => new Date(0));
+    t.deps.coach = coach;
+    // The doors store fails once planque has subscribed: the door step itself throws, after the version went live.
+    const store = t.deps.doors!.store;
+    t.deps.doors = { ...t.deps.doors!, store: new Proxy(store, { get: (o, k) => {
+      const v = (o as unknown as Record<string | symbol, unknown>)[k];
+      return typeof v === "function" ? (...a: unknown[]) => { if (t.subscribes.length) throw new Error("doors store down"); return (v as (...x: unknown[]) => unknown).apply(o, a); } : v;
+    } }) };
+    const r = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()));
+    expect(r.status).toBe(500);
+    expect(r.body.door).toBeUndefined();
+    expect(t.subscribes).toHaveLength(1);
+    expect(t.w.agents.versions.get(`t_acme|${REFUNDS}`)!.find((v) => v.n === 2)!.live).toBe(true);
+    // Coach was told the version is live first, with no word of a door that wasn't made.
+    const notes = [...coach.held.entries()].filter(([k]) => k.includes("coach-notes")).flatMap(([, v]) => v.value as Array<{ text: string }>);
+    const live = notes.find((n) => n.text.startsWith("[taf Refunds version 2 live]"))!;
+    expect(live).toBeDefined();
+    expect(live.text).not.toContain("Slack door");
+  });
+
   // The Phase A runs (10 Dec): after the install made the door, Coach said it was "still waiting for your approval", and
   // the dial offered Approve on the door's event, which planque subscribes for a door only.
   it("tells Coach the install made the door, with nothing waiting, and the dial offers no approval for the door's event", async () => {
@@ -6135,6 +6157,15 @@ describe("a Slack door made at install (install-door.ts)", () => {
     };
     expect((await as({ refunds: { use: true, oversee: false, manage: false } })).tafs.find((x) => x.id === REFUNDS)!.doors).toBeUndefined();
     expect((await as({ refunds: { use: true, oversee: false, manage: true } })).tafs.find((x) => x.id === REFUNDS)!.doors).toHaveLength(1);
+    // A taf on the same channel the person can't see is counted, never named, in their chat.
+    await changeDoors(t.deps.doors!.store, "t_acme", OTHER, (ds) => ds.map((d) => ({ ...d, open: true })));
+    const hidden = await as({ refunds: { use: true, oversee: false, manage: true } });
+    expect(hidden.tafs.map((x) => x.id)).toEqual([REFUNDS]);
+    expect(hidden.tafs[0].doors[0].shared_with).toEqual({ tafs: [], others: 1 });
+    expect(JSON.stringify(hidden)).not.toContain("Triage");
+    // One they can see is named.
+    expect((await as({ refunds: { use: true, oversee: false, manage: true }, triage: { use: true, oversee: false, manage: false } }))
+      .tafs.find((x) => x.id === REFUNDS)!.doors[0].shared_with).toEqual({ tafs: ["Triage"] });
   });
 });
 
