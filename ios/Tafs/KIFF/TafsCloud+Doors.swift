@@ -197,11 +197,14 @@ extension TafsCloud {
         try await send("GET", "/v1/tafs/\(escaped(id))/doors")
     }
 
-    /// Turns a door on. Email needs nothing more; WhatsApp, its signup's code and ids.
-    func addDoor(_ id: String, app: String, extra: [String: String] = [:]) async throws -> Door {
+    /// Turns a door on. Email needs nothing more; WhatsApp, its signup's code and ids. `proof` is this phone's signed read
+    /// of its planque grants (`Planque-Device-Signature`), sent when the phone holds a key: tafs cloud reads the account's
+    /// connections with it, so a Slack door goes only on the taf's own Slack bot connection.
+    func addDoor(_ id: String, app: String, extra: [String: String] = [:], proof: String? = nil) async throws -> Door {
         var body = extra
         body["app"] = app
-        let r: DoorResponse = try await send("POST", "/v1/tafs/\(escaped(id))/doors", body: body)
+        let r: DoorResponse = try await send("POST", "/v1/tafs/\(escaped(id))/doors", body: body,
+                                             headers: proof.map { ["Planque-Device-Signature": $0] } ?? [:])
         return r.door
     }
 
