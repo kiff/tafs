@@ -1,0 +1,8 @@
+Nouveau :
+• Télécharger mes données, dans Compte : vos chats, vos notes et plus encore en un seul fichier.
+• Une empreinte lente ne fait plus échouer une approbation.
+• Les éléments d'un taf s'affichent en cartes, à ouvrir d'un toucher.
+• Un mail reçu par un taf s'affiche dans Activité, en carte à traiter.
+• Un résultat indique combien il en a compté.
+• Après l'achat d'un forfait, tafs le confirme dès que KIFF l'a.
+• Se déconnecter demande d'abord si les alertes ne peuvent pas être coupées.

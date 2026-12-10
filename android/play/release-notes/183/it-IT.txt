@@ -1,0 +1,8 @@
+Novità:
+• Scarica i miei dati, in Account: le tue chat, le note e altro in un unico file.
+• Un'impronta lenta non fa più fallire un'approvazione.
+• Gli elementi di un taf appaiono come schede: toccane una per vederla tutta.
+• La posta ricevuta da un taf appare in Attività come scheda su cui agire.
+• Un risultato mostra quanti ne ha contati.
+• Dopo l'acquisto di un piano, tafs lo conferma appena KIFF lo ha.
+• Esci chiede prima, se gli avvisi non si possono disattivare.

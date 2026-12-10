@@ -1,0 +1,8 @@
+Novidades:
+• Baixar meus dados, em Conta: seus chats, notas e mais em um só arquivo.
+• Uma digital lenta não faz mais uma aprovação falhar.
+• Os itens de um taf aparecem como cartões: toque em um para ver tudo.
+• O e-mail que um taf recebe aparece em Atividade como um cartão para agir.
+• Um resultado mostra quantos contou.
+• Depois de comprar um plano, o tafs confirma assim que a KIFF o tiver.
+• Sair pergunta antes se os alertas não puderem ser desligados.

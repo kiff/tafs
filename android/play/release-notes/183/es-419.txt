@@ -1,0 +1,8 @@
+Novedades:
+• Descargar mis datos, en Cuenta: tus chats, notas y más en un solo archivo.
+• Una huella lenta ya no hace fallar una aprobación.
+• Los elementos de un taf se muestran como tarjetas: toca una para verla completa.
+• El correo que recibe un taf aparece en Actividad como una tarjeta para actuar.
+• Un resultado muestra cuántos contó.
+• Después de comprar un plan, tafs lo confirma en cuanto KIFF lo tiene.
+• Cerrar sesión pregunta primero si no se pueden desactivar las alertas.

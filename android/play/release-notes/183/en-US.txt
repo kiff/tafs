@@ -1,0 +1,8 @@
+New:
+• Download my data, in Account: your chats, notes and more in one file.
+• A slow fingerprint no longer makes an approval fail.
+• A taf's items show as cards: tap one to see all of it.
+• Mail a taf receives shows in Activity as a card to act on.
+• A result shows how many it counted.
+• After you buy a plan, tafs confirms it once KIFF has it.
+• Sign out asks first if alerts can't be turned off.
