@@ -16,7 +16,11 @@ test("the consent screen opens with the focus on its heading, never on Allow, so
   assert.match(html, /<h2 id="pageConsentTitle" tabindex="-1"/, "the heading can take the focus");
   // Allow does only what its press does: nothing allows on open, on a key or on a timer.
   assert.equal((js.match(/type: "page_allow"/g) || []).length, 1, "one place gives consent");
-  assert.match(js, /\$\("pageConsentAllow"\)\.onclick = async \(\) => \{\n  const r = await send\(\{ type: "page_allow" \}\)/);
+  assert.match(js, /async function allowPage\(\) \{\n  const r = await send\(\{ type: "page_allow" \}\)/, "allowPage sends it");
+  // allowPage runs only from a press on an Allow: the consent's screen's, or the first run's step 2 (its heading focused too).
+  assert.deepEqual([...js.matchAll(/^(.*)await allowPage\(\)/gm)].map((m) => m[1].trim()).sort(), ["", "if (!("]);
+  assert.match(js, /\$\("pageConsentAllow"\)\.onclick = async \(\) => \{\n  if \(!\(await allowPage\(\)\)\)/);
+  assert.match(js, /\$\("firstRunAllow"\)\.onclick = async \(\) => \{\n  await allowPage\(\);/);
 });
 
 test("withdrawing is one tap from the chat, beside what a send reads, and in Settings", () => {
@@ -188,7 +192,7 @@ test("a message whose page didn't go says why under it, from the send's answer, 
 });
 
 test("the page consent's banner sits right above the box, in Coach's chat and a taf's alike, and opens the screen", () => {
-  const dock = /<div class="dock">\s*<div id="pageConsentOff" class="banner" hidden>\s*<p data-m="page_consent_off"><\/p>\s*<button type="button" id="pageConsentOpen" data-m="page_consent_turn_on"><\/button>\s*<\/div>\s*<p id="coachReads"/.exec(html);
+  const dock = /<div class="dock">\s*<div id="pageConsentOff" class="banner" hidden>\s*<p data-m="page_consent_off"><\/p>\s*<p class="note" data-m="page_send_optional"><\/p>\s*<button type="button" id="pageConsentOpen" data-m="page_consent_turn_on"><\/button>\s*<\/div>\s*<p id="coachReads"/.exec(html);
   assert.ok(dock, "Coach's: first in the dock, above the line and the box");
   const taf = /<form id="tafForm" class="composer" hidden>\s*<div id="tafConsentOff" class="banner" hidden>\s*<p data-m="page_consent_off"><\/p>\s*<button type="button" id="tafConsentOpen" data-m="page_consent_turn_on"><\/button>\s*<\/div>\s*<ul id="tafFiles"/.exec(html);
   assert.ok(taf, "the taf's: in its composer, above the chips and the box");
@@ -206,7 +210,8 @@ test("the page consent's banner sits right above the box, in Coach's chat and a 
   assert.match(reads, /\$\("tafConsentOff"\)\.querySelector\("p"\)\.textContent = t\(tafConsentWords\(words\), tafName\(\)\);/);
   assert.doesNotMatch(reads, /\$\("tafConsentOff"\)\.querySelector\("p"\)\.textContent = t\(words\)/, "never Coach's line in the taf's chat");
   // The screen comes up by itself on Coach's chat only; on a taf's, the banner is there instead.
-  assert.match(reads, /if \(current === "coach" && ask && !askedOnce\(\)\) openConsent\(\);/);
+  // Not once the first run has asked it, and never over the first run.
+  assert.match(reads, /if \(current === "coach" && ask && !firstRunDone && \$\("firstRun"\)\.hidden && !askedOnce\(\)\) openConsent\(\);/);
   assert.match(js, /\$\("tafConsentOpen"\)\.onclick = \(\) => openConsent\(\);/);
   assert.match(js, /if \(name === "coach" \|\| name === "tafView"\) drawReads\(\);/, "drawn again when the taf's chat is shown");
   assert.match(js, /chrome\.tabs\.onUpdated\.addListener\(\(id, change\) => \{\n\s*if \(id === activeTab && change\.url\) drawReads\(\);/, "and when the tab in front moves");

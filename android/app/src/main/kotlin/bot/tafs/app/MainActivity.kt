@@ -272,7 +272,7 @@ class MainActivity : FragmentActivity() {
         val logos = remember(model) { bot.tafs.app.design.LogoStore(java.io.File(cacheDir, "logos"), model::logo) }
         val stage = updates?.stage?.collectAsState()?.value ?: bot.tafs.app.push.UpdateStage.None
         val updateRow = bot.tafs.app.push.AppUpdateRow(stage, update = { updates?.start(this@MainActivity) }, restart = { updates?.restart() })
-        CompositionLocalProvider(LocalBiometry provides biometry, bot.tafs.app.design.LocalLogos provides logos, bot.tafs.app.push.LocalAppUpdate provides updateRow) { RootView(model) }
+        CompositionLocalProvider(LocalBiometry provides biometry, bot.tafs.app.design.LocalLogos provides logos, bot.tafs.app.push.LocalAppUpdate provides updateRow, bot.tafs.app.design.LocalMascotMotion provides model.mascotMotion.collectAsState().value) { RootView(model) }
       }
     }
   }

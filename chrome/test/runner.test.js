@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { Runner, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
+import { Runner, lateLoad, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
 import { SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, refuseURL, fenceDomains } from "../src/sites.js";
 import { LABEL, sign, newKeyPair, publicSPKI, b64u } from "../src/crypto.js";
 import { Panels, joinFront, MARK_MS } from "../src/panels.js";
@@ -3821,15 +3821,18 @@ test("a page that sends the step's form elsewhere, or sends nothing, or sends tw
 
 test("a dialog's mark holds when the act makes no page request, and fails when a page request goes", async () => {
   const DIALOG = { method: "dialog", action: "https://shop.example/search" };
-  for (const [requests, code, why] of [
+  for (const [requests, code, why, stopped = []] of [
     [[], undefined, "the dialog closes, nothing sent"],
     [[{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots" }], "form_mismatch", "a page request instead"],
+    // Chrome stopped a page at the hold before any listener heard it start: the dialog's submit sent a page request after all.
+    [[], "form_mismatch", "a page the hold stopped", [{ requestId: "r1", url: "https://shop.example/search?q=boots", method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }]],
   ]) {
     const c = fakeChrome();
     c.setPage({ ...ACT_PAGE("rd_form"), fields: [], controls: [{ ref: "c2", label: "Close", submits: true, form: DIALOG }] });
     const r = runner(c);
     const opened = await r.handle(step());
     c.requests = requests;
+    c.blocked = stopped;
     const out = await r.handle(fencedAct(opened.page, { kind: "click", ref: "c2", submits: true, label: "Close", form: DIALOG }));
     assert.equal(out.error && out.error.code, code, why + " " + JSON.stringify(out.error));
     const [up] = holdUps(c);
@@ -4668,4 +4671,83 @@ test("tafs cloud is asked about a run with no question once early and once at th
   }
   assert.equal(r.runs.get("run_2").stopped, false, "a failed read keeps it");
   assert.equal(asked, 1 + Math.floor((25 * 60_000) / WAITING_CHECK_MS), "every ten minutes, never every sweep");
+});
+
+// The hold comes down when the mark's own request goes out, but taking its rules out is a promise: a server's redirect fast enough
+// meets the rule before it's gone, and Chrome stops it. That's not the page's doing. The step loads the redirect's address once the
+// hold is down, under the send fence, and the fence doesn't count that one stop as the tab leaving the form's host.
+test("a redirect of the mark's own request that Chrome stopped while the hold came down loads once the hold is down, and the step runs", async () => {
+  const act = { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH };
+  const stopped = { requestId: "r1", url: "https://shop.example/results?q=boots", method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 };
+  const c = fakeChrome();
+  const { r, read } = await formRun(c);
+  c.requests = [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots" }];
+  c.blocked = [stopped];
+  const out = await r.handle(fencedAct(read, act));
+  assert.equal(out.error, undefined, JSON.stringify(out.error));
+  const loads = c.calls.filter((x) => x[0] === "tabs.update" && x[2].url === stopped.url);
+  assert.equal(loads.length, 1, "the redirect's address loads once");
+  // Only after the hold's rules are out: its take-down comes before the load.
+  const down = c.calls.findIndex((x) => x[0] === "dnr" && !x[1].addRules && x[1].removeRuleIds && x[1].removeRuleIds.length === 3);
+  assert.ok(down >= 0 && down < c.calls.indexOf(loads[0]), "the hold is down first");
+});
+
+test("only that one stop is the hold's: another request stopped after the hold came down still fails the step, and nothing loads it", async () => {
+  const act = { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH };
+  for (const [d, why] of [
+    [{ requestId: "r2", url: "https://shop.example/results?q=boots", method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }, "another request"],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c);
+    c.requests = [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots" }];
+    c.blocked = [d];
+    const out = await r.handle(fencedAct(read, act));
+    assert.equal(out.error && out.error.code, "form_mismatch", why + ": the fence counts it");
+    assert.ok(!c.calls.some((x) => x[0] === "tabs.update" && x[2].url === d.url), why + ": never loaded");
+  }
+  // The mark's own request stopped while the hold was still up (its first request isn't the mark's, say) is the step's failure.
+  const c = fakeChrome();
+  const { r, read } = await formRun(c);
+  c.requests = [];
+  c.blocked = [{ requestId: "r1", url: "https://shop.example/search?q=boots", method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
+  assert.equal((await r.handle(fencedAct(read, act))).error.code, "form_mismatch", "stopped while the hold was up");
+  assert.ok(!c.calls.some((x) => x[0] === "tabs.update" && x[2].url && x[2].url.includes("/search")), "and never loaded");
+});
+
+test("a late redirect off the GET form's host, to a subdomain, over http or with user info, fails form_mismatch, and nothing is loaded there", async () => {
+  const act = { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH };
+  for (const to of ["https://other.example/results?q=boots", "https://a.shop.example/results?q=boots", "http://shop.example/results?q=boots", "https://u:p@shop.example/results", "https://shop.example.evil.example/results"]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c);
+    c.requests = [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots" }];
+    c.blocked = [{ requestId: "r1", url: to, method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
+    const out = await r.handle(fencedAct(read, act));
+    assert.equal(out.error && out.error.code, "form_mismatch", to);
+    assert.ok(!c.calls.slice(c.calls.findIndex((x) => x[0] === "page" && x[1] === "act start")).some((x) => x[0] === "tabs.update" && x[2].url && !x[2].url.startsWith("about:")), to + ": nothing loaded after the act");
+  }
+});
+
+test("a late redirect the step does load goes while the GET form's fence still holds the tab to its host", async () => {
+  const act = { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH };
+  const c = fakeChrome();
+  const { r, read } = await formRun(c);
+  c.requests = [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots" }];
+  c.blocked = [{ requestId: "r1", url: "https://shop.example/results?q=boots", method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
+  assert.equal((await r.handle(fencedAct(read, act))).error, undefined);
+  // The fence's two form rules: every other host's page and every subdomain's, blocked in the tab.
+  const up = c.calls.findIndex((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((y) => y.action.type === "block" && y.condition.excludedRequestDomains && y.condition.excludedRequestDomains.join() === "shop.example"));
+  assert.ok(up >= 0, "the fence held the tab to the form's host");
+  const formIds = c.calls[up][1].addRules.filter((y) => y.condition.excludedRequestDomains || (y.condition.requestDomains && y.condition.regexFilter)).map((y) => y.id);
+  const load = c.calls.findIndex((x) => x[0] === "tabs.update" && x[2].url === "https://shop.example/results?q=boots");
+  const down = c.calls.findIndex((x, i) => i > up && x[0] === "dnr" && x[1].removeRuleIds && formIds.every((id) => x[1].removeRuleIds.includes(id)));
+  assert.ok(up < load && load < down, `the load (${load}) between the fence going up (${up}) and coming down (${down})`);
+});
+
+test("lateLoad: https only, no user info, and for a GET form exactly its host; a POST form's redirect keeps to the run's own checks", () => {
+  const get = { method: "get", action: "https://shop.example/search" };
+  assert.equal(lateLoad("https://shop.example/results?q=1", get), "https://shop.example/results?q=1");
+  assert.equal(lateLoad("https://SHOP.example/x", get), "https://shop.example/x");
+  for (const bad of ["https://a.shop.example/x", "https://other.example/x", "http://shop.example/x", "https://u@shop.example/x", "javascript:alert(1)", "data:text/html,x", "not a url"]) assert.equal(lateLoad(bad, get), null, bad);
+  assert.equal(lateLoad("https://other.example/x", null), "https://other.example/x", "POST: the run's fence and site checks decide, as for any page");
+  assert.equal(lateLoad("http://other.example/x", null), null);
 });

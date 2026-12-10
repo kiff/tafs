@@ -1,5 +1,5 @@
 {
-  "about": "GET /v1/tafs/{id}/conversation read with the device's planque proof and TAFS_MAY_DO on: a waiting approval card's \"What this taf may do\" (`may_do`). `opened`: the categories the job opened, each with the person's own words for it, typed whole in that chat before the card; `sites`: the grant's sites exactly, each read-only (`read`) or act-on (`act`), a grant's plain host act-on; `lines`: each `{kind, category, text}`, drawn under its kind (goes_ahead, asks_first, hands_to_you, cant) with the category's own name from the shared words (`may_do.category.<id>`) beside Coach's text, and `may_do.unclear_step` after them. `english` and `french` hold; `words_unsaid` (the person never asked for the change) and `sites_not_the_grants` (a read-only site the grant lets it act on) come without the block, drawn as before. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "about": "GET /v1/tafs/{id}/conversation read with the device's planque proof and TAFS_MAY_DO on: a waiting approval card's \"What this taf may do\" (`may_do`). `opened`: the categories the job opened, each with the person's own words for it, found whole in the masked text of a message they typed in that chat before the card (one tafs cloud marked as typed when it went out); `sites`: the grant's sites exactly, each read-only (`read`) or act-on (`act`), a grant's plain host act-on; `lines`: each `{kind, category, text}`, drawn under its kind (goes_ahead, asks_first, hands_to_you, cant) with the category's own name from the shared words (`may_do.category.<id>`) beside Coach's text, and `may_do.unclear_step` after them. `english` and `french` hold; `words_unsaid` (the person never asked for the change), `not_typed` (the same words, in a message the person didn't type) and `sites_not_the_grants` (a read-only site the grant lets it act on) come without the block, drawn as before. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "english": {
       "type": "approval",
@@ -138,6 +138,17 @@
       }
     },
     "words_unsaid": {
+      "type": "approval",
+      "id": "a1",
+      "grant": "g_1",
+      "waits": "owner",
+      "signs": {
+        "card": false,
+        "words": "Its Card: you approve it next",
+        "takes": "tap"
+      }
+    },
+    "not_typed": {
       "type": "approval",
       "id": "a1",
       "grant": "g_1",

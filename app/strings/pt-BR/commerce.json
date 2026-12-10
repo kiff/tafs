@@ -1,4 +1,8 @@
 {
   "commerce.approve_on_your_phone": "Aprovar no celular",
+  "commerce.not_stated": "Não informado pela loja",
+  "commerce.pay_in_chrome.body": "O checkout está aberto e preenchido no seu Chrome. Lá você verá os termos da loja e pagará com seu próprio cartão. O taf continua assim que você pagar.",
+  "commerce.picked_how": "Escolhidos entre as lojas que responderam, conforme o seu pedido: preço com entrega, prazo de entrega, devoluções e o que você pediu. Nenhuma loja paga para ser escolhida.",
+  "commerce.rank": "nº {rank}",
   "commerce.still_checking": "Ainda verificando {shops}…"
 }

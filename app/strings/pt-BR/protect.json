@@ -1,0 +1,22 @@
+{
+  "protect.action.data_leaving": "Enviar seus dados",
+  "protect.action.search": "Buscar",
+  "protect.ask.always_hint": "Este tipo de passo em {site}, em todas as tarefas. Você pode desativar isso a qualquer momento.",
+  "protect.ask.for_this_job_hint": "Este tipo de passo nos sites desta tarefa, até a tarefa terminar ou os sites dela mudarem. Enviar dados do seu e-mail ou arquivos, ou para alguém novo, continua perguntando.",
+  "protect.ask.nobody_there": "Parou neste passo: o passo precisava da sua resposta, e não continua sem ela.",
+  "protect.ask.what": "{action} em {site}, enviando {fields}.",
+  "protect.before.sign_in_now": "Fazer login agora",
+  "protect.stuck.app_down": "Parou: {app} falha do mesmo jeito, seja o que for pedido, então pode estar fora do ar.",
+  "protect.stuck.back_and_forth": "Parou: estava indo e voltando entre dois passos.",
+  "protect.stuck.repeating": "Parou: o mesmo passo continuava dando o mesmo resultado.",
+  "protect.wall.carried_on_without": "Continuou sem {site}.",
+  "protect.wall.payment": "{site} chegou a um passo de pagamento, e esse fica com você.",
+  "protect.wall.sign_in": "{site} quer que você esteja conectado.",
+  "protect.wall.sign_in_hint": "Faça login em {site} e depois toque em Concluído.",
+  "protect.wall.still_waiting": "Seu Concluído em {site} ainda não chegou, então continua esperando você lá.",
+  "protect.wall.stopped_waiting": "Parou de esperar você em {site}.",
+  "protect.wall.wait_until": "{site} pediu para esperar até {time}.",
+  "protect.wall.waiting": "Esperando você em {site}.",
+  "protect.wall.your_step": "{site} precisa de você para este passo.",
+  "protect.wall.your_step_hint": "Faça isso em {site} e depois toque em Concluído."
+}

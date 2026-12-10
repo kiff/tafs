@@ -78,12 +78,17 @@ class VoiceSessionTest {
     assertEquals(VoiceCallState.Phase.Ended, session.state.value.phase)
   }
 
-  @Test fun noOpenWithinFiveSecondsEndsTheCall() {
+  @Test fun noOpenWithinThirtySecondsEndsTheCall() {
     val scope = TestScope()
     val audio = FakeAudio()
     val session = VoiceSession(start, dialer, audio, scope)
     session.open()
+    // A relay waking from zero takes longer than the hello's 5 s: the call is still connecting then.
     scope.advanceTimeBy(VoiceRelay.HELLO_WITHIN_MS + 1)
+    scope.runCurrent()
+    assertEquals(VoiceCallState.Phase.Connecting, session.state.value.phase)
+    assertTrue(!line.closed)
+    scope.advanceTimeBy(VoiceRelay.OPEN_WITHIN_MS)
     scope.runCurrent()
     assertTrue(line.closed)
     assertTrue(audio.stopped)
@@ -91,6 +96,89 @@ class VoiceSessionTest {
     // A late open sends nothing.
     listener!!.onOpen()
     assertTrue(line.texts.isEmpty())
+  }
+
+  /**
+   * The relay starting from zero: the first socket fails before it opens, so it's dialled once more after a pause, and the call
+   * stays on connecting. The second socket opens and the hello goes on it; a late callback from the first is ignored.
+   */
+  @Test fun aSocketThatFailsBeforeItOpensIsDialledOnceMore() {
+    val scope = TestScope()
+    val audio = FakeAudio()
+    val lines = mutableListOf<FakeLine>()
+    val listeners = mutableListOf<VoiceLineListener>()
+    val twice = VoiceDialer { _, l -> listeners += l; FakeLine().also { lines += it } }
+    val session = VoiceSession(start, twice, audio, scope)
+    session.open()
+    listeners[0].onGone()
+    assertEquals(VoiceCallState.Phase.Connecting, session.state.value.phase)
+    assertTrue(lines[0].closed)
+    assertEquals(1, listeners.size)
+    scope.advanceTimeBy(VoiceRelay.REDIAL_AFTER_MS + 1)
+    scope.runCurrent()
+    assertEquals(2, listeners.size)
+    // The first socket's late open sends nothing.
+    listeners[0].onOpen()
+    assertTrue(lines[0].texts.isEmpty())
+    listeners[1].onOpen()
+    assertEquals("hello", type(lines[1].texts.single()))
+    listeners[1].onText("""{"type":"state","state":"listening"}""")
+    assertEquals(VoiceCallState.Phase.Open, session.state.value.phase)
+  }
+
+  /**
+   * The failed socket's own late callbacks during the pause before the redial (a second close, then an open) don't count:
+   * the call stays on connecting with nothing sent, and the redial still goes and carries the hello.
+   */
+  @Test fun theFailedSocketsLateCallbacksDuringThePauseDontEndTheCall() {
+    val scope = TestScope()
+    val audio = FakeAudio()
+    val lines = mutableListOf<FakeLine>()
+    val listeners = mutableListOf<VoiceLineListener>()
+    val dialer = VoiceDialer { _, l -> listeners += l; FakeLine().also { lines += it } }
+    val session = VoiceSession(start, dialer, audio, scope)
+    session.open()
+    listeners[0].onGone()
+    listeners[0].onGone()
+    listeners[0].onOpen()
+    assertEquals(VoiceCallState.Phase.Connecting, session.state.value.phase)
+    assertTrue(lines[0].texts.isEmpty())
+    assertEquals(1, listeners.size)
+    scope.advanceTimeBy(VoiceRelay.REDIAL_AFTER_MS + 1)
+    scope.runCurrent()
+    assertEquals(2, listeners.size)
+    listeners[1].onOpen()
+    assertEquals("hello", type(lines[1].texts.single()))
+    listeners[1].onText("""{"type":"state","state":"listening"}""")
+    assertEquals(VoiceCallState.Phase.Open, session.state.value.phase)
+  }
+
+  /** Only one redial: a second socket that fails before it opens ends the call, and so does an opened socket that goes. */
+  @Test fun aSecondFailureOrAnOpenedSocketGoingEndsTheCall() {
+    val scope = TestScope()
+    val audio = FakeAudio()
+    val lines = mutableListOf<FakeLine>()
+    val listeners = mutableListOf<VoiceLineListener>()
+    val dialer = VoiceDialer { _, l -> listeners += l; FakeLine().also { lines += it } }
+    val session = VoiceSession(start, dialer, audio, scope)
+    session.open()
+    listeners[0].onGone()
+    scope.advanceTimeBy(VoiceRelay.REDIAL_AFTER_MS + 1)
+    scope.runCurrent()
+    listeners[1].onGone()
+    assertEquals(VoiceCallState.Phase.Ended, session.state.value.phase)
+    scope.advanceTimeBy(VoiceRelay.REDIAL_AFTER_MS + 1)
+    scope.runCurrent()
+    assertEquals(2, listeners.size)
+
+    val opened = VoiceSession(start, dialer, FakeAudio(), scope)
+    opened.open()
+    listeners.last().onOpen()
+    listeners.last().onGone()
+    assertEquals(VoiceCallState.Phase.Ended, opened.state.value.phase)
+    scope.advanceTimeBy(VoiceRelay.REDIAL_AFTER_MS + 1)
+    scope.runCurrent()
+    assertEquals(3, listeners.size)
   }
 
   @Test fun aTextTheContractDoesntNameEndsTheCall() {
@@ -171,5 +259,15 @@ class VoiceSessionTest {
     listener!!.onGone()
     assertEquals(VoiceCallState.Phase.MicRefused, session.state.value.phase)
     assertTrue(audio.stopped)
+  }
+
+  /**
+   * A socket that fails is logged as a fixed code with three numbers only, so the next failed call says whether the relay refused
+   * the handshake (its status), never answered (0, not opened) or dropped an open call: never a body, an error's text or an address.
+   */
+  @Test fun aFailedSocketSaysWhichFailureInNumbersOnly() {
+    assertEquals("voice_socket_failed status=403 opened=false after_ms=812", bot.tafs.app.kiff.OkHttpVoiceDialer.socketFailedLine(403, false, 812))
+    assertEquals("voice_socket_failed status=0 opened=true after_ms=12034", bot.tafs.app.kiff.OkHttpVoiceDialer.socketFailedLine(0, true, 12_034))
+    assertEquals("voice_socket_failed status=0 opened=false after_ms=0", bot.tafs.app.kiff.OkHttpVoiceDialer.socketFailedLine(0, false, -5))
   }
 }
