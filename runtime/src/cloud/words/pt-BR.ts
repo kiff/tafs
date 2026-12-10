@@ -629,4 +629,11 @@ export const ptBR: Words = {
   door_concern_record_post: (text: string) => `uma publicação desta tarefa não foi enviada: «${text}»`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} respondeu parte do que ${who} perguntou. O resto está esperando você aqui.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} respondeu parte do que ${who} perguntou${about}. O resto está esperando você: abra o app tafs para responder.`,
+  door_link_door_missing: (channel: string) => `A porta do Slack do seu taf não está configurada, então ele não consegue ouvir #${channel}.`,
+  door_link_subscription_missing: (channel: string, app: string) => `O Slack ainda não está enviando as mensagens de #${channel} para ${app}, então seu taf não consegue ouvi-lo.`,
+  door_link_bot_not_in_channel: (channel: string, app: string) => `Aguardando ${app} ser adicionado a #${channel}.`,
+  door_link_bot_not_in_channel_fix: (channel: string, app: string) => `Adicione ${app} a #${channel} no Slack. Seu taf passa a ouvi-lo assim que ${app} estiver lá.`,
+  door_link_no_event_yet: (channel: string) => `Configurado para #${channel}. Nenhuma mensagem de lá chegou ao seu taf ainda.`,
+  door_link_unread: (channel: string) => `Não conseguimos verificar #${channel}, então seu taf pode não ouvi-lo.`,
+  chrome_choice_ask_no_sale: "Quando o seu taf trabalha em um site, o navegador dele pede ao site que não venda nem compartilhe os seus dados. Os avisos de cookies quem responde é você.",
 };
