@@ -711,6 +711,8 @@ export const en = {
   door_handled: (who: string, place: string, taf: string) => `Handled ${who}'s message in ${place}; ${taf} posts its answer there itself.`,
   door_answered: (who: string, door: string) => `Answered ${who} through its ${door} door.`,
   door_reply_not_sent: (who: string, taf: string) => `Your reply to ${who} wasn't sent. You can send it again from ${taf}.`,
+  // A case whose run is paused on a call KIFF holds for the owner (cases.ts holding): where the answer goes.
+  door_reply_holding: (who: string, taf: string) => `${taf} paused this until you answer it in Needs you. ${who} hasn't been answered yet.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} wrote a reply to ${who}. It waits for you to send it.`,
   door_reply_send: "Send",
   door_reply_discard: "Don't send",
@@ -729,6 +731,12 @@ export const en = {
   case_pair: "Pair",
   case_do_it: "Do it",
   case_says: (taf: string) => `Note from ${taf}`,
+  // A case's state, drawn as a pill as item_state_* is (cases.ts CaseStatus): a short label, not a sentence.
+  case_state_waiting_on_you: "Needs you",
+  case_state_working: "Working on it",
+  case_state_waiting_on_them: "Waiting for them",
+  case_state_handled: "Handled",
+  case_state_closed: "Closed",
   // A door's writer the taf couldn't answer: held for the owner with nothing drafted (doors.ts cantDo).
   door_cant_do: (taf: string, who: string) => `${taf} can't do what ${who} asked: the app it needs isn't connected. Their message waits here, and they haven't been answered.`,
   door_cant_finish: (taf: string, who: string) => `${taf} couldn't finish what ${who} asked. Their message waits here, and they haven't been answered.`,
@@ -1449,6 +1457,7 @@ export const en = {
     kiff_mine_truncated: "Only your newest answers at KIFF are in this download.",
     kiff_account_unread: "The account's record at KIFF isn't in this download: KIFF couldn't be read for it. Ask for the download again.",
     kiff_account_too_big: "The account's record at KIFF isn't in this download: it's too large to include.",
+    kiff_account_in_kiff: "The account's record at KIFF isn't in this download: the app can't fetch it. You can download it on kiff.dev, in Settings → Data & deletion → Export my data.",
   },
 };
 

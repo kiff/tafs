@@ -715,6 +715,12 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
   if (!runID) return;
   // The note says what kiff/agents knows; the run, read back, says what happened.
   const r = await ctx.agents.getRun(tenant, reply.taf, runID);
+  // Paused on a call KIFF holds for the owner (a post kept until the run's end, a refund): nothing goes until they answer
+  // it, so the case waits on them, never "working". Kept until the latest hold expires, a day past it.
+  if (r.status === "PAUSED" && heldCallWaits(r)) {
+    const until = Math.max(...(r.requirements ?? []).filter(isHeldCall).map((q) => Date.parse(q.expires) || 0), ctx.now.getTime());
+    await store.put(doorKeys.holding(tenant, reply.taf, runID), 1, addDays(new Date(until), 1));
+  }
   if (r.status !== "COMPLETED" && r.status !== "ERROR" && r.status !== "CANCELLED") return;
   if (!(await store.create(doorKeys.sending(tenant, ref), 1, new Date(ctx.now.getTime() + 10 * 60_000)))) return;
   const cfg = await ctx.doors.config();
@@ -983,13 +989,15 @@ export function oneLine(s: string, max: number): string {
  *
  * A host in any script counts: its labels are letters or digits of any script, and a browser reads a fullwidth letter
  * or stop, or an ideographic full stop, as the ASCII one (IDNA), so each is folded or counted as a dot first (UNI_HOST).
- * An ideographic stop followed by Chinese, Japanese or Korean writing ends a sentence there, and stays as written.
+ * An ideographic stop followed by Chinese, Japanese or Korean writing ends a sentence there, and stays as written. Only
+ * a word with a host or a link in it is folded (foldHostWords): the rest of the text, "１０個" say, stays as written.
  */
 export function defang(raw: string, live: { hosts?: readonly string[]; writer?: string } = {}): string {
-  const text = foldHostChars(raw);
   // A run too long to read in time (linkruns.ts): nothing stays live, every "://" loses its colon and every dot between
   // a host's characters becomes [.], in one linear pass.
-  if (hasLongLinkRun(text)) return text.replace(/:\/\//g, "[:]//").replace(HOST_DOT_ANY, "[.]");
+  const all = foldHostChars(raw);
+  if (hasLongLinkRun(all)) return all.replace(/:\/\//g, "[:]//").replace(HOST_DOT_ANY, "[.]");
+  const text = foldHostWords(raw);
   const hosts = (live.hosts ?? []).map((h) => h.toLowerCase());
   const writer = (live.writer ?? "").toLowerCase();
   const allowed = (h: string) => hosts.some((a) => h === a || h.endsWith(`.${a}`));
@@ -1036,6 +1044,19 @@ export function foldHostChars(s: string): string {
   return s.replace(/[^\x00-\x7f]/gu, (c) => {
     const n = c.normalize("NFKC");
     return n.length === 1 && /[A-Za-z0-9.:/@-]/.test(n) ? n : c;
+  });
+}
+
+/**
+ * Each word (between spaces) folded as foldHostChars does where its folded form has a host or a link in it, and every
+ * other word as written. Folding only turns a character into an ASCII letter, digit or one of `.:/@-`, so a word with a
+ * host as written has one once folded too: no host is missed, and the owner's copy keeps their numbers and words.
+ */
+export function foldHostWords(s: string): string {
+  return s.replace(/\S+/gu, (word) => {
+    const folded = foldHostChars(word);
+    if (folded === word) return word;
+    return /[a-z][a-z0-9+.-]*:\/\//i.test(folded) || folded.match(UNI_HOST) ? folded : word;
   });
 }
 
@@ -1208,6 +1229,30 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
  * idempotency key, so the key is new for this send. 404 when there's nothing of that run to send.
  */
 /** Which of these runs have a door reply that can be sent again. */
+/** A requirement that is a call KIFF holds for the owner, still unanswered: KIFF's exception names it (never a card's or a vendor's event's). */
+function isHeldCall(q: NonNullable<Run["requirements"]>[number]): boolean {
+  return !q.answered && !!q.exception;
+}
+
+/** Whether a run waits on the owner's answer to a call KIFF holds for them. */
+export function heldCallWaits(r: Pick<Run, "requirements">): boolean {
+  return (r.requirements ?? []).some(isHeldCall);
+}
+
+/**
+ * Of the runs given, those paused on a call KIFF holds for the owner: marked when their pause was noted (settle), and
+ * read back, so one the owner answered and that went on is at work again. A read that fails keeps the mark: the case
+ * says it waits on the owner rather than at work.
+ */
+export async function holdingOf(ctx: DoorsContext, tenant: string, taf: string, runs: string[]): Promise<Set<string>> {
+  const have = await Promise.all(runs.map(async (id) => {
+    if (!(await ctx.doors.store.get(doorKeys.holding(tenant, taf, id)))) return undefined;
+    const r = await ctx.agents.getRun(tenant, taf, id).catch(() => undefined);
+    return !r || (r.status === "PAUSED" && heldCallWaits(r)) ? id : undefined;
+  }));
+  return new Set(have.filter((r): r is string => !!r));
+}
+
 export async function unsentOf(store: DoorStore, tenant: string, taf: string, runs: string[]): Promise<Set<string>> {
   const have = await Promise.all(runs.map(async (r) => ((await store.get(doorKeys.unsent(tenant, taf, r))) ? r : undefined)));
   return new Set(have.filter((r): r is string => !!r));
@@ -1338,16 +1383,17 @@ export function withheldConcerns(r: Pick<Run, "withheld">, writesFor: string | u
   const posts = Array.isArray(r.withheld) ? r.withheld : [];
   if (!posts.length) return [];
   const lines = new Set([...Object.values(disclosureLines({ writesFor })), disclosureLine({ writesFor }), DISCLOSURE_LINE].map((l) => line(l)));
-  const out: Concern[] = [];
+  const said = new Set<string>();
   let unread = false;
   for (const p of posts) {
     const text = postWords(p?.input, lines);
-    if (!text) { unread = true; continue; }
-    if (out.length < WITHHELD.posts && !out.some((c) => c.code === "record_post" && c.text === text)) out.push({ code: "record_post", text });
+    if (text) said.add(text);
+    else unread = true;
   }
-  // More posts than are quoted: the rest is said as the record's call that didn't go through.
-  const more = out.length === WITHHELD.posts && posts.length > out.length;
-  return unread || more ? [...out, { code: "record" }] : out;
+  // Each post once, at most WITHHELD.posts of them; more distinct posts than are quoted are said as the record's call
+  // that didn't go through. A post the same as one quoted adds nothing.
+  const out: Concern[] = [...said].slice(0, WITHHELD.posts).map((text) => ({ code: "record_post", text }));
+  return unread || said.size > out.length ? [...out, { code: "record" }] : out;
 }
 
 /** The words of a kept post: the first string in its input, a few levels deep, whose first line is the AI line, that line off. */

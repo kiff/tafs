@@ -137,8 +137,10 @@ chats* first, with "Your chats and notes can't be exported once the account is d
 - **KIFF's part is read at the tap,** by tafs cloud with the person's own session, which the job never keeps: their own
   (`GET /v1/me/export/mine`, the held calls they answered and their approval devices, with no key or signature) as
   `kiff/my-answers.json`, and, only when their session holds KIFF's `account.export`, the account's (`GET /v1/me/export`) as
-  `kiff/account.json`, each as KIFF wrote it. Until the job runs it's kept gzipped beside the job (the table's "Download my
-  data, KIFF's part"), and the run removes it when it claims the job, whether the zip is then made or not. No log line carries what it holds, only sizes and codes.
+  `kiff/account.json`, each as KIFF wrote it. An app's session (KIFF's `device_session`, a phone's or a computer's) is never
+  asked for the account's: KIFF lets such a session reach only the person's own part, so README.txt says the account's record
+  is exported from KIFF itself instead. Until the job runs it's kept gzipped beside the job (the table's "Download my
+  data, KIFF's part"), and the run removes it when it claims the job, whether the zip is then made or not. No log line carries what it holds, only sizes and codes: for a part KIFF didn't give, its HTTP status, or what stopped the read.
   A part KIFF didn't answer, or one too large to keep there (about 300 KB gzipped for both), is left out whole, and
   README.txt says which and why. When KIFF stopped the person's answers at its cap (its `truncated`), README.txt says only
   the newest are in the download.

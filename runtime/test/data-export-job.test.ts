@@ -434,6 +434,15 @@ describe("Download my data: KIFF's part", () => {
     await runDataExport(t.invoked[0] as never, t.deps);
     expect(t.logs.find((l) => l.event === "data_export_kiff")).toEqual({ event: "data_export_kiff", mine: MINE.length, account: ACCOUNT.length, left_out: [] });
     expect(JSON.stringify(t.logs)).not.toMatch(/marker/);
+    // A part KIFF didn't give: the log says why (its status, or what stopped the read), never what it answered,
+    // and the code goes no further than the log: not in the part kept beside the job, not in the zip.
+    const refused = setup();
+    await startDataExport(admin, new Map(), refused.deps, "en", undefined, async () => ({ mine: MINE, leftOut: ["kiff_account_unread"], failed: { account: 403 } }));
+    expect(refused.logs.find((l) => l.event === "data_export_kiff")).toEqual({ event: "data_export_kiff", mine: MINE.length, left_out: ["kiff_account_unread"], failed: { account: 403 } });
+    const { id } = (refused.invoked[0] as { data_export_job: { id: string } }).data_export_job;
+    expect(JSON.stringify(await refused.store.get(jobKiffKey("t_acme", id)))).not.toContain("403");
+    await runDataExport(refused.invoked[0] as never, refused.deps);
+    expect(files(refused.puts[0]!.body).get("README.txt")).not.toContain("403");
   });
 
   it("says in README.txt what's left out and why, and never puts in half a part", async () => {
@@ -505,11 +514,39 @@ describe("Download my data: KIFF's part", () => {
       "/v1/me/export/mine": () => new Response(null, { status: 307, headers: { location: "https://elsewhere.example/" } }),
       "/v1/me/export": () => new Response("not json"),
     });
-    expect(await readKiffParts("tok", ["account.export"], bad, "https://api.example")).toEqual({ leftOut: ["kiff_mine_unread", "kiff_account_unread"] });
+    expect(await readKiffParts("tok", ["account.export"], bad, "https://api.example")).toEqual({ leftOut: ["kiff_mine_unread", "kiff_account_unread"], failed: { mine: "redirect", account: "not_json" } });
     const huge = kiff({ "/v1/me/export/mine": () => new Response(" ".repeat(KIFF_ANSWER_MAX + 1)), "/v1/me/export": () => new Response("{}", { status: 403 }) });
-    expect(await readKiffParts("tok", ["account.export"], huge, "https://api.example")).toEqual({ leftOut: ["kiff_mine_too_big", "kiff_account_unread"] });
+    expect(await readKiffParts("tok", ["account.export"], huge, "https://api.example")).toEqual({ leftOut: ["kiff_mine_too_big", "kiff_account_unread"], failed: { account: 403 } });
     const down = (async () => { throw new Error("no answer"); }) as unknown as typeof fetch;
-    expect(await readKiffParts("tok", ["read"], down, "https://api.example")).toEqual({ leftOut: ["kiff_mine_unread"] });
+    expect(await readKiffParts("tok", ["read"], down, "https://api.example")).toEqual({ leftOut: ["kiff_mine_unread"], failed: { mine: "network" } });
+    // Each status KIFF answers is its own code: a session KIFF refuses, a tenant gone, a store error.
+    for (const status of [401, 403, 410, 500]) {
+      const refused = kiff({ "/v1/me/export/mine": () => new Response(MINE), "/v1/me/export": () => new Response(JSON.stringify({ error: "x" }), { status }) });
+      expect(await readKiffParts("tok", ["account.export"], refused, "https://api.example"), String(status)).toEqual({ mine: MINE, leftOut: ["kiff_account_unread"], failed: { account: status } });
+    }
+  });
+
+  it("never asks KIFF for the account's record from a device's session, and says in README.txt where it's exported from", async () => {
+    const asked: string[] = [];
+    const kiff = (async (url: string) => { asked.push(new URL(url).pathname); return new Response(new URL(url).pathname.endsWith("/mine") ? MINE : ACCOUNT); }) as unknown as typeof fetch;
+    // An app's session (KIFF's device_session): only the person's own part is read; KIFF would refuse it the account's.
+    expect(await readKiffParts("tok", ["account.export"], kiff, "https://api.example", undefined, true)).toEqual({ mine: MINE, leftOut: ["kiff_account_in_kiff"] });
+    expect(asked).toEqual(["/v1/me/export/mine"]);
+    // Without the capability there's nothing to say: the part was never theirs to take.
+    expect(await readKiffParts("tok", ["read"], kiff, "https://api.example", undefined, true)).toEqual({ mine: MINE, leftOut: [] });
+    // Any other session still reads it.
+    asked.length = 0;
+    expect(await readKiffParts("tok", ["account.export"], kiff, "https://api.example")).toEqual({ mine: MINE, account: ACCOUNT, leftOut: [] });
+    expect(asked).toEqual(["/v1/me/export/mine", "/v1/me/export"]);
+    // The job's own run says where it is, never that KIFF couldn't be read.
+    const t = setup();
+    await startDataExport(admin, new Map(), t.deps, "en", undefined, async () => ({ mine: MINE, leftOut: ["kiff_account_in_kiff"] }));
+    await runDataExport(t.invoked[0] as never, t.deps);
+    const readme = files(t.puts[0]!.body).get("README.txt")!;
+    expect(readme).toContain("The account's record at KIFF isn't in this download: the app can't fetch it. You can download it on kiff.dev, in Settings → Data & deletion → Export my data.");
+    expect(readme).not.toContain("KIFF couldn't be read");
+    expect(files(t.puts[0]!.body).has("kiff/account.json")).toBe(false);
+    expect(unpackKiff({ subject: "u_admin", leftOut: ["kiff_account_in_kiff"] }, { subject: "u_admin", capabilities: ["account.export"] }).leftOut).toEqual(["kiff_account_in_kiff", "kiff_mine_unread"]);
   });
 
   it("gives each of KIFF's reads a time limit: a KIFF that hangs, before answering or mid-answer, leaves its part out", async () => {
@@ -520,7 +557,7 @@ describe("Download my data: KIFF's part", () => {
       return new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal!.reason)));
     }) as unknown as typeof fetch;
     const started = Date.now();
-    expect(await readKiffParts("tok", ["account.export"], hang, "https://api.example", 50)).toEqual({ leftOut: ["kiff_mine_unread", "kiff_account_unread"] });
+    expect(await readKiffParts("tok", ["account.export"], hang, "https://api.example", 50)).toEqual({ leftOut: ["kiff_mine_unread", "kiff_account_unread"], failed: { mine: "timeout", account: "timeout" } });
     expect(Date.now() - started).toBeLessThan(2_000);
     expect(signals.every((s) => s instanceof AbortSignal)).toBe(true);
     // Node's own fetch against a KIFF that sends its headers and then stops.
@@ -528,7 +565,7 @@ describe("Download my data: KIFF's part", () => {
     await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
     try {
       const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-      expect(await readKiffParts("tok", ["read"], fetch, base, 200)).toEqual({ leftOut: ["kiff_mine_unread"] });
+      expect(await readKiffParts("tok", ["read"], fetch, base, 200)).toEqual({ leftOut: ["kiff_mine_unread"], failed: { mine: "timeout" } });
     } finally {
       server.closeAllConnections();
       await new Promise((r) => server.close(r));
@@ -543,7 +580,7 @@ describe("Download my data: KIFF's part", () => {
     const kiffServer = createServer((_req, res) => { res.writeHead(307, { location: to }); res.end(); });
     await new Promise<void>((ok) => kiffServer.listen(0, "127.0.0.1", ok));
     try {
-      expect(await readKiffParts("tok", ["read"], fetch, `http://127.0.0.1:${(kiffServer.address() as AddressInfo).port}`)).toEqual({ leftOut: ["kiff_mine_unread"] });
+      expect(await readKiffParts("tok", ["read"], fetch, `http://127.0.0.1:${(kiffServer.address() as AddressInfo).port}`)).toEqual({ leftOut: ["kiff_mine_unread"], failed: { mine: "redirect" } });
       expect(reached).toEqual([]);
     } finally {
       await Promise.all([kiffServer, elsewhere].map((x) => new Promise((ok) => x.close(ok))));

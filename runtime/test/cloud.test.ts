@@ -8099,6 +8099,15 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The card's answer, as the apps read it, says so, in the reader's language.
     expect((await read("en")).components.find((c) => c.component.id === "done")?.answer?.outcome).toEqual({ taf_id: NEW, plan_needed: { words: "Choose a plan to start it." } });
     expect((await read("fr")).components.find((c) => c.component.id === "done")?.answer?.outcome).toEqual({ taf_id: NEW, plan_needed: { words: "Choisissez un forfait pour le lancer." } });
+    // A plan read since (the last balance read, kept for Coach's tool): a "none" one still says it.
+    await deps.coach.put("t_acme#plan", { kind: "none", included: 0, limit_cents: 0, at: w.now.toISOString() }, new Date(w.now.getTime() + 3600_000));
+    expect((await read("en")).components.find((c) => c.component.id === "done")?.answer?.outcome).toMatchObject({ plan_needed: expect.anything() });
+    // Bought: the line is over, and its mark is gone, so it never comes back with a later read.
+    await deps.coach.put("t_acme#plan", { kind: "solo", included: 1000, limit_cents: 0, at: w.now.toISOString() }, new Date(w.now.getTime() + 3600_000));
+    expect((await read("en")).components.find((c) => c.component.id === "done")?.answer?.outcome).toEqual({ taf_id: NEW });
+    expect(await deps.coach.get(`t_acme#plan-needed#${NEW}`)).toBeUndefined();
+    await deps.coach.remove("t_acme#plan");
+    expect((await read("en")).components.find((c) => c.component.id === "done")?.answer?.outcome).toEqual({ taf_id: NEW });
   });
 
   it("hands a result's sources to the taf, and tells Coach to find a form's id when it gave none (kiff/tafs#2227)", async () => {

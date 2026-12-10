@@ -1,0 +1,28 @@
+{
+  "about": "A row of GET /v1/tafs/{id}/cases whose taf's run is paused on a call KIFF holds for the owner: holding is true, it offers no action, and holding_line is the sentence the apps draw as given (the owner answers in Needs you). Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "id": "c-LsWwQqmwbvWjAjGejmTH1S",
+    "door": "email",
+    "app": "email",
+    "label": "Email",
+    "from": "ben@partner.example",
+    "name": "Ben",
+    "subject": "Order 4471",
+    "status": "waiting_on_you",
+    "state": {
+      "code": "waiting_on_you",
+      "label": "Needs you",
+      "tone": "waiting_on_you"
+    },
+    "preview": {
+      "type": "text",
+      "text": "Please refund order 4471, charged twice.",
+      "by": "them"
+    },
+    "at": "2026-10-24T09:00:00.000Z",
+    "messages": 1,
+    "holding": true,
+    "holding_line": "Refunds paused this until you answer it in Needs you. Ben hasn't been answered yet.",
+    "actions": []
+  }
+}

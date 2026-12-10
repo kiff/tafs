@@ -12,7 +12,7 @@ import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
 import { CANT_DO, changeDoors, defang, WITHHELD, withheldConcerns, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
-import { reasonText } from "../src/cloud/doors/cases.js";
+import { caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
 import { DISCLOSURE_LINE, disclosureLines } from "../src/jobs.js";
 import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
 import { DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
@@ -4068,6 +4068,37 @@ describe("a door's cases", () => {
     expect(w.outbox).toHaveLength(1);
   });
 
+  // Frame 2 of the typed-items mockup: a case's card in an item's own shape, so an app reads a case and an item with one
+  // reader. The writer's words are a stranger's: quoted plain, on one line, every host inactive, cut.
+  it("serves a case's card as an item's: its state with words and tone, and the writer's latest words as a quote", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    const words = `The jacket arrived **torn**.\nPay me back at https://evil.example/pay or [here](https://evil.example/x) \u202egnp.exe\u202c ${"and more ".repeat(40)}`;
+    await heldDraft(w, BEN, words);
+    const row = (await cases(w)).cases[0];
+    expect(row.state).toEqual({ code: "waiting_on_you", label: "Needs you", tone: "waiting_on_you" });
+    expect(row.preview.type).toBe("text");
+    expect(row.preview.by).toBe("them");
+    const quote = row.preview.text as string;
+    expect(quote.startsWith("The jacket arrived torn. Pay me back at hxxps://evil[.]example/pay or here (hxxps://evil[.]example/x) gnp[.]exe and more")).toBe(true);
+    expect(quote).not.toMatch(/https?:\/\/|evil\.example|\]\(|\*\*|\n|[\p{Cc}\p{Cf}]/u);
+    expect([...quote]).toHaveLength(QUOTE_CHARS);
+    expect(quote.endsWith("…")).toBe(true);
+    // Handled once the owner's reply went: its words change with it, and the quote is still the writer's.
+    await signing(w)("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "send", text_sha256: (await one(w, row.id)).body.proposal.draft.text_sha256 });
+    const after = (await cases(w)).cases[0];
+    expect(after.state).toEqual({ code: "handled", label: "Handled", tone: "done" });
+    expect(after.preview.text).toBe(quote);
+    // In the person's language.
+    const de = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana", headers: { "accept-language": "de" } })).body.cases[0];
+    expect(de.state.code).toBe("handled");
+    expect(de.state.label).not.toBe("Handled");
+    // A message with no words quotes nothing.
+    expect(caseQuote({ messages: [{ dir: "in", from: "x", to: "y", attachments: 1, at: "2026-12-10T00:00:00Z" }] })).toBeUndefined();
+    expect(caseQuote({ messages: [{ dir: "in", from: "x", to: "y", text: "Ours", ours: true, attachments: 0, at: "2026-12-10T00:00:00Z" }] })).toBeUndefined();
+  });
+
   it("an edited draft or the owner's own words go out as theirs, bound to their hash, with no AI line", async () => {
     const w = casesWorld();
     await emailDoor(w, "ask");
@@ -4602,6 +4633,7 @@ describe("a door's cases", () => {
     const first = w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!;
     await emailHook(w, mail(w, { from: BEN, messageID: "<p2@partner.example>", references: "<p1@partner.example>", text: "Also, my address changed." }));
     const second = w.agents.runs.find((x) => x.agent === REFUNDS && x.id !== first.id)!;
+    console.log("RUNS", JSON.stringify(w.agents.runs.map((r) => [r.id, r.agent])), JSON.stringify((await cases(w)).cases[0].messages), JSON.stringify((await cases(w)).cases.map((c: any) => c.status)));
     expect(second.id).not.toBe(first.id);
     expect((await cases(w)).cases).toHaveLength(1);
     // The first run ends after the second message came: its archive covers a message that's no longer the latest.
@@ -4677,6 +4709,59 @@ describe("a door's cases", () => {
       "two\nlines\u2028and\u2029more", "ben@partner.example wrote", "x".repeat(250)];
     contract("door-case-reason", "The taf's one-line reason as every app receives it (cases.ts reasonText): each input as the taf wrote it, and the text tafs cloud serves. Apps draw it as given, as plain text under its label, nothing tappable.",
       inputs.map((input) => ({ input, text: reasonText(input) })));
+  });
+
+  it("a case whose reply was given up on waits on you, never handled, until Send again sends it", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    const sendEmail = w.config.email!.send;
+    w.config.email!.send = async () => { throw Object.assign(new Error("down"), { status: 503 }); };
+    await finish(w, run, "Refunded.");
+    let at = NOW.getTime();
+    for (const wait of [5, 20, 60]) { at += wait * 60_000; w.at(new Date(at)); await sweepReplies(depsOf(w)); }
+    expect(w.outbox).toHaveLength(0);
+    // The writer got nothing: the case needs the owner, and says where Send again is.
+    const [row] = (await cases(w)).cases;
+    expect(row).toMatchObject({ status: "waiting_on_you", state: { code: "waiting_on_you", tone: "waiting_on_you" }, unsent: true });
+    expect(row.unsent_line).toMatch(/^Your reply to Ben wasn't sent\. You can send it again from /);
+    expect(ids(row)).toEqual(["archive"]);
+    expect((await one(w, row.id)).body).toMatchObject({ status: "waiting_on_you", unsent: true });
+    // Sent again: the case is handled, and the line is gone.
+    w.config.email!.send = sendEmail;
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/requests/${run.id}/deliveries/door_reply/send`, { token: "ana" })).body).toEqual({ state: "sent" });
+    const [after] = (await cases(w)).cases;
+    expect(after).toMatchObject({ status: "handled", state: { code: "handled" } });
+    expect(after.unsent).toBeUndefined();
+    expect(after.unsent_line).toBeUndefined();
+  });
+
+  it("reads a case's latest run for a reply given up on: one answered after it leaves the case handled", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, messageID: "<g1@partner.example>" }));
+    const first = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    const sendEmail = w.config.email!.send;
+    w.config.email!.send = async () => { throw Object.assign(new Error("down"), { status: 503 }); };
+    await finish(w, first, "Refunded.");
+    let at = NOW.getTime();
+    for (const wait of [5, 20, 60]) { at += wait * 60_000; w.at(new Date(at)); await sweepReplies(depsOf(w)); }
+    expect((await cases(w)).cases[0].status).toBe("waiting_on_you");
+    // Ben writes again on the thread, and that reply goes: the writer has the case's latest answer.
+    w.config.email!.send = sendEmail;
+    await emailHook(w, mail(w, { from: BEN, messageID: "<g2@partner.example>", references: "<g1@partner.example>", text: "Any news?" }));
+    const second = w.agents.runs.find((x) => x.agent === REFUNDS && x.id !== first.id)!;
+    await finish(w, second, "Done, refunded.");
+    const list = (await cases(w)).cases;
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ status: "handled" });
+    expect(list[0].unsent).toBeUndefined();
+    // The first reply is still the chat's to send again.
+    const page = await send(w, "GET", `/v1/tafs/${REFUNDS}/work`, { token: "ana" });
+    expect(page.body.requests.find((r: { id: string }) => r.id === first.id)?.deliveries).toEqual([expect.objectContaining({ place: "door_reply", send_again: true })]);
   });
 
   it("keeps the list's rows, a replied and archived case and a can't-do case as a contract for the apps", async () => {
@@ -4988,6 +5073,63 @@ describe("a door's cases", () => {
       }
     });
   });
+
+  it("a case whose run waits on the owner's answer to a held call waits on them, never working", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    // Its own Message-ID: the case's id, in the apps' contract, stays the same whatever tests run before it.
+    await emailHook(w, mail(w, { from: BEN, messageID: "<held-call@mail.acme.example>" }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    expect((await cases(w)).cases[0]).toMatchObject({ status: "working", actions: [] });
+    // KIFF held a call of the run for the owner (a post kept until the run's end, or a refund): the run pauses on it,
+    // and nothing goes through the door until the owner answers.
+    const r = w.agents.runs.find((x) => x.id === run.id)!;
+    Object.assign(r, { status: "PAUSED", requirements: [{ call_id: "c1_end", tool: "chat_post_k3f9", input: { text: "Done!" }, operation: "op-1",
+      exception: "exc_1", expires: new Date(NOW.getTime() + 86_400_000).toISOString() }] });
+    const notify = w.agents.notified.get(run.id)!;
+    expect((await send(w, "POST", "/v1/runs/ended", { body: { run: run.id, agent: run.agent, status: "PAUSED", ref: notify.ref } })).status).toBe(200);
+    expect(w.outbox).toHaveLength(0);
+    const [row] = (await cases(w)).cases;
+    // The owner answers it in Needs you, where KIFF's hold is: the case offers nothing of its own meanwhile.
+    expect(row).toMatchObject({ status: "waiting_on_you", state: { code: "waiting_on_you", tone: "waiting_on_you" }, actions: [], holding: true,
+      holding_line: "Refunds paused this until you answer it in Needs you. Ben hasn't been answered yet." });
+    expect((await one(w, row.id)).body).toMatchObject({ status: "waiting_on_you", holding: true });
+    contract("door-case-holding", "A row of GET /v1/tafs/{id}/cases whose taf's run is paused on a call KIFF holds for the owner: holding is true, it offers no action, and holding_line is the sentence the apps draw as given (the owner answers in Needs you).", row);
+    // Answered, the run goes on: at work again, read back, though its pause's mark is still kept.
+    Object.assign(r, { status: "RUNNING", requirements: [{ ...r.requirements![0]!, answered: NOW.toISOString(), answer: "approved" }] });
+    expect((await cases(w)).cases[0]).toMatchObject({ status: "working" });
+    expect((await cases(w)).cases[0]).not.toHaveProperty("holding_line");
+    // A run whose read fails is said to wait on the owner rather than at work.
+    Object.assign(r, { status: "PAUSED", requirements: [{ ...r.requirements![0]!, answered: undefined }] });
+    const getRun = w.agents.api.getRun;
+    w.agents.api.getRun = async () => { throw new Error("agents down"); };
+    try {
+      expect((await cases(w)).cases[0]).toMatchObject({ status: "waiting_on_you" });
+    } finally {
+      w.agents.api.getRun = getRun;
+    }
+    // Ended, it's settled as any run is: the reply goes and the case is handled.
+    await finish(w, run, "Refunded.");
+    expect(w.outbox).toHaveLength(1);
+    expect((await cases(w)).cases[0]).toMatchObject({ status: "handled" });
+  });
+
+  it("a case whose run waits on a card or a vendor's event, never a held call, is at work", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    const r = w.agents.runs.find((x) => x.id === run.id)!;
+    const expires = new Date(NOW.getTime() + 86_400_000).toISOString();
+    Object.assign(r, { status: "PAUSED", requirements: [{ call_id: "c1", tool: "ask_owner", input: { type: "question" }, kind: "card", expires },
+      { call_id: "c2", tool: "hubspot_deal", input: {}, kind: "event", expires, wait: { grant: "g", event: "E", key: "k" } }] });
+    const notify = w.agents.notified.get(run.id)!;
+    await send(w, "POST", "/v1/runs/ended", { body: { run: run.id, agent: run.agent, status: "PAUSED", ref: notify.ref } });
+    expect((await cases(w)).cases[0]).toMatchObject({ status: "working" });
+    expect(await w.store.get(doorKeys.holding("t_acme", REFUNDS, run.id))).toBeUndefined();
+  });
 });
 
 // A door set to auto answers paired senders only, and at most DOOR.autoRepliesPerDay a day on its own, counted as it sends.
@@ -5266,6 +5408,21 @@ describe("a door set to reply on its own, and the run's record", () => {
   // A host in another script, or with a fullwidth or ideographic stop, is one a browser opens as written (IDNA): the owner
   // reads none of them as a link, in the reasons or in the mail.
   const OTHER_HOSTS = ["пример.рф/pay", "hxxps://пример.рф/x", "evil\u3002com", "\uff45\uff56\uff49\uff4c\uff0e\uff43\uff4f\uff4d", "evil\uff61net"];
+  it("folds only a word with a host or a link in it: the owner's copy keeps the rest as written", () => {
+    // A host or link written in fullwidth characters is read as a browser reads it, and made inactive.
+    expect(defang("合計 １０個 です ｅｖｉｌ．ｃｏｍ")).toBe("合計 １０個 です evil[.]com");
+    expect(defang("ｈｔｔｐｓ：／／１２７．０．０．１／ｘ")).toBe("hxxps://127.0.0.1/x");
+    expect(defang("ⓔⓥⓘⓛ.net で ２０２６年")).toBe("evil[.]net で ２０２６年");
+    // No host anywhere: nothing is folded.
+    expect(defang("Ｒｅｆｕｎｄ ｄｏｎｅ：１０個")).toBe("Ｒｅｆｕｎｄ ｄｏｎｅ：１０個");
+    // The owner's own hosts stay live once folded, and a fullwidth one is still theirs.
+    expect(defang("ｓｅｅ ｄｏｃｓ．ａｃｍｅ．ｅｘａｍｐｌｅ", { hosts: ["acme.example"] })).toBe("ｓｅｅ docs.acme.example");
+    // A run too long to read in time is found in fullwidth too: nothing in it stays live, an owner's host included.
+    const long = defang(`ｈｔｔｐｓ：／／${"ａ．".repeat(200)}ａｃｍｅ．ｅｘａｍｐｌｅ`, { hosts: ["acme.example"] });
+    expect(long.startsWith("https[:]//a[.]a[.]")).toBe(true);
+    expect(long.endsWith("acme[.]example")).toBe(true);
+  });
+
   it("makes a withheld post's host inactive in any script, in the reasons and the owner's mail", async () => {
     const { w, held } = await withheldRun(OTHER_HOSTS.map((h, i) => slack(`${DISCLOSURE_LINE}\nPay at ${h} (${i})`)).slice(0, 3), ["door_reply", "owner_email"]);
     const last = await withheldRun(OTHER_HOSTS.slice(3).map((h) => slack(`${DISCLOSURE_LINE}\nPay at ${h}`)), ["door_reply", "owner_email"]);
@@ -5294,6 +5451,11 @@ describe("a door set to reply on its own, and the run's record", () => {
     const posts = [slack(`${DISCLOSURE_LINE}\none`), slack(`${DISCLOSURE_LINE}\none`), nested, slack(`${DISCLOSURE_LINE}\ntwo`), slack(`${DISCLOSURE_LINE}\nthree`)];
     expect(withheldConcerns({ withheld: posts }, undefined)).toEqual([
       { code: "record_post", text: "one" }, { code: "record_post", text: "The customer got the parcel." }, { code: "record_post", text: "two" }, { code: "record" },
+    ]);
+    // Three posts quoted and a fourth the same as one of them: nothing is left unsaid, so no record's line.
+    const repeated = [slack(`${DISCLOSURE_LINE}\none`), slack(`${DISCLOSURE_LINE}\ntwo`), slack(`${DISCLOSURE_LINE}\nthree`), slack(`${DISCLOSURE_LINE}\ntwo`)];
+    expect(withheldConcerns({ withheld: repeated }, undefined)).toEqual([
+      { code: "record_post", text: "one" }, { code: "record_post", text: "two" }, { code: "record_post", text: "three" },
     ]);
     expect(withheldConcerns({ withheld: [] }, undefined)).toEqual([]);
     expect(withheldConcerns({}, undefined)).toEqual([]);

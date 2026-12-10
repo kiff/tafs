@@ -10,6 +10,16 @@
     "subject": "Order 4471",
     "status": "waiting_on_you",
     "proposal": "needs_you",
+    "state": {
+      "code": "waiting_on_you",
+      "label": "Needs you",
+      "tone": "waiting_on_you"
+    },
+    "preview": {
+      "type": "text",
+      "text": "Can you change my order?",
+      "by": "them"
+    },
     "at": "2026-10-24T09:00:00.000Z",
     "messages": 1,
     "knock_gone": true,
