@@ -1292,5 +1292,6 @@ export const hu: Words = {
     kiff_mine_truncated: "Ebben a letöltésben csak a legújabb válaszaid vannak a KIFF-nél.",
     kiff_account_unread: "A fiók KIFF-nél lévő nyilvántartása nincs ebben a letöltésben: a KIFF-et nem sikerült beolvasni hozzá. Kérd újra a letöltést.",
     kiff_account_too_big: "A fiók KIFF-nél lévő nyilvántartása nincs ebben a letöltésben: túl nagy ahhoz, hogy bekerüljön.",
+    kiff_account_in_kiff: "A fiók KIFF-nél lévő nyilvántartása nincs ebben a letöltésben: az alkalmazás nem tudja lekérni. Letöltheted a kiff.dev oldalon, itt: Settings → Data & deletion → Export my data.",
   },
 };

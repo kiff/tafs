@@ -1292,5 +1292,6 @@ export const lt: Words = {
     kiff_mine_truncated: "Šiame atsisiuntime yra tik naujausi jūsų atsakymai KIFF.",
     kiff_account_unread: "Paskyros įrašo KIFF šiame atsisiuntime nėra: KIFF nepavyko perskaityti šiam atsisiuntimui. Paprašykite atsisiuntimo dar kartą.",
     kiff_account_too_big: "Paskyros įrašo KIFF šiame atsisiuntime nėra: jis per didelis, kad būtų įtrauktas.",
+    kiff_account_in_kiff: "Paskyros įrašo KIFF šiame atsisiuntime nėra: programa negali jo gauti. Jį galite atsisiųsti kiff.dev, skiltyje Settings → Data & deletion → Export my data.",
   },
 };

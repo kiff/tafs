@@ -1290,5 +1290,6 @@ export const ur: Partial<Words> = {
     kiff_mine_truncated: "اس ڈاؤن لوڈ میں KIFF پر صرف آپ کے تازہ ترین جوابات ہیں۔",
     kiff_account_unread: "KIFF پر اکاؤنٹ کا ریکارڈ اس ڈاؤن لوڈ میں نہیں ہے: اس ڈاؤن لوڈ کے لیے KIFF کو پڑھا نہیں جا سکا۔ ڈاؤن لوڈ دوبارہ مانگیں۔",
     kiff_account_too_big: "KIFF پر اکاؤنٹ کا ریکارڈ اس ڈاؤن لوڈ میں نہیں ہے: یہ شامل کرنے کے لیے بہت بڑا ہے۔",
+    kiff_account_in_kiff: "KIFF پر اکاؤنٹ کا ریکارڈ اس ڈاؤن لوڈ میں نہیں ہے: ایپ اسے حاصل نہیں کر سکتی۔ آپ اسے kiff.dev پر Settings → Data & deletion → Export my data میں ڈاؤن لوڈ کر سکتے ہیں۔",
   },
 };

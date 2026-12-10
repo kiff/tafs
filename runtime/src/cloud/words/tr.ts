@@ -1292,5 +1292,6 @@ export const tr: Words = {
     kiff_mine_truncated: "Bu indirmede yalnızca KIFF'teki en yeni yanıtlarınız var.",
     kiff_account_unread: "Hesabın KIFF'teki kaydı bu indirmede yok: KIFF bu indirme için okunamadı. İndirmeyi yeniden isteyin.",
     kiff_account_too_big: "Hesabın KIFF'teki kaydı bu indirmede yok: eklenemeyecek kadar büyük.",
+    kiff_account_in_kiff: "Hesabın KIFF'teki kaydı bu indirmede yok: uygulama bunu alamaz. kiff.dev'de Settings → Data & deletion → Export my data bölümünden indirebilirsiniz.",
   },
 };

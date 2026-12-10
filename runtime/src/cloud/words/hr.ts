@@ -1292,5 +1292,6 @@ export const hr: Words = {
     kiff_mine_truncated: "U ovom preuzimanju su samo vaši najnoviji odgovori u KIFF-u.",
     kiff_account_unread: "Zapisa računa u KIFF-u nema u ovom preuzimanju: KIFF nije bilo moguće pročitati za njega. Ponovno zatražite preuzimanje.",
     kiff_account_too_big: "Zapisa računa u KIFF-u nema u ovom preuzimanju: prevelik je da bi bio uključen.",
+    kiff_account_in_kiff: "Zapisa računa u KIFF-u nema u ovom preuzimanju: aplikacija ga ne može dohvatiti. Možete ga preuzeti na kiff.dev, u Settings → Data & deletion → Export my data.",
   },
 };

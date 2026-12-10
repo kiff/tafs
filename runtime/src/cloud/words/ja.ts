@@ -1300,5 +1300,6 @@ export const ja: Words = {
     kiff_mine_truncated: "このダウンロードには、KIFFでのあなたの最新の応答のみが含まれています。",
     kiff_account_unread: "KIFFでのアカウントの記録はこのダウンロードに含まれていません。このダウンロードのためにKIFFを読み取れませんでした。もう一度ダウンロードを求めてください。",
     kiff_account_too_big: "KIFFでのアカウントの記録はこのダウンロードに含まれていません。大きすぎて含められません。",
+    kiff_account_in_kiff: "KIFFでのアカウントの記録はこのダウンロードに含まれていません。アプリからは取得できません。kiff.dev の Settings → Data & deletion → Export my data からダウンロードできます。",
   },
 };

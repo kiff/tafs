@@ -1301,5 +1301,6 @@ export const nl: Words = {
     kiff_mine_truncated: "Alleen je nieuwste antwoorden bij KIFF zitten in deze download.",
     kiff_account_unread: "Het overzicht van het account bij KIFF zit niet in deze download: KIFF kon er niet voor worden gelezen. Vraag de download opnieuw aan.",
     kiff_account_too_big: "Het overzicht van het account bij KIFF zit niet in deze download: het is te groot om op te nemen.",
+    kiff_account_in_kiff: "Het overzicht van het account bij KIFF zit niet in deze download: de app kan het niet ophalen. Je kunt het downloaden op kiff.dev, onder Settings → Data & deletion → Export my data.",
   },
 };

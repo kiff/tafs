@@ -1455,6 +1455,7 @@ export const en = {
     kiff_mine_truncated: "Only your newest answers at KIFF are in this download.",
     kiff_account_unread: "The account's record at KIFF isn't in this download: KIFF couldn't be read for it. Ask for the download again.",
     kiff_account_too_big: "The account's record at KIFF isn't in this download: it's too large to include.",
+    kiff_account_in_kiff: "The account's record at KIFF isn't in this download: the app can't fetch it. You can download it on kiff.dev, in Settings → Data & deletion → Export my data.",
   },
 };
 

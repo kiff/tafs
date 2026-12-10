@@ -1292,5 +1292,6 @@ export const ro: Words = {
     kiff_mine_truncated: "În această descărcare sunt doar cele mai noi răspunsuri ale dumneavoastră la KIFF.",
     kiff_account_unread: "Registrul contului de la KIFF nu este în această descărcare: KIFF nu a putut fi citit pentru el. Cereți din nou descărcarea.",
     kiff_account_too_big: "Registrul contului de la KIFF nu este în această descărcare: este prea mare pentru a fi inclus.",
+    kiff_account_in_kiff: "Registrul contului de la KIFF nu este în această descărcare: aplicația nu îl poate obține. Îl puteți descărca de pe kiff.dev, din Settings → Data & deletion → Export my data.",
   },
 };

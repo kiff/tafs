@@ -1292,5 +1292,6 @@ export const et: Words = {
     kiff_mine_truncated: "Selles allalaadimises on ainult sinu uusimad vastused KIFF-is.",
     kiff_account_unread: "Konto kirjet KIFF-is selles allalaadimises ei ole: KIFF-i ei õnnestunud selle jaoks lugeda. Küsi allalaadimist uuesti.",
     kiff_account_too_big: "Konto kirjet KIFF-is selles allalaadimises ei ole: see on lisamiseks liiga suur.",
+    kiff_account_in_kiff: "Konto kirjet KIFF-is selles allalaadimises ei ole: rakendus ei saa seda tuua. Saad selle alla laadida saidil kiff.dev, jaotises Settings → Data & deletion → Export my data.",
   },
 };
