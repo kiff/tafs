@@ -1,5 +1,6 @@
 """The checks over the shared words (README.md): run with
 python3 -m unittest discover -s app/strings"""
+import glob
 import json
 import os
 import re
@@ -659,13 +660,13 @@ class FormalRegister(unittest.TestCase):
 # Catalan, Estonian and Latvian address the person informally, and Hebrew as one reader (docs/languages.md): tu, sina,
 # tu, and the masculine singular or an impersonal "יש ל…". These are the formal and plural forms, which the extension's
 # own lines (`extension.*`) mixed in until all four read one way: "your" and "you" in the formal or plural, and the
-# verb forms only that "you" takes. The phones' lines follow in their own batch.
+# verb forms only that "you" takes. Catalan, Latvian and Hebrew are held to it in every file; Estonian in the extension's.
 _CA, _ET, _LV = "a-zàèéíïòóúüç·A-ZÀÈÉÍÏÒÓÚÜÇ", "a-zäöõüšžA-ZÄÖÕÜŠŽ", "a-zāčēģīķļņšūžA-ZĀČĒĢĪĶĻŅŠŪŽ"
 FORMAL = {
     "ca": [
         _word("[Vv]ostr[ea]s?|[Vv]ostè|[Vv]ós|us"),
         _word("[Pp]odeu|[Vv]oleu|[Vv]ulgueu|[Ff]eu|[Ss]ou|[Hh]eu|[Hh]àgiu|[Tt]eniu|[Vv]eieu"),
-        _imperative("envieu escriviu inicieu deixeu fixeu torneu aproveu obriu toqueu"),
+        _imperative("envieu escriviu inicieu deixeu fixeu torneu aproveu obriu toqueu retireu canvieu trieu"),
     ],
     "et": [
         _word("[Tt]eie|[Tt]eil|[Tt]eid|[Tt]eile|[Tt]eilt|[Tt]e"),
@@ -674,7 +675,7 @@ FORMAL = {
     ],
     "lv": [
         _word("[Jj]ūs|[Jj]ums|[Jj]ūsu|[Jj]ūs[uaā][ms]?"),
-        _word(f"[{_LV}]+(?:at|iet|siet)"),
+        _word(f"[{_LV}]+(?:at|iet|siet|ieties)"),
         # "-āt" is also every infinitive ("strādāt", "apstiprināt"), so the formal forms in "-āt" and "-aties" are named.
         _word("[Ss]ūtāt|[Rr]akstāt|[Ll]asāt|[Gg]aidāt|[Mm]ēģināt|[Vv]ēlaties|[Gg]ribat|[Zz]ināt|[Rr]edzat|[Dd]arāt"),
     ],
@@ -684,14 +685,15 @@ FORMAL = {
     ],
 }
 # Words that look formal but aren't: Estonian plural genitives in "-ate"/"-ete"/"-ite"/"-ute", and Latvian words in
-# "-at"/"-iet" that aren't verbs in the formal "you" (an infinitive "pāriet", "tāpat").
+# "-at"/"-iet" that aren't verbs in the formal "you" (an infinitive "pāriet", "tāpat", "pat", "mazliet"), and the
+# infinitive buttons "Mēģināt vēlreiz" and "Mēģināt atbildi", and "nevar zināt".
 NOT_FORMAL = {
     "et": _word("täiskasvanute|ebaõnnestumiste|korduvate|vahekaartide|kaardinumbrite|saitide|lehtede|sõnumite|väljade|"
                 "paroolide|numbrite|tafide|failide|sammude|piltide|kiirete|pikkade|lühikeste|ülejäänute|tööriistade|"
                 "rakenduste|ühenduste|seadete|kontode|teadete|tegevuste|vastuste|küsimuste|vigade|minutite|sekundite|"
                 "katsete|lubade|nõuete|reeglite|hinnete|kuupäevade|summade|maksete|kaartide|aadresside|"
                 "salasõnade|koodide|õiguste|näite|lõpute|algusete"),
-    "lv": _word("[Pp]āriet|aiziet|neaiziet|tāpat|[Kk]at"),
+    "lv": _word("[Pp]āriet|[Aa]iziet|neaiziet|tāpat|[Kk]at|[Pp]at|[Mm]azliet|Mēģināt (?:vēlreiz|atbildi)|nevar zināt"),
 }
 
 
@@ -712,13 +714,59 @@ def formal_lines(lang, lines):
     return found
 
 
+# taf takes no endings in Latvian and no plural "s" in Catalan (docs/languages.md): "tavi taf", "els teus taf". "tafs" alone
+# is the app's name in both, so these are the forms only the word taf takes: a Latvian ending, a Catalan "tafs" after
+# an article or a "your".
+TAF_FORMS = {
+    "ca": _word("(?:[Ee]ls|[Dd]els|[Aa]ls|[Pp]els|[Aa]quests|[Tt]eus|[Ss]eus|[Vv]ostres|[Nn]ostres) tafs"),
+    "lv": _word("[Tt]af(?:a|am|u|i|iem|us|os|ā)"),
+}
+
+
+def taf_forms(lang, lines):
+    """The (key, form) of each line where taf takes an ending or a plural "s"."""
+    found = []
+    for key, text in sorted(lines.items()):
+        if isinstance(text, str):
+            m = TAF_FORMS[lang].search(text)
+            if m:
+                found.append((key, m.group(0)))
+    return found
+
+
+def _lines(lang, name=None):
+    lines = {}
+    for path in sorted(glob.glob(os.path.join(HERE, lang, (name or "*") + ".json"))):
+        with open(path, encoding="utf-8") as f:
+            lines.update(json.load(f))
+    return lines
+
+
 class InformalRegister(unittest.TestCase):
     def test_the_extension_speaks_to_you_one_way_in_catalan_estonian_latvian_and_hebrew(self):
         for lang in FORMAL:
-            with open(os.path.join(HERE, lang, "extension.json"), encoding="utf-8") as f:
-                lines = json.load(f)
             with self.subTest(lang=lang):
-                self.assertEqual(formal_lines(lang, lines), [])
+                self.assertEqual(formal_lines(lang, _lines(lang, "extension")), [])
+
+    def test_catalan_latvian_and_hebrew_speak_to_you_one_way_in_every_file(self):
+        for lang in ("ca", "lv", "he"):
+            with self.subTest(lang=lang):
+                self.assertEqual(formal_lines(lang, _lines(lang)), [])
+
+    def test_taf_takes_no_ending_in_latvian_and_no_plural_in_catalan(self):
+        for lang in TAF_FORMS:
+            with self.subTest(lang=lang):
+                self.assertEqual(taf_forms(lang, _lines(lang)), [])
+
+    def test_the_check_still_finds_a_taf_form(self):
+        for lang, line in [("ca", "Els teus tafs encara no fan imatges a Chrome."), ("ca", "les execucions dels teus tafs"),
+                           ("lv", "Tavi tafi tur var strādāt."), ("lv", "Pievieno tafam krātuvi."), ("lv", "Cits tafu")]:
+            with self.subTest(lang=lang, line=line):
+                self.assertNotEqual(taf_forms(lang, {"k": line}), [])
+        for lang, line in [("ca", "Els teus taf encara no fan imatges a Chrome."), ("ca", "tafs guarda la teva clau xifrada."),
+                           ("lv", "Tavi taf tur var strādāt."), ("lv", "tafs to neredz."), ("lv", "Tafs")]:
+            with self.subTest(lang=lang, line=line):
+                self.assertEqual(taf_forms(lang, {"k": line}), [])
 
     def test_the_check_still_finds_a_formal_line(self):
         for lang, line in [("ca", "Podeu enviar un missatge sense la pàgina."), ("ca", "Opcional: envieu la pàgina on sou."),
@@ -726,13 +774,17 @@ class InformalRegister(unittest.TestCase):
                            ("et", "See leht läheb teie sõnumiga kaasa."), ("et", "Valikuline: saatke leht Coachile."),
                            ("et", "Kui saadate siin sõnumi Coachile."),
                            ("lv", "Šī lapa aiziet līdzi jūsu ziņai."), ("lv", "Katru palaišanu redzat šeit."),
-                           ("lv", "Kad šeit sūtāt ziņu Coach."), ("he", "ולהפסיק את זה כאן מתי שתרצו."), ("he", "הודעה וכתבתם אותה."),
+                           ("lv", "Kad šeit sūtāt ziņu Coach."), ("lv", "Atstājiet tukšu."), ("lv", "Pierakstieties vietnē."),
+                           ("ca", "Retireu el vostre consentiment."), ("ca", "Trieu el taf i després inicieu la sessió."), ("he", "ולהפסיק את זה כאן מתי שתרצו."), ("he", "הודעה וכתבתם אותה."),
                            ("he", "הדף שאתם נמצאים בו לא נשלח."), ("he", "בדקו את הסכום הכולל בדף.")]:
             with self.subTest(lang=lang, line=line):
                 self.assertNotEqual(formal_lines(lang, {"k": line}), [])
         for lang, line in [("ca", "Pots enviar un missatge sense la pàgina."), ("ca", "Opcional: envia la pàgina on ets."),
                            ("et", "See leht läheb sinu sõnumiga kaasa."), ("et", "Pausil korduvate ebaõnnestumiste järel"),
                            ("lv", "Šī lapa aiziet līdzi tavai ziņai."), ("lv", "Pāriet uz tā cilni"), ("lv", "Kad šeit sūti ziņu, tafs var strādāt."),
+                           ("lv", "Pieraksties vietnē, pēc tam pieskaries Gatavs."), ("lv", "Mēģināt vēlreiz"),
+                           ("lv", "Mazliet uzgaidi, pat ja tafs ir aizvērts."), ("lv", "KIFF nevar zināt."), ("lv", "Aiziet"),
+                           ("ca", "Tria el taf i després inicia la sessió."),
                            ("he", "ולהפסיק את זה כאן מתי שתרצה."),
                            ("he", "הדף שאתה נמצא בו לא נשלח עם ההודעות שלך."), ("he", "בדוק את הסכום הכולל בדף.")]:
             with self.subTest(lang=lang, line=line):

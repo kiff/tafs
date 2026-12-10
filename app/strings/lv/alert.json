@@ -43,7 +43,7 @@
   "alert.status.off": "Izslēgts",
   "alert.status.on": "Ieslēgts",
   "alert.still_off": "Paziņojumi joprojām ir izslēgti.",
-  "alert.still_on_after_sign_out.body": "tafs nevarēja tos izslēgt ({why}). Mēģini vēlreiz vai tomēr izrakstieties un iestatījumos izslēdz paziņojumus no tafs.",
+  "alert.still_on_after_sign_out.body": "tafs nevarēja tos izslēgt ({why}). Mēģini vēlreiz vai tomēr izraksties un iestatījumos izslēdz paziņojumus no tafs.",
   "alert.still_on_after_sign_out.title": "Šis {device} joprojām var saņemt šī konta paziņojumus",
   "alert.taf_needs_you": "{taf} gaida tevi",
   "alert.tafs": {
