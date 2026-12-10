@@ -983,13 +983,15 @@ export function oneLine(s: string, max: number): string {
  *
  * A host in any script counts: its labels are letters or digits of any script, and a browser reads a fullwidth letter
  * or stop, or an ideographic full stop, as the ASCII one (IDNA), so each is folded or counted as a dot first (UNI_HOST).
- * An ideographic stop followed by Chinese, Japanese or Korean writing ends a sentence there, and stays as written.
+ * An ideographic stop followed by Chinese, Japanese or Korean writing ends a sentence there, and stays as written. Only
+ * a word with a host or a link in it is folded (foldHostWords): the rest of the text, "１０個" say, stays as written.
  */
 export function defang(raw: string, live: { hosts?: readonly string[]; writer?: string } = {}): string {
-  const text = foldHostChars(raw);
   // A run too long to read in time (linkruns.ts): nothing stays live, every "://" loses its colon and every dot between
   // a host's characters becomes [.], in one linear pass.
-  if (hasLongLinkRun(text)) return text.replace(/:\/\//g, "[:]//").replace(HOST_DOT_ANY, "[.]");
+  const all = foldHostChars(raw);
+  if (hasLongLinkRun(all)) return all.replace(/:\/\//g, "[:]//").replace(HOST_DOT_ANY, "[.]");
+  const text = foldHostWords(raw);
   const hosts = (live.hosts ?? []).map((h) => h.toLowerCase());
   const writer = (live.writer ?? "").toLowerCase();
   const allowed = (h: string) => hosts.some((a) => h === a || h.endsWith(`.${a}`));
@@ -1036,6 +1038,19 @@ export function foldHostChars(s: string): string {
   return s.replace(/[^\x00-\x7f]/gu, (c) => {
     const n = c.normalize("NFKC");
     return n.length === 1 && /[A-Za-z0-9.:/@-]/.test(n) ? n : c;
+  });
+}
+
+/**
+ * Each word (between spaces) folded as foldHostChars does where its folded form has a host or a link in it, and every
+ * other word as written. Folding only turns a character into an ASCII letter, digit or one of `.:/@-`, so a word with a
+ * host as written has one once folded too: no host is missed, and the owner's copy keeps their numbers and words.
+ */
+export function foldHostWords(s: string): string {
+  return s.replace(/\S+/gu, (word) => {
+    const folded = foldHostChars(word);
+    if (folded === word) return word;
+    return /[a-z][a-z0-9+.-]*:\/\//i.test(folded) || folded.match(UNI_HOST) ? folded : word;
   });
 }
 

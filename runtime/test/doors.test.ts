@@ -5351,6 +5351,21 @@ describe("a door set to reply on its own, and the run's record", () => {
   // A host in another script, or with a fullwidth or ideographic stop, is one a browser opens as written (IDNA): the owner
   // reads none of them as a link, in the reasons or in the mail.
   const OTHER_HOSTS = ["пример.рф/pay", "hxxps://пример.рф/x", "evil\u3002com", "\uff45\uff56\uff49\uff4c\uff0e\uff43\uff4f\uff4d", "evil\uff61net"];
+  it("folds only a word with a host or a link in it: the owner's copy keeps the rest as written", () => {
+    // A host or link written in fullwidth characters is read as a browser reads it, and made inactive.
+    expect(defang("合計 １０個 です ｅｖｉｌ．ｃｏｍ")).toBe("合計 １０個 です evil[.]com");
+    expect(defang("ｈｔｔｐｓ：／／１２７．０．０．１／ｘ")).toBe("hxxps://127.0.0.1/x");
+    expect(defang("ⓔⓥⓘⓛ.net で ２０２６年")).toBe("evil[.]net で ２０２６年");
+    // No host anywhere: nothing is folded.
+    expect(defang("Ｒｅｆｕｎｄ ｄｏｎｅ：１０個")).toBe("Ｒｅｆｕｎｄ ｄｏｎｅ：１０個");
+    // The owner's own hosts stay live once folded, and a fullwidth one is still theirs.
+    expect(defang("ｓｅｅ ｄｏｃｓ．ａｃｍｅ．ｅｘａｍｐｌｅ", { hosts: ["acme.example"] })).toBe("ｓｅｅ docs.acme.example");
+    // A run too long to read in time is found in fullwidth too: nothing in it stays live, an owner's host included.
+    const long = defang(`ｈｔｔｐｓ：／／${"ａ．".repeat(200)}ａｃｍｅ．ｅｘａｍｐｌｅ`, { hosts: ["acme.example"] });
+    expect(long.startsWith("https[:]//a[.]a[.]")).toBe(true);
+    expect(long.endsWith("acme[.]example")).toBe(true);
+  });
+
   it("makes a withheld post's host inactive in any script, in the reasons and the owner's mail", async () => {
     const { w, held } = await withheldRun(OTHER_HOSTS.map((h, i) => slack(`${DISCLOSURE_LINE}\nPay at ${h} (${i})`)).slice(0, 3), ["door_reply", "owner_email"]);
     const last = await withheldRun(OTHER_HOSTS.slice(3).map((h) => slack(`${DISCLOSURE_LINE}\nPay at ${h}`)), ["door_reply", "owner_email"]);
