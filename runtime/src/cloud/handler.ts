@@ -103,6 +103,7 @@ import { tafPurpose } from "./taf-purpose.js";
 import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
+import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
 import { CARD_NEXT, ApprovalError, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
@@ -378,6 +379,12 @@ export interface Deps {
    * none, no message is marked, so no card's "What this taf may do" is served.
    */
   marksKey?: () => Promise<string | undefined>;
+  /**
+   * Opening a Setup draft's sealed claim (sealed_claim.ts): tafs cloud's key, alone in its own secret
+   * (`<kid>:<base64url X25519 private key>`), and HPKE's open. With either missing, `/v1/setup` refuses a `sealed_claim`
+   * (503 `sealed_claim_off`), so a session that approves nothing can't start Coach yet, as before.
+   */
+  sealedClaim?: { key: () => Promise<string | undefined>; open: HPKEOpen };
   /**
    * "Download my data" (TAFS_DATA_EXPORT, data-export-job.ts): how the job starts, Lambda's invoke of this same function.
    * Missing, or without Coach's store or kiff/agents' exports: /v1/me/data-export is 404 `data_export_off`.
@@ -1158,7 +1165,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       await rememberAccountZone(me, deps);
       const setup = await setupOf(me, deps);
       if (!setup) return { setup: null, tools: null, ...(await zoneFromPhone(event, me, deps)), ...(await coachFirstStart(event, me, deps)) };
-      const [shown, tools] = await Promise.all([view(setup, me, deps), coachTools(event, setup, deps)]);
+      const [shown, tools] = await Promise.all([view(setup, me, deps), coachTools(event, setup, deps, me)]);
       return { setup: shown, tools };
     }
     if (parts.length === 2 && method === "POST") {
@@ -2654,7 +2661,7 @@ const SETUP_NAME_CLAIM = " setup";
  * one of Coach's names; `unknown` when KIFF didn't answer. Read from KIFF each time, so every
  * phone of the account agrees.
  */
-async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Record<string, unknown>> {
+async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIdentity): Promise<Record<string, unknown>> {
   // Production must set publicURL (TAFS_PUBLIC_URL): the Host header is the caller's to send, and
   // the tools are connected at this address.
   const host = event.headers?.host ?? event.headers?.Host;
@@ -2691,6 +2698,9 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
       // Coach talks first (coachTalksFirst): its box stays open while these are to give, and the apps keep it open only on
       // this, never on a start they remember.
       ...(process.env.TAFS_COACH_TALKS_FIRST === "on" ? { talks_first: true } : {}),
+      // A session that approves nothing (Coach started from it with a sealed claim) can't give these: KIFF refuses its
+      // signature. The apps say so with their own "approve on another device" line and offer no Give here.
+      ...(me?.approvalMode === "view" ? { approves_here: false } : {}),
       // Only Cards missing (Coach gained tools since its Card was signed): the row says why it asks again.
       // Which tools' Cards this answer's draft carries (`in_draft`): the missing ones when a draft is in it (`card`, or the
       // pair's), none when it carries no draft (only tools to connect, or a pair KIFF couldn't word).
@@ -2892,9 +2902,12 @@ function coachTalksFirst(): { start: Record<string, unknown> } {
 
 async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<{ start?: Record<string, unknown> }> {
   if (!me.capabilities.includes("cards.manage")) return {};
-  // Only where KIFF takes the agent-alone draft: a session that approves. A view-only one (a phone with no fingerprint) is
-  // refused it (403 view_only), so it gets the start as before, never a box whose first Send can't start Coach.
-  if (process.env.TAFS_COACH_TALKS_FIRST === "on" && APPROVING_MODES.has(me.approvalMode ?? "")) return coachTalksFirst();
+  // Where KIFF takes the agent-alone draft: a session that approves, and a view-only one (a computer with its key in
+  // software, a phone with no fingerprint) whose claim KIFF seals to tafs cloud, so only while tafs cloud can open it.
+  // Without that key a view-only session gets the start as before, never a box whose first Send can't start Coach.
+  if (process.env.TAFS_COACH_TALKS_FIRST === "on" && (APPROVING_MODES.has(me.approvalMode ?? "") || (me.approvalMode === "view" && await opensSealedClaims(deps)))) {
+    return coachTalksFirst();
+  }
   if (process.env.TAFS_COACH_START_ONE !== "on") return {};
   const host = event.headers?.host ?? event.headers?.Host;
   const mcp = `${deps.publicURL ?? (host ? `https://${host}` : "")}/v1/mcp`;
@@ -2938,6 +2951,38 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
   }
 }
 
+/** Whether tafs cloud holds a usable key for opening a sealed Setup claim now: read, never logged. */
+async function opensSealedClaims(deps: Deps): Promise<boolean> {
+  if (!deps.sealedClaim) return false;
+  try {
+    const text = await deps.sealedClaim.key();
+    return Boolean(text && openingKeyOf(text));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A view-only session's Setup claim, opened with tafs cloud's own key (sealed_claim.ts): only for this account, this
+ * draft and Setup's agent, before its expiry. Every way it fails is one refusal (403 `sealed_claim_refused`); with no
+ * key or no open configured, 503 `sealed_claim_off`. The key is read here and never logged.
+ */
+async function sealedClaimOpened(wire: string, me: KIFFIdentity, draftID: string, deps: Deps): Promise<string> {
+  const off = () => new HTTPError(503, "Coach can't start from this device yet: start it on your phone", { code: "sealed_claim_off" });
+  if (!deps.sealedClaim) throw off();
+  let text: string | undefined;
+  try { text = await deps.sealedClaim.key(); } catch { text = undefined; }
+  if (!text) throw off();
+  let key;
+  try { key = openingKeyOf(text); } catch { console.error("sealed claim: the key in the secret isn't usable"); throw off(); }
+  try {
+    return await openSealedClaim(wire, key, { tenant: me.tenantID, draft: draftID, agent: COACH_AGENT_ID, now: deps.now?.() ?? new Date() }, deps.sealedClaim.open);
+  } catch (err) {
+    if (err instanceof SealedClaimRefused) throw new HTTPError(403, err.message, { code: "sealed_claim_refused" });
+    throw err;
+  }
+}
+
 async function setupOf(me: KIFFIdentity, deps: Deps): Promise<Taf | undefined> {
   return (await deps.tafs.list(me.tenantID)).find((t) => t.job === SETUP_JOB && !t.removing);
 }
@@ -2951,10 +2996,16 @@ async function setupOf(me: KIFFIdentity, deps: Deps): Promise<Taf | undefined> {
 async function startSetup(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<unknown> {
   const body = parseBody(event);
   const draftID = str(body.draft_id).trim();
-  const claimSecret = str(body.claim_secret).trim();
-  if (!draftID || !claimSecret) throw new HTTPError(400, "send draft_id and claim_secret");
+  const given = str(body.claim_secret).trim();
+  const sealed = str(body.sealed_claim).trim();
+  if (given && sealed) throw new HTTPError(400, "send claim_secret or sealed_claim, not both");
+  if (!draftID || (!given && !sealed)) throw new HTTPError(400, "send draft_id and claim_secret");
   if (!/^drf_[A-Za-z0-9]+$/.test(draftID)) throw new HTTPError(400, "that is not a KIFF draft id");
+  // KIFF seals the claim only for a session that approves nothing; a phone that approves gets claim_secret, so a sealed
+  // one from it is refused, and a phone's start can't be steered onto this path.
+  if (sealed && APPROVING_MODES.has(me.approvalMode ?? "")) throw new HTTPError(400, "this device gets claim_secret: send that");
   if (await setupOf(me, deps)) throw new HTTPError(409, "this account's Setup is already started");
+  const claimSecret = given || await sealedClaimOpened(sealed, me, draftID, deps);
   const nameClaim = randomUUID();
   if (!(await deps.names.claim(me.tenantID, SETUP_NAME_CLAIM, nameClaim))) {
     throw new HTTPError(409, "Setup is being started already; open it in a moment");

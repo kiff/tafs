@@ -12,6 +12,8 @@
   "license": "SEE LICENSE IN ../README.md",
   "description": "tafs cloud: the phone's API, running every taf on kiff/agents, governed by KIFF",
   "dependencies": {
+    "@hpke/common": "1.13.0",
+    "@hpke/core": "1.10.1",
     "@resvg/resvg-wasm": "2.6.2",
     "@smithy/signature-v4": "5.7.6"
   },
@@ -27,5 +29,8 @@
   "type": "module",
   "engines": {
     "node": ">=20"
+  },
+  "overrides": {
+    "@hpke/common": "1.13.0"
   }
 }
