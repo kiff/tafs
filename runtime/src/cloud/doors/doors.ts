@@ -1863,14 +1863,29 @@ export async function removeDoor(ctx: DoorsContext, owner: Owner, taf: Taf, id: 
  * reaches another account. The retired route names no account.
  */
 async function closeDoor(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, door: Door, opts: { retire: boolean }): Promise<void> {
-  // An `api` door has no address to retire: its keys stop working, each at once.
+  // An `api` door has no address to retire: its requests are gone from now on, and its keys stop working, each at once.
   if (door.kind === "api") {
+    await markAPIDoorGone(ctx, tenant, door.id);
     for (const k of door.apiKeys ?? []) if (k.hash) await ctx.doors.store.remove(doorKeys.apiKey(k.hash));
     return;
   }
   if (door.kind === "whatsapp" && door.phoneNumberID) await ctx.doors.secrets.remove(whatsappSecretName(cfg.secretsPrefix, tenant, door.phoneNumberID));
   if (door.kind === "email" && opts.retire) await ctx.doors.store.put(doorKeys.route(door.route), { retired: true }, addDays(ctx.now, DOOR.retiredDays));
   else await ctx.doors.store.remove(doorKeys.route(door.route));
+}
+
+/**
+ * An api door's requests, gone with it: the mark first, so from now on none of them is read, started or written
+ * (api.ts), then the door on the sweep's list, which deletes each of them (sweepGoneAPIDoors). The mark names the days
+ * a request of the door can still be kept on, and is kept as long as one of them could be. Safe to repeat.
+ */
+async function markAPIDoorGone(ctx: DoorsContext, tenant: string, door: string): Promise<void> {
+  const { store } = ctx.doors;
+  const days = Array.from({ length: API_DOOR.keptDays + 1 }, (_, i) => addDays(ctx.now, -i).toISOString().slice(0, 10));
+  await store.put(doorKeys.apiGone(tenant, door), { at: ctx.now.toISOString(), days }, addDays(ctx.now, API_DOOR.keptDays + 1));
+  await update<{ items: Array<{ tenant: string; door: string }> }>(store, doorKeys.apiGoneList(), (read) => ({
+    items: [...(read?.items ?? []).filter((i) => !(i.tenant === tenant && i.door === door)), { tenant, door }],
+  }));
 }
 
 /** Everything the taf's doors keep, on its removal. Safe to repeat. */
@@ -2078,7 +2093,9 @@ export async function addAPIDoor(ctx: DoorsContext, owner: Owner, taf: Taf, body
   const { store } = ctx.doors;
   const now = ctx.now.toISOString();
   if ((await doorsOf(store, owner.tenant, taf.id)).some((d) => d.kind === "api")) throw new DoorError(409, `${taf.name} already has a door from another application`);
+  // A door's id is never one a removed door had: its requests read as gone for as long as that door's mark is kept.
   const id = `api-${randomBytes(6).toString("hex")}`;
+  if (await store.get(doorKeys.apiGone(owner.tenant, id))) throw new DoorError(503, "try again");
   const { record, key } = newAPIKey(typeof body.key_name === "string" && body.key_name.trim() ? body.key_name.trim().slice(0, 80) : draft.name, now);
   if (!(await store.create(doorKeys.apiKey(record.hash!), { tenant: owner.tenant, taf: taf.id, door: id, key: record.id }))) throw new DoorError(503, "try again");
   const door: Door = { id, kind: "api", app: "api", open: true, address: apiRequestsPath(id), route: `api:${id}`, keys: [], created: now, api: draft, apiKeys: [record] };

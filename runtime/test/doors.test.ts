@@ -4,7 +4,7 @@ import { runInNewContext } from "node:vm";
 import { wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, type Run } from "../src/cloud/agents.js";
-import { coachTool, dataExportDeps, type Deps, handle, type HTTPEvent, itemsReach, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
+import { coachTool, dataExportDeps, type Deps, handle, type HTTPEvent, itemsReach, sweepGoneAPI, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
 import { runDataExport, startDataExport } from "../src/cloud/data-export-job.js";
 import { createItem } from "../src/cloud/items-store.js";
 import { inflateRawSync } from "node:zlib";
@@ -2904,6 +2904,144 @@ describe("an api door's keys and signed steps", () => {
       expect((await c.read(r.body.request_id)).body).toMatchObject({ status: "needs_you", reason_code: "waits_for_credits" });
       c.w.agents.credits.delete("t_acme");
       expect((await c.read(r.body.request_id)).body.status).toBe("working");
+    }));
+
+    /** The door's keys as the store holds them now, by kind: what a removal must leave none of. */
+    const apiKeysHeld = (w: World, door: string) => [...w.store.held.keys()].filter((k) => k.includes(`#${door}`) && /#door-api-(request|idem|queue|running|ids)#/.test(k));
+    const refsHeld = (w: World) => [...w.store.held.keys()].filter((k) => k.includes("#door-api-ref#"));
+
+    it("answers nothing of a door from its removal mark on: a poll, a new request and a replay are the same 404", () => withFlag(async () => {
+      const c = await caller();
+      const first = await c.submit("k1");
+      expect(first.status).toBe(202);
+      // The mark goes first and the keys after it: a key that still opens the door finds nothing it kept.
+      await c.w.store.put(doorKeys.apiGone("t_acme", c.door), { at: NOW.toISOString(), days: [] });
+      expect((await c.read(first.body.request_id)).status).toBe(404);
+      const replay = await c.submit("k1");
+      expect(replay.status).toBe(404);
+      expect(JSON.stringify(replay.body)).not.toContain(first.body.request_id);
+      expect((await c.submit("k2")).status).toBe(404);
+    }));
+
+    it("keeps nothing of a run that ends after its door is removed, and starts nothing that waited", () => withFlag(async () => {
+      const c = await caller();
+      const first = await c.submit("k1");
+      await c.submit("k2");
+      const run = c.runOf();
+      const runs = c.w.agents.runs.length;
+      expect((await c.s.call("DELETE", `${doorsPath}/${c.door}`, { headers: { "kiff-device-signature": "t=2026-10-24T09:00:09Z,v1=g1" } })).status).toBe(200);
+      (run as { outcome?: string }).outcome = "refunded";
+      // Its run's end isn't even read: nothing of a removed door is taken up again.
+      let read = 0;
+      const getRun = c.w.agents.api.getRun.bind(c.w.agents.api);
+      c.w.agents.api.getRun = async (...a: Parameters<typeof getRun>) => { read++; return getRun(...a); };
+      await finish(c.w, run, "Refunded order A-1047.");
+      expect(read).toBe(0);
+      // The request is as the removal found it: no outcome, no answer, and the second never started.
+      const kept = (await c.w.store.get(`t_acme#door-api-request#${c.door}#${first.body.request_id}`)) as Record<string, unknown>;
+      expect(kept).toMatchObject({ status: "working" });
+      expect(kept).not.toHaveProperty("result");
+      expect(c.w.agents.runs.length).toBe(runs);
+    }));
+
+    it("starts nothing waiting on a door being removed when its owner opens it", () => withFlag(async () => {
+      const c = await caller();
+      await c.submit("k1");
+      await c.submit("k2");
+      const runs = c.w.agents.runs.length;
+      // Paused with k2 waiting, and k1's run over: nothing runs, and k2 waits for Open.
+      expect((await c.s.call("PATCH", `${doorsPath}/${c.door}`, { body: { open: false } })).status).toBe(200);
+      (c.runOf() as { outcome?: string }).outcome = "refunded";
+      await finish(c.w, c.runOf(), "Refunded.");
+      expect(c.w.agents.runs.length).toBe(runs);
+      await c.w.store.put(doorKeys.apiGone("t_acme", c.door), { at: NOW.toISOString(), days: [] });
+      // Nothing of it is claimed: no request of the door is marked running, even for a moment.
+      const claimed: string[] = [];
+      const create = c.w.store.create.bind(c.w.store);
+      c.w.store.create = async (k, v, until) => { if (k.includes("#door-api-running#")) claimed.push(k); return create(k, v, until); };
+      expect((await c.s.call("PATCH", `${doorsPath}/${c.door}`, { body: { open: true }, headers: { "kiff-device-signature": "t=2026-10-24T09:00:11Z,v1=o3" } })).status).toBe(200);
+      expect(c.w.agents.runs.length).toBe(runs);
+      expect(claimed).toEqual([]);
+    }));
+
+    it("deletes every request of a removed door with what points at it, and keeps the mark to its ttl", () => withFlag(async () => {
+      const c = await caller();
+      const first = await c.submit("k1");
+      await c.submit("k2");
+      (c.runOf() as { outcome?: string }).outcome = "refunded";
+      await finish(c.w, c.runOf(), "Refunded.");
+      expect(apiKeysHeld(c.w, c.door).length).toBeGreaterThanOrEqual(5);
+      expect(refsHeld(c.w).length).toBeGreaterThanOrEqual(1);
+      expect((await c.s.call("DELETE", `${doorsPath}/${c.door}`, { headers: { "kiff-device-signature": "t=2026-10-24T09:00:12Z,v1=g2" } })).status).toBe(200);
+      expect(await sweepGoneAPI(depsOf(c.w))).toEqual({ doors: 1, removed: 2, left: 0 });
+      expect(apiKeysHeld(c.w, c.door)).toEqual([]);
+      expect(refsHeld(c.w)).toEqual([]);
+      expect(JSON.stringify([...c.w.store.held.values()])).not.toContain("A-1047");
+      expect(JSON.stringify([...c.w.store.held.values()])).not.toContain(first.body.request_id);
+      // Off the sweep's list, its mark kept: a run that ends later still writes nothing.
+      expect(await c.w.store.get(doorKeys.apiGoneList())).toEqual({ items: [] });
+      expect(await c.w.store.get(doorKeys.apiGone("t_acme", c.door))).toMatchObject({ days: expect.arrayContaining([NOW.toISOString().slice(0, 10)]) });
+      expect(await sweepGoneAPI(depsOf(c.w))).toEqual({ doors: 0, removed: 0, left: 0 });
+      // Every key it keeps is the account's, so deleting the account takes it too.
+      expect([doorKeys.apiIds("t_acme", "d", "2026-12-10"), doorKeys.apiGone("t_acme", "d")].every((k) => k.startsWith("t_acme#"))).toBe(true);
+    }));
+
+    it("removes a door's requests with its taf", () => withFlag(async () => {
+      const c = await caller();
+      await c.submit("k1");
+      expect((await send(c.w, "DELETE", `/v1/tafs/${REFUNDS}`, { token: "ana" })).body.removed).toContain("doors");
+      expect(await c.w.store.get(doorKeys.apiGone("t_acme", c.door))).toBeTruthy();
+      await sweepGoneAPI(depsOf(c.w));
+      expect(apiKeysHeld(c.w, c.door)).toEqual([]);
+    }));
+
+    it("writes nothing to a request whose door is removed while its run's end is read", () => withFlag(async () => {
+      const c = await caller();
+      const first = await c.submit("k1");
+      const run = c.runOf();
+      (run as { outcome?: string }).outcome = "refunded";
+      // The removal lands between the run's end being taken and the request's change: the change must not write.
+      const getRun = c.w.agents.api.getRun.bind(c.w.agents.api);
+      c.w.agents.api.getRun = async (...a: Parameters<typeof getRun>) => {
+        await c.w.store.put(doorKeys.apiGone("t_acme", c.door), { at: NOW.toISOString(), days: [] });
+        return getRun(...a);
+      };
+      await finish(c.w, run, "Refunded order A-1047.");
+      const kept = (await c.w.store.get(`t_acme#door-api-request#${c.door}#${first.body.request_id}`)) as Record<string, unknown>;
+      expect(kept).toMatchObject({ status: "working" });
+      expect(kept).not.toHaveProperty("result");
+    }));
+
+    it("never runs a request whose door is removed as it starts", () => withFlag(async () => {
+      const c = await caller();
+      // The removal lands right after the request is claimed (accepted to working), before its run.
+      const swap = c.w.store.swap.bind(c.w.store);
+      c.w.store.swap = async (k, prev, next, until) => {
+        const ok = await swap(k, prev, next, until);
+        if (ok && k.includes("#door-api-request#") && (next as { status?: string }).status === "working") {
+          await c.w.store.put(doorKeys.apiGone("t_acme", c.door), { at: NOW.toISOString(), days: [] });
+        }
+        return ok;
+      };
+      const runs = c.w.agents.runs.length;
+      expect((await c.submit("k1")).status).toBe(202);
+      expect(c.w.agents.runs.length).toBe(runs);
+      expect([...c.w.store.held.keys()].filter((k) => k.includes("#door-api-running#"))).toEqual([]);
+    }));
+
+    it("accepts nothing it couldn't find on removal: the day's index is written first, and a failed or full one is no 202", () => withFlag(async () => {
+      const c = await caller();
+      const swap = c.w.store.swap.bind(c.w.store);
+      c.w.store.swap = async (k, prev, next, until) => { if (k.includes("#door-api-ids#")) throw new Error("index down"); return swap(k, prev, next, until); };
+      const failed = await c.submit("k1");
+      expect(failed.status).toBeGreaterThanOrEqual(500);
+      expect([...c.w.store.held.keys()].filter((k) => k.includes("#door-api-request#"))).toEqual([]);
+      c.w.store.swap = swap;
+      const day = NOW.toISOString().slice(0, 10);
+      await c.w.store.put(doorKeys.apiIds("t_acme", c.door, day), { ids: Array.from({ length: 1000 }, (_, i) => `req_${String(i).padStart(32, "0")}`) });
+      const full = await c.submit("k2");
+      expect(full.status).toBe(429);
+      expect([...c.w.store.held.keys()].filter((k) => k.includes("#door-api-request#"))).toEqual([]);
     }));
   });
 });

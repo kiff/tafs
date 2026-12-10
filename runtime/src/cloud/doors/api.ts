@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { AgentsError, type AIBound, type Run } from "../agents.js";
 import { refTenant, type Note } from "../coach.js";
 import { canonical } from "../jcs.js";
-import { changeDoors, type DoorsContext, doorsOf } from "./doors.js";
+import { changeDoors, type DoorsContext, doorsOf, update } from "./doors.js";
 import { anyHeld, waitsToStart } from "./hold.js";
 import { API_DOOR, type APIDraft, type APIRequestState, type Door, doorKeys } from "./model.js";
 import { errorKind } from "../logsafe.js";
@@ -49,7 +49,7 @@ export interface APIAnswer {
   headers?: Record<string, string>;
 }
 
-const KEPT_DAYS = 30;
+const KEPT_DAYS = API_DOOR.keptDays;
 const START_WINDOW_MS = 7 * 24 * 3600_000;
 const MAX_BODY = 16 * 1024;
 const KEY_FORM = /^Bearer (tafs_api_[A-Za-z0-9_-]{43})$/;
@@ -59,6 +59,19 @@ const PATH = /^\/v1\/doors\/api\/([a-z0-9-]{1,64})\/requests(?:\/(req_[0-9a-f]{3
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 24 * 3600_000);
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const refused = (status: number, code: string, error: string, headers?: Record<string, string>): APIAnswer => ({ status, body: { error, code }, ...(headers ? { headers } : {}) });
+
+/**
+ * Whether the door was removed (doorKeys.apiGone): then none of its requests is read, started or written, whatever
+ * else still says it's there, and the sweep deletes them. Every reader and writer of a request asks this first.
+ */
+async function goneDoor(ctx: DoorsContext, tenant: string, door: string): Promise<boolean> {
+  return !!(await ctx.doors.store.get(doorKeys.apiGone(tenant, door)));
+}
+
+/** A run's notify ref for a request: the same for the same request, so its sweep can delete it without reading it. */
+function refOf(tenant: string, door: string, id: string): string {
+  return `${Buffer.from(tenant).toString("base64url")}.${createHash("sha256").update(`door-api-ref|${door}|${id}`).digest("base64url").slice(0, 24)}`;
+}
 
 /** Whether this is one of the two caller routes. */
 export function isAPIDoorPath(path: string): boolean {
@@ -101,6 +114,9 @@ export async function apiDoorRequest(req: { method: string; path: string; query:
   const found = await keyedDoor(ctx, key, doorID!);
   // Off for the door's account answers as a door that isn't there.
   if (!found || !apiDoorsOn(found.tenant)) return refused(404, "not_found", "not found");
+  // Its door removed, or being removed (the mark goes first, its keys after): a poll, a request and a replay of an
+  // Idempotency-Key are each the same 404, so nothing it kept is read again.
+  if (await goneDoor(ctx, found.tenant, found.door.id)) return refused(404, "not_found", "not found");
   if (req.method === "GET" && requestID) {
     // A read also moves the door on: a request that waited (a paused door opened, credits back) starts from here too.
     await startNext(ctx, found.tenant, found.taf, found.door.id, publicURL).catch((err) => console.error("api door not started:", errorKind(err)));
@@ -184,17 +200,6 @@ async function submit(req: { header: (name: string) => string; body: string }, c
   if (queue.length >= API_DOOR.waiting) return refused(429, "rate_limited", `${API_DOOR.waiting} requests are waiting already`, { "retry-after": "60" });
 
   const now = ctx.now;
-  const request: APIRequest = {
-    id: `req_${randomBytes(16).toString("hex")}`, taf: k.taf, door: k.door.id, key: k.key, idem, digest, input: checked.input,
-    ...(typeof correlation === "string" ? { correlation } : {}), status: "accepted", accepted: now.toISOString(), updated: now.toISOString(),
-  };
-  const until = addDays(now, KEPT_DAYS);
-  await store.put(apiKeys.request(k.tenant, k.door.id, request.id), request, until);
-  if (!(await store.create(idemKey, { id: request.id, digest }, until))) {
-    // Another submission with this key got there first: its answer is this one's.
-    await store.remove(apiKeys.request(k.tenant, k.door.id, request.id));
-    return (await firstAnswer(ctx, k, idemKey, digest)) ?? refused(503, "unavailable", "try again with the same Idempotency-Key");
-  }
   const minute = now.toISOString().slice(0, 16);
   const perDay = k.door.perDay ?? API_DOOR.perDay;
   const day = now.toISOString().slice(0, 10);
@@ -204,10 +209,22 @@ async function submit(req: { header: (name: string) => string; body: string }, c
     : !(await store.bump(doorKeys.day(k.tenant, k.taf, k.door.id, day, "keys"), perDay, addDays(now, 2)))
       ? { why: `today's ${perDay} requests are used: more are refused until midnight UTC`, after: String(untilMidnight) }
       : undefined;
-  if (limit) {
-    await store.remove(idemKey);
+  if (limit) return refused(429, "rate_limited", limit.why, { "retry-after": limit.after });
+  const request: APIRequest = {
+    id: `req_${randomBytes(16).toString("hex")}`, taf: k.taf, door: k.door.id, key: k.key, idem, digest, input: checked.input,
+    ...(typeof correlation === "string" ? { correlation } : {}), status: "accepted", accepted: now.toISOString(), updated: now.toISOString(),
+  };
+  // Its id in the day's index before the request itself, so the door's removal finds every request it kept: an id
+  // whose request was never written deletes nothing. No index, no request: a failed write answers an error, never 202.
+  if (!(await noteAccepted(ctx, k.tenant, k.door.id, day, request.id))) {
+    return refused(429, "rate_limited", `today's ${API_DOOR.perDayMax} requests are used: more are refused until midnight UTC`, { "retry-after": String(untilMidnight) });
+  }
+  const until = addDays(now, KEPT_DAYS);
+  await store.put(apiKeys.request(k.tenant, k.door.id, request.id), request, until);
+  if (!(await store.create(idemKey, { id: request.id, digest }, until))) {
+    // Another submission with this key got there first: its answer is this one's.
     await store.remove(apiKeys.request(k.tenant, k.door.id, request.id));
-    return refused(429, "rate_limited", limit.why, { "retry-after": limit.after });
+    return (await firstAnswer(ctx, k, idemKey, digest)) ?? refused(503, "unavailable", "try again with the same Idempotency-Key");
   }
   await changeQueue(ctx, k.tenant, k.door.id, (ids) => [...ids, request.id]);
   await noteDoor(ctx, k.tenant, k.taf, k.door.id, { status: "accepted", at: request.accepted }, k.key);
@@ -251,6 +268,8 @@ async function changeQueue(ctx: DoorsContext, tenant: string, door: string, chan
 
 /** A request's change, only from the state it was read in: false when something else changed it first. */
 async function move(ctx: DoorsContext, tenant: string, prev: APIRequest, next: Partial<APIRequest>): Promise<APIRequest | undefined> {
+  // Nothing is written to a removed door's request: a late write would bring back what its sweep deleted.
+  if (await goneDoor(ctx, tenant, prev.door)) return undefined;
   const value: APIRequest = { ...prev, ...next, updated: ctx.now.toISOString() };
   const ok = await ctx.doors.store.swap(apiKeys.request(tenant, prev.door, prev.id), prev, value, addDays(new Date(prev.accepted), KEPT_DAYS));
   return ok ? value : undefined;
@@ -278,6 +297,7 @@ async function noteDoor(ctx: DoorsContext, tenant: string, taf: string, door: st
 export async function startNext(ctx: DoorsContext, tenant: string, taf: string, doorID: string, publicURL: string): Promise<void> {
   const { store } = ctx.doors;
   for (let guard = 0; guard < API_DOOR.waiting + 2; guard++) {
+    if (await goneDoor(ctx, tenant, doorID)) return;
     const running = (await store.get(apiKeys.running(tenant, doorID))) as { id: string } | undefined;
     if (running) {
       const r = (await store.get(apiKeys.request(tenant, doorID, running.id))) as APIRequest | undefined;
@@ -313,7 +333,9 @@ export async function startNext(ctx: DoorsContext, tenant: string, taf: string, 
       continue;
     }
     await drop();
-    const ref = `${Buffer.from(tenant).toString("base64url")}.${createHash("sha256").update(`door-api-ref|${doorID}|${r.id}`).digest("base64url").slice(0, 24)}`;
+    // Removed as it started: it never runs.
+    if (await goneDoor(ctx, tenant, doorID)) { await store.remove(apiKeys.running(tenant, doorID)); return; }
+    const ref = refOf(tenant, doorID, r.id);
     await store.put(apiKeys.ref(tenant, ref), { taf, door: doorID, id: r.id }, addDays(ctx.now, KEPT_DAYS));
     const ai = (await store.get(doorKeys.bound(tenant))) as AIBound | undefined;
     let run: Run;
@@ -391,6 +413,8 @@ export async function apiRunEnded(note: Note, ctx: DoorsContext, publicURL: stri
   const at = (await ctx.doors.store.get(apiKeys.ref(tenant, note.ref))) as { taf: string; door: string; id: string } | undefined;
   if (!at) return false;
   if (at.taf !== note.agent) return true;
+  // Its door is removed: the run's end keeps nothing of it.
+  if (await goneDoor(ctx, tenant, at.door)) return true;
   await settleRequest(ctx, tenant, at.taf, at.door, at.id, publicURL, note.run);
   return true;
 }
@@ -445,4 +469,74 @@ async function readRequest(ctx: DoorsContext, k: Keyed, id: string): Promise<API
     request_id: r.id, ...(r.correlation ? { correlation_id: r.correlation } : {}), status, ...(reason ? { reason_code: reason } : {}), updated: r.updated,
     ...(r.status === "done" && r.result ? { result: r.result } : {}),
   } };
+}
+
+/**
+ * A request's id in its door's index for the day, before the request is written. False when the day's index is full,
+ * as the door's day can't take more than API_DOOR.perDayMax; an index that keeps changing under it throws, so nothing
+ * is accepted that a removal couldn't find.
+ */
+async function noteAccepted(ctx: DoorsContext, tenant: string, door: string, day: string, id: string): Promise<boolean> {
+  const { store } = ctx.doors;
+  const key = doorKeys.apiIds(tenant, door, day);
+  for (let i = 0; i < 8; i++) {
+    const read = (await store.get(key)) as { ids: string[] } | undefined;
+    const ids = read?.ids ?? [];
+    if (ids.length >= API_DOOR.perDayMax) return false;
+    if (await store.swap(key, read, { ids: [...ids, id] }, addDays(ctx.now, KEPT_DAYS + 1))) return true;
+  }
+  throw new Error("the door's day index changed at the same time");
+}
+
+/** One request of a removed door, and what points at it: its Idempotency-Key's answer and its run's ref. */
+async function removeRequest(ctx: DoorsContext, tenant: string, door: string, id: string): Promise<void> {
+  const { store } = ctx.doors;
+  const r = (await store.get(apiKeys.request(tenant, door, id))) as APIRequest | undefined;
+  if (r?.idem) await store.remove(apiKeys.idem(tenant, door, r.idem));
+  await store.remove(apiKeys.ref(tenant, refOf(tenant, door, id)));
+  await store.remove(apiKeys.request(tenant, door, id));
+}
+
+/**
+ * The 5-minute sweep: each removed api door's requests deleted, day by day from its index, with their idempotency
+ * answers, their runs' refs, the door's queue and its running mark. At most API_DOOR.goneSweep requests a tick across
+ * every door, oldest removal first; a door is off the list once its days are empty, and its mark stays to its ttl, so
+ * a run that ends later still writes nothing.
+ */
+export async function sweepGoneAPIDoors(ctx: DoorsContext): Promise<{ doors: number; removed: number; left: number }> {
+  const { store } = ctx.doors;
+  const list = (await store.get(doorKeys.apiGoneList())) as { items?: Array<{ tenant: string; door: string }> } | undefined;
+  const items = list?.items ?? [];
+  let budget: number = API_DOOR.goneSweep;
+  let removed = 0;
+  const finished = new Set<string>();
+  for (const g of items) {
+    if (budget <= 0) break;
+    const mark = (await store.get(doorKeys.apiGone(g.tenant, g.door))) as { days?: string[] } | undefined;
+    await store.remove(apiKeys.queue(g.tenant, g.door));
+    await store.remove(apiKeys.running(g.tenant, g.door));
+    let left = false;
+    for (const day of mark?.days ?? []) {
+      if (budget <= 0) { left = true; break; }
+      const key = doorKeys.apiIds(g.tenant, g.door, day);
+      const read = (await store.get(key)) as { ids?: string[] } | undefined;
+      const ids = read?.ids ?? [];
+      if (!ids.length) continue;
+      const take = ids.slice(0, budget);
+      for (let i = 0; i < take.length; i += 25) await Promise.all(take.slice(i, i + 25).map((id) => removeRequest(ctx, g.tenant, g.door, id)));
+      budget -= take.length;
+      removed += take.length;
+      const rest = ids.slice(take.length);
+      if (rest.length) { await store.put(key, { ids: rest }, addDays(ctx.now, KEPT_DAYS + 1)); left = true; } else await store.remove(key);
+    }
+    if (!left) finished.add(`${g.tenant}#${g.door}`);
+  }
+  if (finished.size) {
+    await update<{ items: Array<{ tenant: string; door: string }> }>(store, doorKeys.apiGoneList(), (read) => ({
+      items: (read?.items ?? []).filter((i) => !finished.has(`${i.tenant}#${i.door}`)),
+    }));
+  }
+  const left = items.length - finished.size;
+  console.log(JSON.stringify({ event: "door_api_gone_sweep", doors: items.length, removed, left }));
+  return { doors: items.length, removed, left };
 }
