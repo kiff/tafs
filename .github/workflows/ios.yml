@@ -360,11 +360,12 @@ jobs:
       && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
       && (needs.changes.outputs.ui == 'true' || needs.changes.outputs.walk == 'true')
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
-    # On GitHub's macOS runners (macos-26), as test, watch and screenshots (#3183): free on this public repository. The
-    # cloud Macs' `ui-ax` hosts (2 and 4) were the only ones where the UI tests reached the simulator's accessibility, and
-    # both are gone (host 4 released 10 Dec, no new host-day while the owner is away), so a ui-tests job waited for a
-    # runner that no longer exists. GitHub's runners ran the unit and UI tests in 20 to 29 minutes together.
-    runs-on: macos-26
+    # A pull request's UI tests run on GitHub's macOS runners (macos-26), free on this public repository: a pull
+    # request's code never runs on our self-hosted Macs. A push to main or a dispatch runs on our AWS cloud Mac's
+    # `ui-ax` host (the only kind where the UI tests reach the simulator's accessibility) while CLOUD_MAC is on, as the
+    # owner allowed on 10 Dec for the Apple jobs GitHub can't place; else on macos-26 too. Each job there runs as a new
+    # CI user with no keys or sign-ins, deleted after.
+    runs-on: ${{ (github.event_name != 'pull_request' && vars.CLOUD_MAC == 'on') && fromJSON('["cloud-mac-ci","ui-ax"]') || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

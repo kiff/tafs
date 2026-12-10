@@ -1,6 +1,7 @@
-"""Where ios.yml's jobs run: every job but the release on GitHub's macOS runners (free on this public repository), the
-release on the cloud Mac. The UI tests moved when the `ui-ax` hosts went, 10 Dec, and the iPad's list tests and the watch's
-store shots after them: a job asking for a label no runner carries waits forever, so the move can't drift back silently."""
+"""Where ios.yml's jobs run: every pull request job on GitHub's macOS runners (free on this public repository), the
+release on the cloud Mac, and main's UI tests on the cloud Mac's `ui-ax` host while CLOUD_MAC is on (the owner's yes on
+10 Dec for the Apple jobs GitHub can't place). A pull request's code never reaches a self-hosted Mac, so each route is
+pinned here and can't drift silently."""
 import os
 import re
 import subprocess
@@ -26,23 +27,32 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         with open(WORKFLOW, encoding="utf-8") as f:
             self.text = f.read()
 
-    def test_ui_tests_run_on_githubs_macs(self):
-        # No cloud Mac carries `ui-ax` any more: asking for it would wait forever.
-        self.assertEqual(runs_on(job(self.text, "ui-tests")), "runs-on: macos-26")
+    UI_TESTS = ("runs-on: ${{ (github.event_name != 'pull_request' && vars.CLOUD_MAC == 'on')"
+                " && fromJSON('[\"cloud-mac-ci\",\"ui-ax\"]') || 'macos-26' }}")
 
-    def test_no_job_asks_for_ui_ax(self):
-        self.assertNotIn("ui-ax", "\n".join(line for line in self.text.splitlines() if line.strip().startswith("runs-on:")))
+    def test_ui_tests_go_to_the_cloud_mac_only_off_a_pull_request(self):
+        # The pull request test comes first in the expression: a pull request gets macos-26 whatever CLOUD_MAC says.
+        self.assertEqual(runs_on(job(self.text, "ui-tests")), self.UI_TESTS)
+
+    def test_only_ui_tests_asks_for_ui_ax(self):
+        asking = [n for n in ("test", "watch", "screenshots", "ui-tests", "ipad", "watch-store-shots", "testflight")
+                  if "ui-ax" in runs_on(job(self.text, n))]
+        self.assertEqual(asking, ["ui-tests"])
 
     def test_unit_watch_and_screenshots_run_on_githubs_macs(self):
         # GitHub's macOS runners: free on this public repository and several at once. None of these needs Xcode 27.
-        for name in ("test", "watch", "screenshots", "ui-tests", "ipad", "watch-store-shots"):
+        for name in ("test", "watch", "screenshots", "ipad", "watch-store-shots"):
             self.assertEqual(runs_on(job(self.text, name)), "runs-on: macos-26", name)
 
-    def test_no_job_but_the_release_asks_for_a_cloud_mac(self):
-        # No cloud Mac host exists: a job asking for cloud-mac-ci would wait for a runner that never comes.
+    def test_every_cloud_mac_route_keeps_pull_requests_off(self):
+        # A job that can reach cloud-mac-ci must say, in its own runs-on, that a pull request doesn't (the release is a
+        # dispatch or a tag, never a pull request).
+        for name in ("ui-tests",):
+            line = runs_on(job(self.text, name))
+            self.assertIn("github.event_name != 'pull_request' && vars.CLOUD_MAC == 'on'", line, name)
         for line in self.text.splitlines():
             if line.strip().startswith("runs-on:") and "cloud-mac-ci" in line:
-                self.fail(line.strip())
+                self.assertIn(line.strip(), (self.UI_TESTS,), line.strip())
 
     def test_the_ipad_is_on_the_iphones_runtime(self):
         # On macos-26 the newest runtime's own iPad booted, but Xcode 26.6 couldn't test on it (9 Dec), and Xcode listed
@@ -65,6 +75,7 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         comment = " ".join(line.strip().lstrip("#").strip() for line in lines if line.strip().startswith("#"))
         self.assertIn("macos-26", comment)
         self.assertIn("ui-ax", comment)
+        self.assertIn("never runs on our self-hosted Macs", comment)
 
     def test_the_ipad_pickers_python_has_no_single_quote(self):
         # The picker is Python inside a single-quoted shell string: one apostrophe ends the string, and the step dies
