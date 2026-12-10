@@ -5398,7 +5398,7 @@ class AppModel(
     if (kiffDevice is ChromeKiffDevice.Offered && !pairChromeDevice(kiffDevice.device, reason, generation)) return false
     try {
       val chromeId = chromeCall { planque.confirmChromePairing(p.pairing, confirmation, sig, replaces = replaces?.id) } ?: return false
-      pinChrome(chromeId, chromeKey)
+      pinChrome(chromeId, chromeKey, replaces?.id)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -5460,7 +5460,7 @@ class AppModel(
       val chromeId = chromeCall {
         planque.confirmChromePairing(p.pairing, confirmation, phoneSig, together = bot.tafs.app.kiff.ChromeTogether(tenant, signedAt, kiffRequest.hash), replaces = replaces)
       } ?: return false
-      pinChrome(chromeId, chromeKey)
+      pinChrome(chromeId, chromeKey, replaces)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -5544,10 +5544,18 @@ class AppModel(
   /**
    * Pins [chromeKey], the signing key the extension proved with the typed code, under the `chrome_id` planque confirmed it as
    * (sealed fill v2: the phone takes that Chrome's encryption key only under this key's signature). Nothing when planque sent no id.
+   * The id is planque's word, and planque mints a new one for every confirm, a re-pairing's included: an id this phone already
+   * pinned is never pinned over, and the pairing doesn't complete. A Chrome this pairing [replaces] is retired, so its pin goes.
    */
-  private fun pinChrome(chromeId: String, chromeKey: ByteArray) {
-    if (chromeId.isNotEmpty()) chromePins.pin(chromeId, chromeKey)
+  private fun pinChrome(chromeId: String, chromeKey: ByteArray, replaces: String?) {
+    if (chromeId.isEmpty()) return
+    if (chromePins.pinned(chromeId) != null) throw PinnedToAnother()
+    chromePins.pin(chromeId, chromeKey)
+    replaces?.takeIf { it != chromeId }?.let(chromePins::forget)
   }
+
+  /** A confirm naming a Chrome already pinned: the pairing doesn't complete, in the app's usual words for that. */
+  private class PinnedToAnother : IllegalStateException()
 
   /** The signing key pinned for [chromeId] at its pairing, or null for a Chrome paired before the pin. */
   fun chromePin(chromeId: String): bot.tafs.app.kiff.ChromePins.Pin? = chromePins.pinned(chromeId)

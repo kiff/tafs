@@ -165,6 +165,28 @@ class ChromesTest {
   }
 
   /**
+   * planque mints a new chrome_id for every confirm: one naming a Chrome this phone already pinned never moves that pin, with
+   * any key, and the pairing doesn't complete.
+   */
+  @Test fun aConfirmNamingAPinnedChromeMovesNoPinAndDoesntComplete() = runTest {
+    val m = model()
+    transport.answer(open, 201, """{"pairing":"pr_1","lookup":"K7QF"}""")
+    val p = m.openChromePairing()!!
+    transport.answer(read, 200, offer(p.secret))
+    val offered = (m.chromePairingStep(p) as AppModel.ChromePairingStep.Offered).offer
+    val before = byteArrayOf(7, 7, 7)
+    pins.pin("chr_1", before)
+    transport.answer(confirm, 200, """{"chrome_id":"chr_1","name":"Work Mac"}""")
+    assertFalse(m.confirmChrome(p, offered, "Work Mac"))
+    assertArrayEquals(before, m.chromePin("chr_1")!!.signingKey)
+    assertTrue(m.state.value.chromesError != null)
+    // The same key again is no exception: planque never sends an id twice.
+    pins.pin("chr_2", extension.public.encoded)
+    transport.answer(confirm, 200, """{"chrome_id":"chr_2","name":"Work Mac"}""")
+    assertFalse(m.confirmChrome(p, offered, "Work Mac"))
+  }
+
+  /**
    * A re-pairing reads the Chromes and connections again just before it signs, as iOS does, and signs only what the owner was
    * shown: if what moves changed meanwhile, or the Chrome replaced is gone, nothing is signed or sent, and the screen shows the
    * new list to pair again on. When it's the same, `replaces` goes to planque.
@@ -218,7 +240,11 @@ class ChromesTest {
     transport.answer(chromes, 200, live)
     transport.answer("GET /v1/accounts/t_01/grants", 200, grant)
     transport.answer(confirm, 200, """{"chrome_id":"chr_1","name":"Work Mac"}""")
+    pins.pin("chr_old", byteArrayOf(9, 9))
     assertTrue(m.confirmChrome(p, offered, "Work Mac", old, shown))
+    // The new Chrome's key is pinned under its new id, and the Chrome it replaces is retired with its pin.
+    assertArrayEquals(extension.public.encoded, m.chromePin("chr_1")!!.signingKey)
+    assertNull(m.chromePin("chr_old"))
     assertEquals(listOf("Pair Work Mac with your tafs"), auth.fingerprints)
     val body = KiffClient.json.parseToJsonElement(String(transport.requestsTo(confirm).single().body!!)).jsonObject
     assertEquals("chr_old", body["replaces"]!!.jsonPrimitive.content)

@@ -2404,21 +2404,27 @@ The phone's half of release v2 (docs/chrome.md, "Release v2 and the seal"), buil
 - **Release v2** (`SealedReleaseV2`): 1 or 2 fields with distinct refs and parts; the seal context is the body with each
   field as `{field_ref, part}`, and the signed bytes carry each field's `seal_sha256`, the digest of the seal the phone made.
 - **The pin** (`ChromePins`): at both confirms (two prompts and one touch), the signing key the extension proved with the
-  typed code is pinned under the `chrome_id` planque's confirm answers, with the newest seal key `created` taken from it. An
-  unpair forgets it. Its preferences file, `tafs_chrome_pins.xml`, is out of cloud backup, device transfer and the older full
+  typed code is pinned under the `chrome_id` planque's confirm answers, with the newest seal key `created` taken from it. planque
+  mints a new id for every confirm, so a confirm naming a Chrome already pinned moves no pin and the pairing doesn't complete. A
+  re-pairing forgets the pin of the Chrome it replaces, and an unpair forgets its own. Its preferences file, `tafs_chrome_pins.xml`, is out of cloud backup, device transfer and the older full
   backup, so a new phone pairs again. A Chrome paired before the pin has none and needs one new pairing before anything is
   sealed to it.
 - **The extension's encryption key** (`ChromeSealKey`): taken only when a key is pinned for that Chrome, the key names the
   record's and the release's Chrome, its `tafs-chrome/seal-key/v1` signature verifies under the pinned key (never a key from
   planque's record), it's no older than the newest taken, and it's a P-256 point. Each refusal has its reason, checked before
   the fingerprint.
+- **The exact origin** (`SavedOrigin`): a saved sign-in is for one `https://host[:port]`, the host in ASCII after IDNA and in
+  lower case, port 443 left out. A release's origin must be that exactly: another port, a subdomain, the parent or a lookalike
+  name in other letters is another origin, and nothing is sealed for it.
 - **Tests** (`ChromeSealTest`): RFC 9180's A.3.1 (DeriveKeyPair and the seal), and `vectors/chrome-seal.json` and
   `chrome-release.json` `v2` byte for byte (the AAD, each seal from its seed, the digests, the seal context and the signed
   bytes); the vector's test key opens a seal made with a fresh key, and not at another place; the bucket's edge (254 and 255
   bytes, two-byte letters); keys off the curve, compressed or of another form; and the vector's seals made elsewhere.
   `ChromeSealKeyTest`: the vector's `extension_key` (its signed bytes, taken under its signing key, and its `must_not_seal`),
   and each refusal (not pinned, another Chrome, another signer, older, off the curve). `ChromePinsKeptTest`: the file kept and
-  read back, and its exclusion from every backup. `ChromesTest`: both confirms pin the proven key, and an unpair forgets it.
+  read back, and its exclusion from every backup. `ChromesTest`: both confirms pin the proven key, a confirm naming a pinned
+  Chrome pins nothing, and a re-pairing and an unpair forget theirs. `SavedOriginTest`: another port, a subdomain, a punycode
+  lookalike, and what isn't a bare https origin.
 
 ### A held step in Chrome
 
