@@ -17,6 +17,8 @@ class HttpRequest(
   val url: String,
   val headers: Map<String, String> = emptyMap(),
   val body: ByteArray? = null,
+  /** The most the answer may be (an item's picture, [ItemPicture]): a longer one fails, read no further. Null reads it whole. */
+  val maxBytes: Int? = null,
 )
 
 class HttpResponse(val status: Int, val body: ByteArray, val headers: Map<String, String> = emptyMap())
@@ -40,6 +42,19 @@ interface Transport {
   }
 }
 
+/** At most [cap] bytes of [input]: one more fails, so a picture that's too large is never read whole. */
+internal fun readAtMost(input: java.io.InputStream, cap: Int): ByteArray {
+  val out = java.io.ByteArrayOutputStream()
+  val buffer = ByteArray(16 * 1024)
+  while (true) {
+    val n = input.read(buffer)
+    if (n < 0) break
+    if (out.size() + n > cap) throw java.io.IOException("The answer is longer than $cap bytes")
+    out.write(buffer, 0, n)
+  }
+  return out.toByteArray()
+}
+
 /** HttpURLConnection on the IO dispatcher: no library for what is a handful of JSON calls. */
 class UrlConnectionTransport(
   private val connectTimeoutMs: Int = 15_000,
@@ -59,7 +74,9 @@ class UrlConnectionTransport(
       }
       val status = connection.responseCode
       val stream = if (status in 200..399) connection.inputStream else connection.errorStream
-      HttpResponse(status, stream?.use { it.readBytes() } ?: ByteArray(0),
+      val cap = request.maxBytes
+      if (cap != null && connection.contentLengthLong > cap) throw java.io.IOException("The answer is longer than $cap bytes")
+      HttpResponse(status, stream?.use { if (cap == null) it.readBytes() else readAtMost(it, cap) } ?: ByteArray(0),
         connection.headerFields.mapNotNull { (name, values) -> name?.lowercase(java.util.Locale.ROOT)?.let { it to values.joinToString(", ") } }.toMap())
     } finally {
       connection.disconnect()

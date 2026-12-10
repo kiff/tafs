@@ -12,6 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import bot.tafs.app.drive.DriveSheet
@@ -72,6 +77,7 @@ internal const val ITEM_HEADLINE = "item-headline"
 internal const val ITEM_STEPS_BAR = "item-steps-bar"
 internal const val ITEM_FACTS = "item-facts"
 internal const val ITEM_READ_ROW = "item-read-row"
+internal const val ITEM_PICTURE = "item-picture"
 
 /**
  * What a taf made and keeps up to date, on its Activity: one generic card each ([TafItemCardView]), newest change first, drawn
@@ -325,13 +331,48 @@ private fun ItemPreview(preview: TafItem.Preview) {
         }
       }
     }
-    // The picture's bytes come through tafs cloud's preview route; until it's read here, its words stand for it.
-    is TafItem.Preview.Picture -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-      Icon(painterResource(R.drawable.ic_photo), contentDescription = null, tint = Theme.soft, modifier = Modifier.size(14.dp))
-      Text(KiffMapping.visible(preview.alt), style = scaled(13, color = Theme.soft))
+    // The picture's bytes come through tafs cloud's preview route ([LocalItemPicture]): drawn at full width once read, its words
+    // until then, and in its place if it doesn't read.
+    is TafItem.Preview.Picture -> {
+      val read = LocalItemPicture.current
+      val picture by produceState<ImageBitmap?>(null, preview.src, read) { value = read?.invoke(preview.src)?.let(::itemBitmap) }
+      val shown = picture
+      if (shown != null) {
+        Image(
+          shown,
+          contentDescription = KiffMapping.visible(preview.alt),
+          contentScale = ContentScale.FillWidth,
+          modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).border(BorderStroke(1.dp, Theme.line), RoundedCornerShape(10.dp))
+            .testTag(ITEM_PICTURE),
+        )
+      } else {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+          Icon(painterResource(R.drawable.ic_photo), contentDescription = null, tint = Theme.soft, modifier = Modifier.size(14.dp))
+          Text(KiffMapping.visible(preview.alt), style = scaled(13, color = Theme.soft))
+        }
+      }
     }
     TafItem.Preview.Unknown -> Spacer(Modifier.size(0.dp))
   }
+}
+
+/** Reads an item's picture (`preview.src`) for its card: the app's own, through tafs cloud. None in a preview or a test: its words stand. */
+internal val LocalItemPicture = compositionLocalOf<(suspend (String) -> ByteArray?)?> { null }
+
+/** A picture's bytes as a bitmap, read down to at most 2,048 pixels a side; null if they aren't a picture. */
+internal fun itemBitmap(bytes: ByteArray): ImageBitmap? = try {
+  val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+  android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+  if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+    null
+  } else {
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 2048) sample *= 2
+    val options = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+    android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.asImageBitmap()
+  }
+} catch (e: Exception) {
+  null
 }
 
 /** The contract's tones as the app's colours, as the other apps': `neutral` (dim) for any other. */

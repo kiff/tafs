@@ -33,6 +33,8 @@ import bot.tafs.app.views.ITEM_LINK
 import bot.tafs.app.views.ITEM_OPENED
 import bot.tafs.app.views.ITEM_QUOTE
 import bot.tafs.app.views.ITEM_READ_ROW
+import bot.tafs.app.views.ITEM_PICTURE
+import bot.tafs.app.views.LocalItemPicture
 import bot.tafs.app.views.ItemReadRow
 import bot.tafs.app.views.ITEM_STEPS_BAR
 import bot.tafs.app.views.ITEM_WAITING
@@ -121,6 +123,19 @@ class ItemCardScreenshots(private val theme: String) {
       .getSharedPreferences("tafs.display", android.content.Context.MODE_PRIVATE).edit().putString("theme", theme).commit()
   }
 
+  /** A synthetic first page: white, with grey lines, as frame 3 draws a PDF's. */
+  private val page: ByteArray by lazy {
+    val b = android.graphics.Bitmap.createBitmap(600, 380, android.graphics.Bitmap.Config.ARGB_8888)
+    val c = android.graphics.Canvas(b)
+    c.drawColor(android.graphics.Color.WHITE)
+    val line = android.graphics.Paint().apply { color = 0xFFDDDDDD.toInt(); strokeWidth = 3f }
+    for (y in 40 until 360 step 28) c.drawLine(40f, y.toFloat(), 560f, y.toFloat(), line)
+    java.io.ByteArrayOutputStream().also { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+  }
+
+  /** How the cards read a picture: the page, unless a test says otherwise. */
+  private var reader: suspend (String) -> ByteArray? = { page }
+
   /** What's drawn: set once as content, then changed through this state (a test may set content only once). */
   private val drawn = mutableStateOf(emptyList<JsonObject>())
   private var contentSet = false
@@ -134,7 +149,11 @@ class ItemCardScreenshots(private val theme: String) {
           Column(
             Modifier.fillMaxSize().background(Theme.background).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
-          ) { drawn.value.forEach { key(it["id"].toString() + it.keys.joinToString() + it["state"].toString()) { TafItemCardView(card(it)) } } }
+          ) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalItemPicture provides reader) {
+              drawn.value.forEach { key(it["id"].toString() + it.keys.joinToString() + it["state"].toString()) { TafItemCardView(card(it)) } }
+            }
+          }
         }
       }
     }
@@ -160,6 +179,8 @@ class ItemCardScreenshots(private val theme: String) {
     assertEquals(0, shown("Timesheet"))
     // The customer's words, set apart.
     assertEquals(1, count(ITEM_QUOTE))
+    // The invoice's first page, read and drawn.
+    assertEquals(1, count(ITEM_PICTURE))
     captureScreenRoboImage(File(repo, "docs/screenshots/android/items/cards-$theme.png").path)
   }
 
@@ -209,6 +230,19 @@ class ItemCardScreenshots(private val theme: String) {
     assertEquals("opened: its steps", 1, shown("PDF made"))
   }
 
+  /** A picture that doesn't read (none, or bytes that aren't a picture) leaves the item's words in its place. */
+  @Test fun aPictureThatDoesntReadLeavesItsWords() {
+    setUp()
+    reader = { null }
+    draw(invoice)
+    assertEquals(0, count(ITEM_PICTURE))
+    assertEquals(1, shown("first page of the PDF"))
+    reader = { byteArrayOf(1, 2, 3) }
+    draw(JsonObject(invoice + ("title" to KiffClient.json.parseToJsonElement("""{"text":"INV-2026-119","by":"taf"}"""))))
+    assertEquals(0, count(ITEM_PICTURE))
+    assertEquals(1, shown("first page of the PDF"))
+  }
+
   /** A card without each field: nothing in that field's place, and everything else still drawn. */
   @Test fun aCardWithoutAFieldDrawsTheRest() {
     setUp()
@@ -228,6 +262,7 @@ class ItemCardScreenshots(private val theme: String) {
     }
     // No preview: the picture's words go; no note: its line goes.
     draw(JsonObject(invoice - "preview"))
+    assertEquals(0, count(ITEM_PICTURE))
     assertEquals(0, shown("first page of the PDF"))
     assertEquals(1, count(ITEM_HEADLINE))
     val state = invoice["state"]!!.jsonObject

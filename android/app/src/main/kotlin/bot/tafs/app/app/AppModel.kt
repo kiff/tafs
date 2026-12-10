@@ -3033,6 +3033,9 @@ class AppModel(
     }
   }
 
+  /** An item's picture for its card ([TafsCloud.itemPicture]); none outside tafs cloud, where the item's words stand for it. */
+  suspend fun itemPicture(src: String): ByteArray? = if (_state.value.mode == Mode.kiff) cloud.itemPicture(src) else null
+
   /**
    * Send again: a delivery given up on goes once more, by its place (`POST …/deliveries/{place}/send`): the door reply, or a place
    * of the taf's own by its key, which tafs cloud retries as the taf's task. It signs nothing. The work is read again after.

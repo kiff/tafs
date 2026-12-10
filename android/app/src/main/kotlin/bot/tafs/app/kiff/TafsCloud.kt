@@ -743,6 +743,23 @@ class TafsCloud(
   suspend fun items(id: String, after: String? = null): TafItemPage =
     orNone { TafItemPage.read(KiffClient.json.parseToJsonElement(String(send("GET", itemsPathFor(id, after))))) } ?: TafItemPage()
 
+  /**
+   * An item's picture ([ItemPicture]): tafs cloud's preview route (`preview.src`) for a short-lived link to the file the taf made,
+   * then that link read bare, with no sign-in. Only tafs cloud's own preview route is asked: a `src` naming anything else reads
+   * nothing. Null when there's no picture, and the item's words stand for it.
+   */
+  suspend fun itemPicture(src: String): ByteArray? {
+    if (!ITEM_PREVIEW.matches(src) || src.split('/').any { it == "." || it == ".." }) return null
+    val url = try {
+      ((KiffClient.json.parseToJsonElement(String(send("GET", src))) as? JsonObject)?.get("url") as? JsonPrimitive)?.takeIf { it.isString }?.content
+    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      null
+    } ?: return null
+    return ItemPicture.fetch(url, transport)
+  }
+
   /** One request, step by step, for the dial's rim and Activity. */
   suspend fun request(id: String, run: String): RequestDetail = get("/v1/tafs/${escaped(id)}/requests/${escaped(run)}")
 
@@ -1571,6 +1588,9 @@ class TafsCloud(
   override suspend fun readDrive(): bot.tafs.app.drive.DriveRead = get("/v1/coach/drive")
 
   companion object {
+    /** tafs cloud's preview route for an item's picture, as `preview.src` names it: nothing else is asked for one. */
+    private val ITEM_PREVIEW = Regex("^/v1/tafs/[^/?#]+/items/[^/?#]+/preview$")
+
     const val DEFAULT_URL = "https://cloud.tafs.kiff.dev"
 
     /**
