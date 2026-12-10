@@ -550,9 +550,9 @@ jobs:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.ipad == 'true' && needs.changes.outputs.ipad_tested != 'true'
     # On GitHub's macOS runners (macos-26), as test, ui-tests and screenshots: no cloud Mac host exists now (the last
-    # released 10 Dec), so a job asking for cloud-mac-ci would wait for a runner that never comes. The iPad is picked from
-    # the destinations Xcode itself lists for the scheme: on 9 Dec the newest runtime's iPad (iPad Pro 13-inch (M5))
-    # booted, but Xcode 26.6 couldn't test on it and listed only a placeholder.
+    # released 10 Dec), so a job asking for cloud-mac-ci would wait for a runner that never comes. The iPad is on the
+    # runtime ui-tests tests the iPhone on: on 9 Dec the newest runtime's own iPad (iPad Pro 13-inch (M5)) booted, but
+    # Xcode 26.6 couldn't test on it and listed only a placeholder.
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -575,20 +575,39 @@ jobs:
         run: |
           set -o pipefail
           cd ios
-          # An iPad Xcode can test this scheme on: one from its own destinations, the newest OS's, the 13-inch when
-          # there is one. A simulator listed by simctl alone may be one this Xcode can't run.
-          DEVICE_ID=$(xcodebuild -showdestinations -project Tafs.xcodeproj -scheme Tafs 2>/dev/null | python3 -c '
-          import re, sys
-          ipads = []
-          for line in sys.stdin:
-              m = re.search(r"platform:iOS Simulator,.*\bid:([0-9A-F-]{36}),.*\bOS:([0-9.]+),.*\bname:(iPad[^}]*?)\s*\}", line)
-              if m:
-                  ipads.append((tuple(int(x) for x in m.group(2).split(".")), m.group(3), m.group(1)))
-          if not ipads:
-              sys.exit("no iPad simulator among the destinations Xcode lists for Tafs")
-          newest = max(os for os, _, _ in ipads)
-          ipads = [(name, udid) for os, name, udid in ipads if os == newest]
-          print(next((udid for name, udid in ipads if "13-inch" in name), ipads[0][1]))
+          # What this runner has, in the log: the simulator SDK, the runtimes, and the destinations Xcode lists.
+          echo "Simulator SDK: $(xcrun --sdk iphonesimulator --show-sdk-version)"
+          xcrun simctl list runtimes
+          xcodebuild -showdestinations -project Tafs.xcodeproj -scheme Tafs 2>&1 | grep -E "iOS Simulator" || true
+          # The iPad, on the runtime ui-tests tests the iPhone on (the newest with an iPhone that isn't a foldable), so
+          # it's one this Xcode runs: that runtime's 13-inch iPad, or another of its iPads, or else one made there from
+          # an iPad type it supports. On 9 Dec the newest runtime's own iPad booted, but Xcode 26.6 couldn't test on it.
+          DEVICE_ID=$(python3 -c '
+          import json, subprocess, sys
+          def simctl(*args):
+              return json.loads(subprocess.run(["xcrun", "simctl", "list", *args, "-j"], check=True, capture_output=True, text=True).stdout)
+          devices = simctl("devices", "available")["devices"]
+          ios = sorted(k for k in devices if "iOS" in k)
+          for key in reversed(ios):
+              if any(d["name"].startswith("iPhone") and "Duo" not in d["name"] for d in devices[key]):
+                  break
+          else:
+              sys.exit("no iOS runtime with an iPhone that isn't a foldable")
+          print(f"The runtime: {key}", file=sys.stderr)
+          ipads = [d for d in devices[key] if d["name"].startswith("iPad")]
+          if ipads:
+              print(next((d for d in ipads if "13-inch" in d["name"]), ipads[0])["udid"])
+              sys.exit(0)
+          runtime = next((r for r in simctl("runtimes")["runtimes"] if r["identifier"] == key), None)
+          types = [t for t in (runtime or {}).get("supportedDeviceTypes", []) if t.get("productFamily") == "iPad"]
+          if not types:
+              sys.exit(f"no iPad device type on {key}")
+          kind = next((t for t in reversed(types) if "13-inch" in t["name"]), types[-1])
+          name = kind["name"]
+          print(f"Making an {name} on {key}", file=sys.stderr)
+          made = subprocess.run(["xcrun", "simctl", "create", "tafs CI iPad", kind["identifier"], key],
+                                check=True, capture_output=True, text=True).stdout.strip()
+          print(made)
           ')
           echo "The iPad: $DEVICE_ID"
           # Booted before the tests start, so the first launch doesn't race the boot.

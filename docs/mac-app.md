@@ -84,8 +84,8 @@ cloud instead of GitHub's `macos-26`, while the hosted image lacks a released Xc
 instead of `macos-26`. Every `ios.yml` job but the release (`test`, `ui-tests`, `ipad`, `watch`, `screenshots` and
 `watch-store-shots`) runs on `macos-26` either way: GitHub's macOS minutes are free on this public repository and
 several run at once, where the cloud Macs take one job at a time, and none of them needs Xcode 27. No cloud Mac host
-exists now, so a job asking for one would wait for a runner that never comes. `ipad` tests on an iPad from the
-destinations Xcode lists for the scheme, since `macos-26` also lists an iPad its Xcode can't test on. They run for `main` and for pull requests from this repository's own branches. A fork's pull request stays on
+exists now, so a job asking for one would wait for a runner that never comes. `ipad` tests on an iPad on the runtime
+`ui-tests` uses for the iPhone, made there when it has none, since `macos-26` also lists an iPad its Xcode can't test on. They run for `main` and for pull requests from this repository's own branches. A fork's pull request stays on
 `macos-26`, since tafs is public, and the workflows use `pull_request` only, never `pull_request_target`. The signing
 workflows (`mac-developer-id.yml`) stay on GitHub's runners, and the release jobs keep their one-time label. `mac.yml`'s
 `build` stays on `macos-26` too: its Mac Catalyst tests launch the app, which needs a GUI login session, and the

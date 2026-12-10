@@ -43,12 +43,16 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
             if line.strip().startswith("runs-on:") and "cloud-mac-ci" in line:
                 self.fail(line.strip())
 
-    def test_the_ipad_is_one_xcode_lists(self):
-        # On macos-26 the newest runtime's iPad booted, but Xcode 26.6 couldn't test on it (9 Dec): the iPad is picked
-        # from `xcodebuild -showdestinations`, never from simctl's list alone.
+    def test_the_ipad_is_on_the_iphones_runtime(self):
+        # On macos-26 the newest runtime's own iPad booted, but Xcode 26.6 couldn't test on it (9 Dec), and Xcode listed
+        # no iPad among its destinations (10 Dec). The iPad is on the runtime the iPhone's UI tests pass on, made there
+        # when it has none, and the step says what the runner has.
         steps = "\n".join(job(self.text, "ipad"))
-        self.assertIn("xcodebuild -showdestinations -project Tafs.xcodeproj -scheme Tafs", steps)
-        self.assertNotIn("simctl list devices", steps)
+        self.assertIn('"Duo" not in d["name"]', steps)
+        self.assertIn('"xcrun", "simctl", "create"', steps)
+        self.assertIn('t.get("productFamily") == "iPad"', steps)
+        self.assertIn("xcrun simctl list runtimes", steps)
+        self.assertNotIn("startswith(\"iPad\")\n              if ipads:\n                  break", steps)
 
     def test_the_release_stays_on_the_cloud_mac(self):
         # The release needs Xcode 27 and the signing keychain.
