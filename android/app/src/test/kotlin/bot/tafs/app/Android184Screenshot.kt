@@ -67,18 +67,25 @@ class Android184Screenshot {
     ar("ar-w384dp-h900dp-port-night-xxhdpi", true),
   }
 
-  /** The screen in [look], on the app's own ground, laid out right to left for Arabic as RtlScreenshots does it. */
-  private fun shoot(name: String, look: Look, content: @Composable () -> Unit) {
+  /**
+   * The screen in [look], on the app's own ground, laid out right to left for Arabic as RtlScreenshots does it. A screen that
+   * scrolls itself (Home's list) is drawn as it is ([scrolls]): inside another vertical scroll Compose refuses to measure it.
+   */
+  private fun shoot(name: String, look: Look, scrolls: Boolean = false, content: @Composable () -> Unit) {
     RuntimeEnvironment.setQualifiers(look.qualifiers)
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
     compose.setContent {
       CompositionLocalProvider(LocalLayoutDirection provides if (look.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         direction = LocalLayoutDirection.current
         TafsTheme {
-          Column(
-            Modifier.fillMaxSize().background(Theme.background).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-          ) { content() }
+          if (scrolls) {
+            Column(Modifier.fillMaxSize().background(Theme.background)) { content() }
+          } else {
+            Column(
+              Modifier.fillMaxSize().background(Theme.background).verticalScroll(rememberScrollState()).padding(16.dp),
+              verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) { content() }
+          }
         }
       }
     }
@@ -113,7 +120,7 @@ class Android184Screenshot {
     val state = AppState(mode = Mode.kiff, ready = true, listLoaded = true,
       kiffAccount = bot.tafs.app.kiff.Account("t_01", "acme", capabilities = listOf("members.manage")),
       settingUp = KiffMapping.settingUp(listOf(HomeSettingUp(name = "Day summary", kiffAgent = "balance-x", color = 1, note = note)), "You"))
-    shoot("setting-up", look) { HomeView(state, onNeedsYou = {}, onPlayNext = {}, onOpenTaf = {}, onHaltAll = {}, onFinishSetup = {}) }
+    shoot("setting-up", look, scrolls = true) { HomeView(state, onNeedsYou = {}, onPlayNext = {}, onOpenTaf = {}, onHaltAll = {}, onFinishSetup = {}) }
     compose.onNodeWithText(note).assertExists()
   }
 
