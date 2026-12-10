@@ -33,6 +33,8 @@ final class TypedItemCardsTests: XCTestCase {
         served["facts"] = (0..<6).map { n -> [String: Any] in
             var fact = one
             fact["display"] = "value \(n)"
+            // The served fixture marks its own facts (tafs#3189): start each copy unmarked, then mark as this test means.
+            fact.removeValue(forKey: "card")
             if marked && n < 4 { fact["card"] = true }
             return fact
         }
