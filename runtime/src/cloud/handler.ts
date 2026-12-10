@@ -14203,11 +14203,6 @@ export function rasterType(b: Uint8Array): "png" | "jpeg" | "webp" | "other" {
   return "other";
 }
 
-/**
- * A taf's items, as the apps read them: GET /v1/tafs/{id}/items (?kind=, ?state=, ?cursor=) and GET
- * /v1/tafs/{id}/items/{item}, with the access of the taf's page. Only people who manage the taf get an item holding
- * words the taf quoted from someone outside, as for a case. Every word and value is served in the viewer's language.
- */
 /** Each run's last taf message among `messages`, by run (a message's id is `<run>.<seq>`): where its read items go. Notes are none. */
 function lastTafMessageOfRuns(messages: readonly ThreadMessage[]): Map<string, ThreadMessage> {
   const lastOf = new Map<string, ThreadMessage>();
@@ -14245,6 +14240,11 @@ async function attachReadItems(event: HTTPEvent, me: KIFFIdentity, taf: Taf, dep
   }
 }
 
+/**
+ * A taf's items, as the apps read them: GET /v1/tafs/{id}/items (?kind=, ?state=, ?cursor=) and GET
+ * /v1/tafs/{id}/items/{item}, with the access of the taf's page. Only people who manage the taf get an item holding
+ * words the taf quoted from someone outside, as for a case. Every word and value is served in the viewer's language.
+ */
 async function itemsRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
   if (!deps.items?.on || !deps.coach || method !== "GET" || parts.length > 6 || (parts.length === 6 && parts[5] !== "preview")) throw new HTTPError(404, "not found");
   const access = await readAccess(bearer(event), deps.fetch, deps.kiffBase);
