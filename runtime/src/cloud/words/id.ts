@@ -636,6 +636,7 @@ export const id: Words = {
   door_handled: (who: string, place: string, taf: string) => `Menangani pesan ${who} di ${place}; ${taf} memposting jawabannya sendiri di sana.`,
   door_answered: (who: string, door: string) => `Menjawab ${who} lewat pintu ${door}.`,
   door_reply_not_sent: (who: string, taf: string) => `Balasan Anda untuk ${who} tidak terkirim. Anda bisa mengirimnya lagi dari ${taf}.`,
+  door_reply_holding: (who: string, taf: string) => `${taf} menjeda ini sampai Anda menjawabnya di "Menunggu Anda". ${who} belum dibalas.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} menulis balasan untuk ${who}. Balasan itu menunggu Anda mengirimnya.`,
   door_reply_send: "Kirim",
   door_reply_discard: "Jangan kirim",

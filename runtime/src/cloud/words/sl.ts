@@ -636,6 +636,7 @@ export const sl: Words = {
   door_handled: (who: string, place: string, taf: string) => `Obravnaval sem sporočilo uporabnika ${who} v ${place}; ${taf} tam sam objavi odgovor.`,
   door_answered: (who: string, door: string) => `Odgovorjeno uporabniku ${who} prek vrat (${door}).`,
   door_reply_not_sent: (who: string, taf: string) => `Vaš odgovor uporabniku ${who} ni bil poslan. Lahko ga znova pošljete iz ${taf}.`,
+  door_reply_holding: (who: string, taf: string) => `${taf} to zadržuje, dokler ne odgovorite v »Potrebuje vas«. Sporočilo od ${who} še ostaja brez odgovora.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} je napisal odgovor za ${who}. Čaka, da ga pošljete.`,
   door_reply_send: "Pošlji",
   door_reply_discard: "Ne pošlji",

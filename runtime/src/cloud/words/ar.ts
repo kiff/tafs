@@ -665,6 +665,7 @@ export const ar: Partial<Words> = {
   door_handled: (who, place, taf) => `عالج رسالة ${who} في ${place}؛ ينشر ${taf} ردّه هناك بنفسه.`,
   door_answered: (who, door) => `ردّ على ${who} عبر بابه ${door}.`,
   door_reply_not_sent: (who, taf) => `لم يُرسل ردّك إلى ${who}. يمكنك إرساله مرة أخرى من ${taf}.`,
+  door_reply_holding: (who, taf) => `أوقف ${taf} هذا مؤقتًا حتى تجيب عنه في يحتاجك. لم يُرد على ${who} بعد.`,
   door_reply_waiting: (who, taf) => `كتب ${taf} ردًا إلى ${who}. ينتظرك لإرساله.`,
   door_mail_about: (subject: string) => ` بخصوص «${subject}»`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: تم الرد على ${who}`,

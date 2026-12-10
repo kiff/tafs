@@ -636,6 +636,7 @@ export const lv: Words = {
   door_handled: (who: string, place: string, taf: string) => `Apstrādāju ${who} ziņu vietā ${place}; ${taf} pats ievieto atbildi tur.`,
   door_answered: (who: string, door: string) => `Atbildēts ${who} caur durvīm (${door}).`,
   door_reply_not_sent: (who: string, taf: string) => `Tava atbilde ${who} netika nosūtīta. Tu vari to nosūtīt vēlreiz no ${taf}.`,
+  door_reply_holding: (who: string, taf: string) => `${taf} to apturēja, līdz tu atbildēsi sadaļā “Gaida tevi”. Personai ${who} vēl nav atbildēts.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} uzrakstīja atbildi ${who}. Tā gaida, kad tu to nosūtīsi.`,
   door_reply_send: "Sūtīt",
   door_reply_discard: "Nesūtīt",

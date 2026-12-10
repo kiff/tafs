@@ -711,6 +711,8 @@ export const en = {
   door_handled: (who: string, place: string, taf: string) => `Handled ${who}'s message in ${place}; ${taf} posts its answer there itself.`,
   door_answered: (who: string, door: string) => `Answered ${who} through its ${door} door.`,
   door_reply_not_sent: (who: string, taf: string) => `Your reply to ${who} wasn't sent. You can send it again from ${taf}.`,
+  // A case whose run is paused on a call KIFF holds for the owner (cases.ts holding): where the answer goes.
+  door_reply_holding: (who: string, taf: string) => `${taf} paused this until you answer it in Needs you. ${who} hasn't been answered yet.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} wrote a reply to ${who}. It waits for you to send it.`,
   door_reply_send: "Send",
   door_reply_discard: "Don't send",

@@ -663,6 +663,7 @@ export const ur: Partial<Words> = {
   door_handled: (who, place, taf) => `${place} میں ${who} کے پیغام کو سنبھالا؛ ${taf} اپنا جواب وہاں خود پوسٹ کرتا ہے۔`,
   door_answered: (who, door) => `اپنے ${door} دروازے کے ذریعے ${who} کو جواب دیا۔`,
   door_reply_not_sent: (who, taf) => `${who} کو آپ کا جواب نہیں بھیجا گیا۔ آپ اسے ${taf} سے دوبارہ بھیج سکتے ہیں۔`,
+  door_reply_holding: (who, taf) => `${taf} نے اسے روک رکھا ہے جب تک آپ "آپ کی ضرورت ہے" میں جواب نہ دیں۔ ${who} کو ابھی تک جواب نہیں دیا گیا۔`,
   door_reply_waiting: (who, taf) => `${taf} نے ${who} کے لیے ایک جواب لکھا۔ یہ آپ کے بھیجنے کا منتظر ہے۔`,
   door_mail_about: (subject: string) => ` ("${subject}" کے بارے میں)`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: ${who} کو جواب دیا`,

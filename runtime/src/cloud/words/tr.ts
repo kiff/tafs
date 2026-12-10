@@ -636,6 +636,7 @@ export const tr: Words = {
   door_handled: (who: string, place: string, taf: string) => `${who} kişisinin iletisini ${place} içinde ele aldım; ${taf} yanıtını orada kendisi yayınlar.`,
   door_answered: (who: string, door: string) => `${who} kişisine ${door} kapısı üzerinden yanıt verildi.`,
   door_reply_not_sent: (who: string, taf: string) => `${who} kişisine yanıtınız gönderilmedi. ${taf} içinden yeniden gönderebilirsiniz.`,
+  door_reply_holding: (who: string, taf: string) => `${taf}, siz "Sizi bekliyor" bölümünde yanıtlayana kadar bunu duraklattı. ${who} adlı kişiye henüz yanıt verilmedi.`,
   door_reply_waiting: (who: string, taf: string) => `${taf}, ${who} için bir yanıt yazdı. Göndermenizi bekliyor.`,
   door_reply_send: "Gönder",
   door_reply_discard: "Gönderme",

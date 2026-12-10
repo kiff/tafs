@@ -643,6 +643,7 @@ export const ja: Words = {
   door_handled: (who: string, place: string, taf: string) => `${place}で${who}のメッセージを処理しました。${taf}が自分でそこに回答を投稿します。`,
   door_answered: (who: string, door: string) => `${door}窓口を通じて${who}に回答しました。`,
   door_reply_not_sent: (who: string, taf: string) => `${who}への返信は送信されませんでした。${taf}からもう一度送信できます。`,
+  door_reply_holding: (who: string, taf: string) => `${taf}は、「要確認」であなたが回答するまでこれを一時停止しています。${who}にはまだ返信していません。`,
   door_reply_waiting: (who: string, taf: string) => `${taf}が${who}への返信を書きました。送信を待っています。`,
   door_reply_send: "送信",
   door_reply_discard: "送信しない",
