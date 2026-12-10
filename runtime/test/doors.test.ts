@@ -1513,8 +1513,9 @@ describe("the Slack door, through planque", () => {
     const w = world();
     await send(w, "POST", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", body: { app: "slack", grant: "grt_slack1", channel: "C0REFUNDS", trigger: "trg_9" } });
     await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/slack/keys`, { token: "ana", body: { id: "U0BEN", name: "Ben" } });
-    // The same grant and channel, but heard through the person's toolkit, through no trigger named, or one made up.
-    for (const [i, slug] of [["SLACK_CHANNEL_MESSAGE_RECEIVED"], ["SLACK_RECEIVE_MESSAGE"], [""], ["slackbot_channel_message_received"]].entries()) {
+    // The same grant and channel, but heard through the person's toolkit, through no trigger named, one made up, or a bot
+    // event that isn't a message.
+    for (const [i, slug] of [["SLACK_CHANNEL_MESSAGE_RECEIVED"], ["SLACK_RECEIVE_MESSAGE"], [""], ["slackbot_channel_message_received"], ["SLACKBOT_REACTION_ADDED"]].entries()) {
       // Not a door's message (400): planque sends it again only on a 5xx, so it isn't sent again.
       const r = await slackHook(w, { id: `ev_person_${i}`, trigger_slug: slug[0] });
       expect(r.status).toBe(400);
@@ -1563,6 +1564,9 @@ describe("the Slack door, through planque", () => {
       expect(r.status).toBe(400);
       expect(r.body.code).toBe("not_slack_bot");
     }
+    // The taf's own bot listed first changes nothing: the grant named is the one checked.
+    answer = { status: 200, grants: [grant("grt_bot_entry", { entry: "connector:composio:slackbot" }), grant("grt_person", {}, { connector: { toolkit: "slack" } })] };
+    expect((await add("grt_person")).body.code).toBe("not_slack_bot");
     expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.some((d: { kind: string }) => d.kind === "slack")).toBe(false);
     // Read with the phone's own proof, at the account's grants.
     expect(asked[0]).toEqual({ url: "https://planque.test/v1/accounts/t_acme/grants", proof: "t=1,v1=sig,d=dev_1" });

@@ -77,13 +77,16 @@ describe("a taf's definition on kiff/agents", () => {
       const bot = tool === "SLACK_UPDATES_A_SLACK_MESSAGE" ? "SLACKBOT_UPDATES_A_MESSAGE" : tool.replace(/^SLACK_/, "SLACKBOT_");
       expect(inRefunds.some((d) => d.tool === bot)).toBe(true);
     }
-    // A file's comment when a two-step upload completes and a new canvas, through either sign-in, and a person's invite
-    // message: words read as the sender's. Editing a canvas and a channel's topic or purpose aren't.
+    // A file's comment when a two-step upload completes, a new canvas and a link preview's message to the person who
+    // shared it, through either sign-in, and a person's invite message: words read as the sender's. Editing a canvas and
+    // a channel's topic or purpose aren't.
     for (const [tool, field] of [["SLACK_COMPLETE_EXTERNAL_FILE_UPLOAD", "initial_comment"], ["SLACKBOT_COMPLETE_EXTERNAL_FILE_UPLOAD", "initial_comment"],
-      ["SLACK_CREATE_CANVAS", "document_content"], ["SLACKBOT_CREATE_CANVAS", "document_content"], ["SLACK_INVITE_USER_TO_WORKSPACE", "custom_message"]] as const) {
+      ["SLACK_CREATE_CANVAS", "document_content"], ["SLACKBOT_CREATE_CANVAS", "document_content"], ["SLACK_INVITE_USER_TO_WORKSPACE", "custom_message"],
+      ["SLACK_CUSTOMIZE_URL_UNFURL", "user_auth_message"], ["SLACKBOT_CUSTOMIZE_URL_UNFURL", "user_auth_message"]] as const) {
       expect(inRefunds).toContainEqual({ tool, fields: [field] });
     }
-    for (const tool of ["SLACK_EDIT_CANVAS", "SLACKBOT_EDIT_CANVAS", "SLACK_SET_THE_TOPIC_OF_A_CONVERSATION", "SLACK_SET_CONVERSATION_PURPOSE"]) {
+    for (const tool of ["SLACK_EDIT_CANVAS", "SLACKBOT_EDIT_CANVAS", "SLACK_SET_THE_TOPIC_OF_A_CONVERSATION", "SLACKBOT_SET_THE_TOPIC_OF_A_CONVERSATION",
+      "SLACK_SET_CONVERSATION_PURPOSE", "SLACKBOT_SET_CONVERSATION_PURPOSE"]) {
       expect(inRefunds.some((d) => d.tool === tool)).toBe(false);
     }
     // A job that names one of them itself keeps its own fields, and the shared entry isn't added twice.
