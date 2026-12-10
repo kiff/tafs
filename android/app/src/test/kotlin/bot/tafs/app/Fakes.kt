@@ -156,8 +156,10 @@ fun testModel(
   appSignInTab: bot.tafs.app.kiff.VendorSignIn = bot.tafs.app.kiff.NoVendorSignIn,
   /** Where files opened full size go: a test's own folder. */
   openedFiles: java.io.File = java.nio.file.Files.createTempDirectory("opened").toFile(),
+  chromePins: bot.tafs.app.kiff.ChromePins = bot.tafs.app.kiff.ChromePins.InMemory(),
 ) = AppModel(
   store, signer, KiffClient(transport), TafsCloud(transport), secrets,
   clock = clock, sampleReplyDelayMs = sampleReplyDelayMs, followScope = scope, push = push,
   planque = bot.tafs.app.kiff.PlanqueClient(transport), vendorSignIn = vendorSignIn, appSignInTab = appSignInTab, openedFiles = openedFiles,
+  chromePins = chromePins,
 ).also { if (start) it.startSample() }

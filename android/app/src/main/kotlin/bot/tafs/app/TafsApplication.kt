@@ -109,7 +109,7 @@ class TafsApplication : Application() {
     bot.tafs.app.app.AppModel(
       bot.tafs.app.app.SampleStore(java.io.File(filesDir, "sample.json")), signer, kiff, cloud, secrets, deviceName = deviceName,
       push = push, planque = planque, vendorSignIn = vendorSignIn, appSignInTab = appSignInTab, purchases = purchases, playBilling = playBilling,
-      openedFiles = java.io.File(cacheDir, "attachments"),
+      openedFiles = java.io.File(cacheDir, "attachments"), chromePins = bot.tafs.app.kiff.ChromePins.of(this),
     ).also { model ->
       // Signed out: the watch forgets the account, now or when it's next in reach (docs/watch-wear.md, "What the watch keeps").
       model.watchSignedOut = { mark ->

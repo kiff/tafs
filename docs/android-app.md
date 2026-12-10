@@ -2386,8 +2386,7 @@ switch decides, never the app. Account reads it when it opens (`AppModel.refresh
 ### Sealed fill v2: the seal (built, off)
 
 The phone's half of release v2 (docs/chrome.md, "Release v2 and the seal"), built step by step behind `SealedRelease.ENABLED`
-(off). Nothing calls it outside its tests yet: the saved sign-ins, the extension's encryption key under its pinned signing key,
-and the card come next.
+(off). Nothing seals outside its tests yet: the saved sign-ins and the card come next.
 
 - **The seal** (`ChromeSeal`): RFC 9180 HPKE in base mode, DHKEM(P-256, HKDF-SHA256), HKDF-SHA256, AES-128-GCM, info
   `tafs-chrome/seal/v1`, from the platform's ECDH, HMAC-SHA256 and AES-GCM. A value is padded to one 256-byte bucket (its
@@ -2396,10 +2395,22 @@ and the card come next.
   nothing. The AAD binds the release's seal context, the saved detail's origin, the field, its part and its place.
 - **Release v2** (`SealedReleaseV2`): 1 or 2 fields with distinct refs and parts; the seal context is the body with each
   field as `{field_ref, part}`, and the signed bytes carry each field's `seal_sha256`, the digest of the seal the phone made.
+- **The pin** (`ChromePins`): at both confirms (two prompts and one touch), the signing key the extension proved with the
+  typed code is pinned under the `chrome_id` planque's confirm answers, with the newest seal key `created` taken from it. An
+  unpair forgets it. Its preferences file, `tafs_chrome_pins.xml`, is out of cloud backup, device transfer and the older full
+  backup, so a new phone pairs again. A Chrome paired before the pin has none and needs one new pairing before anything is
+  sealed to it.
+- **The extension's encryption key** (`ChromeSealKey`): taken only when a key is pinned for that Chrome, the key names the
+  record's and the release's Chrome, its `tafs-chrome/seal-key/v1` signature verifies under the pinned key (never a key from
+  planque's record), it's no older than the newest taken, and it's a P-256 point. Each refusal has its reason, checked before
+  the fingerprint.
 - **Tests** (`ChromeSealTest`): RFC 9180's A.3.1 (DeriveKeyPair and the seal), and `vectors/chrome-seal.json` and
   `chrome-release.json` `v2` byte for byte (the AAD, each seal from its seed, the digests, the seal context and the signed
   bytes); the vector's test key opens a seal made with a fresh key, and not at another place; the bucket's edge (254 and 255
   bytes, two-byte letters); keys off the curve, compressed or of another form; and the vector's seals made elsewhere.
+  `ChromeSealKeyTest`: the vector's `extension_key` (its signed bytes, taken under its signing key, and its `must_not_seal`),
+  and each refusal (not pinned, another Chrome, another signer, older, off the curve). `ChromePinsKeptTest`: the file kept and
+  read back, and its exclusion from every backup. `ChromesTest`: both confirms pin the proven key, and an unpair forgets it.
 
 ### A held step in Chrome
 

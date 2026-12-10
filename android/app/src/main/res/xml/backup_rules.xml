@@ -4,4 +4,6 @@
     <exclude domain="sharedpref" path="tafs_secrets.xml" />
     <!-- A Go back's single-use token (install line B) stays on this phone too. -->
     <exclude domain="sharedpref" path="tafs_go_backs.xml" />
+    <!-- Each paired Chrome's pinned signing key (sealed fill): a new phone pairs again. -->
+    <exclude domain="sharedpref" path="tafs_chrome_pins.xml" />
 </full-backup-content>
