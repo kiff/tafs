@@ -498,7 +498,7 @@ error = {code, detail?}      // detail never carries page text
 | `secret_field` | a fill of a password or one-time-code field with a plain value, or a sealed value into a field its part doesn't fit. Also a sealed fill (`fields`) while the build's switch is off, or with no pairing or seal key, and any act with `sealed` |
 | `seal_origin` | a sealed fill whose tab isn't at the release's origin, exactly and https; in the page, a frame that isn't the top one, an origin that isn't the release's, or a read that isn't the release's |
 | `seal_invalid` | a sealed fill whose release doesn't pass: its shape, the phone's signature over this step, its fields, its read, its `exp` window, a nonce already used, or a seal that doesn't open or unpad |
-| `sealed_field` | a fill, a key or a choice on a field the phone filled (a sealed fill), for as long as its document lasts |
+| `sealed_field` | a fill, a key or a choice on a field the phone filled (a sealed fill), or one holding a value it filled, for as long as its document lasts |
 | `payment_step` | a fill of a card field, a click whose words or semantics pay or place an order, a control or link whose whole label sends money out (a refund, a payout, a transfer or a withdrawal, `MONEY_OUT`), or any click on a checkout or payment page (one with any of those controls counts as one) |
 | `dialog_open` | the page raised a dialog since the read |
 | `consent_wall` | the act's element sits in a consent banner, or a consent banner is on top of it at its centre, where the act would land (see [A consent wall](#a-consent-wall)). The answer also carries `wall`, the banner's own name as the page gives it (masked, at most 80 characters, "" when it has none), as data. Nothing is clicked or typed |
@@ -1474,6 +1474,19 @@ are not yet.
   and the structured read; it's covered in every step picture and look, as an autofilled field is (the look's field list
   carries `sealed`, and `look.js` covers it); and a later fill, key or choice on it is refused `sealed_field`. Its value is
   left out of the look's text check. A navigation or reload ends the mark, with the document.
+- **Whatever node holds it:** the page script keeps a digest of each value under a random key of its own document, and a
+  rolling hash of it by length, never the value. A text field or text area whose value is a filled one (a re-render's clone,
+  a "show password" swap) is marked as the filled field is, from then on. Text that shows a filled value, where the page
+  wrote it (a line, its title, a link, a label, another field), is masked as `[sealed]` in every string of the page read and
+  the structured read, before the read's text is cut into windows. Each run of it is covered in a step's picture, and a look
+  covers the element that shows it and leaves that text out of its text check. The value is also looked for with its runs of
+  white space folded to one, as the browser shows it. Limits: a value shorter than 3 characters isn't looked for in text,
+  only in fields; a value the page shows changed (in capitals, cut up, or split over elements the read joins with a break) isn't
+  recognized; and the marks end with the document, as the field's own mark does.
+- **Not put back after a Back:** each filled input is set `autocomplete="off"` as it's typed, so Chrome doesn't keep its value
+  in the session history and put it into the page's next document. And the runner remembers each page a sealed fill typed
+  into (`filledPages`): a `back` to it reads and looks as after Done, with no field's value, even if the page set the
+  attribute back.
 
 ## Its choices
 
