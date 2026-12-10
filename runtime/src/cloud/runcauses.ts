@@ -10,7 +10,7 @@ import { TOOL_NAMES } from "./tool-names.js";
  */
 
 /** The accounts the read may be run on: the sha256 of each test account's id, so no id is written here. */
-export const TEST_ACCOUNTS: readonly string[] = [];
+export const TEST_ACCOUNTS: readonly string[] = ["66671e67789d79863a9c4d9b1f4dc4bda083c68fd99c0fa34c8351ca8ee68fdc"];
 
 /** Whether the read may be run on an account: one of TEST_ACCOUNTS, never another person's. */
 export function isTestAccount(account: string, list: readonly string[] = TEST_ACCOUNTS): boolean {
