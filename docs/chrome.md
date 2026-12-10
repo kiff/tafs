@@ -1079,7 +1079,8 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
     - enabled (a disabled fieldset included), not read-only, and not under an `inert` box;
     - rendered: no hidden, collapsed or fully transparent box on it or above it, and no `clip-path` or `clip` on it or
       above it;
-    - at least 8 pixels each way after every box around it that clips its overflow has cut it, so a zero-size or
+    - at least 8 pixels each way after every box around it that clips its overflow or its paint (`contain: paint`,
+      also in `content` and `strict`) has cut it, so a zero-size or
       one-pixel wrapper (a honeypot) and a collapsed box both count as hidden. A box that scrolls cuts it at what its
       scrolling reaches, then shows it in its own view;
     - on the page: further down a page that scrolls counts, but past the edge of one that can't (`overflow` hidden on
@@ -1092,8 +1093,8 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
     `forms` test each case, in Dutch, Polish and Portuguese, and planque's hosted browser reads the same vector in its
     own change.
 
-    **What this doesn't see, so nothing relies on it:** a box the page paints over its own field, and a field whose
-    text, caret and box are each transparent. Only a page that hides its own field on purpose does either, and a
+    **What this doesn't see, so nothing relies on it:** a box the page paints over its own field, a field whose text,
+    caret and box are each transparent, and one hidden by a `mask-image` or a `filter` such as `opacity(0)`. Only a page that hides its own field on purpose does either, and a
     hostile page can always show a real field. The rule protects an honest page's confirm or unsubscribe forms, whose
     hidden honeypot field mustn't turn the submit into a write.
 

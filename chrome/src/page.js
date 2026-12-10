@@ -294,7 +294,7 @@
    * `type` getter, so a type the browser doesn't know reads as text), a textarea or a select; enabled (a disabled fieldset
    * included), not read-only and not under an `inert` ancestor; rendered, with no hidden, collapsed or fully transparent box on
    * it or above it, and no `clip-path` or `clip` on it or above it; and at least FORM_SHOWN_MIN pixels each way after every
-   * ancestor that clips its overflow has cut it (a box that scrolls cuts at what its scrolling reaches, and shows the field in its own
+   * ancestor that clips its overflow or its paint (`contain: paint`) has cut it (a box that scrolls cuts at what its scrolling reaches, and shows the field in its own
    * view) and after the page has:
    * further down a page that scrolls counts, past the edge of one that can't (`overflow` hidden on the root) doesn't.
    */
@@ -320,6 +320,8 @@
       if (style.clipPath !== "none" || (style.clip && style.clip !== "auto")) return false;
       if (a === x || a === root || (a === document.body && bodyIsPage)) continue;
       const box = a.getBoundingClientRect();
+      // `contain: paint` (also in `content` and `strict`) clips as overflow other than visible does.
+      const paints = /\b(paint|content|strict)\b/.test(style.contain || "");
       // A box that clips cuts the field to itself. One that scrolls cuts it to what its scrolling reaches, then shows it in
       // its own view, where scrolling brings it, for the boxes and the page around it to cut in turn.
       if (scrolls(style.overflowX)) {
@@ -327,7 +329,7 @@
         const width = Math.min(Math.min(right, from + Math.max(a.scrollWidth, box.width)) - Math.max(left, from), box.width);
         left = box.left;
         right = box.left + width;
-      } else if (style.overflowX !== "visible") {
+      } else if (style.overflowX !== "visible" || paints) {
         left = Math.max(left, box.left);
         right = Math.min(right, box.right);
       }
@@ -336,7 +338,7 @@
         const height = Math.min(Math.min(bottom, from + Math.max(a.scrollHeight, box.height)) - Math.max(top, from), box.height);
         top = box.top;
         bottom = box.top + height;
-      } else if (style.overflowY !== "visible") {
+      } else if (style.overflowY !== "visible" || paints) {
         top = Math.max(top, box.top);
         bottom = Math.min(bottom, box.bottom);
       }
