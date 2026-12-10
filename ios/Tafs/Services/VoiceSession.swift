@@ -109,9 +109,18 @@ private final class VoiceSocket: NSObject, VoiceLine, URLSessionWebSocketDelegat
             Task { @MainActor in failed() }
         }
     }
-    func audio(_ pcm: Data) { task?.send(.data(pcm)) { _ in } }
+    /// Frames handed to the socket, and sends it reported failed: logged once at close, numbers only.
+    private let sends = VoiceSendCounts()
+    func audio(_ pcm: Data) {
+        guard let task else { return }
+        sends.sent()
+        let sends = sends
+        task.send(.data(pcm)) { error in if error != nil { sends.failed() } }
+    }
 
     func close() {
+        let c = sends.line
+        Self.log.notice("voice_audio_out frames=\(c.sent, privacy: .public) failed=\(c.failed, privacy: .public)")
         gone = true
         receiving?.cancel()
         task?.cancel(with: .normalClosure, reason: nil)
@@ -275,6 +284,49 @@ final class VoiceSession: VoiceLineListener {
     }
 }
 
+/// What a call's microphone did, as numbers only (no audio, no words): the buffers it heard, how many became the wire's
+/// PCM and how many the converter couldn't turn, and the input's channels and rate. A call that listens and hears
+/// nothing says, from these, whether the sound never came, never converted, or went and wasn't heard (the relay
+/// counts what arrives). Thread-safe: the audio thread counts, the main actor reads.
+final class VoiceMicCounts: @unchecked Sendable {
+    private let lock = NSLock()
+    private var heard = 0
+    private var turned = 0
+    private var bytes = 0
+    private var missed = 0
+    private(set) var channels = 0
+    private(set) var rate = 0
+
+    func input(channels: Int, rate: Double) {
+        lock.lock(); defer { lock.unlock() }
+        self.channels = channels
+        self.rate = Int(rate)
+    }
+
+    /// One buffer the tap heard, and what it became: its wire bytes, or nil when the converter gave nothing.
+    func buffer(_ converted: Data?) {
+        lock.lock(); defer { lock.unlock() }
+        heard += 1
+        if let converted { turned += 1; bytes += converted.count } else { missed += 1 }
+    }
+
+    /// buffers, converted, failed, wire bytes, channels, rate.
+    var line: (buffers: Int, converted: Int, failed: Int, bytes: Int, channels: Int, rate: Int) {
+        lock.lock(); defer { lock.unlock() }
+        return (heard, turned, missed, bytes, channels, rate)
+    }
+}
+
+/// A socket's audio sends, counted from URLSession's own callbacks (any thread).
+final class VoiceSendCounts: @unchecked Sendable {
+    private let lock = NSLock()
+    private var out = 0
+    private var bad = 0
+    func sent() { lock.lock(); out += 1; lock.unlock() }
+    func failed() { lock.lock(); bad += 1; lock.unlock() }
+    var line: (sent: Int, failed: Int) { lock.lock(); defer { lock.unlock() }; return (out, bad) }
+}
+
 /// The phone's microphone and speaker for a call (docs/voice.md): 16-bit PCM, mono, 24 kHz both ways, in the voice-chat
 /// mode with the phone's echo cancelling and noise suppression, on the loudspeaker unless a headset is connected.
 /// Nothing is kept.
@@ -287,6 +339,9 @@ final class PhoneVoiceAudio: VoiceAudio {
     /// What the player plays: the same rate, as floats, which the mixer takes.
     private let playFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: VoiceRelay.sampleRate, channels: 1, interleaved: false)!
     private var running = false
+    private static let log = Logger(subsystem: "dev.kiff.tafs", category: "voice")
+    /// This call's microphone, counted; logged once when it stops.
+    private(set) var counts = VoiceMicCounts()
 
     /// Whether the microphone may be used, asking the person the first time.
     nonisolated static func microphoneAllowed() async -> Bool {
@@ -304,13 +359,15 @@ final class PhoneVoiceAudio: VoiceAudio {
             let input = engine.inputNode
             try? input.setVoiceProcessingEnabled(true)
             let inFormat = input.outputFormat(forBus: 0)
+            counts = VoiceMicCounts()
+            counts.input(channels: Int(inFormat.channelCount), rate: inFormat.sampleRate)
             guard inFormat.sampleRate > 0, let converter = AVAudioConverter(from: inFormat, to: wire) else {
                 stop()
                 return false
             }
             engine.attach(player)
             engine.connect(player, to: engine.mainMixerNode, format: playFormat)
-            input.installTap(onBus: 0, bufferSize: 2048, format: inFormat, block: Self.recording(converter, to: wire, onPCM: onPCM))
+            input.installTap(onBus: 0, bufferSize: 2048, format: inFormat, block: Self.recording(converter, to: wire, counts: counts, onPCM: onPCM))
             running = true
             engine.prepare()
             try engine.start()
@@ -334,7 +391,11 @@ final class PhoneVoiceAudio: VoiceAudio {
     }
 
     func stop() {
-        if running { engine.inputNode.removeTap(onBus: 0) }
+        if running {
+            engine.inputNode.removeTap(onBus: 0)
+            let c = counts.line
+            Self.log.notice("voice_mic buffers=\(c.buffers, privacy: .public) converted=\(c.converted, privacy: .public) failed=\(c.failed, privacy: .public) bytes=\(c.bytes, privacy: .public) channels=\(c.channels, privacy: .public) rate=\(c.rate, privacy: .public)")
+        }
         running = false
         player.stop()
         if engine.isRunning { engine.stop() }
@@ -342,16 +403,24 @@ final class PhoneVoiceAudio: VoiceAudio {
     }
 
     /// The microphone's sound as the wire takes it, on the audio thread: 16-bit integers, mono, 24 kHz.
-    nonisolated private static func recording(_ converter: AVAudioConverter, to wire: AVAudioFormat,
+    nonisolated private static func recording(_ converter: AVAudioConverter, to wire: AVAudioFormat, counts: VoiceMicCounts,
                                               onPCM: @escaping @Sendable (Data) -> Void) -> AVAudioNodeTapBlock {
         nonisolated(unsafe) let converter = converter
         nonisolated(unsafe) let wire = wire
         return { buffer, _ in
-            if let data = convert(buffer, with: converter, to: wire) { onPCM(data) }
+            if let data = heard(buffer, with: converter, to: wire, counts: counts) { onPCM(data) }
         }
     }
 
-    nonisolated private static func convert(_ buffer: AVAudioPCMBuffer, with converter: AVAudioConverter, to wire: AVAudioFormat) -> Data? {
+    /// One buffer from the tap: converted to the wire's PCM and counted, converted or not.
+    nonisolated static func heard(_ buffer: AVAudioPCMBuffer, with converter: AVAudioConverter, to wire: AVAudioFormat,
+                                  counts: VoiceMicCounts) -> Data? {
+        let data = convert(buffer, with: converter, to: wire)
+        counts.buffer(data)
+        return data
+    }
+
+    nonisolated static func convert(_ buffer: AVAudioPCMBuffer, with converter: AVAudioConverter, to wire: AVAudioFormat) -> Data? {
         let ratio = wire.sampleRate / buffer.format.sampleRate
         let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 32
         guard let out = AVAudioPCMBuffer(pcmFormat: wire, frameCapacity: capacity) else { return nil }

@@ -36,15 +36,19 @@ final class DoorsModel: ObservableObject {
     /// or the fingerprint, with the words the prompt shows. Answers the `KIFF-Device-Signature` header's value.
     typealias SignRequest = @MainActor (_ method: String, _ path: String, _ body: Data, _ reason: String) async throws -> String
     private let sign: SignRequest?
+    /// This phone's signed read of its planque grants, for a new door's request; nil when the phone holds no key.
+    typealias GrantsProof = @MainActor () async -> String?
+    private let proof: GrantsProof?
 
     /// A key made on this phone, shown once: the key screen reads it, and `keyShown()` forgets it.
     @Published private(set) var issued: TafsCloud.IssuedKey?
 
-    init(cloud: TafsCloud, tafID: String, signIn: VendorSigningIn? = nil, sign: SignRequest? = nil) {
+    init(cloud: TafsCloud, tafID: String, signIn: VendorSigningIn? = nil, sign: SignRequest? = nil, proof: GrantsProof? = nil) {
         self.cloud = cloud
         self.tafID = tafID
         self.signIn = signIn ?? VendorSignIn()
         self.sign = sign
+        self.proof = proof
     }
 
     /// The open knocks to draw: one on a drawn case is on that case's thread instead (the chat, the door and Activity alike).
@@ -117,24 +121,26 @@ final class DoorsModel: ObservableObject {
 
     /// Turns a door on: email at once; WhatsApp after its signup.
     func add(_ app: TafsCloud.DoorApp) async -> TafsCloud.Door? {
-        let cloud = cloud, tafID = tafID
+        let cloud = cloud, tafID = tafID, proof = await proof?()
         return await work {
-            guard app.kind == "whatsapp" else { return try await cloud.addDoor(tafID, app: app.id) }
+            guard app.kind == "whatsapp" else { return try await cloud.addDoor(tafID, app: app.id, proof: proof) }
             guard let page = cloud.whatsappSignupURL(tafID) else { return nil }
             let back = try await self.signIn.signIn(at: page)
             let q = Self.query(back)
             guard let code = q["code"], !code.isEmpty else { throw DoorsError(Words.Door.whatsappSignupDidNotFinish) }
             return try await cloud.addDoor(tafID, app: app.id, extra: [
                 "code": code, "phone_number_id": q["phone_number_id"] ?? "", "waba_id": q["waba_id"] ?? "",
-            ])
+            ], proof: proof)
         }
     }
 
     /// A Slack door on one channel of one Slack bot connection, once planque subscribed that
     /// channel with the owner's approval: tafs cloud routes what's written there to the taf.
     func addSlack(_ app: TafsCloud.DoorApp, grant: String, channel: String, trigger: String) async -> TafsCloud.Door? {
-        let cloud = cloud, tafID = tafID
-        return await work { try await cloud.addDoor(tafID, app: app.id, extra: ["grant": grant, "channel": channel, "trigger": trigger]) }
+        let cloud = cloud, tafID = tafID, proof = await proof?()
+        return await work {
+            try await cloud.addDoor(tafID, app: app.id, extra: ["grant": grant, "channel": channel, "trigger": trigger], proof: proof)
+        }
     }
 
     func setOpen(_ door: TafsCloud.Door, _ open: Bool) async {
