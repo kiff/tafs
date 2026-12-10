@@ -2201,7 +2201,10 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
 
 - **Connect apps** draws both ways at the account level (`ways[]`, `WayCard`): each way's title and line, its two facts and
   its state on the account ("2 sign-ins saved"), with an icon for each way and the state as a pill, above the apps while the
-  search is empty. Under them, the cloud browser's saved sign-ins in one panel (`saved_sign_ins[]`, `SavedSignIns`), one
+  search is empty. From Android 1.84 they sit in a **Browsers** section (`BrowsersSection`, design/connect-apps-mockup), under
+  its heading and line ("Where your tafs browse."), in tafs cloud's order. The cloud browser's saved sign-ins sit under the
+  cloud way, set in; with no cloud way sent they come after the ways, and with neither there's no heading. The saved sign-ins
+  are one panel (`saved_sign_ins[]`, `SavedSignIns`), one
   compact row each (`SavedSignInRow`): the site's initials, the site, its health line (amber when it needs the owner soon, red
   when it stopped working) followed by tafs cloud's `used_by_words` ("used by Month end and Payroll"), and its `why` behind
   an ⓘ. "used by …" wraps as one piece. A tafs cloud that sends no `used_by_words` gets the `used_by` names listed under
@@ -2397,7 +2400,9 @@ shown. Tests: `BrowserStepCardTest`.
 **The picture before a step** (`ChromeShotSheet`, as iOS's `ChromeShotView`; docs/chrome.md, "Screenshots of a run's acts").
 The page as the Chrome showed it just before a taf's step acted, read from planque's owner route (`GET
 /v1/accounts/{tenant}/chromes/screenshots/{step}`, signed by this device as the Chromes list is; `AppModel.chromeScreenshot`).
-The bytes are shown only when they're WebP, at most 120 KB, and hash to the `sha256` planque sent
+The bytes are shown only when they're the kind planque says (a Chrome's WebP; from Android 1.84, a hosted browser's step,
+`hosted: true` with `type: "image/jpeg"`, as JPEG bytes, and neither taken for the other), at most 120 KB, and hash to the
+`sha256` planque sent
 (`ChromeScreenshot.read`), and only when it is the step asked for. Under the picture: when it was taken, and "Kept for 30 days, then deleted." A 404 reads "No
 picture is kept for this step" (none taken, past its 30 days, or planque's switch off). Anything else, including a picture
 that doesn't check out or planque not ready to be asked, reads "The picture couldn't be loaded", never as a picture.

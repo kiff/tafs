@@ -46,7 +46,14 @@ class HomeSettingUpRowTest {
       }
     }
     compose.onNodeWithText(note).assertExists()
-    compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText("Day summary"))).assertCountEquals(0)
+    compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText("Day summary")), useUnmergedTree = true).assertCountEquals(0)
+  }
+
+  /** The same matcher finds a row that does open, so a count of 0 above means no tap, not a matcher that finds nothing. */
+  @Test fun aRowThatOpensIsFoundByTheSameMatcher() {
+    val taf = KiffMapping.settingUp(listOf(HomeSettingUp(name = "Opens", kiffAgent = "opens-x", color = 1)), "You").single()
+    compose.setContent { TafsTheme { bot.tafs.app.views.TafRow(taf, showState = false) {} } }
+    compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText("Opens")), useUnmergedTree = true).assertCountEquals(1)
   }
 
   @Test fun aFinishThatCantOpenHereTakesNoTapEither() {
@@ -58,6 +65,6 @@ class HomeSettingUpRowTest {
           onNeedsYou = {}, onPlayNext = {}, onOpenTaf = {}, onHaltAll = {}, onFinishSetup = null)
       }
     }
-    compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText("Invoicing"))).assertCountEquals(0)
+    compose.onAllNodes(hasClickAction() and hasAnyDescendant(hasText("Invoicing")), useUnmergedTree = true).assertCountEquals(0)
   }
 }

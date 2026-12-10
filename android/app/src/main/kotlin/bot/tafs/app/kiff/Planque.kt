@@ -1016,8 +1016,9 @@ private data class ChromeShotList(val shots: List<ChromeShotRef> = emptyList())
 
 /**
  * The picture a Chrome kept just before a taf's step acted (docs/chrome.md, "Screenshots of a run's acts"), as iOS's
- * `ChromeScreenshot`: the step's id at the Chrome, when it was taken, and the WebP bytes, whose hash is checked against
- * planque's before they're shown.
+ * `ChromeScreenshot`: the step's id at the Chrome, when it was taken, and the bytes, whose hash is checked against planque's
+ * before they're shown. A Chrome's picture is WebP; a hosted browser's step (planque's `hosted: true`) is a JPEG, named
+ * `image/jpeg`. Neither is ever taken for the other.
  */
 class ChromeScreenshot(val step: String, val takenAt: java.time.Instant, val image: ByteArray) {
   companion object {
@@ -1025,8 +1026,8 @@ class ChromeScreenshot(val step: String, val takenAt: java.time.Instant, val ima
     const val LARGEST = 120 * 1024
 
     /**
-     * planque's answer, or null when it isn't a picture to show: not the shape, not base64url, too big, not WebP, or bytes
-     * whose SHA-256 isn't the one planque kept.
+     * planque's answer, or null when it isn't a picture to show: not the shape, not base64url, too big, not the kind it says
+     * (WebP, or with `hosted` a JPEG named `image/jpeg`), or bytes whose SHA-256 isn't the one planque kept.
      */
     fun read(body: ByteArray): ChromeScreenshot? {
       val o = runCatching { KiffClient.json.parseToJsonElement(String(body)).jsonObject }.getOrNull() ?: return null
@@ -1035,7 +1036,10 @@ class ChromeScreenshot(val step: String, val takenAt: java.time.Instant, val ima
       val sha = text("sha256")?.lowercase() ?: return null
       val bytes = text("image")?.let { ChromePairing.base64UrlDecoded(it) } ?: return null
       if (bytes.size < 12 || bytes.size > LARGEST) return null
-      if (String(bytes, 0, 4, Charsets.US_ASCII) != "RIFF" || String(bytes, 8, 4, Charsets.US_ASCII) != "WEBP") return null
+      val hosted = (o["hosted"] as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
+      val webp = String(bytes, 0, 4, Charsets.US_ASCII) == "RIFF" && String(bytes, 8, 4, Charsets.US_ASCII) == "WEBP"
+      val jpeg = bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte() && bytes[2] == 0xFF.toByte()
+      if (if (hosted) !(jpeg && text("type") == "image/jpeg") else !webp) return null
       val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
       if (hash != sha) return null
       val at = text("taken_at")?.let { runCatching { java.time.OffsetDateTime.parse(it).toInstant() }.getOrNull() } ?: return null
