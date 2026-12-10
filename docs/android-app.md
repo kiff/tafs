@@ -2763,7 +2763,8 @@ Otherwise the test still draws every screen, so one that no longer draws fails C
 
 A pull request's screens for review can be recorded on GitHub's runner instead of a developer's PC: dispatch the **Android**
 workflow on the branch with `screens` set to the test filter (for example `*Android184Screenshot*`, which draws Connect apps'
-Browsers, a taf being set up with tafs cloud's note and a plan the store scheduled, each in light, dark and Arabic). Its
+Browsers, a taf being set up with tafs cloud's note and a plan the store scheduled, each in light, dark and Arabic; recorded
+that way into `docs/screenshots/android/184/`). Its
 `screens` job runs those tests with `-PphoneScreenshots` and keeps the pictures as the run's `android-screens` artifact for
 7 days; the filter must be a test-name pattern (letters, digits, `.`, `*`, `_`), and nothing goes to Play.
 
