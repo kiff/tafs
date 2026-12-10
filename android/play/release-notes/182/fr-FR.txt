@@ -1,0 +1,8 @@
+Ce que fait tafs :
+• Coach construit un taf, un agent IA, pour une tâche que vous décrivez.
+• Chaque taf travaille avec une Card que vous signez. Tout ce qui est important attend votre oui, avec votre empreinte ou votre visage.
+• Bloquer arrête un taf, ou tous.
+Nouveau :
+• Télécharger mes données, dans Compte : vos chats, vos notes et plus encore en un seul fichier.
+• Une empreinte lente ne fait plus échouer une approbation.
+• Les éléments d'un taf s'affichent en cartes, à ouvrir d'un toucher.

@@ -1,0 +1,1 @@
+- **"What this taf may do" checks:** a card's words count only from a message the person typed, marked with a keyed hash (never the words) that goes with its chat, its taf and the account; the words are matched masked and need at least 6 letters or digits; still off behind `TAFS_MAY_DO` ([chat.md](docs/chat.md)).

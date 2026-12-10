@@ -293,8 +293,9 @@ export function definition(tafID: string, job: Job, opts: { budgetCents?: number
     // No credit line: no message carries "Built with tafs." any more (the owner's call, 7 Nov).
     // A Slack or Telegram door's bot posts carry it too, whatever the Card setup named (BOT_POSTS).
     disclose: { line: disclosureLine(job), ...linesOf(job), in: discloseIn(job) },
-    // Its one card: a setting's request for Coach, with Coach's button (kiff/tafs#476, gap 15).
-    show: true, show_types: ["ask_coach"],
+    // Its cards: a setting's request for Coach, with Coach's button (kiff/tafs#476, gap 15); and, once the apps draw it, its
+    // own question for the person its run acts for (`ask_owner`), which the run waits on, a day at most (askOwnerOn).
+    show: true, show_types: askOwnerOn() ? ["ask_coach", "ask_owner"] : ["ask_coach"],
     // A note it says it kept is one its run wrote (taf-wording.ts): never said unbacked.
     ...(noteClaimsOn() ? { wording: TAF_WORDING.map((w) => ({ ...w, patterns: [...w.patterns], unless_done: [...w.unless_done] })) } : {}),
     // A file it made (a report, a table, a document) handed to the account's Files for 30 days (docs/api.md, Files).
@@ -304,6 +305,15 @@ export function definition(tafID: string, job: Job, opts: { budgetCents?: number
     // The skills it carries (taf-skills.ts), chosen by tafs cloud from its record: none, as before, for most tafs.
     ...(opts.skills?.length ? { skills: opts.skills.map((s) => ({ name: s.name, version: s.version })) } : {}),
   };
+}
+
+/**
+ * Whether a taf may ask the person its run acts for a question and wait for the answer (kiff/agents' `ask_owner` card):
+ * on once the apps draw it with its reply (TAFS_ASK_OWNER=on). A reply typed in the chat while it waits goes to it, and the
+ * run goes on where it stopped; with none in a day, the run stops and says it stopped waiting (docs/chat.md).
+ */
+export function askOwnerOn(): boolean {
+  return process.env.TAFS_ASK_OWNER === "on";
 }
 
 /**

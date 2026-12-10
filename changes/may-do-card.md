@@ -1,0 +1,1 @@
+- **"What this taf may do" on an approval card:** tafs cloud serves the card's block only when the person typed each opened category's words in that chat and the card's sites and modes are the grant's; off behind `TAFS_MAY_DO` ([chat.md](docs/chat.md)).

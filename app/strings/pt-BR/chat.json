@@ -6,6 +6,7 @@
   "chat.delete": "Excluir",
   "chat.empty_cardless": "Pergunte a {taf} o que fez, ou diga o que fazer de outro jeito. Enquanto você testa, a KIFF recusa todas as ações que ele tenta, e nada é enviado.",
   "chat.empty_named": "Pergunte a {taf} o que fez, ou diga o que fazer de outro jeito. Ele sempre fica dentro do seu Card. Uma chamada que precise da sua aprovação, de um chat ou de uma execução agendada, também aparece aqui.",
+  "chat.empty_trial": "Pergunte a {taf} o que fez, ou diga o que fazer de outro jeito. Enquanto você testa, as etapas que o Card dele permite acontecem de verdade. Uma etapa que antes pediria a sua aprovação não é feita, e isso aparece aqui no lugar dela.",
   "chat.empty_unnamed": "Pergunte o que ele fez, ou diga o que fazer de outro jeito. Ele sempre fica dentro do seu Card. Uma chamada que precise da sua aprovação, de um chat ou de uma execução agendada, também aparece aqui.",
   "chat.file.attach": "Anexar uma fotografia ou arquivo",
   "chat.file.attach_full": {

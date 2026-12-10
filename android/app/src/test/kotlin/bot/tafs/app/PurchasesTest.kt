@@ -7,6 +7,7 @@ import bot.tafs.app.billing.PurchaseOutcome
 import bot.tafs.app.billing.Purchases
 import bot.tafs.app.billing.StoreProduct
 import bot.tafs.app.billing.StorePurchase
+import bot.tafs.app.billing.offersRestore
 import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.KiffError
@@ -29,7 +30,8 @@ class FakePlayStore : PlayStore {
   val asked = mutableListOf<Pair<String, String>>()
   override val updates = MutableSharedFlow<StorePurchase>()
 
-  fun made(id: String, token: String = "tok_$id") = StorePurchase(id, token, finish = { finished += token }, keep = { kept += token })
+  fun made(id: String, token: String = "tok_$id") =
+    StorePurchase(id, token, finish = { finished += token }, keep = { kept += token }, subscription = id.startsWith("solo"))
 
   /** What Play lists, read by read: each read counts in [reads]. */
   var listed: (List<String>) -> List<StoreProduct> = { ids -> ids.map { StoreProduct(it, it, "€4.99", period = if (it.startsWith("solo")) "month" else null) } }
@@ -136,6 +138,53 @@ class PurchasesTest {
     recording(fail = KiffError.Server(403, "test_purchase"))
     assertEquals(PurchaseOutcome.NotAdded(Purchases.TEST_PURCHASE), purchases.buy("pack_rayo", "acct_1"))
     assertEquals(listOf("tok_pack_rayo"), play.finished)
+  }
+
+  @Test fun aTestPurchaseOfAPlanSaysThePlanWasntAddedNotCredits() = runTest {
+    recording(fail = KiffError.Server(403, "test_purchase"))
+    assertEquals(PurchaseOutcome.NotAdded(Purchases.TEST_PURCHASE_PLAN), purchases.buy("solo_month", "acct_1"))
+    assertEquals(listOf("tok_solo_month"), play.finished)
+  }
+
+  @Test fun playUnconfirmedWithThePurchaseHeldSendsItToKiff() = runTest {
+    // Play said OK without this product's purchase in its answer, but holds it unfinished: it goes to KIFF, as one Play says is
+    // owned already does, and is finished once KIFF has it.
+    recording()
+    play.bought = { PlayStore.Bought(null, unconfirmed = true) }
+    play.held += play.made("solo_month")
+    assertEquals(PurchaseOutcome.Done, purchases.buy("solo_month", "acct_1"))
+    assertEquals(listOf("solo_month"), sent.map { it.first })
+    assertEquals(listOf("tok_solo_month"), play.finished)
+  }
+
+  @Test fun playUnconfirmedWithNothingHeldSaysSoWithRestore() = runTest {
+    recording()
+    play.bought = { PlayStore.Bought(null, unconfirmed = true) }
+    // Another product held unfinished isn't this purchase.
+    play.held += play.made("pack_rayo")
+    val o = purchases.buy("solo_month", "acct_1")
+    assertEquals(PurchaseOutcome.NotConfirmed, o)
+    assertTrue("never read as a cancel: Restore is offered beside its line", o.offersRestore)
+    assertTrue("nothing sent to KIFF", sent.isEmpty())
+    assertTrue(play.finished.isEmpty())
+  }
+
+  @Test fun playUnconfirmedAndUnreadableIsStillSaid() = runTest {
+    recording()
+    play.bought = { PlayStore.Bought(null, unconfirmed = true) }
+    play.unfinishedFails = true
+    assertEquals(PurchaseOutcome.NotConfirmed, purchases.buy("solo_month", "acct_1"))
+    assertTrue(sent.isEmpty())
+  }
+
+  @Test fun aCancelStaysQuiet() = runTest {
+    recording()
+    play.bought = { PlayStore.Bought(null) }
+    play.held += play.made("solo_month")
+    val o = purchases.buy("solo_month", "acct_1")
+    assertEquals(PurchaseOutcome.Cancelled, o)
+    assertFalse(o.offersRestore)
+    assertTrue("a cancel sends nothing, even with one held", sent.isEmpty())
   }
 
   @Test fun anotherAccountsPurchaseIsNeverFinishedHere() = runTest {

@@ -24,6 +24,7 @@ import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -57,6 +58,23 @@ fun TafAvatar(taf: Taf, size: Dp = 40.dp) {
     Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(Theme.tafColor(taf.colorIndex)), contentAlignment = Alignment.Center) {
       Text(taf.initial, style = scaled((size.value * 0.5f).toInt(), FontWeight.Bold, Color.White, display = true))
     }
+    AvatarDoorRim(taf.avatarRim, Theme.tafColor(taf.colorIndex), Modifier.size(size))
+  }
+}
+
+/** Test tag on [TafFace]: this prefix and the face's key (`taf-face-working`), so a test can tell a row draws the mascot. */
+const val TAF_FACE = "taf-face-"
+
+/**
+ * A taf in a list (Home's rows): the mascot's still for its state ([mascotFace]), bare and filling its frame, as the validated
+ * "Home, ten tafs" frame draws it: no tile, panel or line behind it, on every app. Its doors' rim, drawn only while a door is
+ * open, goes around it as it goes around [TafAvatar]. Never moving: in a list nothing moves.
+ */
+@Composable
+fun TafFace(taf: Taf, size: Dp = 40.dp) {
+  val face = mascotFace(taf.state)
+  Box(Modifier.size(size).testTag(TAF_FACE + face.key), contentAlignment = Alignment.Center) {
+    Mascot(face, frame = size, face = size, motion = MascotMotion.still)
     AvatarDoorRim(taf.avatarRim, Theme.tafColor(taf.colorIndex), Modifier.size(size))
   }
 }

@@ -1,0 +1,8 @@
+Wat tafs doet:
+• Coach bouwt een taf, een AI-agent, voor een taak die jij beschrijft.
+• Elk taf werkt met een Card die jij ondertekent. Alles wat groot is, wacht op jouw ja, met je vingerafdruk of gezicht.
+• Stilzetten stopt één taf, of allemaal.
+Nieuw:
+• Mijn gegevens downloaden, in Account: je chats, notities en meer in één bestand.
+• Een trage vingerafdruk laat een goedkeuring niet meer mislukken.
+• De items van een taf verschijnen als kaarten: tik er een aan om alles te zien.

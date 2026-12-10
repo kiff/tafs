@@ -17,6 +17,7 @@
   "chat.edit_and_send": "Redaktə edin və göndərin",
   "chat.empty_cardless": "{taf}-dan nə etdiyini soruşun və ya ona başqa cür nə edəcəyini deyin. Siz sınayarkən KIFF onun cəhd etdiyi hər əməliyyatı rədd edir və heç nə göndərilmir.",
   "chat.empty_named": "{taf}-dan nə etdiyini soruşun və ya ona başqa cür nə edəcəyini deyin. O, Card-ının daxilində qalır. Onun təsdiqinizi tələb etdiyi çağırış, söhbətdən və ya planlaşdırılmış işdən, burada da görünür.",
+  "chat.empty_trial": "{taf}-dan nə etdiyini soruşun və ya ona başqa cür nə edəcəyini deyin. Siz onu sınayarkən, Card-ının icazə verdiyi addımlar həqiqətən icra olunur. Əvvəlcə sizdən soruşacağı addım isə icra olunmur və bunun əvəzinə burada bildirilir.",
   "chat.empty_unnamed": "Ondan nə etdiyini soruşun və ya ona başqa cür nə edəcəyini deyin. O, Card-ının daxilində qalır. Onun təsdiqinizi tələb etdiyi çağırış, söhbətdən və ya planlaşdırılmış işdən, burada da görünür.",
   "chat.export_not_what_tafs_cloud": "İxrac tafs cloud-un göndərdiyi şey deyil.",
   "chat.failed.after": "{taf} yarıda dayandı, bu keçdikdən sonra: {calls}.",

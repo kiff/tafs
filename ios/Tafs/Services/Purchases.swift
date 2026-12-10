@@ -121,6 +121,16 @@ final class Purchases: ObservableObject {
         self.front = front
     }
 
+    /// The app's launch listens to the App Store: always, except in the screenshot sample, which every UI test
+    /// launches. The sample shows its own products (`showSample`) and buys nothing, and on a simulator with no Apple Account
+    /// the App Store's listeners raise springboard's "Sign in to Apple Account" in the middle of a test.
+    /// A person can't turn the sample on in a shipped app: `screenshots` is only ever set by a launch argument, which only
+    /// Xcode or a test passes, so a real buyer's app always listens to `Transaction.updates`.
+    func startAtLaunch(screenshots: Bool) {
+        guard !screenshots else { return }
+        start()
+    }
+
     /// Listens for purchases the App Store reports, from launch: each is sent to KIFF as it
     /// comes.
     func start() {

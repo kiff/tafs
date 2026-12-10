@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "ל-tafs אין גישה למיקרופון. כדי לדבר עם ה-taf, יש לאפשר את הגישה בהגדרות המכשיר.",
   "voice.call.minutes_left": "דקות כלולות שנותרו החודש: {minutes}",
   "voice.call.no_plan": "שיחות קול כלולות בתוכנית. בחירת תוכנית מאפשרת לדבר עם ה-taf שלך.",
+  "voice.call.note_label": "הערת הקול · לא נשלחת ל-taf",
   "voice.call.speaking": "דיבור…",
   "voice.call.thinking": "חשיבה…",
   "voice.call.unavailable": "שיחות קול לא זמינות כרגע. יש לנסות שוב בעוד רגע.",

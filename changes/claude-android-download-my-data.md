@@ -1,0 +1,1 @@
+- Android: Settings offers Download my data where tafs cloud does: one tap prepares a .zip of the person's data, and the row says when it's ready, with Save and Share. Delete account offers it first. Where it isn't offered, Export my chats stays.

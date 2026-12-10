@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs 無法使用麥克風。若要和 taf 說話，請在裝置設定中允許使用麥克風。",
   "voice.call.minutes_left": "本月剩餘的內含分鐘數：{minutes}",
   "voice.call.no_plan": "語音通話包含在方案中。選擇方案即可和您的 taf 說話。",
+  "voice.call.note_label": "語音寫下的備註 · 不會傳送給您的 taf",
   "voice.call.speaking": "正在說話…",
   "voice.call.thinking": "正在思考…",
   "voice.call.unavailable": "目前無法使用語音。請稍後再試。",

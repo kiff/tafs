@@ -1,4 +1,12 @@
 {
+  "export.download_about": "チャットとメモ、承認とデバイス、そしてアカウントのtafs、Card、接続のうちあなたの役割で見られるものを、まとめて1つのダウンロードに。",
+  "export.download_failed": "データを準備できませんでした。",
+  "export.download_kept": "ダウンロードは24時間保存されます。新しいダウンロードで置き換わります。",
+  "export.download_leave": "この画面を離れてもかまいません。準備ができたら、ここに表示されます。",
+  "export.download_preparing": "データを準備しています…",
+  "export.download_ready": "準備完了 · {size}",
+  "export.download_row": "データをダウンロード",
+  "export.kiff_export": "Card、決定、記録はKIFFのエクスポートに含まれます。管理者が {page} からダウンロードします。",
   "export.not_exported": "チャットはエクスポートされませんでした。{why}",
   "export.not_offered": "このスマートフォンにファイルを保存できませんでした。空き容量を増やしてから、もう一度お試しください。",
   "export.own_chats_each_taf_coach": "各tafとのあなたのチャット（Coachを含む）、添付したファイルの名前、あなたのメモを、読めるファイルとJSONで書き出します。エクスポートできるのはあなただけです。",

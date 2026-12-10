@@ -71,6 +71,12 @@ export function signScreenshot(privateKey, { chromeId, step, sha256 }) {
   return sign(privateKey, LABEL.screenshot, { chrome_id: chromeId, step, sha256 });
 }
 
+/** Whether two measures of the covers' boxes agree: as many, each within a CSS pixel. */
+export function sameBoxes(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  return a.every((x, i) => ["x", "y", "w", "h"].every((k) => Math.abs(x[k] - b[i][k]) <= 1));
+}
+
 /** How long the browser gets to hand the picture over, so a window it can't draw never holds an act up. */
 const CAPTURE_MS = 3000;
 
@@ -86,7 +92,7 @@ export class Shots {
   }
 
   /** The picture of the run's front tab, as a data URL, or a word for why there isn't one ("site", "hidden", "unpaired", "mask"). */
-  async capture({ tabId, windowId, page }) {
+  async capture({ tabId, windowId, page, coverFields = false }) {
     try {
       const tab = await this.chrome.tabs.get(tabId);
       if (!tab || !canCapture(tab.url, page)) return { why: "site" };
@@ -98,9 +104,10 @@ export class Shots {
       const keys = this.keys();
       const pairing = this.pairing();
       if (!keys || !keys.privateKey || !pairing || !pairing.chromeId) return { why: "unpaired" };
-      const masked = await this.inTab(tabId, () => globalThis.TafsPage.maskForShot(), []);
+      // After a hand-over, at the page the person filled, every field is covered (runner.js, `handedFields`).
+      const masked = await this.inTab(tabId, (o) => globalThis.TafsPage.maskForShot(o), [{ coverFields: !!coverFields }]);
       try {
-        if (!masked || !masked.ok) return { why: "mask" };
+        if (!masked || !masked.ok || !Array.isArray(masked.boxes) || !(masked.cssWidth > 0)) return { why: "mask" };
         let timer;
         const late = new Promise((resolve) => (timer = setTimeout(() => resolve(null), this.timeout)));
         const shot = await Promise.race([this.chrome.tabs.captureVisibleTab(windowId, { format: "png" }), late]).finally(() => clearTimeout(timer));
@@ -110,7 +117,12 @@ export class Shots {
         // that was allowed: otherwise it may show a tab or a page that was never covered.
         const after = await this.chrome.tabs.get(tabId);
         if (!after || !after.active || after.windowId !== windowId || after.url !== tab.url) return { why: "hidden" };
-        return { png: shot };
+        // The covers are also painted onto the picture where they were measured (`send`), so a frame captured before the page drew
+        // them still has them. That holds only if nothing moved: measured again now, before they come off, every box must be
+        // where it was, or no picture is kept.
+        const again = await this.inTab(tabId, (o) => globalThis.TafsPage.shotCovers(o), [{ coverFields: !!coverFields }]);
+        if (!again || again.cssWidth !== masked.cssWidth || !sameBoxes(masked.boxes, again.boxes)) return { why: "mask" };
+        return { png: shot, boxes: masked.boxes, cssWidth: masked.cssWidth };
       } finally {
         // The boxes come off whatever happened, before the act.
         await this.inTab(tabId, () => globalThis.TafsPage.unmaskShot(), []).catch(() => {});
@@ -120,12 +132,15 @@ export class Shots {
     }
   }
 
-  /** Encodes the picture and posts it for the step `stepId`: "sent", or a word for why not ("size", "upload", "error"). */
-  async send(png, stepId) {
+  /**
+   * Encodes the picture, with `cover`'s boxes (capture's `boxes` and `cssWidth`) painted onto it, and posts it for the step
+   * `stepId`: "sent", or a word for why not ("size", "upload", "error").
+   */
+  async send(png, stepId, cover = {}) {
     try {
       const keys = this.keys();
       const pairing = this.pairing();
-      const webp = await encode(await (await this.fetch(png)).blob(), this.deps);
+      const webp = await encode(await (await this.fetch(png)).blob(), this.deps, { boxes: cover.boxes || [], cssWidth: cover.cssWidth || 0 });
       if (!webp) return "size";
       const bytes = new Uint8Array(await webp.arrayBuffer());
       const sha256 = await sha256Hex(bytes);
@@ -142,6 +157,6 @@ export class Shots {
   /** Both, in order: for a caller that has nothing to do between them. */
   async take({ tabId, windowId, page, stepId }) {
     const got = await this.capture({ tabId, windowId, page });
-    return got.png ? this.send(got.png, stepId) : got.why;
+    return got.png ? this.send(got.png, stepId, got) : got.why;
   }
 }

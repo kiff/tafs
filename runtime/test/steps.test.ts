@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachWhys, coachGuard, keptCoachGuard, refusalCode, connectsRefused, failedStep, foldRetried, keyAppsIn, lacksAccess, refusalKind, shownWhy, stepWords, Steps, takeRefused, vendorName, whyOf } from "../src/cloud/steps.js";
+import { attachWhys, coachGuard, trialWouldAsk, keptCoachGuard, refusalCode, connectsRefused, failedStep, foldRetried, keyAppsIn, lacksAccess, refusalKind, shownWhy, stepWords, Steps, takeRefused, vendorName, whyOf } from "../src/cloud/steps.js";
 import { FULL_LANGUAGES, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 
 describe("what Coach is doing, in a few words (kiff/tafs#214)", () => {
@@ -525,3 +525,26 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(refusalKind("planque answered 502: missing scope")).toBe("cant");
   });
 });
+
+describe("a trial's step that would ask the owner first", () => {
+  it("is KIFF's own refusal alone: its refused state and its fixed form at the start, never a mention of the code", () => {
+    const kiff = "Refused by KIFF (blocked: trial_would_ask). Nothing was sent to the tool.";
+    expect(trialWouldAsk(kiff, "refused")).toBe(true);
+    // The same text from a tool, not refused by KIFF: never read as KIFF's.
+    expect(trialWouldAsk(kiff, "forwarded")).toBe(false);
+    expect(trialWouldAsk(kiff, undefined)).toBe(false);
+    // The code mentioned anywhere else, even in a refusal: never read.
+    expect(trialWouldAsk("The shop answered 500: order 4411 failed after payment; note trial_would_ask", "refused")).toBe(false);
+    expect(trialWouldAsk("Note: Refused by KIFF (blocked: trial_would_ask). Nothing was sent to the tool.", "refused")).toBe(false);
+    expect(trialWouldAsk("Refused by KIFF (blocked: trial_would_ask, mandate_category_closed). Nothing was sent.", "refused")).toBe(false);
+    expect(trialWouldAsk("Refused by KIFF (blocked: mandate_category_closed). This is a trial: it would ask the owner first.", "refused")).toBe(false);
+    expect(trialWouldAsk(undefined, "refused")).toBe(false);
+  });
+
+  it("reads back not made with its own line, never failed", () => {
+    const why = "Not done in this trial: outside it, this step asks you first. Nothing was sent.";
+    const whys: StepWhys = [{ call: "c1", tool: "browse_act", why, not_made: true, would_ask: true, v: 2 }];
+    expect(attachWhys([{ tool: "browse_act", error: true as const }], whys)).toEqual([{ tool: "browse_act", not_made: true, why }]);
+  });
+});
+
