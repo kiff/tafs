@@ -59,7 +59,7 @@ defaults:
     working-directory: android
 
 jobs:
-  # What a pull request changed (the owner's words-fast CI, d-2026-12-09-owner-words-fast-ci): `app` is true when it
+  # What a pull request changed (words-fast CI, as ios.yml's `changes` does for the iPhone): `app` is true when it
   # changes something the Android app is built or tested from (android/, contracts/, vectors/, this workflow), other than
   # the words the strings generator writes (app/strings/android.py: each values*/strings.xml, locales_config.xml and the
   # two Words.kt) and Play's store text and images. When it's false, the emulator's UI shards and the release build skip;
