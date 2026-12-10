@@ -194,6 +194,10 @@
   // The value the taf's own act last typed into a field (`act` fill): a field showing exactly that isn't marked by the marks, so
   // a guess typed into an ordinary field never reads back as sealed.
   const TYPED = new WeakMap();
+  // What the taf's own act set a choice to (`act` select or check): a select's chosen values, or a box's or radio's checked
+  // state. A marked submit goes only while each choice still holds what the step set (`actPinsHold`): a page that switches it
+  // after the step sends nothing.
+  const CHOSEN = new WeakMap();
 
   /** SHA-256 of `bytes`, as hex: synchronous, for the per-document digest of a sealed value (never sent anywhere). */
   function sha256Hex(bytes) {
@@ -316,6 +320,32 @@
   /** Whether `el`'s value is just what the taf's own act typed into it (`TYPED`). */
   function typedByTaf(el) {
     return !!el && TYPED.has(el) && TYPED.get(el) === el.value;
+  }
+
+  /** A choice's state as `CHOSEN` keeps it: a select's chosen option values, one per line, or whether a box or radio is checked. */
+  function choiceOf(el) {
+    if (el.tagName === "SELECT") return Array.from(el.options).filter((o) => o.selected).map((o) => o.value).join("\n");
+    return el.checked ? "checked" : "";
+  }
+
+  /**
+   * Whether every field of [form] the taf's own acts set still holds what they set: the words typed (`TYPED`) and each choice
+   * (`CHOSEN`). [skip] is the field this act types into itself. A page that rewrote typed words or switched a choice after the
+   * step fails it, so its submit never goes.
+   */
+  function actPinsHold(form, skip) {
+    let listed;
+    try {
+      listed = Array.from(FORM_GETS.elements.call(form));
+    } catch {
+      return false;
+    }
+    for (const el of listed) {
+      if (el === skip) continue;
+      if (TYPED.has(el) && TYPED.get(el) !== el.value) return false;
+      if (CHOSEN.has(el) && CHOSEN.get(el) !== choiceOf(el)) return false;
+    }
+    return true;
   }
 
   /** Whether a field (input or text area) holds text with a filled value in it, and isn't what the taf itself typed there. */
@@ -669,16 +699,21 @@
       const name = el.getAttribute("name") || "";
       if (!name) continue;
       if (el.tagName === "SELECT") {
-        for (const o of Array.from(el.options)) if (o.selected && !o.matches(":disabled")) out.push({ el, name, value: o.value });
+        for (const o of Array.from(el.options)) if (o.selected && !o.matches(":disabled")) out.push({ el, kind: "SELECT", name, value: o.value });
         continue;
       }
       if (el.tagName === "TEXTAREA" && (el.getAttribute("wrap") || "").toLowerCase() === "hard") return null;
       // A submit or reset input with no value sends Chrome's own label for it, in the browser's language: not one said here.
       if (el.tagName === "INPUT" && (type === "submit" || type === "reset") && !el.hasAttribute("value")) return null;
       const value = type === "hidden" && name.toLowerCase() === "_charset_" ? "UTF-8" : String(el.value);
-      out.push({ el, name, value });
+      out.push({ el, kind: el.tagName + "/" + type, name, value });
     }
     return out;
+  }
+
+  /** Which field sent each entry, and as what kind (tag and type), in order: a field swapped or changed in kind sends otherwise. */
+  function shapeOf(entries) {
+    return entries.map((e) => e.kind).join("\n");
   }
 
   /** [entries] as the browser sends them in a urlencoded submit: line breaks as CRLF, then the urlencoded serializer's bytes. */
@@ -1464,12 +1499,23 @@
     if (seen.method === "post") return { code: "form_post_hosted" };
     if (!seen.entries) return { code: "form_mismatch" };
     const el = refs.get(a.ref);
+    // What the taf typed or chose in this form must still be what it set (`actPinsHold`); the field this act types into is set
+    // by the act itself.
+    if (!actPinsHold(seen.form, el && typedEnter(el, a) ? el : null)) return { code: "form_mismatch" };
     let entries = seen.entries;
     if (el && typedEnter(el, a)) {
       const typed = typedValue(el, String(a.value).replace(/[\r\n]+$/, ""));
       entries = entries.map((e) => (e.el === el ? { ...e, value: typed } : e));
     }
-    return { expected: { form: seen.form, submitter: seen.submitter, method: seen.method, action: seen.action, body: urlencoded(entries) } };
+    // The fields themselves must be the read's, in kind too: a hidden field turned into a shown one isn't what the read saw.
+    const now = entriesOf(seen.form, seen.submitter);
+    if (!now || shapeOf(now) !== shapeOf(seen.entries) || now.some((e, i) => e.el !== seen.entries[i].el)) return { code: "form_mismatch" };
+    return { expected: { form: seen.form, submitter: seen.submitter, method: seen.method, action: seen.action, body: urlencoded(entries), shape: shapeOf(seen.entries), els: seen.entries.map((e) => e.el) } };
+  }
+
+  /** What a fill of [text] sets [el] to, before any page script: a textarea keeps its line breaks as LF, a field cleans as its kind does. */
+  function stepValue(el, text) {
+    return el.tagName === "TEXTAREA" ? text.replace(/\r\n?/g, "\n") : typedValue(el, text);
   }
 
   /**
@@ -1518,7 +1564,8 @@
       const submitter = e.submitter || null;
       const sent = e.target === expected.form && submitter === expected.submitter ? formSends(submitter, e.target) : null;
       const entries = sent && sent.method === expected.method && sent.action === expected.action ? entriesOf(e.target, submitter) : null;
-      if (entries && sameMark(sent.mark, want) && urlencoded(entries) === expected.body) return;
+      const same = entries && shapeOf(entries) === expected.shape && entries.every((x, i) => x.el === expected.els[i]);
+      if (same && sameMark(sent.mark, want) && urlencoded(entries) === expected.body) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       state.off = true;
@@ -1555,7 +1602,9 @@
           enter(el);
         } else if (a.keys === true) typeInto(el, String(a.value));
         else setValue(el, String(a.value));
-        TYPED.set(el, el.value);
+        // What the step typed, as the field's kind cleans it, not what the page's listeners left: a page that rewrote it isn't
+        // the taf's (`actPinsHold`, `typedByTaf`).
+        TYPED.set(el, typedEnter(el, a) ? typedValue(el, String(a.value).replace(/[\r\n]+$/, "")) : stepValue(el, String(a.value)));
         break;
       case "press": {
         if (!KEYS.has(a.value)) return { ok: false, code: "bad_step" };
@@ -1581,6 +1630,7 @@
         // A choice the page disabled (or one in a disabled group) is never chosen, and no change is told (0.2.20).
         if (option.matches(":disabled")) return { ok: false, code: "disabled" };
         el.value = option.value;
+        CHOSEN.set(el, choiceOf(el)); // what the step set, before the page's listeners run
         el.dispatchEvent(new Event("input", { bubbles: true }));
         el.dispatchEvent(new Event("change", { bubbles: true }));
         break;
@@ -1590,7 +1640,13 @@
         // A radio is unchecked only by choosing another of its group: asking to uncheck a checked one would answer ok and change
         // nothing (0.2.20).
         if (kind === "radio" && a.value === "unchecked" && el.checked) return { ok: false, code: "bad_step" };
-        if (el.checked !== (a.value !== "unchecked")) press(el);
+        {
+          // What the step set, whatever the page's click listeners then do. A radio's whole group is held by it: checking any other
+          // radio of the group unchecks this one.
+          const on = a.value !== "unchecked";
+          CHOSEN.set(el, on ? "checked" : "");
+          if (el.checked !== on) press(el);
+        }
         break;
       default:
         return { ok: false, code: "bad_step" };

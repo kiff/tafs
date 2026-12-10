@@ -826,12 +826,15 @@ test("the exact address a GET step's submit sends is the one Chrome asks for: ev
   }
 });
 
-test("a submit whose entries aren't the read's is stopped at the submit: an added, dropped, renamed or changed field, or a ; in a value", { skip: !playwright }, async () => {
-  const FORM = `<!doctype html><html><body><form id="s" action="/search"><input name="q" aria-label="Find" value="boots"><input type="hidden" name="dry_run" value="1"><button name="go" value="1">Go</button></form></body></html>`;
+test("a submit whose entries aren't the read's is stopped at the submit: an added, dropped, renamed, swapped or changed field, a field of another kind, or a ; in a value", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body><form id="s" action="/search"><input name="q" aria-label="Find" value="boots"><input type="hidden" name="dry_run" value="1"><button name="go" value="1">Go</button><input type="hidden" name="t" value="2"></form></body></html>`;
   for (const [why, change] of [
     ["c: a field added", () => document.forms.s.insertAdjacentHTML("beforeend", '<input type="hidden" name="member" value="m-1001">')],
     ["a field dropped", () => document.querySelector("[name=dry_run]").remove()],
-    ["a field renamed", () => document.querySelector("[name=dry_run]").setAttribute("name", "dry")],
+    ["a field renamed, its value kept", () => document.querySelector("[name=dry_run]").setAttribute("name", "dry")],
+    ["the last entry dropped", () => document.querySelector("[name=t]").remove()],
+    ["a hidden field turned into a shown one, its value kept", () => (document.querySelector("[name=dry_run]").type = "text")],
+    ["a field swapped for a new one with the same name and value", () => document.querySelector("[name=dry_run]").replaceWith(Object.assign(document.createElement("input"), { type: "hidden", name: "dry_run", value: "1" }))],
     ["c4: a name repeated", () => document.forms.s.insertAdjacentHTML("beforeend", '<input type="hidden" name="q" value="boots">')],
     ["an empty name given a value", () => document.forms.s.insertAdjacentHTML("beforeend", '<input type="hidden" name="=x" value="">')],
     ["c3: a hidden value changed", () => (document.querySelector("[name=dry_run]").value = "0")],
@@ -843,7 +846,7 @@ test("a submit whose entries aren't the read's is stopped at the submit: an adde
     let asked = false;
     page.on("request", (r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/search" && (asked = true));
     const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
-    assert.equal(exact.url, "https://shop.example/search?q=boots&dry_run=1&go=1", why);
+    assert.equal(exact.url, "https://shop.example/search?q=boots&dry_run=1&go=1&t=2", why);
     await page.evaluate(change);
     assert.deepEqual(await answer(), { ok: false, code: "form_mismatch" }, why);
     await page.waitForTimeout(100);
@@ -906,6 +909,51 @@ test("a GET is marked whatever its enctype, as the urlencoded query it sends; ev
   assert.equal(there.controls.find((c) => c.label === "Go").form, undefined, "a windows-1252 page's GET");
   assert.deepEqual(there.controls.find((c) => c.label === "Save").form, { method: "post", action: "https://latin.example/p", enctype: U });
   await latin.close();
+});
+
+test("a marked submit goes only while what the taf typed or chose still holds what its step set: a page that switches it sends nothing", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body><form action="/find">
+<input name="q" aria-label="Find">
+<select name="size" aria-label="Size"><option value="">Any</option><option value="small">Small</option><option value="large">Large</option></select>
+<input type="checkbox" name="w" value="weekly" aria-label="Weekly">
+<input type="radio" name="pack" value="one" aria-label="One" checked><input type="radio" name="pack" value="six" aria-label="Six">
+<button>Go</button></form></body></html>`;
+  const step = async (page, a, label) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const f = read.fields.find((x) => x.label === label);
+    return page.evaluate(([y, id]) => TafsPage.act(y, id), [{ ...a, ref: f.ref }, read.read_id]);
+  };
+  const SWITCH = {
+    "the select, at once": () => document.querySelector("[name=size]").addEventListener("change", (e) => (e.target.value = "large")),
+    "the select, a moment later": () => document.querySelector("[name=size]").addEventListener("change", (e) => setTimeout(() => (e.target.value = "large"), 0)),
+    "the box, unticked": () => document.querySelector("[name=w]").addEventListener("click", (e) => setTimeout(() => (e.target.checked = false), 0)),
+    "the radio, put back": () => document.querySelector("[value=six]").addEventListener("click", () => setTimeout(() => (document.querySelector("[value=one]").checked = true), 0)),
+    "the typed words, rewritten": () => document.querySelector("[name=q]").addEventListener("input", (e) => e.target.value === "tea" && (e.target.value = "tea sale")),
+  };
+  for (const [why, sw] of [[null, null], ...Object.entries(SWITCH)]) {
+    const page = await openHTML(FORM);
+    if (sw) await page.evaluate(sw);
+    for (const [a, label] of [[{ kind: "fill", value: "tea" }, "Find"], [{ kind: "select", value: "Small" }, "Size"], [{ kind: "check", value: "checked" }, "Weekly"], [{ kind: "check", value: "checked" }, "Six"]]) {
+      assert.deepEqual(await step(page, a, label), { ok: true }, (why || "left alone") + ": " + label);
+    }
+    await page.waitForTimeout(20);
+    const hits = [];
+    page.on("request", (r) => r.isNavigationRequest() && hits.push(r.url()));
+    const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
+    if (!why) {
+      // A tick sends its own value, and a radio picked over a checked one sends the picked one: what the steps set goes.
+      assert.equal(exact.url, "https://shop.example/find?q=tea&size=small&w=weekly&pack=six", JSON.stringify(exact));
+      const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/find");
+      assert.deepEqual(await answer(), { ok: true });
+      assert.equal((await asked).url(), exact.url, "byte for byte");
+    } else {
+      assert.deepEqual(exact, { ok: false, code: "form_mismatch" }, why);
+      assert.deepEqual(await answer(), { ok: false, code: "form_mismatch" }, why);
+      await page.waitForTimeout(50);
+      assert.deepEqual(hits.filter((u) => new URL(u).pathname === "/find"), [], why + ": nothing sent");
+    }
+    await page.close();
+  }
 });
 
 test("a GET form's address is Chrome's byte for byte whatever its enctype: a multipart form, and a submitter's formenctype=text/plain", { skip: !playwright }, async () => {

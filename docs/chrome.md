@@ -1147,6 +1147,12 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
     value counts as the field holds it once typed: a URL or number field cleans what's typed as it's set, and the page
     types it the same way into a field of that kind that isn't on the page, to read it back. Chrome sends an input inside a `<datalist>`, though the standard says to skip it, and the page
     follows Chrome. The values never leave the extension: no read carries them.
+    The entries must also come from the read's own fields, each still of the kind it was (a hidden field turned into a
+    shown one, or a field swapped for a new one with the same name and value, fails). And what the run's own steps set
+    must still hold what they set: the words a fill typed, as the field's kind cleans them (not what the page's listeners
+    left), a select's chosen option, and a box's or radio's checked state (a radio holds its group, since checking another
+    unchecks it). A page that switched any of them after the step, before or after the read, sends nothing: the act
+    answers `form_mismatch`.
   - **At the request**, for any mark (runner.js `formHold`). The submit event alone isn't proof: a page's own
     `form.submit()` fires none, and a page's listener can stop the content script's. So while the act runs, three session
     rules hold every page of the tab. For a `get` mark, they let through only a GET of the exact address the read's form
