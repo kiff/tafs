@@ -638,7 +638,8 @@ reads `{cases: []}`.
 
 - **Status**, from the case's state only: `waiting_on_you` (a held draft, a writer the taf couldn't answer, an open
   knock, a knock gone from the taf's newest 50 that nobody answered, or a run paused on a call KIFF holds for the owner:
-  a post kept until the run's end, or a refund, answered in Needs you, with no action on the case meanwhile), `working`
+  a post kept until the run's end, or a refund, answered in Needs you, with no action on the case meanwhile and
+  `holding: true` with its `holding_line` saying so), `working`
   (the taf's run is on it), `handled`,
   `waiting_on_them` (from the proposal step on) and `closed`. A case whose latest message knocked and whose knock is no
   longer kept, and that nobody answered, carries `knock_gone: true`, proposes `needs_you` and offers `close` only: Pair and
@@ -722,7 +723,7 @@ reads `{cases: []}`.
   shapes (`state`, else `status_line` as a neutral pill; `preview`; `facts`, those marked `card`), each read leniently so one
   that doesn't read is left out, never the list. Then the actions the card offers (`DoorCases.onCard`: Do it, Pair, Close,
   Archive, Keep and Undo, never a signed one; Do it opens the owner's words first), and last who wrote, by which app, and
-  when. tafs cloud's lines for why it waits (`unsent_line` for a reply given up on, `knock_gone_line`) sit under the title,
+  when. tafs cloud's lines for why it waits (`unsent_line` for a reply given up on, `holding_line` for a run paused on a call KIFF holds for the owner, `knock_gone_line`) sit under the title,
   as served. A case waiting on the owner has the amber edge. Send, Edit, Reply myself and Connect an app stay on the thread; a tap
   elsewhere on the card opens it. The thread draws each message, then the taf's reason under
   its label (only one marked `by: "taf"`), then the draft with the proposal's `concerns` above its text and Send, in tafs

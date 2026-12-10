@@ -5091,11 +5091,14 @@ describe("a door's cases", () => {
     expect(w.outbox).toHaveLength(0);
     const [row] = (await cases(w)).cases;
     // The owner answers it in Needs you, where KIFF's hold is: the case offers nothing of its own meanwhile.
-    expect(row).toMatchObject({ status: "waiting_on_you", state: { code: "waiting_on_you", tone: "waiting_on_you" }, actions: [] });
-    expect((await one(w, row.id)).body).toMatchObject({ status: "waiting_on_you" });
+    expect(row).toMatchObject({ status: "waiting_on_you", state: { code: "waiting_on_you", tone: "waiting_on_you" }, actions: [], holding: true,
+      holding_line: "Refunds paused this until you answer it in Needs you. Ben hasn't been answered yet." });
+    expect((await one(w, row.id)).body).toMatchObject({ status: "waiting_on_you", holding: true });
+    contract("door-case-holding", "A row of GET /v1/tafs/{id}/cases whose taf's run is paused on a call KIFF holds for the owner: holding is true, it offers no action, and holding_line is the sentence the apps draw as given (the owner answers in Needs you).", row);
     // Answered, the run goes on: at work again, read back, though its pause's mark is still kept.
     Object.assign(r, { status: "RUNNING", requirements: [{ ...r.requirements![0]!, answered: NOW.toISOString(), answer: "approved" }] });
     expect((await cases(w)).cases[0]).toMatchObject({ status: "working" });
+    expect((await cases(w)).cases[0]).not.toHaveProperty("holding_line");
     // A run whose read fails is said to wait on the owner rather than at work.
     Object.assign(r, { status: "PAUSED", requirements: [{ ...r.requirements![0]!, answered: undefined }] });
     const getRun = w.agents.api.getRun;

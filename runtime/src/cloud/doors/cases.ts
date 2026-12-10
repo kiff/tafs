@@ -493,6 +493,8 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
     ...(s.knockGone ? { knock_gone: true, knock_gone_line: w.case_knock_gone } : {}),
     // Its reply was given up on: the chat's Send again is the owner's step, and the line says where it is.
     ...(s.unsent ? { unsent: true, unsent_line: w.door_reply_not_sent(whoOf(c.name, c.from), taf.name) } : {}),
+    // Paused on a call KIFF holds for the owner: where the answer goes, since the case offers nothing of its own.
+    ...(s.holding ? { holding: true, holding_line: w.door_reply_holding(whoOf(c.name, c.from), taf.name) } : {}),
     // Signed marks the actions the phone or a computer's passkey signs, so an app that can't sign draws them elsewhere,
     // with the words the fingerprint prompt shows, as a held reply's card carries them: the app never words it itself.
     actions: actionsOf(s, now).map((id) => ({ id, label: labelOf(w, id),
