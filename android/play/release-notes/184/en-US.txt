@@ -1,0 +1,6 @@
+New:
+• Plan & usage shows a plan change Google Play has already scheduled, and when it starts.
+• Connect apps has a Browsers section: the cloud browser, with its saved sign-ins under it, and Chrome.
+• A taf someone else is setting up shows their note, so you know why it won't open.
+• Steps a taf takes in the cloud browser now show their pictures.
+• The tafs' faces are redrawn, and Working is now green.

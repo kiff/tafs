@@ -1034,7 +1034,7 @@ final class KIFFClient {
                 let line: String
                 /// The plan the account is on, as KIFF marks it: never the app's own reading.
                 var current = false
-                /// What changing to it does, in KIFF's words ("Your new monthly credits start now."); none for the current.
+                /// What changing to it does, in KIFF's words ("Your new monthly credits start now, in place of what's left of your current ones. Packs stay."); none for the current.
                 var changeNote: String? = nil
                 /// The App Store product KIFF sells it as; none where KIFF names none.
                 var appleProduct: String? = nil

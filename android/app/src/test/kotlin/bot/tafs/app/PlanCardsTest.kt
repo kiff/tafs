@@ -28,6 +28,7 @@ import bot.tafs.app.views.planBuyTag
 import bot.tafs.app.views.planCardTag
 import bot.tafs.app.views.planCurrentTag
 import bot.tafs.app.views.planUnavailableTag
+import bot.tafs.app.views.planScheduledTag
 import java.io.File
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
@@ -124,6 +125,43 @@ class PlanCardsTest {
     compose.setContent { TafsTheme { Scrolled { PlanCards(o, products, buying = null, onBuy = {}) } } }
     compose.onNodeWithTag(planCardTag("solo_plus")).assertIsDisplayed()
     compose.onAllNodesWithTag(planBuyTag("solo_plus")).assertCountEquals(0)
+  }
+
+  /**
+   * A downgrade the store already holds for the renewal: KIFF marks the plan `scheduled` with its line and sends no buy. The card
+   * draws KIFF's line in the button's place, never "Not available here right now" and never a Choose (it would ask twice).
+   */
+  @Test fun aPlanTheStoreScheduledShowsKiffsLineAndNoChoose() {
+    val full = offering("kiff-offering-google")
+    val line = "You'll move to Solo at your next renewal, on 9 January 2027."
+    // On Solo Plus, with the move down to Solo already held by the store for the renewal.
+    val o = full.copy(items = full.items.map {
+      when (it.id) {
+        "solo" -> it.copy(current = false, scheduled = true, scheduledLine = line, buy = false, change = null, googleReplacement = null)
+        "solo_plus" -> it.copy(current = true, buy = false, change = null, googleReplacement = null)
+        else -> it
+      }
+    })
+    compose.setContent { TafsTheme { Scrolled { PlanCards(o, products, buying = null, onBuy = {}) } } }
+    compose.onNodeWithTag(planScheduledTag("solo")).assertTextContains(line)
+    compose.onAllNodesWithTag(planBuyTag("solo")).assertCountEquals(0)
+    compose.onAllNodesWithTag(planUnavailableTag("solo")).assertCountEquals(0)
+  }
+
+  /** A `scheduled` mark with no line is drawn as any card KIFF doesn't sell: never an empty button place. */
+  @Test fun aScheduledMarkWithNoLineIsDrawnAsNotAvailable() {
+    val full = offering("kiff-offering-google")
+    // On Solo Plus, with the move down to Solo already held by the store for the renewal.
+    val o = full.copy(items = full.items.map {
+      when (it.id) {
+        "solo" -> it.copy(current = false, scheduled = true, scheduledLine = " ", buy = false, change = null, googleReplacement = null)
+        "solo_plus" -> it.copy(current = true, buy = false, change = null, googleReplacement = null)
+        else -> it
+      }
+    })
+    compose.setContent { TafsTheme { Scrolled { PlanCards(o, products, buying = null, onBuy = {}) } } }
+    compose.onAllNodesWithTag(planScheduledTag("solo")).assertCountEquals(0)
+    compose.onAllNodesWithTag(planUnavailableTag("solo")).assertCountEquals(1)
   }
 
   @Test fun aPlanAnotherStoreBillsSaysWhereAndHasNoBuy() {

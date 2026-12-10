@@ -1048,9 +1048,12 @@ class TafsCloud(
   /** What removing a taf takes with it, in tafs cloud's words, for the confirmation before the fingerprint. Nothing is ended. */
   suspend fun removal(id: String): RemovalPreview = get("/v1/tafs/${escaped(id)}/removal")
 
-  /** Turns a door on. Email needs nothing more; WhatsApp, its signup's code and ids. */
-  suspend fun addDoor(id: String, app: String, extra: Map<String, String> = emptyMap()): Door =
-    door(post<DoorResponse>("/v1/tafs/${escaped(id)}/doors", extra + ("app" to app)))
+  /**
+   * Turns a door on. Email needs nothing more; WhatsApp, its signup's code and ids. A Slack door sends this phone's signed grants
+   * read as [proof] (`Planque-Device-Signature`), so tafs cloud can check through planque that the grant is the taf's own Slack bot.
+   */
+  suspend fun addDoor(id: String, app: String, extra: Map<String, String> = emptyMap(), proof: String? = null): Door =
+    door(post<DoorResponse>("/v1/tafs/${escaped(id)}/doors", extra + ("app" to app), proof?.let { mapOf("Planque-Device-Signature" to it) } ?: emptyMap()))
 
   suspend fun setDoorOpen(id: String, door: String, open: Boolean): Door {
     val body = kotlinx.serialization.json.buildJsonObject { put("open", open) }
@@ -1412,12 +1415,12 @@ class TafsCloud(
   private suspend fun sendJson(method: String, path: String, body: kotlinx.serialization.json.JsonObject): ByteArray =
     send(method, path, KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), body).toByteArray())
 
-  private suspend inline fun <reified T> post(path: String, body: Map<String, String>): T {
+  private suspend inline fun <reified T> post(path: String, body: Map<String, String>, extra: Map<String, String> = emptyMap()): T {
     val payload = KiffClient.json.encodeToString(
       kotlinx.serialization.json.JsonObject.serializer(),
       kotlinx.serialization.json.JsonObject(body.mapValues { (_, v) -> kotlinx.serialization.json.JsonPrimitive(v) }),
     ).toByteArray()
-    return KiffClient.json.decodeFromString(String(send("POST", path, payload)))
+    return KiffClient.json.decodeFromString(String(send("POST", path, payload, extra)))
   }
 
   private fun escaped(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")

@@ -8010,6 +8010,11 @@ final class AppModel: ObservableObject {
         let d = DoorsModel(cloud: cloud, tafID: id, sign: { [weak self] method, path, body, reason in
             guard let self else { throw CancellationError() }
             return try await self.signDoorRequest(method: method, path: path, body: body, reason: reason)
+        }, proof: { [weak self] in
+            // A Slack door goes only on the taf's own bot connection: tafs cloud reads it with this proof.
+            guard let self, self.mode == .kiff else { return nil }
+            self.planque.tenant = self.kiffTenant
+            return try? await self.planque.grantsReadProof(signedBy: self.planqueSigning())
         })
         d.onKnocks = { [weak self] knocks in self?.chatKnocks[tafID] = knocks }
         doorModels[tafID] = d

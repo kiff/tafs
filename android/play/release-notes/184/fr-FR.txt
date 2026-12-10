@@ -1,0 +1,6 @@
+Nouveau :
+• Forfait et utilisation affiche un changement de forfait déjà prévu par Google Play, et quand il commence.
+• Connecter des apps a une section Navigateurs : le navigateur cloud, avec ses connexions enregistrées, et Chrome.
+• Un taf que quelqu'un d'autre configure affiche sa note : vous savez pourquoi il ne s'ouvre pas.
+• Les étapes d'un taf dans le navigateur cloud affichent maintenant leurs images.
+• Les visages des tafs sont redessinés, et En cours est maintenant vert.

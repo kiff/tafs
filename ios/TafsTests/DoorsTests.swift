@@ -30,6 +30,26 @@ final class DoorsTests: XCTestCase {
         return try? JSONDecoder().decode([String: String].self, from: data)
     }
 
+    /// A Slack door goes only on the taf's own Slack bot connection: the phone sends its signed grants read with the door's
+    /// POST (`Planque-Device-Signature`), so tafs cloud can check the connection. A phone with no key sends the POST
+    /// without it, as before.
+    func testANewDoorCarriesThePhonesGrantsProofWhenItHasOne() async throws {
+        let cloud = stubbedCloud()
+        let slack = TafsCloud.DoorApp(id: "slack", label: "Slack", kind: "slack", proof: "proven", how: "")
+        StubProtocol.responses["POST /v1/tafs/taf_r/doors"] = (200, #"{"door":{"id":"door_s1","app":"slack","kind":"slack","label":"Slack","open":true,"address":"","proof":"proven","how":"","keys":[],"today":0,"limit":100,"resting":false}}"#)
+        let proved = DoorsModel(cloud: cloud, tafID: "taf_r", proof: { "t=1,v1=grants,d=dev_1" })
+        _ = await proved.addSlack(slack, grant: "ca_bot", channel: "C01", trigger: "any")
+        let sent = try XCTUnwrap(StubProtocol.sent.last { $0.httpMethod == "POST" && $0.url?.path == "/v1/tafs/taf_r/doors" })
+        XCTAssertEqual(sent.value(forHTTPHeaderField: "Planque-Device-Signature"), "t=1,v1=grants,d=dev_1")
+        XCTAssertEqual(body("POST", "/v1/tafs/taf_r/doors")?["grant"], "ca_bot")
+
+        StubProtocol.sent = []
+        let keyless = DoorsModel(cloud: cloud, tafID: "taf_r", proof: { nil })
+        _ = await keyless.addSlack(slack, grant: "ca_bot", channel: "C01", trigger: "any")
+        let bare = try XCTUnwrap(StubProtocol.sent.last { $0.httpMethod == "POST" && $0.url?.path == "/v1/tafs/taf_r/doors" })
+        XCTAssertNil(bare.value(forHTTPHeaderField: "Planque-Device-Signature"))
+    }
+
     func testTheDoorsListReadsAsTafsCloudSendsIt() throws {
         let r = try KIFFClient.decoder.decode(TafsCloud.Doors.self, from: Data(Self.doorsJSON.utf8))
         XCTAssertEqual(r.doors.first?.address, "refunds@tafs.example")

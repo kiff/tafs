@@ -995,27 +995,41 @@ final class PlanqueClient {
         return list.chromes
     }
 
-    /// The picture a Chrome kept just before a taf's step acted (docs/chrome.md, "Screenshots of a run's acts"): the step's id
-    /// at the Chrome, when it was taken, and the WebP bytes, whose hash is checked against planque's before they're shown.
+    /// The picture a Chrome kept just before a taf's step acted, or planque's hosted browser after a step that acted
+    /// (docs/chrome.md, "Screenshots of a run's acts"): the step's id, when it was taken, and the bytes, whose hash is checked
+    /// against planque's before they're shown. A paired Chrome's picture is a WebP; the hosted browser's says so
+    /// (`hosted: true`, `type: "image/jpeg"`) and is a JPEG. Each is only what it says, never taken for the other.
     struct ChromeScreenshot: Equatable {
         let step: String
         let takenAt: Date
         let image: Data
+        /// The hosted browser's picture (a JPEG), not a paired Chrome's (a WebP).
+        var hosted = false
+
+        /// What planque says the hosted browser's picture is.
+        static let hostedType = "image/jpeg"
 
         /// The most a picture may weigh: planque keeps none over 120 KB.
         static let largest = 120 * 1024
 
         /// planque's answer for `step`, or nil when it isn't a picture to show: not the shape, not the step asked for (a misrouted
-        /// answer is never shown under another step), not base64url, too big, not WebP, or bytes whose SHA-256 isn't the one
-        /// planque kept.
+        /// answer is never shown under another step), not base64url, too big, not what it says it is (a WebP, or a hosted JPEG
+        /// marked `type: "image/jpeg"`), or bytes whose SHA-256 isn't the one planque kept.
         static func read(_ data: Data, step asked: String) -> ChromeScreenshot? {
-            struct Raw: Decodable { let step: String; let taken_at: String; let sha256: String; let image: String }
+            struct Raw: Decodable {
+                let step: String; let taken_at: String; let sha256: String; let image: String
+                let hosted: Bool?; let type: String?
+            }
             guard let raw = try? JSONDecoder().decode(Raw.self, from: data), raw.step == asked,
                   let bytes = ChromePairing.base64URLDecoded(raw.image), !bytes.isEmpty, bytes.count <= largest,
-                  bytes.count >= 12, bytes.prefix(4) == Data("RIFF".utf8), bytes[8..<12] == Data("WEBP".utf8),
+                  bytes.count >= 12,
                   SHA256.hash(data: bytes).map({ String(format: "%02x", $0) }).joined() == raw.sha256.lowercased(),
                   let at = ISO8601DateFormatter().date(from: raw.taken_at) else { return nil }
-            return ChromeScreenshot(step: raw.step, takenAt: at, image: bytes)
+            let hosted = raw.hosted == true
+            let isWebP = bytes.prefix(4) == Data("RIFF".utf8) && bytes[bytes.startIndex + 8..<bytes.startIndex + 12] == Data("WEBP".utf8)
+            let isJPEG = bytes.prefix(3) == Data([0xFF, 0xD8, 0xFF])
+            guard hosted ? (raw.type == hostedType && isJPEG) : isWebP else { return nil }
+            return ChromeScreenshot(step: raw.step, takenAt: at, image: bytes, hosted: hosted)
         }
     }
 

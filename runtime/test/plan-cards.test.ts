@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
  */
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
-interface Item { id: string; kind: string; product?: string; line?: string; included?: string[]; price?: { text?: string } }
+interface Item { id: string; kind: string; product?: string; line?: string; included?: string[]; price?: { text?: string }; scheduled?: boolean; scheduled_line?: string }
 interface Answer { store: string; billed_by?: string; items: Item[]; words?: { billed_elsewhere?: string; cancel_first?: string; none?: string; per_month?: string } }
 interface BuyCase { name: string; contract: string; set?: Record<string, Json>; remove?: string[]; expect: { draw: Record<string, string> } }
 interface Card { id: string; slot: string; price: string | null; everything_in: string | null; lines: string[] }
@@ -68,6 +68,8 @@ function cards(a: Answer, draw: Record<string, string>, priced?: string[], noPer
     const period = !!a.words?.per_month || (!web && !noPeriod.includes(p.product ?? ""));
     const sold = web || (!!p.product && (priced === undefined || priced.includes(p.product)));
     if (d === "current") slot = "current";
+    // A plan the store has scheduled for the renewal: KIFF's line in the button's place (it sends no buy, so its draw is none).
+    else if (p.scheduled === true && !!p.scheduled_line && d !== "choose") slot = "scheduled";
     else if (d === "choose") slot = sold && period ? "choose" : "not_priced";
     else if (a.billed_by !== undefined && a.billed_by !== biller && a.words?.billed_elsewhere) slot = "billed_elsewhere";
     else if (a.store === "web" && a.billed_by === biller && a.words?.cancel_first) slot = "cancel_first";
@@ -104,7 +106,7 @@ describe("plan cards (vectors/plan-cards.json)", () => {
 
   it("never leaves a card's button place empty", () => {
     for (const c of vector.cases) for (const card of c.expect.cards) {
-      expect(["choose", "current", "billed_elsewhere", "cancel_first", "not_priced", "not_available"], c.name).toContain(card.slot);
+      expect(["choose", "current", "billed_elsewhere", "cancel_first", "not_priced", "scheduled", "not_available"], c.name).toContain(card.slot);
     }
   });
 });

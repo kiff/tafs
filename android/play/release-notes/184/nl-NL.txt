@@ -1,0 +1,6 @@
+Nieuw:
+• Abonnement en gebruik toont een abonnementswijziging die Google Play al heeft gepland, en wanneer die ingaat.
+• Apps koppelen heeft een sectie Browsers: de cloudbrowser, met de opgeslagen aanmeldingen eronder, en Chrome.
+• Een taf dat iemand anders instelt, toont diens notitie, zodat je weet waarom het niet opent.
+• Stappen van een taf in de cloudbrowser tonen nu hun afbeeldingen.
+• De gezichten van de tafs zijn opnieuw getekend, en Bezig is nu groen.

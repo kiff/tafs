@@ -28,7 +28,7 @@ final class PlansTests: XCTestCase {
         XCTAssertEqual(store.plans.map(\.line), ["500 credits a month", "3,000 credits a month", "12,000 credits a month"])
         XCTAssertEqual(store.plans.map(\.current), [true, false, false])
         XCTAssertNil(store.plans[0].changeNote)
-        XCTAssertEqual(store.plans[1].changeNote, "Your new monthly credits start now.")
+        XCTAssertEqual(store.plans[1].changeNote, "Your new monthly credits start now, in place of what's left of your current ones. Packs stay.")
         XCTAssertEqual(store.plansWords?.noRollover, "Unused monthly credits end with the month. Packs never expire.")
         XCTAssertEqual(store.plansWords?.billedElsewhere, "Your plan is billed by Google Play. Change it in the tafs app on Android.")
         XCTAssertEqual(store.tiers.map(\.id), ["solo", "plus", "max"])
@@ -96,7 +96,7 @@ final class PlansTests: XCTestCase {
         let appleBilled = KIFFClient.Usage(plan: "solo", billing: .init(source: "apple"), store: appleStore)
         XCTAssertTrue(UsageView.changesPlanHere(appleBilled, managesBilling: true), "Manage, even with KIFF's line for this store")
         XCTAssertFalse(UsageView.changesPlanHere(appleBilled, managesBilling: false), "someone who doesn't manage billing")
-        XCTAssertEqual(UsageView.changeNote(appleStore.plans[1], changesHere: true), "Your new monthly credits start now.")
+        XCTAssertEqual(UsageView.changeNote(appleStore.plans[1], changesHere: true), "Your new monthly credits start now, in place of what's left of your current ones. Packs stay.")
         XCTAssertNil(UsageView.changeNote(appleStore.plans[0], changesHere: true), "the current plan says no change")
         XCTAssertNil(UsageView.changeNote(appleStore.plans[1], changesHere: false), "no control here: it would read as done")
         // KIFF's line names this very app on an App Store plan: never drawn, for a billing manager (Manage stands in) or
