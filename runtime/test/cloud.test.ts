@@ -9867,8 +9867,8 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // No chat to finish it in: Discard only, with its Card for the phone to revoke first.
     expect(r.setting_up[0]).toMatchObject({ name: "Day summary", discard: { cards: ["card_day-summary-x"] } });
     expect(r.setting_up[0]).not.toHaveProperty("finish");
-    // Someone else sees its name, with no Discard, and can't discard it.
-    expect((await home("owner")).setting_up[0]).toMatchObject({ name: "Day summary" });
+    // Someone else sees its name, with no Discard, and can't discard it: the draft names its starter, so the row says so.
+    expect((await home("owner")).setting_up[0]).toMatchObject({ name: "Day summary", note: "Someone else is setting this up. Only they can finish or discard it." });
     expect((await home("owner")).setting_up[0]).not.toHaveProperty("discard");
     expect((await req("POST", "/v1/home/setting-up/day-summary-x/discard", "owner")).statusCode).toBe(404);
     // While its Card is in force nothing ends; once the phone revoked it, its starter discards it and Home drops it.
@@ -9972,6 +9972,13 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const r = await handle({ rawPath: "/v1/home/setting-up/balance-x/discard", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer owner" } }, { ...depsOf(w), coach });
     expect(r.statusCode).toBe(404);
     expect(await coach.get("t_acme#half-made#balance-x")).toEqual({ name: "Balance" });
+    // Nor its trial's agent ("<agent>~trial", the taf's own trial in KIFF), whatever name is kept for it and though KIFF lets
+    // this person manage it: no revoke asked, nothing forgotten.
+    w.account.access = { "balance-x": { use: true, oversee: false, manage: true }, "balance-x~trial": { use: true, oversee: false, manage: true } };
+    await coach.put("t_acme#half-made#balance-x~trial", { name: "Balance" }, new Date("2027-06-01T00:00:00Z"));
+    const trial = await handle({ rawPath: "/v1/home/setting-up/balance-x~trial/discard", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer owner" } }, { ...depsOf(w), coach });
+    expect(trial.statusCode).toBe(404);
+    expect(await coach.get("t_acme#half-made#balance-x~trial")).toEqual({ name: "Balance" });
   });
 
   // A Discard from a computer is signed by its passkey (KIFF-Passkey-Assertion), as a removal is: KIFF checks it in place of a signature.

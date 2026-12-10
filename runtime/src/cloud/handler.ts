@@ -11839,8 +11839,8 @@ async function discardHalfMade(event: HTTPEvent, me: KIFFIdentity, agent: string
     .some((d) => d.agent_id === agent && d.requester?.kind === "member" && d.requester.id === me.subject) : false;
   // Known by its kept name alone, as Home finds it (no chat or draft names it for anyone, and it isn't a taf): anyone who may
   // manage Cards on its agent drops it, as Home offers them. There's no chat left to end; the name is forgotten.
-  const ours = (t: Taf) => t.kiffAgent === agent || `${t.kiffAgent}~trial` === agent;
-  const keptOnly = !found && !drafted && !records.some(ours)
+  // A taf's trial agent ("<agent>~trial") never gets here: the agent pattern above refuses "~", so it's 404 before any read.
+  const keptOnly = !found && !drafted && !records.some((t) => t.kiffAgent === agent)
     && (await halfMadeTafs(me, records, new Set([agent]), deps, paused)).get(agent)?.kept === true
     && me.capabilities.includes("cards.manage")
     && (await readAccess(bearer(event), deps.fetch, deps.kiffBase).catch(() => new Map<string, Access>())).get(agent)?.manage === true;

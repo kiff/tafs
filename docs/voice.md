@@ -178,7 +178,9 @@ speech model's languages, and the Speech to text locales):
    with its own identity, so a call whose session is gone still ends; tafs cloud settles the hold once at that count,
    never below one already sent, and forgets its key. A settle that doesn't reach KIFF is done by KIFF itself after
    90 s of silence, at the last count plus 15 s. Then the relay signs the call's session out and logs the call's
-   seconds and Voice Live's token counts.
+   seconds and Voice Live's token counts, and what reached it, counts only: the app's audio frames and their bytes, the
+   frames that came before the voice was open (dropped), and the times Voice Live heard speech start. A call that ended
+   on quiet then says whether no audio came, or audio came and no speech was heard in it.
 
 ## What is kept
 
