@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "Vispirms jautā tev",
+  "may_do.cant": "Nevar",
+  "may_do.category.change": "Kaut kā mainīšana",
+  "may_do.category.data_leaving": "Dati, kas aiziet ārā",
+  "may_do.category.money": "Nauda",
+  "may_do.category.read": "Lasīšana vai pārvietošanās",
+  "may_do.category.search": "Meklēšana vai filtrēšana",
+  "may_do.category.send": "Sūtīšana vai publicēšana",
+  "may_do.category.sign_in": "Pierakstīšanās vai identitāte",
+  "may_do.goes_ahead": "Turpina bez jautāšanas",
+  "may_do.hands_to_you": "Nodod tev",
+  "may_do.heading": "Ko šis taf drīkst darīt",
+  "may_do.one_approval": "Viens apstiprinājums. Lai mainītu, ko tas drīkst darīt, jebkurā laikā pasaki to Coach saviem vārdiem.",
+  "may_do.unclear_step": "Ja tas nevar noteikt, ko darītu kāds solis, tas to nedara bez tevis."
+}

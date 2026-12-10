@@ -1287,5 +1287,12 @@ export const pt: Words = {
     account_unread: "O registo da conta no planque não está nesta transferência: não foi possível ler o planque para ela. Peça a transferência novamente.",
     pictures_unread: "Algumas imagens não puderam ser lidas e não estão nesta transferência.",
     pictures_truncated: "Só as imagens mais recentes estão nesta transferência; o registo da conta lista-as todas.",
+    kiff_mine: "as chamadas retidas a que respondeu e os seus dispositivos de aprovação, tal como o KIFF os guarda",
+    kiff_account: "o registo da conta no KIFF, para as pessoas que podem exportar a conta",
+    kiff_mine_unread: "Os seus dados no KIFF não estão nesta transferência: não foi possível ler o KIFF para eles. Peça a transferência novamente.",
+    kiff_mine_too_big: "Os seus dados no KIFF não estão nesta transferência: são demasiado grandes para serem incluídos.",
+    kiff_mine_truncated: "Só as suas respostas mais recentes no KIFF estão nesta transferência.",
+    kiff_account_unread: "O registo da conta no KIFF não está nesta transferência: não foi possível ler o KIFF para ela. Peça a transferência novamente.",
+    kiff_account_too_big: "O registo da conta no KIFF não está nesta transferência: é demasiado grande para ser incluído.",
   },
 };

@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "ჯერ გეკითხებათ",
+  "may_do.cant": "არ შეუძლია",
+  "may_do.category.change": "რაიმეს შეცვლა",
+  "may_do.category.data_leaving": "მონაცემების გასვლა",
+  "may_do.category.money": "ფული",
+  "may_do.category.read": "კითხვა ან ნავიგაცია",
+  "may_do.category.search": "ძიება ან ფილტრაცია",
+  "may_do.category.send": "გაგზავნა ან გამოქვეყნება",
+  "may_do.category.sign_in": "შესვლა ან ვინაობა",
+  "may_do.goes_ahead": "აგრძელებს შეკითხვის გარეშე",
+  "may_do.hands_to_you": "გადმოგცემთ",
+  "may_do.heading": "რისი გაკეთება შეუძლია ამ taf-ს",
+  "may_do.one_approval": "ერთი დადასტურება. იმის შესაცვლელად, რისი გაკეთებაც შეუძლია, ნებისმიერ დროს უთხარით Coach-ს თქვენი სიტყვებით.",
+  "may_do.unclear_step": "თუ ვერ ხვდება, რას გააკეთებს ნაბიჯი, თქვენ გარეშე არ აკეთებს."
+}

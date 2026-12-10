@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs ใช้ไมโครโฟนไม่ได้ หากต้องการคุยกับ taf ของคุณ ให้อนุญาตในการตั้งค่าอุปกรณ์",
   "voice.call.minutes_left": "นาทีที่รวมในแพ็กเกจที่เหลือเดือนนี้: {minutes}",
   "voice.call.no_plan": "การโทรด้วยเสียงมาพร้อมกับแพ็กเกจ เลือกแพ็กเกจเพื่อคุยกับ taf ของคุณ",
+  "voice.call.note_label": "บันทึกของเสียง · ไม่ได้ส่งถึง taf ของคุณ",
   "voice.call.speaking": "กำลังพูด…",
   "voice.call.thinking": "กำลังคิด…",
   "voice.call.unavailable": "ตอนนี้ใช้เสียงไม่ได้ ลองอีกครั้งในอีกสักครู่",

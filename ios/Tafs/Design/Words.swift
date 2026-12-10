@@ -1911,18 +1911,48 @@ enum Words {
     enum Commerce {
         /// Approve on your phone
         static var approveOnYourPhone: String { Words.line("commerce.approve_on_your_phone") }
+        enum Compare {
+            /// Delivery
+            static var delivery: String { Words.line("commerce.compare.delivery") }
+            /// Price
+            static var price: String { Words.line("commerce.compare.price") }
+            /// Returns
+            static var returns: String { Words.line("commerce.compare.returns") }
+            /// Shop
+            static var shop: String { Words.line("commerce.compare.shop") }
+        }
+        /// {count} found
+        static func found(count: String) -> String { Words.line("commerce.found", count) }
+        /// Didn't answer in time
+        static var noAnswer: String { Words.line("commerce.no_answer") }
+        /// Not stated by the shop
+        static var notStated: String { Words.line("commerce.not_stated") }
+        enum PayInChrome {
+            /// The checkout is open and filled in your Chrome. You'll see the shop's terms there and pay with your own card. The taf carries on once you've paid.
+            static var body: String { Words.line("commerce.pay_in_chrome.body") }
+            /// Go to Chrome
+            static var go: String { Words.line("commerce.pay_in_chrome.go") }
+            /// Pay on {shop} in Chrome
+            static func title(shop: String) -> String { Words.line("commerce.pay_in_chrome.title", shop) }
+        }
         /// Choose a photo…
         static var photoChoose: String { Words.line("commerce.photo_choose") }
         /// Paste a photo
         static var photoPaste: String { Words.line("commerce.photo_paste") }
         /// Take a photo
         static var photoTake: String { Words.line("commerce.photo_take") }
+        /// Picked from the shops that answered, for your ask: price with delivery, delivery time, returns, and what you asked for. No shop pays to be picked.
+        static var pickedHow: String { Words.line("commerce.picked_how") }
         /// from {price}
         static func priceFrom(price: String) -> String { Words.line("commerce.price_from", price) }
-        /// was {price}
+        /// {price} before, says the shop
         static func priceWas(price: String) -> String { Words.line("commerce.price_was", price) }
+        /// #{rank}
+        static func rank(rank: String) -> String { Words.line("commerce.rank", rank) }
         /// The shop didn't state who sells this
         static var sellerUnstated: String { Words.line("commerce.seller_unstated") }
+        /// {shop} didn't answer in time, so it isn't in this list.
+        static func shopLate(shop: String) -> String { Words.line("commerce.shop_late", shop) }
         /// Show {count} more
         static func showMore(count: String) -> String { Words.line("commerce.show_more", count) }
         /// Still checking {shops}…
@@ -3356,6 +3386,38 @@ enum Words {
         /// {name} · {count} stops
         static func withStops(count: Int, name: String) -> String { Words.count("knob.with_stops", count, name) }
     }
+    enum MayDo {
+        /// Asks you first
+        static var asksFirst: String { Words.line("may_do.asks_first") }
+        /// Can't
+        static var cant: String { Words.line("may_do.cant") }
+        enum Category {
+            /// Change something
+            static var change: String { Words.line("may_do.category.change") }
+            /// Data leaving
+            static var dataLeaving: String { Words.line("may_do.category.data_leaving") }
+            /// Money
+            static var money: String { Words.line("may_do.category.money") }
+            /// Read or navigate
+            static var read: String { Words.line("may_do.category.read") }
+            /// Search or filter
+            static var search: String { Words.line("may_do.category.search") }
+            /// Send or publish
+            static var send: String { Words.line("may_do.category.send") }
+            /// Sign in or identity
+            static var signIn: String { Words.line("may_do.category.sign_in") }
+        }
+        /// Goes ahead
+        static var goesAhead: String { Words.line("may_do.goes_ahead") }
+        /// Hands to you
+        static var handsToYou: String { Words.line("may_do.hands_to_you") }
+        /// What this taf may do
+        static var heading: String { Words.line("may_do.heading") }
+        /// One approval. To change what it may do, tell Coach in your own words, any time.
+        static var oneApproval: String { Words.line("may_do.one_approval") }
+        /// If it can't tell what a step would do, it doesn't do it without you.
+        static var unclearStep: String { Words.line("may_do.unclear_step") }
+    }
     enum Mission {
         /// Log
         static var log: String { Words.line("mission.log") }
@@ -3863,6 +3925,122 @@ enum Words {
         static func perThousand(price: String, thousand: String) -> String { Words.line("plans.per_thousand", price, thousand) }
         /// What you get
         static var whatYouGet: String { Words.line("plans.what_you_get") }
+    }
+    enum Protect {
+        enum Action {
+            /// Change something
+            static var change: String { Words.line("protect.action.change") }
+            /// Send your details
+            static var dataLeaving: String { Words.line("protect.action.data_leaving") }
+            /// Open a page
+            static var read: String { Words.line("protect.action.read") }
+            /// Search
+            static var search: String { Words.line("protect.action.search") }
+            /// Send something
+            static var send: String { Words.line("protect.action.send") }
+        }
+        enum Ask {
+            /// Always
+            static var always: String { Words.line("protect.ask.always") }
+            /// This kind of step on {site}, on every job. You can turn it off at any time.
+            static func alwaysHint(site: String) -> String { Words.line("protect.ask.always_hint", site) }
+            /// Carry on
+            static var carryOn: String { Words.line("protect.ask.carry_on") }
+            /// For this job
+            static var forThisJob: String { Words.line("protect.ask.for_this_job") }
+            /// This kind of step on this job's sites, until the job ends or its sites change. Sending details from your mail or files, or to someone new, still asks.
+            static var forThisJobHint: String { Words.line("protect.ask.for_this_job_hint") }
+            /// Should it do this step?
+            static var heading: String { Words.line("protect.ask.heading") }
+            /// Just this
+            static var justThis: String { Words.line("protect.ask.just_this") }
+            /// This step, this once.
+            static var justThisHint: String { Words.line("protect.ask.just_this_hint") }
+            /// The request didn't name {recipient}.
+            static func newRecipient(recipient: String) -> String { Words.line("protect.ask.new_recipient", recipient) }
+            /// It stopped at this step: the step needed your answer, and it doesn't go ahead without one.
+            static var nobodyThere: String { Words.line("protect.ask.nobody_there") }
+            /// Not this
+            static var notThis: String { Words.line("protect.ask.not_this") }
+            /// This run has gone further than the job looked like it would. Should it carry on?
+            static var pastTheJob: String { Words.line("protect.ask.past_the_job") }
+            /// See what it sends
+            static var seeSent: String { Words.line("protect.ask.see_sent") }
+            /// Sent exactly as shown. A password, code or card field shows as ••••.
+            static var sentAsShown: String { Words.line("protect.ask.sent_as_shown") }
+            /// Stop
+            static var stop: String { Words.line("protect.ask.stop") }
+            /// {action} on {site}, sending {fields}.
+            static func what(action: String, site: String, fields: String) -> String { Words.line("protect.ask.what", action, site, fields) }
+            /// {action} on {site}.
+            static func whatNoFields(action: String, site: String) -> String { Words.line("protect.ask.what_no_fields", action, site) }
+        }
+        enum Before {
+            /// Before the first run
+            static var heading: String { Words.line("protect.before.heading") }
+            /// Sign in now
+            static var signInNow: String { Words.line("protect.before.sign_in_now") }
+        }
+        enum End {
+            /// Done.
+            static var done: String { Words.line("protect.end.done") }
+            /// How it went
+            static var heading: String { Words.line("protect.end.heading") }
+            /// Not done.
+            static var notDone: String { Words.line("protect.end.not_done") }
+            /// The page said:
+            static var pageSaid: String { Words.line("protect.end.page_said") }
+            /// A page on {site} tried to steer it away from the job. Nothing outside the job was done.
+            static func steered(site: String) -> String { Words.line("protect.end.steered", site) }
+            /// It met a wall on {site}.
+            static func wall(site: String) -> String { Words.line("protect.end.wall", site) }
+        }
+        enum Refused {
+            /// It didn't do this step: it isn't part of this job.
+            static var outsideJob: String { Words.line("protect.refused.outside_job") }
+        }
+        enum Stuck {
+            /// It stopped: {app} fails the same way whatever it's asked, so it may be down.
+            static func appDown(app: String) -> String { Words.line("protect.stuck.app_down", app) }
+            /// It stopped: it was going back and forth between two steps.
+            static var backAndForth: String { Words.line("protect.stuck.back_and_forth") }
+            /// It stopped: the same step kept giving the same result.
+            static var repeating: String { Words.line("protect.stuck.repeating") }
+            /// It stopped: the same step failed the same way again.
+            static var sameFailure: String { Words.line("protect.stuck.same_failure") }
+        }
+        enum Wall {
+            /// It carried on without {site}.
+            static func carriedOnWithout(site: String) -> String { Words.line("protect.wall.carried_on_without", site) }
+            /// Carry on without {site}
+            static func carryOnWithout(site: String) -> String { Words.line("protect.wall.carry_on_without", site) }
+            /// Change the job
+            static var changeJob: String { Words.line("protect.wall.change_job") }
+            /// This step stopped
+            static var heading: String { Words.line("protect.wall.heading") }
+            /// {site} reached a payment step, and that stays with you.
+            static func payment(site: String) -> String { Words.line("protect.wall.payment", site) }
+            /// {site} turned the request away.
+            static func refused(site: String) -> String { Words.line("protect.wall.refused", site) }
+            /// {site} asked for a robot check.
+            static func robotCheck(site: String) -> String { Words.line("protect.wall.robot_check", site) }
+            /// {site} wants you signed in.
+            static func signIn(site: String) -> String { Words.line("protect.wall.sign_in", site) }
+            /// Sign in on {site}, then tap Done.
+            static func signInHint(site: String) -> String { Words.line("protect.wall.sign_in_hint", site) }
+            /// Your Done on {site} hasn't come through, so it's still waiting for you there.
+            static func stillWaiting(site: String) -> String { Words.line("protect.wall.still_waiting", site) }
+            /// It stopped waiting for you on {site}.
+            static func stoppedWaiting(site: String) -> String { Words.line("protect.wall.stopped_waiting", site) }
+            /// {site} asked for a wait until {time}.
+            static func waitUntil(site: String, time: String) -> String { Words.line("protect.wall.wait_until", site, time) }
+            /// Waiting for you on {site}.
+            static func waiting(site: String) -> String { Words.line("protect.wall.waiting", site) }
+            /// {site} needs you for this step.
+            static func yourStep(site: String) -> String { Words.line("protect.wall.your_step", site) }
+            /// Do it on {site}, then tap Done.
+            static func yourStepHint(site: String) -> String { Words.line("protect.wall.your_step_hint", site) }
+        }
     }
     enum Purchase {
         /// This purchase can't be read, so it can't be approved.
@@ -5904,7 +6082,7 @@ enum Words {
         /// Go back to the live version?
         static var goBackTitle: String { Words.line("version.go_back_title") }
         enum Guide {
-            /// Give it a task that uses the change, as you would the live {name}.
+            /// Give it a task that uses the change, the kind the live {name} gets.
             static func giveTask(name: String) -> String { Words.line("version.guide.give_task", name) }
             /// Install makes it the live version; Go back ends the trial.
             static var installOrBack: String { Words.line("version.guide.install_or_back") }
@@ -6112,6 +6290,8 @@ enum Words {
             static func minutesLeft(minutes: String) -> String { Words.line("voice.call.minutes_left", minutes) }
             /// Voice calls come with a plan. Choose one to talk to your tafs.
             static var noPlan: String { Words.line("voice.call.no_plan") }
+            /// The voice's note · not sent to your taf
+            static var noteLabel: String { Words.line("voice.call.note_label") }
             /// Speaking…
             static var speaking: String { Words.line("voice.call.speaking") }
             /// Thinking…

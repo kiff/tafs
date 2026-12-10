@@ -1,7 +1,7 @@
 {
   "version.go_back_body": "O Card de experiência da versão {version} deixa de valer imediatamente, e este chat é excluído. {taf} continua funcionando como está.",
   "version.go_back_body_cardless": "A experiência da versão {version} termina imediatamente, e este chat é excluído. {taf} continua funcionando como está.",
-  "version.guide.give_task": "Dê a ele uma tarefa que use a alteração, como faria com {name} em produção.",
+  "version.guide.give_task": "Dê a ele uma tarefa que use a alteração, do tipo que {name} em produção recebe.",
   "version.guide.keeps_working": "{name} continua funcionando como está. O que esta versão faz é real, ao abrigo do seu próprio Card.",
   "version.install_body": "A versão {version} passa a ser a versão em produção, com o seu Card. Este chat é excluído.",
   "version.install_body_cardless": "A versão {version} passa a ser a versão em produção. Este chat é excluído.",

@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "يسألك أولًا",
+  "may_do.cant": "لا يستطيع",
+  "may_do.category.change": "تغيير شيء ما",
+  "may_do.category.data_leaving": "خروج البيانات",
+  "may_do.category.money": "المال",
+  "may_do.category.read": "القراءة أو التنقل",
+  "may_do.category.search": "البحث أو التصفية",
+  "may_do.category.send": "الإرسال أو النشر",
+  "may_do.category.sign_in": "تسجيل الدخول أو الهوية",
+  "may_do.goes_ahead": "يمضي دون أن يسأل",
+  "may_do.hands_to_you": "يتركه لك",
+  "may_do.heading": "ما يُسمح لهذا الـ taf بفعله",
+  "may_do.one_approval": "موافقة واحدة. لتغيير ما يمكنه فعله، أخبر Coach بكلماتك الخاصة في أي وقت.",
+  "may_do.unclear_step": "إذا لم يستطع معرفة ما ستفعله خطوة ما، فلا يفعلها من دونك."
+}

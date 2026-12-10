@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "Əvvəlcə sizdən soruşur",
+  "may_do.cant": "Edə bilməz",
+  "may_do.category.change": "Nəyisə dəyişmək",
+  "may_do.category.data_leaving": "Məlumatın çölə çıxması",
+  "may_do.category.money": "Pul",
+  "may_do.category.read": "Oxuma və ya keçid",
+  "may_do.category.search": "Axtarış və ya filtr",
+  "may_do.category.send": "Göndərmə və ya dərc",
+  "may_do.category.sign_in": "Giriş və ya şəxsiyyət",
+  "may_do.goes_ahead": "Soruşmadan davam edir",
+  "may_do.hands_to_you": "Sizə həvalə edir",
+  "may_do.heading": "Bu taf-ın nə etməyə icazəsi var",
+  "may_do.one_approval": "Bir təsdiq. Onun nə edə biləcəyini dəyişmək üçün istənilən vaxt Coach-a öz sözlərinizlə deyin.",
+  "may_do.unclear_step": "Bir addımın nə edəcəyini müəyyən edə bilmirsə, onu sizsiz etmir."
+}

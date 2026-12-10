@@ -20,7 +20,7 @@
   "version.go_back_body": "La Card d'essai de la version {version} s'arrête immédiatement, et ce chat est supprimé. {taf} continue de fonctionner tel quel.",
   "version.go_back_body_cardless": "L'essai de la version {version} s'arrête immédiatement, et ce chat est supprimé. {taf} continue de fonctionner tel quel.",
   "version.go_back_title": "Revenir à la version en service ?",
-  "version.guide.give_task": "Donnez-lui une tâche qui utilise le changement, comme vous le feriez avec {name} en service.",
+  "version.guide.give_task": "Donnez-lui une tâche qui utilise le changement, du type que reçoit {name} en service.",
   "version.guide.install_or_back": "Installer en fait la version en service ; Revenir en arrière met fin à l'essai.",
   "version.guide.keeps_working": "{name} continue de fonctionner tel quel. Ce que fait cette version est réel, sous sa propre Card.",
   "version.guide.trial_ends": "L'essai prend fin le {date} si vous ne l'utilisez pas.",

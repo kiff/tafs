@@ -20,7 +20,7 @@
   "version.go_back_body": "バージョン{version}の試用Cardはすぐに停止し、このチャットは削除されます。{taf}はそのまま動き続けます。",
   "version.go_back_body_cardless": "バージョン{version}の試用はすぐに停止し、このチャットは削除されます。{taf}はそのまま動き続けます。",
   "version.go_back_title": "適用中のバージョンに戻しますか？",
-  "version.guide.give_task": "適用中の{name}と同じように、変更を使うタスクを渡してください。",
+  "version.guide.give_task": "適用中の{name}が受けるような、変更を使うタスクを渡してください。",
   "version.guide.install_or_back": "「インストール」で適用中のバージョンになり、「元に戻す」で試用が終わります。",
   "version.guide.keeps_working": "{name}はそのまま動き続けます。このバージョンの操作は、専用のCardのもとで実際に行われます。",
   "version.guide.trial_ends": "使わなければ、試用は{date}に終わります。",

@@ -20,7 +20,7 @@
   "version.go_back_body": "{version} versijos bandomoji Card iškart nustoja galioti, o šis pokalbis ištrinamas. {taf} dirba toliau kaip anksčiau.",
   "version.go_back_body_cardless": "{version} versijos bandymas iškart baigiasi, o šis pokalbis ištrinamas. {taf} dirba toliau kaip anksčiau.",
   "version.go_back_title": "Grįžti prie aktyvios versijos?",
-  "version.guide.give_task": "Duokite jai užduotį, kurioje naudojamas pakeitimas, kaip duotumėte aktyviam {name}.",
+  "version.guide.give_task": "Duokite jai užduotį, kurioje naudojamas pakeitimas, tokią, kokią gauna aktyvus {name}.",
   "version.guide.install_or_back": "„Įdiegti“ padaro ją aktyvia versija; „Grįžti“ baigia bandymą.",
   "version.guide.keeps_working": "{name} dirba toliau kaip anksčiau. Ką daro ši versija, yra tikra, pagal jos pačios Card.",
   "version.guide.trial_ends": "Bandymas baigsis {date}, jei jo nenaudosite.",
