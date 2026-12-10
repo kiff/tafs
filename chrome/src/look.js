@@ -14,7 +14,7 @@ export const WHY = Object.freeze(["look_hidden", "look_sensitive", "look_uncover
 
 /**
  * The first stop that holds for a page, or "" and the covers' refs (vectors/page-look.json `pages`). `p` is the page as its
- * browser saw it: `host`, `hidden`, `loaded`, `checkout`, `places_order`, `fields` (each `{ref, kind}`), `frames` (each `{ref,
+ * browser saw it: `host`, `hidden`, `loaded`, `checkout`, `places_order`, `fields` (each `{ref, kind, sealed?}`), `frames` (each `{ref,
  * same_origin, payment}`), `text_secret` and `measured`.
  */
 export function lookWhy(p) {
@@ -25,7 +25,8 @@ export function lookWhy(p) {
   if (p.fields.some((f) => f.kind === "code")) return { look: "look_code" };
   if (p.text_secret) return { look: "look_secret_text" };
   if (!p.measured) return { look: "look_uncovered" };
-  return { look: "", covers: [...p.fields.filter((f) => f.kind === "password").map((f) => f.ref), ...p.frames.filter((f) => !f.same_origin).map((f) => f.ref)] };
+  // A field the phone filled (a sealed fill, `sealed`) is covered as a password field is, whatever its kind.
+  return { look: "", covers: [...p.fields.filter((f) => f.kind === "password" || f.sealed === true).map((f) => f.ref), ...p.frames.filter((f) => !f.same_origin).map((f) => f.ref)] };
 }
 
 /** The signature planque checks: the look's label, then JCS `{chrome_id, step, sha256}`. */

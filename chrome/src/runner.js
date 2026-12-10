@@ -29,7 +29,9 @@ function sameAddress(a, b) {
 import { refuse, mismatch, submitting, formRefusal } from "./guard.js";
 import { installDialogGuard } from "./dialogs.js";
 import { randomId } from "./crypto.js";
-import { checkAllowances, checkSites } from "./protocol.js";
+import { Nonces, checkAllowances, checkSites } from "./protocol.js";
+import { checkReleaseV2, openAll } from "./seal.js";
+import { addMarks, newMarks } from "./sealmarks.js";
 
 const LOAD_TIMEOUT_MS = 30_000;
 /**
@@ -288,7 +290,7 @@ export class Runner {
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
    * `sleep` waits, so tests can run without real time.
    */
-  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, waitsOnPerson = async () => false, goOnAfterUse = async () => false, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent }) {
+  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, waitsOnPerson = async () => false, goOnAfterUse = async () => false, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent, sealedFill = false, sealKey = () => null, sealNonces = null }) {
     /** Chrome's own User-Agent, for the KIFF-User rule (`agentUA`). */
     this.userAgent = userAgent;
     this.chrome = chrome;
@@ -297,6 +299,11 @@ export class Runner {
     // switched off. None: every run opens its own tab.
     this.panel = panel;
     this.paired = paired; // {chromeId, phoneKey} of the pairing, to check the phone's own allowances
+    // The sealed fill (fillSealed): this build's switch (config `sealedFill`), the pairing's seal key ({recipient, recipientPub,
+    // signed}, seal.js keptSealKey) and the releases' nonces already taken (in `chrome.storage.session`, as step nonces are).
+    this.sealedFill = sealedFill === true;
+    this.sealKey = sealKey;
+    this.sealNonces = sealNonces || new Nonces(now);
     this.onChange = onChange;
     this.sleep = sleep;
     this.say = say; // the extension's own words (chrome.i18n), for the bar a run shows in its tab
@@ -1973,6 +1980,9 @@ export class Runner {
     await this.noteDrawn(tabId);
     await c.scripting.executeScript({ target: { tabId }, files: ["src/mask.js", "src/signs.js", "src/page.js"] });
     await c.scripting.executeScript({ target: { tabId }, func: (token) => globalThis.TafsPage.listen(token), args: [run.token] });
+    // The run's marks of what its sealed fills typed (sealmarks.js), so this document masks a filled value too: the next page, a
+    // page put back by Back. Digests and rolling hashes under the run's own key, never a value.
+    if (run.sealMarks) await c.scripting.executeScript({ target: { tabId }, func: (m) => globalThis.TafsPage.keepMarks(m), args: [run.sealMarks] });
   }
 
   async inTab(tabId, func, args) {
@@ -2132,9 +2142,11 @@ export class Runner {
     if (run.tab == null) return { error: { code: "no_page" } };
     const page = run.pages.get(step.read_id);
     if (!page) return { error: { code: "page_changed" } };
+    // A fill the phone sealed names its fields, not one ref: its own path, or secret_field as guard.js says when it's off.
+    if (step.act && step.act.fields !== undefined) return this.fillSealed(run, step, page);
     const refused = refuse(page, step.act);
     if (refused) return { error: { code: refused.code } };
-    // The extension keeps no saved sign-in and never types one: a step naming one is refused, as a secret field is.
+    // The extension keeps no saved sign-in: a step naming one the v1 way (`sealed`) is refused, as a secret field is.
     if (step.act.sealed) return { error: { code: "secret_field" } };
     // A step's own words (its label, whether it submits, where its link goes) are the page's, or nothing runs: what the owner
     // was shown is what acts.
@@ -2258,6 +2270,86 @@ export class Runner {
       run.stepError = null;
       if (fence) await fence.lift();
       if (hold) await hold.lift();
+    }
+    return this.read(run, 0, { ran: true });
+  }
+
+  /**
+   * A sealed fill (docs/chrome.md, "What the extension does with one"): a saved sign-in the phone sealed to this Chrome, released for this step,
+   * this read and this tab's origin. In order, each refusal filling nothing: the switch, the pairing and its seal key
+   * (`secret_field` without them, as before); the person's tab as it is now; the tab's live top-level origin, https, and the
+   * release's (`seal_origin`); the phone's release v2 signature over this step (seal.js checkReleaseV2) and its nonce, taken once
+   * (`seal_invalid`); each field in the read, of its part's kind (`secret_field` otherwise, as the docs' table says); the seals opened here, in the service worker, where the key is
+   * (`seal_invalid`). The values go to the page as one `executeScript` argument (page.js fillSealed, which checks the frame,
+   * origin, read and fields again before typing any), under the send fence: a page that sends on their input fails the step
+   * (`sent_data`). No answer, error, log or record carries a value; what this worker held of them is dropped at once.
+   */
+  async fillSealed(run, step, page) {
+    const pairing = this.paired();
+    const key = this.sealedFill ? this.sealKey() : null;
+    if (!pairing || !key || !step.act || step.act.kind !== "fill" || step.release === undefined) return { error: { code: "secret_field" } };
+    if (!Array.isArray(step.act.fields) || step.act.fields.some((f) => !f || typeof f.ref !== "string")) return { error: { code: "seal_invalid" } };
+    // A run that went on by itself never touches what the person filled: it pauses, as for any act on their field.
+    if (run.wentOn && step.act.fields.some((f) => run.wentOn.fields.has(f.ref))) {
+      run.paused = "owner";
+      run.at = this.now();
+      this.record(run, { op: "pause", by: "owner" });
+      return { error: { code: "paused_by_owner" } };
+    }
+    const theirs = await this.joinedNow(run, run.tab);
+    if (theirs) return { error: { code: theirs } };
+    const tab = await this.chrome.tabs.get(run.tab).catch(() => null);
+    const origin = originOf(tab && tab.url);
+    if (!origin || !step.release || step.release.origin !== origin) return { error: { code: "seal_origin" } };
+    let checked;
+    try {
+      checked = await checkReleaseV2(step.release, { phoneKey: pairing.phoneKey, chromeId: pairing.chromeId, step, origin, now: this.now() });
+    } catch {
+      return { error: { code: "seal_invalid" } };
+    }
+    // Each field is in the read the release names, of the kind its part goes into; the page checks them again as they are then.
+    for (const f of checked.body.fields) {
+      const field = (page.fields || []).find((x) => x.ref === f.field_ref);
+      const kinds = f.part === "password" ? ["password"] : ["text", "email", "username"];
+      if (!field) return { error: { code: "ref_unknown" } };
+      if (!kinds.includes(field.kind)) return { error: { code: "secret_field" } };
+      if (field.disabled) return { error: { code: "disabled" } };
+    }
+    // The nonce is taken last before opening, so a release refused above can still be used once the page is right.
+    if (!(await this.sealNonces.take(checked.body.nonce).catch(() => false))) return { error: { code: "seal_invalid" } };
+    await this.pictureOf(run, step, page);
+    let values;
+    try {
+      values = await openAll(checked, { recipient: key.recipient, recipientPub: key.recipientPub, origin });
+    } catch {
+      return { error: { code: "seal_invalid" } };
+    }
+    const entries = checked.body.fields.map((f, i) => ({ ref: f.field_ref, part: f.part, value: values[i] }));
+    values.length = 0;
+    // The run's marks with these values in, made here before the values go: kept for the run once the page has typed them.
+    const prior = run.sealMarks || newMarks();
+    const marks = { key: prior.key, base: prior.base, digests: [...prior.digests], rolls: prior.rolls.map((r) => [...r]) };
+    for (const e of entries) await addMarks(marks, e.value);
+    const tabId = run.tab;
+    run.stepping = tabId;
+    run.stepError = null;
+    let fence = null;
+    try {
+      fence = await this.sendFence(run, tabId);
+      const done = await this.inTab(tabId, (e, id, o, m) => globalThis.TafsPage.fillSealed(e, id, o, m), [entries, step.read_id, origin, marks]).catch(() => null);
+      if (!done || !done.ok) return { error: refusalOf(done && done.code, null) };
+      run.sealMarks = marks;
+      // Chrome can put a text field's value back on a history navigation, in a new document the marks don't reach: a back to this
+      // page reads and looks as after a hand-over (`back`, `handedFields`), with no field's value.
+      (run.filledPages ||= new Set()).add(tab.url);
+      if (fence.sent) return { error: { code: "sent_data" } };
+      if (run.stepError) return { error: { code: run.stepError } };
+      if (run.taken.size) return { error: { code: "given_back" } };
+    } finally {
+      for (const e of entries) e.value = "";
+      run.stepping = null;
+      run.stepError = null;
+      if (fence) await fence.lift();
     }
     return this.read(run, 0, { ran: true });
   }

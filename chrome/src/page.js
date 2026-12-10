@@ -181,8 +181,196 @@
 
   const FIELD_SKIP = new Set(["hidden", "submit", "button", "image", "reset", "file"]);
 
-  /** Whether Chrome's own autofill filled `el` (its `:autofill` state): the person's data, with or without a hand-over. */
+  // The fields a sealed fill typed into (fillSealed), for the life of this document: each reads with no value and `sealed`, is
+  // covered in every picture as an autofilled one is, and takes no later act (`sealed_field`).
+  const SEALED = new WeakSet();
+  // And the run's marks of each value a sealed fill typed (sealmarks.js, from the worker with every injection: `keepMarks`): a
+  // keyed digest of each value and a keyed rolling hash of it by length, never the value. A field the page puts in place of a
+  // filled one (a "show password" swap, a re-render) that holds a filled value is sealed too, and text that shows one is masked,
+  // on every page of the run. The marks are only compared here, never sent anywhere.
+  const MARKS = []; // [{key: Uint8Array, hex, base, digests: Set, rolls: Map(length → Set)}]
+  const ROLL_P = 67108859; // as sealmarks.js: a prime under 2^26, so a hash times the base stays exact in a double
+  const SEALED_MARK = "[sealed]";
+  // The value the taf's own act last typed into a field (`act` fill): a field showing exactly that isn't marked by the marks, so
+  // a guess typed into an ordinary field never reads back as sealed.
+  const TYPED = new WeakMap();
+
+  /** SHA-256 of `bytes`, as hex: synchronous, for the per-document digest of a sealed value (never sent anywhere). */
+  function sha256Hex(bytes) {
+    const K = new Uint32Array([0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
+      0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+      0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb,
+      0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f,
+      0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+    const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    const n = (((bytes.length + 8) >> 6) + 1) << 6;
+    const m = new Uint8Array(n);
+    m.set(bytes);
+    m[bytes.length] = 0x80;
+    const dv = new DataView(m.buffer);
+    const bits = bytes.length * 8;
+    dv.setUint32(n - 8, Math.floor(bits / 0x100000000));
+    dv.setUint32(n - 4, bits >>> 0);
+    const w = new Uint32Array(64);
+    const r = (x, k) => (x >>> k) | (x << (32 - k));
+    for (let o = 0; o < n; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0;
+        const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        [h, g, f, e, d, c, b, a] = [g, f, e, (d + t1) >>> 0, c, b, a, (t1 + t2) >>> 0];
+      }
+      [a, b, c, d, e, f, g, h].forEach((x, i) => (H[i] = (H[i] + x) >>> 0));
+    }
+    m.fill(0);
+    return Array.from(H, (x) => x.toString(16).padStart(8, "0")).join("");
+  }
+
+  /** A value's keyed digest under one set of marks' key: SHA-256 over the key, then the value (sealmarks.js `digestOf`). */
+  function sealDigest(value, key) {
+    const v = new TextEncoder().encode(String(value));
+    const all = new Uint8Array(key.length + v.length);
+    all.set(key);
+    all.set(v, key.length);
+    const out = sha256Hex(all);
+    v.fill(0);
+    all.fill(0);
+    return out;
+  }
+
+  function rollOf(text, from, len, base) {
+    let h = 0;
+    for (let i = 0; i < len; i++) h = (h * base + text.charCodeAt(from + i)) % ROLL_P;
+    return h;
+  }
+
+  const HEX64 = /^[0-9a-f]{64}$/;
+
+  /**
+   * Takes the run's marks (sealmarks.js) from the worker: `{key, base, digests, rolls}`. Marks under a key already held are merged
+   * into it. Returns the set, or null for marks of another shape, which are kept nowhere.
+   */
+  function keepMarks(m) {
+    if (!m || typeof m.key !== "string" || !HEX64.test(m.key) || !Number.isSafeInteger(m.base) || m.base < 256 || m.base >= ROLL_P) return null;
+    if (!Array.isArray(m.digests) || !m.digests.every((d) => typeof d === "string" && HEX64.test(d))) return null;
+    if (!Array.isArray(m.rolls) || !m.rolls.every((r) => Array.isArray(r) && Number.isSafeInteger(r[0]) && r[0] > 0 && Number.isSafeInteger(r[1]) && r[1] >= 0 && r[1] < ROLL_P)) return null;
+    let set = MARKS.find((x) => x.hex === m.key);
+    if (!set) {
+      set = { hex: m.key, key: Uint8Array.from(m.key.match(/../g), (h) => parseInt(h, 16)), base: m.base, digests: new Set(), rolls: new Map() };
+      MARKS.push(set);
+    }
+    if (set.base !== m.base) return null;
+    for (const d of m.digests) set.digests.add(d);
+    for (const [len, h] of m.rolls) {
+      if (!set.rolls.has(len)) set.rolls.set(len, new Set());
+      set.rolls.get(len).add(h);
+    }
+    return set;
+  }
+
+  /** Whether [value] is one the marks name exactly. */
+  function markedValue(value) {
+    return MARKS.some((set) => set.digests.has(sealDigest(value, set.key)));
+  }
+
+  /** Whether any value is looked for in text: marks of at least SEALED_MIN characters. */
+  function marksInText() {
+    return MARKS.some((set) => set.rolls.size > 0);
+  }
+
+  /** Where in `text` a value a sealed fill typed is: `[start, end]` pairs, in order, merged. Empty before any sealed fill. */
+  function sealedSpans(text) {
+    if (!marksInText() || typeof text !== "string" || !text) return [];
+    const found = [];
+    for (const set of MARKS) {
+      for (const [len, hashes] of set.rolls) {
+        if (text.length < len) continue;
+        let pow = 1;
+        for (let i = 1; i < len; i++) pow = (pow * set.base) % ROLL_P;
+        let h = rollOf(text, 0, len, set.base);
+        for (let i = 0; ; i++) {
+          if (hashes.has(h) && set.digests.has(sealDigest(text.slice(i, i + len), set.key))) found.push([i, i + len]);
+          if (i + len >= text.length) break;
+          h = (h - ((text.charCodeAt(i) * pow) % ROLL_P) + ROLL_P) % ROLL_P;
+          h = (h * set.base + text.charCodeAt(i + len)) % ROLL_P;
+        }
+      }
+    }
+    found.sort((a, b) => a[0] - b[0]);
+    const out = [];
+    for (const [a, b] of found) {
+      if (out.length && a <= out[out.length - 1][1]) out[out.length - 1][1] = Math.max(out[out.length - 1][1], b);
+      else out.push([a, b]);
+    }
+    return out;
+  }
+
+  /** Whether `el`'s value is just what the taf's own act typed into it (`TYPED`). */
+  function typedByTaf(el) {
+    return !!el && TYPED.has(el) && TYPED.get(el) === el.value;
+  }
+
+  /** Whether a field (input or text area) holds text with a filled value in it, and isn't what the taf itself typed there. */
+  function holdsSealed(el) {
+    return !!el && el.tagName !== "SELECT" && !typedByTaf(el) && sealedSpans(String(el.value || "")).length > 0;
+  }
+
+  /** `text` with each sealed value in it replaced by SEALED_MARK. */
+  function maskSealed(text) {
+    const spans = sealedSpans(text);
+    if (!spans.length) return text;
+    let out = "";
+    let at = 0;
+    for (const [a, b] of spans) {
+      out += text.slice(at, a) + SEALED_MARK;
+      at = b;
+    }
+    return out + text.slice(at);
+  }
+
+  // The answer's own names, never page text: left as they are.
+  const SCRUB_SKIP = new Set(["read_id", "ref", "kind", "role", "next_ref", "next_print", "code", "error"]);
+
+  /** A read's answer with each sealed value in any of its strings masked (maskSealed), for the document's life. */
+  // A read's field whose value is just what the taf's own act typed: its value is given back as typed (`typedByTaf`).
+  const AS_TYPED = new WeakSet();
+
+  function scrubSealed(x, key) {
+    if (!marksInText()) return x;
+    if (typeof x === "string") return SCRUB_SKIP.has(key) ? x : maskSealed(x);
+    if (Array.isArray(x)) return x.map((v) => scrubSealed(v, key));
+    if (x && typeof x === "object") {
+      for (const k of Object.keys(x)) if (!(k === "value" && AS_TYPED.has(x))) x[k] = scrubSealed(x[k], k);
+    }
+    return x;
+  }
+
+  /**
+   * Whether `el` holds what the phone filled: an element a sealed fill typed into, or a text field or text area whose value is one
+   * it typed (one the page swapped in), which is marked from then on. Not a field showing just what the taf's own act typed.
+   */
+  function sealedNow(el) {
+    if (SEALED.has(el)) return true;
+    if (!MARKS.length || !el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA") || !el.value) return false;
+    if (typedByTaf(el) || !markedValue(el.value)) return false;
+    SEALED.add(el);
+    return true;
+  }
+
+  /**
+   * Whether Chrome's own autofill filled `el` (its `:autofill` state), or the phone did (a sealed fill): the person's data, with or
+   * without a hand-over.
+   */
   function autofilled(el) {
+    if (sealedNow(el)) return true;
     for (const sel of [":autofill", ":-webkit-autofill"]) {
       try {
         if (el.matches(sel)) return true;
@@ -220,6 +408,8 @@
         field.value = M.maskText(clean(el.value, 500), field.label);
       }
       if (bare || autofilled(el)) delete field.value;
+      if (typedByTaf(el)) AS_TYPED.add(field);
+      if (sealedNow(el)) field.sealed = true;
       if (unusable(el)) field.disabled = true;
       if (personalField(el)) field.personal = true;
       // Enter in a one-line field sends its form as its default button would (`enter`).
@@ -937,7 +1127,7 @@
     refs = new Map();
     prints = new Map();
     expects = new Map();
-    const text = M.maskText(bodyText(!!(opts && opts.withoutEditable)).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim());
+    const text = M.maskText(maskSealed(bodyText(!!(opts && opts.withoutEditable))).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim());
     const start = Number.isSafeInteger(offset) && offset > 0 ? Math.min(offset, text.length) : 0;
     // A window never ends inside a surrogate pair (an emoji): it stops one short, and the next starts with the whole character.
     let end = Math.min(start + MAX_TEXT, text.length);
@@ -978,7 +1168,8 @@
     if (dialog) page.dialog = dialog;
     dialog = null;
     current = { read_id: page.read_id, href: location.href };
-    return page;
+    // A value the phone filled, wherever the page wrote it (a label, a link, the title, a dialog): masked in every string.
+    return scrubSealed(page);
   }
 
   /** Whether `el` is what a person would hit at its centre: on screen and not under another element. */
@@ -1153,7 +1344,7 @@
 
   /**
    * Does one act (`{kind, ref, value?}`) planned from read `readId`, or says why not: `{ok: true}` or `{ok: false, code}`.
-   * The service worker reads the page back afterwards. Nothing here ever types a saved value: the extension keeps none.
+   * The service worker reads the page back afterwards. Nothing here types a saved value: only fillSealed does, for the phone's sealed fill.
    * `opts.fence`: what the run's fence lets the tab reach (`offFence`); a link or a submit it wouldn't is refused before anything is
    * done (`site_not_listed`, or `site_blocked` for a sensitive site or Chrome's own pages), with the address it would have gone to
    * (`url`, with no query or fragment).
@@ -1171,6 +1362,8 @@
     }
     const el = refs.get(a.ref);
     if (!el || !el.isConnected || prints.get(a.ref) !== printOf(el)) return { ok: false, code: "ref_unknown" };
+    // A field the phone filled takes no later fill, key or choice: a taf can't read it back by editing it.
+    if (sealedNow(el) && a.kind !== "click" && a.kind !== "scroll") return { ok: false, code: "sealed_field" };
     // Unusable before unseen: an inert part of the page is also never on top, and the taf is told the page's own reason.
     if (unusable(el)) return { ok: false, code: "disabled" };
     // A consent banner, around the element or over it, is the person's to answer: before seen or unseen, since under a banner
@@ -1208,6 +1401,51 @@
       if (watch) watch.stop();
     }
     if (watch && watch.off) return { ok: false, code: "form_mismatch" };
+    current = null; // the next act needs a new read
+    return { ok: true };
+  }
+
+  /** The kinds of field each part of a saved sign-in goes into (docs/chrome.md, "What the extension does with one"): a password field; a text, email or username one. */
+  const SEAL_PART_KINDS = { password: ["password"], username: ["text", "email", "username"] };
+
+  /**
+   * A sealed fill (docs/chrome.md, "What the extension does with one"): `entries` [{ref, part, value}] from read `readId`, opened in the service
+   * worker, each typed into its field, and then marked (SEALED). Only in the top frame, only at `origin` exactly, only on the read
+   * the release names. Every field is checked before any is typed into, so a refusal fills nothing: `seal_origin` for another
+   * frame, origin or read; `secret_field` for a field its part doesn't fit; the act's own codes otherwise. The values go
+   * nowhere else: no answer, error or log here carries one.
+   */
+  function fillSealed(entries, readId, origin, marks) {
+    unoutline();
+    if (window.top !== window || location.origin !== origin) return { ok: false, code: "seal_origin" };
+    if (!current || current.read_id !== readId || current.href !== location.href) return { ok: false, code: "seal_origin" };
+    if (dialog) return { ok: false, code: "dialog_open" };
+    if (!Array.isArray(entries) || entries.length < 1 || entries.length > 2) return { ok: false, code: "seal_invalid" };
+    const els = [];
+    for (const e of entries) {
+      const el = e && refs.get(e.ref);
+      if (!el || !el.isConnected || prints.get(e.ref) !== printOf(el)) return { ok: false, code: "ref_unknown" };
+      if (els.includes(el)) return { ok: false, code: "seal_invalid" };
+      if (sealedNow(el)) return { ok: false, code: "sealed_field" };
+      if (!Object.hasOwn(SEAL_PART_KINDS, e.part)) return { ok: false, code: "seal_invalid" };
+      if (!el.matches("input") || !SEAL_PART_KINDS[e.part].includes(kindOf(el))) return { ok: false, code: "secret_field" };
+      if (typeof e.value !== "string") return { ok: false, code: "seal_invalid" };
+      if (unusable(el)) return { ok: false, code: "disabled" };
+      if (el.readOnly) return { ok: false, code: "read_only" };
+      if (!visible(el) || !onTop(el)) return { ok: false, code: "not_visible" };
+      els.push(el);
+    }
+    // The run's marks come with the values, from the worker, and must name each one: else nothing is typed.
+    const set = keepMarks(marks);
+    if (!set || !entries.every((e) => set.digests.has(sealDigest(e.value, set.key)))) return { ok: false, code: "seal_invalid" };
+    for (let i = 0; i < els.length; i++) {
+      // Not kept for the session history: Chrome would put a username back into the page's next document after a Back, where
+      // no mark of this one is left.
+      els[i].setAttribute("autocomplete", "off");
+      setValue(els[i], entries[i].value);
+      SEALED.add(els[i]);
+      TYPED.delete(els[i]);
+    }
     current = null; // the next act needs a new read
     return { ok: true };
   }
@@ -1317,6 +1555,7 @@
           enter(el);
         } else if (a.keys === true) typeInto(el, String(a.value));
         else setValue(el, String(a.value));
+        TYPED.set(el, el.value);
         break;
       case "press": {
         if (!KEYS.has(a.value)) return { ok: false, code: "bad_step" };
@@ -1469,7 +1708,7 @@
       if (!visible(el)) continue;
       const kind = kindOf(el);
       const value = el.tagName === "SELECT" ? "" : String(el.value || "");
-      if (kind === "password" || kind === "card" || kind === "code" || (value && M.maskText(value) !== value) || coverFields || autofilled(el)) out.push(el);
+      if (kind === "password" || kind === "card" || kind === "code" || (value && M.maskText(value) !== value) || coverFields || autofilled(el) || holdsSealed(el)) out.push(el);
     }
     return out;
   }
@@ -1504,10 +1743,11 @@
         }
         seen++;
         const text = node.nodeValue || "";
-        if (text.length < 13) continue;
+        const sealed = sealedSpans(text);
+        if (text.length < 13 && !sealed.length) continue;
         const parent = node.parentElement;
         if (!parent || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(parent.tagName) || !visible(parent)) continue;
-        for (const [start, end] of M.secretSpans(text)) {
+        for (const [start, end] of [...(text.length < 13 ? [] : M.secretSpans(text)), ...sealed]) {
           const range = document.createRange();
           range.setStart(node, start);
           range.setEnd(node, end);
@@ -1697,9 +1937,10 @@
           if (el.tagName === "INPUT" && LOOK_SKIP.has(type)) continue;
           if (!drawn(el)) continue;
           const kind = M.fieldKind(lookAttrs(el));
-          fields.push({ kind });
-          if (kind === "password" || coverFields || autofilled(el)) lookCovers.push({ el, chain });
-          if (kind !== "password" && el.tagName !== "SELECT" && el.value) texts.push(String(el.value));
+          fields.push(sealedNow(el) ? { kind, sealed: true } : { kind });
+          const showsSealed = holdsSealed(el);
+          if (kind === "password" || coverFields || autofilled(el) || showsSealed) lookCovers.push({ el, chain });
+          if (kind !== "password" && el.tagName !== "SELECT" && el.value && !sealedNow(el) && !showsSealed) texts.push(String(el.value));
         }
         if (coverFields) {
           for (const el of r.querySelectorAll('[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
@@ -1732,6 +1973,11 @@
           const parent = node.parentElement;
           if (!parent || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(parent.tagName)) continue;
           const t = node.nodeValue || "";
+          // Text that shows a value the phone filled: covered in the picture, and not read for the text check.
+          if (sealedSpans(t).length) {
+            if (drawn(parent)) lookCovers.push({ el: parent, chain });
+            continue;
+          }
           if (t.trim()) texts.push(t);
         }
       }
@@ -2353,6 +2599,10 @@
    * hand-over.
    */
   function readPage(opts = {}) {
+    return scrubSealed(treeRead(opts));
+  }
+
+  function treeRead(opts) {
     const sites = Array.isArray(opts.sites) ? opts.sites : [];
     const withoutEditable = !!opts.withoutEditable;
     if (!document.body) return { error: "page_changed" };
@@ -2586,7 +2836,7 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, formRequest, kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, formRequest, fillSealed, keepMarks: (m) => !!keepMarks(m), kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
     viewWords: { refused: REFUSED_WORDS },
     actWords: { submit: SUBMIT_WORDS, personalTypes: PERSONAL_TYPES, personalAutocomplete: PERSONAL_AUTOCOMPLETE } };
 })(globalThis);

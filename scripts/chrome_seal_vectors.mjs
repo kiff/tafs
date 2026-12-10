@@ -11,7 +11,7 @@
 // Usage: node scripts/chrome_seal_vectors.mjs            # writes the two files
 //        node scripts/chrome_seal_vectors.mjs --check    # exits 1 if the files differ from what it would write
 
-import { createECDH, createHmac, createCipheriv, createDecipheriv, createPrivateKey, createPublicKey, sign as nodeSign, verify as nodeVerify } from "node:crypto";
+import { createECDH, createHash, createHmac, createCipheriv, createDecipheriv, createPrivateKey, createPublicKey, sign as nodeSign, verify as nodeVerify } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { signingBytes, b64u, bytes, concat } from "../chrome/src/crypto.js";
 
@@ -122,7 +122,7 @@ export function checkRfc(A31) {
   if (toHex(open(r, hex(A31.info), hex(A31.aad), s.sealed)) !== A31.pt) throw new Error("RFC 9180 A.3.1: open");
 }
 
-export { A31, INFO, deriveKeyPair, keyPair, seal, open, pad, unpad, aadOf, hex, checkAllowShape };
+export { A31, INFO, deriveKeyPair, keyPair, seal, open, pad, unpad, aadOf, hex, checkAllowShape, sealSha256 };
 
 // 2. Our suite's use.
 const INFO = "tafs-chrome/seal/v1";
@@ -157,6 +157,7 @@ function checkAllowShape(allow) {
   const f = allow.fields;
   if (!Array.isArray(f) || f.length < 1 || f.length > 2) bad("fields count");
   if (f.some((x) => typeof x?.field_ref !== "string" || !x.field_ref || !PARTS.includes(x?.part))) bad("field");
+  if (f.some((x) => typeof x.seal_sha256 !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(x.seal_sha256))) bad("seal_sha256");
   if (new Set(f.map((x) => x.field_ref)).size !== f.length || new Set(f.map((x) => x.part)).size !== f.length) bad("repeated field_ref or part");
   if (!Array.isArray(allow.seals) || allow.seals.length !== f.length) bad("seals count");
   const encs = allow.seals.map((t) => {
@@ -167,7 +168,10 @@ function checkAllowShape(allow) {
     return Buffer.from(b.slice(0, 65)).toString("hex");
   });
   if (new Set(encs).size !== encs.length) bad("two seals share an enc");
+  if (allow.seals.some((t, i) => sealSha256(Uint8Array.from(Buffer.from(t, "base64url"))) !== f[i].seal_sha256)) bad("seal_sha256 not its seal's");
 }
+// A seal's digest, as the phone signs it in its field: SHA-256 over the seal's 337 bytes, base64url without padding.
+const sealSha256 = (box) => b64u(new Uint8Array(createHash("sha256").update(box).digest()));
 const len4 = (b) => concat(i2osp(b.length, 4), b);
 // The AAD: len ‖ release_bytes ‖ len ‖ saved_origin ‖ len ‖ field_ref ‖ len ‖ part ‖ index, each len 4 bytes
 // big-endian, index one byte: its place in the release's fields.
@@ -216,6 +220,8 @@ const release = {
   fields: [{ field_ref: "f1", part: "username" }, { field_ref: "f2", part: "password" }],
   nonce: "AAECAwQFBgcICQoLDA0ODw", exp: 1795430460000,
 };
+// The seals' context: the release's bytes without the seals' digests (they can't be in their own AAD). The phone signs
+// the body with each field's seal_sha256 in it, so its signature covers the seals themselves.
 const releaseBytes = signingBytes(LABELS.release2, release);
 const values = { username: "ana_test", password: "correct horse battery 7" };
 const seals = release.fields.map(({ field_ref, part }, index) => {
@@ -227,6 +233,9 @@ const seals = release.fields.map(({ field_ref, part }, index) => {
 for (const s of seals) {
   if (unpad(open(extension, bytes(INFO), s.aadBytes, s.box)) !== s.value) throw new Error("open " + s.part);
 }
+const withDigests = (boxes) => ({ ...release, fields: release.fields.map((f, i) => ({ ...f, seal_sha256: sealSha256(boxes[i]) })) });
+const signed = withDigests(seals.map((x) => x.box));
+const signedBytes = signingBytes(LABELS.release2, signed);
 
 // Each must fail to open, and the extension's test runs every one through its real opener: aad is always the honest
 // context the opener builds itself (the first seal's: field f1, username, index 0, on the release and its origin). A
@@ -274,16 +283,20 @@ const mustFailToUnpad = [
 
 // Allows whose shape is refused before the signature or any seal is read (v2.checks): the extension and the phones run
 // the same list. Each starts from the honest allow and changes one thing.
-const honest = { v: 2, ...release, seals: seals.map((x) => x.seal) };
+const honest = { v: 2, ...signed, seals: seals.map((x) => x.seal) };
 checkAllowShape(honest);
 const sealBytes = (t) => Uint8Array.from(Buffer.from(t, "base64url"));
-const third = { field_ref: "f3", part: "username" };
+const [f1, f2] = signed.fields;
+const third = { field_ref: "f3", part: "username", seal_sha256: f1.seal_sha256 };
 const mustRefuse = [
   ["no fields", { fields: [], seals: [] }],
-  ["three fields", { fields: [...release.fields, third], seals: [...honest.seals, honest.seals[0]] }],
-  ["a repeated field_ref", { fields: [release.fields[0], { field_ref: "f1", part: "password" }] }],
-  ["a repeated part", { fields: [release.fields[0], { field_ref: "f2", part: "username" }] }],
-  ["a part that isn't username or password", { fields: [release.fields[0], { field_ref: "f2", part: "token" }] }],
+  ["three fields", { fields: [...signed.fields, third], seals: [...honest.seals, honest.seals[0]] }],
+  ["a repeated field_ref", { fields: [f1, { ...f2, field_ref: "f1" }] }],
+  ["a repeated part", { fields: [f1, { ...f2, part: "username" }] }],
+  ["a part that isn't username or password", { fields: [f1, { ...f2, part: "token" }] }],
+  ["a field without seal_sha256", { fields: [f1, { field_ref: f2.field_ref, part: f2.part }] }],
+  ["a seal_sha256 in padded base64", { fields: [f1, { ...f2, seal_sha256: Buffer.from(f2.seal_sha256, "base64url").toString("base64") }] }],
+  ["each field's seal_sha256 the other seal's", { fields: [{ ...f1, seal_sha256: f2.seal_sha256 }, { ...f2, seal_sha256: f1.seal_sha256 }] }],
   ["fewer seals than fields", { seals: [honest.seals[0]] }],
   ["a seal one byte short", { seals: [b64u(sealBytes(honest.seals[0]).slice(0, -1)), honest.seals[1]] }],
   ["a seal one byte long", { seals: [b64u(concat(sealBytes(honest.seals[0]), new Uint8Array([0]))), honest.seals[1]] }],
@@ -298,6 +311,27 @@ const mustRefuse = [
   throw new Error("shape accepted, and must not be: " + name);
 });
 
+// Allows that pass the shape and carry the phone's signature over v2.body, but aren't what it signed: each must fail the
+// signature. A carrier holds the extension's seal_pub (it's public) and the AAD's context, so it can make a seal that
+// opens to a value it chose; only the seal's digest inside the signed body tells it from the phone's.
+const chosen = { username: "chosen-by-carrier-username", password: "chosen-by-carrier-password" };
+const carrierSeal = (i) => seal(deriveKeyPair(seed(`carrier-${i}`)), extension.pk, bytes(INFO), seals[i].aadBytes, pad(chosen[seals[i].part])).sealed;
+const carrier = [carrierSeal(0), carrierSeal(1)];
+for (const [i, box] of carrier.entries()) {
+  if (unpad(open(extension, bytes(INFO), seals[i].aadBytes, box)) !== chosen[seals[i].part]) throw new Error("a carrier's seal must open, to show what the digest stops");
+}
+const asCarried = (boxes) => ({ ...honest, fields: withDigests(boxes).fields, seals: boxes.map(b64u) });
+const mustRefuseSigned = [
+  ["the password's seal made by the carrier from seal_pub alone, with its own seal_sha256", [seals[0].box, carrier[1]]],
+  ["both seals made by the carrier, each with its own seal_sha256", carrier],
+].map(([name, boxes]) => {
+  const allow = asCarried(boxes);
+  checkAllowShape(allow);
+  const { v, seals: _s, ...body } = allow;
+  if (b64u(signingBytes(LABELS.release2, body)) === b64u(signedBytes)) throw new Error("signs the same bytes, and must not: " + name);
+  return { name, allow };
+});
+
 const encs = [...seals.map((x) => x.box), ...mustFail.map((c) => fromB64uLocal(c.seal))].map((b) => toHex(b.slice(0, 65)));
 if (new Set(encs.slice(0, seals.length)).size !== seals.length) throw new Error("two seals share an ephemeral key");
 
@@ -307,7 +341,7 @@ const sealVectors = {
   rfc9180_a3_1: A31,
   plaintext: { bucket: BUCKET, rule: "the value's UTF-8 length as 2 bytes big-endian, the value, then zero bytes up to 256; a value over 254 bytes isn't sealed (the phone refuses it before the fingerprint). Unpadding is strict: a length over 254, any non-zero byte after the value, or invalid UTF-8 is seal_invalid (must_fail_to_unpad)" },
   ephemeral: "the phone makes a fresh ephemeral key pair for every seal, never reused within a release or across releases: two seals under one ephemeral share an AES-GCM key and nonce, which exposes the XOR of the two values and lets a tag be forged. A release whose seals share an enc is refused before opening",
-  aad: { rule: "len ‖ release_bytes ‖ len ‖ saved_origin ‖ len ‖ field_ref ‖ len ‖ part ‖ index: each len 4 bytes big-endian, index one byte (the field's place in the release's fields); release_bytes are release v2's signed bytes (chrome-release.json v2.signed_bytes)" },
+  aad: { rule: "len ‖ release_bytes ‖ len ‖ saved_origin ‖ len ‖ field_ref ‖ len ‖ part ‖ index: each len 4 bytes big-endian, index one byte (the field's place in the release's fields); release_bytes are release v2's seal context, its signed bytes without the seals' digests (chrome-release.json v2.seal_context_bytes): a seal can't be in its own AAD, and the phone's signature covers each seal through its field's seal_sha256" },
   extension_key: {
     about: "The extension's encryption key, as the phone reads it from the Chrome's record and takes it only under the pinned signing key's signature. sk is the test key's, for the opener's tests only.",
     ikm: b64u(seed("extension-encryption-key")), sk: toHex(extension.sk), seal_pub: b64u(extension.pk),
@@ -315,7 +349,7 @@ const sealVectors = {
     signing_key_spki: b64u(new Uint8Array(signingPub.export({ format: "der", type: "spki" }))), sig: b64u(sealKeySig),
     must_not_seal: [{ name: "the signature over another chrome_id", signed_body: otherChrome, sig: b64u(sealKeySig) }],
   },
-  release_v2_signed_bytes: b64u(releaseBytes),
+  release_v2_seal_context_bytes: b64u(releaseBytes),
   saved_origin: origin,
   seals: seals.map(({ field_ref, part, index, value, aad, seal: s }) => ({ field_ref, part, index, value, phone_ephemeral_ikm: b64u(seed(`phone-ephemeral-${index}`)), aad, seal: s })),
   must_fail_to_open: mustFail,
@@ -325,13 +359,16 @@ const sealVectors = {
 const releaseFile = new URL("vectors/chrome-release.json", ROOT);
 const releaseVectors = JSON.parse(readFileSync(releaseFile, "utf8"));
 releaseVectors.v2 = {
-  about: "Release v2: one sheet and one fingerprint for 1 or 2 fields of one read on one origin. Signed as label tafs-chrome/release/v2 ‖ 0x00 ‖ JCS of {chrome_id, op, origin, read_id, fields: [{field_ref, part}], nonce, exp}, part username or password. The allow carries {v: 2, chrome_id, op, origin, read_id, fields, nonce, exp, sig, seals}, seals in fields order (chrome-seal.json). A v2 act is one step carrying fields: [{ref, part}], signed by planque, and the extension rebuilds the signed body from the step (op, read_id, fields) and the tab's live origin, taking only nonce and exp from the release, so a step whose fields aren't the release's fails the signature. An act with fields takes only a v: 2 release, and one with sealed only a v1: they never mix, and a v1 release carrying seals is refused.",
+  about: "Release v2: one sheet and one fingerprint for 1 or 2 fields of one read on one origin. Signed as label tafs-chrome/release/v2 ‖ 0x00 ‖ JCS of {chrome_id, op, origin, read_id, fields: [{field_ref, part, seal_sha256}], nonce, exp}, part username or password, seal_sha256 the base64url (no padding) SHA-256 of that field's seal, all 337 bytes: HPKE base mode lets anyone holding seal_pub make a seal that opens, so the phone's signature names its own seals. The seals' AAD binds the seal context, the same body with each field as {field_ref, part} only (seal_context_bytes). The extension computes each digest from the seal it received and refuses an allow whose seal_sha256 differs, so a seal not the phone's fails the signature (must_refuse_signed). The allow carries {v: 2, chrome_id, op, origin, read_id, fields, nonce, exp, sig, seals}, seals in fields order (chrome-seal.json). A v2 act is one step carrying fields: [{ref, part}], signed by planque, and the extension rebuilds the signed body from the step (op, read_id, fields) and the tab's live origin, taking only nonce and exp from the release, so a step whose fields aren't the release's fails the signature. An act with fields takes only a v: 2 release, and one with sealed only a v1: they never mix, and a v1 release carrying seals is refused.",
   label: LABELS.release2,
-  body: release,
-  signed_bytes: b64u(releaseBytes),
+  body: signed,
+  signed_bytes: b64u(signedBytes),
+  seal_context: release,
+  seal_context_bytes: b64u(releaseBytes),
   act: { kind: "fill", fields: [{ ref: "f1", part: "username" }, { ref: "f2", part: "password" }] },
   must_refuse: { about: "each refused as seal_invalid from its shape alone, before the signature (sig is left out) and before any seal is opened; each changes one thing in the honest allow (honest_allow)", honest_allow: honest, cases: mustRefuse },
-  checks: "before opening: v is 1 or 2 and picks the label; fields has 1 or 2 entries with distinct field_ref and distinct part; seals is as long as fields; each seal decodes as strict base64url to exactly 65 + 256 + 16 bytes, enc starting 0x04; no two seals share an enc; else seal_invalid and nothing is filled",
+  must_refuse_signed: { about: "each passes the shape, carries the phone's signature over body (the test adds it, as for honest_allow), and is refused as seal_invalid at the signature, before any seal is opened: its seals aren't the ones the phone signed. Each carrier seal opens in the honest context to a value the carrier chose, so a client that drops seal_sha256 from what it verifies fills them", cases: mustRefuseSigned },
+  checks: "before opening: v is 1 or 2 and picks the label; fields has 1 or 2 entries with distinct field_ref and distinct part, each with a seal_sha256 of 43 strict base64url characters; seals is as long as fields; each seal decodes as strict base64url to exactly 65 + 256 + 16 bytes, enc starting 0x04; no two seals share an enc; each field's seal_sha256 is its own seal's; then the phone's signature over the body rebuilt with the digests computed here; else seal_invalid and nothing is filled",
 };
 
 const out = [
