@@ -21,7 +21,7 @@ export type DoorLink = "door_missing" | "subscription_missing" | "bot_not_in_cha
 
 /** Why a pair is refused before anything is made: the whole install is refused with it. */
 export class PairError extends Error {
-  constructor(readonly code: "door_pair_invalid" | "door_pair_unsigned" | "door_pair_mismatch" | "door_not_in_version" | "door_not_slack_bot", message: string) {
+  constructor(readonly code: "door_pair_invalid" | "door_pair_unsigned" | "door_pair_mismatch" | "door_not_in_version" | "door_not_slack_bot" | "door_taken", message: string) {
     super(message);
   }
 }

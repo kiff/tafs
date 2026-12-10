@@ -5832,13 +5832,13 @@ describe("a Slack door made at install (install-door.ts)", () => {
   const kiffSig = (subscribe: string, g = "grt_bot") => `t=${AT},v3=c2ln,with=sha256:${sum(planqueMessage(PLANQUE, "t_acme", "POST", path(g), subscribe, AT))}`;
   const planqueSig = `t=${AT},v3=c2ln,with=sha256:${"a".repeat(64)}`;
 
-  function installWorld() {
+  function installWorld(opts: { refuse?: boolean } = {}) {
     const w = world();
     const base = depsOf(w);
     const logs: string[] = [];
     const subscribes: Array<{ url: string; body: string; sig: string | null }> = [];
     const kiffAsked: unknown[] = [];
-    let made = 0;
+    let made = opts.refuse ? 1 : 0;
     const grants = [
       { id: "grt_bot", status: "connected", digest: "d", entry: "connector:composio:slackbot", request: { agent: "refunds" } },
       { id: "grt_other_taf", status: "connected", digest: "d", entry: "connector:composio:slackbot", request: { agent: "someone-else" } },
@@ -5917,11 +5917,29 @@ describe("a Slack door made at install (install-door.ts)", () => {
   it("keeps the door at subscription_missing when planque refuses the forward, and makes no second door on a replay", async () => {
     const t = installWorld();
     expect((await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()))).body.door).toEqual({ id: "slack", link: "no_event_yet" });
-    // The same signed pair again: planque says it's used, and the one door there moves to subscription_missing.
+    // The same signed pair again: planque says it's used, and the one door there keeps the subscription it has.
     const again = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()));
-    expect(again.body.door).toEqual({ id: "slack", link: "subscription_missing" });
+    expect(again.body.door).toEqual({ id: "slack", link: "no_event_yet" });
     const doors = (await send(t.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.filter((d: { kind: string }) => d.kind === "slack");
     expect(doors).toHaveLength(1);
+    expect(doors[0]).toMatchObject({ trigger: "ti_1", link: "no_event_yet" });
     expect(t.logs.some((l) => l.includes('"door_at_install"') && l.includes('"planque":409'))).toBe(true);
+    // A first install planque refuses (late, say): live, and the door made with no trigger, at subscription_missing.
+    const refused = installWorld({ refuse: true });
+    const r = await refused.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, refused.pairHeaders(body()));
+    expect(r.body).toEqual({ live: 2, door: { id: "slack", link: "subscription_missing" } });
+    const kept = (await send(refused.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "slack");
+    expect(kept.link).toBe("subscription_missing");
+    expect(kept.trigger).toBeUndefined();
+  });
+
+  it("refuses an install whose channel the taf can't take, before planque is asked: another channel's door, or another taf's channel", async () => {
+    const t = installWorld();
+    await send(t.w, "POST", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", body: { app: "slack", grant: "grt_bot", channel: "C0OLD", trigger: "trg_9" } });
+    const r = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()));
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe("door_taken");
+    expect(t.subscribes).toEqual([]);
+    expect(t.w.agents.versions.get(`t_acme|${REFUNDS}`)!.find((v) => v.n === 2)!.live).toBe(false);
   });
 });

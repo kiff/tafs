@@ -8077,6 +8077,14 @@ async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
     });
     const g = grants.find((x) => x.id === pair.grant);
     if (!g || !slackBotGrant(g) || g.request.agent !== taf.kiffAgent) throw new PairError("door_not_slack_bot", "a Slack door listens through this taf's own Slack bot");
+    // A channel the taf can't take: it has a Slack door on another channel, or the channel is another taf's. Refused before
+    // the subscription goes anywhere, so planque never listens for a door that can't be made.
+    const store = doorContext(deps).doors.store;
+    const own = (await doorsOf(store, me.tenantID, taf.id)).find((d) => d.kind === "slack");
+    const held = (await store.get(doorKeys.route(`slack:${pair.grant}:${pair.channel}`))) as { taf?: string } | undefined;
+    if ((own && (own.grant !== pair.grant || own.channel !== pair.channel)) || (held && held.taf !== taf.id)) {
+      throw new PairError("door_taken", "this taf's Slack door is on another channel, or that channel is another taf's: change the door first");
+    }
     const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
     await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
       signed: { method: "POST", uri, body: rawBody(event), signature } }, "approval").catch((err) => {
@@ -8111,7 +8119,9 @@ async function doorAtInstall(event: HTTPEvent, me: KIFFIdentity, taf: Taf, pair:
   const store = ctx.doors.store;
   const existing = (await doorsOf(store, me.tenantID, taf.id)).find((d) => d.kind === "slack");
   if (existing && existing.grant === pair.grant && existing.channel === pair.channel) {
-    // The same door again (an install after one before it): its trigger and link move to this install's.
+    // The same door again (an install after one before it): a new trigger moves it to this install's. A refused forward
+    // (the same signature again) leaves a door that has its subscription as it was: never said missing while it listens.
+    if (!trigger && existing.trigger) return { id: existing.id, link: existing.link ?? "no_event_yet" };
     await changeDoors(store, me.tenantID, taf.id, (now) => now.map((d) => d.id === existing.id ? { ...d, link, ...(trigger ? { trigger } : {}) } : d));
     return { id: existing.id, link };
   }
