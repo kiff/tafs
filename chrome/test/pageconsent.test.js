@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { readForCoach } from "../src/asideread.js";
 import { allowedHere, pageForSend, PAGE_CONSENT_VERSION } from "../src/pageconsent.js";
 import { Coach } from "../src/coach.js";
@@ -90,4 +90,24 @@ test("the page consent is read, given and withdrawn at tafs cloud, as the sessio
 test("the extension's page consent words' version is tafs cloud's", () => {
   const consent = readFileSync(new URL("../../runtime/src/cloud/consent.ts", import.meta.url), "utf8");
   assert.match(consent, new RegExp(`PAGE_CONSENT_VERSION = "${PAGE_CONSENT_VERSION}"`));
+});
+
+test("the consent says how many languages' one-time codes are masked, the number the readers hold, in every language", () => {
+  // The readers (src/mask.js, tafs cloud's page check) hold the fixture's labels less the languages whose native read is pending.
+  const codes = JSON.parse(readFileSync(new URL("../../runtime/test/fixtures/one-time-codes.json", import.meta.url), "utf8"));
+  const held = Object.keys(codes.labels).filter((l) => !codes.native_read_pending.includes(l)).length;
+  const dir = new URL("../_locales/", import.meta.url);
+  const langs = readdirSync(dir);
+  assert.ok(langs.length > 40, "every locale read");
+  for (const lang of langs) {
+    const what = JSON.parse(readFileSync(new URL(`${lang}/messages.json`, dir), "utf8")).page_consent_what.message;
+    assert.deepEqual(what.match(/\d+/g), [String(held)], `${lang}: ${what}`);
+    // A language still waiting for its native read says its own isn't masked yet, by naming itself; one the readers
+    // hold doesn't. Its name is the platform's own (Intl.DisplayNames), so a read that lands without its line changing
+    // fails here.
+    const code = lang.replace("_", "-");
+    const name = new Intl.DisplayNames([code], { type: "language" }).of(code.split("-")[0]).toLocaleLowerCase(code);
+    const pending = codes.native_read_pending.includes(code);
+    assert.equal(what.toLocaleLowerCase(code).includes(name), pending, `${lang} names ${name}: ${pending}`);
+  }
 });

@@ -12,7 +12,7 @@ const CASES = JSON.parse(readFileSync(new URL("./fixtures/one-time-codes.json", 
 };
 
 describe("one-time codes in a page Coach reads, at tafs cloud", () => {
-  // Invariant: a code named as one, in English, French, Spanish or German, loses its digits and keeps its words
+  // Invariant: a code named as one, in any language the readers hold, loses its digits and keeps its words
   it("masks each code's digits, its words kept", () => {
     for (const [text, masked] of CASES.masked) expect(maskedCodes(text)).toBe(masked);
   });

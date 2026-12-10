@@ -214,7 +214,7 @@ test("card numbers, keys and labelled secrets are masked; prose and order number
   assert.equal(maskText("-----BEGIN PRIVATE KEY-----\nMIIE\n-----END PRIVATE KEY-----"), "[masked]");
 });
 
-test("one-time codes lose their digits, in English, French, Spanish and German; postal, order and promo numbers stay", () => {
+test("one-time codes lose their digits, in every language the readers hold; postal, order and promo numbers stay", () => {
   // The cases tafs cloud's page check answers too (runtime/test/page-codes.test.ts): one rule on both sides.
   const cases = JSON.parse(readFileSync(new URL("../../runtime/test/fixtures/one-time-codes.json", import.meta.url), "utf8"));
   for (const [text, masked] of cases.masked) assert.equal(maskText(text), masked, text);
