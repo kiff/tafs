@@ -22,6 +22,11 @@ export const PASSWORD = "hunter2-e2e-Zq7";
 
 const page = (title, body) => `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title></head><body>${body}</body></html>`;
 
+/** The shared vector's view acts (vectors/browser-read.json), served one a page at `/vector-view/<index>` on shop.test, their
+ * addresses moved from the vector's example hosts to this server's (`shop.example` → `shop.test`, its subdomains alike). */
+export const VIEW_ACTS = JSON.parse(readFileSync(new URL("../../vectors/browser-read.json", import.meta.url), "utf8")).view_acts;
+const onTest = (html, port) => html.replace(/https:\/\/((?:[a-z0-9-]+\.)*)(shop|other)\.example/g, (_, sub, name) => `https://${sub}${name}.test:${port}`);
+
 const ARTICLE = page("Tide tables", `<h1>Tide tables</h1>
 <p>The harbour floods twice a day. High water today is at 06:12 and 18:40.</p>
 <p>Boats leave from the north quay.</p>`);
@@ -419,6 +424,11 @@ export class FixtureSites {
     }
     if (host === "shop.test" && path === "/redirect") {
       res.writeHead(302, { location: this.url("other.test", "/?from=redirect"), "cache-control": "no-store" }).end();
+      return;
+    }
+    const vector = host === "shop.test" && /^\/vector-view\/(\d+)$/.exec(path);
+    if (vector && VIEW_ACTS[Number(vector[1])]) {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }).end(page("A view act", onTest(VIEW_ACTS[Number(vector[1])].html, this.port)));
       return;
     }
     const pages = {

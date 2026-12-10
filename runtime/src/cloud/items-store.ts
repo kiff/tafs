@@ -17,7 +17,16 @@ export const itemKeys = {
   minuteWrites: (tenant: string, taf: string, minute: number) => `${tenant}#items-min#${taf}#${minute}`,
   /** Set once any write of the taf's is outside; never cleared while the taf lives, so outside sticks past its items. */
   outside: (tenant: string, taf: string) => `${tenant}#items-outside#${taf}`,
+  /** The ids of the items one run of the taf's read (list_items and read_item results): ids only, never a copy. */
+  read: (tenant: string, taf: string, run: string) => `${tenant}#items-read#${taf}#${run}`,
 };
+
+/**
+ * What's kept of the items a run read, for its answer in the chat to show them under it (docs/chat.md, "The items an answer
+ * read"): at most `max` ids, in the order first read, for as long as kiff/agents keeps the run's messages (30 days). The
+ * rows are drawn from each item as it is when the thread is read, so an item that's gone draws none.
+ */
+export const ITEMS_READ = Object.freeze({ max: 20, keptMs: 30 * 24 * 3600_000 });
 
 /** An item as kept: the current version and up to the 9 before it, oldest first. */
 export interface KeptItem { version: number; item: StoredItem; earlier: StoredItem[] }
@@ -163,6 +172,41 @@ export async function liftOpen(store: CoachStore, tenant: string, taf: string, n
 export async function allItems(store: CoachStore, tenant: string, taf: string, now: Date): Promise<KeptItem[]> {
   const rows = (await readIndex(store, tenant, taf)).rows.filter((r) => live(r, now));
   return (await Promise.all(rows.map((r) => getItem(store, tenant, taf, r.id)))).flatMap((k) => (k ? [k] : []));
+}
+
+/**
+ * Notes that `run` read the items `ids` (a list_items page, or a read_item): added to what it read already, in the order
+ * first read, at most ITEMS_READ.max. Ids only. Conditional on the version read, so two calls of one run never lose
+ * each other's ids. False when it couldn't be kept, which costs only the rows under that answer.
+ */
+export async function noteRead(store: CoachStore, tenant: string, taf: string, run: string, ids: readonly string[], now: Date): Promise<boolean> {
+  if (!run || !ids.length) return true;
+  const key = itemKeys.read(tenant, taf, run);
+  for (let i = 0; i < TRIES; i++) {
+    const kept = await store.get(key) as { version?: unknown; ids?: unknown } | undefined;
+    const version = typeof kept?.version === "number" ? kept.version : 0;
+    const had = Array.isArray(kept?.ids) ? kept.ids.filter((x): x is string => typeof x === "string") : [];
+    const next = [...new Set([...had, ...ids])].slice(0, ITEMS_READ.max);
+    if (next.length === had.length && next.every((x, j) => x === had[j])) return true;
+    if (await store.putAt(key, { version: version + 1, ids: next }, new Date(now.getTime() + ITEMS_READ.keptMs), version)) return true;
+  }
+  return false;
+}
+
+/** The ids each of `runs` read, by run: one read per run, a run with none left out. A read that fails reads as none. */
+export async function readIdsOf(store: CoachStore, tenant: string, taf: string, runs: ReadonlySet<string>): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  await Promise.all([...runs].map(async (run) => {
+    const kept = await store.get(itemKeys.read(tenant, taf, run)).catch(() => undefined) as { ids?: unknown } | undefined;
+    const ids = Array.isArray(kept?.ids) ? kept.ids.filter((x): x is string => typeof x === "string") : [];
+    if (ids.length) out.set(run, ids);
+  }));
+  return out;
+}
+
+/** Forgets what each of `runs` read, with the chat they were in. */
+export async function forgetRead(store: CoachStore, tenant: string, taf: string, runs: ReadonlySet<string>): Promise<void> {
+  await Promise.all([...runs].map((run) => store.remove(itemKeys.read(tenant, taf, run))));
 }
 
 /** Removes every item of a taf being deleted, then its index. */

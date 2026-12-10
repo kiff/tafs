@@ -13602,7 +13602,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs nevarēja tos izslēgt (%1$@). Mēģini vēlreiz vai tomēr izrakstieties un iestatījumos izslēdz paziņojumus no tafs."
+            "value": "tafs nevarēja tos izslēgt (%1$@). Mēģini vēlreiz vai tomēr izraksties un iestatījumos izslēdz paziņojumus no tafs."
           }
         },
         "mk": {
@@ -58133,7 +58133,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Els crèdits paguen les execucions dels teus tafs; una comprovació tranquil·la, quan no hi ha res de nou, no en fa servir cap. Solo inclou Coach per configurar unes 4 feines noves al mes."
+            "value": "Els crèdits paguen les execucions dels teus taf; una comprovació tranquil·la, quan no hi ha res de nou, no en fa servir cap. Solo inclou Coach per configurar unes 4 feines noves al mes."
           }
         },
         "cs": {
@@ -58253,7 +58253,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kredīti apmaksā tavu tafu palaišanas; mierīga pārbaude, kad nekā jauna nav, neizmanto nevienu. Solo ietver Coach, lai iestatītu aptuveni 4 jaunus darbus mēnesī."
+            "value": "Kredīti apmaksā tavu taf palaišanas; mierīga pārbaude, kad nekā jauna nav, neizmanto nevienu. Solo ietver Coach, lai iestatītu aptuveni 4 jaunus darbus mēnesī."
           }
         },
         "mk": {
@@ -61824,7 +61824,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per a una persona: 500 crèdits cada mes per a les execucions dels teus tafs, amb Coach inclòs per configurar unes 4 feines noves al mes. Els crèdits d'un mes no passen al següent; els paquets n'afegeixen més quan se t'acaben, i no caduquen mai."
+            "value": "Per a una persona: 500 crèdits cada mes per a les execucions dels teus taf, amb Coach inclòs per configurar unes 4 feines noves al mes. Els crèdits d'un mes no passen al següent; els paquets n'afegeixen més quan se t'acaben, i no caduquen mai."
           }
         },
         "cs": {
@@ -61944,7 +61944,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vienai personai: katru mēnesi 500 kredītu tavu tafu palaišanām, un Coach ir iekļauts, lai iestatītu aptuveni 4 jaunus darbus mēnesī. Mēneša kredīti netiek pārnesti; paketes pievieno vairāk, kad kredīti beidzas, un tām nav derīguma termiņa."
+            "value": "Vienai personai: katru mēnesi 500 kredītu tavu taf palaišanām, un Coach ir iekļauts, lai iestatītu aptuveni 4 jaunus darbus mēnesī. Mēneša kredīti netiek pārnesti; paketes pievieno vairāk, kad kredīti beidzas, un tām nav derīguma termiņa."
           }
         },
         "mk": {
@@ -69188,7 +69188,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo està actiu: 500 crèdits cada mes per a les execucions dels teus tafs, Coach inclòs."
+            "value": "Solo està actiu: 500 crèdits cada mes per a les execucions dels teus taf, Coach inclòs."
           }
         },
         "cs": {
@@ -69308,7 +69308,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo ir ieslēgts: katru mēnesi 500 kredītu tavu tafu palaišanām, Coach iekļauts."
+            "value": "Solo ir ieslēgts: katru mēnesi 500 kredītu tavu taf palaišanām, Coach iekļauts."
           }
         },
         "mk": {
@@ -77987,7 +77987,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Līdz 5. Tafs piegādā tikai uz adresi, kas ir tā Card."
+            "value": "Līdz 5. Taf piegādā tikai uz adresi, kas ir tā Card."
           }
         },
         "mk": {
@@ -80091,7 +80091,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neviena pievienotā lietotne vēl nevar saņemt dokumentus. Pievieno tafam krātuvi vai grāmatvedības lietotni un tad izvēlies to šeit."
+            "value": "Neviena pievienotā lietotne vēl nevar saņemt dokumentus. Pievieno krātuvi vai grāmatvedības lietotni kādam taf un tad izvēlies to šeit."
           }
         },
         "mk": {
@@ -80354,7 +80354,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vēl nav neviena tafa, uz kuru sūtīt dokumentus. Vispirms izveido tafu un tad izvēlies to šeit."
+            "value": "Vēl nav neviena taf, uz kuru sūtīt dokumentus. Vispirms izveido taf un tad izvēlies to šeit."
           }
         },
         "mk": {
@@ -80617,7 +80617,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cits tafs"
+            "value": "Cits taf"
           }
         },
         "mk": {
@@ -82458,7 +82458,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uzņēmuma rēķini saskaņā ar likumu jāglabā gadiem, bet Faili tos glabā 30 dienas. Izvēlies krātuvi, grāmatvedības lietotni vai tafu."
+            "value": "Uzņēmuma rēķini saskaņā ar likumu jāglabā gadiem, bet Faili tos glabā 30 dienas. Izvēlies krātuvi, grāmatvedības lietotni vai taf."
           }
         },
         "mk": {
@@ -82721,7 +82721,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis tafs vairs nav aktīvs. Izvēlies citu vietu."
+            "value": "Šis taf vairs nav aktīvs. Izvēlies citu vietu."
           }
         },
         "mk": {
@@ -85010,7 +85010,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מה שהזמנות של taf צריכות מלבד התשלום. Coach מנסח מזה את ה-Card של כל taf שקונה, ואת החתימה נותנים אתם. taf לא יכול לשנות את זה."
+            "value": "מה שהזמנות של taf צריכות מלבד התשלום. Coach מנסח מזה את ה-Card של כל taf שקונה, ואתה חותם עליו. taf לא יכול לשנות את זה."
           }
         },
         "hi": {
@@ -85088,7 +85088,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kas tafa pasūtījumiem vajadzīgs papildus maksājumam. Coach no tā sagatavo katra pērkošā tafa Card, un tu to paraksti. Tafs to nevar mainīt."
+            "value": "Kas taf pasūtījumiem vajadzīgs papildus maksājumam. Coach no tā sagatavo katra pērkošā taf Card, un tu to paraksti. Taf to nevar mainīt."
           }
         },
         "mk": {
@@ -87981,7 +87981,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saglabāts. Katra pērkošā tafa Card tiek sagatavota no jauna, lai tu to parakstītu."
+            "value": "Saglabāts. Katra pērkošā taf Card tiek sagatavota no jauna, lai tu to parakstītu."
           }
         },
         "mk": {
@@ -181153,7 +181153,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "El vostre Chrome està aparellat. Els vostres tafs hi poden treballar als llocs que aproveu. No cal que canvieu res a Chrome."
+            "value": "El teu Chrome està aparellat. Els teus taf hi poden treballar als llocs que aprovis. No cal que canviïs res a Chrome."
           }
         },
         "cs": {
@@ -181195,7 +181195,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "ה-Chrome שלכם מוצמד. ה-tafs שלכם יכולים לעבוד בו באתרים שאתם מאשרים. אין צורך לשנות שום דבר ב-Chrome."
+            "value": "ה-Chrome שלך מוצמד. ה-taf שלך יכולים לעבוד בו באתרים שאתה מאשר. אין צורך לשנות שום דבר ב-Chrome."
           }
         },
         "hi": {
@@ -181273,7 +181273,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsu Chrome ir savienots pārī. Jūsu tafi tur var strādāt vietnēs, kuras apstiprināt. Chrome nekas nav jāmaina."
+            "value": "Tavs Chrome ir savienots pārī. Tavi taf tur var strādāt vietnēs, kuras apstiprini. Chrome nekas nav jāmaina."
           }
         },
         "mk": {
@@ -181416,7 +181416,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Els vostres tafs encara no fan imatges a Chrome."
+            "value": "Els teus taf encara no fan imatges a Chrome."
           }
         },
         "cs": {
@@ -181458,7 +181458,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "ה-tafs שלכם עדיין לא מצלמים תמונות ב-Chrome."
+            "value": "ה-taf שלך עדיין לא מצלמים תמונות ב-Chrome."
           }
         },
         "hi": {
@@ -181536,7 +181536,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsu tafi pārlūkā Chrome vēl neuzņem attēlus."
+            "value": "Tavi taf pārlūkā Chrome vēl neuzņem attēlus."
           }
         },
         "mk": {
@@ -182205,7 +182205,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per aturar-les, retireu el vostre consentiment a %1$@. Això també atura tot l'ús de la IA."
+            "value": "Per aturar-les, retira el teu consentiment a %1$@. Això també atura tot l'ús de la IA."
           }
         },
         "cs": {
@@ -182325,7 +182325,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lai tos apturētu, atsauciet savu piekrišanu: %1$@. Tas aptur arī jebkādu MI izmantošanu."
+            "value": "Lai tos apturētu, atsauc savu piekrišanu: %1$@. Tas aptur arī jebkādu MI izmantošanu."
           }
         },
         "mk": {
@@ -182588,7 +182588,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lai tos ieslēgtu, atveriet %1$@."
+            "value": "Lai tos ieslēgtu, atver %1$@."
           }
         },
         "mk": {
@@ -182773,7 +182773,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs פועל בפרופיל Chrome משלו. יש להיכנס שם רק לאתרים שרצית שה-taf שלך ישתמשו בהם."
+            "value": "tafs פועל בפרופיל Chrome משלו. היכנס שם רק לאתרים שאתה רוצה שה-taf שלך ישתמשו בהם."
           }
         },
         "hi": {
@@ -183640,7 +183640,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tā nekad neatstāj jūsu Chrome. tafs to neredz."
+            "value": "Tā nekad neatstāj tavu Chrome. tafs to neredz."
           }
         },
         "mk": {
@@ -183903,7 +183903,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūs neesat savienojis šo Chrome ar šo vietni, tāpēc to nevar atļaut."
+            "value": "Šī nav vietne, ar kuru savienoji šo Chrome, tāpēc to nevar atļaut."
           }
         },
         "mk": {
@@ -185744,7 +185744,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šī ir sensitīva vietne, ko neesat atļāvis šim Chrome, tāpēc to nevar atļaut."
+            "value": "Šī ir sensitīva vietne, kuru šim Chrome neatļāvi, tāpēc to nevar atļaut."
           }
         },
         "mk": {
@@ -186270,7 +186270,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šo aizpildīšanu nevar nolasīt, tāpēc to nevar atļaut. Jūs joprojām varat to noraidīt."
+            "value": "Šo aizpildīšanu nevar nolasīt, tāpēc to nevar atļaut. Tu joprojām vari to noraidīt."
           }
         },
         "mk": {
@@ -277089,7 +277089,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "No l'hem revisat. El seu propietari veu el que li envien els vostres tafs. Vosaltres trieu què pot fer pel seu compte, al Card."
+            "value": "No l'hem revisat. El seu propietari veu el que li envien els teus taf. Tu tries què pot fer pel seu compte, al Card."
           }
         },
         "cs": {
@@ -277209,7 +277209,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mēs to neesam pārbaudījuši. Tā īpašnieks redz, ko jūsu taf tam sūta. Jūs Card izvēlaties, ko tas drīkst darīt pats."
+            "value": "Mēs to neesam pārbaudījuši. Tā īpašnieks redz, ko tavi taf tam sūta. Tu Card izvēlies, ko tas drīkst darīt pats."
           }
         },
         "mk": {
@@ -306291,7 +306291,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs al telèfon mostra %1$@ per a %2$@. Aproveu-ho allà i després inicieu la sessió."
+            "value": "tafs al telèfon mostra %1$@ per a %2$@. Aprova-ho allà i després inicia la sessió."
           }
         },
         "cs": {
@@ -306411,7 +306411,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs jūsu tālrunī rāda %1$@ taf %2$@. Apstipriniet to tur, pēc tam pierakstieties."
+            "value": "tafs tavā tālrunī rāda %1$@ taf %2$@. Apstiprini to tur, pēc tam pieraksties."
           }
         },
         "mk": {
@@ -306817,7 +306817,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "El que poden fer servir els vostres tafs."
+            "value": "El que poden fer servir els teus taf."
           }
         },
         "cs": {
@@ -306937,7 +306937,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ko jūsu taf var izmantot."
+            "value": "Ko tavi taf var izmantot."
           }
         },
         "mk": {
@@ -307343,7 +307343,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "On naveguen els vostres tafs."
+            "value": "On naveguen els teus taf."
           }
         },
         "cs": {
@@ -307463,7 +307463,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kur jūsu taf pārlūko."
+            "value": "Kur tavi taf pārlūko."
           }
         },
         "mk": {
@@ -309973,7 +309973,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qualsevol lloc excepte bancs, pagaments, salut, administració, pàgines d'inici de sessió i de compte, les vostres aplicacions connectades i les nostres."
+            "value": "Qualsevol lloc excepte bancs, pagaments, salut, administració, pàgines d'inici de sessió i de compte, les teves aplicacions connectades i les nostres."
           }
         },
         "cs": {
@@ -310093,7 +310093,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jebkura vietne, izņemot bankas, maksājumus, veselību, valsts iestādes, pierakstīšanās un konta lapas, jūsu pievienotās lietotnes un mūsējās."
+            "value": "Jebkura vietne, izņemot bankas, maksājumus, veselību, valsts iestādes, pierakstīšanās un konta lapas, tavas pievienotās lietotnes un mūsējās."
           }
         },
         "mk": {
@@ -310236,7 +310236,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "El vostre Chrome fa servir una llista de llocs. L'accés complet només és per al navegador al núvol."
+            "value": "El teu Chrome fa servir una llista de llocs. L'accés complet només és per al navegador al núvol."
           }
         },
         "cs": {
@@ -310356,7 +310356,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsu Chrome izmanto vietņu sarakstu. Pilna piekļuve ir tikai mākoņpārlūkam."
+            "value": "Tavs Chrome izmanto vietņu sarakstu. Pilna piekļuve ir tikai mākoņpārlūkam."
           }
         },
         "mk": {
@@ -310619,7 +310619,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tas maksā tikai jūsu norādītajās vietnēs."
+            "value": "Tas maksā tikai vietnēs, kuras norādi."
           }
         },
         "mk": {
@@ -310762,7 +310762,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'accés complet només és per a un taf que no llegeix el vostre correu, fitxers, banc ni altres aplicacions."
+            "value": "L'accés complet només és per a un taf que no llegeix el teu correu, fitxers, banc ni altres aplicacions."
           }
         },
         "cs": {
@@ -310882,7 +310882,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pilna piekļuve ir tikai taf, kas nelasa jūsu e-pastu, failus, banku vai citas lietotnes."
+            "value": "Pilna piekļuve ir tikai taf, kas nelasa tavu e-pastu, failus, banku vai citas lietotnes."
           }
         },
         "mk": {
@@ -311288,7 +311288,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs guarda la vostra clau xifrada. Només els tafs que fan servir aquesta connexió la poden fer servir. La creeu a %1$@ i hi podeu esborrar-la en qualsevol moment."
+            "value": "tafs guarda la teva clau xifrada. Només els taf que fan servir aquesta connexió la poden fer servir. La crees a %1$@ i allà la pots esborrar en qualsevol moment."
           }
         },
         "cs": {
@@ -311408,7 +311408,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs glabā jūsu atslēgu šifrētu. To var izmantot tikai taf, kas izmanto šo savienojumu. Jūs to izveidojat %1$@ un varat to tur jebkurā laikā izdzēst."
+            "value": "tafs glabā tavu atslēgu šifrētu. To var izmantot tikai taf, kas izmanto šo savienojumu. Tu to izveido %1$@ un vari to tur jebkurā laikā izdzēst."
           }
         },
         "mk": {
@@ -313580,7 +313580,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs jūsu tālrunī › Pievienot lietotnes › Savienot Chrome pārī"
+            "value": "tafs tavā tālrunī › Pievienot lietotnes › Savienot Chrome pārī"
           }
         },
         "mk": {
@@ -314249,7 +314249,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un lloc per línia. Deixeu-ho buit i no podrà pagar."
+            "value": "Un lloc per línia. Deixa-ho buit i no podrà pagar."
           }
         },
         "cs": {
@@ -314369,7 +314369,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Viena vietne katrā rindā. Atstājiet tukšu, un tas nevarēs maksāt."
+            "value": "Viena vietne katrā rindā. Atstāj tukšu, un tas nevarēs maksāt."
           }
         },
         "mk": {
@@ -314775,7 +314775,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trieu el taf i després inicieu la sessió."
+            "value": "Tria el taf i després inicia la sessió."
           }
         },
         "cs": {
@@ -314895,7 +314895,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izvēlieties taf, pēc tam pierakstieties."
+            "value": "Izvēlies taf, pēc tam pieraksties."
           }
         },
         "mk": {
@@ -316353,7 +316353,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ manté la llista antiga fins que aproveu la nova."
+            "value": "%1$@ manté la llista antiga fins que aprovis la nova."
           }
         },
         "cs": {
@@ -316473,7 +316473,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ patur veco sarakstu, līdz jūs apstiprināt jauno."
+            "value": "%1$@ patur veco sarakstu, līdz tu apstiprini jauno."
           }
         },
         "mk": {
@@ -341213,7 +341213,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aizturēta iemesla dēļ, ko šī lietotne nevarēja nolasīt. Pirms sūtīšanas pārbaudiet atbildi."
+            "value": "Aizturēta iemesla dēļ, ko šī lietotne nevarēja nolasīt. Pirms sūtīšanas pārbaudi atbildi."
           }
         },
         "mk": {
@@ -406114,7 +406114,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "צמדו את התוסף של tafs לטלפון שלכם וה-taf יוכל לעבוד ב-Chrome שלכם, רק באתרים שתתירו. הוא עובד בלשוניות משלו, וכל דבר שדורש את אישורכם ממתין לכם ב-%1$@."
+            "value": "צמד את התוסף של tafs לטלפון שלך וה-taf יוכל לעבוד ב-Chrome שלך, רק באתרים שתתיר. הוא עובד בלשוניות משלו, וכל דבר שדורש את אישורך ממתין לך ב-%1$@."
           }
         },
         "hi": {
@@ -406377,7 +406377,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ › %2$@ מציג את ה-Chrome שלכם ולמה כל אחד משמש. ביטול צימוד של Chrome מסיים את החיבורים שלו."
+            "value": "%1$@ › %2$@ מציג את ה-Chrome שלך ולמה כל אחד משמש. ביטול צימוד של Chrome מסיים את החיבורים שלו."
           }
         },
         "hi": {
@@ -503189,7 +503189,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nosūtīt jūsu datus"
+            "value": "Nosūtīt tavus datus"
           }
         },
         "mk": {
@@ -504504,7 +504504,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šāda veida solis vietnē %1$@, katrā darbā. Varat to izslēgt jebkurā laikā."
+            "value": "Šāda veida solis vietnē %1$@, katrā darbā. Vari to izslēgt jebkurā laikā."
           }
         },
         "mk": {
@@ -505293,7 +505293,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šāda veida solis šī darba vietnēs, līdz darbs beidzas vai tā vietnes mainās. Sūtot datus no jūsu pasta vai failiem vai kādam jaunam, tas joprojām jautā."
+            "value": "Šāda veida solis šī darba vietnēs, līdz darbs beidzas vai tā vietnes mainās. Sūtot datus no tava pasta vai failiem vai kādam jaunam, tas joprojām jautā."
           }
         },
         "mk": {
@@ -506608,7 +506608,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tas apstājās pie šī soļa: solim bija vajadzīga jūsu atbilde, un bez tās tas neturpina."
+            "value": "Tas apstājās pie šī soļa: solim bija vajadzīga tava atbilde, un bez tās tas neturpina."
           }
         },
         "mk": {
@@ -513183,7 +513183,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ nonāca līdz maksājuma solim, un tas paliek jums."
+            "value": "%1$@ nonāca līdz maksājuma solim, un tas paliek tev."
           }
         },
         "mk": {
@@ -513972,7 +513972,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ vēlas, lai jūs būtu pierakstījies."
+            "value": "%1$@ prasa, lai tu pierakstītos."
           }
         },
         "mk": {
@@ -514235,7 +514235,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pierakstieties vietnē %1$@, pēc tam pieskarieties Gatavs."
+            "value": "Pieraksties vietnē %1$@, pēc tam pieskaries Gatavs."
           }
         },
         "mk": {
@@ -514498,7 +514498,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsu Gatavs vietnē %1$@ vēl nav pienācis, tāpēc tas joprojām tur jūs gaida."
+            "value": "Tavs Gatavs vietnē %1$@ vēl nav pienācis, tāpēc tas joprojām tur tevi gaida."
           }
         },
         "mk": {
@@ -514761,7 +514761,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tas pārstāja jūs gaidīt vietnē %1$@."
+            "value": "Tas pārstāja tevi gaidīt vietnē %1$@."
           }
         },
         "mk": {
@@ -515287,7 +515287,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gaida jūs vietnē %1$@."
+            "value": "Gaida tevi vietnē %1$@."
           }
         },
         "mk": {
@@ -515550,7 +515550,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šim solim %1$@ ir vajadzīgs jūsu darbs."
+            "value": "Šim solim %1$@ ir vajadzīgs tavs darbs."
           }
         },
         "mk": {
@@ -515813,7 +515813,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izdariet to vietnē %1$@, pēc tam pieskarieties Gatavs."
+            "value": "Izdari to vietnē %1$@, pēc tam pieskaries Gatavs."
           }
         },
         "mk": {
@@ -564672,7 +564672,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atteikts, ar jūsu vārdiem taf: “%1$@”"
+            "value": "Atteikts, ar taviem vārdiem taf: “%1$@”"
           }
         },
         "mk": {
