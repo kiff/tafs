@@ -7,6 +7,7 @@ import { deviceItem, deviceOf } from "./push-store.js";
 import { type AttributeValue, ConditionalCheckFailedException, DeleteItemCommand, DynamoDBClient, GetItemCommand, PutItemCommand, ScanCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import { CreateSecretCommand, DeleteSecretCommand, GetSecretValueCommand, PutSecretValueCommand, ResourceExistsException, ResourceNotFoundException, SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
 import { appSecret } from "./appsecret.js";
+import { hpkeOpen, sealedClaimKey } from "./sealed_claim.js";
 import { picturesKeys } from "./planque-pictures.js";
 import { accountIndex } from "./accountindex.js";
 import { GROUPS, SWEEPS, sweepsFor, tick } from "./tick.js";
@@ -20,10 +21,10 @@ import type { DeletionHalt, DeletionHalts } from "./kiffdeletion.js";
 import { fcmSender } from "./fcm.js";
 import { KIFF_API } from "./kiff.js";
 import { PLANQUE } from "./setupdef.js";
-import { forwardAlert, type ReadyRun } from "./forward.js";
+import { forwardAlert, forwardHand, handsAddress, type ReadyRun } from "./forward.js";
 import { type AccountData, type Accounts, dataExportDeps, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, type UpgradeOutcome, upgradeDefinitions, upgradeFailure, upgradeTenants } from "./handler.js";
 import { routing, silencing, type Device, type PushStore } from "./push.js";
-import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore } from "./coach.js";
+import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore, extendUpdate } from "./coach.js";
 import type { DoorsConfig, DoorsDeps } from "./doors/doors.js";
 import { emailAPIBase, emailProvider } from "./doors/email.js";
 import type { DoorSecrets, DoorStore } from "./doors/model.js";
@@ -64,6 +65,15 @@ const ownKeys = appSecret(
   // The push keys were read in DATA_REGION, else the function's own region, as the SDK picks it.
   { agents: AGENTS_REGION, data: process.env.DATA_REGION || process.env.AWS_REGION || AGENTS_REGION },
 );
+
+/**
+ * tafs cloud's key for opening a Setup claim KIFF sealed to it (sealed_claim.ts): its own secret, SEALED_CLAIM_SECRET_ID
+ * (SEALED_CLAIM_SECRET_REGION for another region), holding `<kid>:<base64url X25519 private key>`. Unset: no sealed start.
+ */
+const sealedClaimSecret = process.env.SEALED_CLAIM_SECRET_ID
+  ? sealedClaimKey(async () => (await new SecretsManagerClient({ region: process.env.SEALED_CLAIM_SECRET_REGION || AGENTS_REGION })
+    .send(new GetSecretValueCommand({ SecretId: process.env.SEALED_CLAIM_SECRET_ID }))).SecretString?.trim() || undefined)
+  : undefined;
 
 /**
  * planque's keys for reading an account's picture yes (`ownKeys`, part `planque_pictures`). With none set, the read
@@ -134,6 +144,15 @@ const accounts: Accounts = { put: (account, tenant, secret) => keepAccount(accou
 function forward(signature: string, raw: string): Promise<ReadyRun | undefined> {
   return forwardAlert(fetch, need("AGENTS_ALERTS_URL"), signature, raw);
 }
+
+/**
+ * planque's note that a hand-over was answered, handed to kiff/agents' alerts function at its own path
+ * (AGENTS_HANDS_URL, https only); with none set, or one that isn't https, POST /v1/planque/hands is 404.
+ */
+const handsURL = handsAddress(process.env.AGENTS_HANDS_URL);
+if (process.env.AGENTS_HANDS_URL && !handsURL) console.error("hand: AGENTS_HANDS_URL isn't an https address; the route stays off");
+const forwardHandTo = handsURL
+  ? (signature: string, body: Uint8Array<ArrayBuffer>) => forwardHand(fetch, handsURL, signature, body) : undefined;
 
 /**
  * Where tafs cloud keeps its data: its table and its push key. DATA_REGION
@@ -542,6 +561,15 @@ const coach: CoachStore = {
       throw err;
     }
   },
+  async extend(key, expiresAt, from) {
+    try {
+      await dynamo.send(new UpdateItemCommand(extendUpdate(TABLE, key, expiresAt, from, new Date())));
+      return true;
+    } catch (err) {
+      if (err instanceof ConditionalCheckFailedException) return false;
+      throw err;
+    }
+  },
   async append(key, item, expiresAt) {
     await dynamo.send(new UpdateItemCommand({
       TableName: TABLE,
@@ -835,7 +863,7 @@ function deps(): Deps {
   // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
   // /v1/doors/mcp once the part holds one; read once, again after a failed read.
   const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
-  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), mascotMotion: mascotMotionOf(process.env.TAFS_MASCOT_MOTION), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), voice, items: { on: process.env.TAFS_ITEMS === "on" }, ...(process.env.TAFS_DATA_EXPORT === "on" ? { dataExport: { invoke: invokeDataExport } } : {}), ...(publicURL ? { publicURL } : {}) };
+  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), mascotMotion: mascotMotionOf(process.env.TAFS_MASCOT_MOTION), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(ownKeys.configured("may_do_marks") ? { marksKey: () => ownKeys.text("may_do_marks") } : {}), ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), voice, items: { on: process.env.TAFS_ITEMS === "on" }, ...(process.env.TAFS_DATA_EXPORT === "on" ? { dataExport: { invoke: invokeDataExport } } : {}), ...(publicURL ? { publicURL } : {}) };
 }
 
 /**

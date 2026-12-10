@@ -1,0 +1,1 @@
+- **A site name shown as "Reading:" is kept 30 days from its own message, never longer**, as the Privacy page says: each message's site name is kept on its own and ends at its own time ([chat.md](docs/chat.md)).

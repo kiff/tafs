@@ -3,7 +3,7 @@ import { AgentsError } from "../src/cloud/agents.js";
 import { describe, expect, it, vi } from "vitest";
 import { type CoachCall, Rich } from "../src/cloud/coach.js";
 import { askApp, CONTINUE_SAID, currentDrive, DRIVE, driveArgs, DriveError, drivePaused, driveRecaps, DriveRefusal, driveSteps, driveStream, endDrive, END_SAID, END_WHY, END_WORDS, PAUSED_SAID, pauseDrive, putResult, resultOf, resumeDrive, startDrive } from "../src/cloud/drive.js";
-import { coachTool, type Deps, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { coachTool, type Deps, handle, handleStream, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 /**
@@ -397,6 +397,9 @@ describe("a drive, from the phone", () => {
     expect(a.isError).toBe(true);
     expect(a.content[0]).toMatchObject({ type: "text", text: expect.stringContaining("the owner took over") });
     expect((await w.call("POST", "/v1/coach/drive/stop", { drive: id, why: "replaced" })).status).toBe(400);
+    // Its stream doesn't open again once it's over: nothing more reaches the phone from that drive.
+    const reopened = await handleStream({ rawPath: `/v1/coach/drive/${id}/stream`, requestContext: { http: { method: "GET" } }, headers: { authorization: "Bearer ana" } }, w.deps);
+    expect(reopened.statusCode).toBe(409);
     const read = await w.call("GET", "/v1/coach/drive");
     expect(read.body.drive).toMatchObject({ id, ended: { why: "owner_took_over", words: "You took over, so Coach let you carry on" } });
     expect(read.body.drive).not.toHaveProperty("person");

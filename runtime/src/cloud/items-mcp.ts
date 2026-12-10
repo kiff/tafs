@@ -14,7 +14,7 @@ import {
   checkCreate, checkUpdate, framed, ITEM_ID, ITEM_STATES, type ItemContext, type ItemViewer, listRow, type Refusal, served,
   type Reach,
 } from "./items.js";
-import { countWrite, createItem, getItem, listItems, updateItem } from "./items-store.js";
+import { countWrite, createItem, getItem, listItems, noteRead, updateItem } from "./items-store.js";
 import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from "./permit.js";
 
 const VERSIONS = ["2024-11-05", "2025-03-26", "2025-06-18"];
@@ -135,46 +135,72 @@ export function onlyItemCards(cards: readonly unknown[]): boolean {
 }
 
 /**
+ * The checks a taf's item Cards are held to, by name: what a refusal logs (never a value, an id or the Card's words), so
+ * a Card refused over one field KIFF added or changed says which (7 Dec: every item card was refused, and nothing said
+ * why). In the order they're made: the first that fails is the one named. A hold
+ * (`hold_expiry`) is a key no item Card has: `card_keys` refuses it, twice over.
+ */
+export const ITEM_CARD_CHECKS = [
+  "items_not_ready", "not_an_item_card", "twice", "revises", "unchanged", "card_keys", "subject", "domain", "on_exceed",
+  "grant_keys", "actions", "aggregates", "count_keys", "count_terms",
+] as const;
+export type ItemCardCheck = (typeof ITEM_CARD_CHECKS)[number];
+
+/**
  * Why a taf's draft can't be signed for its item Cards, or nothing when it carries none or they're right. A draft that
  * names an item action or an item Card is signed only when tafs cloud's own read says the account's item tools are
  * ready (`ready`: items on, itemToolsPlan clean), and only with each item Card exactly as ITEM_CARDS has it, for the
  * draft's own agent: no other grant, no condition, no hold, one daily count. An item action on any other Card is refused.
  */
 export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready: boolean): string | undefined {
+  return itemCardsCheck(cards, agent, ready)?.why;
+}
+
+/** itemCardsRefusal's answer with the check that made it (ITEM_CARD_CHECKS), for the logs. */
+export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: boolean): { check: ItemCardCheck; why: string } | undefined {
   const touching = cards.filter(touchesItems);
   if (!touching.length) return undefined;
-  if (!ready) return "the account's item tools aren't connected here, or items are off";
+  if (!ready) return { check: "items_not_ready", why: "the account's item tools aren't connected here, or items are off" };
   const seen = new Set<string>();
   for (const raw of touching) {
     const c = raw as { id?: unknown; subject?: unknown; domain?: unknown; on_exceed?: unknown; hold_expiry?: unknown; grants?: unknown; aggregates?: unknown; revises?: unknown; unchanged?: unknown };
     // Its own id, or that id under the draft's own agent (`<agent>-items-write`): a Card id is the account's in KIFF, so a
     // second item taf's Card is drafted again under its agent's name (kiff/agents' underAgent). Never another agent's.
     const want = ITEM_CARDS.find((w) => w.id === c.id || (agent !== "" && c.id === `${agent}-${w.id}`));
-    if (!want) return "an item action is on a Card that isn't an item Card";
-    if (seen.has(want.id)) return `the item Card ${want.id} is there twice`;
+    if (!want) return { check: "not_an_item_card", why: "an item action is on a Card that isn't an item Card" };
+    if (seen.has(want.id)) return { check: "twice", why: `the item Card ${want.id} is there twice` };
     seen.add(want.id);
     const grants = Array.isArray(c.grants) ? c.grants : [];
     const actions = grants.map((g) => (g as { action?: unknown })?.action);
-    // KIFF shows a draft's Cards with its own words added (agent_drafts.go draftViewFor): a grant's tool `title`, a
-    // count's `quantity_of`, `unit`, `scale` and `pending_text`, the Card's `lines`. Those are words, never authority, so
-    // they're taken; every key that grants anything still has to be exactly tafs cloud's.
-    const plain = grants.every((g) => g && typeof g === "object" && Object.keys(g as object).every((k) => k === "action" || k === "title"));
     const aggs = Array.isArray(c.aggregates) ? c.aggregates : [];
     const agg = aggs[0] as { quantity?: unknown; limit?: unknown; window?: unknown } | undefined;
     // Exactly its own keys: nothing beside them (no opening, condition or anything KIFF would read), the draft's own agent
     // and domain aside, and only the three of its count.
     const only = (o: unknown, keys: readonly string[]) => !!o && typeof o === "object" && Object.keys(o).every((k) => keys.includes(k));
-    // A revision (the agent already holds Cards) shows each Card it revises with `revises` (its own id), `current` (the
-    // Card in force, shown) and `unchanged`: KIFF's words about the Card in force, which grant the draft nothing.
-    const revisesOwn = c.revises === undefined || c.revises === c.id;
-    const exact = revisesOwn && (c.unchanged === undefined || typeof c.unchanged === "boolean") &&
-      only(c, ["id", "on_exceed", "grants", "aggregates", "subject", "domain", "lines", "revises", "current", "unchanged"]) &&
-      only(agg, ["quantity", "limit", "window", "quantity_of", "unit", "scale", "pending_text"]);
-    // KIFF shows a draft's Cards with the draft's agent and the gateway domain; one naming any other is refused.
-    const right = exact && (c.subject === undefined || c.subject === agent) && (c.domain === undefined || c.domain === "gateway") && c.on_exceed === "refuse" && c.hold_expiry === undefined && plain
-      && actions.length === want.actions.length && want.actions.every((a) => actions.includes(a))
-      && aggs.length === 1 && agg?.quantity === "count" && agg.limit === want.limit && agg.window === "calendar_day";
-    if (!right) return `the item Card ${want.id} isn't the one tafs cloud gives`;
+    // Each check in turn, by name; the first that fails is the refusal. All of them hold for a Card that's right.
+    const checks: Array<[ItemCardCheck, boolean]> = [
+      // A revision (the agent already holds Cards) shows each Card it revises with `revises` (its own id), `current` (the
+      // Card in force, shown) and `unchanged`: KIFF's words about the Card in force, which grant the draft nothing.
+      ["revises", c.revises === undefined || c.revises === c.id],
+      ["unchanged", c.unchanged === undefined || typeof c.unchanged === "boolean"],
+      ["card_keys", only(c, ["id", "on_exceed", "grants", "aggregates", "subject", "domain", "lines", "revises", "current", "unchanged"])],
+      // No hold, ever: `hold_expiry` isn't among those keys, and this keeps it refused if that list ever grows.
+      ["card_keys", c.hold_expiry === undefined],
+      // KIFF shows a draft's Cards with the draft's agent and the gateway domain; one naming any other is refused.
+      ["subject", c.subject === undefined || c.subject === agent],
+      ["domain", c.domain === undefined || c.domain === "gateway"],
+      ["on_exceed", c.on_exceed === "refuse"],
+      // KIFF shows a draft's Cards with its own words added (agent_drafts.go draftViewFor): a grant's tool `title`, a
+      // count's `quantity_of`, `unit`, `scale` and `pending_text`, the Card's `lines`. Those are words, never authority, so
+      // they're taken; every key that grants anything still has to be exactly tafs cloud's.
+      ["grant_keys", grants.every((g) => g && typeof g === "object" && Object.keys(g as object).every((k) => k === "action" || k === "title"))],
+      ["actions", actions.length === want.actions.length && want.actions.every((a) => actions.includes(a))],
+      ["aggregates", aggs.length === 1],
+      ["count_keys", only(agg, ["quantity", "limit", "window", "quantity_of", "unit", "scale", "pending_text"])],
+      ["count_terms", agg?.quantity === "count" && agg.limit === want.limit && agg.window === "calendar_day"],
+    ];
+    const failed = checks.find(([, ok]) => !ok);
+    if (failed) return { check: failed[0], why: `the item Card ${want.id} isn't the one tafs cloud gives` };
   }
   return undefined;
 }
@@ -359,6 +385,7 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
       if (a.limit !== undefined && !(Number.isInteger(a.limit) && (a.limit as number) >= 1 && (a.limit as number) <= 20)) bad.push({ path: "limit", reason: "bad_value" });
       if (bad.length) return refusedAnswer(bad);
       const page = await listItems(cfg.store, p.tenant, taf.id, a as { kind?: string; state?: string; cursor?: string; limit?: number }, now);
+      await readBy(cfg, p, taf.id, page.items.map((i) => i.id), now);
       return text(framed("items", { items: page.items.map(listRow), ...(page.next ? { next: page.next } : {}) }, fence()));
     }
     case "read_item": {
@@ -366,9 +393,21 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
       const id = a.id;
       const kept = typeof id === "string" && ITEM_ID.test(id) ? await getItem(cfg.store, p.tenant, taf.id, id) : undefined;
       if (!kept) return notFound("id");
+      await readBy(cfg, p, taf.id, [kept.item.id], now);
       return text(framed("item", { item: served(kept.item, viewer) }, fence()));
     }
   }
 }
 
 const fence = () => randomBytes(9).toString("hex");
+
+/**
+ * Notes the ids a list_items or read_item answer gave, for the run the permit names (KIFF-Run, as kiff/agents named it), so
+ * that run's answer in the chat shows them (docs/chat.md). Only what the tool gave back: never an id the model typed that
+ * read nothing. A call with no run belongs to no answer, so nothing is noted. Best effort: a note that fails never fails the tool's answer.
+ */
+async function readBy(cfg: ItemsMCPConfig, p: Permit, taf: string, ids: string[], now: Date): Promise<void> {
+  if (!p.run || !ids.length) return;
+  const kept = await noteRead(cfg.store, p.tenant, taf, p.run, ids, now).catch(() => false);
+  if (!kept) console.error(JSON.stringify({ event: "items_read_not_noted", count: ids.length }));
+}

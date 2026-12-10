@@ -36,6 +36,11 @@
 #                              none of the old three: it makes, reads and grants none,
 #                              and the functions lose APNS_SECRET_ID, FCM_SECRET_ID and
 #                              DOORS_SECRET_ID, so they read only the one secret.
+#   SEALED_CLAIM_SECRET_ID     tafs cloud's key for opening a Setup claim KIFF sealed to
+#                              it, alone in its own secret ("<kid>:<base64url key>"), in
+#                              eu-west-1 (SEALED_CLAIM_SECRET_REGION for another). It's
+#                              made where it's stored, and this script only grants the
+#                              function its read. Kept from tafs-cloud on a rerun.
 #
 # Everything is named tafs-* and touches nothing of KIFF's own. The functions run in
 # eu-west-1 since 26 Oct 2026, with their data (the table and the push key), which
@@ -114,6 +119,17 @@ for v in TAFS_SECRET_ID TAFS_SECRET_REGION; do
     printf -v "$v" '%s' "$kept"
   fi
   [ -n "${!v}" ] && TAFS_SECRET_ENV="$TAFS_SECRET_ENV,$v=${!v}"
+done
+
+# The sealed claim's key, in its own secret (runtime/src/cloud/sealed_claim.ts), kept from tafs-cloud on a rerun the same way.
+SEALED_CLAIM_ENV=""
+for v in SEALED_CLAIM_SECRET_ID SEALED_CLAIM_SECRET_REGION; do
+  if [ -z "${!v:-}" ]; then
+    kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
+    [ "$kept" = None ] && kept=""
+    printf -v "$v" '%s' "$kept"
+  fi
+  [ -n "${!v}" ] && SEALED_CLAIM_ENV="$SEALED_CLAIM_ENV,$v=${!v}"
 done
 
 APNS_READ=""
@@ -207,7 +223,7 @@ for v in FCM_PROJECT_ID FCM_SECRET_ID; do
   fi
   [ -n "${!v}" ] && FCM_ENV="$FCM_ENV,$v=${!v}"
 done
-# tafs cloud's feature flags (TAFS_KEY_AND_CARDS, TAFS_TOOLS_AND_CARDS, TAFS_SIGNED_REMOVE, TAFS_SIGNED_VERSION, TAFS_YOUR_STEP, TAFS_COACH_START_ONE, TAFS_COACH_TALKS_FIRST, TAFS_SWEEP_LEFTOVERS, TAFS_RULES_REQUIRED, TAFS_RULES_PER, TAFS_PAY_WITHIN_LIMITS, TAFS_BRIEF_PUSH, TAFS_BRIEF_HELD_WAIT, TAFS_PROVED_FROM_CATALOG, TAFS_WATCH_ASK, TAFS_WATCH_TAF_CHAT, TAFS_API_DOORS, TAFS_HOSTED_HANDS, TAFS_NOTE_CLAIMS, TAFS_COACH_GRANT: each "on" or unset; TAFS_QONTO_ACCOUNTS, the
+# tafs cloud's feature flags (TAFS_KEY_AND_CARDS, TAFS_TOOLS_AND_CARDS, TAFS_SIGNED_REMOVE, TAFS_SIGNED_VERSION, TAFS_YOUR_STEP, TAFS_COACH_START_ONE, TAFS_COACH_TALKS_FIRST, TAFS_SWEEP_LEFTOVERS, TAFS_RULES_REQUIRED, TAFS_RULES_PER, TAFS_PAY_WITHIN_LIMITS, TAFS_BRIEF_PUSH, TAFS_BRIEF_HELD_WAIT, TAFS_PROVED_FROM_CATALOG, TAFS_WATCH_ASK, TAFS_WATCH_TAF_CHAT, TAFS_API_DOORS, TAFS_HOSTED_HANDS, TAFS_NOTE_CLAIMS, TAFS_COACH_GRANT, TAFS_ASK_OWNER, TAFS_MAY_DO: each "on" or unset; TAFS_QONTO_ACCOUNTS, the
 # accounts Qonto is offered to, separated by ";", or "off", or unset; and TAFS_WELCOME_VIDEO_URL, the welcome video's https
 # address, or unset; TAFS_MASCOT_MOTION, how the apps move the mascot: simple, rich, still, or unset for simple; and voice
 # calls: TAFS_VOICE, "on" or unset, TAFS_VOICE_TENANTS, the accounts it's on for, separated by ";", TAFS_VOICE_RELAY_URL,
@@ -217,7 +233,7 @@ done
 # from tafs-cloud on a rerun like the doors' settings, so a rerun never turns one off. runtime/test checks every
 # TAFS_ flag the code reads is named here.
 FLAGS_ENV=""
-for v in TAFS_KEY_AND_CARDS TAFS_TOOLS_AND_CARDS TAFS_SIGNED_REMOVE TAFS_SIGNED_VERSION TAFS_YOUR_STEP TAFS_COACH_START_ONE TAFS_COACH_TALKS_FIRST TAFS_SWEEP_LEFTOVERS TAFS_RULES_REQUIRED TAFS_RULES_PER TAFS_PAY_WITHIN_LIMITS TAFS_BRIEF_PUSH TAFS_BRIEF_HELD_WAIT TAFS_PROVED_FROM_CATALOG TAFS_WATCH_ASK TAFS_WATCH_TAF_CHAT TAFS_API_DOORS TAFS_HOSTED_HANDS TAFS_NOTE_CLAIMS TAFS_COACH_GRANT TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_MASCOT_MOTION TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_ITEMS TAFS_DATA_EXPORT; do
+for v in TAFS_KEY_AND_CARDS TAFS_TOOLS_AND_CARDS TAFS_SIGNED_REMOVE TAFS_SIGNED_VERSION TAFS_YOUR_STEP TAFS_COACH_START_ONE TAFS_COACH_TALKS_FIRST TAFS_SWEEP_LEFTOVERS TAFS_RULES_REQUIRED TAFS_RULES_PER TAFS_PAY_WITHIN_LIMITS TAFS_BRIEF_PUSH TAFS_BRIEF_HELD_WAIT TAFS_PROVED_FROM_CATALOG TAFS_WATCH_ASK TAFS_WATCH_TAF_CHAT TAFS_API_DOORS TAFS_HOSTED_HANDS TAFS_NOTE_CLAIMS TAFS_COACH_GRANT TAFS_ASK_OWNER TAFS_MAY_DO TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_MASCOT_MOTION TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_ITEMS TAFS_DATA_EXPORT; do
   if [ -z "${!v:-}" ]; then
     kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""
@@ -243,6 +259,13 @@ if [ -n "$TAFS_SECRET_ID" ]; then
   TAFS_SECRET_READ=",
     {\"Effect\": \"Allow\", \"Action\": \"secretsmanager:GetSecretValue\", \"Resource\": [\"$TAFS_SECRET_ARN\"]}"
 fi
+# tafs cloud may read the sealed claim's key, that secret only.
+SEALED_CLAIM_READ=""
+if [ -n "$SEALED_CLAIM_SECRET_ID" ]; then
+  SEALED_CLAIM_ARN=$(command aws --region "${SEALED_CLAIM_SECRET_REGION:-$AGENTS_REGION}" secretsmanager describe-secret --secret-id "$SEALED_CLAIM_SECRET_ID" --query ARN --output text)
+  SEALED_CLAIM_READ=",
+    {\"Effect\": \"Allow\", \"Action\": \"secretsmanager:GetSecretValue\", \"Resource\": [\"$SEALED_CLAIM_ARN\"]}"
+fi
 # tafs cloud may read that one secret, nothing more.
 FCM_READ=""
 if [ -n "$FCM_SECRET_ID" ]; then
@@ -261,7 +284,7 @@ aws iam put-role-policy --role-name "$LAMBDA_ROLE" --policy-name tafs-cloud-acce
      \"Condition\": {\"Bool\": {\"lambda:InvokedViaFunctionUrl\": \"true\"}}},
     {\"Effect\": \"Allow\", \"Action\": \"lambda:InvokeFunction\", \"Resource\": \"arn:aws:lambda:$REGION:$ACCOUNT:function:$FN\"},
     {\"Effect\": \"Allow\", \"Action\": [\"secretsmanager:CreateSecret\", \"secretsmanager:PutSecretValue\", \"secretsmanager:DeleteSecret\", \"secretsmanager:DescribeSecret\"],
-     \"Resource\": [\"$AGENTS_SECRETS:agents/*\", \"$AGENTS_SECRETS:agents-accounts/*\"]}$DOORS_READ$FCM_READ$TAFS_SECRET_READ
+     \"Resource\": [\"$AGENTS_SECRETS:agents/*\", \"$AGENTS_SECRETS:agents-accounts/*\"]}$DOORS_READ$FCM_READ$TAFS_SECRET_READ$SEALED_CLAIM_READ
   ]
 }"
 LAMBDA_ROLE_ARN=$(aws iam get-role --role-name "$LAMBDA_ROLE" --query Role.Arn --output text)
@@ -269,7 +292,7 @@ LAMBDA_ROLE_ARN=$(aws iam get-role --role-name "$LAMBDA_ROLE" --query Role.Arn -
 # The function.
 AGENTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name agents --query FunctionUrl --output text)
 AGENTS_ALERTS_URL=$(command aws --region "$AGENTS_REGION" lambda get-function-url-config --function-name agents-kiffalerts --query FunctionUrl --output text)kiff/alerts
-ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV,APNS_KEY_ID=$APNS_KEY_ID,APNS_TEAM_ID=$APNS_TEAM_ID,APNS_TOPIC=$APNS_TOPIC,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$FLAGS_ENV}"
+ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV,APNS_KEY_ID=$APNS_KEY_ID,APNS_TEAM_ID=$APNS_TEAM_ID,APNS_TOPIC=$APNS_TOPIC,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$SEALED_CLAIM_ENV$FLAGS_ENV}"
 if ! aws lambda get-function --function-name "$FN" >/dev/null 2>&1; then
   for i in 1 2 3 4 5 6; do  # a new role takes a few seconds to be assumable
     if aws lambda create-function --function-name "$FN" --runtime nodejs22.x --architectures arm64 \

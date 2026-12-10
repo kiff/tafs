@@ -43,6 +43,8 @@ final class AppModel: ObservableObject {
     @Published var unusedRefused: [String: String] = [:]
     /// Coach's chats waiting on the owner, as Home lists them (docs/api.md › Coach waiting).
     @Published private(set) var coachWaitingListed: [TafsCloud.CoachWaiting] = []
+    /// The runs waiting on their taf's question, as Home lists them (`replies_waiting`): each opens its taf's chat.
+    @Published private(set) var repliesWaiting: [TafsCloud.ReplyWaiting] = []
     /// Coach's waiting chats as Needs you draws them: Home's, less the chat open in Coach now (the
     /// person is in it), and less those being set aside, so a swipe that took never springs back
     /// while tafs cloud answers (as Android 94 does). Neither shows as a row nor counts; a refusal
@@ -84,7 +86,7 @@ final class AppModel: ObservableObject {
     /// count of held calls, currency requests, steps and "Did this happen?" calls.
     var needsYouCount: Int {
         homeNeedsYou.map { max(0, $0.count - answeredStillCounted - coachWaitingHidden) }
-            ?? held.count + cardUnitExceptions.count + yourSteps.count + unproven.count + coachWaiting.count
+            ?? held.count + cardUnitExceptions.count + yourSteps.count + unproven.count + coachWaiting.count + repliesWaiting.count
     }
 
     /// Home's line under the working count, in tafs cloud's words when it sent them.
@@ -277,6 +279,9 @@ final class AppModel: ObservableObject {
     let dictation = Dictation()
     let kiff: KIFFClient
     let cloud: TafsCloud
+    /// Talking to a taf (docs/voice.md): Talk, consent A and the call, beside the model as Dictation is. Its calls go to
+    /// tafs cloud with tafs cloud's id for the taf (`cloudTaf(for:)`), never the KIFF agent.
+    lazy var voice = VoiceCalls(cloud: { [unowned self] in self.cloud })
     /// planque, which keeps each taf's vendor sign-ins (kiff/planque, #51).
     let planque: PlanqueClient
     /// The vendor's sign-in page, opened for a connection the owner approved.
@@ -487,6 +492,19 @@ final class AppModel: ObservableObject {
     /// Whether KIFF holds this phone's approval key for the session (kiff/tafs#233): then
     /// what grants authority is signed by it, under Face ID the key itself checks.
     private(set) var sessionHasApprovalKey = false
+
+    /// Coach talks first on this phone: tafs cloud's start is exactly Coach's agent alone (`talksFirstStartable`), and
+    /// this session holds its approval key and isn't view-only (a `GET /v1/me` that says view-only sets `approvalViewOnly`
+    /// and leaves the key flag as it was), so KIFF takes the draft. A view-only session (a phone
+    /// with no Face ID or Touch ID) keeps the wall and Check again.
+    var coachTalksFirst: Bool {
+        sessionHasApprovalKey && !approvalViewOnly && coachStart?.talksFirstStartable(coachAgent: Self.setupAgent) == true
+    }
+    /// Download my data as tafs cloud keeps it for this person; nil until read, or where tafs cloud has it off (then
+    /// Settings keeps Export my chats). Set by `AppModel+DataExport`.
+    @Published var dataExport: TafsCloud.DataExport?
+    /// Whether tafs cloud answered Download my data at all (`GET /v1/me/data-export` not 404).
+    @Published var dataExportOn = false
     /// KIFF holds an approval key for the session that isn't this phone's (it changed after
     /// registering, or another was registered): approving waits for a new sign-in.
     @Published private(set) var approvalKeyLost = false
@@ -817,7 +835,7 @@ final class AppModel: ObservableObject {
             recordTyping?.cancel(); recordTyping = nil
             cardUnitExceptions = []; dismissingCardUnits = []; setupContextTafID = nil; homeNeedsYou = nil; homeHeadline = nil
             homeLabels = []; homeLabelsAll = nil; listLabel = nil
-            yourSteps = []; answeredSteps = []; answeringSteps = []; requestedStep = nil; answeredStillCounted = 0; coachWaitingListed = []
+            yourSteps = []; answeredSteps = []; answeringSteps = []; requestedStep = nil; answeredStillCounted = 0; coachWaitingListed = []; repliesWaiting = []
             signInNeeds = []; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
             coachWaitingClear = nil; settingAside = []; setAsideChats = []
             haltErrors = [:]
@@ -1086,13 +1104,14 @@ final class AppModel: ObservableObject {
         grantsReadFor = []
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
-        setupTaf = nil; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
+        setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
         groups = []; people = []; access = [:]; peopleError = nil
         planque.deviceID = nil
         forgetAIConsent()
+        voice.signedOut()
         accountGeneration += 1
         chatPlanNeeded = [:]; setupPlanNeeded = nil
         tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; heldUnread = 0; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
@@ -1151,6 +1170,29 @@ final class AppModel: ObservableObject {
         }
         Keychain.save(KIFFClient.fingerprint(key), for: Self.approvalKeyedAccount)
         useApprovalKey()
+    }
+
+    /// Check again, on a phone that signed in with no Face ID or Touch ID (findings 1 and 5, 8 Dec): once one is added, the
+    /// approval key is made now, and registered once for this session, signed by the device key, with no new sign-in (KIFF
+    /// takes a later key for a session that had none). True once KIFF holds it. Still none enrolled,
+    /// and nothing changes: the line says where to add one. A key KIFF lost isn't this: that's a new sign-in.
+    func registerLaterApprovalKey() async -> Bool {
+        guard mode == .kiff, sessionHasKey, !sessionHasApprovalKey else { return sessionHasApprovalKey }
+        if noApprovalKeyHere { _ = signer.makeApprovalKeyIfMissing() }
+        guard !noApprovalKeyHere else { return false }
+        // The view-only gate stood only because this phone had no key to give: it's asked again, once.
+        let wasViewOnly = approvalViewOnly, wasLost = approvalKeyLost
+        if approvalViewOnly {
+            approvalViewOnly = false
+            approvalKeyLost = false
+        }
+        await registerApprovalKey()
+        // Not taken, for any reason: the screen goes on saying what's true (KIFF still refuses approvals here).
+        if !sessionHasApprovalKey {
+            approvalViewOnly = approvalViewOnly || wasViewOnly
+            approvalKeyLost = approvalKeyLost || wasLost
+        }
+        return sessionHasApprovalKey
     }
 
     /// This phone has an approval key that KIFF doesn't hold for the session: what that key signs,
@@ -2186,7 +2228,7 @@ final class AppModel: ObservableObject {
         grantsReadFor = []
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
-        setupTaf = nil; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
+        setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
@@ -2194,6 +2236,7 @@ final class AppModel: ObservableObject {
         remembered?.removeObject(forKey: Self.settledKey) // nothing of the chats stays on the phone (docs/data.md)
         planque.deviceID = nil
         forgetAIConsent()
+        voice.signedOut()
         accountGeneration += 1
         kiffTenant = nil
         sessionHasKey = false
@@ -2248,6 +2291,20 @@ final class AppModel: ObservableObject {
     @Published var requestedHold: HoldRequest?
     /// "Allow this from now on", open on a held call (docs/allow-from-now-on.md).
     @Published var allow: AllowSheet?
+
+    /// The taf a question waits on, as this phone lists it (by tafs cloud's id); nil when it doesn't list that taf.
+    func replyWaitingTaf(_ waiting: TafsCloud.ReplyWaiting) -> UUID? {
+        cloudTafs.first(where: { $0.value.id == waiting.taf }).flatMap { holderIDs[$0.key] }
+    }
+
+    /// Needs you's Open on a taf's question, as Android's: the taf's page, on its chat, where the run waits and a reply goes
+    /// to the question. A taf this phone doesn't list opens nothing.
+    func openReplyWaiting(_ waiting: TafsCloud.ReplyWaiting) {
+        guard let id = replyWaitingTaf(waiting) else { return }
+        // As a route opens a taf's page (`openTaf`): Home pushes it, or the sidebar selects it, on the chat.
+        requestedTab = .tafs
+        requestedTafPage = TafPageRequest(taf: id, page: .chat)
+    }
 
     /// Opens where a tapped alert points.
     func open(_ destination: String) {
@@ -3079,6 +3136,7 @@ final class AppModel: ObservableObject {
         // leaves it out until tafs cloud answers, and a refusal brings it back.
         coachWaitingListed = (home.coachWaiting ?? []).filter { $0.usable }
         coachWaitingClear = home.coachWaitingClear.flatMap { $0.usable ? $0 : nil }
+        repliesWaiting = home.repliesWaiting?.items ?? []
         homeNeedsYou = home.needsYou
         signInNeeds = home.signIns?.items ?? []
         homeHeadline = home.headlineWords
@@ -3408,6 +3466,12 @@ final class AppModel: ObservableObject {
         }
         // `-screen coach`: Coach open over the sample, empty, for the reference set; `coach-chat`, mid-conversation.
         if Screenshots.coachChat, let thread = SampleScreens.coachThread { setupThread = thread }
+        // `-talksFirst YES` with it: tafs cloud's talks-first start on a phone that holds its approval key, so Coach's box
+        // is open before any tool is given (`coachTalksFirst`, unchanged). Nothing is sent: the sample's Coach never starts.
+        if Screenshots.coach, Screenshots.talksFirst {
+            coachStart = TafsCloud.CoachStart.read(Data(Screenshots.talksFirstStart.utf8))
+            sessionHasApprovalKey = true
+        }
         if Screenshots.coach { coachOpen = true }
     }
 
@@ -6230,8 +6294,10 @@ final class AppModel: ObservableObject {
             chatStates[tafID]?.steering = thread.steering
             chatStates[tafID]?.askCoach = thread.askCoach
             chatStates[tafID]?.loopCards = thread.loopCards
+            chatStates[tafID]?.questions = thread.questions
             chatStates[tafID]?.runFailed = thread.failed
             chatStates[tafID]?.results = thread.results
+            chatStates[tafID]?.voiceAvailable = thread.voiceAvailable
             // The thread is the source: tafs cloud says when the latest run stopped at a cap, and a
             // run at work, or one that answered since, is past it.
             chatStates[tafID]?.capped = thread.working == nil ? thread.capped?.stop : nil
@@ -6567,6 +6633,8 @@ final class AppModel: ObservableObject {
     struct ChatState: Equatable {
         /// The session the taf is at work in, as tafs cloud says; nil when idle.
         var working: String?
+        /// Whether Talk can be drawn on this chat, as its read says (`voice.available`); nil until tafs cloud says.
+        var voiceAvailable: Bool?
         /// When the owner last wrote, until the taf answers: tafs cloud may not see the run yet.
         var awaiting: Date?
         var live: LiveAnswer?
@@ -6577,6 +6645,10 @@ final class AppModel: ObservableObject {
         var loopCards: [TafsCloud.LoopCard] = []
         /// Loop cards answered here, by id: they show as answered at once, until the thread's words for it come.
         var loopTaken: Set<String> = []
+        /// The taf's own questions (`ask_owner`), as the thread has them.
+        var questions: [TafsCloud.TafQuestionCard] = []
+        /// Questions answered here with a choice, by id: they take no second tap until the thread's words for it come.
+        var questionTaken: Set<String> = []
         /// What runs no person's chat started found, one card per run, as the thread has them (`results`).
         var results: [TafsCloud.RunResult] = []
         /// The latest run ended without an answer, as the thread says (`failed`): tafs cloud's words,
@@ -7084,6 +7156,8 @@ final class AppModel: ObservableObject {
         case askCoach(TafsCloud.AskCoachCard)
         /// A run that read page after page of one list asks whether to read on (the loop card), at its time.
         case loopCard(TafsCloud.LoopCard)
+        /// The taf's own question to the person its run acts for (`ask_owner`), at its time, where the run waits.
+        case question(TafsCloud.TafQuestionCard)
         /// What a run no person's chat started found (an app's event, its timetable, Run now), at the run's start: one card,
         /// replaced in place by its id as the run goes on.
         case result(TafsCloud.RunResult)
@@ -7098,6 +7172,7 @@ final class AppModel: ObservableObject {
             case .knock(let k): return "d|" + k.id
             case .askCoach(let c): return "a|" + c.id
             case .loopCard(let c): return "l|" + c.id
+            case .question(let c): return "q|" + c.id
             case .result(let r): return "r|" + r.id
             }
         }
@@ -7113,6 +7188,7 @@ final class AppModel: ObservableObject {
             case .knock(let k): return k.at
             case .askCoach(let c): return c.at
             case .loopCard(let c): return c.at
+            case .question(let c): return c.at
             case .result(let r): return r.at
             }
         }
@@ -7139,6 +7215,8 @@ final class AppModel: ObservableObject {
         if mode == .kiff { items += (chatStates[tafID]?.askCoach ?? []).map(ChatItem.askCoach) }
         // A run asking whether to read on, at its time, where it waits.
         if mode == .kiff { items += (chatStates[tafID]?.loopCards ?? []).map(ChatItem.loopCard) }
+        // The taf's own questions, each at its time, where its run waits for the person.
+        if mode == .kiff { items += (chatStates[tafID]?.questions ?? []).map(ChatItem.question) }
         // What runs no person's chat started found, each at its run's start; a done run with nothing to show has no card.
         if mode == .kiff {
             items += (chatStates[tafID]?.results ?? []).filter { TafsCloud.ResultCard($0) != nil }.map(ChatItem.result)
@@ -7378,6 +7456,35 @@ final class AppModel: ObservableObject {
             guard gen == accountGeneration else { return }
             chatStates[tafID]?.loopTaken.remove(card.id)
             chatErrors[tafID] = Words.Common.didntGoThrough(what: card.title.isEmpty ? card.text : card.title, why: error.localizedDescription)
+        }
+    }
+
+    /// A choice on a taf's question (`ask_owner`, docs/chat.md › A taf's question), as Android's: the option's value goes to the
+    /// taf's own card route (`POST /v1/tafs/{id}/components/{component}/answer`) with the question's own chat, which
+    /// kiff/agents requires (409 `other_session` from any other), and the run that waited goes on and is followed. A question
+    /// with no choices is answered by a message typed in its chat instead. A card that doesn't wait any more (409) is read again.
+    func answerTafQuestion(_ tafID: UUID, card: TafsCloud.TafQuestionCard, value: String) async {
+        guard mode == .kiff, card.answered == nil, card.options.contains(where: { $0.value == value }),
+              !chatState(tafID).questionTaken.contains(card.id), let c = cloudTaf(for: tafID) else { return }
+        let gen = accountGeneration
+        chatStates[tafID, default: ChatState()].questionTaken.insert(card.id)
+        chatErrors[tafID] = nil
+        do {
+            let r = try await cloud.answerCard(c.id, component: card.id, answer: .text(value), session: card.session.isEmpty ? nil : card.session)
+            guard gen == accountGeneration else { return }
+            chatStates[tafID]?.awaiting = clock()
+            chatStates[tafID]?.ended = nil
+            await loadChat(tafID)
+            resumedRuns.remove(r.run)
+            await resumeChat(tafID)
+        } catch let e as TafsCloud.CloudError where e.status == 409 {
+            guard gen == accountGeneration else { return }
+            chatStates[tafID]?.questionTaken.remove(card.id)
+            await loadChat(tafID)
+        } catch {
+            guard gen == accountGeneration else { return }
+            chatStates[tafID]?.questionTaken.remove(card.id)
+            chatErrors[tafID] = Words.Common.didntGoThrough(what: card.text, why: error.localizedDescription)
         }
     }
 
@@ -9620,6 +9727,9 @@ final class AppModel: ObservableObject {
         guard let read = try? await cloud.setupRead(), gen == accountGeneration else { return }
         tookTimeZone(read.timeZone)
         setupTaf = read.setup
+        // A Coach that talked first is started after a relaunch too: tafs cloud says so on every read while its tools are to
+        // give (`tools.talks_first`), so its chat shows, never the intro and Start over it.
+        coachTalkedFirst = read.setup != nil && (coachTalkedFirst || read.tools?.talksFirst == true)
         // No Coach yet: tafs cloud's first start, when it sends one, is drawn as the tools step,
         // whose one button starts Coach and gives its tools under one Face ID.
         coachStart = read.setup == nil ? read.start : nil
@@ -9721,8 +9831,11 @@ final class AppModel: ObservableObject {
         coachOpen = true
     }
 
-    /// Coach is started on this phone: it has its taf, and planque has this phone's key.
-    var setupStarted: Bool { setupTaf != nil && planqueReady }
+    /// Coach is started on this phone: it has its taf, and planque has this phone's key; or Coach talked first
+    /// (`startCoachTalksFirst`), its agent alone with no Face ID, and planque comes with its tools when they're given.
+    var setupStarted: Bool { setupTaf != nil && (planqueReady || coachTalkedFirst) }
+    /// Coach's first start on this phone was its agent alone: Coach is started, with no planque key yet.
+    @Published private(set) var coachTalkedFirst = false
 
     func loadSetupThread() async {
         guard mode == .kiff, let s = setupTaf else { return }
@@ -9825,6 +9938,44 @@ final class AppModel: ObservableObject {
     /// phone's key and a connector key, and Setup is started from a draft with no tools,
     /// whose key tafs cloud claims. Done before the first message, so every grant Setup
     /// asks for can be read and shown.
+    /// Coach talks before its own Cards (tafs cloud's `TAFS_COACH_TALKS_FIRST`): its first start is its agent
+    /// alone, a KIFF draft with no Card (`no_tools`), signed by the device key with no prompt, never the fingerprint or the
+    /// approval key, and claimed by tafs cloud as ever. It grants nothing: KIFF's gateway offers an agent only the tools a
+    /// Card of its own covers. So it asks for no Face ID. It goes only to a session that holds its approval key
+    /// (`coachTalksFirst`): KIFF refuses every draft from a view-only session (`403 view_only`), so a phone with no Face
+    /// ID keeps the wall and Check again. Coach's tools and Cards
+    /// come later as one approval (`tools.talks_first`), when its plan first needs a tool. Only the exact draft tafs cloud
+    /// served is sent (`talksFirstStartable`): anything more needs the fingerprint and goes the usual way.
+    func startCoachTalksFirst(tenant: String) async -> Bool {
+        guard coachTalksFirst, let start = coachStart else { return false }
+        startingSetup = true
+        defer { startingSetup = false }
+        let gen = accountGeneration
+        let signer = self.signer
+        kiff.tenant = tenant
+        kiff.setupSigner = { try signer.signConfirmed($0) }
+        defer { kiff.setupSigner = nil }
+        let label = ((try? JSONSerialization.jsonObject(with: start.draft?.body ?? Data())) as? [String: Any])?["label"] as? String ?? "Coach"
+        do {
+            let draft = try await kiff.submitNoToolsDraft(agentID: Self.setupAgent, label: label)
+            guard gen == accountGeneration, let secret = draft.claimSecret else {
+                if gen == accountGeneration { setupError = Words.Kiff.kiffDidNotAnswerExpected }
+                return false
+            }
+            let taf = try await cloud.startSetup(draftID: draft.id, claimSecret: secret)
+            guard gen == accountGeneration else { return false }
+            setupTaf = taf
+            coachTalkedFirst = true
+            coachStart = nil
+            await loadSetupThread()
+            return true
+        } catch {
+            guard gen == accountGeneration else { return false }
+            setupError = Words.Coach.couldntStart(why: error.localizedDescription)
+            return false
+        }
+    }
+
     func startSetup() async -> Bool {
         guard mode == .kiff, sessionHasKey, let tenant = kiffTenant else {
             setupError = Words.SignIn.againToSign
@@ -9832,6 +9983,10 @@ final class AppModel: ObservableObject {
         }
         if planqueReady, setupTaf != nil { return true }
         guard !startingSetup else { return false }
+        // Coach talks first: its first start is its agent alone, with no Face ID, so a person writes at once.
+        if setupTaf == nil, coachTalksFirst {
+            return await startCoachTalksFirst(tenant: tenant)
+        }
         startingSetup = true
         defer { startingSetup = false }
         let gen = accountGeneration
@@ -10103,6 +10258,11 @@ final class AppModel: ObservableObject {
         // nothing: the words stay with the composer.
         if !setupStarted {
             guard !text.isEmpty || !files.isEmpty else { return false }
+            // Coach talks first: its agent alone starts with no Face ID prompt, then the words go.
+            if coachTalksFirst {
+                guard await startSetup(), setupTaf != nil else { return false }
+                return await deliverSetup(text, files: files, messageID: messageID) == .sent
+            }
             // A phone that can't approve yet starts nothing and is asked nothing: the words stay.
             guard !approvalBlocked else { return false }
             if coachStart?.oneScreen == true {
@@ -11779,6 +11939,44 @@ enum Screenshots {
     /// `-screen taf` opens a taf's page, `-screen card` its Cards; `-screen new` the new-taf flow; `-screen solo` and
     /// `-screen add-tasks` the purchase screens, for the products in App Store Connect.
     static var screen: String? { UserDefaults.standard.string(forKey: "screen") }
+    /// `-voice YES`, with `-screen chat`: the taf's chat with Talk drawn over the sample, as if tafs cloud said calls are on
+    /// and consent A is given (docs/voice.md). `-call YES` adds the call's screen, listening. Nothing is read or sent.
+    static var voice: Bool { enabled && UserDefaults.standard.bool(forKey: "voice") }
+    /// `-talksFirst YES` with `-screen coach`: Coach before its tools, talking first, for its screenshot.
+    static var talksFirst: Bool { enabled && UserDefaults.standard.bool(forKey: "talksFirst") }
+    /// tafs cloud's `GET /v1/setup` with no Coach yet and its talks-first start: Coach's agent alone, as CoachTalksFirstTests
+    /// reads it.
+    static let talksFirstStart = ##"{"setup":null,"start":{"state":"to_give","scheme":"kiff.request.v1","agent_id":"setup","talks_first":true,"requests":[{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":{"agent_id":"setup","label":"Coach","no_tools":true}}]}}"##
+    static var call: Bool { voice && UserDefaults.standard.bool(forKey: "call") }
+    /// `-screen download -download preparing|ready|failed|none`: Download my data's row in that state, over the sample
+    /// (no server), for its screenshots beside design/download-my-data-mockup.
+    static var download: TafsCloud.DataExport? {
+        guard enabled, let state = UserDefaults.standard.string(forKey: "download"),
+              let status = TafsCloud.DataExport.Status(rawValue: state) else { return nil }
+        return status == .ready
+            ? TafsCloud.DataExport(status: .ready, at: "2026-12-08T17:00:00Z", size: 12_400_000, url: URL(string: "https://exports.example/tafs-data.zip"))
+            : TafsCloud.DataExport(status: status, at: "2026-12-08T17:00:00Z")
+    }
+    /// `-screen products`: a product search's picks as their item card, for its screenshot beside
+    /// design/product-cards-mockup frame 2. Example data from contracts/items-products.json; nothing here is real.
+    static var productsItem: TafsCloud.TafItem? {
+        guard enabled else { return nil }
+        return try? JSONDecoder().decode(TafsCloud.TafItem.self, from: Data(productsSample.utf8))
+    }
+    /// A taf's Activity as design/typed-items-mockup frames 2 and 3 draw it, for their screenshots (`-screen items`,
+    /// `-screen item-opened`): a case waiting on the person, a purchase on its way, a weekly result with its table and an
+    /// invoice, frame 3's opened item. Example data in the served shape (contracts/taf-item.json): nothing here is real.
+    static var typedItems: [TafsCloud.TafItem] {
+        guard enabled else { return [] }
+        return typedItemsSample.compactMap { try? JSONDecoder().decode(TafsCloud.TafItem.self, from: Data($0.utf8)) }
+    }
+    private static let typedItemsSample: [String] = [
+        ##"{"schema":1,"taf":"taf-f1c70000000000000000","at":"2026-12-07T10:12:00Z","updated_at":"2026-12-07T10:12:00Z","version":{"n":1},"id":"case:sample_4821","kind":"case","kind_label":{"text":"Case","by":"taf"},"icon":"chat","title":{"text":"Refund for a torn jacket","by":"taf"},"state":{"code":"waiting_on_you","label":"Needs you","tone":"waiting_on_you"},"source":{"line":"From Léa Martin, by email · 10:12"},"preview":{"type":"text","text":"The jacket arrived torn. Can I get a refund?","by":"them"},"facts":[{"label":{"text":"Order","by":"taf"},"value":{"type":"text","text":"#4821"},"display":"#4821","card":true},{"label":{"text":"Amount","by":"taf"},"value":{"type":"money","amount_minor":6400,"currency":"EUR"},"display":"€64.00","card":true}],"steps":[{"text":"Message received","by":"taf","state":{"code":"done","label":"Done","tone":"done"},"at_display":"10:12"},{"text":"Order found","by":"taf","state":{"code":"done","label":"Done","tone":"done"},"at_display":"10:12"},{"text":"Your answer","by":"taf","state":{"code":"in_progress","label":"In progress","tone":"in_progress"},"current":true}],"steps_line":"2 of 3 done"}"##,
+        ##"{"schema":1,"taf":"taf-f1c70000000000000000","at":"2026-12-07T10:12:00Z","updated_at":"2026-12-07T10:12:00Z","version":{"n":1},"id":"purchase:sample_shoes","kind":"purchase","kind_label":{"text":"Purchase","by":"taf"},"icon":"cart","title":{"text":"Trail running shoes, size 42","by":"taf"},"state":{"code":"in_progress","label":"On its way","tone":"in_progress"},"source":{"line":"Bought by Shop helper · Mon 14:02"},"headline":{"label":{"text":"Paid","by":"taf"},"value":{"type":"money","amount_minor":8900,"currency":"EUR"},"display":"€89.00"},"facts":[{"label":{"text":"Shop","by":"taf"},"value":{"type":"text","text":"running-shop.example"},"display":"running-shop.example","card":true},{"label":{"text":"Arrives","by":"taf"},"value":{"type":"text","text":"Fri 11 Dec"},"display":"Fri 11 Dec","card":true}],"steps":[{"text":"Ordered","by":"taf","state":{"code":"done","label":"Done","tone":"done"},"at_display":"Mon 14:02"},{"text":"Shipped","by":"taf","state":{"code":"done","label":"Done","tone":"done"},"at_display":"Tue 08:40"},{"text":"Delivered","by":"taf","state":{"code":"in_progress","label":"In progress","tone":"in_progress"},"current":true}],"steps_line":"2 of 3 done"}"##,
+        ##"{"schema":1,"taf":"taf-f1c70000000000000000","at":"2026-12-07T10:12:00Z","updated_at":"2026-12-07T10:12:00Z","version":{"n":1},"id":"run_result:sample_week49","kind":"run_result","kind_label":{"text":"Weekly sales","by":"taf"},"icon":"chart","title":{"text":"Week 49","by":"taf"},"state":{"code":"done","label":"Done","tone":"done"},"source":{"line":"Made by Shop helper · Sun 20:00"},"headline":{"label":{"text":"Revenue","by":"taf"},"value":{"type":"money","amount_minor":431000,"currency":"EUR"},"display":"€4,310.00"},"facts":[{"label":{"text":"Orders","by":"taf"},"value":{"type":"count","n":87},"display":"87","card":true}],"preview":{"type":"table","by":"taf","columns":["Product","Sold","Revenue"],"rows":[["Wool scarf","31","€1,240"],["Linen shirt","22","€1,320"],["Canvas tote","34","€1,750"]]}}"##,
+        ##"{"schema":1,"taf":"taf-f1c70000000000000000","at":"2026-12-07T10:12:00Z","updated_at":"2026-12-07T10:12:00Z","version":{"n":1},"id":"invoice:sample_118","kind":"invoice","kind_label":{"text":"Invoice","by":"taf"},"icon":"document","title":{"text":"INV-2026-118 for Atelier Nord","by":"taf"},"state":{"code":"done","label":"Done","tone":"done","note":{"text":"Sent to their accounts address, as the job says.","by":"taf"}},"source":{"line":"Made by Shop helper · Mon 09:04"},"preview":{"type":"image","src":"/v1/tafs/taf-f1c70000000000000000/items/invoice%3Asample_118/preview","alt":"first page of the PDF"},"headline":{"label":{"text":"Total","by":"taf"},"value":{"type":"money","amount_minor":125000,"currency":"EUR"},"display":"€1,250.00"},"facts":[{"label":{"text":"Due","by":"taf"},"value":{"type":"text","text":"Fri 8 Jan 2027"},"display":"Fri 8 Jan 2027","card":true},{"label":{"text":"Client","by":"taf"},"value":{"type":"text","text":"Atelier Nord"},"display":"Atelier Nord","card":true},{"label":{"text":"Hours","by":"taf"},"value":{"type":"count","n":25},"display":"25","card":true},{"label":{"text":"Rate","by":"taf"},"value":{"type":"money","amount_minor":5000,"currency":"EUR"},"display":"€50.00","card":true}],"steps":[{"text":"Hours read from the sheet","by":"taf","state":{"code":"done","label":"Done","tone":"done"},"at_display":"Mon 09:02"},{"text":"PDF made","by":"taf","state":{"code":"done","label":"Done","tone":"done"},"at_display":"Mon 09:03"},{"text":"Sent to the client","by":"taf","state":{"code":"done","label":"Done","tone":"done"},"at_display":"Mon 09:04"}],"steps_line":"3 of 3 done","links":[{"text":"The invoice","host":"drive.google.com","url":"https://drive.google.com/"}]}"##
+    ]
+    private static let productsSample = #"{"schema":1,"id":"products:srch_ex_01","kind":"products","kind_label":{"text":"Products","by":"tafs"},"icon":"cart","look":"products","taf":"taf-f1c70000000000000000","at":"2026-11-29T15:20:00.000Z","updated_at":"2026-11-29T15:21:00.000Z","version":{"n":1},"title":{"text":"A 55-inch TV under €600, delivered in Lyon","by":"them"},"state":{"code":"done","label":"Done","tone":"done"},"source":{"line":"by TV finder"},"headline":{"label":{"text":"Lowest found","by":"tafs"},"value":{"type":"money","amount_minor":37900,"currency":"EUR"},"display":"€379"},"facts":[{"label":{"text":"Shops searched","by":"tafs"},"value":{"type":"count","n":3},"display":"3","by":"tafs"},{"label":{"text":"Prices read","by":"tafs"},"value":{"type":"datetime","at":"2026-11-29T15:20:00Z"},"display":"29 Nov, 16:20","by":"tafs"}],"preview":{"type":"products","by":"tafs","how":{"text":"From the shops that answered, by price with delivery, delivery time and returns.","by":"tafs"},"items":[{"product":"prd_ex_a1","rank":1,"title":{"text":"55\" 4K LED TV, model A","by":"them"},"thumb":{"src":"/v1/thumbs/th_prd_ex_a1","alt":"55\" 4K LED TV, model A"},"price":{"value":{"type":"money","amount_minor":37900,"currency":"EUR"},"display":"€379"},"shop_domain":"tv-shop-a.example","open":{"route":"product","id":"prd_ex_a1"},"was":{"value":{"type":"money","amount_minor":39900,"currency":"EUR"},"display":"€399","by":"them"}},{"product":"prd_ex_b2","rank":2,"title":{"text":"55\" 4K QLED TV, model B","by":"them"},"thumb":{"src":"/v1/thumbs/th_prd_ex_b2","alt":"55\" 4K QLED TV, model B"},"price":{"value":{"type":"money","amount_minor":42900,"currency":"EUR"},"display":"€429","from":true},"shop_domain":"boutique-b.example","open":{"route":"product","id":"prd_ex_b2"}},{"product":"prd_ex_a3","rank":3,"title":{"text":"55\" 4K QLED TV, model C","by":"them"},"thumb":{"src":"/v1/thumbs/th_prd_ex_a3","alt":"55\" 4K QLED TV, model C"},"price":{"value":{"type":"money","amount_minor":44999,"currency":"EUR"},"display":"€449.99"},"shop_domain":"tv-shop-a.example","open":{"route":"product","id":"prd_ex_a3"}}]},"refs":{"run":"run_fixture"},"open":{"route":"item","id":"products:srch_ex_01"},"actions":[{"id":"ask","label":"Ask about it"},{"id":"search_again","label":"Search again"}]}"#
     /// `-screen calendar` opens Calendar on today in Day mode, `-screen calendar-week` in Week mode on
     /// today's week: today is in what's shown, so the Today pill is in its "already today" state. An
     /// iPad's whole-app sidebar selects its Calendar item; the phone opens it as Home's button does.

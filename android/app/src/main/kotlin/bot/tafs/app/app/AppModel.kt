@@ -109,6 +109,7 @@ import bot.tafs.app.kiff.CardException
 import bot.tafs.app.kiff.CloudError
 import bot.tafs.app.billing.NoPlayStore
 import bot.tafs.app.billing.PurchaseOutcome
+import bot.tafs.app.billing.offersRestore
 import bot.tafs.app.billing.Purchases
 import bot.tafs.app.billing.StoreProduct
 import bot.tafs.app.kiff.Device
@@ -151,6 +152,11 @@ private const val TRIAL_SUFFIX = "#trial"
 const val COACH_CHAT = "#coach"
 /** A taf's card that hands a setting to Coach: its words, and a button that opens Coach on the taf with them written in. */
 const val ASK_COACH = "ask_coach"
+/**
+ * A taf's own question for the person its run acts for (kiff/agents' `ask_owner`, docs/chat.md "A taf's question"): its words and
+ * choices are the taf's, and the run waits on it in its chat. A choice answers it, and so does a message typed in that chat.
+ */
+const val ASK_OWNER = "ask_owner"
 
 /** tafs cloud's code for a run refused because the account has no plan yet. */
 const val NO_PLAN = "no_plan"
@@ -165,10 +171,10 @@ val FAILED_RETRY_CODES = setOf("ai_unavailable", "no_credits", "ai_consent_requi
 data class FailedRetry(val run: String, val text: String, val label: String?)
 
 /**
- * A card a taf's own chat draws: an `ask_coach` card, or the loop card (a `confirm` that carries `loop`), which a run that read one
+ * A card a taf's own chat draws: an `ask_coach` card, the taf's own question ([ASK_OWNER]), or the loop card (a `confirm` that carries `loop`), which a run that read one
  * list page after page waits on. Any other card belongs to Coach's chat.
  */
-fun isTafCard(c: bot.tafs.app.kiff.SetupComponent): Boolean = c.type == ASK_COACH || (c.type == "confirm" && c.loop != null)
+fun isTafCard(c: bot.tafs.app.kiff.SetupComponent): Boolean = c.type == ASK_COACH || c.type == ASK_OWNER || (c.type == "confirm" && c.loop != null)
 
 /** The KIFF agent Coach acts as. */
 const val COACH_AGENT = "setup"
@@ -1281,6 +1287,13 @@ class AppModel(
   val refusals: StateFlow<List<bot.tafs.app.kiff.RefusalItem>> = _refusals
 
   /**
+   * A taf's question its run waits on this person with (Home's `replies_waiting`), as tafs cloud lists them: in a StateFlow of its
+   * own, beside [refusals], since AppState is at the JVM's class-size limit. Set with each Home read, emptied when the account changes.
+   */
+  private val _repliesWaiting = MutableStateFlow<List<bot.tafs.app.kiff.ReplyWaiting>>(emptyList())
+  val repliesWaiting: StateFlow<List<bot.tafs.app.kiff.ReplyWaiting>> = _repliesWaiting
+
+  /**
    * tafs cloud served Coach's talks-first start ([bot.tafs.app.kiff.CoachStart.talksFirstAlone]) and Coach isn't there yet: Coach's
    * chat shows its box with no fingerprint asked, and the first Send starts Coach with the device key alone (docs/coach.md,
    * "Coach talks first"). Its own flow, not an [AppState] field: AppState's constructor is at the JVM's limit.
@@ -1357,6 +1370,10 @@ class AppModel(
   private val _planAndReady = MutableStateFlow(PlanAndReady())
   val planAndReady: StateFlow<PlanAndReady> = _planAndReady
 
+  /** The sheet after a plan bought in Choose a plan (design/purchase-confirm-mockup, frames 2 and 3), kept apart from [AppState] (its size limit). */
+  private val _purchaseConfirm = MutableStateFlow<PurchaseConfirm?>(null)
+  val purchaseConfirm: StateFlow<PurchaseConfirm?> = _purchaseConfirm
+
   /** The account KIFF signed this session in to, for signed requests. */
   private var kiffTenant: String? = null
 
@@ -1432,6 +1449,7 @@ class AppModel(
     // Drawn at once, saying it is loading, not after the network: the owner never waits on a blank screen.
     _state.update { it.copy(mode = Mode.kiff, ready = true, sessionHasKey = keyed, alertsAvailable = push.available, alertSound = secrets.load(ALERT_SOUND) != "0", alertsOffered = alertsOfferedOn(tenant), watchServed = servesWatch()) }
     _planAndReady.value = PlanAndReady(readyHidden = readyHiddenOn(tenant))
+    _purchaseConfirm.value = null
     if (keyGone) lostApprovalKey()
     refresh()
     loadAIConsent(ask = true)
@@ -1730,12 +1748,16 @@ class AppModel(
     accountGeneration += 1
     // Another session's refusal cards are never shown to this one.
     _refusals.value = emptyList()
+    _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
     talksFirstServed = false; _coachTalksFirst.value = false
     // Another session's run results and items are never shown to this one.
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
+    _dataExport.value = null
+    // The last account's download (and its export of chats) never stays on the phone for the next one.
+    openedFiles.parentFile?.let { java.io.File(it, "exports").deleteRecursively() }
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install asked for the last account is answered Cancel: its dialog never stays over the next one.
@@ -1759,6 +1781,7 @@ class AppModel(
     _heldUnread.value = 0
     _state.value = AppState(mode = Mode.kiff, ready = true, sessionHasKey = tenant != null, alertsAvailable = push.available, alertSound = secrets.load(ALERT_SOUND) != "0", alertsOffered = alertsOfferedOn(tenant), watchServed = servesWatch())
     _planAndReady.value = PlanAndReady(readyHidden = readyHiddenOn(tenant))
+    _purchaseConfirm.value = null
     // The welcome's answer first, apart from the reads below, so the celebration never waits on the account's load.
     startWelcomeRead()
     // This sign-in, so a later one that overtook it while it read gets nothing of it: no alert registration, no notice.
@@ -2001,6 +2024,7 @@ class AppModel(
     _heldUnread.value = read.held.unread
     read.home.look?.let { _mascotMotion.value = bot.tafs.app.design.MascotMotion.of(it.mascotMotion) }
     _refusals.value = read.home.refusals.orEmpty()
+    _repliesWaiting.value = read.home.repliesWaiting.orEmpty()
     _state.update { s ->
       s.copy(
         tafs = tafs,
@@ -2348,9 +2372,11 @@ class AppModel(
     accountGeneration += 1
     _welcome.value = Welcome.Unread
     _refusals.value = emptyList()
+    _repliesWaiting.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
+    _dataExport.value = null
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
@@ -2381,6 +2407,7 @@ class AppModel(
     _heldUnread.value = 0
     _goBacks.value = emptyMap()
     _planAndReady.value = PlanAndReady()
+    _purchaseConfirm.value = null
     // Nothing the person attached and opened stays on the phone after them, nor their export of their chats, nor a copy of a
     // delivered file they shared from Files (beside it, `kept-files`: Files' "no copy kept" holds for the phone too).
     openedFiles.deleteRecursively()
@@ -2399,6 +2426,7 @@ class AppModel(
     val saved = store?.load()
     if (saved != null) {
       _planAndReady.value = PlanAndReady()
+      _purchaseConfirm.value = null
       _state.value = AppState(mode = Mode.sample, ready = true, tafs = saved.tafs, held = saved.held, record = saved.record,
         scriptPosition = saved.scriptPosition, templateOf = saved.templateOf, briefLabel = _state.value.briefLabel)
       showSampleBrief()
@@ -3013,6 +3041,9 @@ class AppModel(
     }
   }
 
+  /** An item's picture for its card ([TafsCloud.itemPicture]); none outside tafs cloud, where the item's words stand for it. */
+  suspend fun itemPicture(src: String): ByteArray? = if (_state.value.mode == Mode.kiff) cloud.itemPicture(src) else null
+
   /**
    * Send again: a delivery given up on goes once more, by its place (`POST …/deliveries/{place}/send`): the door reply, or a place
    * of the taf's own by its key, which tafs cloud retries as the taf's task. It signs nothing. The work is read again after.
@@ -3414,6 +3445,8 @@ class AppModel(
     var endedQuiet = false
     // A taf's run results, as this read has them: a run's card is replaced in place, and one tafs cloud no longer lists goes.
     _chatResults.update { if (thread.results.isEmpty()) it - tafId else it + (tafId to thread.results) }
+    // Whether Talk can be drawn on this chat, as tafs cloud says (docs/voice.md).
+    voice.offered(tafId, thread.voice)
     _state.update { read ->
       val s = alongside?.invoke(read) ?: read
       // What the owner sent stays on screen until the thread has it (kiff/tafs#138, 48).
@@ -3912,7 +3945,9 @@ class AppModel(
       val next = if (result.value == null) old else SourcePages(if (more) old.pages + result.value else listOf(result.value), if (more) old.firstEtag else result.etag)
       _state.update { it.copy(runPages = it.runPages + (key to next.copy(loading = false))) }
     } catch (e: CancellationException) {
-      if (gen == shownGeneration()) _state.update { it.copy(runPages = it.runPages + (key to old.copy(loading = false))) }
+      // Stopped before anything was read (its view went away): nothing is kept, so the next look reads it again rather than
+      // finding an empty list that isn't being read.
+      if (gen == shownGeneration()) _state.update { it.copy(runPages = if (old.pages.isEmpty()) it.runPages - key else it.runPages + (key to old.copy(loading = false))) }
       throw e
     } catch (e: Exception) { if (gen == shownGeneration()) _state.update { it.copy(runPages = it.runPages + (key to old.copy(error = ErrorWords.of(e)))) } }
   }
@@ -6862,6 +6897,10 @@ class AppModel(
               // The grant names no Chrome or no sites: nothing is signed over an open list.
               note(c.id, VersionWords.OUT_OF_DATE_CARD)
               return true
+            } catch (e: KiffError.Server) {
+              // KIFF didn't open the window behind the fingerprint: nothing was sent, and the card stays to approve again.
+              note(c.id, windowRefused(e))
+              return true
             }
             if (generation != accountGeneration) return true
             planque.signer = sign
@@ -6883,6 +6922,9 @@ class AppModel(
                 holdWindow(asked.reason, shownSetup, stepAgent(asked))
               } catch (e: SignerException) {
                 note(c.id, notSigned(e, Words.Common.notDoneUnconfirmed))
+                return true
+              } catch (e: KiffError.Server) {
+                note(c.id, windowRefused(e))
                 return true
               }
               if (generation != accountGeneration) return true
@@ -6924,6 +6966,8 @@ class AppModel(
       throw e
     } catch (e: Exception) {
       if (generation != accountGeneration) return true
+      // Which call threw, by kind and status only, so the next one names itself in the phone's log.
+      runCatching { android.util.Log.w(AnswerLog.TAG, AnswerLog.line(e)) }
       bot.tafs.app.design.Haptics.warning()
       // A sign-in planque holds but this phone hasn't confirmed yet: tafs cloud's own line, as it is (as on iPhone and iPad).
       val confirmFirst = when (e) {
@@ -7089,10 +7133,9 @@ class AppModel(
     approvalReason = reason
     // The approval key's prompt comes up as the window is opened, whatever KIFF answers.
     windowAsked = true
-    val expires = DateTimeFormatter.ISO_INSTANT.format(clock().plusSeconds(WINDOW_SECONDS).truncatedTo(ChronoUnit.SECONDS))
-    val nonce = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    val sign = kiff.approvalSigner ?: return false
     return try {
-      val opened = kiff.openWindow(expires, nonce, agent)
+      val opened = kiff.openWindow(WINDOW_SECONDS, agent, clock, sign)
       _state.update { it.copy(windowWords = opened.words, windowSetup = setup) }
       true
     } catch (e: KiffError.Server) {
@@ -7100,6 +7143,12 @@ class AppModel(
       if (e.status == 404 || e.status == 405) false else throw e
     }
   }
+
+  /**
+   * What a window KIFF wouldn't open says on the card: KIFF's own words where it sends them, else that it took too long and to try
+   * again. Nothing was sent, and the card stays answerable: never "didn't understand each other".
+   */
+  private fun windowRefused(e: KiffError.Server): String = e.words?.takeIf { it.isNotBlank() } ?: Words.Approval.nothingApprovedRequestKeptApprove
 
   /**
    * The KIFF agent of the taf whose step [asked] is: its planque grant's agent, else the agent of KIFF's draft it confirms (read
@@ -7582,6 +7631,57 @@ class AppModel(
       throw e
     } catch (e: Exception) {
       ExportResult.NotExported(ErrorWords.of(e))
+    }
+  }
+
+  /**
+   * Download my data (docs/data.md): tafs cloud's word on the person's download, null while unread or when tafs cloud offers
+   * none (Settings then keeps Export my chats). A StateFlow of its own: AppState is at the JVM's size limit.
+   */
+  private val _dataExport = MutableStateFlow<bot.tafs.app.kiff.DataExportStatus?>(null)
+  val dataExport: StateFlow<bot.tafs.app.kiff.DataExportStatus?> = _dataExport
+
+  /** Reads the download's status again, and answers it; a read that fails keeps what was shown. */
+  suspend fun readDataExport(): bot.tafs.app.kiff.DataExportStatus? {
+    if (_state.value.mode != Mode.kiff) return null
+    val generation = accountGeneration
+    val read = try {
+      cloud.dataExport()
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      return _dataExport.value
+    }
+    if (generation != accountGeneration) return null
+    _dataExport.value = read
+    return read
+  }
+
+  /**
+   * The person's tap on Download my data: tafs cloud builds the one .zip. The phone signs planque's export reads for tafs cloud
+   * to pass on: the person's own part always, the account's only for an admin (KIFF's `account.export`), as planque gives it to
+   * no one else. A proof that can't be made is left out, and README.txt says that part wasn't read. Null when it started, else
+   * why not, in the app's words.
+   */
+  suspend fun startDataExport(): String? {
+    if (_state.value.mode != Mode.kiff) return ErrorWords.CHANGED
+    val generation = accountGeneration
+    // As every read proof: this account's planque, and only where this session holds the device's key.
+    val keyed = kiffTenant?.takeIf { _state.value.sessionHasKey }?.also { planque.tenant = it; planque.deviceLoader = { kiff.thisDeviceId() } } != null
+    suspend fun proof(account: Boolean): String? = if (keyed) runCatching { planque.exportReadProof(account) { signer.signConfirmed(it) } }.getOrNull() else null
+    val mine = proof(account = false)
+    val admin = _state.value.kiffAccount?.capabilities?.contains("account.export") == true
+    val account = if (admin) proof(account = true) else null
+    // The account changed while the proofs were made: they never go out under the next account's session.
+    if (generation != accountGeneration) return ErrorWords.CHANGED
+    return try {
+      val started = cloud.startDataExport(mine, account)
+      if (generation == accountGeneration) _dataExport.value = started
+      null
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      ErrorWords.of(e)
     }
   }
 
@@ -9943,6 +10043,39 @@ class AppModel(
   fun closeCase(tafId: String) = updateDoors(tafId) { it.copy(openCase = null) }
 
   /**
+   * An action taken from a case's card in Activity ([bot.tafs.app.kiff.DoorCases.onCard]): only one the card offers, never a signed
+   * one, so nothing here asks for the fingerprint. Do it carries the owner's words as `say`. After it, or a refusal, the list is read
+   * again; no thread is open to read.
+   */
+  suspend fun actOnCaseRow(tafId: String, row: bot.tafs.app.kiff.CaseRow, action: bot.tafs.app.kiff.CaseAction, text: String?): Boolean {
+    val cloudId = _state.value.taf(tafId)?.cloudId
+    if (_state.value.mode != Mode.kiff || cloudId == null || !_state.value.manages(tafId)) return false
+    if (action !in bot.tafs.app.kiff.DoorCases.onCard(row)) return false
+    val body = when (action.id) {
+      "do_it" -> bot.tafs.app.kiff.DoorCases.body("do_it", say = text?.trim()?.takeIf { it.isNotEmpty() } ?: return false)
+      else -> bot.tafs.app.kiff.DoorCases.body(action.id)
+    }
+    val generation = accountGeneration
+    updateDoors(tafId) { it.copy(busy = true) }
+    try {
+      cloud.actOnCase(cloudId, row.id, body, null)
+      if (generation != accountGeneration) return false
+      updateDoors(tafId) { it.copy(error = null) }
+      loadDoors(tafId)
+      return true
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      if (generation != accountGeneration) return false
+      updateDoors(tafId) { it.copy(error = ErrorWords.of(e)) }
+      loadDoors(tafId)
+      return false
+    } finally {
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(busy = false) }
+    }
+  }
+
+  /**
    * Takes one of a case's actions, as tafs cloud offers it (docs/doors.md#cases). Send and Reply myself are signed with the approval
    * key, under tafs cloud's prompt words for them, over the exact bytes sent: Send carries this phone's own hash of the draft it drew
    * (nothing is signed when that isn't tafs cloud's), or the owner's edit and its hash; Reply myself the owner's words and theirs.
@@ -11270,7 +11403,7 @@ class AppModel(
     _state.update {
       if (requestId != null) it.copy(buying = null, tasksMessage = words ?: it.tasksMessage)
       else if (soloOn) it.copy(buying = null, purchaseNote = PurchaseNote(PurchaseNote.SOLO_ON, Words.Billing.soloOn))
-      else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome is PurchaseOutcome.NotRecorded) })
+      else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome.offersRestore) })
     }
     loadStore()
   }
@@ -11310,7 +11443,7 @@ class AppModel(
     val outcome = purchases.buy(product, token, change = change)
     // A downgrade Play makes at the renewal: KIFF's own line for it says when.
     val words = if (outcome == PurchaseOutcome.Scheduled) plan.changeNote else buyWords(outcome)
-    _state.update { it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome is PurchaseOutcome.NotRecorded) }) }
+    _state.update { it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome.offersRestore) }) }
     loadStore()
   }
 
@@ -11344,17 +11477,96 @@ class AppModel(
       bot.tafs.app.billing.PlanChange(oldToken, mode)
     }
     _state.update { it.copy(tasksMessage = null, purchaseNote = null, buying = product) }
+    val generation = accountGeneration
     val outcome = purchases.buy(product, token, change = change)
+    // Signed out or another account while Play's sheet was open: what Play answered is no longer this screen's to say.
+    if (generation != accountGeneration) return
     refreshUsage()
+    if (generation != accountGeneration) return
     // Solo bought from its card: "Solo is on" once KIFF reads it so, as Solo's own button says it (the owner's gap 1). A downgrade
     // Play makes at the renewal: KIFF's own line for it says when. Anything else, the purchase's own words.
     val soloOn = outcome == PurchaseOutcome.Done && product == _state.value.usage?.store?.googleSoloProduct &&
       _state.value.balance?.balance?.let { it.offers("packs") && !it.offers("solo") } == true
     val words = if (outcome == PurchaseOutcome.Scheduled) item.changeNote else buyWords(outcome)
+    // A plan Play took (done, held, or changing at the renewal with KIFF's line for it): Choose a plan closes and the confirmation
+    // sheet says so, in place of a note on the list. Done waits for KIFF to read the plan as the account's; held and scheduled keep
+    // their own words. Anything else (not recorded, not added, cancelled, failed, a change at the renewal KIFF has no line for) keeps
+    // today's lines, with Choose a plan open.
+    val confirms = outcome == PurchaseOutcome.Done || outcome == PurchaseOutcome.Pending || (outcome == PurchaseOutcome.Scheduled && words != null)
+    if (item.kind == bot.tafs.app.kiff.OfferItem.PLAN && confirms) {
+      _state.update { it.copy(buying = null, purchaseNote = null) }
+      confirmReads = 0
+      _purchaseConfirm.value = PurchaseConfirm(item.id, waiting = true, words = if (outcome == PurchaseOutcome.Done) null else words)
+      settleConfirm()
+      return
+    }
     _state.update {
       if (soloOn) it.copy(buying = null, purchaseNote = PurchaseNote(PurchaseNote.SOLO_ON, Words.Billing.soloOn))
-      else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome is PurchaseOutcome.NotRecorded) })
+      else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome.offersRestore) })
     }
+  }
+
+  /** Whether KIFF's offering, as last read, marks this plan as the account's. */
+  private fun planCurrent(item: String): Boolean = _planAndReady.value.offering?.items?.any { it.id == item && it.current } == true
+
+  /** How many of [CONFIRM_WAITS_MS]'s reads the confirmation shown has had: a wait started again goes on from there. */
+  private var confirmReads = 0
+
+  /**
+   * While the confirmation waits on KIFF (frame 3): reads only KIFF's offering, after each of [CONFIRM_WAITS_MS] in turn (backing
+   * off, under a minute in all), since its `current` is all the wait looks at. Once KIFF marks the bought plan current, or when the
+   * reads run out, Plan & usage is read once in full, and [settleConfirm] turns the sheet into frame 2 if KIFF has the plan. Run by
+   * the sheet, so it stops when the sheet goes; a wait started again goes on with the reads left. A sign-out or another account
+   * stops it, and a sheet held in Play's own words is never read again.
+   */
+  suspend fun awaitPurchaseConfirmed() {
+    val generation = accountGeneration
+    while (confirmReads < CONFIRM_WAITS_MS.size) {
+      val shown = _purchaseConfirm.value ?: return
+      if (!shown.waiting || shown.words != null) return
+      kotlinx.coroutines.delay(CONFIRM_WAITS_MS[confirmReads])
+      confirmReads++
+      val offering = readOfferingQuietly()
+      if (generation != accountGeneration || _purchaseConfirm.value?.item != shown.item) return
+      if (offering != null) _planAndReady.update { it.copy(offering = offering, offeringError = null) }
+      if (planCurrent(shown.item) || confirmReads == CONFIRM_WAITS_MS.size) {
+        refreshUsage()
+        return
+      }
+    }
+  }
+
+  /**
+   * KIFF's offering for the wait. A failed read counts as one and says nothing: Choose a plan keeps the plans and the state its own
+   * reads left, never "couldn't be read" from a read it didn't make.
+   */
+  private suspend fun readOfferingQuietly(): bot.tafs.app.kiff.Offering? = try {
+    kiff.offering(purchases.country())
+  } catch (e: CancellationException) {
+    throw e
+  } catch (e: Exception) {
+    null
+  }
+
+  /**
+   * After every read of Plan & usage while a confirmation waits: once KIFF's offering marks the bought plan current, the sheet is
+   * frame 2. Solo then keeps "Solo is on" on the buy panel, set here and not on Done, so a sheet closed early loses nothing, and only
+   * when KIFF's balance says Solo is on (it offers packs and no longer Solo), as before.
+   */
+  private fun settleConfirm() {
+    val shown = _purchaseConfirm.value ?: return
+    if (shown.words != null || !planCurrent(shown.item)) return
+    if (shown.waiting) _purchaseConfirm.value = shown.copy(waiting = false)
+    val product = _planAndReady.value.offering?.items?.firstOrNull { it.id == shown.item }?.product
+    val s = _state.value
+    val soloOn = product != null && product == s.usage?.store?.googleSoloProduct &&
+      s.balance?.balance?.let { it.offers("packs") && !it.offers("solo") } == true
+    if (soloOn) _state.update { it.copy(purchaseNote = PurchaseNote(PurchaseNote.SOLO_ON, Words.Billing.soloOn)) }
+  }
+
+  /** Done, or Plan & usage closed: the sheet closes and opens nothing else ("Solo is on" was set when KIFF read the plan). */
+  fun dismissPurchaseConfirm() {
+    _purchaseConfirm.value = null
   }
 
 
@@ -11374,13 +11586,14 @@ class AppModel(
       is PurchaseOutcome.Failed -> Words.Billing.notRestored(why = o.why)
       else -> null
     }
-    _state.update { it.copy(buying = null, purchaseNote = words?.let { PurchaseNote(PurchaseNote.RESTORE, it, offersRestore = outcome is PurchaseOutcome.NotRecorded) }) }
+    _state.update { it.copy(buying = null, purchaseNote = words?.let { PurchaseNote(PurchaseNote.RESTORE, it, offersRestore = outcome.offersRestore) }) }
     loadStore()
   }
 
   private fun buyWords(o: PurchaseOutcome): String? = when (o) {
     PurchaseOutcome.Done, PurchaseOutcome.Cancelled, PurchaseOutcome.NothingToRestore, PurchaseOutcome.Scheduled -> null
     PurchaseOutcome.Pending -> Words.Billing.pendingCredits
+    PurchaseOutcome.NotConfirmed -> Words.Billing.playDidntConfirm
     is PurchaseOutcome.NotRecorded -> Words.Billing.boughtNotRecorded
     is PurchaseOutcome.NotAdded -> o.why
     is PurchaseOutcome.NeedsSupport -> o.why
@@ -11493,6 +11706,7 @@ class AppModel(
           if (generation == accountGeneration) _state.update { it.copy(usageError = Words.Usage.notRead(why = ErrorWords.of(e))) }
         }
         readCredits(_state.value.creditsPrevious)
+        if (generation == accountGeneration) settleConfirm()
       }
     }
   }
@@ -11681,6 +11895,8 @@ class AppModel(
   }
 
   companion object {
+    /** The purchase confirmation's waits before each read of KIFF's offering, backing off: 6 reads in 52 s. The buy has just read it. */
+    val CONFIRM_WAITS_MS = longArrayOf(2_000, 3_000, 5_000, 8_000, 13_000, 21_000)
     /** The change a held-call push names for an open app: Needs you and the chat read KIFF's held calls again. */
     const val HELD_CHANGE = "held"
     /** tafs cloud's codes for a run that waits on credits. */
@@ -12066,6 +12282,13 @@ data class PlanAndReady(
   /** This phone hid "Get tafs ready" for this account. True until the session says otherwise, so it never flashes. */
   val readyHidden: Boolean = true,
 )
+
+/**
+ * After a plan bought in Choose a plan (design/purchase-confirm-mockup): [item], KIFF's offered plan by its id. [waiting] until
+ * KIFF's offering marks it `current` (frame 3), then frame 2. [words]: a purchase Play still holds, or a change at the renewal
+ * in KIFF's own line for it; that sheet stays frame 3 and isn't read again. The sheet confirms and opens nothing else.
+ */
+data class PurchaseConfirm(val item: String, val waiting: Boolean, val words: String? = null)
 
 data class AllowSheetState(
   val call: HeldCall,

@@ -107,6 +107,11 @@ data class RunResult(
   val result: TafResult? = null,
   val answer: String? = null,
   val answerCut: Boolean = false,
+  /**
+   * The run's count from its record, in tafs cloud's words ("From the Record — done: 1 · waiting for you: 2"): drawn under the
+   * card, never inside the taf's words, and read after them. None while the run works, or when it counted nothing.
+   */
+  val counted: String? = null,
 ) {
   enum class State { working, waiting, done, stopped }
 
@@ -116,8 +121,8 @@ data class RunResult(
    */
   val readsAloud: Boolean get() = result != null && state != State.working
 
-  /** A done run that brought back neither a result nor an answer: it has nothing to show, so it draws no card. */
-  val empty: Boolean get() = state == State.done && result == null && answer == null
+  /** A done run that brought back neither a result nor an answer with words in it: it has nothing to show, so it draws no card. */
+  val empty: Boolean get() = state == State.done && result == null && answer.isNullOrBlank()
 
   companion object {
     /** One of `results[]`, or null when the app can't read it: it's left out, never the thread with it. */
@@ -139,6 +144,7 @@ data class RunResult(
         result = TafResult.read(o["result"]),
         answer = text("answer")?.trim()?.ifEmpty { null },
         answerCut = (o["answer_cut"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull == true,
+        counted = text("counted")?.trim()?.ifEmpty { null },
       )
     }
   }

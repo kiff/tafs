@@ -1,0 +1,388 @@
+import AVFoundation
+import Foundation
+import os
+
+/// A call's open socket, as the session uses it: text and audio out, and closing.
+@MainActor
+protocol VoiceLine: AnyObject {
+    /// Sends a text; `failed` is called on the main actor when the send fails.
+    func text(_ message: String, failed: (@MainActor @Sendable () -> Void)?)
+    func audio(_ pcm: Data)
+    func close()
+}
+
+/// What the socket tells the session: open, a text message, an audio frame, or gone (closed or failed).
+@MainActor
+protocol VoiceLineListener: AnyObject {
+    func lineOpened()
+    func lineText(_ message: String)
+    func lineAudio(_ pcm: Data)
+    func lineGone()
+}
+
+/// Opens a call's socket at the relay's `wss://` address.
+@MainActor
+protocol VoiceDialer {
+    func dial(_ url: URL, listener: VoiceLineListener) -> VoiceLine
+}
+
+/// The phone's microphone and speaker for a call: 16-bit PCM, mono, at `VoiceRelay.sampleRate`.
+@MainActor
+protocol VoiceAudio: AnyObject {
+    /// Starts recording and hands each recorded buffer on, from the audio thread; false when the microphone can't be
+    /// used.
+    func startMic(_ onPCM: @escaping @Sendable (Data) -> Void) -> Bool
+    func play(_ pcm: Data)
+    /// Stops playing now: what's queued is dropped.
+    func flush()
+    func stop()
+}
+
+/// URLSession's WebSocket, and only that: the platform's TLS as it is (no trust override or pinning of our own), its own
+/// ephemeral session with no cache or cookies, `wss://` only, and no redirect followed. The ticket and session go in
+/// the hello frame, never in the address or a header. A failure is logged as a fixed code, never the response or the
+/// error's text.
+@MainActor
+final class URLSessionVoiceDialer: VoiceDialer {
+    func dial(_ url: URL, listener: VoiceLineListener) -> VoiceLine {
+        VoiceSocket(url: url, listener: listener)
+    }
+}
+
+@MainActor
+private final class VoiceSocket: NSObject, VoiceLine, URLSessionWebSocketDelegate {
+    private static let log = Logger(subsystem: "dev.kiff.tafs", category: "voice")
+    private var session: URLSession?
+    private var task: URLSessionWebSocketTask?
+    private var receiving: Task<Void, Never>?
+    private weak var listener: VoiceLineListener?
+    private var gone = false
+    /// When it was dialled and whether it opened, for the failure's line (numbers only).
+    private let dialledAt = Date()
+    private var didOpen = false
+
+    init(url: URL, listener: VoiceLineListener) {
+        self.listener = listener
+        super.init()
+        guard url.scheme?.lowercased() == "wss" else {
+            Task { @MainActor [weak self] in self?.finish() }
+            return
+        }
+        let config = URLSessionConfiguration.ephemeral
+        // No request timeout of its own: on URLSession it's an idle limit for the whole task, so it would end an open call
+        // after a quiet stretch. A socket that never opens is ended by the call's 30 s to open (`connectWithin`).
+        config.urlCache = nil
+        config.httpCookieStorage = nil
+        config.httpShouldSetCookies = false
+        let session = URLSession(configuration: config, delegate: self, delegateQueue: .main)
+        self.session = session
+        let task = session.webSocketTask(with: url)
+        self.task = task
+        task.resume()
+        receiving = Task { @MainActor [weak self] in
+            while true {
+                let message: URLSessionWebSocketTask.Message
+                do {
+                    message = try await task.receive()
+                } catch {
+                    // The status, whether it opened, and the ms since dialling: numbers only, as Android's line.
+                    let status = (task.response as? HTTPURLResponse)?.statusCode ?? 0
+                    let opened = self?.didOpen ?? false
+                    let after = Int((Date().timeIntervalSince(self?.dialledAt ?? Date())) * 1000)
+                    Self.log.notice("voice_socket_failed status=\(status, privacy: .public) opened=\(opened, privacy: .public) after_ms=\(after, privacy: .public)")
+                    self?.finish()
+                    return
+                }
+                guard let self, !self.gone else { return }
+                switch message {
+                case .string(let text): self.listener?.lineText(text)
+                case .data(let data): self.listener?.lineAudio(data)
+                @unknown default: break
+                }
+            }
+        }
+    }
+
+    func text(_ message: String, failed: (@MainActor @Sendable () -> Void)?) {
+        task?.send(.string(message)) { error in
+            guard error != nil, let failed else { return }
+            Task { @MainActor in failed() }
+        }
+    }
+    func audio(_ pcm: Data) { task?.send(.data(pcm)) { _ in } }
+
+    func close() {
+        gone = true
+        receiving?.cancel()
+        task?.cancel(with: .normalClosure, reason: nil)
+        task = nil
+        session?.invalidateAndCancel()
+        session = nil
+    }
+
+    private func finish() {
+        guard !gone else { return }
+        gone = true
+        listener?.lineGone()
+    }
+
+    nonisolated func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol protocol: String?) {
+        Task { @MainActor [weak self] in
+            guard let self, !self.gone else { return }
+            self.didOpen = true
+            self.listener?.lineOpened()
+        }
+    }
+
+    nonisolated func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
+                                didCloseWith closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) {
+        Task { @MainActor [weak self] in self?.finish() }
+    }
+
+    // The relay's address is the start's, as tafs cloud sent it: never followed anywhere else.
+    nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                                newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
+/// One call, from the start's answer to its end (docs/voice.md): the socket opens on the relay's address, the hello
+/// goes first with the ticket and the session, then the microphone streams and the voice plays. What the relay says is
+/// kept in `state` as it says it. A text the contract doesn't name ends the call; an audio frame that isn't whole 16-bit
+/// PCM of at most 16 KB is dropped. Every end closes the socket, stops the microphone and the speaker, and lets go of
+/// the ticket and session. It all runs on the main actor, so an end can never fall between the open and the microphone.
+@MainActor
+final class VoiceSession: VoiceLineListener {
+    private(set) var state: VoiceCallState { didSet { onChange?(state) } }
+    var onChange: ((VoiceCallState) -> Void)?
+
+    private var start: VoiceStart?
+    private let dialer: VoiceDialer
+    private let audio: VoiceAudio
+    private var line: VoiceLine?
+    private var helloTimer: Task<Void, Never>?
+    private var opened = false
+    /// The relay's address, for the one redial a socket that fails before it opens gets (a relay waking from zero).
+    private var dialing: URL?
+    private var redialed = false
+    private var redial: Task<Void, Never>?
+    private(set) var over = false
+
+    init(start: VoiceStart, dialer: VoiceDialer, audio: VoiceAudio) {
+        self.start = start
+        self.dialer = dialer
+        self.audio = audio
+        self.state = .of(start)
+    }
+
+    /// Dials the relay; a start that isn't whole is never opened. A socket that hasn't opened within the connect limit
+    /// ends the call; the hello's own 5 s count from the open, as the relay counts them.
+    func open() {
+        guard let call = start, call.openable, let url = URL(string: call.url) else { return end() }
+        dialing = url
+        helloTimer = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(VoiceRelay.connectWithin * 1_000_000_000))
+            guard let self, !Task.isCancelled, !self.opened else { return }
+            self.end()
+        }
+        line = dialer.dial(url, listener: self)
+    }
+
+    /// The person's tap: cancels a send in its window, or stops the run.
+    func stop() {
+        guard !over else { return }
+        line?.text(VoiceRelay.stop, failed: nil)
+    }
+
+    /// The person's hang-up, or anything else on the phone that ends the call (Account's switch, sign-out, leaving).
+    func hangUp() {
+        guard !over else { return }
+        line?.text(VoiceRelay.hangup, failed: nil)
+        end()
+    }
+
+    func lineOpened() {
+        guard let call = start, !over else { return }
+        // A hello that doesn't go ends the call (Android's onOpen does the same): the microphone never runs without it.
+        line?.text(VoiceRelay.hello(call), failed: { [weak self] in self?.end() })
+        guard !over else { return }
+        opened = true
+        helloTimer?.cancel()
+        let mic = audio.startMic { [weak self] pcm in
+            Task { @MainActor [weak self] in self?.recorded(pcm) }
+        }
+        if over {
+            // Ended while the microphone was starting: it never stays on.
+            audio.stop()
+        } else if !mic {
+            state.phase = .micRefused
+            line?.text(VoiceRelay.hangup, failed: nil)
+            end()
+        }
+    }
+
+    /// The microphone's sound, in the socket's frames, while the call is open.
+    func recorded(_ pcm: Data) {
+        guard !over, opened else { return }
+        for frame in VoiceRelay.frames(pcm) { line?.audio(frame) }
+    }
+
+    /// A text the contract doesn't name ends the call (the socket's terms): the app never acts on a message it can't
+    /// read.
+    func lineText(_ message: String) {
+        guard !over else { return }
+        guard let event = VoiceRelay.read(message) else { return end() }
+        if event == .flush { audio.flush() }
+        state = state.on(event)
+        if case .ended = event { end() }
+    }
+
+    func lineAudio(_ pcm: Data) {
+        guard !over, VoiceRelay.playable(pcm) else { return }
+        audio.play(pcm)
+    }
+
+    /// The socket went. Before it ever opened, it's dialled once more within the same connect limit, so a relay waking
+    /// from zero still takes the call, and the screen goes on saying it's connecting. After that, or once open, it ends.
+    func lineGone() {
+        guard !over else { return }
+        if !opened, !redialed, let url = dialing {
+            redialed = true
+            line?.close()
+            line = nil
+            // One redial, a second after the failure, as Android's: still inside the 30 s to open.
+            redial = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: VoiceRelay.redialAfter)
+                guard let self, !Task.isCancelled, !self.over else { return }
+                self.line = self.dialer.dial(url, listener: self)
+            }
+            return
+        }
+        end()
+    }
+
+    /// Ends once: a call already ended, or refused the microphone, keeps that; anything else is ended here.
+    private func end() {
+        guard !over else { return }
+        over = true
+        helloTimer?.cancel()
+        redial?.cancel()
+        audio.stop()
+        line?.close()
+        line = nil
+        start = nil
+        if !state.over { state.phase = .ended }
+    }
+}
+
+/// The phone's microphone and speaker for a call (docs/voice.md): 16-bit PCM, mono, 24 kHz both ways, in the voice-chat
+/// mode with the phone's echo cancelling and noise suppression, on the loudspeaker unless a headset is connected.
+/// Nothing is kept.
+@MainActor
+final class PhoneVoiceAudio: VoiceAudio {
+    private let engine = AVAudioEngine()
+    private let player = AVAudioPlayerNode()
+    /// What the relay sends and takes: 16-bit integers, mono, 24 kHz, interleaved.
+    private let wire = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: VoiceRelay.sampleRate, channels: 1, interleaved: true)!
+    /// What the player plays: the same rate, as floats, which the mixer takes.
+    private let playFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: VoiceRelay.sampleRate, channels: 1, interleaved: false)!
+    private var running = false
+
+    /// Whether the microphone may be used, asking the person the first time.
+    nonisolated static func microphoneAllowed() async -> Bool {
+        await withCheckedContinuation { done in
+            AVAudioSession.sharedInstance().requestRecordPermission { done.resume(returning: $0) }
+        }
+    }
+
+    func startMic(_ onPCM: @escaping @Sendable (Data) -> Void) -> Bool {
+        guard AVAudioSession.sharedInstance().recordPermission == .granted else { return false }
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetooth])
+            try session.setActive(true)
+            let input = engine.inputNode
+            try? input.setVoiceProcessingEnabled(true)
+            let inFormat = input.outputFormat(forBus: 0)
+            guard inFormat.sampleRate > 0, let converter = AVAudioConverter(from: inFormat, to: wire) else {
+                stop()
+                return false
+            }
+            engine.attach(player)
+            engine.connect(player, to: engine.mainMixerNode, format: playFormat)
+            input.installTap(onBus: 0, bufferSize: 2048, format: inFormat, block: Self.recording(converter, to: wire, onPCM: onPCM))
+            running = true
+            engine.prepare()
+            try engine.start()
+            player.play()
+            return true
+        } catch {
+            stop()
+            return false
+        }
+    }
+
+    func play(_ pcm: Data) {
+        guard running, let buffer = Self.floats(pcm, format: playFormat) else { return }
+        player.scheduleBuffer(buffer, completionHandler: nil)
+    }
+
+    func flush() {
+        guard running else { return }
+        player.stop()
+        player.play()
+    }
+
+    func stop() {
+        if running { engine.inputNode.removeTap(onBus: 0) }
+        running = false
+        player.stop()
+        if engine.isRunning { engine.stop() }
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    /// The microphone's sound as the wire takes it, on the audio thread: 16-bit integers, mono, 24 kHz.
+    nonisolated private static func recording(_ converter: AVAudioConverter, to wire: AVAudioFormat,
+                                              onPCM: @escaping @Sendable (Data) -> Void) -> AVAudioNodeTapBlock {
+        nonisolated(unsafe) let converter = converter
+        nonisolated(unsafe) let wire = wire
+        return { buffer, _ in
+            if let data = convert(buffer, with: converter, to: wire) { onPCM(data) }
+        }
+    }
+
+    nonisolated private static func convert(_ buffer: AVAudioPCMBuffer, with converter: AVAudioConverter, to wire: AVAudioFormat) -> Data? {
+        let ratio = wire.sampleRate / buffer.format.sampleRate
+        let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 32
+        guard let out = AVAudioPCMBuffer(pcmFormat: wire, frameCapacity: capacity) else { return nil }
+        nonisolated(unsafe) var fed = false
+        nonisolated(unsafe) let input = buffer
+        var error: NSError?
+        let status = converter.convert(to: out, error: &error) { _, inputStatus in
+            if fed {
+                inputStatus.pointee = .noDataNow
+                return nil
+            }
+            fed = true
+            inputStatus.pointee = .haveData
+            return input
+        }
+        guard status != .error, error == nil, out.frameLength > 0, let samples = out.int16ChannelData else { return nil }
+        return Data(bytes: samples[0], count: Int(out.frameLength) * MemoryLayout<Int16>.size)
+    }
+
+    /// The relay's 16-bit little-endian samples as floats the player takes.
+    nonisolated static func floats(_ pcm: Data, format: AVAudioFormat) -> AVAudioPCMBuffer? {
+        let count = pcm.count / MemoryLayout<Int16>.size
+        guard count > 0, let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count)),
+              let out = buffer.floatChannelData else { return nil }
+        pcm.withUnsafeBytes { raw in
+            for i in 0..<count {
+                let sample = Int16(littleEndian: raw.loadUnaligned(fromByteOffset: i * 2, as: Int16.self))
+                out[0][i] = Float(sample) / 32768
+            }
+        }
+        buffer.frameLength = AVAudioFrameCount(count)
+        return buffer
+    }
+}

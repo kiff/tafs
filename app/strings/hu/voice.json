@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "A tafs nem tudja használni a mikrofont. Ha a tafoddal szeretnél beszélni, engedélyezd az eszközöd beállításaiban.",
   "voice.call.minutes_left": "E havi megmaradt csomagperc: {minutes}",
   "voice.call.no_plan": "A hanghívás egy csomaggal jár. Válassz egyet, hogy beszélhess a tafjaiddal.",
+  "voice.call.note_label": "A hang jegyzete · nem megy el a tafodnak",
   "voice.call.speaking": "Beszél…",
   "voice.call.thinking": "Gondolkodik…",
   "voice.call.unavailable": "A hang most nem érhető el. Próbáld újra egy kicsit később.",

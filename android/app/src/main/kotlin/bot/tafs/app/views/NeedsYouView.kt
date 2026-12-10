@@ -216,9 +216,14 @@ fun NeedsYouView(
   refusals: List<bot.tafs.app.kiff.RefusalItem> = emptyList(),
   /** Its one action: Coach, with tafs cloud's message written in for the owner to send. Null in the sample: no such rows. */
   onRefusal: ((bot.tafs.app.kiff.RefusalItem) -> Unit)? = null,
+  /** A taf's question its run waits on this person with, as tafs cloud lists them (AppModel.repliesWaiting). */
+  repliesWaiting: List<bot.tafs.app.kiff.ReplyWaiting> = emptyList(),
+  /** Opens the taf whose chat the question waits in, where a reply answers it. Null in the sample: no such rows. */
+  onReplyWaiting: ((bot.tafs.app.kiff.ReplyWaiting) -> Unit)? = null,
 ) {
   val turns = if (onYourTurn == null) emptyList() else state.yourTurns
   val refused = if (onRefusal == null) emptyList() else refusals
+  val questions = if (onReplyWaiting == null) emptyList() else repliesWaiting
   val signIns = if (onSignIn == null) emptyList() else state.signIns
   // A knock at a taf's door waits for the owner too, as tafs cloud counts it in Needs you (as iOS lists it).
   val knocked = if (onOpenKnocks == null) emptyList() else state.tafs.filter { it.knocks > 0 }
@@ -279,7 +284,7 @@ fun NeedsYouView(
       Text(Words.NeedsYou.heldUnread(heldUnread), style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(HELD_UNREAD).padding(bottom = 8.dp))
     }
     // A refusal or a sign-in alone still waits on the owner: tafs cloud counts both, so the screen never says nothing does.
-    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && signIns.isEmpty() && refused.isEmpty()) {
+    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty()) {
       // Nothing waiting: the owner's board 6, above the screen's own line.
       item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
       item {
@@ -300,6 +305,8 @@ fun NeedsYouView(
       }
       // Closed on its Card: one tap writes the ask in Coach, which drafts the Card's change for the owner to sign.
       if (onRefusal != null) items(refused, key = { "rf|" + it.id }) { item -> RefusalPanel(item) { onRefusal(item) } }
+      // A taf's question waits on this person: the row opens the taf, whose chat shows it, and a reply typed there answers it.
+      if (onReplyWaiting != null) items(questions, key = { "rw|" + it.run }) { item -> ReplyWaitingPanel(item) { onReplyWaiting(item) } }
       // Its knocks are answered on Activity (Do it, Pair them, Ignore), so the row opens the taf there, not on Chat.
       if (onOpenKnocks != null) items(knocked, key = { "kn|" + it.id }) { taf -> KnockedRow(taf) { onOpenKnocks(taf.id) } }
       // Its held replies are sent or not on Activity, where the exact text shows: the row opens the taf there.
@@ -754,6 +761,20 @@ enum class SignInAnswer { SignIn, Later, Skip }
 
 /** The tag on a refusal card, with its id after it. */
 const val REFUSAL_CARD = "refusal-"
+const val REPLY_WAITING = "reply-waiting-"
+
+/**
+ * A taf's question its run waits on this person with (docs/api.md › replies_waiting), every word tafs cloud's: Needs you above, its
+ * line quoting the question, and Open, which opens the taf on its chat. The answer is given there, never on this row.
+ */
+@Composable
+internal fun ReplyWaitingPanel(item: bot.tafs.app.kiff.ReplyWaiting, open: () -> Unit) {
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(REPLY_WAITING + item.run)) {
+    Eyebrow(Words.NeedsYou.title, Theme.amberText)
+    Text(bot.tafs.app.kiff.KiffMapping.visible(item.words.line), style = scaled(14, color = Theme.ink))
+    PrimaryButton(bot.tafs.app.kiff.KiffMapping.visible(item.words.open), open, Modifier.fillMaxWidth())
+  }
+}
 
 /**
  * A taf's fill and click refused because it's closed on its Card, as design/refusal-actions-mockup's frame 4 draws it, every word

@@ -57,6 +57,8 @@ export const en = {
   coach_waiting_open: "Open Coach",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: Coach is waiting for your approval since ${day}.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach is waiting for your answer since ${day}.`,
+  /** Needs you's row for a taf's question that waits on the person (replies.ts): its words, its taf, since when. */
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} is waiting for your answer since ${day}.`,
   coach_waiting_set_aside: "Set aside",
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Set aside. You'll find it in Previous conversations." : `${n} chats set aside. You'll find them in Previous conversations.`),
   coach_waiting_clear: "Set all aside",
@@ -801,6 +803,8 @@ export const en = {
   step_received: "Received",
   step_worked: "Worked on it",
   step_not_made: (t: string) => `Not made · ${t}`,
+  /** A trial's step that would ask the owner first (KIFF's trial_would_ask): not done, never "Refused by KIFF". */
+  step_trial_would_ask: "Not done in this trial: outside it, this step asks you first. Nothing was sent.",
   step_call_failed: (t: string) => `Didn't go through · ${t}`,
   step_held: "Held for your approval",
   step_held_line: (t: string) => `Over its Card · ${t}`,
@@ -826,6 +830,8 @@ export const en = {
   act_held: "Waiting for you",
   act_not_sent: "Not sent",
   act_refused: (reason?: string) => (reason ? `Not sent · ${reason}` : "Not sent"),
+  /** Activity's line for a trial's call that would ask the owner first (KIFF's trial_would_ask), never "Not sent" alone. */
+  act_trial_would_ask: "Would ask you first, not done in a trial",
   act_app_refused: (said: string) => `The app refused it: "${said}"`,
   act_app_refused_none: "The app refused it and gave no reason",
   act_app_refused_access: "The app refused it: the connected account has no access to this",
@@ -1015,6 +1021,9 @@ export const en = {
   door_concern_names: (apps: string) => `it names ${apps}`,
   door_concern_other_sender: "it names someone else who writes to this taf",
   door_concern_off_list_link: (host: string) => `it links a site this door doesn't allow (${host})`,
+  // The run's record (kiff/agents' tally) has a call that didn't go through, or whose outcome isn't known: the taf's reply
+  // may say it did, so it waits for the owner, however the door replies.
+  door_concern_record: "the Record shows a call that didn't go through, or whose outcome isn't known",
   // A door's reply that answered part of what was asked and left the rest for a person (the taf said FOR_OWNER).
   door_cant_do_partial: (taf: string, who: string) => `${taf} answered part of what ${who} asked. The rest waits here for you.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} answered part of what ${who} asked${about}. The rest is waiting for you: open the tafs app to answer it.`,
@@ -1430,6 +1439,15 @@ export const en = {
     account_unread: "The account's record at planque isn't in this download: planque couldn't be read for it. Ask for the download again.",
     pictures_unread: "Some of the pictures couldn't be read, and aren't in this download.",
     pictures_truncated: "Only the newest pictures are in this download; the account's record lists every one.",
+    // KIFF's part (data-export.ts kiffEntries), read at the tap with the person's session: what each file holds, then what
+    // isn't there and why. README.txt's contact line says where to ask for a part too large to include.
+    kiff_mine: "the held calls you answered and your approval devices, as KIFF keeps them",
+    kiff_account: "the account's record at KIFF, for the people who may export the account",
+    kiff_mine_unread: "Your data at KIFF isn't in this download: KIFF couldn't be read for it. Ask for the download again.",
+    kiff_mine_too_big: "Your data at KIFF isn't in this download: it's too large to include.",
+    kiff_mine_truncated: "Only your newest answers at KIFF are in this download.",
+    kiff_account_unread: "The account's record at KIFF isn't in this download: KIFF couldn't be read for it. Ask for the download again.",
+    kiff_account_too_big: "The account's record at KIFF isn't in this download: it's too large to include.",
   },
 };
 

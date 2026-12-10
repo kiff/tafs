@@ -179,8 +179,26 @@
 
   const FIELD_SKIP = new Set(["hidden", "submit", "button", "image", "reset", "file"]);
 
-  function fieldsOf() {
+  /** Whether Chrome's own autofill filled `el` (its `:autofill` state): the person's data, with or without a hand-over. */
+  function autofilled(el) {
+    for (const sel of [":autofill", ":-webkit-autofill"]) {
+      try {
+        if (el.matches(sel)) return true;
+      } catch {
+        // A browser without the selector: no field reads as autofilled by it.
+      }
+    }
+    return false;
+  }
+
+  /**
+   * The page's fields. `withoutValues` (a read after a hand-over, at the address the person filled) leaves every value out; a
+   * field Chrome autofilled never has its value read.
+   */
+  function fieldsOf(opts) {
+    const bare = !!(opts && opts.withoutValues);
     const out = [];
+    const marks = new Map(); // form → what Enter in its fields sends, by its default button
     for (const el of document.querySelectorAll("input, textarea, select")) {
       if (out.length >= MAX_FIELDS) break;
       const type = (el.getAttribute("type") || "").toLowerCase();
@@ -199,10 +217,29 @@
       } else {
         field.value = M.maskText(clean(el.value, 500), field.label);
       }
+      if (bare || autofilled(el)) delete field.value;
       if (unusable(el)) field.disabled = true;
+      if (personalField(el)) field.personal = true;
+      // Enter in a one-line field sends its form as its default button would (`enter`).
+      if (el.tagName === "INPUT" && el.form) {
+        if (!marks.has(el.form)) marks.set(el.form, formMark(defaultButton(el.form), el.form));
+        const form = marks.get(el.form);
+        if (form) field.form = form;
+      }
       out.push(field);
     }
     return out;
+  }
+
+  // The person's own details, by the field's autocomplete token or its input type: an email, a phone, a name, a street address
+  // or a birthday (vectors/browser-acts.json `personal`). A fill into one counts as submitting (guard.js `submitting`): a page's
+  // suggest-as-you-type request would carry it. A search or filter box isn't one.
+  const PERSONAL_TYPES = ["email", "tel"];
+  const PERSONAL_AUTOCOMPLETE = ["email", "tel", "tel-country-code", "tel-national", "tel-area-code", "tel-local", "tel-extension", "name", "given-name", "additional-name", "family-name", "honorific-prefix", "honorific-suffix", "nickname", "street-address", "address-line1", "address-line2", "address-line3", "address-level1", "address-level2", "address-level3", "address-level4", "postal-code", "bday", "bday-day", "bday-month", "bday-year"];
+  function personalField(el) {
+    if (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA") return false;
+    if (PERSONAL_TYPES.includes((el.getAttribute("type") || "").toLowerCase())) return true;
+    return (el.getAttribute("autocomplete") || "").toLowerCase().split(/\s+/).some((w) => PERSONAL_AUTOCOMPLETE.includes(w));
   }
 
   const CONTROLS = "button, input[type=submit], input[type=button], input[type=image], [role=button]";
@@ -223,6 +260,159 @@
     return false;
   }
 
+  /**
+   * Whether a click on the control sends its form, as the browser decides: a `<button>` with no `type` or `type=submit`, an
+   * `<input type=submit>` or `type=image`. `el.form` also finds a form the control names by its `form=` attribute from outside it.
+   * A button needs a form to send; an input of those types is counted as submitting with or without one.
+   */
+  function formSubmits(el) {
+    if (el.tagName === "BUTTON") return (el.type || "submit") === "submit" && !!el.form;
+    return el.tagName === "INPUT" && (el.type === "submit" || el.type === "image");
+  }
+
+  /** The form's default button, as the browser picks it for Enter: the first control in tree order that sends this form, an
+   * image button or one outside it that names it by form= included (`form.elements` leaves out image buttons). */
+  function defaultButton(form) {
+    return Array.from(document.querySelectorAll(CONTROLS)).find((x) => x.form === form && formSubmits(x)) || null;
+  }
+
+  // A form's and a submitter's own getters, from their prototypes: a field the page names "method" or "action" is also a
+  // property of its form, and must never stand in for what the browser sends.
+  const getterOf = (proto, name) => Object.getOwnPropertyDescriptor(proto, name).get;
+  const FORM_GETS = { method: getterOf(HTMLFormElement.prototype, "method"), action: getterOf(HTMLFormElement.prototype, "action") };
+  const SUBMITTER_GETS = {
+    BUTTON: { method: getterOf(HTMLButtonElement.prototype, "formMethod"), action: getterOf(HTMLButtonElement.prototype, "formAction") },
+    INPUT: { method: getterOf(HTMLInputElement.prototype, "formMethod"), action: getterOf(HTMLInputElement.prototype, "formAction") },
+  };
+  const FORM_METHODS = ["get", "post", "dialog"];
+  const FORM_UNHELD = new Set(["hidden", "submit", "button", "image", "reset"]);
+  const FORM_SHOWN_TYPES = new Set(["text", "search"]);
+  const FORM_SHOWN_MIN = 8;
+
+  /**
+   * Whether [x] is a field the person can see and type in or choose from: a one-line text or search field (by the input's own
+   * `type` getter, so a type the browser doesn't know reads as text), a textarea or a select; enabled (a disabled fieldset
+   * included), not read-only and not under an `inert` ancestor; rendered, with no hidden, collapsed or fully transparent box on
+   * it or above it, and no `clip-path` or `clip` on it or above it; and at least FORM_SHOWN_MIN pixels each way after every
+   * ancestor that clips its overflow or its paint (`contain: paint`) has cut it (a box that scrolls cuts at what its scrolling reaches, and shows the field in its own
+   * view) and after the page has:
+   * further down a page that scrolls counts, past the edge of one that can't (`overflow` hidden on the root) doesn't.
+   */
+  function shownField(x) {
+    if (x.tagName === "INPUT" ? !FORM_SHOWN_TYPES.has(x.type) : x.tagName !== "TEXTAREA" && x.tagName !== "SELECT") return false;
+    if (x.matches(":disabled") || x.readOnly === true || x.closest("[inert]")) return false;
+    if (typeof x.checkVisibility !== "function" || !x.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true })) return false;
+    const root = document.documentElement;
+    const rootStyle = getComputedStyle(root);
+    const bodyStyle = document.body ? getComputedStyle(document.body) : rootStyle;
+    // The root's overflow, else the body's, is the page's own (the body's passes to the page when the root's is visible).
+    const pageOverflowX = rootStyle.overflowX !== "visible" ? rootStyle.overflowX : bodyStyle.overflowX;
+    const pageOverflowY = rootStyle.overflowY !== "visible" ? rootStyle.overflowY : bodyStyle.overflowY;
+    const bodyIsPage = rootStyle.overflowX === "visible" && rootStyle.overflowY === "visible";
+    const r = x.getBoundingClientRect();
+    let left = r.left;
+    let top = r.top;
+    let right = r.right;
+    let bottom = r.bottom;
+    const scrolls = (v) => v === "auto" || v === "scroll";
+    for (let a = x; a; a = a.parentElement) {
+      const style = a === root ? rootStyle : getComputedStyle(a);
+      if (style.clipPath !== "none" || (style.clip && style.clip !== "auto")) return false;
+      if (a === x || a === root || (a === document.body && bodyIsPage)) continue;
+      const box = a.getBoundingClientRect();
+      // `contain: paint` (also in `content` and `strict`) clips as overflow other than visible does.
+      const paints = /\b(paint|content|strict)\b/.test(style.contain || "");
+      // A box that clips cuts the field to itself. One that scrolls cuts it to what its scrolling reaches, then shows it in
+      // its own view, where scrolling brings it, for the boxes and the page around it to cut in turn.
+      if (scrolls(style.overflowX)) {
+        const from = box.left - a.scrollLeft;
+        const width = Math.min(Math.min(right, from + Math.max(a.scrollWidth, box.width)) - Math.max(left, from), box.width);
+        left = box.left;
+        right = box.left + width;
+      } else if (style.overflowX !== "visible" || paints) {
+        left = Math.max(left, box.left);
+        right = Math.min(right, box.right);
+      }
+      if (scrolls(style.overflowY)) {
+        const from = box.top - a.scrollTop;
+        const height = Math.min(Math.min(bottom, from + Math.max(a.scrollHeight, box.height)) - Math.max(top, from), box.height);
+        top = box.top;
+        bottom = box.top + height;
+      } else if (style.overflowY !== "visible" || paints) {
+        top = Math.max(top, box.top);
+        bottom = Math.min(bottom, box.bottom);
+      }
+    }
+    // The page: all of it where it scrolls, only what's in view where it can't.
+    if (scrolls(pageOverflowX) || pageOverflowX === "visible") {
+      left = Math.max(left, -window.scrollX);
+      right = Math.min(right, -window.scrollX + Math.max(root.scrollWidth, root.clientWidth));
+    } else {
+      left = Math.max(left, 0);
+      right = Math.min(right, root.clientWidth);
+    }
+    if (scrolls(pageOverflowY) || pageOverflowY === "visible") {
+      top = Math.max(top, -window.scrollY);
+      bottom = Math.min(bottom, -window.scrollY + Math.max(root.scrollHeight, root.clientHeight));
+    } else {
+      top = Math.max(top, 0);
+      bottom = Math.min(bottom, root.clientHeight);
+    }
+    return right - left >= FORM_SHOWN_MIN && bottom - top >= FORM_SHOWN_MIN;
+  }
+
+  /**
+   * What a submit of [form] by [submitter] sends, as the browser decides it (row 5, `form`): `{method, action}`, from the
+   * submitter's own `formmethod` and `formaction` when it has them, else the form's. `method` is `get`, `post` or `dialog`; one
+   * that can't be read is `post`, the strictest. `action` is the absolute https address with no query or fragment (a GET's fields
+   * replace its query), as a read shows an address. Null, so no step can say it, when the form holds a password, card, code,
+   * personal or file field (KIFF can't see the fields), when it's a GET that shows no field to type in or choose from
+   * (`shownField`: KIFF lowers a GET form's submit to a write only with its mark, and a GET of only buttons and hidden fields, an unsubscribe or a
+   * confirm, sends what the page chose, not a search; a POST or a dialog keeps its mark, as KIFF never lowers one), or when its
+   * action isn't https. The page's structure decides; never a word on the page.
+   */
+  function formMark(submitter, form) {
+    if (!(form instanceof HTMLFormElement)) return null;
+    const fields = Array.from(document.querySelectorAll("input, textarea, select")).filter((x) => x.form === form);
+    const held = fields.some((x) => {
+      const type = (x.getAttribute("type") || "").toLowerCase();
+      if (x.tagName === "INPUT" && FORM_UNHELD.has(type)) return false;
+      if (type === "file") return true;
+      const kind = kindOf(x);
+      return kind === "password" || kind === "card" || kind === "code" || personalField(x);
+    });
+    if (held) return null;
+    const own = submitter ? SUBMITTER_GETS[submitter.tagName] : null;
+    let method;
+    let action;
+    try {
+      method = own && submitter.hasAttribute("formmethod") ? own.method.call(submitter) : FORM_GETS.method.call(form);
+      action = own && submitter.hasAttribute("formaction") ? own.action.call(submitter) : FORM_GETS.action.call(form);
+    } catch {
+      return null;
+    }
+    method = typeof method === "string" ? method.toLowerCase() : "";
+    if (!FORM_METHODS.includes(method)) method = "post";
+    if (method === "get" && !fields.some(shownField)) return null;
+    let to;
+    try {
+      to = new URL(String(action));
+    } catch {
+      return null;
+    }
+    to.search = "";
+    to.hash = "";
+    const shown = M.maskURL(to.href);
+    return shown ? { method, action: shown } : null;
+  }
+
+  /** Whether a step's `form` is exactly the mark the page gives: its two keys and nothing else. */
+  function sameMark(got, want) {
+    if (!got || !want || typeof want !== "object" || Array.isArray(want)) return false;
+    const keys = Object.keys(want);
+    return keys.length === 2 && keys.includes("method") && keys.includes("action") && want.method === got.method && want.action === got.action;
+  }
+
   function controlsOf() {
     const out = [];
     for (const el of document.querySelectorAll(CONTROLS)) {
@@ -230,9 +420,16 @@
       if (!visible(el)) continue;
       const ref = bind("c", el);
       const label = clean(el.getAttribute("aria-label") || el.innerText || el.value || el.title || "");
-      const submits = (el.tagName === "BUTTON" && (el.type || "submit") === "submit" && !!el.form) || (el.tagName === "INPUT" && el.type === "submit");
+      const formSubmit = formSubmits(el);
+      // A control whose own words are a refused word or one that sends or books (delete, buy, sign in, send, book…) submits
+      // too, whatever its type: the page decides what submits, never the step.
+      const submits = formSubmit || submitsByName(label);
       const control = { ref, label: M.maskText(label), submits };
-      if (placesOrder(el, submits)) control.places_order = true;
+      if (placesOrder(el, formSubmit)) control.places_order = true;
+      if (formSubmit && el.form) {
+        const form = formMark(el, el.form);
+        if (form) control.form = form;
+      }
       out.push(control);
     }
     return out;
@@ -262,7 +459,8 @@
       if (actsAsControl(el)) {
         if (controls.length >= MAX_CONTROLS) continue;
         const ref = bind("c", el);
-        const control = { ref, label: M.maskText(clean(el.innerText || el.getAttribute("aria-label") || el.title || "")), submits: false };
+        const named = clean(el.innerText || el.getAttribute("aria-label") || el.title || "");
+        const control = { ref, label: M.maskText(named), submits: submitsByName(named) };
         if (placesOrder(el, false)) control.places_order = true;
         controls.push(control);
         continue;
@@ -273,6 +471,29 @@
       out.push({ ref, label: M.maskText(clean(el.innerText || el.getAttribute("aria-label") || el.title || "")), url });
     }
     return out;
+  }
+
+  /**
+   * What kind of page this is, for a run deciding whether it may go on by itself after the person used its tab (runner.js
+   * `goOn`, docs/chrome.md "When you use its tab"): a sign-in (a password field), a payment (a card field or a payment
+   * provider's frame), a checkout, and whether a password field holds anything (never what). It names nothing and changes no
+   * read: the taf's next step still reads the page first.
+   */
+  function pageKind() {
+    let signIn = false;
+    let filledPassword = false;
+    let card = false;
+    for (const root of roots()) {
+      for (const el of root.querySelectorAll("input")) {
+        if (el.disabled || FIELD_SKIP.has((el.getAttribute("type") || "").toLowerCase())) continue;
+        const kind = kindOf(el);
+        if (kind === "password") {
+          signIn = true;
+          if (el.value) filledPassword = true;
+        } else if (kind === "card") card = true;
+      }
+    }
+    return { signIn, filledPassword, payment: card || paymentFrame(), checkout: !!checkoutOf() };
   }
 
   function paymentFrame() {
@@ -627,7 +848,7 @@
       url: bare(location.href),
       title: M.maskText(clean(document.title, 300)),
       text: text.slice(start, end),
-      fields: fieldsOf(),
+      fields: fieldsOf(opts),
       controls: controlsOf(),
     };
     if (start > 0) page.offset = start;
@@ -710,8 +931,7 @@
     if (!el.matches("input")) return false;
     if (typed && Array.from(document.querySelectorAll("input")).some((x) => kindOf(x) === "card")) return true;
     if (!el.form) return false;
-    const button = el.form.querySelector('button[type=submit], button:not([type]), input[type=submit]');
-    return placesOrder(button || el, true);
+    return placesOrder(defaultButton(el.form) || el, true);
   }
 
   /**
@@ -721,8 +941,14 @@
   function enter(el) {
     const pressed = key(el, "Enter");
     if (pressed && el.matches("input") && el.form) {
+      // As the browser's own Enter: its form's default button submits it (its formmethod and formaction count), and a
+      // disabled one submits nothing.
+      const button = defaultButton(el.form);
+      if (button && button.disabled) return;
       if (el.form.target) el.form.target = "_self";
-      el.form.requestSubmit();
+      // A default button's own formtarget wins over its form's target: it goes in this tab too.
+      if (button && button.formTarget) button.formTarget = "_self";
+      el.form.requestSubmit(button || undefined);
     }
   }
 
@@ -857,11 +1083,46 @@
       const why = to && offFence(to, opts.fence);
       if (why) return { ok: false, code: why, url: bare(to.href) };
     }
+    // A step that says what its form sends (`form`, row 5) is held to it at the submit itself: the page's script may have changed
+    // the form since the read. A submit that would send otherwise is stopped before it goes, and the act answers form_mismatch.
+    const watch = a.form !== undefined ? watchSubmit(a.form) : null;
+    try {
+      const done = actOn(el, kind, a);
+      if (done) return done;
+    } finally {
+      if (watch) watch.stop();
+    }
+    if (watch && watch.off) return { ok: false, code: "form_mismatch" };
+    current = null; // the next act needs a new read
+    return { ok: true };
+  }
+
+  /**
+   * While an act whose step says `form` runs: every submit the page makes is checked first (capture phase, on the window), and
+   * one whose submitter and form send otherwise than `want` (`formMark`) is stopped before anything goes.
+   */
+  function watchSubmit(want) {
+    const state = { off: false, stop: null };
+    const check = (e) => {
+      if (sameMark(formMark(e.submitter || null, e.target), want)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      state.off = true;
+    };
+    window.addEventListener("submit", check, true);
+    state.stop = () => window.removeEventListener("submit", check, true);
+    return state;
+  }
+
+  /** The act itself, on its element: null when it ran, or the refusal. */
+  function actOn(el, kind, a) {
     switch (a.kind) {
       case "click":
         // A link or form that would open a new tab goes in this one, inside the run's fence.
         if (el.closest("a[target], form[target]")) el.closest("a[target], form[target]").target = "_self";
         if (el.form && el.form.target) el.form.target = "_self";
+        // A submitter's own formtarget wins over its form's target: it goes in this tab too.
+        if (el.form && el.formTarget) el.formTarget = "_self";
         press(el);
         break;
       case "fill":
@@ -919,25 +1180,46 @@
       default:
         return { ok: false, code: "bad_step" };
     }
-    current = null; // the next act needs a new read
-    return { ok: true };
+    return null;
   }
 
-  // The owner's own input in the run's tab pauses the run: a real keystroke, click or touch (`isTrusted`), never ours.
+  // The owner's own input in the run's tab pauses the run: a real keystroke, click or touch (`isTrusted`), never ours. It says
+  // what was typed into, never what was typed: a secret field (a password, card or code), a personal one (row 4's `personal`),
+  // and the field's ref when a read named it, so a run that goes on by itself (runner.js `goOn`) waits instead, or never
+  // touches that field (docs/chrome.md, "When you use its tab").
   let told = false;
+  let lastTyped = null;
+  function typedInto(e) {
+    if (e.type !== "keydown" && e.type !== "paste") return null;
+    const el = e.composedPath()[0];
+    return el && el.nodeType === 1 && (/^(input|textarea|select)$/.test(el.localName) || el.isContentEditable) ? el : null;
+  }
   function ownerInput(e) {
-    if (!e.isTrusted || told) return;
+    if (!e.isTrusted) return;
     // A press on the floating bar is the person answering the run, not using the page: its buttons say so themselves.
     if (e.composedPath().some(ourBar)) return;
+    const el = typedInto(e);
+    const info = {};
+    if (el) {
+      if (secretField(el)) info.secret = true;
+      if (personalField(el)) info.personal = true;
+      const had = named.get(el);
+      if (had && had.ref[0] === "f") info.field = had.ref;
+    }
+    // Each new field typed into is told at once, so none is missed; the rest at most every 2 s.
+    if (told && (!el || el === lastTyped)) return;
     told = true;
+    if (el) lastTyped = el;
     try {
-      chrome.runtime.sendMessage({ type: "owner_input" });
+      chrome.runtime.sendMessage({ type: "owner_input", ...info });
     } catch {
       // the extension is reloading: nothing to tell
     }
     setTimeout(() => (told = false), 2000);
   }
-  for (const type of ["keydown", "pointerdown", "wheel"]) addEventListener(type, ownerInput, { capture: true, passive: true });
+  // Never `input` or `change`: Chrome marks those trusted when the taf's own fill, check or select causes them, so the taf would
+  // pause itself. A person's typing comes as `keydown` (or `paste`), and says which field.
+  for (const type of ["keydown", "pointerdown", "wheel", "paste"]) addEventListener(type, ownerInput, { capture: true, passive: true });
 
   // The floating bar is bar.js's own element (docs/chrome.md, "While a taf works"): looked through, and a press on it isn't
   // the person using the page. Known by identity (bar.js holds it in this isolated world), never by its name: a page can make
@@ -997,7 +1279,12 @@
 
   /** Every field whose value a picture must not show: a password, card or one-time-code field, and a text field whose value
    * is a secret by its shape (a key, a card number). The same rules as a read's. */
-  function secretFields() {
+  /**
+   * The fields an act's picture covers: passwords, cards, codes, and any field whose value the masking would change. A field
+   * Chrome autofilled too, always; and with `coverFields` (after a hand-over, at the page the person filled), every field.
+   */
+  function secretFields(opts) {
+    const coverFields = !!(opts && opts.coverFields);
     const out = [];
     const all = [];
     for (const root of roots()) all.push(...root.querySelectorAll("input, textarea, select"));
@@ -1006,7 +1293,18 @@
       if (!visible(el)) continue;
       const kind = kindOf(el);
       const value = el.tagName === "SELECT" ? "" : String(el.value || "");
-      if (kind === "password" || kind === "card" || kind === "code" || (value && M.maskText(value) !== value)) out.push(el);
+      if (kind === "password" || kind === "card" || kind === "code" || (value && M.maskText(value) !== value) || coverFields || autofilled(el)) out.push(el);
+    }
+    return out;
+  }
+
+  /** The editable regions an act's picture covers after a hand-over (`contenteditable`, `role=textbox`), in every root. */
+  function editableRects() {
+    const out = [];
+    for (const root of roots()) {
+      for (const el of root.querySelectorAll('[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
+        if (visible(el)) out.push(el.getBoundingClientRect());
+      }
     }
     return out;
   }
@@ -1057,16 +1355,31 @@
    * every one is covered: `{ok, masked}`. `ok` is false when the middle of a covered spot shows something that isn't its box
    * (the picture would show it), and then nothing is captured.
    */
-  function maskForShot() {
+  /** What an act's picture covers ([fields] the secret ones, `secretFields`), as the page's rects now. */
+  function shotRects(opts, fields = secretFields(opts)) {
+    return [...fields.map((el) => el.getBoundingClientRect()), ...(opts && opts.coverFields ? editableRects() : []), ...secretTextRects(), ...frameRects()];
+  }
+
+  const coverBox = (r) => ({ x: r.left, y: r.top, w: r.width, h: r.height });
+
+  /**
+   * The covers' boxes measured again, after the capture and before they come off: `{boxes, cssWidth}`. A box that moved means
+   * the picture may not have it where it was painted, and shot.js keeps no picture.
+   */
+  function shotCovers(opts) {
+    return { boxes: shotRects(opts).map(coverBox), cssWidth: innerWidth };
+  }
+
+  function maskForShot(opts) {
     unmaskShot();
     // The signs (signs.js) aren't in the picture.
     if (root.TafsSigns) root.TafsSigns.forShot(true);
     shotIncomplete = false;
-    const fields = secretFields();
+    const fields = secretFields(opts);
     // A page with a one-time-code field to fill may be an authenticator's setup, whose QR code and seed are the second
     // factor and look like nothing the covers know: no picture of it.
     if (fields.some((el) => kindOf(el) === "code")) return { ok: false, masked: 0, why: "code" };
-    const rects = [...fields.map((el) => el.getBoundingClientRect()), ...secretTextRects(), ...frameRects()];
+    const rects = shotRects(opts, fields);
     for (const r of rects) addShotBox(r);
     let ok = !shotIncomplete;
     for (const r of rects) {
@@ -1077,7 +1390,23 @@
       const top = document.elementFromPoint(x, y);
       if (!top || !top.hasAttribute("data-tafs-shot-mask")) ok = false;
     }
-    return { ok, masked: rects.length };
+    // The answer waits for the covers to be painted: a capture right after a change to the page can take the frame before it,
+    // the fields still showing. Two frames, so the one with the covers is on screen; a tab that paints none (hidden, never
+    // captured) answers after 150 ms.
+    // The boxes go back with the answer, in CSS pixels with the viewport's width: they're also painted onto the picture
+    // (shot.js), so a frame captured before the covers were drawn still has them, and measured again after the capture.
+    const out = { ok, masked: rects.length, boxes: rects.map(coverBox), cssWidth: innerWidth };
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (!done) {
+          done = true;
+          resolve(out);
+        }
+      };
+      requestAnimationFrame(() => requestAnimationFrame(finish));
+      setTimeout(finish, 150);
+    });
   }
 
   /** Takes the boxes away again. Safe to call twice. */
@@ -1167,8 +1496,11 @@
    * that places an order, a payment frame, a card field), shows a code field or secret text, and the boxes a picture covers (every
    * drawn password field and every frame of another origin), in the tab's viewport. Fields and text are read in the page, in every
    * shadow root, open or closed, and in every frame of the page's own origin; a frame of another origin is never read inside.
+   * A field Chrome autofilled is covered in every look. With `coverFields` (a look after a hand-over, at the address the person
+   * filled), every editable the person could have filled is covered: each drawn field, and each editable region.
    */
-  function lookFacts() {
+  function lookFacts(opts) {
+    const coverFields = !!(opts && opts.coverFields);
     lookCovers = [];
     const fields = [];
     const frames = [];
@@ -1190,8 +1522,13 @@
           if (!drawn(el)) continue;
           const kind = M.fieldKind(lookAttrs(el));
           fields.push({ kind });
-          if (kind === "password") lookCovers.push({ el, chain });
-          else if (el.tagName !== "SELECT" && el.value) texts.push(String(el.value));
+          if (kind === "password" || coverFields || autofilled(el)) lookCovers.push({ el, chain });
+          if (kind !== "password" && el.tagName !== "SELECT" && el.value) texts.push(String(el.value));
+        }
+        if (coverFields) {
+          for (const el of r.querySelectorAll('[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
+            if (drawn(el)) lookCovers.push({ el, chain });
+          }
         }
         for (const el of r.querySelectorAll("iframe, frame, embed, object")) {
           if (!drawn(el)) continue;
@@ -1229,7 +1566,7 @@
     let placesOrderNow = false;
     for (const el of document.querySelectorAll(CONTROLS)) {
       if (!visible(el)) continue;
-      const submits = (el.tagName === "BUTTON" && (el.type || "submit") === "submit" && !!el.form) || (el.tagName === "INPUT" && el.type === "submit");
+      const submits = formSubmits(el);
       if (placesOrder(el, submits)) {
         placesOrderNow = true;
         break;
@@ -1482,21 +1819,14 @@
     return node === document.body ? path : null;
   }
 
-  // The words that refuse a view act, and those that make a menu a sort or filter one (vectors/browser-read.json, the
-  // same lists planque runs), lower case.
+  // The words that refuse a view act (vectors/browser-read.json `refused_words`, the same list planque runs), lower case.
+  // They only ever refuse: what makes a click a view is what it does while it runs (runner.js `view`), never its words.
   const REFUSED_WORDS = {
     en: ["buy", "add to cart", "add to basket", "checkout", "pay", "order", "subscribe", "sign up", "sign in", "log in", "log out", "delete", "remove", "confirm", "accept"],
     de: ["kaufen", "in den warenkorb", "zur kasse", "bezahlen", "bestellen", "abonnieren", "registrieren", "anmelden", "abmelden", "löschen", "entfernen", "bestätigen", "akzeptieren"],
     fr: ["acheter", "ajouter au panier", "commander", "payer", "s'abonner", "s'inscrire", "se connecter", "se déconnecter", "supprimer", "confirmer", "accepter"],
     es: ["comprar", "añadir al carrito", "pagar", "pedido", "suscribirse", "registrarse", "iniciar sesión", "cerrar sesión", "eliminar", "confirmar", "aceptar"],
     ja: ["カートに入れる", "購入", "購入する", "注文", "レジに進む", "支払", "ログイン", "ログアウト", "登録", "削除", "同意"],
-  };
-  const SORT_FILTER_WORDS = {
-    en: ["sort", "sort by", "filter", "filters", "price", "order by"],
-    de: ["sortieren", "sortierung", "filter", "preis"],
-    fr: ["trier", "tri", "filtrer", "filtres", "prix"],
-    es: ["ordenar", "filtrar", "filtros", "precio"],
-    ja: ["並び替え", "絞り込み", "価格"],
   };
   const escapeRe = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   /** A word list as one test: a whole word in scripts written with spaces, anywhere in those written without. */
@@ -1510,12 +1840,20 @@
       return re.test(t) || unspaced.some((w) => t.includes(w));
     };
   }
-  const hasSortWord = wordTest(SORT_FILTER_WORDS);
-  const hasRefusedRaw = wordTest(REFUSED_WORDS);
-  const SORT_PHRASES = new RegExp("(" + Object.values(SORT_FILTER_WORDS).flat().filter((w) => w.includes(" ")).map(escapeRe).join("|") + ")", "giu");
-  /** A refused word in `text`; a sort phrase ("order by") isn't one. */
-  function refusedIn(text) {
-    return hasRefusedRaw(String(text || "").toLowerCase().replace(SORT_PHRASES, " "));
+  const refusedIn = wordTest(REFUSED_WORDS);
+  // Words that send or book, beside the refused ones: a control named by one submits (vectors/browser-acts.json
+  // `submit_words`). Only a control's `submits` mark reads them; a view act's refusals keep `REFUSED_WORDS`.
+  const SUBMIT_WORDS = {
+    en: ["send", "submit", "book", "book now", "reserve", "apply", "post", "publish", "share", "save"],
+    de: ["senden", "absenden", "abschicken", "buchen", "reservieren", "bewerben", "veröffentlichen", "teilen", "speichern"],
+    fr: ["envoyer", "soumettre", "réserver", "postuler", "publier", "partager", "enregistrer"],
+    es: ["enviar", "reservar", "solicitar", "publicar", "compartir", "guardar"],
+    ja: ["送信", "予約", "応募", "投稿", "公開", "共有", "保存"],
+  };
+  const hasSubmitWord = wordTest(SUBMIT_WORDS);
+  /** Whether a control named `text` submits by its own words: a refused word, or one that sends or books. */
+  function submitsByName(text) {
+    return refusedIn(text) || hasSubmitWord(text);
   }
 
   /** The text a target sits in: its own list item, tile or article. */
@@ -1619,15 +1957,6 @@
       if (h) name = h.textContent;
     }
     return M.maskText(clean(name, 80));
-  }
-
-  /** A sort or filter menu: the menu's, or the button that opens it, named with a sort or filter word. */
-  function sortMenu(el) {
-    const menu = el.closest("[role=menu], [role=listbox], [role=menubar]");
-    if (!menu) return false;
-    const names = [nameOf(menu, roleOf(menu))];
-    if (menu.id) for (const b of document.querySelectorAll(`[aria-controls="${CSS.escape(menu.id)}"], [aria-owns="${CSS.escape(menu.id)}"]`)) names.push(nameOf(b, "button"));
-    return hasSortWord(names.join(" "));
   }
 
   /** The address a link goes to, when it's a real https one, else null. */
@@ -1812,7 +2141,8 @@
     if (el.localName === "select") return { act: "select" };
     if (role === "button" && /^(listbox|menu|true)$/.test(popup)) return popupOnly(el, role) ? { act: "select" } : { why: "not_a_view" };
     if ((role === "option" || role === "menuitemradio") && el.closest("[role=listbox], [role=menu]")) return { act: "select" };
-    if (role === "menuitem" || role === "menuitemcheckbox") return sortMenu(el) ? { act: "select" } : { why: "not_a_view" };
+    // A menu's item, in any menu: a view by what it does, held while it runs to no send and to the page's own host.
+    if (role === "menuitem" || role === "menuitemcheckbox") return el.closest("[role=menu], [role=menubar]") ? { act: "select" } : { why: "not_a_view" };
     if (role === "checkbox" || role === "radio") return filterCheck(el, form) ? { act: "check" } : { why: "not_a_view" };
     if ((role === "button" || role === "tab") && !form) return viewEvidence(el, role) ? { act: "page" } : { why: "not_a_view" };
     return { why: "not_a_view" };
@@ -2080,6 +2410,7 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
-    viewWords: { refused: REFUSED_WORDS, sortFilter: SORT_FILTER_WORDS } };
+  root.TafsPage = { read, act, kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
+    viewWords: { refused: REFUSED_WORDS },
+    actWords: { submit: SUBMIT_WORDS, personalTypes: PERSONAL_TYPES, personalAutocomplete: PERSONAL_AUTOCOMPLETE } };
 })(globalThis);

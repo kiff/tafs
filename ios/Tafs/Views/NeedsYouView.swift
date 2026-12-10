@@ -16,7 +16,11 @@ struct NeedsYouView: View {
                 // Coach waits on the owner in a chat (an approval, a sign-in, an answer): tafs cloud's words, and its way in.
                 // "Set all aside", tafs cloud's, above them: only with two or more, and one ask that names the count.
                 if let clear = model.setAllAside { SetAllAsideButton(clear: clear) }
-                ForEach(model.coachWaiting) { waiting in CoachWaitingCard(waiting: waiting).id(waiting.id) }
+                Group {
+                    ForEach(model.coachWaiting) { waiting in CoachWaitingCard(waiting: waiting).id(waiting.id) }
+                    // A taf's question waits on its person in its chat, oldest first: tafs cloud's line, and its way in (Open).
+                    ForEach(model.repliesWaiting) { waiting in ReplyWaitingCard(waiting: waiting).id("reply|" + waiting.id) }
+                }
                 // A saved sign-in that needs the owner, soon or stopped and holding a run (docs/api.md, "Needs you, and the
                 // run that waits"), in tafs cloud's words, as on the Mac and Android.
                 ForEach(model.signInNeeds) { need in SignInNeedCard(need: need).id(need.id) }
@@ -27,7 +31,7 @@ struct NeedsYouView: View {
                 ForEach(model.unproven) { call in DidThisHappenCard(call: call) }
                 ForEach(model.cardUnitExceptions) { ask in CardUnitExceptionPanel(ask: ask).id(ask.id) }
                 // A held call that couldn't be read still waits: never "Nothing is waiting" while one does.
-                if model.held.isEmpty && model.heldUnread == 0 && knocked.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.signInNeeds.isEmpty && model.coachWaiting.isEmpty {
+                if model.held.isEmpty && model.heldUnread == 0 && knocked.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.signInNeeds.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
                     // Board 6, nothing waiting (docs/ios-app.md › Illustrations), above its words.
                     Illustration.nothingWaiting.frame(maxWidth: .infinity)
                     Panel {
@@ -173,6 +177,7 @@ struct DidThisHappenCard: View {
 
 struct HeldCallCard: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.layoutDirection) private var direction
     let call: HeldCall
     @State private var sending = false
     /// A purchase's lines, opened with Show more: closed each time the card is drawn (Thune).
@@ -353,19 +358,19 @@ struct HeldCallCard: View {
                 // A purchase's card is KIFF's own words, drawn below.
             } else if call.purchaseUnreadable == true {
                 // A purchase this app can't read: its name only, and nothing approved here.
-                Text(call.proposed.summary).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
+                Text(Words.shown(call.proposed.summary, direction)).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
             } else {
                 if let amount = call.proposed.amount {
                     Text(amount.formatted).scaledFont(44, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
                 }
-                Text(call.proposed.summary).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
+                Text(Words.shown(call.proposed.summary, direction)).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
                 if !call.proposed.context.isEmpty {
-                    Text(call.proposed.context).scaledFont(14).foregroundColor(Theme.soft)
+                    Text(Words.shown(call.proposed.context, direction)).scaledFont(14).foregroundColor(Theme.soft)
                 }
                 // KIFF's ask, every line of it: a pill for one line, a rounded box for several (a corner that large
                 // is a capsule on one line).
                 // A mail KIFF named whole is drawn below as it leaves, so its ask stays one line here.
-                Text(call.mail != nil ? call.reason : (call.reasonLines ?? call.reason))
+                Text(Words.shown(call.mail != nil ? call.reason : (call.reasonLines ?? call.reason), direction))
                     .scaledFont(12, weight: .medium)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 10).padding(.vertical, 5)
@@ -821,5 +826,22 @@ struct BrowserStepBlock: View {
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.soft.opacity(0.08)))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("held.browser")
+    }
+}
+
+/// A taf's question waiting on its person (`replies_waiting`), as Android's `ReplyWaitingPanel`: tafs cloud's line and its way
+/// in, which opens the taf on its chat, where a reply or a choice answers it.
+struct ReplyWaitingCard: View {
+    @EnvironmentObject private var model: AppModel
+    let waiting: TafsCloud.ReplyWaiting
+
+    var body: some View {
+        Panel(stroke: Theme.amber.opacity(0.4)) {
+            Text(waiting.words.line).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+            Button(waiting.words.open) { model.openReplyWaiting(waiting) }
+                .buttonStyle(PrimaryButtonStyle())
+                .accessibilityIdentifier("needs-you.reply-waiting." + waiting.run)
+        }
     }
 }

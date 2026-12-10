@@ -1,13 +1,13 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
-import { coachConnect, type CoachStore, OP_ARG, serveMCP, TOOLS as COACH_TOOLS } from "../src/cloud/coach.js";
-import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { describe, expect, it, vi } from "vitest";
+import { coachConnect, type CoachStore, extendUpdate, OP_ARG, serveMCP, TOOLS as COACH_TOOLS } from "../src/cloud/coach.js";
+import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, sweepOpenItems, type Taf } from "../src/cloud/handler.js";
 import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
 import { itemCardsTaf } from "../src/cloud/handler.js";
-import { ITEM_CARD_BODIES, ITEM_CONNECTIONS, ITEM_TOOLS, itemCardsRefusal, itemConnectionOf, itemConnections, ITEM_LINES, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP, withItemConnections } from "../src/cloud/items-mcp.js";
+import { ITEM_CARD_BODIES, ITEM_CARD_CHECKS, ITEM_CONNECTIONS, ITEM_TOOLS, itemCardsCheck, itemCardsRefusal, itemConnectionOf, itemConnections, ITEM_LINES, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP, withItemConnections } from "../src/cloud/items-mcp.js";
 import { ITEM_TOOLS_LINE, withConnections } from "../src/cloud/connections.js";
-import { allItems, createItem, getItem, itemKeys, removeItems, updateItem } from "../src/cloud/items-store.js";
+import { allItems, createItem, getItem, ITEMS_READ, itemKeys, liftOpen, listItems, noteRead, readIdsOf, removeItems, updateItem } from "../src/cloud/items-store.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -88,7 +88,7 @@ function world(reach: Reach = "inside") {
     const r = await handle({ rawPath: path, ...(query ? { rawQueryString: query } : {}), requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}`, ...(lang ? { "Accept-Language": lang } : {}) } }, deps(on));
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
   };
-  return { store, call, get, cfg, deps, can, unlisted };
+  return { store, call, get, cfg, deps, can, unlisted, agents };
 }
 
 /** The data inside a framed answer: what's between its two fence lines. */
@@ -190,6 +190,26 @@ describe("a taf's item tools, through KIFF's permit", () => {
     const w = world();
     for (let i = 0; i < ITEM_LIMITS.minute_writes; i++) expect((await w.call("create_item", { key: `k${i}`, kind: "probe", title: { text: "t" } })).isError).toBe(false);
     expect(JSON.parse((await w.call("create_item", { key: "over", kind: "probe", title: { text: "t" } })).text)).toEqual({ refused: [{ path: "", reason: "limit" }] });
+  });
+
+  it("refuses a taf's item past its 1000 kept with limit, open ones counting until they're done, whatever their age", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    const fields = (title: string, code = "in_progress") => ({ title: { text: title }, state: { code } }) as never;
+    for (let i = 0; i < ITEM_LIMITS.items; i++) {
+      const r = await createItem(w.store, TENANT, TAF.id, "run_1", { id: `probe:${i}`, key: `${i}`, kind: "probe", fields: fields(`${i}`, i % 2 ? "failed" : "in_progress") }, NOW);
+      expect("ok" in r).toBe(true);
+    }
+    const later = new Date(NOW.getTime() + (ITEM_LIMITS.keep_days + 1) * DAY);
+    const one = (at: Date) => createItem(w.store, TENANT, TAF.id, "run_2", { id: "probe:over", key: "over", kind: "probe", fields: fields("over") }, at);
+    expect(await one(NOW)).toEqual({ refused: "limit" });
+    // A month on, none of them done: still all kept, so still no room.
+    expect(await one(later)).toEqual({ refused: "limit" });
+    // One crossed off makes room once its days are up.
+    const first = (await getItem(w.store, TENANT, TAF.id, "probe:0"))!;
+    expect("ok" in await updateItem(w.store, TENANT, first, "run_2", fields("0", "done"), NOW)).toBe(true);
+    expect(await one(new Date(NOW.getTime() + (ITEM_LIMITS.keep_days - 1) * DAY))).toEqual({ refused: "limit" });
+    expect("ok" in await one(later)).toBe(true);
   });
 
   it("gives every item back to a model inside a fence, as data: a title shaped like an instruction included", async () => {
@@ -340,11 +360,175 @@ describe("a taf's items, round trip: tool call, store, then the apps' route", ()
     expect(await w.store.get(itemKeys.item(TENANT, TAF.id, trip.served.id))).toBeUndefined();
   });
 
-  it("keeps an item for its days after its last change, then lists it no more", async () => {
+  it("keeps an item that isn't done until it is, and a done one for its days after its last change", async () => {
     const w = world();
-    await w.call("create_item", { key: "old", kind: "probe", title: { text: "t" } });
-    const later = new Date(NOW.getTime() + ITEM_LIMITS.keep_days * 24 * 3600_000 + 1);
-    expect(await allItems(w.store, TENANT, TAF.id, later)).toEqual([]);
+    const DAY = 24 * 3600_000;
+    for (const key of ["open", "failed", "crossed"]) await w.call("create_item", { key, kind: "probe", title: { text: key } });
+    await w.call("update_item", { id: "probe:failed", set: { state: { code: "failed" } } });
+    await w.call("update_item", { id: "probe:crossed", set: { state: { code: "done" } } });
+    const ids = async (at: Date) => (await allItems(w.store, TENANT, TAF.id, at)).map((k) => k.item.id).sort();
+    // A day before a done item's days are up, all three are listed.
+    expect(await ids(new Date(NOW.getTime() + (ITEM_LIMITS.keep_days - 1) * DAY))).toEqual(["probe:crossed", "probe:failed", "probe:open"]);
+    // Untouched 31 days: the open and the failed one are still listed, the done one is gone.
+    const later = new Date(NOW.getTime() + (ITEM_LIMITS.keep_days + 1) * DAY);
+    expect(await ids(later)).toEqual(["probe:failed", "probe:open"]);
+    expect((await listItems(w.store, TENANT, TAF.id, {}, later)).items.map((i) => i.id).sort()).toEqual(["probe:failed", "probe:open"]);
+    // What the store keeps follows the state: a done item's record goes after its days, an open one's and the index's only with the taf.
+    const until = (key: string) => w.store.held.get(key)!.until;
+    expect(until(itemKeys.item(TENANT, TAF.id, "probe:crossed"))).toBe(NOW.getTime() + ITEM_LIMITS.keep_days * DAY);
+    expect(until(itemKeys.item(TENANT, TAF.id, "probe:open"))).toBeGreaterThan(NOW.getTime() + 365 * DAY);
+    expect(until(itemKeys.index(TENANT, TAF.id))).toBeGreaterThan(NOW.getTime() + 365 * DAY);
+    // Crossing off the last open ones lets the index go with them, and reopening a done item keeps it again.
+    await w.call("update_item", { id: "probe:open", set: { state: { code: "done" } } });
+    await w.call("update_item", { id: "probe:failed", set: { state: { code: "done" } } });
+    expect(until(itemKeys.index(TENANT, TAF.id))).toBe(NOW.getTime() + ITEM_LIMITS.keep_days * DAY);
+    await w.call("update_item", { id: "probe:crossed", set: { state: { code: "in_progress" } } });
+    expect(until(itemKeys.item(TENANT, TAF.id, "probe:crossed"))).toBeGreaterThan(NOW.getTime() + 365 * DAY);
+    expect(await ids(later)).toEqual(["probe:crossed"]);
+  });
+
+  it("lifts the old expiry of items kept before open ones were kept until done, once per account, and never a done one's", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    for (const key of ["open", "failed", "crossed"]) await w.call("create_item", { key, kind: "probe", title: { text: key } });
+    await w.call("update_item", { id: "probe:failed", set: { state: { code: "failed" } } });
+    await w.call("update_item", { id: "probe:crossed", set: { state: { code: "done" } } });
+    // As the store held them before: every record, open or done, and the index, kept 30 days after its last write.
+    const old = NOW.getTime() + ITEM_LIMITS.keep_days * DAY;
+    const keys = [...["open", "failed", "crossed"].map((k) => itemKeys.item(TENANT, TAF.id, `probe:${k}`)), itemKeys.index(TENANT, TAF.id)];
+    for (const k of keys) w.store.held.get(k)!.until = old;
+    const before = keys.map((k) => JSON.stringify(w.store.held.get(k)!.value));
+    const until = (key: string) => w.store.held.get(key)!.until;
+    expect(await sweepOpenItems(w.deps())).toEqual([{ tenant: TENANT, lifted: 3 }]);
+    // The open and the failed item and the index are kept for the taf's life now; the done one keeps its date.
+    expect(until(keys[0]!)).toBeGreaterThan(NOW.getTime() + 365 * DAY);
+    expect(until(keys[1]!)).toBeGreaterThan(NOW.getTime() + 365 * DAY);
+    expect(until(keys[2]!)).toBe(old);
+    expect(until(keys[3]!)).toBeGreaterThan(NOW.getTime() + 365 * DAY);
+    // Only the expiry moved: every record reads as it did.
+    expect(keys.map((k) => JSON.stringify(w.store.held.get(k)!.value))).toEqual(before);
+    // The account is marked: the next tick passes it by, and a pass run again lifts nothing.
+    expect(await sweepOpenItems(w.deps())).toEqual([]);
+    expect(await liftOpen(w.store, TENANT, TAF.id, NOW)).toBe(0);
+  });
+
+  it("logs each tick's accounts passed, records lifted and accounts whose pass threw, naming none", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    const OTHER = "t_other";
+    await w.call("create_item", { key: "open", kind: "probe", title: { text: "open" } });
+    w.store.held.get(itemKeys.item(TENANT, TAF.id, "probe:open"))!.until = NOW.getTime() + ITEM_LIMITS.keep_days * DAY;
+    // A second account whose store answer throws on every lift.
+    const deps = w.deps();
+    (deps.tafs as unknown as { held: Map<string, Taf> }).held.set(`${OTHER}#${TAF.id}`, TAF);
+    await createItem(w.store, OTHER, TAF.id, "run_1", { id: "probe:x", key: "x", kind: "probe", fields: { title: { text: "x" }, state: { code: "in_progress" } } as never }, NOW);
+    const extend = w.store.extend.bind(w.store);
+    w.store.extend = async (key, until, from) => {
+      if (key.startsWith(`${OTHER}#`)) throw new Error("the table didn't answer");
+      return extend(key, until, from);
+    };
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: string) => { lines.push(line); });
+    try {
+      expect(await sweepOpenItems(deps)).toEqual([{ tenant: TENANT, lifted: 1 }]);
+      expect(await sweepOpenItems(deps)).toEqual([]);
+      // The table answers again: the account is passed, and a clean tick still logs its line.
+      w.store.extend = extend;
+      expect(await sweepOpenItems(deps)).toEqual([{ tenant: OTHER, lifted: 0 }]);
+      expect(await sweepOpenItems(deps)).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
+    const logged = lines.map((l) => JSON.parse(l)).filter((l) => l.event === "open_items");
+    // The failing account comes back every tick, and is counted every tick.
+    expect(logged).toEqual([
+      { event: "open_items", passed: 1, lifted: 1, failed: 1 },
+      { event: "open_items", passed: 0, lifted: 0, failed: 1 },
+      { event: "open_items", passed: 1, lifted: 0, failed: 0 },
+      { event: "open_items", passed: 0, lifted: 0, failed: 0 },
+    ]);
+    expect(lines.join("\n")).not.toContain(OTHER);
+    expect(lines.join("\n")).not.toContain(TENANT);
+  });
+
+  it("leaves the index of a taf whose items are all done at its own date, however late the pass", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    for (const key of ["a", "b"]) {
+      await w.call("create_item", { key, kind: "probe", title: { text: key } });
+      await w.call("update_item", { id: `probe:${key}`, set: { state: { code: "done" } } });
+    }
+    const index = itemKeys.index(TENANT, TAF.id);
+    const date = w.store.held.get(index)!.until;
+    expect(date).toBe(NOW.getTime() + ITEM_LIMITS.keep_days * DAY);
+    // Five days on, the index still goes with its rows, not 30 days from the pass.
+    expect(await liftOpen(w.store, TENANT, TAF.id, new Date(NOW.getTime() + 5 * DAY))).toBe(0);
+    expect(w.store.held.get(index)!.until).toBe(date);
+  });
+
+  it("leaves a done item at its 30 days when its index row still says open", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    await w.call("create_item", { key: "crossed", kind: "probe", title: { text: "crossed" } });
+    await w.call("update_item", { id: "probe:crossed", set: { state: { code: "done" } } });
+    // As between updateItem's item write and its index write: the item is done, its row still open.
+    const index = itemKeys.index(TENANT, TAF.id);
+    const idx = w.store.held.get(index)!.value as { rows: Array<{ state: string }> };
+    idx.rows[0]!.state = "in_progress";
+    const key = itemKeys.item(TENANT, TAF.id, "probe:crossed");
+    const date = w.store.held.get(key)!.until;
+    expect(date).toBe(NOW.getTime() + ITEM_LIMITS.keep_days * DAY);
+    await liftOpen(w.store, TENANT, TAF.id, new Date(NOW.getTime() + 5 * DAY));
+    expect(w.store.held.get(key)!.until).toBe(date);
+  });
+
+  it("leaves an item the person changed while the expiry was lifted with the expiry their change set", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    await w.call("create_item", { key: "open", kind: "probe", title: { text: "open" } });
+    const key = itemKeys.item(TENANT, TAF.id, "probe:open");
+    w.store.held.get(key)!.until = NOW.getTime() + ITEM_LIMITS.keep_days * DAY;
+    // The person crosses it off just after the pass read it, before its write.
+    let crossed = false;
+    const racing: CoachStore = { ...w.store, get: async (k) => {
+      const read = await w.store.get(k);
+      if (k === key && !crossed) { crossed = true; await w.call("update_item", { id: "probe:open", set: { state: { code: "done" } } }); }
+      return read;
+    } };
+    expect(await liftOpen(racing, TENANT, TAF.id, NOW)).toBe(0);
+    expect((await getItem(w.store, TENANT, TAF.id, "probe:open"))!.item.fields.state.code).toBe("done");
+    expect(w.store.held.get(key)!.until).toBe(NOW.getTime() + ITEM_LIMITS.keep_days * DAY);
+  });
+
+  it("passes an account again next tick when its pass failed partway, and leaves a record already past its date", async () => {
+    const w = world();
+    const DAY = 24 * 3600_000;
+    await w.call("create_item", { key: "open", kind: "probe", title: { text: "open" } });
+    const key = itemKeys.item(TENANT, TAF.id, "probe:open");
+    const deps = w.deps();
+    const list = deps.tafs.list.bind(deps.tafs);
+    deps.tafs.list = async () => { throw new Error("the table didn't answer"); };
+    expect(await sweepOpenItems(deps)).toEqual([]);
+    expect(await w.store.get(`${TENANT}#items-lifted`)).toBeUndefined();
+    // Before the next pass, the index is as the store held it before (30 days), and the item is past its date: gone,
+    // however late the store erases it, so nothing brings it back. Only the index is lifted.
+    w.store.held.get(key)!.until = NOW.getTime() - DAY;
+    w.store.held.get(itemKeys.index(TENANT, TAF.id))!.until = NOW.getTime() + ITEM_LIMITS.keep_days * DAY;
+    deps.tafs.list = list;
+    expect(await sweepOpenItems(deps)).toEqual([{ tenant: TENANT, lifted: 1 }]);
+    expect(w.store.held.get(key)!.until).toBe(NOW.getTime() - DAY);
+  });
+
+  it("lifts in DynamoDB only the ttl, only later, and only on the version read, of a record inside its ttl", () => {
+    const now = new Date("2026-12-09T12:00:00.000Z");
+    const u = extendUpdate("t", "k", new Date(now.getTime() + 3600_000), 4, now);
+    expect(u.UpdateExpression).toBe("SET #ttl = :ttl");
+    expect(u.ConditionExpression).toBe("attribute_exists(id) AND #ver = :from AND #ttl >= :now AND #ttl < :ttl");
+    expect(u.ExpressionAttributeNames).toEqual({ "#ttl": "ttl", "#ver": "ver" });
+    expect(u.ExpressionAttributeValues).toEqual({ ":ttl": { N: String(now.getTime() / 1000 + 3600) }, ":now": { N: String(now.getTime() / 1000) }, ":from": { N: "4" } });
+    const src = readFileSync(new URL("../src/cloud/lambda.ts", import.meta.url), "utf8");
+    const body = src.slice(src.indexOf("async extend("), src.indexOf("async append("));
+    expect(body).toContain("new UpdateItemCommand(extendUpdate(");
   });
 
   it("tells a raster file by its bytes, never its name", () => {
@@ -425,9 +609,9 @@ describe("who sees a taf's items: default-deny for who doesn't manage it", () =>
   it("stays outside once any write was, after the outside item has expired", async () => {
     const store = memoryCoach(() => NOW);
     const later = new Date(NOW.getTime() + (ITEM_LIMITS.keep_days + 1) * 24 * 3600_000);
-    const made = { id: "probe:a", key: "a", kind: "probe", fields: { title: { text: "t" }, state: { code: "open" } } } as never;
+    const made = { id: "probe:a", key: "a", kind: "probe", fields: { title: { text: "t" }, state: { code: "done" } } } as never;
     await createItem(store, TENANT, TAF.id, "r1", made, NOW, "outside");
-    expect(await allItems(store, TENANT, TAF.id, later)).toEqual([]); // the outside item is past its days
+    expect(await allItems(store, TENANT, TAF.id, later)).toEqual([]); // the outside item is done and past its days
     const again = { id: "probe:b", key: "b", kind: "probe", fields: { title: { text: "t" }, state: { code: "open" } } } as never;
     const kept = await createItem(store, TENANT, TAF.id, "r2", again, later, "inside");
     expect("ok" in kept && kept.ok.item.reach).toBe("outside");
@@ -641,6 +825,51 @@ describe("the item tools' connection", () => {
     expect(itemCardsRefusal([{ ...w, unchanged: "yes" }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
   });
 
+  // Each refusal names the check that made it (ITEM_CARD_CHECKS), read from KIFF's real view changed in one field: a Card
+  // KIFF changes in some field says which in the logs, never only "refused" (7 Dec: nothing said why).
+  it("names the check that refused an item Card, each one reached from KIFF's real view changed in one field", () => {
+    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown>> };
+    const rev = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-revision-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown>> };
+    const agent = view.agent_id;
+    const [w, r] = view.cards as [Record<string, unknown> & { grants: Array<Record<string, unknown>>; aggregates: Array<Record<string, unknown>> }, Record<string, unknown>];
+    const one = (change: Record<string, unknown>) => [{ ...w, ...change }, r];
+    const cases: Array<[string, unknown[], boolean?]> = [
+      ["items_not_ready", view.cards, false],
+      ["not_an_item_card", one({ id: "another-card" })],
+      ["twice", [w, w, r]],
+      ["revises", one({ revises: "another-card" })],
+      ["unchanged", one({ unchanged: "yes" })],
+      ["card_keys", one({ hold_expiry: "10m" })],
+      ["card_keys", one({ conditions: [] })],
+      ["subject", one({ subject: "another-taf" })],
+      ["domain", one({ domain: "web" })],
+      ["on_exceed", one({ on_exceed: "owner" })],
+      ["grant_keys", one({ grants: [{ ...w.grants[0], per_action_max: 1 }, w.grants[1]] })],
+      ["actions", one({ grants: [w.grants[0]] })],
+      ["actions", one({ grants: [...w.grants, { action: "tafs_read_item" }] })],
+      ["aggregates", one({ aggregates: [] })],
+      ["aggregates", one({ aggregates: [w.aggregates[0], w.aggregates[0]] })],
+      ["count_keys", one({ aggregates: [{ ...w.aggregates[0], per: "resource" }] })],
+      ["count_terms", one({ aggregates: [{ ...w.aggregates[0], window: "rolling_day" }] })],
+      ["count_terms", one({ aggregates: [{ ...w.aggregates[0], limit: 501 }] })],
+    ];
+    const reached = new Set<string>();
+    for (const [check, cards, ready] of cases) {
+      const got = itemCardsCheck(cards, agent, ready ?? true);
+      expect(got?.check, check).toBe(check);
+      // The words the model reads are itemCardsRefusal's, unchanged.
+      expect(got?.why, check).toBe(itemCardsRefusal(cards, agent, ready ?? true));
+      reached.add(check);
+    }
+    expect([...reached].sort()).toEqual([...ITEM_CARD_CHECKS].sort());
+    // KIFF's real views, the first draft and a revision, pass every check.
+    expect(itemCardsCheck(view.cards, agent, true)).toBeUndefined();
+    expect(itemCardsCheck(rev.cards, rev.agent_id, true)).toBeUndefined();
+    const [rw, rr] = rev.cards as [Record<string, unknown>, Record<string, unknown>];
+    expect(itemCardsCheck([{ ...rw, revises: "another-card" }, rr], rev.agent_id, true)?.check).toBe("revises");
+    expect(itemCardsCheck([{ ...rw, unchanged: "yes" }, rr], rev.agent_id, true)?.check).toBe("unchanged");
+  });
+
   it("marks read_only on exactly the two reads, by name", () => {
     const byName = Object.fromEntries((itemConnections(ITEM_CONNECTIONS, URL_, "op") as Array<{ name: string; read_only?: boolean }>).map((c) => [c.name, c.read_only]));
     expect(byName).toEqual({ tafs_create_item: undefined, tafs_update_item: undefined, tafs_list_items: true, tafs_read_item: true });
@@ -666,5 +895,132 @@ describe("the item tools' connection", () => {
       }
     }
     expect(await allItems(w.store, TENANT, TAF.id, NOW)).toEqual([]);
+  });
+});
+
+describe("frame 4: the items an answer read, as rows under it", () => {
+  const as = async (w: ReturnType<typeof world>, method: string, path: string, who = "ana", body?: unknown) => {
+    const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${who}` }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }, w.deps());
+    return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
+  };
+  /** A chat run of `who`'s: its run and session, as the message route answers them. */
+  const chatRun = async (w: ReturnType<typeof world>, who = "ana", text = "What's on my list?") => {
+    const r = await as(w, "POST", `/v1/tafs/${TAF.id}/messages`, who, { text });
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    return { run: r.body.run as string, session: r.body.session as string };
+  };
+  const readIn = (w: ReturnType<typeof world>, run: string, id: string) => w.call("read_item", { id }, permit("read_item", { id }, { run }));
+  const answer = async (w: ReturnType<typeof world>, run: string, text: string, who = "ana") => {
+    w.agents.say(w.agents.runs.find((x) => x.id === run)!, text);
+    const thread = await as(w, "GET", `/v1/tafs/${TAF.id}/conversation`, who);
+    expect(thread.status).toBe(200);
+    return (thread.body.messages as Array<{ from: string; text: string; read_items?: Array<Record<string, unknown>> }>).find((m) => m.from === "taf" && m.text === text)!;
+  };
+
+  // (d) Only items that turned read draw a row: list_items and read_item results in that run. An id typed in words draws none.
+  it("puts under a taf's answer the items its turn read, served as the item route serves them, in the order first read", async () => {
+    const w = world("inside");
+    for (const key of ["a", "b", "c"]) await w.call("create_item", { key, kind: "probe", title: { text: `Item ${key}` } });
+    const { run } = await chatRun(w);
+    expect((await readIn(w, run, "probe:b")).isError).toBe(false);
+    expect((await readIn(w, run, "probe:a")).isError).toBe(false);
+    expect((await readIn(w, run, "probe:b")).isError).toBe(false);
+    // An id that reads nothing is no row, and is never noted.
+    expect((await readIn(w, run, "probe:zz")).isError).toBe(true);
+    // On the run's last answer in view, never an earlier one of the same run.
+    w.agents.say(w.agents.runs.find((x) => x.id === run)!, "Looking now.");
+    const m = await answer(w, run, "I looked at probe:b, probe:a and probe:c.");
+    expect(m.read_items?.map((i) => i.id)).toEqual(["probe:b", "probe:a"]);
+    const thread = await as(w, "GET", `/v1/tafs/${TAF.id}/conversation`);
+    expect(thread.body.messages.find((x: { text: string }) => x.text === "Looking now.").read_items).toBeUndefined();
+    for (const i of m.read_items!) expect(i).toEqual((await w.get(`/v1/tafs/${TAF.id}/items/${encodeURIComponent(i.id as string)}`)).body);
+    expect(await readIdsOf(w.store, TENANT, TAF.id, new Set([run]))).toEqual(new Map([[run, ["probe:b", "probe:a"]]]));
+    // A list_items page notes what it gave back, after what was read already.
+    const listed = { kind: "probe" };
+    expect((await w.call("list_items", listed, permit("list_items", listed, { run }))).isError).toBe(false);
+    expect((await readIdsOf(w.store, TENANT, TAF.id, new Set([run]))).get(run)!.sort()).toEqual(["probe:a", "probe:b", "probe:c"]);
+    // A call whose permit names no run belongs to no answer: nothing is noted.
+    const before = await w.store.get(itemKeys.read(TENANT, TAF.id, run));
+    await w.call("read_item", { id: "probe:c" }, permit("read_item", { id: "probe:c" }, { run: null }));
+    expect(await w.store.get(itemKeys.read(TENANT, TAF.id, run))).toEqual(before);
+    // Nothing while items are off: the answer is as before.
+    const off = await handle({ rawPath: `/v1/tafs/${TAF.id}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, w.deps(false));
+    expect(JSON.stringify(JSON.parse(off.body).messages)).not.toContain("read_items");
+  });
+
+  // (a) Ids only, never a copy: a row goes when its item goes.
+  it("keeps the ids alone, and an item that's gone draws no row", async () => {
+    const w = world("inside");
+    await w.call("create_item", { key: "a", kind: "probe", title: { text: "Kept" } });
+    await w.call("create_item", { key: "b", kind: "probe", title: { text: "Going" } });
+    const { run } = await chatRun(w);
+    await readIn(w, run, "probe:a");
+    await readIn(w, run, "probe:b");
+    const kept = await w.store.get(itemKeys.read(TENANT, TAF.id, run)) as Record<string, unknown>;
+    expect(Object.keys(kept).sort()).toEqual(["ids", "version"]);
+    expect(JSON.stringify(kept)).not.toContain("Going");
+    await w.store.remove(itemKeys.item(TENANT, TAF.id, "probe:b"));
+    expect((await answer(w, run, "Two things.")).read_items?.map((i) => i.id)).toEqual(["probe:a"]);
+    await removeItems(w.store, TENANT, TAF.id);
+    expect((await answer(w, run, "Two things.")).read_items).toBeUndefined();
+  });
+
+  // (b) The item's own gate (who manages the taf, or shown to members), never the chat's.
+  it("judges each row by the item's own gate: a member's answer draws no row for an item quoting someone outside", async () => {
+    const w = world("inside");
+    await w.call("create_item", { key: "a", kind: "probe", title: { text: "Ours" } });
+    await w.call("create_item", { key: "q", kind: "probe", title: { text: "Theirs", quoted: true } });
+    const mine = await chatRun(w, "ana");
+    const theirs = await chatRun(w, "vi");
+    for (const r of [mine.run, theirs.run]) { await readIn(w, r, "probe:a"); await readIn(w, r, "probe:q"); }
+    expect((await answer(w, mine.run, "Both, for the manager.", "ana")).read_items?.map((i) => i.id)).toEqual(["probe:a", "probe:q"]);
+    const member = await answer(w, theirs.run, "Both, for the member.", "vi");
+    expect(member.read_items?.map((i) => i.id)).toEqual(["probe:a"]);
+    expect(JSON.stringify(member)).not.toContain("Theirs");
+    // As the item route answers each, to that person.
+    expect((await w.get(`/v1/tafs/${TAF.id}/items/${encodeURIComponent("probe:q")}`, "vi")).status).toBe(404);
+    // A member's export carries only the ids of items their export carries.
+    const exp = await as(w, "GET", "/v1/me/chats/export", "vi");
+    const msgs = exp.body.tafs.find((t: { id: string }) => t.id === TAF.id).chats.flatMap((c: { messages: unknown[] }) => c.messages);
+    expect(msgs.find((m: { text: string }) => m.text === "Both, for the member.").read_items).toEqual(["probe:a"]);
+  });
+
+  // (c) The ids go with the message: deleting the chat removes them, and the export carries them only on the message.
+  it("goes with the chat when it's deleted, and is in the export only as part of the message, as ids", async () => {
+    const w = world("inside");
+    await w.call("create_item", { key: "a", kind: "probe", title: { text: "Trip to Lyon" } });
+    const { run, session } = await chatRun(w);
+    await readIn(w, run, "probe:a");
+    w.agents.say(w.agents.runs.find((x) => x.id === run)!, "Your trip is booked.");
+    const exp = await as(w, "GET", "/v1/me/chats/export");
+    const taf = exp.body.tafs.find((t: { id: string }) => t.id === TAF.id);
+    const msg = taf.chats.flatMap((c: { messages: Array<Record<string, unknown>> }) => c.messages).find((m: { text: string }) => m.text === "Your trip is booked.");
+    expect(msg.read_items).toEqual(["probe:a"]);
+    expect(exp.body.readable).toContain("[read the item: Trip to Lyon (probe:a)]");
+    (w.agents.runs.find((x) => x.id === run) as { status: string }).status = "COMPLETED";
+    const del = await as(w, "DELETE", `/v1/tafs/${TAF.id}/chats/${session}`);
+    expect(del.status, JSON.stringify(del.body)).toBe(200);
+    expect(await w.store.get(itemKeys.read(TENANT, TAF.id, run))).toBeUndefined();
+  });
+
+  it("keeps at most ITEMS_READ.max ids per run for 30 days, and two notes of one run at once lose neither's ids", async () => {
+    const store = memoryCoach(() => NOW);
+    const many = Array.from({ length: ITEMS_READ.max + 5 }, (_, i) => `probe:k${i}`);
+    expect(await noteRead(store, TENANT, TAF.id, "run_1", many, NOW)).toBe(true);
+    expect((await readIdsOf(store, TENANT, TAF.id, new Set(["run_1"]))).get("run_1")).toEqual(many.slice(0, ITEMS_READ.max));
+    expect(await noteRead(store, TENANT, TAF.id, "run_2", ["probe:x"], NOW)).toBe(true);
+    expect(await noteRead(store, TENANT, TAF.id, "run_2", ["probe:x", "probe:y"], NOW)).toBe(true);
+    await Promise.all([noteRead(store, TENANT, TAF.id, "run_2", ["probe:p"], NOW), noteRead(store, TENANT, TAF.id, "run_2", ["probe:q"], NOW)]);
+    expect((await readIdsOf(store, TENANT, TAF.id, new Set(["run_2"]))).get("run_2")!.sort()).toEqual(["probe:p", "probe:q", "probe:x", "probe:y"]);
+    expect(await noteRead(store, TENANT, TAF.id, "", ["probe:x"], NOW)).toBe(true);
+    expect(await store.get(itemKeys.read(TENANT, TAF.id, ""))).toBeUndefined();
+    // 30 days, as docs/data.md says: still there a minute before, gone a second after.
+    const day = 24 * 3600_000;
+    const before = memoryCoach(() => new Date(NOW.getTime() + 30 * day - 60_000));
+    await noteRead(before, TENANT, TAF.id, "run_3", ["probe:x"], NOW);
+    expect(await readIdsOf(before, TENANT, TAF.id, new Set(["run_3"]))).toEqual(new Map([["run_3", ["probe:x"]]]));
+    const later = memoryCoach(() => new Date(NOW.getTime() + 30 * day + 1000));
+    await noteRead(later, TENANT, TAF.id, "run_3", ["probe:x"], NOW);
+    expect(await readIdsOf(later, TENANT, TAF.id, new Set(["run_3"]))).toEqual(new Map());
   });
 });

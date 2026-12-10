@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "আগে আপনাকে জিজ্ঞেস করে",
+  "may_do.cant": "পারে না",
+  "may_do.category.change": "কিছু পরিবর্তন করা",
+  "may_do.category.data_leaving": "ডেটা বাইরে যাওয়া",
+  "may_do.category.money": "টাকা",
+  "may_do.category.read": "পড়া বা নেভিগেট করা",
+  "may_do.category.search": "খোঁজা বা ফিল্টার করা",
+  "may_do.category.send": "পাঠানো বা প্রকাশ করা",
+  "may_do.category.sign_in": "সাইন ইন বা পরিচয়",
+  "may_do.goes_ahead": "না জিজ্ঞেস করে এগিয়ে যায়",
+  "may_do.hands_to_you": "আপনার হাতে দেয়",
+  "may_do.heading": "এই taf যা করতে পারে",
+  "may_do.one_approval": "একবারের অনুমোদন। এটি কী করতে পারে তা বদলাতে, যেকোনো সময় নিজের ভাষায় Coach-কে বলুন।",
+  "may_do.unclear_step": "কোনো ধাপ কী করবে তা বুঝতে না পারলে, আপনাকে ছাড়া সেটি করে না।"
+}

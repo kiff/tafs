@@ -1,12 +1,11 @@
 name: iOS
 
 # A pull request, once it's ready for review (a draft runs nothing here): the
-# unit tests on a simulator (test); in a job of their own (ui-tests), the
+# unit tests on a simulator (test) when anything but the words changed; in a job of their own (ui-tests), the
 # iPhone's UI tests when the change touches the screens or the UI tests, and the
-# route walk alone when it touches only what the walk depends on; the iPad's
-# list tests when it touches the iPad's layout; and, when it touches the screens, a key set of screenshots (a few
-# screens, light and dark), beside the tests. main: the same tests on the same
-# rules, and no screenshots. Only a change to what the app
+# route walk alone when it touches only what the walk depends on. The iPad's list tests, the watch and a key set of
+# screenshots run on a pull request only with the ios-full label. main: the tests on the same rules, the iPad's
+# and the watch's included, and no screenshots. Only a change to what the app
 # is built from runs here (the paths below): a tafs cloud or Android merge
 # doesn't wait for a macOS runner.
 # A version tag (v0.1.0) or a manual run, which is how a release is built:
@@ -30,7 +29,8 @@ on:
     # doesn't apply paths to a tag push, so a tag always runs.
     paths: ["ios/**", "app/strings/**", "app/routes.json", "app/map/**", "contracts/**", "vectors/**", ".github/workflows/ios.yml"]
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    # labeled: the ios-full label asks a pull request for the watch, the iPad and the screenshots (see changes).
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     # Only a change to the Apple app, its strings or this workflow: a change to
     # tafs cloud or to Android doesn't wait for a macOS runner.
     paths: ["ios/**", "app/strings/**", "app/routes.json", "app/map/**", "contracts/**", "vectors/**", ".github/workflows/ios.yml"]
@@ -68,7 +68,9 @@ on:
 # by its run id: GitHub replaces a pending run when another joins its group, so
 # a shared group would drop runs even without cancel-in-progress.
 concurrency:
-  group: ios-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  # A label other than ios-full gets a group of its own: its run starts nothing, and it mustn't cancel the run at
+  # the pull request's head.
+  group: ios-${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || github.event.label.name == 'ios-full') && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The token reads the repo only; a job that needs more says so itself.
@@ -84,6 +86,8 @@ jobs:
   # (tested) and the iPad's when main already passed them on a commit whose
   # app is the same as this one's.
   changes:
+    # Another label starts nothing: only ios-full, which asks for the full set, runs again.
+    if: github.event.action != 'labeled' || github.event.label.name == 'ios-full'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -97,6 +101,8 @@ jobs:
       ui: ${{ steps.tested.outputs.ui || steps.diff.outputs.ui }}
       # The route walk (RouteWalkUITests) alone in ui-tests, when the UI tests aren't due.
       walk: ${{ steps.diff.outputs.walk }}
+      # Anything but the words changed (the unit tests' job): false for a change to the words alone.
+      code: ${{ steps.diff.outputs.code }}
       tested: ${{ steps.tested.outputs.tested }}
       ipad_tested: ${{ steps.tested.outputs.ipad_tested }}
     steps:
@@ -109,6 +115,11 @@ jobs:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           SHOTS: ${{ inputs.screenshots || 'full' }}
+          # A pull request runs the unit tests and, for a screen change, the UI tests. The watch, the iPad and the
+          # screenshots (three more Mac jobs each) run on main, on a tag, on a manual run, or on a pull request with
+          # the ios-full label. What still guards a pull request without them: the unit tests, the UI tests, and the
+          # Linux checks (strings, references, scripts/test_ios_words_used.py); main's run after the merge draws the rest.
+          FULL: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'ios-full') }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.sha }}
         run: |
@@ -128,34 +139,57 @@ jobs:
           # open(route:) and its hook, the routes and the map. With the UI tests it always runs;
           # otherwise it runs alone in ui-tests when one of these changes.
           walk='^(ios/Tafs/App/|ios/TafsUITests/RouteWalkUITests\.swift$|app/routes\.json$|app/map/)'
+          # A change to the words alone (app/strings/, and what the generator writes from it: Words.swift,
+          # Localizable.xcstrings) starts no job on a Mac, the unit tests included: the fast checks on Linux read it
+          # (strings, references, and scripts/test_ios_words_used.py: every Words name the watch compiles is still
+          # generated, with its labels, and every line a UI test finds an element by is still drawn), and the next full
+          # iOS run, which a code change starts anyway, draws it. A screen file, a UI test, the watch's own code or any
+          # other code still starts its jobs.
+          generated='^ios/Tafs/(Design/Words\.swift|Localizable\.xcstrings)$'
+          # What the app is built or tested from besides the words: the unit tests' job (test) runs when one changes. A
+          # vector counts only when the iPhone's code names it (its path, its file name or its base name), so one only
+          # Chrome or tafs cloud reads (browser-read.json) starts no Mac job. A name matched by chance only runs more.
+          code='^(ios/|app/routes\.json$|app/map/|contracts/|\.github/workflows/ios\.yml$)'
+          code_changed() {
+            echo "$changed" | grep -Eq "$code" && return 0
+            for f in $(echo "$changed" | grep -E '^vectors/[^/]+\.json$' || true); do
+              b=${f#vectors/}; n=${b%.json}
+              grep -rqF -e "vectors/$b" -e "\"$b\"" -e "\"$n\"" ios/ && return 0
+            done
+            return 1
+          }
           case "$EVENT" in
-            workflow_dispatch) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "shots=$SHOTS" >> "$GITHUB_OUTPUT"; exit 0 ;;
+            workflow_dispatch) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"; echo "shots=$SHOTS" >> "$GITHUB_OUTPUT"; exit 0 ;;
             push) case "$REF" in
-                    refs/tags/v*) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "shots=full" >> "$GITHUB_OUTPUT"; exit 0 ;;
+                    refs/tags/v*) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"; echo "shots=full" >> "$GITHUB_OUTPUT"; exit 0 ;;
                   esac
                   # main: the iPad's and the iPhone's UI tests only when the push
                   # touches what they test, as on a pull request.
                   echo "shots=none" >> "$GITHUB_OUTPUT"
                   if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-                    echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; exit 0
+                    echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
                   fi
-                  changed=$(git diff --name-only "$BASE" "$HEAD")
+                  changed=$(git diff --name-only "$BASE" "$HEAD" | grep -Ev "$generated" || true)
                   if echo "$changed" | grep -Eq "$ipad"; then echo "ipad=true" >> "$GITHUB_OUTPUT"; else echo "ipad=false" >> "$GITHUB_OUTPUT"; fi
                   if echo "$changed" | grep -Eq "$uitests"; then echo "ui=true" >> "$GITHUB_OUTPUT"; else echo "ui=false" >> "$GITHUB_OUTPUT"; fi
                   if echo "$changed" | grep -Eq "$watch"; then echo "watch=true" >> "$GITHUB_OUTPUT"; else echo "watch=false" >> "$GITHUB_OUTPUT"; fi
                   if echo "$changed" | grep -Eq "$walk"; then echo "walk=true" >> "$GITHUB_OUTPUT"; else echo "walk=false" >> "$GITHUB_OUTPUT"; fi
+                  if code_changed; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
                   exit 0 ;;
           esac
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "shots=key" >> "$GITHUB_OUTPUT"   # nothing to compare with
+            echo "ui=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "code=true" >> "$GITHUB_OUTPUT"   # nothing to compare with
+            if [ "$FULL" = true ]; then echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "shots=key" >> "$GITHUB_OUTPUT"
+            else echo "ipad=false" >> "$GITHUB_OUTPUT"; echo "watch=false" >> "$GITHUB_OUTPUT"; echo "shots=none" >> "$GITHUB_OUTPUT"; fi
             exit 0
           fi
-          changed=$(git diff --name-only "$BASE" "$HEAD")
-          if echo "$changed" | grep -Eq "$ipad"; then echo "ipad=true" >> "$GITHUB_OUTPUT"; else echo "ipad=false" >> "$GITHUB_OUTPUT"; fi
+          changed=$(git diff --name-only "$BASE" "$HEAD" | grep -Ev "$generated" || true)
+          if [ "$FULL" = true ] && echo "$changed" | grep -Eq "$ipad"; then echo "ipad=true" >> "$GITHUB_OUTPUT"; else echo "ipad=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$changed" | grep -Eq "$uitests"; then echo "ui=true" >> "$GITHUB_OUTPUT"; else echo "ui=false" >> "$GITHUB_OUTPUT"; fi
           if echo "$changed" | grep -Eq "$walk"; then echo "walk=true" >> "$GITHUB_OUTPUT"; else echo "walk=false" >> "$GITHUB_OUTPUT"; fi
-          if echo "$changed" | grep -Eq "$ui"; then echo "shots=key" >> "$GITHUB_OUTPUT"; else echo "shots=none" >> "$GITHUB_OUTPUT"; fi
-          if echo "$changed" | grep -Eq "$watch"; then echo "watch=true" >> "$GITHUB_OUTPUT"; else echo "watch=false" >> "$GITHUB_OUTPUT"; fi
+          if code_changed; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
+          if [ "$FULL" = true ] && echo "$changed" | grep -Eq "$ui"; then echo "shots=key" >> "$GITHUB_OUTPUT"; else echo "shots=none" >> "$GITHUB_OUTPUT"; fi
+          if [ "$FULL" = true ] && echo "$changed" | grep -Eq "$watch"; then echo "watch=true" >> "$GITHUB_OUTPUT"; else echo "watch=false" >> "$GITHUB_OUTPUT"; fi
 
       # A manual run (an upload, or screenshots): has main already passed what
       # it would test, on a commit with the same app? Then it's skipped, and an
@@ -232,11 +266,11 @@ jobs:
   # (changes.tested).
   test:
     needs: changes
-    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true'
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
-    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
-    # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false'
+    # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
+    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does.
+    # Only pull_request, never pull_request_target.
+    runs-on: macos-26
     # The unit and UI tests took 20 to 29 minutes together on GitHub's macOS runners, so 30 cancelled a
     # slow runner's whole release dispatch with nothing failing. 45 leaves room without hiding a hang for long.
     timeout-minutes: 45
@@ -326,8 +360,11 @@ jobs:
       && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
       && (needs.changes.outputs.ui == 'true' || needs.changes.outputs.walk == 'true')
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
-    # The same runner as test (its comment says why).
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    # On GitHub's macOS runners (macos-26), as test, watch and screenshots (#3183): free on this public repository. The
+    # cloud Macs' `ui-ax` hosts (2 and 4) were the only ones where the UI tests reached the simulator's accessibility, and
+    # both are gone (host 4 released 10 Dec, no new host-day while the owner is away), so a ui-tests job waited for a
+    # runner that no longer exists. GitHub's runners ran the unit and UI tests in 20 to 29 minutes together.
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -370,6 +407,16 @@ jobs:
             -destination "id=$DEVICE_ID" \
             CODE_SIGNING_ALLOWED=NO
 
+      # The simulator boots in a step of its own, before any test: `bootstatus -b` boots it and waits until it says it's
+      # fully booted. Booted inside `test-without-building`, a fresh user's first boot could use up the UI test runner's
+      # wait for the accessibility service ("Timed out waiting for AX loaded notification"), and no test ran. The step's
+      # time is in the log. It only moves the boot that already happens: nothing of the app or the tests runs early.
+      - name: Boot the simulator
+        run: |
+          started=$(date +%s)
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+          echo "The simulator booted in $(( $(date +%s) - started )) s."
+
       # Each step's name says what passed, which a manual run's lookup (changes.ui) reads: only "UI tests on a
       # simulator" is the whole UI suite.
       - name: UI tests on a simulator
@@ -409,10 +456,10 @@ jobs:
   watch:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.watch == 'true'
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
-    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
-    # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
+    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does.
+    # Only pull_request, never pull_request_target.
+    runs-on: macos-26
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -502,10 +549,11 @@ jobs:
   ipad:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.ipad == 'true' && needs.changes.outputs.ipad_tested != 'true'
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
-    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
-    # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    # On GitHub's macOS runners (macos-26), as test, ui-tests and screenshots: no cloud Mac host exists now (the last
+    # released 10 Dec), so a job asking for cloud-mac-ci would wait for a runner that never comes. The iPad is on the
+    # runtime ui-tests tests the iPhone on: on 9 Dec the newest runtime's own iPad (iPad Pro 13-inch (M5)) booted, but
+    # Xcode 26.6 couldn't test on it and listed only a placeholder.
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -527,19 +575,41 @@ jobs:
         run: |
           set -o pipefail
           cd ios
-          DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          devices = json.load(sys.stdin)["devices"]
+          # What this runner has, in the log: the simulator SDK, the runtimes, and the destinations Xcode lists.
+          echo "Simulator SDK: $(xcrun --sdk iphonesimulator --show-sdk-version)"
+          xcrun simctl list runtimes
+          xcodebuild -showdestinations -project Tafs.xcodeproj -scheme Tafs 2>&1 | grep -E "iOS Simulator" || true
+          # The iPad, on the runtime ui-tests tests the iPhone on (the newest with an iPhone that isn't a foldable), so
+          # it's one this Xcode runs: that runtime's 13-inch iPad, or another of its iPads, or else one made there from
+          # an iPad type it supports. On 9 Dec the newest runtime's own iPad booted, but Xcode 26.6 couldn't test on it.
+          DEVICE_ID=$(python3 -c '
+          import json, subprocess, sys
+          def simctl(*args):
+              return json.loads(subprocess.run(["xcrun", "simctl", "list", *args, "-j"], check=True, capture_output=True, text=True).stdout)
+          devices = simctl("devices", "available")["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
-          for k in reversed(ios):
-              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
-              if ipads:
+          for key in reversed(ios):
+              if any(d["name"].startswith("iPhone") and "Duo" not in d["name"] for d in devices[key]):
                   break
           else:
-              sys.exit("no iPad simulator in any available iOS runtime")
-          print(next((d for d in ipads if "13-inch" in d["name"]), ipads[0])["udid"])
+              sys.exit("no iOS runtime with an iPhone other than a foldable")
+          print(f"The runtime: {key}", file=sys.stderr)
+          ipads = [d for d in devices[key] if d["name"].startswith("iPad")]
+          if ipads:
+              print(next((d for d in ipads if "13-inch" in d["name"]), ipads[0])["udid"])
+              sys.exit(0)
+          runtime = next((r for r in simctl("runtimes")["runtimes"] if r["identifier"] == key), None)
+          types = [t for t in (runtime or {}).get("supportedDeviceTypes", []) if t.get("productFamily") == "iPad"]
+          if not types:
+              sys.exit(f"no iPad device type on {key}")
+          kind = next((t for t in reversed(types) if "13-inch" in t["name"]), types[-1])
+          name = kind["name"]
+          print(f"Making an {name} on {key}", file=sys.stderr)
+          made = subprocess.run(["xcrun", "simctl", "create", "tafs CI iPad", kind["identifier"], key],
+                                check=True, capture_output=True, text=True).stdout.strip()
+          print(made)
           ')
+          echo "The iPad: $DEVICE_ID"
           # Booted before the tests start, so the first launch doesn't race the boot.
           xcrun simctl boot "$DEVICE_ID" || true
           xcrun simctl bootstatus "$DEVICE_ID" -b
@@ -578,10 +648,10 @@ jobs:
   screenshots:
     needs: changes
     if: needs.changes.outputs.shots != 'none' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
-    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
-    # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
+    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does.
+    # Only pull_request, never pull_request_target.
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -967,11 +1037,33 @@ jobs:
             shoot 5-taf -screenshots YES -tab tafs -screen taf
             shoot 8-setup -screenshots YES -tab tafs -screen setup
             shoot 9-account -screenshots YES -tab account
+            # Download my data's row, in each state beside design/download-my-data-mockup.
+            for state in none preparing ready failed; do
+              shoot "download-$state" -screenshots YES -screen download -download "$state"
+            done
+            # A product search's picks, beside design/product-cards-mockup frame 2.
+            shoot products-picks -screenshots YES -screen products
+            # A taf's items as cards and one opened, beside design/typed-items-mockup frames 2 and 3.
+            shoot items -screenshots YES -screen items
+            shoot item-opened -screenshots YES -screen item-opened
+            # Delete account's "First" row, Download my data ready, beside design/download-my-data-mockup frame 1.
+            shoot delete-account-ready -screenshots YES -screen delete-account -download ready
+            # Talk on a taf's chat and the call, beside design/voice-f-mockup 11 and 11b; Coach talking first.
+            shoot 11-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
+            shoot 11b-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
+            shoot coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance dark
             shoot dark-tab-tafs -screenshots YES -tab tafs
             shoot dark-taf -screenshots YES -tab tafs -screen taf
             shoot dark-setup -screenshots YES -tab tafs -screen setup
             shoot dark-tab-account -screenshots YES -tab account
+            shoot dark-products-picks -screenshots YES -screen products
+            shoot dark-items -screenshots YES -screen items
+            shoot dark-item-opened -screenshots YES -screen item-opened
+            shoot dark-delete-account-ready -screenshots YES -screen delete-account -download ready
+            shoot dark-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
+            shoot dark-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
+            shoot dark-coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance light
             small_pass
             ls -la "$RUNNER_TEMP/shots"
@@ -1024,6 +1116,9 @@ jobs:
           shoot 10c-mission-log -screenshots YES -tab needs-you -brief YES -screen mission-log
           shoot 10d-tafs-labels -screenshots YES -tab tafs -brief YES
           shoot 10e-brief-urgent -screenshots YES -tab needs-you -brief YES -briefUrgent YES
+          # Talk (the approved voice design): a taf's chat with the mascot's Talk, and its call, listening.
+          shoot 11-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
+          shoot 11b-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
           # Each product's purchase screen, for its review screenshot in App Store Connect:
           # Solo, and the Add credits screen with one pack at a time.
           shoot iap-solo -screenshots YES -screen solo
@@ -1047,6 +1142,8 @@ jobs:
           for screen in taf card chat setup starts results; do
             shoot "dark-$screen" -screenshots YES -tab tafs -screen "$screen"
           done
+          shoot dark-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
+          shoot dark-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
           xcrun simctl ui "$DEVICE_ID" appearance light
           small_pass
           # The iPad (kiff/tafs#85): the sidebar beside the open taf. The largest iPad,
@@ -1112,10 +1209,9 @@ jobs:
   # to App Store Connect, and no secret is read.
   watch-store-shots:
     if: github.event_name == 'workflow_dispatch' && inputs.watch_shots
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
-    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
-    # "The cloud Mac"). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    # On GitHub's macOS runners (macos-26), as the other screenshot jobs: no cloud Mac host exists now, so a job asking
+    # for cloud-mac-ci would wait for a runner that never comes.
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

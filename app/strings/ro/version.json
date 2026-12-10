@@ -20,7 +20,7 @@
   "version.go_back_body": "Cardul de probă al versiunii {version} se oprește imediat, iar această conversație se șterge. {taf} continuă să lucreze ca acum.",
   "version.go_back_body_cardless": "Încercarea versiunii {version} se oprește imediat, iar această conversație se șterge. {taf} continuă să lucreze ca acum.",
   "version.go_back_title": "Reveniți la versiunea activă?",
-  "version.guide.give_task": "Dați-i o sarcină care folosește schimbarea, așa cum i-ați da versiunii active {name}.",
+  "version.guide.give_task": "Dați-i o sarcină care folosește schimbarea, de felul celor pe care le primește versiunea activă {name}.",
   "version.guide.install_or_back": "Instalați o face versiunea activă; Reveniți încheie proba.",
   "version.guide.keeps_working": "{name} continuă să lucreze ca acum. Ce face această versiune este real, sub propriul Card.",
   "version.guide.trial_ends": "Proba se încheie pe {date} dacă nu o folosiți.",

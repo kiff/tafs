@@ -298,7 +298,8 @@
                 "id": "coach-run-stop",
                 "subject": "setup",
                 "domain": "gateway",
-                "on_exceed": "refuse",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
                 "grants": [
                   {
                     "action": "run_stop"
@@ -307,7 +308,7 @@
                 "aggregates": [
                   {
                     "quantity": "count",
-                    "limit": 50,
+                    "limit": 0,
                     "window": "calendar_day"
                   }
                 ]
@@ -316,7 +317,8 @@
                 "id": "coach-taf-pause",
                 "subject": "setup",
                 "domain": "gateway",
-                "on_exceed": "refuse",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
                 "grants": [
                   {
                     "action": "taf_pause"
@@ -325,7 +327,7 @@
                 "aggregates": [
                   {
                     "quantity": "count",
-                    "limit": 50,
+                    "limit": 0,
                     "window": "calendar_day"
                   }
                 ]
@@ -516,7 +518,8 @@
                 "id": "coach-labels",
                 "subject": "setup",
                 "domain": "gateway",
-                "on_exceed": "refuse",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
                 "grants": [
                   {
                     "action": "taf_labels"
@@ -525,7 +528,7 @@
                 "aggregates": [
                   {
                     "quantity": "count",
-                    "limit": 100,
+                    "limit": 0,
                     "window": "calendar_day"
                   }
                 ]
@@ -553,7 +556,8 @@
                 "id": "coach-missions",
                 "subject": "setup",
                 "domain": "gateway",
-                "on_exceed": "refuse",
+                "on_exceed": "owner",
+                "hold_expiry": "10m",
                 "grants": [
                   {
                     "action": "mission"
@@ -562,7 +566,7 @@
                 "aggregates": [
                   {
                     "quantity": "count",
-                    "limit": 50,
+                    "limit": 0,
                     "window": "calendar_day"
                   }
                 ]
@@ -769,22 +773,22 @@
               },
               {
                 "name": "Stop a run",
-                "does": "Stop a taf's run. Anything in it waiting for you is withdrawn. Up to 50 a day.",
+                "does": "Stop a taf's run. Anything in it waiting for you is withdrawn. Each one waits for your approval.",
                 "why": "It ends work you might want finished.",
                 "tool": "run_stop",
                 "card": "coach-run-stop",
-                "limit": 50,
-                "asks": false,
+                "limit": 0,
+                "asks": true,
                 "in_draft": true
               },
               {
                 "name": "Pause a schedule",
-                "does": "Pause or resume a taf's schedule. Up to 50 a day.",
+                "does": "Pause or resume a taf's schedule. Each one waits for your approval.",
                 "why": "A paused taf does nothing until it's resumed.",
                 "tool": "taf_pause",
                 "card": "coach-taf-pause",
-                "limit": 50,
-                "asks": false,
+                "limit": 0,
+                "asks": true,
                 "in_draft": true
               }
             ]
@@ -835,12 +839,12 @@
               },
               {
                 "name": "Label tafs",
-                "does": "Put labels on your tafs, such as Money or Customers, so you can filter the list. A label is only a name: it changes nothing a taf may do. Up to 100 a day.",
+                "does": "Put labels on your tafs, such as Money or Customers, so you can filter the list. A label is only a name: it changes nothing a taf may do. Each one waits for your approval.",
                 "why": "It changes only how your list is filtered.",
                 "tool": "taf_labels",
                 "card": "coach-labels",
-                "limit": 100,
-                "asks": false,
+                "limit": 0,
+                "asks": true,
                 "in_draft": true
               },
               {
@@ -855,12 +859,12 @@
               },
               {
                 "name": "Change a mission's tafs",
-                "does": "Add a taf to a mission or take one out, or end a mission. Each taf keeps its own job, apps and Card. Up to 50 a day.",
+                "does": "Add a taf to a mission or take one out, or end a mission. Each taf keeps its own job, apps and Card. Each one waits for your approval.",
                 "why": "It changes nothing a taf may do.",
                 "tool": "mission",
                 "card": "coach-missions",
-                "limit": 50,
-                "asks": false,
+                "limit": 0,
+                "asks": true,
                 "in_draft": true
               },
               {

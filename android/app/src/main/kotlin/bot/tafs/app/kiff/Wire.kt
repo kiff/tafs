@@ -330,6 +330,39 @@ internal object EachRefusal : EachReadable<RefusalItem>(RefusalItem.serializer()
     }.distinctBy { it.id }
 }
 
+/**
+ * A taf's question its run waits on this person with (docs/api.md › replies_waiting, docs/chat.md "A taf's question"): the taf,
+ * the run, the chat it waits in, the question card, the question and its choices, and tafs cloud's words for the row. Every word
+ * is tafs cloud's or the taf's own; the app decides nothing about it.
+ */
+@Serializable
+data class ReplyWaiting(
+  val taf: YourTurnTaf = YourTurnTaf(),
+  val run: String = "",
+  val session: String = "",
+  val card: String = "",
+  val question: String = "",
+  val choices: List<String> = emptyList(),
+  val since: String = "",
+  val until: String = "",
+  val words: ReplyWaitingWords = ReplyWaitingWords(),
+)
+
+/** tafs cloud's words for the row: its line, and the button that opens the taf's chat. */
+@Serializable
+data class ReplyWaitingWords(val line: String = "", val open: String = "")
+
+/**
+ * Home's replies_waiting, one at a time: one without its taf, run, chat or words is left out, and so is a second for a run
+ * already read (tafs cloud lists one per run).
+ */
+internal object EachReplyWaiting : EachReadable<ReplyWaiting>(ReplyWaiting.serializer()) {
+  override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): List<ReplyWaiting> =
+    super.deserialize(decoder).filter {
+      it.taf.id.isNotBlank() && it.run.isNotBlank() && it.session.isNotBlank() && it.words.line.isNotBlank() && it.words.open.isNotBlank()
+    }.distinctBy { it.run }
+}
+
 /** tafs cloud's words: "Your turn on {site}", the taf's ask in quotes, "Open until {HH:MM}", Open and Not now. */
 @Serializable
 data class YourTurnWords(
@@ -397,6 +430,8 @@ data class Home(
   @SerialName("sign_ins") @Serializable(with = EachSignInItem::class) val signIns: List<SignInItem>? = null,
   /** A taf's fill and click refused because it's closed on its Card, with its one action (docs/api.md): Needs you draws them. */
   @Serializable(with = EachRefusal::class) val refusals: List<RefusalItem>? = null,
+  /** A taf's question its run waits on this person with, oldest first (docs/api.md › replies_waiting): Needs you draws them. */
+  @SerialName("replies_waiting") @Serializable(with = EachReplyWaiting::class) val repliesWaiting: List<ReplyWaiting>? = null,
   /** Steps a taf handed its owner, oldest first (docs/api.md › Your step): Needs you draws them. */
   @SerialName("your_steps") val yourSteps: List<YourStep>? = null,
   /** Coach's chats waiting on this person for an answer or approval, oldest first (docs/api.md › Coach waiting): Needs you draws them. */
@@ -541,6 +576,11 @@ data class WireChatMessage(
   /** Coach's answer from a turn that read a page in the person's Chrome: its links ask before they open (docs/chat.md). */
   @kotlinx.serialization.SerialName("page_turn") val pageTurn: Boolean? = null,
   /**
+   * On a run's last taf message: the items that run read (`list_items`, `read_item`), each served as the items route serves it,
+   * read apart so one the app can't read is left out, never the message (docs/chat.md, "The items an answer read").
+   */
+  @kotlinx.serialization.SerialName("read_items") val readItems: JsonElement? = null,
+  /**
    * tafs cloud's own line in the thread, not the taf's words ("Continued after a break: …", the week-one note): drawn as a
    * quiet line, with no bubble and no actions (docs/chat.md).
    */
@@ -595,6 +635,8 @@ data class WireThread(
   val steering: JsonElement? = null,
   /** Each run's result card (docs/api.md, "A run's result"), each read apart: one the app can't read is left out. */
   val results: List<JsonElement>? = null,
+  /** Whether Talk can be drawn on this taf's chat (`{available, why?}`), read apart: see [TafsCloud.Thread.voice]. */
+  val voice: JsonElement? = null,
 )
 
 /** What tafs cloud says of a message it took: the chat it went into. */

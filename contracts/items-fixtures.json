@@ -177,7 +177,8 @@
               "type": "datetime",
               "at": "2026-12-12T07:40:00+01:00"
             },
-            "display": "12 Dec 2026, 07:40"
+            "display": "12 Dec 2026, 07:40",
+            "card": true
           },
           {
             "label": {
@@ -188,7 +189,8 @@
               "type": "date",
               "date": "2026-12-15"
             },
-            "display": "15 Dec 2026"
+            "display": "15 Dec 2026",
+            "card": true
           },
           {
             "label": {
@@ -199,7 +201,8 @@
               "type": "count",
               "n": 2
             },
-            "display": "2"
+            "display": "2",
+            "card": true
           }
         ],
         "steps": [
@@ -358,7 +361,8 @@
               "type": "date",
               "date": "2027-01-06"
             },
-            "display": "6 Jan 2027"
+            "display": "6 Jan 2027",
+            "card": true
           },
           {
             "label": {
@@ -371,7 +375,8 @@
               "quoted": true
             },
             "display": "Northwind Ltd",
-            "by": "them"
+            "by": "them",
+            "card": true
           }
         ],
         "preview": {
@@ -469,7 +474,8 @@
               "type": "datetime",
               "at": "2026-12-09T15:00:00Z"
             },
-            "display": "9 Dec 2026, 16:00"
+            "display": "9 Dec 2026, 16:00",
+            "card": true
           },
           {
             "label": {
@@ -480,7 +486,8 @@
               "type": "duration",
               "seconds": 1800
             },
-            "display": "30 mins"
+            "display": "30 mins",
+            "card": true
           }
         ],
         "refs": {
@@ -593,7 +600,8 @@
               "text": "#4471"
             },
             "display": "#4471",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -606,7 +614,8 @@
               "quoted": true
             },
             "display": "Ana L.",
-            "by": "them"
+            "by": "them",
+            "card": true
           }
         ],
         "refs": {
@@ -706,7 +715,8 @@
               "amount_minor": 1200000,
               "currency": "USD"
             },
-            "display": "US$12,000.00"
+            "display": "US$12,000.00",
+            "card": true
           },
           {
             "label": {
@@ -718,7 +728,8 @@
               "text": "Website form"
             },
             "display": "Website form",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           }
         ],
         "refs": {
@@ -807,7 +818,8 @@
               "type": "count",
               "n": 148
             },
-            "display": "148"
+            "display": "148",
+            "card": true
           }
         ],
         "preview": {
@@ -912,7 +924,8 @@
               "code": "in_progress",
               "label": "In progress",
               "tone": "in_progress"
-            }
+            },
+            "current": true
           }
         ],
         "steps_line": "2 of 3 done",
@@ -1199,7 +1212,8 @@
               "type": "date",
               "date": "2027-02-01"
             },
-            "display": "1 Feb 2027"
+            "display": "1 Feb 2027",
+            "card": true
           }
         ],
         "refs": {
@@ -1292,7 +1306,8 @@
               "type": "count",
               "n": 292
             },
-            "display": "292"
+            "display": "292",
+            "card": true
           },
           {
             "label": {
@@ -1304,7 +1319,8 @@
               "amount_minor": 441627,
               "currency": "EUR"
             },
-            "display": "€4,416.27"
+            "display": "€4,416.27",
+            "card": true
           },
           {
             "label": {
@@ -1316,7 +1332,8 @@
               "text": "Value 2"
             },
             "display": "Value 2",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -1327,7 +1344,8 @@
               "type": "count",
               "n": 687
             },
-            "display": "687"
+            "display": "687",
+            "card": true
           }
         ],
         "refs": {
@@ -1426,7 +1444,8 @@
               "amount_minor": 286952,
               "currency": "EUR"
             },
-            "display": "€2,869.52"
+            "display": "€2,869.52",
+            "card": true
           },
           {
             "label": {
@@ -1438,7 +1457,8 @@
               "text": "Value 1"
             },
             "display": "Value 1",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -1450,7 +1470,8 @@
               "text": "Value 2"
             },
             "display": "Value 2",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -1461,7 +1482,8 @@
               "type": "count",
               "n": 373
             },
-            "display": "373"
+            "display": "373",
+            "card": true
           },
           {
             "label": {
@@ -1548,7 +1570,8 @@
               "type": "count",
               "n": 339
             },
-            "display": "339"
+            "display": "339",
+            "card": true
           },
           {
             "label": {
@@ -1559,7 +1582,8 @@
               "type": "count",
               "n": 90
             },
-            "display": "90"
+            "display": "90",
+            "card": true
           }
         ],
         "refs": {
@@ -1658,7 +1682,8 @@
               "type": "count",
               "n": 286
             },
-            "display": "286"
+            "display": "286",
+            "card": true
           },
           {
             "label": {
@@ -1670,7 +1695,8 @@
               "text": "Value 1"
             },
             "display": "Value 1",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -1682,7 +1708,8 @@
               "amount_minor": 343041,
               "currency": "EUR"
             },
-            "display": "€3,430.41"
+            "display": "€3,430.41",
+            "card": true
           },
           {
             "label": {
@@ -1694,7 +1721,8 @@
               "amount_minor": 16530,
               "currency": "EUR"
             },
-            "display": "€165.30"
+            "display": "€165.30",
+            "card": true
           },
           {
             "label": {
@@ -1776,7 +1804,8 @@
               "text": "Value 0"
             },
             "display": "Value 0",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           }
         ],
         "refs": {
@@ -1847,7 +1876,8 @@
               "amount_minor": 62880,
               "currency": "EUR"
             },
-            "display": "€628.80"
+            "display": "€628.80",
+            "card": true
           }
         ],
         "refs": {
@@ -1924,7 +1954,8 @@
               "type": "count",
               "n": 802
             },
-            "display": "802"
+            "display": "802",
+            "card": true
           },
           {
             "label": {
@@ -1936,7 +1967,8 @@
               "amount_minor": 410076,
               "currency": "EUR"
             },
-            "display": "€4,100.76"
+            "display": "€4,100.76",
+            "card": true
           }
         ],
         "refs": {
@@ -2043,7 +2075,8 @@
               "amount_minor": 212706,
               "currency": "EUR"
             },
-            "display": "€2,127.06"
+            "display": "€2,127.06",
+            "card": true
           },
           {
             "label": {
@@ -2055,7 +2088,8 @@
               "text": "Value 1"
             },
             "display": "Value 1",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -2066,7 +2100,8 @@
               "type": "count",
               "n": 480
             },
-            "display": "480"
+            "display": "480",
+            "card": true
           },
           {
             "label": {
@@ -2078,7 +2113,8 @@
               "text": "Value 3"
             },
             "display": "Value 3",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -2194,7 +2230,8 @@
               "text": "Value 0"
             },
             "display": "Value 0",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -2206,7 +2243,8 @@
               "amount_minor": 895489,
               "currency": "EUR"
             },
-            "display": "€8,954.89"
+            "display": "€8,954.89",
+            "card": true
           },
           {
             "label": {
@@ -2218,7 +2256,8 @@
               "amount_minor": 553775,
               "currency": "EUR"
             },
-            "display": "€5,537.75"
+            "display": "€5,537.75",
+            "card": true
           },
           {
             "label": {
@@ -2230,7 +2269,8 @@
               "text": "Value 3"
             },
             "display": "Value 3",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           }
         ],
         "refs": {
@@ -2321,7 +2361,8 @@
               "type": "count",
               "n": 688
             },
-            "display": "688"
+            "display": "688",
+            "card": true
           },
           {
             "label": {
@@ -2333,7 +2374,8 @@
               "text": "Value 1"
             },
             "display": "Value 1",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -2345,7 +2387,8 @@
               "amount_minor": 414946,
               "currency": "EUR"
             },
-            "display": "€4,149.46"
+            "display": "€4,149.46",
+            "card": true
           },
           {
             "label": {
@@ -2357,7 +2400,8 @@
               "text": "Value 3"
             },
             "display": "Value 3",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           }
         ],
         "refs": {
@@ -2435,7 +2479,8 @@
               "text": "Value 0"
             },
             "display": "Value 0",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -2447,7 +2492,8 @@
               "amount_minor": 838979,
               "currency": "EUR"
             },
-            "display": "€8,389.79"
+            "display": "€8,389.79",
+            "card": true
           }
         ],
         "refs": {
@@ -2540,7 +2586,8 @@
               "amount_minor": 57966,
               "currency": "EUR"
             },
-            "display": "€579.66"
+            "display": "€579.66",
+            "card": true
           },
           {
             "label": {
@@ -2552,7 +2599,8 @@
               "amount_minor": 843177,
               "currency": "EUR"
             },
-            "display": "€8,431.77"
+            "display": "€8,431.77",
+            "card": true
           },
           {
             "label": {
@@ -2563,7 +2611,8 @@
               "type": "count",
               "n": 743
             },
-            "display": "743"
+            "display": "743",
+            "card": true
           },
           {
             "label": {
@@ -2575,7 +2624,8 @@
               "text": "Value 3"
             },
             "display": "Value 3",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           }
         ],
         "refs": {
@@ -2711,7 +2761,8 @@
               "text": "نص عربي طويل للتجربة نص عربي طويل للتجربة نص عربي طويل للتجربة نص عربي طويل للتجربة نص عربي طويل للتجربة نص عربي طويل لل"
             },
             "display": "نص عربي طويل للتجربة نص عربي طويل للتجربة نص عربي طويل للتجربة نص عربي طويل للتجربة نص عربي طويل للتجربة نص عربي طويل لل",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           }
         ],
         "preview": {
@@ -2818,7 +2869,8 @@
               "text": "טקסט ארוך בעברית לבדיקה טקסט ארוך בעברית לבדיקה טקסט ארוך בעברית לבדיקה טקסט ארוך בעברית לבדיקה טקסט ארוך בעברית לבדיקהט"
             },
             "display": "טקסט ארוך בעברית לבדיקה טקסט ארוך בעברית לבדיקה טקסט ארוך בעברית לבדיקה טקסט ארוך בעברית לבדיקה טקסט ארוך בעברית לבדיקהט",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           }
         ],
         "preview": {
@@ -2925,7 +2977,8 @@
               "text": "日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト"
             },
             "display": "日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト日本語の長い文章のテスト",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           }
         ],
         "preview": {
@@ -3032,7 +3085,8 @@
               "text": "中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长"
             },
             "display": "中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长文本测试内容中文长",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           }
         ],
         "preview": {
@@ -3135,7 +3189,8 @@
               "amount_minor": 0,
               "currency": "JPY"
             },
-            "display": "JP¥0"
+            "display": "JP¥0",
+            "card": true
           },
           {
             "label": {
@@ -3147,7 +3202,8 @@
               "amount_minor": 1,
               "currency": "JPY"
             },
-            "display": "JP¥1"
+            "display": "JP¥1",
+            "card": true
           },
           {
             "label": {
@@ -3159,7 +3215,8 @@
               "amount_minor": 10000000000000,
               "currency": "JPY"
             },
-            "display": "JP¥10,000,000,000,000"
+            "display": "JP¥10,000,000,000,000",
+            "card": true
           }
         ],
         "refs": {
@@ -3253,7 +3310,8 @@
               "amount_minor": 0,
               "currency": "EUR"
             },
-            "display": "€0.00"
+            "display": "€0.00",
+            "card": true
           },
           {
             "label": {
@@ -3265,7 +3323,8 @@
               "amount_minor": 1,
               "currency": "EUR"
             },
-            "display": "€0.01"
+            "display": "€0.01",
+            "card": true
           },
           {
             "label": {
@@ -3277,7 +3336,8 @@
               "amount_minor": 10000000000000,
               "currency": "EUR"
             },
-            "display": "€100,000,000,000.00"
+            "display": "€100,000,000,000.00",
+            "card": true
           },
           {
             "label": {
@@ -3289,7 +3349,8 @@
               "amount_minor": -4200,
               "currency": "EUR"
             },
-            "display": "-€42.00"
+            "display": "-€42.00",
+            "card": true
           }
         ],
         "refs": {
@@ -3375,7 +3436,8 @@
               "amount_minor": 0,
               "currency": "KWD"
             },
-            "display": "KWD 0.000"
+            "display": "KWD 0.000",
+            "card": true
           },
           {
             "label": {
@@ -3387,7 +3449,8 @@
               "amount_minor": 1,
               "currency": "KWD"
             },
-            "display": "KWD 0.001"
+            "display": "KWD 0.001",
+            "card": true
           },
           {
             "label": {
@@ -3399,7 +3462,8 @@
               "amount_minor": 10000000000000,
               "currency": "KWD"
             },
-            "display": "KWD 10,000,000,000.000"
+            "display": "KWD 10,000,000,000.000",
+            "card": true
           }
         ],
         "refs": {
@@ -4345,7 +4409,8 @@
               "type": "count",
               "n": 1
             },
-            "display": "1"
+            "display": "1",
+            "card": true
           }
         ],
         "refs": {
@@ -5110,7 +5175,8 @@
               "text": "#4471"
             },
             "display": "#4471",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -5123,7 +5189,8 @@
               "quoted": true
             },
             "display": "Ana L.",
-            "by": "them"
+            "by": "them",
+            "card": true
           }
         ],
         "refs": {
@@ -5199,7 +5266,8 @@
               "text": "#4471"
             },
             "display": "#4471",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -5212,7 +5280,8 @@
               "quoted": true
             },
             "display": "Ana L.",
-            "by": "them"
+            "by": "them",
+            "card": true
           }
         ],
         "refs": {
@@ -5288,7 +5357,8 @@
               "text": "#4471"
             },
             "display": "#4471",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -5301,7 +5371,8 @@
               "quoted": true
             },
             "display": "Ana L.",
-            "by": "them"
+            "by": "them",
+            "card": true
           }
         ],
         "refs": {
@@ -5378,7 +5449,8 @@
               "text": "#4471"
             },
             "display": "#4471",
-            "by": "taf"
+            "by": "taf",
+            "card": true
           },
           {
             "label": {
@@ -5391,7 +5463,8 @@
               "quoted": true
             },
             "display": "Ana L.",
-            "by": "them"
+            "by": "them",
+            "card": true
           }
         ],
         "refs": {
@@ -5479,7 +5552,8 @@
                   "type": "datetime",
                   "at": "2026-12-12T07:40:00+01:00"
                 },
-                "display": "12\u200f/12\u200f/2026، 7:40 ص"
+                "display": "12\u200f/12\u200f/2026، 7:40 ص",
+                "card": true
               },
               {
                 "label": {
@@ -5490,7 +5564,8 @@
                   "type": "date",
                   "date": "2026-12-15"
                 },
-                "display": "15\u200f/12\u200f/2026"
+                "display": "15\u200f/12\u200f/2026",
+                "card": true
               },
               {
                 "label": {
@@ -5501,7 +5576,8 @@
                   "type": "count",
                   "n": 2
                 },
-                "display": "2"
+                "display": "2",
+                "card": true
               }
             ],
             "steps": [
@@ -5600,7 +5676,8 @@
                   "type": "date",
                   "date": "2027-01-06"
                 },
-                "display": "06\u200f/01\u200f/2027"
+                "display": "06\u200f/01\u200f/2027",
+                "card": true
               },
               {
                 "label": {
@@ -5613,7 +5690,8 @@
                   "quoted": true
                 },
                 "display": "Northwind Ltd",
-                "by": "them"
+                "by": "them",
+                "card": true
               }
             ],
             "preview": {
@@ -5683,7 +5761,8 @@
                   "type": "datetime",
                   "at": "2026-12-09T15:00:00Z"
                 },
-                "display": "09\u200f/12\u200f/2026، 4:00 م"
+                "display": "09\u200f/12\u200f/2026، 4:00 م",
+                "card": true
               },
               {
                 "label": {
@@ -5694,7 +5773,8 @@
                   "type": "duration",
                   "seconds": 1800
                 },
-                "display": "30 د"
+                "display": "30 د",
+                "card": true
               }
             ],
             "refs": {
@@ -5762,7 +5842,8 @@
                   "text": "#4471"
                 },
                 "display": "#4471",
-                "by": "taf"
+                "by": "taf",
+                "card": true
               },
               {
                 "label": {
@@ -5775,7 +5856,8 @@
                   "quoted": true
                 },
                 "display": "Ana L.",
-                "by": "them"
+                "by": "them",
+                "card": true
               }
             ],
             "refs": {
@@ -5838,7 +5920,8 @@
                   "amount_minor": 1200000,
                   "currency": "USD"
                 },
-                "display": "\u200f12,000.00 US$"
+                "display": "\u200f12,000.00 US$",
+                "card": true
               },
               {
                 "label": {
@@ -5850,7 +5933,8 @@
                   "text": "Website form"
                 },
                 "display": "Website form",
-                "by": "taf"
+                "by": "taf",
+                "card": true
               }
             ],
             "refs": {
@@ -5912,7 +5996,8 @@
                   "type": "count",
                   "n": 148
                 },
-                "display": "148"
+                "display": "148",
+                "card": true
               }
             ],
             "preview": {
@@ -5984,7 +6069,8 @@
                   "code": "in_progress",
                   "label": "قيد التنفيذ",
                   "tone": "in_progress"
-                }
+                },
+                "current": true
               }
             ],
             "steps_line": "تم 2 من 3",
@@ -6183,7 +6269,8 @@
                   "type": "date",
                   "date": "2027-02-01"
                 },
-                "display": "01\u200f/02\u200f/2027"
+                "display": "01\u200f/02\u200f/2027",
+                "card": true
               }
             ],
             "refs": {
@@ -6258,7 +6345,8 @@
                   "type": "datetime",
                   "at": "2026-12-12T07:40:00+01:00"
                 },
-                "display": "12 בדצמ׳ 2026, 7:40"
+                "display": "12 בדצמ׳ 2026, 7:40",
+                "card": true
               },
               {
                 "label": {
@@ -6269,7 +6357,8 @@
                   "type": "date",
                   "date": "2026-12-15"
                 },
-                "display": "15 בדצמ׳ 2026"
+                "display": "15 בדצמ׳ 2026",
+                "card": true
               },
               {
                 "label": {
@@ -6280,7 +6369,8 @@
                   "type": "count",
                   "n": 2
                 },
-                "display": "2"
+                "display": "2",
+                "card": true
               }
             ],
             "steps": [
@@ -6379,7 +6469,8 @@
                   "type": "date",
                   "date": "2027-01-06"
                 },
-                "display": "6 בינו׳ 2027"
+                "display": "6 בינו׳ 2027",
+                "card": true
               },
               {
                 "label": {
@@ -6392,7 +6483,8 @@
                   "quoted": true
                 },
                 "display": "Northwind Ltd",
-                "by": "them"
+                "by": "them",
+                "card": true
               }
             ],
             "preview": {
@@ -6462,7 +6554,8 @@
                   "type": "datetime",
                   "at": "2026-12-09T15:00:00Z"
                 },
-                "display": "9 בדצמ׳ 2026, 16:00"
+                "display": "9 בדצמ׳ 2026, 16:00",
+                "card": true
               },
               {
                 "label": {
@@ -6473,7 +6566,8 @@
                   "type": "duration",
                   "seconds": 1800
                 },
-                "display": "30 דק׳"
+                "display": "30 דק׳",
+                "card": true
               }
             ],
             "refs": {
@@ -6541,7 +6635,8 @@
                   "text": "#4471"
                 },
                 "display": "#4471",
-                "by": "taf"
+                "by": "taf",
+                "card": true
               },
               {
                 "label": {
@@ -6554,7 +6649,8 @@
                   "quoted": true
                 },
                 "display": "Ana L.",
-                "by": "them"
+                "by": "them",
+                "card": true
               }
             ],
             "refs": {
@@ -6617,7 +6713,8 @@
                   "amount_minor": 1200000,
                   "currency": "USD"
                 },
-                "display": "\u200f12,000.00 \u200f$"
+                "display": "\u200f12,000.00 \u200f$",
+                "card": true
               },
               {
                 "label": {
@@ -6629,7 +6726,8 @@
                   "text": "Website form"
                 },
                 "display": "Website form",
-                "by": "taf"
+                "by": "taf",
+                "card": true
               }
             ],
             "refs": {
@@ -6691,7 +6789,8 @@
                   "type": "count",
                   "n": 148
                 },
-                "display": "148"
+                "display": "148",
+                "card": true
               }
             ],
             "preview": {
@@ -6763,7 +6862,8 @@
                   "code": "in_progress",
                   "label": "בתהליך",
                   "tone": "in_progress"
-                }
+                },
+                "current": true
               }
             ],
             "steps_line": "בוצעו 2 מתוך 3",
@@ -6962,7 +7062,8 @@
                   "type": "date",
                   "date": "2027-02-01"
                 },
-                "display": "1 בפבר׳ 2027"
+                "display": "1 בפבר׳ 2027",
+                "card": true
               }
             ],
             "refs": {

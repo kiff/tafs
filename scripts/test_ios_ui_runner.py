@@ -1,0 +1,97 @@
+"""Where ios.yml's jobs run: every job but the release on GitHub's macOS runners (free on this public repository), the
+release on the cloud Mac. The UI tests moved when the `ui-ax` hosts went, 10 Dec, and the iPad's list tests and the watch's
+store shots after them: a job asking for a label no runner carries waits forever, so the move can't drift back silently."""
+import os
+import re
+import subprocess
+import unittest
+
+WORKFLOW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows", "ios.yml")
+
+
+def job(text, name):
+    """The lines of one job, from its key to the next job's."""
+    lines = text.splitlines()
+    start = next(i for i, line in enumerate(lines) if line == f"  {name}:")
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r"^  [A-Za-z0-9_-]+:$", lines[i])), len(lines))
+    return lines[start:end]
+
+
+def runs_on(lines):
+    return next(line.strip() for line in lines if line.strip().startswith("runs-on:"))
+
+
+class UITestsOnTheHostsThatPass(unittest.TestCase):
+    def setUp(self):
+        with open(WORKFLOW, encoding="utf-8") as f:
+            self.text = f.read()
+
+    def test_ui_tests_run_on_githubs_macs(self):
+        # No cloud Mac carries `ui-ax` any more: asking for it would wait forever.
+        self.assertEqual(runs_on(job(self.text, "ui-tests")), "runs-on: macos-26")
+
+    def test_no_job_asks_for_ui_ax(self):
+        self.assertNotIn("ui-ax", "\n".join(line for line in self.text.splitlines() if line.strip().startswith("runs-on:")))
+
+    def test_unit_watch_and_screenshots_run_on_githubs_macs(self):
+        # GitHub's macOS runners: free on this public repository and several at once. None of these needs Xcode 27.
+        for name in ("test", "watch", "screenshots", "ui-tests", "ipad", "watch-store-shots"):
+            self.assertEqual(runs_on(job(self.text, name)), "runs-on: macos-26", name)
+
+    def test_no_job_but_the_release_asks_for_a_cloud_mac(self):
+        # No cloud Mac host exists: a job asking for cloud-mac-ci would wait for a runner that never comes.
+        for line in self.text.splitlines():
+            if line.strip().startswith("runs-on:") and "cloud-mac-ci" in line:
+                self.fail(line.strip())
+
+    def test_the_ipad_is_on_the_iphones_runtime(self):
+        # On macos-26 the newest runtime's own iPad booted, but Xcode 26.6 couldn't test on it (9 Dec), and Xcode listed
+        # no iPad among its destinations (10 Dec). The iPad is on the runtime the iPhone's UI tests pass on, made there
+        # when it has none, and the step says what the runner has.
+        steps = "\n".join(job(self.text, "ipad"))
+        self.assertIn('"Duo" not in d["name"]', steps)
+        self.assertIn('"xcrun", "simctl", "create"', steps)
+        self.assertIn('t.get("productFamily") == "iPad"', steps)
+        self.assertIn("xcrun simctl list runtimes", steps)
+        self.assertNotIn("startswith(\"iPad\")\n              if ipads:\n                  break", steps)
+
+    def test_the_release_stays_on_the_cloud_mac(self):
+        # The release needs Xcode 27 and the signing keychain.
+        release = runs_on(job(self.text, "testflight"))
+        self.assertIn("vars.CLOUD_MAC == 'on' && inputs.cloud_mac_label", release)
+
+    def test_the_comment_says_why_it_moved(self):
+        lines = job(self.text, "ui-tests")
+        comment = " ".join(line.strip().lstrip("#").strip() for line in lines if line.strip().startswith("#"))
+        self.assertIn("macos-26", comment)
+        self.assertIn("ui-ax", comment)
+
+    def test_the_ipad_pickers_python_has_no_single_quote(self):
+        # The picker is Python inside a single-quoted shell string: one apostrophe ends the string, and the step dies
+        # before it runs (10 Dec, "unexpected EOF while looking for matching").
+        steps = "\n".join(job(self.text, "ipad"))
+        start = steps.index("DEVICE_ID=$(python3 -c '\n") + len("DEVICE_ID=$(python3 -c '\n")
+        end = steps.index("\n          ')", start)
+        self.assertNotIn("'", steps[start:end])
+
+    def test_every_run_block_parses_as_bash(self):
+        # A step that can't parse dies before it runs: each `run: |` block, read by its indentation, through `bash -n`.
+        lines = self.text.splitlines()
+        blocks = 0
+        for i, line in enumerate(lines):
+            m = re.match(r"^(\s*)(?:- )?run: \|\s*$", line)
+            if not m:
+                continue
+            indent = len(m.group(1))
+            body = []
+            for nxt in lines[i + 1:]:
+                if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= indent:
+                    break
+                body.append(nxt)
+            shown = subprocess.run(["bash", "-n"], input="\n".join(body) + "\n", text=True, capture_output=True)
+            self.assertEqual(shown.returncode, 0, f"line {i + 1}: {shown.stderr.strip()}")
+            blocks += 1
+        self.assertGreater(blocks, 20)
+
+if __name__ == "__main__":
+    unittest.main()

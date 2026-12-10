@@ -44,6 +44,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const breakFirst: { err?: Error } = {};
   /** What each run that read a page was sent with it (kiff/agents' aside and aside_tools), by run: never on the run. */
   const asides = new Map<string, { aside: string; tools: string[] }>();
+  /** What each start and steer sent as the person's words (kiff/agents' `said`), in order: none when it sent none. */
+  const saids: Array<{ how: "start" | "stream" | "steer"; run: string; text: string; said?: string }> = [];
   /**
    * A card of the person's waiting in the chat, when set: kiff/agents answers it with the next message's words and goes
    * on in its run (wroteInstead), returning that run, which reads no aside; then it's cleared.
@@ -290,11 +292,13 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       calls.push(`cancelSwitch ${id}`);
       return switching.delete(k(tenant, id));
     },
-    async startTrial(tenant, id, n, input, notify) {
+    async startTrial(tenant, id, n, input, notify, requester) {
       calls.push(`startTrial ${id} ${n}`);
       if (!(versions.get(k(tenant, id)) ?? []).some((v) => v.n === n)) throw gone();
       const s = openSession(tenant, id, "trial" as Session["kind"]).id;
       const run = newRun(tenant, id, s, "trial", input);
+      // As kiff/agents keeps it: the trial is its requester's own.
+      if (requester) Object.assign(run, { requester });
       trialWrites.set(run.id, []);
       if (notify) notified.set(run.id, notify);
       return run;
@@ -500,6 +504,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (at.source && at.dedupKey) run.source = at.source;
       if (at.outcomes?.length) (run as { outcomes?: string[] }).outcomes = [...at.outcomes];
       if (at.aside) asides.set(run.id, { aside: at.aside, tools: [...(at.asideTools ?? [])] });
+      saids.push({ how: "start", run: run.id, text: input, ...(at.said ? { said: at.said } : {}) });
       if (at.dedupKey) requests.set(`${tenant}#${agent}#${at.dedupKey}`, run);
       if (at.dedupKey) byKey.set(`${tenant}#${agent}#${at.dedupKey}`, { run, input, requester: at.requester ? `${at.requester.kind}:${at.requester.id}` : undefined });
       if (notify) notified.set(run.id, notify);
@@ -538,6 +543,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (at.requester) r.requester = { ...at.requester };
       if (at.source && at.dedupKey) r.source = at.source;
       if (at.aside) asides.set(r.id, { aside: at.aside, tools: [...(at.asideTools ?? [])] });
+      saids.push({ how: "stream", run: r.id, text: input, ...(at.said ? { said: at.said } : {}) });
       if (at.dedupKey) byKey.set(`${tenant}#${agent}#${at.dedupKey}`, { run: r, input, requester: at.requester ? `${at.requester.kind}:${at.requester.id}` : undefined });
       if (notify) notified.set(r.id, notify);
       if (breakFirst.err) { const err = breakFirst.err; breakFirst.err = undefined; throw err; }
@@ -705,7 +711,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       }
       return undefined;
     },
-    async steerRun(tenant, agent, id, text, requester, dedupKey) {
+    async steerRun(tenant, agent, id, text, requester, dedupKey, said) {
       calls.push(`steerRun ${agent} ${id}`);
       failing("steerRun");
       const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.id === id);
@@ -719,6 +725,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       }
       if (r.status !== "PENDING" && r.status !== "RUNNING" && r.status !== "PAUSED") throw new AgentsError(409, "the run has ended, or was asked to stop");
       r.steering = [...(r.steering ?? []), { text, at: now().toISOString() }];
+      saids.push({ how: "steer", run: id, text, ...(said ? { said } : {}) });
       if (dedupKey) steeredKeys.set(`${tenant}#${agent}#${dedupKey}`, { run: id, text });
       if (steerLost.err) { const err = steerLost.err; steerLost.err = undefined; throw err; }
       return r;
@@ -739,14 +746,16 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       q.result = payload;
       return { ...r };
     },
-    async answerCard(tenant, agent, id, card, answer, requester) {
-      calls.push(`answerCard ${agent} ${id} ${card} ${JSON.stringify(answer)}`);
+    async answerCard(tenant, agent, id, card, answer, requester, session) {
+      calls.push(`answerCard ${agent} ${id} ${card} ${JSON.stringify(answer)}${session ? ` session=${session}` : ""}`);
       failing("answerCard");
       const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.id === id);
       if (!r || !r.requester || r.requester.kind !== requester.kind || r.requester.id !== requester.id) throw gone();
       const q = r.status === "PAUSED" ? (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && (x.input as { id?: string })?.id === card) : undefined;
       if (!q) throw new AgentsError(409, "no card of this run waits for an answer by that id");
       const shown = q.input as { type?: string; options?: Array<{ value: string; label: string }> };
+      // A taf's question is answered only from its run's own chat, as kiff/agents checks it (other_session).
+      if (shown.type === "ask_owner" && session !== r.session) throw new AgentsError(409, "a question is answered from its own chat", undefined, "other_session");
       const option = shown.options?.find((o) => o.value === answer);
       if (shown.type === "confirm" && !option) throw new AgentsError(400, `${JSON.stringify(answer)} isn't one of the card's options`);
       const words = option?.label ?? (typeof answer === "string" ? answer : JSON.stringify(answer));
@@ -841,7 +850,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     run.status = "PAUSED";
     run.requirements = [...(run.requirements ?? []), { call_id: `call_${component.id}`, tool: "show", input: component, operation: "", expires: "2026-10-23T12:00:00Z", kind: "card" }];
   };
-  return { api, calls, deliver, delivered, breakFirst, asides, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, inForce };
+  return { api, calls, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, inForce };
 }
 
 /** Names claimed atomically for an owner; released only by that owner, or by anyone for a claim without one. */
@@ -966,6 +975,12 @@ export function memoryCoach(now: () => Date = () => new Date("2026-10-16T12:00:0
       const kept = live(key);
       if ((kept ? (kept as { ver?: number }).ver ?? -1 : 0) !== from) return false;
       held.set(key, { value: structuredClone(value), until: expiresAt.getTime(), ver: from + 1 } as { value: unknown; until: number });
+      return true;
+    },
+    async extend(key, expiresAt, from) {
+      const kept = live(key) as { until: number; ver?: number } | undefined;
+      if (!kept || kept.ver !== from || kept.until >= expiresAt.getTime()) return false;
+      kept.until = expiresAt.getTime();
       return true;
     },
     async append(key, item, expiresAt) {

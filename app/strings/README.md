@@ -129,3 +129,20 @@ What must stay in code is kept by a rule in `ios_literals.py` (a compared value,
 header, a signed message) or by name in `ios_kept.json`, with the reason: the sample's names,
 words for dictation, an answer sent to tafs cloud, a markdown link, a developer-only line. A
 kept entry that is no longer in its file fails the test too.
+
+## What a taf may do, and a step it can't take
+
+`may_do.json` labels the approval card ("What this taf may do"), its categories, and the line under its one approval
+(changing what a taf may do means telling Coach). `protect.json` holds the words for an uncertain step's question ("Just
+this", "For this job", "Always"), a wall that stops a step, a run that stopped because it was stuck, the step before the
+first run, and the end of a run.
+
+- **Where each value comes from:** `{site}` is the act's host as the grant lists it; `{recipient}` the address or host the
+  send goes to; `{app}` the connection's name as the person connected it; `{time}` the `Retry-After` header in the person's
+  time zone. Never a page's title, a name a page shows, a time in a page's text, or the taf's own words.
+- `{action}` is one of the `protect.action.*` words, picked by the act's category; `{fields}` each field the request
+  sends with its value, from the request itself, secret fields as `••••`. A message too long for the line is behind
+  `protect.ask.see_sent`, which opens the request as it would go: the host, the message, each field and its value.
+- `{fields}` joins its items with the platform's own list formatter (Android and iOS `ListFormatter`, `Intl.ListFormat`
+  on the web), and quotes each value with the language's own marks from the same locale data: never an English ", … and".
+- No line carries a count, a cap of tries or a retry, in any language (`test_no_protect_line_carries_a_count_or_a_retry`).

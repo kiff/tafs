@@ -68,7 +68,7 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   waits for the owner whatever the door's `replies`, and so does one past the day's 20, held, never dropped. A reply to
   the owner's own address and the owner's own sends count toward none, and a try again after the provider didn't take
   a reply was counted on its first try. The count is taken before the send, so a reply the provider refuses for good
-  still uses one of the day's 20: it errs toward holding. The content check still holds one that names the setup. One message, one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
+  still uses one of the day's 20: it errs toward holding. The content check still holds one that names the setup. So does a reply whose run's record (kiff/agents' `tally`) has a call that didn't go through, held, refused, failed or sent with no word on whether it took effect: the reply is the taf's own words, and may say it went. It waits for the owner whatever the door's `replies`, with the reason `the Record shows a call that didn't go through, or whose outcome isn't known` in the person's language. One message, one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
   boolean}`, by someone who manages the taf: turning either on is signed on the phone, as an `api` door's
   steps are; turning either off isn't. The doors list carries both on each door, and an email door that proves
   who writes carries each one's lines in `words.proven_senders` and `words.replies` (`{title, line, on_prompt}`,
@@ -715,7 +715,14 @@ reads `{cases: []}`.
   ([data.md](data.md)). A case with a reply waiting for the owner (a held draft) is never dropped from the newest 100: an
   older case with nothing waiting goes instead, so the list can pass 100 while drafts wait.
 - **On Android** (`kiff/DoorCases.kt`, `views/CaseViews.kt`): the taf's Activity lists its cases first, as tafs cloud orders
-  them, above its knocks and held replies; a tap opens the thread. The thread draws each message, then the taf's reason under
+  them, above its knocks and held replies, each as a card drawn the way an item's is (frame 2 of the typed-items mockup):
+  its subject (else who wrote), then its pill, its quote and its facts when tafs cloud serves them on the row in an item's
+  shapes (`state`, else `status_line` as a neutral pill; `preview`; `facts`, those marked `card`), each read leniently so one
+  that doesn't read is left out, never the list. Then the actions the card offers (`DoorCases.onCard`: Do it, Pair, Close,
+  Archive, Keep and Undo, never a signed one; Do it opens the owner's words first), and last who wrote, by which app, and
+  when. tafs cloud's lines for why it waits (`unsent_line` for a reply given up on, `knock_gone_line`) sit under the title,
+  as served. A case waiting on the owner has the amber edge. Send, Edit, Reply myself and Connect an app stay on the thread; a tap
+  elsewhere on the card opens it. The thread draws each message, then the taf's reason under
   its label (only one marked `by: "taf"`), then the draft with the proposal's `concerns` above its text and Send, in tafs
   cloud's words, or the line that a reason couldn't be read, as on a held reply's card (`contracts/door-case-concerns.json`),
   and only the buttons in `actions` that this build can take. An

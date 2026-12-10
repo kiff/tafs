@@ -16,7 +16,7 @@ python3 app/strings/generate.py --check
 python3 -W error -m unittest discover -s app -p test_hosts.py
 python3 -W error -m unittest discover -s app -p test_routes.py
 python3 app/routes.py --check
-for t in upgrade-rule-b upgrade-override upgrade-owner-go upgrade-measured; do bash ".github/$t/test.sh"; done
+for t in upgrade-override upgrade-owner-go upgrade-measured; do bash ".github/$t/test.sh"; done
 ( cd chrome && node --test test/*.test.js )
 for t in test_package test_icons test_manifest; do python3 -m unittest "chrome/store/$t.py"; done
 python3 chrome/store/package.py --check

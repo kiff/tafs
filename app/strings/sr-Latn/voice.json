@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs ne može da koristi mikrofon. Da biste razgovarali sa svojim tafom, dozvolite ga u podešavanjima uređaja.",
   "voice.call.minutes_left": "Preostali uključeni minuti ovog meseca: {minutes}",
   "voice.call.no_plan": "Glasovni pozivi dolaze uz plan. Odaberite ga da biste razgovarali sa svojim tafovima.",
+  "voice.call.note_label": "Beleška glasa · ne šalje se vašem tafu",
   "voice.call.speaking": "Govori…",
   "voice.call.thinking": "Razmišlja…",
   "voice.call.unavailable": "Glas trenutno nije dostupan. Pokušajte ponovo za trenutak.",

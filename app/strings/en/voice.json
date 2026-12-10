@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs can't use the microphone. To talk to your taf, allow it in your device's settings.",
   "voice.call.minutes_left": "Included minutes left this month: {minutes}",
   "voice.call.no_plan": "Voice calls come with a plan. Choose one to talk to your tafs.",
+  "voice.call.note_label": "The voice's note · not sent to your taf",
   "voice.call.speaking": "Speaking…",
   "voice.call.thinking": "Thinking…",
   "voice.call.unavailable": "Voice isn't available right now. Try again in a moment.",

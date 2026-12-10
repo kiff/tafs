@@ -17,6 +17,7 @@
   "chat.edit_and_send": "Modifier et envoyer",
   "chat.empty_cardless": "Demandez à {taf} ce qu'il a fait, ou dites-lui quoi faire autrement. Pendant l'essai, KIFF refuse chaque action qu'il tente, et rien n'est envoyé.",
   "chat.empty_named": "Demandez à {taf} ce qu'il a fait, ou dites-lui quoi faire autrement. Il reste dans sa Card. Un appel qu'il vous demande d'approuver, depuis un chat ou une exécution planifiée, s'affiche aussi ici.",
+  "chat.empty_trial": "Demandez à {taf} ce qu'il a fait, ou dites-lui quoi faire autrement. Pendant que vous l'essayez, les étapes que sa Card permet ont vraiment lieu. Une étape pour laquelle il vous demanderait d'abord votre accord n'est pas faite, et c'est indiqué ici à la place.",
   "chat.empty_unnamed": "Demandez-lui ce qu'il a fait, ou dites-lui quoi faire autrement. Il reste dans sa Card. Un appel qu'il vous demande d'approuver, depuis un chat ou une exécution planifiée, s'affiche aussi ici.",
   "chat.export_not_what_tafs_cloud": "L'export ne correspond pas à ce qu'envoie tafs cloud.",
   "chat.failed.after": "{taf} s'est arrêté en cours de route, après que ceci a abouti : {calls}.",

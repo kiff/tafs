@@ -246,7 +246,7 @@ export interface Run {
    * The calls that acted and went through, as kiff/agents keeps them from the calls' results, never the
    * model's words: only a write KIFF allowed and the vendor didn't fail. Absent when there are none.
    */
-  done?: Array<{ call_id?: string; tool?: string; resource?: string; input?: unknown; invocation?: string }>;
+  done?: Array<{ call_id?: string; tool?: string; resource?: string; input?: unknown; invocation?: string; status?: string }>;
   /** The outcome the run answered its request with, as request_outcome accepted it (RunAt.outcomes); absent when none. */
   outcome?: string;
   /**
@@ -444,6 +444,13 @@ export interface RunAt {
   aside?: string;
   asideTools?: readonly string[];
   /**
+   * The words the person typed in this message, as the shared masker leaves them (kiff/agents' `said`): only a member's
+   * own chat message carries them, never what tafs cloud adds to the input around them (Coach's lines, the reply's
+   * language, skills, the page marker). kiff/agents counts a value a browser act types as the person's only when it's
+   * in these words (the protect-the-job design, the provenance mark), so a message with none has no words that count.
+   */
+  said?: string;
+  /**
    * The request's name at its origin (a door message's id) and where it came from (docs/reliability.md): one key
    * starts one run, however often it's sent, and a second send gets the first run.
    */
@@ -564,6 +571,7 @@ function runAt(at: RunAt): Record<string, unknown> {
     ...(at.grant ? { run_grant: at.grant } : {}),
     ...(at.attachments?.length ? { attachments: at.attachments } : {}),
     ...(at.aside ? { aside: at.aside, aside_tools: [...(at.asideTools ?? [])] } : {}),
+    ...(at.said ? { said: at.said } : {}),
     ...(at.dedupKey ? { dedup_key: at.dedupKey, ...(at.source ? { source: at.source } : {}) } : {}),
     ...(at.outcomes?.length ? { outcomes: at.outcomes } : {}),
     // A new session's skills (the Coach skills design, way 1); a session that exists keeps its own.
@@ -751,9 +759,12 @@ export class Agents {
     await this.call("POST", tenant, ["agents", id, "versions", String(n), "live"], cards?.length ? { cards } : {});
   }
 
-  /** Starts a trial of version n: a run whose writes KIFF decides without sending. */
-  async startTrial(tenant: string, id: string, n: number, input: string, notify?: Notify): Promise<Run> {
-    return (await this.call<{ run: Run }>("POST", tenant, ["agents", id, "versions", String(n), "trial"], { input, ...(notify ? { notify } : {}) })).run;
+  /**
+   * Starts a trial of version n: a run whose writes KIFF decides without sending, `requester`'s own, so who may read it
+   * follows them. A person's trial takes their run grant (`grant`), as their run does: kiff/agents names the requester from it.
+   */
+  async startTrial(tenant: string, id: string, n: number, input: string, notify?: Notify, requester?: Requester, grant?: string): Promise<Run> {
+    return (await this.call<{ run: Run }>("POST", tenant, ["agents", id, "versions", String(n), "trial"], { input, ...(notify ? { notify } : {}), ...(requester ? { requester } : {}), ...(grant ? { run_grant: grant } : {}) })).run;
   }
 
   /** A trial so far: the run, and what KIFF decided for each write. */
@@ -773,9 +784,9 @@ export class Agents {
     return (await this.call<{ trial: Trial }>("GET", tenant, ["agents", id, "trial"]).catch(notFound))?.trial;
   }
 
-  /** One message to the trial, from `requester`: a turn of version n in the trial's chat, in the background. */
-  async trialMessage(tenant: string, id: string, input: string, requester?: Requester): Promise<{ run: Run; trial: Trial }> {
-    return this.call("POST", tenant, ["agents", id, "trial", "messages"], { input, ...(requester ? { requester } : {}) });
+  /** One message to the trial, from `requester` with their run grant: a turn of version n in the trial's chat, in the background. */
+  async trialMessage(tenant: string, id: string, input: string, requester?: Requester, grant?: string): Promise<{ run: Run; trial: Trial }> {
+    return this.call("POST", tenant, ["agents", id, "trial", "messages"], { input, ...(requester ? { requester } : {}), ...(grant ? { run_grant: grant } : {}) });
   }
 
   /** Ends the trial with KIFF's counts: its chat is deleted, and its version keeps one line. */
@@ -990,10 +1001,13 @@ export class Agents {
    * the run's next checkpoint. A run that ended, or was asked to stop, is 409.
    * With `requester`, only their own run, counted toward their flood guard (429);
    * without, tafs cloud itself writes. With `dedupKey`, the app's one message: sent again,
-   * kiff/agents takes it once, and another text under the same key is 409 `dedup_key_conflict`.
+   * kiff/agents takes it once, and another text under the same key is 409 `dedup_key_conflict`. With `said`, the words
+   * the person typed in it as the masker leaves them (RunAt's `said`): sent only with a requester.
    */
-  steerRun(tenant: string, agent: string, run: string, text: string, requester?: Requester, dedupKey?: string): Promise<Run> {
-    return this.call("POST", tenant, ["agents", agent, "runs", run, "messages"], { text, ...(requester ? { requester } : {}), ...(dedupKey ? { dedup_key: dedupKey } : {}) }, requester ? undefined : { ...AS_SERVICE });
+  steerRun(tenant: string, agent: string, run: string, text: string, requester?: Requester, dedupKey?: string, said?: string): Promise<Run> {
+    return this.call("POST", tenant, ["agents", agent, "runs", run, "messages"], {
+      text, ...(requester ? { requester } : {}), ...(dedupKey ? { dedup_key: dedupKey } : {}), ...(said && requester ? { said } : {}),
+    }, requester ? undefined : { ...AS_SERVICE });
   }
 
   /**
@@ -1001,10 +1015,11 @@ export class Agents {
    * checked against the card there, and the run goes on in the background once nothing
    * else holds it. Only the person whose run it is answers: 404 for another's, 409 for a
    * card that doesn't wait (answered, stopped waiting, or the run went on), 400 for an
-   * answer the card doesn't take.
+   * answer the card doesn't take. A taf's question (`ask_owner`) names the chat it's answered from (`session`): 409
+   * `other_session` from any chat but its run's.
    */
-  answerCard(tenant: string, agent: string, run: string, card: string, answer: unknown, requester: Requester): Promise<Run> {
-    return this.call("POST", tenant, ["agents", agent, "runs", run, "cards", card, "answer"], { answer, requester, background: true });
+  answerCard(tenant: string, agent: string, run: string, card: string, answer: unknown, requester: Requester, session?: string): Promise<Run> {
+    return this.call("POST", tenant, ["agents", agent, "runs", run, "cards", card, "answer"], { answer, requester, background: true, ...(session ? { session_id: session } : {}) });
   }
 
   /**

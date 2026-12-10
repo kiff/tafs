@@ -1,11 +1,9 @@
 name: Upgrade gate
-# The owner's rule B (upgrade.yml's rule_b_run), override (owner_override), go (owner_go) and a judged mixed run (mixed_judged)
-# read from saved Eval runs and changed paths: one that meets each, and each way of breaking it refused.
+# The owner's override (upgrade.yml's owner_override), go (owner_go) and a judged mixed run (mixed_judged), and which Eval
+# the gate reads (upgrade-measured), from saved Eval runs and changed paths: one that meets each, and each way of breaking it refused.
 on:
   pull_request:
     paths:
-      - .github/upgrade-rule-b.sh
-      - .github/upgrade-rule-b/**
       - .github/upgrade-override.sh
       - .github/upgrade-override/**
       - .github/upgrade-owner-go.sh
@@ -28,14 +26,13 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  rule-b:
+  gates:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: bash .github/upgrade-rule-b/test.sh
       - run: bash .github/upgrade-override/test.sh
       - run: bash .github/upgrade-owner-go/test.sh
       - run: bash .github/upgrade-measured/test.sh

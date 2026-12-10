@@ -48,6 +48,9 @@ jobs:
           cache: npm
           cache-dependency-path: runtime/package-lock.json
       - run: npm ci
+      # Every installed package carries its registry signature, and those that publish one their provenance: a tarball
+      # without it fails here (the sealed claim's HPKE library among them).
+      - run: npm audit signatures
       - run: npm run typecheck
       - run: npm test
       # The tests run the TypeScript; Lambda runs the bundle. A bundle that can't load answers 502 to
@@ -104,14 +107,14 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: runtime/package-lock.json
-      - run: npm ci && npm run bundle
+      - run: npm ci && npm audit signatures && npm run bundle
         if: steps.newest.outputs.deploy == 'true'
       # The commit beside the bundle, which every answer then names (`tafs-commit`, src/cloud/commit.ts), so a deploy
       # reads back by header.
       - name: Mark the bundle with its commit
         if: steps.newest.outputs.deploy == 'true'
         run: printf '%s' "$GITHUB_SHA" > dist-lambda/commit && cd dist-lambda && zip -q ../lambda.zip commit
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         if: steps.newest.outputs.deploy == 'true'
         with:
           # The account id stays out of this public repository.

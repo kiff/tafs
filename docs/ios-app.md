@@ -66,6 +66,15 @@ which reads that again with the phone's own session and takes nothing from the p
 - `halted` and `resumed`: the home list;
 - `knock`: that taf's doors, and its thread where it's been read.
 
+**Coach talks before its own Cards** (`TafsCloud.CoachStart.talksFirstStartable`): when tafs cloud's start says `talks_first`, Coach's first
+start is its agent alone, a KIFF draft with no Card (`no_tools`), signed by the device key with no prompt (`AppModel.startCoachTalksFirst`),
+so the box is there from the start, with no Face ID prompt. It goes only to a session that holds its approval key
+(`AppModel.coachTalksFirst`): KIFF refuses every draft from a view-only session (`403 view_only`), so a phone with no Face ID or
+Touch ID keeps the wall and Check again. Only that exact draft is sent this way: one request, `POST /v1/me/agent-drafts`, for
+Coach's own agent, `no_tools: true` (a JSON `true`, never a `1`) and nothing else. Coach's tools and Cards come later, as one approval, and its
+box stays open while they're to give (`tools.talks_first`). A phone that signed in with no Face ID or Touch ID gets its approval key on
+Home's Check again once one is added (`registerLaterApprovalKey`), with no new sign-in.
+
 **Coach's thread keeps the order it has drawn** (`SteadyOrder`, as Android's tafs#1233): what's on screen never moves
 while Coach answers. Items drawn keep their places, new ones go after them in the thread's order, and an earlier page
 goes before. The owner's message keeps its place when tafs cloud's copy replaces the one sent from this device
@@ -942,6 +951,9 @@ is one the phone can't read, never taken for a trial with no Card (`TafsCloud.tr
   trial with none, and one that showed none reads again when Try now names a Card: nothing is signed that wasn't shown.
 - **The open trial** says `cardless: true` (or has an empty `draft`, `OpenTrial.isCardless`). Its guide is tafs cloud's
   `words`, and the chat's empty hint is `chat.empty_cardless`, never "It stays inside its Card".
+- **A trial with a Card** has its own empty hint, `chat.empty_trial`: what its Card allows really happens, and a step
+  that would ask you first isn't done and says so in the chat. A trial never waits on the owner, so it never shows the
+  live taf's "shows here too" (`TafChatView.emptyLine(trial:taf:)`, `TrialTests.testTheEmptyChatSaysWhatATrialDoes`).
 - **Install** is `…/live`'s rule for a version with no Card draft: the approval key signs the POST to `/trial/install`
   (`kiff.request.v1` over the method, the path and the exact body bytes, with the check's `{tool, grant}` when Try named
   one), behind Face ID, sent as `KIFF-Device-Signature`. tafs cloud asks KIFF whether this phone signed it, and ignores
@@ -1509,6 +1521,22 @@ word stays the screen's own shared key. Every drawing is hidden from VoiceOver (
 | 9. Coach starting | `Illustration.coachStarting` | Coach's start, before its first message (`SetupChatView`'s intro), at a regular width only. |
 | 10. Overview | `Illustration.overview` | The Overview's header (`OverviewView`), at a regular width only. |
 
+## A taf's question
+
+As Android's (docs/chat.md › A taf's question): a taf that can't go on without a word or a choice from the person its run
+acts for asks with kiff/agents' `ask_owner` card, and its run waits in its chat for a day at most. tafs cloud turns it on
+with `TAFS_ASK_OWNER`.
+
+- **The thread keeps it** by its type (`TafsCloud.TafQuestionCard`, `ThreadCard.question`): a reader that keeps only the
+  kinds it names would drop it, and the card would never draw.
+- **In the taf's chat** (`TafQuestionCardView`): the taf's own words, then one button per choice with the taf's own label.
+  A choice is `AppModel.answerTafQuestion`: the option's value to `POST /v1/tafs/{id}/components/{id}/answer`, with the
+  question's own chat (`session`), and the run that goes on is followed again. With no choices, the reply typed in that
+  chat answers it. Answered, it says how and offers nothing.
+- **In Needs you** (`ReplyWaitingCard`): Home's `replies_waiting`, read leniently, only rows with their taf, run, chat and
+  both of tafs cloud's lines, one per run. Open (`openReplyWaiting`) opens the taf's page on its chat; a taf this phone
+  doesn't list opens nothing. The list empties at every sign-in and sign-out.
+
 ## A run's result in the taf's chat
 
 A run that no person's chat, agent or door started (an app's event, its timetable, Run now) brings its result back to the
@@ -1550,7 +1578,13 @@ as the Mac keeps them (`RunResult.unique`).
   own button (Not Now, Cancel, Later or Close, else the last one), since XCTest's default
   handler can't and holds the test for minutes; then a tap on the status bar lets it run.
   `typeInto(_:text:)` types once the field has the keyboard, tapping it once more if the
-  monitor took the first tap.
+  monitor took the first tap. Springboard itself is never queried: each check of its alerts
+  took up to 31 s on a fresh CI simulator, over half the UI tests' time, so the monitor gets
+  its turn before each tap instead (`TypeIntoUITests` pins that a field without the keyboard
+  still fails before any typing). The screenshot sample, which every UI test launches,
+  starts no App Store listener (`Purchases.startAtLaunch`), so a simulator with no Apple
+  Account doesn't raise that alert from the app; a shipped app always listens, since only a
+  launch argument turns the sample on.
 - **CI** (`.github/workflows/ios.yml`) builds and tests, on a simulator, every pull request
   and push to main that changes what the app is built from (`ios/`, `app/strings/`, the
   workflow); a tafs cloud or Android change doesn't take a macOS runner. It builds once, then
@@ -1733,11 +1767,10 @@ and what's left out; `Views/BrowserWaysViews.swift` the screens; `App/AppModel+B
 - Every list is read item by item: one item that doesn't read is left out, never the rest, and a way this app doesn't know
   is never guessed. A tafs cloud without these fields draws as before.
 
-**Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): behind `RunWatch.on`, **off in every
-build** until the page masking is live for customers (hosted browser and the owner's Chrome), so 1.2 doesn't offer it.
-Once on, on a taf that uses the cloud browser, the connection on the taf's setup offers **Watch the run** to whoever
+**Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): behind `RunWatch.on`, **on** as planque's
+watch is (`PLANQUE_WATCH`: the covered picture of the latest step, never a payment page, nothing kept). On a taf that uses the cloud browser, the connection on the taf's setup offers **Watch the run** to whoever
 manages the taf. It opens a view-only sheet with the
-covered picture of the page the run's latest step ended on, refreshed every 1.5 s while it's open, and the step's words.
+covered picture of the page the run's latest step ended on, refreshed every 1.5 s while it's open, and the step's words. The picture is drawn only while the app is in front and the screen isn't captured: in the app switcher's snapshot, or while the screen is recorded, mirrored or on AirPlay, a plain cover takes its place, so nothing of the page is kept (`RunWatchView.showsPicture`).
 - **planque decides what's shown** (kiff/planque `internal/planque/watch.go`): only with the account's AI consent covering
   pictures, asked at every poll; only while a watch link is open; never a page that takes a payment; every password, card
   and code field and every other site's frame covered by the worker; nothing kept, the worker holds the latest picture in

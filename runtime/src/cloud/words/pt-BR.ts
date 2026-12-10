@@ -55,6 +55,7 @@ export const ptBR: Words = {
   coach_waiting_answer: "O Coach está aguardando sua resposta.",
   coach_waiting_named_approval: (title: string, day: string) => `${title}: o Coach está aguardando sua aprovação desde ${day}.`,
   coach_waiting_named_answer: (title: string, day: string) => `${title}: o Coach está aguardando sua resposta desde ${day}.`,
+  reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} está aguardando sua resposta desde ${day}.`,
   coach_waiting_clear_text: "Nada é aprovado nem enviado. Cada conversa termina, e uma conexão que pediu e que nenhum taf usa é retirada.",
   doing_show: "Mostrando algo para você…",
   doing_results: "Definindo para onde vão os resultados…",
@@ -617,6 +618,7 @@ export const ptBR: Words = {
   door_concern_names: (apps: string) => `menciona ${apps}`,
   door_concern_other_sender: "menciona outra pessoa que escreve para este taf",
   door_concern_off_list_link: (host: string) => `tem um link para um site que esta porta não permite (${host})`,
+  door_concern_record: "o registro mostra uma chamada que não foi concluída ou cujo resultado é desconhecido",
   door_cant_do_partial: (taf: string, who: string) => `${taf} respondeu parte do que ${who} perguntou. O resto está esperando você aqui.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} respondeu parte do que ${who} perguntou${about}. O resto está esperando você: abra o app tafs para responder.`,
 };
