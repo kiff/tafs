@@ -82,7 +82,8 @@ def app(files, event="pull_request", diff_fails=False, script=None):
         open(out, "w").close()
         env = dict(os.environ, PATH=d + os.pathsep + os.environ["PATH"], FILES=listed, GITHUB_OUTPUT=out,
                    EVENT=event, BASE="b" * 40, HEAD="h" * 40)
-        # As GitHub's runner runs a `run:` step with no `shell:`: bash --noprofile --norc -eo pipefail.
+        # Stricter than the runner today (a `run:` with no `shell:` is `bash -e`): -o pipefail too, which an explicit
+        # `shell: bash` would add, so the step must hold under both.
         subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script], env=env, check=True, cwd=ROOT,
                        stdout=subprocess.DEVNULL)
         with open(out, encoding="utf-8") as f:
@@ -122,7 +123,7 @@ class AnythingAndroidIsBuiltFromRunsEverything(unittest.TestCase):
 
     def test_a_large_change_reads_whole_under_pipefail(self):
         # Thousands of built files, alone or beside thousands of words: the pipeline must not end early (a grep stopping at
-        # its first match cut the grep before it off, and under pipefail a large code change read as words only).
+        # its first match would cut the grep before it off, and under pipefail a large code change would read as words only).
         kotlin = ["android/app/src/main/kotlin/bot/tafs/app/views/V%d.kt" % i for i in range(4000)]
         strings = ["android/app/src/main/res/values-l%d/strings.xml" % i for i in range(4000)]
         for name, files, want in [

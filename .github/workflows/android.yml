@@ -93,8 +93,9 @@ jobs:
           files=$(git diff --name-only "$BASE...$HEAD") || { echo app=true >> "$GITHUB_OUTPUT"; exit 0; }
           built='^(android/|app/map/|contracts/|vectors/|\.github/workflows/android\.yml$)'
           words='^android/((app|wear)/src/main/res/values[^/]*/strings\.xml|app/src/main/res/xml/locales_config\.xml|app/src/main/kotlin/bot/tafs/app/model/Words\.kt|wear/src/main/kotlin/bot/tafs/wear/Words\.kt|play/(release-notes|listing|phone-frames|phone-screenshots|wear-screenshots|feature-graphic)/.*)$'
-          # The last grep reads every line (no -q): GitHub runs this under `bash -eo pipefail`, and a grep that stopped at its
-          # first match would cut the one before it off (SIGPIPE), failing the pipeline and reading a large change as words.
+          # The last grep reads every line (no -q). This step runs as `bash -e` today, but under `-o pipefail` (which an
+          # explicit `shell: bash` adds) a grep that stopped at its first match would cut the one before it off (SIGPIPE),
+          # failing the pipeline and reading a large change as words. Reading to the end holds under either.
           if [ -z "$files" ] || printf '%s\n' "$files" | grep -E "$built" | grep -vE "$words" > /dev/null; then app=true; else app=false; fi
           echo "app=$app" >> "$GITHUB_OUTPUT"
           echo "$(printf '%s\n' "$files" | grep -c .) files changed; app=$app"
