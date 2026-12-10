@@ -57,48 +57,48 @@ class CaseCardViewTest {
     show(row(""","state":{"code":"waiting_on_you","label":"Needs you","tone":"waiting_on_you"},
       "preview":{"type":"text","text":"The jacket arrived torn. Can I get a refund?","by":"them"},
       "facts":[{"label":{"text":"Order","by":"tafs"},"display":"#4821","card":true},{"label":{"text":"Sent from","by":"tafs"},"display":"a phone"}]"""))
-    rule.onNodeWithText("Refund for a torn jacket").assertIsDisplayed()
-    rule.onNodeWithTag(CASE_PILL).assertIsDisplayed()
-    rule.onNodeWithText("Needs you").assertIsDisplayed()
-    rule.onNodeWithText("The jacket arrived torn. Can I get a refund?", substring = true).assertIsDisplayed()
-    rule.onNodeWithText("#4821").assertIsDisplayed()
+    rule.onNodeWithText("Refund for a torn jacket", useUnmergedTree = true).assertIsDisplayed()
+    rule.onNodeWithTag(CASE_PILL, useUnmergedTree = true).assertIsDisplayed()
+    rule.onNodeWithText("Needs you", useUnmergedTree = true).assertIsDisplayed()
+    rule.onNodeWithText("The jacket arrived torn. Can I get a refund?", substring = true, useUnmergedTree = true).assertIsDisplayed()
+    rule.onNodeWithText("#4821", useUnmergedTree = true).assertIsDisplayed()
     // A fact not marked for the card is the thread's.
-    assertTrue(rule.onAllNodesWithText("a phone").fetchSemanticsNodes().isEmpty())
-    val source = rule.onNodeWithTag(CASE_SOURCE).performScrollTo()
+    assertTrue(rule.onAllNodesWithText("a phone", useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+    val source = rule.onNodeWithTag(CASE_SOURCE, useUnmergedTree = true).performScrollTo()
     source.assertIsDisplayed()
-    rule.onNodeWithText("Léa Martin · Email · 6 Jan 2020", substring = true).assertIsDisplayed()
-    val title = rule.onNodeWithText("Refund for a torn jacket").getUnclippedBoundsInRoot()
+    rule.onNodeWithText("Léa Martin · Email · 6 Jan 2020", substring = true, useUnmergedTree = true).assertIsDisplayed()
+    val title = rule.onNodeWithText("Refund for a torn jacket", useUnmergedTree = true).getUnclippedBoundsInRoot()
     assertTrue("who wrote comes last", source.getUnclippedBoundsInRoot().top > title.bottom)
   }
 
   @Test fun onlyTheActionsThatNeedNoDraftAndNoFingerprintAreOnTheCard() {
     show(row(""))
-    rule.onNodeWithTag("case-card-action-do_it").performScrollTo().assertIsDisplayed()
-    rule.onNodeWithTag("case-card-action-close").performScrollTo().assertIsDisplayed()
+    rule.onNodeWithTag("case-card-action-do_it", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+    rule.onNodeWithTag("case-card-action-close", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
     // Send needs the draft and Reply myself the fingerprint: both stay on the thread.
-    assertTrue(rule.onAllNodesWithTag("case-card-action-send").fetchSemanticsNodes().isEmpty())
-    assertTrue(rule.onAllNodesWithTag("case-card-action-reply_myself").fetchSemanticsNodes().isEmpty())
+    assertTrue(rule.onAllNodesWithTag("case-card-action-send", useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+    assertTrue(rule.onAllNodesWithTag("case-card-action-reply_myself", useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
   }
 
   @Test fun doItOpensTheOwnersWordsFirstThenSendsThem() {
     show(row(""))
-    rule.onNodeWithTag("case-card-action-do_it").performScrollTo().performClick()
+    rule.onNodeWithTag("case-card-action-do_it", useUnmergedTree = true).performScrollTo().performClick()
     assertTrue("a first tap only opens the words", acted.isEmpty())
-    rule.onNodeWithTag("case-card-say").performScrollTo().performTextReplacement("Refund her in full")
-    rule.onNodeWithTag("case-card-action-do_it").performScrollTo().performClick()
+    rule.onNodeWithTag("case-card-say", useUnmergedTree = true).performScrollTo().performTextReplacement("Refund her in full")
+    rule.onNodeWithTag("case-card-action-do_it", useUnmergedTree = true).performScrollTo().performClick()
     rule.waitForIdle()
     assertEquals(listOf("do_it" to "Refund her in full"), acted)
-    rule.onNodeWithTag("case-card-action-close").performScrollTo().performClick()
+    rule.onNodeWithTag("case-card-action-close", useUnmergedTree = true).performScrollTo().performClick()
     rule.waitForIdle()
     assertEquals("close" to null, acted.last())
   }
 
   @Test fun withNothingServedTheCardIsItsSubjectActionsAndWhoWrote() {
     show(row(""))
-    rule.onNodeWithText("Refund for a torn jacket").assertIsDisplayed()
-    assertTrue(rule.onAllNodesWithTag(CASE_PILL).fetchSemanticsNodes().isEmpty())
-    rule.onNodeWithTag(CASE_SOURCE).performScrollTo().assertIsDisplayed()
-    rule.onNodeWithText("Refund for a torn jacket").performClick()
+    rule.onNodeWithText("Refund for a torn jacket", useUnmergedTree = true).assertIsDisplayed()
+    assertTrue(rule.onAllNodesWithTag(CASE_PILL, useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+    rule.onNodeWithTag(CASE_SOURCE, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+    rule.onNodeWithText("Refund for a torn jacket", useUnmergedTree = true).performClick()
     assertEquals(1, opened)
   }
 }
