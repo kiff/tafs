@@ -12620,6 +12620,89 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
   });
 });
 
+describe("the hosted browser's choice: asking sites not to sell, the account's own yes", () => {
+  const NOW = new Date("2026-12-10T23:00:00.000Z");
+  const PLANQUE_KEY = "pk_" + "p".repeat(40);
+  function setup(viewer = false) {
+    const w = world();
+    const coach = memoryCoach(() => NOW);
+    const signed: Array<Record<string, unknown>> = [];
+    const base = depsOf(w);
+    const deps: Deps = { ...base, coach, now: () => NOW, planquePicturesKeys: async () => [PLANQUE_KEY], fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) {
+        signed.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+        return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      }
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const token = viewer ? "viewer" : "ana";
+    const get = async () => JSON.parse((await handle({ rawPath: "/v1/me/hosted/choices", requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}`, "accept-language": "fr" } }, deps)).body);
+    const put = (body: unknown, sign: boolean) => handle({ rawPath: "/v1/me/hosted/choices", requestContext: { http: { method: "PUT" } },
+      headers: { Authorization: `Bearer ${token}`, ...(sign ? { "kiff-device-signature": "t=2026-12-10T23:00:00Z,v1=sig" } : {}) }, body: JSON.stringify(body) }, deps);
+    const planque = async (tenant = "t_acme", key = PLANQUE_KEY) => {
+      const r = await handle({ rawPath: `/v1/planque/gpc/${tenant}`, requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${key}` } }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) };
+    };
+    return { get, put, planque, signed, coach };
+  }
+
+  it("starts unanswered, so planque sends nothing, and gives the Chrome's line in the person's language", async () => {
+    const s = setup();
+    expect(await s.get()).toEqual({ hosted: { answered: false, version: "2", changed_at: null, choices: { ask_no_sale: false } }, words: { ask_no_sale: wordsIn("fr").chrome_choice_ask_no_sale } });
+    expect(await s.planque()).toEqual({ status: 200, body: { gpc: false } });
+  });
+
+  it("turns on only with the phone's approval key and someone who manages the tafs; then planque sends the signal", async () => {
+    const s = setup();
+    const unsigned = await s.put({ choices: { ask_no_sale: true }, version: "2", after: null }, false);
+    expect([unsigned.statusCode, JSON.parse(unsigned.body).code]).toEqual([403, "fingerprint_needed"]);
+    expect((await s.planque()).body).toEqual({ gpc: false });
+    const viewer = setup(true);
+    const notManager = await viewer.put({ choices: { ask_no_sale: true }, version: "2", after: null }, true);
+    expect([notManager.statusCode, JSON.parse(notManager.body).code]).toEqual([403, "manage_needed"]);
+    const on = await s.put({ choices: { ask_no_sale: true }, version: "2", after: null }, true);
+    expect(on.statusCode).toBe(200);
+    expect(JSON.parse(on.body).hosted).toEqual({ answered: true, answered_at: NOW.toISOString(), version: "2", changed_at: NOW.toISOString(), choices: { ask_no_sale: true } });
+    expect(s.signed).toHaveLength(1);
+    expect((await s.planque()).body).toEqual({ gpc: true });
+    contract("hosted-choices", "GET /v1/me/hosted/choices once the account said yes: the hosted browser's choice, kept by tafs cloud with the account (beside each paired Chrome's, the same words and version), and the line in the person's language. planque reads `{gpc}` with its own key (GET /v1/planque/gpc/{tenant}) and sends Global Privacy Control in the account's hosted tabs only with a signed yes to the current words.", await s.get());
+  });
+
+  it("turns off with the session alone, and planque stops at once; a stale read or other words are refused", async () => {
+    const s = setup();
+    await s.put({ choices: { ask_no_sale: true }, version: "2", after: null }, true);
+    const stale = await s.put({ choices: { ask_no_sale: false }, version: "2", after: null }, false);
+    expect([stale.statusCode, JSON.parse(stale.body).code]).toEqual([409, "choices_changed"]);
+    expect((await s.put({ choices: { ask_no_sale: false }, version: "1", after: NOW.toISOString() }, false)).statusCode).toBe(409);
+    for (const bad of [{ choices: {}, version: "2", after: NOW.toISOString() }, { choices: { ask_no_sale: "yes" }, version: "2", after: NOW.toISOString() },
+      { choices: { ask_no_sale: false, go_on_after_you: true }, version: "2", after: NOW.toISOString() }, { choices: { ask_no_sale: false }, version: "2" }]) {
+      expect((await s.put(bad, false)).statusCode).toBe(400);
+    }
+    const off = await s.put({ choices: { ask_no_sale: false }, version: "2", after: NOW.toISOString() }, false);
+    expect(off.statusCode).toBe(200);
+    expect((await s.planque()).body).toEqual({ gpc: false });
+    // The last signed yes stays on the record, as proof of what was given when; turning it on again takes the fingerprint.
+    expect(JSON.parse(off.body).hosted).toMatchObject({ answered: true, answered_at: NOW.toISOString(), choices: { ask_no_sale: false } });
+    expect((await s.put({ choices: { ask_no_sale: true }, version: "2", after: NOW.toISOString() }, false)).statusCode).toBe(403);
+  });
+
+  it("reads a yes to other words as none, so planque sends nothing", async () => {
+    const s = setup();
+    await s.coach.putAt("t_acme#hosted-choices", { choices: { ask_no_sale: true }, changed_at: "2026-11-01T00:00:00.000Z", at: "2026-11-01T00:00:00.000Z", version: "1", rev: 1 }, new Date("2036-01-01T00:00:00Z"), 0);
+    expect((await s.get()).hosted).toMatchObject({ answered: false, choices: { ask_no_sale: false } });
+    expect((await s.planque()).body).toEqual({ gpc: false });
+  });
+
+  it("answers planque alone, with its own key, for the account it names and no other", async () => {
+    const s = setup();
+    await s.put({ choices: { ask_no_sale: true }, version: "2", after: null }, true);
+    expect((await s.planque("t_acme", "pk_wrong")).status).toBe(401);
+    expect((await s.planque("t_other")).body).toEqual({ gpc: false });
+    const person = await handle({ rawPath: "/v1/planque/gpc/t_acme", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, depsOf(world()));
+    expect(person.statusCode).not.toBe(200);
+  });
+});
+
 describe("Needs you: a fill and click closed on the taf's Card", () => {
   const withBrowser = (w: World, sites: string[], read: string[] = []) => ({ ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
     if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);

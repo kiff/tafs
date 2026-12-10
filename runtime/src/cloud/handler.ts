@@ -43,6 +43,7 @@ import { fromOf, handedByOf, requestDetail } from "./request.js";
 import { cardsResult, checkedResult, countedLine, threadResult, type ThreadResult } from "./result.js";
 import { bundledPack, tagMatches, wordsLanguage, wordsTag, type WordsPack } from "./app-words.js";
 import { runEndedLine, runStop } from "./runcauses.js";
+import { HOSTED_CHOICES_VERSION, hostedAnswered, hostedChoicesOf, hostedChoicesView, hostedSendsGPC, hostedWidens, keepHostedChoices, parseHostedChoices } from "./hosted-choices.js";
 
 export { countedLine };
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
@@ -166,6 +167,8 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   GET  /v1/coach/drive/{d}/stream     its requests, as server-sent events (the streaming function)
  *   GET  /v1/time-zones                 ?q=: the service's IANA zones, searched here, as {zones: [{id, title}]}
  *   GET  /v1/app/words                  ?lang=: the apps' served words for a shipped language, {lang, version, lines}, no session (ETag, app-words.ts)
+ *   GET  /v1/me/hosted/choices          the hosted browser's choice for the account, with its line (hosted-choices.ts)
+ *   PUT  /v1/me/hosted/choices          {choices, version, after}: on takes the fingerprint and managing the tafs, off the session alone
  *   POST /v1/account/time-zone          reapply KIFF's confirmed account zone to recurring taf schedules; no zone accepted from the caller
  *   GET  /v1/setup                      the account's Setup (Coach), or null
  *   POST /v1/setup                      {draft_id, claim_secret}: start it once (kiff/agents#91)
@@ -919,6 +922,11 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (method === "POST" && parts.length === 3 && parts[1] === "planque" && parts[2] === "hands") {
     return handAnswered(event, deps);
   }
+  // planque's read of whether an account's hosted tabs send Global Privacy Control: its own key, as the picture yes.
+  if (parts[1] === "planque" && parts[2] === "gpc") {
+    if (method !== "GET" || parts.length !== 4) throw new HTTPError(404, "not found");
+    return planqueGPC(event, parts[3], deps);
+  }
   // planque's read of an account's picture yes: its own key, never a person's or a taf's.
   if (parts[1] === "planque" && parts[2] === "pictures") {
     if (method !== "GET" || parts.length !== 4) throw new HTTPError(404, "not found");
@@ -1163,6 +1171,30 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // Another change landed between the read and the write: refused, as a stale `after` is.
     if (!kept) throw new HTTPError(409, "this Chrome's choices changed since they were read: read them again", { code: "choices_changed", chrome: chromeChoicesView(chrome, await chromeChoicesOf(deps.coach, me.tenantID, id)) });
     return { chrome: chromeChoicesView(chrome, kept) };
+  }
+  if (parts.length === 4 && parts[1] === "me" && parts[2] === "hosted" && parts[3] === "choices" && (method === "GET" || method === "PUT")) {
+    // The hosted browser's choice, kept with the account (hosted-choices.ts): the Chrome's words and rules, its own record.
+    const me = await person(event, deps);
+    if (!deps.coach) throw new HTTPError(503, "the choices can't be kept here");
+    const before = await hostedChoicesOf(deps.coach, me.tenantID);
+    // The line, in the person's language, for the apps to show beside the Chrome's once planque sends the signal, never before.
+    if (method === "GET") return { hosted: hostedChoicesView(before), words: { ask_no_sale: wordsIn(langOf(event)).chrome_choice_ask_no_sale } };
+    const asked = parseHostedChoices(parseBody(event));
+    if (asked === "bad") throw new HTTPError(400, "choices: ask_no_sale, true or false, and after: the record's changed_at, or null");
+    if (asked === "stale") throw new HTTPError(409, "the choices' words changed: read them again", { version: HOSTED_CHOICES_VERSION });
+    if (asked.after !== (before?.changed_at ?? null)) throw new HTTPError(409, "the hosted browser's choice changed since it was read: read it again", { code: "choices_changed", hosted: hostedChoicesView(before) });
+    const { signature, passkey } = signedBy(event);
+    const wider = hostedWidens(hostedAnswered(before) ? before!.choices : undefined, asked.choices);
+    if (wider && !me.capabilities.includes("cards.manage")) throw new HTTPError(403, "only someone who manages this account's tafs can turn a choice on", { code: "manage_needed" });
+    if (wider && !signature && !passkey) throw new HTTPError(403, "turning a choice on needs your fingerprint on the phone", { code: "fingerprint_needed" });
+    if (signature || passkey) {
+      const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
+      await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
+        signed: { method: "PUT", uri, body: rawBody(event), signature, passkey } }, "approval").catch(approvalFailure);
+    }
+    const kept = await keepHostedChoices(deps.coach, me.tenantID, before, asked.choices, !!(signature || passkey), nowOf(deps));
+    if (!kept) throw new HTTPError(409, "the hosted browser's choice changed since it was read: read it again", { code: "choices_changed", hosted: hostedChoicesView(await hostedChoicesOf(deps.coach, me.tenantID)) });
+    return { hosted: hostedChoicesView(kept) };
   }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "welcome" && (method === "GET" || method === "POST")) {
     // The first-run welcome, once per person (welcome.ts): on their record, so a later sign-in or a new device doesn't
@@ -14646,6 +14678,21 @@ async function planquePictures(event: HTTPEvent, part: string | undefined, deps:
   if (!tenant) throw new HTTPError(400, "name the account");
   const pictures = (await accountPicturesYes(deps.coach, tenant).catch(() => undefined)) !== undefined;
   return { pictures };
+}
+
+/**
+ * GET /v1/planque/gpc/{tenant}: whether planque sends Global Privacy Control in the account's hosted tabs, `{gpc}` and
+ * nothing else: true only with a signed yes to the current words (hosted-choices.ts). planque's own key, as the
+ * picture yes; any failure to read is no yes, so nothing is sent.
+ */
+async function planqueGPC(event: HTTPEvent, part: string | undefined, deps: Deps): Promise<{ gpc: boolean }> {
+  const keys = deps.planquePicturesKeys ? await deps.planquePicturesKeys().catch(() => [] as string[]) : [];
+  if (keys.length === 0) throw new HTTPError(503, "planque's reads aren't set up on this tafs cloud");
+  const given = /^Bearer (\S+)$/i.exec(header(event, "authorization"))?.[1];
+  if (!isPicturesKey(given, keys)) throw new HTTPError(401, "not planque's key");
+  const tenant = picturesTenant(part);
+  if (!tenant || !deps.coach) throw new HTTPError(400, "name the account");
+  return { gpc: hostedSendsGPC(await hostedChoicesOf(deps.coach, tenant).catch(() => undefined)) };
 }
 
 /**
