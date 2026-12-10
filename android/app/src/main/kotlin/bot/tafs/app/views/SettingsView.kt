@@ -7,6 +7,7 @@ import bot.tafs.app.model.Words
 import bot.tafs.app.drive.driveTyped
 import bot.tafs.app.drive.DriveSheet
 import bot.tafs.app.drive.DriveAlert
+import bot.tafs.app.drive.confirms
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -439,10 +440,10 @@ fun AlertsStillOnAfterSignOut(why: String, onTryAgain: () -> Unit, onAnyway: () 
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(Words.Alert.StillOnAfterSignOut.body(why))
-        androidx.compose.material3.TextButton(onTryAgain, Modifier.testTag(ALERTS_STILL_ON_TRY_AGAIN)) { Text(Words.Common.tryAgain, color = Theme.amberText) }
+        androidx.compose.material3.TextButton(onTryAgain, Modifier.testTag(ALERTS_STILL_ON_TRY_AGAIN).confirms()) { Text(Words.Common.tryAgain, color = Theme.amberText) }
       }
     },
-    confirmButton = { androidx.compose.material3.TextButton(onAnyway, Modifier.testTag(ALERTS_STILL_ON_ANYWAY)) { Text(Words.Alert.signOutAnyway, color = Theme.no) } },
+    confirmButton = { androidx.compose.material3.TextButton(onAnyway, Modifier.testTag(ALERTS_STILL_ON_ANYWAY).confirms()) { Text(Words.Alert.signOutAnyway, color = Theme.no) } },
     dismissButton = { androidx.compose.material3.TextButton(onCancel, Modifier.testTag(ALERTS_STILL_ON_CANCEL)) { Text(Words.Common.cancel, color = Theme.soft) } },
     containerColor = Theme.panel,
   )
