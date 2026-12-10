@@ -20,7 +20,7 @@
   "version.go_back_body": "Versijas {version} izmēģinājuma Card tūlīt apstājas, un šī saruna tiek dzēsta. {taf} turpina strādāt tāpat kā līdz šim.",
   "version.go_back_body_cardless": "Versijas {version} izmēģinājums tūlīt apstājas, un šī saruna tiek dzēsta. {taf} turpina strādāt tāpat kā līdz šim.",
   "version.go_back_title": "Atgriezties pie darbā esošās versijas?",
-  "version.guide.give_task": "Dod tam uzdevumu, kas izmanto izmaiņu, kā to darītu ar darbā esošo {name}.",
+  "version.guide.give_task": "Dod tam uzdevumu, kas izmanto izmaiņu, tādu, kādu saņem darbā esošais {name}.",
   "version.guide.install_or_back": "“Instalēt” padara to par darbā esošo versiju; “Atgriezties” beidz izmēģinājumu.",
   "version.guide.keeps_working": "{name} turpina strādāt tāpat kā līdz šim. Tas, ko dara šī versija, ir pa īstam, ar savu Card.",
   "version.guide.trial_ends": "Izmēģinājums beigsies {date}, ja to neizmantosi.",

@@ -20,7 +20,7 @@
   "version.go_back_body": "De proef-Card van versie {version} stopt meteen, en deze chat wordt verwijderd. {taf} blijft werken zoals het is.",
   "version.go_back_body_cardless": "De proef van versie {version} stopt meteen, en deze chat wordt verwijderd. {taf} blijft werken zoals het is.",
   "version.go_back_title": "Teruggaan naar de live versie?",
-  "version.guide.give_task": "Geef het een taak die de wijziging gebruikt, zoals je de live {name} zou doen.",
+  "version.guide.give_task": "Geef het een taak die de wijziging gebruikt, het soort dat de live {name} krijgt.",
   "version.guide.install_or_back": "Installeren maakt er de live versie van; Teruggaan beëindigt de proef.",
   "version.guide.keeps_working": "{name} blijft werken zoals het is. Wat deze versie doet, is echt, onder een eigen Card.",
   "version.guide.trial_ends": "De proef eindigt {date} als je hem niet gebruikt.",

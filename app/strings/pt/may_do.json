@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "Pergunta-lhe primeiro",
+  "may_do.cant": "Não pode",
+  "may_do.category.change": "Alterar algo",
+  "may_do.category.data_leaving": "Dados que saem",
+  "may_do.category.money": "Dinheiro",
+  "may_do.category.read": "Ler ou navegar",
+  "may_do.category.search": "Pesquisar ou filtrar",
+  "may_do.category.send": "Enviar ou publicar",
+  "may_do.category.sign_in": "Início de sessão ou identidade",
+  "may_do.goes_ahead": "Avança sem perguntar",
+  "may_do.hands_to_you": "Passa-lhe a si",
+  "may_do.heading": "O que este taf pode fazer",
+  "may_do.one_approval": "Uma única aprovação. Para mudar o que pode fazer, diga ao Coach por palavras suas, a qualquer momento.",
+  "may_do.unclear_step": "Se não conseguir saber o que um passo faria, não o faz sem si."
+}
