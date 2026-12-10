@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "Önce size sorar",
+  "may_do.cant": "Yapamaz",
+  "may_do.category.change": "Bir şeyi değiştirme",
+  "may_do.category.data_leaving": "Dışarı çıkan veriler",
+  "may_do.category.money": "Para",
+  "may_do.category.read": "Okuma veya gezinme",
+  "may_do.category.search": "Arama veya filtreleme",
+  "may_do.category.send": "Gönderme veya yayınlama",
+  "may_do.category.sign_in": "Oturum açma veya kimlik",
+  "may_do.goes_ahead": "Sormadan devam eder",
+  "may_do.hands_to_you": "Size bırakır",
+  "may_do.heading": "Bu taf'ın yapabilecekleri",
+  "may_do.one_approval": "Tek bir onay. Neler yapabileceğini değiştirmek için istediğiniz zaman Coach'a kendi sözlerinizle söyleyin.",
+  "may_do.unclear_step": "Bir adımın ne yapacağını anlayamazsa, onu sizsiz yapmaz."
+}

@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "Pirmiausia klausia jūsų",
+  "may_do.cant": "Negali",
+  "may_do.category.change": "Ko nors keitimas",
+  "may_do.category.data_leaving": "Duomenys išeina į išorę",
+  "may_do.category.money": "Pinigai",
+  "may_do.category.read": "Skaitymas ar naršymas",
+  "may_do.category.search": "Paieška ar filtravimas",
+  "may_do.category.send": "Siuntimas ar skelbimas",
+  "may_do.category.sign_in": "Prisijungimas ar tapatybė",
+  "may_do.goes_ahead": "Veikia neklausdamas",
+  "may_do.hands_to_you": "Perduoda jums",
+  "may_do.heading": "Ką šis taf gali daryti",
+  "may_do.one_approval": "Vienas patvirtinimas. Norėdami pakeisti, ką jis gali daryti, bet kada pasakykite Coach savais žodžiais.",
+  "may_do.unclear_step": "Jei negali nustatyti, ką padarytų žingsnis, be jūsų jo nedaro."
+}
