@@ -759,9 +759,12 @@ export class Agents {
     await this.call("POST", tenant, ["agents", id, "versions", String(n), "live"], cards?.length ? { cards } : {});
   }
 
-  /** Starts a trial of version n: a run whose writes KIFF decides without sending. */
-  async startTrial(tenant: string, id: string, n: number, input: string, notify?: Notify): Promise<Run> {
-    return (await this.call<{ run: Run }>("POST", tenant, ["agents", id, "versions", String(n), "trial"], { input, ...(notify ? { notify } : {}) })).run;
+  /**
+   * Starts a trial of version n: a run whose writes KIFF decides without sending, `requester`'s own, so who may read it
+   * follows them. A person's trial takes their run grant (`grant`), as their run does: kiff/agents names the requester from it.
+   */
+  async startTrial(tenant: string, id: string, n: number, input: string, notify?: Notify, requester?: Requester, grant?: string): Promise<Run> {
+    return (await this.call<{ run: Run }>("POST", tenant, ["agents", id, "versions", String(n), "trial"], { input, ...(notify ? { notify } : {}), ...(requester ? { requester } : {}), ...(grant ? { run_grant: grant } : {}) })).run;
   }
 
   /** A trial so far: the run, and what KIFF decided for each write. */
@@ -781,9 +784,9 @@ export class Agents {
     return (await this.call<{ trial: Trial }>("GET", tenant, ["agents", id, "trial"]).catch(notFound))?.trial;
   }
 
-  /** One message to the trial, from `requester`: a turn of version n in the trial's chat, in the background. */
-  async trialMessage(tenant: string, id: string, input: string, requester?: Requester): Promise<{ run: Run; trial: Trial }> {
-    return this.call("POST", tenant, ["agents", id, "trial", "messages"], { input, ...(requester ? { requester } : {}) });
+  /** One message to the trial, from `requester` with their run grant: a turn of version n in the trial's chat, in the background. */
+  async trialMessage(tenant: string, id: string, input: string, requester?: Requester, grant?: string): Promise<{ run: Run; trial: Trial }> {
+    return this.call("POST", tenant, ["agents", id, "trial", "messages"], { input, ...(requester ? { requester } : {}), ...(grant ? { run_grant: grant } : {}) });
   }
 
   /** Ends the trial with KIFF's counts: its chat is deleted, and its version keeps one line. */
