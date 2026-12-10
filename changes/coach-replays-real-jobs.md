@@ -1,7 +1,9 @@
-- **Four Coach replays from real jobs** ([contracts/coach-replays](../contracts/coach-replays)). Each is replayed through tafs cloud's own MCP handler:
+- **Six Coach replays from real jobs** ([contracts/coach-replays](../contracts/coach-replays)). Each is replayed through tafs cloud's own MCP handler:
   - Refunds with a new limit (asking before refunds over 50) is tried on an 80 euro refund. The try waits, and installing that version without the owner's yes in tafs answers that it isn't installed yet.
   - An appointments estimate asked in French answers in French.
   - A door from another application, when it isn't offered, is refused with "say so and draft nothing".
   - Results by email are applied, and a pause takes effect at once.
+  - A weekly summary by email is drafted as a new version, and its install waits for the owner.
+  - Asked to buy more credits with no person's permit, Coach can't read what's on sale, and buys nothing.
 - **docs/data.md now says which revoked API keys' records stay on the door.** The last 20 stay, without their hash, so the Record can still say which key sent each request. An older revoked key can't be named ([docs/data.md](../docs/data.md)).
 - **Coach can name the owner's language for a cost estimate in every language tafs cloud writes, not 8.** `taf_estimate`'s `lang` now offers the whole list, the one its handler already reads. A Japanese or Catalan owner's estimate comes in their language ([runtime/src/cloud/coach.ts](../runtime/src/cloud/coach.ts)).
