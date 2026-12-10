@@ -1215,7 +1215,8 @@ browser: {
 - **In IndexedDB:** the key pair, whose private key can't be exported, the pairing (`chrome_id`, its name, the phone's
   key, and the connections a re-pairing carried, `carried`, as the phone signed them), the KIFF session (`kiff_session`),
   and the ids of the Coach chats a send from this panel went into (`coach_began`, at most 200, newest kept; 0.2.24), so the
-  panel offers Send again and Edit and send only there. No page, step, message or value read is ever written to disk.
+  panel offers Send again and Edit and send only there. Once the first run is closed, when it was (`first_run`, "The first
+  run in the side panel"). No page, step, message or value read is ever written to disk.
 - **No sign-in, ever.** The extension has no saved sign-ins and no password field. At a sign-in page, the taf hands the step
   to the person ("A step handed to the person"): they sign in themselves, in their own tab, and press Done. Versions up to
   0.2.3 could save sealed sign-ins; from 0.2.4, every start of the service worker deletes what they kept (`vault` and
@@ -1448,6 +1449,34 @@ step over: `op: "hand"`, `hand: {words, ref?}`, `read_id`, signed like every ste
   The extension keeps the answer (in `chrome.storage.session`, which survives the worker stopping) and **sends it again on each welcome until
   `hand_kept`**, stops on `unknown_hand`, `expired` or `unsigned`, keeps it and sends it again **on the next welcome only** after `not_kept` (planque's store failed just then; never at once, so a failing store is not answered by a loop), and on `too_large` sends Done once more with no page. A page over the
   relay's 120 KB cap goes as Done with no page, and the taf reads again. A run that ends with a hand-over open answers it declined.
+
+## The first run in the side panel
+
+The owner's finding (7 Dec): after pairing, nothing said how the extension works, and the page question read as the thing
+to do. The walkthrough answers it, as the owner approved it in `design/chrome-onboarding-mockup` (work `a954ee8`, 7 Dec),
+with the words from tafs#3044 (`onboard_*`, `page_send_optional`).
+
+- **When it shows:** once per pairing, right after the panel first reads the pairing, as a screen over the panel like the
+  page question (`#firstRun`, `src/firstrun.js`). Closing it is kept with the pairing (`first_run`, in "What's kept"), so
+  an unpair wipes it and a new pairing shows it again. A pairing made before this version sees it once too.
+- **Step 1, how tafs works in this Chrome:** `paired_body`, where a taf's run works (`onboard_run_tabs`: its own tab group,
+  named "tafs · …"; in front when started from the panel, behind otherwise), and how to open the panel again
+  (`onboard_reopen`). Next, or Skip.
+- **Step 2, the page in front:** the page question's own words and buttons, plus `onboard_runs_dont_need`. Allow gives the
+  same consent as the page question's screen, through the same one function (`allowPage`). Not now leaves it off, with its
+  banner above Coach's box. The step is left out when the page is already allowed, and the counter then says 2.
+- **Step 3, ready:** what was chosen, in Settings' words (`settings_reads_on` or `page_consent_off`), read again then, so an
+  Allow that didn't go through reads as off. Then the two next steps the panel already has, "Talk to Coach" and "Set up a
+  new taf for this site", each a new conversation with Coach. Done.
+- **Closing:** Skip, Done, Escape and either next step close it for good on this pairing. "How tafs works in this Chrome"
+  in Settings, This Chrome, opens it again from step 1.
+- **Focus:** each step's heading takes the focus, never a button, so an Enter typed elsewhere allows nothing.
+- **After it:** the page question no longer comes up by itself in Coach: the walkthrough asked it. Its banner stays, and
+  says that sending the page is optional and that a taf doesn't need it (`page_send_optional`).
+- **Home with no taf yet:** the same two next steps stay under "No taf works in this Chrome yet." until a taf works here.
+- **Tests:** `test/firstrun.test.js`, and `e2e/firstrun.e2e.test.js` in the real panel: after pairing, the three steps
+  with the focus on each heading, Done kept across a new panel, Settings opening it again with the page step left out once
+  allowed, and an unpair showing it again on the next pairing.
 
 ## The taf in the side panel
 
