@@ -26,8 +26,9 @@ def bump(q):
 
 
 def idle(s):
+    # From rest and back to it each 3.2 s breath: idle_settle_loops (3) breaths end exactly on the still.
     b = math.sin(s * 2 * math.pi / 3.2)
-    return [0, (-8 + 8 * b) / U, 1 + 0.015 * b, 1 - 0.015 * b, 0.02 * math.sin(s * 2 * math.pi / 6.4)]
+    return [0, -8 * (1 - math.cos(s * 2 * math.pi / 3.2)) / U, 1 + 0.015 * b, 1 - 0.015 * b, 0.02 * math.sin(s * 2 * math.pi / 6.4)]
 
 
 def calling(s):
@@ -72,7 +73,7 @@ def success(s):
 
 
 MOTIONS = {
-    "idle": (idle, [478, 857], 6400, "breathes (a 1.5% squash and stretch every 3.2 s), floats up to 8/1024 of its width, and sways 0.02 rad every 6.4 s"),
+    "idle": (idle, [478, 857], 6400, "breathes (a 1.5% squash and stretch every 3.2 s), floats up to 16/1024 of its width and back with each breath, and sways 0.02 rad every 6.4 s"),
     "calling": (calling, [461, 857], 2400, "bobs 26/1024 of its width every 1.2 s, stretching 3% as it rises, and tilts 0.05 rad every 2.4 s"),
     "working": (working, [461, 858], 700, "wiggles 8/1024 of its width side to side and turns 0.07 rad with it, every 0.7 s"),
     "needs_you": (needs_you, [511, 857], 1600, "every 1.6 s: crouches (6%), hops 60/1024 of its width, lands with a 5% squash, then rests"),
@@ -88,9 +89,19 @@ def body():
     out = {
         "about": "Each state's body moves by itself, at the screen's own rate (60 to 120 frames a second): its still (below, the "
                  "drawing without its floating pieces) is moved, scaled and turned about its pivot. Values are functions of the time "
-                 "since the state began; samples pins each one so every app's test can check it. The rings, dots and glow above stay "
-                 "as they are, drawn around the moving body. The rules in performance and reduced_motion hold: reduced motion shows "
-                 "the still, Idle settles after idle_settle_loops of its 3.2 s breath, and Success jumps once, then shows its still.",
+                 "since the state began, at rest at 0; samples pins each one so every app's test can check it.",
+        "drawn_under": ["simple", "rich"],
+        "still_under": "still, and reduced motion (reduced_motion): the state's still in stills above, unmoved",
+        "replaces": "Under body, an app draws body's stills, not stills above, and applies only body's motion: not all.float, all.breathe "
+                    "or states.success.bounce (body's Idle floats and breathes, and its Success jumps), and not px_rule (body's moves "
+                    "are fractions of the drawn width, the same at every size). sizes' drawn sizes still hold.",
+        "keeps": "states.calling.ring_pulse, states.working.dots, states.needs_you's and states.success's own marks, drawn around "
+                 "the moving body as before, centred on the still as drawn at rest; and performance: one moving at a time, stopped "
+                 "off screen.",
+        "floating_pieces": "None: body's stills have no floating pieces, and nothing draws them. Success's swirl is part of its "
+                           "body and jumps and turns with it.",
+        "ends": "Idle plays idle_settle_loops breaths of 3.2 s (9.6 s, ending exactly at rest), then shows its still. Success plays "
+                "its loop once (2 s), then shows its still. Calling, Working and Needs you loop while the state lasts.",
         "units": "[dx, dy, sx, sy, rot]: dx and dy as fractions of the drawn still's width d (y down, negative is up); sx and sy "
                  "scale about the pivot; rot in radians, clockwise, about the pivot. pivot is the body's bottom centre as fractions "
                  "of the still's width and height.",
@@ -103,7 +114,7 @@ def body():
             "motion": say,
             "loop_ms": period,
             "pivot": [r(pivot[0] / U), r(pivot[1] / U)],
-            "samples": [[t] + [r(v) for v in fn(t / 1000)] for t in range(0, period + 1, period // 16)],
+            "samples": [[r(period * i / 16)] + [r(v) for v in fn(period * i / 16 / 1000)] for i in range(17)],
         }
     return out
 

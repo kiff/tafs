@@ -27,7 +27,7 @@ vectors/mascot-motion.json's body says (scripts/mascot_body.py holds the same fu
 // The same functions as scripts/mascot_body.py: [dx, dy, sx, sy, rot] at s seconds, dx and dy in the still's widths.
 const U = 1024, bump = q => Math.sin(q * Math.PI);
 const M = {
-  idle: [[478, 857], s => { const b = Math.sin(s * 2 * Math.PI / 3.2); return [0, (-8 + 8 * b) / U, 1 + 0.015 * b, 1 - 0.015 * b, 0.02 * Math.sin(s * 2 * Math.PI / 6.4)]; }],
+  idle: [[478, 857], s => { const b = Math.sin(s * 2 * Math.PI / 3.2); return [0, -8 * (1 - Math.cos(s * 2 * Math.PI / 3.2)) / U, 1 + 0.015 * b, 1 - 0.015 * b, 0.02 * Math.sin(s * 2 * Math.PI / 6.4)]; }],
   calling: [[461, 857], s => { const h = bump((s % 1.2) / 1.2); return [0, -26 * h / U, 1 - 0.03 * h, 1 + 0.03 * h, 0.05 * Math.sin(s * 2 * Math.PI / 2.4)]; }],
   working: [[461, 858], s => { const w = Math.sin(s * 2 * Math.PI / 0.7); return [8 * w / U, 0, 1, 1, 0.07 * w]; }],
   needs_you: [[511, 857], s => { const p = (s % 1.6) / 1.6; let dy = 0, sx = 1, sy = 1, k;

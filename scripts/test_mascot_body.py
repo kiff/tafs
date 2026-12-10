@@ -33,12 +33,22 @@ class TheMascotsBodyMotion(unittest.TestCase):
                 self.assertTrue(all(0 < v < 1 for v in m["pivot"]))
                 times = [s[0] for s in m["samples"]]
                 self.assertEqual(times[0], 0)
-                self.assertGreaterEqual(times[-1], m["loop_ms"] - m["loop_ms"] // 16)
+                self.assertEqual(times[-1], m["loop_ms"])
                 for t, dx, dy, sx, sy, rot in m["samples"]:
-                    # Small, cute moves: never more than an eighth of its width, a tenth of a squash, or 0.15 rad.
+                    # Small, cute moves: never more than an eighth of its width, a 12% squash, or 0.15 rad.
                     self.assertLessEqual(max(abs(dx), abs(dy)), 0.125)
                     self.assertTrue(0.88 <= sx <= 1.12 and 0.88 <= sy <= 1.12)
                     self.assertLessEqual(abs(rot), 0.15)
+
+    def test_each_state_starts_at_rest_and_idle_settles_on_it(self):
+        rest = [0, 0, 1, 1, 0]
+        for state, (fn, *_rest) in mascot_body.MOTIONS.items():
+            with self.subTest(state=state):
+                self.assertEqual([round(v, 9) + 0.0 for v in fn(0)], rest)
+        # idle_settle_loops (3) breaths of 3.2 s end exactly at rest, so Idle shows its still with no jump.
+        self.assertEqual([round(v, 9) + 0.0 for v in mascot_body.idle(9.6)], rest)
+        # Success's one loop ends at rest too, before it shows its still.
+        self.assertEqual([round(v, 9) + 0.0 for v in mascot_body.success(1.999999)], rest)
 
     def test_a_motion_changed_without_its_samples_fails_the_check(self):
         spec = json.loads((ROOT / "vectors" / "mascot-motion.json").read_text())
