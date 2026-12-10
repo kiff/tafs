@@ -2175,7 +2175,7 @@ export class Runner {
     try {
       if (step.act.form) hold = await this.formHold(run, tabId, step.act.form);
       if (hold && hold.refused) return { error: hold.refused };
-      if (!submitting(page, step.act) || getForm) fence = await this.sendFence(run, tabId, getForm && { url: getForm.action });
+      if (!submitting(page, step.act) || getForm) fence = await this.sendFence(run, tabId, getForm && { url: getForm.action }, hold && hold.claims);
       // In the person's tab, the run's sites go with the act: a link or a form's submit that would leave them is refused in the page
       // before it fires, so Chrome never puts its "blocked" page in place of theirs. A tab of the run's own is left to the fence,
       // which sends it to its blank page.
@@ -2185,6 +2185,14 @@ export class Runner {
       if (!done || !done.ok) return { error: refusalOf(done && done.code, done) };
       // A click is never proof of its effect: the page is read back, after the navigation it started has begun and ended.
       await this.loaded(tabId, before ? before.url || "" : undefined);
+      // The mark's own request was redirected while its hold came down, and Chrome stopped the redirect at the rule not yet out:
+      // the hold comes down, and the redirect's address loads, under the send fence still up (a GET form's tab stays on its host).
+      if (hold && hold.held && hold.late) {
+        const to = hold.late;
+        await hold.lift();
+        await this.chrome.tabs.update(tabId, { url: to });
+        await this.loaded(tabId, to);
+      }
       if (hold && !hold.held) return { error: { code: "form_mismatch" } };
       if (getForm && fence && (fence.off || fence.sent)) return { error: { code: "form_mismatch" } };
       if (fence && fence.sent) return { error: { code: "sent_data" } };
@@ -2342,7 +2350,7 @@ export class Runner {
     };
     // Observing only, and only while this act runs: the first page request's method and address, read before any redirect
     // (a redirect is the same request, its id kept), and nothing kept but whether it was the mark's own.
-    const state = { first: null, own: false, off: false, up: true };
+    const state = { first: null, own: false, off: false, up: true, late: null };
     const takeDown = () => {
       if (!state.up) return Promise.resolve();
       state.up = false;
@@ -2361,9 +2369,14 @@ export class Runner {
         state.off = true;
       }
     };
-    // A page the hold stopped (any page request but the mark's own, or the own request's redirect before the hold came down).
+    // A page the hold stopped: any page request but the mark's own fails the step. The own request's redirect, stopped by the rule
+    // while it was being taken out (`takeDown` is a promise, and a fast redirect can meet the rule before it's gone), isn't the
+    // page's doing: its address is kept (`late`), and the step loads it once the hold is down, as the server answered.
+    const lateRedirect = (d) => d.type === "main_frame" && state.own && !state.up && d.requestId === state.first;
     const onBlocked = (d) => {
-      if (d.tabId === tabId && d.type === "main_frame" && state.up && /ERR_BLOCKED_BY_CLIENT/.test(String(d.error || ""))) state.off = true;
+      if (d.tabId !== tabId || d.type !== "main_frame" || !/ERR_BLOCKED_BY_CLIENT/.test(String(d.error || ""))) return;
+      if (state.up) state.off = true;
+      else if (lateRedirect(d) && state.late === null) state.late = d.url;
     };
     const lift = async () => {
       wr.onBeforeRequest.removeListener(onRequest);
@@ -2386,11 +2399,17 @@ export class Runner {
         if (state.off) return false;
         return method === "dialog" ? state.first === null : state.own;
       },
+      /** The address of the own request's redirect that Chrome stopped while the hold came down, or null. */
+      get late() {
+        return state.late;
+      },
+      /** Whether a page Chrome stopped is that redirect: the send fence then doesn't count it as the tab leaving the form's host. */
+      claims: lateRedirect,
       lift,
     };
   }
 
-  async sendFence(run, tabId, stay = null) {
+  async sendFence(run, tabId, stay = null, claimed = null) {
     const watch = this.chrome.webRequest.onErrorOccurred;
     const dnr = this.chrome.declarativeNetRequest;
     const ids = await this.ruleIds(tabId);
@@ -2438,7 +2457,9 @@ export class Runner {
       if (!/ERR_BLOCKED_BY_CLIENT/.test(String(d.error || ""))) return;
       // A page the step would go to elsewhere is the step's own failure: another host is `off_site`, the same host at another
       // path `not_a_view` (only a held path tells them apart). A send counts as it does for any fenced act, below.
-      if (held && d.type === "main_frame") {
+      // The form hold's own redirect, stopped while the hold came down, is the hold's to load (`formHold` `late`), never the tab
+      // leaving.
+      if (held && d.type === "main_frame" && !(claimed && claimed(d))) {
         let to = null;
         try {
           to = new URL(d.url);

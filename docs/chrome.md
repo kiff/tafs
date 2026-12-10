@@ -1096,10 +1096,14 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
     that the fence stops, or a send it stops to the run's sites or a payment host, fails the step. A tracker's beacon
     doesn't.
 
-  **What it costs:** a search page that answers by its own script, with no page load, fails a step that says `form`. So
-  does a redirect that comes back before Chrome has taken the hold down (it fails closed; a same-site redirect from a
-  local server, the fastest there is, came through in 15 runs of 15). The taf then reads the page as
-  it is, or hands it over.
+  **A redirect faster than the hold's take-down:** taking the rules out is a promise, and a server's redirect of the
+  mark's own request can meet the rule before it's gone (a local server's same-site redirect did, about once in a full
+  e2e run). Chrome stops it, and that stop isn't the page's doing: the hold keeps its address (`late`, only for that
+  request), the send fence doesn't count it as the tab leaving the form's host, and once the hold is down the step loads
+  it, as the server answered, with the fence still up. Any other page stopped, at any time, still fails the step.
+
+  **What it costs:** a search page that answers by its own script, with no page load, fails a step that says `form`. The
+  taf then reads the page as it is, or hands it over.
 
   A step with no `form` runs as before. KIFF's step condition opens a same-host GET search as a write only with the mark
   and its checks, in both browsers. planque's hosted browser gives the same mark for the same form.
