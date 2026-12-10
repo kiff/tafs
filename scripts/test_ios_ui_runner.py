@@ -106,6 +106,8 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         body = "\n".join(line for line in lines if not line.strip().startswith("#"))
         self.assertNotIn("environment:", body)
         self.assertNotIn("secrets.", body)
+        # A job's own permissions replace the workflow's: this job keeps the top-level, read-only ones.
+        self.assertNotIn("permissions:", body)
         top = re.search(r"^permissions:\n((?:  .*\n)+)", self.text, re.M)
         self.assertIsNotNone(top, "the workflow sets its token's permissions")
         self.assertEqual([l.strip() for l in top.group(1).splitlines()], ["contents: read"])
