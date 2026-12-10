@@ -49,6 +49,7 @@ val LocalReadAloud = compositionLocalOf<ReadAloud?> { null }
 
 internal const val RESULT_READ = "result-read"
 internal const val RESULT_MORE = "result-more"
+internal const val RESULT_COUNTED = "result-counted"
 internal const val RESULT_OPEN_FILE = "result-open-file"
 
 /**
@@ -107,7 +108,7 @@ fun ResultCard(item: RunResult, voice: ReadAloud? = LocalReadAloud.current) {
             style = scaled(18, FontWeight.SemiBold, Theme.amberText),
             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag(RESULT_READ)
               .semantics { contentDescription = Words.Result.readAloud }
-              .tapping { voice.read(spoken(result)) }
+              .tapping { voice.read(spoken(result) + listOfNotNull(item.counted)) }
               .padding(12.dp),
           )
         }
@@ -131,6 +132,9 @@ fun ResultCard(item: RunResult, voice: ReadAloud? = LocalReadAloud.current) {
         )
       }
     }
+    // The record's count, in tafs cloud's words, under the card and never inside the taf's: a total the taf got wrong never reads
+    // as the run's (docs/api.md, "A run's result").
+    item.counted?.let { Text(it, style = scaled(13, color = Theme.dim), modifier = Modifier.testTag(RESULT_COUNTED)) }
   }
 }
 
