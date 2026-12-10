@@ -153,15 +153,52 @@ class OfferBuyTest {
     m.awaitPurchaseConfirmed()
     assertEquals(PurchaseConfirm("solo", waiting = false), m.purchaseConfirm.value)
     assertEquals("Plan & usage read in full once KIFF has the plan", usages + 1, transport.requestsTo("GET /v1/me/usage").size)
+    assertEquals("Solo is on, set when KIFF read it, not on Done", PurchaseNote.SOLO_ON, m.state.value.purchaseNote?.at)
     m.dismissPurchaseConfirm()
     assertNull(m.purchaseConfirm.value)
     assertEquals(PurchaseNote.SOLO_ON, m.state.value.purchaseNote?.at)
   }
 
+  /** KIFF already has the plan when Play's sheet closes: frame 2 at once, "Solo is on" with it, and no reads. */
+  @Test fun aPlanKiffReadsAtOnceIsConfirmedWithNoWait() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    transport.answer("GET /v1/offering", 200, offering(null, plan("solo", solo, current = true), plan("solo_plus", plus)))
+    m.buyOffered("solo")
+    assertEquals(PurchaseConfirm("solo", waiting = false), m.purchaseConfirm.value)
+    assertEquals(PurchaseNote.SOLO_ON, m.state.value.purchaseNote?.at)
+    val offers = transport.requestsTo("GET /v1/offering").size
+    m.awaitPurchaseConfirmed()
+    assertEquals(offers, transport.requestsTo("GET /v1/offering").size)
+  }
+
+  /** A change Play makes at the renewal takes the sheet only with KIFF's own line for it; with none, today's lines, no sheet. */
+  @Test fun aChangeAtTheRenewalNeedsKiffsLineForTheSheet() = runTest {
+    play.bought = { PlayStore.Bought(null, scheduled = true) }
+    val noted = """{"id":"solo","kind":"plan","name":"solo","line":"solo line","credits":500,"product":"$solo","buy":true,"change_note":"Solo starts at your next renewal."}"""
+    val m = model(offering(null, noted, plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    assertEquals(PurchaseConfirm("solo", waiting = true, words = "Solo starts at your next renewal."), m.purchaseConfirm.value)
+    m.dismissPurchaseConfirm()
+    transport.reset()
+    val bare = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    bare.buyOffered("solo")
+    assertNull("no sheet spinning for a change that waits for the renewal", bare.purchaseConfirm.value)
+  }
+
+  /** Signed out while Play's sheet was open: Play's answer opens nothing on the screen that follows. */
+  @Test fun aPurchaseThatEndsAfterASignOutOpensNoSheet() = runTest {
+    lateinit var m: AppModel
+    play.bought = { id -> kotlinx.coroutines.runBlocking { m.signOut(tellKiff = false) }; PlayStore.Bought(play.made(id)) }
+    m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    assertNull(m.purchaseConfirm.value)
+    assertNull(m.state.value.purchaseNote)
+  }
+
   /**
-   * The wait reads KIFF's offering alone, once per wait in [AppModel.CONFIRM_WAITS_MS] (7, backing off), then Plan & usage once in
-   * full; a sheet shown again (Plan & usage closed and opened) goes on from there and never starts the reads over. Plants: a full
-   * read each tick, or a count kept per wait, fail here.
+   * The wait reads KIFF's offering alone, once per wait in [AppModel.CONFIRM_WAITS_MS] (6, backing off), then Plan & usage once in
+   * full; a wait started again goes on from there and never starts the reads over. Plants: a full read each tick, or a count kept
+   * per wait, fail here.
    */
   @Test fun aPlanKiffDoesntReadYetStaysAlmostThereAndDoneSaysNothing() = runTest {
     val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
@@ -170,9 +207,9 @@ class OfferBuyTest {
     val usages = transport.requestsTo("GET /v1/me/usage").size
     m.awaitPurchaseConfirmed()
     assertEquals(PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
-    assertEquals("7 offering reads, then one in the full read", offers + AppModel.CONFIRM_WAITS_MS.size + 1, transport.requestsTo("GET /v1/offering").size)
+    assertEquals("6 offering reads, then one in the full read", offers + AppModel.CONFIRM_WAITS_MS.size + 1, transport.requestsTo("GET /v1/offering").size)
     assertEquals("Plan & usage read in full once, at the end", usages + 1, transport.requestsTo("GET /v1/me/usage").size)
-    // Plan & usage closed and opened again: the sheet's wait runs again, and reads nothing more.
+    // The sheet's wait started again (a rotation): it reads nothing more.
     m.awaitPurchaseConfirmed()
     assertEquals(offers + AppModel.CONFIRM_WAITS_MS.size + 1, transport.requestsTo("GET /v1/offering").size)
     m.dismissPurchaseConfirm()

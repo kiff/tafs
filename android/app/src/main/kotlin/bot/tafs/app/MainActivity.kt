@@ -1425,7 +1425,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       }
     }
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides wide) {
-      if (usageOpen) UsageSheet(state, account, planAndReady = planAndReady, confirm = purchaseConfirm, startOnPlans = usageOnPlans, at = usageAt, onClose = { usageOpen = false; usageOnPlans = false; usageAt = null; model.closeTafCredits() })
+      if (usageOpen) UsageSheet(state, account, planAndReady = planAndReady, confirm = purchaseConfirm, startOnPlans = usageOnPlans, at = usageAt, onClose = { usageOpen = false; usageOnPlans = false; usageAt = null; model.closeTafCredits(); model.dismissPurchaseConfirm() })
     }
     // A taf's runs: over Plan & usage from its Credits row, or over its page from its Usage row.
     state.tafCredits?.let { CreditsRunsSheet(it, state, account, onClose = model::closeTafCredits) }

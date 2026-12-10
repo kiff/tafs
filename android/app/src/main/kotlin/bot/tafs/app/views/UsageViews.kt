@@ -104,10 +104,11 @@ fun UsageSheet(
   val kiffPlans = planAndReady.offering?.takeIf { state.mode == Mode.kiff && it.plans.isNotEmpty() }
   val row = plansRow(state)
   var plansOpen by remember { mutableStateOf(startOnPlans) }
-  // A plan bought: Choose a plan closes, and the confirmation sheet sits over Plan & usage (design/purchase-confirm-mockup).
+  // A plan bought: Choose a plan closes, and the confirmation sheet sits over Plan & usage (design/purchase-confirm-mockup). Closing
+  // Plan & usage closes the sheet too, so one opened later straight on Choose a plan never meets an old one.
   LaunchedEffect(confirm != null) { if (confirm != null) plansOpen = false }
   confirm?.let { PurchaseConfirmSheet(it, planAndReady.offering, actions) }
-  if (plansOpen && row) {
+  if (plansOpen && row && confirm == null) {
     PlansScreen(state, actions, planAndReady, onClose = { plansOpen = false })
     return
   }
