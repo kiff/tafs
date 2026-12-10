@@ -110,6 +110,25 @@ describe("limit lines from the agreed figures", () => {
 
 // A rules notice's limit_lines: tafs cloud writes them from the notice's own rules, read as the approval reads them, with
 // the title and the item's label the notice gives beside them (kiff/agents#709). The apps draw them under the notice.
+describe("a limit line's names are plain text", () => {
+  const count = { quantity: "count", window: "calendar_day", limit: 40 } as const;
+  it("drops direction, format and control characters from a title and a per label, so nothing reorders the figure", () => {
+    const clean = limitLine(count, "ask", { title: "Replies to customers" }, "en");
+    expect(clean).toBe("Replies to customers: up to 40 a day; past that, it asks you");
+    for (const c of ["\u202e", "\u2066", "\u2067", "\u200f", "\u061c", "\ufeff", "\u0007", "\u009b"]) {
+      expect(limitLine(count, "ask", { title: `Replies to customers${c}` }, "en")).toBe(clean);
+      expect(limitLine(count, "ask", { title: `Replies to${c} customers` }, "ar")).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+    }
+    const perItem = { quantity: "count", window: "calendar_day", limit: 3, per: "to" } as const;
+    expect(limitLine(perItem, "ask", { title: "Emails", perLabel: "recipient\u202e" }, "en"))
+      .toBe(limitLine(perItem, "ask", { title: "Emails", perLabel: "recipient" }, "en"));
+  });
+  it("keeps the joiners words need, and gives no line when no readable name is left", () => {
+    expect(limitLine(count, "ask", { title: "می\u200cخواهم" }, "en")).toContain("می\u200cخواهم");
+    expect(limitLine(count, "ask", { title: "\u202e\u2066\u0007" }, "en")).toBeUndefined();
+  });
+});
+
 describe("a rules notice's limit lines", () => {
   const notice = (rules: unknown[], more: Record<string, unknown> = {}) => ({ type: "notice", id: "rules-1", text: "Your rules", rules, ...more });
   const replies = { tool: "gmail_send", over: "ask", title: "replies to customers", limits: [{ quantity: "count", window: "calendar_day", limit: 40 }] };
