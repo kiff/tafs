@@ -211,6 +211,10 @@ enum VoiceRelay {
     /// What this call's microphone and socket did so far, as whole numbers only: no audio and no words.
     struct MicCounts: Equatable {
         var buffers = 0, converted = 0, failed = 0, bytes = 0, channels = 0, rate = 0, sent = 0, sendFailed = 0
+        /// 1 while the phone's voice processing is on, 0 once the capture went on without it.
+        var processed = 1
+        /// The loudest sample heard, 0 to 32768: 0 means exact silence only.
+        var peak = 0
     }
 
     /// The `mic` message: the counts, each a whole number from 0 to 2^31 − 1, so the relay's `ended` line says whether
@@ -219,7 +223,7 @@ enum VoiceRelay {
         func n(_ v: Int) -> Int { min(max(v, 0), Int(Int32.max)) }
         let o: [String: Any] = ["type": "mic", "buffers": n(c.buffers), "converted": n(c.converted), "failed": n(c.failed),
                                 "bytes": n(c.bytes), "channels": n(c.channels), "rate": n(c.rate), "sent": n(c.sent),
-                                "send_failed": n(c.sendFailed)]
+                                "send_failed": n(c.sendFailed), "processed": n(c.processed), "peak": n(c.peak)]
         guard let data = try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys]) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
     }

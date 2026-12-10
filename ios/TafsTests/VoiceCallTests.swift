@@ -431,7 +431,8 @@ final class VoiceCallTests: XCTestCase {
     /// stop with the call.
     func testAnOpenCallSendsItsMicrophonesCountsUntilItEnds() async throws {
         let dialer = Dialer(), sound = Sound()
-        sound.counts = VoiceRelay.MicCounts(buffers: 50, converted: 48, failed: 2, bytes: 98_304, channels: 3, rate: 48_000)
+        sound.counts = VoiceRelay.MicCounts(buffers: 50, converted: 48, failed: 2, bytes: 98_304, channels: 3, rate: 48_000,
+                                            processed: 0, peak: 1_234)
         let session = VoiceSession(start: start, dialer: dialer, audio: sound)
         session.micEvery = 20_000_000
         session.open()
@@ -451,8 +452,10 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(read["rate"] as? Int, 48_000)
         XCTAssertEqual(read["sent"] as? Int, 2)
         XCTAssertEqual(read["send_failed"] as? Int, 1)
-        XCTAssertEqual(Set(read.keys), ["type", "buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed"],
-                       "numbers only")
+        XCTAssertEqual(read["processed"] as? Int, 0, "the capture went on without voice processing")
+        XCTAssertEqual(read["peak"] as? Int, 1_234)
+        XCTAssertEqual(Set(read.keys), ["type", "buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed",
+                                        "processed", "peak"], "numbers only")
         session.lineText(#"{"type":"ended","reason":"quiet"}"#)
         let sentAtEnd = dialer.line.texts.count
         try await Task.sleep(nanoseconds: 80_000_000)
@@ -481,6 +484,9 @@ final class VoiceCallTests: XCTestCase {
         let room = VoiceMicCounts()
         room.buffer(pcm(Array(repeating: 0, count: 479) + [2]))
         XCTAssertFalse(room.heardNothing, "a room's faintest sound is something")
+        XCTAssertEqual(room.peak, 2)
+        XCTAssertEqual(zeros.peak, 0)
+        XCTAssertEqual(VoiceRelay.MicCounts().processed, 1, "voice processing is on until the fallback")
 
         let source = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
         XCTAssertTrue(source.contains("sink.outputVolume = 0"), "the sink is muted: nothing of the microphone is played")

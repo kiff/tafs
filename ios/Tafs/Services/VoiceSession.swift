@@ -367,6 +367,11 @@ final class VoiceMicCounts: @unchecked Sendable {
 
     /// Nothing heard to send: no buffer at all, or only exact silence. A microphone that's on hears its room, never
     /// exact zeros for seconds.
+    var peak: Int {
+        lock.lock(); defer { lock.unlock() }
+        return loudest
+    }
+
     var heardNothing: Bool {
         lock.lock(); defer { lock.unlock() }
         return turned == 0 || loudest == 0
@@ -408,7 +413,7 @@ final class PhoneVoiceAudio: VoiceAudio {
     func micCounts() -> VoiceRelay.MicCounts {
         let c = counts.line
         return VoiceRelay.MicCounts(buffers: c.buffers, converted: c.converted, failed: c.failed, bytes: c.bytes,
-                                    channels: c.channels, rate: c.rate)
+                                    channels: c.channels, rate: c.rate, processed: processed ? 1 : 0, peak: counts.peak)
     }
 
     /// Whether the microphone may be used, asking the person the first time.

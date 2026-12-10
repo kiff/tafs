@@ -199,7 +199,8 @@ voice processing on. A capture that has heard nothing at all 3 s in (no buffer c
 again with voice processing off; without it the voice may hear itself on the loudspeaker, which a headset avoids.
 
 While a call is open, the iPhone and iPad send the relay their microphone's and socket's counts every 5 s, as a message of
-its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed"}`, whole numbers
+its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak"}`
+(`processed` 1 or 0, whether voice processing is still on; `peak` the loudest sample, 0 to 32768), whole numbers
 only, never audio or words. Once the relay keeps the last `mic` and logs it on `ended`, a call the relay ends for hearing
 nothing still says whether the microphone heard, converted and sent; a relay that doesn't know `mic` ignores it.
 
