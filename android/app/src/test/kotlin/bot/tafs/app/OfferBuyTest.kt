@@ -197,16 +197,17 @@ class OfferBuyTest {
 
   /**
    * The wait reads KIFF's offering alone, once per wait in [AppModel.CONFIRM_WAITS_MS] (6, backing off), then Plan & usage once in
-   * full; a wait started again goes on from there and never starts the reads over. Plants: a full read each tick, or a count kept
-   * per wait, fail here.
+   * full; a wait started again goes on from there and never starts the reads over. When the reads run out with no plan, the sheet
+   * says KIFF hasn't added it yet ([PurchaseConfirm.notAdded]), never a wait with no end. Plants: a full read each tick, a count
+   * kept per wait, or no line once the reads run out, fail here.
    */
-  @Test fun aPlanKiffDoesntReadYetStaysAlmostThereAndDoneSaysNothing() = runTest {
+  @Test fun aPlanKiffDoesntReadYetSaysNotAddedYetAndDoneSaysNothing() = runTest {
     val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
     m.buyOffered("solo")
     val offers = transport.requestsTo("GET /v1/offering").size
     val usages = transport.requestsTo("GET /v1/me/usage").size
     m.awaitPurchaseConfirmed()
-    assertEquals(PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
+    assertEquals(PurchaseConfirm("solo", waiting = true, notAdded = true), m.purchaseConfirm.value)
     assertEquals("6 offering reads, then one in the full read", offers + AppModel.CONFIRM_WAITS_MS.size + 1, transport.requestsTo("GET /v1/offering").size)
     assertEquals("Plan & usage read in full once, at the end", usages + 1, transport.requestsTo("GET /v1/me/usage").size)
     // The sheet's wait started again (a rotation): it reads nothing more.
@@ -215,6 +216,33 @@ class OfferBuyTest {
     m.dismissPurchaseConfirm()
     assertNull(m.purchaseConfirm.value)
     assertNull("Done says nothing until KIFF has the plan", m.state.value.purchaseNote)
+  }
+
+  /**
+   * Try again on "not added yet": the reads start over, and frame 2 follows once KIFF marks the plan current. Try again does
+   * nothing on a sheet still waiting, so a tap can't restart reads already running. Plant: Try again that keeps the count, or
+   * clears [PurchaseConfirm.notAdded] without starting the reads over, fails here.
+   */
+  @Test fun tryAgainReadsKiffFromTheStartAndConfirmsOnceItHasThePlan() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    m.checkPurchaseAgain()
+    assertEquals("Try again does nothing while the sheet still waits", PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
+    m.awaitPurchaseConfirmed()
+    assertEquals(PurchaseConfirm("solo", waiting = true, notAdded = true), m.purchaseConfirm.value)
+    m.checkPurchaseAgain()
+    assertEquals(PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
+    val offers = transport.requestsTo("GET /v1/offering").size
+    // Still no plan: the reads run again, all six, and the line comes back.
+    m.awaitPurchaseConfirmed()
+    assertEquals(offers + AppModel.CONFIRM_WAITS_MS.size + 1, transport.requestsTo("GET /v1/offering").size)
+    assertEquals(PurchaseConfirm("solo", waiting = true, notAdded = true), m.purchaseConfirm.value)
+    // KIFF has added the plan by the next try: frame 2.
+    m.checkPurchaseAgain()
+    transport.answer("GET /v1/offering", 200, offering(null, plan("solo", solo, current = true), plan("solo_plus", plus)))
+    m.awaitPurchaseConfirmed()
+    assertEquals(false, m.purchaseConfirm.value?.waiting)
+    assertEquals(PurchaseNote.SOLO_ON, m.state.value.purchaseNote?.at)
   }
 
   @Test fun aPlanPlayStillHoldsSaysSoInItsOwnWordsAndIsntReadAgain() = runTest {

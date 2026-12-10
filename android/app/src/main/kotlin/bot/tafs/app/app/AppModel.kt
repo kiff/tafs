@@ -11591,9 +11591,10 @@ class AppModel(
    */
   suspend fun awaitPurchaseConfirmed() {
     val generation = accountGeneration
+    val item = _purchaseConfirm.value?.item ?: return
     while (confirmReads < CONFIRM_WAITS_MS.size) {
       val shown = _purchaseConfirm.value ?: return
-      if (!shown.waiting || shown.words != null) return
+      if (shown.item != item || !shown.waiting || shown.words != null || shown.notAdded) return
       kotlinx.coroutines.delay(CONFIRM_WAITS_MS[confirmReads])
       confirmReads++
       val offering = readOfferingQuietly()
@@ -11601,9 +11602,25 @@ class AppModel(
       if (offering != null) _planAndReady.update { it.copy(offering = offering, offeringError = null) }
       if (planCurrent(shown.item) || confirmReads == CONFIRM_WAITS_MS.size) {
         refreshUsage()
-        return
+        break
       }
     }
+    // The reads ran out and KIFF still doesn't read the plan as the account's: the sheet says so, with Try again, never a wait
+    // with no end. KIFF has the purchase (the sheet waits only on Done), so Restore, which sends only what Play holds
+    // unacknowledged, isn't offered.
+    if (generation != accountGeneration) return
+    val shown = _purchaseConfirm.value ?: return
+    if (shown.item == item && shown.waiting && shown.words == null && !shown.notAdded && !planCurrent(item)) {
+      _purchaseConfirm.value = shown.copy(notAdded = true)
+    }
+  }
+
+  /** Try again on a sheet whose reads ran out: the reads start over, and frame 2 follows if KIFF has added the plan by then. */
+  fun checkPurchaseAgain() {
+    val shown = _purchaseConfirm.value ?: return
+    if (!shown.notAdded) return
+    confirmReads = 0
+    _purchaseConfirm.value = shown.copy(notAdded = false)
   }
 
   /**
@@ -12356,9 +12373,10 @@ data class PlanAndReady(
 /**
  * After a plan bought in Choose a plan (design/purchase-confirm-mockup): [item], KIFF's offered plan by its id. [waiting] until
  * KIFF's offering marks it `current` (frame 3), then frame 2. [words]: a purchase Play still holds, or a change at the renewal
- * in KIFF's own line for it; that sheet stays frame 3 and isn't read again. The sheet confirms and opens nothing else.
+ * in KIFF's own line for it; that sheet stays frame 3 and isn't read again. [notAdded]: the reads ran out with KIFF not reading the
+ * plan as the account's; frame 3 says so, with Try again. The sheet confirms and opens nothing else.
  */
-data class PurchaseConfirm(val item: String, val waiting: Boolean, val words: String? = null)
+data class PurchaseConfirm(val item: String, val waiting: Boolean, val words: String? = null, val notAdded: Boolean = false)
 
 data class AllowSheetState(
   val call: HeldCall,

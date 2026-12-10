@@ -670,6 +670,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       buyOffered = model::buyOffered,
       awaitPurchaseConfirmed = model::awaitPurchaseConfirmed,
       dismissPurchaseConfirm = model::dismissPurchaseConfirm,
+      checkPurchaseAgain = model::checkPurchaseAgain,
       askForPack = model::askForPack,
       withdrawRequest = model::withdrawRequest,
       approveRequest = { product, request -> model.buy(product, request) },

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -58,6 +59,7 @@ class PurchaseConfirmScreenshot {
   )
 
   private var done = 0
+  private var tried = 0
 
   private fun shot(name: String, confirm: PurchaseConfirm) {
     RuntimeEnvironment.setQualifiers("en-w384dp-h682dp-port-450dpi")
@@ -65,7 +67,7 @@ class PurchaseConfirmScreenshot {
     compose.setContent {
       TafsTheme {
         Column(Modifier.fillMaxSize().background(Theme.background).padding(top = 24.dp)) {
-          PurchaseConfirmContent(confirm, offering) { done++ }
+          PurchaseConfirmContent(confirm, offering, onTryAgain = { tried++ }) { done++ }
         }
       }
     }
@@ -92,7 +94,22 @@ class PurchaseConfirmScreenshot {
     compose.onNodeWithText(Words.Billing.almostTitle).assertIsDisplayed()
     compose.onNodeWithText(Words.Billing.almostPlay).assertIsDisplayed()
     assertTrue(compose.onAllNodesWithText(Words.Billing.confirmedStart).fetchSemanticsNodes().isEmpty())
+    assertTrue("no Try again while it reads", compose.onAllNodesWithTag(PURCHASE_TRY_AGAIN).fetchSemanticsNodes().isEmpty())
     noPrice()
+    compose.onNodeWithTag(PURCHASE_DONE).performClick()
+    assertEquals(1, done)
+  }
+
+  /** The reads ran out with no plan: "Almost there", the not-added-yet line in place of Play's, Try again and Done; no spinner. */
+  @Test fun frame3WhenKiffHasntAddedThePlanYet() {
+    shot("3-not-added", PurchaseConfirm("solo", waiting = true, notAdded = true))
+    compose.onNodeWithTag(PURCHASE_WAITING).assertIsDisplayed()
+    compose.onNodeWithText(Words.Billing.almostTitle).assertIsDisplayed()
+    compose.onNodeWithText(Words.Billing.notAddedPlay).assertIsDisplayed()
+    assertTrue(compose.onAllNodesWithText(Words.Billing.almostPlay).fetchSemanticsNodes().isEmpty())
+    noPrice()
+    compose.onNodeWithTag(PURCHASE_TRY_AGAIN).assertIsDisplayed().performClick()
+    assertEquals(1, tried)
     compose.onNodeWithTag(PURCHASE_DONE).performClick()
     assertEquals(1, done)
   }

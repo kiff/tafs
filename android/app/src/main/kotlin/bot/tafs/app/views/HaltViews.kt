@@ -62,6 +62,8 @@ class AccountActions(
   /** The confirmation after a plan bought (design/purchase-confirm-mockup): read KIFF's plan again while it waits, and Done. */
   val awaitPurchaseConfirmed: suspend () -> Unit = {},
   val dismissPurchaseConfirm: () -> Unit = {},
+  /** Try again once the reads ran out with no plan: they start over. */
+  val checkPurchaseAgain: () -> Unit = {},
   /** A member asks an admin for a pack, with a reason; and takes their request back. */
   val askForPack: suspend (String?, String) -> Boolean = { _, _ -> false },
   val withdrawRequest: suspend (String) -> Unit = {},
