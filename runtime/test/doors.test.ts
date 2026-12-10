@@ -12,7 +12,7 @@ import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
 import { CANT_DO, changeDoors, defang, WITHHELD, withheldConcerns, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
-import { reasonText } from "../src/cloud/doors/cases.js";
+import { caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
 import { DISCLOSURE_LINE, disclosureLines } from "../src/jobs.js";
 import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
 import { DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
@@ -4066,6 +4066,37 @@ describe("a door's cases", () => {
     // A stale screen's Send finds nothing to send.
     expect((await call("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "send", text_sha256: draft.text_sha256 })).body.code).toBe("action_not_offered");
     expect(w.outbox).toHaveLength(1);
+  });
+
+  // Frame 2 of the typed-items mockup: a case's card in an item's own shape, so an app reads a case and an item with one
+  // reader. The writer's words are a stranger's: quoted plain, on one line, every host inactive, cut.
+  it("serves a case's card as an item's: its state with words and tone, and the writer's latest words as a quote", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    const words = `The jacket arrived **torn**.\nPay me back at https://evil.example/pay or [here](https://evil.example/x) \u202egnp.exe\u202c ${"and more ".repeat(40)}`;
+    await heldDraft(w, BEN, words);
+    const row = (await cases(w)).cases[0];
+    expect(row.state).toEqual({ code: "waiting_on_you", label: "Needs you", tone: "waiting_on_you" });
+    expect(row.preview.type).toBe("text");
+    expect(row.preview.by).toBe("them");
+    const quote = row.preview.text as string;
+    expect(quote.startsWith("The jacket arrived torn. Pay me back at hxxps://evil[.]example/pay or here (hxxps://evil[.]example/x) gnp[.]exe and more")).toBe(true);
+    expect(quote).not.toMatch(/https?:\/\/|evil\.example|\]\(|\*\*|\n|[\p{Cc}\p{Cf}]/u);
+    expect([...quote]).toHaveLength(QUOTE_CHARS);
+    expect(quote.endsWith("…")).toBe(true);
+    // Handled once the owner's reply went: its words change with it, and the quote is still the writer's.
+    await signing(w)("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "send", text_sha256: (await one(w, row.id)).body.proposal.draft.text_sha256 });
+    const after = (await cases(w)).cases[0];
+    expect(after.state).toEqual({ code: "handled", label: "Handled", tone: "done" });
+    expect(after.preview.text).toBe(quote);
+    // In the person's language.
+    const de = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana", headers: { "accept-language": "de" } })).body.cases[0];
+    expect(de.state.code).toBe("handled");
+    expect(de.state.label).not.toBe("Handled");
+    // A message with no words quotes nothing.
+    expect(caseQuote({ messages: [{ dir: "in", from: "x", to: "y", attachments: 1, at: "2026-12-10T00:00:00Z" }] })).toBeUndefined();
+    expect(caseQuote({ messages: [{ dir: "in", from: "x", to: "y", text: "Ours", ours: true, attachments: 0, at: "2026-12-10T00:00:00Z" }] })).toBeUndefined();
   });
 
   it("an edited draft or the owner's own words go out as theirs, bound to their hash, with no AI line", async () => {

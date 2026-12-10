@@ -9,7 +9,7 @@ import { answerHeldReply, answerKnock, defang, heldDraft, replyPrompt, type Prop
 import { type Arrival, DOOR, type Door, doorKeys, type HeldReply, type Knock, type Reply, type ThreadRef } from "./model.js";
 import { cut, writerName } from "./text.js";
 import { concernWords } from "./guard.js";
-import { INVISIBLE } from "../plain.js";
+import { INVISIBLE, line } from "../plain.js";
 
 /**
  * A door's cases: each mail conversation that came through a door, as one thread the apps draw the same way
@@ -426,14 +426,45 @@ function proposalOf(s: CaseState, w: Words, taf: Taf): Proposal | undefined {
   return undefined;
 }
 
+/** A case's status as an item's state is served (items.ts servedState): its code, its words, and the tone apps draw. */
+const CASE_TONES: Record<CaseStatus, string> = { waiting_on_you: "waiting_on_you", working: "in_progress", waiting_on_them: "neutral", handled: "done", closed: "done" };
+
+function caseState(w: Words, code: CaseStatus): { code: CaseStatus; label: string; tone: string } {
+  const label = { waiting_on_you: w.case_state_waiting_on_you, working: w.case_state_working, waiting_on_them: w.case_state_waiting_on_them,
+    handled: w.case_state_handled, closed: w.case_state_closed }[code];
+  return { code, label, tone: CASE_TONES[code] };
+}
+
+/** The most characters of the writer's words a case's card quotes, its ellipsis included. */
+export const QUOTE_CHARS = 200;
+
+/**
+ * The writer's latest words, as a case's card quotes them in an item's own shape (a text preview, `by: them`): plain, on
+ * one line, no Markdown, every link and host inactive, cut. None for a case whose last message in has no text, or is
+ * one of tafs cloud's own mails.
+ */
+export function caseQuote(c: Pick<Case, "messages">): string | undefined {
+  const last = [...c.messages].reverse().find((m) => m.dir === "in" && !m.ours && m.text?.trim());
+  if (!last) return undefined;
+  const words = defang(line(plainText(last.text!)));
+  if (!words) return undefined;
+  const chars = [...words];
+  return chars.length <= QUOTE_CHARS ? words : `${chars.slice(0, QUOTE_CHARS - 1).join("").trimEnd()}…`;
+}
+
 /** A case as the list shows it: one row of Activity. */
 function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
   const { c } = s;
   const proposal = proposalOf(s, w, taf);
+  const status = statusOf(s);
+  const quote = caseQuote(c);
   return {
     id: c.id, door: c.door, app: c.app, label: APPS.find((a) => a.id === c.app)?.label ?? c.app,
     from: c.from, ...(writerName(c.name) ? { name: writerName(c.name) } : {}), ...(c.subject ? { subject: c.subject } : {}),
-    status: statusOf(s), ...(proposal ? { proposal: proposal.kind } : {}),
+    status, ...(proposal ? { proposal: proposal.kind } : {}),
+    // The card in an item's own shape (design/typed-items-mockup frame 2), so every app reads a case and an item with one
+    // reader: its state with its words and tone, and the writer's latest words as a quote. A case keeps no typed facts.
+    state: caseState(w, status), ...(quote ? { preview: { type: "text" as const, text: quote, by: "them" as const } } : {}),
     ...(c.closed ? { closed: c.closed } : {}), at: c.at, messages: c.messages.length,
     // Older messages the case no longer keeps, and replies that went that it couldn't be told of: the case says both,
     // so it never reads as the whole conversation when it isn't.

@@ -13,6 +13,16 @@
           "subject": "Order 88",
           "status": "waiting_on_you",
           "proposal": "draft",
+          "state": {
+            "code": "waiting_on_you",
+            "label": "Needs you",
+            "tone": "waiting_on_you"
+          },
+          "preview": {
+            "type": "text",
+            "text": "Where is my order 88?",
+            "by": "them"
+          },
           "at": "2026-10-24T09:00:00.000Z",
           "messages": 1,
           "actions": [
@@ -51,6 +61,16 @@
           "name": "Ben",
           "subject": "Order 4471",
           "status": "closed",
+          "state": {
+            "code": "closed",
+            "label": "Closed",
+            "tone": "done"
+          },
+          "preview": {
+            "type": "text",
+            "text": "Please refund order 4471, charged twice.",
+            "by": "them"
+          },
           "closed": {
             "at": "2026-10-24T09:00:00.000Z",
             "how": "archive",
@@ -77,6 +97,16 @@
         "name": "Ben",
         "subject": "Order 4471",
         "status": "closed",
+        "state": {
+          "code": "closed",
+          "label": "Closed",
+          "tone": "done"
+        },
+        "preview": {
+          "type": "text",
+          "text": "Please refund order 4471, charged twice.",
+          "by": "them"
+        },
         "closed": {
           "at": "2026-10-24T09:00:00.000Z",
           "how": "archive",
@@ -140,6 +170,16 @@
             "text_sha256": "7135e9028de5f0649a868dc44278d745bf7adb776b40a426f9f94f294d37c131"
           },
           "cant_do": "no_app"
+        },
+        "state": {
+          "code": "waiting_on_you",
+          "label": "Needs you",
+          "tone": "waiting_on_you"
+        },
+        "preview": {
+          "type": "text",
+          "text": "Where is my order 88?",
+          "by": "them"
         },
         "at": "2026-10-24T09:00:00.000Z",
         "messages": [

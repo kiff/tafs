@@ -2,7 +2,7 @@
   "about": "GET /v1/tafs/{id}/cases/{case}: a paired sender's thread with the taf's held draft, its reason and the actions allowed now (signed marks the ones the route takes a device signature or a passkey for). text_sha256 lists texts with the lowercase hex SHA-256 of their exact UTF-8 bytes, as Send and Reply myself must name it. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "case": {
-      "id": "c-pbGMGyQJiKEpS3LIJU8n9X",
+      "id": "c-Itp_fS8wOrIS4CksUIkGNG",
       "door": "email",
       "app": "email",
       "label": "Email",
@@ -25,10 +25,20 @@
           "text_sha256": "0f539a06bad8e35519a74a31e60ef5921f9d0a03a52279bdf0db0c9dff14af9d"
         }
       },
+      "state": {
+        "code": "waiting_on_you",
+        "label": "Needs you",
+        "tone": "waiting_on_you"
+      },
+      "preview": {
+        "type": "text",
+        "text": "Please refund order 4471, charged twice.",
+        "by": "them"
+      },
       "at": "2026-10-24T09:00:00.000Z",
       "messages": [
         {
-          "id": "vj3ZOvPh1DZ1ctMm",
+          "id": "C37ZF0S4126ERtp5",
           "dir": "in",
           "from": "ben@partner.example",
           "to": "refunds@tafs.example",

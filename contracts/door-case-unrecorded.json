@@ -9,6 +9,16 @@
     "name": "Ben",
     "subject": "Order 4471",
     "status": "handled",
+    "state": {
+      "code": "handled",
+      "label": "Handled",
+      "tone": "done"
+    },
+    "preview": {
+      "type": "text",
+      "text": "Please refund order 4471, charged twice.",
+      "by": "them"
+    },
     "at": "2026-10-24T09:00:00.000Z",
     "messages": 1,
     "unrecorded": [

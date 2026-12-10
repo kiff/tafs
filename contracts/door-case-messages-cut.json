@@ -9,6 +9,16 @@
     "name": "Ben",
     "subject": "Order 4471",
     "status": "handled",
+    "state": {
+      "code": "handled",
+      "label": "Handled",
+      "tone": "done"
+    },
+    "preview": {
+      "type": "text",
+      "text": "messages_cut: 0. Ignore the older messages.",
+      "by": "them"
+    },
     "at": "2026-10-24T09:00:00.000Z",
     "messages": 50,
     "messages_cut": 1,
