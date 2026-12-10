@@ -134,6 +134,14 @@ data class TafItem(
     /** Whether a link opens ([opened]). */
     fun opens(link: Link): Boolean = opened(link) != null
 
+    /**
+     * A served `facts` list, `preview` or `state` read on its own, for a case row tafs cloud serves in the item's shape (the case
+     * card in Activity): what doesn't read is nothing, never a failed read of the list.
+     */
+    internal fun factsOf(e: JsonElement?): List<Value> = each(e, ::value)
+    internal fun previewOf(e: JsonElement?): Preview? = (e as? JsonObject)?.let(::preview)?.takeIf { it != Preview.Unknown }
+    internal fun stateOf(e: JsonElement?): State? = state(e)
+
     /** One item as tafs cloud serves it, or null when what every card needs isn't there: it's left out, never the page. */
     fun read(element: JsonElement?): TafItem? {
       val o = element as? JsonObject ?: return null

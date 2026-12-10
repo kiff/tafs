@@ -1,0 +1,1 @@
+- Android: a case in a taf's Activity is drawn as an item's card: its subject, the state, quote and facts tafs cloud serves, the actions that need no draft or fingerprint (Do it asks for your words first), and who wrote, by which app, when.

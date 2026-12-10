@@ -257,7 +257,7 @@ private fun ItemStepList(card: TafItemCard) {
 
 /** The facts in two columns, each its label over its `display`. */
 @Composable
-private fun ItemFacts(facts: List<TafItem.Value>) {
+internal fun ItemFacts(facts: List<TafItem.Value>) {
   Column(Modifier.testTag(ITEM_FACTS), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     facts.chunked(2).forEach { pair ->
       Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -319,7 +319,7 @@ private fun ItemSaid(line: TafItem.Said, size: Int, weight: FontWeight = FontWei
 }
 
 @Composable
-private fun ItemPreview(preview: TafItem.Preview) {
+internal fun ItemPreview(preview: TafItem.Preview) {
   when (preview) {
     is TafItem.Preview.Text -> ItemSaid(preview.line, size = 13, color = Theme.soft)
     is TafItem.Preview.Table -> ItemQuotation(preview.by == "them") {
