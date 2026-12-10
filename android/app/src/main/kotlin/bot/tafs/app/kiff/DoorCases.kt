@@ -45,6 +45,9 @@ data class CaseRow(
   @SerialName("status_line") val statusLine: String? = null,
   @SerialName("preview") val previewServed: JsonElement? = null,
   @SerialName("facts") val factsServed: JsonElement? = null,
+  /** Why it waits, in the person's language, for the app to show as it is: a reply given up on (`unsent_line`), its knock gone. */
+  @SerialName("unsent_line") val unsentLine: String? = null,
+  @SerialName("knock_gone_line") val knockGoneLine: String? = null,
 ) {
   /** The writer as shown: their name, else their address. */
   val who: String get() = name?.takeIf { it.isNotBlank() } ?: from
@@ -55,6 +58,8 @@ data class CaseRow(
       ?: statusLine?.trim()?.takeIf { it.isNotEmpty() }?.let { TafItem.State(status, it, "neutral") }
   val preview: TafItem.Preview? get() = TafItem.previewOf(previewServed)
   val cardFacts: List<TafItem.Value> get() = TafItem.factsOf(factsServed).filter { it.card }
+  /** tafs cloud's lines saying why it waits, shown under the title so a "Needs you" with only Archive says why. */
+  val whyLines: List<String> get() = listOfNotNull(unsentLine, knockGoneLine).map { it.trim() }.filter { it.isNotEmpty() }
 }
 
 /** One case's thread: its messages, the taf's proposal, and the actions allowed now (`GET …/cases/{case}`). */

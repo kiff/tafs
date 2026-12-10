@@ -720,7 +720,8 @@ reads `{cases: []}`.
   shapes (`state`, else `status_line` as a neutral pill; `preview`; `facts`, those marked `card`), each read leniently so one
   that doesn't read is left out, never the list. Then the actions the card offers (`DoorCases.onCard`: Do it, Pair, Close,
   Archive, Keep and Undo, never a signed one; Do it opens the owner's words first), and last who wrote, by which app, and
-  when. A case waiting on the owner has the amber edge. Send, Edit, Reply myself and Connect an app stay on the thread; a tap
+  when. tafs cloud's lines for why it waits (`unsent_line` for a reply given up on, `knock_gone_line`) sit under the title,
+  as served. A case waiting on the owner has the amber edge. Send, Edit, Reply myself and Connect an app stay on the thread; a tap
   elsewhere on the card opens it. The thread draws each message, then the taf's reason under
   its label (only one marked `by: "taf"`), then the draft with the proposal's `concerns` above its text and Send, in tafs
   cloud's words, or the line that a reason couldn't be read, as on a held reply's card (`contracts/door-case-concerns.json`),

@@ -21,6 +21,7 @@ import bot.tafs.app.kiff.CaseRow
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.views.CASE_PILL
 import bot.tafs.app.views.CASE_SOURCE
+import bot.tafs.app.views.CASE_WHY
 import bot.tafs.app.views.CaseRowCard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -91,6 +92,14 @@ class CaseCardViewTest {
     rule.onNodeWithTag("case-card-action-close", useUnmergedTree = true).performScrollTo().performClick()
     rule.waitForIdle()
     assertEquals("close" to null, acted.last())
+  }
+
+  @Test fun aGivenUpReplysLineIsUnderTheTitle() {
+    show(row(""","unsent":true,"unsent_line":"Your reply to Léa wasn't sent. You can send it again from Refunds.""""))
+    val why = rule.onNodeWithTag(CASE_WHY, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+    rule.onNodeWithText("Your reply to Léa wasn't sent. You can send it again from Refunds.", useUnmergedTree = true).assertIsDisplayed()
+    val title = rule.onNodeWithText("Refund for a torn jacket", useUnmergedTree = true).getUnclippedBoundsInRoot()
+    assertTrue("said under the title", why.top >= title.bottom)
   }
 
   @Test fun withNothingServedTheCardIsItsSubjectActionsAndWhoWrote() {

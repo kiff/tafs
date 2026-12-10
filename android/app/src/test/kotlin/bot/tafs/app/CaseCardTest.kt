@@ -70,6 +70,12 @@ class CaseCardTest {
     assertTrue(c.cardFacts.isEmpty())
   }
 
+  @Test fun aGivenUpReplySaysWhyItWaitsInTafsCloudsWords() {
+    val c = one(""","unsent":true,"unsent_line":"  Your reply to Léa wasn't sent. You can send it again from Refunds.  ","knock_gone_line":"   """")
+    assertEquals(listOf("Your reply to Léa wasn't sent. You can send it again from Refunds."), c.whyLines)
+    assertTrue(one().whyLines.isEmpty())
+  }
+
   @Test fun aShapeThatDoesntReadIsLeftOutNeverTheList() {
     val c = one(""","state":"needs you","preview":"a string, not a preview","facts":{"order":"#1"},"status_line":"   """")
     assertNull(c.pill)

@@ -63,6 +63,7 @@ fun CaseRowCard(row: CaseRow, busy: Boolean = false, open: () -> Unit, act: susp
         )
       }
     }
+    row.whyLines.forEach { Text(KiffMapping.visible(it), style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(CASE_WHY)) }
     row.preview?.let { ItemPreview(it) }
     row.cardFacts.takeIf { it.isNotEmpty() }?.let { ItemFacts(it) }
     if (asking) {
@@ -85,6 +86,7 @@ fun CaseRowCard(row: CaseRow, busy: Boolean = false, open: () -> Unit, act: susp
 
 internal const val CASE_PILL = "case-pill"
 internal const val CASE_SOURCE = "case-source"
+internal const val CASE_WHY = "case-why"
 
 /** When a case last moved, in the account's time: the time of day for today, else the date. Nothing when it doesn't read. */
 internal fun caseWhen(at: String): String {
