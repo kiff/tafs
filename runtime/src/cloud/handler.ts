@@ -4469,12 +4469,21 @@ async function keepPlanNeeded(tenant: string, taf: string, plan: { words: string
     .catch((err) => console.error(`plan needed, ${taf}: ${errorKind(err)}`));
 }
 
-/** A result's card whose taf was made with no plan says so, in the reader's language: `outcome.plan_needed`. */
+/**
+ * A result's card whose taf was made with no plan says so, in the reader's language: `outcome.plan_needed`. Once the
+ * account has a plan (its last balance read, kept for Coach's tool), the line is over: it isn't drawn, and its mark goes.
+ */
 async function markPlanNeeded(tenant: string, components: ThreadComponent[], deps: Deps, lang: Lang): Promise<void> {
   if (!deps.coach) return;
+  let planned: Promise<boolean> | undefined;
+  const hasPlan = () => (planned ??= keptPlan(tenant, deps).then((p) => p !== undefined && p.kind !== "none"));
   for (const c of components) {
     const id = c.answer?.outcome && "taf_id" in c.answer.outcome ? c.answer.outcome.taf_id : undefined;
     if (!id || !await deps.coach.get(planNeededKey(tenant, id)).catch(() => undefined)) continue;
+    if (await hasPlan()) {
+      await deps.coach.remove(planNeededKey(tenant, id)).catch((err) => console.error(`plan needed not removed, ${id}: ${errorKind(err)}`));
+      continue;
+    }
     c.answer!.outcome = { ...c.answer!.outcome!, plan_needed: { words: wordsIn(lang).plan_needed } };
   }
 }
