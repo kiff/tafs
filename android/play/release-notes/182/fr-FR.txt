@@ -5,4 +5,4 @@ Ce que fait tafs :
 Nouveau :
 • Télécharger mes données, dans Compte : vos chats, vos notes et plus encore en un seul fichier.
 • Une empreinte lente ne fait plus échouer une approbation.
-• Un appel qui n'a pas pu démarrer ne le dit que dans le chat du taf.
+• Les éléments d'un taf s'affichent en cartes, à ouvrir d'un toucher.

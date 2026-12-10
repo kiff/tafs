@@ -5,4 +5,4 @@ Co robi tafs:
 Nowości:
 • „Pobierz moje dane” w Koncie: Twoje czaty, notatki i więcej w jednym pliku.
 • Wolny odcisk palca nie powoduje już niepowodzenia zatwierdzenia.
-• Rozmowa, której nie udało się zacząć, jest zgłaszana tylko na czacie tego tafa.
+• Elementy tafa wyświetlają się jako karty: dotknij jednej, aby zobaczyć całość.

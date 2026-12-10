@@ -5,4 +5,4 @@ Wat tafs doet:
 Nieuw:
 • Mijn gegevens downloaden, in Account: je chats, notities en meer in één bestand.
 • Een trage vingerafdruk laat een goedkeuring niet meer mislukken.
-• Een gesprek dat niet kon starten, meldt dat alleen in de chat van dat taf.
+• De items van een taf verschijnen als kaarten: tik er een aan om alles te zien.

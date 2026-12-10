@@ -5,4 +5,4 @@ O que o tafs faz:
 Novidades:
 • Transferir os meus dados, em Conta: os seus chats, notas e mais num só ficheiro.
 • Uma impressão digital lenta já não faz falhar uma aprovação.
-• Uma chamada que não pôde começar só o indica no chat desse taf.
+• Os itens de um taf aparecem como cartões: toque num para o ver inteiro.

@@ -5,4 +5,4 @@ What tafs does:
 New:
 • Download my data, in Account: your chats, notes and more in one file.
 • A slow fingerprint no longer makes an approval fail.
-• A call that couldn't start says so only in that taf's chat.
+• A taf's items show as cards: tap one to see all of it.

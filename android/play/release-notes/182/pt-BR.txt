@@ -5,4 +5,4 @@ O que o tafs faz:
 Novidades:
 • Baixar meus dados, em Conta: seus chats, notas e mais em um só arquivo.
 • Uma digital lenta não faz mais uma aprovação falhar.
-• Uma chamada que não pôde começar avisa isso só no chat desse taf.
+• Os itens de um taf aparecem como cartões: toque em um para ver tudo.
