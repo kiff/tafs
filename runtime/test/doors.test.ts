@@ -15,7 +15,7 @@ import { APPS } from "../src/cloud/doors/apps.js";
 import { caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
 import { DISCLOSURE_LINE, disclosureLines } from "../src/jobs.js";
 import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
-import { DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
+import { API_DOOR, DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
 import { address, cut, htmlText, ownText } from "../src/cloud/doors/text.js";
 import { APP_EVENT_INPUT_MAX } from "../src/cloud/doors/inbound.js";
@@ -2984,6 +2984,25 @@ describe("an api door's keys and signed steps", () => {
       expect(await sweepGoneAPI(depsOf(c.w))).toEqual({ doors: 0, removed: 0, left: 0 });
       // Every key it keeps is the account's, so deleting the account takes it too.
       expect([doorKeys.apiIds("t_acme", "d", "2026-12-10"), doorKeys.apiGone("t_acme", "d")].every((k) => k.startsWith("t_acme#"))).toBe(true);
+    }));
+
+    it("deletes the requests a removed door was sent on earlier days, up to the oldest still kept", () => withFlag(async () => {
+      const c = await caller();
+      // One request on the door's first day, kept 30 days; the next on its 29th; the removal on that 29th day.
+      const first = await c.submit("k1");
+      (c.runOf() as { outcome?: string }).outcome = "refunded";
+      await finish(c.w, c.runOf(), "Refunded order A-1047.");
+      c.w.at(new Date(NOW.getTime() + (API_DOOR.keptDays - 1) * 86_400_000));
+      expect((await c.read(first.body.request_id)).body).toMatchObject({ status: "done" });
+      const last = await c.submit("k2");
+      expect(last.status).toBe(202);
+      expect((await c.s.call("DELETE", `${doorsPath}/${c.door}`, { headers: { "kiff-device-signature": "t=2026-11-22T09:00:12Z,v1=g9" } })).status).toBe(200);
+      expect(await sweepGoneAPI(depsOf(c.w))).toEqual({ doors: 1, removed: 2, left: 0 });
+      expect(apiKeysHeld(c.w, c.door)).toEqual([]);
+      expect(refsHeld(c.w)).toEqual([]);
+      const held = JSON.stringify([...c.w.store.held.values()]);
+      expect(held).not.toContain(first.body.request_id);
+      expect(held).not.toContain(last.body.request_id);
     }));
 
     it("removes a door's requests with its taf", () => withFlag(async () => {
