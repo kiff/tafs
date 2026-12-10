@@ -3302,6 +3302,7 @@
     <string name="voice_call_mic_refused">tafs ne more uporabljati mikrofona. Če želite govoriti s svojim tafom, ga dovolite v nastavitvah naprave.</string>
     <string name="voice_call_minutes_left">Preostale vključene minute ta mesec: %1$s</string>
     <string name="voice_call_no_plan">Glasovni klici so del naročnine. Izberite jo, da se boste lahko pogovarjali s svojimi tafi.</string>
+    <string name="voice_call_note_label">Opomba glasu · ni poslana vašemu tafu</string>
     <string name="voice_call_speaking">Govori…</string>
     <string name="voice_call_thinking">Razmišlja…</string>
     <string name="voice_call_unavailable">Glas trenutno ni na voljo. Poskusite čez trenutek.</string>

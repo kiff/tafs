@@ -21,6 +21,7 @@ import { Shots } from "./shot.js";
 import { Looks } from "./look.js";
 import { kiffOffer, claimProof, claim, logout as kiffLogout, signOut as kiffSignOut } from "./kiff.js";
 import { Panels, joinFront } from "./panels.js";
+import { firstRunDue } from "./firstrun.js";
 
 const WAKE = "tafs-wake";
 
@@ -467,6 +468,12 @@ async function pageWithdraw() {
  */
 const COACH_BEGAN = "coach_began";
 
+/**
+ * The panel's first run (firstrun.js): done once Skip or Done is pressed, kept with the pairing in its own store, so an unpair
+ * wipes it and a new pairing shows the walkthrough again. Only whether it's done is kept, and when.
+ */
+const FIRST_RUN = "first_run";
+
 async function coachBegan() {
   const list = await indexedStore.get(COACH_BEGAN).catch(() => null);
   return Array.isArray(list) ? list : [];
@@ -599,6 +606,16 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     aside_status: async () => ({ ...(await asideStatus(m.tabId, m.windowId, typeof m.taf === "string" ? m.taf : null)), consent: await pageConsentReady() }),
     page_allow: async () => pageAllow(),
     page_withdraw: async () => pageWithdraw(),
+    // The pairing is read first: a worker Chrome stopped and started again holds none until it loads.
+    first_run: async () => {
+      await load();
+      return { due: firstRunDue(!!kept.pairing, await indexedStore.get(FIRST_RUN).catch(() => null)) };
+    },
+    first_run_done: async () => {
+      await load();
+      if (kept.pairing) await indexedStore.set(FIRST_RUN, { at: Date.now() });
+      return {};
+    },
     aside_site: async () => asideSwitch(String(m.host || ""), m.off === true),
     state: async () => {
       await load();

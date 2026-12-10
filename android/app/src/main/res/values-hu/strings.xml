@@ -3142,6 +3142,7 @@
     <string name="voice_call_mic_refused">A tafs nem tudja használni a mikrofont. Ha a tafoddal szeretnél beszélni, engedélyezd az eszközöd beállításaiban.</string>
     <string name="voice_call_minutes_left">E havi megmaradt csomagperc: %1$s</string>
     <string name="voice_call_no_plan">A hanghívás egy csomaggal jár. Válassz egyet, hogy beszélhess a tafjaiddal.</string>
+    <string name="voice_call_note_label">A hang jegyzete · nem megy el a tafodnak</string>
     <string name="voice_call_speaking">Beszél…</string>
     <string name="voice_call_thinking">Gondolkodik…</string>
     <string name="voice_call_unavailable">A hang most nem érhető el. Próbáld újra egy kicsit később.</string>

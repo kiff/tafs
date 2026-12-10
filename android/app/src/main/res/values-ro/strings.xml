@@ -3222,6 +3222,7 @@
     <string name="voice_call_mic_refused">tafs nu poate folosi microfonul. Pentru a vorbi cu taful dvs., permiteți-l din setările dispozitivului.</string>
     <string name="voice_call_minutes_left">Minute incluse rămase luna aceasta: %1$s</string>
     <string name="voice_call_no_plan">Apelurile vocale vin cu un plan. Alegeți unul ca să vorbiți cu tafurile dvs.</string>
+    <string name="voice_call_note_label">Nota vocii · nu este trimisă tafului dvs.</string>
     <string name="voice_call_speaking">Vorbește…</string>
     <string name="voice_call_thinking">Se gândește…</string>
     <string name="voice_call_unavailable">Vocea nu este disponibilă acum. Încercați din nou peste câteva momente.</string>

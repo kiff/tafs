@@ -3062,6 +3062,7 @@
     <string name="voice_call_mic_refused">tafs ใช้ไมโครโฟนไม่ได้ หากต้องการคุยกับ taf ของคุณ ให้อนุญาตในการตั้งค่าอุปกรณ์</string>
     <string name="voice_call_minutes_left">นาทีที่รวมในแพ็กเกจที่เหลือเดือนนี้: %1$s</string>
     <string name="voice_call_no_plan">การโทรด้วยเสียงมาพร้อมกับแพ็กเกจ เลือกแพ็กเกจเพื่อคุยกับ taf ของคุณ</string>
+    <string name="voice_call_note_label">บันทึกของเสียง · ไม่ได้ส่งถึง taf ของคุณ</string>
     <string name="voice_call_speaking">กำลังพูด…</string>
     <string name="voice_call_thinking">กำลังคิด…</string>
     <string name="voice_call_unavailable">ตอนนี้ใช้เสียงไม่ได้ ลองอีกครั้งในอีกสักครู่</string>

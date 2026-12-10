@@ -525,6 +525,26 @@ button.danger {
 .sheetbody li {
   margin-bottom: 8px;
 }
+/* The first run's step counter, over its heading; its next steps, one under the other, as on home with no taf yet. */
+.stepof {
+  color: var(--soft);
+  font-size: 12px;
+  margin: 0 0 4px;
+}
+.sheetbody .buttons {
+  margin-top: 12px;
+}
+.next {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.next button {
+  text-align: start;
+}
+#firstRunAgain {
+  margin-inline-end: 8px;
+}
 /* A conversation: its title, and when it was last written, under it. */
 ul.chats li {
   padding: 4px 0;
