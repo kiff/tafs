@@ -103,6 +103,10 @@ per-job CI user has none (`testmanagerd` can't be reached).
   marked to pass anyway. A release (`testflight`) still waits for it.
 - **Its jobs use the admin's pinned xcodegen** (the CI user can't run `brew`), and stop if it's missing, as the release
   job does.
+- **A pull request's iOS run that went red only for want of a Mac re-runs its failed jobs once by itself**
+  (`ios-retry.yml`, the rule in `scripts/ios_retry.py`): a job that never got a runner, or a simulator that never started
+  the app. A test that failed, a build error, a push, a dispatch, a release, a second attempt and a fork's pull request
+  are never re-run.
 - **If the Mac is down or stuck,** turn `CLOUD_MAC` off: the moved jobs go back to `macos-26` on their next run. A
   `cloud-mac-ci` job queued for more than an hour means just that (`timeout-minutes` doesn't count time in the queue).
 - **No `v*` tag while `CLOUD_MAC` is on:** a tag's upload stops on a self-hosted runner (below). Turn it off before

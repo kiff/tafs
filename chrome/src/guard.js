@@ -88,7 +88,9 @@ export const KEYS = Object.freeze(["Enter", "Escape", "ArrowDown", "ArrowUp"]);
 /** Why `act` may not run on `page`: `{code, why}`, or null when it may. */
 export function refuse(page, act) {
   // The extension keeps no saved sign-in: a step naming one is refused first, whatever its kind or field.
-  if (act && act.sealed !== undefined) return { code: CODE.secretField, why: "the extension keeps no saved sign-in and never types one" };
+  if (act && act.sealed !== undefined) return { code: CODE.secretField, why: "the extension keeps no saved sign-in, and a saved value comes only by the phone's sealed fill" };
+  // A fill the phone sealed (`fields`) goes only by the runner's sealed fill, behind its switch: never as an act of one ref.
+  if (act && act.fields !== undefined) return { code: CODE.secretField, why: "a sealed fill goes only by the phone's release" };
   if (!act || !KINDS.includes(act.kind)) {
     return { code: CODE.badStep, why: "an act is a click, fill, select, check, press or scroll of one ref, a scroll of the page, or back" };
   }

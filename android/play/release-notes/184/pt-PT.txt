@@ -1,0 +1,6 @@
+Novidades:
+• Plano e utilização mostra uma mudança de plano que o Google Play já agendou, e quando começa.
+• Ligar apps tem uma secção Navegadores: o navegador na nuvem, com os inícios de sessão guardados por baixo, e o Chrome.
+• Um taf que outra pessoa está a configurar mostra a nota dela, para saber porque não abre.
+• Os passos de um taf no navegador na nuvem mostram agora as suas imagens.
+• Os rostos dos tafs foram redesenhados, e A trabalhar é agora verde.

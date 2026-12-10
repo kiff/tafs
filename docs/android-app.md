@@ -141,7 +141,9 @@ person's language.
 - **The words** are tafs cloud's; the app's own (`HomeWords`) stand in only while it sends none.
 - **Logos** (`LogoStore`, `AppWithLogo`) load only tafs cloud's own `/v1/logos/{key}` paths, with no
   session: any other value, a URL included, draws the name alone, so no request ever leaves for a
-  third party. They're kept in memory and on disk for a week, as tafs cloud's `max-age` says.
+  third party. They're kept in memory and on disk for a week, as tafs cloud's `max-age` says. A logo is decoded through
+  `itemBitmap`: its header first, then read down to at most 2,048 pixels a side, so a small file can't claim a huge picture
+  (from Android 1.85; the signed brand logo the same way).
   Connect apps shows an app's logo in place of its initial when tafs cloud sends one
   (`GalleryTest`, `GalleryScreenTest`).
 
@@ -367,8 +369,18 @@ Android Gradle plugin 9.5 on Gradle 9.6.0, which the wrapper fetches and checks 
 checksum; Android Studio needs to support that plugin version to open the project. On Windows,
 `gradlew.bat`. CI (`.github/workflows/android.yml`) runs the unit tests and the debug
 builds on every pull request that touches `android/`, and the UI tests on emulators, in two shards side by side
-(`ui-shard`, AndroidJUnitRunner's `numShards`/`shardIndex`), with one `ui` check that passes only when both did. A shard
-that fails keeps its report and each test's logcat as `android-ui-test-results-<shard>`. Beside them,
+(`ui-shard`, AndroidJUnitRunner's `numShards`/`shardIndex`), with one `ui` check that passes only when both did. A pull
+request that changes only words (`app/strings/` and what the generator writes from it: each `values*/strings.xml`,
+`locales_config.xml`, the two `Words.kt`), Play's store text and images, or files Android isn't built from, starts neither
+the shards nor `release-build` (the `changes` job, which first runs its own tests, `scripts/test_android_changes.py`; the
+UI tests' `app/map/` counts as built): the unit tests still run,
+and main's run after the merge runs everything. A failed `changes` runs them all. A shard
+that fails keeps its report and each test's logcat as `android-ui-test-results-<shard>`. A pull request's run that went red
+only for want of a runner or an emulator is re-run once, its failed jobs only (`android-retry.yml`, the rule in
+`scripts/android_retry.py` with its tests): a job that never got a runner, or a shard whose emulator never booted (no
+"Emulator booted." and no connected tests started), with the `ui` gate that only reports those shards. A failing test, a
+build error or any other red is left as it is, and a push, a dispatch, a second attempt or a run a newer commit replaced
+is never re-run. Beside them,
 `release-build` makes the unsigned release build and checks it keeps the watch's link and K5, and the `release-start`
 job takes the release APK that job built (minified by R8, the one artifact), signs it with the debug key, installs it on
 its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
@@ -2249,8 +2261,9 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   - **The poll:** `GET {link}/frame`, unsigned and never cached (`runWatchFrame`, read by `RunWatchFrame.read`). A JPEG of at
     most 300 KB with its step in `Watch-Step` (base64) and its time in `Watch-At`, or `{held}` (a payment page says so in
     its own line), `{idle}` or `{ended}`, and a 404 is ended. A picture that isn't a JPEG, or any other answer, is never
-    shown; one over 300 KB reads as held. Three failed polls in a row say so, with Try again; ended offers Watch again,
-    which asks for a new link (`RunWatchTest`).
+    shown; one over 300 KB reads as held. A frame is decoded only once its header fits the step picture's bounds (`shotBitmap`:
+    4096 wide, 8000 tall, 64 MB decoded, from Android 1.85). Three failed polls in a row say so, with Try again; ended offers Watch again,
+    which asks for a new link (`RunWatchTest`, `PictureDecodeSourceTest`).
 
 ## Help: Chrome and the emailed code (Android follows)
 
@@ -2402,7 +2415,7 @@ The page as the Chrome showed it just before a taf's step acted, read from planq
 /v1/accounts/{tenant}/chromes/screenshots/{step}`, signed by this device as the Chromes list is; `AppModel.chromeScreenshot`).
 The bytes are shown only when they're the kind planque says (a Chrome's WebP; from Android 1.84, a hosted browser's step,
 `hosted: true` with `type: "image/jpeg"`, as JPEG bytes, and neither taken for the other), at most 120 KB, and hash to the
-`sha256` planque sent, and its pixels are decoded only once its header says it fits: no wider than 4096 and no taller than 8000, as Linux's reader bounds it, so a small file can't claim a huge picture (`shotBitmap`, Android 1.84)
+`sha256` planque sent, and its pixels are decoded only once its header says it fits: no wider than 4096, no taller than 8000, and its pixels within 64 MB decoded (four bytes each), as Windows' and Linux's readers bound it, so a small file can't claim a huge picture (`shotFits` and `shotBitmap`, Android 1.84; the 64 MB cap from 1.85)
 (`ChromeScreenshot.read`), and only when it is the step asked for. Under the picture: when it was taken, and "Kept for 30 days, then deleted." A 404 reads "No
 picture is kept for this step" (none taken, past its 30 days, or planque's switch off). Anything else, including a picture
 that doesn't check out or planque not ready to be asked, reads "The picture couldn't be loaded", never as a picture.
