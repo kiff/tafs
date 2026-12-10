@@ -501,6 +501,32 @@ describe("who the call speaks for, and the person's time", () => {
     expect(r3).not.toHaveProperty("zone");
   });
 
+  it("keeps a device's zone this runtime doesn't know out of the call, for the account's or none", async () => {
+    const start = async (w: ReturnType<typeof world>) => {
+      await w.allow();
+      const m = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", zone: "Mars/Olympus", body: {} })).body;
+      return (await w.call("POST", "/v1/voice/redeem", { token: relayToken(), body: { ticket: m.ticket, voice_session: m.voice_session } })).body;
+    };
+    expect(await start(world())).not.toHaveProperty("zone");
+    const me = ME as Record<string, unknown>;
+    me.time_zone = "Asia/Tokyo";
+    try {
+      expect((await start(world())).zone).toBe("Asia/Tokyo");
+    } finally {
+      delete me.time_zone;
+    }
+  });
+
+  it("redeems a taf's long name cut to 80 characters", async () => {
+    const w = world();
+    const long = `R${"a".repeat(119)}`;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, name: long });
+    await w.allow();
+    const m = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
+    const r = (await w.call("POST", "/v1/voice/redeem", { token: relayToken(), body: { ticket: m.ticket, voice_session: m.voice_session } })).body;
+    expect(r.name).toBe(long.slice(0, 80));
+  });
+
   it("says the call's zone in each spoken message to its taf, and a typed one says the device's; Coach's keeps its own line", async () => {
     const w = world();
     // 23:30 UTC on the 6th is already the 7th, 13:30, at UTC+14.
