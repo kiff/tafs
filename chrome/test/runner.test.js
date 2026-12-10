@@ -177,6 +177,12 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         if (src.includes("TafsPage.pageKind")) return [{ result: c.kind || { signIn: false, filledPassword: false, payment: false, checkout: false } }];
         // A page with the signs loaded points where it's asked (page.js `aim`); a test that wants an aim to fail says so itself.
         if (src.includes("TafsPage.aim")) return [{ result: { ok: true } }];
+        // The exact address a GET form step sends (page.js formRequest): what a test sets, or the mark's action with the read's
+        // one field.
+        if (src.includes("TafsPage.formRequest")) {
+          calls.push(["page", "formRequest"]);
+          return [{ result: "formRequest" in c ? c.formRequest : { ok: true, url: o.args[0].form.action + "?q=boots" } }];
+        }
         // A sealed fill (page.js fillSealed): what the page was given, copied as Chrome's structured clone would, and its answer.
         // The run's marks handed to a document (page.js keepMarks): what it was given, as cloned.
         if (src.includes("TafsPage.keepMarks")) {
@@ -3764,11 +3770,10 @@ const OWN_SEARCH = { requestId: "r1", method: "GET", url: "https://shop.example/
 const OWN_SAVE = { requestId: "r1", method: "POST", url: "https://shop.example/save" };
 const sendFenceUps = (c) => c.calls.filter((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.condition.excludedRequestMethods));
 
-test("a step whose form sends a GET is fenced, its pages held to the form's own host; a POST's isn't, and a step with no form isn't", async () => {
+test("a step whose form sends a GET is fenced, its pages held to the form's own host; a step with no form isn't", async () => {
   for (const [act, fenced, requests] of [
     [{ kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }, true, [OWN_SEARCH]],
     [{ kind: "press", ref: "f1", value: "Enter", submits: true, label: "Search", form: SEARCH }, true, [OWN_SEARCH]],
-    [{ kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } }, false, [OWN_SAVE]],
     [{ kind: "click", ref: "c2", submits: true, label: "Send" }, false, []],
   ]) {
     const c = fakeChrome();
@@ -3812,10 +3817,10 @@ test("a GET form's step that a page turns into a send, or into a page elsewhere,
 // that says its form is held at the request too: the act's first page request must be the mark's method to its exact address.
 const holdUps = (c) => c.calls.filter((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.action.type === "block" && r.priority === 10 && Object.keys(r.condition).join() === "tabIds,resourceTypes" && r.condition.resourceTypes.join() === "main_frame,sub_frame"));
 
-test("a step that says its form holds the tab's pages to the mark's own request: its method, exact origin and path, and the agent's header", async () => {
+test("a step that says its GET form holds the tab's pages to the exact address the read's form sends, and the agent's header", async () => {
   for (const [act, method, own] of [
     [{ kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }, "get", OWN_SEARCH],
-    [{ kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } }, "post", OWN_SAVE],
+    [{ kind: "press", ref: "f1", value: "Enter", submits: true, label: "Search", form: SEARCH }, "get", OWN_SEARCH],
   ]) {
     const c = fakeChrome();
     const { r, read } = await formRun(c);
@@ -3833,11 +3838,18 @@ test("a step that says its form holds the tab's pages to the mark's own request:
     assert.deepEqual(allow.condition.requestDomains, ["shop.example"]);
     assert.deepEqual(header.condition, allow.condition, "the request let through still says it's an agent");
     assert.match(header.action.requestHeaders[0].value, /KIFF-User/);
-    const path = new URL(act.form.action).pathname;
+    assert.equal(allow.condition.isUrlFilterCaseSensitive, true, "case counts: Q isn't q");
+    assert.ok(c.calls.some((x) => x[0] === "page" && x[1] === "formRequest"), "the page gave the exact address");
     const re = new RegExp(allow.condition.regexFilter);
     assert.deepEqual(
-      ["https://shop.example" + path + "?q=boots", "https://shop.example:443" + path, "https://shop.example" + path + "/x", "https://shop.example" + path + "x", "https://shop.example/account/close?q=boots", "https://a.shop.example" + path, "http://shop.example" + path].map((u) => re.test(u)),
-      [true, true, false, false, false, false, false],
+      [
+        "https://shop.example/search?q=boots",
+        "https://shop.example/search?q=boots&member=m-1001", "https://shop.example/search?member=m-1001&q=boots", "https://shop.example/search?q=boots;member=m-1001",
+        "https://shop.example/search?%71=boots", "https://shop.example/search?Q=boots", "https://shop.example/search?q=boot", "https://shop.example/search?q=boots&q=boots",
+        "https://shop.example/search?", "https://shop.example/search", "https://shop.example/search/?q=boots", "https://shop.example/account/close?q=boots",
+        "https://a.shop.example/search?q=boots", "http://shop.example/search?q=boots", "https://shop.example:8443/search?q=boots",
+      ].map((u) => re.test(u)),
+      [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false],
       method,
     );
     assert.ok(c.calls.some((x) => x[0] === "dnr" && !x[1].addRules && x[1].removeRuleIds && x[1].removeRuleIds.length === 3 && up[1].addRules.every((y) => x[1].removeRuleIds.includes(y.id))), method + ": taken down");
@@ -3845,14 +3857,18 @@ test("a step that says its form holds the tab's pages to the mark's own request:
   }
 });
 
-test("a page that sends the step's form elsewhere, or sends nothing, or sends twice, fails with form_mismatch; a redirect of the mark's own request doesn't", async () => {
+test("a page that sends the step's form elsewhere, or otherwise, or sends nothing, or sends twice, fails with form_mismatch; a redirect of the mark's own request doesn't", async () => {
   const get = { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH };
-  const post = { kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } };
   for (const [act, requests, code, why] of [
     [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/account/close?q=boots" }], "form_mismatch", "GET: the page's form.submit() to another path"],
-    [post, [{ requestId: "r1", method: "POST", url: "https://shop.example/account/close" }], "form_mismatch", "POST: the page's form.submit() to another path"],
-    [post, [{ requestId: "r1", method: "GET", url: "https://shop.example/save" }], "form_mismatch", "POST: sent as a GET"],
+    [get, [{ requestId: "r1", method: "POST", url: "https://shop.example/search?q=boots" }], "form_mismatch", "GET: sent as a POST"],
     [get, [{ requestId: "r1", method: "GET", url: "https://shop.example:8443/search?q=boots" }], "form_mismatch", "GET: another port"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots&member=m-1001" }], "form_mismatch", "GET: a field added (c)"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=sandals" }], "form_mismatch", "GET: a value changed (c2, c3)"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?" }], "form_mismatch", "GET: a field dropped"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots;member=m-1001" }], "form_mismatch", "GET: a ; inside the value"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?%71=boots" }], "form_mismatch", "GET: the name aliased"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots#top" }], undefined, "a fragment isn't sent: the same request"],
     [get, [], "form_mismatch", "a page whose listener stopped the submit watch, and no request went"],
     [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots" }, { requestId: "r1", method: "GET", url: "https://shop.example/results?q=boots" }], undefined, "the server's redirect of the mark's own request"],
   ]) {
@@ -3867,8 +3883,148 @@ test("a page that sends the step's form elsewhere, or sends nothing, or sends tw
   const c = fakeChrome();
   const { r, read } = await formRun(c);
   c.requests = [];
-  c.blocked = [{ url: "https://shop.example/account/close?q=boots", method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
-  assert.equal((await r.handle(fencedAct(read, post))).error.code, "form_mismatch", "a page the hold stopped");
+  c.blocked = [{ url: "https://shop.example/search?q=boots&member=m-1001", method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
+  assert.equal((await r.handle(fencedAct(read, get))).error.code, "form_mismatch", "a page the hold stopped");
+});
+
+// Every POST is marked by the read (page.js `formSends`): a multipart submit, a urlencoded POST's field, and a GET form's button
+// that posts by its own formmethod. A step that names that POST mark is refused; one that names no form runs as an approved
+// irreversible submit, as before, never lowered.
+const POST_MULTI = { method: "post", action: "https://shop.example/upload", enctype: "multipart/form-data" };
+const POST_NOTE = { method: "post", action: "https://shop.example/note", enctype: "application/x-www-form-urlencoded" };
+const POST_KEEP = { method: "post", action: "https://shop.example/keep", enctype: "application/x-www-form-urlencoded" };
+async function postRun(c, events) {
+  c.setPage({
+    ...ACT_PAGE("rd_post"),
+    fields: [{ ref: "f1", label: "Search", kind: "search", form: SEARCH }, { ref: "f2", label: "Note", kind: "text", form: POST_NOTE }],
+    controls: [
+      { ref: "c2", label: "Send", submits: true, form: SEARCH },
+      { ref: "c4", label: "Upload", submits: true, form: POST_MULTI },
+      { ref: "c5", label: "Keep", submits: true, form: POST_KEEP },
+    ],
+  });
+  const shots = { capture: async () => (events.push("capture"), { png: "data:image/png;base64,AAAA" }), send: async () => "sent" };
+  const r = runner(c, { shots });
+  const opened = await r.handle(step());
+  assert.equal(opened.error, undefined, JSON.stringify(opened.error));
+  return { r, read: opened.page };
+}
+
+const POST_ACTS = [
+  [{ kind: "click", ref: "c4", submits: true, label: "Upload" }, POST_MULTI, "a multipart POST's submit clicked"],
+  [{ kind: "press", ref: "f2", value: "Enter", submits: true, label: "Note" }, POST_NOTE, "Enter in a urlencoded POST's field"],
+  [{ kind: "fill", ref: "f2", value: "kept\n", keys: true, submits: true, label: "Note" }, POST_NOTE, "a typed Enter in it"],
+  [{ kind: "press", ref: "c4", value: "Enter", submits: true, label: "Upload" }, POST_MULTI, "Enter on the POST's own button"],
+  [{ kind: "click", ref: "c5", submits: true, label: "Keep" }, POST_KEEP, "a GET form's button that posts by its formmethod"],
+];
+
+test("a GET form step whose form sends off the run's sites is refused before its hold goes up, and nothing is asked of the page", async () => {
+  for (const [action, code] of [["https://other.example/search", "site_not_listed"], ["https://bank.shop.example/search", "site_blocked"]]) {
+    const form = { method: "get", action, enctype: "application/x-www-form-urlencoded" };
+    const c = fakeChrome();
+    c.setPage({ ...ACT_PAGE("rd_off"), fields: [{ ref: "f1", label: "Search", kind: "search", form }], controls: [{ ref: "c2", label: "Send", submits: true, form }] });
+    const r = runner(c);
+    const opened = await r.handle(step());
+    const before = c.calls.length;
+    const out = await r.handle(fencedAct(opened.page, { kind: "click", ref: "c2", submits: true, label: "Send", form }));
+    const after = c.calls.slice(before);
+    assert.deepEqual(out.error, { code }, action);
+    assert.equal(after.filter((x) => x[0] === "dnr" && x[1].addRules).length, 0, action + ": no rule went up");
+    assert.equal(after.filter(ranInPage).length, 0, action + ": nothing ran in the page");
+  }
+});
+
+test("a run that went on by itself pauses for the owner before a form step's own refusals: off its sites, or a POST form named", async () => {
+  for (const [form, why] of [
+    [{ method: "get", action: "https://other.example/search", enctype: "application/x-www-form-urlencoded" }, "off the run's sites"],
+    [{ method: "post", action: "https://shop.example/save", enctype: "application/x-www-form-urlencoded" }, "a POST form"],
+  ]) {
+    const c = fakeChrome();
+    c.setPage({ ...ACT_PAGE("rd_went"), fields: [{ ref: "f1", label: "Search", kind: "search", form }], controls: [{ ref: "c2", label: "Send", submits: true, form }] });
+    const r = runner(c);
+    const opened = await r.handle(step());
+    const run = [...r.runs.values()][0];
+    // The person used the tab and the run went on by itself: its next submit waits for them.
+    run.wentOn = { fields: new Set(["f1"]), next: true };
+    const out = await r.handle(fencedAct(opened.page, { kind: "click", ref: "c2", submits: true, label: "Send", form }));
+    assert.deepEqual(out.error, { code: "paused_by_owner" }, why);
+    assert.equal(run.paused, "owner", why);
+    assert.ok(run.steps.some((x) => x.op === "pause" && x.by === "owner"), why + ": the pause is recorded");
+  }
+});
+
+test("a step that names the POST mark the read gives is refused form_post_hosted: no picture, no pointer, nothing asked of the page", async () => {
+  for (const [act, form, why] of POST_ACTS) {
+    const events = [];
+    const c = fakeChrome();
+    const { r, read } = await postRun(c, events);
+    const before = c.calls.length;
+    c.requests = [OWN_SAVE];
+    const out = await r.handle(fencedAct(read, { ...act, form }));
+    assert.deepEqual(out.error, { code: "form_post_hosted" }, why);
+    const after = c.calls.slice(before);
+    assert.deepEqual(events, [], why + ": no picture");
+    assert.equal(after.filter(ranInPage).length, 0, why + ": nothing ran in the page, no pointer, no outline");
+    assert.equal(after.filter((x) => x[0] === "dnr" && x[1].addRules).length, 0, why + ": no rule went up");
+  }
+});
+
+test("a POST submit from a step that names no form runs as an approved submit, as before: unheld, never lowered", async () => {
+  for (const [act, , why] of POST_ACTS) {
+    const events = [];
+    const c = fakeChrome();
+    const { r, read } = await postRun(c, events);
+    c.requests = [OWN_SAVE];
+    const out = await r.handle(fencedAct(read, act));
+    assert.equal(out.error, undefined, why + ": " + JSON.stringify(out.error));
+    assert.ok(c.calls.some((x) => x[0] === "page" && x[1] === "act end"), why + ": the act ran");
+    assert.equal(holdUps(c).length, 0, why + ": no form hold, as no form was named");
+  }
+});
+
+test("a POST form step is refused form_post_hosted before anything runs: no hold, no fence, nothing asked of the page", async () => {
+  const post = { kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } };
+  const c = fakeChrome();
+  const { r, read } = await formRun(c);
+  const before = c.calls.length;
+  c.requests = [OWN_SAVE];
+  const out = await r.handle(fencedAct(read, post));
+  assert.deepEqual(out.error, { code: "form_post_hosted" });
+  const after = c.calls.slice(before);
+  assert.equal(after.filter((x) => x[0] === "dnr" && x[1].addRules).length, 0, "no rule went up");
+  assert.equal(after.filter((x) => x[0] === "page" && /act|formRequest/.test(x[1])).length, 0, "the page was asked nothing");
+  assert.equal(after.filter(ranInPage).length, 0, "nothing ran in the page: no pointer, no outline");
+  assert.equal(c.webRequest.onBeforeRequest.added.length, 1, "only the runner's standing listener");
+});
+
+test("a GET step whose page can't say the exact address, or says one off the mark, is refused before the act", async () => {
+  for (const [answer, code, why] of [
+    [{ ok: false, code: "form_mismatch" }, "form_mismatch", "the read couldn't say the entries"],
+    [{ ok: false, code: "page_changed" }, "page_changed", "another read"],
+    [null, "form_mismatch", "no answer"],
+    [{ ok: true, url: "https://shop.example/account/close?q=boots" }, "form_mismatch", "another path"],
+    [{ ok: true, url: "https://other.example/search?q=boots" }, "form_mismatch", "another origin"],
+    [{ ok: true, url: "https://shop.example/search?q=boots#x" }, "form_mismatch", "a fragment"],
+    [{ ok: true, url: "https://shop.example/search?q=" + "b".repeat(2100) }, "form_mismatch", "past Chrome's 2 KB pattern"],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c);
+    c.formRequest = answer;
+    const before = c.calls.length;
+    const out = await r.handle(fencedAct(read, { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }));
+    assert.equal(out.error && out.error.code, code, why);
+    assert.equal(c.calls.slice(before).filter((x) => x[0] === "page" && x[1] === "act start").length, 0, why + ": no act");
+  }
+});
+
+test("a GET hold whose exact address Chrome's regex engine refuses is refused before the act", async () => {
+  const c = fakeChrome();
+  const { r, read } = await formRun(c);
+  c.declarativeNetRequest.isRegexSupported = async () => ({ isSupported: false, reason: "memoryLimitExceeded" });
+  const before = c.calls.length;
+  const out = await r.handle(fencedAct(read, { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }));
+  assert.equal(out.error && out.error.code, "form_mismatch");
+  assert.equal(c.calls.slice(before).filter((x) => x[0] === "page" && x[1] === "act start").length, 0, "no act");
 });
 
 test("a dialog's mark holds when the act makes no page request, and fails when a page request goes", async () => {
@@ -4799,38 +4955,6 @@ test("a late redirect the step does load goes while the GET form's fence still h
 // the run's own checks decide where it may land, as for any page the run's act opens. Chrome's fence for the run's tab still holds
 // when the address loads, and the run's own navigation check stops it: the tab goes to its blank page, the step answers why, and
 // nothing there is read.
-test("a POST form's late redirect off the run's sites is stopped by the run's fence: the step answers why, and nothing there is read", async () => {
-  const post = { kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } };
-  for (const [to, code] of [["https://other.example/done", "site_not_listed"], ["https://bank.shop.example/done", "site_blocked"]]) {
-    const c = fakeChrome();
-    const { r, read } = await formRun(c);
-    c.requests = [OWN_SAVE];
-    c.blocked = [{ requestId: "r1", url: to, method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
-    // Chrome starts the late load's navigation in the tab, and the run's listener sees it start, before the page is there.
-    const update = c.tabs.update;
-    c.tabs.update = async (id, props) => {
-      await update(id, props);
-      if (props.url === to) c.listeners.before({ tabId: id, frameId: 0, url: to });
-    };
-    const out = await r.handle(fencedAct(read, post));
-    assert.equal(out.error && out.error.code, code, to);
-    assert.equal(out.page, undefined, to + ": nothing read");
-    const load = c.calls.findIndex((x) => x[0] === "tabs.update" && x[1] === 100 && x[2].url === to);
-    assert.ok(load >= 0, to + ": the late load was asked for, as a POST form's is");
-    assert.ok(c.calls.slice(load + 1).some((x) => x[0] === "tabs.update" && x[1] === 100 && x[2].url === "about:blank"), to + ": the tab goes to its blank page");
-    assert.equal(c.tabsMap.get(100), "about:blank", to + ": and stays there");
-    // The rules in force when the address loads: the hold's are down, there's no send fence, and the run's own fence for the tab is up.
-    const rules = new Map();
-    for (const x of c.calls.slice(0, load)) {
-      if (x[0] !== "dnr") continue;
-      for (const id of x[1].removeRuleIds || []) rules.delete(id);
-      for (const rule of x[1].addRules || []) rules.set(rule.id, rule);
-    }
-    assert.equal(dnrAllows([...rules.values()], 100, to), false, to + ": Chrome's fence stops it too");
-    assert.equal(dnrAllows([...rules.values()], 100, "https://shop.example/done"), true, "and lets the run's own site through");
-  }
-});
-
 test("lateLoad: https only, no user info, and for a GET form exactly its host; a POST form's redirect keeps to the run's own checks", () => {
   const get = { method: "get", action: "https://shop.example/search" };
   assert.equal(lateLoad("https://shop.example/results?q=1", get), "https://shop.example/results?q=1");

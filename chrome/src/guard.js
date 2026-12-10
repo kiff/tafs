@@ -183,11 +183,26 @@ function sameWords(a, b) {
   return fold(a) === fold(b);
 }
 
-/** Whether a step's `form` is exactly the mark the read gave: its two keys and nothing else (page.js `sameMark`). */
+/** Whether a step's `form` is the mark the read gave: its `method` and `action`, and its `enctype` when it says one, and nothing
+ * else (page.js `sameMark`). */
 function sameForm(read, step) {
   if (!read || !step || typeof step !== "object" || Array.isArray(step)) return false;
   const keys = Object.keys(step);
-  return keys.length === 2 && keys.includes("method") && keys.includes("action") && step.method === read.method && step.action === read.action;
+  if (keys.some((k) => k !== "method" && k !== "action" && k !== "enctype") || !keys.includes("method") || !keys.includes("action")) return false;
+  if (keys.includes("enctype") && step.enctype !== read.enctype) return false;
+  return step.method === read.method && step.action === read.action;
+}
+
+/**
+ * Why a step that names its form isn't the owner's Chrome's to run: `{code, why}`, or null. A step that names a POST `form`
+ * is `form_post_hosted`: no extension reads the body Chrome sends, so the hosted browser takes it. A POST submit from a step
+ * that names no `form` runs as before: an irreversible submit the owner approved on the Card, never lowered, on the run's
+ * sites. Every POST to an https address is marked (page.js `formSends`), so KIFF sees what goes out.
+ */
+export function formRefusal(page, act) {
+  if (!act || !act.ref) return null;
+  if (act.form && typeof act.form === "object" && act.form.method === "post") return { code: "form_post_hosted", why: act.ref + " names a POST form" };
+  return null;
 }
 
 /**

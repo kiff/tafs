@@ -23,6 +23,8 @@
   // What each ref's element was when it was read (its tag, kind, words and target): an act on a ref whose element has since
   // changed into something else is refused, not done.
   let prints = new Map();
+  // What the last read saw each marked submit would send, by its ref (`expectOf`): held only here.
+  let expects = new Map();
   let current = null; // {read_id, href}
   let dialog = null; // the last dialog the page raised since the last read
 
@@ -192,6 +194,10 @@
   // The value the taf's own act last typed into a field (`act` fill): a field showing exactly that isn't marked by the marks, so
   // a guess typed into an ordinary field never reads back as sealed.
   const TYPED = new WeakMap();
+  // What the taf's own act set a choice to (`act` select or check): a select's chosen values, or a box's or radio's checked
+  // state. A marked submit goes only while each choice still holds what the step set (`actPinsHold`): a page that switches it
+  // after the step sends nothing.
+  const CHOSEN = new WeakMap();
 
   /** SHA-256 of `bytes`, as hex: synchronous, for the per-document digest of a sealed value (never sent anywhere). */
   function sha256Hex(bytes) {
@@ -316,6 +322,52 @@
     return !!el && TYPED.has(el) && TYPED.get(el) === el.value;
   }
 
+  /** A choice's state as `CHOSEN` keeps it: a select's chosen option values, one per line, or whether a box or radio is checked. */
+  function choiceOf(el) {
+    if (el.tagName === "SELECT") return Array.from(el.options).filter((o) => o.selected).map((o) => o.value).join("\n");
+    return el.checked ? "checked" : "";
+  }
+
+  /** The radios of [el]'s group, [el] included: the same form (or none) and the same name, as the browser groups them. */
+  function radioGroup(el) {
+    const name = el.getAttribute("name");
+    if (!name) return [el];
+    let scope;
+    try {
+      scope = el.form ? Array.from(FORM_GETS.elements.call(el.form)) : Array.from(document.querySelectorAll("input")).filter((r) => !r.form);
+    } catch {
+      return [el];
+    }
+    return scope.filter((r) => r.tagName === "INPUT" && String(r.type) === "radio" && r.getAttribute("name") === name);
+  }
+
+  /** [el]'s choice, and its group's for a radio, no longer held to a step: something other than a select or check step set it. */
+  function unpin(el) {
+    if (!el || el.tagName !== "INPUT" && el.tagName !== "SELECT" && el.tagName !== "TEXTAREA") return;
+    TYPED.delete(el);
+    for (const r of el.tagName === "INPUT" && String(el.type) === "radio" ? radioGroup(el) : [el]) CHOSEN.delete(r);
+  }
+
+  /**
+   * Whether every field of [form] the taf's own acts set still holds what they set: the words typed (`TYPED`) and each choice
+   * (`CHOSEN`). [skip] is the field this act types into itself. A page that rewrote typed words or switched a choice after the
+   * step fails it, so its submit never goes.
+   */
+  function actPinsHold(form, skip) {
+    let listed;
+    try {
+      listed = Array.from(FORM_GETS.elements.call(form));
+    } catch {
+      return false;
+    }
+    for (const el of listed) {
+      if (el === skip) continue;
+      if (TYPED.has(el) && TYPED.get(el) !== el.value) return false;
+      if (CHOSEN.has(el) && CHOSEN.get(el) !== choiceOf(el)) return false;
+    }
+    return true;
+  }
+
   /** Whether a field (input or text area) holds text with a filled value in it, and isn't what the taf itself typed there. */
   function holdsSealed(el) {
     return !!el && el.tagName !== "SELECT" && !typedByTaf(el) && sealedSpans(String(el.value || "")).length > 0;
@@ -412,9 +464,16 @@
       if (personalField(el)) field.personal = true;
       // Enter in a one-line field sends its form as its default button would (`enter`).
       if (el.tagName === "INPUT" && el.form) {
-        if (!marks.has(el.form)) marks.set(el.form, formMark(defaultButton(el.form), el.form));
-        const form = marks.get(el.form);
-        if (form) field.form = form;
+        if (!marks.has(el.form)) {
+          const button = defaultButton(el.form);
+          const sent = formSends(button, el.form);
+          marks.set(el.form, sent && expectOf(button, el.form, sent));
+        }
+        const expected = marks.get(el.form);
+        if (expected) {
+          field.form = expected.mark;
+          expects.set(ref, expected);
+        }
       }
       out.push(field);
     }
@@ -469,11 +528,13 @@
   // A form's and a submitter's own getters, from their prototypes: a field the page names "method" or "action" is also a
   // property of its form, and must never stand in for what the browser sends.
   const getterOf = (proto, name) => Object.getOwnPropertyDescriptor(proto, name).get;
-  const FORM_GETS = { method: getterOf(HTMLFormElement.prototype, "method"), action: getterOf(HTMLFormElement.prototype, "action") };
+  const FORM_GETS = { method: getterOf(HTMLFormElement.prototype, "method"), action: getterOf(HTMLFormElement.prototype, "action"), enctype: getterOf(HTMLFormElement.prototype, "enctype"), elements: getterOf(HTMLFormElement.prototype, "elements") };
   const SUBMITTER_GETS = {
-    BUTTON: { method: getterOf(HTMLButtonElement.prototype, "formMethod"), action: getterOf(HTMLButtonElement.prototype, "formAction") },
-    INPUT: { method: getterOf(HTMLInputElement.prototype, "formMethod"), action: getterOf(HTMLInputElement.prototype, "formAction") },
+    BUTTON: { method: getterOf(HTMLButtonElement.prototype, "formMethod"), action: getterOf(HTMLButtonElement.prototype, "formAction"), enctype: getterOf(HTMLButtonElement.prototype, "formEnctype") },
+    INPUT: { method: getterOf(HTMLInputElement.prototype, "formMethod"), action: getterOf(HTMLInputElement.prototype, "formAction"), enctype: getterOf(HTMLInputElement.prototype, "formEnctype") },
   };
+  /** The one body a form step may send: the bytes its hold compares are this serializer's, in UTF-8. */
+  const URLENCODED = "application/x-www-form-urlencoded";
   const FORM_METHODS = ["get", "post", "dialog"];
   const FORM_UNHELD = new Set(["hidden", "submit", "button", "image", "reset"]);
   const FORM_SHOWN_TYPES = new Set(["text", "search"]);
@@ -552,17 +613,65 @@
   }
 
   /**
-   * What a submit of [form] by [submitter] sends, as the browser decides it (row 5, `form`): `{method, action}`, from the
-   * submitter's own `formmethod` and `formaction` when it has them, else the form's. `method` is `get`, `post` or `dialog`; one
-   * that can't be read is `post`, the strictest. `action` is the absolute https address with no query or fragment (a GET's fields
-   * replace its query), as a read shows an address. Null, so no step can say it, when the form holds a password, card, code,
-   * personal or file field (KIFF can't see the fields), when it's a GET that shows no field to type in or choose from
-   * (`shownField`: KIFF lowers a GET form's submit to a write only with its mark, and a GET of only buttons and hidden fields, an unsubscribe or a
-   * confirm, sends what the page chose, not a search; a POST or a dialog keeps its mark, as KIFF never lowers one), or when its
-   * action isn't https. The page's structure decides; never a word on the page.
+   * What a submit of [form] by [submitter] sends, as the browser decides it (row 5, `form`): `{method, action, enctype}`, from
+   * the submitter's own `formmethod`, `formaction` and `formenctype` when it has them, else the form's. `method` is `get`, `post`
+   * or `dialog`; one that can't be read is `post`, the strictest. `action` is the absolute https address with no query or
+   * fragment (a GET's fields replace its query), as a read shows an address. Every POST is marked (`formSends`). A GET or a
+   * dialog is null, so no step can say it, when the form holds a password, card, code, personal or file field (KIFF can't see
+   * the fields), when it's a GET that shows no field to type in or choose from (`shownField`: KIFF lowers a GET form's submit to
+   * a write only with its mark, and a GET of only buttons and hidden fields, an unsubscribe or a confirm, sends what the page
+   * chose, not a search), when a GET's bytes can't be said (another charset), or when its action isn't https. The page's
+   * structure decides; never a word on the page.
    */
   function formMark(submitter, form) {
+    const sent = formSends(submitter, form);
+    return sent ? sent.mark : null;
+  }
+
+  /**
+   * What [formMark] reads, with what only this page keeps (`formSends`): `{mark, method, action}`, `action` the submit's own
+   * absolute address as the browser has it (unmasked, its query and fragment kept), or null as formMark. The mark says the
+   * `enctype` that goes out: a GET's entries always go as a urlencoded query, whatever the form's `enctype` or the submitter's
+   * `formenctype`; a POST's and a dialog's are the submitter's `formenctype`, else the form's `enctype`.
+   *
+   * Every submit whose method is POST to an https address is marked, whatever it holds or sends (a multipart or `text/plain`
+   * body, a password or file field, another charset), so KIFF sees the method that goes out and never lowers it; one to an
+   * address that isn't https takes no mark, as any form's, and stays irreversible. A GET is marked only when its address can be
+   * said byte for byte: on a UTF-8 page, from a form with no `accept-charset`.
+   */
+  function formSends(submitter, form) {
     if (!(form instanceof HTMLFormElement)) return null;
+    const own = submitter ? SUBMITTER_GETS[submitter.tagName] : null;
+    let method;
+    let action;
+    try {
+      method = own && submitter.hasAttribute("formmethod") ? own.method.call(submitter) : FORM_GETS.method.call(form);
+      action = own && submitter.hasAttribute("formaction") ? own.action.call(submitter) : FORM_GETS.action.call(form);
+    } catch {
+      method = "post";
+      action = "";
+    }
+    method = typeof method === "string" ? method.toLowerCase() : "";
+    if (!FORM_METHODS.includes(method)) method = "post";
+    let enctype;
+    try {
+      enctype = String(own && submitter.hasAttribute("formenctype") ? own.enctype.call(submitter) : FORM_GETS.enctype.call(form));
+    } catch {
+      enctype = "";
+    }
+    if (method === "get") enctype = URLENCODED;
+    let raw = "";
+    let shown = "";
+    try {
+      const to = new URL(String(action));
+      raw = to.href;
+      to.search = "";
+      to.hash = "";
+      shown = M.maskURL(to.href);
+    } catch {
+      raw = "";
+    }
+    if (method === "post") return shown ? { mark: { method, action: shown, enctype }, method, action: raw } : null;
     const fields = Array.from(document.querySelectorAll("input, textarea, select")).filter((x) => x.form === form);
     const held = fields.some((x) => {
       const type = (x.getAttribute("type") || "").toLowerCase();
@@ -572,35 +681,85 @@
       return kind === "password" || kind === "card" || kind === "code" || personalField(x);
     });
     if (held) return null;
-    const own = submitter ? SUBMITTER_GETS[submitter.tagName] : null;
-    let method;
-    let action;
-    try {
-      method = own && submitter.hasAttribute("formmethod") ? own.method.call(submitter) : FORM_GETS.method.call(form);
-      action = own && submitter.hasAttribute("formaction") ? own.action.call(submitter) : FORM_GETS.action.call(form);
-    } catch {
-      return null;
-    }
-    method = typeof method === "string" ? method.toLowerCase() : "";
-    if (!FORM_METHODS.includes(method)) method = "post";
     if (method === "get" && !fields.some(shownField)) return null;
-    let to;
-    try {
-      to = new URL(String(action));
-    } catch {
-      return null;
-    }
-    to.search = "";
-    to.hash = "";
-    const shown = M.maskURL(to.href);
-    return shown ? { method, action: shown } : null;
+    if (method === "get" && (document.characterSet !== "UTF-8" || form.hasAttribute("accept-charset"))) return null;
+    return shown ? { mark: { method, action: shown, enctype }, method, action: raw } : null;
   }
 
-  /** Whether a step's `form` is exactly the mark the page gives: its two keys and nothing else. */
+  // The kinds of a form's listed elements that send nothing, and those whose entries `entriesOf` builds.
+  const LISTED_SILENT = new Set(["FIELDSET", "OUTPUT", "OBJECT"]);
+  const ENTRY_BUTTONS = new Set(["submit", "image", "reset", "button"]);
+
+  /**
+   * The entries a submit of [form] by [submitter] sends, as the HTML standard constructs a form's entry list, built here so that a
+   * read stays silent (a `FormData` would fire the page's `formdata` event): `[{el, name, value}]`, in tree order. Null when what
+   * it sends can't be said here, so such a submit is never let go: a file field, an image submitter (its click point counts), a
+   * hard-wrapped textarea, a `dirname`, or a form-associated element of the page's own. A page's `formdata` listener that adds an
+   * entry at the submit is the request hold's to stop (`Runner.formHold`, the exact address).
+   */
+  function entriesOf(form, submitter) {
+    // `form.elements` leaves image buttons out: an image submitter is said here, as one that sends its click point.
+    if (submitter && submitter.tagName === "INPUT" && String(submitter.type) === "image") return null;
+    const out = [];
+    let listed;
+    try {
+      listed = Array.from(FORM_GETS.elements.call(form));
+    } catch {
+      return null;
+    }
+    for (const el of listed) {
+      if (LISTED_SILENT.has(el.tagName)) continue;
+      if (el.tagName !== "INPUT" && el.tagName !== "BUTTON" && el.tagName !== "SELECT" && el.tagName !== "TEXTAREA") return null;
+      if (el.matches(":disabled")) continue;
+      const type = el.tagName === "INPUT" || el.tagName === "BUTTON" ? String(el.type) : "";
+      if ((el.tagName === "BUTTON" || ENTRY_BUTTONS.has(type)) && el !== submitter) continue;
+      if (el.hasAttribute("dirname")) return null;
+      if ((type === "checkbox" || type === "radio") && !el.checked) continue;
+      if (type === "file") return null;
+      const name = el.getAttribute("name") || "";
+      if (!name) continue;
+      if (el.tagName === "SELECT") {
+        for (const o of Array.from(el.options)) if (o.selected && !o.matches(":disabled")) out.push({ el, kind: "SELECT", name, value: o.value });
+        continue;
+      }
+      if (el.tagName === "TEXTAREA" && (el.getAttribute("wrap") || "").toLowerCase() === "hard") return null;
+      // A submit or reset input with no value sends Chrome's own label for it, in the browser's language: not one said here.
+      if (el.tagName === "INPUT" && (type === "submit" || type === "reset") && !el.hasAttribute("value")) return null;
+      const value = type === "hidden" && name.toLowerCase() === "_charset_" ? "UTF-8" : String(el.value);
+      out.push({ el, kind: el.tagName + "/" + type, name, value });
+    }
+    return out;
+  }
+
+  /** Which field sent each entry, and as what kind (tag and type), in order: a field swapped or changed in kind sends otherwise. */
+  function shapeOf(entries) {
+    return entries.map((e) => e.kind).join("\n");
+  }
+
+  /** [entries] as the browser sends them in a urlencoded submit: line breaks as CRLF, then the urlencoded serializer's bytes. */
+  function urlencoded(entries) {
+    const crlf = (x) => x.replace(/\r\n|\r|\n/g, "\r\n");
+    return new URLSearchParams(entries.map((e) => [crlf(e.name), crlf(e.value)])).toString();
+  }
+
+  /**
+   * What the read saw a marked submit would send (`expects`, by the ref of its control or field): `{form, submitter, method,
+   * action, entries}`, `entries` null when it can't be said. Kept in this page only, never in a read and never sent anywhere:
+   * its values are the person's.
+   */
+  function expectOf(submitter, form, sent) {
+    return { form, submitter, mark: sent.mark, method: sent.method, action: sent.action, entries: entriesOf(form, submitter) };
+  }
+
+  /** Whether a step's `form` is the mark the page gives: its `method` and `action`, and its `enctype` when it says one, and
+   * nothing else (guard.js `sameForm`). */
   function sameMark(got, want) {
     if (!got || !want || typeof want !== "object" || Array.isArray(want)) return false;
     const keys = Object.keys(want);
-    return keys.length === 2 && keys.includes("method") && keys.includes("action") && want.method === got.method && want.action === got.action;
+    const extra = keys.filter((k) => k !== "method" && k !== "action" && k !== "enctype");
+    if (extra.length || !keys.includes("method") || !keys.includes("action")) return false;
+    if (keys.includes("enctype") && want.enctype !== got.enctype) return false;
+    return want.method === got.method && want.action === got.action;
   }
 
   function controlsOf() {
@@ -617,8 +776,11 @@
       const control = { ref, label: M.maskText(label), submits };
       if (placesOrder(el, formSubmit)) control.places_order = true;
       if (formSubmit && el.form) {
-        const form = formMark(el, el.form);
-        if (form) control.form = form;
+        const sent = formSends(el, el.form);
+        if (sent) {
+          control.form = sent.mark;
+          expects.set(ref, expectOf(el, el.form, sent));
+        }
       }
       out.push(control);
     }
@@ -1019,6 +1181,7 @@
     previousPrints = prints;
     refs = new Map();
     prints = new Map();
+    expects = new Map();
     const text = M.maskText(maskSealed(bodyText(!!(opts && opts.withoutEditable))).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim());
     const start = Number.isSafeInteger(offset) && offset > 0 ? Math.min(offset, text.length) : 0;
     // A window never ends inside a surrogate pair (an emoji): it stops one short, and the next starts with the whole character.
@@ -1277,8 +1440,15 @@
       if (why) return { ok: false, code: why, url: bare(to.href) };
     }
     // A step that says what its form sends (`form`, row 5) is held to it at the submit itself: the page's script may have changed
-    // the form since the read. A submit that would send otherwise is stopped before it goes, and the act answers form_mismatch.
-    const watch = a.form !== undefined ? watchSubmit(a.form) : null;
+    // the form since the read. A submit that would send otherwise than the read saw, its entries' bytes included, is stopped
+    // before it goes, and the act answers form_mismatch. One the read couldn't say, or a POST, doesn't start.
+    let expected = null;
+    if (a.form !== undefined) {
+      const got = expectedFor(a, readId);
+      if (!got.expected) return { ok: false, code: got.code };
+      expected = got.expected;
+    }
+    const watch = expected ? watchSubmit(a.form, expected) : null;
     try {
       const done = actOn(el, kind, a);
       if (done) return done;
@@ -1336,13 +1506,88 @@
   }
 
   /**
-   * While an act whose step says `form` runs: every submit the page makes is checked first (capture phase, on the window), and
-   * one whose submitter and form send otherwise than `want` (`formMark`) is stopped before anything goes.
+   * What act [a] on the read [readId] would send, as that read saw it (`expects`), the act's own typed value put in (a line typed
+   * into a one-line field and sent by its Enter): `{expected: {form, submitter, method, action, body}}`, `body` the urlencoded
+   * bytes, or `{code}`. A POST isn't one the owner's Chrome sends: no extension reads the body Chrome sends, so it can't be held to
+   * the read, and the hosted browser takes it (`form_post_hosted`). A submit whose entries the read couldn't say (`entriesOf`), or
+   * whose mark isn't the step's, is form_mismatch.
    */
-  function watchSubmit(want) {
+  function expectedFor(a, readId) {
+    if (!current || current.read_id !== readId || current.href !== location.href) return { code: "page_changed" };
+    const seen = expects.get(a.ref);
+    if (!seen || !sameMark(seen.mark, a.form)) return { code: "form_mismatch" };
+    if (seen.method === "post") return { code: "form_post_hosted" };
+    if (!seen.entries) return { code: "form_mismatch" };
+    const el = refs.get(a.ref);
+    // What the taf typed or chose in this form must still be what it set (`actPinsHold`); the field this act types into is set
+    // by the act itself.
+    if (!actPinsHold(seen.form, el && typedEnter(el, a) ? el : null)) return { code: "form_mismatch" };
+    let entries = seen.entries;
+    if (el && typedEnter(el, a)) {
+      const typed = stepValue(el, String(a.value).replace(/[\r\n]+$/, ""), true);
+      entries = entries.map((e) => (e.el === el ? { ...e, value: typed } : e));
+    }
+    // The fields themselves must be the read's, in kind too: a hidden field turned into a shown one isn't what the read saw.
+    const now = entriesOf(seen.form, seen.submitter);
+    if (!now || shapeOf(now) !== shapeOf(seen.entries) || now.some((e, i) => e.el !== seen.entries[i].el)) return { code: "form_mismatch" };
+    return { expected: { form: seen.form, submitter: seen.submitter, method: seen.method, action: seen.action, body: urlencoded(entries), shape: shapeOf(seen.entries), els: seen.entries.map((e) => e.el) } };
+  }
+
+  /**
+   * What a fill of [text] sets [el] to before any page script runs, done the same way on a field of the same kind that isn't on
+   * the page: in one go as `setValue` sets it, or one character at a time as `typeInto` types it ([typed]). The browser cleans
+   * each value it's given (a date, a number, a textarea's line breaks), so only the same steps give the same value.
+   */
+  function stepValue(el, text, typed) {
+    const probe = el.tagName === "TEXTAREA" ? document.createElement("textarea") : document.createElement("input");
+    if (probe.tagName === "INPUT") {
+      probe.type = el.getAttribute("type") || "text";
+      if (el.hasAttribute("multiple")) probe.multiple = true;
+    }
+    const setter = Object.getOwnPropertyDescriptor(probe.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set;
+    if (!typed) {
+      setter.call(probe, text);
+      return probe.value;
+    }
+    setter.call(probe, "");
+    for (const ch of text) setter.call(probe, probe.value + ch);
+    return probe.value;
+  }
+
+
+  /**
+   * The exact address a GET step's submit loads (runner.js `formHold` lets that one through and nothing else): `{ok, url}`, the
+   * read's action with its query replaced by the read's entries, as the browser builds it, and no fragment (a request carries
+   * none); or the refusal. It goes to the extension's own hold only, never in a read or an answer: its values are the person's.
+   */
+  function formRequest(a, readId) {
+    const got = expectedFor(a, readId);
+    if (!got.expected) return { ok: false, code: got.code };
+    if (got.expected.method !== "get") return { ok: false, code: "form_mismatch" };
+    let to;
+    try {
+      to = new URL(got.expected.action);
+    } catch {
+      return { ok: false, code: "form_mismatch" };
+    }
+    to.search = "";
+    to.hash = "";
+    return { ok: true, url: to.href + "?" + got.expected.body };
+  }
+
+  /**
+   * While an act whose step says `form` runs: every submit the page makes is checked first (capture phase, on the window), and
+   * one whose submitter, form, mark, address or entries' bytes aren't what the read saw ([expected], `expectedFor`) is stopped
+   * before anything goes. A page's `formdata` listener that adds an entry after this check is the request hold's to stop.
+   */
+  function watchSubmit(want, expected) {
     const state = { off: false, stop: null };
     const check = (e) => {
-      if (sameMark(formMark(e.submitter || null, e.target), want)) return;
+      const submitter = e.submitter || null;
+      const sent = e.target === expected.form && submitter === expected.submitter ? formSends(submitter, e.target) : null;
+      const entries = sent && sent.method === expected.method && sent.action === expected.action ? entriesOf(e.target, submitter) : null;
+      const same = entries && shapeOf(entries) === expected.shape && entries.every((x, i) => x.el === expected.els[i]);
+      if (same && sameMark(sent.mark, want) && urlencoded(entries) === expected.body) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       state.off = true;
@@ -1361,6 +1606,8 @@
         if (el.form && el.form.target) el.form.target = "_self";
         // A submitter's own formtarget wins over its form's target: it goes in this tab too.
         if (el.form && el.formTarget) el.formTarget = "_self";
+        // A click on a box or a radio, or on its label, sets it as the click lands, not as a step said: it's held to nothing.
+        unpin(el.tagName === "LABEL" ? el.control : el.matches("input[type=checkbox], input[type=radio]") ? el : null);
         press(el);
         break;
       case "fill":
@@ -1379,7 +1626,9 @@
           enter(el);
         } else if (a.keys === true) typeInto(el, String(a.value));
         else setValue(el, String(a.value));
-        TYPED.set(el, el.value);
+        // What the step typed, as the field's kind cleans it, not what the page's listeners left: a page that rewrote it isn't
+        // the taf's (`actPinsHold`, `typedByTaf`).
+        TYPED.set(el, typedEnter(el, a) ? stepValue(el, String(a.value).replace(/[\r\n]+$/, ""), true) : stepValue(el, String(a.value), a.keys === true));
         break;
       case "press": {
         if (!KEYS.has(a.value)) return { ok: false, code: "bad_step" };
@@ -1405,6 +1654,7 @@
         // A choice the page disabled (or one in a disabled group) is never chosen, and no change is told (0.2.20).
         if (option.matches(":disabled")) return { ok: false, code: "disabled" };
         el.value = option.value;
+        CHOSEN.set(el, choiceOf(el)); // what the step set, before the page's listeners run
         el.dispatchEvent(new Event("input", { bubbles: true }));
         el.dispatchEvent(new Event("change", { bubbles: true }));
         break;
@@ -1414,7 +1664,14 @@
         // A radio is unchecked only by choosing another of its group: asking to uncheck a checked one would answer ok and change
         // nothing (0.2.20).
         if (kind === "radio" && a.value === "unchecked" && el.checked) return { ok: false, code: "bad_step" };
-        if (el.checked !== (a.value !== "unchecked")) press(el);
+        {
+          // What the step set, whatever the page's click listeners then do. A radio checked sets its whole group: it checked, the
+          // rest not, so a radio the taf picked before in the group isn't held to its old pick.
+          const on = a.value !== "unchecked";
+          if (kind === "radio" && on) for (const r of radioGroup(el)) CHOSEN.set(r, r === el ? "checked" : "");
+          else CHOSEN.set(el, on ? "checked" : "");
+          if (el.checked !== on) press(el);
+        }
         break;
       default:
         return { ok: false, code: "bad_step" };
@@ -1438,6 +1695,13 @@
     // A press on the floating bar is the person answering the run, not using the page: its buttons say so themselves.
     if (e.composedPath().some(ourBar)) return;
     const el = typedInto(e);
+    // What the person typed into, or pressed on (a box, a radio, a select or a label), is theirs now: no step's pin holds it.
+    if (el) unpin(el);
+    else if (e.type === "pointerdown") {
+      const at = e.composedPath()[0];
+      const hit = at && at.nodeType === 1 ? at.closest("input, select, textarea, label") : null;
+      unpin(hit && hit.tagName === "LABEL" ? hit.control : hit);
+    }
     const info = {};
     if (el) {
       if (secretField(el)) info.secret = true;
@@ -2660,7 +2924,7 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, fillSealed, keepMarks: (m) => !!keepMarks(m), kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, formRequest, fillSealed, keepMarks: (m) => !!keepMarks(m), kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
     viewWords: { refused: REFUSED_WORDS },
     actWords: { submit: SUBMIT_WORDS, personalTypes: PERSONAL_TYPES, personalAutocomplete: PERSONAL_AUTOCOMPLETE } };
 })(globalThis);

@@ -1109,17 +1109,63 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
   **The page's structure decides; never a word on it.** A renamed or translated button gives the same mark (the vector's
   `forms`: two unrelated pages in Czech and Japanese with no tokens, and a rename).
 
-  A step that says `form` is held to it four times, and anything else answers `form_mismatch`:
+  **The mark says what goes out:** `{method, action, enctype}`. A GET's entries always go as a urlencoded query,
+  whatever the form's `enctype` or the submitter's `formenctype`, so a GET's mark says
+  `application/x-www-form-urlencoded`, and KIFF lowers on what is sent. A GET is marked only when its address can be
+  said byte for byte: on a page whose charset is UTF-8, from a form with no `accept-charset`. A POST's and a dialog's
+  `enctype` are the submitter's `formenctype`, else the form's (one the browser doesn't know is urlencoded, as it sends
+  it). A step's `form` may leave `enctype` out; one it says must be the read's.
+
+  **Every POST is marked; a POST form step isn't the owner's Chrome's.** The read marks every submit whose method is POST
+  (the submitter's `formmethod`, else the form's) to an https address, whatever it sends or holds: a multipart or
+  `text/plain` body, a password or file field, another charset. So KIFF sees the method that goes out, and it never lowers
+  a POST. One to an address that isn't https takes no mark, as any form's, and stays irreversible. A step that names a
+  `post` form is refused `form_post_hosted` before anything runs (guard.js `formRefusal`): no picture is taken, the
+  pointer never moves, no rule goes up and nothing is asked of the page. A POST's body is the write itself, and no
+  extension reads the body Chrome sends, so it can't be held to the read; the hosted browser holds both methods, so it
+  takes the step. A POST submit from a step that names no `form` runs as before: an irreversible submit the owner
+  approved on the Card, on the run's sites, never lowered (the owner's booking, cart and mail jobs).
+
+  **A form step whose form sends off the run's sites** is refused before its hold goes up, with the run's own refusal
+  (`site_not_listed`, `site_blocked`): the hold lets exactly the form's address through, and that address is never one
+  the run may reach.
+
+  A step that says a `get` or `dialog` form is held to it four times, and anything else answers `form_mismatch`:
   - **Before anything runs**, against the read (guard.js `mismatch`, the vector's `form_steps`). The step must be a click
-    on a control that submits, or Enter. Its `form` must be the read's mark exactly: lower-case `get`, the same action,
-    and no other key.
-  - **At the submit itself**, in the page. A capture-phase listener on the window reads the submit's own submitter and
-    form. A submit that would send otherwise (the page's script changed the form after the read) is stopped before
-    anything goes.
+    on a control that submits, or Enter. Its `form` must be the read's mark: lower-case `get`, the same action, the
+    same `enctype` if it says one, and no other key.
+  - **At the submit itself**, in the page, against what the read saw. At each read the page keeps, for each marked
+    submit and only in the page, the entries it would send, built as the HTML standard builds a form's entry list but
+    without firing the page's `formdata` event, so a read stays silent. A capture-phase listener on the window then reads
+    the submit's own submitter and form. The submit is stopped before anything goes unless it has the same submitter,
+    form, method and address, and its entries serialize to the same urlencoded bytes as the read's, with the step's
+    typed value put in (a line typed into a one-line field and sent by its Enter). Line breaks count as CRLF, as the
+    browser sends them. So a field the page added, dropped, renamed or repeated after the read fails, and so does a value
+    it changed, hidden or shown, or a `;` it put in one. A submit whose entries the read can't say is never let go:
+    an image submitter (its click point counts), a named submit input with no value (Chrome sends its own label, in the
+    browser's language), a file field, a hard-wrapped textarea, a `dirname`, or a form element of the page's own. A typed
+    value counts as the field holds it once typed: a URL or number field cleans what's typed as it's set, and the page
+    types it the same way into a field of that kind that isn't on the page, to read it back. Chrome sends an input inside a `<datalist>`, though the standard says to skip it, and the page
+    follows Chrome. The values never leave the extension: no read carries them.
+    The entries must also come from the read's own fields, each still of the kind it was (a hidden field turned into a
+    shown one, or a field swapped for a new one with the same name and value, fails). And what the run's own steps set
+    must still hold what they set: the words a fill typed, as the field's kind cleans them (not what the page's listeners
+    left), a select's chosen option, and a box's or radio's checked state (a radio holds its group, since checking another
+    unchecks it). A choice the step set without changing it (a box already ticked) is held the same way. A page that
+    switched any of them after the step, before or after the read, sends nothing: the act answers `form_mismatch`. A pin
+    holds only the taf's own steps: a field the person types into or presses on is theirs from then on, a later step of
+    the taf's sets its own pin again (a radio picked sets its whole group), and a click on a box or radio drops its pin.
+    The field-kind check runs before the step (no hold goes up) and again at the submit, after the page's own click
+    listeners. The refusals before the act (a POST form named, a form sending off the run's sites) come after the
+    owner's own checks, so a run that went on by itself still pauses for them first.
   - **At the request**, for any mark (runner.js `formHold`). The submit event alone isn't proof: a page's own
     `form.submit()` fires none, and a page's listener can stop the content script's. So while the act runs, three session
-    rules hold every page of the tab, and let through only the mark's own method to the mark's exact origin (port
-    included) and path, with any query. The act's first page request must be that one, read before any redirect. Then
+    rules hold every page of the tab. For a `get` mark, they let through only a GET of the exact address the read's form
+    sends (page.js `formRequest`: the read's action with its query replaced by the read's entries, the step's typed value
+    put in, and no fragment, since a request carries none). The rule is case-sensitive, at most 2,000 characters, and
+    one Chrome's regex engine takes (`isRegexSupported`); otherwise the step is refused before the act. That is what
+    stops an entry a page's `formdata` listener adds at the submit, which the page's own check can't see. The act's
+    first page request must be that one, read before any redirect. Then
     the hold comes down, so the server's redirect and the page it lands on load as any page does. A first request to
     another path, another port or by another method is stopped before it leaves, and so is a second one while the hold
     is up. No page request at all fails too: a page that sends the form by its own script, with no page load, sends

@@ -321,8 +321,17 @@ document.getElementById("fsb").addEventListener("click", (e) => { e.preventDefau
 <form id="h" action="/results"><label for="q8">Find gone</label><input id="q8" name="gone"><button id="hb">Look gone</button></form>
 <script>// The page's own script hides the form's only field at the click, so it sends nothing the person typed.
 document.getElementById("hb").addEventListener("click", () => { document.getElementById("q8").style.display = "none"; });</script>
+<form id="fd" action="/results"><label for="q9">Find more</label><input id="q9" name="q"><input type="hidden" name="dry_run" value="1"><button>Look more</button></form>
+<form id="cv" action="/results"><label for="q10">Find changed</label><input id="q10" name="q"><input type="hidden" id="cvh" name="dry_run" value="1"><button id="cvb">Look changed</button></form>
+<script>// Each changes what its submit sends after the read: one adds a field in its formdata event, which fires after every submit
+// listener; one turns its hidden dry run off at the click.
+document.getElementById("fd").addEventListener("formdata", (e) => e.formData.append("member", "m-1001"));
+document.getElementById("cvb").addEventListener("click", () => { document.getElementById("cvh").value = "0"; });</script>
 <form id="p" method="post" action="/save"><label for="n1">Note</label><input id="n1" name="note"><button id="pb">Keep it</button></form>
 <form id="pa" method="post" action="/save"><label for="n2">Note too</label><input id="n2" name="note"><button id="pab">Keep it there</button></form>
+<form id="mp" method="post" enctype="multipart/form-data" action="/save"><label for="n3">Note multi</label><input id="n3" name="note"><button>Keep multi</button></form>
+<form id="pe" method="post" action="/save"><label for="n4">Note enter</label><input id="n4" name="note"><button>Keep enter</button></form>
+<form id="gp" action="/results"><label for="q11">Find posted</label><input id="q11" name="q"><button formmethod="post" formaction="/save">Keep posted</button></form>
 <script>// The page's own form.submit() fires no submit event: each sends its form to another path of this site instead.
 for (const [b, f] of [["ab", "a"], ["pab", "pa"]]) document.getElementById(b).addEventListener("click", (e) => { e.preventDefault(); const form = document.getElementById(f); form.action = "/account/close"; form.submit(); });</script>`);
 const SAVED = page("Saved", `<h1>Saved</h1><p>Your note is kept.</p>`);
