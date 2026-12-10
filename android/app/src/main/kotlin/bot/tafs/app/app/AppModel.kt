@@ -10035,14 +10035,6 @@ class AppModel(
   fun closeCase(tafId: String) = updateDoors(tafId) { it.copy(openCase = null) }
 
   /**
-   * Takes one of a case's actions, as tafs cloud offers it (docs/doors.md#cases). Send and Reply myself are signed with the approval
-   * key, under tafs cloud's prompt words for them, over the exact bytes sent: Send carries this phone's own hash of the draft it drew
-   * (nothing is signed when that isn't tafs cloud's), or the owner's edit and its hash; Reply myself the owner's words and theirs.
-   * Edit and Connect an app never reach tafs cloud: they're the app's editor and Coach's add-app flow. Afterwards the thread and the
-   * list are read again, so what's drawn is what tafs cloud says now; a refusal (the case moved on, the text changed) reads the case
-   * again before saying why. True when tafs cloud took it.
-   */
-  /**
    * An action taken from a case's card in Activity ([bot.tafs.app.kiff.DoorCases.onCard]): only one the card offers, never a signed
    * one, so nothing here asks for the fingerprint. Do it carries the owner's words as `say`. After it, or a refusal, the list is read
    * again; no thread is open to read.
@@ -10075,6 +10067,14 @@ class AppModel(
     }
   }
 
+  /**
+   * Takes one of a case's actions, as tafs cloud offers it (docs/doors.md#cases). Send and Reply myself are signed with the approval
+   * key, under tafs cloud's prompt words for them, over the exact bytes sent: Send carries this phone's own hash of the draft it drew
+   * (nothing is signed when that isn't tafs cloud's), or the owner's edit and its hash; Reply myself the owner's words and theirs.
+   * Edit and Connect an app never reach tafs cloud: they're the app's editor and Coach's add-app flow. Afterwards the thread and the
+   * list are read again, so what's drawn is what tafs cloud says now; a refusal (the case moved on, the text changed) reads the case
+   * again before saying why. True when tafs cloud took it.
+   */
   suspend fun actOnCase(tafId: String, view: bot.tafs.app.kiff.CaseView, action: bot.tafs.app.kiff.CaseAction, text: String?): Boolean {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null || !_state.value.manages(tafId)) return false
