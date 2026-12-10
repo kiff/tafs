@@ -9,6 +9,8 @@ import java.io.File
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.spec.GCMParameterSpec
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -151,6 +153,19 @@ class SavedSignInsTest {
     assertEquals(Read.Refused(Closed.LOCKED), store.open(b.id, unlock()))
   }
 
+  /** Two entries for one site with their ciphertexts swapped in the file open nothing: the id is bound too. */
+  @Test fun twoEntriesOfOneSiteWithTheirCiphertextsSwappedOpenNothing() {
+    val a = store.save(site, "a".toByteArray(), "1".toByteArray())!!
+    val b = store.save(site, "b".toByteArray(), "2".toByteArray())!!
+    val list = kotlinx.serialization.json.Json.parseToJsonElement(prefs.getString("entries", null)!!).jsonArray.map { it.jsonObject }
+    val swapped = kotlinx.serialization.json.JsonArray(
+      list.mapIndexed { n, o -> kotlinx.serialization.json.JsonObject(o + ("sealed" to list[1 - n].getValue("sealed"))) },
+    )
+    prefs.edit().putString("entries", swapped.toString()).commit()
+    assertEquals(Read.Refused(Closed.LOCKED), store.open(a.id, unlock()))
+    assertEquals(Read.Refused(Closed.LOCKED), store.open(b.id, unlock()))
+  }
+
   /** A key made invalid when saving removes what it sealed; a key made new drops what the old one sealed. */
   @Test fun aKeyMadeInvalidOrNewLeavesNoEntryThatCantOpen() {
     store.save(site, "a".toByteArray(), "1".toByteArray())!!
@@ -180,6 +195,13 @@ class SavedSignInsTest {
     assertEquals(1, Regex("""cipher\.decrypt\(""").findAll(store).count())
     val open = store.substringAfter("fun open(id: String, unlock: ApprovalUnlock)").substringBefore("\n  fun ")
     assertTrue(open.contains("cipher.decrypt("))
+    // The Keystore's own cipher binds the AAD both ways: the tests' cipher does it itself, so it's checked here, in the source.
+    val keystore = store.substringAfter("class Keystore : ValueCipher")
+    for (way in listOf("override fun encrypt(", "override fun decrypt(")) {
+      val body = keystore.substringAfter(way).substringBefore("override fun ").substringBefore("private fun key(")
+      assertTrue("$way binds the AAD", body.contains("updateAAD(aad)"))
+      assertTrue("$way binds it before doFinal", body.indexOf("updateAAD(aad)") < body.indexOf("doFinal("))
+    }
     for (f in main) {
       val text = f.readText()
       if (f.name != "SavedSignIns.kt") {
