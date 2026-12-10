@@ -109,7 +109,9 @@ struct TafItemOpenedView: View {
     }
 }
 
-/// The parts a card and an opened item share, drawn from what tafs cloud served and nothing else.
+/// The parts a card and an opened item share, drawn from what tafs cloud served and nothing else. On the main actor, as
+/// the views that draw them.
+@MainActor
 enum TafItemParts {
     /// The item's icon on a tinted square, its kind, and its state pill in the state's tone.
     static func header(_ card: TafsCloud.TafItemCard) -> some View {
@@ -277,7 +279,7 @@ enum TafItemParts {
     }
 
     /// The contract's icons as SF Symbols, as the Mac's; the generic one for any other (the card's fallback).
-    static func symbol(_ icon: String) -> String {
+    nonisolated static func symbol(_ icon: String) -> String {
         switch icon {
         case "receipt": return "doc.text"
         case "cart": return "cart"
@@ -313,7 +315,7 @@ enum TafItemParts {
     }
 
     /// The contract's tones as the app's colours, as the Mac's; `neutral` (dim) for any other.
-    static func color(_ tone: String) -> Color {
+    nonisolated static func color(_ tone: String) -> Color {
         switch tone {
         case "done": return Theme.ok
         case "waiting_on_you": return Theme.amberText
