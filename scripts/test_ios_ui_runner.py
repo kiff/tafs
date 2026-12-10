@@ -1,6 +1,6 @@
 """Where ios.yml's jobs run: every pull request job on GitHub's macOS runners (free on this public repository), the
-release on the cloud Mac, and the UI tests on the cloud Mac's `ui-ax` host while CLOUD_MAC is on (the owner's yes on
-10 Dec for the Apple jobs GitHub can't place) for a push or this repository's own branches. A fork's pull request never
+release on the cloud Mac, and the UI tests on the cloud Mac's `ui-ax` host while CLOUD_MAC is on (for the
+Apple jobs GitHub's runners can't place) for a push or this repository's own branches. A fork's pull request never
 reaches a self-hosted Mac, so each route is pinned here and can't drift silently."""
 import os
 import re
@@ -99,12 +99,23 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         release = runs_on(job(self.text, "testflight"))
         self.assertIn("vars.CLOUD_MAC == 'on' && inputs.cloud_mac_label", release)
 
+    def test_the_cloud_mac_job_holds_no_secret(self):
+        # ui-tests is the one pull request job that runs on our own Mac, and a main push's run can reach a deploy
+        # environment: so it names none, reads no secret, and the workflow's token only reads.
+        lines = job(self.text, "ui-tests")
+        body = "\n".join(line for line in lines if not line.strip().startswith("#"))
+        self.assertNotIn("environment:", body)
+        self.assertNotIn("secrets.", body)
+        top = re.search(r"^permissions:\n((?:  .*\n)+)", self.text, re.M)
+        self.assertIsNotNone(top, "the workflow sets its token's permissions")
+        self.assertEqual([l.strip() for l in top.group(1).splitlines()], ["contents: read"])
+
     def test_the_comment_says_why_it_moved(self):
         lines = job(self.text, "ui-tests")
         comment = " ".join(line.strip().lstrip("#").strip() for line in lines if line.strip().startswith("#"))
         self.assertIn("macos-26", comment)
         self.assertIn("ui-ax", comment)
-        self.assertIn("the owner allowed it on 10 Dec", comment)
+        self.assertIn("for the Apple jobs GitHub's runners can't place", comment)
         # What stops a fork is named, not credited to the test: a fork runs its own copy of this file.
         self.assertIn("approval for all outside", comment)
         self.assertIn("every queued cloud-mac-ci job's run has this", comment)

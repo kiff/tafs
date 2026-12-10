@@ -361,8 +361,8 @@ jobs:
       && (needs.changes.outputs.ui == 'true' || needs.changes.outputs.walk == 'true')
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
     # On our AWS cloud Mac's `ui-ax` host while CLOUD_MAC is on (the only kind where the UI tests reach the simulator's
-    # accessibility), for a pull request from a branch of this repository, or a push or dispatch on main: the owner
-    # allowed it on 10 Dec for the Apple jobs GitHub's runners can't place. Anything else (a fork's pull request, a tag,
+    # accessibility), for a pull request from a branch of this repository, or a push or dispatch on main: it's there for
+    # the Apple jobs GitHub's runners can't place. Anything else (a fork's pull request, a tag,
     # a dispatch on another branch, or CLOUD_MAC off) stays on GitHub's macOS runners (macos-26). This test keeps an
     # ordinary fork pull request and a branch dispatch (which the cloud Mac's loop refuses, holding its queue) away.
     # It isn't what stops a fork, which runs its own copy of this file: the repository's approval for all outside
