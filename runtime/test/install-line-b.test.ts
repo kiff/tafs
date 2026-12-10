@@ -60,7 +60,7 @@ describe("a Card in force pays or buys", () => {
     expect(cardsPayOrBuy([{ ...open("stripe_get_charge"), aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "day" }] }])).toBe(true);
     expect(cardsPayOrBuy([{ ...open("x"), limits: [{ quantity: "amount", limit: 10 }] }])).toBe(true);
     expect(cardsPayOrBuy([{ ...open("x"), grants: [{ action: "x", per_action_max: [{ quantity: "sum(amount)", limit: 1 }] }] }])).toBe(true);
-    for (const action of ["stripe_refund", "kiff_pay", "shop_purchase", "qonto_transfer", "create_client_invoice"]) {
+    for (const action of ["stripe_refund", "kiff_pay", "shop_purchase", "github_transfer", "create_client_invoice"]) {
       expect(cardsPayOrBuy([open(action)])).toBe(true);
     }
     // A line with no quantity is not a count: it waits.

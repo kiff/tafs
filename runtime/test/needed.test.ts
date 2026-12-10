@@ -21,7 +21,7 @@ describe("which tafs need an app (needed.ts)", () => {
   it("an app's vendors are its entry's slug, its vendor and its title, folded as recipes name them", () => {
     expect([...appVendors(stripe)].sort()).toEqual(["stripe"]);
     expect([...appVendors({ entry: "connector:composio:google_calendar", vendor: "Google Calendar" })]).toEqual(["googlecalendar"]);
-    expect([...appVendors({ entry: "qonto-invoicing@2", vendor: "Qonto" })].sort()).toEqual(["qonto", "qontoinvoicing"]);
+    expect([...appVendors({ entry: "github-invoicing@2", vendor: "GitHub" })].sort()).toEqual(["github", "githubinvoicing"]);
   });
 
   // An app no taf needs is needed by none, so a connection for any taf is refused.

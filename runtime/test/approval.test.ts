@@ -1206,7 +1206,7 @@ describe("a half-made connection from an earlier conversation: resumed only for 
     }
   });
 
-  // 28 Nov, the owner's phone: a pending Qonto grant asked in an earlier chat for another taf ("Qonto morning balance",
+  // 28 Nov, the owner's phone: a pending GitHub grant asked in an earlier chat for another taf ("GitHub morning balance",
   // read-only) was shown in this chat with Approve. The owner spent a fingerprint on it, and it came back "Approve · it
   // didn't go through". The chat's read now answers it before Approve exists, with tafs cloud's note, and Coach asks again.
   it("the chat's read answers it before Approve, so no fingerprint is spent, and never says it didn't go through", async () => {
@@ -1703,9 +1703,9 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
   });
 
-  // A full-scope Qonto sign-in went through at Qonto, but tafs cloud read planque's grants twice with the phone's one proof:
+  // A full-scope GitHub sign-in went through at GitHub, but tafs cloud read planque's grants twice with the phone's one proof:
   // planque refused the second (409, a signed request is used once), the report failed, and the ask was already taken, so
-  // the owner's next try found nothing waiting and signed in to Qonto again.
+  // the owner's next try found nothing waiting and signed in to GitHub again.
   it("a report whose read planque refuses leaves the ask waiting, and the phone's next report settles it with no new sign-in", async () => {
     const s = services();
     const w = await asked(s);
@@ -3645,7 +3645,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     process.env.TAFS_RULES_REQUIRED = "on";
     expect(await check(none.w, { conversation: [] })).toMatchObject({ outcome: "answered", code: "rules_required", redraft: true });
     expect(await check(none.w)).toMatchObject({ outcome: "ok", rules_unchecked: true });
-    // Coach's re-asks for the rules are a step, never a failure (28 Nov, a Qonto read: two "it didn't go through" before the
+    // Coach's re-asks for the rules are a step, never a failure (28 Nov, a GitHub read: two "it didn't go through" before the
     // one approval): the owner reads "Rules first", in their language, and the apps get "rules first", not approved.
     // Any other refusal still reads as one.
     const reasks = [

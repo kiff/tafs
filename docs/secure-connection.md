@@ -9,10 +9,10 @@ says "I can build this" before any lane builds.
 One sheet, full screen, outside the chat, from Coach's card (**Give the key on a secure
 sheet**) or from Connect apps:
 
-1. **The title:** the app's logo and name, with a lock: "Secure connection to Qonto".
+1. **The title:** the app's logo and name, with a lock: "Secure connection to GitHub".
 2. **Three plain lines**, worked out from the grant by tafs cloud:
-   - **what it may do:** "Read only: it can't pay, send or change anything in Qonto" when
-     every one of the grant's tools is a read. Otherwise "It can change things in Qonto, as its
+   - **what it may do:** "Read only: it can't pay, send or change anything in GitHub" when
+     every one of the grant's tools is a read. Otherwise "It can change things in GitHub, as its
      Card allows". The phone never works this out;
    - **the key:** "Your key is never shown again, and no taf sees it";
    - **leaving:** "You can disconnect it any time, in Connect apps".
@@ -30,7 +30,7 @@ sheet**) or from Connect apps:
    a link.
 7. **One button**, **Connect**, behind one fingerprint (or Face ID). It gives the key and
    confirms the Card with one signature (below).
-8. **The receipt**, on the sheet: "Qonto connected · key …ab12 · Disconnect". The last 4 are
+8. **The receipt**, on the sheet: "GitHub connected · key …ab12 · Disconnect". The last 4 are
    the phone's, from the paste. Nothing keeps them after the sheet closes, so the
    connections list says "Connected", without them.
 
@@ -44,25 +44,25 @@ person's session, tafs cloud reads the grant from the connection server and the 
 entry it came from, and answers in the request's `Accept-Language`:
 
 ```json
-{ "vendor": { "name": "Qonto", "logo": "https://…", "host": "thirdparty.qonto.com" },
-  "title": "Secure connection to Qonto",
+{ "vendor": { "name": "GitHub", "logo": "https://…", "host": "thirdparty.github.com" },
+  "title": "Secure connection to GitHub",
   "lines": [
-    { "kind": "reads_only", "text": "Read only: it can't pay, send or change anything in Qonto" },
+    { "kind": "reads_only", "text": "Read only: it can't pay, send or change anything in GitHub" },
     { "kind": "sealed", "text": "Your key is never shown again, and no taf sees it" },
     { "kind": "disconnect", "text": "You can disconnect it any time, in Connect apps" } ],
-  "paste": { "button": "Paste the key", "what": "Copy it in Qonto, then paste it here",
+  "paste": { "button": "Paste the key", "what": "Copy it in GitHub, then paste it here",
              "pasted": "Key …{last4}", "cleared": "Clipboard cleared" },
   "details": { "title": "Details", "lines": [
     { "label": "Specification", "value": "https://…/openapi.json" },
     { "label": "SHA-256", "value": "…" },
-    { "label": "Sent only to", "value": "thirdparty.qonto.com" },
+    { "label": "Sent only to", "value": "thirdparty.github.com" },
     { "label": "Header", "value": "Authorization" } ] },
   "card_title": "Its Card",
   "legal": { "text": "By connecting, you agree to the {terms} and the {privacy}.",
              "terms": { "words": "Terms", "url": "https://kiff.dev/terms" },
              "privacy": { "words": "Privacy Policy", "url": "https://kiff.dev/privacy" } },
   "button": "Connect",
-  "receipt": { "text": "Qonto connected · key …{last4}", "disconnect": "Disconnect" } }
+  "receipt": { "text": "GitHub connected · key …{last4}", "disconnect": "Disconnect" } }
 ```
 
 - **The first line's `kind`** is `reads_only` only when the grant lists at least one tool
@@ -81,7 +81,7 @@ entry it came from, and answers in the request's `Accept-Language`:
 - **The logo** is the catalog entry's, served by tafs cloud as Connect apps' logos are (a
   path on tafs cloud, never the vendor's host), so the sheet's requests stay on our own hosts.
   With none, `logo` is absent and the phone draws the name alone.
-- **`paste.what`** says where the key comes from in a few words: "Copy it in Qonto, then paste
+- **`paste.what`** says where the key comes from in a few words: "Copy it in GitHub, then paste
   it here". A key made on a computer reaches the phone through a shared clipboard or a
   password manager.
 - 404 for a grant the connection server doesn't show this person, and 409 for one that takes
@@ -216,7 +216,7 @@ so the apps never draw the Card as signed on a fingerprint that signs the connec
 
 **Until this ships:** an approval card whose connection is already connected never repeats
 the connection's text. tafs cloud marks it on Coach's approval component in the conversation
-(`connection: {done: true, words: "Qonto is connected (read only)"}`), and the apps draw only
+(`connection: {done: true, words: "GitHub is connected (read only)"}`), and the apps draw only
 that line and Its Card. Only a connection planque shows `connected` is marked: one signed in whose tools
 wait (`listed`), or one asking for more tools again (`pending`), isn't, and its mark goes, so its card
 shows what it asks, never "connected" twice for two asks (`noteConnected`). The mark names the app as the

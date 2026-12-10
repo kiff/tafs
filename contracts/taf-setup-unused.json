@@ -4,7 +4,7 @@
     "connections": [
       {
         "id": "g_live",
-        "name": "Qonto",
+        "name": "GitHub",
         "status": "connected",
         "status_words": "Connected",
         "reconnect": false,
@@ -39,7 +39,7 @@
       },
       {
         "id": "g_v2",
-        "name": "Qonto",
+        "name": "GitHub",
         "status": "connected",
         "status_words": "Connected",
         "reconnect": false,
@@ -71,7 +71,7 @@
       },
       {
         "id": "g_old",
-        "name": "Qonto",
+        "name": "GitHub",
         "status": "connected",
         "status_words": "Connected",
         "reconnect": false,
@@ -104,14 +104,14 @@
           "words": "No version of Rae uses this connection.",
           "remove": "Disconnect",
           "confirm": {
-            "title": "Disconnect Qonto?",
+            "title": "Disconnect GitHub?",
             "body": "No version of Rae uses it. You can connect it again later."
           }
         }
       },
       {
         "id": "g_reused",
-        "name": "Qonto",
+        "name": "GitHub",
         "status": "connected",
         "status_words": "Connected",
         "reconnect": false,
@@ -143,7 +143,7 @@
       },
       {
         "id": "g_unknown",
-        "name": "Qonto",
+        "name": "GitHub",
         "status": "connected",
         "status_words": "Connected",
         "reconnect": false,
@@ -175,7 +175,7 @@
       },
       {
         "id": "g_held",
-        "name": "Qonto",
+        "name": "GitHub",
         "status": "connected",
         "status_words": "Connected",
         "reconnect": false,

@@ -1463,7 +1463,7 @@ describe("tafs cloud", () => {
     expect((await get(`/v1/tafs/${RAE}/setup`) as typeof setup).connections.find((c) => c.id === "grt_cloud")!.sites?.every((x) => x.health === undefined)).toBe(true);
   });
 
-  // Four stale Qonto grants once blocked an approval: the taf's setup offers to disconnect a connection no version uses
+  // Four stale GitHub grants once blocked an approval: the taf's setup offers to disconnect a connection no version uses
   // and nothing waits on, in tafs cloud's words; the owner's tap reads it again first. Nothing is disconnected here.
   it("offers to disconnect a connection no version uses and nothing waits on, and reads it again at the tap", async () => {
     const w = world();
@@ -1473,7 +1473,7 @@ describe("tafs cloud", () => {
     ]);
     w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices_live" }] } as never];
     w.account.held = [{ subject: "rae", action: "list_held", status: "held" } as never];
-    const grant = (id: string, tool: string, shares: unknown[] | "absent" = []) => ({ id, status: "connected", vendor: "Qonto", used_by: ["Rae"],
+    const grant = (id: string, tool: string, shares: unknown[] | "absent" = []) => ({ id, status: "connected", vendor: "GitHub", used_by: ["Rae"],
       request: { agent: "rae", tools: [{ tool, name: tool, title: tool }] }, ...(shares === "absent" ? {} : { shares_sign_in: shares }) });
     let draftStatus = 200;
     const grants = [
@@ -1553,7 +1553,7 @@ describe("tafs cloud", () => {
     const w = world();
     w.agents.versions.set(`t_acme|${RAE}`, [{ n: 1, note: "Started", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true }]);
     w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_live" }] } as never];
-    const grants = ["live", "new"].map((k) => ({ id: `g_${k}`, status: "connected", vendor: "Qonto", shares_sign_in: [],
+    const grants = ["live", "new"].map((k) => ({ id: `g_${k}`, status: "connected", vendor: "GitHub", shares_sign_in: [],
       request: { agent: "rae", tools: [{ tool: `t_${k}`, name: k === "live" ? "list_live" : "list_new" }] } }));
     const deps = { ...depsOf(w), offerUnused: true, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
       if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });
@@ -1631,7 +1631,7 @@ describe("tafs cloud", () => {
       { id: "card_gone", subject: "rae", active: false, grants: [{ action: "list_gone" }] } as never];
     w.account.drafts = { drf_wait: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_wait" }, { action: "list_live" }] }] },
       drf_max: { status: "draft", agent_id: "max", cards: [{ grants: [{ action: "list_idle" }] }] } };
-    const grant = (id: string, name: string, extra: object = {}) => ({ id, status: "connected", vendor: "Qonto", shares_sign_in: [],
+    const grant = (id: string, name: string, extra: object = {}) => ({ id, status: "connected", vendor: "GitHub", shares_sign_in: [],
       request: { agent: "rae", tools: [{ tool: `t_${name}`, name }] }, ...extra });
     const grants = [grant("g_live", "list_live"), grant("g_wait", "list_wait"), grant("g_gone", "list_gone"), grant("g_idle", "list_idle"),
       grant("g_pending", "list_live", { status: "pending" }), { ...grant("g_max", "list_live"), request: { agent: "max", tools: [{ tool: "t", name: "list_live" }] } }];
@@ -1677,7 +1677,7 @@ describe("tafs cloud", () => {
       { n: 2, note: "Drafts invoices", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, draft: "drf_old" },
     ]);
     w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_live" }] } as never];
-    const grants = ["live", "old", "new"].map((k) => ({ id: `g_${k}`, status: "connected", vendor: "Qonto", shares_sign_in: [], request: { agent: "rae", tools: [{ tool: `t_${k}`, name: `t_${k}` }] } }));
+    const grants = ["live", "old", "new"].map((k) => ({ id: `g_${k}`, status: "connected", vendor: "GitHub", shares_sign_in: [], request: { agent: "rae", tools: [{ tool: `t_${k}`, name: `t_${k}` }] } }));
     grants[0]!.request.tools[0]!.name = "list_live";
     const deps = { ...depsOf(w), offerUnused: true, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
       if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });
@@ -2714,6 +2714,8 @@ describe("Connect apps' rows", () => {
           { entry: "connector:p:typeform", vendor: "Typeform", title: "Typeform", how: "oauth", state: "available" },
           { entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "connected", grant: "g1" },
           { entry: "connector:p:gmail", vendor: "Gmail", title: "Gmail", how: "oauth", state: "needs_reconnect", grant: "g2" },
+          { entry: "github@2", vendor: "GitHub", title: "GitHub", how: "key", state: "available" },
+          // Qonto, offered to no account: never listed to start.
           { entry: "qonto@2", vendor: "Qonto", title: "Qonto", how: "key", state: "available" },
         ] }), { status: 200 });
         if (url === "https://planque.test/v1/accounts/t_acme/connections") return connections();
@@ -2751,18 +2753,18 @@ describe("Connect apps' rows", () => {
     const w = world();
     const { status, body } = await read(w, "ana_co");
     expect(status).toBe(200);
-    // Connected first, then Discover: Qonto, one of the first apps people connect, before Typeform.
-    expect(body.apps.map((a) => a.title)).toEqual(["Gmail", "Stripe", "Qonto", "Typeform"]);
+    // Connected first, then Discover: GitHub, one of the first apps people connect, before Typeform. Never Qonto.
+    expect(body.apps.map((a) => a.title)).toEqual(["Gmail", "Stripe", "GitHub", "Typeform"]);
     const by = (t: string) => body.apps.find((a) => a.title === t)!;
     expect(by("Stripe")).toMatchObject({ connected: true, method: "sign_in", whose: "Company", used_by: [{ taf: RAE, name: expect.any(String) }], line: expect.stringMatching(/^Sign in · Connected · Used by /) });
     // Signed in once, to sign in again: the account's own, used by the taf whose agent holds it, and never an agent that's no taf.
     expect(by("Gmail")).toMatchObject({ connected: false, method: "sign_in", whose: "Company", line: expect.stringMatching(/^Sign in · Sign in again · Used by /) });
     expect(by("Gmail").used_by).toHaveLength(1);
     // Not connected: no owner, no tafs and no status, only how it would connect (not "Not connected" on every Discover row).
-    expect(by("Qonto")).toEqual(expect.objectContaining({ connected: false, method: "key", line: "With a key" }));
+    expect(by("GitHub")).toEqual(expect.objectContaining({ connected: false, method: "key", line: "With a key" }));
     expect(by("Typeform").line).toBe("Sign in");
-    expect(by("Qonto")).not.toHaveProperty("whose");
-    expect(by("Qonto")).not.toHaveProperty("used_by");
+    expect(by("GitHub")).not.toHaveProperty("whose");
+    expect(by("GitHub")).not.toHaveProperty("used_by");
     // A personal account's connections are the person's own, in their language.
     const mine = await read(w, "ana_me", "fr-FR");
     expect(mine.body.apps.find((a) => a.title === "Stripe")).toMatchObject({ whose: "À vous", line: expect.stringMatching(/^Connexion · Connectée · Utilisée par /) });
@@ -2932,6 +2934,8 @@ describe("Connect apps' contracts", () => {
       // Our own registered Notion, on every page as planque lists it, and planque's hosted browser, offered here.
       NOTION,
       { entry: "browser", vendor: "Websites", title: "Use websites", how: "browser", state: "available" },
+      { entry: "github@2", vendor: "GitHub", title: "GitHub issues: reads and drafts", how: "key", state: "available" },
+      // Qonto, offered to no account: never listed to start.
       { entry: "qonto@2", vendor: "Qonto", title: "Qonto invoicing: reads and drafts", how: "key", state: "available" },
       // A sign-in Coach made in a chat, its actions still to choose: the account's own, and no taf uses it.
       { entry: "connector:p:pipedrive", vendor: "pipedrive", title: "Pipedrive", how: "oauth", state: "signed_in", grant: "g-pipedrive" },
@@ -2976,7 +2980,7 @@ describe("Connect apps' contracts", () => {
     };
 
     const page = await get("");
-    expect(page.apps.map((a) => a.name)).toEqual(["Gmail", "Stripe", "Pipedrive", "Qonto", "Notion", "Example CRM", "Typeform"]);
+    expect(page.apps.map((a) => a.name)).toEqual(["Gmail", "Stripe", "Pipedrive", "GitHub", "Notion", "Example CRM", "Typeform"]);
     // One row per app: Gmail's connection keeps its managed route, our own registered app listed with it, never a second row.
     expect(page.apps.find((a) => a.name === "Gmail")).toMatchObject({ app: "gmail", entry: "connector:p:gmail", route: "connector:p:gmail", state: "needs_reconnect",
       routes: [{ entry: "connector:p:gmail", kind: "managed", state: "needs_reconnect", grant: "g-gmail" }, { entry: "gmail@1", kind: "own", state: "available" }] });
@@ -2998,7 +3002,7 @@ describe("Connect apps' contracts", () => {
     expect(page.apps.find((a) => a.name === "Typeform")!.used_by_words).toBeUndefined();
     expect(page).toMatchObject({ by_key: true, provider: "p", next_cursor: "cur_2" });
     expect(page.apps.find((a) => a.name === "Stripe")!.logo).toMatch(/^\/v1\/logos\/[0-9a-f]{32}$/);
-    expect(page.apps.find((a) => a.name === "Qonto")!.subtitle).toBe("Invoicing: reads and drafts");
+    expect(page.apps.find((a) => a.name === "GitHub")!.subtitle).toBe("Issues: reads and drafts");
     contract("connect-apps", "GET /v1/connect/apps for someone who manages the account's Cards: the first page, with three of the account's own apps (one to sign in again, and one signed in that no taf uses), three to connect (one not set up for anyone yet), and the provider's next page to ask for.", page);
 
     const found = await get("q=mail");
@@ -3255,7 +3259,7 @@ describe("removing a taf", () => {
         ended.push({ url, auth: String((init?.headers as Record<string, string>)?.authorization ?? ""), method: init?.method ?? "GET" });
         if (absent) return new Response("no route", { status: 404 });
         if (down) return new Response("down", { status: 503 });
-        return new Response(JSON.stringify({ ended: [{ vendor: "Qonto" }], kept: [{ vendor: "Stripe", used_by: ["Chargebacks"] }] }), { status: 200 });
+        return new Response(JSON.stringify({ ended: [{ vendor: "GitHub" }], kept: [{ vendor: "Stripe", used_by: ["Chargebacks"] }] }), { status: 200 });
       }
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] });
@@ -3307,12 +3311,12 @@ describe("removing a taf", () => {
     }) as Deps["fetch"] });
     const get = async (dd: Deps, lang = "en") => JSON.parse((await handle({ rawPath: `/v1/tafs/${RAE}/removal`, requestContext: { http: { method: "GET" } },
       headers: { Authorization: "Bearer ana", "accept-language": lang } }, dd)).body);
-    const both = () => new Response(JSON.stringify({ ended: [{ vendor: "Qonto" }, { vendor: "Qonto" }], kept: [{ vendor: "Stripe", used_by: ["Chargebacks"] }] }), { status: 200 });
-    expect(await get(d(both))).toEqual({ taf: RAE, goes: ["Qonto"], stays: [{ app: "Stripe", used_by: ["Chargebacks"] }], words: "Qonto goes with it. Stripe stays: Chargebacks uses it." });
+    const both = () => new Response(JSON.stringify({ ended: [{ vendor: "GitHub" }, { vendor: "GitHub" }], kept: [{ vendor: "Stripe", used_by: ["Chargebacks"] }] }), { status: 200 });
+    expect(await get(d(both))).toEqual({ taf: RAE, goes: ["GitHub"], stays: [{ app: "Stripe", used_by: ["Chargebacks"] }], words: "GitHub goes with it. Stripe stays: Chargebacks uses it." });
     expect(asked).toEqual(["https://planque.test/v1/accounts/t_acme/agents/rae/end?preview=1"]);
-    expect((await get(d(both), "fr")).words).toBe("Qonto part avec lui. Stripe reste : Chargebacks l'utilise.");
-    const two = () => new Response(JSON.stringify({ ended: [{ vendor: "Qonto" }, { vendor: "Gmail" }], kept: [{ vendor: "Stripe", used_by: ["Chargebacks", "Refunds"] }] }), { status: 200 });
-    expect((await get(d(two))).words).toBe("Qonto and Gmail go with it. Stripe stays: Chargebacks and Refunds use it.");
+    expect((await get(d(both), "fr")).words).toBe("GitHub part avec lui. Stripe reste : Chargebacks l'utilise.");
+    const two = () => new Response(JSON.stringify({ ended: [{ vendor: "GitHub" }, { vendor: "Gmail" }], kept: [{ vendor: "Stripe", used_by: ["Chargebacks", "Refunds"] }] }), { status: 200 });
+    expect((await get(d(two))).words).toBe("GitHub and Gmail go with it. Stripe stays: Chargebacks and Refunds use it.");
     // Nothing to read: no words, and the apps say only that the taf goes. The taf is still there.
     expect(await get(d(() => new Response("down", { status: 503 })))).toEqual({ taf: RAE, goes: [], stays: [], words: null });
     expect(w.tafs.held.has(`t_acme#${RAE}`)).toBe(true);
@@ -3332,7 +3336,7 @@ describe("removing a taf", () => {
       // An ordinary word, not a generated suffix: another agent's, kept.
       { agent: "rae-contacts", agent_name: "Rae", vendor: "Gmail", kind: "provider", status: "connected" },
       // A generated suffix, but asked for another taf: kept.
-      { agent: "rae-x9y8z7w6", agent_name: "Rae's invoices", vendor: "Qonto", kind: "key", status: "connected" },
+      { agent: "rae-x9y8z7w6", agent_name: "Rae's invoices", vendor: "GitHub", kind: "key", status: "connected" },
     ];
     w.tafs.held.set("t_acme#taf-live", { id: "taf-live", name: "Live", job: "j", kiffAgent: "rae-live0001", created: "2026-11-13T00:00:00Z" } as never);
     const d = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
@@ -3374,7 +3378,7 @@ describe("removing a taf", () => {
       { agent: "gone-p4q8r2s7", vendor: "Gmail", kind: "provider", status: "connected", since: "2026-11-12" },
       // Archived in KIFF itself: ended.
       { agent: "old-taf", vendor: "Stripe", kind: "provider", status: "connected", since: "2026-11-10" },
-      { agent: "rae", vendor: "Qonto", kind: "key", status: "connected", since: "2026-11-01" },
+      { agent: "rae", vendor: "GitHub", kind: "key", status: "connected", since: "2026-11-01" },
       { agent: "rae-k3f9x2ab", vendor: "Gmail", kind: "provider", status: "connected", since: "2026-11-01" },
       // Archived, but asked yesterday: kept for now.
       { agent: "fresh-gone", vendor: "Slack", kind: "provider", status: "listed", since: "2026-11-13" },
@@ -4877,19 +4881,19 @@ describe("improving a taf (kiff/tafs#107)", () => {
     const w = withSetup();
     w.agents.versions.set(`t_acme|${RAE}`, [
       { n: 1, note: "Started by Setup", by: "setup", by_kind: "agent", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
-      { n: 2, note: "Can now also create a client invoice in Qonto as a draft, up to 10 a day", by: "setup", by_kind: "agent", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, draft: "drf_v2" },
-      { n: 3, note: "Lists client invoices on the new Qonto sign-in", by: "setup", by_kind: "agent", created: "2026-10-21T09:00:00Z", digest: "d3", live: false, draft: "drf_v3" },
+      { n: 2, note: "Can now also create a client invoice in GitHub as a draft, up to 10 a day", by: "setup", by_kind: "agent", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, draft: "drf_v2" },
+      { n: 3, note: "Lists client invoices on the new GitHub sign-in", by: "setup", by_kind: "agent", created: "2026-10-21T09:00:00Z", digest: "d3", live: false, draft: "drf_v3" },
     ]);
     w.agents.trials.set(`t_acme|${RAE}`, { id: "tr_2", n: 2, draft: "drf_v2", started: "2026-10-20T10:00:00Z", used: "2026-10-20T10:00:00Z" });
     const improveText = async () => {
-      const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "The new Qonto sign-in is for version 2. Keep everything version 2 has." } });
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "The new GitHub sign-in is for version 2. Keep everything version 2 has." } });
       expect(r.status).toBe(200);
       return (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text;
     };
     const text = await improveText();
     expect(text).toContain("- version 1 (live): Started by Setup");
-    expect(text).toContain("- version 2 (the owner is trying it now): Can now also create a client invoice in Qonto as a draft, up to 10 a day");
-    expect(text).toContain("- version 3: Lists client invoices on the new Qonto sign-in");
+    expect(text).toContain("- version 2 (the owner is trying it now): Can now also create a client invoice in GitHub as a draft, up to 10 a day");
+    expect(text).toContain("- version 3: Lists client invoices on the new GitHub sign-in");
     expect(text).toContain("The owner is trying version 2 now. A fresh sign-in or more access asked while they try it is for version 2: draft its Cards again on the new connection and show the result with repoints: 2, never a new version.");
     // Before the owner's words, which come last.
     expect(text.indexOf("trying version 2 now")).toBeLessThan(text.indexOf("The owner says:"));
@@ -5121,7 +5125,7 @@ describe("improving a taf (kiff/tafs#107)", () => {
     const howOf = (n: number) => `Version ${n}'s job: six sites. ${"Open a page and read it; never type or click. ".repeat(40)}`;
     w.tafs.held.set(`t_acme#${RAE}`, { ...scout, howBy: { "4": howOf(4), "5": howOf(5), "6": howOf(6) } });
     for (const n of [4, 5, 6]) w.agents.versionDefs.set(`t_acme|${RAE}|${n}`, definition(RAE, jobOf({ ...scout, work: { ...scout.work!, instructions: howOf(n) } }), { ownerNotes: `Version ${n}'s notes. ${"Opens and reads pages. ".repeat(30)}` }));
-    const apps = ["qonto", "gmail", "browser", "sheets", "stripe"];
+    const apps = ["github", "gmail", "browser", "sheets", "stripe"];
     const connections = apps.map((a) => ({ agent: "rae", vendor: a, kind: "provider", entry: `connector:composio:${a}`, status: "connected" }));
     const guide = (a: string) => `# ${a}\n${`How ${a} works for a taf, step by step. `.repeat(220)}`.slice(0, 8900);
     const started: string[] = [];
@@ -5141,7 +5145,7 @@ describe("improving a taf (kiff/tafs#107)", () => {
     // The owner's words, byte for byte, last.
     expect(sent.endsWith(`The owner says: ${message}`)).toBe(true);
     // The guides gave way, the least used last in the list first, and Coach is told how many.
-    expect(sent).toContain("--- qonto (checked 2026-11-28) ---");
+    expect(sent).toContain("--- github (checked 2026-11-28) ---");
     expect(sent).not.toContain("--- stripe (checked 2026-11-28) ---");
     expect(sent).toMatch(/\d more guides? (is|are) left out to fit: read an app's guide from planque's catalog before you offer or connect it\./);
     // The taf's own context stays: its job's instructions, its owner's, its versions.
@@ -5554,17 +5558,17 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
   });
 
-  // A version 2 trial read through the old Qonto connection while its own new one was never called: its Card named both.
+  // A version 2 trial read through the old GitHub connection while its own new one was never called: its Card named both.
   it("refuses to switch to a version whose Card brings a new connection to an app beside the one in use, and keeps a taf's two", async () => {
     const w = twoVersions();
-    const relay = (name: string, grant: string) => ({ name, url: "https://planque.example/v1/relay", app: "qonto", audience: `https://planque.example/mcp/t_acme/${grant}` });
+    const relay = (name: string, grant: string) => ({ name, url: "https://planque.example/v1/relay", app: "github", audience: `https://planque.example/mcp/t_acme/${grant}` });
     w.account.connections = [relay("list_client_invoices_aaa1", "grt_old"), relay("list_client_invoices_bbb2", "grt_new"), relay("create_client_invoice_bbb2", "grt_new")];
     // The live version's Card uses the old connection.
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_aaa1" }] } as never];
     w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_aaa1" }, { action: "create_client_invoice_bbb2" }] }] } };
     const mixed = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
     expect(mixed.status).toBe(409);
-    expect(String(mixed.body.error)).toContain("adds a new Qonto connection beside the one this taf uses: ask the owner whether to replace the old Qonto connection or keep both");
+    expect(String(mixed.body.error)).toContain("adds a new Github connection beside the one this taf uses: ask the owner whether to replace the old Github connection or keep both");
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     // The new connection alone: the switch begins.
     w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bbb2" }, { action: "create_client_invoice_bbb2" }] }] } };
@@ -5638,7 +5642,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const w = twoVersions();
     // As KIFF's gateway lists them: `tool` is the relay's own name, `vendor_tool` the vendor's, the pins on the connection.
     const draftPin = [{ path: "status", value: "draft" }];
-    const tool = (name: string, vendorTool: string, grant: string, extra: Record<string, unknown> = {}) => ({ name, url: "https://planque.example/v1/relay", app: "qonto",
+    const tool = (name: string, vendorTool: string, grant: string, extra: Record<string, unknown> = {}) => ({ name, url: "https://planque.example/v1/relay", app: "github",
       tool: name, vendor_tool: vendorTool, audience: `https://planque.example/mcp/t_acme/${grant}`, ...extra });
     w.account.connections = [
       tool("list_client_invoices_aaa1", "list_client_invoices", "grt_old", { read_only: true }), tool("create_client_invoice_aaa1", "create_client_invoice", "grt_old", { vendor_pins: draftPin }),
@@ -5654,32 +5658,32 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     repointed([{ action: "list_client_invoices_0cty" }]);
     const dropped = await sw();
     expect(dropped.status).toBe(409);
-    expect(String(dropped.body.error)).toContain("leaves out qonto create_client_invoice");
+    expect(String(dropped.body.error)).toContain("leaves out github create_client_invoice");
     // The same vendor tool on a connection without the draft pin: it could make a finished invoice, so it isn't the same.
     repointed([{ action: "list_client_invoices_0cty" }, { action: "create_client_invoice_nopin", max_per_day: 10 }]);
-    expect(String((await sw()).body.error)).toContain("changes qonto create_client_invoice");
+    expect(String((await sw()).body.error)).toContain("changes github create_client_invoice");
     // The same vendor tool named twice, pinned and unpinned, in either order and on one Card or two: never read as the pinned one alone.
     for (const grants of [
       [{ action: "list_client_invoices_0cty" }, { action: "create_client_invoice_nopin", max_per_day: 10 }, { action: "create_client_invoice_0cty", max_per_day: 10 }],
       [{ action: "list_client_invoices_0cty" }, { action: "create_client_invoice_0cty", max_per_day: 10 }, { action: "create_client_invoice_nopin", max_per_day: 10 }],
     ]) {
       repointed(grants);
-      expect(String((await sw()).body.error), JSON.stringify(grants)).toContain("changes qonto create_client_invoice");
+      expect(String((await sw()).body.error), JSON.stringify(grants)).toContain("changes github create_client_invoice");
     }
     w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: v2 }, drf_v2b: { status: "draft", agent_id: "rae",
       cards: [{ grants: [{ action: "list_client_invoices_0cty" }, { action: "create_client_invoice_0cty", max_per_day: 10 }] }, { grants: [{ action: "create_client_invoice_nopin", max_per_day: 10 }] }] } };
-    expect(String((await sw()).body.error)).toContain("changes qonto create_client_invoice");
+    expect(String((await sw()).body.error)).toContain("changes github create_client_invoice");
     // Widened: a limit changed, or a tool added.
     repointed([{ action: "list_client_invoices_0cty" }, { action: "create_client_invoice_0cty", max_per_day: 50 }]);
-    expect(String((await sw()).body.error)).toContain("changes qonto create_client_invoice");
+    expect(String((await sw()).body.error)).toContain("changes github create_client_invoice");
     repointed([{ action: "list_client_invoices_0cty" }, { action: "create_client_invoice_0cty", max_per_day: 10 }, { action: "delete_client_invoice_0cty" }]);
-    expect(String((await sw()).body.error)).toContain("adds qonto delete_client_invoice");
+    expect(String((await sw()).body.error)).toContain("adds github delete_client_invoice");
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     // Confirmed in KIFF straight away, a narrowed Card can't go live either.
     repointed([{ action: "list_client_invoices_0cty" }], "confirmed");
     const live = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" });
     expect(live.status).toBe(409);
-    expect(String(live.body.error)).toContain("leaves out qonto create_client_invoice");
+    expect(String(live.body.error)).toContain("leaves out github create_client_invoice");
     // Exactly its tools, limits and pins on the new connection: the switch begins, with the new draft for the owner to sign.
     repointed([{ action: "list_client_invoices_0cty" }, { action: "create_client_invoice_0cty", max_per_day: 10 }]);
     const ok = await sw();
@@ -5714,7 +5718,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "x", keep_both: "gmail" } })).status).toBe(400);
     // keep_both for another app doesn't open this one.
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
-    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, keepBothBy: { ...rae.keepBothBy, "2": ["qonto"] } });
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, keepBothBy: { ...rae.keepBothBy, "2": ["github"] } });
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(409);
     // keep_both for Gmail: the same draft switches.
     w.tafs.held.set(`t_acme#${RAE}`, { ...rae, keepBothBy: { ...rae.keepBothBy, "2": ["gmail"] } });
@@ -6994,7 +6998,7 @@ describe("trying a version (kiff/tafs#173)", () => {
     return w;
   };
 
-  // 28 Nov: version 4, made on a fresh Qonto sign-in, kept the removed connection's read as its check, and its install was
+  // 28 Nov: version 4, made on a fresh GitHub sign-in, kept the removed connection's read as its check, and its install was
   // refused. At the owner's Try, the check moves to the same read on the connection the version's Card names (the same
   // app and vendor tool, read-only, on the draft), before any install; anything else moves nothing.
   it("moves a version's check off a removed connection's read to the same read its Card names, at Try", async () => {
@@ -7008,9 +7012,9 @@ describe("trying a version (kiff/tafs#173)", () => {
       w.account.connections = connections as never;
       return w;
     };
-    const read = (name: string, extra: Record<string, unknown> = {}) => ({ name, app: "qonto", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices",
+    const read = (name: string, extra: Record<string, unknown> = {}) => ({ name, app: "github", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices",
       audience: `https://planque.example/mcp/t_acme/grt_${name.slice(-4)}`, ...extra });
-    const write = { name: "create_client_invoice_bbb2", app: "qonto", vendor_tool: "create_client_invoice", read_only: false };
+    const write = { name: "create_client_invoice_bbb2", app: "github", vendor_tool: "create_client_invoice", read_only: false };
     const checkOf = (w: ReturnType<typeof trying>) => w.tafs.held.get(`t_acme#${RAE}`)!.knobs!["2"]!.check;
     // Tonight's case: moved, with its arguments, items and cursor kept, and said in the answer.
     const w = setUp([read("list_client_invoices_bbb2"), write], ["list_client_invoices_bbb2", "create_client_invoice_bbb2"]);
@@ -7057,7 +7061,7 @@ describe("trying a version (kiff/tafs#173)", () => {
   // install carries that same read back. None carried: refused as before; another one: refused as changed.
   it("moves the check at Install only to the read the switch showed, and refuses an install that carries none or another", async () => {
     const old = { tool: "list_client_invoices_aaa1", arguments: { status: "unpaid" }, items: "client_invoices", cursor: "id" };
-    const read = (name: string, extra: Record<string, unknown> = {}) => ({ name, app: "qonto", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices",
+    const read = (name: string, extra: Record<string, unknown> = {}) => ({ name, app: "github", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices",
       audience: "https://planque.example/mcp/t_acme/grt_ccc3", ...extra });
     const setUp = (dial: boolean, connections: Array<Record<string, unknown>> = [read("list_client_invoices_bbb2")], cards = ["list_client_invoices_bbb2"]) => {
       const w = trying();
@@ -7139,7 +7143,7 @@ describe("trying a version (kiff/tafs#173)", () => {
     const old = { tool: "list_client_invoices_aaa1", arguments: {}, items: "client_invoices", cursor: "id" };
     w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bbb2" }, { action: "create_client_invoice_draft_bbb2" }] }] } };
     w.account.mandates = [{ id: "card_v4", subject: "rae", active: true, grants: [{ action: "list_client_invoices_bbb2" }, { action: "create_client_invoice_draft_bbb2" }] } as never];
-    w.account.connections = [{ name: "list_client_invoices_bbb2", app: "qonto", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices",
+    w.account.connections = [{ name: "list_client_invoices_bbb2", app: "github", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices",
       audience: "https://planque.example/mcp/t_acme/grt_ccc3" }] as never;
     w.agents.missingTools.set(`t_acme|${RAE}`, new Set(["list_client_invoices_aaa1"]));
     const own = await w.agents.api.getSchedule("t_acme", RAE);
@@ -7173,7 +7177,7 @@ describe("trying a version (kiff/tafs#173)", () => {
       const w = trying();
       w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bbb2" }] }] } };
       w.account.mandates = [{ id: "card_v2", subject: "rae", active: true, grants: [{ action: "list_client_invoices_bbb2" }] } as never];
-      w.account.connections = [{ name: "list_client_invoices_bbb2", app: "qonto", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices",
+      w.account.connections = [{ name: "list_client_invoices_bbb2", app: "github", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices",
         audience: "https://planque.example/mcp/t_acme/grt_ccc3" }] as never;
       w.agents.missingTools.set(`t_acme|${RAE}`, new Set(["list_client_invoices_aaa1"]));
       await w.agents.api.updateSchedule("t_acme", { ...(await w.agents.api.getSchedule("t_acme", RAE))!, check: old } as never);
@@ -9139,9 +9143,9 @@ describe("Coach's result, handed over by tafs cloud", () => {
 
   // A run said "I've noted the tab name for future runs" over links given in the owner's chat; a door run five minutes
   // later had none. What a taf works from is its version's: every run has it, a door's and a schedule's too.
-  // A fresh Qonto sign-in during version 2's trial made a version 3 with the read alone, dropping the approved draft write.
+  // A fresh GitHub sign-in during version 2's trial made a version 3 with the read alone, dropping the approved draft write.
   it("re-points the version being tried at a new draft rather than make a new version, and withdraws one made by mistake", async () => {
-    const better = { type: "result", id: "repoint", taf: { agent: "rae", improves: RAE, note: "Uses the new Qonto connection", repoints: 2, draft: "drf_v2b", withdraws: [3] } };
+    const better = { type: "result", id: "repoint", taf: { agent: "rae", improves: RAE, note: "Uses the new GitHub connection", repoints: 2, draft: "drf_v2b", withdraws: [3] } };
     const { w, note, answer } = await paused(better);
     w.agents.access.set("u_ana", { cards_manage: true });
     w.agents.versions.set(`t_acme|${RAE}`, [
@@ -9926,7 +9930,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect((await home()).setting_up).toEqual([]);
   });
 
-  // The owner's "Qonto balance" (10 Dec): a setup whose chat and draft were both gone, shown by the name tafs cloud kept, with no
+  // The owner's "GitHub balance" (10 Dec): a setup whose chat and draft were both gone, shown by the name tafs cloud kept, with no
   // Finish and no Discard, so its row opened nothing and nothing could take it off Home. Anyone who may manage Cards on its agent
   // can discard it now, and it's listed only while one of its Cards is in force or a call of it waits.
   it("lets a Card manager discard a setup known by its kept name alone, and lists one only while it has a Card in force", async () => {
@@ -10849,6 +10853,7 @@ describe("the account's connections a Coach conversation starts with", () => {
       "The account's connections, from planque (data, not the owner's words):",
       "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
       "- Stripe, for Bo: provider, entry connector:composio:stripe; holds: Composio holds it; mode: Mode not known yet: treated as live",
+      "- Qonto: not available on tafs: never propose it or a sign-in to it, nor a bank's transactions or statement in its place.",
       withLanguage("I want a taf that chases overdue invoices", "en"),
     ].join("\n"));
     // Coach's own connection isn't a taf's, and the thread shows only the owner's words.
@@ -11060,15 +11065,23 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(ownerWords(text)).toBe("add disputes");
   });
 
-  it("starts as before when planque can't be read or lists nothing", async () => {
-    for (const answer of [() => new Response("down", { status: 503 }), () => new Response(JSON.stringify({ connections: [] }), { status: 200 })]) {
+  it("starts as before when planque can't be read, and with only GitHub's line when it lists nothing", async () => {
+    const start = async (answer: () => Response) => {
       const w = setUp();
       await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
       const started = await send(planque(w, answer), `/v1/tafs/${COACH}/messages`, { text: "I want a taf that chases overdue invoices", new_chat: true });
-      const first = (await firstMessage(w, started.session))!;
-      expect(first).not.toContain("[tafs connections]");
-      expect(first).toBe(withLanguage("I want a taf that chases overdue invoices", "en"));
-    }
+      return (await firstMessage(w, started.session))!;
+    };
+    const down = await start(() => new Response("down", { status: 503 }));
+    expect(down).not.toContain("[tafs connections]");
+    expect(down).toBe(withLanguage("I want a taf that chases overdue invoices", "en"));
+    // No connection listed: Coach is still told GitHub isn't available, so it never proposes it.
+    expect(await start(() => new Response(JSON.stringify({ connections: [] }), { status: 200 }))).toBe([
+      "[tafs connections]",
+      "The account's connections, from planque (data, not the owner's words):",
+      "- Qonto: not available on tafs: never propose it or a sign-in to it, nor a bank's transactions or statement in its place.",
+      withLanguage("I want a taf that chases overdue invoices", "en"),
+    ].join("\n"));
   });
 });
 
@@ -11378,12 +11391,12 @@ describe("the Record across the person's tafs", () => {
 
 describe("the secure connection sheet's route (docs/secure-connection.md)", () => {
   const SHA = "b".repeat(64);
-  const qonto = (tools: Array<{ tool: string; read_only?: boolean }>) => ({
-    id: "g_q", status: "pending", digest: "d", vendor: "Qonto",
-    request: { kind: "api_key", agent: "rae", catalog_entry: "qonto-key@1", tools,
-      api: { url: "https://example.com/qonto/openapi.json", digest: SHA, base: "https://thirdparty.qonto.com/v2", auth: { in: "header", name: "Authorization" } } },
+  const github = (tools: Array<{ tool: string; read_only?: boolean }>) => ({
+    id: "g_q", status: "pending", digest: "d", vendor: "GitHub",
+    request: { kind: "api_key", agent: "rae", catalog_entry: "github-key@1", tools,
+      api: { url: "https://example.com/github/openapi.json", digest: SHA, base: "https://thirdparty.github.com/v2", auth: { in: "header", name: "Authorization" } } },
   });
-  function withPlanque(w: World, grants: unknown[], asked: string[], catalog: number | object = { entries: [{ entry: "qonto-key@1", vendor: "qonto", title: "Qonto", how: "key", state: "available" }] }) {
+  function withPlanque(w: World, grants: unknown[], asked: string[], catalog: number | object = { entries: [{ entry: "github-key@1", vendor: "github", title: "GitHub", how: "key", state: "available" }] }) {
     return { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
       if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
       const h = init?.headers as Record<string, string>;
@@ -11398,11 +11411,11 @@ describe("the secure connection sheet's route (docs/secure-connection.md)", () =
   it("answers the sheet's words for a key grant, read with the phone's own proof, in the person's language", async () => {
     const w = world();
     const asked: string[] = [];
-    const r = await get(withPlanque(w, [qonto([{ tool: "list_invoices", read_only: true }])], asked), "/v1/connect/grants/g_q/sheet", "ana", "de");
+    const r = await get(withPlanque(w, [github([{ tool: "list_invoices", read_only: true }])], asked), "/v1/connect/grants/g_q/sheet", "ana", "de");
     expect(r.statusCode).toBe(200);
     const body = JSON.parse(r.body);
-    expect(body.title).toBe("Sichere Verbindung zu Qonto");
-    expect(body.vendor).toMatchObject({ name: "Qonto", host: "thirdparty.qonto.com" });
+    expect(body.title).toBe("Sichere Verbindung zu GitHub");
+    expect(body.vendor).toMatchObject({ name: "GitHub", host: "thirdparty.github.com" });
     expect(body.lines[0].kind).toBe("reads_only");
     expect(body.legal.terms.url).toBe("https://kiff.dev/de/terms");
     expect(asked[0]).toBe("/v1/accounts/t_acme/grants proof-1");
@@ -11410,7 +11423,7 @@ describe("the secure connection sheet's route (docs/secure-connection.md)", () =
 
   it("never says read only for a grant with a write, and still answers when the catalog can't be read", async () => {
     const w = world();
-    const r = await get(withPlanque(w, [qonto([{ tool: "list_invoices", read_only: true }, { tool: "create_invoice" }])], [], 500), "/v1/connect/grants/g_q/sheet");
+    const r = await get(withPlanque(w, [github([{ tool: "list_invoices", read_only: true }, { tool: "create_invoice" }])], [], 500), "/v1/connect/grants/g_q/sheet");
     expect(r.statusCode).toBe(200);
     const body = JSON.parse(r.body);
     expect(body.lines[0].kind).toBe("may_change");
@@ -11420,10 +11433,10 @@ describe("the secure connection sheet's route (docs/secure-connection.md)", () =
   it("is for whoever manages Cards, 404 for a grant the phone isn't shown, 409 for one that takes no key", async () => {
     const w = world();
     const asked: string[] = [];
-    expect((await get(withPlanque(w, [qonto([])], asked), "/v1/connect/grants/g_q/sheet", "viewer")).statusCode).toBe(403);
+    expect((await get(withPlanque(w, [github([])], asked), "/v1/connect/grants/g_q/sheet", "viewer")).statusCode).toBe(403);
     expect(asked).toEqual([]);
-    expect((await get(withPlanque(w, [qonto([])], []), "/v1/connect/grants/g_other/sheet")).statusCode).toBe(404);
-    const oauth = { ...qonto([]), request: { agent: "rae", server: "https://mcp.example.com/mcp", tools: [] } };
+    expect((await get(withPlanque(w, [github([])], []), "/v1/connect/grants/g_other/sheet")).statusCode).toBe(404);
+    const oauth = { ...github([]), request: { agent: "rae", server: "https://mcp.example.com/mcp", tools: [] } };
     expect((await get(withPlanque(w, [oauth], []), "/v1/connect/grants/g_q/sheet")).statusCode).toBe(409);
   });
 });
