@@ -2305,6 +2305,9 @@ export class Runner {
       fence = await this.sendFence(run, tabId);
       const done = await this.inTab(tabId, (e, id, o) => globalThis.TafsPage.fillSealed(e, id, o), [entries, step.read_id, origin]).catch(() => null);
       if (!done || !done.ok) return { error: refusalOf(done && done.code, null) };
+      // Chrome can put a text field's value back on a history navigation, in a new document the marks don't reach: a back to this
+      // page reads and looks as after a hand-over (`back`, `handedFields`), with no field's value.
+      (run.filledPages ||= new Set()).add(tab.url);
       if (fence.sent) return { error: { code: "sent_data" } };
       if (run.stepError) return { error: { code: run.stepError } };
       if (run.taken.size) return { error: { code: "given_back" } };

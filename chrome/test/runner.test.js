@@ -2160,7 +2160,7 @@ function panelPort(windowId) {
  * A Chrome with the person's tab in front of window 3 (`tab` changes it), the side panel open there, and the worker's panels: the
  * person sent from that panel, and tafs cloud's answer named run "kr_1" (`mark: false`: no send). `consent` is the page consent.
  */
-async function joining({ tab = {}, consent = true, off = [], mark = true, clock = { at: 1_000_000 }, page = null } = {}) {
+async function joining({ tab = {}, consent = true, off = [], mark = true, clock = { at: 1_000_000 }, page = null, more = {} } = {}) {
   const c = fakeChrome({ ownerWindow: OWNER_WINDOW, page });
   const theirs = { id: THEIRS, windowId: 3, active: true, incognito: false, pinned: false, groupId: -1, url: "https://shop.example/", ...tab };
   c.tabsMap.set(THEIRS, theirs.url);
@@ -2187,7 +2187,7 @@ async function joining({ tab = {}, consent = true, off = [], mark = true, clock 
     off: async () => off,
   };
   // A page that answers is never outrun by the step timeout here (the bar wrapper above adds a turn).
-  const r = new Runner({ chrome: c, sleep: (ms) => (ms >= 20_000 ? new Promise(() => {}) : Promise.resolve()), paired: () => paired, panel, now: () => clock.at });
+  const r = new Runner({ chrome: c, sleep: (ms) => (ms >= 20_000 ? new Promise(() => {}) : Promise.resolve()), paired: () => paired, panel, now: () => clock.at, ...more });
   return { c, r, panels, port: p, asked, clock };
 }
 
@@ -4974,4 +4974,41 @@ test("a sealed release's nonce is kept where a stopped worker finds it again", a
   assert.equal((await first.r.handle(sealedStep(release))).error, undefined);
   const again = await sealedRun({ key, more: { sealNonces: new Nonces(Date.now, kept) } });
   assert.equal((await again.r.handle(sealedStep(release))).error.code, "seal_invalid", "a new worker refuses it too");
+});
+
+test("a sealed fill holds to the person's use of the tab: their tab moved, or a field they filled, opens nothing and spends no nonce", async () => {
+  // In the person's own tab, joined: a page the run's work never reached there is theirs.
+  {
+    const key = await sealKeyFor();
+    const j = await joining({ page: SIGNIN_PAGE, more: { sealedFill: true, sealKey: () => key, now: Date.now } });
+    assert.ok((await j.r.handle(started())).page);
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+    const fill = () => j.r.handle(started({ id: "act_1", op: "act", read_id: "rd_sign", act: { kind: "fill", fields: SIGNIN_FIELDS }, release }));
+    j.c.tabsMap.set(THEIRS, "https://shop.example/theirs");
+    assert.equal((await fill()).error.code, "page_changed");
+    assert.equal(j.c.sealGiven, undefined, "nothing reached the page");
+    j.c.tabsMap.set(THEIRS, "https://shop.example/");
+    assert.equal((await fill()).error, undefined, "the same release still fills: its nonce wasn't spent");
+    assert.deepEqual(j.c.sealGiven[0].map((e) => e.value), ["ana_test", "pw_secret"]);
+  }
+  // A run that went on by itself after the person used its tab never touches a field they filled.
+  {
+    const { c, r, key } = await sealedRun();
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+    const run = r.runs.get("run_1");
+    run.wentOn = { fields: new Set(["f2"]), next: false };
+    assert.equal((await r.handle(sealedStep(release))).error.code, "paused_by_owner");
+    assert.equal(run.paused, "owner");
+    assert.equal(c.sealGiven, undefined, "nothing reached the page");
+    run.wentOn = null;
+    run.paused = null;
+    assert.equal((await r.handle(sealedStep(release))).error, undefined, "its nonce wasn't spent");
+  }
+});
+
+test("a page a sealed fill typed into is remembered: a back to it reads as after a hand-over", async () => {
+  const { r, key } = await sealedRun();
+  const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+  assert.equal((await r.handle(sealedStep(release))).error, undefined);
+  assert.deepEqual([...r.runs.get("run_1").filledPages], ["https://shop.example/"]);
 });
