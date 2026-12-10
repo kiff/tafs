@@ -6,11 +6,15 @@
         <exclude domain="sharedpref" path="tafs_go_backs.xml" />
         <!-- Each paired Chrome's pinned signing key (sealed fill): a new phone pairs again. -->
         <exclude domain="sharedpref" path="tafs_chrome_pins.xml" />
+        <!-- Saved sign-ins (sealed fill): never in a backup; a new phone starts with none. -->
+        <exclude domain="sharedpref" path="tafs_saved_signins.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="tafs_secrets.xml" />
         <exclude domain="sharedpref" path="tafs_go_backs.xml" />
         <!-- Each paired Chrome's pinned signing key (sealed fill): a new phone pairs again. -->
         <exclude domain="sharedpref" path="tafs_chrome_pins.xml" />
+        <!-- Saved sign-ins (sealed fill): never in a backup; a new phone starts with none. -->
+        <exclude domain="sharedpref" path="tafs_saved_signins.xml" />
     </device-transfer>
 </data-extraction-rules>

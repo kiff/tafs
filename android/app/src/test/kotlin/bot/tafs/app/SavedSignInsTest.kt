@@ -1,0 +1,173 @@
+package bot.tafs.app
+
+import android.security.keystore.KeyProperties
+import androidx.test.core.app.ApplicationProvider
+import bot.tafs.app.kiff.SavedSignIns
+import bot.tafs.app.kiff.SavedSignIns.Closed
+import bot.tafs.app.kiff.SavedSignIns.Read
+import java.io.File
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.spec.GCMParameterSpec
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * Saved sign-ins (sealed fill, "Where the value lives"): one ciphertext each under a key one strong touch unlocks for at most
+ * 5 s, read only with the fill's approval unlock, exact origins only, wiped bytes, and never in a backup.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = android.app.Application::class)
+class SavedSignInsTest {
+  /** A software AES-GCM in place of the Keystore's, which can be told to be locked or made invalid. */
+  private class SoftCipher : SavedSignIns.ValueCipher {
+    val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+    var state: SavedSignIns.ValueCipher.Result? = null
+    var decrypts = 0
+    override fun encrypt(plain: ByteArray): ByteArray? {
+      if (state != null) return null
+      val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key) }
+      return c.iv + c.doFinal(plain)
+    }
+    override fun decrypt(sealed: ByteArray): SavedSignIns.ValueCipher.Result {
+      decrypts++
+      state?.let { return it }
+      val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, sealed, 0, 12)) }
+      return SavedSignIns.ValueCipher.Result.Plain(c.doFinal(sealed, 12, sealed.size - 12))
+    }
+  }
+
+  private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+  private val prefs = context.getSharedPreferences(SavedSignIns.FILE, android.content.Context.MODE_PRIVATE)
+  private val cipher = SoftCipher()
+  private val store = SavedSignIns(prefs, cipher)
+  private val site = "https://www.decathlon.fr"
+  private fun unlock(fill: String = "n_1") = SavedSignIns.ApprovalUnlock(fill)
+
+  @Test fun theKeyIsOneStrongTouchForAtMostFiveSecondsInvalidOnEnrolment() {
+    assertTrue(SavedSignIns.UNLOCK_SECONDS in 1..5)
+    for (strongBox in listOf(true, false)) {
+      val spec = SavedSignIns.keySpec("a", strongBox)
+      assertTrue(spec.isUserAuthenticationRequired)
+      assertEquals(SavedSignIns.UNLOCK_SECONDS, spec.userAuthenticationValidityDurationSeconds)
+      assertEquals(KeyProperties.AUTH_BIOMETRIC_STRONG, spec.userAuthenticationType)
+      assertTrue(spec.isInvalidatedByBiometricEnrollment)
+      assertEquals(strongBox, spec.isStrongBoxBacked)
+      assertEquals(256, spec.keySize)
+      assertArrayEquals(arrayOf(KeyProperties.BLOCK_MODE_GCM), spec.blockModes)
+    }
+  }
+
+  @Test fun aSavedSignInIsOneCiphertextAndItsFileHoldsNoValue() {
+    val user = "rae@example.com".toByteArray()
+    val pass = "hunter2-long-pass".toByteArray()
+    val entry = store.save("https://WWW.decathlon.fr/", user.copyOf(), pass.copyOf())!!
+    assertEquals(site, entry.origin)
+    assertEquals(listOf(entry), store.list())
+    val file = prefs.all.values.joinToString()
+    assertFalse(file.contains("rae@example.com"))
+    assertFalse(file.contains("hunter2"))
+    // One ciphertext holds both parts: one decrypt opens them.
+    val read = store.open(entry.id, unlock()) as Read.Values
+    assertEquals(1, cipher.decrypts)
+    assertArrayEquals(user, read.opened.username)
+    assertArrayEquals(pass, read.opened.password)
+    read.opened.wipe()
+    assertTrue(read.opened.username.all { it == 0.toByte() } && read.opened.password.all { it == 0.toByte() })
+  }
+
+  @Test fun theArraysGivenToSaveAreWiped() {
+    val user = "rae".toByteArray()
+    val pass = "pw".toByteArray()
+    store.save(site, user, pass)
+    assertTrue(user.all { it == 0.toByte() } && pass.all { it == 0.toByte() })
+  }
+
+  @Test fun onlyTheExactOriginIsListedForARelease() {
+    val a = store.save(site, "a".toByteArray(), "1".toByteArray())!!
+    val b = store.save("https://www.decathlon.fr:8443", "b".toByteArray(), "2".toByteArray())!!
+    store.save("https://login.decathlon.fr", "c".toByteArray(), "3".toByteArray())!!
+    assertEquals(listOf(a), store.matching("https://www.decathlon.fr/"))
+    assertEquals(listOf(b), store.matching("https://www.decathlon.fr:8443"))
+    assertTrue(store.matching("https://decathlon.fr").isEmpty())
+  }
+
+  @Test fun whatIsntAnExactOriginOrFitsNoSealIsNeverSaved() {
+    assertNull(store.save("http://www.decathlon.fr", "a".toByteArray(), "1".toByteArray()))
+    assertNull(store.save("https://www.decathlon.fr/login", "a".toByteArray(), "1".toByteArray()))
+    assertNull(store.save(site, ByteArray(SavedSignIns.MAX_PART + 1) { 1 }, "1".toByteArray()))
+    assertNull(store.save(site, "a".toByteArray(), ByteArray(SavedSignIns.MAX_PART + 1) { 1 }))
+    assertTrue(store.list().isEmpty())
+    // A part of exactly the seal's most is kept.
+    assertTrue(store.save(site, ByteArray(SavedSignIns.MAX_PART) { 1 }, "1".toByteArray()) != null)
+  }
+
+  @Test fun aKeyWithNoTouchInItsWindowSavesAndOpensNothing() {
+    val entry = store.save(site, "a".toByteArray(), "1".toByteArray())!!
+    cipher.state = SavedSignIns.ValueCipher.Result.Locked
+    assertNull(store.save(site, "b".toByteArray(), "2".toByteArray()))
+    assertEquals(Read.Refused(Closed.LOCKED), store.open(entry.id, unlock()))
+    assertEquals(1, store.list().size)
+  }
+
+  @Test fun aNewEnrolmentRemovesEverySavedSignIn() {
+    val entry = store.save(site, "a".toByteArray(), "1".toByteArray())!!
+    cipher.state = SavedSignIns.ValueCipher.Result.Invalidated
+    assertEquals(Read.Refused(Closed.SAVE_AGAIN), store.open(entry.id, unlock()))
+    assertTrue(store.list().isEmpty())
+  }
+
+  @Test fun anUnlockForNoFillOrAGoneEntryOpensNothing() {
+    val entry = store.save(site, "a".toByteArray(), "1".toByteArray())!!
+    assertEquals(Read.Refused(Closed.LOCKED), store.open(entry.id, unlock("")))
+    assertEquals(Read.Refused(Closed.GONE), store.open("nope", unlock()))
+    store.remove(entry.id)
+    assertEquals(Read.Refused(Closed.GONE), store.open(entry.id, unlock()))
+    assertEquals(0, cipher.decrypts)
+  }
+
+  @Test fun packingRefusesWhatIsntTwoWholeParts() {
+    assertNull(SavedSignIns.unpack(byteArrayOf(0, 1)))
+    assertNull(SavedSignIns.unpack(SavedSignIns.pack("a".toByteArray(), "b".toByteArray()) + 0))
+    val back = SavedSignIns.unpack(SavedSignIns.pack(ByteArray(0), "pw".toByteArray()))!!
+    assertEquals(0, back.username.size)
+    assertArrayEquals("pw".toByteArray(), back.password)
+  }
+
+  /** The values are read only by open(), and only the fill's approval prompt can make its unlock: nothing in the app does yet. */
+  @Test fun theValuesAreReadOnlyByOpenWithTheApprovalsUnlock() {
+    val main = File("src/main/kotlin").walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+    val store = File("src/main/kotlin/bot/tafs/app/kiff/SavedSignIns.kt").readText()
+    // One call to the cipher's decrypt, inside open().
+    assertEquals(1, Regex("""cipher\.decrypt\(""").findAll(store).count())
+    val open = store.substringAfter("fun open(id: String, unlock: ApprovalUnlock)").substringBefore("\n  fun ")
+    assertTrue(open.contains("cipher.decrypt("))
+    for (f in main) {
+      val text = f.readText()
+      if (f.name != "SavedSignIns.kt") {
+        assertFalse("${f.name} makes an unlock", text.contains("ApprovalUnlock("))
+        assertFalse("${f.name} decrypts saved sign-ins", text.contains("ValueCipher") && text.contains(".decrypt("))
+      }
+    }
+  }
+
+  @Test fun theSavedSignInsFileNeverLeavesThePhone() {
+    val file = "${SavedSignIns.FILE}.xml"
+    fun excluded(xml: String, section: String?): Boolean {
+      val doc = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("src/main/res/xml/$xml"))
+      val root = section?.let { doc.getElementsByTagName(it).item(0) as org.w3c.dom.Element } ?: doc.documentElement
+      val ex = root.getElementsByTagName("exclude")
+      return (0 until ex.length).map { ex.item(it) as org.w3c.dom.Element }.any { it.getAttribute("domain") == "sharedpref" && it.getAttribute("path") == file }
+    }
+    assertTrue(excluded("data_extraction_rules.xml", "cloud-backup"))
+    assertTrue(excluded("data_extraction_rules.xml", "device-transfer"))
+    assertTrue(excluded("backup_rules.xml", null))
+  }
+}

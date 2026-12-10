@@ -17,6 +17,8 @@ object SavedOrigin {
     if (!(uri.rawPath.isNullOrEmpty() || uri.rawPath == "/")) return null
     // java.net.URI keeps a name that isn't ASCII as a bare authority (no host, no port): it's split here.
     val (raw, portNumber) = if (uri.host != null) uri.host to uri.port else split(uri.rawAuthority) ?: return null
+    // java.net.IDN is IDNA 2003, and a browser maps names by UTS #46: they differ on these letters, so a name with one is none.
+    if (raw.codePoints().anyMatch { it in DEVIATIONS }) return null
     val host = runCatching { java.net.IDN.toASCII(raw, java.net.IDN.USE_STD3_ASCII_RULES) }.getOrNull()
       ?.lowercase(java.util.Locale.ROOT)?.trimEnd('.')
       ?.takeIf { it.isNotEmpty() } ?: return null
@@ -33,6 +35,12 @@ object SavedOrigin {
     val saved = exact(savedOrigin) ?: return false
     return saved == exact(releaseOrigin)
   }
+
+  /**
+   * UTS #46's deviation characters, which IDNA 2003 maps to other letters (or drops) and a browser keeps: sharp s, final sigma,
+   * the zero-width non-joiner and joiner, and capital sharp s. Written as code points, so none sits unseen in this file.
+   */
+  private val DEVIATIONS = setOf(0x00DF, 0x03C2, 0x200C, 0x200D, 0x1E9E)
 
   /** An authority `host[:port]` with no user and no IPv6 literal, as host and port (-1 for none); null otherwise. */
   private fun split(authority: String?): Pair<String, Int>? {

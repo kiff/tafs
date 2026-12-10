@@ -46,6 +46,25 @@ class SavedOriginTest {
     assertFalse(SavedOrigin.matches(lookalike, "$lookalike:8443"))
   }
 
+  /** A name the browser and IDNA 2003 read differently (UTS #46's deviations) is no origin, so it can't match another site. */
+  @Test fun aNameWithADeviationLetterIsNoOrigin() {
+    fun cp(vararg points: Int) = String(points, 0, points.size)
+    val sharpS = "https://fa${cp(0xDF)}.de"
+    assertNull(SavedOrigin.exact(sharpS))
+    assertFalse(SavedOrigin.matches(sharpS, "https://fass.de"))
+    assertFalse(SavedOrigin.matches("https://fass.de", sharpS))
+    for (joiner in listOf(0x200C, 0x200D)) {
+      val joined = "https://a${cp(joiner)}b.de"
+      assertNull(SavedOrigin.exact(joined))
+      assertFalse(SavedOrigin.matches(joined, "https://ab.de"))
+    }
+    assertNull(SavedOrigin.exact("https://${cp(0x3B1, 0x3C2)}.gr"))
+    assertNull(SavedOrigin.exact("https://fa${cp(0x1E9E)}.de"))
+    // The same names written as the browser sends them, in ASCII, are origins as any other.
+    assertEquals("https://xn--fa-hia.de", SavedOrigin.exact("https://xn--fa-hia.de"))
+    assertEquals("https://fass.de", SavedOrigin.exact("https://fass.de"))
+  }
+
   @Test fun onlyABareHttpsOriginIsOne() {
     for (bad in listOf(
       "http://www.decathlon.fr", "www.decathlon.fr", "https://", "https://user@www.decathlon.fr",
