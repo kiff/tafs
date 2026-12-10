@@ -5100,6 +5100,59 @@ describe("a door's cases", () => {
     expect(JSON.stringify(await exported(removed))).not.toContain("door_cases");
   });
 
+  it("a partner's follow-up on a case the owner archived opens it again, runs once, and leaves it handled, Undo gone", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    const first = mail(w, { from: BEN });
+    await emailHook(w, first);
+    await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "Refunded the duplicate $180 on order 4471.");
+    const [row] = (await cases(w)).cases;
+    expect((await act(w, row.id, { action: "archive" })).status).toBe(200);
+    // A week on, Ben writes again in the same thread.
+    w.at(new Date(NOW.getTime() + 7 * 24 * 3600_000));
+    await emailHook(w, mail(w, { from: BEN, text: "Any update on 4471? I still see two charges.", subject: "Re: Order 4471", references: `<${first}@mail.acme.example>` }));
+    const runs = w.agents.runs.filter((x) => x.agent === REFUNDS);
+    expect(runs).toHaveLength(2);
+    const open = (await cases(w)).cases;
+    expect(open).toHaveLength(1);
+    expect(open[0]).toMatchObject({ id: row.id, status: "working", messages: 3, actions: [] });
+    expect(open[0].closed).toBeUndefined();
+    // Runs are listed newest first: the follow-up's is the first.
+    expect((await finish(w, runs[0]!, "The second charge was refunded on the 3rd; it shows in 5 to 10 days.")).body).toEqual({ taken: true });
+    expect(w.outbox.map((m) => m.text)).toEqual([expect.stringContaining("Refunded the duplicate"), expect.stringContaining("refunded on the 3rd")]);
+    const done = (await one(w, row.id)).body;
+    expect(done).toMatchObject({ status: "handled" });
+    expect(ids(done)).toEqual(["archive"]);
+  });
+
+  it("the mail provider delivering an archived case's first message again leaves it archived and starts nothing", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    const first = mail(w, { from: BEN });
+    await emailHook(w, first);
+    await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "Refunded the duplicate $180 on order 4471.");
+    const [row] = (await cases(w)).cases;
+    expect((await act(w, row.id, { action: "archive" })).status).toBe(200);
+    const before = (await one(w, row.id)).body;
+    w.at(new Date(NOW.getTime() + 3600_000));
+    const again = await emailHook(w, first);
+    expect(again.status).toBeLessThan(300);
+    expect(w.agents.runs.filter((x) => x.agent === REFUNDS)).toHaveLength(1);
+    const after = (await one(w, row.id)).body;
+    expect(after).toMatchObject({ status: "closed", closed: before.closed, messages: before.messages });
+    expect(ids(after)).toEqual(["undo"]);
+    // The same message under a new delivery id (the provider sending its event again as new) is the same message.
+    const raw = JSON.stringify({ type: "email.received", created_at: NOW.toISOString(), data: { email_id: first } });
+    const ts = String(Math.floor(w.now().getTime() / 1000));
+    const sig = createHmac("sha256", Buffer.from(EMAIL_SECRET.slice("whsec_".length), "base64")).update(`msg_new.${ts}.${raw}`).digest("base64");
+    expect((await send(w, "POST", "/v1/doors/email", { raw, headers: { "svix-id": "msg_new", "svix-timestamp": ts, "svix-signature": `v1,${sig}` } })).status).toBeLessThan(300);
+    expect(w.agents.runs.filter((x) => x.agent === REFUNDS)).toHaveLength(1);
+    expect((await one(w, row.id)).body).toMatchObject({ status: "closed", closed: before.closed, messages: before.messages });
+    expect(w.outbox.length).toBe(1);
+  });
+
   // The owner's decisions on the door's assessment: what a case says when it isn't the whole story, and which cases it keeps.
   describe("when a case isn't the whole conversation", () => {
     const caseKey = (id: string) => doorKeys.case("t_acme", REFUNDS, id);
