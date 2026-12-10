@@ -20,7 +20,7 @@
   "version.go_back_body": "Version {version|possessive} trial Card stops at once, and this chat is deleted. {taf} keeps working as it is.",
   "version.go_back_body_cardless": "The trial of version {version} stops at once, and this chat is deleted. {taf} keeps working as it is.",
   "version.go_back_title": "Go back to the live version?",
-  "version.guide.give_task": "Give it a task that uses the change, as you would the live {name}.",
+  "version.guide.give_task": "Give it a task that uses the change, the kind the live {name} gets.",
   "version.guide.install_or_back": "Install makes it the live version; Go back ends the trial.",
   "version.guide.keeps_working": "{name} keeps working as it is. What this version does is real, under its own Card.",
   "version.guide.trial_ends": "The trial ends {date} if you don't use it.",

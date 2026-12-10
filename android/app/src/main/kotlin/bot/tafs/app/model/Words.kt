@@ -1815,6 +1815,24 @@ object Words {
     val why: String get() = Res.s(R.string.knob_why)
     fun withStops(count: Int, name: String): String = Res.p(R.plurals.knob_with_stops, count, Res.number(count), name)
   }
+  object MayDo {
+    val asksFirst: String get() = Res.s(R.string.may_do_asks_first)
+    val cant: String get() = Res.s(R.string.may_do_cant)
+    object Category {
+      val change: String get() = Res.s(R.string.may_do_category_change)
+      val dataLeaving: String get() = Res.s(R.string.may_do_category_data_leaving)
+      val money: String get() = Res.s(R.string.may_do_category_money)
+      val read: String get() = Res.s(R.string.may_do_category_read)
+      val search: String get() = Res.s(R.string.may_do_category_search)
+      val send: String get() = Res.s(R.string.may_do_category_send)
+      val signIn: String get() = Res.s(R.string.may_do_category_sign_in)
+    }
+    val goesAhead: String get() = Res.s(R.string.may_do_goes_ahead)
+    val handsToYou: String get() = Res.s(R.string.may_do_hands_to_you)
+    val heading: String get() = Res.s(R.string.may_do_heading)
+    val oneApproval: String get() = Res.s(R.string.may_do_one_approval)
+    val unclearStep: String get() = Res.s(R.string.may_do_unclear_step)
+  }
   object Mission {
     val log: String get() = Res.s(R.string.mission_log)
     val readOnly: String get() = Res.s(R.string.mission_read_only)
@@ -2084,6 +2102,72 @@ object Words {
     fun notAvailableAppStore(plan: String): String = Res.s(R.string.plans_not_available_app_store, plan)
     fun perThousand(price: String, thousand: String): String = Res.s(R.string.plans_per_thousand, price, thousand)
     val whatYouGet: String get() = Res.s(R.string.plans_what_you_get)
+  }
+  object Protect {
+    object Action {
+      val change: String get() = Res.s(R.string.protect_action_change)
+      val dataLeaving: String get() = Res.s(R.string.protect_action_data_leaving)
+      val read: String get() = Res.s(R.string.protect_action_read)
+      val search: String get() = Res.s(R.string.protect_action_search)
+      val send: String get() = Res.s(R.string.protect_action_send)
+    }
+    object Ask {
+      val always: String get() = Res.s(R.string.protect_ask_always)
+      fun alwaysHint(site: String): String = Res.s(R.string.protect_ask_always_hint, site)
+      val carryOn: String get() = Res.s(R.string.protect_ask_carry_on)
+      val forThisJob: String get() = Res.s(R.string.protect_ask_for_this_job)
+      val forThisJobHint: String get() = Res.s(R.string.protect_ask_for_this_job_hint)
+      val heading: String get() = Res.s(R.string.protect_ask_heading)
+      val justThis: String get() = Res.s(R.string.protect_ask_just_this)
+      val justThisHint: String get() = Res.s(R.string.protect_ask_just_this_hint)
+      fun newRecipient(recipient: String): String = Res.s(R.string.protect_ask_new_recipient, recipient)
+      val nobodyThere: String get() = Res.s(R.string.protect_ask_nobody_there)
+      val notThis: String get() = Res.s(R.string.protect_ask_not_this)
+      val pastTheJob: String get() = Res.s(R.string.protect_ask_past_the_job)
+      val seeSent: String get() = Res.s(R.string.protect_ask_see_sent)
+      val sentAsShown: String get() = Res.s(R.string.protect_ask_sent_as_shown)
+      val stop: String get() = Res.s(R.string.protect_ask_stop)
+      fun what(action: String, site: String, fields: String): String = Res.s(R.string.protect_ask_what, action, site, fields)
+      fun whatNoFields(action: String, site: String): String = Res.s(R.string.protect_ask_what_no_fields, action, site)
+    }
+    object Before {
+      val heading: String get() = Res.s(R.string.protect_before_heading)
+      val signInNow: String get() = Res.s(R.string.protect_before_sign_in_now)
+    }
+    object End {
+      val done: String get() = Res.s(R.string.protect_end_done)
+      val heading: String get() = Res.s(R.string.protect_end_heading)
+      val notDone: String get() = Res.s(R.string.protect_end_not_done)
+      val pageSaid: String get() = Res.s(R.string.protect_end_page_said)
+      fun steered(site: String): String = Res.s(R.string.protect_end_steered, site)
+      fun wall(site: String): String = Res.s(R.string.protect_end_wall, site)
+    }
+    object Refused {
+      val outsideJob: String get() = Res.s(R.string.protect_refused_outside_job)
+    }
+    object Stuck {
+      fun appDown(app: String): String = Res.s(R.string.protect_stuck_app_down, app)
+      val backAndForth: String get() = Res.s(R.string.protect_stuck_back_and_forth)
+      val repeating: String get() = Res.s(R.string.protect_stuck_repeating)
+      val sameFailure: String get() = Res.s(R.string.protect_stuck_same_failure)
+    }
+    object Wall {
+      fun carriedOnWithout(site: String): String = Res.s(R.string.protect_wall_carried_on_without, site)
+      fun carryOnWithout(site: String): String = Res.s(R.string.protect_wall_carry_on_without, site)
+      val changeJob: String get() = Res.s(R.string.protect_wall_change_job)
+      val heading: String get() = Res.s(R.string.protect_wall_heading)
+      fun payment(site: String): String = Res.s(R.string.protect_wall_payment, site)
+      fun refused(site: String): String = Res.s(R.string.protect_wall_refused, site)
+      fun robotCheck(site: String): String = Res.s(R.string.protect_wall_robot_check, site)
+      fun signIn(site: String): String = Res.s(R.string.protect_wall_sign_in, site)
+      fun signInHint(site: String): String = Res.s(R.string.protect_wall_sign_in_hint, site)
+      fun stillWaiting(site: String): String = Res.s(R.string.protect_wall_still_waiting, site)
+      fun stoppedWaiting(site: String): String = Res.s(R.string.protect_wall_stopped_waiting, site)
+      fun waitUntil(site: String, time: String): String = Res.s(R.string.protect_wall_wait_until, site, time)
+      fun waiting(site: String): String = Res.s(R.string.protect_wall_waiting, site)
+      fun yourStep(site: String): String = Res.s(R.string.protect_wall_your_step, site)
+      fun yourStepHint(site: String): String = Res.s(R.string.protect_wall_your_step_hint, site)
+    }
   }
   object Purchase {
     val unreadable: String get() = Res.s(R.string.purchase_unreadable)

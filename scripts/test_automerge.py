@@ -247,7 +247,7 @@ class Decide(unittest.TestCase):
         self.assertTrue(self.decide(author, files=[code], checks=ANDROID_CHECKS)[0])
         for build in ["android/app/build.gradle.kts", "android/wear/build.gradle.kts", "android/watchlink/build.gradle.kts"]:
             self.assertEqual(self.decide(author, files=[code, build], checks=ANDROID_CHECKS),
-                             (False, None, f"{build} can start a release when it changes"))
+                             (False, None, f"{build} can start or change a release"))
             # Alone, or listed before the app's code: the same.
             self.assertFalse(self.decide(author, files=[build, code], checks=ANDROID_CHECKS)[0])
             self.assertFalse(self.decide(author, files=[build], checks=ANDROID_CHECKS)[0])
@@ -271,7 +271,34 @@ class Decide(unittest.TestCase):
         self.assertEqual(sorted(forms), ["app", "wear"])
         for path in setters + [f"android/{form}/build.gradle.kts" for form in forms]:
             with self.subTest(path=path):
-                self.assertEqual(automerge.lane_of([path], "claude/x", CONFIG)[2], f"{path} can start a release when it changes")
+                self.assertEqual(automerge.lane_of([path], "claude/x", CONFIG)[2], f"{path} can start or change a release")
+
+    def test_what_a_release_runs_with_its_keys_waits_for_a_maintainer(self):
+        # Android's release and wear-release jobs build with Gradle and upload with the Play scripts, holding
+        # the upload key and Play's access: each file they run, and Gradle's own build files, is a release file.
+        root = os.path.dirname(automerge.HERE)
+        with open(os.path.join(root, ".github", "workflows", "android.yml"), encoding="utf-8") as f:
+            workflow = f.read()
+        jobs = re.split(r"\n  (?=[a-z][a-z-]*:\n)", workflow)
+        release = [j for j in jobs if j.startswith(("release:", "wear-release:"))]
+        self.assertEqual(len(release), 2)
+        ran = set()
+        for job in release:
+            ran |= {"android/" + p for p in re.findall(r"(?<![\w/.-])(play/[\w./-]+\.(?:py|sh))", job)}
+            if "./gradlew" in job:
+                ran.add("android/gradlew")
+        self.assertIn("android/play/play_internal.py", ran)
+        self.assertIn("android/gradlew", ran)
+        build = ["android/build.gradle.kts", "android/settings.gradle.kts", "android/gradle.properties",
+                 "android/gradle/libs.versions.toml", "android/gradle/wrapper/gradle-wrapper.properties",
+                 "android/gradlew.bat", "android/release.sh", "android/make-upload-key.sh"]
+        for path in sorted(ran) + build:
+            with self.subTest(path=path):
+                self.assertTrue(os.path.exists(os.path.join(root, path)), path)
+                self.assertEqual(automerge.lane_of([path], "claude/x", CONFIG)[2], f"{path} can start or change a release")
+        # The app's own code and its tests still merge by themselves.
+        for path in ["android/app/src/main/kotlin/A.kt", "android/app/src/test/kotlin/B.kt", "android/wear/src/main/kotlin/C.kt"]:
+            self.assertEqual(automerge.lane_of([path], "claude/x", CONFIG)[:2], ("android", True))
 
     def test_only_an_open_ready_pull_request_of_this_repository_against_main(self):
         for change in [{"state": "closed"}, {"draft": True}, {"mergeable": False}, {"mergeable": None},
@@ -285,7 +312,8 @@ class Decide(unittest.TestCase):
         self.assertEqual(CONFIG["lanes"]["ios"], ["ios/", "docs/ios-app.md"])
         self.assertEqual(CONFIG["lanes"]["android"], ["android/", "docs/android-app.md"])
         self.assertEqual(CONFIG["required"], {"ios": ["iOS/test", "iOS/ui-tests (host-blocked)"], "android": ["Android/test", "Android/ui"]})
-        self.assertEqual(CONFIG["release"], ["android/*/build.gradle.kts"])
+        self.assertEqual(CONFIG["release"], ["android/*/build.gradle.kts", "android/*.gradle.kts", "android/gradle.properties",
+                                             "android/gradle/*", "android/gradlew*", "android/play/*", "android/*.sh"])
 
     def test_the_ui_tests_are_required_and_a_skipped_or_missing_one_waits(self):
         # The iPhone's screens' tests, skipped (no screen changed, or the change couldn't be told) or not

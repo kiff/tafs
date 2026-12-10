@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "Прво те прашува",
+  "may_do.cant": "Не може",
+  "may_do.category.change": "Менување на нешто",
+  "may_do.category.data_leaving": "Податоци што излегуваат",
+  "may_do.category.money": "Пари",
+  "may_do.category.read": "Читање или движење",
+  "may_do.category.search": "Пребарување или филтрирање",
+  "may_do.category.send": "Испраќање или објавување",
+  "may_do.category.sign_in": "Најава или идентитет",
+  "may_do.goes_ahead": "Продолжува без да прашува",
+  "may_do.hands_to_you": "Ти го препушта тебе",
+  "may_do.heading": "Што смее да прави овој taf",
+  "may_do.one_approval": "Едно одобрување. За да смениш што смее да прави, кажи му на Coach со свои зборови, во секое време.",
+  "may_do.unclear_step": "Ако не може да утврди што би направил некој чекор, не го прави без тебе."
+}
