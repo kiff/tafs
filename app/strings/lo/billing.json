@@ -42,6 +42,7 @@
   "billing.length.years": {
     "other": "{count} ປີ"
   },
+  "billing.not_added_play": "KIFF ໄດ້ຮັບການຊື້ຂອງທ່ານແລ້ວ ແຕ່ຍັງບໍ່ໄດ້ເພີ່ມແຜນຂອງທ່ານເທື່ອ. ລອງໃໝ່ໃນອີກຈັກໜ້ອຍ. ຖ້າຍັງບໍ່ເຫັນ, ໃຫ້ຂຽນຫາຝ່າຍຊ່ວຍເຫຼືອທີ່ support@kiff.dev.",
   "billing.not_bought": "ການຊື້ບໍ່ສຳເລັດ: {why}",
   "billing.not_restored": "ກູ້ຄືນການຊື້ບໍ່ໄດ້: {why}",
   "billing.not_signed_in": "ບໍ່ໄດ້ເຂົ້າສູ່ລະບົບ.",

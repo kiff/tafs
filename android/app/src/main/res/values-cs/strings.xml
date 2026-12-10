@@ -255,6 +255,7 @@
         <item quantity="many">%1$s let</item>
         <item quantity="other">%1$s let</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF má váš nákup, ale tarif zatím nepřidal. Zkuste to za chvíli. Pokud tam pořád není, napište podpoře na support@kiff.dev.</string>
     <string name="billing_not_bought">Nákup neprošel: %1$s</string>
     <string name="billing_not_restored">Nákupy se nepodařilo obnovit: %1$s</string>
     <string name="billing_not_signed_in">Nepřihlášeno.</string>

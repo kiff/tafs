@@ -241,6 +241,7 @@
         <item quantity="one">%1$s aasta</item>
         <item quantity="other">%1$s aastat</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF-il on sinu ost olemas, aga ta pole sinu paketti veel lisanud. Proovi hetke pärast uuesti. Kui seda ikka pole, kirjuta toele aadressil support@kiff.dev.</string>
     <string name="billing_not_bought">Ost ei läinud läbi: %1$s</string>
     <string name="billing_not_restored">Oste ei õnnestunud taastada: %1$s</string>
     <string name="billing_not_signed_in">Pole sisse logitud.</string>

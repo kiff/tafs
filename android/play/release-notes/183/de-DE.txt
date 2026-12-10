@@ -1,0 +1,8 @@
+Neu:
+• Meine Daten herunterladen, unter Konto: deine Chats, Notizen und mehr in einer Datei.
+• Ein langsamer Fingerabdruck lässt eine Genehmigung nicht mehr scheitern.
+• Einträge eines tafs sind jetzt Karten, antippen zeigt alles.
+• Mail an einen taf erscheint unter Aktivität als Karte zum Handeln.
+• Ein Ergebnis zeigt, wie viele es gezählt hat.
+• Nach dem Kauf eines Plans bestätigt tafs ihn, sobald KIFF ihn hat.
+• Abmelden fragt zuerst, wenn sich Benachrichtigungen nicht ausschalten lassen.

@@ -234,6 +234,7 @@
     <plurals name="billing_length_years">
         <item quantity="other">%1$s ปี</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF ได้รับการซื้อของคุณแล้ว แต่ยังไม่ได้เพิ่มแพ็กเกจของคุณ ลองอีกครั้งในอีกสักครู่ หากยังไม่ขึ้น โปรดเขียนถึงฝ่ายสนับสนุนที่ support@kiff.dev</string>
     <string name="billing_not_bought">การซื้อไม่สำเร็จ: %1$s</string>
     <string name="billing_not_restored">กู้คืนการซื้อไม่ได้: %1$s</string>
     <string name="billing_not_signed_in">ยังไม่ได้เข้าสู่ระบบ</string>

@@ -7,6 +7,7 @@ import bot.tafs.app.model.Words
 import bot.tafs.app.drive.driveTyped
 import bot.tafs.app.drive.DriveSheet
 import bot.tafs.app.drive.DriveAlert
+import bot.tafs.app.drive.confirms
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -418,6 +419,32 @@ fun ConfirmSignOut(way: SignOut, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     text = { Text(way.text) },
     confirmButton = { androidx.compose.material3.TextButton(onConfirm) { Text(way.confirm, color = Theme.no) } },
     dismissButton = { androidx.compose.material3.TextButton(onDismiss) { Text(Words.Common.cancel, color = Theme.soft) } },
+    containerColor = Theme.panel,
+  )
+}
+
+internal const val ALERTS_STILL_ON_TRY_AGAIN = "alerts-still-on-try-again"
+internal const val ALERTS_STILL_ON_ANYWAY = "alerts-still-on-anyway"
+internal const val ALERTS_STILL_ON_CANCEL = "alerts-still-on-cancel"
+
+/**
+ * Sign-out stopped before KIFF because this phone's alerts couldn't be taken back ([why], `AppModel.alertsStillOn`): it says so,
+ * as iPhone and iPad do, with Try again, Sign out anyway (asks KIFF whatever the alerts) and Cancel, which leaves the person
+ * signed in (contracts/flows/sign-out.json).
+ */
+@Composable
+fun AlertsStillOnAfterSignOut(why: String, onTryAgain: () -> Unit, onAnyway: () -> Unit, onCancel: () -> Unit) {
+  DriveAlert(
+    onDismissRequest = onCancel,
+    title = { Text(Words.Alert.StillOnAfterSignOut.title(bot.tafs.app.model.ThisDevice.word)) },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(Words.Alert.StillOnAfterSignOut.body(why))
+        androidx.compose.material3.TextButton(onTryAgain, Modifier.testTag(ALERTS_STILL_ON_TRY_AGAIN).confirms()) { Text(Words.Common.tryAgain, color = Theme.amberText) }
+      }
+    },
+    confirmButton = { androidx.compose.material3.TextButton(onAnyway, Modifier.testTag(ALERTS_STILL_ON_ANYWAY).confirms()) { Text(Words.Alert.signOutAnyway, color = Theme.no) } },
+    dismissButton = { androidx.compose.material3.TextButton(onCancel, Modifier.testTag(ALERTS_STILL_ON_CANCEL)) { Text(Words.Common.cancel, color = Theme.soft) } },
     containerColor = Theme.panel,
   )
 }

@@ -60742,6 +60742,269 @@
         }
       }
     },
+    "billing.not_added_play": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لدى KIFF عملية الشراء، لكنه لم يضف خطتك بعد. حاول مرة أخرى بعد قليل. إن لم تظهر بعد ذلك، فراسل الدعم على support@kiff.dev."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alışınız KIFF-dədir, amma o, planınızı hələ əlavə etməyib. Bir azdan yenidən cəhd edin. Yenə də görünmürsə, support@kiff.dev ünvanında dəstəyə yazın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF има покупката ви, но още не е добавил плана ви. Опитайте отново след малко. Ако все още го няма, пишете на поддръжката на support@kiff.dev."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF আপনার কেনাকাটা পেয়েছে, কিন্তু এখনও আপনার পরিকল্পনা যোগ করেনি। একটু পরে আবার চেষ্টা করুন। তারপরও না দেখালে support@kiff.dev-এ সহায়তায় লিখুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF té la teva compra, però encara no ha afegit el teu pla. Torna-ho a provar d'aquí a una estona. Si encara no hi és, escriu al suport a support@kiff.dev."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF má váš nákup, ale tarif zatím nepřidal. Zkuste to za chvíli. Pokud tam pořád není, napište podpoře na support@kiff.dev."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF hat deinen Kauf, aber deinen Tarif noch nicht hinzugefügt. Versuch es gleich noch einmal. Wenn er dann immer noch fehlt, schreib dem Support an support@kiff.dev."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF has your purchase but hasn't added your plan yet. Try again in a moment. If it's still not there, write to support at support@kiff.dev."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF tiene tu compra, pero aún no ha añadido tu plan. Vuelve a intentarlo en un momento. Si sigue sin aparecer, escribe a soporte en support@kiff.dev."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-il on sinu ost olemas, aga ta pole sinu paketti veel lisanud. Proovi hetke pärast uuesti. Kui seda ikka pole, kirjuta toele aadressil support@kiff.dev."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF a votre achat, mais n'a pas encore ajouté votre forfait. Réessayez dans un instant. S'il n'apparaît toujours pas, écrivez à l'assistance à support@kiff.dev."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הרכישה שלך נמצאת ב-KIFF, אבל התוכנית שלך עדיין לא נוספה. יש לנסות שוב בעוד רגע. אם היא עדיין לא מופיעה, אפשר לכתוב לתמיכה בכתובת support@kiff.dev."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF के पास आपकी खरीद है, लेकिन उसने अभी तक आपका प्लान नहीं जोड़ा है। थोड़ी देर बाद दोबारा कोशिश करें। अगर वह फिर भी न दिखे, तो support@kiff.dev पर सहायता को लिखें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ima vašu kupnju, ali još nije dodao vaš plan. Pokušajte ponovno za trenutak. Ako ga i dalje nema, pišite podršci na support@kiff.dev."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A KIFF-nél megvan a vásárlásod, de a csomagodat még nem adta hozzá. Próbáld újra egy kicsit később. Ha még mindig nincs ott, írj az ügyfélszolgálatnak: support@kiff.dev."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ն ունի ձեր գնումը, բայց դեռ չի ավելացրել ձեր պլանը։ Փորձեք մի պահ անց։ Եթե այն դեռ չկա, գրեք աջակցությանը՝ support@kiff.dev։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF sudah menerima pembelian Anda, tetapi belum menambahkan paket Anda. Coba lagi sebentar lagi. Jika masih belum ada, tulis ke dukungan di support@kiff.dev."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ha il tuo acquisto, ma non ha ancora aggiunto il tuo piano. Riprova tra un attimo. Se ancora non c'è, scrivi all'assistenza a support@kiff.dev."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFは購入を受け取っていますが、まだプランを追加していません。少し待ってからもう一度お試しください。それでも表示されない場合は、support@kiff.devまでサポートにご連絡ください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ს აქვს თქვენი შენაძენი, მაგრამ თქვენი გეგმა ჯერ არ დაუმატებია. სცადეთ ცოტა ხანში. თუ ის მაინც არ ჩანს, მისწერეთ მხარდაჭერას: support@kiff.dev."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF មានការទិញរបស់អ្នក ប៉ុន្តែមិនទាន់បានបន្ថែមគម្រោងរបស់អ្នកនៅឡើយទេ។ សូមព្យាយាមម្តងទៀតបន្តិចទៀត។ បើនៅតែមិនឃើញ សូមសរសេរទៅផ្នែកជំនួយតាម support@kiff.dev។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF가 구매를 받았지만 아직 요금제를 추가하지 않았습니다. 잠시 후 다시 시도하세요. 그래도 보이지 않으면 support@kiff.dev로 지원팀에 문의하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ໄດ້ຮັບການຊື້ຂອງທ່ານແລ້ວ ແຕ່ຍັງບໍ່ໄດ້ເພີ່ມແຜນຂອງທ່ານເທື່ອ. ລອງໃໝ່ໃນອີກຈັກໜ້ອຍ. ຖ້າຍັງບໍ່ເຫັນ, ໃຫ້ຂຽນຫາຝ່າຍຊ່ວຍເຫຼືອທີ່ support@kiff.dev."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF turi jūsų pirkinį, bet dar nepridėjo jūsų plano. Netrukus bandykite dar kartą. Jei jo vis dar nėra, parašykite pagalbos tarnybai adresu support@kiff.dev."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ir tavs pirkums, bet tas vēl nav pievienojis tavu plānu. Pēc brīža mēģini vēlreiz. Ja tā joprojām nav, raksti atbalstam uz support@kiff.dev."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF го има твоето купување, но сè уште не го додал твојот план. Обиди се повторно за малку. Ако сè уште го нема, пиши до поддршката на support@kiff.dev."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны худалдан авалт KIFF-д байгаа ч таны багцыг хараахан нэмээгүй байна. Түр хүлээгээд дахин оролдоно уу. Одоо ч харагдахгүй бол support@kiff.dev хаягаар тусламж руу бичнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF सँग तपाईंको खरिद छ, तर उसले अझै तपाईंको योजना थपेको छैन। केही बेरमा फेरि प्रयास गर्नुहोस्। त्यसपछि पनि नदेखिए, support@kiff.dev मा सहायतालाई लेख्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF heeft je aankoop, maar heeft je abonnement nog niet toegevoegd. Probeer het zo opnieuw. Staat het er dan nog niet, schrijf dan naar support via support@kiff.dev."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ma Twój zakup, ale jeszcze nie dodał Twojego planu. Spróbuj ponownie za chwilę. Jeśli nadal go nie ma, napisz do pomocy technicznej na support@kiff.dev."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF tem a sua compra, mas ainda não adicionou o seu plano. Tente novamente daqui a pouco. Se continuar sem aparecer, escreva ao suporte para support@kiff.dev."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF tem a sua compra, mas ainda não adicionou o seu plano. Tente novamente daqui a pouco. Se ainda não aparecer, escreva para o suporte em support@kiff.dev."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF are achiziția dvs., dar nu a adăugat încă planul dvs. Încercați din nou peste câteva momente. Dacă tot nu apare, scrieți echipei de asistență la support@kiff.dev."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF má váš nákup, ale tarif zatiaľ nepridal. Skúste to o chvíľu. Ak tam stále nie je, napíšte podpore na support@kiff.dev."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ima vaš nakup, vašega paketa pa še ni dodal. Poskusite čez trenutek. Če ga še vedno ni, pišite podpori na support@kiff.dev."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF e ka blerjen tuaj, por ende nuk e ka shtuar planin tuaj. Provoni sërish pas pak. Nëse ende nuk shfaqet, shkruani te mbështetja në support@kiff.dev."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ima vašu kupovinu, ali još nije dodao vaš plan. Pokušajte ponovo za trenutak. Ako ga i dalje nema, pišite podršci na support@kiff.dev."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ได้รับการซื้อของคุณแล้ว แต่ยังไม่ได้เพิ่มแพ็กเกจของคุณ ลองอีกครั้งในอีกสักครู่ หากยังไม่ขึ้น โปรดเขียนถึงฝ่ายสนับสนุนที่ support@kiff.dev"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satyn alşyňyz KIFF-de bar, ýöne ol meýilnamaňyzy entek goşmady. Birazdan täzeden synanyşyň. Henizem görünmese, support@kiff.dev salgysyndan goldawa ýazyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satın alımınız KIFF'te, ancak planınız henüz eklenmedi. Biraz sonra tekrar deneyin. Hâlâ görünmüyorsa support@kiff.dev adresinden desteğe yazın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کی خریداری KIFF کے پاس ہے، لیکن اس نے ابھی تک آپ کا پلان شامل نہیں کیا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔ اگر پھر بھی نظر نہ آئے تو support@kiff.dev پر سپورٹ کو لکھیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF đã có giao dịch mua của bạn nhưng chưa thêm gói của bạn. Hãy thử lại sau giây lát. Nếu vẫn chưa thấy, hãy viết cho bộ phận hỗ trợ tại support@kiff.dev."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF 已收到您的購買，但尚未加入您的方案。請稍後再試。如果仍然沒有出現，請寫信到 support@kiff.dev 聯絡支援團隊。"
+          }
+        }
+      }
+    },
     "billing.not_bought": {
       "extractionState": "manual",
       "localizations": {

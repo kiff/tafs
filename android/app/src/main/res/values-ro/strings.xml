@@ -248,6 +248,7 @@
         <item quantity="few">%1$s ani</item>
         <item quantity="other">%1$s de ani</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF are achiziția dvs., dar nu a adăugat încă planul dvs. Încercați din nou peste câteva momente. Dacă tot nu apare, scrieți echipei de asistență la support@kiff.dev.</string>
     <string name="billing_not_bought">Achiziția nu a reușit: %1$s</string>
     <string name="billing_not_restored">Achizițiile nu au putut fi restaurate: %1$s</string>
     <string name="billing_not_signed_in">Nu sunteți conectat.</string>

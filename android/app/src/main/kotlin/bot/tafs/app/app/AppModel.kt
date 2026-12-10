@@ -2277,28 +2277,66 @@ class AppModel(
    *
    * False when KIFF didn't end the session: the phone stays signed in, never showing signed out while KIFF still accepts
    * the session, says so, and keeps trying ([SIGN_OUT_RETRY_SECONDS]) until KIFF ends it.
+   *
+   * This phone's alerts are taken back first, while the session still holds (contracts/flows/sign-out.json). When they can't
+   * be, KIFF isn't asked: sign-out stops and [alertsStillOn] says why, for Try again or Sign out anyway ([anyway], which asks KIFF
+   * whatever the alerts), so a phone is never signed out still getting the account's alerts without the person knowing.
    */
-  suspend fun signOutAtKiff(): Boolean {
+  suspend fun signOutAtKiff(anyway: Boolean = false): Boolean {
     if (_state.value.mode != Mode.kiff) {
       // The sample has nothing at KIFF: it's cleared.
       signOut()
       return true
     }
+    // One sign-out at a time: a second tap while one takes the alerts back or asks KIFF does nothing.
+    if (signingOut) return false
+    signingOut = true
+    try {
+      return signOutOnce(anyway)
+    } finally {
+      signingOut = false
+    }
+  }
+
+  /** A sign-out in progress ([signOutAtKiff]), from its first take-back to KIFF's answer. */
+  private var signingOut = false
+
+  private suspend fun signOutOnce(anyway: Boolean): Boolean {
     signOutRetry?.cancel()
     signOutRetry = null
+    _alertsStillOn.value = null
     _state.update { it.copy(signOutError = null) }
-    if (endSessionAtKiff()) {
+    val generation = accountGeneration
+    val tookBack = !anyway && registeredToken() != null
+    if (!anyway) takeBackAlerts()?.let { why ->
+      if (generation == accountGeneration) _alertsStillOn.value = why
+      return false
+    }
+    if (generation != accountGeneration) return false
+    if (endSessionAtKiff(reRegister = tookBack)) {
       signOut(tellKiff = false)
       return true
     }
     _state.update { it.copy(signOutError = NOT_SIGNED_OUT) }
-    val generation = accountGeneration
     signOutRetry = (followScope ?: viewModelScope).launch {
       var attempt = 0
       while (generation == accountGeneration) {
         delay(SIGN_OUT_RETRY_SECONDS[minOf(attempt++, SIGN_OUT_RETRY_SECONDS.lastIndex)] * 1000)
         if (generation != accountGeneration) return@launch
-        if (endSessionAtKiff()) {
+        // Each try takes the alerts back first (they came back when KIFF didn't answer), unless the person chose anyway. When
+        // they can't be, the trying stops and the person is asked, as on the first try; another account by then, it just stops.
+        if (!anyway) {
+          val why = takeBackAlerts()
+          if (generation != accountGeneration) return@launch
+          if (why != null) {
+            signOutRetry = null
+            _state.update { it.copy(signOutError = null) }
+            _alertsStillOn.value = why
+            return@launch
+          }
+        }
+        if (endSessionAtKiff(reRegister = tookBack)) {
+          if (generation != accountGeneration) return@launch
           signOutRetry = null
           signOut(tellKiff = false)
           return@launch
@@ -2312,13 +2350,42 @@ class AppModel(
   private var signOutRetry: Job? = null
 
   /**
-   * Asks KIFF to end this session. True once it has, or had already; false when it couldn't be told. This phone's alerts
-   * stop with it: tafs cloud is told while the session can still say so, just before, and told again at once if KIFF
-   * didn't end it, so a phone still signed in never goes without its alerts.
+   * Why sign-out stopped before KIFF: this phone's alerts couldn't be taken back. Set, the screen asks Try again, Sign out
+   * anyway or Cancel ([signOutAtKiff]); null otherwise. Kept apart from [AppState] (its size limit).
    */
-  private suspend fun endSessionAtKiff(): Boolean {
-    val token = registeredToken()
-    val unregistered = token != null && runCatching { cloud.unregisterPush(token) }.isSuccess
+  private val _alertsStillOn = MutableStateFlow<String?>(null)
+  val alertsStillOn: StateFlow<String?> = _alertsStillOn
+
+  /** Cancel on the alerts-still-on question: the phone stays signed in, as it is. */
+  fun keepSignedIn() { _alertsStillOn.value = null }
+
+  /**
+   * Takes this phone's alerts back from tafs cloud, tried again twice (after 1 s, then 2 s) as iOS does: null once they're
+   * taken back, or when this phone has none registered; otherwise why they couldn't be.
+   */
+  private suspend fun takeBackAlerts(): String? {
+    val token = registeredToken() ?: return null
+    var why = ""
+    for (attempt in 0 until 3) {
+      if (attempt > 0) delay(attempt * 1000L)
+      try {
+        cloud.unregisterPush(token)
+        return null
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        why = ErrorWords.of(e)
+      }
+    }
+    return why
+  }
+
+  /**
+   * Asks KIFF to end this session. True once it has, or had already; false when it couldn't be told. This phone's alerts
+   * were taken back just before ([takeBackAlerts]), while the session could still say so; if KIFF didn't end it, alerts
+   * taken back ([reRegister]) are registered again at once, so a phone still signed in never goes without its alerts.
+   */
+  private suspend fun endSessionAtKiff(reRegister: Boolean): Boolean {
     val ended = try {
       kiff.signOut()
       true
@@ -2330,12 +2397,15 @@ class AppModel(
     } catch (_: Exception) {
       false
     }
-    if (!ended && unregistered) syncPush()
+    // KIFF didn't end it: the phone is still signed in, so alerts taken back for it come back at once.
+    if (!ended && reRegister) syncPush()
     return ended
   }
 
   /** Signs out of KIFF, or clears the sample: nothing of either stays on the phone. */
   suspend fun signOut(tellKiff: Boolean = true) {
+    // A question about this session's alerts goes with it.
+    _alertsStillOn.value = null
     // Signing out ends a drive at once (docs/drive.md, "When a drive ends").
     drive.stop("signed_out")
     // And a voice call (docs/voice.md, "The end").
@@ -11521,9 +11591,10 @@ class AppModel(
    */
   suspend fun awaitPurchaseConfirmed() {
     val generation = accountGeneration
+    val item = _purchaseConfirm.value?.item ?: return
     while (confirmReads < CONFIRM_WAITS_MS.size) {
       val shown = _purchaseConfirm.value ?: return
-      if (!shown.waiting || shown.words != null) return
+      if (!shown.waiting || shown.words != null || shown.notAdded) return
       kotlinx.coroutines.delay(CONFIRM_WAITS_MS[confirmReads])
       confirmReads++
       val offering = readOfferingQuietly()
@@ -11531,9 +11602,26 @@ class AppModel(
       if (offering != null) _planAndReady.update { it.copy(offering = offering, offeringError = null) }
       if (planCurrent(shown.item) || confirmReads == CONFIRM_WAITS_MS.size) {
         refreshUsage()
-        return
+        break
       }
     }
+    // The reads ran out and KIFF still doesn't read the plan as the account's: the sheet says so, with Try again, never a wait
+    // with no end. KIFF has the purchase (the sheet waits only on Done), so Restore, which sends only what Play holds
+    // unacknowledged, isn't offered. Only for the sheet and the account this wait began with: the full read above can outlast
+    // either (a sheet replaced or an account changed during one of the loop's reads is caught right after that read).
+    if (generation != accountGeneration) return
+    val shown = _purchaseConfirm.value ?: return
+    if (shown.item == item && shown.waiting && shown.words == null && !shown.notAdded && !planCurrent(item)) {
+      _purchaseConfirm.value = shown.copy(notAdded = true)
+    }
+  }
+
+  /** Try again on a sheet whose reads ran out: the reads start over, and frame 2 follows if KIFF has added the plan by then. */
+  fun checkPurchaseAgain() {
+    val shown = _purchaseConfirm.value ?: return
+    if (!shown.notAdded) return
+    confirmReads = 0
+    _purchaseConfirm.value = shown.copy(notAdded = false)
   }
 
   /**
@@ -12286,9 +12374,10 @@ data class PlanAndReady(
 /**
  * After a plan bought in Choose a plan (design/purchase-confirm-mockup): [item], KIFF's offered plan by its id. [waiting] until
  * KIFF's offering marks it `current` (frame 3), then frame 2. [words]: a purchase Play still holds, or a change at the renewal
- * in KIFF's own line for it; that sheet stays frame 3 and isn't read again. The sheet confirms and opens nothing else.
+ * in KIFF's own line for it; that sheet stays frame 3 and isn't read again. [notAdded]: the reads ran out with KIFF not reading the
+ * plan as the account's; frame 3 says so, with Try again. The sheet confirms and opens nothing else.
  */
-data class PurchaseConfirm(val item: String, val waiting: Boolean, val words: String? = null)
+data class PurchaseConfirm(val item: String, val waiting: Boolean, val words: String? = null, val notAdded: Boolean = false)
 
 data class AllowSheetState(
   val call: HeldCall,

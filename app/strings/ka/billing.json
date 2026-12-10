@@ -46,6 +46,7 @@
     "one": "{count} წელი",
     "other": "{count} წელი"
   },
+  "billing.not_added_play": "KIFF-ს აქვს თქვენი შენაძენი, მაგრამ თქვენი გეგმა ჯერ არ დაუმატებია. სცადეთ ცოტა ხანში. თუ ის მაინც არ ჩანს, მისწერეთ მხარდაჭერას: support@kiff.dev.",
   "billing.not_bought": "შეძენა ვერ შესრულდა: {why}",
   "billing.not_restored": "შეძენების აღდგენა ვერ მოხერხდა: {why}",
   "billing.not_signed_in": "არ ხართ შესული.",

@@ -1,0 +1,8 @@
+Novidades:
+• Transferir os meus dados, em Conta: os seus chats, notas e mais num só ficheiro.
+• Uma impressão digital lenta já não faz falhar uma aprovação.
+• Os itens de um taf aparecem como cartões: toque num para o ver inteiro.
+• O correio que um taf recebe aparece em Atividade como um cartão para agir.
+• Um resultado mostra quantos contou.
+• Depois de comprar um plano, o tafs confirma-o assim que a KIFF o tiver.
+• Terminar sessão pergunta primeiro se os alertas não puderem ser desligados.

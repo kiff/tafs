@@ -42,6 +42,7 @@
   "billing.length.years": {
     "other": "{count} năm"
   },
+  "billing.not_added_play": "KIFF đã có giao dịch mua của bạn nhưng chưa thêm gói của bạn. Hãy thử lại sau giây lát. Nếu vẫn chưa thấy, hãy viết cho bộ phận hỗ trợ tại support@kiff.dev.",
   "billing.not_bought": "Giao dịch mua không thành công: {why}",
   "billing.not_restored": "Không thể khôi phục các giao dịch mua: {why}",
   "billing.not_signed_in": "Chưa đăng nhập.",

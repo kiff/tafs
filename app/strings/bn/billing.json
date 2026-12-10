@@ -46,6 +46,7 @@
     "one": "{count} বছর",
     "other": "{count} বছর"
   },
+  "billing.not_added_play": "KIFF আপনার কেনাকাটা পেয়েছে, কিন্তু এখনও আপনার পরিকল্পনা যোগ করেনি। একটু পরে আবার চেষ্টা করুন। তারপরও না দেখালে support@kiff.dev-এ সহায়তায় লিখুন।",
   "billing.not_bought": "কেনাকাটা সম্পন্ন হয়নি: {why}",
   "billing.not_restored": "কেনাকাটা পুনরুদ্ধার করা যায়নি: {why}",
   "billing.not_signed_in": "সাইন ইন করা নেই।",

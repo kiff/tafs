@@ -241,6 +241,7 @@
         <item quantity="one">%1$s il</item>
         <item quantity="other">%1$s il</item>
     </plurals>
+    <string name="billing_not_added_play">Alışınız KIFF-dədir, amma o, planınızı hələ əlavə etməyib. Bir azdan yenidən cəhd edin. Yenə də görünmürsə, support@kiff.dev ünvanında dəstəyə yazın.</string>
     <string name="billing_not_bought">Alış alınmadı: %1$s</string>
     <string name="billing_not_restored">Alışlar bərpa edilə bilmədi: %1$s</string>
     <string name="billing_not_signed_in">Daxil olmamısınız.</string>

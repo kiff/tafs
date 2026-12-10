@@ -1,0 +1,8 @@
+Nieuw:
+• Mijn gegevens downloaden, in Account: je chats, notities en meer in één bestand.
+• Een trage vingerafdruk laat een goedkeuring niet meer mislukken.
+• De items van een taf verschijnen als kaarten: tik er een aan om alles te zien.
+• Mail die een taf ontvangt, staat in Activiteit als kaart om op te reageren.
+• Een resultaat toont hoeveel het telde.
+• Na het kopen van een abonnement bevestigt tafs het zodra KIFF het heeft.
+• Uitloggen vraagt eerst als meldingen niet uit kunnen.

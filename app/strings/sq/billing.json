@@ -46,6 +46,7 @@
     "one": "{count} vit",
     "other": "{count} vjet"
   },
+  "billing.not_added_play": "KIFF e ka blerjen tuaj, por ende nuk e ka shtuar planin tuaj. Provoni sërish pas pak. Nëse ende nuk shfaqet, shkruani te mbështetja në support@kiff.dev.",
   "billing.not_bought": "Blerja nuk kaloi: {why}",
   "billing.not_restored": "Blerjet nuk u rikthyen dot: {why}",
   "billing.not_signed_in": "Nuk keni hyrë.",

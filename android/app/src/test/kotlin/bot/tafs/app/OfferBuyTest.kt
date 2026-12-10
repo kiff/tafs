@@ -13,6 +13,7 @@ import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
 import com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode
 import java.time.Instant
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -197,16 +198,17 @@ class OfferBuyTest {
 
   /**
    * The wait reads KIFF's offering alone, once per wait in [AppModel.CONFIRM_WAITS_MS] (6, backing off), then Plan & usage once in
-   * full; a wait started again goes on from there and never starts the reads over. Plants: a full read each tick, or a count kept
-   * per wait, fail here.
+   * full; a wait started again goes on from there and never starts the reads over. When the reads run out with no plan, the sheet
+   * says KIFF hasn't added it yet ([PurchaseConfirm.notAdded]), never a wait with no end. Plants: a full read each tick, a count
+   * kept per wait, or no line once the reads run out, fail here.
    */
-  @Test fun aPlanKiffDoesntReadYetStaysAlmostThereAndDoneSaysNothing() = runTest {
+  @Test fun aPlanKiffDoesntReadYetSaysNotAddedYetAndDoneSaysNothing() = runTest {
     val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
     m.buyOffered("solo")
     val offers = transport.requestsTo("GET /v1/offering").size
     val usages = transport.requestsTo("GET /v1/me/usage").size
     m.awaitPurchaseConfirmed()
-    assertEquals(PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
+    assertEquals(PurchaseConfirm("solo", waiting = true, notAdded = true), m.purchaseConfirm.value)
     assertEquals("6 offering reads, then one in the full read", offers + AppModel.CONFIRM_WAITS_MS.size + 1, transport.requestsTo("GET /v1/offering").size)
     assertEquals("Plan & usage read in full once, at the end", usages + 1, transport.requestsTo("GET /v1/me/usage").size)
     // The sheet's wait started again (a rotation): it reads nothing more.
@@ -215,6 +217,130 @@ class OfferBuyTest {
     m.dismissPurchaseConfirm()
     assertNull(m.purchaseConfirm.value)
     assertNull("Done says nothing until KIFF has the plan", m.state.value.purchaseNote)
+  }
+
+  /**
+   * Try again on "not added yet": the reads start over, and frame 2 follows once KIFF marks the plan current. Try again does
+   * nothing on a sheet still waiting, so a tap can't restart reads already running. Plant: Try again that keeps the count, or
+   * clears [PurchaseConfirm.notAdded] without starting the reads over, fails here.
+   */
+  @Test fun tryAgainReadsKiffFromTheStartAndConfirmsOnceItHasThePlan() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    m.checkPurchaseAgain()
+    assertEquals("Try again does nothing while the sheet still waits", PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
+    m.awaitPurchaseConfirmed()
+    assertEquals(PurchaseConfirm("solo", waiting = true, notAdded = true), m.purchaseConfirm.value)
+    m.checkPurchaseAgain()
+    assertEquals(PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
+    val offers = transport.requestsTo("GET /v1/offering").size
+    // Still no plan: the reads run again, all six, and the line comes back.
+    m.awaitPurchaseConfirmed()
+    assertEquals(offers + AppModel.CONFIRM_WAITS_MS.size + 1, transport.requestsTo("GET /v1/offering").size)
+    assertEquals(PurchaseConfirm("solo", waiting = true, notAdded = true), m.purchaseConfirm.value)
+    // KIFF has added the plan by the next try: frame 2.
+    m.checkPurchaseAgain()
+    transport.answer("GET /v1/offering", 200, offering(null, plan("solo", solo, current = true), plan("solo_plus", plus)))
+    m.awaitPurchaseConfirmed()
+    assertEquals(false, m.purchaseConfirm.value?.waiting)
+    assertEquals(PurchaseNote.SOLO_ON, m.state.value.purchaseNote?.at)
+  }
+
+  /**
+   * Try again tapped while the sheet still reads (it isn't shown then, but a tap can't be ruled out): the reads go on where they
+   * were, six in all, never three and six more. Plant: Try again without its "only once the reads ran out" guard fails here.
+   */
+  @Test fun tryAgainWhileStillReadingStartsNothingOver() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    val offers = transport.requestsTo("GET /v1/offering").size
+    val wait = launch { m.awaitPurchaseConfirmed() }
+    testScheduler.advanceTimeBy(10_500)
+    testScheduler.runCurrent()
+    assertEquals("three reads by 10.5 s (2, 3 and 5 s apart)", offers + 3, transport.requestsTo("GET /v1/offering").size)
+    m.checkPurchaseAgain()
+    wait.join()
+    assertEquals("six reads in all, then the full read", offers + AppModel.CONFIRM_WAITS_MS.size + 1, transport.requestsTo("GET /v1/offering").size)
+    assertEquals(PurchaseConfirm("solo", waiting = true, notAdded = true), m.purchaseConfirm.value)
+  }
+
+  /**
+   * The wait's last full read outlasts its account: signed in again and a plan bought there, the old wait, back from its read,
+   * leaves that sheet alone (it never says "not added" for a purchase it never read). Plant: the end's account check removed
+   * fails here.
+   */
+  @Test fun aWaitThatOutlastsItsAccountLeavesTheNextAccountsSheetAlone() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    val offers = transport.requestsTo("GET /v1/offering").size
+    val fullRead = transport.holdNext("GET /v1/me/usage")
+    val wait = launch { m.awaitPurchaseConfirmed() }
+    testScheduler.advanceTimeBy(53_000)
+    testScheduler.runCurrent()
+    assertEquals("the six reads are done, and the full read hangs", offers + AppModel.CONFIRM_WAITS_MS.size, transport.requestsTo("GET /v1/offering").size)
+    m.useSession("at_2", "t_01")
+    m.refreshUsage()
+    m.buyOffered("solo")
+    assertEquals(PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
+    fullRead.complete(Unit)
+    wait.join()
+    assertEquals("the next account's sheet is its own", PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
+  }
+
+  /**
+   * The wait's last full read outlasts its sheet: closed and another plan bought on the same account, the old wait, back from its
+   * read, leaves the new sheet alone. Plant: the end's item check removed fails here.
+   */
+  @Test fun aWaitThatOutlastsItsSheetLeavesTheNextPurchasesSheetAlone() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    val fullRead = transport.holdNext("GET /v1/me/usage")
+    val wait = launch { m.awaitPurchaseConfirmed() }
+    testScheduler.advanceTimeBy(53_000)
+    testScheduler.runCurrent()
+    m.dismissPurchaseConfirm()
+    m.buyOffered("solo_plus")
+    assertEquals(PurchaseConfirm("solo_plus", waiting = true), m.purchaseConfirm.value)
+    fullRead.complete(Unit)
+    wait.join()
+    assertEquals("the next purchase's sheet is its own", PurchaseConfirm("solo_plus", waiting = true), m.purchaseConfirm.value)
+  }
+
+  /**
+   * One of the loop's reads outlasts its account: signed in again and a plan bought there, the old wait stops as its read comes
+   * back, and reads nothing more for a sheet it doesn't belong to. Plant: the after-read account check removed fails here.
+   */
+  @Test fun aLoopReadThatOutlastsItsAccountStopsTheOldWait() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    val read = transport.holdNext("GET /v1/offering")
+    val wait = launch { m.awaitPurchaseConfirmed() }
+    testScheduler.advanceTimeBy(2_500)
+    testScheduler.runCurrent()
+    m.useSession("at_2", "t_01")
+    m.refreshUsage()
+    m.buyOffered("solo")
+    read.complete(Unit)
+    testScheduler.runCurrent()
+    assertTrue("the old wait stops as its read comes back", wait.isCompleted)
+  }
+
+  /**
+   * One of the loop's reads outlasts its sheet: closed and another plan bought on the same account, the old wait stops as its
+   * read comes back. Plant: the after-read item check removed fails here.
+   */
+  @Test fun aLoopReadThatOutlastsItsSheetStopsTheOldWait() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    val read = transport.holdNext("GET /v1/offering")
+    val wait = launch { m.awaitPurchaseConfirmed() }
+    testScheduler.advanceTimeBy(2_500)
+    testScheduler.runCurrent()
+    m.dismissPurchaseConfirm()
+    m.buyOffered("solo_plus")
+    read.complete(Unit)
+    testScheduler.runCurrent()
+    assertTrue("the old wait stops as its read comes back", wait.isCompleted)
   }
 
   @Test fun aPlanPlayStillHoldsSaysSoInItsOwnWordsAndIsntReadAgain() = runTest {

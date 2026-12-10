@@ -316,12 +316,18 @@ rows as before (`PlansPanel`), and anyone else reads Plan & usage's own lines (w
   - The wait reads KIFF's offering alone, after 2, 3, 5, 8, 13 and 21 seconds: 6 reads in 52 seconds (`AppModel.CONFIRM_WAITS_MS`;
     the buy has just read it). A failed read counts, and says nothing on Choose a plan. Plan & usage is read in full once, when
     the plan turns current or the reads run out, and every full read while the sheet shows can turn it into frame 2.
+  - When the reads run out and KIFF still doesn't mark the plan `current`, the sheet keeps "Almost there", drops the spinner, and
+    says KIFF has the purchase but hasn't added the plan yet, with the support address (`billing.not_added_play`). **Try again**
+    starts the 6 reads over (`AppModel.checkPurchaseAgain`); frame 2 follows if KIFF has the plan by then. It never offers
+    Restore purchases: the sheet waits only after KIFF answered the purchase, which acknowledges a subscription, and Restore
+    sends only what Play holds unacknowledged.
   - A purchase Play still holds, or a change at the renewal, says so in its own words and isn't read again.
   - Done, or closing Plan & usage, closes the sheet and opens nothing else: not Coach, not Coach's tools. Solo keeps "Solo is
     on" on the buy panel, set when KIFF reads it and its balance says so, not on Done.
   - Signed out or another account while Play's sheet is open: Play's answer opens nothing.
   - Not recorded, not added, cancelled or failed keep today's lines, with Choose a plan open. A pack keeps its note.
-  - Tests: `OfferBuyTest` (what the buy leaves and what the wait reads) and `PurchaseConfirmScreenshot` (both frames).
+  - Tests: `OfferBuyTest` (what the buy leaves, what the wait reads, and Try again) and `PurchaseConfirmScreenshot` (both frames,
+    and frame 3 once the reads run out).
 - The app sends Play's billing country (`BillingClient.getBillingConfigAsync`, two capitals only) as `?country=`, for
   KIFF's words alone; it never changes what's sold or charged.
 
@@ -761,6 +767,14 @@ Account's list still settles after a fling (`tappingWhileSettling`); Compose oth
 the scroll, so a fling down to Sign out needed a second tap. Every other row keeps that platform rule, and clearing
 the sample, which acts at once, does too. Account › About › Version names the build, e.g. "1.0 (26)"
 (`versionWords`).
+
+**Signing out takes this phone's alerts back first** (`AppModel.signOutAtKiff`, the shared flow
+`contracts/flows/sign-out.json`, as iPhone and iPad). tafs cloud is told while the session still holds, tried again after
+1 s and 2 s. If the alerts still can't be taken back, KIFF isn't asked: a question says this phone may still get the
+account's alerts and why, with Try again, Sign out anyway and Cancel (`AlertsStillOnAfterSignOut`, from Sign out and from
+Sign in again alike). Sign out anyway asks KIFF whatever the alerts; Cancel leaves the phone signed in. When KIFF doesn't
+end the session, the alerts are registered again at once and the phone keeps trying, each try taking them back first.
+`SignOutFlowTest` runs every case of the flow.
 
 The status and navigation bars follow the app's own Light/Dark/System choice from the first
 frame (`enableEdgeToEdge` with the saved choice in `MainActivity`), and `TafsTheme` keeps their

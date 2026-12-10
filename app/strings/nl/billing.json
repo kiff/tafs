@@ -46,6 +46,7 @@
     "one": "{count} jaar",
     "other": "{count} jaar"
   },
+  "billing.not_added_play": "KIFF heeft je aankoop, maar heeft je abonnement nog niet toegevoegd. Probeer het zo opnieuw. Staat het er dan nog niet, schrijf dan naar support via support@kiff.dev.",
   "billing.not_bought": "De aankoop is niet gelukt: {why}",
   "billing.not_restored": "Aankopen konden niet worden hersteld: {why}",
   "billing.not_signed_in": "Niet ingelogd.",

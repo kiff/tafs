@@ -46,6 +46,7 @@
     "one": "{count} any",
     "other": "{count} anys"
   },
+  "billing.not_added_play": "KIFF té la teva compra, però encara no ha afegit el teu pla. Torna-ho a provar d'aquí a una estona. Si encara no hi és, escriu al suport a support@kiff.dev.",
   "billing.not_bought": "La compra no s'ha completat: {why}",
   "billing.not_restored": "No s'han pogut restaurar les compres: {why}",
   "billing.not_signed_in": "No has iniciat la sessió.",

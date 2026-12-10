@@ -46,6 +46,7 @@
     "one": "{count} aasta",
     "other": "{count} aastat"
   },
+  "billing.not_added_play": "KIFF-il on sinu ost olemas, aga ta pole sinu paketti veel lisanud. Proovi hetke pärast uuesti. Kui seda ikka pole, kirjuta toele aadressil support@kiff.dev.",
   "billing.not_bought": "Ost ei läinud läbi: {why}",
   "billing.not_restored": "Oste ei õnnestunud taastada: {why}",
   "billing.not_signed_in": "Pole sisse logitud.",

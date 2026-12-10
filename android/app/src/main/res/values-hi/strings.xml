@@ -241,6 +241,7 @@
         <item quantity="one">%1$s वर्ष</item>
         <item quantity="other">%1$s वर्ष</item>
     </plurals>
+    <string name="billing_not_added_play">KIFF के पास आपकी खरीद है, लेकिन उसने अभी तक आपका प्लान नहीं जोड़ा है। थोड़ी देर बाद दोबारा कोशिश करें। अगर वह फिर भी न दिखे, तो support@kiff.dev पर सहायता को लिखें।</string>
     <string name="billing_not_bought">खरीद पूरी नहीं हुई: %1$s</string>
     <string name="billing_not_restored">खरीदें बहाल नहीं हो सकीं: %1$s</string>
     <string name="billing_not_signed_in">साइन इन नहीं है।</string>

@@ -241,6 +241,7 @@
         <item quantity="one">%1$s ýyl</item>
         <item quantity="other">%1$s ýyl</item>
     </plurals>
+    <string name="billing_not_added_play">Satyn alşyňyz KIFF-de bar, ýöne ol meýilnamaňyzy entek goşmady. Birazdan täzeden synanyşyň. Henizem görünmese, support@kiff.dev salgysyndan goldawa ýazyň.</string>
     <string name="billing_not_bought">Satyn alma geçmedi: %1$s</string>
     <string name="billing_not_restored">Satyn almalar dikeldilip bilinmedi: %1$s</string>
     <string name="billing_not_signed_in">Girilmedi.</string>

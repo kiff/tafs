@@ -46,6 +46,7 @@
     "one": "{count} an",
     "other": "{count} ans"
   },
+  "billing.not_added_play": "KIFF a votre achat, mais n'a pas encore ajouté votre forfait. Réessayez dans un instant. S'il n'apparaît toujours pas, écrivez à l'assistance à support@kiff.dev.",
   "billing.not_bought": "L'achat n'a pas abouti : {why}",
   "billing.not_restored": "Les achats n'ont pas pu être restaurés : {why}",
   "billing.not_signed_in": "Non connecté.",

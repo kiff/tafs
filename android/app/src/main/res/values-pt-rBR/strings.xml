@@ -241,6 +241,7 @@
         <item quantity="one">%1$s ano</item>
         <item quantity="other">%1$s anos</item>
     </plurals>
+    <string name="billing_not_added_play">O KIFF tem a sua compra, mas ainda não adicionou o seu plano. Tente novamente daqui a pouco. Se ainda não aparecer, escreva para o suporte em support@kiff.dev.</string>
     <string name="billing_not_bought">A compra não foi concluída: %1$s</string>
     <string name="billing_not_restored">Não foi possível restaurar as compras: %1$s</string>
     <string name="billing_not_signed_in">Você não entrou na sua conta.</string>
