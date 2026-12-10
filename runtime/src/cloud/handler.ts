@@ -16123,15 +16123,33 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
   try {
     if (parts.length === 3 && method === "GET") {
       const query = new URLSearchParams(event.rawQueryString ?? "");
+      // Every read that needs no other's answer starts at once (it waited in four rounds, one after another: the owner's iPad,
+      // 10 Dec, "several seconds"). The account's tafs are read once for all of them; logos wait only for the catalog, and
+      // the saved sign-ins and the timetables' sign-in check only for planque's grants. Each part's milliseconds are logged.
+      const started = Date.now();
+      const ms: Record<string, number> = {};
+      const timed = <T,>(part: string, work: Promise<T>) => work.finally(() => { ms[part] = Date.now() - started; });
+      const tafList = shared(() => deps.tafs.list(me.tenantID));
+      const once: Deps = { ...deps, tafs: Object.create(deps.tafs, { list: { value: (tenant: string) => tenant === me.tenantID ? tafList() : deps.tafs.list(tenant) } }) as Tafs };
       // planque's grants and the Cards, read once with the phone's proof, for both removed_tafs and needed_by.
-      const reads = shared(() => proofReads(event, me, deps));
-      const [page, removed] = await Promise.all([
-        listApps(fetchFn, deps.planqueBase, me.tenantID, bearer(event), query.get("q") ?? "",
-          { cursor: query.get("cursor") ?? undefined, provider: query.get("provider") ?? undefined, lang: langOf(event) }),
-        removedTafs(event, me, deps, reads),
+      const reads = shared(() => proofReads(event, me, once));
+      const pageRead = timed("catalog", listApps(fetchFn, deps.planqueBase, me.tenantID, bearer(event), query.get("q") ?? "",
+        { cursor: query.get("cursor") ?? undefined, provider: query.get("provider") ?? undefined, lang: langOf(event) }));
+      const signIns = timed("sign_ins", reads().then(async (got) => {
+        const granted = got?.grants;
+        const [saved] = await Promise.all([savedSignIns(event, me, granted ?? [], once),
+          granted && me.capabilities.includes("cards.manage") ? syncSignIn(me, await tafList().catch(() => []), granted, once) : undefined]);
+        return saved;
+      }));
+      const [page, removed, logos, uses, needs, saved] = await Promise.all([
+        pageRead,
+        timed("removed", removedTafs(event, me, once, reads)),
+        timed("logos", pageRead.then((p) => nameLogos(deps.coach, p.apps.map((a) => a.icon), new Date()))),
+        timed("uses", connectionUses(event, me, once)),
+        timed("needs", needContext(event, me, once, reads)),
+        signIns,
       ]);
-      // Each app's logo as a path on tafs cloud, and never planque's icon URL: no phone loads anything from a third party.
-      const [logos, uses, needs] = await Promise.all([nameLogos(deps.coach, page.apps.map((a) => a.icon), new Date()), connectionUses(event, me, deps), needContext(event, me, deps, reads)]);
+      console.log(JSON.stringify({ event: "connect_apps_timing", total: Date.now() - started, ...ms }));
       // A proof is tafs cloud's for the gallery (connectsOf), never served to the apps.
       // One row per app (connect.ts oneRowPerApp): the chosen route at the top, every route in `routes`.
       // Each app's connections under the tafs they're for, with the phone's signed grants read (connect.ts appConnections),
@@ -16150,9 +16168,6 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       // its hosted browser on every page it's offered on; a search that left it out says nothing either way.
       const cloudOffered = page.browser ? true : (query.get("q") ?? "").trim() ? undefined : false;
       const ways = waysView((await reads())?.grants, langOf(event), cloudOffered);
-      const saved = await savedSignIns(event, me, (await reads())?.grants ?? [], deps);
-      const granted = (await reads())?.grants;
-      if (granted && me.capabilities.includes("cards.manage")) await syncSignIn(me, await deps.tafs.list(me.tenantID).catch(() => []), granted, deps);
       return { ...listed, apps, ways, ...(saved.length ? { saved_sign_ins: saved } : {}), removed_tafs: removed.removed, ...(removed.unread ? { removed_tafs_unread: true, removed_tafs_note: wordsIn(langOf(event)).connect_removed_unread } : {}) };
     }
     if (parts.length === 4 && method === "POST") {

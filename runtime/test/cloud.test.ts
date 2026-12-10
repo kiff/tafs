@@ -1696,6 +1696,57 @@ describe("tafs cloud", () => {
     expect(await offered()).toEqual(["g_old"]);
   });
 
+  // The owner's iPad (10 Dec): Connect apps took several seconds. Its reads waited in four rounds, one after another; now each
+  // that needs no other's answer starts at once. The catalog here answers only once the saved sign-ins' health and the
+  // timetables' sign-in check have started: in rounds, they waited for it, and the list never came.
+  it("starts Connect apps' reads at once, reads the account's tafs once, and logs each part's time with no id", async () => {
+    const w = world();
+    w.agents.schedules.set(`t_acme|${RAE}`, { tenant: "t_acme", id: RAE, agent: RAE, cron: "0 7 * * *", input: "Go", enabled: true });
+    const started = { health: false, schedules: false };
+    let release!: () => void;
+    const gate = new Promise<void>((r) => { release = r; });
+    const both = () => { if (started.health && started.schedules) release(); };
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; release(); }, 2000);
+    const listSchedules = w.agents.api.listSchedules.bind(w.agents.api);
+    w.agents.api.listSchedules = async (...a: Parameters<typeof listSchedules>) => { started.schedules = true; both(); return listSchedules(...a); };
+    const browser = { id: "grt_cloud", status: "connected", provider: "browser", vendor: "Browser", used_by: ["Rae"],
+      request: { agent: "rae", browser: { sites: ["portal.example"] }, tools: [{ tool: "browse_open", title: "Open a page" }] } };
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/health")) { started.health = true; both(); return new Response(JSON.stringify({ grant: "grt_cloud", sites: [] }), { status: 200 }); }
+      if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog")) {
+        await gate;
+        return new Response(JSON.stringify({ entries: [{ entry: "browser", vendor: "Websites", title: "Use websites", how: "browser", state: "available" }] }), { status: 200 });
+      }
+      if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants: [browser] }), { status: 200 });
+      if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
+      return depsOf(w).fetch!(url, init);
+    }) as Deps["fetch"] } as Deps;
+    const list = deps.tafs.list.bind(deps.tafs);
+    let lists = 0;
+    deps.tafs.list = async (tenant: string) => { lists++; return list(tenant); };
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => { logged.push(String(line)); });
+    try {
+      const r = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } },
+        headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, deps);
+      expect(r.statusCode).toBe(200);
+      expect(timedOut).toBe(false);
+      expect((JSON.parse(r.body) as { saved_sign_ins?: Array<{ grant: string }> }).saved_sign_ins?.map((x) => x.grant)).toEqual(["grt_cloud"]);
+    } finally {
+      clearTimeout(timer);
+      spy.mockRestore();
+    }
+    // The timetable's sign-in check still ran, and the account's tafs were read once for every part.
+    expect(w.agents.schedules.get(`t_acme|${RAE}`)?.sign_in).toEqual({ grant: "grt_cloud" });
+    expect(lists).toBe(1);
+    // One line with each part's milliseconds: no account, taf, grant or host in it.
+    const timing = logged.map((l) => { try { return JSON.parse(l) as Record<string, unknown>; } catch { return undefined; } }).filter((l) => l?.event === "connect_apps_timing");
+    expect(timing).toHaveLength(1);
+    expect(Object.keys(timing[0]!).sort()).toEqual(["catalog", "event", "logos", "needs", "removed", "sign_ins", "total", "uses"]);
+    expect(Object.entries(timing[0]!).filter(([k]) => k !== "event").every(([, v]) => typeof v === "number")).toBe(true);
+  });
+
   it("keeps a scheduled taf's sign_in in step with its one hosted-browser connection, and names none for two or none", async () => {
     const w = world();
     w.agents.schedules.set(`t_acme|${RAE}`, { tenant: "t_acme", id: RAE, agent: RAE, cron: "0 7 * * *", input: "Go", enabled: true, sign_in: { grant: "grt_old" } });

@@ -1,1 +1,2 @@
 - **A taf whose setup stopped partway can always be taken off Home.** Once the chat that set it up and its draft were both gone, it still showed by its name, with nothing to open and no Discard, so no one could remove it. Anyone who may manage Cards on it now gets Discard, and it's listed only while one of its Cards is in force ([docs/tafs.md](../docs/tafs.md#the-home-list)).
+- **Connect apps opens faster.** Its list waited on its reads in four rounds, one after another, and read the account's tafs four times. They now start at once, and the tafs are read once.
