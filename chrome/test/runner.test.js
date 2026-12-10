@@ -4834,7 +4834,7 @@ test("lateLoad: https only, no user info, and for a GET form exactly its host; a
 });
 
 
-// The sealed fill (design sealed-fill-value-path §4–§5), behind its switch: a phone's release v2 for this step, read and origin,
+// The sealed fill (docs/chrome.md, "What the extension does with one"), behind its switch: a phone's release v2 for this step, read and origin,
 // its seals opened here with the pairing's seal key, the values handed to the page once, under the send fence.
 const sealGen = await import("../../scripts/chrome_seal_vectors.mjs");
 const SIGNIN_PAGE = { read_id: "rd_sign", url: "https://shop.example/", title: "Sign in", text: "", fields: [{ ref: "f1", label: "Email", kind: "email" }, { ref: "f2", label: "Password", kind: "password", masked: true }], controls: [{ ref: "c1", label: "Sign in" }], links: [] };

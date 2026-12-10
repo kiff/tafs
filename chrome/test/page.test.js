@@ -1505,7 +1505,7 @@ test("every control that sends a form is marked submits, inside its form or nami
   await page.close();
 });
 
-// The sealed fill (design sealed-fill-value-path §4.3–§5): typed once, in the top frame, at the release's origin, on its read,
+// The sealed fill (docs/chrome.md, "What the extension does with one"): typed once, in the top frame, at the release's origin, on its read,
 // into fields its parts fit; then the fields stay out of every read, picture and later act.
 test("a sealed fill types each value once, then the field reads with no value, is covered and takes no later act", { skip: !playwright }, async () => {
   const page = await open();

@@ -2246,7 +2246,7 @@ export class Runner {
   }
 
   /**
-   * A sealed fill (design sealed-fill-value-path §4–§5): a saved sign-in the phone sealed to this Chrome, released for this step,
+   * A sealed fill (docs/chrome.md, "What the extension does with one"): a saved sign-in the phone sealed to this Chrome, released for this step,
    * this read and this tab's origin. In order, each refusal filling nothing: the switch, the pairing and its seal key
    * (`secret_field` without them, as before); the person's tab as it is now; the tab's live top-level origin, https, and the
    * release's (`seal_origin`); the phone's release v2 signature over this step (seal.js checkReleaseV2) and its nonce, taken once

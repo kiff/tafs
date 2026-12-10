@@ -1418,9 +1418,10 @@ on that Chrome, never a sensitive site, the op, read and field present), and a r
 ### Release v2 and the seal (the extension's half built, off)
 
 The next version moves the value itself from the phone to the page, sealed so that only the paired extension can open it.
-Only its shared bytes exist so far: `vectors/chrome-release.json`'s `v2` and `vectors/chrome-seal.json`, made by
+Its shared bytes are `vectors/chrome-release.json`'s `v2` and `vectors/chrome-seal.json`, made by
 `scripts/chrome_seal_vectors.mjs` (`--check` in the extension's tests). Every client builds to them, and each part stays
-behind the sealed-fill switch until all are in.
+behind the sealed-fill switch until all are in. The extension's half is built (below); the phones', planque's and KIFF's
+are not yet.
 
 - **Release v2** covers 1 or 2 fields of one read on one origin, under one sheet and one fingerprint. It is signed as
   `tafs-chrome/release/v2` ‖ 0x00 ‖ JCS of `{chrome_id, op, origin, read_id, fields: [{field_ref, part}], nonce, exp}`, where

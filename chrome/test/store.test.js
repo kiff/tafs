@@ -32,7 +32,7 @@ test("nothing in the extension saves or lists a sign-in, and only the sealed fil
     for (const gone of ["vault_save", "vault_list", "Vault(", "type=\"password\"", "share_read", "share_target"]) {
       assert.ok(!text.includes(gone), `${f} still has ${gone}`);
     }
-    // The phone's sealed fill (design sealed-fill-value-path) is the one way a saved value reaches a page: the page's own
+    // The phone's sealed fill (docs/chrome.md, "What the extension does with one") is the one way a saved value reaches a page: the page's own
     // fillSealed, called only by the runner's sealed path, behind its switch. Nothing else names it.
     if (!["../src/page.js", "../src/runner.js"].includes(f)) assert.ok(!text.includes("fillSealed"), `${f} names fillSealed`);
   }

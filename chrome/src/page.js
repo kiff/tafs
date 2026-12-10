@@ -1108,11 +1108,11 @@
     return { ok: true };
   }
 
-  /** The kinds of field each part of a saved sign-in goes into (design §4.4): a password field; a text, email or username one. */
+  /** The kinds of field each part of a saved sign-in goes into (docs/chrome.md, "What the extension does with one"): a password field; a text, email or username one. */
   const SEAL_PART_KINDS = { password: ["password"], username: ["text", "email", "username"] };
 
   /**
-   * A sealed fill (design sealed-fill-value-path §4.3–§5): `entries` [{ref, part, value}] from read `readId`, opened in the service
+   * A sealed fill (docs/chrome.md, "What the extension does with one"): `entries` [{ref, part, value}] from read `readId`, opened in the service
    * worker, each typed into its field, and then marked (SEALED). Only in the top frame, only at `origin` exactly, only on the read
    * the release names. Every field is checked before any is typed into, so a refusal fills nothing: `seal_origin` for another
    * frame, origin or read; `secret_field` for a field its part doesn't fit; the act's own codes otherwise. The values go
