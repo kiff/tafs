@@ -947,6 +947,27 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(w.agents.calls.some((c) => c.startsWith("beginSwitch") || c.startsWith("switchVersion"))).toBe(false);
   });
 
+  // A person's trial is their run, as their task is: it carries the run grant KIFF gave for this call, from which
+  // kiff/agents names them. KIFF giving none for the call (a retried one) starts nothing.
+  it("version_try in a person's chat carries the run grant KIFF gave for the call", async () => {
+    const w = world();
+    const grants: Array<string | undefined> = [];
+    const start = w.agents.api.startTrial.bind(w.agents.api);
+    w.agents.api.startTrial = async (tenant, id, n, input, notify, requester, grant) => { grants.push(grant); return start(tenant, id, n, input, notify, requester); };
+    const t = await w.tool("version_try", { taf: RAE, n: 2 }, { act: "u_ana" });
+    expect(t.isError).toBe(false);
+    expect(grants).toEqual(["krg_u_ana"]);
+    expect((await w.agents.api.getRun(T, RAE, t.json.trial)).requester).toEqual({ kind: "member", id: "u_ana" });
+    // Coach's own trial, in no person's chat, has no grant to carry.
+    expect((await w.tool("version_try", { taf: RAE, n: 2 })).isError).toBe(false);
+    expect(grants.at(-1)).toBeUndefined();
+    const me = w.deps.fetch!;
+    w.deps.fetch = (async (url: string, init?: RequestInit) => url.endsWith("/v1/coach/act")
+      ? new Response(JSON.stringify({ use: true, oversee: false, manage: true })) : me(url, init)) as unknown as typeof fetch;
+    expect(await w.tool("version_try", { taf: RAE, n: 2 }, { act: "u_ana" })).toMatchObject({ isError: true, text: expect.stringContaining("KIFF gave no grant for this call") });
+    expect(grants).toHaveLength(2);
+  });
+
   it("version_install of a live version that wakes on app events names the card for each one the owner hasn't approved", async () => {
     const w = world();
     const hub = { kind: "app_event" as const, grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", config: { pipeline: "1" }, name: "HubSpot · new deal" };

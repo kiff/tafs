@@ -7285,9 +7285,12 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     const asked = str(parseBody(event).input).trim();
     const input = asked || jobMaybe(taf)?.kickoff || "";
     if (!input || input.length > CHAT.maxText) throw new HTTPError(400, `write 1 to ${CHAT.maxText} characters for the trial`);
-    // The trial is the person's own run, so kiff/agents checks they may use the taf (403 no_access), as the account decides.
+    // The trial is the person's own run, with their run grant as their runs take it: KIFF saying they may not use the taf,
+    // or kiff/agents (403 no_access), is a taf not shared with them.
+    const grant = taf.kiffAgent ? await runGrant(bearer(event), taf.kiffAgent, deps.fetch, deps.kiffBase) : undefined;
+    if (grant === "no_access") throw notShared(taf);
     try {
-      return { run: await agentsCall(() => deps.agents.startTrial(me.tenantID, taf.id, n, input, undefined, member(me))) };
+      return { run: await agentsCall(() => deps.agents.startTrial(me.tenantID, taf.id, n, input, undefined, member(me), grant)) };
     } catch (err) {
       if (err instanceof HTTPError && err.status === 403 && err.extra?.code === "no_access") throw notShared(taf);
       throw err;
@@ -7533,7 +7536,16 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
   if (sub === "messages" && method === "POST") {
     await requireAIConsent(event, me, deps);
     const text = chatText(event);
-    const { run, trial } = await agentsCall(() => deps.agents.trialMessage(me.tenantID, taf.id, text, member(me)));
+    const grant = taf.kiffAgent ? await runGrant(bearer(event), taf.kiffAgent, deps.fetch, deps.kiffBase) : undefined;
+    if (grant === "no_access") throw notShared(taf);
+    let sent: { run: Run; trial: Trial };
+    try {
+      sent = await agentsCall(() => deps.agents.trialMessage(me.tenantID, taf.id, text, member(me), grant));
+    } catch (err) {
+      if (err instanceof HTTPError && err.status === 403 && err.extra?.code === "no_access") throw notShared(taf);
+      throw err;
+    }
+    const { run, trial } = sent;
     return { session: run.session, run: run.id, trial };
   }
   if (sub === "install" && method === "POST") {
@@ -13942,10 +13954,12 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     if (!input || input.length > CHAT.maxText) throw new ToolRefusal(`give the trial 1 to ${CHAT.maxText} characters to work on`);
     const notify = call.notify();
     // The trial is whoever asked for it, as theirs() reads a run: the person in their chat, else Coach itself, so taf_run reads it back.
+    // The person's trial takes the run grant KIFF gave for this call, as taf_task's run does: kiff/agents names them from it.
+    if (may && !may.grant) throw new ToolRefusal("KIFF gave no grant for this call: try again");
     const requester: Requester = call.person ? { kind: "member", id: call.person.subject } : { kind: "agent", id: me.subject };
     let run: Run;
     try {
-      run = await agentsCall(() => deps.agents.startTrial(call.tenant, taf.id, n, input, notify, requester));
+      run = await agentsCall(() => deps.agents.startTrial(call.tenant, taf.id, n, input, notify, requester, may?.grant));
     } catch (err) {
       // kiff/agents checks the person may use the taf (403 no_access), as the account decides: said as taf_task says it.
       if (err instanceof HTTPError && err.status === 403 && err.extra?.code === "no_access") throw new ToolRefusal(`${taf.name} isn't shared with them: ask an admin to share it`);

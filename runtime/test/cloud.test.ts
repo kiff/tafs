@@ -7165,6 +7165,43 @@ describe("trying a version (kiff/tafs#173)", () => {
     expect((thread.body.messages as Array<{ text: string }>).map((m) => m.text)).not.toContain("Refund ch_1.");
   });
 
+  // A person's trial is their run, so it carries their run grant from KIFF as their runs do, on both trial routes:
+  // kiff/agents names them from it. KIFF saying the taf isn't theirs is a taf not shared with them, and nothing starts.
+  it("carries the person's run grant on a trial and its chat, and stops when KIFF says the taf isn't theirs", async () => {
+    const w = trying();
+    w.account.drafts!.drf_v2 = { status: "trying", agent_id: "rae" };
+    w.account.trials = { drf_v2: { status: "trying", calls: 0, held: 0, refused: 0 } };
+    let answer: { status: number; body: object } = { status: 200, body: { grant: "krg_u_ana", subject: "u_ana", agent: "rae" } };
+    const base = depsOf(w);
+    const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => url.endsWith("/v1/me/run-grants")
+      ? new Response(JSON.stringify(answer.body), { status: answer.status }) : base.fetch!(url, init)) as typeof fetch };
+    const sent: Array<string | undefined> = [];
+    const start = w.agents.api.startTrial.bind(w.agents.api);
+    const message = w.agents.api.trialMessage.bind(w.agents.api);
+    w.agents.api.startTrial = async (tenant, id, n, input, notify, requester, grant) => { sent.push(grant); return start(tenant, id, n, input, notify, requester); };
+    w.agents.api.trialMessage = async (tenant, id, input, requester, grant) => { sent.push(grant); return message(tenant, id, input, requester); };
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/trial`, { token: "ana", body: {}, deps })).status).toBe(200);
+    expect((await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_v2" }, deps })).status).toBe(200);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/trial/messages`, { token: "ana", body: { text: "Refund ch_1." }, deps })).status).toBe(200);
+    expect(sent).toEqual(["krg_u_ana", "krg_u_ana"]);
+    // KIFF says the taf isn't shared with her: not_shared on each, and kiff/agents isn't asked.
+    answer = { status: 403, body: { error: "no_access", need: "use" } };
+    for (const [method, path, body] of [["POST", `/v1/tafs/${RAE}/versions/2/trial`, {}], ["POST", `/v1/tafs/${RAE}/trial/messages`, { text: "And ch_2." }]] as const) {
+      expect(await call(w, method, path, { token: "ana", body, deps })).toMatchObject({ status: 403, body: { code: "not_shared" } });
+    }
+    expect(sent).toHaveLength(2);
+    // kiff/agents' own 403 no_access on the chat's message is said the same way, never in its words.
+    answer = { status: 200, body: { grant: "krg_u_ana", subject: "u_ana", agent: "rae" } };
+    w.agents.api.trialMessage = async () => { throw new AgentsError(403, "agents' own words", undefined, "no_access"); };
+    const refused = await call(w, "POST", `/v1/tafs/${RAE}/trial/messages`, { token: "ana", body: { text: "And ch_3." }, deps });
+    expect(refused).toMatchObject({ status: 403, body: { code: "not_shared" } });
+    expect(JSON.stringify(refused.body)).not.toContain("agents' own words");
+    // KIFF gives none for another reason: the trial goes as before, with no grant.
+    answer = { status: 404, body: { error: "not found" } };
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/trial`, { token: "ana", body: {}, deps })).status).toBe(200);
+    expect(sent.at(-1)).toBeUndefined();
+  });
+
   it("goes back: KIFF ends the trial Cards first, then the chat goes and version 2 keeps a line", async () => {
     const w = trying();
     w.account.drafts!.drf_v2 = { status: "trying", agent_id: "rae" };
