@@ -114,7 +114,11 @@ export function planqueEntries(parts: PlanqueParts, lang: Lang = "en"): { files:
 }
 
 /** Why a part of KIFF's isn't in the download, as README.txt says it: fixed codes, never KIFF's words. */
-export type KiffLeftOut = "kiff_mine_unread" | "kiff_mine_too_big" | "kiff_mine_truncated" | "kiff_account_unread" | "kiff_account_too_big";
+/**
+ * Why a KIFF part isn't in the zip, each README.txt's line. `kiff_account_in_kiff`: asked from a device's session, which
+ * KIFF doesn't let read the whole account (its PhoneSessionRules); the line says where it is exported from instead.
+ */
+export type KiffLeftOut = "kiff_mine_unread" | "kiff_mine_too_big" | "kiff_mine_truncated" | "kiff_account_unread" | "kiff_account_too_big" | "kiff_account_in_kiff";
 
 /**
  * KIFF's part of the download, read at the person's tap with their own session (the job keeps no session to read it

@@ -526,6 +526,29 @@ describe("Download my data: KIFF's part", () => {
     }
   });
 
+  it("never asks KIFF for the account's record from a device's session, and says in README.txt where it's exported from", async () => {
+    const asked: string[] = [];
+    const kiff = (async (url: string) => { asked.push(new URL(url).pathname); return new Response(new URL(url).pathname.endsWith("/mine") ? MINE : ACCOUNT); }) as unknown as typeof fetch;
+    // An app's session (KIFF's device_session): only the person's own part is read; KIFF would refuse it the account's.
+    expect(await readKiffParts("tok", ["account.export"], kiff, "https://api.example", undefined, true)).toEqual({ mine: MINE, leftOut: ["kiff_account_in_kiff"] });
+    expect(asked).toEqual(["/v1/me/export/mine"]);
+    // Without the capability there's nothing to say: the part was never theirs to take.
+    expect(await readKiffParts("tok", ["read"], kiff, "https://api.example", undefined, true)).toEqual({ mine: MINE, leftOut: [] });
+    // Any other session still reads it.
+    asked.length = 0;
+    expect(await readKiffParts("tok", ["account.export"], kiff, "https://api.example")).toEqual({ mine: MINE, account: ACCOUNT, leftOut: [] });
+    expect(asked).toEqual(["/v1/me/export/mine", "/v1/me/export"]);
+    // The job's own run says where it is, never that KIFF couldn't be read.
+    const t = setup();
+    await startDataExport(admin, new Map(), t.deps, "en", undefined, async () => ({ mine: MINE, leftOut: ["kiff_account_in_kiff"] }));
+    await runDataExport(t.invoked[0] as never, t.deps);
+    const readme = files(t.puts[0]!.body).get("README.txt")!;
+    expect(readme).toContain("The account's record at KIFF isn't in this download: the app can't fetch it. You can download it on kiff.dev, in Settings → Data & deletion → Export my data.");
+    expect(readme).not.toContain("KIFF couldn't be read");
+    expect(files(t.puts[0]!.body).has("kiff/account.json")).toBe(false);
+    expect(unpackKiff({ subject: "u_admin", leftOut: ["kiff_account_in_kiff"] }, { subject: "u_admin", capabilities: ["account.export"] }).leftOut).toEqual(["kiff_account_in_kiff", "kiff_mine_unread"]);
+  });
+
   it("gives each of KIFF's reads a time limit: a KIFF that hangs, before answering or mid-answer, leaves its part out", async () => {
     expect(KIFF_READ_MS).toBe(10_000);
     const signals: Array<AbortSignal | null | undefined> = [];

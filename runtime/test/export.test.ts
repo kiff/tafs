@@ -11,6 +11,8 @@ const PEOPLE = {
   bo: { tenant_id: "t_acme", subject: "u_bo", api_key: false, capabilities: ["read", "cards.manage"] },
   key: { tenant_id: "t_acme", subject: "u_ana", api_key: true, agent_id: "rae", capabilities: ["read"] },
   cara: { tenant_id: "t_acme", subject: "u_cara", api_key: false, capabilities: ["read", "cards.manage", "account.export"] },
+  // cara on her phone: KIFF's device_session, whose session KIFF refuses the whole account's export (its PhoneSessionRules).
+  caraPhone: { tenant_id: "t_acme", subject: "u_cara", api_key: false, capabilities: ["read", "cards.manage", "account.export"], device_session: true, approval_mode: "key", device_id: "dev_cara" },
 };
 const ANA = { requester: { kind: "member" as const, id: "u_ana" } };
 const BO = { requester: { kind: "member" as const, id: "u_bo" } };
@@ -215,6 +217,22 @@ describe("Download my data: the routes", () => {
       expect(JSON.stringify([job, kept])).not.toContain(`Bearer`);
       expect(JSON.stringify(job)).not.toContain(`"${who}"`);
     }
+  });
+
+  it("asks KIFF only for the person's own part from an app's session, and keeps why the account's isn't there", async () => {
+    const seen: string[] = [];
+    const watched = (async (url: string, init?: RequestInit) => {
+      const path = new URL(String(url)).pathname;
+      if (path.startsWith("/v1/me/export")) seen.push(path);
+      if (path === "/v1/me/export/mine") return new Response('{"schema_version":"kiff.export.mine.v1","answers":[]}', { status: 200 });
+      if (path === "/v1/me/export") return new Response('{"error":"phone_session_forbidden"}', { status: 403 });
+      return kiff()(url, init);
+    }) as typeof fetch;
+    store = memoryCoach(() => NOW);
+    expect((await call(world(), "caraPhone", "POST", { fetch: watched })).status).toBe(200);
+    expect(seen).toEqual(["/v1/me/export/mine"]);
+    const job = await store.get(jobKey("t_acme", "u_cara")) as { id: string };
+    expect(await store.get(jobKiffKey("t_acme", job.id))).toMatchObject({ subject: "u_cara", leftOut: ["kiff_account_in_kiff"] });
   });
 
   it("doesn't read KIFF again for a tap while a download is being made", async () => {

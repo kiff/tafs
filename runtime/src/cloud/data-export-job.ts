@@ -336,9 +336,11 @@ async function kiffJSON(net: typeof fetch, url: string, token: string, limitMs: 
 
 /**
  * KIFF's part, at the person's tap with their own session: their own, and the account's only when that session may
- * export it. Never throws: what can't be read is left out with its code, and why it gave nothing is kept for the log.
+ * export it. A device's session (`device`: a phone's or a computer's) never asks for the account's: KIFF refuses it that
+ * read, so README.txt says where it's exported from instead. Never throws: what can't be read is left out with its code,
+ * and why it gave nothing is kept for the log.
  */
-export async function readKiffParts(token: string, capabilities: readonly string[], net: typeof fetch, base: string, limitMs = KIFF_READ_MS): Promise<KiffParts> {
+export async function readKiffParts(token: string, capabilities: readonly string[], net: typeof fetch, base: string, limitMs = KIFF_READ_MS, device = false): Promise<KiffParts> {
   const root = base.replace(/\/$/, "");
   const parts: KiffParts = { leftOut: [] };
   const failed: NonNullable<KiffParts["failed"]> = {};
@@ -352,7 +354,8 @@ export async function readKiffParts(token: string, capabilities: readonly string
     parts.leftOut.push(mine.why === "too_big" ? "kiff_mine_too_big" : "kiff_mine_unread");
     if (mine.why === "unread") failed.mine = mine.code;
   }
-  if (capabilities.includes(KIFF_EXPORT_CAPABILITY)) {
+  if (capabilities.includes(KIFF_EXPORT_CAPABILITY) && device) parts.leftOut.push("kiff_account_in_kiff");
+  else if (capabilities.includes(KIFF_EXPORT_CAPABILITY)) {
     const account = await kiffJSON(net, `${root}/v1/me/export`, token, limitMs);
     if ("text" in account) parts.account = account.text;
     else {
@@ -392,13 +395,13 @@ export function unpackKiff(kept: unknown, job: Pick<DataExportJob, "subject" | "
   const k = (typeof kept === "object" && kept !== null ? kept : {}) as { subject?: unknown; mine?: unknown; account?: unknown; leftOut?: unknown };
   const canAccount = job.capabilities.includes(KIFF_EXPORT_CAPABILITY);
   if (k.subject !== job.subject) return { leftOut: canAccount ? ["kiff_mine_unread", "kiff_account_unread"] : ["kiff_mine_unread"] };
-  const codes: readonly KiffLeftOut[] = ["kiff_mine_unread", "kiff_mine_too_big", "kiff_mine_truncated", "kiff_account_unread", "kiff_account_too_big"];
+  const codes: readonly KiffLeftOut[] = ["kiff_mine_unread", "kiff_mine_too_big", "kiff_mine_truncated", "kiff_account_unread", "kiff_account_too_big", "kiff_account_in_kiff"];
   const parts: KiffParts = { leftOut: Array.isArray(k.leftOut) ? k.leftOut.filter((c): c is KiffLeftOut => codes.includes(c as KiffLeftOut)) : [] };
   const open = (z: unknown): string | undefined => {
     if (typeof z !== "string") return undefined;
     try { return gunzipSync(Buffer.from(z, "base64")).toString("utf8"); } catch { return undefined; }
   };
-  const said = (part: "mine" | "account") => parts.leftOut.some((c) => c === `kiff_${part}_unread` || c === `kiff_${part}_too_big`);
+  const said = (part: "mine" | "account") => parts.leftOut.some((c) => c === `kiff_${part}_unread` || c === `kiff_${part}_too_big` || (part === "account" && c === "kiff_account_in_kiff"));
   const mine = open(k.mine);
   if (mine !== undefined) parts.mine = mine;
   else {

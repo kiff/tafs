@@ -1155,7 +1155,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return method === "GET" ? dataExportStatus(me, job)
       : startDataExport(me, await readAccess(bearer(event), deps.fetch, deps.kiffBase), job, langOf(event), planqueSignatures(parseBody(event)),
         // KIFF's part is read now, with this session, which the job never keeps (data-export-job.ts readKiffParts).
-        () => readKiffParts(bearer(event), me.capabilities, deps.fetch ?? fetch, deps.kiffBase ?? KIFF_API));
+        // A device's session (the apps') gets no whole-account read from KIFF: README.txt says where it's exported from.
+        () => readKiffParts(bearer(event), me.capabilities, deps.fetch ?? fetch, deps.kiffBase ?? KIFF_API, undefined, me.deviceSession === true));
   }
   if (parts[1] !== "tafs" && parts[1] !== "setup") throw new HTTPError(404, "not found");
 
