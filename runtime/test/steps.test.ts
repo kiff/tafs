@@ -293,6 +293,10 @@ describe("Coach's own reads not set up after a connection that worked (15 Nov, S
     expect(JSON.stringify(lines)).not.toMatch(/sign in|connect Stripe/i);
     // KIFF's other code for the same, and the words in each language.
     expect(s.connectionWhy("c2", "Refused by KIFF (refused: mandate_not_covered).")).toBe("Coach's reads of Stripe couldn't be set up");
+    // A read Card from a finished setup, past its end (KIFF's mandate_expired), is the same: never a sign-in.
+    const ended = "Refused by KIFF (refused: mandate_expired). Nothing was sent to the tool.";
+    expect(s.connectionWhy("c2", ended)).toBe("Coach's reads of Stripe couldn't be set up");
+    expect(JSON.stringify(s.connectionRefusal("c2", ended))).not.toMatch(/sign in|connect Stripe/i);
     for (const lang of ["es", "fr", "de", "it", "nl", "pl", "pt"] as const) {
       const t = new Steps(undefined, lang);
       t.call("planque", { action: "read", grant: "grt_x", tool: "list_customers" }, "r");

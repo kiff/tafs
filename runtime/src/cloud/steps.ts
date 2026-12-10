@@ -148,13 +148,14 @@ export class Steps {
   /**
    * Whether a read Coach makes as itself while it sets up (planque read, a setup_reads tool) was refused because KIFF holds no
    * Card for those reads: planque issues that Card when the owner approves the connection, and a slow sign-in can leave it
-   * unissued while the connection itself works. That's no sign-in to do again, so the person is never told to (15 Nov,
-   * Stripe: "Coach couldn't connect Stripe" and "sign in again" over a connection that had worked).
+   * unissued while the connection itself works, and the Card ends a week after it's issued (KIFF's SetupReadsLife:
+   * mandate_expired). That's no sign-in to do again, so the person is never told to (15 Nov, Stripe: "Coach couldn't
+   * connect Stripe" and "sign in again" over a connection that had worked).
    */
   private readsNotSetUp(callID: string, text: unknown): boolean {
     if (!this.reads.has(callID)) return false;
     const said = typeof text === "string" ? text : JSON.stringify(text ?? "");
-    return /\b(?:no_mandate_issued|mandate_not_covered)\b/.test(said);
+    return /\b(?:no_mandate_issued|mandate_not_covered|mandate_expired)\b/.test(said);
   }
 
   /**
