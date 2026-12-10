@@ -61,7 +61,7 @@ class TierBuyTest {
     return order.mapIndexed { i, (id, product) ->
       val change = when {
         current == null || i == at -> ""
-        i > at -> ""","change":"upgrade","change_note":"Your new monthly credits start now."${mode?.let { ""","google_replacement":"$it"""" } ?: ""}"""
+        i > at -> ""","change":"upgrade","change_note":"Your new monthly credits start now, in place of what's left of your current ones. Packs stay."${mode?.let { ""","google_replacement":"$it"""" } ?: ""}"""
         else -> ""","change":"downgrade","change_note":"Your plan changes at the next renewal."${downgrade?.let { ""","google_replacement":"$it"""" } ?: ""}"""
       }
       """{"id":"$id","name":"${if (id == "solo") "Solo" else "Solo ${id.replaceFirstChar { it.uppercase() }}"}","line":"$id line","google_product":"$product","current":${i == at}$change}"""

@@ -89,6 +89,10 @@ data class OfferItem(
   val change: String? = null,
   @SerialName("change_note") val changeNote: String? = null,
   @SerialName("google_replacement") val googleReplacement: String? = null,
+  /** The store has scheduled the account's move to this plan at its renewal (a downgrade chosen in the period): KIFF's mark. */
+  val scheduled: Boolean = false,
+  /** KIFF's line for a [scheduled] plan, drawn in the button's place as sent. */
+  @SerialName("scheduled_line") val scheduledLine: String? = null,
   val badge: String? = null,
   @SerialName("badge_key") val badgeKey: String? = null,
   val featured: Boolean = false,

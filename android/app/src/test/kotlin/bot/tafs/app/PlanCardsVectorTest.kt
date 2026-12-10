@@ -89,13 +89,13 @@ class PlanCardsVectorTest {
   }
 
   private val slots = mapOf(
-    CardSlot.CHOOSE to "choose", CardSlot.CURRENT to "current", CardSlot.BILLED_ELSEWHERE to "billed_elsewhere",
+    CardSlot.CHOOSE to "choose", CardSlot.CURRENT to "current", CardSlot.SCHEDULED to "scheduled", CardSlot.BILLED_ELSEWHERE to "billed_elsewhere",
     CardSlot.NOT_PRICED to "not_priced", CardSlot.NOT_AVAILABLE to "not_available",
   )
 
   @Test fun everyGooglePlayCaseDrawsItsCardsAsTheVectorSays() {
     // An exact count, so a case added to the vector is never skipped here unseen.
-    assertEquals(17, cases.size)
+    assertEquals(18, cases.size)
     for (c in cases) {
       val name = c.getValue("name").jsonPrimitive.content
       val o = answer(c)
