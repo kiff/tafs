@@ -167,7 +167,7 @@ class VoiceCallsTest {
     scope.runCurrent()
   }
 
-  /** A call that ends on its own reads its taf's chat again at once (the owner, 10 Dec: the exchanges showed only after a tab switch). */
+  /** A call that ends on its own reads its taf's chat again at once, not only after a tab switch. */
   @Test fun aCallThatEndsReadsItsChatAgainAtOnce() {
     openCall()
     assertTrue("nothing read again while the call is on", reloaded.isEmpty())
@@ -177,6 +177,16 @@ class VoiceCallsTest {
     assertEquals(listOf("taf_1"), reloaded)
     // Its screen closing reads nothing more: the chat was read when the call ended.
     reading.close()
+    scope.runCurrent()
+    assertEquals(listOf("taf_1"), reloaded)
+  }
+
+  /** End call, Back or the app leaving the screen after a call that already ended reads nothing more. */
+  @Test fun leavingACallThatAlreadyEndedReadsItsChatOnce() {
+    openCall()
+    listener!!.onText("""{"type":"ended","reason":"time"}""")
+    scope.runCurrent()
+    reading.leave()
     scope.runCurrent()
     assertEquals(listOf("taf_1"), reloaded)
   }
@@ -196,7 +206,7 @@ class VoiceCallsTest {
     assertTrue(reloaded.isEmpty())
   }
 
-  /** The call and a taf's message carry this phone's IANA zone, so tafs cloud says dates and times in it (the owner, 10 Dec: the date came in UTC). */
+  /** The call and a taf's message carry this phone's IANA zone, so tafs cloud says dates and times in it, not in UTC. */
   @Test fun theCallAndAMessageCarryThisPhonesTimeZone() {
     val was = java.util.TimeZone.getDefault()
     java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Pacific/Kiritimati"))

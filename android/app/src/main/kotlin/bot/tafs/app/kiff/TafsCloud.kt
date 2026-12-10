@@ -1417,7 +1417,7 @@ class TafsCloud(
 
   /**
    * This phone's IANA time zone, as tafs cloud reads it (`X-Time-Zone`) to say dates and times in the person's own zone, on a call
-   * and in a taf's answer (the owner, 10 Dec: the voice said the date in UTC). tafs cloud checks it and falls back to the account's.
+   * and in a taf's answer, not in UTC. tafs cloud checks it and falls back to the account's.
    */
   private fun zone(): Map<String, String> = mapOf("X-Time-Zone" to java.time.ZoneId.systemDefault().id)
 

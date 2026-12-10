@@ -63,7 +63,7 @@ class VoiceCalls(
   private val cloudId: (String) -> String?,
   /**
    * A call with [tafId] (the app's id) is over: tafs cloud has its exchanges in the taf's chat, so the chat is read again at once,
-   * with no tab switch (the owner, 10 Dec). Called when a call ends on its own while its screen is up, and when the person leaves
+   * with no tab switch. Called when a call ends on its own while its screen is up, and when the person leaves
    * one; the chat itself lands at its newest when the screen goes.
    */
   private val ended: suspend (String) -> Unit = {},
@@ -176,7 +176,9 @@ class VoiceCalls(
    * are. [hangUp] alone leaves the screen up, saying the call ended, until [close].
    */
   fun leave() {
-    val was = _ui.value.tafId?.takeIf { session != null }
+    // A call that already ended was read when it ended: leaving it after reads nothing more.
+    val over = _ui.value.call?.phase.let { it == VoiceCallState.Phase.Ended || it == VoiceCallState.Phase.MicRefused }
+    val was = _ui.value.tafId?.takeIf { session != null && !over }
     session?.hangUp()
     following?.cancel()
     session = null
