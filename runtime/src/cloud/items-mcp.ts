@@ -14,7 +14,7 @@ import {
   checkCreate, checkUpdate, framed, ITEM_ID, ITEM_STATES, type ItemContext, type ItemViewer, listRow, type Refusal, served,
   type Reach,
 } from "./items.js";
-import { countWrite, createItem, getItem, listItems, updateItem } from "./items-store.js";
+import { countWrite, createItem, getItem, listItems, noteRead, updateItem } from "./items-store.js";
 import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from "./permit.js";
 
 const VERSIONS = ["2024-11-05", "2025-03-26", "2025-06-18"];
@@ -385,6 +385,7 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
       if (a.limit !== undefined && !(Number.isInteger(a.limit) && (a.limit as number) >= 1 && (a.limit as number) <= 20)) bad.push({ path: "limit", reason: "bad_value" });
       if (bad.length) return refusedAnswer(bad);
       const page = await listItems(cfg.store, p.tenant, taf.id, a as { kind?: string; state?: string; cursor?: string; limit?: number }, now);
+      await readBy(cfg, p, taf.id, page.items.map((i) => i.id), now);
       return text(framed("items", { items: page.items.map(listRow), ...(page.next ? { next: page.next } : {}) }, fence()));
     }
     case "read_item": {
@@ -392,9 +393,21 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
       const id = a.id;
       const kept = typeof id === "string" && ITEM_ID.test(id) ? await getItem(cfg.store, p.tenant, taf.id, id) : undefined;
       if (!kept) return notFound("id");
+      await readBy(cfg, p, taf.id, [kept.item.id], now);
       return text(framed("item", { item: served(kept.item, viewer) }, fence()));
     }
   }
 }
 
 const fence = () => randomBytes(9).toString("hex");
+
+/**
+ * Notes the ids a list_items or read_item answer gave, for the run the permit names (KIFF-Run, as kiff/agents named it), so
+ * that run's answer in the chat shows them (docs/chat.md). Only what the tool gave back: never an id the model typed that
+ * read nothing. A call with no run belongs to no answer, so nothing is noted. Best effort: a note that fails never fails the tool's answer.
+ */
+async function readBy(cfg: ItemsMCPConfig, p: Permit, taf: string, ids: string[], now: Date): Promise<void> {
+  if (!p.run || !ids.length) return;
+  const kept = await noteRead(cfg.store, p.tenant, taf, p.run, ids, now).catch(() => false);
+  if (!kept) console.error(JSON.stringify({ event: "items_read_not_noted", count: ids.length }));
+}
