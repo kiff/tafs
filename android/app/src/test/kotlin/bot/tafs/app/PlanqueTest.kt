@@ -2446,6 +2446,9 @@ class PlanqueTest {
     assertEquals("slack", body.getValue("app").jsonPrimitive.content)
     assertEquals("trg_9", body.getValue("trigger").jsonPrimitive.content)
     assertTrue("planque first", transport.requests.indexOf(sub) < transport.requests.indexOf(added))
+    // The door carries this phone's grants read, so tafs cloud can check through planque that it's the taf's own Slack bot.
+    val proof = added.headers["Planque-Device-Signature"]
+    assertTrue("the grants read proof on the door: $proof", proof != null && Regex("""^t=\d+,v1=[^,]+,d=dev_1$""").matches(proof))
   }
 
   @Test fun aDoorThatCantBeAddedTakesItsSubscriptionAway() = runTest {
