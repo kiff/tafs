@@ -3152,7 +3152,8 @@ class AppModel(
         RunReport(at = runs.firstOrNull()?.at, error = runs.firstOrNull()?.error)
       } else {
         val r = cloud.report(cloudId, session)
-        RunReport(session = session, at = latest.at, status = r.status, text = r.text)
+        // A run that started and stopped on an error keeps why: its report has no words, and Last result says the error.
+        RunReport(session = session, at = latest.at, status = r.status, text = r.text, error = latest.error)
       }
     } catch (e: CancellationException) {
       throw e

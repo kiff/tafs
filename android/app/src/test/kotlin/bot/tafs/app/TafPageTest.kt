@@ -2,11 +2,15 @@ package bot.tafs.app
 
 import bot.tafs.app.app.AppModel
 import bot.tafs.app.kiff.InMemorySecretStore
+import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.model.MemoryNote
 import bot.tafs.app.model.TafState
 import java.time.Instant
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -227,6 +231,24 @@ class TafPageTest {
     assertTrue(report.finished)
     assertEquals("Refunded **2** payments.", report.text)
     assertEquals(Instant.parse("2026-10-28T08:00:00Z"), report.at)
+  }
+
+  /** A run that started, then stopped on an error, says why on its row: tafs cloud's stopped run and its terminated report. */
+  @Test fun aRunThatStartedAndStoppedOnAnErrorSaysWhy() = runTest {
+    reads()
+    fun contract(name: String) = KiffClient.json.parseToJsonElement(java.io.File("../../contracts/$name").readText()).jsonObject["answer"]!!.jsonObject
+    val stopped = contract("taf-runs.json")["runs"]!!.jsonArray.map { it.jsonObject }.single { it["session"]!!.jsonPrimitive.content == "sess1" }
+    val why = stopped["error"]!!.jsonPrimitive.content
+    transport.answer("GET /v1/tafs/taf_1/runs", 200, """{"runs":[$stopped]}""")
+    transport.answer("GET /v1/tafs/taf_1/runs/sess1", 200, contract("taf-run-report-terminated.json").toString())
+    val m = model()
+    m.loadReport("refunds-1")
+    val report = m.state.value.reports["refunds-1"]!!
+    assertEquals("sess1", report.session)
+    assertEquals(why, report.error)
+    assertEquals(why, bot.tafs.app.model.OverviewWords.lastResult(report))
+    // A run with an answer still shows its answer.
+    assertEquals("Refunded 2 payments.", bot.tafs.app.model.OverviewWords.lastResult(report.copy(text = "Refunded **2** payments.")))
   }
 
   @Test fun aTafWithNoRunYetSaysSo() = runTest {
