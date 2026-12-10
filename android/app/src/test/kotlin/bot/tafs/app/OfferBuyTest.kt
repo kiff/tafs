@@ -279,6 +279,7 @@ class OfferBuyTest {
     testScheduler.runCurrent()
     assertEquals("the six reads are done, and the full read hangs", offers + AppModel.CONFIRM_WAITS_MS.size, transport.requestsTo("GET /v1/offering").size)
     m.useSession("at_2", "t_01")
+    m.refreshUsage()
     m.buyOffered("solo")
     assertEquals(PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
     fullRead.complete(Unit)
