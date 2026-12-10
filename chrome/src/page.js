@@ -292,20 +292,71 @@
   /**
    * Whether [x] is a field the person can see and type in or choose from: a one-line text or search field (by the input's own
    * `type` getter, so a type the browser doesn't know reads as text), a textarea or a select; enabled (a disabled fieldset
-   * included) and not read-only; rendered, with no hidden, collapsed or fully transparent box on it or above it; at least
-   * FORM_SHOWN_MIN pixels each way (a visually hidden one-pixel field doesn't count); and inside the page's own area, not
-   * placed off it (one further down the page counts: scrolling reaches it).
+   * included), not read-only and not under an `inert` ancestor; rendered, with no hidden, collapsed or fully transparent box on
+   * it or above it, and no `clip-path` or `clip` on it or above it; and at least FORM_SHOWN_MIN pixels each way after every
+   * ancestor that clips its overflow has cut it (a box that scrolls cuts at what its scrolling reaches, and shows the field in its own
+   * view) and after the page has:
+   * further down a page that scrolls counts, past the edge of one that can't (`overflow` hidden on the root) doesn't.
    */
   function shownField(x) {
     if (x.tagName === "INPUT" ? !FORM_SHOWN_TYPES.has(x.type) : x.tagName !== "TEXTAREA" && x.tagName !== "SELECT") return false;
-    if (x.matches(":disabled") || x.readOnly === true) return false;
+    if (x.matches(":disabled") || x.readOnly === true || x.closest("[inert]")) return false;
     if (typeof x.checkVisibility !== "function" || !x.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true })) return false;
+    const root = document.documentElement;
+    const rootStyle = getComputedStyle(root);
+    const bodyStyle = document.body ? getComputedStyle(document.body) : rootStyle;
+    // The root's overflow, else the body's, is the page's own (the body's passes to the page when the root's is visible).
+    const pageOverflowX = rootStyle.overflowX !== "visible" ? rootStyle.overflowX : bodyStyle.overflowX;
+    const pageOverflowY = rootStyle.overflowY !== "visible" ? rootStyle.overflowY : bodyStyle.overflowY;
+    const bodyIsPage = rootStyle.overflowX === "visible" && rootStyle.overflowY === "visible";
     const r = x.getBoundingClientRect();
-    if (r.width < FORM_SHOWN_MIN || r.height < FORM_SHOWN_MIN) return false;
-    const page = document.documentElement;
-    const left = r.left + window.scrollX;
-    const top = r.top + window.scrollY;
-    return left + r.width > 0 && top + r.height > 0 && left < Math.max(page.scrollWidth, page.clientWidth) && top < Math.max(page.scrollHeight, page.clientHeight);
+    let left = r.left;
+    let top = r.top;
+    let right = r.right;
+    let bottom = r.bottom;
+    const scrolls = (v) => v === "auto" || v === "scroll";
+    for (let a = x; a; a = a.parentElement) {
+      const style = a === root ? rootStyle : getComputedStyle(a);
+      if (style.clipPath !== "none" || (style.clip && style.clip !== "auto")) return false;
+      if (a === x || a === root || (a === document.body && bodyIsPage)) continue;
+      const box = a.getBoundingClientRect();
+      // A box that clips cuts the field to itself. One that scrolls cuts it to what its scrolling reaches, then shows it in
+      // its own view, where scrolling brings it, for the boxes and the page around it to cut in turn.
+      if (scrolls(style.overflowX)) {
+        const from = box.left - a.scrollLeft;
+        const width = Math.min(Math.min(right, from + Math.max(a.scrollWidth, box.width)) - Math.max(left, from), box.width);
+        left = box.left;
+        right = box.left + width;
+      } else if (style.overflowX !== "visible") {
+        left = Math.max(left, box.left);
+        right = Math.min(right, box.right);
+      }
+      if (scrolls(style.overflowY)) {
+        const from = box.top - a.scrollTop;
+        const height = Math.min(Math.min(bottom, from + Math.max(a.scrollHeight, box.height)) - Math.max(top, from), box.height);
+        top = box.top;
+        bottom = box.top + height;
+      } else if (style.overflowY !== "visible") {
+        top = Math.max(top, box.top);
+        bottom = Math.min(bottom, box.bottom);
+      }
+    }
+    // The page: all of it where it scrolls, only what's in view where it can't.
+    if (scrolls(pageOverflowX) || pageOverflowX === "visible") {
+      left = Math.max(left, -window.scrollX);
+      right = Math.min(right, -window.scrollX + Math.max(root.scrollWidth, root.clientWidth));
+    } else {
+      left = Math.max(left, 0);
+      right = Math.min(right, root.clientWidth);
+    }
+    if (scrolls(pageOverflowY) || pageOverflowY === "visible") {
+      top = Math.max(top, -window.scrollY);
+      bottom = Math.min(bottom, -window.scrollY + Math.max(root.scrollHeight, root.clientHeight));
+    } else {
+      top = Math.max(top, 0);
+      bottom = Math.min(bottom, root.clientHeight);
+    }
+    return right - left >= FORM_SHOWN_MIN && bottom - top >= FORM_SHOWN_MIN;
   }
 
   /**
@@ -314,7 +365,7 @@
    * that can't be read is `post`, the strictest. `action` is the absolute https address with no query or fragment (a GET's fields
    * replace its query), as a read shows an address. Null, so no step can say it, when the form holds a password, card, code,
    * personal or file field (KIFF can't see the fields), when it's a GET that shows no field to type in or choose from
-   * (`shownField`: KIFF reads a GET form's submit as a write, and a GET of only buttons and hidden fields, an unsubscribe or a
+   * (`shownField`: KIFF lowers a GET form's submit to a write only with its mark, and a GET of only buttons and hidden fields, an unsubscribe or a
    * confirm, sends what the page chose, not a search; a POST or a dialog keeps its mark, as KIFF never lowers one), or when its
    * action isn't https. The page's structure decides; never a word on the page.
    */
