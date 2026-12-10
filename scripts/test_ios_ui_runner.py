@@ -27,13 +27,15 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         with open(WORKFLOW, encoding="utf-8") as f:
             self.text = f.read()
 
-    SAME_REPO = ("(github.event_name != 'pull_request'"
-                 " || github.event.pull_request.head.repo.full_name == github.repository)")
+    SAME_REPO = ("((github.event_name == 'pull_request'"
+                 " && github.event.pull_request.head.repo.full_name == github.repository)"
+                 " || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main'))")
     UI_TESTS = ("runs-on: ${{ vars.CLOUD_MAC == 'on' && " + SAME_REPO +
                 " && fromJSON('[\"cloud-mac-ci\",\"ui-ax\"]') || 'macos-26' }}")
 
     def test_ui_tests_go_to_the_cloud_mac_only_for_this_repositorys_own_branches(self):
-        # A fork's pull request fails the same-repository test and gets macos-26 whatever CLOUD_MAC says.
+        # A fork's pull request fails the same-repository test, and a tag or a branch dispatch fails the main test
+        # (the loop takes only main's, and one it refuses holds its whole queue): each gets macos-26.
         self.assertEqual(runs_on(job(self.text, "ui-tests")), self.UI_TESTS)
 
     def test_only_ui_tests_asks_for_ui_ax(self):
@@ -76,8 +78,16 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         comment = " ".join(line.strip().lstrip("#").strip() for line in lines if line.strip().startswith("#"))
         self.assertIn("macos-26", comment)
         self.assertIn("ui-ax", comment)
-        self.assertIn("never runs on our self-hosted Macs", comment)
         self.assertIn("the owner allowed it on 10 Dec", comment)
+        # What stops a fork is named, not credited to the test: a fork runs its own copy of this file.
+        self.assertIn("approval for all outside", comment)
+        self.assertIn("every queued cloud-mac-ci job's run has this", comment)
+
+    def test_pull_requests_come_by_pull_request_only(self):
+        # pull_request_target would run with this repository's secrets and could put a fork's code on our Mac.
+        # The triggers are the keys under `on:`, read by indentation (the header's comments may name the word).
+        triggers = re.search(r"^on:\n((?:[ #].*\n|\n)*)", self.text, re.M).group(1)
+        self.assertEqual(re.findall(r"^  ([a-z_]+):", triggers, re.M), ["push", "pull_request", "workflow_dispatch"])
 
     def test_the_ipad_pickers_python_has_no_single_quote(self):
         # The picker is Python inside a single-quoted shell string: one apostrophe ends the string, and the step dies

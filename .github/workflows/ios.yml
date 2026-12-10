@@ -361,11 +361,14 @@ jobs:
       && (needs.changes.outputs.ui == 'true' || needs.changes.outputs.walk == 'true')
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
     # On our AWS cloud Mac's `ui-ax` host while CLOUD_MAC is on (the only kind where the UI tests reach the simulator's
-    # accessibility), for a push, a dispatch, or a pull request from a branch of this repository: the owner allowed it on
-    # 10 Dec for the Apple jobs GitHub's runners can't place. A fork's pull request never runs on our self-hosted Macs:
-    # it stays on GitHub's macOS runners (macos-26), as everything does while CLOUD_MAC is off. Each job there runs as
-    # a new CI user with no keys or sign-ins, on a one-job runner, deleted after.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["cloud-mac-ci","ui-ax"]') || 'macos-26' }}
+    # accessibility), for a pull request from a branch of this repository, or a push or dispatch on main: the owner
+    # allowed it on 10 Dec for the Apple jobs GitHub's runners can't place. Anything else (a fork's pull request, a tag,
+    # a dispatch on another branch, or CLOUD_MAC off) stays on GitHub's macOS runners (macos-26). This test keeps an
+    # ordinary fork pull request and a branch dispatch (which the cloud Mac's loop refuses, holding its queue) away.
+    # It isn't what stops a fork, which runs its own copy of this file: the repository's approval for all outside
+    # contributors does, and the loop makes a runner only while every queued cloud-mac-ci job's run has this
+    # repository as its head. Each job there runs as a new CI user with no keys or sign-ins, on a one-job runner.
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')) && fromJSON('["cloud-mac-ci","ui-ax"]') || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
