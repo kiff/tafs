@@ -82,6 +82,17 @@ export function causeOf(run: Pick<Run, "status" | "code" | "stop" | "state" | "r
   return parts.join(" ");
 }
 
+/**
+ * Why a run stopped, for the run's own API answer (GET /v1/tafs/{id}/runs): its status, its code or stop, and the tools
+ * whose calls failed or were refused, each from the closed lists above (else `other`), so the app and the run-to-done
+ * check can say where a run stopped without reading kiff/agents' words.
+ */
+export function runStop(run: Pick<Run, "status" | "code" | "stop" | "tally">): { status: string; code?: string; stopped_at?: string[] } {
+  const why = known(run.code, CODES) ?? known(run.stop, CODES);
+  const at = stoppedAt(run);
+  return { status: known(run.status, STATUSES) ?? "other", ...(why ? { code: why } : {}), ...(at.length ? { stopped_at: at } : {}) };
+}
+
 /** The read's lines: each cause with its count, most first, then the runs that ran to done. */
 export function summary(runs: ReadonlyArray<{ run: Parameters<typeof causeOf>[0]; way: BrowserWay }>, now: Date): string[] {
   const counts = new Map<string, number>();

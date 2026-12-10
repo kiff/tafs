@@ -2193,7 +2193,7 @@ describe("tafs cloud", () => {
     const started = await call(w, "POST", `/v1/tafs/${RAE}/run`, { token: "ana" });
     const run = w.agents.runs[0]!;
     const runs = await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana" });
-    expect(runs.body.runs).toEqual([{ session: started.body.session, at: "2026-10-16T12:00:00.000Z", error: null }]);
+    expect(runs.body.runs).toEqual([{ session: started.body.session, at: "2026-10-16T12:00:00.000Z", error: null, status: "PENDING" }]);
     expect((await call(w, "GET", `/v1/tafs/${RAE}/runs/${started.body.session}`, { token: "ana" })).body.report).toEqual({ status: "running", text: "" });
     // Waiting on the owner is still working.
     run.status = "PAUSED";
@@ -2226,16 +2226,21 @@ describe("tafs cloud", () => {
     const runOf = (session: string) => w.agents.runs.find((r) => r.session === session)!;
     const failed = runOf(first.body.session);
     const done = runOf(second.body.session);
-    Object.assign(failed, { status: "ERROR", error: "The taf stopped before it finished: the app didn't answer." });
+    Object.assign(failed, { status: "ERROR", error: "The taf stopped before it finished: the app didn't answer.", tally: { browse_open_hxqb: { sent: 1 }, browse_read_hxqb: { failed: 1 }, "mcp_rae@example.com": { refused: 1 } } });
     const runs = await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana" });
     expect(runs.body.runs).toHaveLength(2);
     expect(runs.body.runs.find((r: { session: string }) => r.session === first.body.session).error).toBe("The taf stopped before it finished: the app didn't answer.");
     expect(runs.body.runs.find((r: { session: string }) => r.session === second.body.session).error).toBeNull();
-    contract("taf-runs", "GET /v1/tafs/{id}/runs for someone who may use the taf: two runs, one that stopped on an error and one with none.", runs.body);
+    // Where each stopped, from closed lists alone: a connector's own tool name is `other`, never its words.
+    expect(runs.body.runs.find((r: { session: string }) => r.session === first.body.session)).toMatchObject({ status: "ERROR", stopped_at: ["browse_read(failed)", "other(refused)"] });
+    expect(runs.body.runs.find((r: { session: string }) => r.session === first.body.session)).not.toHaveProperty("code");
+    expect(JSON.stringify(runs.body)).not.toContain("example.com");
+    contract("taf-runs", "GET /v1/tafs/{id}/runs for someone who may use the taf: two runs, one that stopped on an error and one with none. `error` is why it stopped, in the person's language for a code tafs cloud words, else kiff/agents' words; `status` is kiff/agents' run status, `code` its stop code when it has one, and `stopped_at` the tools whose calls failed or were refused, each a known name or `other`.", runs.body);
     // A run stopped with a code tafs cloud words is said in the person's language, never kiff/agents' English.
     Object.assign(failed, { code: "ai_unavailable", error: "The AI provider is not serving requests." });
     const de = await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", headers: { "accept-language": "de" } });
-    expect(de.body.runs.find((r: { session: string }) => r.session === first.body.session).error).toBe(wordsIn("de").code_ai_unavailable);
+    // It had acted (a call went through), so it says it stopped partway, and names its code.
+    expect(de.body.runs.find((r: { session: string }) => r.session === first.body.session)).toMatchObject({ error: wordsIn("de").code_ai_unavailable_partway, code: "ai_unavailable" });
     Object.assign(failed, { code: undefined, error: "The taf stopped before it finished: the app didn't answer." });
 
     const read = (session: string) => call(w, "GET", `/v1/tafs/${RAE}/runs/${session}`, { token: "ana" });

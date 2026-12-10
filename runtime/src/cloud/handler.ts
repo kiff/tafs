@@ -42,7 +42,7 @@ import { dayIn, DOES, doorFor, heardThrough, knobOf, type KnobSetting, recipeOf,
 import { fromOf, handedByOf, requestDetail } from "./request.js";
 import { cardsResult, checkedResult, countedLine, threadResult, type ThreadResult } from "./result.js";
 import { bundledPack, tagMatches, wordsLanguage, wordsTag, type WordsPack } from "./app-words.js";
-import { runEndedLine } from "./runcauses.js";
+import { runEndedLine, runStop } from "./runcauses.js";
 
 export { countedLine };
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
@@ -1587,8 +1587,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // Why a run stopped: a run with a code tafs cloud words (work.ts runFailure: the AI provider down, a day's AI
     // limit) is said in the person's language and zone; any other passes kiff/agents' words on, as before.
     const lang = langOf(event), now = deps.now?.() ?? new Date();
+    // And where it stopped, from closed lists only (runcauses.ts runStop): its status, its code, the tools that failed.
     return { runs: (await jobRuns(me, taf, deps)).map((r) => ({ session: r.session, at: iso(r.created),
-      error: r.error ? runFailure(r, lang, { zone: me.timeZone ?? "UTC", now })?.words ?? r.error : null })) };
+      error: r.error ? runFailure(r, lang, { zone: me.timeZone ?? "UTC", now })?.words ?? r.error : null, ...runStop(r) })) };
   }
   if (parts.length === 5 && method === "GET" && action === "runs") {
     const session = parts[4] ?? "";
