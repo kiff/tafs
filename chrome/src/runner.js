@@ -255,6 +255,31 @@ export function refusalOf(code, done) {
   return out;
 }
 
+/**
+ * The address a held form's late redirect may load (`formHold` `late`), or null: an https address with no user info, and for a GET
+ * form one on exactly the form's own host, as the send fence holds its tab (`sendFence` with `stay`). Anything else isn't loaded,
+ * and the step fails form_mismatch.
+ */
+export function lateLoad(url, getForm) {
+  let to = null;
+  try {
+    to = new URL(url);
+  } catch {
+    return null;
+  }
+  if (to.protocol !== "https:" || to.username || to.password) return null;
+  if (getForm) {
+    let form = null;
+    try {
+      form = new URL(getForm.action);
+    } catch {
+      return null;
+    }
+    if (to.hostname.toLowerCase() !== form.hostname.toLowerCase()) return null;
+  }
+  return to.href;
+}
+
 export class Runner {
   /**
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
@@ -2186,9 +2211,12 @@ export class Runner {
       // A click is never proof of its effect: the page is read back, after the navigation it started has begun and ended.
       await this.loaded(tabId, before ? before.url || "" : undefined);
       // The mark's own request was redirected while its hold came down, and Chrome stopped the redirect at the rule not yet out:
-      // the hold comes down, and the redirect's address loads, under the send fence still up (a GET form's tab stays on its host).
+      // the hold comes down, and the redirect's address loads, under the send fence still up. It's checked first, so nothing is
+      // asked of an address the step couldn't land on: https only, and for a GET form only the form's own host (the fence's rule
+      // for its tab, which would stop it too).
       if (hold && hold.held && hold.late) {
-        const to = hold.late;
+        const to = lateLoad(hold.late, getForm);
+        if (!to) return { error: { code: "form_mismatch" } };
         await hold.lift();
         await this.chrome.tabs.update(tabId, { url: to });
         await this.loaded(tabId, to);
