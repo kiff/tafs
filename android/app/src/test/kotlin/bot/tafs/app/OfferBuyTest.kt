@@ -287,6 +287,62 @@ class OfferBuyTest {
     assertEquals("the next account's sheet is its own", PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
   }
 
+  /**
+   * The wait's last full read outlasts its sheet: closed and another plan bought on the same account, the old wait, back from its
+   * read, leaves the new sheet alone. Plant: the end's item check removed fails here.
+   */
+  @Test fun aWaitThatOutlastsItsSheetLeavesTheNextPurchasesSheetAlone() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    val fullRead = transport.holdNext("GET /v1/me/usage")
+    val wait = launch { m.awaitPurchaseConfirmed() }
+    testScheduler.advanceTimeBy(53_000)
+    testScheduler.runCurrent()
+    m.dismissPurchaseConfirm()
+    m.buyOffered("solo_plus")
+    assertEquals(PurchaseConfirm("solo_plus", waiting = true), m.purchaseConfirm.value)
+    fullRead.complete(Unit)
+    wait.join()
+    assertEquals("the next purchase's sheet is its own", PurchaseConfirm("solo_plus", waiting = true), m.purchaseConfirm.value)
+  }
+
+  /**
+   * One of the loop's reads outlasts its account: signed in again and a plan bought there, the old wait stops as its read comes
+   * back, and reads nothing more for a sheet it doesn't belong to. Plant: the after-read account check removed fails here.
+   */
+  @Test fun aLoopReadThatOutlastsItsAccountStopsTheOldWait() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    val read = transport.holdNext("GET /v1/offering")
+    val wait = launch { m.awaitPurchaseConfirmed() }
+    testScheduler.advanceTimeBy(2_500)
+    testScheduler.runCurrent()
+    m.useSession("at_2", "t_01")
+    m.refreshUsage()
+    m.buyOffered("solo")
+    read.complete(Unit)
+    testScheduler.runCurrent()
+    assertTrue("the old wait stops as its read comes back", wait.isCompleted)
+  }
+
+  /**
+   * One of the loop's reads outlasts its sheet: closed and another plan bought on the same account, the old wait stops as its
+   * read comes back. Plant: the after-read item check removed fails here.
+   */
+  @Test fun aLoopReadThatOutlastsItsSheetStopsTheOldWait() = runTest {
+    val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
+    m.buyOffered("solo")
+    val read = transport.holdNext("GET /v1/offering")
+    val wait = launch { m.awaitPurchaseConfirmed() }
+    testScheduler.advanceTimeBy(2_500)
+    testScheduler.runCurrent()
+    m.dismissPurchaseConfirm()
+    m.buyOffered("solo_plus")
+    read.complete(Unit)
+    testScheduler.runCurrent()
+    assertTrue("the old wait stops as its read comes back", wait.isCompleted)
+  }
+
   @Test fun aPlanPlayStillHoldsSaysSoInItsOwnWordsAndIsntReadAgain() = runTest {
     val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
     play.bought = { PlayStore.Bought(null, pending = true) }
