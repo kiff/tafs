@@ -5,7 +5,7 @@ import type { Taf } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
 import { replySubject } from "./email.js";
 import { answerHeldReply, answerKnock, defang, heldDraft, replyPrompt, type ProposalKind, DoorError, type DoorsContext, doorsOf, heldRepliesOf, knocksOf, oneLine, type Owner,
-  plainText, sentOf, textSHA256, update } from "./doors.js";
+  plainText, sentOf, textSHA256, unsentOf, update, whoOf } from "./doors.js";
 import { type Arrival, DOOR, type Door, doorKeys, type HeldReply, type Knock, type Reply, type ThreadRef } from "./model.js";
 import { cut, writerName } from "./text.js";
 import { concernWords } from "./guard.js";
@@ -307,6 +307,11 @@ interface CaseState {
    * DOOR.knocksKept): nobody answered it, and Pair and Do it went with the knock. It waits for the owner, never handled.
    */
   knockGone?: true;
+  /**
+   * The case's latest run's door reply was given up on and is kept for Send again: the writer got nothing, so the
+   * case waits for the owner, never handled.
+   */
+  unsent?: true;
   /** When replies went through the door that the case couldn't be told of (Sent.unrecorded), oldest first. */
   unrecorded: string[];
 }
@@ -317,12 +322,16 @@ interface DoorState {
   knocks: Knock[];
   sent: Awaited<ReturnType<typeof sentOf>>;
   doors: Door[];
+  /** Of the cases' latest runs, those whose door reply was given up on and waits for Send again. */
+  unsent: Set<string>;
 }
 
-async function doorStateOf(ctx: DoorsContext, tenant: string, taf: string): Promise<DoorState> {
+async function doorStateOf(ctx: DoorsContext, tenant: string, taf: string, cases: Case[]): Promise<DoorState> {
   const { store } = ctx.doors;
-  const [held, knocks, sent, doors] = await Promise.all([heldRepliesOf(store, tenant, taf), knocksOf(store, tenant, taf), sentOf(store, tenant, taf), doorsOf(store, tenant, taf)]);
-  return { held, knocks, sent, doors };
+  const latest = [...new Set(cases.filter((c) => !c.closed).map((c) => c.runs.at(-1)).filter((r): r is string => !!r))];
+  const [held, knocks, sent, doors, unsent] = await Promise.all([heldRepliesOf(store, tenant, taf), knocksOf(store, tenant, taf),
+    sentOf(store, tenant, taf), doorsOf(store, tenant, taf), unsentOf(store, tenant, taf, latest)]);
+  return { held, knocks, sent, doors, unsent };
 }
 
 function stateOf(d: DoorState, c: Case): CaseState {
@@ -336,7 +345,9 @@ function stateOf(d: DoorState, c: Case): CaseState {
   const knockGone = !knock && !h && !!lastIn?.knock && !lastIn.run && !(c.answered ?? []).includes(lastIn.knock)
     && !d.knocks.some((k) => k.id === lastIn.knock);
   const unrecorded = d.sent.filter((x) => x.unrecorded && c.runs.includes(x.run)).map((x) => x.at).sort();
-  return { c, ...(h ? { held: h } : {}), ...(knock ? { knock } : {}), working, ...(door ? { door } : {}), ...(knockGone ? { knockGone: true as const } : {}), unrecorded };
+  const unsent = !h && !!last && d.unsent.has(last);
+  return { c, ...(h ? { held: h } : {}), ...(knock ? { knock } : {}), working, ...(door ? { door } : {}), ...(knockGone ? { knockGone: true as const } : {}),
+    ...(unsent ? { unsent: true as const } : {}), unrecorded };
 }
 
 /** Whether tafs cloud itself sends through this door, so the owner's words can go back through it. */
@@ -377,7 +388,7 @@ export function actionsOf(s: CaseState, now: Date): CaseActionID[] {
 
 function statusOf(s: CaseState): CaseStatus {
   if (s.c.closed) return "closed";
-  if (s.held || s.knock || s.knockGone) return "waiting_on_you";
+  if (s.held || s.knock || s.knockGone || s.unsent) return "waiting_on_you";
   if (s.working) return "working";
   return s.c.proposed?.kind === "archive" ? "waiting_on_you" : "handled";
 }
@@ -472,6 +483,8 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
     ...(c.cut ? { messages_cut: c.cut, messages_cut_line: w.case_messages_cut(c.cut) } : {}),
     ...(s.unrecorded.length ? { unrecorded: s.unrecorded.map((at) => ({ at })), unrecorded_line: w.case_unrecorded } : {}),
     ...(s.knockGone ? { knock_gone: true, knock_gone_line: w.case_knock_gone } : {}),
+    // Its reply was given up on: the chat's Send again is the owner's step, and the line says where it is.
+    ...(s.unsent ? { unsent: true, unsent_line: w.door_reply_not_sent(whoOf(c.name, c.from), taf.name) } : {}),
     // Signed marks the actions the phone or a computer's passkey signs, so an app that can't sign draws them elsewhere,
     // with the words the fingerprint prompt shows, as a held reply's card carries them: the app never words it itself.
     actions: actionsOf(s, now).map((id) => ({ id, label: labelOf(w, id),
@@ -483,7 +496,8 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
 export async function listCases(ctx: DoorsContext, owner: Owner, taf: Taf) {
   if (!(await casesOn(ctx))) return { cases: [] };
   const w = wordsIn(ctx.lang ?? "en");
-  const [all, d] = await Promise.all([casesOf(ctx, owner.tenant, taf.id), doorStateOf(ctx, owner.tenant, taf.id)]);
+  const all = await casesOf(ctx, owner.tenant, taf.id);
+  const d = await doorStateOf(ctx, owner.tenant, taf.id, all);
   const states = all.map((c) => stateOf(d, c));
   const rows = states.map((s) => rowOf(s, w, taf, ctx.now));
   const order: Record<CaseStatus, number> = { waiting_on_you: 0, working: 1, waiting_on_them: 2, handled: 3, closed: 4 };
@@ -520,7 +534,7 @@ export async function exportedCases(ctx: DoorsContext, tenant: string, taf: stri
   if (!(await casesOn(ctx))) return [];
   const all = await casesOf(ctx, tenant, taf);
   if (!all.length) return [];
-  const { knocks } = await doorStateOf(ctx, tenant, taf);
+  const { knocks } = await doorStateOf(ctx, tenant, taf, []);
   return all.map((c) => ({
     id: c.id, door: c.door, app: c.app, from: c.from,
     ...(writerName(c.name) ? { name: writerName(c.name) } : {}),
@@ -547,7 +561,7 @@ export async function doorCaseView(ctx: DoorsContext, owner: Owner, taf: Taf, id
   const c = !(await casesOn(ctx)) ? undefined : (await ctx.doors.store.get(doorKeys.case(owner.tenant, taf.id, id))) as Case | undefined;
   if (!c) throw new DoorError(404, "no such case");
   const w = wordsIn(ctx.lang ?? "en");
-  const d = await doorStateOf(ctx, owner.tenant, taf.id);
+  const d = await doorStateOf(ctx, owner.tenant, taf.id, [c]);
   const s = stateOf(d, c);
   const knocks = d.knocks;
   // A knock already keeps its text: its message reads it from there.
@@ -574,7 +588,7 @@ export async function actOnCase(ctx: DoorsContext, owner: Owner, taf: Taf, id: s
   if (typeof action !== "string" || !(CASE_ACTIONS as readonly string[]).includes(action)) throw new DoorError(400, `action is one of ${CASE_ACTIONS.join(", ")}`);
   if (action === "edit") throw new DoorError(400, "edit is the app's: send the edited text with send");
   if (action === "connect_app") throw new DoorError(400, "connect_app opens Coach's add-app flow in the app");
-  const s = stateOf(await doorStateOf(ctx, owner.tenant, taf.id), c);
+  const s = stateOf(await doorStateOf(ctx, owner.tenant, taf.id, [c]), c);
   if (!actionsOf(s, ctx.now).includes(action as CaseActionID)) throw new DoorError(409, "this case doesn't offer that now: read it again", "action_not_offered");
   const close = (how: "close" | "archive") => writeCase(ctx, owner.tenant, taf.id, id, (x) => (x ? {
     ...x, closed: { at: ctx.now.toISOString(), how, ...(how === "archive" ? { undo_until: addDays(ctx.now, CASE_UNDO_DAYS).toISOString() } : {}) },

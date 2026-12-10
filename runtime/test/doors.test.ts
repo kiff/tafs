@@ -4633,6 +4633,7 @@ describe("a door's cases", () => {
     const first = w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!;
     await emailHook(w, mail(w, { from: BEN, messageID: "<p2@partner.example>", references: "<p1@partner.example>", text: "Also, my address changed." }));
     const second = w.agents.runs.find((x) => x.agent === REFUNDS && x.id !== first.id)!;
+    console.log("RUNS", JSON.stringify(w.agents.runs.map((r) => [r.id, r.agent])), JSON.stringify((await cases(w)).cases[0].messages), JSON.stringify((await cases(w)).cases.map((c: any) => c.status)));
     expect(second.id).not.toBe(first.id);
     expect((await cases(w)).cases).toHaveLength(1);
     // The first run ends after the second message came: its archive covers a message that's no longer the latest.
@@ -4708,6 +4709,59 @@ describe("a door's cases", () => {
       "two\nlines\u2028and\u2029more", "ben@partner.example wrote", "x".repeat(250)];
     contract("door-case-reason", "The taf's one-line reason as every app receives it (cases.ts reasonText): each input as the taf wrote it, and the text tafs cloud serves. Apps draw it as given, as plain text under its label, nothing tappable.",
       inputs.map((input) => ({ input, text: reasonText(input) })));
+  });
+
+  it("a case whose reply was given up on waits on you, never handled, until Send again sends it", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    const sendEmail = w.config.email!.send;
+    w.config.email!.send = async () => { throw Object.assign(new Error("down"), { status: 503 }); };
+    await finish(w, run, "Refunded.");
+    let at = NOW.getTime();
+    for (const wait of [5, 20, 60]) { at += wait * 60_000; w.at(new Date(at)); await sweepReplies(depsOf(w)); }
+    expect(w.outbox).toHaveLength(0);
+    // The writer got nothing: the case needs the owner, and says where Send again is.
+    const [row] = (await cases(w)).cases;
+    expect(row).toMatchObject({ status: "waiting_on_you", state: { code: "waiting_on_you", tone: "waiting_on_you" }, unsent: true });
+    expect(row.unsent_line).toMatch(/^Your reply to Ben wasn't sent\. You can send it again from /);
+    expect(ids(row)).toEqual(["archive"]);
+    expect((await one(w, row.id)).body).toMatchObject({ status: "waiting_on_you", unsent: true });
+    // Sent again: the case is handled, and the line is gone.
+    w.config.email!.send = sendEmail;
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/requests/${run.id}/deliveries/door_reply/send`, { token: "ana" })).body).toEqual({ state: "sent" });
+    const [after] = (await cases(w)).cases;
+    expect(after).toMatchObject({ status: "handled", state: { code: "handled" } });
+    expect(after.unsent).toBeUndefined();
+    expect(after.unsent_line).toBeUndefined();
+  });
+
+  it("reads a case's latest run for a reply given up on: one answered after it leaves the case handled", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, messageID: "<g1@partner.example>" }));
+    const first = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    const sendEmail = w.config.email!.send;
+    w.config.email!.send = async () => { throw Object.assign(new Error("down"), { status: 503 }); };
+    await finish(w, first, "Refunded.");
+    let at = NOW.getTime();
+    for (const wait of [5, 20, 60]) { at += wait * 60_000; w.at(new Date(at)); await sweepReplies(depsOf(w)); }
+    expect((await cases(w)).cases[0].status).toBe("waiting_on_you");
+    // Ben writes again on the thread, and that reply goes: the writer has the case's latest answer.
+    w.config.email!.send = sendEmail;
+    await emailHook(w, mail(w, { from: BEN, messageID: "<g2@partner.example>", references: "<g1@partner.example>", text: "Any news?" }));
+    const second = w.agents.runs.find((x) => x.agent === REFUNDS && x.id !== first.id)!;
+    await finish(w, second, "Done, refunded.");
+    const list = (await cases(w)).cases;
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ status: "handled" });
+    expect(list[0].unsent).toBeUndefined();
+    // The first reply is still the chat's to send again.
+    const page = await send(w, "GET", `/v1/tafs/${REFUNDS}/work`, { token: "ana" });
+    expect(page.body.requests.find((r: { id: string }) => r.id === first.id)?.deliveries).toEqual([expect.objectContaining({ place: "door_reply", send_again: true })]);
   });
 
   it("keeps the list's rows, a replied and archived case and a can't-do case as a contract for the apps", async () => {
