@@ -304,7 +304,7 @@ final class VoiceSession: VoiceLineListener {
     /// The microphone's counts with the socket's sends.
     func counted() -> VoiceRelay.MicCounts {
         var counts = audio.micCounts()
-        let sends = line?.sendCounts() ?? (0, 0)
+        let sends = line?.sendCounts() ?? (sent: 0, failed: 0)
         counts.sent = sends.sent
         counts.sendFailed = sends.failed
         return counts
