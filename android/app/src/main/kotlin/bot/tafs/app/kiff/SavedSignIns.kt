@@ -73,9 +73,16 @@ class SavedSignIns(private val prefs: SharedPreferences, private val cipher: Val
     try {
       val exact = SavedOrigin.exact(origin) ?: return null
       if (username.size > MAX_PART || password.size > MAX_PART) return null
-      val sealed = cipher.encrypt(packed) ?: return null
-      val entry = Stored(java.util.UUID.randomUUID().toString(), exact, ChromePairing.base64Url(sealed))
-      write(entries() + entry)
+      val id = java.util.UUID.randomUUID().toString()
+      val sealed = when (val r = cipher.encrypt(packed, aad(id, exact))) {
+        is ValueCipher.Encrypted.Sealed -> r
+        // The key went with a new enrolment: what it sealed can't be read, so it goes, and the person saves again.
+        ValueCipher.Encrypted.Invalidated -> { clear(); return null }
+        ValueCipher.Encrypted.Locked -> return null
+      }
+      val entry = Stored(id, exact, ChromePairing.base64Url(sealed.bytes))
+      // A key made new can't read what the old one sealed: those entries go, never left to fail as locked.
+      write((if (sealed.freshKey) emptyList() else entries()) + entry)
       return Entry(entry.id, entry.origin)
     } finally {
       packed.fill(0)
@@ -89,7 +96,8 @@ class SavedSignIns(private val prefs: SharedPreferences, private val cipher: Val
     if (unlock.fill.isEmpty()) return Read.Refused(Closed.LOCKED)
     val entry = entries().firstOrNull { it.id == id } ?: return Read.Refused(Closed.GONE)
     val sealed = ChromePairing.base64UrlDecoded(entry.sealed) ?: return Read.Refused(Closed.GONE)
-    val plain = when (val r = cipher.decrypt(sealed)) {
+    // The entry's id and origin are bound to its ciphertext: one moved to another site's entry opens nothing.
+    val plain = when (val r = cipher.decrypt(sealed, aad(entry.id, entry.origin))) {
       is ValueCipher.Result.Plain -> r.bytes
       ValueCipher.Result.Invalidated -> { clear(); return Read.Refused(Closed.SAVE_AGAIN) }
       ValueCipher.Result.Locked -> return Read.Refused(Closed.LOCKED)
@@ -138,31 +146,46 @@ class SavedSignIns(private val prefs: SharedPreferences, private val cipher: Val
       data object Locked : Result
     }
 
-    /** The IV and ciphertext, or null when the key can't be used (no touch in its window). */
-    fun encrypt(plain: ByteArray): ByteArray?
+    sealed interface Encrypted {
+      /** The IV and ciphertext; [freshKey] when the key was made for it, so nothing sealed before can be read. */
+      class Sealed(val bytes: ByteArray, val freshKey: Boolean) : Encrypted
+      data object Invalidated : Encrypted
+      data object Locked : Encrypted
+    }
 
-    fun decrypt(sealed: ByteArray): Result
+    /** [plain] sealed with [aad] bound to it, or why not (no touch in the key's window, or the key made invalid). */
+    fun encrypt(plain: ByteArray, aad: ByteArray): Encrypted
+
+    /** [sealed] opened, only under the [aad] it was sealed with. */
+    fun decrypt(sealed: ByteArray, aad: ByteArray): Result
   }
 
   /** AES-256-GCM under [ALIAS] in the Android Keystore, made by [keySpec]. */
   class Keystore : ValueCipher {
     private val store = KeyStore.getInstance(PROVIDER).apply { load(null) }
 
-    override fun encrypt(plain: ByteArray): ByteArray? = try {
-      val c = Cipher.getInstance(TRANSFORM).apply { init(Cipher.ENCRYPT_MODE, key()) }
-      c.iv + c.doFinal(plain)
+    override fun encrypt(plain: ByteArray, aad: ByteArray): ValueCipher.Encrypted = try {
+      val fresh = store.getKey(ALIAS, null) == null
+      val c = Cipher.getInstance(TRANSFORM).apply {
+        init(Cipher.ENCRYPT_MODE, key())
+        updateAAD(aad)
+      }
+      ValueCipher.Encrypted.Sealed(c.iv + c.doFinal(plain), fresh)
     } catch (_: KeyPermanentlyInvalidatedException) {
       store.deleteEntry(ALIAS)
-      null
+      ValueCipher.Encrypted.Invalidated
     } catch (_: java.security.GeneralSecurityException) {
-      null
+      ValueCipher.Encrypted.Locked
     }
 
-    override fun decrypt(sealed: ByteArray): ValueCipher.Result {
+    override fun decrypt(sealed: ByteArray, aad: ByteArray): ValueCipher.Result {
       if (sealed.size <= IV_BYTES) return ValueCipher.Result.Locked
       val key = store.getKey(ALIAS, null) as? SecretKey ?: return ValueCipher.Result.Invalidated
       return try {
-        val c = Cipher.getInstance(TRANSFORM).apply { init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, sealed, 0, IV_BYTES)) }
+        val c = Cipher.getInstance(TRANSFORM).apply {
+          init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, sealed, 0, IV_BYTES))
+          updateAAD(aad)
+        }
         ValueCipher.Result.Plain(c.doFinal(sealed, IV_BYTES, sealed.size - IV_BYTES))
       } catch (_: KeyPermanentlyInvalidatedException) {
         store.deleteEntry(ALIAS)
@@ -221,6 +244,12 @@ class SavedSignIns(private val prefs: SharedPreferences, private val cipher: Val
 
     fun of(context: android.content.Context): SavedSignIns =
       SavedSignIns(context.getSharedPreferences(FILE, android.content.Context.MODE_PRIVATE), Keystore())
+
+    /** What a saved sign-in's ciphertext is bound to: a label, its id and its exact origin, each on its own line. */
+    internal fun aad(id: String, origin: String): ByteArray {
+      val line = 10.toChar()
+      return "tafs-saved-signin/v1$line$id$line$origin".toByteArray(Charsets.UTF_8)
+    }
 
     /** Both parts as one plaintext: each as a 2-byte big-endian length and its bytes. */
     internal fun pack(username: ByteArray, password: ByteArray): ByteArray {

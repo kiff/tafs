@@ -2424,7 +2424,9 @@ The phone's half of release v2 (docs/chrome.md, "Release v2 and the seal"), buil
   and it's in StrongBox where the phone has one. The values are read only by `open`, which takes an `ApprovalUnlock` that only
   the fill's approval prompt makes, on its success and for that fill (step 4; nothing makes one yet). The bytes are wiped once
   sealed, on a cancel and on a failure. Saving wipes the arrays it's given, refuses a part over 254 bytes (no seal could carry
-  it) and an origin that isn't exact. Its file, `tafs_saved_signins.xml`, is out of every backup.
+  it) and an origin that isn't exact. Each ciphertext is bound to its entry's id and origin (GCM's AAD), so an entry moved to
+  another site's in the file opens nothing. A key made invalid on a save removes every entry, and a key made new drops what the
+  old one sealed, so none is left to fail as locked. Its file, `tafs_saved_signins.xml`, is out of every backup.
 - **Tests** (`ChromeSealTest`): RFC 9180's A.3.1 (DeriveKeyPair and the seal), and `vectors/chrome-seal.json` and
   `chrome-release.json` `v2` byte for byte (the AAD, each seal from its seed, the digests, the seal context and the signed
   bytes); the vector's test key opens a seal made with a fresh key, and not at another place; the bucket's edge (254 and 255
@@ -2434,7 +2436,8 @@ The phone's half of release v2 (docs/chrome.md, "Release v2 and the seal"), buil
   read back, and its exclusion from every backup. `ChromesTest`: both confirms pin the proven key, a confirm naming a pinned
   Chrome pins nothing, and a re-pairing and an unpair forget theirs. `SavedOriginTest`: another port, a subdomain, a punycode
   lookalike, the deviation letters, and what isn't a bare https origin. `SavedSignInsTest`: the key's settings, one ciphertext
-  and no value in the file, wiping, the exact origin, the part's most, a locked key, a new enrolment, and a source check that
+  and no value in the file, wiping, the exact origin, the part's most, a locked key, a new enrolment, an edited origin, a key made invalid or new, and a source
+  check that
   only `open` decrypts and nothing in the app makes an `ApprovalUnlock`.
 
 ### A held step in Chrome

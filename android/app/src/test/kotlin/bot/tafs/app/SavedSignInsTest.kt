@@ -30,17 +30,24 @@ class SavedSignInsTest {
   private class SoftCipher : SavedSignIns.ValueCipher {
     val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
     var state: SavedSignIns.ValueCipher.Result? = null
+    var sealing: SavedSignIns.ValueCipher.Encrypted? = null
+    var fresh = false
     var decrypts = 0
-    override fun encrypt(plain: ByteArray): ByteArray? {
-      if (state != null) return null
-      val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key) }
-      return c.iv + c.doFinal(plain)
+    override fun encrypt(plain: ByteArray, aad: ByteArray): SavedSignIns.ValueCipher.Encrypted {
+      sealing?.let { return it }
+      if (state != null) return SavedSignIns.ValueCipher.Encrypted.Locked
+      val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key); updateAAD(aad) }
+      return SavedSignIns.ValueCipher.Encrypted.Sealed(c.iv + c.doFinal(plain), fresh)
     }
-    override fun decrypt(sealed: ByteArray): SavedSignIns.ValueCipher.Result {
+    override fun decrypt(sealed: ByteArray, aad: ByteArray): SavedSignIns.ValueCipher.Result {
       decrypts++
       state?.let { return it }
-      val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, sealed, 0, 12)) }
-      return SavedSignIns.ValueCipher.Result.Plain(c.doFinal(sealed, 12, sealed.size - 12))
+      return try {
+        val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, sealed, 0, 12)); updateAAD(aad) }
+        SavedSignIns.ValueCipher.Result.Plain(c.doFinal(sealed, 12, sealed.size - 12))
+      } catch (_: javax.crypto.AEADBadTagException) {
+        SavedSignIns.ValueCipher.Result.Locked
+      }
     }
   }
 
@@ -131,6 +138,30 @@ class SavedSignInsTest {
     store.remove(entry.id)
     assertEquals(Read.Refused(Closed.GONE), store.open(entry.id, unlock()))
     assertEquals(0, cipher.decrypts)
+  }
+
+  /** An entry's origin edited in the file (two sites' swapped) opens nothing: the id and origin are bound to the ciphertext. */
+  @Test fun anEntryWhoseOriginWasEditedOpensNothing() {
+    val a = store.save(site, "a".toByteArray(), "1".toByteArray())!!
+    val b = store.save("https://shop.example.com", "b".toByteArray(), "2".toByteArray())!!
+    val raw = prefs.getString("entries", null)!!
+    prefs.edit().putString("entries", raw.replace(site, "@@").replace("https://shop.example.com", site).replace("@@", "https://shop.example.com")).commit()
+    assertEquals(listOf(a.id), store.matching("https://shop.example.com").map { it.id })
+    assertEquals(Read.Refused(Closed.LOCKED), store.open(a.id, unlock()))
+    assertEquals(Read.Refused(Closed.LOCKED), store.open(b.id, unlock()))
+  }
+
+  /** A key made invalid when saving removes what it sealed; a key made new drops what the old one sealed. */
+  @Test fun aKeyMadeInvalidOrNewLeavesNoEntryThatCantOpen() {
+    store.save(site, "a".toByteArray(), "1".toByteArray())!!
+    cipher.sealing = SavedSignIns.ValueCipher.Encrypted.Invalidated
+    assertNull(store.save(site, "b".toByteArray(), "2".toByteArray()))
+    assertTrue(store.list().isEmpty())
+    cipher.sealing = null
+    store.save(site, "c".toByteArray(), "3".toByteArray())!!
+    cipher.fresh = true
+    val d = store.save("https://shop.example.com", "d".toByteArray(), "4".toByteArray())!!
+    assertEquals(listOf(d), store.list())
   }
 
   @Test fun packingRefusesWhatIsntTwoWholeParts() {
