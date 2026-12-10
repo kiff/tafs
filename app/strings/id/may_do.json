@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "Bertanya kepada Anda lebih dulu",
+  "may_do.cant": "Tidak bisa",
+  "may_do.category.change": "Mengubah sesuatu",
+  "may_do.category.data_leaving": "Data keluar",
+  "may_do.category.money": "Uang",
+  "may_do.category.read": "Membaca atau menjelajah",
+  "may_do.category.search": "Mencari atau memfilter",
+  "may_do.category.send": "Mengirim atau memublikasikan",
+  "may_do.category.sign_in": "Masuk atau identitas",
+  "may_do.goes_ahead": "Lanjut tanpa bertanya",
+  "may_do.hands_to_you": "Diserahkan kepada Anda",
+  "may_do.heading": "Yang boleh dilakukan taf ini",
+  "may_do.one_approval": "Satu persetujuan. Untuk mengubah apa yang boleh dilakukannya, beri tahu Coach dengan kata-kata Anda sendiri, kapan saja.",
+  "may_do.unclear_step": "Jika tidak bisa memastikan apa yang akan dilakukan suatu langkah, langkah itu tidak dilakukan tanpa Anda."
+}

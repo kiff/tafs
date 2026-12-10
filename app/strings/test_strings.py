@@ -30,6 +30,39 @@ with open(os.path.join(HERE, "same_as_english.json"), encoding="utf-8") as f:
 with open(os.path.join(HERE, "latin_words.json"), encoding="utf-8") as f:
     LATIN_WORDS = json.load(f)
 LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z'’]*")
+# What a taf may do, and how a step it can't take is said: never a count, a cap of tries or a retry (no digit in any
+# language), so no line turns a stop into a number to push past.
+PROTECT_PREFIXES = ("protect.", "may_do.")
+NO_COUNT_EN = re.compile(r"\b(retry|retries|retried|tries|tried again|attempts?|times)\b", re.IGNORECASE)
+
+# The categories whose act can be asked about (sign-in and money are handed to the person), as tafs cloud serves them.
+ASKING_CATEGORIES = {"read", "search", "change", "send", "data_leaving"}
+
+
+def action_names(lines):
+    return {key.removeprefix("protect.action.") for key in lines if key.startswith("protect.action.")}
+
+
+# A card's line carries a category id and a kind, as tafs cloud serves them (runtime/src/cloud/protect-ask.ts's
+# CATEGORY_IDS, may-do.ts's KINDS), and the apps draw may_do.category.<id> and may_do.<kind> for it: the words and the
+# runtime hold the same ids, or an app has no words for a line it's sent.
+MAY_DO_KINDS = ("goes_ahead", "asks_first", "hands_to_you", "cant")
+
+
+def runtime_ids(name, pattern):
+    with open(os.path.join(REPO, "runtime", "src", "cloud", name), encoding="utf-8") as f:
+        found = re.search(pattern, f.read())
+    if not found:
+        raise AssertionError(f"{name}: the ids aren't where the words check looks for them")
+    return set(re.findall(r'"([a-z_]+)"', found.group(1)))
+
+
+def may_do_ids(lines, prefix):
+    return {key.removeprefix(prefix) for key in lines if key.startswith(prefix) and "." not in key.removeprefix(prefix)}
+
+
+# "as you would", "like a person", "the way you'd": wording that has a taf, or anyone, act as a person would.
+AS_YOU_WOULD = re.compile(r"\b(as|like|the way) (you would|you'd|a person|a human|a real person|you do)\b", re.IGNORECASE)
 
 
 def latin_words(text):
@@ -107,6 +140,54 @@ class SharedWords(unittest.TestCase):
         # Every language and each regional variant as the apps read it: its base's lines with its own on top.
         self.lines = generate.load_lines()
 
+    def test_no_protect_line_carries_a_count_or_a_retry(self):
+        # A wall stops the step and "stuck" is said by what happened, never by how many times: no digit in any language,
+        # and no retry or tries in the English the translations follow.
+        for lang, lines in self.lines.items():
+            for key, line in lines.items():
+                if key.startswith(PROTECT_PREFIXES):
+                    for text in generate.forms_of(line):
+                        self.assertNotRegex(re.sub(r"\{[^}]*\}", "", text), r"\d", f"{lang} {key}: no count in this line")
+        for key, line in self.source.items():
+            if key.startswith(PROTECT_PREFIXES):
+                for text in generate.forms_of(line):
+                    self.assertNotRegex(text, NO_COUNT_EN, f"en {key}: say what happened, not how many times")
+
+    def test_the_count_check_still_finds_a_planted_line(self):
+        for planted in ("It stopped after 3 tries.", "It retried the step.", "It stopped: the step failed five times."):
+            self.assertTrue(re.search(r"\d", planted) or NO_COUNT_EN.search(planted), planted)
+        self.assertIsNone(NO_COUNT_EN.search("It stopped: the same step failed the same way again."))
+
+    def test_an_acts_name_is_one_of_the_categories_that_ask(self):
+        # protect.ask.what names the act by the category tafs cloud serves, never by a word of its own, so each
+        # protect.action.* key is one of the categories that ask (read, search, change, send, data leaving): an extra
+        # name could let an app call an act something milder than the category it was held under.
+        self.assertEqual(action_names(self.source), ASKING_CATEGORIES)
+
+    def test_the_category_check_still_finds_a_planted_name(self):
+        planted = dict(self.source, **{"protect.action.fill": "Fill in a form"})
+        self.assertNotEqual(action_names(planted), ASKING_CATEGORIES)
+        missing = {k: v for k, v in self.source.items() if k != "protect.action.send"}
+        self.assertNotEqual(action_names(missing), ASKING_CATEGORIES)
+
+    def test_the_card_words_hold_the_runtimes_category_ids_and_kinds(self):
+        categories = runtime_ids("protect-ask.ts", r"CATEGORY_IDS = \{([^}]*)\}")
+        kinds = runtime_ids("may-do.ts", r"const KINDS: readonly LineKind\[\] = \[([^\]]*)\]")
+        self.assertEqual(len(categories), 7, "protect-ask.ts's CATEGORY_IDS as read")
+        self.assertEqual(kinds, set(MAY_DO_KINDS), "may-do.ts's KINDS")
+        self.assertEqual(may_do_ids(self.source, "may_do.category."), categories)
+        for kind in MAY_DO_KINDS:
+            self.assertIn(f"may_do.{kind}", self.source, f"no words for a {kind} line")
+
+    def test_the_card_words_check_still_finds_a_planted_id(self):
+        categories = runtime_ids("protect-ask.ts", r"CATEGORY_IDS = \{([^}]*)\}")
+        renamed = {("may_do.category.signin" if k == "may_do.category.sign_in" else k): v for k, v in self.source.items()}
+        self.assertNotEqual(may_do_ids(renamed, "may_do.category."), categories)
+        extra = dict(self.source, **{"may_do.category.pay": "Pay"})
+        self.assertNotEqual(may_do_ids(extra, "may_do.category."), categories)
+        with self.assertRaises(AssertionError):
+            runtime_ids("protect-ask.ts", r"CATEGORIES_RENAMED = \{([^}]*)\}")
+
     def test_the_age_table_is_a_default_and_countries_that_ask_more(self):
         # 16 by default (the GDPR's ceiling), and a country only where its law asks for more.
         table = generate.ages()
@@ -174,6 +255,26 @@ class SharedWords(unittest.TestCase):
                 json.dump({"home.title": "Old"}, f)
             with self.assertRaises(ValueError):
                 generate.load("en", folder)
+
+    def test_a_line_with_a_control_character_is_refused(self):
+        # A line breaks with \n only: a carriage return, a tab, a NUL or a Unicode line separator would end a generated
+        # comment early, so loading refuses it, in a plain line and in a count's form alike.
+        for bad in ("Chat\r", "Chat\x00", "Ch\tat", "Chat\u2028", "Chat\u0085"):
+            for value in (bad, {"one": "Chat", "other": bad}):
+                with tempfile.TemporaryDirectory() as folder:
+                    generate.save("en", {"chat.title": value}, folder)
+                    with self.assertRaises(ValueError, msg=repr(value)):
+                        generate.load("en", folder)
+        with tempfile.TemporaryDirectory() as folder:
+            generate.save("en", {"chat.title": "One line\nand the next"}, folder)
+            self.assertEqual(generate.load("en", folder), {"chat.title": "One line\nand the next"})
+
+    def test_a_carriage_return_never_ends_the_swift_comment(self):
+        # Even handed one directly, the comment writes it escaped, so nothing after it compiles as Swift.
+        swift = generate.ios_swift({"a.b": "x\rstatic var injected = 1"})
+        self.assertNotIn("\r", swift)
+        self.assertNotIn("\nstatic var injected", swift)
+        self.assertIn("/// x\\rstatic var injected = 1", swift)
 
     def test_saving_writes_one_sorted_file_per_feature(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -360,6 +461,19 @@ class SharedWords(unittest.TestCase):
                 if not key.startswith("extension.page_consent"):
                     self.assertNotRegex(text, relative, f"nl {key}: \"dat\" after a taf, not \"die\"")
 
+    def test_no_line_says_a_taf_or_a_person_acts_as_you_would(self):
+        # A taf searches smartly, as itself: no line says anyone acts "as you would" or "like a person", which reads as
+        # impersonating someone. The translations follow the English.
+        for key, line in self.source.items():
+            for text in generate.forms_of(line):
+                self.assertNotRegex(text, AS_YOU_WOULD, f"en {key}: say what it does, not that it acts as you would")
+
+    def test_the_as_you_would_check_still_finds_a_planted_line(self):
+        for planted in ("Give it a task, as you would the live Refunds.", "It searches like a person.",
+                        "It browses the way you would."):
+            self.assertRegex(planted, AS_YOU_WOULD, planted)
+        self.assertNotRegex("Give it a task that uses the change, the kind the live Refunds gets.", AS_YOU_WOULD)
+
     def test_a_macs_own_sentence_sits_beside_the_phones_and_names_the_macs_settings(self):
         # A `*_mac` line that isn't a Touch ID prompt (no "prompt" in its key) is a whole sentence for
         # the Mac: its phone line is beside it, it opens with a capital and ends with a stop, and a
@@ -541,6 +655,89 @@ class FormalRegister(unittest.TestCase):
                            ("sl", "Preverite in seznanite znova."), ("lt", "Patvirtinti dar kartą")]:
             with self.subTest(lang=lang, line=line):
                 self.assertEqual(informal_lines(lang, {"k": line}), [])
+
+# Catalan, Estonian and Latvian address the person informally, and Hebrew as one reader (docs/languages.md): tu, sina,
+# tu, and the masculine singular or an impersonal "יש ל…". These are the formal and plural forms, which the extension's
+# own lines (`extension.*`) mixed in until all four read one way: "your" and "you" in the formal or plural, and the
+# verb forms only that "you" takes. The phones' lines follow in their own batch.
+_CA, _ET, _LV = "a-zàèéíïòóúüç·A-ZÀÈÉÍÏÒÓÚÜÇ", "a-zäöõüšžA-ZÄÖÕÜŠŽ", "a-zāčēģīķļņšūžA-ZĀČĒĢĪĶĻŅŠŪŽ"
+FORMAL = {
+    "ca": [
+        _word("[Vv]ostr[ea]s?|[Vv]ostè|[Vv]ós|us"),
+        _word("[Pp]odeu|[Vv]oleu|[Vv]ulgueu|[Ff]eu|[Ss]ou|[Hh]eu|[Hh]àgiu|[Tt]eniu|[Vv]eieu"),
+        _imperative("envieu escriviu inicieu deixeu fixeu torneu aproveu obriu toqueu"),
+    ],
+    "et": [
+        _word("[Tt]eie|[Tt]eil|[Tt]eid|[Tt]eile|[Tt]eilt|[Tt]e"),
+        _word(f"[{_ET}]+(?:ate|ete|ite|ute)"),
+        _imperative("saatke lubage kinnitage klõpsake proovige vaadake avage sisestage"),
+    ],
+    "lv": [
+        _word("[Jj]ūs|[Jj]ums|[Jj]ūsu|[Jj]ūs[uaā][ms]?"),
+        _word(f"[{_LV}]+(?:at|iet|siet)"),
+        # "-āt" is also every infinitive ("strādāt", "apstiprināt"), so the formal forms in "-āt" and "-aties" are named.
+        _word("[Ss]ūtāt|[Rr]akstāt|[Ll]asāt|[Gg]aidāt|[Mm]ēģināt|[Vv]ēlaties|[Gg]ribat|[Zz]ināt|[Rr]edzat|[Dd]arāt"),
+    ],
+    "he": [
+        re.compile("שלכם|שלכן|אתם|אתן|לכם|אתכם|אתכן"),
+        re.compile(r"(?:^|\s)(?:[ושלבכ]|כש)?(?:בדקו|נסו|הקלידו|לחצו|שלחו|פתחו|אשרו|תרצו|כיביתם|כתבתם|שלחתם)(?=$|[\s.,:;!?])"),
+    ],
+}
+# Words that look formal but aren't: Estonian plural genitives in "-ate"/"-ete"/"-ite"/"-ute", and Latvian words in
+# "-at"/"-iet" that aren't verbs in the formal "you" (an infinitive "pāriet", "tāpat").
+NOT_FORMAL = {
+    "et": _word("täiskasvanute|ebaõnnestumiste|korduvate|vahekaartide|kaardinumbrite|saitide|lehtede|sõnumite|väljade|"
+                "paroolide|numbrite|tafide|failide|sammude|piltide|kiirete|pikkade|lühikeste|ülejäänute|tööriistade|"
+                "rakenduste|ühenduste|seadete|kontode|teadete|tegevuste|vastuste|küsimuste|vigade|minutite|sekundite|"
+                "katsete|lubade|nõuete|reeglite|hinnete|kuupäevade|summade|maksete|kaartide|aadresside|"
+                "salasõnade|koodide|õiguste|näite|lõpute|algusete"),
+    "lv": _word("[Pp]āriet|aiziet|neaiziet|tāpat|[Kk]at"),
+}
+
+
+def formal_lines(lang, lines):
+    """The (key, form) of each line in the formal or plural register; values like {sites} are taken out first."""
+    found = []
+    for key, text in sorted(lines.items()):
+        if not isinstance(text, str):
+            continue
+        text = re.sub(r"\{[^}]*\}", " ", text)
+        if lang in NOT_FORMAL:
+            text = NOT_FORMAL[lang].sub(" ", text)
+        for pattern in FORMAL[lang]:
+            m = pattern.search(text)
+            if m:
+                found.append((key, m.group(0)))
+                break
+    return found
+
+
+class InformalRegister(unittest.TestCase):
+    def test_the_extension_speaks_to_you_one_way_in_catalan_estonian_latvian_and_hebrew(self):
+        for lang in FORMAL:
+            with open(os.path.join(HERE, lang, "extension.json"), encoding="utf-8") as f:
+                lines = json.load(f)
+            with self.subTest(lang=lang):
+                self.assertEqual(formal_lines(lang, lines), [])
+
+    def test_the_check_still_finds_a_formal_line(self):
+        for lang, line in [("ca", "Podeu enviar un missatge sense la pàgina."), ("ca", "Opcional: envieu la pàgina on sou."),
+                           ("ca", "Coach i els vostres tafs llegeixen la pàgina."),
+                           ("et", "See leht läheb teie sõnumiga kaasa."), ("et", "Valikuline: saatke leht Coachile."),
+                           ("et", "Kui saadate siin sõnumi Coachile."),
+                           ("lv", "Šī lapa aiziet līdzi jūsu ziņai."), ("lv", "Katru palaišanu redzat šeit."),
+                           ("lv", "Kad šeit sūtāt ziņu Coach."), ("he", "ולהפסיק את זה כאן מתי שתרצו."), ("he", "הודעה וכתבתם אותה."),
+                           ("he", "הדף שאתם נמצאים בו לא נשלח."), ("he", "בדקו את הסכום הכולל בדף.")]:
+            with self.subTest(lang=lang, line=line):
+                self.assertNotEqual(formal_lines(lang, {"k": line}), [])
+        for lang, line in [("ca", "Pots enviar un missatge sense la pàgina."), ("ca", "Opcional: envia la pàgina on ets."),
+                           ("et", "See leht läheb sinu sõnumiga kaasa."), ("et", "Pausil korduvate ebaõnnestumiste järel"),
+                           ("lv", "Šī lapa aiziet līdzi tavai ziņai."), ("lv", "Pāriet uz tā cilni"), ("lv", "Kad šeit sūti ziņu, tafs var strādāt."),
+                           ("he", "ולהפסיק את זה כאן מתי שתרצה."),
+                           ("he", "הדף שאתה נמצא בו לא נשלח עם ההודעות שלך."), ("he", "בדוק את הסכום הכולל בדף.")]:
+            with self.subTest(lang=lang, line=line):
+                self.assertEqual(formal_lines(lang, {"k": line}), [])
+
 
 class Generator(unittest.TestCase):
     """What the generator writes, over a small set of its own."""

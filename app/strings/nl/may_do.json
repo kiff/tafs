@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "Vraagt het je eerst",
+  "may_do.cant": "Kan het niet",
+  "may_do.category.change": "Iets wijzigen",
+  "may_do.category.data_leaving": "Gegevens die naar buiten gaan",
+  "may_do.category.money": "Geld",
+  "may_do.category.read": "Lezen of navigeren",
+  "may_do.category.search": "Zoeken of filteren",
+  "may_do.category.send": "Verzenden of publiceren",
+  "may_do.category.sign_in": "Inloggen of identiteit",
+  "may_do.goes_ahead": "Gaat door zonder te vragen",
+  "may_do.hands_to_you": "Geeft het aan jou",
+  "may_do.heading": "Wat dit taf mag doen",
+  "may_do.one_approval": "Eén goedkeuring. Wil je veranderen wat het mag doen, zeg het Coach dan in je eigen woorden, wanneer je wilt.",
+  "may_do.unclear_step": "Als het niet kan zien wat een stap zou doen, doet het die niet zonder jou."
+}

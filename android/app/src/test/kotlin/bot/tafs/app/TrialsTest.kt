@@ -528,7 +528,7 @@ class TrialsTest {
     assertTrue(full[2].contains("The trial ends "))
     assertTrue(full[2].endsWith("Install makes it the live version; Go back ends the trial."))
     val bare = VersionWords.trialGuide(null, null, "Refunds", null)
-    assertEquals("Give it a task that uses the change, as you would the live Refunds.", bare[0])
+    assertEquals("Give it a task that uses the change, the kind the live Refunds gets.", bare[0])
     assertFalse(bare[1].contains("The trial ends"))
   }
 

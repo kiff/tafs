@@ -44,9 +44,11 @@ export function readmeLang(job: Pick<DataExportJob, "lang">): Lang {
 }
 
 /** tafs cloud's part of the download, as the zip's files, from a person's exportData; README.txt in `lang`. */
-export function exportEntries(data: ExportData, readable: (data: ExportData) => string, lang: Lang = "en", planque?: PlanqueParts): ZipEntry[] {
+export function exportEntries(data: ExportData, readable: (data: ExportData) => string, lang: Lang = "en", planque?: PlanqueParts, kiff?: KiffParts): ZipEntry[] {
   const theirs = planque ? planqueEntries(planque, lang) : undefined;
-  const readme = readmeText(lang, data.exported_at) + (theirs?.readme.length ? `\n${theirs.readme.join("\n")}\n` : "");
+  const kiffs = kiff ? kiffEntries(kiff, lang) : undefined;
+  const more = [kiffs?.readme ?? [], theirs?.readme ?? []].filter((lines) => lines.length);
+  const readme = readmeText(lang, data.exported_at) + more.map((lines) => `\n${lines.join("\n")}\n`).join("");
   const out: ZipEntry[] = [{ name: "README.txt", data: readme }];
   const used = new Map<string, number>();
   const folderOf = (taf: { id: string; name: string }): string => {
@@ -70,6 +72,7 @@ export function exportEntries(data: ExportData, readable: (data: ExportData) => 
   }
   out.push({ name: "tafs/notes.json", data: JSON.stringify(notes, null, 2) });
   out.push({ name: "tafs/items.json", data: JSON.stringify(items, null, 2) });
+  if (kiffs) out.push(...kiffs.files);
   if (theirs) out.push(...theirs.files);
   for (const e of out) if (!safeName(e.name)) throw new Error(`data export: not a safe name: ${e.name}`);
   return out;
@@ -110,6 +113,32 @@ export function planqueEntries(parts: PlanqueParts, lang: Lang = "en"): { files:
   return { files, readme };
 }
 
+/** Why a part of KIFF's isn't in the download, as README.txt says it: fixed codes, never KIFF's words. */
+export type KiffLeftOut = "kiff_mine_unread" | "kiff_mine_too_big" | "kiff_mine_truncated" | "kiff_account_unread" | "kiff_account_too_big";
+
+/**
+ * KIFF's part of the download, read at the person's tap with their own session (the job keeps no session to read it
+ * later): their own (`GET /v1/me/export/mine`, kiff.export.mine.v1: the holds they answered and their approval devices)
+ * and, for someone whose session may export the account, the account's (`GET /v1/me/export`). Each is the JSON text KIFF
+ * wrote, checked as JSON and kept as it is, so it reads as KIFF documents it.
+ */
+export interface KiffParts {
+  mine?: string;
+  account?: string;
+  leftOut: KiffLeftOut[];
+}
+
+/** KIFF's files and README.txt's lines for them, in the language of the tap, as planqueEntries does for planque's. */
+export function kiffEntries(parts: KiffParts, lang: Lang = "en"): { files: ZipEntry[]; readme: string[] } {
+  const w = wordsIn(lang).export_readme;
+  const files: ZipEntry[] = [];
+  const readme: string[] = [];
+  if (parts.mine !== undefined) { files.push({ name: "kiff/my-answers.json", data: parts.mine }); readme.push(`kiff/my-answers.json   ${w.kiff_mine}`); }
+  if (parts.account !== undefined) { files.push({ name: "kiff/account.json", data: parts.account }); readme.push(`kiff/account.json   ${w.kiff_account}`); }
+  if (parts.leftOut.length) readme.push(...(readme.length ? [""] : []), ...parts.leftOut.map((why) => w[why]));
+  return { files, readme };
+}
+
 /** What may be exported, read at the person's tap with their own session: KIFF's answer for each agent. */
 export type ExportAccess = Array<[agent: string, access: { use: boolean; oversee: boolean; manage: boolean }]>;
 
@@ -133,6 +162,11 @@ export interface DataExportJob {
    * planque checks itself. Kept only until the run claims the job, which removes them before it reads planque.
    */
   planque?: { mine?: string; account?: string };
+  /**
+   * KIFF's part was read at the tap and kept beside the job (jobKiffKey) until the run claims it. Set, a missing record
+   * means its parts weren't read; unset (a job from before), KIFF's part isn't in the download.
+   */
+  kiff?: true;
   status: "preparing" | "ready" | "failed";
   /** Every write is conditional on it (CoachStore.putAt), so two taps at once make one job. */
   version: number;
@@ -154,6 +188,11 @@ export const DATA_EXPORT_STALE_MS = 20 * 60_000;
 export const jobKey = (tenant: string, subject: string) => `${tenant}#data-export#${subject}`;
 /** The job's id to its person: the run's payload names the id, and this names whose record to read. */
 export const jobIdKey = (tenant: string, id: string) => `${tenant}#data-export-job#${id}`;
+/**
+ * KIFF's part, read at the tap: kept beside the job, under the account's prefix (deleting the account erases it), at most
+ * until the job is stale, and removed by the run when it claims the job, whether the run then succeeds or fails.
+ */
+export const jobKiffKey = (tenant: string, id: string) => `${tenant}#data-export-kiff#${id}`;
 /** Claimed by the one run a job gets. */
 export const jobRunKey = (tenant: string, id: string) => `${tenant}#data-export-run#${id}`;
 

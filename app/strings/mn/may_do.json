@@ -1,0 +1,16 @@
+{
+  "may_do.asks_first": "Эхлээд танаас асууна",
+  "may_do.cant": "Чадахгүй",
+  "may_do.category.change": "Ямар нэг зүйл өөрчлөх",
+  "may_do.category.data_leaving": "Өгөгдөл гадагш гарах",
+  "may_do.category.money": "Мөнгө",
+  "may_do.category.read": "Унших эсвэл шилжих",
+  "may_do.category.search": "Хайх эсвэл шүүх",
+  "may_do.category.send": "Илгээх эсвэл нийтлэх",
+  "may_do.category.sign_in": "Нэвтрэлт эсвэл таних тэмдэг",
+  "may_do.goes_ahead": "Асуулгүй үргэлжилнэ",
+  "may_do.hands_to_you": "Танд шилжүүлнэ",
+  "may_do.heading": "Энэ taf юу хийж болох",
+  "may_do.one_approval": "Нэг удаагийн зөвшөөрөл. Юу хийж болохыг өөрчлөхийн тулд хүссэн үедээ Coach-д өөрийн үгээр хэлээрэй.",
+  "may_do.unclear_step": "Алхам юу хийхийг тодорхойлж чадахгүй бол таныг оролцуулахгүйгээр хийхгүй."
+}

@@ -20,7 +20,7 @@
   "version.go_back_body": "Probni Card verzije {version} odmah prestaje, a ovaj razgovor se briše. Taf {taf} nastavlja raditi kakav jeste.",
   "version.go_back_body_cardless": "Proba verzije {version} odmah prestaje, a ovaj razgovor se briše. Taf {taf} nastavlja raditi kakav jeste.",
   "version.go_back_title": "Vratiti se na verziju u radu?",
-  "version.guide.give_task": "Zadajte mu zadatak koji koristi promenu, kao šta biste zadali verziji u radu: {name}.",
+  "version.guide.give_task": "Zadajte mu zadatak koji koristi promenu, onakav kakav dobija verzija u radu: {name}.",
   "version.guide.install_or_back": "Instalacija je čini verzijom u radu; Vratite se završava probu.",
   "version.guide.keeps_working": "{name} nastavlja raditi kakav jeste. Ono šta ova verzija radi je stvarno, pod njenim vlastitim Cardom.",
   "version.guide.trial_ends": "Proba završava {date} ako je ne koristite.",
