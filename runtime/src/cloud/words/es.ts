@@ -914,6 +914,7 @@ export const es: Words = {
   door_concern_other_sender: "menciona a otra persona que escribe a este taf",
   door_concern_off_list_link: (host: string) => `enlaza un sitio que esta puerta no permite (${host})`,
   door_concern_record: "el registro muestra una llamada que no se completó o cuyo resultado se desconoce",
+  door_concern_record_post: (text: string) => `una publicación de esta tarea no se envió: «${text}»`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} respondió una parte de lo que preguntó ${who}. El resto te espera aquí.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} respondió una parte de lo que preguntó ${who}${about}. El resto te espera: abre la app tafs para responder.`,
   door_api_label: "Desde otra aplicación",

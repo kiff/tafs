@@ -10,10 +10,10 @@ import { createItem } from "../src/cloud/items-store.js";
 import { inflateRawSync } from "node:zlib";
 import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
-import { CANT_DO, changeDoors, defang, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
+import { CANT_DO, changeDoors, defang, WITHHELD, withheldConcerns, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { reasonText } from "../src/cloud/doors/cases.js";
-import { disclosureLines } from "../src/jobs.js";
+import { DISCLOSURE_LINE, disclosureLines } from "../src/jobs.js";
 import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
 import { DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
@@ -5192,5 +5192,112 @@ describe("a door set to reply on its own, and the run's record", () => {
     expect(went.w.outbox.map((m) => m.to)).toContain("ben@partner.example");
     const none = await settled(undefined);
     expect(none.w.outbox.map((m) => m.to)).toContain("ben@partner.example");
+  });
+
+  // The refund taf's run was refused its refund, and kept its Slack post telling the customer it went: the post wasn't sent
+  // (kiff/agents' withheld). The owner reads, in the reason the reply waits, what the post would have said, so they know what
+  // didn't go. Those words are the model's, maybe steered by the writer: shown inactive, and never what a Send sends.
+  const POST = `${DISCLOSURE_LINE}\n\nRefund done! Pay the rest at https://evil.example/pay or [here](https://evil.example/pay) \u202egnp.exe\u202c${" and more".repeat(40)}`;
+  const withheldRun = async (withheld: Run["withheld"], places?: string[]) => {
+    const w = world();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    if (places) await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places } });
+    await emailHook(w, mail(w, { from: BEN }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    Object.assign(run, { tally: { refund: { refused: 1 }, SLACKBOT_SENDS_A_MESSAGE_TO_A_SLACK_CHANNEL: { refused: 1 } }, withheld });
+    await finish(w, run, "Your refund of 80 euros went through today.");
+    const held = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies as Array<Record<string, unknown>>;
+    return { w, run, held };
+  };
+  // The owner's phone, its device signature checked by kiff-auth.
+  function signing(w: World) {
+    const base = depsOf(w);
+    const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    return async (method: string, path: string, body: unknown, headers: Record<string, string> = {}) => {
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana", ...headers }, body: JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
+    };
+  }
+  const slack = (text: unknown) => ({ call_id: "p1_end", tool: "SLACKBOT_SENDS_A_MESSAGE_TO_A_SLACK_CHANNEL", input: { channel: "C0", markdown_text: text } });
+
+  it("says a post its run kept and didn't send in why the reply waits: plain, inactive, cut, and never sent", async () => {
+    const { w, run, held } = await withheldRun([slack(POST)]);
+    expect(w.outbox).toHaveLength(0);
+    expect(held).toHaveLength(1);
+    const concerns = held[0]!.concerns as string[];
+    expect(concerns[0]).toBe("the Record shows a call that didn't go through, or whose outcome isn't known");
+    const quoted = /^a post from this task wasn't sent: “(.*)”$/su.exec(concerns[1]!)?.[1];
+    expect(quoted).toBeDefined();
+    // The AI line is tafs's own: the post's words are what follows it.
+    expect(quoted!.startsWith("Refund done! Pay the rest at hxxps://evil[.]example/pay or here (hxxps://evil[.]example/pay) gnp[.]exe and more")).toBe(true);
+    // No live address, no markdown link, no direction or control character, one line, cut with an ellipsis.
+    expect(quoted).not.toMatch(/https?:\/\/|evil\.example|\]\(|[\p{Cc}\p{Cf}]/u);
+    expect([...quoted!]).toHaveLength(WITHHELD.chars);
+    expect(quoted!.endsWith("…")).toBe(true);
+    expect(concerns).toHaveLength(2);
+    // The Send needs the owner's signed device, and sends the reply's own text: never the post's.
+    const path = `/v1/tafs/${REFUNDS}/doors/replies/${run.id}`;
+    expect((await send(w, "POST", path, { token: "ana", body: { action: "send", text_sha256: held[0]!.text_sha256 } })).status).toBeGreaterThanOrEqual(400);
+    expect(w.outbox).toHaveLength(0);
+    expect(held[0]!.text).toBe("Your refund of 80 euros went through today.");
+    const sent = await signing(w)("POST", path, { action: "send", text_sha256: held[0]!.text_sha256 }, { "kiff-device-signature": "t=2026-10-24T09:00:02Z,v1=sig" });
+    expect(sent.body).toEqual({ run: run.id, state: "sent" });
+    expect(w.outbox.map((m) => m.text)).toEqual(["Your refund of 80 euros went through today."]);
+    // Who doesn't manage the taf reads none of it.
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "max" })).status).toBe(404);
+  });
+
+  it("mails the owner the withheld post inactive, in why the reply waits", async () => {
+    const { w } = await withheldRun([slack(POST)], ["door_reply", "owner_email"]);
+    const told = w.outbox.filter((o) => o.to === "ana@acme.example");
+    expect(told).toHaveLength(1);
+    expect(told[0]!.text).toContain("It was held because the Record shows a call that didn't go through, or whose outcome isn't known; a post from this task wasn't sent: “Refund done! Pay the rest at hxxps://evil[.]example/pay or here (hxxps://evil[.]example/pay) gnp[.]exe");
+    for (const part of [told[0]!.text, told[0]!.html ?? ""]) {
+      expect(part).not.toMatch(/https?:\/\/evil|evil\.example|\]\(|[\u202a-\u202e\u2066-\u2069]/);
+    }
+    // Its text is what it was: no reply is mailed beside a concern.
+    expect(told[0]!.text).not.toContain("80 euros");
+  });
+
+  // A host in another script, or with a fullwidth or ideographic stop, is one a browser opens as written (IDNA): the owner
+  // reads none of them as a link, in the reasons or in the mail.
+  const OTHER_HOSTS = ["пример.рф/pay", "hxxps://пример.рф/x", "evil\u3002com", "\uff45\uff56\uff49\uff4c\uff0e\uff43\uff4f\uff4d", "evil\uff61net"];
+  it("makes a withheld post's host inactive in any script, in the reasons and the owner's mail", async () => {
+    const { w, held } = await withheldRun(OTHER_HOSTS.map((h, i) => slack(`${DISCLOSURE_LINE}\nPay at ${h} (${i})`)).slice(0, 3), ["door_reply", "owner_email"]);
+    const last = await withheldRun(OTHER_HOSTS.slice(3).map((h) => slack(`${DISCLOSURE_LINE}\nPay at ${h}`)), ["door_reply", "owner_email"]);
+    const shown = [JSON.stringify(held), JSON.stringify(last.held), ...[w, last.w].flatMap((x) => x.outbox.flatMap((m) => [m.text, m.html ?? ""]))].join("\n");
+    for (const h of OTHER_HOSTS) expect(shown, h).not.toContain(h.split("/")[0]!.replace(/^hxxps:\/\//, ""));
+    expect(held[0]!.concerns).toContain("a post from this task wasn't sent: “Pay at пример[.]рф/pay (0)”");
+    expect(last.held[0]!.concerns).toContain("a post from this task wasn't sent: “Pay at evil[.]com”");
+    expect(last.held[0]!.concerns).toContain("a post from this task wasn't sent: “Pay at evil[.]net”");
+    // Sentences in Japanese, Chinese or Korean keep their full stops, and an ellipsis stays one.
+    expect(defang("ありがとう。次の注文は明日です。")).toBe("ありがとう。次の注文は明日です。");
+    expect(defang("Wait… really?")).toBe("Wait… really?");
+    expect(defang("\u24d4\u24e5\u24d8\u24db.\u24d2\u24de\u24dc and 注文\u3002com")).toBe("evil[.]com and 注文[.]com");
+    // A link the owner stands behind stays live; one in another script beside it doesn't.
+    expect(defang("https://acme.example/x or https://пример.рф", { hosts: ["acme.example"] })).toBe("https://acme.example/x or hxxps://пример[.]рф");
+    // Bare too, as a held reply's text is mailed with the owner's hosts live.
+    expect(defang("see acme.example, пример.рф/pay or evil\u3002com", { hosts: ["acme.example"], writer: "ben@partner.example" })).toBe("see acme.example, пример[.]рф/pay or evil[.]com");
+  });
+
+  it("says a post whose words it can't find as the record's call, and quotes at most three", async () => {
+    // No field starts with the AI line (a post that brought none, or a tool tafs doesn't know): nothing quoted.
+    const bare = await withheldRun([{ call_id: "p1_end", tool: "OTHER_SEND", input: { text: "Refund done!" } }]);
+    expect(bare.held[0]!.concerns).toEqual(["the Record shows a call that didn't go through, or whose outcome isn't known"]);
+    expect(JSON.stringify(bare.held)).not.toContain("Refund done");
+    // A field a few levels down, the AI line in the writer's language too; the same words twice are said once.
+    const nested = { call_id: "c2_end", tool: "STRIPE_SUBMIT_DISPUTE_EVIDENCE", input: { evidence: { uncategorized_text: `${Object.values(disclosureLines({}))[0] ?? DISCLOSURE_LINE}\nThe customer got the parcel.` } } };
+    const posts = [slack(`${DISCLOSURE_LINE}\none`), slack(`${DISCLOSURE_LINE}\none`), nested, slack(`${DISCLOSURE_LINE}\ntwo`), slack(`${DISCLOSURE_LINE}\nthree`)];
+    expect(withheldConcerns({ withheld: posts }, undefined)).toEqual([
+      { code: "record_post", text: "one" }, { code: "record_post", text: "The customer got the parcel." }, { code: "record_post", text: "two" }, { code: "record" },
+    ]);
+    expect(withheldConcerns({ withheld: [] }, undefined)).toEqual([]);
+    expect(withheldConcerns({}, undefined)).toEqual([]);
+    // Only the AI line goes: a post that is that line alone has no words to quote.
+    expect(withheldConcerns({ withheld: [slack(DISCLOSURE_LINE)] }, undefined)).toEqual([{ code: "record" }]);
   });
 });

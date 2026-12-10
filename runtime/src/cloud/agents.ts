@@ -247,6 +247,12 @@ export interface Run {
    * model's words: only a write KIFF allowed and the vendor didn't fail. Absent when there are none.
    */
   done?: Array<{ call_id?: string; tool?: string; resource?: string; input?: unknown; invocation?: string; status?: string }>;
+  /**
+   * The calls the run kept until it ended and didn't send (kiff/agents' kept calls, Run.Withheld): a run whose record had a
+   * call that didn't go through, or that stopped, sends none of them. Each as the call was, the AI line already in its post's
+   * text. Read only for the owner's reason a reply waits (doors.ts withheldConcerns), never sent. Absent when there are none.
+   */
+  withheld?: Array<{ call_id?: string; tool?: string; input?: unknown }>;
   /** The outcome the run answered its request with, as request_outcome accepted it (RunAt.outcomes); absent when none. */
   outcome?: string;
   /**

@@ -909,6 +909,7 @@ export const sk: Words = {
   door_concern_other_sender: "spomína niekoho ďalšieho, kto píše tomuto tafu",
   door_concern_off_list_link: (host: string) => `odkazuje na web, ktorý tieto dvere nepovoľujú (${host})`,
   door_concern_record: "Záznam ukazuje volanie, ktoré neprešlo alebo ktorého výsledok nie je známy",
+  door_concern_record_post: (text: string) => `príspevok z tejto úlohy nebol odoslaný: „${text}“`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} odpovedal na časť otázky od ${who}. Zvyšok na vás čaká tu.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} odpovedal na časť otázky od ${who}${about}. Zvyšok na vás čaká: otvorte aplikáciu tafs a odpovedzte.`,
   door_api_label: "Z inej aplikácie",

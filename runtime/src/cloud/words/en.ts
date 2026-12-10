@@ -1024,6 +1024,7 @@ export const en = {
   // The run's record (kiff/agents' tally) has a call that didn't go through, or whose outcome isn't known: the taf's reply
   // may say it did, so it waits for the owner, however the door replies.
   door_concern_record: "the Record shows a call that didn't go through, or whose outcome isn't known",
+  door_concern_record_post: (text: string) => `a post from this task wasn't sent: “${text}”`,
   // A door's reply that answered part of what was asked and left the rest for a person (the taf said FOR_OWNER).
   door_cant_do_partial: (taf: string, who: string) => `${taf} answered part of what ${who} asked. The rest waits here for you.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} answered part of what ${who} asked${about}. The rest is waiting for you: open the tafs app to answer it.`,

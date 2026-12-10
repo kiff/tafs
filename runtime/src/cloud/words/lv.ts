@@ -909,6 +909,7 @@ export const lv: Words = {
   door_concern_other_sender: "tajā minēts kāds cits, kas raksta šim taf",
   door_concern_off_list_link: (host: string) => `tajā ir saite uz vietni, ko šīs durvis neatļauj (${host})`,
   door_concern_record: "Ierakstā redzams izsaukums, kas neizgāja cauri vai kura iznākums nav zināms",
+  door_concern_record_post: (text: string) => `šī uzdevuma ieraksts netika nosūtīts: “${text}”`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} atbildēja uz daļu no tā, ko jautāja ${who}. Pārējais tevi gaida šeit.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} atbildēja uz daļu no tā, ko jautāja ${who}${about}. Pārējais tevi gaida: atver lietotni tafs, lai atbildētu.`,
   door_api_label: "No citas lietojumprogrammas",

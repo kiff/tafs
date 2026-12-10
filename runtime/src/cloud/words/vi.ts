@@ -909,6 +909,7 @@ export const vi: Words = {
   door_concern_other_sender: "thư nhắc đến một người khác viết cho taf này",
   door_concern_off_list_link: (host: string) => `thư có liên kết đến một trang web mà cửa này không cho phép (${host})`,
   door_concern_record: "Bản ghi cho thấy một cuộc gọi không được thực hiện, hoặc không rõ kết quả",
+  door_concern_record_post: (text: string) => `một bài đăng từ nhiệm vụ này không được gửi: "${text}"`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} đã trả lời một phần câu hỏi của ${who}. Phần còn lại đang chờ bạn ở đây.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} đã trả lời một phần câu hỏi của ${who}${about}. Phần còn lại đang chờ bạn: hãy mở ứng dụng tafs để trả lời.`,
   door_api_label: "Từ một ứng dụng khác",

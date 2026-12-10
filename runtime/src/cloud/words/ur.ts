@@ -679,6 +679,7 @@ export const ur: Partial<Words> = {
   door_concern_other_sender: "اس میں کسی اور کا نام ہے جو اس taf کو لکھتا ہے",
   door_concern_off_list_link: (host: string) => `اس میں ایسی سائٹ کا لنک ہے جس کی یہ دروازہ اجازت نہیں دیتا (${host})`,
   door_concern_record: "ریکارڈ میں ایسی کال ہے جو مکمل نہیں ہوئی، یا جس کا نتیجہ نامعلوم ہے",
+  door_concern_record_post: (text: string) => `اس کام کی ایک پوسٹ نہیں بھیجی گئی: "${text}"`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} نے ${who} کے سوال کے ایک حصے کا جواب دیا۔ باقی یہاں آپ کا منتظر ہے۔`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} نے ${who} کے سوال کے ایک حصے کا جواب دیا${about}۔ باقی آپ کا منتظر ہے: جواب دینے کے لیے tafs ایپ کھولیں۔`,
   door_reply_send: "بھیجیں",

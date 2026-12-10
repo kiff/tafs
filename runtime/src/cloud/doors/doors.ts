@@ -18,7 +18,7 @@ import { type Concern, concernsOf, concernWords, hostEnds, hostsIn } from "./gua
 import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } from "../../jobs.js";
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
-import { hasForOwner, proposalLines, withoutMarks } from "../plain.js";
+import { hasForOwner, line, proposalLines, withoutMarks } from "../plain.js";
 import { casesOn, noteArrival, noteKnockAnswered, onCases, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
@@ -766,6 +766,9 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       // A reply is the taf's own words: one whose run's record has a call that didn't go through waits for the owner,
       // so a writer is never told a refund went that KIFF refused, or held, or whose outcome isn't known.
       if (recordMissed(r)) concerns.push({ code: "record" });
+      // A post the run kept and didn't send is said in the owner's reason, its words shown and never sent (the Send sends
+      // the reply's own text); one whose words can't be read is said as the record's call that didn't go through.
+      for (const c of withheldConcerns(r, taf.writesFor)) if (!concerns.some((k) => JSON.stringify(k) === JSON.stringify(c))) concerns.push(c);
       // Part of what was asked is left for a person (FOR_OWNER): with nothing else to say, it waits as a can't-do;
       // else the reply goes and the message still waits for the owner, below.
       // A taf that asks for the owner's judgment (needs_you) sends nothing itself: its answer waits for the owner as a
@@ -977,17 +980,22 @@ export function oneLine(s: string, max: number): string {
  * What the owner stands behind stays as written (`live`): a link, domain or address on one of `hosts` (each with its
  * subdomains), and the writer's own address, which only starts a mail to them. A link stays live only when it's
  * http(s), its host is plain (no userinfo, no backslash) and every host in it is allowed; anything else is inactive.
+ *
+ * A host in any script counts: its labels are letters or digits of any script, and a browser reads a fullwidth letter
+ * or stop, or an ideographic full stop, as the ASCII one (IDNA), so each is folded or counted as a dot first (UNI_HOST).
+ * An ideographic stop followed by Chinese, Japanese or Korean writing ends a sentence there, and stays as written.
  */
-export function defang(text: string, live: { hosts?: readonly string[]; writer?: string } = {}): string {
+export function defang(raw: string, live: { hosts?: readonly string[]; writer?: string } = {}): string {
+  const text = foldHostChars(raw);
   // A run too long to read in time (linkruns.ts): nothing stays live, every "://" loses its colon and every dot between
   // a host's characters becomes [.], in one linear pass.
-  if (hasLongLinkRun(text)) return text.replace(/:\/\//g, "[:]//").replace(/(?<=[a-z0-9-])\.(?=[a-z0-9-])/gi, "[.]");
+  if (hasLongLinkRun(text)) return text.replace(/:\/\//g, "[:]//").replace(HOST_DOT_ANY, "[.]");
   const hosts = (live.hosts ?? []).map((h) => h.toLowerCase());
   const writer = (live.writer ?? "").toLowerCase();
   const allowed = (h: string) => hosts.some((a) => h === a || h.endsWith(`.${a}`));
   const inactive = (s: string) => s
     .replace(/\b([a-z][a-z0-9+.-]*):\/\//gi, (_m, scheme: string) => (/^https?$/i.test(scheme) ? `${scheme.replace(/t/gi, "x")}://` : `${scheme}[:]//`))
-    .replace(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi, (domain) => domain.replace(/\./g, "[.]"));
+    .replace(UNI_HOST, (domain) => domain.replace(/[.\u3002\uff61]/g, "[.]"));
   if (!hosts.length && !writer) return inactive(text);
   const keeps = (token: string): boolean => {
     const t = token.toLowerCase();
@@ -1003,9 +1011,32 @@ export function defang(text: string, live: { hosts?: readonly string[]; writer?:
       return false;
     }
   };
-  return text.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"']*|[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}\b|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi,
+  const kept = text.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"']*|[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}\b|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi,
     // A token followed by anything a host can't end with ("%2e" decodes into another host) is never kept.
     (token, at: number, all: string) => (hostEnds(all, at + token.length) && keeps(token) ? token : inactive(token)));
+  // A host outside ASCII is never one the owner listed: inactive wherever it is, a kept link's included.
+  return kept.replace(UNI_HOST, (domain) => (/[^\x00-\x7f]/.test(domain) ? domain.replace(/[.\u3002\uff61]/g, "[.]") : domain));
+}
+
+/** The scripts whose writing puts an ideographic full stop between two sentences: there it ends a sentence, not a label. */
+const CJK = "\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}";
+/** A host's dot: a full stop, or an ideographic one, full or halfwidth (IDNA reads each as a dot), not followed by CJK writing. */
+const HOST_DOT = `(?:\\.|[\\u3002\\uff61](?![${CJK}]))`;
+/** A host in any script: labels of letters, digits or hyphens, and a last label of two letters or more. */
+const UNI_HOST = new RegExp(`(?<![\\p{L}\\p{N}-])[\\p{L}\\p{N}-]+(?:${HOST_DOT}[\\p{L}\\p{N}-]+)*${HOST_DOT}\\p{L}{2,}(?![\\p{L}\\p{N}])`, "gu");
+/** Every host dot between two letters or digits of any script, for a run too long to read for its hosts. */
+const HOST_DOT_ANY = new RegExp(`(?<=[\\p{L}\\p{N}-])${HOST_DOT}(?=[\\p{L}\\p{N}-])`, "gu");
+
+/**
+ * Each character a browser reads as one ASCII character of a link (NFKC: a fullwidth or circled letter, a fullwidth or
+ * one-dot-leader stop, a fullwidth colon or slash), as that character, so the checks after it read the host as a browser
+ * would. Nothing else changes: an ellipsis, a fraction or a symbol that folds into more than one character stays as written.
+ */
+export function foldHostChars(s: string): string {
+  return s.replace(/[^\x00-\x7f]/gu, (c) => {
+    const n = c.normalize("NFKC");
+    return n.length === 1 && /[A-Za-z0-9.:/@-]/.test(n) ? n : c;
+  });
 }
 
 /**
@@ -1291,6 +1322,56 @@ export function replyText(taf: Taf, r: Run, reply: Pick<Reply, "attachments" | "
   // The owner's marker never reaches the writer, wherever the taf put it: with nothing else said, nothing of it remains.
   const body = withoutDisclosure(plainText(withoutMarks(answer)).replace(/\n{3,}/g, "\n\n").trim() || "Done. I have nothing to add.", taf.writesFor);
   return [disclosureLineFor({ writesFor: taf.writesFor }, body), body, ...(notes.length ? [notes.join(" ")] : [])].join("\n\n");
+}
+
+/** How many withheld posts a held reply quotes, and how long each quote runs, in characters, its ellipsis included. */
+export const WITHHELD = { posts: 3, chars: 160 } as const;
+
+/**
+ * Why a reply waits, for the posts its run kept and didn't send (Run.withheld): each with its words, the post's text field
+ * as kiff/agents put the AI line first in it, that line taken off; a post whose words can't be found (no field starts with
+ * the line) is said as the record's call that didn't go through. The words are the taf's model's, maybe steered by a
+ * stranger: plain (no control, format or direction character), on one line, a markdown link as its words and address,
+ * every host inactive, and cut with an ellipsis. Shown to the owner only, never sent: no field of it is the reply's text.
+ */
+export function withheldConcerns(r: Pick<Run, "withheld">, writesFor: string | undefined): Concern[] {
+  const posts = Array.isArray(r.withheld) ? r.withheld : [];
+  if (!posts.length) return [];
+  const lines = new Set([...Object.values(disclosureLines({ writesFor })), disclosureLine({ writesFor }), DISCLOSURE_LINE].map((l) => line(l)));
+  const out: Concern[] = [];
+  let unread = false;
+  for (const p of posts) {
+    const text = postWords(p?.input, lines);
+    if (!text) { unread = true; continue; }
+    if (out.length < WITHHELD.posts && !out.some((c) => c.code === "record_post" && c.text === text)) out.push({ code: "record_post", text });
+  }
+  // More posts than are quoted: the rest is said as the record's call that didn't go through.
+  const more = out.length === WITHHELD.posts && posts.length > out.length;
+  return unread || more ? [...out, { code: "record" }] : out;
+}
+
+/** The words of a kept post: the first string in its input, a few levels deep, whose first line is the AI line, that line off. */
+function postWords(input: unknown, lines: ReadonlySet<string>): string {
+  const found: string[] = [];
+  const walk = (v: unknown, depth: number) => {
+    if (found.length || depth > 4) return;
+    if (typeof v === "string") {
+      const [first, ...rest] = v.split("\n");
+      if (lines.has(line(first ?? ""))) found.push(rest.join("\n"));
+    } else if (Array.isArray(v)) {
+      for (const x of v.slice(0, 20)) walk(x, depth + 1);
+    } else if (v && typeof v === "object") {
+      for (const x of Object.values(v).slice(0, 40)) walk(x, depth + 1);
+    }
+  };
+  walk(input, 0);
+  if (!found.length) return "";
+  // One line, plain; a markdown link or picture reads as its words and its address, so nothing is drawn as a link.
+  const flat = line(found[0]!).replace(/!?\[([^\]\n]{0,200})\]\(([^)\s]{0,2000})\)/g, (_m, words: string, to: string) => words ? `${words} (${to})` : to);
+  const words = defang(flat);
+  if (!words) return "";
+  const chars = [...words];
+  return chars.length <= WITHHELD.chars ? words : `${chars.slice(0, WITHHELD.chars - 1).join("").trimEnd()}…`;
 }
 
 /**

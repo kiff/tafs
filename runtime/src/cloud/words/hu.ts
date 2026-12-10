@@ -909,6 +909,7 @@ export const hu: Words = {
   door_concern_other_sender: "megnevez valaki mást, aki ennek a tafnak ír",
   door_concern_off_list_link: (host: string) => `olyan webhelyre mutató linket tartalmaz, amelyet ez az ajtó nem enged (${host})`,
   door_concern_record: "a Feljegyzés olyan hívást mutat, amely nem ment át, vagy amelynek az eredménye ismeretlen",
+  door_concern_record_post: (text: string) => `ennek a feladatnak egy bejegyzése nem ment el: „${text}”`,
   door_cant_do_partial: (taf: string, who: string) => `${taf} megválaszolta ${who} kérdésének egy részét. A többi itt vár rád.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} megválaszolta ${who} kérdésének egy részét${about}. A többi rád vár: a válaszhoz nyisd meg a tafs alkalmazást.`,
   door_api_label: "Másik alkalmazásból",
