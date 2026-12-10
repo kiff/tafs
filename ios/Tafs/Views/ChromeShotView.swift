@@ -26,7 +26,7 @@ struct ChromeShotView: View {
                     case .loading:
                         ProgressView().frame(maxWidth: .infinity, minHeight: 160)
                     case .shown(let shot):
-                        if let image = UIImage(data: shot.image) {
+                        if let image = PictureBound.image(shot.image) {
                             Image(uiImage: image)
                                 .resizable().scaledToFit()
                                 .frame(maxWidth: .infinity)
