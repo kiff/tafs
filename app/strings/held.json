@@ -1,0 +1,26 @@
+{
+  "about": "The apps' lines a served words pack never carries (design: what the apps draw from tafs cloud without a build, section 4). A line a person acts on with a signature, a consent, money or their security, or that says what happens to their data at a consent or a deletion: its record is the build the person ran, so it changes only with a build. `files`: every key of these features. `prefixes`: every key that starts with one of these. `keys`: these keys. tafs cloud's pack leaves them all out, and each app's reader refuses them from any pack. A new key outside a held file is listed here or in served_ok.json, as the Words read decides (served_check.py).",
+  "files": ["approval", "billing", "buying", "card", "commerce", "may_do", "pair", "plans", "protect", "purchase", "receipt", "sign_in"],
+  "prefixes": ["chrome.code_", "chrome.pair_", "chrome.release_", "extension.page_consent_", "extension.pair_", "settings.delete_account.", "settings.devices.", "settings.sign_in_code."],
+  "keys": [
+    "door.held_reason_unread",
+    "extension.aside_not_taf_site",
+    "extension.aside_sensitive",
+    "extension.step_refused_site_not_listed",
+    "onboarding.age",
+    "onboarding.age_n",
+    "onboarding.card_title",
+    "onboarding.consent_tick",
+    "onboarding.kiff_privacy",
+    "onboarding.privacy_links",
+    "onboarding.row_kiff_privacy",
+    "onboarding.row_tafs_privacy",
+    "onboarding.tafs_privacy",
+    "onboarding.tick_to_continue",
+    "settings.privacy_policy",
+    "voice.no_microphone",
+    "voice.tafs_turns_your_voice_into",
+    "watch.ask_needs_consent",
+    "watch.coach_needs_consent"
+  ]
+}

@@ -8,16 +8,17 @@ name: Runtime
 
 # The paths are the runtime and every file outside it that its tests read
 # (recipes/ in recipes.test.ts, docs/languages.md's Terms table and
-# docs/glossary.sha256 in words.test.ts, docs/drive.md in drive.test.ts), so
+# docs/glossary.sha256 in words.test.ts, docs/drive.md in drive.test.ts, app/strings in app-words.test.ts and the
+# bundle's served words packs), so
 # a change to one of those runs the tests too: a words-only change once left main red, and nothing deployed, with no
 # check run on its pull request. By hand (main only), a run deploys main as
 # it is, for when nothing under these paths has merged since a failed run.
 on:
   push:
     branches: [main]
-    paths: ["runtime/**", "infra/**", "contracts/**", "recipes/**", "docs/languages.md", "docs/glossary.sha256", "docs/drive.md", ".github/workflows/runtime.yml", ".github/runtime-newest.sh", ".github/runtime-newest/**"]
+    paths: ["runtime/**", "app/strings/**", "infra/**", "contracts/**", "recipes/**", "docs/languages.md", "docs/glossary.sha256", "docs/drive.md", ".github/workflows/runtime.yml", ".github/runtime-newest.sh", ".github/runtime-newest/**"]
   pull_request:
-    paths: ["runtime/**", "infra/**", "contracts/**", "recipes/**", "docs/languages.md", "docs/glossary.sha256", "docs/drive.md", ".github/workflows/runtime.yml", ".github/runtime-newest.sh", ".github/runtime-newest/**"]
+    paths: ["runtime/**", "app/strings/**", "infra/**", "contracts/**", "recipes/**", "docs/languages.md", "docs/glossary.sha256", "docs/drive.md", ".github/workflows/runtime.yml", ".github/runtime-newest.sh", ".github/runtime-newest/**"]
   workflow_dispatch:
 
 defaults:

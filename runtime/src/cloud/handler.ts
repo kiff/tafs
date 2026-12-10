@@ -41,6 +41,8 @@ import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChan
 import { dayIn, DOES, doorFor, heardThrough, knobOf, type KnobSetting, recipeOf, settingWords, type WaitOnOwner, waitsOnOwner } from "./knob.js";
 import { fromOf, handedByOf, requestDetail } from "./request.js";
 import { cardsResult, checkedResult, countedLine, threadResult, type ThreadResult } from "./result.js";
+import { bundledPack, tagMatches, wordsLanguage, wordsTag, type WordsPack } from "./app-words.js";
+import { runEndedLine } from "./runcauses.js";
 
 export { countedLine };
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
@@ -163,6 +165,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   POST /v1/coach/drive/{d}/results/{r} the app's answer to one of its requests
  *   GET  /v1/coach/drive/{d}/stream     its requests, as server-sent events (the streaming function)
  *   GET  /v1/time-zones                 ?q=: the service's IANA zones, searched here, as {zones: [{id, title}]}
+ *   GET  /v1/app/words                  ?lang=: the apps' served words for a shipped language, {lang, version, lines}, no session (ETag, app-words.ts)
  *   POST /v1/account/time-zone          reapply KIFF's confirmed account zone to recurring taf schedules; no zone accepted from the caller
  *   GET  /v1/setup                      the account's Setup (Coach), or null
  *   POST /v1/setup                      {draft_id, claim_secret}: start it once (kiff/agents#91)
@@ -407,6 +410,8 @@ export interface Deps {
   watchTafChat?: boolean | readonly string[];
   /** How the apps move the mascot (TAFS_MASCOT_MOTION, home.ts): served on Home as `look.mascot_motion`; `simple` when unset. */
   mascotMotion?: MascotMotion;
+  /** The apps' served words, by language (app-words.ts): missing, the packs bundled with this runtime. */
+  appWords?: (lang: string) => Promise<WordsPack | undefined>;
   /** How logos are fetched and drawn (logos.ts): the real ones when missing. */
   logos?: LogoDeps;
   /** KIFF's permit keys, by kid; missing, the ones KIFF publishes. */
@@ -841,7 +846,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures hands kiff-deletion erase voice redeem session check end consent").split(" "));
+  "unarchive usage versions work webhooks app words record cases receipts brief decisions later files download ready planque pictures hands kiff-deletion erase voice redeem session check end consent").split(" "));
 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
@@ -867,6 +872,24 @@ function codeOf(r: HTTPResult): string | undefined {
 }
 
 
+/**
+ * GET /v1/app/words?lang=: a shipped language's served words, `{lang, version, lines}`, with its version as the ETag and
+ * 304 on a match. A `lang` the apps don't ship is 400 `words_language` before any pack is read; a bundle without the
+ * pack is 503 `words_unavailable`, and the app keeps its own lines. Public: a cache in front may keep it, and must ask
+ * again each time (`no-cache`), so a deploy's words are served at once.
+ */
+async function appWordsRoute(event: HTTPEvent, deps: Deps): Promise<PageResponse> {
+  const lang = wordsLanguage(new URLSearchParams(event.rawQueryString ?? "").get("lang"));
+  if (!lang) throw new HTTPError(400, "lang is not a language the apps ship", { code: "words_language" });
+  const pack = await (deps.appWords ?? bundledPack)(lang);
+  if (!pack) throw new HTTPError(503, "the served words aren't in this build", { code: "words_unavailable" });
+  const etag = wordsTag(pack);
+  const headers = { "content-type": "application/json", etag, "cache-control": "public, no-cache" };
+  return new PageResponse(tagMatches(event.headers?.["if-none-match"], etag)
+    ? { statusCode: 304, headers, body: "" }
+    : { statusCode: 200, headers, body: JSON.stringify(pack) });
+}
+
 async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   const method = event.requestContext.http.method.toUpperCase();
   const parts = event.rawPath.split("/").filter(Boolean);
@@ -876,6 +899,11 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (method === "GET" && parts.length === 3 && parts[1] === "logos") return logoRoute(parts[2]!, deps);
   if (method === "GET" && parts.length === 2 && parts[1] === "jobs") {
     return { jobs: JOBS.map((j) => ({ id: j.id, name: j.name, summary: j.summary, cron: j.cron })) };
+  }
+  // The apps' served words: no session, as words aren't private (app-words.ts).
+  if (parts[1] === "app" && parts[2] === "words" && parts.length === 3) {
+    if (method !== "GET") throw new HTTPError(404, "not found");
+    return appWordsRoute(event, deps);
   }
   if (method === "GET" && parts.length === 2 && parts[1] === "time-zones") {
     const q = (new URLSearchParams(event.rawQueryString ?? "").get("q") ?? "").trim().toLowerCase().slice(0, 100);
@@ -14625,6 +14653,7 @@ async function planquePictures(event: HTTPEvent, part: string | undefined, deps:
  */
 async function runEnded(event: HTTPEvent, deps: Deps): Promise<unknown> {
   const note = parseNote(rawBody(event));
+  if (note) await logRunEnded(note, deps);
   // A run that paused waiting for a vendor's event whose event already came (a fast vendor) is answered now.
   if (note && deps.doors) await answerKeptEvents(note, doorContext(deps));
   if (note && deps.doors && await apiRunEnded(note, doorContext(deps), (await deps.doors.config()).publicURL)) return { taken: true };
@@ -14674,6 +14703,19 @@ async function runEnded(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   await deps.coach.put(claim, "told", new Date(at.getTime() + TASK_KEPT_MS));
   return told;
+}
+
+/**
+ * One log line per run's end (runcauses.ts `runEndedLine`): a run that failed or stopped is read back for its code, so
+ * the logs say why. A read that fails logs the status alone, and never stops the note being told.
+ */
+async function logRunEnded(note: NonNullable<ReturnType<typeof parseNote>>, deps: Deps): Promise<void> {
+  const tenant = refTenant(note.ref);
+  let run: Run | undefined;
+  if (tenant && (note.status === "ERROR" || note.status === "CANCELLED" || note.status === "PAUSED")) {
+    run = await deps.agents.getRun(tenant, note.agent, note.run).catch(() => undefined);
+  }
+  console.log(JSON.stringify(runEndedLine(note.status, run)));
 }
 
 /**
