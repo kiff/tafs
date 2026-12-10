@@ -309,9 +309,12 @@ rows as before (`PlansPanel`), and anyone else reads Plan & usage's own lines (w
 - **After a plan bought there** (`design/purchase-confirm-mockup`, frames 2 and 3; `PurchaseConfirmViews.kt`):
   - Play done, held (Pending) or changing at the renewal (Scheduled): Choose a plan closes, and a sheet over Plan & usage
     confirms it (`AppModel.purchaseConfirm`, kept outside `AppState`).
-  - While KIFF's offering doesn't yet mark the bought plan `current`, it shows "Almost there" and Google Play's line, reading
-    KIFF's plan again every 3 seconds, 20 times at most. Once KIFF has the plan it turns in place into a tick, "You're on
-    {plan}" with KIFF's name for it, KIFF's credits line for it, "They start today." and Done. Never a price.
+  - While KIFF's offering doesn't yet mark the bought plan `current`, it shows "Almost there" and Google Play's line. Once KIFF
+    has the plan it turns in place into a tick, "You're on {plan}" with KIFF's name for it, KIFF's credits line for it, "They
+    start today." and Done. Never a price.
+  - The wait reads KIFF's offering alone (`current` is all it looks at), at once and then after 2, 3, 5, 8, 13 and 21 seconds:
+    7 reads in 52 seconds (`AppModel.CONFIRM_WAITS_MS`). A failed read counts. Plan & usage is read in full once, when the plan
+    turns current or the reads run out. Plan & usage closed and opened again goes on with the reads left, never starts over.
   - A purchase Play still holds, or a change at the renewal, says so in its own words and isn't read again.
   - Done closes it on Plan & usage and opens nothing else: not Coach, not Coach's tools. Solo, once KIFF reads it, keeps "Solo
     is on" on the buy panel.

@@ -11489,6 +11489,7 @@ class AppModel(
     // else (not recorded, not added, cancelled, failed) keeps today's lines, with Choose a plan open.
     if (item.kind == bot.tafs.app.kiff.OfferItem.PLAN && (outcome == PurchaseOutcome.Done || outcome == PurchaseOutcome.Pending || outcome == PurchaseOutcome.Scheduled)) {
       _state.update { it.copy(buying = null, purchaseNote = null) }
+      confirmReads = 0
       _purchaseConfirm.value = PurchaseConfirm(item.id, waiting = !planCurrent(item.id), words = if (outcome == PurchaseOutcome.Done) null else words)
       return
     }
@@ -11501,20 +11502,43 @@ class AppModel(
   /** Whether KIFF's offering, as last read, marks this plan as the account's. */
   private fun planCurrent(item: String): Boolean = _planAndReady.value.offering?.items?.any { it.id == item && it.current } == true
 
+  /** How many of [CONFIRM_WAITS_MS]'s reads the confirmation shown has had: a Plan & usage opened again goes on from there. */
+  private var confirmReads = 0
+
   /**
-   * Reads KIFF's plan again while the confirmation waits on it (frame 3), every [CONFIRM_EVERY_MS], at most [CONFIRM_READS] times:
-   * once KIFF marks the bought plan current, the sheet turns into frame 2 in place. Run by the sheet, so it stops when the sheet goes;
-   * a sheet held in Play's own words is never read again.
+   * While the confirmation waits on KIFF (frame 3): reads only KIFF's offering, after each of [CONFIRM_WAITS_MS] in turn (at once,
+   * then backing off, under a minute in all), since its `current` is all the wait looks at. Once KIFF marks the bought plan current
+   * the sheet turns into frame 2 in place; then, or when the reads run out, Plan & usage is read once in full. Run by the sheet, so
+   * it stops when the sheet goes, and a sheet shown again goes on with the reads it hasn't had; a sign-out or another account stops
+   * it, and a sheet held in Play's own words is never read again.
    */
   suspend fun awaitPurchaseConfirmed() {
     val generation = accountGeneration
-    repeat(CONFIRM_READS) {
+    while (confirmReads < CONFIRM_WAITS_MS.size) {
       val shown = _purchaseConfirm.value ?: return
       if (!shown.waiting || shown.words != null) return
-      refreshUsage()
-      if (generation != accountGeneration) return
-      if (planCurrent(shown.item)) { _purchaseConfirm.update { c -> if (c?.item == shown.item) c.copy(waiting = false) else c }; return }
-      kotlinx.coroutines.delay(CONFIRM_EVERY_MS)
+      kotlinx.coroutines.delay(CONFIRM_WAITS_MS[confirmReads])
+      confirmReads++
+      readOfferingNow(generation)
+      if (generation != accountGeneration || _purchaseConfirm.value?.item != shown.item) return
+      if (planCurrent(shown.item)) {
+        _purchaseConfirm.update { c -> if (c?.item == shown.item) c.copy(waiting = false) else c }
+        refreshUsage()
+        return
+      }
+      if (confirmReads == CONFIRM_WAITS_MS.size) refreshUsage()
+    }
+  }
+
+  /** KIFF's offering alone, as [refreshUsage] reads it; a failed read keeps the plans already read and counts as a read. */
+  private suspend fun readOfferingNow(generation: Int) {
+    try {
+      val offering = kiff.offering(purchases.country())
+      if (generation == accountGeneration) _planAndReady.update { it.copy(offering = offering, offeringError = null) }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      if (generation == accountGeneration) _planAndReady.update { it.copy(offeringError = Words.Billing.plansCouldNotRead(why = ErrorWords.of(e))) }
     }
   }
 
@@ -11852,9 +11876,8 @@ class AppModel(
   }
 
   companion object {
-    /** How often, and how many times, the purchase confirmation reads KIFF's plan again while it waits (about a minute). */
-    const val CONFIRM_EVERY_MS = 3_000L
-    const val CONFIRM_READS = 20
+    /** The purchase confirmation's waits before each read of KIFF's offering: at once, then backing off; 52 s and 7 reads in all. */
+    val CONFIRM_WAITS_MS = longArrayOf(0, 2_000, 3_000, 5_000, 8_000, 13_000, 21_000)
     /** The change a held-call push names for an open app: Needs you and the chat read KIFF's held calls again. */
     const val HELD_CHANGE = "held"
     /** tafs cloud's codes for a run that waits on credits. */

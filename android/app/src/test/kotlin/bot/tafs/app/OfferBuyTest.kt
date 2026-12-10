@@ -149,20 +149,32 @@ class OfferBuyTest {
     assertNull("no note on the list while the sheet waits", m.state.value.purchaseNote)
     // KIFF now has Solo: the sheet's read turns it into frame 2.
     transport.answer("GET /v1/offering", 200, offering(null, plan("solo", solo, current = true), plan("solo_plus", plus)))
+    val usages = transport.requestsTo("GET /v1/me/usage").size
     m.awaitPurchaseConfirmed()
     assertEquals(PurchaseConfirm("solo", waiting = false), m.purchaseConfirm.value)
+    assertEquals("Plan & usage read in full once KIFF has the plan", usages + 1, transport.requestsTo("GET /v1/me/usage").size)
     m.dismissPurchaseConfirm()
     assertNull(m.purchaseConfirm.value)
     assertEquals(PurchaseNote.SOLO_ON, m.state.value.purchaseNote?.at)
   }
 
+  /**
+   * The wait reads KIFF's offering alone, once per wait in [AppModel.CONFIRM_WAITS_MS] (7, backing off), then Plan & usage once in
+   * full; a sheet shown again (Plan & usage closed and opened) goes on from there and never starts the reads over. Plants: a full
+   * read each tick, or a count kept per wait, fail here.
+   */
   @Test fun aPlanKiffDoesntReadYetStaysAlmostThereAndDoneSaysNothing() = runTest {
     val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
     m.buyOffered("solo")
-    val before = transport.requestsTo("GET /v1/offering").size
+    val offers = transport.requestsTo("GET /v1/offering").size
+    val usages = transport.requestsTo("GET /v1/me/usage").size
     m.awaitPurchaseConfirmed()
     assertEquals(PurchaseConfirm("solo", waiting = true), m.purchaseConfirm.value)
-    assertEquals("read again while it waits, and no more", before + AppModel.CONFIRM_READS, transport.requestsTo("GET /v1/offering").size)
+    assertEquals("7 offering reads, then one in the full read", offers + AppModel.CONFIRM_WAITS_MS.size + 1, transport.requestsTo("GET /v1/offering").size)
+    assertEquals("Plan & usage read in full once, at the end", usages + 1, transport.requestsTo("GET /v1/me/usage").size)
+    // Plan & usage closed and opened again: the sheet's wait runs again, and reads nothing more.
+    m.awaitPurchaseConfirmed()
+    assertEquals(offers + AppModel.CONFIRM_WAITS_MS.size + 1, transport.requestsTo("GET /v1/offering").size)
     m.dismissPurchaseConfirm()
     assertNull(m.purchaseConfirm.value)
     assertNull("Done says nothing until KIFF has the plan", m.state.value.purchaseNote)
