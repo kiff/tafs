@@ -11,19 +11,6 @@
         "type": "stop"
       },
       {
-        "type": "mic",
-        "buffers": 250,
-        "converted": 250,
-        "failed": 0,
-        "bytes": 240000,
-        "channels": 1,
-        "rate": 24000,
-        "sent": 250,
-        "send_failed": 0,
-        "processed": 1,
-        "peak": 1234
-      },
-      {
         "type": "hangup"
       }
     ],
