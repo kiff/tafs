@@ -49,7 +49,7 @@ internal fun readAtMost(input: java.io.InputStream, cap: Int): ByteArray {
   while (true) {
     val n = input.read(buffer)
     if (n < 0) break
-    if (out.size() + n > cap) throw java.io.IOException("The answer is longer than $cap bytes")
+    if (out.size() + n > cap) throw java.io.IOException()
     out.write(buffer, 0, n)
   }
   return out.toByteArray()
@@ -75,7 +75,7 @@ class UrlConnectionTransport(
       val status = connection.responseCode
       val stream = if (status in 200..399) connection.inputStream else connection.errorStream
       val cap = request.maxBytes
-      if (cap != null && connection.contentLengthLong > cap) throw java.io.IOException("The answer is longer than $cap bytes")
+      if (cap != null && connection.contentLengthLong > cap) throw java.io.IOException()
       HttpResponse(status, stream?.use { if (cap == null) it.readBytes() else readAtMost(it, cap) } ?: ByteArray(0),
         connection.headerFields.mapNotNull { (name, values) -> name?.lowercase(java.util.Locale.ROOT)?.let { it to values.joinToString(", ") } }.toMap())
     } finally {
