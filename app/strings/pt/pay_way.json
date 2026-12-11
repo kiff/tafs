@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Adicionar ao Card",
+  "pay_way.allow_from_now": "Permitir esta forma a partir de agora…",
+  "pay_way.ask": "{taf} pode comprar por si dentro do seu Card. Quando uma loja pode ser paga de mais de uma forma, que formas pode {taf} usar, e por que ordem?",
+  "pay_way.ask_first": "Se nenhuma servir, pergunto-lhe primeiro.",
+  "pay_way.cant_here": "Não posso comprá-lo aqui eu mesmo: esta loja recebe o cartão no formulário próprio da sua empresa de pagamentos, que eu não preencho.",
+  "pay_way.card_lets_chrome": "Esta loja recebe o cartão no formulário próprio da sua empresa de pagamentos, que eu não preencho. O seu Card permite-me prepará-lo no seu Chrome em vez disso.",
+  "pay_way.card_on_page": "Um cartão criado só para esta encomenda, na página da loja",
+  "pay_way.chrome": "Pronto no seu Chrome, e paga com o seu próprio cartão",
+  "pay_way.dont_buy": "Não comprar",
+  "pay_way.get_ready_chrome": "Preparar no seu Chrome",
+  "pay_way.how": "Como quer pagar? O total é {total}, como combinado.",
+  "pay_way.open_shop": "Abrir a página da loja",
+  "pay_way.open_shop_ask": "Abro a página da loja, para pagar lá? Verifiquei o preço ({price}) e a entrega ({delivery}).",
+  "pay_way.shop_page": "A página da loja, aberta para pagar você mesmo",
+  "pay_way.sign_next": "A seguir assina o Card, como em qualquer limite.",
+  "pay_way.token": "Um cartão criado só para esta encomenda, através do próprio sistema da loja",
+  "pay_way.waiting_fill": "Precisa de si. Nada é preenchido nem pago até escolher.",
+  "pay_way.waiting_pay": "Precisa de si. Nada é pago até escolher."
+}

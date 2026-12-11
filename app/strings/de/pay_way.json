@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Zur Card hinzufügen",
+  "pay_way.allow_from_now": "Diesen Weg ab jetzt erlauben…",
+  "pay_way.ask": "{taf} kann innerhalb deiner Card für dich kaufen. Wenn ein Shop auf mehr als eine Art bezahlt werden kann: Welche Wege darf {taf} nutzen, und in welcher Reihenfolge?",
+  "pay_way.ask_first": "Wenn keiner davon passt, frage ich dich zuerst.",
+  "pay_way.cant_here": "Hier kann ich es nicht selbst kaufen: Dieser Shop nimmt die Karte im eigenen Formular seines Zahlungsanbieters entgegen, und das fülle ich nicht aus.",
+  "pay_way.card_lets_chrome": "Dieser Shop nimmt die Karte im eigenen Formular seines Zahlungsanbieters entgegen, und das fülle ich nicht aus. Deine Card erlaubt mir, es stattdessen in deinem Chrome vorzubereiten.",
+  "pay_way.card_on_page": "Eine Karte nur für diese Bestellung, auf der Seite des Shops",
+  "pay_way.chrome": "Bereit in deinem Chrome, und du bezahlst mit deiner eigenen Karte",
+  "pay_way.dont_buy": "Nicht kaufen",
+  "pay_way.get_ready_chrome": "In deinem Chrome vorbereiten",
+  "pay_way.how": "Wie möchtest du bezahlen? Der Gesamtbetrag ist {total}, wie vereinbart.",
+  "pay_way.open_shop": "Seite des Shops öffnen",
+  "pay_way.open_shop_ask": "Soll ich die Seite des Shops öffnen, damit du dort bezahlst? Ich habe den Preis ({price}) und die Lieferung ({delivery}) geprüft.",
+  "pay_way.shop_page": "Die Seite des Shops, für dich geöffnet, damit du selbst bezahlst",
+  "pay_way.sign_next": "Danach unterschreibst du die Card, wie bei jedem Limit.",
+  "pay_way.token": "Eine Karte nur für diese Bestellung, über das eigene System des Shops",
+  "pay_way.waiting_fill": "Wartet auf dich. Nichts wird ausgefüllt oder bezahlt, bis du wählst.",
+  "pay_way.waiting_pay": "Wartet auf dich. Nichts wird bezahlt, bis du wählst."
+}

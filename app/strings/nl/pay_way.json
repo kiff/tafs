@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Toevoegen aan de Card",
+  "pay_way.allow_from_now": "Deze manier voortaan toestaan…",
+  "pay_way.ask": "{taf} kan binnen je Card voor je kopen. Als een winkel op meer dan één manier betaald kan worden, welke manieren mag {taf} gebruiken, en in welke volgorde?",
+  "pay_way.ask_first": "Als geen ervan past, vraag ik het je eerst.",
+  "pay_way.cant_here": "Hier kan ik het niet zelf kopen: deze winkel neemt de kaart aan in het eigen formulier van zijn betaalbedrijf, en dat vul ik niet in.",
+  "pay_way.card_lets_chrome": "Deze winkel neemt de kaart aan in het eigen formulier van zijn betaalbedrijf, en dat vul ik niet in. Je Card laat me het in plaats daarvan klaarzetten in je Chrome.",
+  "pay_way.card_on_page": "Een kaart alleen voor deze bestelling, op de pagina van de winkel",
+  "pay_way.chrome": "Klaar in je Chrome, en je betaalt met je eigen kaart",
+  "pay_way.dont_buy": "Niet kopen",
+  "pay_way.get_ready_chrome": "Klaarzetten in je Chrome",
+  "pay_way.how": "Hoe wil je betalen? Het totaal is {total}, zoals afgesproken.",
+  "pay_way.open_shop": "Pagina van de winkel openen",
+  "pay_way.open_shop_ask": "Zal ik de pagina van de winkel openen, zodat je daar betaalt? Ik heb de prijs ({price}) en de levering ({delivery}) gecontroleerd.",
+  "pay_way.shop_page": "De pagina van de winkel, voor je geopend zodat je zelf betaalt",
+  "pay_way.sign_next": "Daarna onderteken je de Card, zoals bij elke limiet.",
+  "pay_way.token": "Een kaart alleen voor deze bestelling, via het eigen systeem van de winkel",
+  "pay_way.waiting_fill": "Wacht op jou. Er wordt niets ingevuld of betaald tot je kiest.",
+  "pay_way.waiting_pay": "Wacht op jou. Er wordt niets betaald tot je kiest."
+}

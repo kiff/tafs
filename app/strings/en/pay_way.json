@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Add to the Card",
+  "pay_way.allow_from_now": "Allow this way from now on…",
+  "pay_way.ask": "{taf} can buy for you within your Card. When a shop can be paid more than one way, which ways may {taf} use, and in what order?",
+  "pay_way.ask_first": "If none of these fits, I'll ask you first.",
+  "pay_way.cant_here": "I can't buy it here myself: this shop takes the card in its payment company's own form, which I don't fill.",
+  "pay_way.card_lets_chrome": "This shop takes the card in its payment company's own form, which I don't fill. Your Card lets me get it ready in your Chrome instead.",
+  "pay_way.card_on_page": "A card made just for this order, on the shop's page",
+  "pay_way.chrome": "Ready in your Chrome, and you pay with your own card",
+  "pay_way.dont_buy": "Don't buy it",
+  "pay_way.get_ready_chrome": "Get it ready in your Chrome",
+  "pay_way.how": "How would you like to pay? The total is {total}, as agreed.",
+  "pay_way.open_shop": "Open the shop's page",
+  "pay_way.open_shop_ask": "Shall I open the shop's page, for you to pay there? I've checked the price ({price}) and delivery ({delivery}).",
+  "pay_way.shop_page": "The shop's page, opened for you to pay yourself",
+  "pay_way.sign_next": "You'll sign the Card next, as for any limit.",
+  "pay_way.token": "A card made just for this order, through the shop's own system",
+  "pay_way.waiting_fill": "Waiting for you. Nothing is filled or paid until you choose.",
+  "pay_way.waiting_pay": "Waiting for you. Nothing is paid until you choose."
+}
