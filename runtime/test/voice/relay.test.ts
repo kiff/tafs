@@ -446,3 +446,12 @@ test("the relay's process warms the same getters a call uses, at its start and o
   assert.match(main, /setInterval\(warm, TOKENS_EVERY_MS\)\.unref\(\)/);
   assert.equal(main.split("managedIdentityToken(").length - 1, 2);
 });
+
+test("each relay deploy keeps one replica always on, and leaves its most replicas as they are", async () => {
+  const { readFileSync } = await import("node:fs");
+  const wf = readFileSync(new URL("../../../.github/workflows/voice-relay.yml", import.meta.url), "utf8");
+  const updates = wf.split("\n").filter((l) => /\baz containerapp update\b/.test(l));
+  assert.equal(updates.length, 1);
+  assert.match(updates[0]!, /--image "\$\{REGISTRY\}\.azurecr\.io\/voice-relay:\$\{GITHUB_SHA\}" --min-replicas 1 --output none$/);
+  assert.doesNotMatch(wf, /--max-replicas|--min-replicas 0/);
+});
