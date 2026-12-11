@@ -1,1 +1,0 @@
-- iPhone and iPad: Talk floats over the taf's chat instead of taking a row above the message box, and always shows the Calling mascot, floating slowly ([docs/voice.md](docs/voice.md)).
