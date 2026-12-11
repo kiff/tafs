@@ -3131,6 +3131,7 @@
     <string name="voice_bubble_label">Falar com %1$s</string>
     <string name="voice_bubble_talk">Falar</string>
     <string name="voice_call_about">Sobre a voz</string>
+    <string name="voice_call_bar_label">Abrir a chamada com %1$s</string>
     <string name="voice_call_chat">Chat</string>
     <string name="voice_call_company_limit_reached">A sua empresa atingiu o limite de gastos mensal. Quem gere a faturação pode aumentá-lo.</string>
     <string name="voice_call_connecting">Conectando…</string>
@@ -3143,11 +3144,14 @@
     <string name="voice_call_listening">Ouvindo…</string>
     <string name="voice_call_mic_refused">O tafs não consegue usar o microfone. Para falar com o seu taf, permita o acesso nas configurações do dispositivo.</string>
     <string name="voice_call_minutes_left">Minutos incluídos restantes este mês: %1$s</string>
+    <string name="voice_call_mute">Desativar microfone</string>
+    <string name="voice_call_muted">Microfone desativado</string>
     <string name="voice_call_no_plan">As chamadas de voz vêm com um plano. Escolha um para falar com os seus tafs.</string>
     <string name="voice_call_note_label">Nota da voz · não é enviada ao seu taf</string>
     <string name="voice_call_speaking">Falando…</string>
     <string name="voice_call_thinking">Pensando…</string>
     <string name="voice_call_unavailable">A voz não está disponível neste momento. Tente novamente daqui a pouco.</string>
+    <string name="voice_call_unmute">Ativar microfone</string>
     <string name="voice_call_uses_credits">Esta chamada usa créditos: %1$s por minuto.</string>
     <string name="voice_cancel_dictating">Cancelar o ditado</string>
     <string name="voice_cannot">Este telefone não consegue reconhecer %1$s no próprio telefone, por isso o microfone não funciona aqui. Pode escrever em vez disso.</string>

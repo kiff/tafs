@@ -3211,6 +3211,7 @@
     <string name="voice_bubble_label">לדבר עם %1$s</string>
     <string name="voice_bubble_talk">שיחה קולית</string>
     <string name="voice_call_about">על הקול</string>
+    <string name="voice_call_bar_label">פתיחת השיחה עם %1$s</string>
     <string name="voice_call_chat">שיחה</string>
     <string name="voice_call_company_limit_reached">החברה הגיעה למגבלת ההוצאה החודשית שלה. מי שמנהלים את החיוב יכולים להעלות אותה.</string>
     <string name="voice_call_connecting">מתחבר…</string>
@@ -3223,11 +3224,14 @@
     <string name="voice_call_listening">האזנה…</string>
     <string name="voice_call_mic_refused">ל-tafs אין גישה למיקרופון. כדי לדבר עם ה-taf, יש לאפשר את הגישה בהגדרות המכשיר.</string>
     <string name="voice_call_minutes_left">דקות כלולות שנותרו החודש: %1$s</string>
+    <string name="voice_call_mute">השתקה</string>
+    <string name="voice_call_muted">מושתק</string>
     <string name="voice_call_no_plan">שיחות קול כלולות בתוכנית. בחירת תוכנית מאפשרת לדבר עם ה-taf שלך.</string>
     <string name="voice_call_note_label">הערת הקול · לא נשלחת ל-taf</string>
     <string name="voice_call_speaking">דיבור…</string>
     <string name="voice_call_thinking">חשיבה…</string>
     <string name="voice_call_unavailable">שיחות קול לא זמינות כרגע. יש לנסות שוב בעוד רגע.</string>
+    <string name="voice_call_unmute">ביטול השתקה</string>
     <string name="voice_call_uses_credits">השיחה הזו משתמשת בקרדיטים: %1$s לדקה.</string>
     <string name="voice_cancel_dictating">ביטול הכתבה</string>
     <string name="voice_cannot">הטלפון הזה לא יכול לזהות %1$s על הטלפון עצמו, ולכן המיקרופון לא עובד כאן. אפשר להקליד במקום.</string>

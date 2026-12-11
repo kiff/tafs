@@ -3131,6 +3131,7 @@
     <string name="voice_bubble_label">%1$s-এর সঙ্গে কথা বলুন</string>
     <string name="voice_bubble_talk">কথা বলুন</string>
     <string name="voice_call_about">ভয়েস সম্পর্কে</string>
+    <string name="voice_call_bar_label">%1$s-এর সঙ্গে কল খুলুন</string>
     <string name="voice_call_chat">চ্যাট</string>
     <string name="voice_call_company_limit_reached">আপনার কোম্পানি তার মাসিক খরচের সীমায় পৌঁছেছে। যিনি বিলিং পরিচালনা করেন তিনি এটি বাড়াতে পারেন।</string>
     <string name="voice_call_connecting">সংযোগ হচ্ছে…</string>
@@ -3143,11 +3144,14 @@
     <string name="voice_call_listening">শুনছে…</string>
     <string name="voice_call_mic_refused">tafs মাইক্রোফোন ব্যবহার করতে পারছে না। আপনার taf-এর সঙ্গে কথা বলতে, ডিভাইসের সেটিংসে এর অনুমতি দিন।</string>
     <string name="voice_call_minutes_left">এই মাসে বাকি অন্তর্ভুক্ত মিনিট: %1$s</string>
+    <string name="voice_call_mute">মিউট করুন</string>
+    <string name="voice_call_muted">মিউট করা আছে</string>
     <string name="voice_call_no_plan">ভয়েস কল একটি পরিকল্পনার সঙ্গে আসে। আপনার taf-এর সঙ্গে কথা বলতে একটি পরিকল্পনা বেছে নিন।</string>
     <string name="voice_call_note_label">কণ্ঠের নোট · আপনার taf-এ পাঠানো হয় না</string>
     <string name="voice_call_speaking">বলছে…</string>
     <string name="voice_call_thinking">ভাবছে…</string>
     <string name="voice_call_unavailable">ভয়েস এখন পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="voice_call_unmute">আনমিউট করুন</string>
     <string name="voice_call_uses_credits">এই কলে ক্রেডিট লাগছে: প্রতি মিনিটে %1$s।</string>
     <string name="voice_cancel_dictating">বলে লেখা বাতিল করুন</string>
     <string name="voice_cannot">এই ফোন %1$s ফোনেই চিনতে পারে না, তাই এখানে মাইক কাজ করে না। এর বদলে আপনি টাইপ করতে পারেন।</string>

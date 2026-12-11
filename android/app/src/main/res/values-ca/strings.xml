@@ -3131,6 +3131,7 @@
     <string name="voice_bubble_label">Parla amb %1$s</string>
     <string name="voice_bubble_talk">Parla</string>
     <string name="voice_call_about">Sobre la veu</string>
+    <string name="voice_call_bar_label">Obre la trucada amb %1$s</string>
     <string name="voice_call_chat">Xat</string>
     <string name="voice_call_company_limit_reached">La teva empresa ha arribat al seu límit de despesa mensual. Qui gestiona la facturació el pot pujar.</string>
     <string name="voice_call_connecting">S\'està connectant…</string>
@@ -3143,11 +3144,14 @@
     <string name="voice_call_listening">Escoltant…</string>
     <string name="voice_call_mic_refused">tafs no pot fer servir el micròfon. Per parlar amb el teu taf, permet-ho a la configuració del dispositiu.</string>
     <string name="voice_call_minutes_left">Minuts inclosos que queden aquest mes: %1$s</string>
+    <string name="voice_call_mute">Silencia el micròfon</string>
+    <string name="voice_call_muted">Micròfon silenciat</string>
     <string name="voice_call_no_plan">Les trucades de veu formen part d\'un pla. Tria\'n un per parlar amb els teus taf.</string>
     <string name="voice_call_note_label">Nota de la veu · no s\'envia al teu taf</string>
     <string name="voice_call_speaking">Parlant…</string>
     <string name="voice_call_thinking">Pensant…</string>
     <string name="voice_call_unavailable">La veu no està disponible ara mateix. Torna-ho a provar d\'aquí a una estona.</string>
+    <string name="voice_call_unmute">Activa el micròfon</string>
     <string name="voice_call_uses_credits">Aquesta trucada fa servir crèdits: %1$s per minut.</string>
     <string name="voice_cancel_dictating">Cancel·la el dictat</string>
     <string name="voice_cannot">Aquest telèfon no pot reconèixer %1$s al propi telèfon, així que el micròfon no funciona aquí. Pots escriure en lloc d\'això.</string>

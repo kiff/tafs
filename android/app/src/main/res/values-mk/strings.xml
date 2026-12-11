@@ -3131,6 +3131,7 @@
     <string name="voice_bubble_label">Гласовен повик: %1$s</string>
     <string name="voice_bubble_talk">Зборувај</string>
     <string name="voice_call_about">За гласот</string>
+    <string name="voice_call_bar_label">Отвори го повикот: %1$s</string>
     <string name="voice_call_chat">Разговор</string>
     <string name="voice_call_company_limit_reached">Твојата компанија го достигна својот месечен лимит за трошење. Тој што управува со наплатата може да го зголеми.</string>
     <string name="voice_call_connecting">Се поврзува…</string>
@@ -3143,11 +3144,14 @@
     <string name="voice_call_listening">Слуша…</string>
     <string name="voice_call_mic_refused">tafs не може да го користи микрофонот. За да зборуваш со твојот taf, дозволи го во поставките на уредот.</string>
     <string name="voice_call_minutes_left">Преостанати вклучени минути овој месец: %1$s</string>
+    <string name="voice_call_mute">Исклучи микрофон</string>
+    <string name="voice_call_muted">Микрофонот е исклучен</string>
     <string name="voice_call_no_plan">Гласовните повици доаѓаат со план. Избери план за да разговараш со твоите tafови.</string>
     <string name="voice_call_note_label">Белешка на гласот · не се испраќа до твојот taf</string>
     <string name="voice_call_speaking">Зборува…</string>
     <string name="voice_call_thinking">Размислува…</string>
     <string name="voice_call_unavailable">Гласот не е достапен во моментов. Обиди се повторно за малку.</string>
+    <string name="voice_call_unmute">Вклучи микрофон</string>
     <string name="voice_call_uses_credits">Овој повик троши кредити: %1$s во минута.</string>
     <string name="voice_cancel_dictating">Откажи го диктирањето</string>
     <string name="voice_cannot">Овој телефон не може да препознава %1$s на самиот телефон, па микрофонот не работи тука. Наместо тоа можеш да пишуваш.</string>

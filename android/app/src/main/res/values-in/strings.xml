@@ -3051,6 +3051,7 @@
     <string name="voice_bubble_label">Bicara dengan %1$s</string>
     <string name="voice_bubble_talk">Bicara</string>
     <string name="voice_call_about">Tentang suara</string>
+    <string name="voice_call_bar_label">Buka panggilan dengan %1$s</string>
     <string name="voice_call_chat">Obrolan</string>
     <string name="voice_call_company_limit_reached">Perusahaan Anda telah mencapai batas pengeluaran bulanannya. Orang yang mengelola tagihan dapat menaikkannya.</string>
     <string name="voice_call_connecting">Menghubungkan…</string>
@@ -3063,11 +3064,14 @@
     <string name="voice_call_listening">Mendengarkan…</string>
     <string name="voice_call_mic_refused">tafs tidak bisa menggunakan mikrofon. Untuk berbicara dengan taf Anda, izinkan di pengaturan perangkat Anda.</string>
     <string name="voice_call_minutes_left">Sisa menit termasuk bulan ini: %1$s</string>
+    <string name="voice_call_mute">Bisukan</string>
+    <string name="voice_call_muted">Dibisukan</string>
     <string name="voice_call_no_plan">Panggilan suara tersedia dengan paket langganan. Pilih salah satu untuk berbicara dengan tafs Anda.</string>
     <string name="voice_call_note_label">Catatan dari suara · tidak dikirim ke taf Anda</string>
     <string name="voice_call_speaking">Berbicara…</string>
     <string name="voice_call_thinking">Berpikir…</string>
     <string name="voice_call_unavailable">Suara tidak tersedia saat ini. Coba lagi sebentar lagi.</string>
+    <string name="voice_call_unmute">Bunyikan</string>
     <string name="voice_call_uses_credits">Panggilan ini memakai kredit: %1$s per menit.</string>
     <string name="voice_cancel_dictating">Batalkan dikte</string>
     <string name="voice_cannot">Ponsel ini tidak dapat mengenali %1$s di ponsel itu sendiri, sehingga mikrofon tidak berfungsi di sini. Anda dapat mengetik sebagai gantinya.</string>

@@ -3211,6 +3211,7 @@
     <string name="voice_bubble_label">Vorbește cu %1$s</string>
     <string name="voice_bubble_talk">Vorbiți</string>
     <string name="voice_call_about">Despre voce</string>
+    <string name="voice_call_bar_label">Deschide apelul cu %1$s</string>
     <string name="voice_call_chat">Conversație</string>
     <string name="voice_call_company_limit_reached">Compania dvs. a atins limita lunară de cheltuieli. Cine gestionează facturarea o poate mări.</string>
     <string name="voice_call_connecting">Se conectează…</string>
@@ -3223,11 +3224,14 @@
     <string name="voice_call_listening">Ascultă…</string>
     <string name="voice_call_mic_refused">tafs nu poate folosi microfonul. Pentru a vorbi cu taful dvs., permiteți-l din setările dispozitivului.</string>
     <string name="voice_call_minutes_left">Minute incluse rămase luna aceasta: %1$s</string>
+    <string name="voice_call_mute">Dezactivează microfonul</string>
+    <string name="voice_call_muted">Microfon dezactivat</string>
     <string name="voice_call_no_plan">Apelurile vocale vin cu un plan. Alegeți unul ca să vorbiți cu tafurile dvs.</string>
     <string name="voice_call_note_label">Nota vocii · nu este trimisă tafului dvs.</string>
     <string name="voice_call_speaking">Vorbește…</string>
     <string name="voice_call_thinking">Se gândește…</string>
     <string name="voice_call_unavailable">Vocea nu este disponibilă acum. Încercați din nou peste câteva momente.</string>
+    <string name="voice_call_unmute">Activează microfonul</string>
     <string name="voice_call_uses_credits">Acest apel folosește credite: %1$s pe minut.</string>
     <string name="voice_cancel_dictating">Anulați dictarea</string>
     <string name="voice_cannot">Acest telefon nu poate recunoaște limba %1$s pe telefonul însuși, așa că microfonul nu funcționează aici. Puteți tasta în schimb.</string>

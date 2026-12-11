@@ -3211,6 +3211,7 @@
     <string name="voice_bubble_label">Runāt: %1$s</string>
     <string name="voice_bubble_talk">Runāt</string>
     <string name="voice_call_about">Par balsi</string>
+    <string name="voice_call_bar_label">Atvērt zvanu: %1$s</string>
     <string name="voice_call_chat">Saruna</string>
     <string name="voice_call_company_limit_reached">Tavs uzņēmums ir sasniedzis savu mēneša tēriņu limitu. Tas, kurš pārvalda norēķinus, var to palielināt.</string>
     <string name="voice_call_connecting">Savieno…</string>
@@ -3223,11 +3224,14 @@
     <string name="voice_call_listening">Klausās…</string>
     <string name="voice_call_mic_refused">tafs nevar izmantot mikrofonu. Lai runātu ar savu taf, atļauj to ierīces iestatījumos.</string>
     <string name="voice_call_minutes_left">Šomēnes atlikušās iekļautās minūtes: %1$s</string>
+    <string name="voice_call_mute">Izslēgt mikrofonu</string>
+    <string name="voice_call_muted">Mikrofons izslēgts</string>
     <string name="voice_call_no_plan">Balss zvani ir iekļauti plānā. Izvēlies plānu, lai runātu ar saviem taf.</string>
     <string name="voice_call_note_label">Balss piezīme · netiek sūtīta tavam taf</string>
     <string name="voice_call_speaking">Runā…</string>
     <string name="voice_call_thinking">Domā…</string>
     <string name="voice_call_unavailable">Balss pašlaik nav pieejama. Pēc brīža mēģini vēlreiz.</string>
+    <string name="voice_call_unmute">Ieslēgt mikrofonu</string>
     <string name="voice_call_uses_credits">Šis zvans izmanto kredītus: %1$s minūtē.</string>
     <string name="voice_cancel_dictating">Atcelt diktēšanu</string>
     <string name="voice_cannot">Šis tālrunis pats nevar atpazīt valodu: %1$s, tāpēc mikrofons šeit nedarbojas. Tā vietā vari rakstīt.</string>
