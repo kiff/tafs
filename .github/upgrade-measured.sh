@@ -8,8 +8,9 @@
 #   upgrade-measured.sh --counting <runs.json>
 #
 # A run of some cases ("…, cases <names>" in its title, kiff/agents' cases input) never counts for the Upgrade, as
-# kiff/agents' eval.yml says of it: it's passed over like a Bedrock night, so a later one never hides the full Eval
-# before it. Its title also puts ", cases" after the tafs ref, so read as a full run it named no ref and the gate
+# kiff/agents' eval.yml says of it, nor does one on another model or effort (", override <label>"): each is passed over
+# like a Bedrock night, so a later one never hides the full Eval before it. A run at another repeat (", repeat <n>") is
+# still read: the owner's override takes a later run at the bar's repeat or more as the latest Eval (upgrade.yml). Its title also puts ", cases" after the tafs ref, so read as a full run it named no ref and the gate
 # compared main with an older eval/tafs.ref (Upgrade runs 48445320966 and 48708424227). --counting prints, newest
 # first, the ids of the runs whose title can count: upgrade.yml fetches the jobs of those alone, by the same rule.
 #
@@ -17,7 +18,7 @@
 # <run id>.json, each run's …/actions/runs/<id>/jobs answer. Prints "<conclusion> <head sha> <run id> <tafs ref or ->";
 # exits 1 when no run's eval job ran.
 set -euo pipefail
-counts() { case "$1" in *", cases "*) return 1 ;; esac; }
+counts() { case "$1" in *", cases "* | *", override "*) return 1 ;; esac; }
 if [ "${1:-}" = --counting ]; then
   while read -r id title; do counts "$title" && echo "$id"; done < <(jq -r '.workflow_runs[] | "\(.id) \(.display_title)"' "$2")
   exit 0
