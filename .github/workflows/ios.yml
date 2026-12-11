@@ -983,6 +983,9 @@ jobs:
             shoot "$PREVIEW-5-taf" -screenshots YES -tab tafs -screen taf "${loc[@]}"
             shoot "$PREVIEW-5b-cards" -screenshots YES -tab tafs -screen card "${loc[@]}"
             shoot "$PREVIEW-7-chat" -screenshots YES -tab tafs -screen chat "${loc[@]}"
+            # The call with the voice's labelled note, and a call's turns in the chat, in the preview's language.
+            shoot "$PREVIEW-11b-voice-call" -screenshots YES -tab tafs -screen chat -voice YES -call YES "${loc[@]}"
+            shoot "$PREVIEW-11c-voice-turns" -screenshots YES -tab tafs -screen chat -voice YES -turns YES "${loc[@]}"
             shoot "$PREVIEW-8-setup" -screenshots YES -tab tafs -screen setup "${loc[@]}"
             shoot "$PREVIEW-9-account" -screenshots YES -tab account "${loc[@]}"
             shoot "$PREVIEW-9b-alerts" -screenshots YES -tab account -screen alerts "${loc[@]}"
@@ -1053,6 +1056,8 @@ jobs:
             # Talk on a taf's chat and the call, beside design/voice-f-mockup 11 and 11b; Coach talking first.
             shoot 11-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
             shoot 11b-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
+            # A call's turns in the taf's chat, beside design/voice-f-mockup's "After the call".
+            shoot 11c-voice-turns -screenshots YES -tab tafs -screen chat -voice YES -turns YES
             shoot coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance dark
             shoot dark-tab-tafs -screenshots YES -tab tafs
@@ -1065,6 +1070,7 @@ jobs:
             shoot dark-delete-account-ready -screenshots YES -screen delete-account -download ready
             shoot dark-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
             shoot dark-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
+            shoot dark-voice-turns -screenshots YES -tab tafs -screen chat -voice YES -turns YES
             shoot dark-coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance light
             small_pass

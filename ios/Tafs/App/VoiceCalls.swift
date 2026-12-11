@@ -218,7 +218,11 @@ final class VoiceCalls: ObservableObject {
         guard Screenshots.voice else { return }
         read = VoiceConsentRead(on: true, consent: .init(version: "1"), versionInForce: "1")
         guard call, self.call == nil else { return }
-        self.call = Call(cloudID: "", name: name, state: VoiceCallState(phase: .open, state: "listening", includedSecondsLeft: 600))
+        var state = VoiceCallState(phase: .open, state: "listening", includedSecondsLeft: 600)
+        // The person's words heard and the voice's note, from the sample's own lines, so the note's label shows.
+        state.heard = Words.Sample.Chat.question
+        state.note = Words.Sample.Support.nextStep
+        self.call = Call(cloudID: "", name: name, state: state)
     }
 
     /// `-callEnds YES`: the server ends the sample's call, through the same path as the relay's end, when the UI test says

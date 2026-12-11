@@ -173,6 +173,12 @@ struct TafChatView: View {
                                         if m.answers != nil { AnsweredCardLine() }
                                         ChatSentTime(date: m.at)
                                     }
+                                case .message(let m) where m.from == .said || m.from == .voice:
+                                    // A call's turn: the person's or the voice's, marked as said in a call (docs/voice.md).
+                                    VStack(alignment: m.from == .said ? .trailing : .leading, spacing: 4) {
+                                        SpokenTurn(message: m)
+                                        ChatSentTime(date: m.at)
+                                    }
                                 case .message(let m):
                                     VStack(alignment: .leading, spacing: 6) {
                                         // What it did before writing it, folded (kiff/tafs#285).

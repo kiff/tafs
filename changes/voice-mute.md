@@ -1,0 +1,1 @@
+- **Talk:** muting a call no longer ends it after 30 s of quiet. The app tells the relay it's muted (`{type: mute, on}`) and sends silence while muted; muted, the call waits up to 5 minutes before ending on quiet, and its own limits are unchanged ([voice.md](docs/voice.md)).

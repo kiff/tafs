@@ -1,0 +1,1 @@
+- iPhone and iPad: a call keeps Apple's voice processing in a quiet room, so the person is heard without raising their voice; the voice's note on the call screen says it's the voice's note, not sent to the taf; and a call's turns can show in the taf's chat, marked as said in a call ([docs/voice.md](docs/voice.md)).

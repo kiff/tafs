@@ -207,4 +207,15 @@ class RunFailedTest {
     // Pressed, it's gone for that run, even when the thread still says it failed.
     assertNull(m.state.value.failedRetry(COACH_CHAT))
   }
+
+  /** Retry after a run ends part-way sends again what the owner typed, never a call's spoken turn, even when that came last. */
+  @Test fun retryAfterARunEndsIsWhatWasTypedNeverASpokenTurn() = runTest {
+    reads()
+    val typed = """{"at":"2026-11-18T10:08:00Z","from":"owner","text":"Plan my day","session":"s1"}"""
+    val spoken = """{"at":"2026-11-18T10:10:00Z","from":"owner","text":"and the weather too","session":"s1","spoken":true}"""
+    val m = read("""{"messages":[$typed,$said,$spoken],"working":null}""")
+    m.runEndedAfterApproval(COACH_CHAT, words)
+    val end = m.state.value.chatEnded[COACH_CHAT] as bot.tafs.app.model.ChatEnd.Failed
+    assertEquals("Plan my day", end.retry)
+  }
 }

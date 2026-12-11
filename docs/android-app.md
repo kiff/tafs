@@ -174,8 +174,7 @@ Each taf on Home (and the setting-up rows, and the sample tafs on the first run)
 while it runs, Needs you while it waits, else Idle (`design/Mascot.kt`, `mascotFace`, the one Talk uses), bare and filling
 its frame, as the validated frame draws it on every app: no tile, panel or line behind it. The taf's doors' rim, drawn only
 while a door is open, goes around it. It never moves in a list: the open chat's Talk and the call are the mascots that move.
-The mascot's Success face shows only on the open chat's Talk, when a result arrives there ([voice.md](voice.md)), never in a
-list. Other screens (Needs you, the brief, a taf's page, the
+Talk shows the Calling still, floating over the chat ([voice.md](voice.md)); no Success bounce is drawn anywhere. Other screens (Needs you, the brief, a taf's page, the
 tablet's side list) keep the coloured initial (`TafAvatar`). `HomeFaceScreenshots` checks each face and draws the rows in light
 and dark into `docs/screenshots/android/home/` with `-PhomeScreenshots`. iPhone and iPad follow in their own change.
 

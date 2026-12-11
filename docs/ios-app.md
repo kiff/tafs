@@ -266,9 +266,10 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
   on an iPhone or iPad, `maccatalyst/<build>` on the Mac App Store app built from this code, whose builds are numbered
   apart from the iPhone's and the native Mac app's (`macos`). The build is `CFBundleVersion`. tafs cloud offers Talk, and a
   call's turns in the chat, only from builds that read them (docs/voice.md). Never to KIFF or planque.
-- **A sender it doesn't draw:** a thread's message from any sender but `owner` and `taf` (a call's `voice` turn, or one tafs
-  cloud adds later) is left out (`ChatMessage.Drawn`), never a failed read. A message of a known sender that doesn't read
-  still fails the read. The app doesn't ask for a call's turns (`?spoken_turns=1`) until it draws the voice's own.
+- **A sender it doesn't draw:** a thread's message from any sender but `owner`, `taf` and a call's `voice` (one tafs cloud
+  adds later) is left out (`ChatMessage.Drawn`), never a failed read. A message of a known sender that doesn't read still
+  fails the read. A taf's chat asks for a call's turns (`?spoken_turns=1`) and draws them, a spoken `owner` as `said` and
+  the voice's as `voice` (docs/voice.md, "On iPhone and iPad").
 
 ## The taf layout and KIFF's words
 

@@ -16,7 +16,8 @@ import { whereToSay } from "./where.js";
  *   At 60 s from the first word they're read back with the question too, never dropped unread: a turn still being said
  *   is waited for first (15 s at most). Dropped words are never sent.
  * - The taf's answer is masked before the voice gets it (stream.ts); a short one is read as it is.
- * - 30 s with nobody speaking, nothing held, sending or running ends the call.
+ * - 30 s with nobody speaking, nothing held, sending or running ends the call. While the app says it's muted, the
+ *   quiet end waits up to 5 minutes from the mute instead; unmuted, the 30 s start again. The call's own caps stay.
  * Nothing here logs what anyone said.
  */
 
@@ -33,6 +34,8 @@ export const TIMING = {
   pauseMs: 1500,
   statusEveryMs: 6000,
   idleMs: 30000,
+  /** While the app says it's muted, the quiet end waits this long from the mute instead of idleMs. */
+  mutedQuietMs: 300000,
   transcriptWaitMs: 3000,
   readingWaitMs: 10000,
   recentResultsMs: 24 * 3600e3,
@@ -156,6 +159,9 @@ export class VoiceCall {
   private spokeEndAt = 0;
   private speaking = false;
   private speechLive = false;
+  /** The app's mute (appMute), and since when. */
+  private muted = false;
+  private mutedSince = 0;
   private playEnd = 0;
   private responseId = "";
   private speakEndTimer?: NodeJS.Timeout;
@@ -224,6 +230,19 @@ export class VoiceCall {
   }
 
   // ---- the app ----
+
+  /**
+   * The app's mute: while on, quiet ends the call only after mutedQuietMs, from the mute or the last thing going on (a
+   * run, the voice speaking, a hold), whichever is later: the person reading the chat with the call made small. Off, the 30 s of quiet start again from now. The call's own end (its seconds, the day's,
+   * KIFF's session) is the relay's and is unchanged.
+   */
+  appMute(on: boolean): void {
+    if (this.ended || on === this.muted) return;
+    this.muted = on;
+    this.mutedSince = this.now();
+    this.quietSince = this.now();
+    this.log(on ? "mute:on" : "mute:off");
+  }
 
   /** The app's stop tap: the send in its window is cancelled, or the run is stopped. */
   appStop(): void {
@@ -323,8 +342,14 @@ export class VoiceCall {
     this.quietSince = this.now();
     const tick = () => {
       if (this.ended) return;
+      // Anything going on keeps the call, muted or not: mute only lengthens how long quiet may last.
       if (this.run || this.window || this.speaking || this.speechLive || this.held) this.quietSince = this.now();
-      else if (this.now() - this.quietSince >= this.T.idleMs) {
+      else if (this.muted) {
+        if (this.now() - Math.max(this.mutedSince, this.quietSince) >= this.T.mutedQuietMs) {
+          this.log("ended:quiet:muted");
+          return this.d.end("quiet");
+        }
+      } else if (this.now() - this.quietSince >= this.T.idleMs) {
         this.log("ended:quiet");
         return this.d.end("quiet");
       }
