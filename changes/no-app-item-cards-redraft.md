@@ -1,1 +1,0 @@
-- **A taf with no app whose item Cards are refused no longer dead-ends:** Coach is told at once to draft again, with the item Cards exactly as tafs cloud gives them, and the card shows as answered instead of "Couldn't read what to approve" with no way on ([Coach](../docs/coach.md)).

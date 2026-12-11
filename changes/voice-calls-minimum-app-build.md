@@ -1,1 +1,0 @@
-- **Talk can be offered only from an app build up:** `TAFS_VOICE_MIN_BUILDS` (unset: no limit) names each platform's lowest build, read from the `X-Tafs-App` header every app can send (the iPhone's system User-Agent until it does); an app below it, of a platform it doesn't name, or that says none, gets no Talk, and a call already open goes on ([voice](../docs/voice.md)).
