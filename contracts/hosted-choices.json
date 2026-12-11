@@ -1,0 +1,17 @@
+{
+  "about": "GET /v1/me/hosted/choices once the account said yes: the hosted browser's choice, kept by tafs cloud with the account (beside each paired Chrome's, the same words and version), and the line in the person's language. planque reads `{gpc}` with its own key (GET /v1/planque/gpc/{tenant}) and sends Global Privacy Control in the account's hosted tabs only with a signed yes to the current words. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "hosted": {
+      "answered": true,
+      "answered_at": "2026-12-10T23:00:00.000Z",
+      "version": "2",
+      "changed_at": "2026-12-10T23:00:00.000Z",
+      "choices": {
+        "ask_no_sale": true
+      }
+    },
+    "words": {
+      "ask_no_sale": "Quand votre taf travaille sur un site, son navigateur demande au site de ne pas vendre ni partager vos données. Les bandeaux de cookies, c'est à vous d'y répondre."
+    }
+  }
+}

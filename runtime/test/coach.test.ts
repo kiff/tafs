@@ -1024,6 +1024,35 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(sent.text).toContain(`ended: Refund order 42] It failed (ai_unavailable). error: ${JSON.stringify(wordsIn("en").code_ai_unavailable)}`);
   });
 
+  it("logs each run's end with its status and code alone, a failed run's code read back, never an id or words", async () => {
+    const w = world();
+    const log = vi.spyOn(console, "log");
+    const task = await w.tool("taf_task", { taf: RAE, text: "Refund order 42" }, { act: "u_ana" });
+    const ref = w.agents.notified.get(task.json.run)!.ref;
+    Object.assign(w.agents.runs.find((r) => r.id === task.json.run)!, { status: "ERROR", error: "Rae couldn't reach order 42", code: "ai_unavailable", state: "needs_you", reason: "Rae's words" });
+    log.mockClear();
+    await w.send("POST", "/v1/runs/ended", { run: task.json.run, agent: RAE, status: "ERROR", ref });
+    const lines = log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("run_ended"));
+    expect(lines.map((l) => JSON.parse(l))).toEqual([{ event: "run_ended", status: "ERROR", code: "ai_unavailable", state: "needs_you" }]);
+    expect(lines.join()).not.toMatch(new RegExp(`${task.json.run}|${RAE}|Rae|order 42`));
+    log.mockRestore();
+  });
+
+  // Invariant: an unsigned note whose ref tafs cloud never held reads nobody's run and writes no run_ended line
+  it("reads back and logs a run's end only for a note tafs cloud took, never one with a forged ref", async () => {
+    const w = world();
+    const log = vi.spyOn(console, "log");
+    const read = vi.spyOn(w.agents.api, "getRun");
+    // A ref shaped as tafs cloud's, naming another account, that tafs cloud never minted.
+    const forged = `${Buffer.from("t_someone_else").toString("base64url")}.x`;
+    for (const status of ["ERROR", "CANCELLED", "PAUSED", "COMPLETED"]) {
+      expect((await w.send("POST", "/v1/runs/ended", { run: "r_other", agent: RAE, status, ref: forged })).body).toEqual({ taken: false });
+    }
+    expect(read).not.toHaveBeenCalled();
+    expect(log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("run_ended"))).toEqual([]);
+    log.mockRestore();
+  });
+
   it("never says a run cut off at its turn or cost cap finished: not on the phone, not in Coach's chat, not to Coach", async () => {
     const said = { turn_cap: "It stopped before it finished: it reached its limit of steps for one run.", cost_cap: "It stopped before it finished: it reached its cost limit for one run." };
     for (const stop of ["turn_cap", "cost_cap"] as const) {

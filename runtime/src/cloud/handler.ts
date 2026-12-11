@@ -41,6 +41,9 @@ import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChan
 import { dayIn, DOES, doorFor, heardThrough, knobOf, type KnobSetting, recipeOf, settingWords, type WaitOnOwner, waitsOnOwner } from "./knob.js";
 import { fromOf, handedByOf, requestDetail } from "./request.js";
 import { cardsResult, checkedResult, countedLine, threadResult, type ThreadResult } from "./result.js";
+import { bundledPack, tagMatches, wordsLanguage, wordsTag, type WordsPack } from "./app-words.js";
+import { runEndedLine, runStop } from "./runcauses.js";
+import { HOSTED_CHOICES_VERSION, hostedAnswered, hostedChoicesOf, hostedChoicesView, hostedSendsGPC, hostedWidens, keepHostedChoices, parseHostedChoices } from "./hosted-choices.js";
 
 export { countedLine };
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
@@ -163,6 +166,9 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   POST /v1/coach/drive/{d}/results/{r} the app's answer to one of its requests
  *   GET  /v1/coach/drive/{d}/stream     its requests, as server-sent events (the streaming function)
  *   GET  /v1/time-zones                 ?q=: the service's IANA zones, searched here, as {zones: [{id, title}]}
+ *   GET  /v1/app/words                  ?lang=: the apps' served words for a shipped language, {lang, version, lines}, no session (ETag, app-words.ts)
+ *   GET  /v1/me/hosted/choices          the hosted browser's choice for the account, with its line (hosted-choices.ts)
+ *   PUT  /v1/me/hosted/choices          {choices, version, after}: on takes the fingerprint and managing the tafs, off the session alone
  *   POST /v1/account/time-zone          reapply KIFF's confirmed account zone to recurring taf schedules; no zone accepted from the caller
  *   GET  /v1/setup                      the account's Setup (Coach), or null
  *   POST /v1/setup                      {draft_id, claim_secret}: start it once (kiff/agents#91)
@@ -407,6 +413,8 @@ export interface Deps {
   watchTafChat?: boolean | readonly string[];
   /** How the apps move the mascot (TAFS_MASCOT_MOTION, home.ts): served on Home as `look.mascot_motion`; `simple` when unset. */
   mascotMotion?: MascotMotion;
+  /** The apps' served words, by language (app-words.ts): missing, the packs bundled with this runtime. */
+  appWords?: (lang: string) => Promise<WordsPack | undefined>;
   /** How logos are fetched and drawn (logos.ts): the real ones when missing. */
   logos?: LogoDeps;
   /** KIFF's permit keys, by kid; missing, the ones KIFF publishes. */
@@ -841,7 +849,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures hands kiff-deletion erase voice redeem session check end consent").split(" "));
+  "unarchive usage versions work webhooks app words record cases receipts brief decisions later files download ready planque pictures hands kiff-deletion erase voice redeem session check end consent").split(" "));
 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
@@ -867,6 +875,24 @@ function codeOf(r: HTTPResult): string | undefined {
 }
 
 
+/**
+ * GET /v1/app/words?lang=: a shipped language's served words, `{lang, version, lines}`, with its version as the ETag and
+ * 304 on a match. A `lang` the apps don't ship is 400 `words_language` before any pack is read; a bundle without the
+ * pack is 503 `words_unavailable`, and the app keeps its own lines. Public: a cache in front may keep it, and must ask
+ * again each time (`no-cache`), so a deploy's words are served at once.
+ */
+async function appWordsRoute(event: HTTPEvent, deps: Deps): Promise<PageResponse> {
+  const lang = wordsLanguage(new URLSearchParams(event.rawQueryString ?? "").get("lang"));
+  if (!lang) throw new HTTPError(400, "lang is not a language the apps ship", { code: "words_language" });
+  const pack = await (deps.appWords ?? bundledPack)(lang);
+  if (!pack) throw new HTTPError(503, "the served words aren't in this build", { code: "words_unavailable" });
+  const etag = wordsTag(pack);
+  const headers = { "content-type": "application/json", etag, "cache-control": "public, no-cache" };
+  return new PageResponse(tagMatches(event.headers?.["if-none-match"], etag)
+    ? { statusCode: 304, headers, body: "" }
+    : { statusCode: 200, headers, body: JSON.stringify(pack) });
+}
+
 async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   const method = event.requestContext.http.method.toUpperCase();
   const parts = event.rawPath.split("/").filter(Boolean);
@@ -876,6 +902,11 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (method === "GET" && parts.length === 3 && parts[1] === "logos") return logoRoute(parts[2]!, deps);
   if (method === "GET" && parts.length === 2 && parts[1] === "jobs") {
     return { jobs: JOBS.map((j) => ({ id: j.id, name: j.name, summary: j.summary, cron: j.cron })) };
+  }
+  // The apps' served words: no session, as words aren't private (app-words.ts).
+  if (parts[1] === "app" && parts[2] === "words" && parts.length === 3) {
+    if (method !== "GET") throw new HTTPError(404, "not found");
+    return appWordsRoute(event, deps);
   }
   if (method === "GET" && parts.length === 2 && parts[1] === "time-zones") {
     const q = (new URLSearchParams(event.rawQueryString ?? "").get("q") ?? "").trim().toLowerCase().slice(0, 100);
@@ -890,6 +921,11 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (method === "POST" && parts.length === 3 && parts[1] === "planque" && parts[2] === "hands") {
     return handAnswered(event, deps);
+  }
+  // planque's read of whether an account's hosted tabs send Global Privacy Control: its own key, as the picture yes.
+  if (parts[1] === "planque" && parts[2] === "gpc") {
+    if (method !== "GET" || parts.length !== 4) throw new HTTPError(404, "not found");
+    return planqueGPC(event, parts[3], deps);
   }
   // planque's read of an account's picture yes: its own key, never a person's or a taf's.
   if (parts[1] === "planque" && parts[2] === "pictures") {
@@ -1135,6 +1171,30 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // Another change landed between the read and the write: refused, as a stale `after` is.
     if (!kept) throw new HTTPError(409, "this Chrome's choices changed since they were read: read them again", { code: "choices_changed", chrome: chromeChoicesView(chrome, await chromeChoicesOf(deps.coach, me.tenantID, id)) });
     return { chrome: chromeChoicesView(chrome, kept) };
+  }
+  if (parts.length === 4 && parts[1] === "me" && parts[2] === "hosted" && parts[3] === "choices" && (method === "GET" || method === "PUT")) {
+    // The hosted browser's choice, kept with the account (hosted-choices.ts): the Chrome's words and rules, its own record.
+    const me = await person(event, deps);
+    if (!deps.coach) throw new HTTPError(503, "the choices can't be kept here");
+    const before = await hostedChoicesOf(deps.coach, me.tenantID);
+    // The line, in the person's language, for the apps to show beside the Chrome's once planque sends the signal, never before.
+    if (method === "GET") return { hosted: hostedChoicesView(before), words: { ask_no_sale: wordsIn(langOf(event)).chrome_choice_ask_no_sale } };
+    const asked = parseHostedChoices(parseBody(event));
+    if (asked === "bad") throw new HTTPError(400, "choices: ask_no_sale, true or false, and after: the record's changed_at, or null");
+    if (asked === "stale") throw new HTTPError(409, "the choices' words changed: read them again", { version: HOSTED_CHOICES_VERSION });
+    if (asked.after !== (before?.changed_at ?? null)) throw new HTTPError(409, "the hosted browser's choice changed since it was read: read it again", { code: "choices_changed", hosted: hostedChoicesView(before) });
+    const { signature, passkey } = signedBy(event);
+    const wider = hostedWidens(hostedAnswered(before) ? before!.choices : undefined, asked.choices);
+    if (wider && !me.capabilities.includes("cards.manage")) throw new HTTPError(403, "only someone who manages this account's tafs can turn a choice on", { code: "manage_needed" });
+    if (wider && !signature && !passkey) throw new HTTPError(403, "turning a choice on needs your fingerprint on the phone", { code: "fingerprint_needed" });
+    if (signature || passkey) {
+      const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
+      await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
+        signed: { method: "PUT", uri, body: rawBody(event), signature, passkey } }, "approval").catch(approvalFailure);
+    }
+    const kept = await keepHostedChoices(deps.coach, me.tenantID, before, asked.choices, !!(signature || passkey), nowOf(deps));
+    if (!kept) throw new HTTPError(409, "the hosted browser's choice changed since it was read: read it again", { code: "choices_changed", hosted: hostedChoicesView(await hostedChoicesOf(deps.coach, me.tenantID)) });
+    return { hosted: hostedChoicesView(kept) };
   }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "welcome" && (method === "GET" || method === "POST")) {
     // The first-run welcome, once per person (welcome.ts): on their record, so a later sign-in or a new device doesn't
@@ -1556,7 +1616,12 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return noRun(fired, langOf(event));
   }
   if (parts.length === 4 && method === "GET" && action === "runs") {
-    return { runs: (await jobRuns(me, taf, deps)).map((r) => ({ session: r.session, at: iso(r.created), error: r.error || null })) };
+    // Why a run stopped: a run with a code tafs cloud words (work.ts runFailure: the AI provider down, a day's AI
+    // limit) is said in the person's language and zone; any other passes kiff/agents' words on, as before.
+    const lang = langOf(event), now = deps.now?.() ?? new Date();
+    // And where it stopped, from closed lists only (runcauses.ts runStop): its status, its code, the tools that failed.
+    return { runs: (await jobRuns(me, taf, deps)).map((r) => ({ session: r.session, at: iso(r.created),
+      error: r.error ? runFailure(r, lang, { zone: me.timeZone ?? "UTC", now })?.words ?? r.error : null, ...runStop(r) })) };
   }
   if (parts.length === 5 && method === "GET" && action === "runs") {
     const session = parts[4] ?? "";
@@ -14616,6 +14681,21 @@ async function planquePictures(event: HTTPEvent, part: string | undefined, deps:
 }
 
 /**
+ * GET /v1/planque/gpc/{tenant}: whether planque sends Global Privacy Control in the account's hosted tabs, `{gpc}` and
+ * nothing else: true only with a signed yes to the current words (hosted-choices.ts). planque's own key, as the
+ * picture yes; any failure to read is no yes, so nothing is sent.
+ */
+async function planqueGPC(event: HTTPEvent, part: string | undefined, deps: Deps): Promise<{ gpc: boolean }> {
+  const keys = deps.planquePicturesKeys ? await deps.planquePicturesKeys().catch(() => [] as string[]) : [];
+  if (keys.length === 0) throw new HTTPError(503, "planque's reads aren't set up on this tafs cloud");
+  const given = /^Bearer (\S+)$/i.exec(header(event, "authorization"))?.[1];
+  if (!isPicturesKey(given, keys)) throw new HTTPError(401, "not planque's key");
+  const tenant = picturesTenant(part);
+  if (!tenant || !deps.coach) throw new HTTPError(400, "name the account");
+  return { gpc: hostedSendsGPC(await hostedChoicesOf(deps.coach, tenant).catch(() => undefined)) };
+}
+
+/**
  * POST /v1/runs/ended: kiff/agents' note that a run Coach handed a taf paused
  * or ended (kiff/tafs#206). The note is unsigned: one whose ref tafs cloud
  * doesn't hold is dropped, and what Coach is told is read back from
@@ -14624,7 +14704,15 @@ async function planquePictures(event: HTTPEvent, part: string | undefined, deps:
  * Coach's next turn, and the app shows it in Coach's chat at once.
  */
 async function runEnded(event: HTTPEvent, deps: Deps): Promise<unknown> {
+  // The note is unsigned: its run is read back and logged only once tafs cloud took it, so a ref it never held reads
+  // nobody's run and writes no line (logRunEnded).
   const note = parseNote(rawBody(event));
+  const out = await runEndedTaken(note, deps);
+  if (note && out.taken) await logRunEnded(note, deps);
+  return out;
+}
+
+async function runEndedTaken(note: ReturnType<typeof parseNote>, deps: Deps): Promise<{ taken: boolean }> {
   // A run that paused waiting for a vendor's event whose event already came (a fast vendor) is answered now.
   if (note && deps.doors) await answerKeptEvents(note, doorContext(deps));
   if (note && deps.doors && await apiRunEnded(note, doorContext(deps), (await deps.doors.config()).publicURL)) return { taken: true };
@@ -14674,6 +14762,19 @@ async function runEnded(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   await deps.coach.put(claim, "told", new Date(at.getTime() + TASK_KEPT_MS));
   return told;
+}
+
+/**
+ * One log line per run's end (runcauses.ts `runEndedLine`): a run that failed or stopped is read back for its code, so
+ * the logs say why. A read that fails logs the status alone, and never stops the note being told.
+ */
+async function logRunEnded(note: NonNullable<ReturnType<typeof parseNote>>, deps: Deps): Promise<void> {
+  const tenant = refTenant(note.ref);
+  let run: Run | undefined;
+  if (tenant && (note.status === "ERROR" || note.status === "CANCELLED" || note.status === "PAUSED")) {
+    run = await deps.agents.getRun(tenant, note.agent, note.run).catch(() => undefined);
+  }
+  console.log(JSON.stringify(runEndedLine(note.status, run)));
 }
 
 /**

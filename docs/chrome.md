@@ -1592,6 +1592,26 @@ A paired Chrome's choices are kept by tafs cloud with the account, one record pe
   `go_on_after_you: true`. Anything else is no and the run waits for Resume: no session or pairing id, no entry, any status
   but a 200 (`503 chromes_unread` included), a redirect, a body that doesn't parse, or no answer within 3 s.
 
+### The hosted browser's choice
+
+The hosted browser isn't a paired Chrome, so a yes to "this Chrome" never covers it. Its choice is the account's own, one
+record beside the Chromes' (`runtime/src/cloud/hosted-choices.ts`), with the same words and version, asked up front where
+the Chrome's is.
+
+- **`ask_no_sale`:** the hosted browser's tabs for the account's tafs send Global Privacy Control (`Sec-GPC: 1` and
+  `navigator.globalPrivacyControl`), asking each site not to sell or share the person's data. A cookie banner stays the
+  person's to answer.
+- **`GET /v1/me/hosted/choices`** answers `{hosted, words: {ask_no_sale}}`: the record (`answered`, `answered_at`,
+  `version`, `changed_at`, `choices`) and the line in the person's language, for the apps to show beside the Chrome's,
+  once planque sends the signal (never before).
+- **`PUT /v1/me/hosted/choices`** takes `{choices, version, after}` under the Chrome's rules: turning it on takes the
+  phone's approval key behind its fingerprint and someone who manages the account's tafs (`403 fingerprint_needed`,
+  `403 manage_needed`); turning it off takes the session alone; a change since the read is `409 choices_changed`, and
+  other words `409`. Only a signed PUT records the yes, and the record keeps what was given before.
+- **planque reads `GET /v1/planque/gpc/{tenant}`** with its own key (the picture yes's), before a hosted session starts:
+  `{gpc}` is true only with a signed yes to the current words and the choice on. Anything else, a failed read included,
+  sends nothing.
+
 ## A consent wall
 
 A cookie or consent banner is the person's to answer, never a taf's, whichever button it is: accepting, refusing or

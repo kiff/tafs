@@ -276,9 +276,9 @@ describe("a Chrome calls only its side panel's routes", () => {
     }
     return out;
   }
-  // Routes that take no person's session at all (a logo, the zone and job lists, KIFF's and kiff/agents' own calls):
-  // they read nothing of anyone's, so a Chrome's token changes nothing there.
-  const sessionless = [/^\/v1\/logos\//, /^\/v1\/time-zones$/, /^\/v1\/jobs$/, /^\/v1\/kiff\/alerts$/, /^\/v1\/runs\/ended$/];
+  // Routes that take no person's session at all (a logo, the zone and job lists, the apps' served words, KIFF's and
+  // kiff/agents' own calls): they read nothing of anyone's, so a Chrome's token changes nothing there.
+  const sessionless = [/^\/v1\/logos\//, /^\/v1\/time-zones$/, /^\/v1\/jobs$/, /^\/v1\/app\/words$/, /^\/v1\/kiff\/alerts$/, /^\/v1\/runs\/ended$/];
 
   // Invariant: default-deny: every documented route but the side panel's answers 404 to a Chrome, so a chat route added later is closed to it
   it("answers 404 on every documented route but its own", async () => {
