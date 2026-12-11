@@ -5843,6 +5843,9 @@ describe("a Slack door made at install (install-door.ts)", () => {
     const kiffAsked: unknown[] = [];
     let made = opts.refuse ? 1 : 0;
     let refusedOnce = false;
+    // planque's channel list for the bot, as Check again reads it.
+    const channels: { status: number; list: Array<Record<string, unknown>> } = { status: 200, list: [] };
+    const channelReads: Array<{ sig: string | null; redirect?: string }> = [];
     const grants = [
       { id: "grt_bot", status: "connected", digest: "d", entry: "connector:composio:slackbot", request: { agent: "refunds" } },
       { id: "grt_other_taf", status: "connected", digest: "d", entry: "connector:composio:slackbot", request: { agent: "someone-else" } },
@@ -5852,6 +5855,10 @@ describe("a Slack door made at install (install-door.ts)", () => {
       const u = String(url);
       if (u.endsWith("/v1/me/device-signature")) { kiffAsked.push(JSON.parse(String(init?.body))); return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 }); }
       if (u === `${PLANQUE}/v1/accounts/t_acme/grants`) return new Response(JSON.stringify({ grants }), { status: 200 });
+      if (u === `${PLANQUE}/v1/accounts/t_acme/grants/grt_bot/channels`) {
+        channelReads.push({ sig: new Headers(init?.headers).get("planque-device-signature"), redirect: init?.redirect });
+        return channels.status === 200 ? new Response(JSON.stringify({ channels: channels.list }), { status: 200 }) : new Response("{}", { status: channels.status });
+      }
       if (u.startsWith(`${PLANQUE}/v1/accounts/t_acme/grants/`) && init?.method === "POST") {
         subscribes.push({ url: u, body: String(init.body), sig: new Headers(init.headers).get("planque-device-signature") });
         // Late once (the phone slept between the signature and the send): planque refuses that one alone.
@@ -5879,7 +5886,15 @@ describe("a Slack door made at install (install-door.ts)", () => {
       } finally { spy.mockRestore(); }
     };
     const pairHeaders = (subscribe: string, g = "grt_bot") => ({ "kiff-device-signature": kiffSig(subscribe, g), "planque-subscribe-signature": planqueSig });
-    return { w, deps, logs, subscribes, kiffAsked, install, pairHeaders };
+    const check = async (door = "slack", proof = "t=1,v1=sig,d=dev_1") => {
+      const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { logs.push(a.map(String).join(" ")); });
+      try {
+        const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/doors/${door}/check`, requestContext: { http: { method: "POST" } },
+          headers: { Authorization: "Bearer ana_key", ...(proof ? { "planque-device-signature": proof } : {}) }, body: "{}" }, deps);
+        return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
+      } finally { spy.mockRestore(); }
+    };
+    return { w, deps, logs, subscribes, kiffAsked, install, pairHeaders, check, channels, channelReads };
   }
 
   it("makes the door with planque's trigger, from one fingerprint over the install and exactly that subscription", async () => {
@@ -5960,6 +5975,56 @@ describe("a Slack door made at install (install-door.ts)", () => {
     expect(t.kiffAsked).toHaveLength(2);
     expect(t.logs.some((l) => l.includes('"door_set_up_again"'))).toBe(true);
     expect(t.logs.join("\n")).not.toMatch(/c2ln|sha256:|ca_1|"channels"/);
+  });
+
+  it("checks again whether the Slack app is in the channel, from planque's list, and moves only the door's link", async () => {
+    const t = installWorld();
+    const r = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body(), member: false }, t.pairHeaders(body()));
+    expect(r.body.door).toEqual({ id: "slack", link: "bot_not_in_channel" });
+    const linkNow = async () => (await send(t.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "slack");
+    // Still not in: it says so again.
+    t.channels.list = [{ id: "C0REFUNDS", name: "refunds", private: false, member: false }];
+    expect((await t.check()).body).toEqual({ id: "slack", link: "bot_not_in_channel" });
+    // The person added the app in Slack: set up, waiting for a message, never working before one comes.
+    t.channels.list = [{ id: "C0OTHER", member: true }, { id: "C0REFUNDS", name: "refunds", private: false, member: true }];
+    expect((await t.check()).body).toEqual({ id: "slack", link: "no_event_yet" });
+    expect((await linkNow()).link).toBe("no_event_yet");
+    // The phone's read proof went to planque, and no redirect was followed.
+    expect(t.channelReads.at(-1)).toEqual({ sig: "t=1,v1=sig,d=dev_1", redirect: "manual" });
+    // Can't tell (planque didn't say member, the channel isn't listed, the list can't be read, or no read proof): never working.
+    for (const change of [
+      () => { t.channels.list = [{ id: "C0REFUNDS", name: "refunds" }]; },
+      () => { t.channels.list = [{ id: "C0OTHER", member: true }]; },
+      () => { t.channels.status = 502; },
+    ]) {
+      t.channels.status = 200;
+      change();
+      expect((await t.check()).body.link).toBe("check_unreadable");
+    }
+    t.channels.status = 200;
+    t.channels.list = [{ id: "C0REFUNDS", member: true }];
+    expect((await t.check("slack", "")).body.link).toBe("check_unreadable");
+    expect((await t.check()).body.link).toBe("no_event_yet");
+    // The door, its trigger and everything signed are as they were: only the link moved.
+    expect(await linkNow()).toMatchObject({ grant: "grt_bot", channel: "C0REFUNDS", trigger: "ti_1" });
+    // A working door stays working whatever the list says: a message proved it.
+    expect((await slackHook(t.w, { id: "ev_first", channel: "C0REFUNDS", grant: "grt_bot", agent: "refunds" })).status).toBe(202);
+    t.channels.list = [{ id: "C0REFUNDS", member: false }];
+    expect((await t.check()).body.link).toBe("working");
+    expect(t.logs.some((l) => l.includes('"door_checked_again"'))).toBe(true);
+    expect(t.logs.join("\n")).not.toMatch(/v1=sig/);
+  });
+
+  it("checks again only a Slack door made at install, and a door that's missing its subscription keeps its step", async () => {
+    const t = installWorld({ refuse: true });
+    await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()));
+    t.channels.list = [{ id: "C0REFUNDS", member: true }];
+    // Its subscription is missing: Check again doesn't hide that, the signed step mends it.
+    expect((await t.check()).body.link).toBe("subscription_missing");
+    expect((await t.check("nope")).status).toBe(404);
+    const plain = installWorld();
+    await send(plain.w, "POST", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", body: { app: "slack", grant: "grt_bot", channel: "C0OLD", trigger: "trg_9" } });
+    expect((await plain.check()).body.code).toBe("door_not_checked");
   });
 
   it("sets a door up again only on the live version, with a pair, checked as an install's", async () => {

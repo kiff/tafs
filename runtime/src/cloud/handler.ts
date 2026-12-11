@@ -87,7 +87,7 @@ import { attachWhys, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, 
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
 import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
-import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, PairError, subscribeOf } from "./doors/install-door.js";
+import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn, sweepGoneAPIDoors } from "./doors/api.js";
@@ -276,6 +276,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *                                       or {kind: "api", draft_id, draft}: a door from another application and its first key, signed, from the draft Coach made and tafs cloud keeps, once (TAFS_API_DOORS)
  *   PATCH /v1/tafs/{id}/doors/{door}    {open}
  *   DELETE /v1/tafs/{id}/doors/{door}
+ *   POST /v1/tafs/{id}/doors/{door}/check  a Slack door made at install: whether its Slack app is in the channel now (Check again)
  *   POST /v1/tafs/{id}/doors/{door}/keys  {id, name?}: pair a sender; an api door's: {name}, a new key, signed (its DELETE revokes, signed)
  *   DELETE /v1/tafs/{id}/doors/{door}/keys/{key}
  *   POST /v1/tafs/{id}/doors/knocks/{knock}  {action: do | pair | ignore, say?}
@@ -16445,6 +16446,20 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     return setOpen(ctx, owner, taf, a, body.open);
   }
   if (parts.length === 5 && method === "DELETE" && a) return removeDoor(ctx, owner, taf, a);
+  if (parts.length === 6 && method === "POST" && a && b === "check") {
+    // Setup's Check again on a Slack door made at install: whether the Slack app is in the channel now, read from planque's
+    // channel list with the phone's read proof, so the person needn't wait for a message to find out. It changes only the
+    // door's link, never the door, its subscription or anything signed.
+    const door = (await doorsOf(ctx.doors.store, me.tenantID, taf.id)).find((d) => d.id === a);
+    if (!door) throw new HTTPError(404, "no such door");
+    if (door.kind !== "slack" || !door.link || !door.grant || !door.channel) throw new HTTPError(409, "only a Slack door made at install is checked again", { code: "door_not_checked" });
+    if (!deps.planqueBase) throw new HTTPError(503, "Connect apps isn't set up here");
+    const member = await memberNow(deps.fetch ?? fetch, { base: deps.planqueBase, tenant: me.tenantID }, door.grant, door.channel, event.headers?.["planque-device-signature"] ?? "");
+    const link = linkAfterCheck(door.link, member);
+    if (link !== door.link) await changeDoors(ctx.doors.store, me.tenantID, taf.id, (now) => now.map((d) => d.id === door.id ? { ...d, link } : d));
+    console.log(JSON.stringify({ event: "door_checked_again", taf: taf.id, from: door.link, link }));
+    return { id: door.id, link };
+  }
   if (parts.length === 6 && method === "POST" && a && b === "keys") {
     // Pairing a sender is the person's own tap, as pairing one from a knock is.
     if (await driving(me, deps)) throw answerIsYours("a pairing");
