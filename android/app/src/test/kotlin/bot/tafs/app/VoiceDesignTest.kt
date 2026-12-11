@@ -11,6 +11,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performClick
@@ -44,6 +45,11 @@ import bot.tafs.app.views.CoachActions
 import bot.tafs.app.views.ConnectionActions
 import bot.tafs.app.views.DoorActions
 import bot.tafs.app.views.TALK_BUTTON
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
+import bot.tafs.app.views.CALL_BAR_END
+import bot.tafs.app.views.CALL_BAR
+import bot.tafs.app.views.CALL_SMALL
 import bot.tafs.app.views.SAID_IN_CALL
 import bot.tafs.app.views.VOICE_TURN
 import bot.tafs.app.views.TafActions
@@ -266,6 +272,64 @@ class VoiceDesignTest {
     assertNull(voice.ui.value.call)
     compose.onNodeWithTag(CALL_END).assertDoesNotExist()
     compose.onNodeWithTag(TALK_BUTTON).assertExists()
+  }
+
+  @Test fun theChevronMakesTheCallSmallAndTheBarOpensItAgain() {
+    chat()
+    call()
+    compose.onNodeWithTag(CALL_SMALL).performClick()
+    scope.runCurrent()
+    compose.waitForIdle()
+    // Small: the call goes on, the bar stands over the chat, and the full screen is gone.
+    assertTrue(voice.ui.value.small)
+    assertNotNull(voice.ui.value.call)
+    assertTrue("never a hang-up", sent.none { it.contains("\"hangup\"") })
+    compose.onNodeWithTag(CALL_BAR).assertIsDisplayed()
+    compose.onNodeWithTag(CALL_STATUS).assertDoesNotExist()
+    compose.onNodeWithContentDescription(Words.Voice.Call.barLabel("Inbox summaries")).assertIsDisplayed()
+    // Talk is hidden while the call is on: the bar is in its place. The box's mic is off.
+    compose.onNodeWithTag(TALK_BUTTON).assertDoesNotExist()
+    compose.onNodeWithContentDescription(Words.Voice.dictate).assertIsNotEnabled()
+    // A tap on the bar opens the call screen again.
+    compose.onNodeWithContentDescription(Words.Voice.Call.barLabel("Inbox summaries")).performClick()
+    compose.waitForIdle()
+    assertFalse(voice.ui.value.small)
+    compose.onNodeWithTag(CALL_STATUS).assertIsDisplayed()
+  }
+
+  @Test fun muteOnTheBarSaysMutedAndUnmuteHearsAgain() {
+    chat()
+    call()
+    compose.onNodeWithTag(CALL_SMALL).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithContentDescription(Words.Voice.Call.mute).performClick()
+    compose.waitForIdle()
+    assertTrue(voice.ui.value.muted)
+    val bar = compose.onNodeWithContentDescription(Words.Voice.Call.barLabel("Inbox summaries"))
+    bar.assert(androidx.compose.ui.test.hasStateDescription(Words.Voice.Call.muted))
+    compose.onNodeWithContentDescription(Words.Voice.Call.unmute).performClick()
+    compose.waitForIdle()
+    assertFalse(voice.ui.value.muted)
+    bar.assert(androidx.compose.ui.test.hasStateDescription(Words.Voice.Call.muted).not())
+    // End call on the bar ends it and leaves the chat as it is.
+    compose.onNodeWithTag(CALL_BAR_END).performClick()
+    scope.runCurrent()
+    compose.waitForIdle()
+    assertTrue(sent.any { it.contains("\"hangup\"") })
+    assertNull(voice.ui.value.call)
+  }
+
+  @Test fun aCallThatEndsWhileSmallComesBackFullScreenToSaySo() {
+    chat()
+    call()
+    compose.onNodeWithTag(CALL_SMALL).performClick()
+    compose.waitForIdle()
+    listener!!.onText("""{"type":"ended","reason":"quiet"}""")
+    scope.runCurrent()
+    compose.waitForIdle()
+    assertFalse(voice.ui.value.small)
+    compose.onNodeWithTag(CALL_BAR).assertDoesNotExist()
+    compose.onNodeWithTag(CALL_STATUS).assertIsDisplayed()
   }
 
   @Test fun aboutVoiceShowsTafsCloudsConsentWordsOverTheCall() {

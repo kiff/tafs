@@ -1,1 +1,5 @@
 - **Android names its build to tafs cloud.** Every signed-in request carries `X-Tafs-App: android/<versionCode>`, which tafs cloud reads for Talk's minimum build and for the voice's own turns.
+- **Android: Talk floats over the chat.** It no longer takes a band above the box: it floats at the chat's bottom end as the Calling still, with no rings or bounce, and the chat scrolls under it.
+- **Android: a call's turns in the chat.** The person's spoken words carry "Said in a call", and the voice's own lines are drawn under "The voice · Said in a call", never as the taf's answer.
+- **Android: the call made small.** The chevron and Back make the call a bar over the taf's chat, with its status, time, Mute and End call; Mute sends silence.
+- **Android: a run tafs cloud starts by itself is followed.** A chat that follows an older run's stream follows the new run instead, so Coach's re-draft after a refused approval shows without leaving the chat.

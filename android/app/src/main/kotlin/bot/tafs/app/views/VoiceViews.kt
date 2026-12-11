@@ -1,5 +1,9 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -156,23 +160,86 @@ internal fun noteLine(note: String): AnnotatedString = buildAnnotatedString {
 const val CALL_ABOUT = "voice-call-about"
 const val CALL_END = "voice-call-end"
 const val CALL_DISCLOSURE = "voice-call-disclosure"
+const val CALL_SMALL = "voice-call-small"
+const val CALL_BAR = "voice-call-bar"
+const val CALL_BAR_END = "voice-call-bar-end"
+const val CALL_MUTE = "voice-call-mute"
+
+/**
+ * The call made small (the voice F mockup's "During the call, made small"): a bar over its taf's chat with the Calling mascot, the
+ * status as on the call screen (or Muted), the call's time, Mute and End call. A tap on the bar opens the full call screen; TalkBack
+ * names it "Open the call with {taf}". Mute is a mic in a dark circle; muted, a struck-through mic in a light one, named Unmute.
+ */
+@Composable
+fun VoiceCallBar(ui: VoiceUi, tafName: String?, onOpen: () -> Unit, onMute: (Boolean) -> Unit, onEnd: () -> Unit, now: () -> Long = System::currentTimeMillis) {
+  val call = ui.call ?: return
+  if (!ui.small) return
+  val opened = ui.openedAt
+  val seconds by produceState(0L, opened) {
+    while (true) {
+      value = opened?.let { ((now() - it) / 1000).coerceAtLeast(0) } ?: 0
+      kotlinx.coroutines.delay(1000)
+    }
+  }
+  Row(
+    Modifier.fillMaxWidth().background(CallLook.ground).padding(horizontal = 12.dp, vertical = 8.dp).testTag(CALL_BAR),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    val open = Words.Voice.Call.barLabel(tafName.orEmpty())
+    val status = if (ui.muted) Words.Voice.Call.muted else stateWords(call)
+    Row(
+      // One button for TalkBack, "Open the call with {taf}", with the call's status as its state.
+      Modifier.weight(1f).tapping(onClickLabel = open, onClick = onOpen).clearAndSetSemantics { contentDescription = open; stateDescription = status; role = Role.Button },
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Mascot(MascotState.Calling, frame = 36.dp, face = 30.dp, motion = LocalMascotMotion.current, effects = false)
+      Column {
+        Text(status, style = scaled(14, FontWeight.SemiBold, CallLook.ink))
+        Text(callTime(seconds), style = scaled(12, color = CallLook.soft))
+      }
+    }
+    val muteName = if (ui.muted) Words.Voice.Call.unmute else Words.Voice.Call.mute
+    Box(
+      Modifier.size(40.dp).clip(CircleShape).background(if (ui.muted) CallLook.ink else CallLook.panel)
+        .tapping(onClickLabel = muteName) { onMute(!ui.muted) }
+        .clearAndSetSemantics { contentDescription = muteName; role = Role.Button }.testTag(CALL_MUTE),
+      contentAlignment = Alignment.Center,
+    ) {
+      Icon(painterResource(if (ui.muted) R.drawable.ic_mic_off else R.drawable.ic_mic), contentDescription = null, tint = if (ui.muted) CallLook.ground else CallLook.ink, modifier = Modifier.size(18.dp))
+    }
+    Box(
+      Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp)).background(CallLook.end).tapping(onClick = onEnd).padding(horizontal = 16.dp).testTag(CALL_BAR_END),
+      contentAlignment = Alignment.Center,
+    ) {
+      Text(Words.Voice.Call.endCall, style = scaled(14, FontWeight.SemiBold, Color.White))
+    }
+  }
+}
+
+/** The call's time on the bar, minutes and seconds ("0:42"), in the screen's digits. */
+internal fun callTime(seconds: Long): String =
+  java.text.NumberFormat.getIntegerInstance().format(seconds / 60) + ":" + java.text.DecimalFormat("00").format(seconds % 60)
 
 /**
  * A call with a taf, full screen and dark in either theme: the taf's name, the mascot Calling (a tap on it is the stop), what the
  * relay says it's doing right under it, then the words as heard and the voice's note. Under those, small, the start's minutes
  * line (the plan's included minutes left this month, or with none left the credits a minute; never `day_left_seconds`, the day's
  * safety cap) and tafs cloud's language line. About voice opens the voice's disclosure, tafs cloud's consent A words, over the call.
- * One End call ends it and goes back to the chat, where the results are, and so does Back. Once the call is over its screen says
- * so, and why, with Chat to go back. A call never runs unseen: when the app leaves the screen (home, another app, the screen off),
- * it ends.
+ * One End call ends it and goes back to the chat, where the results are. The chevron at the top, and Back, make the call small
+ * ([onSmall], the call bar over the chat), and never end it. Once the call is over its screen says so, and why, with Chat to go
+ * back. A call never runs unseen: when the app leaves the screen (home, another app, the screen off), it ends.
  */
 @Composable
-fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: () -> Unit, onClose: () -> Unit) {
+fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: () -> Unit, onClose: () -> Unit, onSmall: () -> Unit) {
   val call = ui.call ?: return
+  // Made small: the bar over the chat stands in for the screen ([VoiceCallBar]).
+  if (ui.small) return
   val over = call.phase == VoiceCallState.Phase.Ended || call.phase == VoiceCallState.Phase.MicRefused
   var about by remember { mutableStateOf(false) }
   DriveDialog(
-    onDismissRequest = { if (about) about = false else if (over) onClose() else onEnd() },
+    onDismissRequest = { if (about) about = false else if (over) onClose() else onSmall() },
     properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
   ) {
     Box(Modifier.fillMaxSize().background(CallLook.ground)) {
@@ -180,7 +247,17 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
         Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
-        Text(tafName.orEmpty(), style = scaled(24, FontWeight.Bold, CallLook.ink, display = true), textAlign = TextAlign.Center)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+          // Make the call small, at the start side of the taf's name (the voice F mockup, 11 Dec). Its screen-reader name comes
+          // with its words (`voice.call.minimize`).
+          if (!over) Box(
+            Modifier.align(Alignment.CenterStart).size(40.dp).clip(CircleShape).background(CallLook.panel).tapping(onClick = onSmall).testTag(CALL_SMALL),
+            contentAlignment = Alignment.Center,
+          ) {
+            Icon(painterResource(R.drawable.ic_chevron_down), contentDescription = null, tint = CallLook.ink, modifier = Modifier.size(18.dp))
+          }
+          Text(tafName.orEmpty(), style = scaled(24, FontWeight.Bold, CallLook.ink, display = true), textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 48.dp))
+        }
         Spacer(Modifier.weight(1f))
         // A tap on the mascot is the stop; TalkBack names it, and reads what the call is doing as its state.
         val doing = stateWords(call)

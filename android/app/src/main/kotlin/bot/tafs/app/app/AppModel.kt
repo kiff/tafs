@@ -8618,7 +8618,12 @@ class AppModel(
    */
   private suspend fun resumeChat(tafId: String, cloudId: String, run: String, again: Boolean = false) {
     if (isTrialChat(tafId)) return
-    if (!again && (followers[tafId]?.isActive == true || run in resumedRuns)) return
+    // A run tafs cloud started by itself while this chat follows another (Coach drafting again after a refused approval): the
+    // stream still held is an older run's, so the new run is followed in its place, or the chat shows it at work and never
+    // draws what it writes. One whose run isn't known yet (a send's stream before it says) is never cut.
+    val elsewhere = _state.value.chatLive[tafId]?.run?.let { it != run } == true
+    if (!again && ((followers[tafId]?.isActive == true && !elsewhere) || run in resumedRuns)) return
+    if (elsewhere) followers.remove(tafId)?.cancel()
     resumedRuns += run
     // The account and Coach conversation it resumes for: a resume that lands after either changed writes nothing and follows nothing.
     val generation = accountGeneration

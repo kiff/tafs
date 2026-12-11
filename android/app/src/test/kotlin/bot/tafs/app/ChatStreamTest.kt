@@ -415,6 +415,36 @@ class ChatStreamTest {
     assertTrue(m.state.value.chats["refunds-1"].orEmpty().any { it.text == "Version 2 is ready to try." })
   }
 
+  /**
+   * A run tafs cloud starts by itself while the chat follows another (Coach drafting again after a refused approval): the stream
+   * still held is run_1's, so run_2's would never be followed, and the chat would show it at work and never draw what it wrote.
+   */
+  @Test fun aRunTafsCloudStartsByItselfWhileTheChatFollowsAnotherIsFollowed() = runTest {
+    reads(thread = """{"messages":[],"working":{"session":"s1","run":"run_1"}}""")
+    transport.answer("GET /v1/tafs/taf_1/runs/run_1/stream", 200, "")
+    transport.answer("GET /v1/tafs/taf_1/runs/run_2/stream", 200, "")
+    transport.openStream = { request ->
+      if (!request.url.contains("/runs/run_1/stream") && !request.url.contains("/runs/run_2/stream")) null
+      else {
+        transport.send(request)
+        bot.tafs.app.kiff.StreamedResponse(200, kotlinx.coroutines.flow.flow {
+          sse("activity" to """{"tool":"list_charges","step":"Reading payments…","call_id":"c1"}""").lines().forEach { emit(it) }
+          kotlinx.coroutines.awaitCancellation()
+        })
+      }
+    }
+    val m = model()
+    m.loadChat("refunds-1")
+    settle()
+    assertEquals("run_1", m.state.value.chatLive["refunds-1"]?.run)
+    // tafs cloud's read now says another run is at work in this chat.
+    transport.answer(conversation, 200, """{"messages":[],"working":{"session":"s1","run":"run_2"}}""")
+    m.loadChat("refunds-1")
+    settle()
+    assertTrue("run_2's stream is opened", transport.requests.any { it.url.contains("/runs/run_2/stream") })
+    assertEquals("run_2", m.state.value.chatLive["refunds-1"]?.run)
+  }
+
   /** run_1's resumed stream left open and silent after its first event, as a stream whose run ended unsaid. */
   private fun quietStream() {
     transport.openStream = { request ->

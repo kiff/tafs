@@ -195,8 +195,9 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
       VoiceConsentSheet(read, voiceUi.busy, voiceUi.error, onAllow = { voiceScope.launch { if (voice.allow(call = false)) talk() } }, onNotNow = voice::notNow)
     }
     if (voiceUi.tafId == tafId) {
-      // End call, and Back, end the call and land in this chat, where its results are (the design's one button).
-      VoiceCallScreen(voiceUi, taf?.name, onStop = { voice.stop() }, onEnd = voice::leave, onClose = voice::close)
+      // End call ends the call and lands in this chat, where its results are (the design's one button); the chevron and Back
+      // make it small, a bar over this chat (VoiceCallBar).
+      VoiceCallScreen(voiceUi, taf?.name, onStop = { voice.stop() }, onEnd = voice::leave, onClose = voice::close, onSmall = { voice.small(true) })
     }
   }
   // What the owner wrote and hasn't sent, kept by the app, not the screen: leaving the chat and coming back keeps it, as iOS does.
@@ -437,6 +438,10 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   // as Talk, so at its newest the last message ends above it, and scrolled up the chat passes under it.
   val talkShown = voice != null && voiceUi?.talkableOn(tafId) == true && voiceUi.call == null
   Column(modifier.fillMaxSize()) {
+    // The call made small: its bar over this chat, under the taf's name; a tap opens the call screen again.
+    if (voice != null && voiceUi?.tafId == tafId) {
+      VoiceCallBar(voiceUi, taf?.name, onOpen = { voice.small(false) }, onMute = voice::mute, onEnd = voice::leave)
+    }
     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
       LazyColumn(
         Modifier.widthIn(max = Readable).fillMaxSize().testTag("chat-thread"),
@@ -651,6 +656,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
       holdsSend = canAttach && state.holdsSend(tafId),
       attach = if (canAttach) ({ AttachButton(tafId, state, actions.files) }) else null,
       dictation = dictation,
+      callOn = voiceUi?.call != null && voiceUi.tafId == tafId,
       // Stop, in Send's place, while a run is at work in this chat (as iOS): in a taf's chat for whoever manages Cards; in
       // Coach's, for whoever is talking to it.
       onStop = (live?.session ?: state.chatWorking[tafId]?.session)
@@ -687,6 +693,8 @@ private fun Composer(
   attach: (@Composable () -> Unit)? = null,
   /** Dictation into the box, on the phone only (docs/chat.md); sending stops it. */
   dictation: bot.tafs.app.voice.Dictation? = null,
+  /** A call holds the microphone: the box's mic is off and dimmed. */
+  callOn: Boolean = false,
   onStop: (() -> Unit)?,
   onSend: () -> Unit,
 ) {
@@ -721,7 +729,7 @@ private fun Composer(
       Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       attach?.invoke()
       androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-      dictation?.let { MicButton(it, draft, onDraft) }
+      dictation?.let { MicButton(it, draft, onDraft, enabled = !callOn) }
       if (onStop != null && empty) {
         // While the taf works and the box is empty, Send is Stop: its run is cancelled.
         Box(
