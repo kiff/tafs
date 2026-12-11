@@ -134,7 +134,9 @@ jobs:
           uitests='^(ios/Tafs/(Views|Design|Assets\.xcassets)/|ios/Tafs/App/TafsApp\.swift$|ios/Shared/Mascot\.xcassets/|ios/TafsUITests/|\.github/workflows/ios\.yml$)'
           # What the watch app is built from: its own folders, the relay's contract (WatchShared), the phone's words it
           # compiles, the project file. And this workflow.
-          watch='^(ios/(TafsWatch|TafsWatchTests|TafsWatchUITests|TafsWatchWidgets|Shared|WatchShared)/|ios/(project|watch-embed)\.yml$|ios/Tafs/Design/Words\.swift$|ios/Tafs/Localizable\.xcstrings$|\.github/workflows/ios\.yml$)'
+          # The words generator's own code counts for the watch: the generated Words.swift is filtered out of the changed list
+          # below, so a change to what it generates (its Swift, not its lines) would otherwise never build TafsWatch.
+          watch='^(ios/(TafsWatch|TafsWatchTests|TafsWatchUITests|TafsWatchWidgets|Shared|WatchShared)/|ios/(project|watch-embed)\.yml$|ios/Tafs/Design/Words\.swift$|app/strings/generate\.py$|ios/Tafs/Localizable\.xcstrings$|\.github/workflows/ios\.yml$)'
           # What the route walk (RouteWalkUITests) depends on besides the screens: AppModel's
           # open(route:) and its hook, the routes and the map. With the UI tests it always runs;
           # otherwise it runs alone in ui-tests when one of these changes.
