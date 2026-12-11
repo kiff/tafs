@@ -54,7 +54,7 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 
 ### On Android
 
-- **Talk:** as the voice design draws it (`design/voice-f-mockup`, and the owner's 11 Dec "it should float over the chat"):
+- **Talk:** as the voice design draws it (`design/voice-f-mockup`, Talk floating over the chat):
   the 56 dp mascot floating over the chat at its bottom end (the left in a right-to-left language), never in a band of its
   own and never in the box, with a visible "Talk" under it, since the box's mic stays dictation (`views/VoiceViews.kt`,
   `TalkButton`; `views/TafChatView.kt`, `talkShown`). The chat's list ends with room as tall as Talk (`TalkRoom`), so at its

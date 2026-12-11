@@ -107,7 +107,7 @@ const val TALK_BUTTON = "voice-talk"
  * Talk on a taf's chat, never Coach's (the voice design, F as refined on 6 Dec): the 56 dp mascot, cut out over a soft round surface
  * that reads in both themes, with a visible "Talk" under it, since the box's mic stays dictation. Its face is always the Calling
  * still, floating slowly as tafs cloud's `look.mascot_motion` says, with no rings and no Success bounce (`design/voice-f-mockup`,
- * the owner's 11 Dec "it should float over the chat"). It floats over the chat ([TafChatScreen]), never in a band of its own.
+ * Talk floats over the chat). It floats over the chat ([TafChatScreen]), never in a band of its own.
  * TalkBack reads it as one button, "Talk to {taf}".
  */
 @Composable
@@ -248,7 +248,7 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-          // Make the call small, at the start side of the taf's name (the voice F mockup, 11 Dec). Its screen-reader name comes
+          // Make the call small, at the start side of the taf's name (the voice F mockup). Its screen-reader name comes
           // with its words (`voice.call.minimize`).
           if (!over) Box(
             Modifier.align(Alignment.CenterStart).size(40.dp).clip(CircleShape).background(CallLook.panel).tapping(onClick = onSmall).testTag(CALL_SMALL),

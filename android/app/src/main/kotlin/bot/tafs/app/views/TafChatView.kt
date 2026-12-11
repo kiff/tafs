@@ -434,7 +434,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   }
 
   // Talk floats over the chat at its bottom end (the left in a right-to-left language), never in a band of its own, and is hidden
-  // while a call is on (`design/voice-f-mockup`, the owner's 11 Dec "it should float over the chat"). The list ends with room as tall
+  // while a call is on (`design/voice-f-mockup`: Talk floats over the chat). The list ends with room as tall
   // as Talk, so at its newest the last message ends above it, and scrolled up the chat passes under it.
   val talkShown = voice != null && voiceUi?.talkableOn(tafId) == true && voiceUi.call == null
   Column(modifier.fillMaxSize()) {

@@ -154,7 +154,7 @@ class VoiceDesignTest {
 
   @Test fun talkIsTheCallingStillFloatingWithNoRingsAndNoBounce() {
     // Talk's face is the Calling still whatever the taf is doing, with the state's rings off and no Success bounce
-    // (design/voice-f-mockup, the owner's 11 Dec Talk-floats rule: what work#862 draws, and nothing more).
+    // (design/voice-f-mockup: what its frames draw, and nothing more).
     val source = java.io.File("src/main/kotlin/bot/tafs/app/views/VoiceViews.kt").readText()
     val button = source.substringAfter("fun TalkButton(").substringBefore("\n}\n")
     assertTrue(button.contains("Mascot(MascotState.Calling, motion = LocalMascotMotion.current, effects = false)"))
