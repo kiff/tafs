@@ -150,6 +150,8 @@ export const ko: Words = {
   check_dropped_hourly: "확인 단계에서 앱을 읽지 못해, 당분간 확인 없이 최대 1시간에 한 번 실행합니다. Coach가 확인을 고칠 수 있습니다.",
   approval_cards_unread: "아직 Card를 확인하지 못했습니다. 다시 읽은 뒤 승인하세요.",
   approval_uncovered: (tool: string) => `이 Card는 taf에 주어진 "${tool}"을(를) 포함하지 않아, 그 호출이 모두 거절됩니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
+  approval_items_not_ready: "이 Card는 taf가 항목을 보관하게 하지만, 계정의 항목 도구가 아직 준비되지 않았습니다. 승인된 것은 없습니다.",
+  approval_item_cards: "이 초안의 항목 Card가 tafs cloud가 제공하는 것과 다릅니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.",
   approval_stray: (tool: string) => `이 Card는 taf의 어떤 연결도 제공하지 않는 "${tool}"까지 taf가 사용하게 합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_browse_act_opens: (tool: string) => `이 Card에는 KIFF가 그러듯 "${tool}"이(가) 입력이나 클릭마다 휴대폰으로 물어본다는 내용이 없습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_no_card: `이 Card 초안에는 Card가 없어 taf의 도구를 하나도 포함하지 않습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,

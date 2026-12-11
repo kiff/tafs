@@ -146,6 +146,8 @@ export const et: Words = {
   check_dropped_hourly: "Selle kontroll ei saanud rakendust lugeda, seega see käivitub praegu ilma kontrollita, kuni kord tunnis. Coach saab kontrolli parandada.",
   approval_cards_unread: "Cardi ei saanud veel kontrollida. Loe see uuesti läbi ja kinnita siis.",
   approval_uncovered: (tool: string) => `See Card ei kata tööriista „${tool}”, mis tafile anti, seega iga selle kutse lükataks tagasi. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
+  approval_items_not_ready: "See Card laseks tafil kirjeid hoida, kuid sinu konto kirjete tööriistad pole veel valmis. Midagi ei kinnitatud.",
+  approval_item_cards: "Selle mustandi kirjete Cardid ei ole sellised, nagu tafs cloud need annab. Midagi ei kinnitatud. Coach koostab selle uuesti.",
   approval_stray: (tool: string) => `See Card lubaks tafil kasutada ka tööriista „${tool}”, mida ükski tema ühendus ei anna. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_browse_act_opens: (tool: string) => `See Card ei ütleks, et „${tool}” küsib enne iga täitmist või klõpsu sinu telefonis, nagu KIFF seda teeb. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_no_card: "Sellel Cardi mustandil pole Cardi, seega see ei kata ühtegi tafi tööriista. Midagi ei kinnitatud. Coach koostab selle uuesti.",

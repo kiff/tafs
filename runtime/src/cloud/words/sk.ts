@@ -146,6 +146,8 @@ export const sk: Words = {
   check_dropped_hourly: "Jeho kontrola nemohla načítať aplikáciu, takže teraz beží bez kontroly, najviac raz za hodinu. Coach môže kontrolu opraviť.",
   approval_cards_unread: "Card sa zatiaľ nepodarilo skontrolovať. Prečítajte si ju znova a potom schváľte.",
   approval_uncovered: (tool: string) => `Táto Card nepokrýva nástroj „${tool}“, ktorý taf dostal, takže každé jeho volanie by bolo odmietnuté. Nič nebolo schválené. Coach ju pripraví znova.`,
+  approval_items_not_ready: "Táto Card by tafu dovolila ukladať položky, ale nástroje pre položky vo vašom účte ešte nie sú pripravené. Nič nebolo schválené.",
+  approval_item_cards: "Card pre položky v tomto návrhu nie sú také, aké ich dáva tafs cloud. Nič nebolo schválené. Coach ju pripraví znova.",
   approval_stray: (tool: string) => `Táto Card by tafu povolila aj nástroj „${tool}“, ktorý nedáva žiadne jeho pripojenie. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_browse_act_opens: (tool: string) => `Táto Card by nehovorila, že sa „${tool}“ pred každým vyplnením alebo kliknutím pýta na vašom telefóne, ako to robí KIFF. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_no_card: "Tento návrh Card žiadnu Card neobsahuje, takže nepokrýva žiadny nástroj tafu. Nič nebolo schválené. Coach ju pripraví znova.",

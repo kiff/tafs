@@ -152,6 +152,8 @@ export const de: Words = {
   check_dropped_hourly: "Seine Prüfung konnte die App nicht lesen, daher läuft er vorerst ohne Prüfung, höchstens einmal pro Stunde. Coach kann die Prüfung reparieren.",
   approval_cards_unread: "Die Card konnte noch nicht geprüft werden. Lies sie noch einmal, dann genehmige.",
   approval_uncovered: (tool: string) => `Diese Card deckt „${tool}“ nicht ab, obwohl der taf es bekommen hat, also würde jeder Aufruf davon abgelehnt. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
+  approval_items_not_ready: "Diese Card würde den taf Elemente aufbewahren lassen, aber die Element-Werkzeuge deines Kontos sind noch nicht bereit. Es wurde nichts genehmigt.",
+  approval_item_cards: "Die Element-Cards in diesem Entwurf sind nicht so, wie tafs cloud sie gibt. Es wurde nichts genehmigt. Coach entwirft sie neu.",
   approval_stray: (tool: string) => `Diese Card würde dem taf auch „${tool}“ erlauben, das keine seiner Verbindungen gibt. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_browse_act_opens: (tool: string) => `Diese Card würde nicht sagen, dass „${tool}“ dich vor jedem Ausfüllen oder Klicken auf deinem Handy fragt, wie KIFF es tut. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_no_card: `Dieser Entwurf enthält keine Card und deckt damit kein Werkzeug des tafs ab. Es wurde nichts genehmigt. Coach entwirft ihn neu.`,

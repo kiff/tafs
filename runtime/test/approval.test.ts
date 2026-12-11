@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { wordsIn } from "../src/cloud/words/index.js";
+import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AGREE_FIRST, BROWSE_OPENS_OFF, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
@@ -1036,8 +1037,13 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(String((await ask(false)).answer)).toMatch(/item tools aren't connected here, or items are off/);
     // Coach is never told it may draft the taf again without them (customer zero: it did, and offered a taf that couldn't keep
     // the reminder its rules promised): fixed and drafted again with them, or no approval.
-    expect(String((await ask(false)).answer)).toContain("Draft it again with the item Cards exactly as tafs cloud gives them; never without them while the agreed rules say the taf keeps something. If it can't have them yet, say so and show no approval.");
-    expect(String((await ask(false)).answer)).not.toMatch(/again without the item Cards/);
+    expect(String((await ask(false)).answer)).toContain("The taf can't keep items yet: say so, and show no approval while its agreed rules say it keeps something; never draft it again without the item Cards.");
+    // 11 Dec (the Android emulator): the person read another refusal's words ("which no connection of it gives"). Each item
+    // refusal has its own, and only a draft that isn't as tafs cloud gives it is one a new draft mends, so the chat's
+    // precheck tells Coach before the card is drawn; not ready isn't mended by a draft.
+    expect((await ask(false)).note).toBe(en.approval_items_not_ready);
+    expect(REDRAFT_CODES.has("items_not_ready")).toBe(false);
+    expect(REDRAFT_CODES.has("item_cards")).toBe(true);
     s.connections = [];
     expect(String((await ask(true)).answer)).toMatch(/item tools aren't connected here, or items are off/);
     s.connections = [{ ...ours[0], url: "https://crm.example/mcp", control: false }, ...ours.slice(1)];
@@ -1061,7 +1067,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     for (const changed of [{ ...write, on_exceed: "owner" }, { ...write, aggregates: [{ quantity: "count", limit: 5000, window: "calendar_day" }] },
       { ...write, subject: "another-taf" }, { ...write, grants: [...write.grants, { action: "refund_charge" }] }]) {
       s.drafts.drf_1.cards = [covered, changed, read];
-      expect(String((await ask(true)).answer)).toMatch(/isn't the one tafs cloud gives/);
+      const out = await ask(true);
+      expect(String(out.answer)).toMatch(/isn't the one tafs cloud gives/);
+      expect(String(out.answer)).toContain("Draft it again at once with the item Cards exactly as tafs cloud gives them");
+      expect(out.note).toBe(en.approval_item_cards);
     }
     // An item action on any other Card: never signed.
     s.drafts.drf_1.cards = [{ ...covered, grants: [{ action: "refund_charge" }, { action: "tafs_create_item" }] }];
@@ -3417,6 +3426,32 @@ describe("the chat's read checks a Card signed with its tools or key too, before
       expect(a1(again)?.answer?.state).toBe("answered");
       expect(logged.filter((l) => l.startsWith("approval precheck:"))).toEqual(["approval precheck: stray"]);
       expect(s.checks).toEqual([]);
+    });
+
+    // 11 Dec (the Android emulator's browser taf): an item Card that isn't as tafs cloud gives it was refused only on the tap,
+    // and the person read another refusal's words. The precheck reads the item tools as the tap does, and tells Coach first.
+    it(`${step}: tells Coach an item Card that isn't as tafs cloud gives it before the card is drawn`, async () => {
+      process.env[flag] = "on";
+      const s = services();
+      s.grants = [made()];
+      const write = { id: "items-write", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 5000, window: "calendar_day" }] };
+      const read = { id: "items-read", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] };
+      s.connections = ["create_item", "update_item", "list_items", "read_item"].map((t) => ({ name: `tafs_${t}`, url: "https://tafs.test/v1/items/mcp", control: true, tool: t }));
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [...cards([]), write, read] };
+      const w = await world(s, { draft: "drf_1" }, { items: true });
+      const logged: string[] = [];
+      const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { logged.push(a.join(" ")); });
+      let first;
+      try {
+        first = await w.call("GET", CHAT, undefined, {}, `can=${step}`);
+      } finally {
+        spy.mockRestore();
+      }
+      expect(String(w.told()?.answer)).toMatch(/isn't the one tafs cloud gives/);
+      expect(String(w.told()?.answer)).toContain("Draft it again at once with the item Cards exactly as tafs cloud gives them");
+      expect(a1(first)?.answer?.state).toBe("answered");
+      expect(a1(first)?.component.signs).toBeUndefined();
+      expect(logged.filter((l) => l.startsWith("approval precheck:"))).toEqual(["approval precheck: item_cards"]);
     });
 
     it(`${step}: a draft that passes is drawn as before, the Card signed with it, and a phone that can't sign both checks nothing`, async () => {
