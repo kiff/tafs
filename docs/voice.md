@@ -349,9 +349,11 @@ capture: the switch changes the output's format, and a player joined before it p
 waits at most 15 s for tafs cloud, so Talk, off while it waits, comes back even when the start went over a line that dropped.
 
 While a call is open, the iPhone and iPad send the relay their microphone's and socket's counts every 5 s, as a message of
-its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak","played","play_dropped"}`
+its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak","played","play_dropped","voice_rms","voice_peak","loud_rms","loud_peak"}`
 (`processed` 1 or 0, whether voice processing is still on; `peak` the loudest sample, 0 to 32768; `played` and
-`play_dropped` the taf's frames the speaker took and couldn't take, so the relay's end says whether the taf was heard), whole numbers
+`play_dropped` the taf's frames the speaker took and couldn't take, so the relay's end says whether the taf was heard;
+`voice_*` and `loud_*` the voice's level as it came and as played, 0 to 32768, which the relay logs once its `MIC_KEYS`
+lists them and drops until then), whole numbers
 only, never audio or words. Once the relay keeps the last `mic` and logs it on `ended`, a call the relay ends for hearing
 nothing still says whether the microphone heard, converted and sent; a relay that doesn't know `mic` ignores it.
 

@@ -531,11 +531,20 @@ final class VoiceCallTests: XCTestCase {
         for _ in 0..<10 { out = play(&loud, frame(0.5)) }
         XCTAssertEqual(loud.gain, 1)
         XCTAssertEqual(db(rms(out)), db(rms(frame(0.5))), accuracy: 0.01, "below the knee, unchanged")
-        // Full scale, raised: still under −1 dBFS, never clipped.
+        // Louder speech after quiet, with the gain still well above 1: its peaks go into the limiter, never past −1 dBFS.
         var hot = VoiceLoudness()
         for _ in 0..<20 { _ = play(&hot, frame(0.0447)) }
-        out = play(&hot, frame(1))
-        XCTAssertLessThan(out.map { abs($0) }.max()!, VoiceLoudness.ceiling)
+        out = play(&hot, frame(0.4))
+        XCTAssertGreaterThan(hot.gain, 1.5, "raised")
+        XCTAssertGreaterThan(out.map { abs($0) }.max()!, VoiceLoudness.knee, "the limiter is what holds it")
+        XCTAssertLessThanOrEqual(out.map { abs($0) }.max()!, VoiceLoudness.ceiling)
+        // The gain ramps across a frame from the last one's, so it never steps: the first frame of quiet speech starts near
+        // 0 dB and ends at +12.
+        var ramp = VoiceLoudness()
+        let input = frame(0.0447)
+        let ramped = play(&ramp, input)
+        XCTAssertEqual(ramped[10] / input[10], 1, accuracy: 0.02)
+        XCTAssertEqual(ramped[2390] / input[2390], VoiceLoudness.maxGain, accuracy: 0.02)
         XCTAssertLessThanOrEqual(VoiceLoudness.limit(100), VoiceLoudness.ceiling)
         XCTAssertEqual(VoiceLoudness.limit(-0.5), -0.5)
         // A pause doesn't move the gain, and isn't counted.

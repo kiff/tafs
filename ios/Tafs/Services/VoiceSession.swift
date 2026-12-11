@@ -645,7 +645,7 @@ final class PhoneVoiceAudio: VoiceAudio {
 /// Live's level comes as it is (the relay never scales it), so this is the chain's only gain: raised toward a speech level
 /// of −16 dBFS RMS (about −16 LUFS for speech) by at most +12 dB, never lowered, and held under −1 dBFS by a soft limiter
 /// above −3 dBFS, so it never clips. The gain follows the voice slowly, from frames that carry speech only, so a pause
-/// never pumps it up. It counts the voice as it came and as it was played, while it spoke, for the call's `mic` message.
+/// never pumps it up, and ramps across each frame, so it never steps. It counts the voice as it came and as it was played, while it spoke, for the call's `mic` message.
 struct VoiceLoudness {
     /// −16 dBFS: the speech level the voice is raised toward.
     static let target: Float = 0.1585
@@ -662,6 +662,8 @@ struct VoiceLoudness {
 
     /// The voice's running RMS, from speech frames; none before the first.
     private(set) var level: Float?
+    /// The gain the last frame ended at: each frame ramps from it to its own, so a step never clicks.
+    private var lastGain: Float = 1
     private var voiceSquares = 0.0, loudSquares = 0.0, speechSamples = 0
     private var voiceTop: Float = 0, loudTop: Float = 0
 
@@ -682,10 +684,11 @@ struct VoiceLoudness {
         let rms = Float((squares / Double(count)).squareRoot())
         let spoken = rms >= Self.speech
         if spoken { level = level.map { $0 + (rms - $0) * Self.follow } ?? rms }
-        let g = gain
+        let from = lastGain, to = gain
+        lastGain = to
         var loud = 0.0
         for i in 0..<count {
-            let v = Self.limit(samples[i] * g)
+            let v = Self.limit(samples[i] * (from + (to - from) * Float(i + 1) / Float(count)))
             samples[i] = v
             loud += Double(v * v)
             if spoken { loudTop = max(loudTop, abs(v)) }
