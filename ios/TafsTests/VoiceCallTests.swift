@@ -553,7 +553,7 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(quiet.gain, before)
         XCTAssertEqual(quiet.voiceRMS, counted)
         // The counts, 0 to 32768: −30 dBFS came, −18 played.
-        XCTAssertEqual(Float(quiet.voiceRMS), 0.0447 / 2.squareRoot() * 32768, accuracy: 20)
+        XCTAssertEqual(Float(quiet.voiceRMS), Float(0.0447) / Float(2).squareRoot() * 32768, accuracy: 20)
         XCTAssertGreaterThan(quiet.loudRMS, quiet.voiceRMS * 3)
         XCTAssertEqual(VoiceLoudness().voiceRMS, 0, "nothing spoken, nothing counted")
         // The call's session: the loudspeaker's mode, with echo cancelling, on the speaker unless a headset is in.
