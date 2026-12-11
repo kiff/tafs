@@ -3131,6 +3131,7 @@
     <string name="voice_bubble_label">Gürleş: %1$s</string>
     <string name="voice_bubble_talk">Gürleşiň</string>
     <string name="voice_call_about">Ses barada</string>
+    <string name="voice_call_bar_label">Jaňy aç: %1$s</string>
     <string name="voice_call_chat">Söhbetdeşlik</string>
     <string name="voice_call_company_limit_reached">Kompaniýaňyz aýlyk çykdajy çägine ýetdi. Tölegleri dolandyrýan adam ony ýokary galdyryp biler.</string>
     <string name="voice_call_connecting">Birikdirilýär…</string>
@@ -3143,11 +3144,14 @@
     <string name="voice_call_listening">Diňleýär…</string>
     <string name="voice_call_mic_refused">tafs mikrofony ulanyp bilmeýär. Taf-yňyz bilen gürleşmek üçin enjamyňyzyň sazlamalarynda oňa rugsat beriň.</string>
     <string name="voice_call_minutes_left">Şu aý galan goşulan minutlar: %1$s</string>
+    <string name="voice_call_mute">Mikrofony öçür</string>
+    <string name="voice_call_muted">Mikrofon öçürildi</string>
     <string name="voice_call_no_plan">Sesli jaňlar meýilnama bilen gelýär. tafs-laryňyz bilen gürleşmek üçin birini saýlaň.</string>
     <string name="voice_call_note_label">Sesiň belligi · taf-yňyza iberilmeýär</string>
     <string name="voice_call_speaking">Gürleýär…</string>
     <string name="voice_call_thinking">Pikirlenýär…</string>
     <string name="voice_call_unavailable">Ses häzir elýeterli däl. Birazdan täzeden synanyşyň.</string>
+    <string name="voice_call_unmute">Mikrofony aç</string>
     <string name="voice_call_uses_credits">Bu jaň kredit ulanýar: minutda %1$s.</string>
     <string name="voice_cancel_dictating">Diktowkany ýatyryň</string>
     <string name="voice_cannot">Bu telefon %1$s dilini telefonyň özünde tanap bilmeýär, şonuň üçin mikrofon bu ýerde işlemeýär. Ýerine ýazyp bilersiňiz.</string>

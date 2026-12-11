@@ -3051,6 +3051,7 @@
     <string name="voice_bubble_label">និយាយជាមួយ %1$s</string>
     <string name="voice_bubble_talk">និយាយ</string>
     <string name="voice_call_about">អំពីសំឡេង</string>
+    <string name="voice_call_bar_label">បើកការហៅជាមួយ %1$s</string>
     <string name="voice_call_chat">ការសន្ទនា</string>
     <string name="voice_call_company_limit_reached">ក្រុមហ៊ុនរបស់អ្នកបានដល់ដែនកំណត់ការចំណាយប្រចាំខែហើយ។ អ្នកដែលគ្រប់គ្រងការទូទាត់អាចបង្កើនវាបាន។</string>
     <string name="voice_call_connecting">កំពុងភ្ជាប់…</string>
@@ -3063,11 +3064,14 @@
     <string name="voice_call_listening">កំពុងស្តាប់…</string>
     <string name="voice_call_mic_refused">tafs មិនអាចប្រើមីក្រូហ្វូនបានទេ។ ដើម្បីនិយាយជាមួយ taf របស់អ្នក សូមអនុញ្ញាតវានៅក្នុងការកំណត់ឧបករណ៍របស់អ្នក។</string>
     <string name="voice_call_minutes_left">នាទីដែលរួមបញ្ចូលនៅសល់ខែនេះ៖ %1$s</string>
+    <string name="voice_call_mute">បិទមីក្រូហ្វូន</string>
+    <string name="voice_call_muted">មីក្រូហ្វូនបានបិទ</string>
     <string name="voice_call_no_plan">ការហៅជាសំឡេងមកជាមួយគម្រោង។ ជ្រើសរើសគម្រោងមួយ ដើម្បីនិយាយជាមួយ taf របស់អ្នក។</string>
     <string name="voice_call_note_label">កំណត់ចំណាំរបស់សំឡេង · មិនផ្ញើទៅ taf របស់អ្នកទេ</string>
     <string name="voice_call_speaking">កំពុងនិយាយ…</string>
     <string name="voice_call_thinking">កំពុងគិត…</string>
     <string name="voice_call_unavailable">សំឡេងមិនមានឥឡូវនេះទេ។ សូមព្យាយាមម្តងទៀតបន្តិចទៀត។</string>
+    <string name="voice_call_unmute">បើកមីក្រូហ្វូន</string>
     <string name="voice_call_uses_credits">ការហៅនេះប្រើក្រេឌីត៖ %1$s ក្នុងមួយនាទី។</string>
     <string name="voice_cancel_dictating">បោះបង់ការនិយាយឱ្យវាយ</string>
     <string name="voice_cannot">ទូរសព្ទនេះមិនអាចស្គាល់ភាសា %1$s នៅលើទូរសព្ទផ្ទាល់បានទេ ដូច្នេះមីក្រូហ្វូនមិនដំណើរការនៅទីនេះទេ។ អ្នកអាចវាយជំនួសបាន។</string>

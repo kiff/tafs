@@ -250,6 +250,12 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
   them free of the taf's name (`app/strings/test_strings.py`). Both are held (`app/strings/held.json`): a served words
   pack never carries them, so they change only with a build, and the test covers every line an app can show. The call screen's "The voice's note · not sent to your taf"
   stays on the call screen only: in the chat, a later run reads the turns as spoken.
+- **The call made small:** a bar over the taf's chat with the status as on the call screen (`voice.call.listening`, `thinking`, `speaking`), the call's time,
+  Mute and End call (`voice.call.end_call`); a tap on the bar opens the full call screen. Its own lines: Mute and Unmute
+  (`voice.call.mute`, `voice.call.unmute`), the status while muted (`voice.call.muted`, "Muted": the voice hears nothing
+  until Unmute, so the bar never says it's listening then), and the bar's screen-reader name (`voice.call.bar_label`, "Open
+  the call with {taf}"). They're served, not held (`app/strings/served_ok.json`), and a test keeps Mute and Unmute apart and
+  the muted status off the listening, thinking and speaking lines in every language (`app/strings/test_strings.py`).
 - **The order to turn them on:** each app's reader first (an unknown `from` left out, never a failed read; `voice` drawn
   as the voice's line; `X-Tafs-App` sent), then `TAFS_VOICE_TURN_BUILDS` set to those builds, then `TAFS_VOICE_TURNS`.
 - **How long:** they're `spoken_turn` events in kiff/agents, kept as messages are (30 days) and erased with the chat and
