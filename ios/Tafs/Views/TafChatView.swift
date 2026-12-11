@@ -84,9 +84,9 @@ struct TafChatView: View {
                 DictationBar(dictation: model.dictation)
             }
         }
-        // Leaving this chat with its call made small brings the call screen back: the bar lives only here, and a call never
-        // goes on out of sight.
-        .onDisappear { if model.voice.small, model.voice.call?.cloudID == callCloudID { model.voice.makeSmall(false) } }
+        // Leaving this chat with its call made small ends the call, as on Android (docs/voice.md): the bar lives only here,
+        // and a call never goes on out of sight.
+        .onDisappear { if model.voice.small, model.voice.call?.cloudID == callCloudID { model.voice.hangUp(); model.voice.close() } }
         // A call takes the microphone: dictation already listening stops as it starts.
         .onChange(of: model.voice.call != nil) { calling in if calling { model.dictation.stop() } }
         .task(id: tafID) {

@@ -222,7 +222,7 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(VoiceCallBar.time(since: nil, now: now), "0:00")
         // The views: the cover is off while small and never hangs up for it; a small call still ends off screen; the bar
         // sits over its own taf's chat; Talk is hidden and the composer's mic dimmed while a call is on; leaving the chat
-        // brings the call screen back.
+        // ends a small call, as on Android.
         let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
         XCTAssertTrue(views.contains("Binding(get: { voice.call != nil && !voice.small },"))
         XCTAssertTrue(views.contains("set: { shown in if !shown, !voice.small { voice.hangUp(); voice.close() } }"))
@@ -234,7 +234,8 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(chat.contains("if model.voice.small, model.voice.call?.cloudID == callCloudID { VoiceCallBar(voice: model.voice) }"))
         XCTAssertTrue(chat.contains("guard model.voice.call == nil else { return nil }"), "Talk hidden during a call")
         XCTAssertTrue(chat.contains(".disabled(model.voice.call != nil)"), "the composer's mic off during a call")
-        XCTAssertTrue(chat.contains(".onDisappear { if model.voice.small, model.voice.call?.cloudID == callCloudID { model.voice.makeSmall(false) } }"))
+        XCTAssertTrue(chat.contains(".onDisappear { if model.voice.small, model.voice.call?.cloudID == callCloudID { model.voice.hangUp(); model.voice.close() } }"),
+                      "leaving the chat with the call small ends it, as on Android")
         let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
         XCTAssertTrue(model.contains("voice.onSent = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }"))
     }

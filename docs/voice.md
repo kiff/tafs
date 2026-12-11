@@ -142,8 +142,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   call screen (`voice-call.small`, VoiceOver "Make the call small") makes the call a bar over that taf's chat
   (`VoiceCalls.small`, `VoiceCallBar`) with the Calling still, the status or Muted, the call's time, Mute and End call; a
   tap on the bar ("Open the call with {taf}") opens the call screen again. Made small is never a hang-up: the screen's
-  cover stays off while small, and the app leaving the screen still ends a small call. Leaving the chat brings the call
-  screen back, so a call never goes on out of sight. Talk is hidden and the box's mic is off and dimmed during a call,
+  cover stays off while small, and the app leaving the screen still ends a small call. Leaving the chat ends a small call,
+  as on Android, so a call never goes on out of sight. Talk is hidden and the box's mic is off and dimmed during a call,
   and dictation already listening stops as it starts; typing stays on. Each message the call sends reads the chat again
   (`onSent`). Mute (`VoiceSession.mute`, `VoiceRelay.mute`) sends silence of the same length while on, and tells the relay
   `{"type":"mute","on":…}` once per change, never before the hello: a mute made while connecting goes right after it.
