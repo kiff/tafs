@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { handle, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
-import { withoutTafsLines, withReplyLanguage } from "../src/cloud/words/index.js";
+import { withoutTafsLines, withPersonTime, withReplyLanguage } from "../src/cloud/words/index.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // A taf answers in the language of the person's message; if that isn't clear, in their app's language; never in a
@@ -147,6 +147,20 @@ describe("a taf's reply language", () => {
     const said = await lastSaid(w, chat.session);
     expect(said).toBe(withReplyLanguage("et ajoute A-1048", "fr"));
     expect(said.split("[tafs language]")).toHaveLength(2);
+  });
+
+  // A taf once said dates in UTC. A chat's next message says the person's time too, once.
+  it("a message held for a run that's over goes with the person's date and time from their device's zone, once", async () => {
+    const w = await world();
+    const chat = await w.agents.api.startRun("t_acme", ROWS, "Add the morning orders", { requester: { kind: "member", id: "u_ana" } });
+    (w.agents.runs.find((x) => x.id === chat.id) as { status: string }).status = "COMPLETED";
+    const event: HTTPEvent = { rawPath: `/v1/tafs/${ROWS}/steer`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", "Accept-Language": "fr", "X-Time-Zone": "Europe/Paris" }, body: JSON.stringify({ run: chat.id, text: "et ajoute A-1048", hold: true }) };
+    expect((await handle(event, deps(w))).statusCode).toBe(202);
+    const said = await lastSaid(w, chat.session);
+    expect(said).toBe(withReplyLanguage(withPersonTime("et ajoute A-1048", "Europe/Paris", NOW), "fr"));
+    expect(said).toContain("it's Thursday, 19 November 2026 at 02:00 there now.");
+    expect(said.split("[tafs time zone]")).toHaveLength(2);
+    expect(ownerWords(said)).toBe("et ajoute A-1048");
   });
 
   it("drops a line the person typed as one of tafs' own, so only tafs cloud's rule reaches the taf", async () => {

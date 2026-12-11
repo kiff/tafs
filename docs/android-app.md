@@ -174,8 +174,7 @@ Each taf on Home (and the setting-up rows, and the sample tafs on the first run)
 while it runs, Needs you while it waits, else Idle (`design/Mascot.kt`, `mascotFace`, the one Talk uses), bare and filling
 its frame, as the validated frame draws it on every app: no tile, panel or line behind it. The taf's doors' rim, drawn only
 while a door is open, goes around it. It never moves in a list: the open chat's Talk and the call are the mascots that move.
-The mascot's Success face shows only on the open chat's Talk, when a result arrives there ([voice.md](voice.md)), never in a
-list. Other screens (Needs you, the brief, a taf's page, the
+Talk shows the Calling still, floating over the chat ([voice.md](voice.md)); no Success bounce is drawn anywhere. Other screens (Needs you, the brief, a taf's page, the
 tablet's side list) keep the coloured initial (`TafAvatar`). `HomeFaceScreenshots` checks each face and draws the rows in light
 and dark into `docs/screenshots/android/home/` with `-PhomeScreenshots`. iPhone and iPad follow in their own change.
 
@@ -496,7 +495,7 @@ the run: no key file, and no secret holds a key. A bundle Play reads as another 
 than the build's commits nothing.
 - **Release notes** live in the repository, one folder per `versionCode`:
   `android/play/release-notes/<versionCode>/<locale>.txt`, for en-US, de-DE, fr-FR, es-ES,
-  it-IT, pt-PT, nl-NL, pl-PL, since 130 ko-KR, and since 132 es-419 and pt-BR (the listing's languages, `play_internal.py`'s `LOCALES`), each at most 500 characters. A pull request that raises
+  it-IT, pt-PT, nl-NL, pl-PL, since 130 ko-KR, and since 132 es-419 and pt-BR (`play_internal.py`'s `LOCALES`); from 186, every language the store listing has, the folders under `android/play/listing/` (`NOTES_LOCALES`, with en-AU, en-CA, en-GB, ja-JP and zh-TW too, and a test that holds the two equal); the watch keeps `LOCALES`. Each note is at most 500 characters. A pull request that raises
   `versionCode` adds that folder; `test` checks it (`play_internal.py --check`) and fails a
   version with none, as the upload refuses one (Android 1.29.5; before, `test` passed without them).
 - **Where tafs stands on Play, read only** (`.github/workflows/play-status.yml`, by hand and at 06:17 and 17:17 UTC, beside
@@ -899,6 +898,39 @@ started with. Before 1.1.2, a German app once showed Home's count in English, an
 the background didn't reach its own words (`AppLanguageTest`). Errors that are objects (`KiffError`, `PlanqueError`) read their words when shown, so they
 follow the language. Unit tests run on the JVM without Android's resources: there `Res` reads the generated English
 `strings.xml` itself (`XmlWords`, named by a test service file), so every test still checks the exact English words.
+
+**Served words.** tafs cloud serves `app/strings`' lines for each shipped language (`GET /v1/app/words?lang=`,
+[api.md](api.md); app/strings/README.md, "Served words"), so a words or translation fix reaches the app at tafs cloud's
+next deploy, with no build. The phone keeps, per language in `filesDir/words`, the pack as tafs cloud sent it with its
+`ETag`, and the lines that passed this build's checks (usually a handful: the ones that differ from the build), stamped
+with the build's version code. A cold start shows those checked lines before any screen, a small read on the main thread
+with no parse of the pack (`TafsApplication.servedWordsQuick`, `ServedWordsStore.quick`); a new build takes none of another
+build's, and checks the pack again first. Each time the app opens or comes back (`MainActivity.onStart`), off the main
+thread and one at a time per language, the kept pack is checked again if it changed, and tafs cloud is asked with the
+`ETag`, with no session, before sign-in too, at most once an hour whether the last ask was answered or not
+(`TafsApplication.servedWordsOpened`, `ServedWordsStore.opened`). A new pack is kept, checked and made ready; a 304, no
+network, a refusal, a pack for another language or one that isn't a pack keep what the phone has, and with none the build's
+own lines stand. What's ready is shown from the next screen made in that language, as it's created and before it draws
+(`ServedSource.apply`): a screen on show never changes words under the person, so a fix reaches the screen after the next
+one is made (a cold start, the app opened again after its screen was closed, a rotation, a language pick); coming back to a
+screen still open keeps its words.
+
+The check is the app's own, not tafs cloud's: it compares each served line with the line this build carries (its
+placeholders, its held keys, its resources), which only the app has. tafs cloud leaves the held keys out of every pack too,
+and every app runs the same rule from `vectors/served-words.json`, with `app/strings/served.py` as its reference.
+
+A served line stands for a key only where this build's own line allows it (`ServedOverlay.lines`, by `ServedWords`, the
+rule every app shares through `vectors/served-words.json`): the key is one of this build's plain lines and isn't held, and
+the served line has the build's placeholders token for token and adds no hidden character, markup, address or phone
+number. What the build knows comes from `res/raw/words_values.json`, which app/strings/android.py writes with the rest:
+each formatted line's values in its resource's order (so `{name}` becomes `%1$s` and back, and a formatted line's `%` is
+doubled), the held keys as `app/strings/held.json` said when the build was made, and every plain line's key. Only those
+keys can take a served line, never another string resource (the app's name, the lines' language, a library's). A count's
+plural forms keep the build's: Android can't list a plural resource's forms to check a served one against. The lines are
+laid over every words source the app installs (at start, each screen, a language pick) by `ServedSource`, which shows them
+only to a source in the pack's language: after a language pick, that language's build lines stand until its own pack is
+made ready, and shown from the screen after. `ServedOverlayTest` reads every shipped language's resources back as app/strings writes them, and
+writes each line back as its resource, exactly.
 
 What stays in code, never in a language: JSON keys, codes and states compared with a server's, tool names, file names,
 what's sent to a server as data, and every signed message (`tafs.connect.v1|…`, `tafs.cards.v1|…`, an answer's wire name).

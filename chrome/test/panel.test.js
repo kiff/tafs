@@ -313,7 +313,8 @@ test("the tafs are read again once the KIFF session is claimed, not only when th
 });
 
 test("the panel and the page's bar read in their words' language and direction, and their layout is start and end, never left and right", () => {
-  assert.match(js, /document\.documentElement\.lang = wordsLanguage\(chrome\.i18n\.getMessage\);/);
+  assert.match(js, /const WORDS = wordsLanguage\(chrome\.i18n\.getMessage\);/);
+  assert.match(js, /document\.documentElement\.lang = WORDS;/);
   assert.match(js, /document\.documentElement\.dir = direction\(document\.documentElement\.lang\);/);
   const bar = readFileSync(new URL("../src/bar.js", import.meta.url), "utf8");
   assert.match(bar, /pill\.lang = chrome\.i18n\.getMessage\("catalog_lang"\) \|\| "en";/);

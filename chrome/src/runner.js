@@ -28,6 +28,7 @@ function sameAddress(a, b) {
 }
 import { refuse, mismatch, submitting, formRefusal } from "./guard.js";
 import { installDialogGuard } from "./dialogs.js";
+import { installPrivacyControl, removePrivacyControl } from "./gpc.js";
 import { randomId } from "./crypto.js";
 import { Nonces, checkAllowances, checkSites } from "./protocol.js";
 import { checkReleaseV2, openAll } from "./seal.js";
@@ -290,7 +291,7 @@ export class Runner {
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
    * `sleep` waits, so tests can run without real time.
    */
-  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, waitsOnPerson = async () => false, goOnAfterUse = async () => false, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent, sealedFill = false, sealKey = () => null, sealNonces = null }) {
+  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, waitsOnPerson = async () => false, goOnAfterUse = async () => false, doneStore = null, panel = null, drawnStore = null, askNoSale = async () => false, userAgent = globalThis.navigator && globalThis.navigator.userAgent, sealedFill = false, sealKey = () => null, sealNonces = null }) {
     /** Chrome's own User-Agent, for the KIFF-User rule (`agentUA`). */
     this.userAgent = userAgent;
     this.chrome = chrome;
@@ -312,6 +313,10 @@ export class Runner {
     // Whether a run the person paused by using its tab goes on by itself once they stop (the consent-once design, the owner's choice):
     // the person's yes, read from tafs cloud, and the `cookies` permission a sign-in is seen by. Off unless both say so.
     this.goOnAfterUse = goOnAfterUse;
+    // Whether a run's own tabs ask each site not to sell or share the person's data (Global Privacy Control): the person's yes,
+    // read from tafs cloud once at the run's start (`gpcOf`). Off unless it says so.
+    this.askNoSale = askNoSale;
+    this.gpcReads = new WeakMap(); // run → its one read of the yes, while it's out
     this.onRunState = onRunState; // a run's Pause, Resume or Stop ({run, state, at}), for planque (runstate.js); the service worker signs and keeps it
     // Whether a run's taf waits on the person's answer to its question, read from tafs cloud by the service worker: the sweep
     // keeps such a run, and its tab, until it's answered (docs/chrome.md, "A taf's question"). False when it can't be read.
@@ -559,6 +564,7 @@ export class Runner {
   async fence(run, tabId) {
     const dnr = this.chrome.declarativeNetRequest;
     if (!dnr) return;
+    const gpc = await this.gpcOf(run);
     if (dnr.isRegexSupported && this.labelsHeld === undefined) {
       const said = await Promise.all([USER_INFO, ...SENSITIVE_LABELS_URLS].map((regex) => Promise.resolve(dnr.isRegexSupported({ regex })).catch(() => null)));
       this.labelsHeld = said.every((x) => x && x.isSupported);
@@ -579,10 +585,31 @@ export class Runner {
     rules.push({
       // Above every allow, a view act's held path (11) included, so every request the tab makes says it's an agent.
       id: ids[10 + SENSITIVE_LABELS_URLS.length], priority: 20,
-      action: { type: "modifyHeaders", requestHeaders: [{ header: "user-agent", operation: "set", value: agentUA(this.userAgent) }] },
+      action: { type: "modifyHeaders", requestHeaders: this.tabHeaders(gpc) },
       condition: { tabIds: [tabId], resourceTypes: REQUEST_TYPES },
     });
     await dnr.updateSessionRules({ removeRuleIds: ids, addRules: rules });
+  }
+
+  /**
+   * The headers every request of a run's tab carries (the KIFF-User rule, and a held form's own request): the agent's User-Agent,
+   * and with the person's yes (`gpc`), `Sec-GPC: 1`. They go with the tab's fence, when the run ends or the tab goes back to the
+   * person (`unfence`).
+   */
+  tabHeaders(gpc) {
+    const headers = [{ header: "user-agent", operation: "set", value: agentUA(this.userAgent) }];
+    if (gpc) headers.push({ header: "sec-gpc", operation: "set", value: "1" });
+    return headers;
+  }
+
+  /** Whether [run]'s tabs send Global Privacy Control: read once, at its first fence, and held to its end. */
+  async gpcOf(run) {
+    if (run.gpc == null) {
+      // Two tabs fenced before the answer comes share the one read.
+      if (!this.gpcReads.has(run)) this.gpcReads.set(run, Promise.resolve().then(() => this.askNoSale(run)).then((yes) => yes === true, () => false));
+      run.gpc = await this.gpcReads.get(run);
+    }
+    return run.gpc;
   }
 
   async unfence(tabId) {
@@ -1115,7 +1142,8 @@ export class Runner {
       if (!tab) continue; // already gone
       const win = tab.active ? await c.windows.get(tab.windowId).catch(() => null) : null;
       const inUse = tab.active && win && win.focused;
-      const moved = typeof t !== "number" && t.url != null && (tab.url || "") !== t.url;
+      // Not moved while it's still loading the page it was saved with: that page hasn't come in yet.
+      const moved = typeof t !== "number" && t.url != null && (tab.url || "") !== t.url && (tab.pendingUrl || "") !== t.url;
       if (inUse || moved) {
         kept = true;
         // Still in the run's own group: it leaves it. One the person put in a group of their own stays there.
@@ -1159,7 +1187,12 @@ export class Runner {
       // stays: the person sees the page the taf opened.
       const loading = tab.pendingUrl && !isBlank(tab.pendingUrl);
       if (!run.joined.has(id) && (url == null || isBlank(url)) && !loading) blank.push(id);
-      else tabs.push(run.joined.has(id) ? { id, url, joined: true } : { id, url });
+      // A loading tab is saved with the page it's going to, not its blank one: once that page is in, closeDone would otherwise
+      // read it as moved, the person's, and leave it open and out of the group.
+      else {
+        const saved = loading && (url == null || isBlank(url)) ? tab.pendingUrl : url;
+        tabs.push(run.joined.has(id) ? { id, url: saved, joined: true } : { id, url: saved });
+      }
     }
     if (blank.length) await Promise.resolve(this.chrome.tabs.remove(blank)).catch(() => {});
     done[key] = { name: run.taf || "taf", tabs, window: run.ownWindow && run.windowId != null ? run.windowId : null, group: run.groupId ?? null };
@@ -1209,6 +1242,7 @@ export class Runner {
       await this.signsOff(t);
       this.tabRun.delete(t);
       await this.unfence(t);
+      await this.privacyControlOff(run, t);
     }
     // A tab of the person's that joined the run is never closed by the extension. Their Stop, and an end that closes the run's
     // tabs (unpairing, a run that couldn't be set up), give it back out of the group; any other end leaves it in the "· done" group.
@@ -1387,6 +1421,7 @@ export class Runner {
         steps: [],
         sentData: {}, // act kind (or op, for a view) → how many steps the send fence failed with sent_data
         site: "",
+        gpc: null, // whether its tabs send Global Privacy Control, read once before its first tab is fenced (`gpcOf`)
       };
       this.runs.set(run.id, run);
       // One run of a taf at a time on the person's screen: a newer run of the taf (same name, same grant: never another taf's),
@@ -1870,6 +1905,7 @@ export class Runner {
       await this.inTab(t, () => globalThis.TafsBar && globalThis.TafsBar.hide()).catch(() => {});
       await this.signsOff(t);
       await this.unfence(t);
+      await this.privacyControlOff(run, t);
     }
     if (mine.length) await Promise.resolve(this.chrome.tabs.ungroup(mine)).catch(() => {});
     if (run.tab != null && mine.includes(run.tab)) run.tab = [...run.tabs][0] ?? null;
@@ -1970,8 +2006,19 @@ export class Runner {
     await this.sleep(SETTLE_MS);
   }
 
+  /**
+   * A tab going back to the person, or the run ending: the page's `navigator.globalPrivacyControl` the run set is taken away from
+   * its document (its header went with the fence). Pages it opens next are the person's own, with neither.
+   */
+  async privacyControlOff(run, tabId) {
+    if (run.gpc !== true) return;
+    await Promise.resolve(this.chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: removePrivacyControl })).catch(() => {});
+  }
+
   async guardDialogs(tabId, run) {
     await this.chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", injectImmediately: true, func: installDialogGuard, args: [run.token] });
+    // With the person's yes, the page's own `navigator.globalPrivacyControl` too, in the same world as early (gpc.js).
+    if (run.gpc === true) await this.chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", injectImmediately: true, func: installPrivacyControl }).catch(() => {});
   }
 
   async inject(tabId, run) {
@@ -2504,7 +2551,7 @@ export class Runner {
     if (method !== "dialog") {
       rules.push({ id: ids[1], priority: 10, action: { type: "allow" }, condition: own });
       // Chrome drops a header rule below a matching allow (`fence`), so the request let through says it's an agent at its own.
-      rules.push({ id: ids[2], priority: 11, action: { type: "modifyHeaders", requestHeaders: [{ header: "user-agent", operation: "set", value: agentUA(this.userAgent) }] }, condition: own });
+      rules.push({ id: ids[2], priority: 11, action: { type: "modifyHeaders", requestHeaders: this.tabHeaders(run.gpc === true) }, condition: own });
     }
     const isOwn = (d) => {
       let r = null;

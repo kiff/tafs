@@ -1,0 +1,1 @@
+- **Android 1.85.0 (185):** the next internal build. After a call, its exchanges show in the taf's chat at once; the phone's time zone goes with each chat send and call; a taf whose last run stopped on an error says why on its row; a step picture too big to decode isn't drawn.

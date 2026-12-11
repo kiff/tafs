@@ -74,6 +74,35 @@ final class RunsTests: XCTestCase {
         XCTAssertNil(model.runNowWords["depl_1"])
     }
 
+    /// tafs cloud's own answers (contracts/taf-runs.json, taf-run-report-terminated.json): a run that started and stopped
+    /// on an error keeps its why, and Last result shows it instead of only when it ran.
+    func testARunThatStartedAndStoppedOnAnErrorSaysWhy() async throws {
+        func answer(_ name: String) throws -> String {
+            let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+                .deletingLastPathComponent().appendingPathComponent("contracts/\(name).json")
+            let root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+            let data = try JSONSerialization.data(withJSONObject: try XCTUnwrap(root["answer"]))
+            return String(decoding: data, as: UTF8.self)
+        }
+        let model = model()
+        let runs = try answer("taf-runs")
+        let listed = try JSONSerialization.jsonObject(with: Data(runs.utf8)) as? [String: [[String: Any]]]
+        let stopped = try XCTUnwrap(listed?["runs"]?.first { $0["error"] is String }, "the contract has a run that stopped on an error")
+        let why = try XCTUnwrap(stopped["error"] as? String)
+        let session = try XCTUnwrap(stopped["session"] as? String)
+        let one = String(decoding: try JSONSerialization.data(withJSONObject: ["runs": [stopped]]), as: UTF8.self)
+        StubProtocol.responses["GET /v1/tafs/depl_1/runs"] = (200, one)
+        let terminated = try answer("taf-run-report-terminated")
+        StubProtocol.responses["GET /v1/tafs/depl_1/runs/\(session)"] = (200, terminated)
+        await model.loadReport(rae)
+        let report = try XCTUnwrap(model.reports["depl_1"])
+        XCTAssertEqual(report.session, session)
+        XCTAssertEqual(report.status, "terminated")
+        XCTAssertEqual(report.text, "")
+        XCTAssertEqual(report.error, why, "the run's why is kept once it has a report")
+        XCTAssertTrue(report.finished)
+    }
+
     func testLoadsTheLatestRunsReport() async {
         let model = model()
         StubProtocol.responses["GET /v1/tafs/depl_1/runs"] = (200, #"{"runs":[{"session":"sesn_9","at":"2026-10-14T09:00:00Z","error":null},{"session":"sesn_1","at":"2026-10-14T08:00:00Z","error":null}]}"#)

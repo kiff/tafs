@@ -9,7 +9,7 @@ function flagsRead(dir: string): Set<string> {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) flagsRead(path).forEach((f) => out.add(f));
-    else if (name.endsWith(".ts")) for (const m of readFileSync(path, "utf8").matchAll(/process\.env\.((?:TAFS|DOORS)_[A-Z_]+)/g)) out.add(m[1]!);
+    else if (name.endsWith(".ts")) for (const m of readFileSync(path, "utf8").matchAll(/process\.env\.((?:TAFS|DOORS)_[A-Z_]+)|\benv\.(TAFS_VOICE[A-Z_]*)/g)) out.add((m[1] ?? m[2])!);
   }
   return out;
 }

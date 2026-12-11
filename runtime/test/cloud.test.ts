@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { TAF_SKILLS } from "../src/taf-skills.js";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { fcmMessage } from "../src/cloud/fcm.js";
 import { membersOf } from "../src/cloud/kiff.js";
 import { balanceView } from "../src/cloud/credits.js";
@@ -1696,7 +1696,7 @@ describe("tafs cloud", () => {
     expect(await offered()).toEqual(["g_old"]);
   });
 
-  // The owner's iPad (10 Dec): Connect apps took several seconds. Its reads waited in four rounds, one after another; now each
+  // On an iPad, Connect apps once took several seconds. Its reads waited in four rounds, one after another; now each
   // that needs no other's answer starts at once. The catalog here answers only once the saved sign-ins' health and the
   // timetables' sign-in check have started: in rounds, they waited for it, and the list never came.
   it("starts Connect apps' reads at once, reads the account's tafs once, and logs each part's time with no id", async () => {
@@ -2193,7 +2193,7 @@ describe("tafs cloud", () => {
     const started = await call(w, "POST", `/v1/tafs/${RAE}/run`, { token: "ana" });
     const run = w.agents.runs[0]!;
     const runs = await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana" });
-    expect(runs.body.runs).toEqual([{ session: started.body.session, at: "2026-10-16T12:00:00.000Z", error: null }]);
+    expect(runs.body.runs).toEqual([{ session: started.body.session, at: "2026-10-16T12:00:00.000Z", error: null, status: "PENDING" }]);
     expect((await call(w, "GET", `/v1/tafs/${RAE}/runs/${started.body.session}`, { token: "ana" })).body.report).toEqual({ status: "running", text: "" });
     // Waiting on the owner is still working.
     run.status = "PAUSED";
@@ -2226,12 +2226,22 @@ describe("tafs cloud", () => {
     const runOf = (session: string) => w.agents.runs.find((r) => r.session === session)!;
     const failed = runOf(first.body.session);
     const done = runOf(second.body.session);
-    Object.assign(failed, { status: "ERROR", error: "The taf stopped before it finished: the app didn't answer." });
+    Object.assign(failed, { status: "ERROR", error: "The taf stopped before it finished: the app didn't answer.", tally: { browse_open_hxqb: { sent: 1 }, browse_read_hxqb: { failed: 1 }, "mcp_rae@example.com": { refused: 1 } } });
     const runs = await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana" });
     expect(runs.body.runs).toHaveLength(2);
     expect(runs.body.runs.find((r: { session: string }) => r.session === first.body.session).error).toBe("The taf stopped before it finished: the app didn't answer.");
     expect(runs.body.runs.find((r: { session: string }) => r.session === second.body.session).error).toBeNull();
-    contract("taf-runs", "GET /v1/tafs/{id}/runs for someone who may use the taf: two runs, one that stopped on an error and one with none.", runs.body);
+    // Where each stopped, from closed lists alone: a connector's own tool name is `other`, never its words.
+    expect(runs.body.runs.find((r: { session: string }) => r.session === first.body.session)).toMatchObject({ status: "ERROR", stopped_at: ["browse_read(failed)", "other(refused)"] });
+    expect(runs.body.runs.find((r: { session: string }) => r.session === first.body.session)).not.toHaveProperty("code");
+    expect(JSON.stringify(runs.body)).not.toContain("example.com");
+    contract("taf-runs", "GET /v1/tafs/{id}/runs for someone who may use the taf: two runs, one that stopped on an error and one with none. `error` is why it stopped, in the person's language for a code tafs cloud words, else kiff/agents' words; `status` is kiff/agents' run status, `code` its stop code when it has one, and `stopped_at` the tools whose calls failed or were refused, each a known name or `other`.", runs.body);
+    // A run stopped with a code tafs cloud words is said in the person's language, never kiff/agents' English.
+    Object.assign(failed, { code: "ai_unavailable", error: "The AI provider is not serving requests." });
+    const de = await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", headers: { "accept-language": "de" } });
+    // It had acted (a call went through), so it says it stopped partway, and names its code.
+    expect(de.body.runs.find((r: { session: string }) => r.session === first.body.session)).toMatchObject({ error: wordsIn("de").code_ai_unavailable_partway, code: "ai_unavailable" });
+    Object.assign(failed, { code: undefined, error: "The taf stopped before it finished: the app didn't answer." });
 
     const read = (session: string) => call(w, "GET", `/v1/tafs/${RAE}/runs/${session}`, { token: "ana" });
     const running = await read(second.body.session);
@@ -9633,7 +9643,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.sessions.find((x) => x.id === session)!.owner = "member:u_ana";
     const home = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
       headers: { Authorization: "Bearer ana" } }, deps)).body) as { coach_waiting: Array<{ words: { line: string; set_aside: string } }>; coach_waiting_clear?: unknown };
-    expect(home.coach_waiting[0]!.words.line).toMatch(/^Set up refunds: Coach is waiting for your approval since \d{1,2} [A-Z][a-z]{2}\.$/);
+    expect(home.coach_waiting[0]!.words.line).toMatch(/^Set up refunds: Coach has been waiting for your approval since \d{2}:\d{2}\.$/);
     expect(home.coach_waiting[0]!.words.set_aside).toBe("Set aside");
     // One chat: no "Set all aside".
     expect(home.coach_waiting_clear).toBeUndefined();
@@ -9930,7 +9940,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect((await home()).setting_up).toEqual([]);
   });
 
-  // The owner's "GitHub balance" (10 Dec): a setup whose chat and draft were both gone, shown by the name tafs cloud kept, with no
+  // A setup whose chat and draft were both gone, shown by the name tafs cloud kept, with no
   // Finish and no Discard, so its row opened nothing and nothing could take it off Home. Anyone who may manage Cards on its agent
   // can discard it now, and it's listed only while one of its Cards is in force or a call of it waits.
   it("lets a Card manager discard a setup known by its kept name alone, and lists one only while it has a Card in force", async () => {
@@ -10165,7 +10175,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@82,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@83,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -10173,23 +10183,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@82,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@83,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@82,halting@2,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@83,halting@2,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@82,halting@2,name-the-tools@24,set-up-a-taf@23,the-tafs@4,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@83,halting@2,name-the-tools@24,set-up-a-taf@23,the-tafs@4,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@82,halting@2,improve-a-taf@11,name-the-tools@24,the-tafs@4`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@83,halting@2,improve-a-taf@11,name-the-tools@24,the-tafs@4`);
     // An improvement of a taf that works on websites brings the browser setup's rules, read from tafs cloud's record.
     const raeHeld = w.tafs.held.get(`t_acme#${RAE}`)!;
     // Only the taf it opens on counts: another taf of the account on websites brings nothing to Rae's improvement.
@@ -10199,7 +10209,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete("t_acme#taf-shop");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@29,cards-and-holds@3,connect-an-app@43,draft-the-card@82,halting@2,improve-a-taf@11,name-the-tools@24,the-tafs@4`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@29,cards-and-holds@3,connect-an-app@43,draft-the-card@83,halting@2,improve-a-taf@11,name-the-tools@24,the-tafs@4`);
     // A message that only names the taf in its words isn't an improvement of it: no browser skill.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
     expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
@@ -10221,7 +10231,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@82,halting@2,name-the-tools@24,set-up-a-taf@2,the-tafs@0,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@83,halting@2,name-the-tools@24,set-up-a-taf@2,the-tafs@0,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
@@ -10574,17 +10584,17 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.slice(before).filter((c) => c.startsWith("addSessionSkills")).length).toBe(1);
     // A second skill joins in the definition's order; a tool with no procedure, or a vendor's, adds none.
     await coachTool("taf_dial", { taf: RAE }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@10"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@11"]);
     await coachTool("stripe_refund_k3f9", {}, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@10"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@11"]);
     // kiff/agents failing the add leaves the tool's answer as it is, and the skill isn't marked loaded: the
     // next call adds it.
     w.agents.fail.set("addSessionSkills", new AgentsError(503, "down"));
     const b = await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch((e: Error) => ({ error: e.message }));
     expect(JSON.stringify(b)).not.toContain("Skill");
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@10"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@11"]);
     await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@10", "halting@2"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@11", "halting@2"]);
   });
 
   it("shows what a Coach conversation cost, summed from kiff/agents' usage events", async () => {
@@ -10949,7 +10959,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     };
     const first = await send("ana_paris", { text: "Mondays at 9" });
     const text = (await firstMessage(w, first.session))!;
-    expect(text).toMatch(/\n\[tafs time zone\] The account's time zone is Europe\/Paris: it's [A-Z][a-z]+day \d\d:\d\d there now\. .*never convert it to UTC\.\nThe owner says: Mondays at 9$/);
+    expect(text).toMatch(/\n\[tafs time zone\] The account's time zone is Europe\/Paris: it's [A-Z][a-z]+day, \d{1,2} [A-Z][a-z]+ \d{4} at \d\d:\d\d there now\. .*never convert it to UTC\.\nThe owner says: Mondays at 9$/);
     expect(ownerWords(text)).toBe("Mondays at 9");
     // With nothing after "The owner says:" (an attachment alone, the line trimmed), nothing of the envelope is the owner's.
     expect(ownerWords(text.replace(/ Mondays at 9$/, ""))).toBe("");
@@ -11465,15 +11475,15 @@ describe("a taf's question that waits on its person", () => {
     const h = await home(w);
     expect(h.replies_waiting).toEqual([
       { taf: { id: RAE, name: "Rae" }, run: "run_fr", session: "sess_run_fr", card: "creneau", question: ASK_FR.text, choices: [], since: ago(90), until: ago(90 - 24 * 60),
-        words: { line: "Quel créneau dois-je réserver sur la page du coiffeur: Rae is waiting for your answer since 11 Nov.", open: "Open" } },
+        words: { line: "Quel créneau dois-je réserver sur la page du coiffeur: Rae has been waiting for your answer since 15:30.", open: "Open" } },
       { taf: { id: RAE, name: "Rae" }, run: "run_size", session: "sess_run_size", card: "size", question: ASK.text, choices: ["Medium", "Large"], since: ago(20), until: ago(20 - 24 * 60),
-        words: { line: "Which size should I order: Rae is waiting for your answer since 11 Nov.", open: "Open" } },
+        words: { line: "Which size should I order: Rae has been waiting for your answer since 16:40.", open: "Open" } },
     ]);
     expect(h.needs_you).toEqual({ count: 2, words: "2 need you." });
     // In the person's language, the taf's own words as it wrote them.
     const fr = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
       headers: { Authorization: "Bearer ana", "Accept-Language": "fr" } }, { ...depsOf(w), coach: memoryCoach(() => w.now) })).body) as Home;
-    expect(fr.replies_waiting?.[1]?.words).toEqual({ line: "Which size should I order : Rae attend votre réponse depuis le 11 nov.", open: "Ouvrir" });
+    expect(fr.replies_waiting?.[1]?.words).toEqual({ line: "Which size should I order : Rae attend votre réponse depuis 16:40.", open: "Ouvrir" });
   });
 
   it("lists none that someone else's run, a run with no person, an answered or a lapsed question, or another card waits on", async () => {
@@ -12449,7 +12459,7 @@ describe("an account deleted from KIFF's dashboard", () => {
 
 describe("a paired Chrome's choices, kept with the account (vectors/chrome-choices.json)", () => {
   const V = JSON.parse(readFileSync(new URL("../../vectors/chrome-choices.json", import.meta.url), "utf8")) as {
-    planque_chromes: Array<{ chrome_id: string; name: string }>; kept: Record<string, unknown>; get: unknown;
+    planque_chromes: Array<{ chrome_id: string; name: string }>; kept: Record<string, unknown>; get: { chromes: unknown; words: unknown };
     put: Array<{ case: string; chrome_id: string; body: unknown; signed: boolean; status: number; code?: string; answered_at?: string; answered?: boolean }>;
   };
   const NOW = new Date("2026-12-08T16:10:00Z");
@@ -12472,7 +12482,7 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
       }
       return (base.fetch as typeof fetch)(url, init);
     }) as typeof fetch };
-    const get = async () => handle({ rawPath: "/v1/me/chromes/choices", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    const get = async (lang?: string) => handle({ rawPath: "/v1/me/chromes/choices", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...(lang ? { "accept-language": lang } : {}) } }, deps);
     const put = async (id: string, body: unknown, sign: boolean) => handle({ rawPath: `/v1/me/chromes/${id}/choices`, requestContext: { http: { method: "PUT" } },
       headers: { Authorization: "Bearer ana", ...(sign ? { "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" } : {}) }, body: JSON.stringify(body) }, deps);
     return { get, put, coach, signed, planque };
@@ -12486,6 +12496,16 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     expect(s.planque).toEqual(["https://planque.test/v1/accounts/t_acme/connections as Bearer ana"]);
   });
 
+  it("answers the ask-not-to-sell line in the person's language, for the phone to show: the extension draws none", async () => {
+    const s = await setup();
+    const fr = JSON.parse((await s.get("fr-FR,fr;q=0.9")).body) as { chromes: unknown; words: { ask_no_sale: string } };
+    expect(fr.words).toEqual({ ask_no_sale: wordsIn("fr").chrome_choice_ask_no_sale });
+    expect(fr.words.ask_no_sale).not.toBe(wordsIn("en").chrome_choice_ask_no_sale);
+    expect(fr.chromes).toEqual(V.get.chromes);
+    // A partial language reads English, never a key or nothing.
+    expect(JSON.parse((await s.get("xx")).body).words.ask_no_sale).toBe(wordsIn("en").chrome_choice_ask_no_sale);
+  });
+
   it("takes each PUT as the vector says: off with the session alone, on only with the phone's approval key", async () => {
     for (const c of V.put) {
       const s = await setup();
@@ -12495,7 +12515,7 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
       const kept = await s.coach.get(`t_acme#chrome-choices#${c.chrome_id}`) as { choices?: unknown; earlier?: unknown[] } | undefined;
       if (c.status === 200) {
         const view = JSON.parse(r.body).chrome;
-        expect(view, c.case).toMatchObject({ chrome_id: c.chrome_id, changed_at: NOW.toISOString(), choices: c.answered === false ? { refuse_cookies: false, go_on_after_you: false } : (c.body as { choices: unknown }).choices });
+        expect(view, c.case).toMatchObject({ chrome_id: c.chrome_id, changed_at: NOW.toISOString(), choices: c.answered === false ? { ask_no_sale: false, go_on_after_you: false } : (c.body as { choices: unknown }).choices });
         if (c.answered === false) expect(view.answered, c.case).toBe(false);
         else expect(view.answered_at, c.case).toBe(c.answered_at === "now" ? NOW.toISOString() : c.answered_at);
         expect(kept?.choices, c.case).toEqual((c.body as { choices: unknown }).choices);
@@ -12522,7 +12542,7 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
       return (base.fetch as typeof fetch)(url, init);
     }) as typeof fetch };
     const r = await handle({ rawPath: "/v1/me/chromes/chr_new00003/choices", requestContext: { http: { method: "PUT" } },
-      headers: { Authorization: "Bearer ana", "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" }, body: JSON.stringify({ choices: { refuse_cookies: true, go_on_after_you: false }, version: "1", after: null }) }, deps);
+      headers: { Authorization: "Bearer ana", "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" }, body: JSON.stringify({ choices: { ask_no_sale: true, go_on_after_you: false }, version: "2", after: null }) }, deps);
     expect(r.statusCode).toBe(403);
     expect(JSON.parse(r.body).code).toBe("critical_key_required");
     expect(await coach.get("t_acme#chrome-choices#chr_new00003")).toBeUndefined();
@@ -12532,7 +12552,7 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     // planque's answer today: names only (planque grants.go). An id can't be checked against the account, so nothing is set.
     const named = await setup([{ name: "Work Mac" }]);
     expect((await named.get()).statusCode).toBe(503);
-    const put = await named.put("chr_work0001", { choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: null }, false);
+    const put = await named.put("chr_work0001", { choices: { ask_no_sale: false, go_on_after_you: false }, version: "2", after: null }, false);
     expect(put.statusCode).toBe(503);
     expect(JSON.parse(put.body).code).toBe("chromes_unread");
     // One row without an id is enough: the ids aren't taken from the rest.
@@ -12545,8 +12565,8 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     expect(listed.map((c) => c.chrome_id)).toEqual(many.slice(0, 10).map((c) => c.chrome_id));
     // Chrome not offered to the account: no Chromes, and none to set.
     const none = await setup(undefined, false);
-    expect(JSON.parse((await none.get()).body)).toEqual({ chromes: [] });
-    expect((await none.put("chr_work0001", { choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: null }, false)).statusCode).toBe(404);
+    expect(JSON.parse((await none.get()).body)).toEqual({ chromes: [], words: V.get.words });
+    expect((await none.put("chr_work0001", { choices: { ask_no_sale: false, go_on_after_you: false }, version: "2", after: null }, false)).statusCode).toBe(404);
   });
 
   it("lets only someone who manages the account's tafs turn a choice on; anyone may turn one off", async () => {
@@ -12562,11 +12582,11 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     }) as typeof fetch };
     const put = (body: unknown) => handle({ rawPath: "/v1/me/chromes/chr_home0002/choices", requestContext: { http: { method: "PUT" } },
       headers: { Authorization: "Bearer viewer", "kiff-device-signature": "t=2026-12-08T16:10:00Z,v1=sig" }, body: JSON.stringify(body) }, deps);
-    const on = await put({ choices: { refuse_cookies: true, go_on_after_you: true }, version: "1", after: "2026-12-08T16:05:00.000Z" });
+    const on = await put({ choices: { ask_no_sale: true, go_on_after_you: true }, version: "2", after: "2026-12-08T16:05:00.000Z" });
     expect(on.statusCode).toBe(403);
     expect(JSON.parse(on.body).code).toBe("manage_needed");
     expect(signed).toEqual([]);
-    const off = await put({ choices: { refuse_cookies: false, go_on_after_you: false }, version: "1", after: "2026-12-08T16:05:00.000Z" });
+    const off = await put({ choices: { ask_no_sale: false, go_on_after_you: false }, version: "2", after: "2026-12-08T16:05:00.000Z" });
     expect(off.statusCode).toBe(200);
   });
 
@@ -12578,25 +12598,125 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     s.coach.putAt = async (k: string, v: unknown, until: Date, from: number) => {
       if (!raced && k === "t_acme#chrome-choices#chr_work0001") {
         raced = true;
-        await putAt(k, { choices: { refuse_cookies: false, go_on_after_you: false }, changed_at: "2026-12-08T16:09:00.000Z", at: "2026-12-08T16:00:00.000Z", version: "1", rev: 2 }, until, 1);
+        await putAt(k, { choices: { ask_no_sale: false, go_on_after_you: false }, changed_at: "2026-12-08T16:09:00.000Z", at: "2026-12-08T16:00:00.000Z", version: "2", rev: 2 }, until, 1);
       }
       return putAt(k, v, until, from);
     };
-    const r = await s.put("chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: false }, version: "1", after: "2026-12-08T16:00:00.000Z" }, false);
+    const r = await s.put("chr_work0001", { choices: { ask_no_sale: true, go_on_after_you: false }, version: "2", after: "2026-12-08T16:00:00.000Z" }, false);
     expect(r.statusCode).toBe(409);
-    expect(JSON.parse(r.body)).toMatchObject({ code: "choices_changed", chrome: { changed_at: "2026-12-08T16:09:00.000Z", choices: { refuse_cookies: false, go_on_after_you: false } } });
+    expect(JSON.parse(r.body)).toMatchObject({ code: "choices_changed", chrome: { changed_at: "2026-12-08T16:09:00.000Z", choices: { ask_no_sale: false, go_on_after_you: false } } });
     // The narrowing stands.
-    expect(await s.coach.get("t_acme#chrome-choices#chr_work0001")).toMatchObject({ choices: { refuse_cookies: false, go_on_after_you: false }, rev: 2 });
+    expect(await s.coach.get("t_acme#chrome-choices#chr_work0001")).toMatchObject({ choices: { ask_no_sale: false, go_on_after_you: false }, rev: 2 });
   });
 
   it("reads a yes given to other words as not answered, so the person is asked again", async () => {
     const s = await setup();
-    await s.coach.putAt("t_acme#chrome-choices#chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: true }, changed_at: "2026-11-01T00:00:00.000Z", at: "2026-11-01T00:00:00.000Z", version: "0", rev: 2 }, new Date("2036-01-01T00:00:00Z"), 1);
+    await s.coach.putAt("t_acme#chrome-choices#chr_work0001", { choices: { ask_no_sale: true, go_on_after_you: true }, changed_at: "2026-11-01T00:00:00.000Z", at: "2026-11-01T00:00:00.000Z", version: "0", rev: 2 }, new Date("2036-01-01T00:00:00Z"), 1);
     const work = (JSON.parse((await s.get()).body).chromes as Array<{ chrome_id: string; answered: boolean; choices: unknown }>).find((c) => c.chrome_id === "chr_work0001");
-    expect(work).toMatchObject({ answered: false, choices: { refuse_cookies: false, go_on_after_you: false } });
+    expect(work).toMatchObject({ answered: false, choices: { ask_no_sale: false, go_on_after_you: false } });
     // And turning anything on from there widens: the old yes isn't carried over.
-    const r = await s.put("chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: false }, version: "1", after: "2026-11-01T00:00:00.000Z" }, false);
+    const r = await s.put("chr_work0001", { choices: { ask_no_sale: true, go_on_after_you: false }, version: "2", after: "2026-11-01T00:00:00.000Z" }, false);
     expect(r.statusCode).toBe(403);
+  });
+});
+
+describe("the hosted browser's choice: asking sites not to sell, the account's own yes", () => {
+  const NOW = new Date("2026-12-10T23:00:00.000Z");
+  const PLANQUE_KEY = "pk_" + "p".repeat(40);
+  function setup(viewer = false) {
+    const w = world();
+    const coach = memoryCoach(() => NOW);
+    const signed: Array<Record<string, unknown>> = [];
+    const base = depsOf(w);
+    const deps: Deps = { ...base, coach, now: () => NOW, planquePicturesKeys: async () => [PLANQUE_KEY], fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) {
+        signed.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+        return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      }
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const token = viewer ? "viewer" : "ana";
+    const get = async () => JSON.parse((await handle({ rawPath: "/v1/me/hosted/choices", requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}`, "accept-language": "fr" } }, deps)).body);
+    const put = (body: unknown, sign: boolean) => handle({ rawPath: "/v1/me/hosted/choices", requestContext: { http: { method: "PUT" } },
+      headers: { Authorization: `Bearer ${token}`, ...(sign ? { "kiff-device-signature": "t=2026-12-10T23:00:00Z,v1=sig" } : {}) }, body: JSON.stringify(body) }, deps);
+    const planque = async (tenant = "t_acme", key = PLANQUE_KEY) => {
+      const r = await handle({ rawPath: `/v1/planque/gpc/${tenant}`, requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${key}` } }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) };
+    };
+    return { get, put, planque, signed, coach };
+  }
+
+  it("starts unanswered, so planque sends nothing, and gives the Chrome's line in the person's language", async () => {
+    const s = setup();
+    expect(await s.get()).toEqual({ hosted: { answered: false, version: "2", changed_at: null, choices: { ask_no_sale: false } }, words: { ask_no_sale: wordsIn("fr").chrome_choice_ask_no_sale } });
+    expect(await s.planque()).toEqual({ status: 200, body: { gpc: false } });
+  });
+
+  it("turns on only with the phone's approval key and someone who manages the tafs; then planque sends the signal", async () => {
+    const s = setup();
+    const unsigned = await s.put({ choices: { ask_no_sale: true }, version: "2", after: null }, false);
+    expect([unsigned.statusCode, JSON.parse(unsigned.body).code]).toEqual([403, "fingerprint_needed"]);
+    expect((await s.planque()).body).toEqual({ gpc: false });
+    const viewer = setup(true);
+    const notManager = await viewer.put({ choices: { ask_no_sale: true }, version: "2", after: null }, true);
+    expect([notManager.statusCode, JSON.parse(notManager.body).code]).toEqual([403, "manage_needed"]);
+    const on = await s.put({ choices: { ask_no_sale: true }, version: "2", after: null }, true);
+    expect(on.statusCode).toBe(200);
+    expect(JSON.parse(on.body).hosted).toEqual({ answered: true, answered_at: NOW.toISOString(), version: "2", changed_at: NOW.toISOString(), choices: { ask_no_sale: true } });
+    expect(s.signed).toHaveLength(1);
+    // The phone's signature is checked over this PUT, its path and its exact body, never another request's.
+    const body = JSON.stringify({ choices: { ask_no_sale: true }, version: "2", after: null });
+    expect(s.signed[0]).toMatchObject({ method: "PUT", uri: "/v1/me/hosted/choices", signature: "t=2026-12-10T23:00:00Z,v1=sig",
+      body_sha256: createHash("sha256").update(body, "utf8").digest("hex") });
+    expect((await s.planque()).body).toEqual({ gpc: true });
+    contract("hosted-choices", "GET /v1/me/hosted/choices once the account said yes: the hosted browser's choice, kept by tafs cloud with the account (beside each paired Chrome's, the same words and version), and the line in the person's language. planque reads `{gpc}` with its own key (GET /v1/planque/gpc/{tenant}) and sends Global Privacy Control in the account's hosted tabs only with a signed yes to the current words.", await s.get());
+  });
+
+  it("turns off with the session alone, and planque stops at once; a stale read or other words are refused", async () => {
+    const s = setup();
+    await s.put({ choices: { ask_no_sale: true }, version: "2", after: null }, true);
+    const stale = await s.put({ choices: { ask_no_sale: false }, version: "2", after: null }, false);
+    expect([stale.statusCode, JSON.parse(stale.body).code]).toEqual([409, "choices_changed"]);
+    expect((await s.put({ choices: { ask_no_sale: false }, version: "1", after: NOW.toISOString() }, false)).statusCode).toBe(409);
+    for (const bad of [{ choices: {}, version: "2", after: NOW.toISOString() }, { choices: { ask_no_sale: "yes" }, version: "2", after: NOW.toISOString() },
+      { choices: { ask_no_sale: false, go_on_after_you: true }, version: "2", after: NOW.toISOString() }, { choices: { ask_no_sale: false }, version: "2" }]) {
+      expect((await s.put(bad, false)).statusCode).toBe(400);
+    }
+    const off = await s.put({ choices: { ask_no_sale: false }, version: "2", after: NOW.toISOString() }, false);
+    expect(off.statusCode).toBe(200);
+    expect((await s.planque()).body).toEqual({ gpc: false });
+    // The last signed yes stays on the record, as proof of what was given when; turning it on again takes the fingerprint.
+    expect(JSON.parse(off.body).hosted).toMatchObject({ answered: true, answered_at: NOW.toISOString(), choices: { ask_no_sale: false } });
+    expect((await s.put({ choices: { ask_no_sale: true }, version: "2", after: NOW.toISOString() }, false)).statusCode).toBe(403);
+  });
+
+  it("records no yes from an unsigned change: turning it off on an account with no record stays unanswered", async () => {
+    const s = setup();
+    const off = await s.put({ choices: { ask_no_sale: false }, version: "2", after: null }, false);
+    expect(off.statusCode).toBe(200);
+    const hosted = JSON.parse(off.body).hosted;
+    expect(hosted).toMatchObject({ answered: false, choices: { ask_no_sale: false } });
+    expect(hosted).not.toHaveProperty("answered_at");
+    expect((await s.get()).hosted).not.toHaveProperty("answered_at");
+  });
+
+  it("reads a yes to other words as none, so planque sends nothing", async () => {
+    const s = setup();
+    await s.coach.putAt("t_acme#hosted-choices", { choices: { ask_no_sale: true }, changed_at: "2026-11-01T00:00:00.000Z", at: "2026-11-01T00:00:00.000Z", version: "1", rev: 1 }, new Date("2036-01-01T00:00:00Z"), 0);
+    expect((await s.get()).hosted).toMatchObject({ answered: false, choices: { ask_no_sale: false } });
+    expect((await s.planque()).body).toEqual({ gpc: false });
+    // And turning it on from there widens: the old yes isn't carried over, so it takes the fingerprint again.
+    const r = await s.put({ choices: { ask_no_sale: true }, version: "2", after: "2026-11-01T00:00:00.000Z" }, false);
+    expect([r.statusCode, JSON.parse(r.body).code]).toEqual([403, "fingerprint_needed"]);
+  });
+
+  it("answers planque alone, with its own key, for the account it names and no other", async () => {
+    const s = setup();
+    await s.put({ choices: { ask_no_sale: true }, version: "2", after: null }, true);
+    expect((await s.planque("t_acme", "pk_wrong")).status).toBe(401);
+    expect((await s.planque("t_other")).body).toEqual({ gpc: false });
+    const person = await handle({ rawPath: "/v1/planque/gpc/t_acme", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, depsOf(world()));
+    expect(person.statusCode).not.toBe(200);
   });
 });
 

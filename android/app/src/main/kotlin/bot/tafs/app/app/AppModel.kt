@@ -1207,7 +1207,7 @@ data class AppState(
     if (tafId == COACH_CHAT) {
       // An older thread's answers, sent as text before cards were answered as data, read as what the owner chose.
       // A card answered again shows its last answer only: a retry replaces its own failed line.
-      return CoachWords.items(CoachWords.latestAnswers(messages).map { if (it.from == ChatMessage.From.owner) it.copy(text = CoachWords.ownerWords(it.text, coachComponents)) else it }, coachComponents, coachDrives)
+      return CoachWords.items(CoachWords.latestAnswers(messages).map { if (it.from == ChatMessage.From.owner && !it.spoken) it.copy(text = CoachWords.ownerWords(it.text, coachComponents)) else it }, coachComponents, coachDrives)
     }
     val items = mutableListOf<ChatItem>()
     items += messages.map { ChatItem.Message(it) }
@@ -3154,7 +3154,8 @@ class AppModel(
         RunReport(at = runs.firstOrNull()?.at, error = runs.firstOrNull()?.error)
       } else {
         val r = cloud.report(cloudId, session)
-        RunReport(session = session, at = latest.at, status = r.status, text = r.text)
+        // A run that started and stopped on an error keeps why: its report has no words, and Last result says the error.
+        RunReport(session = session, at = latest.at, status = r.status, text = r.text, error = latest.error)
       }
     } catch (e: CancellationException) {
       throw e
@@ -3477,6 +3478,8 @@ class AppModel(
    */
   private suspend fun readThread(tafId: String, alongside: ((AppState) -> AppState)? = null, ownStream: Boolean = false) {
     val cloudId = _state.value.taf(tafId)?.cloudId ?: return
+    // When this read left: a run it names never cuts one the chat took after it left ([resumeChat]).
+    val readLeft = runsTaken
     // A new Coach conversation has nothing to read until its first message is sent.
     if (tafId == COACH_CHAT && _state.value.coachFresh) return
     val generation = accountGeneration
@@ -3578,7 +3581,7 @@ class AppModel(
     // so closing the stream ends that read too, and before, it ended before the card was read.
     if (endedQuiet && !ownStream) followers.remove(tafId)?.cancel()
     // A run at work that this phone isn't following: its stream is picked back up, once.
-    thread.workingRun?.let { run -> resumeChat(tafId, cloudId, run) }
+    thread.workingRun?.let { run -> resumeChat(tafId, cloudId, run, readLeft = readLeft) }
   }
 
   // MARK: Alerts
@@ -8535,6 +8538,8 @@ class AppModel(
           when (e) {
             is StreamEvent.Session -> {
               live { it.copy(session = e.session, run = e.run ?: it.run) }
+              // A run this chat follows is never taken for a new one: a thread read that lands late, naming it, is not followed again.
+              e.run?.let { resumedRuns += it; runTakenAt[tafId] = ++runsTaken }
               if (sent != null && e.messageId != null) markSent(tafId, sent, e.messageId)
               // A new Coach conversation is the one shown once it has begun, and so is one tafs cloud started after a hand-over.
               if (tafId == COACH_CHAT) coachSession(e.session, e.newSession)
@@ -8633,15 +8638,26 @@ class AppModel(
 
   /** Runs this phone picked back up, so each is picked up once. */
   private val resumedRuns = mutableSetOf<String>()
+  /** Counts each run a chat takes to follow; [runTakenAt] keeps the count when each chat took its current one. */
+  private var runsTaken = 0L
+  private val runTakenAt = mutableMapOf<String, Long>()
 
   /**
    * Back in a chat whose run is at work: its stream is picked back up once, its steps so far, then the rest, and the thread is
    * read on a timer when the stream can't open. [again]: a run the owner just set going again (a card answered) is followed in
    * place of whatever followed the chat.
    */
-  private suspend fun resumeChat(tafId: String, cloudId: String, run: String, again: Boolean = false) {
+  private suspend fun resumeChat(tafId: String, cloudId: String, run: String, again: Boolean = false, readLeft: Long? = null) {
     if (isTrialChat(tafId)) return
-    if (!again && (followers[tafId]?.isActive == true || run in resumedRuns)) return
+    // A run tafs cloud started by itself while this chat follows another (Coach drafting again after a refused approval): the
+    // stream still held is an older run's, so the new run is followed in its place, or the chat shows it at work and never
+    // draws what it writes. One whose run isn't known yet (a send's stream before it says) is never cut.
+    // A read that left before the chat took the run it follows is older than that run: what it names is stale, so it cuts
+    // nothing and opens nothing. A read that leaves later names any run still at work, and that one is followed.
+    if (readLeft != null && readLeft < (runTakenAt[tafId] ?: 0L)) return
+    val elsewhere = _state.value.chatLive[tafId]?.run?.let { it != run } == true
+    if (!again && ((followers[tafId]?.isActive == true && !elsewhere) || run in resumedRuns)) return
+    if (elsewhere) followers.remove(tafId)?.cancel()
     resumedRuns += run
     // The account and Coach conversation it resumes for: a resume that lands after either changed writes nothing and follows nothing.
     val generation = accountGeneration
@@ -8659,6 +8675,7 @@ class AppModel(
     if (!current()) return
     val working = _state.value.chatWorking[tafId]
     _state.update { it.copy(chatLive = it.chatLive + (tafId to LiveAnswer(started = clock(), session = working?.session, run = run))) }
+    runTakenAt[tafId] = ++runsTaken
     followStream(tafId, events, retry = null, coach = coach, account = generation)
   }
 
@@ -9110,7 +9127,8 @@ class AppModel(
    * screen they answered on says it too. Without a message to send again, only the words.
    */
   internal fun runEndedAfterApproval(tafId: String, words: String) {
-    val retry = _state.value.chats[tafId]?.lastOrNull { it.from == ChatMessage.From.owner }?.text?.takeIf { it.isNotBlank() }
+    // Retry sends again what the owner typed, never a call's spoken turn.
+    val retry = _state.value.chats[tafId]?.lastOrNull { it.from == ChatMessage.From.owner && !it.spoken }?.text?.takeIf { it.isNotBlank() }
     _state.update { s ->
       s.copy(
         lastError = words,
@@ -9224,7 +9242,7 @@ class AppModel(
     val words = begun.words?.takeIf { it.isNotBlank() } ?: return
     if (begun.stopped.isEmpty()) return
     val sessions = begun.stopped.map { it.session }.toSet()
-    val retry = _state.value.chats[tafId]?.lastOrNull { it.from == ChatMessage.From.owner && it.session in sessions }?.text?.takeIf { it.isNotBlank() }
+    val retry = _state.value.chats[tafId]?.lastOrNull { it.from == ChatMessage.From.owner && !it.spoken && it.session in sessions }?.text?.takeIf { it.isNotBlank() }
     _state.update { s ->
       s.copy(
         lastError = words,

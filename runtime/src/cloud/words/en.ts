@@ -59,6 +59,10 @@ export const en = {
   coach_waiting_named_answer: (title: string, day: string) => `${title}: Coach is waiting for your answer since ${day}.`,
   /** Needs you's row for a taf's question that waits on the person (replies.ts): its words, its taf, since when. */
   reply_waiting: (question: string, taf: string, day: string) => `${question}: ${taf} is waiting for your answer since ${day}.`,
+  /** The same three lines when the wait started today in the person's zone: {time} is their local hour and minute (HH:MM). */
+  coach_waiting_named_approval_at: (title: string, time: string) => `${title}: Coach has been waiting for your approval since ${time}.`,
+  coach_waiting_named_answer_at: (title: string, time: string) => `${title}: Coach has been waiting for your answer since ${time}.`,
+  reply_waiting_at: (question: string, taf: string, time: string) => `${question}: ${taf} has been waiting for your answer since ${time}.`,
   coach_waiting_set_aside: "Set aside",
   coach_waiting_set_aside_done: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Set aside. You'll find it in Previous conversations." : `${n} chats set aside. You'll find them in Previous conversations.`),
   coach_waiting_clear: "Set all aside",
@@ -171,6 +175,8 @@ export const en = {
   check_dropped_hourly: "Its check couldn't read the app, so it runs without the check for now, at most once an hour. Coach can fix the check.",
   approval_cards_unread: "The Card couldn't be checked yet. Read it again, then approve.",
   approval_uncovered: (tool: string) => `This Card doesn't cover "${tool}", which the taf was given, so every call of it would be refused. Nothing was approved. Coach drafts it again.`,
+  approval_items_not_ready: "This Card would let the taf keep items, but your account's item tools aren't ready yet. Nothing was approved.",
+  approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
@@ -343,6 +349,13 @@ export const en = {
   work_waiting_answer: "Waiting for an answer",
   work_waiting_event: (event: string) => `Waiting for the app's ${event} event`,
   work_done_at: (t: When) => `Done at ${bare(t)}`,
+  // A run that answered while a step it took wasn't sent (work.ts, endedLine), each clause after work_ended_at with
+  // " · ": refused, failed or held is "didn't go through"; one whose answer never came is "outcome isn't known".
+  work_ended_at: (t: When) => `Ended at ${bare(t)}`,
+  work_steps_not_through: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 step didn't go through" : `${n} steps didn't go through`),
+  work_steps_none_through: "none of its steps went through",
+  work_steps_unknown: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 step's outcome isn't known" : `${n} steps' outcomes aren't known`),
+  work_steps_all_unknown: "its steps' outcomes aren't known",
   work_stopped: "Stopped",
   work_capped_turns: (t: When) => `Stopped at ${bare(t)}: it reached its limit of steps for one run`,
   work_capped_cost: (t: When) => `Stopped at ${bare(t)}: it reached its cost limit for one run`,
@@ -713,6 +726,18 @@ export const en = {
   door_full_others: (door: string, n: number) => `Your ${door} door had ${n} messages from people who aren't paired today. More are dropped until tomorrow.`,
   door_handled: (who: string, place: string, taf: string) => `Handled ${who}'s message in ${place}; ${taf} posts its answer there itself.`,
   door_answered: (who: string, door: string) => `Answered ${who} through its ${door} door.`,
+  // A Slack door made at install (install-door.ts): what its link reads, by code, then the chosen Chrome's "ask not to sell" line (chrome-choices.ts).
+  door_link_door_missing: (channel: string) => `Your taf's Slack door isn't set up, so it can't hear #${channel}.`,
+  door_link_subscription_missing: (channel: string, app: string) => `Slack isn't sending #${channel}'s messages to ${app} yet, so your taf can't hear it.`,
+  door_link_bot_not_in_channel: (channel: string, app: string) => `Waiting for ${app} to be added to #${channel}.`,
+  door_link_bot_not_in_channel_fix: (channel: string, app: string) => `Add ${app} to #${channel} in Slack. Your taf hears it once ${app} is in.`,
+  door_link_subscription_missing_no_app: (channel: string) => `Slack isn't sending #${channel}'s messages to your taf yet, so it can't hear them.`,
+  door_link_bot_not_in_channel_no_app: (channel: string) => `Waiting for the Slack app your taf connects through to be added to #${channel}.`,
+  door_link_bot_not_in_channel_fix_no_app: (channel: string) => `Add the Slack app your taf connects through to #${channel} in Slack. Your taf hears it once the app is in.`,
+  door_link_no_event_yet: (channel: string) => `Set up for #${channel}. No message has reached your taf from there yet.`,
+  door_link_working: (channel: string) => `Wakes on Slack · any message in #${channel}`,
+  door_link_unread: (channel: string) => `We couldn't check #${channel}, so your taf may not hear it.`,
+  chrome_choice_ask_no_sale: "When your taf works on a site, its browser asks the site not to sell or share your data. Cookie banners stay yours to answer.",
   door_reply_not_sent: (who: string, taf: string) => `Your reply to ${who} wasn't sent. You can send it again from ${taf}.`,
   // A case whose run is paused on a call KIFF holds for the owner (cases.ts holding): where the answer goes.
   door_reply_holding: (who: string, taf: string) => `${taf} paused this until you answer it in Needs you. ${who} hasn't been answered yet.`,

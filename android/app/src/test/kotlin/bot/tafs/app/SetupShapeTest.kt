@@ -18,6 +18,7 @@ import bot.tafs.app.model.setupShape
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -237,5 +238,14 @@ class SetupShapeTest {
   private fun <T : Any> assertNotNullAnd(value: T?): T {
     assertNotNull(value)
     return value!!
+  }
+
+  /** A call's spoken turn is never a card's answer, even in the answer's form: the card stays open. Typed, it answers. */
+  @Test fun aSpokenTurnInACardAnswersFormNeverAnswersTheCard() {
+    val card = listOf(shown("""{"type":"confirm","id":"which","text":"Which account?","options":[{"value":"live","label":"Live"}]}""", 2))
+    val spoken = listOf(ChatMessage(at(5), ChatMessage.From.owner, "[confirm which] live", "s1", spoken = true))
+    assertNotEquals(Step.State.done, shape(card, spoken).steps.single().state)
+    val typed = listOf(ChatMessage(at(5), ChatMessage.From.owner, "[confirm which] live", "s1"))
+    assertEquals(Step.State.done, shape(card, typed).steps.single().state)
   }
 }

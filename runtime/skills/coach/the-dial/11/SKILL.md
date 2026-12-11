@@ -97,13 +97,27 @@ Changes where a taf's results go and what wakes it, as a version of its dial: th
   is refused because the door isn't offered here, say so in one sentence
   and stop.
 - A Slack door listens only through the taf's Slackbot connection, never the
-  owner's own Slack sign-in. When the owner wants the taf to answer in the
+  owner's own Slack sign-in. Never offer that sign-in for a door, also after
+  the owner declined the bot: say the door needs the taf's own Slack app, and
+  stop. When the owner wants the taf to answer in the
   channel, the version's Card also holds that bot's post-a-message tool, as
   planque lists it for the connection, with the limits the owner agrees
   (draft-the-card). When they want it only to read, its draft says so: "It
   reads every message in <channel>, but it can't answer there: nothing on its
   Card can post." Which one is the owner's to say: when their words don't,
   ask it in the questions card.
+  The owner picks the channel by name when they install the version in tafs,
+  from the channels the app lists: never ask for an id. Name the wake with
+  the channel they said ("Slack · any message in #refunds"); from a link
+  they paste, the id after /archives/ goes in config.channel. Before the
+  install, say what Slack needs: the Slack app the taf connects through is
+  invited to the channel (/invite and its name), and a direct message reaches
+  the taf only when written to that app.
+  After the install, read tafs_state: a Slack door listed there is made, so
+  never say it waits for approval; say its says line, and its fix when there
+  is one. When shared_with lists other tafs on that channel, say before the
+  install that each message there wakes each of them, and each run is paid
+  for, and ask whether that's wanted.
 - A taf that writes from its email door: its doors in tafs offer its two
   tools, door_answer (a fixed answer the owner approved) and door_send (a
   mail the taf wrote), with their Cards, which tafs drafts: door_answer only

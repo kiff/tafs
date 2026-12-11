@@ -253,14 +253,30 @@ export const ZONE_LINE = "[tafs time zone]";
  * converted to UTC (a 09:00 drafted as "0 8 * * 1"). Placed as the language line is.
  */
 export function withZone(text: string, zone: string | undefined, now: Date): string {
-  if (!zone || zone === "UTC") return text;
-  let local: string;
-  try {
-    local = new Intl.DateTimeFormat("en-GB", { timeZone: zone, weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
-  } catch {
-    return text;
-  }
+  const local = localNow(zone, now);
+  if (!local) return text;
   return withLine(text, `${ZONE_LINE} The account's time zone is ${zone}: it's ${local} there now. Every time you write or say (a cron, an at, a time in a message) is in it, as the owner says it: never convert it to UTC.`);
+}
+
+/**
+ * A message to a taf with the person's own date and time, when their zone isn't UTC: kiff/agents' "Today is" line is in
+ * UTC, so near midnight its date isn't theirs, and a taf asked "what's the date?" said UTC's. The zone is the device's
+ * (or a call's, kept from the phone that started it), else the account's. Placed as the language line is.
+ */
+export function withPersonTime(text: string, zone: string | undefined, now: Date): string {
+  const local = localNow(zone, now);
+  if (!local) return text;
+  return withLine(text, `${ZONE_LINE} The person's time zone is ${zone}: it's ${local} there now. Say every date and time to them in it, never in UTC: the "Today is" line is UTC's.`);
+}
+
+/** The date and time in an IANA zone, from the platform's own zone data (CLDR), or undefined for UTC, none or a bad zone. */
+export function localNow(zone: string | undefined, now: Date): string | undefined {
+  if (!zone || zone === "UTC") return undefined;
+  try {
+    return new Intl.DateTimeFormat("en-GB", { timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+  } catch {
+    return undefined;
+  }
 }
 
 /** The line tafs cloud puts in a Coach message that carried the page the person had open (docs/chat.md, "Coach reads the page you're on"). */

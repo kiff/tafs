@@ -21,6 +21,7 @@ CO WIDZISZ
 • Czat: zapytaj tafa, co zrobił, albo powiedz mu, co ma robić inaczej, i śledź jego pracę na bieżąco.
 • To Ty decydujesz, co naprawdę się stało: gdy aplikacja nie może potwierdzić, że akcja przeszła, tafs pyta Cię „Czy to się wydarzyło?”. Nic nie jest uznawane za wykonane na podstawie domysłów.
 • Na zegarku z Wear OS kafelek tafs pokazuje, ile oczekujących wywołań czeka na Ciebie, gdy zegarek jest odblokowany, i otwiera tafs na zegarku.
+• Dodaj do tarczy komplikację „Zapytaj tafs”: dotknij jej mikrofonu, a tafs otworzy się na odblokowanym zegarku i zacznie słuchać. Komplikacja nigdy nie pokazuje liczby ani tafa.
 
 TWOJE DANE
 Taf nigdy nie widzi Twoich haseł. Zatwierdzenia są podpisywane kluczem przechowywanym w bezpiecznym sprzęcie Twojego telefonu. Zablokuj zatrzymuje jednego tafa albo wszystkie jednym dotknięciem. Bez reklam, bez trackerów. Usuń konto w aplikacji, w sekcji Konto, albo zobacz kiff.dev/pl/tafs/privacy#rights.

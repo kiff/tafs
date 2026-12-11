@@ -3131,6 +3131,7 @@
     <string name="voice_bubble_label">Гласовен повик: %1$s</string>
     <string name="voice_bubble_talk">Зборувај</string>
     <string name="voice_call_about">За гласот</string>
+    <string name="voice_call_bar_label">Отвори го повикот: %1$s</string>
     <string name="voice_call_chat">Разговор</string>
     <string name="voice_call_company_limit_reached">Твојата компанија го достигна својот месечен лимит за трошење. Тој што управува со наплатата може да го зголеми.</string>
     <string name="voice_call_connecting">Се поврзува…</string>
@@ -3142,12 +3143,16 @@
     <string name="voice_call_line">Додека зборуваш, твојот глас и одговорите на твојот taf одат преку релејот на tafs cloud во Microsoft Azure во Европската Унија; гласот не може да одобри, одбие или плати, а можеш да го исклучиш во Сметка.</string>
     <string name="voice_call_listening">Слуша…</string>
     <string name="voice_call_mic_refused">tafs не може да го користи микрофонот. За да зборуваш со твојот taf, дозволи го во поставките на уредот.</string>
+    <string name="voice_call_minimize">Минимизирај го повикот</string>
     <string name="voice_call_minutes_left">Преостанати вклучени минути овој месец: %1$s</string>
+    <string name="voice_call_mute">Исклучи микрофон</string>
+    <string name="voice_call_muted">Микрофонот е исклучен</string>
     <string name="voice_call_no_plan">Гласовните повици доаѓаат со план. Избери план за да разговараш со твоите tafови.</string>
     <string name="voice_call_note_label">Белешка на гласот · не се испраќа до твојот taf</string>
     <string name="voice_call_speaking">Зборува…</string>
     <string name="voice_call_thinking">Размислува…</string>
     <string name="voice_call_unavailable">Гласот не е достапен во моментов. Обиди се повторно за малку.</string>
+    <string name="voice_call_unmute">Вклучи микрофон</string>
     <string name="voice_call_uses_credits">Овој повик троши кредити: %1$s во минута.</string>
     <string name="voice_cancel_dictating">Откажи го диктирањето</string>
     <string name="voice_cannot">Овој телефон не може да препознава %1$s на самиот телефон, па микрофонот не работи тука. Наместо тоа можеш да пишуваш.</string>
@@ -3175,6 +3180,8 @@
     <string name="voice_stopped">Диктирањето запре. Допри го микрофонот за да почнеш одново.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs го претвора твојот глас во текст на овој уред. Твојот глас не се испраќа никаде.</string>
     <string name="voice_title">Диктирање</string>
+    <string name="voice_turn_said_in_call">Кажано во повик</string>
+    <string name="voice_turn_voice">Гласот</string>
     <string name="voice_voice_becomes_text_device_not">Твојот глас станува текст на овој уред. Не се испраќа додека не го испратиш.</string>
     <string name="voice_what_you_said_stays_message">Она што го рече останува во полето за порака, неиспратено.</string>
     <string name="watch_all_chats">Сите разговори</string>

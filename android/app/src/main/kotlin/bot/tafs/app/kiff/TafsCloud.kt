@@ -51,6 +51,11 @@ class TafsCloud(
   val baseUrl: String = DEFAULT_URL,
   var token: String? = null,
   private val signingTime: SigningTime = SigningTime(),
+  /**
+   * This app as tafs cloud reads it, `X-Tafs-App: android/<versionCode>` on every signed-in request: what lets tafs cloud
+   * offer Talk from its minimum build and serve the voice's own turns only to a build that draws them (docs/voice.md).
+   */
+  val app: String = "android/${bot.tafs.app.BuildConfig.VERSION_CODE}",
 ) : bot.tafs.app.drive.DriveApi {
   /**
    * The home list: the account's tafs, its other agents with Cards, and the removals still to finish,
@@ -128,6 +133,18 @@ class TafsCloud(
 
   /** Every job a taf can take, for + New and the strip under the tafs list (docs/android-app.md). */
   suspend fun gallery(): RecipesGallery = get("/v1/recipes/gallery")
+
+  /**
+   * The served words for [lang] (`GET /v1/app/words`, docs/android-app.md, "Served words"): anyone's read, so no session goes with it, before
+   * sign-in too. With [etag] (the copy this phone keeps), an unchanged pack is a 304 with no body. The answer is at most
+   * [WORDS_MAX] bytes; a longer one fails and the phone's own lines stand.
+   */
+  suspend fun words(lang: String, etag: String?): HttpResponse {
+    val headers = linkedMapOf("Accept" to "application/json")
+    etag?.let { headers["If-None-Match"] = it }
+    val query = java.net.URLEncoder.encode(lang, "UTF-8")
+    return transport.send(HttpRequest("GET", "$baseUrl/v1/app/words?lang=$query", headers, maxBytes = WORDS_MAX))
+  }
 
   /**
    * A logo's image, from tafs cloud only: [path] must be one of its `/v1/logos/{key}` paths, never a URL, so no request ever leaves for
@@ -230,7 +247,9 @@ class TafsCloud(
   /** The taf's thread. A message the app can't read as the owner's or the taf's is left out, never the thread with it. With [session], that one chat only (kiff/tafs#73). */
   suspend fun conversation(id: String, session: String? = null, proof: String? = null, can: List<String> = emptyList()): Thread =
     thread(
-      "/v1/tafs/${escaped(id)}/conversation" + (session?.let { "/${escaped(it)}" } ?: "") + (if (can.isEmpty()) "" else "?can=" + can.joinToString(",")),
+      "/v1/tafs/${escaped(id)}/conversation" + (session?.let { "/${escaped(it)}" } ?: "") +
+        // A call's turns, as said (docs/voice.md): the person's spoken words and the voice's own lines, which this app draws.
+        "?" + (listOf("spoken_turns=1") + (if (can.isEmpty()) emptyList() else listOf("can=" + can.joinToString(",")))).joinToString("&"),
       // Coach's thread, read with this phone's planque read proof and the steps it can sign: tafs cloud then marks each approval
       // card with what its fingerprint covers (`signs`, docs/secure-connection.md). Without them, no mark.
       proof?.let { mapOf("Planque-Device-Signature" to it) } ?: emptyMap(),
@@ -246,6 +265,8 @@ class TafsCloud(
         val from = when (m.from) {
           "owner" -> ChatMessage.From.owner
           "taf" -> ChatMessage.From.taf
+          // The call's voice, in a call's turns: drawn as the voice's line. Any other sender is left out, never a failed read.
+          "voice" -> ChatMessage.From.voice
           else -> return@mapNotNull null
         }
         ChatMessage(
@@ -260,6 +281,7 @@ class TafsCloud(
             else -> ChatMessage.Kind.message
           },
           pageTurn = m.pageTurn == true,
+          spoken = m.spoken == true,
           // The items the run read, only on the taf's words: one the app can't read is left out.
           readItems = if (from != ChatMessage.From.taf) emptyList()
           else (m.readItems as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { TafItem.read(it) },
@@ -1458,7 +1480,7 @@ class TafsCloud(
     val bearer = token ?: throw CloudError(401, Words.Error.signInFirst)
     require(path.startsWith("/v1/"))
     // The lines tafs cloud words for people come in the app's language (docs/api.md, The person's language).
-    val headers = linkedMapOf("Accept" to "application/json", "Authorization" to "Bearer $bearer", "Accept-Language" to KiffClient.screenLanguage())
+    val headers = linkedMapOf("Accept" to "application/json", "Authorization" to "Bearer $bearer", "Accept-Language" to KiffClient.screenLanguage(), APP_HEADER to app)
     etag?.let { headers["If-None-Match"] = it }; headers.putAll(extra)
     val response = transport.send(HttpRequest("GET", baseUrl + path, headers))
     if (response.status != 304 && response.status !in 200..299) throw CloudError(response.status, refusal(response.body) ?: Words.Error.cloudAnswered(status = response.status.toString()))
@@ -1484,7 +1506,7 @@ class TafsCloud(
   internal suspend fun exchange(method: String, path: String, body: ByteArray? = null, extra: Map<String, String> = emptyMap()): HttpResponse {
     val bearer = token ?: throw CloudError(401, Words.Error.signInFirst)
     // The lines tafs cloud words for people come in the app's language (docs/api.md, The person's language).
-    val headers = linkedMapOf("Accept" to "application/json", "Authorization" to "Bearer $bearer", "Accept-Language" to KiffClient.screenLanguage())
+    val headers = linkedMapOf("Accept" to "application/json", "Authorization" to "Bearer $bearer", "Accept-Language" to KiffClient.screenLanguage(), APP_HEADER to app)
     if (body != null) headers["Content-Type"] = "application/json"
     headers.putAll(extra)
     val response = transport.send(HttpRequest(method, baseUrl + path, headers, body))
@@ -1539,7 +1561,7 @@ class TafsCloud(
 
   private suspend fun events(method: String, path: String, body: ByteArray?): kotlinx.coroutines.flow.Flow<StreamEvent> {
     val bearer = token ?: throw CloudError(401, Words.Error.signInFirst)
-    val headers = linkedMapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $bearer", "Accept-Language" to KiffClient.screenLanguage())
+    val headers = linkedMapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $bearer", "Accept-Language" to KiffClient.screenLanguage(), APP_HEADER to app)
     if (body != null) headers["Content-Type"] = "application/json"
     // A message streamed (the app's usual send) and its resume carry the zone too, as `sendMessage` does.
     headers.putAll(zone())
@@ -1579,7 +1601,7 @@ class TafsCloud(
   /** The drive's requests, on the streaming function's address (a stream lives 14 minutes, longer than a CDN waits). */
   override suspend fun driveStream(drive: String): kotlinx.coroutines.flow.Flow<bot.tafs.app.drive.DriveEvent> {
     val bearer = token ?: throw CloudError(401, Words.Error.signInFirst)
-    val headers = linkedMapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $bearer", "Accept-Language" to KiffClient.screenLanguage())
+    val headers = linkedMapOf("Accept" to "text/event-stream", "Authorization" to "Bearer $bearer", "Accept-Language" to KiffClient.screenLanguage(), APP_HEADER to app)
     val response = transport.stream(HttpRequest("GET", streamUrl + "/v1/coach/drive/${escaped(drive)}/stream", headers))
     if (response.status != 200) throw CloudError(response.status, refusal(response.refusal) ?: Words.Error.cloudAnswered(status = response.status.toString()))
     return bot.tafs.app.drive.DriveEvent.parse(response.lines)
@@ -1609,6 +1631,12 @@ class TafsCloud(
     /** tafs cloud's preview route for an item's picture, as `preview.src` names it: nothing else is asked for one. */
 
     const val DEFAULT_URL = "https://cloud.tafs.kiff.dev"
+
+    /** The most a served words pack may be: one language's lines are 125 to 180 KB today. */
+    const val WORDS_MAX = 2_000_000
+
+    /** The header naming this app and its build to tafs cloud ([app]). */
+    const val APP_HEADER = "X-Tafs-App"
 
     /**
      * What every `GET /v1/setup` says: this app checks the account's item tools as tafs cloud connects them (`batchMatches`,

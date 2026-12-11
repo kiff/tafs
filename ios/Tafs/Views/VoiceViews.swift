@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Talk (docs/voice.md, the approved voice design): the 56-point mascot
-/// button just above the message box at its end side, with a visible "Talk" under it, since the mic in the box stays
-/// dictation. Its face shows the taf's state (Idle at rest, Working while it runs, Needs you while it waits), cut out
-/// over a soft surface that reads in both themes. Shown only on a taf's chat, never Coach's, once tafs cloud says calls
+/// Talk (docs/voice.md, `design/voice-f-mockup`): the 56-point mascot button floating over the chat's foot at its end side,
+/// above the message box, with a visible "Talk" under it, since the mic in the box stays dictation. Its face is always the
+/// Calling still, cut out over a soft surface that reads in both themes, floating slowly: never the taf's state, no rings and
+/// no bounce. Shown only on a taf's chat, never Coach's, once tafs cloud says calls
 /// are on and consent A is given or can be drawn whole. A tap asks for the microphone, then consent A if it isn't given,
 /// then opens the call, where the mascot is Calling, with tafs cloud's id for the taf.
 struct TalkButton: View {
@@ -11,8 +11,9 @@ struct TalkButton: View {
     /// tafs cloud's id for the taf, as its chat's reads send it.
     let cloudID: String
     let name: String
-    /// The taf's state, which the face shows.
-    var face: MascotState = .idle
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The mockup's slow float (3 points up and down over 4 s), still under Reduce Motion.
+    @State private var floating = false
 
     var body: some View {
         if voice.talkable {
@@ -20,7 +21,11 @@ struct TalkButton: View {
                 Task { await voice.talk(cloudID: cloudID, name: name) }
             } label: {
                 VStack(spacing: 3) {
-                    MascotView(state: face, size: MascotTiming.buttonFace, face: MascotTiming.buttonFace)
+                    Image("mascot-calling").resizable().scaledToFit()
+                        .frame(width: MascotTiming.buttonFace, height: MascotTiming.buttonFace)
+                        .offset(y: floating && !reduceMotion ? -3 : 0)
+                        .animation(reduceMotion ? nil : .easeInOut(duration: MascotTiming.floatPeriod / 2).repeatForever(autoreverses: true), value: floating)
+                        .onAppear { floating = true }
                         .frame(width: MascotTiming.buttonFrame, height: MascotTiming.buttonFrame)
                         .background(Circle().fill(Theme.panel))
                         .overlay(Circle().stroke(Theme.line))
@@ -39,29 +44,6 @@ struct TalkButton: View {
         }
     }
 
-    /// Success, once (the mascot brief: "one bounce, then back to idle"; a missed success shows Idle): a result the open
-    /// chat already showed working or waiting is now done with something to show. A result first seen done, or one that
-    /// came while the chat wasn't on screen, is none. The same rule as Android's, from the chat read's own results, with
-    /// no new field and no clock.
-    static func succeeded(before: [TafsCloud.RunResult], after: [TafsCloud.RunResult]) -> Bool {
-        let was = Dictionary(before.map { ($0.id, $0.state) }, uniquingKeysWith: { _, last in last })
-        return after.contains { r in
-            guard r.state == .done, r.result != nil || !(r.answer ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
-            switch was[r.id] {
-            case .working?, .waiting?: return true
-            default: return false
-            }
-        }
-    }
-
-    /// The face for a taf in `state`: Working while it runs, Needs you while it waits, else Idle.
-    static func face(_ state: TafState?) -> MascotState {
-        switch state {
-        case .working?: return .working
-        case .waiting?: return .needsYou
-        default: return .idle
-        }
-    }
 }
 
 /// tafs cloud's words for a call that didn't start, or the app's for the microphone, above the message box: only on the
@@ -153,6 +135,8 @@ struct VoiceCallScreen: View {
     static let text = Color(hex: 0xE9ECF3)
     static let status = Color(hex: 0xCFE9FF)
     static let soft = Color(hex: 0xC9CEDE)
+    /// The voice's note, under its label (the mockup's `.vnote`).
+    static let noteText = Color(hex: 0x9AA3B8)
     static let end = Color(hex: 0xD64545)
 
     var body: some View {
@@ -189,7 +173,12 @@ struct VoiceCallScreen: View {
                     Text(state.heard).scaledFont(13).foregroundColor(Self.soft).multilineTextAlignment(.center).padding(.top, 6)
                 }
                 if !state.note.isEmpty {
-                    Text(state.note).italic().scaledFont(13).foregroundColor(Self.soft).multilineTextAlignment(.center).padding(.top, 4)
+                    // The voice's wording of what it heard, never the person's words or what's sent: labelled as its note, not
+                    // sent to the taf (the mockup's call frame, `voice.call.note_label`).
+                    (Text(Words.Voice.Call.noteLabel).fontWeight(.semibold).foregroundColor(Self.soft) + Text(" ")
+                        + Text(state.note).italic().foregroundColor(Self.noteText))
+                        .scaledFont(13).multilineTextAlignment(.center).padding(.top, 4)
+                        .accessibilityIdentifier("voice-call.note")
                 }
                 Spacer(minLength: 24)
                 if voice.read?.drawable == true {
@@ -209,6 +198,12 @@ struct VoiceCallScreen: View {
                 .buttonStyle(.plain)
                 .padding(.top, 12)
                 .accessibilityIdentifier("voice-call.end")
+                // Only with `-callEnds YES` (the UI test of a call the server ends): the server's end, when the test says.
+                if Screenshots.callEnds {
+                    Button { voice.sampleServerEnds() } label: { Image(systemName: "bolt.horizontal").frame(width: 44, height: 44) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("voice-call.server-ends")
+                }
             }
             .padding(.horizontal, 18).padding(.top, 28).padding(.bottom, 22)
             .frame(maxWidth: 560)
@@ -274,5 +269,52 @@ struct VoiceAccountSection: View {
             }
         }
         .task { await voice.load() }
+    }
+}
+
+/// A call's turn in the taf's chat (`contracts/voice-call-turns.json`, docs/voice.md; `design/voice-f-mockup`'s "After the
+/// call" frame): the person's words said in the call in their own bubble, with "Said in a call" over it; the voice's full width,
+/// where a taf's answer stands, under "The voice · Said in a call" (`voice.turn.voice`), never the taf's name, so it never
+/// reads as the taf's answer. Plain text: nothing in a spoken turn opens, and it answers no card.
+struct SpokenTurn: View {
+    let message: TafsCloud.ChatMessage
+
+    var body: some View {
+        if message.from == .voice {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Words.Voice.Turn.voice + " · " + Words.Voice.Turn.saidInCall)
+                    .scaledFont(11, weight: .semibold).foregroundColor(Theme.dim)
+                    .accessibilityIdentifier("voice-turn.by")
+                Text(message.text).scaledFont(16).foregroundColor(Theme.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("voice-turn")
+        } else {
+            VStack(alignment: .trailing, spacing: 4) {
+                SaidInCall()
+                HStack {
+                    Spacer(minLength: 48)
+                    Text(message.text).scaledFont(15).foregroundColor(.white)
+                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        .background(Theme.brand)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .textSelection(.enabled)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("said-turn")
+        }
+    }
+}
+
+/// The mark on every turn said in a call, the person's and the voice's alike (`voice.turn.said_in_call`).
+struct SaidInCall: View {
+    var body: some View {
+        // Text only, 11 semibold, as the frame's `.said`.
+        Text(Words.Voice.Turn.saidInCall)
+            .scaledFont(11, weight: .semibold).foregroundColor(Theme.dim)
+            .accessibilityIdentifier("said-in-call")
     }
 }

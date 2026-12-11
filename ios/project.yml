@@ -17,7 +17,7 @@ settings:
     # its async render thread: the check trapped there and crashed builds 772, 789 and 793
     # (EXC_BREAKPOINT in LazyView.body). The compiler's isolation checking stays on.
     OTHER_SWIFT_FLAGS: "$(inherited) -Xfrontend -disable-dynamic-actor-isolation"
-    MARKETING_VERSION: "1.3"
+    MARKETING_VERSION: "1.3.1"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
@@ -241,7 +241,7 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: bot.tafs.app.watchkitapp.complication
             CFBundleURLSchemes: [tafs-watch]
-        # Asked only with WatchVoice.on (off): the watch's own recording, turned into text on the iPhone (row 44, A).
+        # Asked only with WatchVoice.on (on): the watch's own recording, turned into text on the iPhone (row 44, A).
         NSMicrophoneUsageDescription: tafs records what you say to Coach and sends it to your iPhone, which turns it into text on the phone itself and then deletes it.
     settings:
       base:

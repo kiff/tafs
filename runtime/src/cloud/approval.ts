@@ -1,4 +1,4 @@
-import { hasItemCards, ITEM_ACTIONS, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
+import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
 import { grantSuffix, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
@@ -91,7 +91,7 @@ export interface ApprovalGrant {
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "on_demand", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
   "rules_on_exceed", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
-  "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool", "browse_act_opens"]);
+  "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool", "browse_act_opens", "item_cards"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
  * Said with every refusal for rules not agreed: nothing waits for the owner until Coach shows the rules, so Coach shows
@@ -925,6 +925,8 @@ export function approvalWords(lang: Lang = "en") {
     cardsUnread: w.approval_cards_unread,
     uncovered: w.approval_uncovered,
     stray: w.approval_stray,
+    itemsNotReady: w.approval_items_not_ready,
+    itemCards: w.approval_item_cards,
     browseActOpens: w.approval_browse_act_opens,
     noCard: w.approval_no_card,
     registeredName: w.approval_registered_name,
@@ -1603,7 +1605,13 @@ function itemsUnread(W: ReturnType<typeof approvalWords>): Decision {
 function itemCardsRefused({ check, why }: { check: string; why: string }, W: ReturnType<typeof approvalWords>): Decision {
   // Which check refused, by name only (ITEM_CARD_CHECKS): the decision's code stays the one the logs and apps know.
   console.log(JSON.stringify({ event: "item_cards_refused", check }));
-  return { outcome: "answered", answer: `failed: ${why}, so the draft isn't signed. Draft it again with the item Cards exactly as tafs cloud gives them; never without them while the agreed rules say the taf keeps something. If it can't have them yet, say so and show no approval.`, note: W.stray(ITEM_ACTIONS[0]!), code: "item_cards" };
+  // Not ready isn't mended by a draft: Coach says the taf can't keep items yet and shows no approval. Any other check is a
+  // draft that isn't as tafs cloud gives it, which a new draft mends (REDRAFT_CODES), so the chat's precheck tells Coach
+  // before the card is drawn. Each has its own words: never another refusal's.
+  if (check === "items_not_ready") {
+    return { outcome: "answered", answer: `failed: ${why}, so the draft isn't signed. The taf can't keep items yet: say so, and show no approval while its agreed rules say it keeps something; never draft it again without the item Cards.`, note: W.itemsNotReady, code: "items_not_ready" };
+  }
+  return { outcome: "answered", answer: `failed: ${why}, so the draft isn't signed. Draft it again at once with the item Cards exactly as tafs cloud gives them; never without them while the agreed rules say the taf keeps something. Each item Card is exactly this, with "subject" the taf's own agent and nothing added: no other key on a Card or a grant, no limit per action, no condition (an id KIFF says is taken goes under the agent, \`<agent>-items-write\`): ${JSON.stringify(ITEM_CARD_BODIES)}`, note: W.itemCards, code: "item_cards" };
 }
 
 /**

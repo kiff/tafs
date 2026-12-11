@@ -18,6 +18,10 @@ export interface Redeemed {
   agent: string;
   lang: string;
   car: boolean;
+  /** The taf's name, which the voice answers as when asked who it is. */
+  name?: string;
+  /** The person's IANA zone, which the voice says dates and times in. */
+  zone?: string;
   credential: string;
   max_seconds: number;
   /** What set max_seconds, and so the reason the call ends with when it reaches it. */
@@ -78,6 +82,7 @@ export async function redeem(ep: Endpoints, relayToken: string, ticket: string, 
   if (typeof j.call !== "string" || typeof j.taf !== "string" || typeof j.credential !== "string" || typeof j.max_seconds !== "number") throw new Refused(502, "redeem_shape");
   return {
     call: j.call, taf: j.taf, agent: String(j.agent ?? ""), lang: String(j.lang ?? "en"), car: j.car === true,
+    ...(typeof j.name === "string" && j.name ? { name: j.name.slice(0, 80) } : {}), ...(typeof j.zone === "string" && j.zone ? { zone: j.zone } : {}),
     credential: j.credential, max_seconds: j.max_seconds,
     max_reason: j.max_reason === "credits" || j.max_reason === "day" ? j.max_reason : "time", expires_at: String(j.expires_at ?? ""), check_every_seconds: Number(j.check_every_seconds) || 15,
   };

@@ -11,15 +11,20 @@ import type { CoachStore } from "./coach.js";
 import { CONSENT_KEPT_MS } from "./consent.js";
 
 /** The choices, each on or off. A new one starts off for a Chrome that answered before it existed. */
-export const CHROME_CHOICES = ["refuse_cookies", "go_on_after_you"] as const;
+// `ask_no_sale`: the taf's own tabs send Global Privacy Control (`Sec-GPC: 1`, `navigator.globalPrivacyControl`), asking
+// each site not to sell or share the person's data. A cookie banner stays the person's to answer, whatever it reads.
+export const CHROME_CHOICES = ["ask_no_sale", "go_on_after_you"] as const;
 export type ChromeChoice = typeof CHROME_CHOICES[number];
 export type Choices = Record<ChromeChoice, boolean>;
 
-/** The words' version the person read; a new version asks again (409 with the current words). */
-export const CHROME_CHOICES_VERSION = "1";
+/**
+ * The words' version the person read; a new version asks again (409 with the current words). "2": the cookie choice's
+ * words became "asks the site not to sell or share your data" (GPC), so a yes to "1" isn't carried over.
+ */
+export const CHROME_CHOICES_VERSION = "2";
 
-/** What a yes in Coach sets, the owner's defaults (work#604, frame 2): refusing cookies, and going on after you stop. */
-export const CHROME_DEFAULTS: Choices = { refuse_cookies: true, go_on_after_you: true };
+/** What a yes in Coach sets, the owner's defaults (work#604, frame 2): asking sites not to sell, and going on after you stop. */
+export const CHROME_DEFAULTS: Choices = { ask_no_sale: true, go_on_after_you: true };
 
 /** planque's id for a paired Chrome. */
 const CHROME_ID = /^chr_[A-Za-z0-9_-]{1,64}$/;
@@ -61,7 +66,7 @@ export function chromeChoicesView(chrome: { chrome_id: string; name: string }, k
   const changed = kept ? { changed_at: kept.changed_at } : { changed_at: null };
   return answered(kept)
     ? { chrome_id: chrome.chrome_id, name: chrome.name, answered: true, answered_at: kept!.at, version: CHROME_CHOICES_VERSION, ...changed, choices: kept!.choices }
-    : { chrome_id: chrome.chrome_id, name: chrome.name, answered: false, version: CHROME_CHOICES_VERSION, ...changed, choices: { refuse_cookies: false, go_on_after_you: false } };
+    : { chrome_id: chrome.chrome_id, name: chrome.name, answered: false, version: CHROME_CHOICES_VERSION, ...changed, choices: { ask_no_sale: false, go_on_after_you: false } };
 }
 
 /**

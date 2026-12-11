@@ -385,6 +385,7 @@ export class FakeCloud {
     // Coach's chats as a Chrome sees them (chrome-chats.ts): each by its session, `began` when this Chrome began it, else
     // listed only for a run that worked here, which takes no message from the panel.
     this.coachChats = new Map(); // session → {began, title, messages}
+    this.chromeChoices = null; // GET /v1/me/chromes/choices's answer (vectors/chrome-choices.json's shape); none: 503 chromes_unread
   }
 
   /** Serves KIFF's and tafs cloud's hosts on `sites` (a FixtureSites). */
@@ -423,6 +424,7 @@ export class FakeCloud {
       if (req.method === "DELETE") this.consent = { given: false };
       return send(200, { consent: this.consent });
     }
+    if (req.method === "GET" && url.pathname === "/v1/me/chromes/choices") return this.chromeChoices ? send(200, this.chromeChoices) : send(503, { error: "chromes_unread" });
     if (req.method === "GET" && url.pathname === "/v1/tafs") return send(200, { tafs: [{ id: this.tafId, name: this.taf, kiff_agent: this.agent }] });
     // The account's Coach: a taf of its own, which the panel's Coach chat sends to.
     if (req.method === "GET" && url.pathname === "/v1/setup") return send(200, { setup: { id: this.coachId } });

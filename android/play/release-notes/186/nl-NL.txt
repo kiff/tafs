@@ -1,0 +1,6 @@
+Nieuw:
+• Praten zweeft boven de chat van een taf, zodat de chat zijn volle hoogte houdt.
+• Tijdens een gesprek kun je het verkleinen: een balk boven de chat toont het, met Dempen en Gesprek beëindigen.
+• Als een gesprek eindigt, staan wat je de taf vroeg en zijn antwoord al in de chat.
+• Praten vraagt je eerst de stem toe te staan, voordat je telefoon om de microfoon vraagt.
+• Een chat volgt een nieuwe run van een taf terwijl die werkt, ook een die de taf zelf begon.

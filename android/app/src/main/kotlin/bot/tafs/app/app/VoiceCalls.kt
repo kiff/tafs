@@ -33,6 +33,12 @@ data class VoiceUi(
   val call: VoiceCallState? = null,
   /** Each taf chat's `voice.available` as tafs cloud last read it out, by the app's taf id; a taf with none read isn't in it. */
   val offered: Map<String, Boolean> = emptyMap(),
+  /** The call made small: a bar over its taf's chat, the call going on (the voice F mockup's "During the call, made small"). */
+  val small: Boolean = false,
+  /** Muted from the bar: the microphone sends silence until Unmute, and the bar says "Muted", never that it's listening. */
+  val muted: Boolean = false,
+  /** When the call opened (ms), for the bar's time; null before it does. */
+  val openedAt: Long? = null,
 ) {
   /** The Talk bubble shows only where tafs cloud turned calls on, and consent A is given or can be drawn whole. */
   val talkable: Boolean get() = read?.on == true && (read.given || read.drawable)
@@ -62,11 +68,14 @@ class VoiceCalls(
    */
   private val cloudId: (String) -> String?,
   /**
-   * A call with [tafId] (the app's id) is over: tafs cloud has its exchanges in the taf's chat, so the chat is read again at once,
-   * with no tab switch. Called when a call ends on its own while its screen is up, and when the person leaves
-   * one; the chat itself lands at its newest when the screen goes.
+   * The chat of [tafId] (the app's id) is read again: tafs cloud writes a call's exchanges there, so it's read each time a
+   * message goes to the taf during the call (the run it starts is then followed as it works) and at once when the call is
+   * over, with no tab switch: when it ends on its own while its screen is up, and when the person leaves one. The chat
+   * itself lands at its newest when the screen goes.
    */
   private val ended: suspend (String) -> Unit = {},
+  /** The clock for the call bar's time. */
+  val now: () -> Long = System::currentTimeMillis,
 ) {
   private val _ui = MutableStateFlow(VoiceUi())
   val ui: StateFlow<VoiceUi> = _ui.asStateFlow()
@@ -114,17 +123,22 @@ class VoiceCalls(
     }
   }
 
-  /** Allow: the yes names the version and hash of the words drawn. A taf asked for is called once consent A is given. */
-  suspend fun allow() {
+  /**
+   * Allow: the yes names the version and hash of the words drawn. With [call], a taf asked for is called once consent A is
+   * given; the chat passes false and calls through its own Talk, which asks for the microphone only after this yes. True when
+   * consent A is given.
+   */
+  suspend fun allow(call: Boolean = true): Boolean {
     val now = _ui.value
-    val words = now.read?.takeIf { it.drawable }?.words ?: return
-    if (now.busy) return
+    val words = now.read?.takeIf { it.drawable }?.words ?: return false
+    if (now.busy) return false
     _ui.update { it.copy(busy = true, error = null, errorFor = null) }
     try {
       val read = cloud.giveVoiceConsent(words.version, words.sha256)
       val tafId = now.asking
       _ui.update { it.copy(read = read, asking = null, busy = false) }
-      if (read.given && tafId != null && tafId != ACCOUNT) start(tafId)
+      if (call && read.given && tafId != null && tafId != ACCOUNT) start(tafId)
+      return read.given
     } catch (e: CancellationException) {
       throw e
     } catch (e: CloudError) {
@@ -134,6 +148,7 @@ class VoiceCalls(
     } catch (e: Exception) {
       _ui.update { it.copy(busy = false, error = e.message, errorFor = now.asking) }
     }
+    return false
   }
 
   /** The microphone refused on this phone: no call starts, and that taf's chat says why in the app's words. */
@@ -167,6 +182,18 @@ class VoiceCalls(
     session?.hangUp()
   }
 
+  /** The call made small ([on]): a bar over its taf's chat, and the call goes on; false opens the full call screen again. */
+  fun small(on: Boolean) {
+    if (_ui.value.call != null) _ui.update { it.copy(small = on) }
+  }
+
+  /** Mute from the call bar: the microphone sends silence until Unmute, and the call goes on. */
+  fun mute(on: Boolean) {
+    val call = session ?: return
+    call.mute(on)
+    _ui.update { it.copy(muted = on) }
+  }
+
   /** [tafId]'s chat read said whether a call to it would start ([available]); null when tafs cloud didn't say. */
   fun offered(tafId: String, available: Boolean?) =
     _ui.update { it.copy(offered = if (available == null) it.offered - tafId else it.offered + (tafId to available)) }
@@ -182,7 +209,7 @@ class VoiceCalls(
     session?.hangUp()
     following?.cancel()
     session = null
-    _ui.update { it.copy(call = null, tafId = null) }
+    _ui.update { it.copy(call = null, tafId = null, small = false, muted = false, openedAt = null) }
     was?.let { id -> scope.launch { ended(id) } }
   }
 
@@ -191,7 +218,7 @@ class VoiceCalls(
     if (_ui.value.call?.phase == VoiceCallState.Phase.Connecting || _ui.value.call?.phase == VoiceCallState.Phase.Open) return
     following?.cancel()
     session = null
-    _ui.update { it.copy(call = null, tafId = null) }
+    _ui.update { it.copy(call = null, tafId = null, small = false, muted = false, openedAt = null) }
   }
 
   /** Signed out: hang up, and nothing of the account stays. */
@@ -246,15 +273,23 @@ class VoiceCalls(
     following?.cancel()
     following = scope.launch {
       var over = false
+      var sent = 0
       call.state.collect { s ->
-        _ui.update { it.copy(call = s) }
+        // A call that ends while small comes back full screen, so the person sees that it ended, and why.
+        val done = s.phase == VoiceCallState.Phase.Ended || s.phase == VoiceCallState.Phase.MicRefused
+        _ui.update { it.copy(call = s, openedAt = it.openedAt ?: now().takeIf { s.phase == VoiceCallState.Phase.Open }, small = it.small && !done) }
+        // A message went to the taf: its words and the run it starts are in the chat now, read as they come.
+        if (!over && s.sent.size > sent) {
+          sent = s.sent.size
+          scope.launch { ended(tafId) }
+        }
         if (!over && (s.phase == VoiceCallState.Phase.Ended || s.phase == VoiceCallState.Phase.MicRefused)) {
           over = true
           ended(tafId)
         }
       }
     }
-    _ui.update { it.copy(busy = false, tafId = tafId, call = call.state.value) }
+    _ui.update { it.copy(busy = false, tafId = tafId, call = call.state.value, small = false, muted = false, openedAt = null) }
     call.open()
   }
 }

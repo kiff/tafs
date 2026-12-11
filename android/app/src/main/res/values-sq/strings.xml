@@ -3131,6 +3131,7 @@
     <string name="voice_bubble_label">Fol me %1$s</string>
     <string name="voice_bubble_talk">Flisni</string>
     <string name="voice_call_about">Rreth zërit</string>
+    <string name="voice_call_bar_label">Hap thirrjen me %1$s</string>
     <string name="voice_call_chat">Biseda</string>
     <string name="voice_call_company_limit_reached">Kompania juaj arriti kufirin e saj mujor të shpenzimeve. Ai që menaxhon faturimin mund ta rrisë.</string>
     <string name="voice_call_connecting">Po lidhet…</string>
@@ -3142,12 +3143,16 @@
     <string name="voice_call_line">Ndërsa flisni, zëri juaj dhe përgjigjet e taf-it tuaj shkojnë përmes rele-së së tafs cloud te Microsoft Azure në Bashkimin Evropian; zëri nuk mund të miratojë, të refuzojë apo të paguajë, dhe mund ta çaktivizoni te Llogaria.</string>
     <string name="voice_call_listening">Po dëgjon…</string>
     <string name="voice_call_mic_refused">tafs nuk mund ta përdorë mikrofonin. Për të folur me taf-in tuaj, lejojeni te cilësimet e pajisjes.</string>
+    <string name="voice_call_minimize">Zvogëlo thirrjen</string>
     <string name="voice_call_minutes_left">Minutat e përfshira të mbetura këtë muaj: %1$s</string>
+    <string name="voice_call_mute">Çaktivizo mikrofonin</string>
+    <string name="voice_call_muted">Mikrofoni i çaktivizuar</string>
     <string name="voice_call_no_plan">Thirrjet zanore vijnë me një plan. Zgjidhni një për të folur me tafs-et tuaj.</string>
     <string name="voice_call_note_label">Shënimi i zërit · nuk i dërgohet taf-it tuaj</string>
     <string name="voice_call_speaking">Po flet…</string>
     <string name="voice_call_thinking">Po mendon…</string>
     <string name="voice_call_unavailable">Zëri nuk ofrohet tani. Provoni sërish pas pak.</string>
+    <string name="voice_call_unmute">Aktivizo mikrofonin</string>
     <string name="voice_call_uses_credits">Kjo thirrje përdor kredite: %1$s në minutë.</string>
     <string name="voice_cancel_dictating">Anuloni diktimin</string>
     <string name="voice_cannot">Ky telefon nuk e njeh %1$s në vetë telefonin, ndaj mikrofoni nuk funksionon këtu. Mund të shkruani në vend të kësaj.</string>
@@ -3175,6 +3180,8 @@
     <string name="voice_stopped">Diktimi u ndal. Prekni mikrofonin për të filluar sërish.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs e kthen zërin tuaj në tekst në këtë pajisje. Zëri juaj nuk dërgohet askund.</string>
     <string name="voice_title">Diktimi</string>
+    <string name="voice_turn_said_in_call">Thënë në një thirrje</string>
+    <string name="voice_turn_voice">Zëri</string>
     <string name="voice_voice_becomes_text_device_not">Zëri juaj kthehet në tekst në këtë pajisje. Nuk dërgohet derisa ta dërgoni ju.</string>
     <string name="voice_what_you_said_stays_message">Ajo që thatë qëndron në kutinë e mesazhit, e padërguar.</string>
     <string name="watch_all_chats">Të gjitha bisedat</string>

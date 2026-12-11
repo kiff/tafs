@@ -59,6 +59,40 @@ export function addUsage(t: Tokens, ev: LiveEvent): void {
   t.out_audio += n(o.audio_tokens);
 }
 
+/**
+ * The counts an app's `mic` message may carry: its microphone's buffers and what became of them, its socket's sends,
+ * and its player's: the buffers of the taf's voice it handed to the player (`played`) and those the player dropped
+ * (`play_dropped`), so a call's end tells "the relay sent no voice" from "the app didn't play it"; and the voice's level
+ * while it spoke, 0 to 32768, as the relay sent it (`voice_rms`, `voice_peak`) and as the app played it after its own gain
+ * (`loud_rms`, `loud_peak`), so a call the person found too quiet says whether the voice came quiet or was played quiet.
+ */
+export const MIC_KEYS = ["buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed", "processed", "peak", "played", "play_dropped",
+  "voice_rms", "voice_peak", "loud_rms", "loud_peak"] as const;
+/** How often an app's `mic` message is kept: one a second at most, whatever the app sends. */
+export const MIC_EVERY_MS = 1000;
+
+/**
+ * An app's `mic` message as the counts its call's end logs (`mic_buffers`…): only MIC_KEYS, each a whole number from 0
+ * to 2^31 − 1, anything else left out; undefined for any other message. Numbers only, so nothing the person said or any
+ * text of the app's reaches the log. A call the relay ends (quiet) then still says whether the app's microphone gave
+ * buffers, whether they converted, and whether its socket sent them.
+ */
+export function micCounts(text: string): Record<string, number> | undefined {
+  let m: unknown;
+  try {
+    m = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (!m || typeof m !== "object" || (m as { type?: unknown }).type !== "mic") return undefined;
+  const out: Record<string, number> = {};
+  for (const k of MIC_KEYS) {
+    const v = (m as Record<string, unknown>)[k];
+    if (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 0x7fffffff) out[`mic_${k}`] = v;
+  }
+  return out;
+}
+
 /** Voice Live, as the relay holds it: send an event, hear events, close. */
 export interface VoiceSocket {
   send(ev: LiveEvent): void;
@@ -125,6 +159,8 @@ export class RelayCall {
   private link?: CallLink;
   private voice?: VoiceSocket;
   private engine?: VoiceCall;
+  /** The app's last mute ({type: mute, on}): the person's microphone is off, and the app sends silence. */
+  private muted = false;
   private readonly far = responses();
   private openedAt = 0;
   /** When a check was last acknowledged (the call's opening, before any), and whether one is on its way. */
@@ -134,9 +170,12 @@ export class RelayCall {
   /**
    * What reached the call, for its end's log line, counts only: the app's audio frames and their bytes taken, those that came
    * before the voice was open (dropped), and the times Voice Live heard speech start. A call that ends on quiet then says
-   * whether no audio came, or audio came and no speech was heard in it (the owner's iPad call, 10 Dec).
+   * whether no audio came, or audio came and no speech was heard in it.
    */
   private readonly heard = { frames_in: 0, bytes_in: 0, frames_early: 0, speech: 0 };
+  /** The app's own microphone and send counts, from its last `mic` message (micCounts), for the end's log line. */
+  private mic: Record<string, number> = {};
+  private micAt = 0;
   private timers: NodeJS.Timeout[] = [];
   private ended = false;
   private hello = false;
@@ -175,6 +214,22 @@ export class RelayCall {
       this.hello = true;
       void this.begin(h.ticket, h.voice_session);
       return;
+    }
+    if (f.kind === "text") {
+      // The app's counts may come before the voice is open, as its microphone starts first: kept, at most one a second.
+      const mic = micCounts(f.text);
+      if (mic) {
+        const now = Date.now();
+        if (now - this.micAt >= MIC_EVERY_MS) [this.mic, this.micAt] = [mic, now];
+        return;
+      }
+      // The app's mute, which may come before the voice is open: kept, and given to the call's engine once it's made.
+      const muted = muteOf(f.text);
+      if (muted !== undefined) {
+        this.muted = muted;
+        this.engine?.appMute(muted);
+        return;
+      }
     }
     if (!this.engine || !this.voice) { // audio before the voice is open is dropped
       if (f.kind === "binary") this.heard.frames_early++;
@@ -238,7 +293,7 @@ export class RelayCall {
       // The call ended while Voice Live was opening: its socket closes here, never left open.
       if (this.ended) return void voice.close();
       this.voice = voice;
-      this.voice.send(liveSession(this.d.live, call.lang));
+      this.voice.send(liveSession(this.d.live, call.lang, { name: call.name, zone: call.zone, now: new Date() }));
       await Promise.race([updated, new Promise((_, no) => this.timers.push(setTimeout(() => no(new Error("voice_session")), VOICE_OPEN_MS)))]);
     } catch (err) {
       // A fixed code, never an error's own text.
@@ -262,6 +317,7 @@ export class RelayCall {
     this.timers.push(setTimeout(() => void this.end(call.max_reason), call.max_seconds * 1000));
     this.timers.push(setInterval(() => void this.check(), this.d.timing?.checkMs ?? call.check_every_seconds * 1000));
     this.log({ event: "open", max_seconds: call.max_seconds });
+    if (this.muted) this.engine.appMute(true);
     await this.engine.start();
   }
 
@@ -311,7 +367,7 @@ export class RelayCall {
     try {
       this.voice?.close();
     } catch { /* already closed */ }
-    this.log({ event: "ended", reason, seconds, ...this.tokens, ...this.heard });
+    this.log({ event: "ended", reason, seconds, ...this.tokens, ...this.heard, ...this.mic });
     await this.link?.end(reason, seconds);
   }
 }
@@ -339,6 +395,19 @@ export function relayServer(d: RelayDeps): http.Server {
   return server;
 }
 
+/**
+ * The app's mute, {type: "mute", on: true | false}: whether the person turned their microphone off. Anything else,
+ * or an `on` that isn't a boolean, is no mute (undefined), so a malformed message changes nothing.
+ */
+export function muteOf(text: string): boolean | undefined {
+  try {
+    const j = JSON.parse(text) as { type?: unknown; on?: unknown };
+    return j && j.type === "mute" && typeof j.on === "boolean" ? j.on : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** A managed identity's token on Azure Container Apps, for a resource. */
 export async function managedIdentityToken(resource: string, env = process.env, f: typeof fetch = fetch, ms = UPSTREAM_MS): Promise<string> {
   const endpoint = env.IDENTITY_ENDPOINT, header = env.IDENTITY_HEADER;
@@ -360,19 +429,54 @@ export async function managedIdentityToken(resource: string, env = process.env, 
   return j.access_token;
 }
 
-/** A token kept until a minute before it expires (read from its own exp). */
-export function cachedToken(get: () => Promise<string>): () => Promise<string> {
+/** How often the relay's warm-up asks for its tokens between calls (warmTokens). */
+export const TOKENS_EVERY_MS = 10 * 60_000;
+/** The warm-up fetches a token again this long before it expires: more than its interval, so no call is left to. */
+export const WARM_AHEAD_MS = TOKENS_EVERY_MS + 2 * 60_000;
+
+/**
+ * A token kept from its own exp (read from the token; unread, five minutes). A call takes it until a minute before it
+ * expires; the warm-up asks with WARM_AHEAD_MS, so it's fetched again before a call would need to. Asked again while
+ * it's being fetched, it waits for that one fetch: a call during the warm-up's fetch doesn't fetch a second.
+ */
+export function cachedToken(get: () => Promise<string>, now: () => number = Date.now): (aheadMs?: number) => Promise<string> {
   let token = "";
-  let until = 0;
-  return async () => {
-    if (token && Date.now() < until) return token;
-    token = await get();
+  let expires = 0;
+  let pending: Promise<string> | undefined;
+  const fetchOnce = async () => {
     try {
-      const exp = (JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8")) as { exp?: number }).exp;
-      until = typeof exp === "number" ? exp * 1000 - 60_000 : Date.now() + 5 * 60_000;
-    } catch {
-      until = Date.now() + 5 * 60_000;
+      const t = await get();
+      try {
+        const exp = (JSON.parse(Buffer.from(t.split(".")[1] ?? "", "base64url").toString("utf8")) as { exp?: number }).exp;
+        expires = typeof exp === "number" ? exp * 1000 : now() + 6 * 60_000;
+      } catch {
+        expires = now() + 6 * 60_000;
+      }
+      token = t;
+      return t;
+    } finally {
+      pending = undefined;
     }
-    return token;
   };
+  return (aheadMs = 60_000) => {
+    if (token && now() < expires - aheadMs) return Promise.resolve(token);
+    pending ??= fetchOnce();
+    return pending;
+  };
+}
+
+/**
+ * The relay's tokens, fetched ahead of any call: at its start and then every TOKENS_EVERY_MS, so a call never waits
+ * on its identity (a fresh replica's first call did, about a second). The same getters a call uses, so the same tokens,
+ * resources and lifetimes. It never throws, and it logs only whether each came: "ok", or the fetch's code.
+ */
+export async function warmTokens(tokens: Record<string, () => Promise<string>>, log: (fields: Record<string, string | number>) => void): Promise<void> {
+  const names = Object.keys(tokens);
+  const got = await Promise.allSettled(names.map((n) => tokens[n]!()));
+  const fields: Record<string, string> = { event: "tokens" };
+  names.forEach((n, i) => {
+    const g = got[i]!;
+    fields[n] = g.status === "fulfilled" ? "ok" : g.reason instanceof Error && IDENTITY_CODE.test(g.reason.message) ? g.reason.message : "identity_failed";
+  });
+  log(fields);
 }
