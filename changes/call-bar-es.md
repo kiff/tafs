@@ -1,0 +1,1 @@
+- **The call bar's Spanish names the microphone (all apps).** Mute now reads "Desactivar micrófono" and the muted status "Micrófono desactivado", matching Unmute ("Activar micrófono"), as French, Italian and Portuguese already do. They're served, so no build is needed. The call bar's test now also fails a screen-reader name that carries a second placeholder beside `{taf}`.

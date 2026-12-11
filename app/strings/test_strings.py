@@ -350,9 +350,10 @@ class SharedWords(unittest.TestCase):
         planted = {"en": dict(self.lines["en"], **{"voice.call.muted": self.lines["en"]["voice.call.listening"]}),
                    "de": dict(self.lines["de"], **{"voice.call.unmute": self.lines["de"]["voice.call.mute"]}),
                    "ja": dict(self.lines["ja"], **{"voice.call.bar_label": "通話を開く"}),
-                   "ar": dict(self.lines["ar"], **{"voice.call.muted": "{taf}"})}
+                   "ar": dict(self.lines["ar"], **{"voice.call.muted": "{taf}"}),
+                   "fr": dict(self.lines["fr"], **{"voice.call.bar_label": "Ouvrir l’appel avec {taf} ({name})"})}
         self.assertEqual(call_bar_faults(planted), ["ar plain", "de voice.call.unmute", "en voice.call.muted",
-                                                    "ja voice.call.bar_label"])
+                                                    "fr voice.call.bar_label", "ja voice.call.bar_label"])
 
     def test_every_phone_line_the_chrome_extension_shows_is_here(self):
         # The extension carries its own area and these lines of the phones' (chrome.py); a key renamed or removed here would

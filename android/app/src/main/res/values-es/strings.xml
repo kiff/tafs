@@ -3144,8 +3144,8 @@
     <string name="voice_call_listening">Escuchando…</string>
     <string name="voice_call_mic_refused">tafs no puede usar el micrófono. Para hablar con tu taf, permítelo en los ajustes de tu dispositivo.</string>
     <string name="voice_call_minutes_left">Minutos incluidos que te quedan este mes: %1$s</string>
-    <string name="voice_call_mute">Silenciar</string>
-    <string name="voice_call_muted">Silenciado</string>
+    <string name="voice_call_mute">Desactivar micrófono</string>
+    <string name="voice_call_muted">Micrófono desactivado</string>
     <string name="voice_call_no_plan">Las llamadas de voz vienen con un plan. Elige uno para hablar con tus tafs.</string>
     <string name="voice_call_note_label">Nota de la voz · no se envía a tu taf</string>
     <string name="voice_call_speaking">Hablando…</string>

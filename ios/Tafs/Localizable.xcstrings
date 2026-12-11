@@ -790851,7 +790851,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Silenciar"
+            "value": "Desactivar micrófono"
           }
         },
         "et": {
@@ -791114,7 +791114,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Silenciado"
+            "value": "Micrófono desactivado"
           }
         },
         "et": {
