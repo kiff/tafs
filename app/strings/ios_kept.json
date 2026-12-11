@@ -144,6 +144,7 @@
     "voice_socket_failed status=\\(status, privacy: .public) opened=\\(opened, privacy: .public) after_ms=\\(after, privacy: .public)": "the device's log, numbers only, never shown",
     "voice_audio_out frames=\\(c.sent, privacy: .public) failed=\\(c.failed, privacy: .public)": "the device's log, numbers only, never shown",
     "voice_mic buffers=\\(c.buffers, privacy: .public) converted=\\(c.converted, privacy: .public) failed=\\(c.failed, privacy: .public) bytes=\\(c.bytes, privacy: .public) channels=\\(c.channels, privacy: .public) rate=\\(c.rate, privacy: .public)": "the device's log, numbers only, never shown",
-    "voice_mic_unprocessed buffers=\\(self.counts.line.buffers, privacy: .public)": "the device's log, numbers only, never shown"
+    "voice_mic_unprocessed buffers=\\(self.counts.line.buffers, privacy: .public)": "the device's log, numbers only, never shown",
+    "voice_play buffers=\\(self.played, privacy: .public) dropped=\\(self.unplayed, privacy: .public) playing=\\(self.player.isPlaying, privacy: .public) engine=\\(self.engine.isRunning, privacy: .public)": "the device's log, numbers only, never shown"
   }
 }

@@ -468,6 +468,41 @@ final class VoiceCallTests: XCTestCase {
     /// The iPad's calls sent the relay nothing it could hear. The microphone joins the engine's graph through a muted mixer,
     /// so its input is pulled with voice processing on; and a capture that has heard nothing at all a few seconds in (no
     /// buffer converted, or only exact zeros) starts again with voice processing off.
+    /// The taf is heard: the speaker's side of the graph is joined only after voice processing is switched, in each
+    /// capture, never in the call's start before it. A player joined before the switch played nothing on an iPad (1.3's calls
+    /// of 11 Dec). What was played is counted and logged when the call stops.
+    func testTheSpeakerIsJoinedOnlyAfterVoiceProcessingIsSwitched() throws {
+        let source = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
+        func body(_ from: String, _ to: String) throws -> String {
+            let start = try XCTUnwrap(source.range(of: from), from)
+            let end = try XCTUnwrap(source.range(of: to, range: start.upperBound..<source.endIndex), to)
+            return String(source[start.lowerBound..<end.lowerBound])
+        }
+        let joinPlayer = "engine.connect(player, to: engine.mainMixerNode, format: playFormat)"
+        let joinOutput = "engine.connect(engine.mainMixerNode, to: engine.outputNode"
+        let switched = "try? input.setVoiceProcessingEnabled(processed)"
+        let start = try body("func startMic(_ onPCM: @escaping @Sendable (Data) -> Void) -> Bool {", "private func capture(")
+        XCTAssertFalse(start.contains(joinPlayer), "the start joins no player before the switch")
+        XCTAssertFalse(start.contains("mainMixerNode"), "nor the mixer, which joins the output as it's first read")
+        let capture = try body("private func capture(", "private func watchForNothing(")
+        let at = { (s: String) throws -> String.Index in try XCTUnwrap(capture.range(of: s), s).lowerBound }
+        XCTAssertLessThan(try at(switched), try at(joinOutput), "the output joined after the switch")
+        XCTAssertLessThan(try at(joinOutput), try at(joinPlayer), "then the player")
+        XCTAssertEqual(source.components(separatedBy: joinPlayer).count - 1, 1, "joined in one place: each capture")
+        XCTAssertTrue(source.contains("Self.log.notice(\"voice_play buffers="), "what was played is logged at the stop")
+    }
+
+    /// A call's start gives up well before the requests' 70 s: Talk is off while it waits, and a start sent over a line that
+    /// dropped could hang that long (the iPad's call of 11 Dec).
+    func testACallsStartGivesUpSoTalkComesBack() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        _ = try await cloud.startVoice(cloudID: "taf_1", lang: "en")
+        let start = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/taf_1/voice/session" })
+        XCTAssertEqual(start.timeoutInterval, 15)
+        XCTAssertEqual(TafsCloud.voiceStartWait, 15)
+    }
+
     func testAMicrophoneThatHearsNothingIsCapturedAgainWithoutProcessing() throws {
         func pcm(_ samples: [Int16]) -> Data { samples.withUnsafeBytes { Data($0) } }
         XCTAssertEqual(VoiceMicCounts.peak(pcm([0, 3, -120, 7])), 120)

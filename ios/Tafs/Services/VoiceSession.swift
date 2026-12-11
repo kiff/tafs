@@ -444,7 +444,6 @@ final class PhoneVoiceAudio: VoiceAudio {
             counts = VoiceMicCounts()
             processed = true
             engine.attach(player)
-            engine.connect(player, to: engine.mainMixerNode, format: playFormat)
             guard capture(processed: true) else {
                 stop()
                 return false
@@ -461,11 +460,16 @@ final class PhoneVoiceAudio: VoiceAudio {
         }
     }
 
-    /// Taps the microphone, with voice processing on or off: its format read after the switch, the input joined to the
-    /// graph through the muted sink, and each buffer converted to the wire.
+    /// Taps the microphone, with voice processing on or off: the speaker's side joined after the switch, its format read
+    /// after the switch, the input joined to the graph through the muted sink, and each buffer converted to the wire.
     private func capture(processed: Bool) -> Bool {
         let input = engine.inputNode
         try? input.setVoiceProcessingEnabled(processed)
+        // The switch changes the output's format too, so the speaker's side is joined only now, never before it: a player
+        // joined before voice processing went on played nothing on an iPad (1.3's calls of 11 Dec, the taf never heard).
+        let output = engine.outputNode.inputFormat(forBus: 0)
+        engine.connect(engine.mainMixerNode, to: engine.outputNode, format: output.channelCount > 0 ? output : nil)
+        engine.connect(player, to: engine.mainMixerNode, format: playFormat)
         let inFormat = input.outputFormat(forBus: 0)
         counts.input(channels: Int(inFormat.channelCount), rate: inFormat.sampleRate)
         guard inFormat.sampleRate > 0, inFormat.channelCount > 0, let converter = Self.micConverter(from: inFormat, to: wire),
@@ -496,8 +500,16 @@ final class PhoneVoiceAudio: VoiceAudio {
         }
     }
 
+    /// The taf's sound this call was given and scheduled to play; logged once when it stops.
+    private(set) var played = 0
+    private(set) var unplayed = 0
+
     func play(_ pcm: Data) {
-        guard running, let buffer = Self.floats(pcm, format: playFormat) else { return }
+        guard running, let buffer = Self.floats(pcm, format: playFormat) else {
+            unplayed += 1
+            return
+        }
+        played += 1
         player.scheduleBuffer(buffer, completionHandler: nil)
     }
 
@@ -514,6 +526,9 @@ final class PhoneVoiceAudio: VoiceAudio {
             engine.inputNode.removeTap(onBus: 0)
             let c = counts.line
             Self.log.notice("voice_mic buffers=\(c.buffers, privacy: .public) converted=\(c.converted, privacy: .public) failed=\(c.failed, privacy: .public) bytes=\(c.bytes, privacy: .public) channels=\(c.channels, privacy: .public) rate=\(c.rate, privacy: .public)")
+        }
+        if played + unplayed > 0 {
+            Self.log.notice("voice_play buffers=\(self.played, privacy: .public) dropped=\(self.unplayed, privacy: .public) playing=\(self.player.isPlaying, privacy: .public) engine=\(self.engine.isRunning, privacy: .public)")
         }
         running = false
         player.stop()
