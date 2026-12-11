@@ -22,8 +22,10 @@
 # so the gate refuses: it's never passed over. upgrade.yml fetches each run's jobs, newest first, until --reads says 0.
 #
 # Counted: the tafs commit in the name of the run's "Counts for the Upgrade gate, tafs <sha>" step, when that step
-# succeeded. kiff/agents runs it last, only when every step before it held and the run is a full one at the bar. Any
-# other run counted for none ("-"). The plain gate holds main to that commit alone, so a run without the step, whatever
+# succeeded. kiff/agents runs it last, only when every step before it held and the run is at the bar: a full run, or a
+# run of some suites whose other suites carry a pass (each passed in the newest earlier run on main that measured it,
+# with nothing since touching it: kiff/agents' infra/eval-carry.sh). So "Counts, tafs X" means every suite passed,
+# measured at X or carried unchanged up to X. Any other run counted for none ("-"). The plain gate holds main to that commit alone, so a run without the step, whatever
 # its title says, never opens it. A mixed run never runs it, nor do the later runs an override names at another repeat:
 # those two paths, each the owner's or a judging on the thread, keep the commit the title ends with. --opens: only a
 # green run with a full commit opens.
