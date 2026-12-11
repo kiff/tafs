@@ -456,7 +456,7 @@ final class VoiceCallTests: XCTestCase {
     func testAnOpenCallSendsItsMicrophonesCountsUntilItEnds() async throws {
         let dialer = Dialer(), sound = Sound()
         sound.counts = VoiceRelay.MicCounts(buffers: 50, converted: 48, failed: 2, bytes: 98_304, channels: 3, rate: 48_000,
-                                            processed: 0, peak: 1_234)
+                                            processed: 0, peak: 1_234, played: 37, playDropped: 1)
         let session = VoiceSession(start: start, dialer: dialer, audio: sound)
         session.micEvery = 20_000_000
         session.open()
@@ -478,8 +478,10 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(read["send_failed"] as? Int, 1)
         XCTAssertEqual(read["processed"] as? Int, 0, "the capture went on without voice processing")
         XCTAssertEqual(read["peak"] as? Int, 1_234)
+        XCTAssertEqual(read["played"] as? Int, 37, "the taf's sound given to the speaker")
+        XCTAssertEqual(read["play_dropped"] as? Int, 1)
         XCTAssertEqual(Set(read.keys), ["type", "buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed",
-                                        "processed", "peak"], "numbers only")
+                                        "processed", "peak", "played", "play_dropped"], "numbers only")
         session.lineText(#"{"type":"ended","reason":"quiet"}"#)
         let sentAtEnd = dialer.line.texts.count
         try await Task.sleep(nanoseconds: 80_000_000)

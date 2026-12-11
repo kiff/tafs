@@ -413,7 +413,8 @@ final class PhoneVoiceAudio: VoiceAudio {
     func micCounts() -> VoiceRelay.MicCounts {
         let c = counts.line
         return VoiceRelay.MicCounts(buffers: c.buffers, converted: c.converted, failed: c.failed, bytes: c.bytes,
-                                    channels: c.channels, rate: c.rate, processed: processed ? 1 : 0, peak: counts.peak)
+                                    channels: c.channels, rate: c.rate, processed: processed ? 1 : 0, peak: counts.peak,
+                                    played: played, playDropped: unplayed)
     }
 
     /// Whether the microphone may be used, asking the person the first time.
