@@ -93,7 +93,12 @@ class SigningReasons(unittest.TestCase):
         for app, key in (("android", "taf.remove.prompt"), ("android", "taf.halt.resume_prompt"), ("android", "version.prompt.use"),
                          ("android", "door.api.new_key_reason"), ("android", "people.rename_group"), ("android", "chrome.switch_prompt"),
                          ("ios", "taf.remove.prompt"), ("ios", "door.api.new_key_reason"), ("ios", "door.slack.let_read"),
-                         ("ios", "settings.time_zone.prompt"), ("ios", "people.rename_group"), ("ios", "coach.prompt.connect_tools")):
+                         ("ios", "settings.time_zone.prompt"), ("ios", "people.rename_group"), ("ios", "coach.prompt.connect_tools"),
+                         # One per route: an iOS assigned reason, an Android action wired by reference, a PromptReason.pick
+                         # choice, and a helper on each app.
+                         ("ios", "connect.picked.sign"), ("android", "door.api.revoke_reason"), ("ios", "connect.prompt.connect"),
+                         ("android", "connect.clear_removed.title"), ("ios", "connect.clear_removed.title"),
+                         ("android", "door.slack.reason")):
             self.assertIn((app, key), found)
         for key in signed.NOT_REASONS:
             self.assertIn(key, self.en_keys())
@@ -105,14 +110,38 @@ class SigningReasons(unittest.TestCase):
             os.makedirs(ios)
             os.makedirs(android)
             with open(os.path.join(ios, "A.swift"), "w", encoding="utf-8") as f:
-                f.write('let der = try await signer.signApproval(bytes, reason: Words.Common.tryAgain)\n')
+                f.write('let der = try await signer.signApproval(bytes, reason: Words.Common.tryAgain)\n'
+                        'let other = try await signer.sign(bytes, reason: Words.Common.notAKey)\n')
             with open(os.path.join(android, "A.kt"), "w", encoding="utf-8") as f:
                 f.write("suspend fun retry(id: String, reason: String) = Unit\nscope.launch { actions.retry(id, Words.Common.ok) }\n")
             found = signed.reasons(ios_root=ios, android_root=android)
             self.assertIn(("ios", "Common.tryAgain"), found)
             self.assertIn(("android", "Common.ok"), found)
-            open_keys, _ = signed.unheld(found=found)
+            open_keys, unknown = signed.unheld(found=found)
             self.assertEqual(["common.ok", "common.try_again"], [k for k, _ in open_keys])
+            self.assertEqual([("ios", "Common.notAKey")], [(app, name) for app, name, _ in unknown])
+
+    def test_a_reason_through_a_helper_or_confirm_grant_is_read(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as root:
+            ios, android = os.path.join(root, "ios"), os.path.join(root, "android")
+            os.makedirs(ios)
+            os.makedirs(android)
+            with open(os.path.join(ios, "A.swift"), "w", encoding="utf-8") as f:
+                f.write("enum PlantWords {\n    static func title(_ n: Int) -> String { Words.Common.close }\n    static var other: String { Words.Common.back }\n}\n"
+                        "let der = try await signer.signApproval(bytes, reason: PlantWords.title(2))\n")
+            with open(os.path.join(android, "A.kt"), "w", encoding="utf-8") as f:
+                f.write("object PlantWords {\n  fun title(n: Int): String =\n    Words.Common.done\n    val OTHER get() = Words.Common.back\n}\n"
+                        "val sig = signer.sign(bytes, PlantWords.title(2))\nconfirmGrant(presence, Words.Common.cancel)\n")
+            found = signed.reasons(ios_root=ios, android_root=android)
+            self.assertEqual({("ios", "Common.close"), ("android", "Common.done"), ("android", "Common.cancel")}, set(found))
+
+    def test_un_holding_a_reason_turns_the_check_red(self):
+        found = signed.reasons()
+        for key in ("door.slack.reason", "connect.clear_removed.title", "taf.remove.prompt"):
+            rules = served.load_held()
+            rules = dict(rules, keys=[k for k in rules["keys"] if k != key])
+            self.assertIn(key, [k for k, _ in signed.unheld(found=found, rules=rules)[0]], key)
 
     @staticmethod
     def en_keys():

@@ -9,6 +9,7 @@ What counts as passed as a reason:
 - on a line that signs (`signApproval`, `signCritical`, `signer.sign`, `confirmGrant`, `changePeople`);
 - after a `reason:` label (Swift), or as a `PromptReason.pick` choice;
 - assigned to a `reason`, `prompt` or `what` that a signing call then takes;
+- through a hand-written helper (`ConnectionWords.clearTitle(…)`), followed to the `Words` lines it returns;
 - in a call to an Android function, or a wired action, that takes a `reason` or `prompt` parameter.
 
     python3 app/strings/signed.py      lists each reason's key and whether it's held
@@ -31,7 +32,11 @@ ANDROID_WORDS = os.path.join(ANDROID, "bot", "tafs", "app", "model", "Words.kt")
 
 REF = re.compile(r"\bWords((?:\.[A-Za-z_]\w*)+)")
 SIGNS = re.compile(r"\b(signApproval|signCritical|signer\.sign|confirmGrant|changePeople)\s*\(")
-LABELLED = re.compile(r"\breason:\s*(?:PromptReason\.pick\()?\s*Words((?:\.[A-Za-z_]\w*)+)")
+LABELLED = re.compile(r"\breason:\s*(?:PromptReason\.pick\()?\s*((?:[A-Z]\w+)?Words(?:\.[A-Za-z_]\w*)+)")
+# A hand-written helper that returns a `Words` line (`ConnectionWords.clearTitle(…)`): followed to the lines it returns.
+HELPER_REF = re.compile(r"\b([A-Z]\w+Words)\.([A-Za-z_]\w*)")
+HELPER_OBJECT = re.compile(r"\s*(?:(?:private|internal|public|fileprivate)\s+)*(?:object|enum|struct)\s+([A-Z]\w+Words)\b")
+MEMBER = re.compile(r"\s*(?:@\w+\s+)*(?:(?:private|internal|public|fileprivate|static|override|inline)\s+)*(?:fun|func|val|var|let)\s+`?(\w+)`?")
 PICK = re.compile(r"PromptReason\.pick\(")
 ASSIGNED = re.compile(r"\b(?:let|var|val)\s+(?:reason|prompt|what)\b[^=]*=\s*(?:PromptReason\.pick\()?")
 # Read as a reason by the rules above, but never a prompt's title: each with why.
@@ -93,8 +98,58 @@ def _sources(root, ext, generated):
             yield path
 
 
+def helpers(root, ext, generated):
+    """Each hand-written helper member (`ConnectionWords.clearTitle`) → the `Words` names and helpers its body reads."""
+    found = {}
+    for path in _sources(root, ext, generated):
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().split("\n")
+        objects, member = [], None
+        for line in lines:
+            if not line.strip():
+                continue
+            indent = len(line) - len(line.lstrip(" "))
+            while objects and objects[-1][0] >= indent and not line.strip().startswith(("}", ")")):
+                objects.pop()
+            inside = member and (indent > member[0] or indent == member[0] and line.strip().startswith(("}", ")")))
+            # An expression body (`= …`) ends at the next declaration; a block body at its closing brace.
+            if inside and not (member[2] <= 0 and MEMBER.match(line)):
+                found[member[1]].append(line)
+                member = (member[0], member[1], member[2] + line.count("{") - line.count("}"))
+                continue
+            member = None
+            opened = HELPER_OBJECT.match(line)
+            if opened:
+                objects.append((indent, opened.group(1)))
+                continue
+            declared = MEMBER.match(line)
+            if objects and declared and indent > objects[-1][0]:
+                name = f"{objects[-1][1]}.{declared.group(1)}"
+                found.setdefault(name, []).append(line[declared.end():])
+                # A body goes on past this line only when the line leaves something open.
+                tail = line.split("//")[0].rstrip()
+                still_open = line.count("{") > line.count("}") or line.count("(") > line.count(")") or tail.endswith(("=", "->", ",", "?", ":"))
+                member = (indent, name, line.count("{") - line.count("}")) if still_open else None
+    return {name: "\n".join(body) for name, body in found.items()}
+
+
+def _expand(text, helper_bodies, seen=None):
+    """The generated `Words` names in a piece of code, through any helper it calls."""
+    seen = set() if seen is None else seen
+    names = [m.group(1)[1:] for m in REF.finditer(text)]
+    for m in HELPER_REF.finditer(text):
+        helper = f"{m.group(1)}.{m.group(2)}"
+        if helper in helper_bodies and helper not in seen:
+            seen.add(helper)
+            names += _expand(helper_bodies[helper], helper_bodies, seen)
+    return names
+
+
+_HELPERS = {}
+
+
 def _refs(text):
-    return [m.group(1)[1:] for m in REF.finditer(text)]
+    return _expand(text, _HELPERS)
 
 
 def _call_refs(line, pattern):
@@ -114,11 +169,15 @@ def _call_refs(line, pattern):
 def reasons(ios_root=IOS, android_root=ANDROID, ios_words=IOS_WORDS, android_words=ANDROID_WORDS):
     """Every `Words` name passed as a signing reason: {(app, name): [file:line, …]}."""
     found = {}
+    ios_helpers = helpers(ios_root, ".swift", ios_words)
+    android_helpers = helpers(android_root, ".kt", android_words)
 
     def add(app, names, where):
         for name in names:
             found.setdefault((app, name), []).append(where)
 
+    _HELPERS.clear()
+    _HELPERS.update(ios_helpers)
     for path in _sources(ios_root, ".swift", ios_words):
         with open(path, encoding="utf-8") as f:
             for n, line in enumerate(f, 1):
@@ -126,8 +185,10 @@ def reasons(ios_root=IOS, android_root=ANDROID, ios_words=IOS_WORDS, android_wor
                 add("ios", _call_refs(line, SIGNS) + _call_refs(line, PICK), where)
                 if ASSIGNED.search(line):
                     add("ios", _refs(line[ASSIGNED.search(line).end():]), where)
-                add("ios", [m.group(1)[1:] for m in LABELLED.finditer(line)], where)
+                add("ios", [n for m in LABELLED.finditer(line) for n in _refs(m.group(1))], where)
 
+    _HELPERS.clear()
+    _HELPERS.update(android_helpers)
     android_files = list(_sources(android_root, ".kt", android_words))
     takers = set()
     for path in android_files:
@@ -151,10 +212,10 @@ def reasons(ios_root=IOS, android_root=ANDROID, ios_words=IOS_WORDS, android_wor
     return found
 
 
-def unheld(folder=HERE, found=None):
+def unheld(folder=HERE, found=None, rules=None):
     """The reasons whose key isn't held, and the names that map to no key: ([(key, wheres)], [(app, name, wheres)])."""
     keys = english_keys(folder)
-    rules = served.load_held(folder)
+    rules = served.load_held(folder) if rules is None else rules
     maps = {"ios": ios_names(), "android": android_names(keys=keys)}
     open_keys, unknown = {}, []
     for (app, name), wheres in sorted((reasons() if found is None else found).items()):
