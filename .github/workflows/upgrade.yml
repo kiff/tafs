@@ -94,9 +94,10 @@ jobs:
           # The latest completed Eval on main whose eval job ran (.github/upgrade-measured.sh, tested in upgrade-gate.yml):
           # a scheduled night on Bedrock measured nothing, so it neither opens nor closes the gate. The tafs commit it
           # measured is the full sha its title ends with, when kiff/agents ran it on a tafs ref; else its eval/tafs.ref, as before.
+          # A run of some cases, or on another model, never counts (kiff/agents' eval.yml), so it's passed over, here and in the script alike.
           gh api "repos/kiff/agents/actions/workflows/eval.yml/runs?branch=main&status=completed&per_page=20" > eval.runs
           mkdir -p eval.jobs
-          for id in $(jq -r '.workflow_runs[].id' eval.runs); do
+          for id in $(bash .github/upgrade-measured.sh --counting eval.runs); do
             gh api "repos/kiff/agents/actions/runs/$id/jobs" > "eval.jobs/$id.json"
             jq -e '.jobs | any(.name == "eval" and .conclusion != "skipped" and .conclusion != null)' "eval.jobs/$id.json" >/dev/null && break
           done
@@ -205,12 +206,14 @@ jobs:
             echo "evaluated=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [ "$conclusion" = success ] && git diff --quiet "$ref" HEAD -- $sources; then
+          # Only a green run that names the tafs commit it measured (its title's end) can open the plain gate (the script's
+          # --opens, tested): one that names none is read, so a red one still shuts it, but eval/tafs.ref is never taken.
+          if bash .github/upgrade-measured.sh --opens "$conclusion" "$named" && git diff --quiet "$ref" HEAD -- $sources; then
             echo "evaluated=true" >> "$GITHUB_OUTPUT"
           else
             echo "evaluated=false" >> "$GITHUB_OUTPUT"
             # The warning says what this run still does, so it never reads as more or less than it is.
-            why="the latest Eval didn't pass, or the definition sources changed since kiff/tafs@${ref:0:12}"
+            why="the latest Eval didn't pass, named no tafs commit, or the definition sources changed since kiff/tafs@${ref:0:12}"
             if [ "$DRY_RUN_ASKED" = true ]; then
               echo "::warning::Not evaluated: $why. A dry run: nothing is written."
             elif [ "$TEST_ONLY_ASKED" = true ]; then
