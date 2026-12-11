@@ -200,8 +200,9 @@ speech model's languages, and the Speech to text locales):
    come only from its answers, so a call it answered nothing in reads 0 whether audio came or not.
    While a call is open, the app sends `{type: mic}` every 5 s with its own counts, whole numbers only: its
    microphone's buffers, how many converted and failed, their bytes, the channels and rate it captured at, and its
-   socket's sends and failed sends, whether voice processing is still on (`processed`, 1 or 0), and the loudest sample
-   (`peak`, 0 to 32768). The relay keeps the last one (at most one a second, also before the voice is open)
+   socket's sends and failed sends, whether voice processing is still on (`processed`, 1 or 0), the loudest sample
+   (`peak`, 0 to 32768), and its player's: the buffers of the taf's voice it handed to the player (`played`) and those the
+   player dropped (`play_dropped`), so a call with no voice heard says whether the relay sent none or the app played none. The relay keeps the last one (at most one a second, also before the voice is open)
    and logs it on the call's end as `mic_*`, anything else in it left out, so a call the relay ends, which never gets
    the app's hang-up, still says where the audio stopped. A relay that doesn't know the message ignores it.
 
@@ -222,7 +223,7 @@ voice processing on. A capture that has heard nothing at all 3 s in (no buffer c
 again with voice processing off; without it the voice may hear itself on the loudspeaker, which a headset avoids.
 
 While a call is open, the iPhone and iPad send the relay their microphone's and socket's counts every 5 s, as a message of
-its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak"}`
+its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak","played","play_dropped"}`
 (`processed` 1 or 0, whether voice processing is still on; `peak` the loudest sample, 0 to 32768), whole numbers
 only, never audio or words. Once the relay keeps the last `mic` and logs it on `ended`, a call the relay ends for hearing
 nothing still says whether the microphone heard, converted and sent; a relay that doesn't know `mic` ignores it.

@@ -1,0 +1,1 @@
+- **The voice relay keeps the app's playback counts:** a call's end logs how many buffers of the taf's voice the app handed to its player and how many it dropped (`mic_played`, `mic_play_dropped`), numbers only, so a call with no voice heard says whether the relay sent none or the app played none ([voice](../docs/voice.md)).
