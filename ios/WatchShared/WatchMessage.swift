@@ -55,6 +55,10 @@ struct WatchRequest: Codable, Equatable, Sendable {
         /// the line's id in `message`. The phone reads that taf's chat with its session and answers that one message whole, the
         /// taf's words only, never the person's. Read only, shown in place, never kept.
         case lineFull = "line_full"
+        /// Talk from the wrist, phone near (`design/watch-talk-mockup`, owner-validated 12 Dec): the phone starts a call to the
+        /// taf in `taf` with its own session, once consent A is in force, and answers with that call's ticket only
+        /// (`WatchReply.voiceCall`); the watch then dials tafs cloud's relay itself. Never the phone's session or key.
+        case voiceStart = "voice_start"
 
         /// A read changes nothing, so one whose send failed may go once more (`PhoneRoute`). A write (Refuse, Halt, Halt
         /// all, a Coach message) is never sent twice: a send that failed may still have arrived. Nor is a recording's
@@ -74,7 +78,8 @@ struct WatchRequest: Codable, Equatable, Sendable {
         var carriesMark: Bool {
             switch self {
             // Opening on the phone is the person's act too: a phone signed in as someone else since opens nothing of theirs.
-            case .refuse, .halt, .haltAll, .coach, .coachSend, .inboxMark, .openOnPhone: return true
+            // A call is the person's act: a phone signed in as someone else since starts nothing for them.
+            case .refuse, .halt, .haltAll, .coach, .coachSend, .inboxMark, .openOnPhone, .voiceStart: return true
             // A watch signed out on itself asks with no account: the phone's own owner answers it.
             case .needsYou, .tafs, .brief, .taf, .calendar, .account, .coachRead, .askFull, .tafChat, .inboxMarks,
                  .transcribe, .signInWatch, .lineFull: return false
@@ -157,6 +162,7 @@ struct WatchRequest: Codable, Equatable, Sendable {
             if let hold { return taf == nil && WatchInboxMarks.isID(hold) }
             return taf.map { given($0) && $0.count <= Self.tafIDLimit } ?? true
         case .signInWatch: return WatchVoice.isID(message)
+        case .voiceStart: return given(taf) && (taf ?? "").count <= Self.tafIDLimit
         }
     }
 }
@@ -209,6 +215,8 @@ struct WatchReply: Codable, Equatable, Sendable {
     var text: String?
     /// `inboxMarks` and `inboxMark`: the lines read and dismissed, as tafs cloud keeps them now.
     var marks: WatchInboxMarks?
+    /// `voiceStart`: the one call the phone started for the wrist. Held in memory only on the watch, never kept or logged.
+    var voiceCall: WatchVoiceCall?
     /// Whose answer this is (`WatchMark`): the phone's mark for the session it answered with, on every reply while it's
     /// signed in, none once it's signed out. Set by `WatchRelay.answer`, never by a single answer of its own.
     var mark: String?
@@ -216,7 +224,7 @@ struct WatchReply: Codable, Equatable, Sendable {
     init(_ outcome: Outcome, needsYou: WatchNeedsYou? = nil, tafs: [WatchTaf]? = nil, coach: WatchCoachAnswer? = nil,
          brief: WatchBrief? = nil, tafPage: WatchTafPage? = nil, calendar: WatchCalendarDay? = nil, account: WatchAccount? = nil,
          line: String? = nil, ticket: WatchCoachTicket? = nil, answering: Bool? = nil, chat: [WatchChatLine]? = nil,
-         zone: String? = nil, text: String? = nil, marks: WatchInboxMarks? = nil) {
+         zone: String? = nil, text: String? = nil, marks: WatchInboxMarks? = nil, voiceCall: WatchVoiceCall? = nil) {
         self.outcome = outcome
         self.needsYou = needsYou
         self.tafs = tafs
@@ -232,7 +240,31 @@ struct WatchReply: Codable, Equatable, Sendable {
         self.zone = zone
         self.text = text
         self.marks = marks
+        self.voiceCall = voiceCall
     }
+}
+
+/// One call the phone started for the wrist (`voiceStart`): only what the relay needs to take that call, as tafs cloud's
+/// start answered it. The ticket works once, for 60 s, and only the relay redeems it; the session is the call's own,
+/// view-only for that taf. Never the phone's own session or its device key; never written down on either side.
+struct WatchVoiceCall: Codable, Equatable, Sendable, CustomStringConvertible {
+    var call: String
+    var url: String
+    var ticket: String
+    var voiceSession: String
+    var maxSeconds: Int
+
+    enum CodingKeys: String, CodingKey {
+        case call, url, ticket, voiceSession = "voice_session", maxSeconds = "max_seconds"
+    }
+
+    /// Whole enough to dial: a `wss://` address, a ticket, a session and a call.
+    var openable: Bool {
+        url.hasPrefix("wss://") && URL(string: url) != nil && !ticket.isEmpty && !voiceSession.isEmpty && !call.isEmpty
+    }
+
+    /// The ticket and the session are the call's credentials: never in a log line, an error or a crash report.
+    var description: String { "WatchVoiceCall(call: \(call), max: \(maxSeconds)s)" }
 }
 
 /// The watch Inbox's lines read and dismissed (row 21), by id alone: a held call's KIFF id, or the id of the message whose

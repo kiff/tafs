@@ -57,6 +57,9 @@ protocol WatchReading {
     func askWatchSignIn(_ id: String) async -> WatchReply
     /// Read more on a cut line from a taf's chat (row 10): that message whole, the taf's words only, for a taf the phone lists.
     func lineFull(taf: String, id: String) async -> WatchReply
+    /// Talk from the wrist, phone near: a call started with the phone's session for a taf it lists, once consent A is in
+    /// force, answered with that call's ticket only.
+    func voiceStart(taf: String) async -> WatchReply
     /// This session's mark for the watch (`WatchMark`, `PhoneWatchMark`), on every reply; none when signed out.
     var mark: String? { get }
 }
@@ -87,6 +90,8 @@ extension WatchReading {
     func askWatchSignIn(_ id: String) async -> WatchReply { WatchReply(.notYet) }
     /// A reader from before Read more on a chat line: the rest is on the phone.
     func lineFull(taf: String, id: String) async -> WatchReply { WatchReply(.notYet) }
+    /// A reader from before Talk on the wrist: no call.
+    func voiceStart(taf: String) async -> WatchReply { WatchReply(.notYet) }
     /// A reader with no session of its own (the tests' readers): no mark.
     var mark: String? { nil }
 }
@@ -232,6 +237,9 @@ enum WatchRelay {
             // Approve on your phone: only the hold's id, and only under this phone's own account (the mark, above).
             if let hold = request.hold { return await reading.openHold(hold) }
             return await reading.openOnPhone(taf: request.taf)
+        case .voiceStart:
+            // A call, under this phone's own account (the mark, above), for a taf it lists, only with consent A in force.
+            return await reading.voiceStart(taf: request.taf ?? "")
         case .lineFull:
             // Read only: one of the taf's own messages, whole, from a chat the phone lists.
             return await reading.lineFull(taf: request.taf ?? "", id: request.message ?? "")
@@ -695,6 +703,33 @@ struct KeptWatchReading: WatchReading {
     func tafChat(_ id: String) async throws -> [WatchChatLine]? {
         guard try await cloud.tafs().contains(where: { $0.id == id }) else { return nil }
         return Self.chatLines(try await cloud.conversation(id).messages)
+    }
+
+    /// Talk from the wrist (`design/watch-talk-mockup`): only for a taf the phone lists, only with consent A given for the words
+    /// in force (else the phone's own sheet asks first, frame 9), and only what the relay needs for that call goes back.
+    /// tafs cloud's refusal comes back in its words (frame 10); the phone keeps nothing of the call.
+    func voiceStart(taf: String) async -> WatchReply {
+        do {
+            guard try await cloud.tafs().contains(where: { $0.id == taf }) else { return WatchReply(.failed, line: Words.Watch.openOnPhone) }
+            let consent = try await cloud.voiceConsent()
+            guard consent.on else { return WatchReply(.failed, line: Words.Watch.openOnPhone) }
+            guard consent.given else { return WatchReply(.failed, line: Words.Watch.openOnPhone) }
+            let lang = Words.locale.identifier.replacingOccurrences(of: "_", with: "-")
+            let started = try await cloud.startVoice(cloudID: taf, lang: lang)
+            return Self.voiceReply(started)
+        } catch let refused as TafsCloud.CloudError {
+            return WatchReply(.failed, line: refused.line ?? refused.words ?? Words.Watch.phoneCouldNotReachCloud)
+        } catch {
+            return WatchReply(.failed, line: Words.Watch.phoneCouldNotReachCloud)
+        }
+    }
+
+    /// The wrist's part of a call's start: the relay's address, the ticket, the call's session and its limit, nothing else.
+    nonisolated static func voiceReply(_ started: VoiceStart) -> WatchReply {
+        let call = WatchVoiceCall(call: started.call, url: started.url, ticket: started.ticket,
+                                  voiceSession: started.voiceSession, maxSeconds: started.maxSeconds)
+        guard call.openable else { return WatchReply(.failed, line: Words.Watch.phoneCouldNotReachCloud) }
+        return WatchReply(.ok, voiceCall: call)
     }
 
     func lineFull(taf: String, id: String) async -> WatchReply {
