@@ -290,8 +290,8 @@ struct VoiceAccountSection: View {
     }
 }
 
-/// A call's turn in the taf's chat (`contracts/voice-call-turns.json`, docs/voice.md; the mockup's "After the call" frame,
-/// work#850): the person's words said in the call in their own bubble, with "Said in a call" over it; the voice's full width,
+/// A call's turn in the taf's chat (`contracts/voice-call-turns.json`, docs/voice.md; `design/voice-f-mockup`'s "After the
+/// call" frame): the person's words said in the call in their own bubble, with "Said in a call" over it; the voice's full width,
 /// where a taf's answer stands, under "The voice · Said in a call" (`voice.turn.voice`), never the taf's name, so it never
 /// reads as the taf's answer. Plain text: nothing in a spoken turn opens, and it answers no card.
 struct SpokenTurn: View {
