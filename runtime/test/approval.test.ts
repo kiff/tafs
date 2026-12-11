@@ -1044,6 +1044,12 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect((await ask(false)).note).toBe(en.approval_items_not_ready);
     expect(REDRAFT_CODES.has("items_not_ready")).toBe(false);
     expect(REDRAFT_CODES.has("item_cards")).toBe(true);
+    // The code itself, as the check route answers it: not ready is `items_not_ready`, never marked for a redraft, so Coach
+    // never drafts again while the tools still aren't ready (a review's plant: that branch answering `item_cards`).
+    const checked = async (items: boolean) => (await (await world(s, { draft: "drf_1" }, { items })).call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3" })).body;
+    const notReady = await checked(false);
+    expect(notReady).toMatchObject({ outcome: "answered", code: "items_not_ready", note: en.approval_items_not_ready });
+    expect(notReady.redraft).toBeUndefined();
     s.connections = [];
     expect(String((await ask(true)).answer)).toMatch(/item tools aren't connected here, or items are off/);
     s.connections = [{ ...ours[0], url: "https://crm.example/mcp", control: false }, ...ours.slice(1)];
@@ -1071,6 +1077,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       expect(String(out.answer)).toMatch(/isn't the one tafs cloud gives/);
       expect(String(out.answer)).toContain("Draft it again at once with the item Cards exactly as tafs cloud gives them");
       expect(out.note).toBe(en.approval_item_cards);
+      expect(await checked(true)).toMatchObject({ outcome: "answered", code: "item_cards", redraft: true, note: en.approval_item_cards });
     }
     // An item action on any other Card: never signed.
     s.drafts.drf_1.cards = [{ ...covered, grants: [{ action: "refund_charge" }, { action: "tafs_create_item" }] }];
