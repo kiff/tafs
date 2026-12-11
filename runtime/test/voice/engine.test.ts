@@ -483,3 +483,46 @@ test("nothing anyone said reaches the log", async () => {
   assert.ok(t.logs.length > 0);
   for (const l of t.logs) assert.doesNotMatch(l, /secret/i);
 });
+
+test("muted, quiet doesn't end the call at 30 s: it waits up to 5 minutes from the mute, then ends on quiet", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  await vi.advanceTimersByTimeAsync(10000);
+  t.call.appMute(true);
+  await vi.advanceTimersByTimeAsync(60000);
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(300000 - 60000 - 1000);
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(1500);
+  assert.deepEqual(t.ended, ["quiet"]);
+  assert.ok(t.logs.includes("mute:on") && t.logs.includes("ended:quiet:muted"));
+});
+
+test("unmuted, the 30 s of quiet start again from the unmute", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  t.call.appMute(true);
+  await vi.advanceTimersByTimeAsync(120000);
+  t.call.appMute(false);
+  await vi.advanceTimersByTimeAsync(29000);
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(1500);
+  assert.deepEqual(t.ended, ["quiet"]);
+  assert.ok(t.logs.includes("mute:off") && t.logs.includes("ended:quiet") && !t.logs.includes("ended:quiet:muted"));
+});
+
+test("a mute repeated doesn't restart its 5 minutes, and a call never muted ends at 30 s as before", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  t.call.appMute(true);
+  await vi.advanceTimersByTimeAsync(200000);
+  t.call.appMute(true);
+  await vi.advanceTimersByTimeAsync(101000);
+  assert.deepEqual(t.ended, ["quiet"]);
+  assert.equal(t.logs.filter((l) => l === "mute:on").length, 1);
+
+  const u = harness({ run: () => [] });
+  await u.call.start();
+  await vi.advanceTimersByTimeAsync(30500);
+  assert.deepEqual(u.ended, ["quiet"]);
+});

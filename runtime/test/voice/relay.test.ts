@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import type http from "node:http";
 import { liveConfig, type LiveConfig } from "../../src/voice/live.js";
 import { contract } from "../contract.js";
-import { audioFrames, cachedToken, managedIdentityToken, MAX_AUDIO, TOKENS_EVERY_MS, WARM_AHEAD_MS, warmTokens, micCounts, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
+import { audioFrames, cachedToken, managedIdentityToken, MAX_AUDIO, muteOf, TOKENS_EVERY_MS, WARM_AHEAD_MS, warmTokens, micCounts, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
 import type { LiveEvent } from "../../src/voice/responses.js";
 
 const live = liveConfig({ host: "kiff-voice.services.ai.azure.com" }) as LiveConfig;
@@ -190,8 +190,8 @@ test("a call: redeemed with the relay's token, Voice Live opened with its own, t
   for (const l of r.logs) assert.doesNotMatch(JSON.stringify(l), /dentist|vs|tk|secret|token/);
   // The messages the app got, in order; each message id fixed with its shape kept.
   const fromRelay = r.got.map((m) => ((m as { type?: string }).type === "sent" ? { ...(m as object), message: "<uuid>" } : m));
-  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}, and every 5 s while the call is open {type: mic} with the app's own counts as whole numbers (buffers, converted, failed, bytes, channels, rate, sent, send_failed, processed as 1 or 0, peak as the loudest sample, and its player's played and play_dropped buffers), which the relay logs on the call's end and which a relay that doesn't know it ignores. From the relay, binary frames of the voice (16-bit PCM, 24 kHz, at most 16 KB each), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. The app decides nothing, masks nothing and holds no key.", {
-    from_app: [{ type: "hello", ticket: "<the start's ticket>", voice_session: "<the start's voice_session>" }, { type: "stop" }, { type: "hangup" }],
+  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}, and {type: mute, on: true | false} when the person turns their microphone off or on (the app sends silence frames while muted, never none; muted, quiet ends the call only after 5 minutes from the mute, not 30 s, and the call's own limits stay), and every 5 s while the call is open {type: mic} with the app's own counts as whole numbers (buffers, converted, failed, bytes, channels, rate, sent, send_failed, processed as 1 or 0, peak as the loudest sample, and its player's played and play_dropped buffers), which the relay logs on the call's end and which a relay that doesn't know it ignores. From the relay, binary frames of the voice (16-bit PCM, 24 kHz, at most 16 KB each), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. The app decides nothing, masks nothing and holds no key.", {
+    from_app: [{ type: "hello", ticket: "<the start's ticket>", voice_session: "<the start's voice_session>" }, { type: "mute", on: true }, { type: "mute", on: false }, { type: "stop" }, { type: "hangup" }],
     from_relay: fromRelay,
   });
 });
@@ -476,4 +476,23 @@ test("with the warm-up every 10 minutes, no call ever fetches a token itself, ho
     }
   }
   assert.ok(WARM_AHEAD_MS > TOKENS_EVERY_MS + 60_000);
+});
+
+test("the app's mute is read only as {type: mute, on: boolean}; anything else changes nothing", () => {
+  assert.equal(muteOf(JSON.stringify({ type: "mute", on: true })), true);
+  assert.equal(muteOf(JSON.stringify({ type: "mute", on: false })), false);
+  for (const text of [JSON.stringify({ type: "mute" }), JSON.stringify({ type: "mute", on: "yes" }), JSON.stringify({ type: "mute", on: 1 }),
+    JSON.stringify({ type: "unmute", on: true }), "null", "mute", "{"]) assert.equal(muteOf(text), undefined, text);
+});
+
+test("a mute sent before the voice opens is kept, and the call starts muted: no quiet end at 30 s", async () => {
+  const r = await relay({ timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100, idleMs: 300, mutedQuietMs: 1200 } });
+  r.ws.send(hello);
+  r.ws.send(JSON.stringify({ type: "mute", on: true }));
+  await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+  await new Promise((ok) => setTimeout(ok, 700));
+  assert.equal(r.got.some((m) => (m as { type?: string }).type === "ended"), false);
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"), 3000);
+  assert.equal((r.got.find((m) => (m as { type?: string }).type === "ended") as { reason: string }).reason, "quiet");
+  assert.ok(r.logs.some((l) => l.event === "mute:on") && r.logs.some((l) => l.event === "ended:quiet:muted"));
 });

@@ -220,7 +220,14 @@ speech model's languages, and the Speech to text locales):
    the car). The addresses an answer or a held mail shows are read back whole, as written. A held send is said from
    KIFF's own record of it, and approving stays on the phone.
 6. **The end:** a hang-up, 30 s with nobody speaking, 10 minutes, the day's 30 minutes, a withdrawn consent or a
-   sign-out. A call that reaches its length ends saying what set it: `credits` when the hold's minutes and credits cut
+   sign-out. **Mute:** the app sends `{type: mute, on: true}` when the person turns their microphone off and
+   `{type: mute, on: false}` when they turn it on, and sends silence frames while muted, never no frames (so a
+   half-said turn ends as if they'd stopped, and the end line's frame counts still tell a muted call from a dead
+   microphone). Muted, quiet ends the call only 5 minutes after the mute, not 30 s, so someone reading the chat with
+   the call made small keeps it; unmuted, the 30 s start again. A mute sent before the voice opens is kept. A
+   repeated mute doesn't restart its 5 minutes. An app that never sends it ends at 30 s as before. Mute changes none
+   of the call's own limits (its 10 minutes, the day's, the hold's, KIFF's session). The relay logs `mute:on`,
+   `mute:off` and `ended:quiet:muted`. A call that reaches its length ends saying what set it: `credits` when the hold's minutes and credits cut
    it short, `day` for the day's minutes, `time` otherwise. The relay reports the call's seconds every 15 s, and tafs
    cloud sends each count to the hold; a hold KIFF has settled ends the call. A check that fails is tried again at the
    next one, and the call ends when one fails 30 s or more after the last acknowledged count, or hangs that long. At the end the relay reports the last count
