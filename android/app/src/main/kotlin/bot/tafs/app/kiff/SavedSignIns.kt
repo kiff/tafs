@@ -66,6 +66,7 @@ class SavedSignIns(private val prefs: SharedPreferences, private val cipher: Val
 
   /**
    * Saves [username] and [password] for [origin] (exact, else null and nothing kept), once the person's touch unlocked the key.
+   * One per site: it replaces that origin's earlier one in the same write, and only once sealed, so a save that fails keeps it.
    * The arrays are the caller's, and wiped here once encrypted.
    */
   fun save(origin: String, username: ByteArray, password: ByteArray): Entry? {
@@ -82,7 +83,7 @@ class SavedSignIns(private val prefs: SharedPreferences, private val cipher: Val
       }
       val entry = Stored(id, exact, ChromePairing.base64Url(sealed.bytes))
       // A key made new can't read what the old one sealed: those entries go, never left to fail as locked.
-      write((if (sealed.freshKey) emptyList() else entries()) + entry)
+      write((if (sealed.freshKey) emptyList() else entries().filterNot { it.origin == exact }) + entry)
       return Entry(entry.id, entry.origin)
     } finally {
       packed.fill(0)

@@ -180,7 +180,7 @@ class SealedFillV2Test {
     assertTrue(a.seals.intersect(b.seals.toSet()).isEmpty())
   }
 
-  /** qa-kiff's step 4 pins, in the source: the unlock is made only in the touch's success, with no wait, and never kept. */
+  /** Step 4's pins, in the source: the unlock is made only in the touch's success, with no wait, and never kept. */
   @Test fun theUnlockIsMadeOnlyInTheTouchsSuccessForThisRelease() {
     val main = File("src/main/kotlin").walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
     val makers = main.filter { it.name != "SavedSignIns.kt" && it.readText().contains("ApprovalUnlock(") }

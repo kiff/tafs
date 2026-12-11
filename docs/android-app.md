@@ -2419,6 +2419,8 @@ The phone's half of release v2 (docs/chrome.md, "Release v2 and the seal"), buil
   s, final sigma, the zero-width joiner and non-joiner) is no origin at all: Java's IDNA 2003 maps them where a browser keeps
   them, so `faß.de` could otherwise match `fass.de`.
 - **The saved sign-ins** (`SavedSignIns`): each is `{id, origin}` and one ciphertext holding both parts, as bytes, never strings.
+  One per site: saving for an origin that has one replaces it in the same write, once the new one is sealed, so a save that
+  fails keeps the old one.
   The key is AES-256-GCM in the Keystore that one strong biometric unlocks for 5 s (`UNLOCK_SECONDS`), so the fill's own
   approval touch opens it and no second prompt is asked. It's made invalid by a new enrolment, which removes every saved sign-in,
   and it's in StrongBox where the phone has one. The values are read only by `open`, which takes an `ApprovalUnlock` that only
@@ -2443,7 +2445,7 @@ The phone's half of release v2 (docs/chrome.md, "Release v2 and the seal"), buil
   read back, and its exclusion from every backup. `ChromesTest`: both confirms pin the proven key, a confirm naming a pinned
   Chrome pins nothing, and a re-pairing and an unpair forget theirs. `SavedOriginTest`: another port, a subdomain, a punycode
   lookalike, the deviation letters, and what isn't a bare https origin. `SavedSignInsTest`: the key's settings, one ciphertext
-  and no value in the file, wiping, the exact origin, the part's most, a locked key, a new enrolment, an edited origin, a key made invalid or new, and a source
+  and no value in the file, wiping, the exact origin, one per site, the part's most, a locked key, a new enrolment, an edited origin, a key made invalid or new, and a source
   check that
   only `open` decrypts, and only the release makes an `ApprovalUnlock`. `SealedFillV2Test`: the release opened by the extension's
   key at each field, every refusal with no touch and no decrypt, no touch opening nothing, a store that won't open signing nothing,

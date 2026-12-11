@@ -108,6 +108,22 @@ class SavedSignInsTest {
     assertTrue(store.matching("https://decathlon.fr").isEmpty())
   }
 
+  /** One saved sign-in per site: a second save for it replaces the first, and every other origin's stays. */
+  @Test fun aSecondSaveForASiteLeavesOneEntryTheNewOne() {
+    val first = store.save(site, "a".toByteArray(), "1".toByteArray())!!
+    val port = store.save("https://www.decathlon.fr:8443", "p".toByteArray(), "9".toByteArray())!!
+    val other = store.save("https://shop.example.com", "c".toByteArray(), "3".toByteArray())!!
+    val second = store.save("https://www.decathlon.fr/", "b".toByteArray(), "2".toByteArray())!!
+    assertEquals(listOf(second), store.matching(site))
+    assertEquals(setOf(port, other, second), store.list().toSet())
+    assertEquals(3, store.list().size)
+    assertEquals(Read.Refused(Closed.GONE), store.open(first.id, unlock()))
+    val opened = (store.open(second.id, unlock()) as Read.Values).opened
+    assertEquals("b", String(opened.username))
+    assertEquals("2", String(opened.password))
+    opened.wipe()
+  }
+
   @Test fun whatIsntAnExactOriginOrFitsNoSealIsNeverSaved() {
     assertNull(store.save("http://www.decathlon.fr", "a".toByteArray(), "1".toByteArray()))
     assertNull(store.save("https://www.decathlon.fr/login", "a".toByteArray(), "1".toByteArray()))
@@ -153,10 +169,10 @@ class SavedSignInsTest {
     assertEquals(Read.Refused(Closed.LOCKED), store.open(b.id, unlock()))
   }
 
-  /** Two entries for one site with their ciphertexts swapped in the file open nothing: the id is bound too. */
-  @Test fun twoEntriesOfOneSiteWithTheirCiphertextsSwappedOpenNothing() {
+  /** Two entries with their ciphertexts swapped in the file open nothing: the id is bound too. */
+  @Test fun twoEntriesWithTheirCiphertextsSwappedOpenNothing() {
     val a = store.save(site, "a".toByteArray(), "1".toByteArray())!!
-    val b = store.save(site, "b".toByteArray(), "2".toByteArray())!!
+    val b = store.save("https://shop.example.com", "b".toByteArray(), "2".toByteArray())!!
     val list = kotlinx.serialization.json.Json.parseToJsonElement(prefs.getString("entries", null)!!).jsonArray.map { it.jsonObject }
     val swapped = kotlinx.serialization.json.JsonArray(
       list.mapIndexed { n, o -> kotlinx.serialization.json.JsonObject(o + ("sealed" to list[1 - n].getValue("sealed"))) },
