@@ -301,7 +301,7 @@ struct SpokenTurn: View {
         if message.from == .voice {
             VStack(alignment: .leading, spacing: 4) {
                 Text(Words.Voice.Turn.voice + " · " + Words.Voice.Turn.saidInCall)
-                    .scaledFont(12, weight: .semibold).foregroundColor(Theme.dim)
+                    .scaledFont(11, weight: .semibold).foregroundColor(Theme.dim)
                     .accessibilityIdentifier("voice-turn.by")
                 Text(message.text).scaledFont(16).foregroundColor(Theme.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -330,8 +330,9 @@ struct SpokenTurn: View {
 /// The mark on every turn said in a call, the person's and the voice's alike (`voice.turn.said_in_call`).
 struct SaidInCall: View {
     var body: some View {
-        Label(Words.Voice.Turn.saidInCall, systemImage: "waveform")
-            .scaledFont(11).foregroundColor(Theme.dim)
+        // Text only, 11 semibold, as the frame's `.said`.
+        Text(Words.Voice.Turn.saidInCall)
+            .scaledFont(11, weight: .semibold).foregroundColor(Theme.dim)
             .accessibilityIdentifier("said-in-call")
     }
 }

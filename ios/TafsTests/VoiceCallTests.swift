@@ -594,7 +594,9 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(none.heardNothing, "buffers the converter gave nothing for")
         let zeros = VoiceMicCounts()
         for _ in 0..<70 { zeros.buffer(pcm(Array(repeating: 0, count: 480))) }
-        XCTAssertFalse(zeros.heardNothing, "seconds of exact zeros are a quiet room under noise suppression, never a dead mic")
+        XCTAssertFalse(zeros.heardNothing, "seconds of exact zeros are a quiet room under noise suppression, not yet a dead mic")
+        XCTAssertTrue(zeros.onlyZeros, "only zeros: a dead mic once it lasts past zerosFor")
+        XCTAssertFalse(none.onlyZeros, "no buffer at all is heardNothing's, at 3 s")
         let room = VoiceMicCounts()
         room.buffer(pcm(Array(repeating: 0, count: 479) + [2]))
         XCTAssertFalse(room.heardNothing, "a room's faintest sound is something")
@@ -608,7 +610,10 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(source.contains("guard let self, !Task.isCancelled, self.running, self.processed, self.counts.heardNothing else { return }"))
         XCTAssertTrue(source.contains("guard self.capture(processed: false) else { return self.stop() }"))
         XCTAssertEqual(PhoneVoiceAudio.silentFor, 3_000_000_000)
-        XCTAssertTrue(source.contains("return turned == 0\n"), "only no buffers at all is a dead mic")
+        XCTAssertTrue(source.contains("return turned == 0\n"), "no buffers at all is a dead mic at 3 s")
+        XCTAssertTrue(source.contains("return turned > 0 && loudest == 0"), "only zeros is one at 10 s")
+        XCTAssertEqual(PhoneVoiceAudio.zerosFor, 10_000_000_000)
+        XCTAssertTrue(source.contains("guard !Task.isCancelled, self.running, self.processed, self.counts.onlyZeros else { return }"))
         XCTAssertTrue(source.contains("duckingLevel: .min"), "the voice unit turns the taf down the least it can")
     }
 

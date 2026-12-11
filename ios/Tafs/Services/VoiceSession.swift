@@ -389,6 +389,13 @@ final class VoiceMicCounts: @unchecked Sendable {
         return turned == 0
     }
 
+    /// Buffers came, but every one was exact silence: under voice processing, a quiet room for a while, so it counts only
+    /// after `zerosFor` (`watchForNothing`); for that long, a tap that hears nothing.
+    var onlyZeros: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return turned > 0 && loudest == 0
+    }
+
     /// buffers, converted, failed, wire bytes, channels, rate.
     var line: (buffers: Int, converted: Int, failed: Int, bytes: Int, channels: Int, rate: Int) {
         lock.lock(); defer { lock.unlock() }
@@ -446,6 +453,10 @@ final class PhoneVoiceAudio: VoiceAudio {
     private var watch: Task<Void, Never>?
     /// How long the microphone may hear nothing at all before the capture starts again without voice processing.
     static let silentFor: UInt64 = 3_000_000_000
+    /// How long the microphone may hand over only exact zeros before the capture starts again without voice processing:
+    /// long enough that a quiet room while the person listens to the taf's first words never counts (the owner's 6407
+    /// calls all fell back at 3 s), short enough that a device whose processed tap is only silence still gets a mic.
+    static let zerosFor: UInt64 = 10_000_000_000
 
     func startMic(_ onPCM: @escaping @Sendable (Data) -> Void) -> Bool {
         guard AVAudioSession.sharedInstance().recordPermission == .granted else { return false }
@@ -478,8 +489,8 @@ final class PhoneVoiceAudio: VoiceAudio {
     private func capture(processed: Bool) -> Bool {
         let input = engine.inputNode
         try? input.setVoiceProcessingEnabled(processed)
-        // The voice unit turns other audio down while the mic hears: kept at its least, so the taf is heard at the device's
-        // own volume.
+        // The voice unit turns other apps' audio down while the mic hears: kept at its least. The taf's own voice plays
+        // through the voice unit's output, which this doesn't change.
         if processed, #available(iOS 17.0, *) {
             input.voiceProcessingOtherAudioDuckingConfiguration = .init(enableAdvancedDucking: false, duckingLevel: .min)
         }
@@ -506,7 +517,12 @@ final class PhoneVoiceAudio: VoiceAudio {
     private func watchForNothing() {
         watch = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: Self.silentFor)
-            guard let self, !Task.isCancelled, self.running, self.processed, self.counts.heardNothing else { return }
+            guard let self, !Task.isCancelled, self.running, self.processed else { return }
+            if !self.counts.heardNothing {
+                // Buffers came: only exact zeros for longer than a quiet room's listening is a mic that hears nothing.
+                try? await Task.sleep(nanoseconds: Self.zerosFor - Self.silentFor)
+                guard !Task.isCancelled, self.running, self.processed, self.counts.onlyZeros else { return }
+            }
             self.engine.inputNode.removeTap(onBus: 0)
             self.engine.stop()
             self.processed = false
