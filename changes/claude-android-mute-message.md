@@ -1,2 +1,3 @@
 - **Android tells the relay when a call is muted.** Mute and Unmute send the relay's mute message once per change, so a muted call is no longer ended by 30 s of quiet; it keeps sending silence while muted.
 - **Android: a call's voice is louder on the speaker, and never clips.** It's raised toward a speaker's level by at most +12 dB and held under −1 dBFS, as on iPhone and iPad.
+- **Android: the call screen's chevron has its TalkBack name,** "Make the call small", as a button.

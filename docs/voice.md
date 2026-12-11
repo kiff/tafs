@@ -131,7 +131,7 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   on it opens the call screen again, and TalkBack names it "Open the call with {taf}" with the status as its state. Talk is
   hidden and the box's mic is off and dimmed while the call holds the microphone, and dictation already listening stops
   when the call starts. A call that ends while small comes back
-  full screen to say so, and why. The chevron's screen-reader name comes with its words (`voice.call.minimize`).
+  full screen to say so, and why. TalkBack names the chevron "Make the call small" (`voice.call.minimize`), as a button.
 - **Mute** (Android): the bar's Mute sends silence frames while muted, never no frames (`VoiceSession.muted`), so the relay
   keeps the call and a half-said turn ends; Unmute hears again. Opened again from the bar, the call screen stays muted
   and says so ("Muted", with Unmute under it), never what it would hear. Each change tells the relay, `{"type":"mute","on":…}`, once

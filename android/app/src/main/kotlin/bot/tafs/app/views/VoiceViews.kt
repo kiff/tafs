@@ -249,10 +249,11 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-          // Make the call small, at the start side of the taf's name (the voice F mockup). Its screen-reader name comes
-          // with its words (`voice.call.minimize`).
+          // Make the call small, at the start side of the taf's name (the voice F mockup). TalkBack names it with its words
+          // (`voice.call.minimize`), as a button.
           if (!over) Box(
-            Modifier.align(Alignment.CenterStart).size(40.dp).clip(CircleShape).background(CallLook.panel).tapping(onClick = onSmall).testTag(CALL_SMALL),
+            Modifier.align(Alignment.CenterStart).size(40.dp).clip(CircleShape).background(CallLook.panel).tapping(onClick = onSmall)
+              .semantics { contentDescription = Words.Voice.Call.minimize; role = Role.Button }.testTag(CALL_SMALL),
             contentAlignment = Alignment.Center,
           ) {
             Icon(painterResource(R.drawable.ic_chevron_down), contentDescription = null, tint = CallLook.ink, modifier = Modifier.size(18.dp))

@@ -286,6 +286,9 @@ class VoiceDesignTest {
   @Test fun theChevronMakesTheCallSmallAndTheBarOpensItAgain() {
     chat()
     call()
+    // TalkBack finds it by its words, as a button it can press.
+    compose.onNodeWithContentDescription(Words.Voice.Call.minimize).assertIsDisplayed().assertHasClickAction()
+    compose.onNodeWithTag(CALL_SMALL).assertContentDescriptionEquals(Words.Voice.Call.minimize)
     compose.onNodeWithTag(CALL_SMALL).performClick()
     scope.runCurrent()
     compose.waitForIdle()
