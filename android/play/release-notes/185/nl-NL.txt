@@ -1,0 +1,4 @@
+Nieuw:
+• Na een gesprek met een taf staat wat jullie zeiden meteen in de chat.
+• Datums en tijden die een taf je geeft, volgen de tijdzone van je telefoon.
+• Een taf die de laatste keer door een fout stopte, zegt op zijn regel waarom.

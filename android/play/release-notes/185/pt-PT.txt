@@ -1,0 +1,4 @@
+Novidades:
+• Depois de uma chamada com um taf, o que foi dito aparece logo no chat dele.
+• As datas e horas que um taf indica seguem o fuso horário do seu telemóvel.
+• Um taf cuja última execução parou devido a um erro diz porquê na linha dele.
