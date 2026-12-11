@@ -11965,8 +11965,8 @@ enum Screenshots {
     /// reads it.
     static let talksFirstStart = ##"{"setup":null,"start":{"state":"to_give","scheme":"kiff.request.v1","agent_id":"setup","talks_first":true,"requests":[{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":{"agent_id":"setup","label":"Coach","no_tools":true}}]}}"##
     static var call: Bool { voice && UserDefaults.standard.bool(forKey: "call") }
-    /// `-callEnds YES`, with `-call YES`: the server ends the call a moment later, as the relay's end does (the UI test
-    /// that the ended call's screen closes by itself).
+    /// `-callEnds YES`, with `-call YES`: the call screen shows the UI test a way to have the server end the call, as the
+    /// relay's end does (the UI test that the ended call's screen closes by itself), never on a clock.
     static var callEnds: Bool { call && UserDefaults.standard.bool(forKey: "callEnds") }
     /// `-screen download -download preparing|ready|failed|none`: Download my data's row in that state, over the sample
     /// (no server), for its screenshots beside design/download-my-data-mockup.

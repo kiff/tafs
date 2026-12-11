@@ -212,14 +212,14 @@ final class VoiceCalls: ObservableObject {
         read = VoiceConsentRead(on: true, consent: .init(version: "1"), versionInForce: "1")
         guard call, self.call == nil else { return }
         self.call = Call(cloudID: "", name: name, state: VoiceCallState(phase: .open, state: "listening", includedSecondsLeft: 600))
-        // `-callEnds YES`: the server ends the sample's call after a moment, through the same path as the relay's end.
-        guard Screenshots.callEnds else { return }
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
-            guard let self, var state = self.call?.state else { return }
-            state.phase = .ended
-            self.changed(state, cloudID: "")
-        }
+    }
+
+    /// `-callEnds YES`: the server ends the sample's call, through the same path as the relay's end, when the UI test says
+    /// so (`voice-call.server-ends`), never on a clock: a slow simulator would end it before the test ever saw the call.
+    func sampleServerEnds() {
+        guard Screenshots.callEnds, var state = call?.state else { return }
+        state.phase = .ended
+        changed(state, cloudID: "")
     }
 
     private func start(cloudID: String, name: String) async {
