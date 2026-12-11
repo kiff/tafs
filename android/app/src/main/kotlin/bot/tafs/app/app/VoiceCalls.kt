@@ -114,17 +114,22 @@ class VoiceCalls(
     }
   }
 
-  /** Allow: the yes names the version and hash of the words drawn. A taf asked for is called once consent A is given. */
-  suspend fun allow() {
+  /**
+   * Allow: the yes names the version and hash of the words drawn. With [call], a taf asked for is called once consent A is
+   * given; the chat passes false and calls through its own Talk, which asks for the microphone only after this yes. True when
+   * consent A is given.
+   */
+  suspend fun allow(call: Boolean = true): Boolean {
     val now = _ui.value
-    val words = now.read?.takeIf { it.drawable }?.words ?: return
-    if (now.busy) return
+    val words = now.read?.takeIf { it.drawable }?.words ?: return false
+    if (now.busy) return false
     _ui.update { it.copy(busy = true, error = null, errorFor = null) }
     try {
       val read = cloud.giveVoiceConsent(words.version, words.sha256)
       val tafId = now.asking
       _ui.update { it.copy(read = read, asking = null, busy = false) }
-      if (read.given && tafId != null && tafId != ACCOUNT) start(tafId)
+      if (call && read.given && tafId != null && tafId != ACCOUNT) start(tafId)
+      return read.given
     } catch (e: CancellationException) {
       throw e
     } catch (e: CloudError) {
@@ -134,6 +139,7 @@ class VoiceCalls(
     } catch (e: Exception) {
       _ui.update { it.copy(busy = false, error = e.message, errorFor = now.asking) }
     }
+    return false
   }
 
   /** The microphone refused on this phone: no call starts, and that taf's chat says why in the app's words. */

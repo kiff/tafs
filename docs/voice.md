@@ -41,8 +41,10 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   take (`no_agent`), for a taf not shared with the person to use (`not_shared`), or once today's voice minutes are used
   (`day_used`). The app reads `available` only and draws no words for `why`: Talk simply isn't drawn. A chat read with no
   `voice`, or a chat not read yet, draws no Talk either, as on Linux and Windows.
-  A `voice` the app can't read draws no Talk. The first tap asks for the microphone, then shows
-  consent A if it isn't given; Allow sends the yes and then starts the call. The start goes to tafs cloud's id for the
+  A `voice` the app can't read draws no Talk. Consent A comes first: without the yes, the first tap shows only consent A;
+  Allow sends the yes, then Android's microphone prompt comes (where the permission isn't given yet), then the call.
+  Not now sends nothing, opens no microphone and starts no call, and the next tap asks again (`TafChatView`'s Talk,
+  `VoiceCalls.allow(call = false)`, `VoiceCallsTest`). The start goes to tafs cloud's id for the
   taf (`Taf.cloudId`, as the chat's reads do), never the KIFF agent the app keys the taf by, and a taf tafs cloud doesn't run
   starts nothing (`VoiceCalls(cloudId = …)`). A refused start shows tafs cloud's words for
   it, above the box: its `line` in the app's language; a tafs cloud from before `line` shows its message. The app keeps no

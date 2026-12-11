@@ -80,6 +80,47 @@ class VoiceCallsTest {
     assertEquals(VoiceCallState.Phase.Connecting, voice.ui.value.call?.phase)
   }
 
+  @Test fun notNowSendsNothingAndCallsNoTafAndAsksAgainNextTime() {
+    transport.answer("GET /v1/me/voice", 200, answer("consent_read"))
+    kotlinx.coroutines.runBlocking { voice.load() }
+    voice.talk("taf_1")
+    assertEquals("taf_1", voice.ui.value.asking)
+    voice.notNow()
+    scope.runCurrent()
+    assertNull(voice.ui.value.asking)
+    assertTrue(transport.requests.none { it.method == "POST" })
+    assertNull(listener)
+    // The next tap asks again, with nothing given.
+    voice.talk("taf_1")
+    assertEquals("taf_1", voice.ui.value.asking)
+  }
+
+  @Test fun theChatsAllowGivesTheYesAndCallsOnlyThroughItsOwnTalk() {
+    // The chat asks for the microphone after the yes (TafChatView's Talk): its Allow gives consent A and starts no call itself.
+    transport.answer("GET /v1/me/voice", 200, answer("consent_read"))
+    kotlinx.coroutines.runBlocking { voice.load() }
+    voice.talk("taf_1")
+    transport.answer("POST /v1/me/voice/consent", 200, answer("consent_given"))
+    assertTrue(kotlinx.coroutines.runBlocking { voice.allow(call = false) })
+    scope.runCurrent()
+    assertEquals(1, transport.requestsTo("POST /v1/me/voice/consent").size)
+    assertTrue(transport.requestsTo("POST /v1/tafs/taf_1/voice/session").isEmpty())
+    assertNull(listener)
+    // Its Talk then calls, once the microphone is allowed.
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 200, start)
+    voice.talk("taf_1")
+    scope.runCurrent()
+    assertEquals(1, transport.requestsTo("POST /v1/tafs/taf_1/voice/session").size)
+  }
+
+  @Test fun theChatsTalkAsksConsentBeforeTheMicrophone() {
+    // Source check on TafChatView: without consent A given, Talk opens the consent sheet before any microphone prompt.
+    val view = File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()
+    val talk = view.substringAfter("val talk: () -> Unit = {").substringBefore("\n  }")
+    assertTrue(talk, talk.indexOf("read?.given != true) voice?.talk(tafId)") in 0 until talk.indexOf("askMic.launch"))
+    assertTrue(view.contains("onAllow = { voiceScope.launch { if (voice.allow(call = false)) talk() } }"))
+  }
+
   @Test fun theBubbleIsntOfferedUntilTafsCloudTurnsCallsOn() {
     val off = JsonObject(contract["consent_read"]!!.jsonObject + ("on" to JsonPrimitive(false))).toString()
     transport.answer("GET /v1/me/voice", 200, off)
