@@ -161,6 +161,59 @@ describe("a capped run never reads Done, on the work page, the request page or t
     }
   });
 
+  it("reads Done only when every call it made was sent, by its calls' records", () => {
+    // A Chrome run that opened and read a site's start page, then had two article opens refused.
+    const some = run({ stop: "answered", tally: { browse_open_4vxj: { sent: 1, refused: 2 }, browse_read_4vxj: { sent: 1 } } });
+    expect(requestOf(some, "UTC", NOW)).toMatchObject({ state: "done", line: "Ended at 11:05 · 2 steps didn't go through" });
+    expect(requestDetail(some, [], [], "UTC", NOW).steps.at(-1)).toEqual({ label: "Ended at 11:05 · 2 steps didn't go through", state: "failed" });
+    expect(summaryOf([some], false, "UTC", NOW).line).toBe("Ended at 11:05 · 2 steps didn't go through");
+    expect(workOf([some], "UTC", NOW, []).counts).toMatchObject({ done: 1, stopped: 0 });
+    // Failed and held count as not sent, the same as refused, in the singular for one.
+    expect(requestOf(run({ stop: "answered", tally: { send: { sent: 3, failed: 1 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · 1 step didn't go through");
+    expect(requestOf(run({ stop: "answered", tally: { refund: { sent: 2, held: 1 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · 1 step didn't go through");
+    // None sent at all, refused, failed or only held.
+    expect(requestOf(run({ stop: "answered", tally: { browse_open_4vxj: { refused: 2 }, browse_read_4vxj: { failed: 1 } } }), "UTC", NOW).line)
+      .toBe("Ended at 11:05 · none of its steps went through");
+    expect(requestOf(run({ stop: "answered", tally: { refund: { held: 2 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · none of its steps went through");
+    // A call whose answer never came is never done, and never "didn't go through": its outcome isn't known.
+    expect(requestOf(run({ stop: "answered", tally: { send: { sent: 4, unknown: 1 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · 1 step's outcome isn't known");
+    expect(requestOf(run({ stop: "answered", tally: { send: { unknown: 2 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · its steps' outcomes aren't known");
+    expect(requestOf(run({ stop: "answered", tally: { send: { sent: 1, refused: 1, unknown: 2 } } }), "UTC", NOW).line)
+      .toBe("Ended at 11:05 · 1 step didn't go through · 2 steps' outcomes aren't known");
+    expect(requestOf(run({ stop: "answered", tally: { send: { refused: 1, unknown: 1 } } }), "UTC", NOW).line)
+      .toBe("Ended at 11:05 · 1 step didn't go through · 1 step's outcome isn't known");
+    // Every call sent, or no tally at all: Done, as before.
+    expect(requestOf(run({ stop: "answered", tally: { send: { sent: 3 } } }), "UTC", NOW).line).toBe("Done at 11:05");
+    expect(requestOf(run({ stop: "answered", tally: { send: { sent: 1, refused: 0, failed: 0, held: 0, unknown: 0 } } }), "UTC", NOW).line).toBe("Done at 11:05");
+    expect(requestDetail(run({ stop: "answered", tally: { send: { sent: 3 } } }), [], [], "UTC", NOW).steps.at(-1)).toEqual({ label: "Done", line: "11:05", state: "done" });
+    // A count that isn't a whole, positive number counts nothing.
+    expect(requestOf(run({ stop: "answered", tally: { send: { refused: -2, failed: Number.NaN, unknown: 0.5 } } }), "UTC", NOW).line).toBe("Done at 11:05");
+    // A stop at a cap still says the cap, whatever its tally, and so does the list.
+    const capped = run({ stop: "turn_cap", tally: { send: { refused: 2 } } });
+    expect(requestOf(capped, "UTC", NOW).line).toBe("Stopped at 11:05: it reached its limit of steps for one run");
+    expect(summaryOf([capped], false, "UTC", NOW).line).toBe("Stopped at 11:05: it reached its limit of steps for one run");
+    // The list reads "Last done" only for a run that sent every call.
+    expect(summaryOf([run({ stop: "answered", tally: { send: { sent: 2 } } })], false, "UTC", NOW).line).toBe("Last done at 11:05");
+  });
+
+  it("says what happened to its steps in the person's language, with its plural forms", () => {
+    const two = run({ stop: "answered", tally: { send: { sent: 1, refused: 2 } } });
+    const five = run({ stop: "answered", tally: { send: { sent: 1, refused: 5 } } });
+    const none = run({ stop: "answered", tally: { send: { refused: 1 } } });
+    const unk = run({ stop: "answered", tally: { send: { sent: 1, unknown: 2 } } });
+    const at = (r: ReturnType<typeof run>, lang: Parameters<typeof requestOf>[6]) => requestOf(r, "UTC", NOW, [], undefined, [], lang).line;
+    expect(at(two, "fr")).toBe("Fin à 11:05 · 2 étapes n'ont pas abouti");
+    expect(at(two, "pl")).toMatch(/ · 2 kroki się nie powiodły$/);
+    expect(at(five, "pl")).toMatch(/ · 5 kroków się nie powiodło$/);
+    expect(at(five, "cs")).toMatch(/ · 5 kroků se nepovedlo$/);
+    expect(at(two, "sl")).toMatch(/ · 2 koraka nista uspela$/);
+    for (const lang of ["de", "es", "ja", "zh-Hant", "pt-BR", "ko", "tr"] as const) {
+      const done = at(run({ stop: "answered" }), lang);
+      for (const r of [two, none, unk]) expect(at(r, lang)).not.toBe(done);
+      expect(new Set([at(two, lang), at(none, lang), at(unk, lang)]).size).toBe(3);
+    }
+  });
+
   it("says plainly which limit stopped it, and when", () => {
     expect(requestOf(run({ stop: "turn_cap" }), "Europe/Tallinn", NOW).line).toBe("Stopped at 13:05: it reached its limit of steps for one run");
     expect(requestOf(run({ stop: "cost_cap" }), "Europe/Tallinn", NOW).line).toBe("Stopped at 13:05: it reached its cost limit for one run");

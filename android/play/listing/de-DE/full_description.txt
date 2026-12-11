@@ -21,6 +21,7 @@ WAS DU SIEHST
 • Chat: Frag einen taf, was er getan hat, oder sag ihm, was er anders machen soll, und verfolge seine Arbeit live.
 • Du entscheidest, was wirklich passiert ist: Wenn eine App nicht bestätigen kann, dass eine Aktion durchging, fragt dich tafs „Ist das passiert?“ Nichts zählt auf Verdacht als erledigt.
 • Auf einer Wear-OS-Uhr zeigt die tafs-Kachel, solange die Uhr entsperrt ist, wie viele zurückgehaltene Aufrufe dich brauchen, und öffnet tafs auf der Uhr.
+• Füge deinem Zifferblatt die Zusatzfunktion „tafs fragen“ hinzu: Tippe auf ihr Mikrofon, und tafs öffnet sich auf deiner entsperrten Uhr und hört zu. Die Zusatzfunktion zeigt nie eine Anzahl oder einen taf.
 
 DEINE DATEN
 Der taf sieht nie deine Passwörter. Genehmigungen werden mit einem Schlüssel signiert, der in der Sicherheitshardware deines Handys liegt. Mit Anhalten stoppst du einen taf oder alle mit einem Tippen. Keine Werbung, keine Tracker. Lösch dein Konto in der App unter „Konto“, oder siehe kiff.dev/de/tafs/privacy#rights.
