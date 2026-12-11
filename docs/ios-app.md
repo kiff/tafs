@@ -260,6 +260,16 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
 - **Off** in a screenshots or UI test run (`Screenshots.enabled`): its screens read the build's own lines, and nothing is asked.
 - The watch, the widgets and the notification extension read the build's catalog only.
 
+## What the app says it is, and a sender it doesn't draw
+
+- **`X-Tafs-App`:** every request to tafs cloud says the app and its build (`TafsCloud.app`, beside `X-Time-Zone`): `ios/<build>`
+  on an iPhone or iPad, `maccatalyst/<build>` on the Mac App Store app built from this code, whose builds are numbered
+  apart from the iPhone's and the native Mac app's (`macos`). The build is `CFBundleVersion`. tafs cloud offers Talk, and a
+  call's turns in the chat, only from builds that read them (docs/voice.md). Never to KIFF or planque.
+- **A sender it doesn't draw:** a thread's message from any sender but `owner` and `taf` (a call's `voice` turn, or one tafs
+  cloud adds later) is left out (`ChatMessage.Drawn`), never a failed read. A message of a known sender that doesn't read
+  still fails the read. The app doesn't ask for a call's turns (`?spoken_turns=1`) until it draws the voice's own.
+
 ## The taf layout and KIFF's words
 
 - **The bar** (`TafsBar`, in `TafsApp`'s `RootView`): **Account · Tafs · Needs you · Record**,
