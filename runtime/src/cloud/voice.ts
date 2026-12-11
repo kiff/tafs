@@ -59,11 +59,19 @@ export interface RelayIdentity {
   keys: () => Promise<JsonWebKey[]>;
 }
 
+/** An account's kind, as KIFF gives it: a company's, or one person's own. */
+export type AccountKind = "company" | "personal";
+
 export interface VoiceConfig {
   /** The switch (TAFS_VOICE). Off, no call starts and every call's credential is refused. */
   on: boolean;
   /** When set, only these accounts. */
   tenants?: string[];
+  /**
+   * When set (TAFS_VOICE_KINDS), only accounts of these kinds, as KIFF gives the account's kind: its holder's own
+   * declaration, not checked. An account whose kind isn't set is never in it, and an empty list lets no account call.
+   */
+  kinds?: AccountKind[];
   /** The relay's address the app opens. */
   relayURL?: string;
   relay?: RelayIdentity;
@@ -98,6 +106,8 @@ export interface VoiceCall {
   name?: string;
   /** The person's IANA zone, from the phone that started the call (else the account's): the call's dates and times are in it. */
   zone?: string;
+  /** The account's kind when the call was started: the redemption and each use check it against TAFS_VOICE_KINDS. */
+  kind?: AccountKind;
   state: "minted" | "open" | "ended";
   minted_at: string;
   opened_at?: string;
@@ -160,9 +170,18 @@ function sameHash(a: string | undefined, b: string): boolean {
   return timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
 }
 
-/** Whether calls may start for the account. */
-export function voiceOn(config: VoiceConfig, tenant: string): boolean {
-  return config.on && (!config.tenants || config.tenants.includes(tenant));
+/**
+ * TAFS_VOICE_KINDS as the config holds it: unset or blank, no limit by kind. Set, only the kinds it names, so a word
+ * that isn't a kind (a typo) lets no account in through it, and a list of only such words lets none at all.
+ */
+export function voiceKinds(raw: string | undefined): AccountKind[] | undefined {
+  const words = (raw ?? "").split(";").map((x) => x.trim()).filter(Boolean);
+  return words.length ? words.filter((k): k is AccountKind => k === "personal" || k === "company") : undefined;
+}
+
+/** Whether calls may start for the account: the switch, the accounts it's limited to, and the kinds of account. */
+export function voiceOn(config: VoiceConfig, tenant: string, kind: AccountKind | undefined): boolean {
+  return config.on && (!config.tenants || config.tenants.includes(tenant)) && (!config.kinds || (kind !== undefined && config.kinds.includes(kind)));
 }
 
 /** The consent's words in the app's language (its base language, else English), with the SHA-256 a yes names. */
@@ -197,7 +216,7 @@ const KIFF_CALL_ID = /^[A-Za-z0-9_-]{1,128}$/;
 export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, taf: { id: string; kiffAgent?: string }, coach: boolean, usable: boolean, now: Date): Promise<{ available: true } | { available: false; why: VoiceWhyNot }> {
   if (!deps || !deps.kiff || me.voice) return { available: false, why: "off" };
   const config = await deps.config();
-  if (!voiceOn(config, me.tenantID) || !config.relayURL || !config.relay) return { available: false, why: "off" };
+  if (!voiceOn(config, me.tenantID, me.accountKind) || !config.relayURL || !config.relay) return { available: false, why: "off" };
   if (coach) return { available: false, why: "coach" };
   if (!taf.kiffAgent || !KIFF_CALL_ID.test(taf.kiffAgent) || !KIFF_CALL_ID.test(taf.id)) return { available: false, why: "no_agent" };
   if (!usable) return { available: false, why: "not_shared" };
@@ -209,7 +228,7 @@ export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, t
 export async function voiceStatus(deps: VoiceDeps, me: KIFFIdentity, lang: string) {
   const [config, consent] = await Promise.all([deps.config(), consentOf(deps, me)]);
   return {
-    on: voiceOn(config, me.tenantID),
+    on: voiceOn(config, me.tenantID, me.accountKind),
     consent: inForce(consent) ? { version: consent!.version, given_at: consent!.given_at } : null,
     version_in_force: VOICE_CONSENT_VERSION,
     words: voiceConsentWords(lang),
@@ -350,7 +369,7 @@ export function wakeRelay(deps: VoiceDeps, relayURL: string): void {
 async function mintChecked(deps: VoiceDeps, input: MintInput) {
   const { me, taf, now } = input;
   const config = await deps.config();
-  if (!voiceOn(config, me.tenantID) || !config.relayURL || !config.relay) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on for this account");
+  if (!voiceOn(config, me.tenantID, me.accountKind) || !config.relayURL || !config.relay) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on for this account");
   if (input.coach) throw new VoiceRefusal(403, "coach", "Coach isn't on voice calls: talk to one of your tafs");
   if (!taf.kiffAgent) throw new VoiceRefusal(403, "not_your_taf", "this taf isn't ready for a call");
   if (!inForce(await consentOf(deps, me))) throw new VoiceRefusal(403, "consent_a", "allow voice first", { words: voiceConsentWords(input.lang) });
@@ -400,6 +419,7 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   const record: VoiceCall = {
     call, tenant: me.tenantID, subject: me.subject, taf: taf.id, agent: taf.kiffAgent, lang: input.lang, car: input.car,
     ...(taf.name ? { name: taf.name.slice(0, 80) } : {}), ...(input.zone ? { zone: input.zone } : {}),
+    ...(me.accountKind ? { kind: me.accountKind } : {}),
     state: "minted", minted_at: now.toISOString(), seconds: 0, max_seconds: maxSeconds, max_reason: maxReason, expires_at: expires.toISOString(),
     ticket_sha256: sha256(ticket), session_sha256: sha256(token), hold: hold.id, hold_key: hold.key,
   };
@@ -584,7 +604,7 @@ export async function redeemTicket(deps: VoiceDeps, relayToken: string, body: Re
   await deps.store.remove(keys.ticket(ticketHash));
   const key = keys.call(ticket.tenant, ticket.call);
   const record = (await deps.store.get(key)) as VoiceCall | undefined;
-  if (!record || record.state !== "minted" || Date.parse(record.expires_at) <= now.getTime() || !voiceOn(config, record.tenant)) throw unknown();
+  if (!record || record.state !== "minted" || Date.parse(record.expires_at) <= now.getTime() || !voiceOn(config, record.tenant, record.kind)) throw unknown();
   if (now.getTime() - Date.parse(record.minted_at) > VOICE.ticketMs) throw unknown();
   if (!sameHash(record.ticket_sha256, ticketHash) || !sameHash(record.session_sha256, sha256(body.voice_session))) throw unknown();
   const secret = randomBytes(32).toString("base64url");
@@ -635,7 +655,7 @@ export async function voiceGate(deps: VoiceDeps | undefined, me: KIFFIdentity, m
   if (!call || (route.call !== undefined && route.call !== call)) throw ended();
   const config = await deps.config();
   const record = (await deps.store.get(keys.call(me.tenantID, call))) as VoiceCall | undefined;
-  if (!record || record.state !== "open" || Date.parse(record.expires_at) <= now.getTime() || !voiceOn(config, me.tenantID)) throw ended();
+  if (!record || record.state !== "open" || Date.parse(record.expires_at) <= now.getTime() || !voiceOn(config, me.tenantID, record.kind)) throw ended();
   if (record.subject !== me.subject || record.taf !== me.voice.taf || record.agent !== me.voice.agent) throw ended();
   if (!sameHash(record.credential_sha256, sha256(credential.slice(dot + 1))) || !sameHash(record.session_sha256, sha256(sessionToken))) throw ended();
   if (!inForce(await consentOf(deps, me))) {

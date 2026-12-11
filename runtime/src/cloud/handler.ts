@@ -5525,7 +5525,7 @@ async function spokenOnlyOnACall(me: KIFFIdentity, spoken: boolean, deps: Deps):
     return;
   }
   if (!spoken || !deps.voice) return;
-  if (voiceOn(await deps.voice.config(), me.tenantID)) throw new HTTPError(403, "spoken words come only from a voice call", { code: "voice_call_only" });
+  if (voiceOn(await deps.voice.config(), me.tenantID, me.accountKind)) throw new HTTPError(403, "spoken words come only from a voice call", { code: "voice_call_only" });
 }
 
 /** A spoken answer refused: the person answers it on their phone. Nothing was sent. */
