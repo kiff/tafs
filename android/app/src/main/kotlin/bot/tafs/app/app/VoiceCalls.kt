@@ -62,9 +62,10 @@ class VoiceCalls(
    */
   private val cloudId: (String) -> String?,
   /**
-   * A call with [tafId] (the app's id) is over: tafs cloud has its exchanges in the taf's chat, so the chat is read again at once,
-   * with no tab switch. Called when a call ends on its own while its screen is up, and when the person leaves
-   * one; the chat itself lands at its newest when the screen goes.
+   * The chat of [tafId] (the app's id) is read again: tafs cloud writes a call's exchanges there, so it's read each time a
+   * message goes to the taf during the call (the run it starts is then followed as it works) and at once when the call is
+   * over, with no tab switch: when it ends on its own while its screen is up, and when the person leaves one. The chat
+   * itself lands at its newest when the screen goes.
    */
   private val ended: suspend (String) -> Unit = {},
 ) {
@@ -114,17 +115,22 @@ class VoiceCalls(
     }
   }
 
-  /** Allow: the yes names the version and hash of the words drawn. A taf asked for is called once consent A is given. */
-  suspend fun allow() {
+  /**
+   * Allow: the yes names the version and hash of the words drawn. With [call], a taf asked for is called once consent A is
+   * given; the chat passes false and calls through its own Talk, which asks for the microphone only after this yes. True when
+   * consent A is given.
+   */
+  suspend fun allow(call: Boolean = true): Boolean {
     val now = _ui.value
-    val words = now.read?.takeIf { it.drawable }?.words ?: return
-    if (now.busy) return
+    val words = now.read?.takeIf { it.drawable }?.words ?: return false
+    if (now.busy) return false
     _ui.update { it.copy(busy = true, error = null, errorFor = null) }
     try {
       val read = cloud.giveVoiceConsent(words.version, words.sha256)
       val tafId = now.asking
       _ui.update { it.copy(read = read, asking = null, busy = false) }
-      if (read.given && tafId != null && tafId != ACCOUNT) start(tafId)
+      if (call && read.given && tafId != null && tafId != ACCOUNT) start(tafId)
+      return read.given
     } catch (e: CancellationException) {
       throw e
     } catch (e: CloudError) {
@@ -134,6 +140,7 @@ class VoiceCalls(
     } catch (e: Exception) {
       _ui.update { it.copy(busy = false, error = e.message, errorFor = now.asking) }
     }
+    return false
   }
 
   /** The microphone refused on this phone: no call starts, and that taf's chat says why in the app's words. */
@@ -246,8 +253,14 @@ class VoiceCalls(
     following?.cancel()
     following = scope.launch {
       var over = false
+      var sent = 0
       call.state.collect { s ->
         _ui.update { it.copy(call = s) }
+        // A message went to the taf: its words and the run it starts are in the chat now, read as they come.
+        if (!over && s.sent.size > sent) {
+          sent = s.sent.size
+          scope.launch { ended(tafId) }
+        }
         if (!over && (s.phase == VoiceCallState.Phase.Ended || s.phase == VoiceCallState.Phase.MicRefused)) {
           over = true
           ended(tafId)

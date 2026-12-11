@@ -62,8 +62,10 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   take (`no_agent`), for a taf not shared with the person to use (`not_shared`), or once today's voice minutes are used
   (`day_used`). The app reads `available` only and draws no words for `why`: Talk simply isn't drawn. A chat read with no
   `voice`, or a chat not read yet, draws no Talk either, as on Linux and Windows.
-  A `voice` the app can't read draws no Talk. The first tap asks for the microphone, then shows
-  consent A if it isn't given; Allow sends the yes and then starts the call. The start goes to tafs cloud's id for the
+  A `voice` the app can't read draws no Talk. Consent A comes first: without the yes, the first tap shows only consent A;
+  Allow sends the yes, then Android's microphone prompt comes (where the permission isn't given yet), then the call.
+  Not now sends nothing, opens no microphone and starts no call, and the next tap asks again (`TafChatView`'s Talk,
+  `VoiceCalls.allow(call = false)`, `VoiceCallsTest`). The start goes to tafs cloud's id for the
   taf (`Taf.cloudId`, as the chat's reads do), never the KIFF agent the app keys the taf by, and a taf tafs cloud doesn't run
   starts nothing (`VoiceCalls(cloudId = …)`). A refused start shows tafs cloud's words for
   it, above the box: its `line` in the app's language; a tafs cloud from before `line` shows its message. The app keeps no
@@ -258,7 +260,7 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
 - **kiff/agents' half:** the route that appends them with no run, and a later run reading them as spoken, never as
   typed, is kiff/agents' own change. Until it's live, the switch stays off.
 
-No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. When a call ends, the taf's chat is read again at once and lands at its newest message, so what was said and answered is in view with no tab switch (the voice says the rest is in the chat). Android reads it when the call ends on its own and when the person leaves it (`VoiceCalls`, `ended`). The call's start and a taf's message carry the device's IANA zone (`X-Time-Zone`), which tafs cloud checks and uses for the dates and times it says, else the account's zone. Words not sent live in the
+No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. When a call ends, the taf's chat is read again at once and lands at its newest message, so what was said and answered is in view with no tab switch (the voice says the rest is in the chat). Android also reads it each time a message goes to the taf during the call, so the run it starts is followed as it works and its answer is in the chat when the call ends; and it reads it again when the call ends on its own and when the person leaves it (`VoiceCalls`, `ended`). The call's start and a taf's message carry the device's IANA zone (`X-Time-Zone`), which tafs cloud checks and uses for the dates and times it says, else the account's zone. Words not sent live in the
 relay's memory for the call only. The relay's logs carry codes and counts, never a word anyone said, and never an
 error's own text.
 

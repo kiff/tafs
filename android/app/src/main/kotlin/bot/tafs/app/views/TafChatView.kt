@@ -176,13 +176,16 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
       if (activity?.isChangingConfigurations != true) voice?.onScreen(false)
     }
   }
+  // Consent A comes first (docs/voice.md): without the yes, Talk only opens the consent sheet, and Android's microphone prompt
+  // comes after Allow, before the call. A phone that already has the permission goes straight on.
   val talk: () -> Unit = {
-    if (androidx.core.content.ContextCompat.checkSelfPermission(micContext, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) voice?.talk(tafId)
+    if (voice?.ui?.value?.read?.given != true) voice?.talk(tafId)
+    else if (androidx.core.content.ContextCompat.checkSelfPermission(micContext, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) voice?.talk(tafId)
     else askMic.launch(android.Manifest.permission.RECORD_AUDIO)
   }
   if (voice != null && voiceUi != null) {
     voiceUi.read?.takeIf { voiceUi.asking == tafId }?.let { read ->
-      VoiceConsentSheet(read, voiceUi.busy, voiceUi.error, onAllow = { voiceScope.launch { voice.allow() } }, onNotNow = voice::notNow)
+      VoiceConsentSheet(read, voiceUi.busy, voiceUi.error, onAllow = { voiceScope.launch { if (voice.allow(call = false)) talk() } }, onNotNow = voice::notNow)
     }
     if (voiceUi.tafId == tafId) {
       // End call, and Back, end the call and land in this chat, where its results are (the design's one button).
