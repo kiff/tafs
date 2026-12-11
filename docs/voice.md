@@ -100,7 +100,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   consent A is given or can be drawn whole (`App/VoiceCalls.swift`, `talkable`). The call starts with **tafs cloud's id**
   for the taf, from `cloudTaf(for:)` as the chat's reads send it, never the KIFF agent the app keys a taf by (a call on
   the agent's id is refused `not_your_taf`); `VoiceCallTests` fails if the request or the chat names another id. The
-  first tap asks for the microphone, then shows consent A if it isn't given; Allow sends the yes and then starts the call.
+  first tap shows consent A if it isn't given, and asks for nothing else; Allow sends the yes, then asks for the microphone,
+  then starts the call, so the system's microphone prompt never comes before consent A (as Android's).
   A refused start shows tafs cloud's `line` above the box, else its words or message.
 - **Consent A** (`KIFF/VoiceCall.swift`, `VoiceConsentRead.drawable`): drawn only whole, with the SHA-256 checked over
   exactly the words shown (`title\nbody\n[allow] [not_now]\n`); the sheet and the call's screen are presented once,

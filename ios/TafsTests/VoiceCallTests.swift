@@ -318,6 +318,30 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(screen.contains("if Self.endsCall(on: phase) { voice.hangUp(); voice.close() }"), "and ends the call on it")
     }
 
+    /// Consent A comes before the system's microphone prompt: a tap without the yes asks for nothing but consent A, Not now
+    /// asks nothing and sends nothing, and only Allow's yes asks for the microphone, then calls.
+    func testConsentAComesBeforeTheMicrophoneAndNotNowAsksNothing() async throws {
+        let cloud = stubbedCloud()
+        let read = try contract("voice-call")
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try json(try XCTUnwrap(read["consent_read"])))
+        StubProtocol.responses["POST /v1/me/voice/consent"] = (200, try json(try XCTUnwrap(read["consent_given"])))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        var asked = 0
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { asked += 1; return true }, language: { "en" })
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        XCTAssertEqual(voice.asking, .taf(cloudID: "taf_1", name: "Day assistant"))
+        XCTAssertEqual(asked, 0, "no microphone prompt before consent A")
+        voice.notNow()
+        XCTAssertEqual(asked, 0, "Not now asks for nothing")
+        XCTAssertTrue(StubProtocol.sent.filter { $0.httpMethod == "POST" }.isEmpty, "and sends nothing")
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        await voice.allow()
+        XCTAssertEqual(asked, 1, "the microphone is asked for after the yes")
+        XCTAssertEqual(dialer.dialed.count, 1)
+    }
+
     func testAMicrophoneRefusedStartsNothing() async throws {
         let cloud = stubbedCloud()
         StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
