@@ -19,6 +19,8 @@ struct ConnectAppsView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     /// `-screen connect-app`: the app with the most connections, opened from the list, for the reference set.
     @State private var openingApp = Screenshots.enabled && Screenshots.screen == "connect-app"
+    /// Account › Chrome, from the Browsers section's Chrome row (Pair a Chrome or Manage).
+    @State private var managingChrome = false
     /// On an iPad's full width, a table: App, How it connects, Whose, Status.
     private var table: Bool { sizeClass == .regular }
 
@@ -29,7 +31,7 @@ struct ConnectAppsView: View {
                 let parts = ConnectRow.split(apps.apps)
                 // The two ways a taf can use websites, then each saved sign-in with its health (docs/api.md, "How a taf uses
                 // websites"), at the top as on the Mac: only what tafs cloud sends, in its words.
-                BrowserWaysSections(apps: apps)
+                BrowserWaysSections(apps: apps, managing: $managingChrome)
                 if !parts.yours.isEmpty {
                     Section {
                         if table { columns }
@@ -68,6 +70,7 @@ struct ConnectAppsView: View {
         // The app's cream, not the list's grey, as every screen in the detail pane.
         .screenBackground()
         .navigationTitle(Self.title)
+        .navigationDestination(isPresented: $managingChrome) { ChromesView() }
         .navigationDestination(isPresented: $openingApp) {
             if let app = model.connectApps?.apps.max(by: { model.connections(of: $0).count < model.connections(of: $1).count }) {
                 AppConnectionsView(app: app)

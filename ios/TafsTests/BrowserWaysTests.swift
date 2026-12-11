@@ -23,10 +23,20 @@ final class BrowserWaysTests: XCTestCase {
         XCTAssertFalse(try way(#"{"way":"chrome","paired":true,"words":{"title":"Your Chrome","line":"L","status":"Paired with Office Mac"}}"#).unpairedChrome)
         XCTAssertFalse(try way(#"{"way":"chrome","words":{"title":"Your Chrome","line":"L"}}"#).unpairedChrome)
         XCTAssertFalse(try way(#"{"way":"cloud","paired":false,"words":{"title":"Cloud browser","line":"L"}}"#).unpairedChrome)
-        // The row opens Account › Chrome under the confirm mark, as on Android.
+        // The Chrome row's own button (`design/ipad-connect-apps-mockup`): Pair a Chrome under the confirm mark, as on
+        // Android, only where planque lists Chromes and none is paired; Manage once one is; both open Account › Chrome.
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/Views/BrowserWaysViews.swift"), encoding: .utf8)
-        XCTAssertTrue(view.contains("NavigationLink { ChromesView() } label: { BrowserWayRow(way: way, pairs: true) }\n                            .confirming()"))
+        XCTAssertTrue(view.contains("Button(Words.Chrome.pair, action: act).buttonStyle(PrimaryButtonStyle()).fixedSize()\n                    .confirming()"))
+        XCTAssertTrue(view.contains("guard way.way == \"chrome\", model.chromes != nil else { return nil }\n        if way.unpairedChrome { return .pair }\n        if way.paired == true { return .manage }"))
+        let screen = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Views/ConnectAppsView.swift"), encoding: .utf8)
+        XCTAssertTrue(screen.contains("BrowserWaysSections(apps: apps, managing: $managingChrome)"))
+        XCTAssertTrue(screen.contains(".navigationDestination(isPresented: $managingChrome) { ChromesView() }"))
+        // One titled Browsers, first; the sites set in under the cloud browser, the first 6, then "and {count} more".
+        XCTAssertTrue(view.contains("if way.way == \"cloud\" { sites }"))
+        XCTAssertTrue(view.contains("static let sitesShown = 6"))
+        XCTAssertTrue(view.contains("Words.Connect.V2.moreSites(count: apps.savedSignIns.count - Self.sitesShown)"))
     }
 
     /// Connect apps' ways and saved sign-ins: each read on its own, a way this app doesn't know left out, and health that
