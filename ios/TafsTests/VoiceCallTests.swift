@@ -318,6 +318,30 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(screen.contains("if Self.endsCall(on: phase) { voice.hangUp(); voice.close() }"), "and ends the call on it")
     }
 
+    /// Consent A comes before the system's microphone prompt: a tap without the yes asks for nothing but consent A, Not now
+    /// asks nothing and sends nothing, and only Allow's yes asks for the microphone, then calls.
+    func testConsentAComesBeforeTheMicrophoneAndNotNowAsksNothing() async throws {
+        let cloud = stubbedCloud()
+        let read = try contract("voice-call")
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try json(try XCTUnwrap(read["consent_read"])))
+        StubProtocol.responses["POST /v1/me/voice/consent"] = (200, try json(try XCTUnwrap(read["consent_given"])))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        var asked = 0
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { asked += 1; return true }, language: { "en" })
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        XCTAssertEqual(voice.asking, .taf(cloudID: "taf_1", name: "Day assistant"))
+        XCTAssertEqual(asked, 0, "no microphone prompt before consent A")
+        voice.notNow()
+        XCTAssertEqual(asked, 0, "Not now asks for nothing")
+        XCTAssertTrue(StubProtocol.sent.filter { $0.httpMethod == "POST" }.isEmpty, "and sends nothing")
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        await voice.allow()
+        XCTAssertEqual(asked, 1, "the microphone is asked for after the yes")
+        XCTAssertEqual(dialer.dialed.count, 1)
+    }
+
     func testAMicrophoneRefusedStartsNothing() async throws {
         let cloud = stubbedCloud()
         StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
@@ -432,7 +456,7 @@ final class VoiceCallTests: XCTestCase {
     func testAnOpenCallSendsItsMicrophonesCountsUntilItEnds() async throws {
         let dialer = Dialer(), sound = Sound()
         sound.counts = VoiceRelay.MicCounts(buffers: 50, converted: 48, failed: 2, bytes: 98_304, channels: 3, rate: 48_000,
-                                            processed: 0, peak: 1_234)
+                                            processed: 0, peak: 1_234, played: 37, playDropped: 1)
         let session = VoiceSession(start: start, dialer: dialer, audio: sound)
         session.micEvery = 20_000_000
         session.open()
@@ -454,8 +478,10 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(read["send_failed"] as? Int, 1)
         XCTAssertEqual(read["processed"] as? Int, 0, "the capture went on without voice processing")
         XCTAssertEqual(read["peak"] as? Int, 1_234)
+        XCTAssertEqual(read["played"] as? Int, 37, "the taf's sound given to the speaker")
+        XCTAssertEqual(read["play_dropped"] as? Int, 1)
         XCTAssertEqual(Set(read.keys), ["type", "buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed",
-                                        "processed", "peak"], "numbers only")
+                                        "processed", "peak", "played", "play_dropped"], "numbers only")
         session.lineText(#"{"type":"ended","reason":"quiet"}"#)
         let sentAtEnd = dialer.line.texts.count
         try await Task.sleep(nanoseconds: 80_000_000)
@@ -468,6 +494,41 @@ final class VoiceCallTests: XCTestCase {
     /// The iPad's calls sent the relay nothing it could hear. The microphone joins the engine's graph through a muted mixer,
     /// so its input is pulled with voice processing on; and a capture that has heard nothing at all a few seconds in (no
     /// buffer converted, or only exact zeros) starts again with voice processing off.
+    /// The taf is heard: the speaker's side of the graph is joined only after voice processing is switched, in each
+    /// capture, never in the call's start before it. A player joined before the switch played nothing on an iPad (1.3's calls
+    /// of 11 Dec). What was played is counted and logged when the call stops.
+    func testTheSpeakerIsJoinedOnlyAfterVoiceProcessingIsSwitched() throws {
+        let source = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
+        func body(_ from: String, _ to: String) throws -> String {
+            let start = try XCTUnwrap(source.range(of: from), from)
+            let end = try XCTUnwrap(source.range(of: to, range: start.upperBound..<source.endIndex), to)
+            return String(source[start.lowerBound..<end.lowerBound])
+        }
+        let joinPlayer = "engine.connect(player, to: engine.mainMixerNode, format: playFormat)"
+        let joinOutput = "engine.connect(engine.mainMixerNode, to: engine.outputNode"
+        let switched = "try? input.setVoiceProcessingEnabled(processed)"
+        let start = try body("func startMic(_ onPCM: @escaping @Sendable (Data) -> Void) -> Bool {", "private func capture(")
+        XCTAssertFalse(start.contains(joinPlayer), "the start joins no player before the switch")
+        XCTAssertFalse(start.contains("mainMixerNode"), "nor the mixer, which joins the output as it's first read")
+        let capture = try body("private func capture(", "private func watchForNothing(")
+        let at = { (s: String) throws -> String.Index in try XCTUnwrap(capture.range(of: s), s).lowerBound }
+        XCTAssertLessThan(try at(switched), try at(joinOutput), "the output joined after the switch")
+        XCTAssertLessThan(try at(joinOutput), try at(joinPlayer), "then the player")
+        XCTAssertEqual(source.components(separatedBy: joinPlayer).count - 1, 1, "joined in one place: each capture")
+        XCTAssertTrue(source.contains("Self.log.notice(\"voice_play buffers="), "what was played is logged at the stop")
+    }
+
+    /// A call's start gives up well before the requests' 70 s: Talk is off while it waits, and a start sent over a line that
+    /// dropped could hang that long (the iPad's call of 11 Dec).
+    func testACallsStartGivesUpSoTalkComesBack() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        _ = try await cloud.startVoice(cloudID: "taf_1", lang: "en")
+        let start = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/taf_1/voice/session" })
+        XCTAssertEqual(start.timeoutInterval, 15)
+        XCTAssertEqual(TafsCloud.voiceStartWait, 15)
+    }
+
     func testAMicrophoneThatHearsNothingIsCapturedAgainWithoutProcessing() throws {
         func pcm(_ samples: [Int16]) -> Data { samples.withUnsafeBytes { Data($0) } }
         XCTAssertEqual(VoiceMicCounts.peak(pcm([0, 3, -120, 7])), 120)

@@ -3583,8 +3583,9 @@ final class TafsCloud {
         try await send(method, path, body: Optional<[String: String]>.none, headers: headers)
     }
 
-    func send<T: Decodable, B: Encodable>(_ method: String, _ path: String, body: B?, headers: [String: String] = [:]) async throws -> T {
-        try KIFFClient.decoder.decode(T.self, from: await sendData(method, path, body: body, headers: headers))
+    func send<T: Decodable, B: Encodable>(_ method: String, _ path: String, body: B?, headers: [String: String] = [:],
+                                          timeout: TimeInterval = 70) async throws -> T {
+        try KIFFClient.decoder.decode(T.self, from: await sendData(method, path, body: body, headers: headers, timeout: timeout))
     }
 
     /// Whether `url` is on `base`'s origin: the same scheme, host and port (a default port counted as written out).
@@ -3596,14 +3597,15 @@ final class TafsCloud {
     }
 
     /// The answer's body as tafs cloud sent it, for one kept as it is (the person's export).
-    func sendData<B: Encodable>(_ method: String, _ path: String, body: B?, headers: [String: String] = [:]) async throws -> Data {
+    func sendData<B: Encodable>(_ method: String, _ path: String, body: B?, headers: [String: String] = [:],
+                                timeout: TimeInterval = 70) async throws -> Data {
         guard let url = URL(string: path, relativeTo: baseURL) else { throw CloudError(status: 0, message: Words.Error.badPath) }
         // The session's token goes to tafs cloud only: a path that names another scheme, host or port (an absolute or
         // `//host` one, say, taken from an answer) is refused before any request, never sent with the token.
         guard Self.sameOrigin(url, as: baseURL) else { throw CloudError(status: 0, message: Words.Error.badPath) }
         var request = URLRequest(url: url)
         request.httpMethod = method
-        request.timeoutInterval = 70
+        request.timeoutInterval = timeout
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue(KIFFClient.acceptLanguageHeader, forHTTPHeaderField: "Accept-Language")
         request.setValue(Self.deviceTimeZone(), forHTTPHeaderField: Self.timeZoneHeader)

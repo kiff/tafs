@@ -22,7 +22,12 @@ extension TafsCloud {
     /// speaks. The id is tafs cloud's own, as the chat's reads send it, never the KIFF agent the app keys a taf by: a call
     /// on the agent's id is refused `not_your_taf`. tafs cloud checks the switch, consent A, that the taf is the person's
     /// and isn't Coach, and the minutes, then answers the relay's address and the call's one-time credentials.
+    /// How long a call's start may wait for tafs cloud. Talk is off while it waits, and a start sent over a line that dropped can
+    /// hang until its timeout (the iPad's call of 11 Dec: Talk stayed off after the connection came back), so it gives up well
+    /// before the requests' 70 s and Talk can be tapped again.
+    static let voiceStartWait: TimeInterval = 15
+
     func startVoice(cloudID: String, lang: String) async throws -> VoiceStart {
-        try await send("POST", "/v1/tafs/\(escaped(cloudID))/voice/session", body: ["lang": lang])
+        try await send("POST", "/v1/tafs/\(escaped(cloudID))/voice/session", body: ["lang": lang], timeout: Self.voiceStartWait)
     }
 }

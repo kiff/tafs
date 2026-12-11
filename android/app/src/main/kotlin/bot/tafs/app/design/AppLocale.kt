@@ -155,7 +155,7 @@ object AppLocale {
     val next = if (tag == null) null else known(tag) ?: return
     if (next == current(activity)) return
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-      Res.install(words(activity, next))
+      Res.install(bot.tafs.app.model.ServedSource.over(words(activity, next)))
       // Android keeps it, and recreates the screen in it: MainActivity installs the words again from its own configuration.
       activity.getSystemService(LocaleManager::class.java)?.applicationLocales = next?.let { LocaleList.forLanguageTags(it) } ?: LocaleList.getEmptyLocaleList()
       // Some phones keep it without recreating the screen (an OPPO on Android 15): then the app does. Where Android did, this
@@ -166,7 +166,7 @@ object AppLocale {
       }, RECREATE_CHECK_MS)
     } else {
       keep(preferences(activity), next)
-      Res.install(words(activity, next))
+      Res.install(bot.tafs.app.model.ServedSource.over(words(activity, next)))
       activity.recreate()
     }
   }
