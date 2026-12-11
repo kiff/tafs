@@ -144,10 +144,22 @@ class VoiceSession(
   @Volatile private var over = false
 
   /**
-   * Mute, from the call bar: while on, the microphone's frames go as silence, never as no frames, so the relay keeps the call and
-   * a half-said turn ends (docs/voice.md). The relay's own mute message waits for its contract line.
+   * Mute, from the call bar or the call screen: while on, the microphone's frames go as silence, never as no frames, so a
+   * half-said turn ends, and the relay is told ({type: mute, on}), so quiet ends a muted call only after its 5 minutes, not 30 s
+   * (contracts/voice-call-socket.json). Set it with [mute].
    */
   @Volatile var muted = false
+    private set
+
+  /**
+   * Turns the microphone off or on: silence frames while off, and the relay told each time it changes, once the socket is open.
+   * A mute before it opens is told right after the hello, which always goes first.
+   */
+  fun mute(on: Boolean): Unit = synchronized(lock) {
+    if (muted == on) return
+    muted = on
+    if (opened && !over) line?.text(VoiceRelay.mute(on))
+  }
 
   /** Dials the relay; a start that isn't whole is never opened. */
   fun open() {
@@ -191,6 +203,7 @@ class VoiceSession(
     if (line?.text(VoiceRelay.hello(call)) != true) return end()
     opened = true
     helloTimer?.cancel()
+    if (muted) line?.text(VoiceRelay.mute(true))
     val mic = audio.startMic { pcm, length -> if (!over) VoiceRelay.frames(if (muted) ByteArray(length) else pcm, length).forEach { line?.audio(it) } }
     when {
       // Ended while the microphone was starting (a hang-up from another thread): it never stays on.

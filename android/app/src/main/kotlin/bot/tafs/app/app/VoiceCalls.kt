@@ -190,7 +190,7 @@ class VoiceCalls(
   /** Mute from the call bar: the microphone sends silence until Unmute, and the call goes on. */
   fun mute(on: Boolean) {
     val call = session ?: return
-    call.muted = on
+    call.mute(on)
     _ui.update { it.copy(muted = on) }
   }
 
