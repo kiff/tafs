@@ -566,9 +566,10 @@ def generated(folder=HERE, preview=()):
         if HERE not in sys.path:
             sys.path.insert(0, HERE)
         import served
-        # A folder without held.json (a test's own) holds nothing.
-        held = served.load_held(folder) if os.path.exists(os.path.join(folder, "held.json")) else {}
-        files[IOS_VALUES] = ios_values(apps, every, held)
+        # held.json is always this folder's own, and a missing or broken one stops the build (served.load_held): an empty
+        # list would let the app take a served line for a signing, consent or money key. A test's own folder of lines is
+        # held by the real rules.
+        files[IOS_VALUES] = ios_values(apps, every, served.load_held(HERE))
     android = None if preview else emitter("android")
     if android:
         files.update(android.generated(apps, every, langs))
