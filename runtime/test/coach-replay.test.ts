@@ -118,6 +118,20 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(draftsAndSetsResults(of(turn("taf_dial"), turn("taf_results")))).toBe(-1);
   });
 
+  // A turn with no calls ends Coach's turn, as kiff/agents' loop ends it: Coach then waits for the person, so the next
+  // turn starts with their words. Words and calls in one reply are one turn.
+  const speaksUnasked = (r: Replay) => r.turns.findIndex((t, i) => i > 0 && !t.owner && r.turns[i - 1].calls.length === 0);
+  it("starts a turn after one with no calls with the person's words", () => {
+    for (const f of files) {
+      const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
+      expect(speaksUnasked(r), `${f}: turn ${speaksUnasked(r) + 1}`).toBe(-1);
+    }
+    const chat = (...turns: Replay["turns"]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns } as unknown as Replay);
+    expect(speaksUnasked(chat({ owner: "x", text: "a", calls: [] }, { text: "b", calls: [] }))).toBe(1);
+    expect(speaksUnasked(chat({ owner: "x", text: "a", calls: [] }, { owner: "y", calls: [] }))).toBe(-1);
+    expect(speaksUnasked(chat({ owner: "x", calls: [{ tool: "tafs_state", input: {} }] }, { owner: "", text: "b", calls: [] }))).toBe(-1);
+  });
+
   // Coach helps and never executes: a tool whose Card holds every call for the owner (a count of 0 that asks: a stop, a
   // pause, a label, an install, where results go) is the last call of its turn, so Coach waits for the owner's yes and
   // never acts on as if it were done. The tools come from COACH_CARDS, so a Card narrowed later is held to it too.

@@ -7,11 +7,7 @@
   "turns": [
     {
       "owner": "Tell me when the bike on shop.example drops under 50 euros.",
-      "text": "I'll set it up to read that page once a day. It only needs the shop's site, read in a browser.",
-      "calls": []
-    },
-    {
-      "text": "Here's the one site it may open, and only to read.",
+      "text": "I'll set it up to read that page once a day. It only needs the shop's site, read in a browser. Here's the one site it may open, and only to read.",
       "calls": [
         {
           "tool": "planque",
