@@ -15,5 +15,15 @@ want runs-none.json "no completed Eval on main ran its eval job"
 want runs-badtitle.json "success ddd1 601 -"
 want runs-short.json "success eee1 701 -"
 want runs-notlast.json "success fff1 801 -"
+# A run of some cases never counts (kiff/agents' cases input): a later one is passed over, and the full Eval before it
+# is read with its own tafs ref, green or red. With nothing but cases runs, there's no Eval to read.
+want runs-cases-after-full.json "success ggg1 901 4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f"
+want runs-cases-red.json "failure hhh1 911 4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f"
+want runs-cases-only.json "no completed Eval on main ran its eval job"
+# upgrade.yml fetches jobs only for the runs that can count, by the same rule.
+counting() { local got; got=$(bash "$s" --counting "$1" | tr '\n' ' '); [ "$got" = "$2" ] || { echo "FAIL: --counting $1: got \"$got\", want \"$2\""; fails=$((fails + 1)); }; }
+counting runs-cases-after-full.json "901 "
+counting runs-cases-only.json ""
+counting runs-bedrock-night.json "303 302 301 "
 if [ "$fails" -gt 0 ]; then echo "$fails failed"; exit 1; fi
 echo "upgrade-measured: every case holds"

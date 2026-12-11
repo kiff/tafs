@@ -94,9 +94,10 @@ jobs:
           # The latest completed Eval on main whose eval job ran (.github/upgrade-measured.sh, tested in upgrade-gate.yml):
           # a scheduled night on Bedrock measured nothing, so it neither opens nor closes the gate. The tafs commit it
           # measured is the full sha its title ends with, when kiff/agents ran it on a tafs ref; else its eval/tafs.ref, as before.
+          # A run of some cases never counts (kiff/agents' cases input), so it's passed over, here and in the script alike.
           gh api "repos/kiff/agents/actions/workflows/eval.yml/runs?branch=main&status=completed&per_page=20" > eval.runs
           mkdir -p eval.jobs
-          for id in $(jq -r '.workflow_runs[].id' eval.runs); do
+          for id in $(bash .github/upgrade-measured.sh --counting eval.runs); do
             gh api "repos/kiff/agents/actions/runs/$id/jobs" > "eval.jobs/$id.json"
             jq -e '.jobs | any(.name == "eval" and .conclusion != "skipped" and .conclusion != null)' "eval.jobs/$id.json" >/dev/null && break
           done
