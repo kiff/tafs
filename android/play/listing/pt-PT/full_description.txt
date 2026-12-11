@@ -21,6 +21,7 @@ O QUE VÊ
 • Chat: pergunte a um taf o que fez, ou diga-lhe o que fazer de outra forma, e acompanhe o trabalho enquanto decorre.
 • Decide o que aconteceu mesmo: quando uma app não consegue confirmar que uma ação foi feita, o tafs pergunta-lhe «Isto aconteceu?». Nada é dado como feito por palpite.
 • Num relógio Wear OS, o mosaico do tafs mostra quantas chamadas retidas precisam de si enquanto o relógio está desbloqueado e abre o tafs no relógio.
+• Adicione ao mostrador a complicação «Pedir ao tafs»: toque no respetivo microfone e o tafs abre-se no relógio desbloqueado, a ouvir. A complicação nunca mostra uma contagem nem um taf.
 
 OS SEUS DADOS
 O taf nunca vê as suas palavras-passe. As aprovações são assinadas com uma chave guardada no hardware seguro do seu telemóvel. Bloquear para um taf, ou todos, com um toque. Sem anúncios, sem rastreadores. Elimine a sua conta na app, em Conta, ou consulte kiff.dev/pt/tafs/privacy#rights.
