@@ -154,7 +154,10 @@ class MainActivity : FragmentActivity() {
     super.onCreate(savedInstanceState)
     // The words in this screen's language, which follows the app's own when the person picked one: a language changed while
     // the app was away recreates the screen, and with it this (docs/languages.md).
-    bot.tafs.app.model.Res.install(bot.tafs.app.design.AndroidWords.of(this))
+    words = bot.tafs.app.model.ServedSource.over(bot.tafs.app.design.AndroidWords.of(this))
+    bot.tafs.app.model.Res.install(words)
+    // tafs cloud's served words made ready since the last screen are shown from this one, before it draws (servedWordsOpened).
+    bot.tafs.app.model.ServedSource.apply()
     // tafs cloud's lines come in the language a request names: after a change, they're read again in this one.
     app.model.screenLanguage(bot.tafs.app.model.Res.language)
     // The app's taps, behind Haptics in Settings: on this window (docs/android-app.md, "Haptics").
@@ -282,7 +285,12 @@ class MainActivity : FragmentActivity() {
     super.onStart()
     app.vendorSignIn.attach(this) { tab -> vendorTab.launch(tab) }
     app.appSignInTab.attach(this) { tab -> kiffTab.launch(tab) }
+    // Opened or back: tafs cloud's served words kept for this screen's language are shown, and asked for again when due.
+    app.servedWordsOpened(words)
   }
+
+  /** The words this screen installed ([onCreate]): its language, and the build's own lines a served one is checked against. */
+  private lateinit var words: bot.tafs.app.model.ServedSource
 
   /** KIFF's sign-in tab (docs/onboarding.md, off), opened for a result the same way: gone with no link, it's left (Open again, Cancel). */
   private val kiffTab = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {

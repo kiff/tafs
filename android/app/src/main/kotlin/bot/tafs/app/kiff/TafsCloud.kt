@@ -130,6 +130,18 @@ class TafsCloud(
   suspend fun gallery(): RecipesGallery = get("/v1/recipes/gallery")
 
   /**
+   * The served words for [lang] (`GET /v1/app/words`, docs/languages.md): anyone's read, so no session goes with it, before
+   * sign-in too. With [etag] (the copy this phone keeps), an unchanged pack is a 304 with no body. The answer is at most
+   * [WORDS_MAX] bytes; a longer one fails and the phone's own lines stand.
+   */
+  suspend fun words(lang: String, etag: String?): HttpResponse {
+    val headers = linkedMapOf("Accept" to "application/json")
+    etag?.let { headers["If-None-Match"] = it }
+    val query = java.net.URLEncoder.encode(lang, "UTF-8")
+    return transport.send(HttpRequest("GET", "$baseUrl/v1/app/words?lang=$query", headers, maxBytes = WORDS_MAX))
+  }
+
+  /**
    * A logo's image, from tafs cloud only: [path] must be one of its `/v1/logos/{key}` paths, never a URL, so no request ever leaves for
    * a third party. No session goes with it: logos are public. Null for anything else, or when tafs cloud has none.
    */
@@ -1609,6 +1621,9 @@ class TafsCloud(
     /** tafs cloud's preview route for an item's picture, as `preview.src` names it: nothing else is asked for one. */
 
     const val DEFAULT_URL = "https://cloud.tafs.kiff.dev"
+
+    /** The most a served words pack may be: one language's lines are 125 to 180 KB today. */
+    const val WORDS_MAX = 2_000_000
 
     /**
      * What every `GET /v1/setup` says: this app checks the account's item tools as tafs cloud connects them (`batchMatches`,

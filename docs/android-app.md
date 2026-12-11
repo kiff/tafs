@@ -900,6 +900,31 @@ the background didn't reach its own words (`AppLanguageTest`). Errors that are o
 follow the language. Unit tests run on the JVM without Android's resources: there `Res` reads the generated English
 `strings.xml` itself (`XmlWords`, named by a test service file), so every test still checks the exact English words.
 
+**Served words.** tafs cloud serves `app/strings`' lines for each shipped language (`GET /v1/app/words?lang=`,
+[api.md](api.md); app/strings/README.md, "Served words"), so a words or translation fix reaches the app at tafs cloud's
+next deploy, with no build. Each time the app opens or comes back (`MainActivity.onStart`), off the main thread, it makes
+ready the pack it keeps for the screen's language (`filesDir/words`, one file per language with its `ETag`), and asks tafs
+cloud with that `ETag`, with no session, before sign-in too, at most once an hour whether the last ask was answered or not
+(`TafsApplication.servedWordsOpened`, `ServedWordsStore`, design/app-content-served.md). A new pack is kept and made ready;
+a 304, no network, a refusal, a pack for another language or one that isn't a pack keep what the phone has, and with none
+the build's own lines stand. What's ready is shown from the next screen made, as it's created and before it draws
+(`ServedSource.apply`): a screen on show never changes words under the person, so a fix reaches the screen after the next
+one is made (the app opened again after its screen was closed, a rotation, a language pick); coming back to a
+screen still open keeps its words.
+
+A served line stands for a key only where this build's own line allows it (`ServedOverlay.lines`, by `ServedWords`, the
+rule every app shares through `vectors/served-words.json`): the key is one of this build's plain lines and isn't held, and
+the served line has the build's placeholders token for token and adds no hidden character, markup, address or phone
+number. What the build knows comes from `res/raw/words_values.json`, which app/strings/android.py writes with the rest:
+each formatted line's values in its resource's order (so `{name}` becomes `%1$s` and back, and a formatted line's `%` is
+doubled), the held keys as `app/strings/held.json` said when the build was made, and every plain line's key. Only those
+keys can take a served line, never another string resource (the app's name, the lines' language, a library's). A count's
+plural forms keep the build's: Android can't list a plural resource's forms to check a served one against. The lines are
+laid over every words source the app installs (at start, each screen, a language pick) by `ServedSource`, which shows them
+only to a source in the pack's language: after a language pick, that language's build lines stand until its own pack is
+made ready, and shown from the screen after. `ServedOverlayTest` reads every shipped language's resources back as app/strings writes them, and
+writes each line back as its resource, exactly.
+
 What stays in code, never in a language: JSON keys, codes and states compared with a server's, tool names, file names,
 what's sent to a server as data, and every signed message (`tafs.connect.v1|…`, `tafs.cards.v1|…`, an answer's wire name).
 The one signature over words, a people change (`tafs.people.v1|…`), is a fingerprint check on the phone whose result isn't

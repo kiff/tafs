@@ -33,8 +33,9 @@ class TafsApplication : Application() {
     super.onCreate()
     // A language picked on Android 12 goes on after the phone moves to 13, as its per-app language.
     bot.tafs.app.design.AppLocale.carryOver(this)
-    // The words, in the language Android resolved for tafs, before anything is shown (docs/languages.md).
-    bot.tafs.app.model.Res.install(bot.tafs.app.design.AndroidWords(this))
+    // The words, in the language Android resolved for tafs, before anything is shown (docs/languages.md), with tafs cloud's
+    // served lines laid over them where the build allows (servedWordsOpened, from each screen).
+    bot.tafs.app.model.Res.install(bot.tafs.app.model.ServedSource.over(bot.tafs.app.design.AndroidWords(this)))
     // The country a short currency symbol counts for: the app locale's, else the device's (a language picked in tafs often has none).
     bot.tafs.watchlink.Amounts.region = {
       java.util.Locale.getDefault().country.ifEmpty { android.content.res.Resources.getSystem().configuration.locales[0].country }
@@ -177,6 +178,41 @@ class TafsApplication : Application() {
    */
   val background: kotlinx.coroutines.CoroutineScope =
     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
+
+  /** What this build says about its lines, for served words: read once, when first needed. */
+  private val servedBuild: bot.tafs.app.model.ServedOverlay.Build by lazy {
+    bot.tafs.app.model.ServedOverlay.Build.parse(resources.openRawResource(R.raw.words_values).bufferedReader(Charsets.UTF_8).use { it.readText() })
+  }
+
+  /** The served words' copy and refresh, one per language a screen was made in. */
+  private val servedStores = java.util.concurrent.ConcurrentHashMap<String, bot.tafs.app.model.ServedWordsStore>()
+
+  /**
+   * The app opened or came back with a screen in [words]' language (docs/android-app.md, Served words; MainActivity.onStart):
+   * off the main thread, the phone's copy for that language is made ready, and tafs cloud is asked once with its `ETag` when
+   * due, at most once an hour. What's ready is shown from the next screen made ([bot.tafs.app.model.ServedSource.apply]), never
+   * under one already shown. Nothing here can stop the app: a failure keeps the build's own lines.
+   */
+  fun servedWordsOpened(words: bot.tafs.app.model.ServedSource) {
+    background.launch(kotlinx.coroutines.Dispatchers.IO) {
+      runCatching {
+        val lang = words.built(R.string.words_language)
+        val store = servedStores.getOrPut(lang) {
+          bot.tafs.app.model.ServedWordsStore(
+            dir = java.io.File(filesDir, "words"),
+            lang = lang,
+            build = servedBuild,
+            // By name, since a served key names its line: a resource this build doesn't have is 0, and its key is skipped.
+            idOf = { name -> resources.getIdentifier(name, "string", packageName) },
+            builtText = words::built,
+            fetch = { language, etag -> cloud.words(language, etag) },
+          )
+        }
+        store.showKept()
+        if (store.due(System.currentTimeMillis()) && store.refresh()) store.showKept()
+      }
+    }
+  }
 
   /**
    * The taf chats the watch opened, kept for it as they change here (docs/watch-wear.md, Delivery): made, and following the model's
