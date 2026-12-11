@@ -1,4 +1,4 @@
 Nowości:
 • Po rozmowie z tafem to, co zostało powiedziane, od razu pojawia się w jego czacie.
-• Daty i godziny podawane przez tafa są zgodne ze strefą czasową Twojego telefonu.
+• W czacie lub rozmowie daty i godziny podawane przez tafa są zgodne ze strefą czasową Twojego telefonu.
 • Taf, którego ostatnie uruchomienie zatrzymało się na błędzie, mówi w swoim wierszu, dlaczego.

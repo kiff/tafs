@@ -1,4 +1,4 @@
 Novedades:
 • Después de una llamada con un taf, lo que se dijo aparece enseguida en su chat.
-• Las fechas y horas que te da un taf siguen la zona horaria de tu teléfono.
+• En un chat o una llamada, las fechas y horas que te da un taf siguen la zona horaria de tu teléfono.
 • Un taf cuya última ejecución se detuvo por un error dice por qué en su fila.

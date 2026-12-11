@@ -1,4 +1,4 @@
 Neu:
 • Nach einem Anruf mit einem taf steht sofort in seinem Chat, was ihr gesagt habt.
-• Datum und Uhrzeit, die dir ein taf nennt, folgen der Zeitzone deines Telefons.
+• Im Chat oder Anruf folgen Datum und Uhrzeit, die dir ein taf nennt, der Zeitzone deines Telefons.
 • Ein taf, dessen letzter Lauf mit einem Fehler endete, sagt in seiner Zeile, warum.
