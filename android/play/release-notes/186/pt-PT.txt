@@ -1,5 +1,6 @@
 Novidades:
 • Falar flutua sobre o chat de um taf, que mantém toda a sua altura.
 • Durante uma chamada, pode reduzi-la: uma barra sobre o chat mostra-a, com Desativar microfone e Terminar chamada.
-• O que você e a voz disseram na chamada aparece no chat, marcado «Dito numa chamada».
+• Quando uma chamada termina, o pedido feito ao taf e a respetiva resposta já estão no chat.
+• Falar pede-lhe que permita a voz antes de o telemóvel pedir o microfone.
 • Um chat acompanha a nova execução de um taf enquanto trabalha, mesmo uma que o taf iniciou sozinho.

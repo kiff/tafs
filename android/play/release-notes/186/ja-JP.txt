@@ -1,5 +1,6 @@
-New:
-• Talk floats over a taf's chat, so the chat keeps its full height.
-• During a call, make it small: a bar over the chat shows it, with Mute and End call.
-• What you and the voice said in a call shows in the chat, marked "Said in a call".
-• A chat follows a taf's new run as it works, even one it started by itself.
+新機能:
+• 「話す」がtafのチャットの上に浮かぶようになり、チャットは全体の高さを保ちます。
+• 通話中は通話を小さくできます。チャットの上のバーに表示され、「ミュート」と「通話を終了」があります。
+• 通話が終わると、tafへの依頼とその回答がすでにチャットにあります。
+• 「話す」は、スマートフォンがマイクの許可を求める前に、まず音声の許可を求めます。
+• チャットは、tafが自分で始めたものも含め、tafの新しい実行を進行中に追いかけます。
