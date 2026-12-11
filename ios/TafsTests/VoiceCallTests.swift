@@ -752,9 +752,10 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(chat.contains("thread\n                .overlay(alignment: .bottom) {"), "Talk is over the chat")
         XCTAssertTrue(chat.contains("TalkButton(voice: model.voice, cloudID: cloudID, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf)\n                        }\n                        .frame(maxWidth: Self.readable)"),
                       "in the messages' column, so on an iPad it's by the box")
-        XCTAssertTrue(chat.contains("Color.clear.frame(height: max(turn.room(viewport), talkRoom))"), "a pinned answer keeps Talk's room too")
+        XCTAssertTrue(chat.contains("Color.clear.frame(height: talkRoom)\n                        Color.clear.frame(height: 1).id(Self.bottom)"),
+                      "the room is above the end the chat scrolls to, pinned or not, so at the newest it's on screen")
         XCTAssertFalse(chat.contains("HStack {\n                        Spacer()\n                        TalkButton("), "no band of its own")
-        XCTAssertTrue(chat.contains(".padding(.bottom, pinned == nil ? 12 + talkRoom : 0)"), "the last line scrolls clear")
+        XCTAssertTrue(chat.contains(".padding(.bottom, pinned == nil ? 12 : 0)"), "no room below the end, where a scroll never shows it")
         XCTAssertEqual(TafChatView.talkRoom, 72, "the mockup's room")
         for gone in ["talkSuccess", "shownResults", "awayUntilRead", "TalkButton.face("] {
             XCTAssertFalse(chat.contains(gone), "no bounce or state face: \(gone)")

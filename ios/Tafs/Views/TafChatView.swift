@@ -258,6 +258,9 @@ struct TafChatView: View {
                                 .id("queued")
                                 .pinnedTop(pinned == "queued")
                         }
+                        // Talk's room, above the end the chat scrolls to: at its newest, the last message ends above Talk,
+                        // and only scrolled up does text pass under it (`design/voice-f-mockup`, "After the call").
+                        Color.clear.frame(height: talkRoom)
                         Color.clear.frame(height: 1).id(Self.bottom)
                             .threadFoot()
                             .onAppear {
@@ -271,13 +274,13 @@ struct TafChatView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
-                    .padding(.bottom, pinned == nil ? 12 + talkRoom : 0)
+                    .padding(.bottom, pinned == nil ? 12 : 0)
                     // Room under a pinned message, so a short one reaches the top at once, not once
                     // the answer has grown below it (kiff/tafs#243): the screen less the turn it
                     // starts (the 845 test), so as the answer grows the room shrinks by as much, and
                     // nothing moves. It stays once the run ends, until the next message is pinned.
-                    // With Talk floating, never less than its room, so a long answer's last line still scrolls clear of it.
-                    if pinned != nil { Color.clear.frame(height: max(turn.room(viewport), talkRoom)) }
+                    // Talk's room is inside the turn, above its foot, so a long answer's last line still ends clear of Talk.
+                    if pinned != nil { Color.clear.frame(height: turn.room(viewport)) }
                 }
                 .coordinateSpace(name: PinnedTurn.space)
                 .onPreferenceChange(PinnedTopKey.self) { turn.top = $0 }
