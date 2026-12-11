@@ -4,8 +4,9 @@ import Foundation
 /// answered it, in Application Support, and when it last asked. The app shows a kept pack's lines (`show`) when it opens and
 /// each time it comes back, never under a screen on show, and asks tafs cloud for a newer pack at most once an hour (`ask`).
 /// With no pack, a refusal, no network or anything that isn't a pack for the language, the phone keeps what it has, and with
-/// nothing kept the build's own lines stand.
-final class ServedWordsStore {
+/// nothing kept the build's own lines stand. The phone app's only (`Services`, never the notification extension's `KIFF`):
+/// it reads the app's `Screenshots`. One shared store, its only mutable state behind a lock or on the main actor.
+final class ServedWordsStore: @unchecked Sendable {
     static let shared = ServedWordsStore()
 
     /// How often the app asks at most, whether the last ask was answered or not.
@@ -22,7 +23,12 @@ final class ServedWordsStore {
     let on: Bool
     @MainActor private var asking = false
     /// The pack laid over the lines now, by language and version: the same pack isn't checked again on each return.
-    private var shown: (lang: String, version: String)?
+    private var shown: (lang: String, version: String)? {
+        get { lock.lock(); defer { lock.unlock() }; return shownNow }
+        set { lock.lock(); shownNow = newValue; lock.unlock() }
+    }
+    private var shownNow: (lang: String, version: String)?
+    private let lock = NSLock()
 
     init(folder: URL? = nil, defaults: UserDefaults = .standard, baseURL: URL = TafsCloud.defaultURL, session: URLSession = .shared,
          build: ServedOverlay.Build? = ServedOverlay.Build.shipped, on: Bool = !Screenshots.enabled) {
@@ -83,6 +89,9 @@ final class ServedWordsStore {
         guard let url = parts?.url else { return }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
         if let version = kept(lang)?.version { request.setValue("\"\(version)\"", forHTTPHeaderField: "If-None-Match") }
+        // As every request to tafs cloud: the app and its build, and this device's zone. No session.
+        request.setValue(TafsCloud.app(), forHTTPHeaderField: TafsCloud.appHeader)
+        request.setValue(TafsCloud.deviceTimeZone(), forHTTPHeaderField: TafsCloud.timeZoneHeader)
         guard let (data, response) = try? await session.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200, data.count <= Self.most,
               ServedOverlay.Pack.parse(data, lang: lang) != nil else { return }

@@ -77,7 +77,10 @@ final class ServedWordsTests: XCTestCase {
         let build = try build()
         let fr = try catalog("fr")
         let built: (String) -> String = { fr[$0] ?? $0 }
-        XCTAssertTrue(build.held.contains("approval.approve_once"))
+        // A held key that's also a plain line: only the held check keeps it, so dropping that check fails this test.
+        XCTAssertTrue(build.held.contains("needs_you.approve_once"))
+        XCTAssertTrue(build.plain.contains("needs_you.approve_once"))
+        XCTAssertNotEqual(built("needs_you.approve_once"), "Approuver une seule fois", "a reworded line usable would take")
         XCTAssertFalse(build.plain.contains("_language"))
         XCTAssertEqual(build.values["alert.blocked.body"], ["device", "device|This"])
         let lines = ServedOverlay.lines(pack([
@@ -87,7 +90,7 @@ final class ServedWordsTests: XCTestCase {
             "alert.not_on": "Pas d'alertes.",
             "alert.needs_you": "Voir https://example.com",
             "alert.haptics": ["one": "x", "other": "y"],
-            "approval.approve_once": "Approuver",
+            "needs_you.approve_once": "Approuver une seule fois",
             "_language": "en",
             "account.voice.switch": try XCTUnwrap(ServedOverlay.asWritten(built("account.voice.switch"), values: nil)),
         ]), build: build, built: built)
@@ -146,6 +149,9 @@ final class ServedWordsTests: XCTestCase {
         await store.ask(lang)
         XCTAssertNil(WordsServer.asked.last?.value(forHTTPHeaderField: "If-None-Match"))
         XCTAssertEqual(WordsServer.asked.last?.url?.query, "lang=\(lang)")
+        XCTAssertEqual(WordsServer.asked.last?.value(forHTTPHeaderField: "X-Tafs-App"), TafsCloud.app(), "the app and its build, as every request")
+        XCTAssertNotNil(WordsServer.asked.last?.value(forHTTPHeaderField: "X-Time-Zone"))
+        XCTAssertNil(WordsServer.asked.last?.value(forHTTPHeaderField: "Authorization"), "no session")
         XCTAssertTrue(Words.served.lines.isEmpty, "a new pack isn't shown under the screen on show")
         store.show()
         XCTAssertEqual(Words.served.lines["account.voice.title"], "Served title")
