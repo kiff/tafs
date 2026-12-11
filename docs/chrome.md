@@ -647,7 +647,9 @@ was done.
   back or sort again.
 - **A tab of the run's own still on its blank page closes when the run ends.** It shows nothing the taf did, so it doesn't stay
   in the "· done" group loading nothing. A tab whose first page is still loading (Chrome's `pendingUrl` is the page the taf
-  opened) stays, so a Stop during that load leaves the person the page the taf went to.
+  opened) stays, so a Stop during that load leaves the person the page the taf went to. It's kept with that page, not its blank
+  one, so once the page is in, the taf's next tidy-up still knows it as the taf's and closes it, rather than reading it as moved
+  by the person and leaving it open outside the group.
 - **A page Chrome restores from its back-forward cache commits with no request,** so the network fence never sees it. A
   committed main-frame page off the run's sites that the run's own work brought is sent to a blank page and recorded, as a
   navigation is. One the person brought (their Back, in a tab of the run's own or one of theirs it joined) moves nothing: the tab
