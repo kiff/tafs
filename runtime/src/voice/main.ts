@@ -1,5 +1,5 @@
 import { liveConfig } from "./live.js";
-import { cachedToken, managedIdentityToken, relayServer, TOKENS_EVERY_MS, warmTokens } from "./relay.js";
+import { cachedToken, managedIdentityToken, relayServer, TOKENS_EVERY_MS, WARM_AHEAD_MS, warmTokens } from "./relay.js";
 
 /**
  * The relay's process. Its settings are names in its environment; a missing or wrong one stops it at start, named,
@@ -41,7 +41,7 @@ const server = relayServer({
   log,
 });
 // Both tokens fetched now and kept fresh, so no call waits on them; a call that comes first shares the fetch.
-const warm = () => void warmTokens({ relay: relayToken, voice: voiceToken }, log);
+const warm = () => void warmTokens({ relay: () => relayToken(WARM_AHEAD_MS), voice: () => voiceToken(WARM_AHEAD_MS) }, log);
 warm();
 setInterval(warm, TOKENS_EVERY_MS).unref();
 server.listen(Number(env.PORT) || 8080, () => console.log(JSON.stringify({ event: "listening" })));

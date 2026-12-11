@@ -61,8 +61,8 @@ jobs:
           az account set --subscription "$AZURE_SUBSCRIPTION_ID"
       - name: Build the image in the registry
         run: az acr build --registry "$REGISTRY" --image "voice-relay:${GITHUB_SHA}" --file Dockerfile.relay . --output none
-      # One replica always on (the owner's yes, 11 Dec, about US$10 a month): a call never waits on Azure starting the relay.
-      # Each deploy says so, so no deploy and no change made by hand leaves it at 0. Its most replicas aren't set here.
+      # One replica always on, so a call never waits on Azure starting the relay. Each deploy sets it, so no deploy and no
+      # change made by hand leaves it at 0. Its most replicas aren't set here.
       - name: Put it on the container app
         run: az containerapp update --name "$APP" --resource-group "$RESOURCE_GROUP" --image "${REGISTRY}.azurecr.io/voice-relay:${GITHUB_SHA}" --min-replicas 1 --output none
       - name: Read /healthz back

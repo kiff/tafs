@@ -270,6 +270,26 @@ test("a hold is read back with the question at 60 s from its first word, never d
   assert.ok(t.logs.includes("held:dropped:quiet"));
 });
 
+test("after the cap's read-back, words still held get their own 60 s, not a second read-back at once", async () => {
+  const t = harness({ run: () => [] });
+  t.turn("So about the invoice");
+  t.tool("wait_for_more");
+  for (let i = 0; i < 11; i++) {
+    await vi.advanceTimersByTimeAsync(5000);
+    t.turn(`and ${i}`);
+    t.tool("wait_for_more");
+  }
+  await vi.advanceTimersByTimeAsync(5100);
+  assert.equal(t.logs.filter((l) => l === "held:cap").length, 1);
+  // They answer the read-back with more that isn't a request yet: held again, and no second cap straight away.
+  await vi.advanceTimersByTimeAsync(2000);
+  t.turn("and the other one");
+  t.tool("wait_for_more");
+  await vi.advanceTimersByTimeAsync(1000);
+  assert.equal(t.logs.filter((l) => l === "held:cap").length, 1);
+  assert.equal(t.logs.filter((l) => l === "held:read_back").length, 1);
+});
+
 test("at the cap, a turn still being said is waited for, and its words are in the read-back", async () => {
   const t = harness({ run: () => [] });
   t.turn("About Monday");

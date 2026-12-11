@@ -312,7 +312,6 @@ export function appBuildOK(config: Pick<VoiceConfig, "minBuilds">, app: AppBuild
   return !!app && !!min && compareBuilds(app.build, min) >= 0;
 }
 
-/** Whether calls may start for the account: the switch, the accounts it's limited to, and the kinds of account. */
 /**
  * Whether an account may call: the switch on; not a store review account (TAFS_VOICE_REVIEW), even one the account list
  * names; in the account list when there is one, and with no list only once the review accounts are named (fail closed);

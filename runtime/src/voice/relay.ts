@@ -403,22 +403,28 @@ export async function managedIdentityToken(resource: string, env = process.env, 
   return j.access_token;
 }
 
+/** How often the relay's warm-up asks for its tokens between calls (warmTokens). */
+export const TOKENS_EVERY_MS = 10 * 60_000;
+/** The warm-up fetches a token again this long before it expires: more than its interval, so no call is left to. */
+export const WARM_AHEAD_MS = TOKENS_EVERY_MS + 2 * 60_000;
+
 /**
- * A token kept until a minute before it expires (read from its own exp). Asked again while it's being fetched, it
- * waits for that one fetch: a call that comes during the start's fetch (warmTokens) doesn't fetch a second.
+ * A token kept from its own exp (read from the token; unread, five minutes). A call takes it until a minute before it
+ * expires; the warm-up asks with WARM_AHEAD_MS, so it's fetched again before a call would need to. Asked again while
+ * it's being fetched, it waits for that one fetch: a call during the warm-up's fetch doesn't fetch a second.
  */
-export function cachedToken(get: () => Promise<string>, now: () => number = Date.now): () => Promise<string> {
+export function cachedToken(get: () => Promise<string>, now: () => number = Date.now): (aheadMs?: number) => Promise<string> {
   let token = "";
-  let until = 0;
+  let expires = 0;
   let pending: Promise<string> | undefined;
   const fetchOnce = async () => {
     try {
       const t = await get();
       try {
         const exp = (JSON.parse(Buffer.from(t.split(".")[1] ?? "", "base64url").toString("utf8")) as { exp?: number }).exp;
-        until = typeof exp === "number" ? exp * 1000 - 60_000 : now() + 5 * 60_000;
+        expires = typeof exp === "number" ? exp * 1000 : now() + 6 * 60_000;
       } catch {
-        until = now() + 5 * 60_000;
+        expires = now() + 6 * 60_000;
       }
       token = t;
       return t;
@@ -426,15 +432,12 @@ export function cachedToken(get: () => Promise<string>, now: () => number = Date
       pending = undefined;
     }
   };
-  return () => {
-    if (token && now() < until) return Promise.resolve(token);
+  return (aheadMs = 60_000) => {
+    if (token && now() < expires - aheadMs) return Promise.resolve(token);
     pending ??= fetchOnce();
     return pending;
   };
 }
-
-/** How often the relay asks for its tokens between calls; each one is fetched again only a minute before it expires. */
-export const TOKENS_EVERY_MS = 10 * 60_000;
 
 /**
  * The relay's tokens, fetched ahead of any call: at its start and then every TOKENS_EVERY_MS, so a call never waits
@@ -447,7 +450,7 @@ export async function warmTokens(tokens: Record<string, () => Promise<string>>, 
   const fields: Record<string, string> = { event: "tokens" };
   names.forEach((n, i) => {
     const g = got[i]!;
-    fields[n] = g.status === "fulfilled" ? "ok" : g.reason instanceof Error && /^identity_[a-z0-9]+$/.test(g.reason.message) ? g.reason.message : "identity_failed";
+    fields[n] = g.status === "fulfilled" ? "ok" : g.reason instanceof Error && IDENTITY_CODE.test(g.reason.message) ? g.reason.message : "identity_failed";
   });
   log(fields);
 }

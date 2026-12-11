@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import type http from "node:http";
 import { liveConfig, type LiveConfig } from "../../src/voice/live.js";
 import { contract } from "../contract.js";
-import { audioFrames, cachedToken, managedIdentityToken, MAX_AUDIO, warmTokens, micCounts, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
+import { audioFrames, cachedToken, managedIdentityToken, MAX_AUDIO, TOKENS_EVERY_MS, WARM_AHEAD_MS, warmTokens, micCounts, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
 import type { LiveEvent } from "../../src/voice/responses.js";
 
 const live = liveConfig({ host: "kiff-voice.services.ai.azure.com" }) as LiveConfig;
@@ -442,7 +442,9 @@ test("the relay's process warms the same getters a call uses, at its start and o
   const { readFileSync } = await import("node:fs");
   const main = readFileSync(new URL("../../src/voice/main.ts", import.meta.url), "utf8");
   assert.match(main, /relayToken,\s*voiceToken,/);
-  assert.match(main, /warmTokens\(\{ relay: relayToken, voice: voiceToken \}, log\)/);
+  assert.match(main, /warmTokens\(\{ relay: \(\) => relayToken\(WARM_AHEAD_MS\), voice: \(\) => voiceToken\(WARM_AHEAD_MS\) \}, log\)/);
+  // Warmed once at the start itself, before the socket listens, not only on the timer.
+  assert.ok(/^warm\(\);$/m.test(main) && main.indexOf("\nwarm();") < main.indexOf("server.listen("));
   assert.match(main, /setInterval\(warm, TOKENS_EVERY_MS\)\.unref\(\)/);
   assert.equal(main.split("managedIdentityToken(").length - 1, 2);
 });
@@ -454,4 +456,24 @@ test("each relay deploy keeps one replica always on, and leaves its most replica
   assert.equal(updates.length, 1);
   assert.match(updates[0]!, /--image "\$\{REGISTRY\}\.azurecr\.io\/voice-relay:\$\{GITHUB_SHA\}" --min-replicas 1 --output none$/);
   assert.doesNotMatch(wf, /--max-replicas|--min-replicas 0/);
+});
+
+test("with the warm-up every 10 minutes, no call ever fetches a token itself, however its expiry falls", async () => {
+  for (const life of [15, 30, 61, 90]) {
+    for (const offset of [0, 1, 4, 7, 9.5]) {
+      let clock = offset * 60_000, fetches = 0;
+      const token = cachedToken(async () => { fetches++; return jwt(Math.floor((clock + life * 60_000) / 1000)); }, () => clock);
+      await token(WARM_AHEAD_MS);
+      let byCalls = 0;
+      for (let minute = offset; minute < offset + 300; minute += 0.25) {
+        clock = minute * 60_000;
+        if (Math.abs(((minute - offset) * 60_000) % TOKENS_EVERY_MS) < 1) await token(WARM_AHEAD_MS);
+        const before = fetches;
+        await token();
+        byCalls += fetches - before;
+      }
+      assert.equal(byCalls, 0, `life ${life} min, offset ${offset}`);
+    }
+  }
+  assert.ok(WARM_AHEAD_MS > TOKENS_EVERY_MS + 60_000);
 });
