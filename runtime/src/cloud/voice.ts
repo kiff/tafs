@@ -4,6 +4,8 @@ import type { Fetch, KIFFIdentity } from "./kiff.js";
 import { VOICE_CONSENT, VOICE_CONSENT_VERSION, type VoiceConsentText } from "./voice-consent.js";
 import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES, type VoiceRefusalLines } from "./voice-lines.js";
 import { lowQuality } from "../voice/languages.js";
+import { maskedCodes } from "./page-codes.js";
+import { maskSecrets } from "./page-secrets.js";
 
 /**
  * A voice call with a taf (docs/voice-call.md, contracts/voice-call.json).
@@ -42,6 +44,12 @@ export const VOICE = {
   skewMs: 60_000,
   /** How long a start's wake of the relay may stay open: past a cold start, so the request itself holds the wake. */
   wakeMs: 30_000,
+  /** A turn written in the chat (TAFS_VOICE_TURNS) keeps at most this many characters; the rest is cut. */
+  turnChars: 2000,
+  /** At most this many turns in one post. */
+  turnsPerPost: 10,
+  /** At most this many turns in one call: one every two seconds of its longest length. The rest aren't written. */
+  turnsPerCall: 300,
 } as const;
 
 /** The header the relay sends the call's credential in, beside the call's session as its bearer. */
@@ -77,6 +85,11 @@ export interface VoiceConfig {
   relay?: RelayIdentity;
   /** An account's call seconds in a day, VOICE.daySeconds by default. */
   daySeconds?: number;
+  /**
+   * TAFS_VOICE_TURNS: a call's every turn written in the person's chat as it's said. Read on each post; only "on" turns
+   * it on, so unset or anything else writes nothing.
+   */
+  turns?: boolean;
 }
 
 export interface VoiceDeps {
@@ -127,6 +140,10 @@ export interface VoiceCall {
   /** KIFF's hold for the call: its id, and its key until the call is settled. */
   hold?: string;
   hold_key?: string;
+  /** How many of the call's turns were taken to be written in the chat (TAFS_VOICE_TURNS): counts, never words. */
+  turns?: number;
+  /** The chat the call's turns go to, once the first is written: every later turn of the call goes there too. */
+  chat?: string;
 }
 
 interface ConsentRecord {
@@ -183,10 +200,10 @@ export function voiceKinds(raw: string | undefined): AccountKind[] | undefined {
  * Who may call, from tafs cloud's settings: the switch (TAFS_VOICE), the accounts (TAFS_VOICE_TENANTS, ";" between
  * them) and the kinds of account (TAFS_VOICE_KINDS, read by voiceKinds). The function's config is built from it.
  */
-export function voiceAccess(env: Record<string, string | undefined>): Pick<VoiceConfig, "on" | "tenants" | "kinds"> {
+export function voiceAccess(env: Record<string, string | undefined>): Pick<VoiceConfig, "on" | "tenants" | "kinds" | "turns"> {
   const tenants = (env.TAFS_VOICE_TENANTS ?? "").split(";").map((x) => x.trim()).filter(Boolean);
   const kinds = voiceKinds(env.TAFS_VOICE_KINDS);
-  return { on: env.TAFS_VOICE === "on", ...(tenants.length ? { tenants } : {}), ...(kinds ? { kinds } : {}) };
+  return { on: env.TAFS_VOICE === "on", ...(tenants.length ? { tenants } : {}), ...(kinds ? { kinds } : {}), ...(env.TAFS_VOICE_TURNS === "on" ? { turns: true } : {}) };
 }
 
 /** Whether calls may start for the account: the switch, the accounts it's limited to, and the kinds of account. */
@@ -646,7 +663,7 @@ function voiceRoute(method: string, path: string): { taf?: string; call?: string
     if (method === "GET" && (p.length === 4 || p.length === 5) && action === "conversation") return { taf };
     return undefined;
   }
-  if (p[1] === "voice" && p[2] === "calls" && p.length === 5 && method === "POST" && p[4] === "check") return { call: p[3]! };
+  if (p[1] === "voice" && p[2] === "calls" && p.length === 5 && method === "POST" && (p[4] === "check" || p[4] === "turns")) return { call: p[3]! };
   return undefined;
 }
 
@@ -762,4 +779,72 @@ export async function endCall(deps: VoiceDeps, record: VoiceCall, body: Record<s
   const reason = typeof body.reason === "string" && END_REASONS.has(body.reason) ? body.reason : "error";
   const ended = await endRecord(deps, record.tenant, record.call, reason, body.seconds, now);
   return { ended: true, seconds: ended?.seconds ?? record.seconds, reason: ended?.reason ?? reason };
+}
+
+/** One turn of a call as it was said: the person's words, or the voice's own. */
+export interface SpokenTurn {
+  by: "person" | "voice";
+  text: string;
+  at: string;
+}
+
+const TURN_FIELDS = new Set(["by", "text", "at"]);
+
+/**
+ * A turns post's body, `{turns: [{by, text, at}]}` and nothing else: no field may name a chat, a taf, a person or an
+ * account, which all come from the call's record. Anything else in the body or a turn is refused, so a client that
+ * sends one finds out at once. Each turn's words are masked as a typed message's are and cut at VOICE.turnChars, and
+ * its time is kept within the call. A turn with no words is left out.
+ */
+export function spokenTurns(body: Record<string, unknown>, record: VoiceCall, now: Date): SpokenTurn[] {
+  const bad = (why: string) => new VoiceRefusal(400, "voice_turns_invalid", why);
+  if (Object.keys(body).some((k) => k !== "turns")) throw bad("a turns post carries only turns");
+  if (!Array.isArray(body.turns) || body.turns.length === 0) throw bad("turns is a list of the call's turns");
+  if (body.turns.length > VOICE.turnsPerPost) throw bad(`at most ${VOICE.turnsPerPost} turns in one post`);
+  const from = Date.parse(record.opened_at ?? record.minted_at);
+  const out: SpokenTurn[] = [];
+  for (const t of body.turns as unknown[]) {
+    if (!t || typeof t !== "object" || Array.isArray(t)) throw bad("a turn is {by, text, at}");
+    const turn = t as Record<string, unknown>;
+    if (Object.keys(turn).some((k) => !TURN_FIELDS.has(k))) throw bad("a turn carries only by, text and at");
+    if (turn.by !== "person" && turn.by !== "voice") throw bad("a turn is by the person or the voice");
+    if (typeof turn.text !== "string") throw bad("a turn's text is words");
+    const said = typeof turn.at === "string" ? Date.parse(turn.at) : NaN;
+    if (Number.isNaN(said)) throw bad("a turn's at is a time");
+    const text = maskedCodes(maskSecrets(turn.text)).trim().slice(0, VOICE.turnChars);
+    if (!text) continue;
+    out.push({ by: turn.by, text, at: new Date(Math.min(Math.max(said, from), now.getTime())).toISOString() });
+  }
+  return out;
+}
+
+/**
+ * The turns of a post the call may still write, counted on its record first: past VOICE.turnsPerCall none is. Only an
+ * open call's, and none while TAFS_VOICE_TURNS isn't on. Counted before they're written, so a write that fails still
+ * uses them up: the cap is never passed, whatever fails.
+ */
+export async function takeTurns(deps: VoiceDeps, record: VoiceCall, turns: SpokenTurn[]): Promise<{ take: SpokenTurn[]; dropped: number; chat?: string }> {
+  if (!turns.length || (await deps.config()).turns !== true) return { take: [], dropped: 0 };
+  const key = keys.call(record.tenant, record.call);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const current = (await deps.store.get(key)) as VoiceCall | undefined;
+    if (!current || current.state !== "open") throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
+    const used = current.turns ?? 0;
+    const take = turns.slice(0, Math.max(0, VOICE.turnsPerCall - used));
+    if (!take.length) return { take, dropped: turns.length, ...(current.chat ? { chat: current.chat } : {}) };
+    if (await deps.store.swap(key, current, { ...current, turns: used + take.length }, new Date(current.expires_at))) {
+      return { take, dropped: turns.length - take.length, ...(current.chat ? { chat: current.chat } : {}) };
+    }
+  }
+  throw new VoiceRefusal(503, "voice_busy", "try the turns again");
+}
+
+/** Keeps the chat the call's first turns went to, so its later ones go there too. One already kept stays. */
+export async function keepCallChat(deps: VoiceDeps, record: VoiceCall, chat: string): Promise<void> {
+  const key = keys.call(record.tenant, record.call);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const current = (await deps.store.get(key)) as VoiceCall | undefined;
+    if (!current || current.chat || !chat) return;
+    if (await deps.store.swap(key, current, { ...current, chat }, new Date(current.expires_at))) return;
+  }
 }

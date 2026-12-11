@@ -1,0 +1,1 @@
+- **A call's turns can be written in the chat as they're said:** behind `TAFS_VOICE_TURNS`, off, the relay can post a call's turns, the person's and the voice's, to the call's own chat as spoken turns that start no run and answer nothing; apps see them only when they ask (`spoken_turns=1`), and the export keeps them marked spoken ([voice](../docs/voice.md)).

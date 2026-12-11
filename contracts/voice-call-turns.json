@@ -1,0 +1,26 @@
+{
+  "about": "A voice call's turns in the taf's chat (TAFS_VOICE_TURNS; off, nothing is written). The relay posts POST /v1/voice/calls/{call}/turns with the call's session and credential (as its check), {turns: [{by: person | voice, text, at}]}: at most 10 turns a post, each cut at 2,000 characters and masked as a typed message, its time kept within the call; anything else in the post or a turn is 400 voice_turns_invalid, so no field names a chat, a taf or a person: they all come from the call's record. The answer says how many were written, and `dropped` past the call's 300 turns. A turn starts no run and answers no card. The chat read (GET /v1/tafs/{id}/conversation, and /{session}) carries them only with ?spoken_turns=1: each a message with `spoken: true`, `from: owner` for the person's words and `from: voice` for the voice's own, which is never the taf's answer. Without it, the chat is as before. The data export keeps them, marked spoken. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "post": {
+      "written": 2
+    },
+    "messages": [
+      {
+        "at": "2026-12-06T09:00:00.000Z",
+        "from": "owner",
+        "kind": "message",
+        "text": "Hello!",
+        "session": "sess1",
+        "spoken": true
+      },
+      {
+        "at": "2026-12-06T09:00:00.000Z",
+        "from": "voice",
+        "kind": "message",
+        "text": "Hi, I'm Rae.",
+        "session": "sess1",
+        "spoken": true
+      }
+    ]
+  }
+}

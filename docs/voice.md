@@ -208,6 +208,28 @@ speech model's languages, and the Speech to text locales):
 
 ## What is kept
 
+**A call's turns in the chat (`TAFS_VOICE_TURNS`, off until the words for it are live).** With it on, every turn of a
+call is written in the taf's chat as it's said, the person's and the voice's, each marked as spoken
+(`contracts/voice-call-turns.json`):
+
+- **The write:** the relay posts `POST /v1/voice/calls/{call}/turns` with the call's session and credential, as its
+  check, carrying `{turns: [{by: person | voice, text, at}]}` and nothing else. The account, the taf, the person and the
+  chat all come from the call's record. Anything else in the post or a turn is refused (`voice_turns_invalid`).
+- **Where:** the person's live chat with the call's taf for the first turns, and the same chat for every later turn of
+  the call. tafs cloud keeps the chat's id and a count on the call's record, never a word.
+- **The limits:** 10 turns a post, 2,000 characters a turn (the rest cut), 300 turns a call (counted before they're
+  written, so a failed write still uses them). Words are masked as a typed message's are.
+- **Nothing happens because of a turn:** no run, no card answered, no held call let go. A turn is never what the
+  person typed before a card (`typedBefore`), and KIFF's Card is answered only on the device, under its key
+  (`approval.ts`), so spoken words, read now or later, are never a yes.
+- **Who sees them:** the chat read carries them only to an app that asks with `?spoken_turns=1`, as messages with
+  `spoken: true`, `from: owner` for the person and `from: voice` for the voice, which is never shown as the taf's answer.
+  Every other reader gets the chat as before. The data export keeps them, marked spoken.
+- **How long:** they're `spoken_turn` events in kiff/agents, kept as messages are (30 days) and erased with the chat and
+  by Delete account. Only counts are logged (`voice_turns_written`, `voice_turns_dropped`).
+- **kiff/agents' half:** the route that appends them with no run, and a later run reading them as spoken, never as
+  typed, is kiff/agents' own change. Until it's live, the switch stays off.
+
 No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. When a call ends, the taf's chat is read again at once and lands at its newest message, so what was said and answered is in view with no tab switch (the voice says the rest is in the chat). Android reads it when the call ends on its own and when the person leaves it (`VoiceCalls`, `ended`). The call's start and a taf's message carry the device's IANA zone (`X-Time-Zone`), which tafs cloud checks and uses for the dates and times it says, else the account's zone. Words not sent live in the
 relay's memory for the call only. The relay's logs carry codes and counts, never a word anyone said, and never an
 error's own text.

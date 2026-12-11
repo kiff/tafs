@@ -6,7 +6,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, relayCall, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
+import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -311,7 +311,7 @@ export type AgentsAPI = Pick<Agents,
   "versions" | "switchVersion" | "cardsInForce" | "checkTool" | "startTrial" | "trial" | "beginSwitch" | "replaceSwitchDraft" | "cancelSwitch" | "createVersion" | "getVersion" |
   "createAttachment" | "readAttachment" | "listFiles" | "readDeliveredFile" | "downloadDeliveredFile" | "deleteDeliveredFile" |
   "halt" | "resume" | "halted" | "eraseTenant" | "aiSpent" | "runs" | "pausedRuns" |
-  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource" | "payOf" | "createExport" | "exportDownload">>;
+  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource" | "payOf" | "createExport" | "exportDownload" | "appendTurns">>;
 
 export interface Deps {
   agents: AgentsAPI;
@@ -1363,6 +1363,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         await markSigns(event, me, taf, components, deps, agreements, messages);
         await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
         lineForOldIPhones(event, components, messages);
+        spokenTurnsShown(event, messages);
         const latest = await latestRun(me, taf, sessions, deps, langOf(event), seen.runs);
         return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: null, ...(latest.failed ? { failed: latest.failed } : {}) };
       }
@@ -1646,6 +1647,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await markSigns(event, me, taf, components, deps, agreements, messages);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
     lineForOldIPhones(event, components, messages);
+    spokenTurnsShown(event, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
     const voice = await chatVoice(me, taf, access, deps);
@@ -1660,6 +1662,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await markSigns(event, me, taf, components, deps, agreements, messages);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
     lineForOldIPhones(event, components, messages);
+    spokenTurnsShown(event, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
     const voice = await chatVoice(me, taf, access, deps);
@@ -1965,6 +1968,12 @@ async function voiceRoutes(event: HTTPEvent, method: string, parts: string[], de
     if (!me.voice || !call || call.call !== parts[3]) throw new HTTPError(403, "only a voice call's own session checks it", { code: "voice_call_scope" });
     return voiced<unknown>(() => checkVoiceCall(voice, call, parseBody(event), now));
   }
+  if (parts[1] === "voice" && parts[2] === "calls" && parts.length === 5 && method === "POST" && parts[4] === "turns") {
+    const me = await person(event, deps);
+    const call = voiceCalls.get(me);
+    if (!me.voice || !call || call.call !== parts[3]) throw new HTTPError(403, "only a voice call's own session writes its turns", { code: "voice_call_scope" });
+    return voiced<unknown>(() => writeCallTurns(event, me, call, voice, deps, now));
+  }
   if (parts[1] === "me" && parts[2] === "voice") {
     const me = await person(event, deps);
     const lang = langOf(event);
@@ -1973,6 +1982,30 @@ async function voiceRoutes(event: HTTPEvent, method: string, parts: string[], de
     if (parts.length === 4 && parts[3] === "consent" && method === "DELETE") return withdrawVoiceConsent(voice, me, lang, now);
   }
   throw new HTTPError(404, "not found");
+}
+
+/**
+ * POST /v1/voice/calls/{call}/turns {turns: [{by, text, at}]}: the call's turns as they're said, the person's and the
+ * voice's, written in the person's own chat as `spoken_turn` events, with no run (TAFS_VOICE_TURNS; off, nothing is
+ * written). With the call's session and credential, as its check (voiceGate). The chat is the call's: its account, taf
+ * and person from the call's record, the person's live chat for the first turns and the same chat for every later one.
+ * A turn starts nothing and answers nothing: no run, no card, no held call. KIFF's Card is answered only on the device,
+ * under its key (approval.ts), so words written here, read now or later, are never a yes. Only counts are logged.
+ */
+async function writeCallTurns(event: HTTPEvent, me: KIFFIdentity, call: VoiceCall, voice: VoiceDeps, deps: Deps, now: Date): Promise<unknown> {
+  if ((await voice.config()).turns !== true) return { written: 0, off: true };
+  const turns = spokenTurns(parseBody(event), call, now);
+  const { take, dropped, chat } = await takeTurns(voice, call, turns);
+  if (dropped) console.log(JSON.stringify({ event: "voice_turns_dropped", dropped }));
+  if (!take.length) return { written: 0, ...(dropped ? { dropped } : {}) };
+  if (!deps.agents.appendTurns) throw new HTTPError(503, "a call's turns aren't written here", { code: "voice_turns_unavailable" });
+  const taf = await deps.tafs.get(call.tenant, call.taf).catch(() => undefined);
+  if (!taf || taf.removing) throw new HTTPError(403, "this voice call has ended", { code: "voice_call_ended" });
+  const at = await granted(event, taf.kiffAgent, { requester: member(me), ...(chat ? { session: chat } : { live: true }) }, deps);
+  const written = await agentsCall(() => deps.agents.appendTurns!(call.tenant, taf.id, take, at));
+  await keepCallChat(voice, call, written.session);
+  console.log(JSON.stringify({ event: "voice_turns_written", turns: take.length }));
+  return { written: take.length, ...(dropped ? { dropped } : {}) };
 }
 
 /**
@@ -3848,7 +3881,13 @@ export interface ThreadMessage {
    */
   id: string;
   at: string;
-  from: "owner" | "taf";
+  /** `voice`: a call's voice said it (a `spoken_turn`): never the taf's answer, and only to a reader that asks (spokenTurnsShown). */
+  from: "owner" | "taf" | "voice";
+  /**
+   * A call's turn as it was said, written with no run (a `spoken_turn`, TAFS_VOICE_TURNS): the person's words or the
+   * voice's. Never typed: never a card's answer, never what the person typed before a card (typedBefore).
+   */
+  spoken?: true;
   /** `continued`: the first item of a chat that follows on from one that went quiet (keepContinued), tafs cloud's words, with `note`. */
   kind: "kickoff" | "message" | "continued";
   text: string;
@@ -4108,6 +4147,14 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         }
         continue;
       }
+      if (e.kind === "spoken_turn") {
+        // A call's turn as it was said (writeCallTurns): the person's or the voice's, marked spoken, with no run.
+        const b = (e.body ?? {}) as { by?: unknown; text?: unknown };
+        const text = typeof b.text === "string" ? b.text.trim() : "";
+        if (!text || (b.by !== "person" && b.by !== "voice")) continue;
+        messages.push({ id: `spoken.${r.session.id}.${e.seq}`, at: iso(e.time), from: b.by === "voice" ? "voice" : "owner", kind: "message", text, session: r.session.id, spoken: true });
+        continue;
+      }
       if (e.kind !== "owner_message" && e.kind !== "agent_message" && e.kind !== "report") continue;
       if (lines.has(`${e.run}.${e.seq}`)) continue;
       const text = typeof (e.body as { text?: unknown })?.text === "string" ? ((e.body as { text: string }).text).trim() : "";
@@ -4283,7 +4330,7 @@ async function resultsOf(me: KIFFIdentity, taf: Taf, deps: Deps, read: Array<{ s
 
 /** The owner's message already in the thread with these words, in this chat, at this time: one send, recorded twice. */
 function sameOwnerMessage(messages: ThreadMessage[], session: string, at: string, text: string): ThreadMessage | undefined {
-  return messages.find((m) => m.from === "owner" && m.session === session && m.at === at && m.text === text);
+  return messages.find((m) => m.from === "owner" && !m.spoken && m.session === session && m.at === at && m.text === text);
 }
 
 /** One entry of the thread in order: a message, a card at its place, a held call, or a drive's end. */
@@ -4638,6 +4685,16 @@ export function iphoneBuild(userAgent: string | undefined): number | undefined {
 }
 
 /**
+ * A call's spoken turns (`spoken: true`) go only to a reader that asks with `spoken_turns=1`: an app built to draw the
+ * voice's turns as the voice's and the person's as spoken. Every other reader gets the chat as it was before them, so an
+ * app that knows only the owner and the taf never shows the voice's words as the taf's.
+ */
+export function spokenTurnsShown(event: HTTPEvent, messages: ThreadMessage[]): void {
+  if (new URLSearchParams(event.rawQueryString ?? "").get("spoken_turns") === "1") return;
+  for (let i = messages.length - 1; i >= 0; i--) if (messages[i]!.spoken) messages.splice(i, 1);
+}
+
+/**
  * On an iPhone build that can't approve a taf with no app, each open no-app card (a draft and no grant, unanswered) is
  * followed by one line of tafs cloud's, in the person's language, saying so and where it can be approved. A note in the
  * chat, nothing more: no card changes, nothing is marked or signed, and every other reader gets the chat as it was.
@@ -4936,7 +4993,7 @@ function shownLabel(label: string | undefined): string {
  */
 export function typedBefore(messages: readonly ThreadMessage[], c: Pick<ThreadComponent, "at" | "session">): ThreadMessage[] {
   const at = Date.parse(c.at);
-  return messages.filter((m) => m.from === "owner" && m.kind === "message" && !m.door && m.session === c.session && Date.parse(m.at) <= at);
+  return messages.filter((m) => m.from === "owner" && m.kind === "message" && !m.door && !m.spoken && m.session === c.session && Date.parse(m.at) <= at);
 }
 
 /** How long a typed message's mark is kept, as long as the chat's messages (PAGE.keptMs), and how many a taf keeps. */
@@ -5668,7 +5725,7 @@ export interface ExportedChat {
   updated: string;
   archived: boolean;
   /** `read_items`: on a run's last taf message, the ids of the items its turn read that are in this export's items (frame 4). */
-  messages: Array<{ id: string; at: string; from: "owner" | "taf"; text: string; attachments?: Array<{ name: string; type: string; size: number }>; read_items?: string[] }>;
+  messages: Array<{ id: string; at: string; from: "owner" | "taf" | "voice"; spoken?: true; text: string; attachments?: Array<{ name: string; type: string; size: number }>; read_items?: string[] }>;
 }
 
 /**
@@ -5741,7 +5798,7 @@ export async function exportData(me: KIFFIdentity, accessOf: () => Promise<Map<s
       chats.push({
         session: s.id, kind: s.kind, started: iso(s.started), updated: iso(s.updated), archived: s.archived === true,
         messages: messages.map((m) => ({
-          id: m.id, at: m.at, from: m.from, text: m.text,
+          id: m.id, at: m.at, from: m.from, ...(m.spoken ? { spoken: true as const } : {}), text: m.text,
           ...(m.attachments?.length ? { attachments: m.attachments.map((a) => ({ name: a.name, type: a.media_type, size: a.size })) } : {}),
           ...(readOn.has(m) ? { read_items: readOn.get(m)! } : {}),
         })),
@@ -5795,7 +5852,7 @@ export function readableExport(data: { exported_at: string; tafs: Array<{ name: 
     for (const c of taf.chats) {
       lines.push(`## ${c.kind === "trial" ? "Trial" : "Chat"} started ${c.started}${c.archived ? " (archived)" : ""}`, "");
       for (const m of c.messages) {
-        lines.push(`${m.at} ${m.from === "owner" ? "You" : taf.name}:`, m.text);
+        lines.push(`${m.at} ${m.from === "owner" ? "You" : m.from === "voice" ? "The voice" : taf.name}${m.spoken ? " (spoken on a call)" : ""}:`, m.text);
         for (const a of m.attachments ?? []) lines.push(`[attached: ${a.name}, ${a.type}, ${a.size} bytes]`);
         for (const id of m.read_items ?? []) lines.push(`[read the item: ${titleOf.get(id) ?? id} (${id})]`);
         lines.push("");
