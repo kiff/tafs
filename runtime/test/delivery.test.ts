@@ -234,6 +234,19 @@ describe("a taf's results reach their destination, checked by tafs cloud (result
     expect(w.agents.runs.filter((r) => r.source === retrySource(run.id, "grt_g:sheets_append_k3"))).toHaveLength(1);
   });
 
+  it("starts no hand-off on a viewer's read of one request either: that page settles as the list does", async () => {
+    const w = world([TO_INV]);
+    const run = await w.ran(RAE, "Refunded.\n\nHand-off\nInvoice 12 is paid.", []);
+    // Not a door's or another member's request, so Bo may read it: only whether that read acts is under test.
+    expect(run.requester?.kind).not.toBe("door");
+    const seen = await w.call("GET", `/v1/tafs/${RAE}/requests/${run.id}`, undefined, "bo");
+    expect(seen.status).toBe(200);
+    expect(w.agents.runs.filter((r) => r.agent === INV)).toHaveLength(0);
+    // A manager's read of the same request hands it off, once.
+    await w.call("GET", `/v1/tafs/${RAE}/requests/${run.id}`);
+    expect(w.agents.runs.filter((r) => r.agent === INV)).toHaveLength(1);
+  });
+
   it("hands the result to another taf as its work, once, and never back to the taf it came from", async () => {
     const w = world([TO_INV]);
     const run = await w.ran(RAE, "Refunded 3 orders.\n\nHand-off\nInvoice 12 is paid: €40, customer Ana. Mark it paid.", []);
