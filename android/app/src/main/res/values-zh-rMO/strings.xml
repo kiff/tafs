@@ -3051,6 +3051,7 @@
     <string name="voice_bubble_label">和 %1$s 說話</string>
     <string name="voice_bubble_talk">說話</string>
     <string name="voice_call_about">關於語音</string>
+    <string name="voice_call_bar_label">開啟與 %1$s 的通話</string>
     <string name="voice_call_chat">對話</string>
     <string name="voice_call_company_limit_reached">貴公司已達每月支出上限。管理帳單的人可以提高上限。</string>
     <string name="voice_call_connecting">正在連線…</string>
@@ -3063,11 +3064,14 @@
     <string name="voice_call_listening">正在聆聽…</string>
     <string name="voice_call_mic_refused">tafs 無法使用麥克風。若要和 taf 說話，請在裝置設定中允許使用麥克風。</string>
     <string name="voice_call_minutes_left">本月剩餘的內含分鐘數：%1$s</string>
+    <string name="voice_call_mute">靜音</string>
+    <string name="voice_call_muted">已靜音</string>
     <string name="voice_call_no_plan">語音通話包含在方案中。選擇方案即可和您的 taf 說話。</string>
     <string name="voice_call_note_label">語音寫下的備註 · 不會傳送給您的 taf</string>
     <string name="voice_call_speaking">正在說話…</string>
     <string name="voice_call_thinking">正在思考…</string>
     <string name="voice_call_unavailable">目前無法使用語音。請稍後再試。</string>
+    <string name="voice_call_unmute">取消靜音</string>
     <string name="voice_call_uses_credits">這通電話使用點數：每分鐘 %1$s。</string>
     <string name="voice_cancel_dictating">取消聽寫</string>
     <string name="voice_cannot">這部手機無法在本機辨識%1$s，因此這裡無法使用麥克風。您可以改用輸入。</string>

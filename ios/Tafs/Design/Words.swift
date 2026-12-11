@@ -6268,6 +6268,8 @@ enum Words {
         enum Call {
             /// About voice
             static var about: String { Words.line("voice.call.about") }
+            /// Open the call with {taf}
+            static func barLabel(taf: String) -> String { Words.line("voice.call.bar_label", taf) }
             /// Chat
             static var chat: String { Words.line("voice.call.chat") }
             /// Your company reached its monthly spend limit. Whoever manages billing can raise it.
@@ -6292,6 +6294,10 @@ enum Words {
             static var micRefused: String { Words.line("voice.call.mic_refused") }
             /// Included minutes left this month: {minutes}
             static func minutesLeft(minutes: String) -> String { Words.line("voice.call.minutes_left", minutes) }
+            /// Mute
+            static var mute: String { Words.line("voice.call.mute") }
+            /// Muted
+            static var muted: String { Words.line("voice.call.muted") }
             /// Voice calls come with a plan. Choose one to talk to your tafs.
             static var noPlan: String { Words.line("voice.call.no_plan") }
             /// The voice's note · not sent to your taf
@@ -6302,6 +6308,8 @@ enum Words {
             static var thinking: String { Words.line("voice.call.thinking") }
             /// Voice isn't available right now. Try again in a moment.
             static var unavailable: String { Words.line("voice.call.unavailable") }
+            /// Unmute
+            static var unmute: String { Words.line("voice.call.unmute") }
             /// This call uses credits: {credits} a minute.
             static func usesCredits(credits: String) -> String { Words.line("voice.call.uses_credits", credits) }
         }

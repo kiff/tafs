@@ -3291,6 +3291,7 @@
     <string name="voice_bubble_label">Hovor: %1$s</string>
     <string name="voice_bubble_talk">Hovoriť</string>
     <string name="voice_call_about">O hlase</string>
+    <string name="voice_call_bar_label">Otvoriť hovor: %1$s</string>
     <string name="voice_call_chat">Chat</string>
     <string name="voice_call_company_limit_reached">Vaša firma dosiahla svoj mesačný limit výdavkov. Ten, kto spravuje fakturáciu, ho môže zvýšiť.</string>
     <string name="voice_call_connecting">Pripája sa…</string>
@@ -3303,11 +3304,14 @@
     <string name="voice_call_listening">Počúva…</string>
     <string name="voice_call_mic_refused">tafs nemôže použiť mikrofón. Ak chcete hovoriť so svojím tafom, povoľte ho v nastaveniach zariadenia.</string>
     <string name="voice_call_minutes_left">Zostávajúce zahrnuté minúty tento mesiac: %1$s</string>
+    <string name="voice_call_mute">Stlmiť</string>
+    <string name="voice_call_muted">Stlmené</string>
     <string name="voice_call_no_plan">Hlasové hovory sú súčasťou tarifu. Vyberte si ho a hovorte so svojimi tafmi.</string>
     <string name="voice_call_note_label">Poznámka hlasu · neodosiela sa vášmu tafu</string>
     <string name="voice_call_speaking">Hovorí…</string>
     <string name="voice_call_thinking">Premýšľa…</string>
     <string name="voice_call_unavailable">Hlas teraz nie je dostupný. Skúste to o chvíľu.</string>
+    <string name="voice_call_unmute">Zrušiť stlmenie</string>
     <string name="voice_call_uses_credits">Tento hovor čerpá kredity: %1$s za minútu.</string>
     <string name="voice_cancel_dictating">Zrušiť diktovanie</string>
     <string name="voice_cannot">Tento telefón nevie rozpoznať jazyk %1$s priamo v telefóne, takže mikrofón tu nefunguje. Môžete písať.</string>
