@@ -16,9 +16,11 @@ permissions:
 
 # One run per pull request's text: a newer one (a push, an edit) replaces one still waiting or running. Reviews are checked
 # by public-text-review.yml, a workflow of its own, so a review never reports this check.
+# No cancelling: a push and a body edit seconds apart each run, at the same head, and each reads the title and body as they
+# are when it runs. A cancelled run there read as a red check beside its green twin.
 concurrency:
-  group: public-text-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: public-text-${{ github.event.pull_request.number }}-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   # The pull request's title and body, on its own events only: a review never reports this check, so a review can't clear a
