@@ -1142,7 +1142,8 @@ export class Runner {
       if (!tab) continue; // already gone
       const win = tab.active ? await c.windows.get(tab.windowId).catch(() => null) : null;
       const inUse = tab.active && win && win.focused;
-      const moved = typeof t !== "number" && t.url != null && (tab.url || "") !== t.url;
+      // Not moved while it's still loading the page it was saved with: that page hasn't come in yet.
+      const moved = typeof t !== "number" && t.url != null && (tab.url || "") !== t.url && (tab.pendingUrl || "") !== t.url;
       if (inUse || moved) {
         kept = true;
         // Still in the run's own group: it leaves it. One the person put in a group of their own stays there.
