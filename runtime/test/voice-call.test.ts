@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { contract } from "./contract.js";
@@ -1062,6 +1063,29 @@ describe("Talk by the account's kind (TAFS_VOICE_KINDS)", () => {
     w.voiceConfig.kinds = ["company"];
     const r = await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: minted.body.ticket, voice_session: minted.body.voice_session } });
     expect(r.status).toBe(401);
+  });
+
+  it("refuses the redemption of a company call minted before the setting named only personal accounts", async () => {
+    const w = world();
+    await w.allow();
+    const minted = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "co", body: {} });
+    expect(minted.status).toBe(200);
+    expect(await w.store.get(`t_acme#voice-call#${minted.body.call}`)).toMatchObject({ state: "minted", kind: "company" });
+    w.voiceConfig.kinds = ["personal"];
+    const r = await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: minted.body.ticket, voice_session: minted.body.voice_session } });
+    expect(r).toMatchObject({ status: 401, body: { code: "ticket_unknown" } });
+    // No credential, and no hold opened for it.
+    expect(r.body.credential).toBeUndefined();
+    expect([...w.holds.values()].some((h) => (h as { opened?: boolean }).opened)).toBe(false);
+  });
+
+  it("is wired into the function: its config spreads voiceAccess of its own environment", () => {
+    const src = readFileSync(new URL("../src/cloud/lambda.ts", import.meta.url), "utf8");
+    const body = src.slice(src.indexOf("function readVoiceConfig()"), src.indexOf("const voice: VoiceDeps"));
+    expect(body.split("...voiceAccess(process.env)").length - 1).toBe(1);
+    expect(body).not.toMatch(/process\.env\.TAFS_VOICE(_TENANTS|_KINDS)?\b(?!_)/);
+    // Nothing after it sets who may call another way.
+    expect(body).not.toMatch(/\b(on|tenants|kinds)\s*:/);
   });
 
   it("lets no account call when the list is set but names no kind", async () => {
