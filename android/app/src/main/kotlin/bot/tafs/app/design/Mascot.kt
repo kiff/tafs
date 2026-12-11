@@ -165,10 +165,11 @@ fun reducedMotion(): Boolean {
  * One mascot in a state, [frame] wide with its face [face] wide, moved as [motion] says. It moves only while it's composed and the
  * app is resumed (off screen, in the background or locked it stops), and Idle rests on its still after three floats. Success bounces
  * once, only on a change to it, never on appear. The taf list, notifications and widgets draw it with `MascotMotion.still`, so at
- * most one moves at a time. Decorative: screen readers skip it.
+ * most one moves at a time. Decorative: screen readers skip it. With [effects] off it draws the still and its float alone, never
+ * the state's rings, dots or glow (Talk's button: the Calling still, floating, as the voice F mockup draws it).
  */
 @Composable
-fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = MascotTiming.BUTTON_FRAME.dp, face: Dp = MascotTiming.BUTTON_FACE.dp, motion: MascotMotion = MascotMotion.simple) {
+fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = MascotTiming.BUTTON_FRAME.dp, face: Dp = MascotTiming.BUTTON_FACE.dp, motion: MascotMotion = MascotMotion.simple, effects: Boolean = true) {
   val shown = motion.shown(reducedMotion())
   val lifecycle = LocalLifecycleOwner.current.lifecycle
   val density = LocalDensity.current
@@ -224,7 +225,7 @@ fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = Mascot
     }
   }
   Box(modifier.size(frame).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
-    if (shown == MascotMotion.simple) MascotEffect(state, face) { effect.value }
+    if (shown == MascotMotion.simple && effects) MascotEffect(state, face) { effect.value }
     Image(
       painterResource(state.still), contentDescription = null,
       modifier = Modifier.size(face).graphicsLayer {

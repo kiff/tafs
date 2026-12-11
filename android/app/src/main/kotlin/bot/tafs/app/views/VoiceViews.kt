@@ -101,11 +101,13 @@ const val TALK_BUTTON = "voice-talk"
 
 /**
  * Talk on a taf's chat, never Coach's (the voice design, F as refined on 6 Dec): the 56 dp mascot, cut out over a soft round surface
- * that reads in both themes, with a visible "Talk" under it, since the box's mic stays dictation. Its face is the taf's state
- * ([talkFace]), moved as tafs cloud's `look.mascot_motion` says. TalkBack reads it as one button, "Talk to {taf}".
+ * that reads in both themes, with a visible "Talk" under it, since the box's mic stays dictation. Its face is always the Calling
+ * still, floating slowly as tafs cloud's `look.mascot_motion` says, with no rings and no Success bounce (`design/voice-f-mockup`,
+ * the owner's 11 Dec "it should float over the chat"). It floats over the chat ([TafChatScreen]), never in a band of its own.
+ * TalkBack reads it as one button, "Talk to {taf}".
  */
 @Composable
-fun TalkButton(tafName: String?, face: MascotState, enabled: Boolean, onTalk: () -> Unit, modifier: Modifier = Modifier) {
+fun TalkButton(tafName: String?, enabled: Boolean, onTalk: () -> Unit, modifier: Modifier = Modifier) {
   val label = tafName?.let { Words.Voice.Bubble.label(it) } ?: Words.Voice.Bubble.talk
   Column(
     modifier
@@ -121,41 +123,10 @@ fun TalkButton(tafName: String?, face: MascotState, enabled: Boolean, onTalk: ()
         .clip(CircleShape).background(Theme.panel).border(BorderStroke(1.dp, Theme.line), CircleShape),
       contentAlignment = Alignment.Center,
     ) {
-      Mascot(face, motion = LocalMascotMotion.current)
+      Mascot(MascotState.Calling, motion = LocalMascotMotion.current, effects = false)
     }
     Spacer(Modifier.height(3.dp))
     Text(Words.Voice.Bubble.talk, style = scaled(11, FontWeight.SemiBold, Theme.ink))
-  }
-}
-
-/** Talk's face for a taf in [state], as tafs cloud names it: Working while it runs, Needs you while it waits, else Idle. */
-fun talkFace(state: TafState?): MascotState = bot.tafs.app.design.mascotFace(state)
-
-/**
- * Whether a result just arrived in the chat (the mascot's Success): a run the chat showed working or waiting ([before], by id) is
- * now done with something to show. A run first seen already done isn't one: nothing says it arrived while the chat was open.
- */
-fun resultArrived(before: Map<String, bot.tafs.app.kiff.RunResult.State>, now: List<bot.tafs.app.kiff.RunResult>): Boolean = now.any {
-  !it.empty && it.state == bot.tafs.app.kiff.RunResult.State.done &&
-    before[it.id].let { was -> was == bot.tafs.app.kiff.RunResult.State.working || was == bot.tafs.app.kiff.RunResult.State.waiting }
-}
-
-/**
- * The runs a taf's chat has shown, by id, for Talk's Success: [read] says whether a result arrived since the last read. The chat
- * going out of sight ([stopped]) forgets them, so a run that finished while the app was away doesn't bounce Talk on return: the
- * first read back only sets what's shown.
- */
-class RunsSeen {
-  private var seen = emptyMap<String, bot.tafs.app.kiff.RunResult.State>()
-
-  fun read(now: List<bot.tafs.app.kiff.RunResult>): Boolean {
-    val arrived = resultArrived(seen, now)
-    seen = now.associate { it.id to it.state }
-    return arrived
-  }
-
-  fun stopped() {
-    seen = emptyMap()
   }
 }
 

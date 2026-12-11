@@ -90,7 +90,7 @@ class ChatKiffTest {
     m.loadChat("refunds-1")
     assertEquals(listOf("hello" to ChatMessage.From.owner, "Hi!" to ChatMessage.From.taf), m.messages().map { it.text to it.from })
     val request = transport.requestsTo(conversation).single()
-    assertEquals("https://cloud.tafs.kiff.dev/v1/tafs/taf_1/conversation", request.url)
+    assertEquals("https://cloud.tafs.kiff.dev/v1/tafs/taf_1/conversation?spoken_turns=1", request.url)
     assertEquals("Bearer at_1", request.headers["Authorization"])
   }
 

@@ -247,7 +247,9 @@ class TafsCloud(
   /** The taf's thread. A message the app can't read as the owner's or the taf's is left out, never the thread with it. With [session], that one chat only (kiff/tafs#73). */
   suspend fun conversation(id: String, session: String? = null, proof: String? = null, can: List<String> = emptyList()): Thread =
     thread(
-      "/v1/tafs/${escaped(id)}/conversation" + (session?.let { "/${escaped(it)}" } ?: "") + (if (can.isEmpty()) "" else "?can=" + can.joinToString(",")),
+      "/v1/tafs/${escaped(id)}/conversation" + (session?.let { "/${escaped(it)}" } ?: "") +
+        // A call's turns, as said (docs/voice.md): the person's spoken words and the voice's own lines, which this app draws.
+        "?" + (listOf("spoken_turns=1") + (if (can.isEmpty()) emptyList() else listOf("can=" + can.joinToString(",")))).joinToString("&"),
       // Coach's thread, read with this phone's planque read proof and the steps it can sign: tafs cloud then marks each approval
       // card with what its fingerprint covers (`signs`, docs/secure-connection.md). Without them, no mark.
       proof?.let { mapOf("Planque-Device-Signature" to it) } ?: emptyMap(),
@@ -263,6 +265,8 @@ class TafsCloud(
         val from = when (m.from) {
           "owner" -> ChatMessage.From.owner
           "taf" -> ChatMessage.From.taf
+          // The call's voice, in a call's turns: drawn as the voice's line. Any other sender is left out, never a failed read.
+          "voice" -> ChatMessage.From.voice
           else -> return@mapNotNull null
         }
         ChatMessage(
@@ -277,6 +281,7 @@ class TafsCloud(
             else -> ChatMessage.Kind.message
           },
           pageTurn = m.pageTurn == true,
+          spoken = m.spoken == true,
           // The items the run read, only on the taf's words: one the app can't read is left out.
           readItems = if (from != ChatMessage.From.taf) emptyList()
           else (m.readItems as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { TafItem.read(it) },

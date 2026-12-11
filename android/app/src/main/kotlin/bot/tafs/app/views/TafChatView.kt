@@ -128,6 +128,13 @@ private const val ROOM = "room"
 /** The thread's rows are this far apart: the room's size counts it. */
 private val RowGap = 8.dp
 
+/** A spoken turn's mark, and the voice's own line, for the tests. */
+const val SAID_IN_CALL = "chat-said-in-call"
+const val VOICE_TURN = "chat-voice-turn"
+
+/** The room under the chat's last row while Talk floats over it: Talk's frame, its word under it, and its margin from the edge. */
+internal val TalkRoom = (bot.tafs.app.design.MascotTiming.BUTTON_FRAME + 36).dp
+
 /**
  * A taf's thread: what it reports and asks, and what the owner tells it. A message steers the
  * taf within its job; it can't widen its Card, and every action it takes is still checked.
@@ -226,22 +233,6 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     if (results.isEmpty()) items else (items + results.map { ChatItem.Result(it) }).sortedBy { it.at }
   }
   val items = remember(read) { shown.order(read) }
-  // Success on Talk (the mascot brief): a result arriving while the chat is on screen bounces it once, then it shows the taf's
-  // state again. One that came while the chat was unseen shows none: a missed Success shows the taf's state.
-  val chatLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
-  val runsSeen = remember(tafId) { RunsSeen() }
-  var arrivals by remember(tafId) { mutableIntStateOf(0) }
-  var success by remember(tafId) { mutableStateOf(false) }
-  LaunchedEffect(results) {
-    if (runsSeen.read(results) && chatLifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) arrivals++
-  }
-  // Out of sight, what was shown is forgotten: a run that finished meanwhile doesn't bounce Talk on return.
-  androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { runsSeen.stopped() }
-  LaunchedEffect(arrivals) {
-    if (arrivals == 0) return@LaunchedEffect
-    success = true
-    try { kotlinx.coroutines.delay((bot.tafs.app.design.MascotTiming.BOUNCE_UP_MS + bot.tafs.app.design.MascotTiming.BOUNCE_DOWN_MS).toLong()) } finally { success = false }
-  }
   // Files, behind its switch: a chat's files go under its last answer, by the chat's session.
   val filesOn = LocalFiles.current != null
   val lastAnswer = remember(items, filesOn) {
@@ -441,12 +432,16 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     }.collect { measured -> if (measured != null) room = measured }
   }
 
+  // Talk floats over the chat at its bottom end (the left in a right-to-left language), never in a band of its own, and is hidden
+  // while a call is on (`design/voice-f-mockup`, the owner's 11 Dec "it should float over the chat"). The list ends with room as tall
+  // as Talk, so at its newest the last message ends above it, and scrolled up the chat passes under it.
+  val talkShown = voice != null && voiceUi?.talkableOn(tafId) == true && voiceUi.call == null
   Column(modifier.fillMaxSize()) {
     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
       LazyColumn(
         Modifier.widthIn(max = Readable).fillMaxSize().testTag("chat-thread"),
         state = listState,
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = if (talkShown) TalkRoom else 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         if (items.isEmpty() && tafId == COACH_CHAT && !thinking) {
@@ -561,6 +556,11 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
         }
       }
 
+      if (talkShown) {
+        Box(Modifier.widthIn(max = Readable).fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+          TalkButton(taf?.name, enabled = voiceUi?.busy != true, onTalk = talk, modifier = Modifier.padding(end = 16.dp, bottom = 8.dp))
+        }
+      }
       // The held call waiting for the owner, when it's out of view; and the way back down.
       Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val waiting = items.lastOrNull { it is ChatItem.Held }
@@ -637,12 +637,6 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     // the taf that tried the call, never on another taf's.
     voiceUi?.error?.takeIf { voiceUi.errorFor == tafId && voiceUi.asking == null && voiceUi.call == null }?.let {
       Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
-    }
-    // Talk, just above the box at its end side (the left in a right-to-left language), never inside it: the box's mic is dictation.
-    if (voice != null && voiceUi?.talkableOn(tafId) == true) {
-      Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
-        TalkButton(taf?.name, if (success) bot.tafs.app.design.MascotState.Success else talkFace(taf?.state), enabled = !voiceUi.busy && voiceUi.call == null, onTalk = talk)
-      }
     }
     Composer(
       name = taf?.name,
@@ -833,6 +827,8 @@ private fun MessageBody(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth().padding(start = 48.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      // Said in a call, not typed (`spoken`): marked over the bubble, as the voice F mockup draws "After the call".
+      if (message.spoken) Text(Words.Voice.Turn.saidInCall, style = scaled(12, FontWeight.SemiBold, Theme.dim), modifier = Modifier.testTag(SAID_IN_CALL))
       // A message may be files alone: then there are no words to show, send again or copy.
       if (message.text.isNotBlank()) Box {
         Text(
@@ -862,6 +858,14 @@ private fun MessageBody(
       if (message.attachments.isNotEmpty()) MessageFiles(message.attachments, tafId, files)
       // Written while a card waited: these words were the card's answer (`answers`).
       if (message.answers != null) Text(Chat.ANSWERED_CARD, style = scaled(12, color = Theme.dim))
+      MessageTime(message)
+    }
+  } else if (message.from == ChatMessage.From.voice) {
+    // The call's voice (`from: "voice"`): full width where a taf's answer stands, under "The voice · Said in a call", never the taf's
+    // name. Plain text, as said: no link, no menu, no report. It answers no card and starts no run.
+    Column(Modifier.fillMaxWidth().testTag(VOICE_TURN), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Text(Words.Voice.Turn.voice + " · " + Words.Voice.Turn.saidInCall, style = scaled(12, FontWeight.SemiBold, Theme.dim))
+      Text(message.text, style = scaled(15, color = Theme.ink))
       MessageTime(message)
     }
   } else if (message.kind == ChatMessage.Kind.note) {
