@@ -539,7 +539,7 @@ Read against kiff/tafs main `8713ca9` (live in tafs cloud), tafs-macos main `c29
 **Still open from 11 Dec:**
 - **The call's zone and its microphone counts on Windows and Linux:** one batch on each, then a release of each.
 - **iPhone, iPad and Apple Watch** wait on tafs#3242, and **macOS 12** on tafs-macos#417 and its next published build.
-- **Words served by tafs cloud** (`GET /v1/app/words`): tafs cloud's first step is in review (tafs#3246). No app reads served words yet: each reads `app/strings` at its pin.
+- **Words served by tafs cloud** (`GET /v1/app/words`): Android (tafs#3251), Windows (tafs-windows#476) and Linux (tafs-linux#250) read them on main, and the Chrome extension's side panel with this change (`chrome/src/served.js`; its page bar and toolbar title keep the catalog's words). iPhone, iPad and the Mac are in review (tafs#3260). Each shows a served line only where `vectors/served-words.json` allows, else its own build's line.
 
 ## Counting checks
 
