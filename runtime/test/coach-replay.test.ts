@@ -122,8 +122,9 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
   // pause, a label, an install, where results go) is the last call of its turn, so Coach waits for the owner's yes and
   // never acts on as if it were done. The tools come from COACH_CARDS, so a Card narrowed later is held to it too.
   const heldEveryCall = new Set(COACH_CARDS.filter((c) => c.limit === 0 && c.asks).flatMap((c) => c.actions));
-  // kiff/agents' cards the owner answers (show's Answerable owner cards) wait the same way: the owner's answer is the call's result.
-  const OWNER_CARDS = new Set(["confirm", "questions", "approval", "sign_in"]);
+  // kiff/agents' cards the run waits on wait the same way: the answer is the call's result. This is show's whole
+  // Answerable list (kiff/agents tool/show/answer.go), the person's cards and the result card a service answers alike.
+  const OWNER_CARDS = new Set(["confirm", "questions", "approval", "sign_in", "result", "drive", "ask_owner"]);
   const waits = (c: Call) => heldEveryCall.has(c.tool) || (c.tool === "show" && OWNER_CARDS.has(String(c.input.type)));
   const actsAfterAsking = (r: Replay) => r.turns.findIndex((t) => t.calls.some((c, i) => waits(c) && i < t.calls.length - 1));
   it("waits after a call the owner approves: it's the last of its turn", () => {
@@ -142,6 +143,7 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     const turnOf = (...calls: Call[]) => ({ owner: "x", calls });
     expect(actsAfterAsking(of(turnOf(plan, card("approval"))))).toBe(-1);
     expect(actsAfterAsking(of(turnOf(card("approval"), plan)))).toBe(0);
+    expect(actsAfterAsking(of(turnOf(card("drive"), plan)))).toBe(0);
     expect(actsAfterAsking(of(turnOf(card("steps"), plan)))).toBe(-1);
   });
 
