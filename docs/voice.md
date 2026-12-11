@@ -167,8 +167,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
     gain. Speech is raised toward −16 dBFS RMS (about −16 LUFS) by at most +12 dB, never lowered, and a soft limiter
     above −3 dBFS holds it under −1 dBFS. The gain follows speech frames only (−50 dBFS and up), so a pause doesn't pump
     it. The `mic` message adds `voice_rms` and `voice_peak` (the level as it came) and `loud_rms` and `loud_peak` (as
-    played), 0 to 32768 while the voice spoke, so one call shows the before and after at one volume. A relay that
-    doesn't list them yet ignores them. The owner's iPad played the voice at about 4 where YouTube is 10 (11 Dec).
+    played), 0 to 32768 while the voice spoke, so one call shows the before and after at one volume: the relay logs
+    them on the call's end as `mic_voice_rms` and so on. The owner's iPad played the voice at about 4 where YouTube is 10 (11 Dec).
   - **Voice processing stays on for the whole call.** Its noise suppression hands a quiet room's mic over as exact zeros
     while the person listens, so a moment of silence never counts as a dead mic. A tap that gets no buffer at all in its
     first 3 s (`heardNothing`), or only exact zeros for 10 s (`onlyZeros`, `zerosFor`), is captured again without
@@ -358,8 +358,8 @@ While a call is open, the iPhone and iPad send the relay their microphone's and 
 its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak","played","play_dropped","voice_rms","voice_peak","loud_rms","loud_peak"}`
 (`processed` 1 or 0, whether voice processing is still on; `peak` the loudest sample, 0 to 32768; `played` and
 `play_dropped` the taf's frames the speaker took and couldn't take, so the relay's end says whether the taf was heard;
-`voice_*` and `loud_*` the voice's level as it came and as played, 0 to 32768, which the relay logs once its `MIC_KEYS`
-lists them and drops until then), whole numbers
+`voice_*` and `loud_*` the voice's level as it came and as played, 0 to 32768, which the relay logs on the call's
+end), whole numbers
 only, never audio or words. Once the relay keeps the last `mic` and logs it on `ended`, a call the relay ends for hearing
 nothing still says whether the microphone heard, converted and sent; a relay that doesn't know `mic` ignores it.
 
