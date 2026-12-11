@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Uploads the signed release bundle to Google Play's internal track, with its release notes in the listing's languages (LOCALES)
+Uploads the signed release bundle to Google Play's internal track, with its release notes in the listing's languages (NOTES_LOCALES from 186; LOCALES before, and for the watch)
 (docs/android-app.md, "Releases to Play"). Only the internal track, ever: never production, closed or open testing, and
 never a rollout change. With --wear, the Wear OS watch's bundle goes to the watch's own internal track (`wear:internal`),
 with its own notes (docs/watch-wear.md, Versions). The token is a short-lived one from Google's workload identity federation (the release job's
 `google-github-actions/auth`), passed in PLAY_ACCESS_TOKEN; no key file exists anywhere.
 
-  play_internal.py --check                 the release notes of the current versionCode: one per language in LOCALES, each short enough; none fails
+  play_internal.py --check                 the release notes of the current versionCode: one per language (note_locales), each short enough; none fails
   play_internal.py --upload BUNDLE.aab     one edit: the bundle, the internal track's release with its notes, committed
                                            without sending anything for review (changesNotSentForReview)
   play_internal.py --wear --check          the same, for the watch's versionCode and notes
@@ -28,6 +28,16 @@ WEAR_TRACK = "wear:internal"  # And for the watch: Play's internal track for the
 # and 0.4.5 (400,000,010), the listing having both.
 LOCALES = ["en-US", "de-DE", "fr-FR", "es-ES", "es-419", "it-IT", "pt-PT", "pt-BR", "nl-NL", "pl-PL", "ko-KR"]
 NOTES_MAX = 500  # Play's limit for a release note, per language.
+# From 186, a phone version's notes are in every language the store listing has: the folders under play/listing/ (a test
+# holds the two equal). Older versions and the watch keep LOCALES, as their notes were written.
+NOTES_LOCALES = ["de-DE", "en-AU", "en-CA", "en-GB", "en-US", "es-419", "es-ES", "fr-FR", "it-IT", "ja-JP", "ko-KR", "nl-NL",
+                 "pl-PL", "pt-BR", "pt-PT", "zh-TW"]
+NOTES_FROM = 186
+
+
+def note_locales(code: int, wear: bool = False) -> list:
+    """The languages `code`'s notes are in: the listing's (NOTES_LOCALES) for a phone version from NOTES_FROM, else LOCALES."""
+    return NOTES_LOCALES if not wear and code >= NOTES_FROM else LOCALES
 API = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/" + PACKAGE
 UPLOAD = "https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/" + PACKAGE
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,15 +59,17 @@ def version_code(wear: bool = False) -> int:
     return code
 
 
-def notes(code: int, required: bool) -> list:
-    """The release notes for `code`, from play/release-notes/<code>/<locale>.txt: one for each of LOCALES, or none when not required."""
+def notes(code: int, required: bool, wear: bool = False) -> list:
+    """The release notes for `code`, from play/release-notes/<code>/<locale>.txt: one for each of its languages (note_locales),
+    or none when not required."""
+    locales = note_locales(code, wear)
     folder = os.path.join(HERE, "release-notes", str(code))
     if not os.path.isdir(folder):
         if required:
-            sys.exit(f"no release notes for versionCode {code}: add play/release-notes/{code}/<locale>.txt for {', '.join(LOCALES)}")
+            sys.exit(f"no release notes for versionCode {code}: add play/release-notes/{code}/<locale>.txt for {', '.join(locales)}")
         return []
     out, problems = [], []
-    for locale in LOCALES:
+    for locale in locales:
         path = os.path.join(folder, f"{locale}.txt")
         if not os.path.isfile(path):
             problems.append(f"{locale}: missing")
@@ -69,7 +81,7 @@ def notes(code: int, required: bool) -> list:
         elif len(text) > NOTES_MAX:
             problems.append(f"{locale}: {len(text)} characters, Play takes {NOTES_MAX}")
         out.append({"language": locale, "text": text})
-    extra = sorted(set(n[:-4] for n in os.listdir(folder) if n.endswith(".txt")) - set(LOCALES))
+    extra = sorted(set(n[:-4] for n in os.listdir(folder) if n.endswith(".txt")) - set(locales))
     if extra:
         problems.append(f"not one of the listing's languages: {', '.join(extra)}")
     if problems:
@@ -140,7 +152,7 @@ def upload(bundle: str, wear: bool = False) -> None:
         sys.exit("PLAY_ACCESS_TOKEN is empty: the workload identity sign-in didn't run")
     track = WEAR_TRACK if wear else TRACK
     code = version_code(wear) if wear else version_code()
-    release_notes = notes(code, required=True)
+    release_notes = notes(code, required=True, wear=wear)
     edit = call("POST", f"{API}/edits", token, body={})["id"]
     with open(bundle, "rb") as f:
         sent = call("POST", f"{UPLOAD}/edits/{edit}/bundles?uploadType=media", token, raw=f.read(), kind="application/octet-stream")
@@ -166,7 +178,7 @@ def main(argv: list) -> None:
         code = version_code(wear) if wear else version_code()
         # Required here as at the upload: a version with no notes fails `test` in its own pull request, never the release
         # after its merge (Android 105 merged with none, and only `release` refused it).
-        found = notes(code, required=True)
+        found = notes(code, required=True, wear=wear)
         print(f"versionCode {code}: release notes in {len(found)} languages")
     elif len(argv) == 2 and argv[0] == "--upload":
         upload(argv[1], wear) if wear else upload(argv[1])

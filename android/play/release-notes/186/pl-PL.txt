@@ -1,0 +1,6 @@
+Nowości:
+• Mów unosi się nad czatem tafa, który zachowuje pełną wysokość.
+• W trakcie rozmowy możesz ją zmniejszyć: pasek nad czatem ją pokazuje, z Wycisz i Zakończ rozmowę.
+• Po zakończeniu rozmowy twoja prośba do tafa i jego odpowiedź są już w czacie.
+• Mów najpierw prosi o zgodę na głos, zanim telefon zapyta o mikrofon.
+• Czat śledzi nowe uruchomienie tafa w trakcie pracy, także takie, które taf rozpoczął sam.

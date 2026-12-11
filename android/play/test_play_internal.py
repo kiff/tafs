@@ -163,5 +163,17 @@ class PlayInternal(unittest.TestCase):
         p.main(["--wear", "--check"])
 
 
+    def test_from_186_the_notes_are_in_every_language_the_listing_has(self):
+        # The listing's languages are its folders; the notes' list is held equal to them, so a language added to the listing
+        # fails here until the notes take it too.
+        listing = os.path.join(os.path.dirname(os.path.abspath(p.__file__)), "listing")
+        folders = sorted(d for d in os.listdir(listing) if os.path.isdir(os.path.join(listing, d)))
+        self.assertEqual(sorted(p.NOTES_LOCALES), folders)
+        self.assertEqual(p.note_locales(186), p.NOTES_LOCALES)
+        self.assertEqual(p.note_locales(185), p.LOCALES)
+        self.assertEqual(p.note_locales(400_000_010, wear=True), p.LOCALES)
+        self.assertEqual([n["language"] for n in p.notes(186, required=True)], p.NOTES_LOCALES)
+
+
 if __name__ == "__main__":
     unittest.main()
