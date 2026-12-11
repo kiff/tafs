@@ -39,6 +39,15 @@ class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
 
   @Volatile private var running = false
 
+  // The call's own counts (`mic`): whole numbers only, never audio or words.
+  private val buffers = java.util.concurrent.atomic.AtomicLong()
+  private val bytes = java.util.concurrent.atomic.AtomicLong()
+  private val failed = java.util.concurrent.atomic.AtomicLong()
+  private val peak = java.util.concurrent.atomic.AtomicLong()
+  private val played = java.util.concurrent.atomic.AtomicLong()
+  private val playDropped = java.util.concurrent.atomic.AtomicLong()
+  @Volatile private var processed = 0L
+
   override fun startMic(onPcm: (ByteArray, Int) -> Unit): Boolean {
     if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return false
     val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -59,6 +68,7 @@ class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
       if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(mic.audioSessionId) else null,
       if (NoiseSuppressor.isAvailable()) NoiseSuppressor.create(mic.audioSessionId) else null,
     ).onEach { it.enabled = true }
+    processed = if (effects.any { it is AcousticEchoCanceler && it.enabled }) 1L else 0L
     enterCall()
     try {
       mic.startRecording()
@@ -76,7 +86,15 @@ class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
       val buffer = ByteArray(chunk)
       while (running) {
         val n = mic.read(buffer, 0, buffer.size)
-        if (n > 0 && running) onPcm(buffer, n) else if (n < 0) break
+        if (n > 0 && running) {
+          buffers.incrementAndGet()
+          bytes.addAndGet(n.toLong())
+          peak.accumulateAndGet(loudest(buffer, n), ::maxOf)
+          onPcm(buffer, n)
+        } else if (n < 0) {
+          failed.incrementAndGet()
+          break
+        }
       }
     }
     return true
@@ -88,7 +106,8 @@ class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
       if (at != generation.get() || !running) return@speak
       val out = pcm.copyOf()
       loudness.apply(out)
-      speaker()?.write(out, 0, out.size, AudioTrack.WRITE_BLOCKING)
+      val wrote = speaker()?.write(out, 0, out.size, AudioTrack.WRITE_BLOCKING) ?: -1
+      if (wrote > 0) played.incrementAndGet() else playDropped.incrementAndGet()
     }
   }
 
@@ -126,6 +145,23 @@ class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
     }
     player.shutdown()
     leaveCall()
+  }
+
+  override fun counts(): MicCounts = MicCounts(
+    buffers = buffers.get(), converted = buffers.get(), failed = failed.get(), bytes = bytes.get(), channels = 1,
+    rate = RATE.toLong(), processed = processed, peak = peak.get(), played = played.get(), playDropped = playDropped.get(),
+    voiceRms = loudness.voiceRms.toLong(), voicePeak = loudness.voicePeak.toLong(), loudRms = loudness.loudRms.toLong(),
+    loudPeak = loudness.loudPeak.toLong(),
+  )
+
+  /** The loudest of the first [length] bytes' 16-bit samples, 0 to 32768. */
+  private fun loudest(pcm: ByteArray, length: Int): Long {
+    var top = 0
+    for (i in 0 until length / 2) {
+      val v = ((pcm[2 * i].toInt() and 0xFF) or (pcm[2 * i + 1].toInt() shl 8)).toShort().toInt()
+      top = maxOf(top, kotlin.math.abs(v))
+    }
+    return top.toLong()
   }
 
   private fun speaker(): AudioTrack? = track ?: run {

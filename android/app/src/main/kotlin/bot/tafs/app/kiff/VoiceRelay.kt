@@ -38,6 +38,18 @@ sealed interface RelayEvent {
 }
 
 /** The socket's own rules, as the contract writes them: what the app sends, and how its audio goes. */
+/**
+ * What a call's microphone, socket and player did so far, as whole numbers only: no audio and no words (the `mic` message).
+ * [processed] is 1 while the platform's echo cancelling is on; [peak] the loudest sample heard, 0 to 32768; the last four the
+ * voice's level while it spoke, 0 to 32768, as the relay sent it and as it played ([VoiceLoudness]).
+ */
+data class MicCounts(
+  val buffers: Long = 0, val converted: Long = 0, val failed: Long = 0, val bytes: Long = 0, val channels: Long = 0,
+  val rate: Long = 0, val sent: Long = 0, val sendFailed: Long = 0, val processed: Long = 1, val peak: Long = 0,
+  val played: Long = 0, val playDropped: Long = 0, val voiceRms: Long = 0, val voicePeak: Long = 0, val loudRms: Long = 0,
+  val loudPeak: Long = 0,
+)
+
 object VoiceRelay {
   /** 16-bit PCM, mono, at 24 kHz, both ways. */
   const val SAMPLE_RATE = 24_000
@@ -53,6 +65,9 @@ object VoiceRelay {
    * stays on connecting until then; the start's ticket lasts 60 s and is used only by the hello, after the open.
    */
   const val OPEN_WITHIN_MS = 30_000L
+
+  /** How often an open call's own counts go to the relay (`mic`). */
+  const val MIC_EVERY_MS = 5_000L
 
   /** The pause before the one redial, when the first socket fails before it opens. */
   const val REDIAL_AFTER_MS = 1_000L
@@ -91,6 +106,20 @@ object VoiceRelay {
 
   /** The person turned their microphone off ([on] true) or on again: the relay then keeps a muted call past its 30 s of quiet. */
   fun mute(on: Boolean): String = message(buildJsonObject { put("type", "mute"); put("on", on) })
+
+  /**
+   * The `mic` message: the call's own counts, each a whole number from 0 to 2^31 − 1, in the contract's keys, so the relay's
+   * end-of-call line says whether the microphone heard and sent, whether the speaker played the taf, and how loud.
+   */
+  fun mic(c: MicCounts): String = message(buildJsonObject {
+    put("type", "mic")
+    listOf(
+      "buffers" to c.buffers, "converted" to c.converted, "failed" to c.failed, "bytes" to c.bytes, "channels" to c.channels,
+      "rate" to c.rate, "sent" to c.sent, "send_failed" to c.sendFailed, "processed" to c.processed, "peak" to c.peak,
+      "played" to c.played, "play_dropped" to c.playDropped, "voice_rms" to c.voiceRms, "voice_peak" to c.voicePeak,
+      "loud_rms" to c.loudRms, "loud_peak" to c.loudPeak,
+    ).forEach { (k, v) -> put(k, v.coerceIn(0L, Int.MAX_VALUE.toLong())) }
+  })
 
   /** Recorded PCM as the socket takes it: frames of at most [MAX_FRAME_BYTES], each an even size (a trailing odd byte is dropped). */
   fun frames(pcm: ByteArray, length: Int = pcm.size): List<ByteArray> {

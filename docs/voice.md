@@ -107,9 +107,13 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   cancelling and noise suppression where it has them, on the loudspeaker unless a headset is connected. The voice is raised to
   a speaker's level before it plays (`kiff/VoiceLoudness.kt`, the same rule as iPhone and iPad's): toward −16 dBFS RMS by at most
   +12 dB, never lowered, held under −1 dBFS by a soft limiter above −3 dBFS, following speech frames only, so a pause
-  doesn't pump it, and ramped across each frame from the last one's, so it never steps. It keeps the voice's level as it came
-  and as it played (the `mic` message's four level counts), but Android sends no `mic` message yet, so they aren't sent.
-  Nothing is kept.
+  doesn't pump it, and ramped across each frame from the last one's, so it never steps. Nothing is kept.
+- **The call's counts** (`mic`, every 5 s while the call is open, `VoiceRelay.mic`): whole numbers only, in the contract's keys.
+  The microphone's buffers, bytes, failed reads and loudest sample; `converted` equals `buffers`, since Android records at
+  24 kHz with no conversion; `channels` 1, `rate` 24000; `processed` 1 while the platform's echo cancelling is on; the
+  socket's `sent` and `send_failed` frames; the player's `played` and `play_dropped` frames; and the voice's level while it
+  spoke, as it came (`voice_rms`, `voice_peak`) and as it played (`loud_rms`, `loud_peak`). The relay logs them at the call's
+  end. They start once the microphone does and stop with the call.
 - **Account › Voice:** a switch, on while consent A is given. Turning it off withdraws consent A, which ends a call at once;
   turning it on shows consent A, with no call after it. Signing out hangs up.
 - The minutes line, under the words heard, is the start's: "Included minutes left this month" from

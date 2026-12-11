@@ -6,6 +6,7 @@ import bot.tafs.app.kiff.VoiceCallState
 import bot.tafs.app.kiff.VoiceDialer
 import bot.tafs.app.kiff.VoiceLine
 import bot.tafs.app.kiff.VoiceLineListener
+import bot.tafs.app.kiff.MicCounts
 import bot.tafs.app.kiff.VoiceRelay
 import bot.tafs.app.kiff.VoiceSession
 import bot.tafs.app.kiff.VoiceStart
@@ -48,6 +49,7 @@ class VoiceSessionTest {
     override fun play(pcm: ByteArray) { played += pcm }
     override fun flush() { flushed++ }
     override fun stop() { stopped = true }
+    override fun counts() = MicCounts(buffers = 7, converted = 7, bytes = 33_600, channels = 1, rate = 24_000, peak = 900, played = 4, voiceRms = 1_000, loudRms = 3_900)
   }
 
   private val line = FakeLine()
@@ -129,6 +131,62 @@ class VoiceSessionTest {
     other.mute(false)
     otherListener!!.onOpen()
     assertEquals(listOf("hello"), otherLine.texts.map { type(it) })
+  }
+
+  /**
+   * While the call is open, its own counts go to the relay every 5 s (`mic`), the microphone's and the player's with the socket's
+   * sends, in exactly the relay's keys (MIC_KEYS in runtime/src/voice/relay.ts); none before the microphone starts, none after the end.
+   */
+  @Test fun anOpenCallSendsItsCountsEveryFiveSecondsUntilItEnds() {
+    val scope = TestScope()
+    val audio = FakeAudio()
+    val session = VoiceSession(start, dialer, audio, scope)
+    session.open()
+    listener!!.onOpen()
+    audio.mic!!(ByteArray(20_000), 20_000)
+    scope.advanceTimeBy(VoiceRelay.MIC_EVERY_MS - 1)
+    scope.runCurrent()
+    assertTrue("none before 5 s", line.texts.none { type(it) == "mic" })
+    scope.advanceTimeBy(2)
+    scope.runCurrent()
+    val mic = line.texts.filter { type(it) == "mic" }
+    assertEquals(1, mic.size)
+    val o = KiffClient.json.parseToJsonElement(mic.single()).jsonObject
+    val relayKeys = Regex("""MIC_KEYS = \[([^\]]*)\]""").find(File("../../runtime/src/voice/relay.ts").readText())!!.groupValues[1]
+      .let { Regex("\"([a-z_]+)\"").findAll(it).map { m -> m.groupValues[1] }.toSet() }
+    assertEquals(16, relayKeys.size)
+    assertEquals(relayKeys + "type", o.keys)
+    // The socket's two frames (20,000 bytes in 16 KB frames), with the audio's own counts.
+    assertEquals(2, o["sent"]!!.jsonPrimitive.content.toInt())
+    assertEquals(0, o["send_failed"]!!.jsonPrimitive.content.toInt())
+    assertEquals(7, o["buffers"]!!.jsonPrimitive.content.toInt())
+    assertEquals(3_900, o["loud_rms"]!!.jsonPrimitive.content.toInt())
+    scope.advanceTimeBy(VoiceRelay.MIC_EVERY_MS)
+    scope.runCurrent()
+    assertEquals(2, line.texts.count { type(it) == "mic" })
+    // Ended: no more.
+    session.hangUp()
+    val after = line.texts.size
+    scope.advanceTimeBy(VoiceRelay.MIC_EVERY_MS * 3)
+    scope.runCurrent()
+    assertEquals(after, line.texts.size)
+  }
+
+  @Test fun aRefusedMicrophoneSendsNoCounts() {
+    val scope = TestScope()
+    val session = VoiceSession(start, dialer, FakeAudio(micWorks = false), scope)
+    session.open()
+    listener!!.onOpen()
+    scope.advanceTimeBy(VoiceRelay.MIC_EVERY_MS * 2)
+    scope.runCurrent()
+    assertTrue(line.texts.none { type(it) == "mic" })
+  }
+
+  @Test fun theCountsAreWholeNumbersTheRelayKeeps() {
+    val o = KiffClient.json.parseToJsonElement(VoiceRelay.mic(MicCounts(bytes = Long.MAX_VALUE, failed = -3))).jsonObject
+    assertEquals(Int.MAX_VALUE.toString(), o["bytes"]!!.jsonPrimitive.content)
+    assertEquals("0", o["failed"]!!.jsonPrimitive.content)
+    assertEquals("1", o["processed"]!!.jsonPrimitive.content)
   }
 
   @Test fun aStartThatIsntWholeIsNeverDialled() {
