@@ -37,10 +37,9 @@ sealed interface RelayEvent {
   data class Ended(val reason: String) : RelayEvent
 }
 
-/** The socket's own rules, as the contract writes them: what the app sends, and how its audio goes. */
 /**
  * What a call's microphone, socket and player did so far, as whole numbers only: no audio and no words (the `mic` message).
- * [processed] is 1 while the platform's echo cancelling is on; [peak] the loudest sample heard, 0 to 32768; the last four the
+ * [processed] is 1 while the platform's echo cancelling is on; [peak] the loudest sample sent, 0 to 32768 (none while muted, as only silence is sent); the last four the
  * voice's level while it spoke, 0 to 32768, as the relay sent it and as it played ([VoiceLoudness]).
  */
 data class MicCounts(
@@ -50,6 +49,7 @@ data class MicCounts(
   val loudPeak: Long = 0,
 )
 
+/** The socket's own rules, as the contract writes them: what the app sends, and how its audio goes. */
 object VoiceRelay {
   /** 16-bit PCM, mono, at 24 kHz, both ways. */
   const val SAMPLE_RATE = 24_000
@@ -120,6 +120,16 @@ object VoiceRelay {
       "loud_rms" to c.loudRms, "loud_peak" to c.loudPeak,
     ).forEach { (k, v) -> put(k, v.coerceIn(0L, Int.MAX_VALUE.toLong())) }
   })
+
+  /** The loudest of the first [length] bytes' 16-bit samples, 0 to 32768. */
+  fun loudest(pcm: ByteArray, length: Int = pcm.size): Long {
+    var top = 0
+    for (i in 0 until length / 2) {
+      val v = ((pcm[2 * i].toInt() and 0xFF) or (pcm[2 * i + 1].toInt() shl 8)).toShort().toInt()
+      top = maxOf(top, kotlin.math.abs(v))
+    }
+    return top.toLong()
+  }
 
   /** Recorded PCM as the socket takes it: frames of at most [MAX_FRAME_BYTES], each an even size (a trailing odd byte is dropped). */
   fun frames(pcm: ByteArray, length: Int = pcm.size): List<ByteArray> {

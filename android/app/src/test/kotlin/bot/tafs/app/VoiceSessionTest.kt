@@ -172,6 +172,32 @@ class VoiceSessionTest {
     assertEquals(after, line.texts.size)
   }
 
+  /**
+   * `peak` is the loudest sample sent, as iPhone's is: while muted only silence goes, so nothing of what the microphone hears then
+   * is measured, however loud; a sample before the mute counts, and the audio's own counts never set it.
+   */
+  @Test fun aMutedCallsPeakIsOnlyWhatWasSent() {
+    val scope = TestScope()
+    val audio = FakeAudio()
+    val session = VoiceSession(start, dialer, audio, scope)
+    session.open()
+    listener!!.onOpen()
+    fun pcm(sample: Int) = ByteArray(480).also { for (i in it.indices step 2) { it[i] = (sample and 0xFF).toByte(); it[i + 1] = (sample shr 8).toByte() } }
+    audio.mic!!(pcm(1_000), 480)
+    session.mute(true)
+    audio.mic!!(pcm(30_000), 480)
+    audio.mic!!(pcm(-32_768), 480)
+    scope.advanceTimeBy(VoiceRelay.MIC_EVERY_MS + 1)
+    scope.runCurrent()
+    val o = KiffClient.json.parseToJsonElement(line.texts.last { type(it) == "mic" }).jsonObject
+    assertEquals("1000", o["peak"]!!.jsonPrimitive.content)
+    // The reads still count: three buffers came from the microphone (FakeAudio's own counts aside, the session sent three).
+    assertEquals(3, o["sent"]!!.jsonPrimitive.content.toInt())
+    session.mute(false)
+    audio.mic!!(pcm(2_000), 480)
+    assertEquals(2_000L, session.counted().peak)
+  }
+
   @Test fun aRefusedMicrophoneSendsNoCounts() {
     val scope = TestScope()
     val session = VoiceSession(start, dialer, FakeAudio(micWorks = false), scope)

@@ -135,6 +135,7 @@ class VoiceSession(
   private var micTimer: Job? = null
   private val sent = java.util.concurrent.atomic.AtomicLong()
   private val sendFailed = java.util.concurrent.atomic.AtomicLong()
+  private val peak = java.util.concurrent.atomic.AtomicLong()
   private var opened = false
 
   /** Which dial the socket's callbacks are for: a late callback from an earlier socket is ignored. */
@@ -210,7 +211,13 @@ class VoiceSession(
     opened = true
     helloTimer?.cancel()
     if (muted) line?.text(VoiceRelay.mute(true))
-    val mic = audio.startMic { pcm, length -> if (!over) VoiceRelay.frames(if (muted) ByteArray(length) else pcm, length).forEach { if (line?.audio(it) == true) sent.incrementAndGet() else sendFailed.incrementAndGet() } }
+    val mic = audio.startMic { pcm, length ->
+      if (over) return@startMic
+      // Muted, only silence goes, and nothing of what the microphone heard is measured: `peak` is the loudest sample sent.
+      val silent = muted
+      if (!silent) peak.accumulateAndGet(VoiceRelay.loudest(pcm, length), ::maxOf)
+      VoiceRelay.frames(if (silent) ByteArray(length) else pcm, length).forEach { if (line?.audio(it) == true) sent.incrementAndGet() else sendFailed.incrementAndGet() }
+    }
     when {
       // Ended while the microphone was starting (a hang-up from another thread): it never stays on.
       over -> audio.stop()
@@ -231,8 +238,8 @@ class VoiceSession(
     }
   }
 
-  /** The microphone's and the player's counts, with the socket's sends. */
-  fun counted(): MicCounts = audio.counts().copy(sent = sent.get(), sendFailed = sendFailed.get())
+  /** The microphone's and the player's counts, with the socket's sends and the loudest sample sent. */
+  fun counted(): MicCounts = audio.counts().copy(sent = sent.get(), sendFailed = sendFailed.get(), peak = peak.get())
 
   /** A text the contract doesn't name ends the call (the socket's terms): the app never acts on a message it can't read. */
   override fun onText(message: String): Unit = synchronized(lock) {
