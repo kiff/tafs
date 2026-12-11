@@ -27,9 +27,16 @@ import kotlinx.serialization.json.jsonPrimitive
  * person's touch succeeds, for that fill, and nothing else can. What [open] gives is bytes, wiped by the caller once sealed, on a
  * cancel or on a failure ([Opened.wipe]).
  */
-class SavedSignIns(private val prefs: SharedPreferences, private val cipher: ValueCipher) {
-  /** One saved sign-in as Settings lists it on this phone: its id and exact origin, never its values. */
-  data class Entry(val id: String, val origin: String)
+class SavedSignIns(
+  private val prefs: SharedPreferences,
+  private val cipher: ValueCipher,
+  private val now: () -> Long = System::currentTimeMillis,
+) {
+  /**
+   * One saved sign-in as Settings lists it on this phone: its id, exact origin and when it was saved ([saved], epoch ms; 0 for
+   * one saved before the date was kept), never its values. The date isn't secret and isn't bound to the ciphertext.
+   */
+  data class Entry(val id: String, val origin: String, val saved: Long)
 
   /** Proof that the fill's approval prompt succeeded, for [fill] (its release's nonce): made only there. */
   class ApprovalUnlock internal constructor(val fill: String)
@@ -59,7 +66,20 @@ class SavedSignIns(private val prefs: SharedPreferences, private val cipher: Val
     data class Refused(val why: Closed) : Read
   }
 
-  fun list(): List<Entry> = entries().map { Entry(it.id, it.origin) }
+  fun list(): List<Entry> = entries().map { Entry(it.id, it.origin, it.saved) }
+
+  /**
+   * Settings' check as it opens, with no touch: when the values' key was made invalid (a new fingerprint or face, the last one
+   * removed, the screen lock off or reset), or is gone while entries remain, none of them can ever be opened, so all go now and
+   * this is true, once, for the screen to say so (`settings.saved_signins.cleared`). False with nothing saved, or the key usable.
+   */
+  fun clearIfKeyGone(): Boolean {
+    if (entries().isEmpty()) return false
+    return when (cipher.keyState()) {
+      ValueCipher.KeyState.USABLE -> false
+      ValueCipher.KeyState.INVALIDATED, ValueCipher.KeyState.MISSING -> { clear(); true }
+    }
+  }
 
   /** The saved sign-ins a release for [releaseOrigin] may use: exactly its origin. Empty means the card refuses before any touch. */
   fun matching(releaseOrigin: String): List<Entry> = list().filter { SavedOrigin.matches(it.origin, releaseOrigin) }
@@ -81,10 +101,10 @@ class SavedSignIns(private val prefs: SharedPreferences, private val cipher: Val
         ValueCipher.Encrypted.Invalidated -> { clear(); return null }
         ValueCipher.Encrypted.Locked -> return null
       }
-      val entry = Stored(id, exact, ChromePairing.base64Url(sealed.bytes))
+      val entry = Stored(id, exact, ChromePairing.base64Url(sealed.bytes), now())
       // A key made new can't read what the old one sealed: those entries go, never left to fail as locked.
       write((if (sealed.freshKey) emptyList() else entries().filterNot { it.origin == exact }) + entry)
-      return Entry(entry.id, entry.origin)
+      return Entry(entry.id, entry.origin, entry.saved)
     } finally {
       packed.fill(0)
       username.fill(0)
@@ -117,12 +137,17 @@ class SavedSignIns(private val prefs: SharedPreferences, private val cipher: Val
     prefs.edit().clear().commit()
   }
 
-  private data class Stored(val id: String, val origin: String, val sealed: String)
+  private data class Stored(val id: String, val origin: String, val sealed: String, val saved: Long)
 
   private fun entries(): List<Stored> = runCatching {
     kotlinx.serialization.json.Json.parseToJsonElement(prefs.getString(KEY, null) ?: return emptyList()).jsonArray.map {
       val o = it.jsonObject
-      Stored(o.getValue("id").jsonPrimitive.content, o.getValue("origin").jsonPrimitive.content, o.getValue("sealed").jsonPrimitive.content)
+      Stored(
+        o.getValue("id").jsonPrimitive.content,
+        o.getValue("origin").jsonPrimitive.content,
+        o.getValue("sealed").jsonPrimitive.content,
+        o["saved"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0L,
+      )
     }
   }.getOrDefault(emptyList())
 
@@ -133,6 +158,7 @@ class SavedSignIns(private val prefs: SharedPreferences, private val cipher: Val
           put("id", JsonPrimitive(s.id))
           put("origin", JsonPrimitive(s.origin))
           put("sealed", JsonPrimitive(s.sealed))
+          put("saved", JsonPrimitive(s.saved))
         }
       },
     )
@@ -159,6 +185,11 @@ class SavedSignIns(private val prefs: SharedPreferences, private val cipher: Val
 
     /** [sealed] opened, only under the [aad] it was sealed with. */
     fun decrypt(sealed: ByteArray, aad: ByteArray): Result
+
+    /** The key's state, read with no touch: never opens anything. */
+    enum class KeyState { USABLE, INVALIDATED, MISSING }
+
+    fun keyState(): KeyState
   }
 
   /** AES-256-GCM under [ALIAS] in the Android Keystore, made by [keySpec]. */
@@ -193,6 +224,21 @@ class SavedSignIns(private val prefs: SharedPreferences, private val cipher: Val
         ValueCipher.Result.Invalidated
       } catch (_: java.security.GeneralSecurityException) {
         ValueCipher.Result.Locked
+      }
+    }
+
+    // The Keystore checks the key's validity before its authentication, so an init with no touch says invalid, or throws that
+    // the person isn't authenticated, which means the key is still there to be used: no value is read either way.
+    override fun keyState(): ValueCipher.KeyState {
+      val key = store.getKey(ALIAS, null) as? SecretKey ?: return ValueCipher.KeyState.MISSING
+      return try {
+        Cipher.getInstance(TRANSFORM).init(Cipher.ENCRYPT_MODE, key)
+        ValueCipher.KeyState.USABLE
+      } catch (_: KeyPermanentlyInvalidatedException) {
+        store.deleteEntry(ALIAS)
+        ValueCipher.KeyState.INVALIDATED
+      } catch (_: java.security.GeneralSecurityException) {
+        ValueCipher.KeyState.USABLE
       }
     }
 
