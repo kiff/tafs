@@ -1,0 +1,1 @@
+- **Android 1.87.0 (187):** the next internal build. A muted call stays on, the call's voice is louder on the speaker, and TalkBack names the button that makes a call small.

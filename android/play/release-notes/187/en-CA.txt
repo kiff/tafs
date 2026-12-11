@@ -1,0 +1,4 @@
+New:
+• A muted call stays on: 30 seconds of quiet no longer ends it while you're on Mute.
+• The voice in a call is louder on your phone's speaker, without distortion.
+• TalkBack names the button that makes a call small: "Make the call small".

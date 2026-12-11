@@ -1,0 +1,4 @@
+Nowości:
+• Wyciszona rozmowa trwa dalej: 30 sekund ciszy już jej nie kończy.
+• Głos w rozmowie jest głośniejszy w głośniku telefonu, bez zniekształceń.
+• TalkBack nazywa przycisk, który zmniejsza rozmowę: „Zminimalizuj rozmowę”.

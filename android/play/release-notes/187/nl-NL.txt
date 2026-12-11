@@ -1,0 +1,4 @@
+Nieuw:
+• Een gedempt gesprek blijft doorgaan: 30 seconden stilte beëindigen het niet meer zolang je op Dempen staat.
+• De stem in een gesprek klinkt luider via de luidspreker van je telefoon, zonder vervorming.
+• TalkBack noemt de knop die een gesprek verkleint: 'Gesprek verkleinen'.

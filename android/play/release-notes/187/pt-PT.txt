@@ -1,0 +1,4 @@
+Novidades:
+• Uma chamada com o microfone desativado continua ativa: 30 segundos de silêncio já não a terminam.
+• A voz na chamada ouve-se mais alto no altifalante do telemóvel, sem distorção.
+• O TalkBack dá nome ao botão que reduz uma chamada: «Minimizar a chamada».

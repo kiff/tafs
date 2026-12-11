@@ -1,0 +1,4 @@
+Nouveau :
+• Un appel en sourdine reste actif : 30 secondes de silence ne le terminent plus quand le micro est coupé.
+• La voix de l'appel est plus forte sur le haut-parleur de votre téléphone, sans distorsion.
+• TalkBack nomme le bouton qui réduit un appel : « Réduire l’appel ».
