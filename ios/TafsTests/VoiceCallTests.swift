@@ -190,7 +190,11 @@ final class VoiceCallTests: XCTestCase {
         let start = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/taf_1/voice/session" })
         XCTAssertEqual(start.value(forHTTPHeaderField: "X-Time-Zone"), "Pacific/Kiritimati")
         XCTAssertEqual(start.value(forHTTPHeaderField: "X-Tafs-App"), TafsCloud.app(), "the app and its build")
+        #if targetEnvironment(macCatalyst)
+        XCTAssertTrue(TafsCloud.app().hasPrefix("maccatalyst/"), "the Mac App Store app says maccatalyst, never ios")
+        #else
         XCTAssertTrue(TafsCloud.app().hasPrefix("ios/"), "an iPhone or iPad says ios")
+        #endif
 
         // Every request built for tafs cloud, in any of its files (the plain one, the message and run streams, the cached
         // read, Drive's stream), sets the zone where it sets the language. KIFF's and planque's requests aren't tafs cloud's.
