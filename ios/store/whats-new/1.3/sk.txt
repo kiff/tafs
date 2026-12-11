@@ -1,0 +1,31 @@
+Každý deň sa hromadí rovnaká práca. Tiket, ktorý zostane do rána, sa zmení na nahnevaného zákazníka. Záujemca, ktorý čaká deň, nakúpi inde. Oneskorená zásielka, o ktorej nikto nič nepovie, sa zmení na žiadosť o vrátenie peňazí.
+
+S tafs túto prácu odovzdáte. Opíšte úlohu vlastnými slovami v Coach, alebo vyberte hotovú. Coach, AI asistent v tafs, prepojí vaše aplikácie a zostaví taf: AI agenta alebo AI kolegu, ktorý tú prácu robí každý deň, takže svoj čas venujete práci, ktorá vás naozaj baví.
+
+PREČO TO MÔŽETE ZVERIŤ
+Každý taf pracuje v medziach Card s vaším podpisom: čo robí sám, na čo sa vás najprv opýta a čo nerobí nikdy. Každú akciu KIFF overí voči Card tafu, mimo AI, ešte predtým, než sa dostane k vašim aplikáciám. Žiadny e-mailový trik ani šikovný prompt ho nedostane cez vaše limity. Čokoľvek veľké čaká na vaše áno, potvrdené cez Face ID alebo Touch ID. Žiadna odpoveď znamená nie.
+
+PRÁCA, KTORÚ MÔŽETE ODOVZDAŤ UŽ DNES
+• Žiadny tiket nečaká: potvrdí každý tiket podpory ešte v ten deň a všetko, čo sľubuje peniaze, odovzdá vám.
+• Žiadny záujemca vám neujde pre pomalú odpoveď: z každého nového záznamu vo formulári vytvorí obchod a do hodiny pošle prvú odpoveď.
+• Povedzte zákazníkom skôr, než sa opýtajú: upozorní ich, keď sa zásielka oneskorí. Opätovné odoslanie čaká na vaše áno.
+• Udržte zákazníkov, ktorí rušia: ponúkne, čo vaša Card dovoľuje, a čokoľvek navyše čaká na vás.
+Ďalšie sa pripravujú: odpovede na otázky k objednávkam z vášho obchodu, prideľovanie aplikácií novým kolegom a odoberanie odchádzajúcim, rezervácie a účtenky. Každý limit môžete zmeniť.
+
+ČO VIDÍTE
+• Čaká na vás: čo čaká na vaše áno.
+• Záznam: všetko, čo vaše tafy urobili, od najnovšieho, s potvrdením ku každej akcii, ktorá prešla.
+• Chat: opýtajte sa tafu, čo urobil, alebo mu povedzte, čo má robiť inak, a sledujte jeho prácu priebežne.
+• O tom, čo sa naozaj stalo, rozhodujete vy: keď aplikácia nevie potvrdiť, že akcia prešla, tafs sa vás opýta „Stalo sa to?“ Nič sa nepočíta ako hotové na základe odhadu.
+
+NOVÉ VO VERZII 1.3
+• Coach začína rozhovor: povedzte mu úlohu vlastnými slovami hneď na začiatku a to, čo potrebuje, si vypýta neskôr v jedinom schválení.
+• Stiahnuť moje údaje: jedno ťuknutie v sekcii Účet alebo pred Odstrániť účet pripraví na stiahnutie vaše čety, poznámky, schválenia a zariadenia a to, čo vám z vašich tafov dovoľuje vidieť vaša rola. Stiahnutie sa uchováva 24 hodín.
+• Položky tafu najprv ukazujú, čo obsahujú. Ťuknutím položku otvoríte celú.
+• Taf, ktorý od vás potrebuje slovo alebo voľbu, sa opýta vo svojom čete a Čaká na vás to uvedie.
+• Výber z hľadania produktov sa zobrazuje v Aktivite tafu, s cenou, ako ju uvádza obchod. Žiadny obchod neplatí za to, aby bol vybraný.
+• Krok, ktorý sa nevykonal, povie prečo.
+• Riadok každého tafu ukazuje, čo robí: pracuje, čaká na vás alebo odpočíva.
+• V čete sa dátumy a časy, ktoré vám taf povie, riadia časovým pásmom vášho telefónu.
+• Taf bez aplikácie, ktorý len vedie položky, možno schváliť.
+• Riadky v arabčine, hebrejčine a urdčine, ktoré sa začínajú latinským slovom, sa teraz čítajú sprava doľava.

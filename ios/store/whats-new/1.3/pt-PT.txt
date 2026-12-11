@@ -1,0 +1,31 @@
+Todos os dias acumulam-se as mesmas tarefas. Um ticket deixado para o dia seguinte torna-se um cliente zangado. Um contacto que espera um dia compra noutro lado. Uma encomenda atrasada de que ninguém fala torna-se um pedido de reembolso.
+
+Com tafs, entrega essas tarefas. Diga ao Coach a tarefa por palavras suas, ou escolha uma já pronta. O Coach, o assistente de IA do tafs, liga as suas apps e cria um taf: um agente de IA, ou colega de IA, que faz essa tarefa todos os dias. Assim dedica o seu tempo ao trabalho de que realmente gosta.
+
+PORQUE PODE DEIXÁ-LO TRABALHAR
+Cada taf trabalha com um Card que assina: o que faz sozinho, o que lhe pergunta primeiro e o que nunca faz. O KIFF verifica cada ação face ao seu Card, fora da IA, antes de chegar às suas apps. Nenhum prompt muda um limite, nem sequer um truque num email. Tudo o que é importante aguarda o seu sim, com Face ID ou Touch ID. Sem resposta, é não.
+
+TAREFAS QUE PODE ENTREGAR HOJE
+• Nenhum ticket fica à espera: confirma a receção de cada ticket de suporte no próprio dia e passa-lhe tudo o que prometa dinheiro.
+• Nunca perca um contacto por responder tarde: transforma cada novo preenchimento do formulário numa oportunidade e envia uma primeira resposta em menos de uma hora.
+• Avise os clientes antes de perguntarem: avisa-os quando uma encomenda se atrasa. Um reenvio aguarda o seu sim.
+• Mantenha os clientes que cancelam: oferece o que o seu Card permite, e tudo o resto aguarda por si.
+Há mais a caminho: responder a perguntas sobre encomendas da sua loja, dar as apps a quem entra e retirá-las a quem sai, marcações e recibos. Cada limite é seu para mudar.
+
+O QUE VÊ
+• Precisa de si: o que espera pelo seu sim.
+• Registo: tudo o que os seus tafs fizeram, do mais recente para o mais antigo, com um recibo por cada ação que avançou.
+• Chat: pergunte a um taf o que fez, ou diga-lhe o que fazer de outra forma, e acompanhe o trabalho enquanto decorre.
+• Decide o que aconteceu mesmo: quando uma app não consegue confirmar que uma ação foi feita, o tafs pergunta-lhe «Isto aconteceu?». Nada é dado como feito por palpite.
+
+NOVIDADES DA 1.3
+• O Coach começa a conversa: diga-lhe logo a tarefa por palavras suas, e o que ele precisar pede-lhe depois numa só aprovação.
+• Transferir os meus dados: um toque em Conta, ou antes de Eliminar conta, prepara uma transferência das suas conversas, notas, aprovações e dispositivos, e do que a sua função lhe deixa ver dos seus tafs. Fica guardada 24 horas.
+• Os itens de um taf mostram primeiro o que contêm. Toque num para o abrir por inteiro.
+• Um taf que precise de uma palavra ou de uma escolha sua pergunta no chat dele, e Precisa de si mostra-o.
+• As escolhas de uma pesquisa de produtos aparecem na Atividade de um taf, com o preço que a loja indica. Nenhuma loja paga para ser escolhida.
+• Um passo que não foi feito diz porquê.
+• A linha de cada taf mostra o que está a fazer: a trabalhar, à sua espera ou em repouso.
+• Num chat, as datas e horas que um taf indica seguem o fuso horário do seu telemóvel.
+• Um taf sem app que só guarda itens pode ser aprovado.
+• As linhas em árabe, hebraico e urdu que começam por uma palavra latina leem-se agora da direita para a esquerda.
