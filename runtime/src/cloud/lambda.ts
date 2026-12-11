@@ -765,7 +765,8 @@ async function readRelayKeys(url: string): Promise<JsonWebKey[]> {
 
 /**
  * Voice calls (voice.ts), off unless TAFS_VOICE is "on", and then only for the accounts in TAFS_VOICE_TENANTS when it's
- * set (";" between them), and only for accounts of the kinds in TAFS_VOICE_KINDS ("personal", "company") when that's set. The relay's address and its Entra identity (issuers, tafs cloud's audience, the managed identity's object id and
+ * set (";" between them), and only for accounts of the kinds in TAFS_VOICE_KINDS ("personal", "company") when that's set,
+ * never for the store review accounts in TAFS_VOICE_REVIEW, which Talk beyond a TAFS_VOICE_TENANTS list needs. The relay's address and its Entra identity (issuers, tafs cloud's audience, the managed identity's object id and
  * the tenant's keys) are settings, never secrets: a ticket is redeemed only by a token Entra signed for that identity.
  */
 function readVoiceConfig(): VoiceConfig {

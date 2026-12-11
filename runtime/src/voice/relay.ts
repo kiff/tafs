@@ -403,19 +403,54 @@ export async function managedIdentityToken(resource: string, env = process.env, 
   return j.access_token;
 }
 
-/** A token kept until a minute before it expires (read from its own exp). */
-export function cachedToken(get: () => Promise<string>): () => Promise<string> {
+/** How often the relay's warm-up asks for its tokens between calls (warmTokens). */
+export const TOKENS_EVERY_MS = 10 * 60_000;
+/** The warm-up fetches a token again this long before it expires: more than its interval, so no call is left to. */
+export const WARM_AHEAD_MS = TOKENS_EVERY_MS + 2 * 60_000;
+
+/**
+ * A token kept from its own exp (read from the token; unread, five minutes). A call takes it until a minute before it
+ * expires; the warm-up asks with WARM_AHEAD_MS, so it's fetched again before a call would need to. Asked again while
+ * it's being fetched, it waits for that one fetch: a call during the warm-up's fetch doesn't fetch a second.
+ */
+export function cachedToken(get: () => Promise<string>, now: () => number = Date.now): (aheadMs?: number) => Promise<string> {
   let token = "";
-  let until = 0;
-  return async () => {
-    if (token && Date.now() < until) return token;
-    token = await get();
+  let expires = 0;
+  let pending: Promise<string> | undefined;
+  const fetchOnce = async () => {
     try {
-      const exp = (JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8")) as { exp?: number }).exp;
-      until = typeof exp === "number" ? exp * 1000 - 60_000 : Date.now() + 5 * 60_000;
-    } catch {
-      until = Date.now() + 5 * 60_000;
+      const t = await get();
+      try {
+        const exp = (JSON.parse(Buffer.from(t.split(".")[1] ?? "", "base64url").toString("utf8")) as { exp?: number }).exp;
+        expires = typeof exp === "number" ? exp * 1000 : now() + 6 * 60_000;
+      } catch {
+        expires = now() + 6 * 60_000;
+      }
+      token = t;
+      return t;
+    } finally {
+      pending = undefined;
     }
-    return token;
   };
+  return (aheadMs = 60_000) => {
+    if (token && now() < expires - aheadMs) return Promise.resolve(token);
+    pending ??= fetchOnce();
+    return pending;
+  };
+}
+
+/**
+ * The relay's tokens, fetched ahead of any call: at its start and then every TOKENS_EVERY_MS, so a call never waits
+ * on its identity (a fresh replica's first call did, about a second). The same getters a call uses, so the same tokens,
+ * resources and lifetimes. It never throws, and it logs only whether each came: "ok", or the fetch's code.
+ */
+export async function warmTokens(tokens: Record<string, () => Promise<string>>, log: (fields: Record<string, string | number>) => void): Promise<void> {
+  const names = Object.keys(tokens);
+  const got = await Promise.allSettled(names.map((n) => tokens[n]!()));
+  const fields: Record<string, string> = { event: "tokens" };
+  names.forEach((n, i) => {
+    const g = got[i]!;
+    fields[n] = g.status === "fulfilled" ? "ok" : g.reason instanceof Error && IDENTITY_CODE.test(g.reason.message) ? g.reason.message : "identity_failed";
+  });
+  log(fields);
 }
