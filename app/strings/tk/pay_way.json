@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Card-a goşuň",
+  "pay_way.allow_from_now": "Bu ýola şu wagtdan bäri rugsat beriň…",
+  "pay_way.ask": "{taf} siziň Card-yňyzyň çäginde siziň üçin satyn alyp biler. Dükana birden köp ýol bilen töläp bolýan bolsa, {taf} haýsy ýollary we haýsy tertipde ulanyp biler?",
+  "pay_way.ask_first": "Hiç biri gabat gelmese, ilki sizden soraryn.",
+  "pay_way.cant_here": "Bu ýerde özüm satyn alyp bilemok: bu dükan karty töleg kompaniýasynyň öz formasynda kabul edýär, men ol formany doldurmaýaryn.",
+  "pay_way.card_lets_chrome": "Bu dükan karty töleg kompaniýasynyň öz formasynda kabul edýär, men ol formany doldurmaýaryn. Card-yňyz munuň ýerine ony Chrome-yňyzda taýýarlamaga rugsat berýär.",
+  "pay_way.card_on_page": "Diňe şu sargyt üçin döredilen kart, dükanyň sahypasynda",
+  "pay_way.chrome": "Chrome-yňyzda taýýar, tölegi öz kartyňyz bilen edýärsiňiz",
+  "pay_way.dont_buy": "Satyn almaň",
+  "pay_way.get_ready_chrome": "Chrome-yňyzda taýýarlaň",
+  "pay_way.how": "Nähili tölemek isleýärsiňiz? Jemi, ylalaşylyşy ýaly, {total}.",
+  "pay_way.open_shop": "Dükan sahypasyny açyň",
+  "pay_way.open_shop_ask": "Şol ýerde tölemegiňiz üçin dükan sahypasyny açaýynmy? Bahany ({price}) we eltip bermegi ({delivery}) barladym.",
+  "pay_way.shop_page": "Özüňiz tölemegiňiz üçin açylan dükan sahypasy",
+  "pay_way.sign_next": "Soňra islendik çäkde bolşy ýaly, Card-a gol çekersiňiz.",
+  "pay_way.token": "Diňe şu sargyt üçin döredilen kart, dükanyň öz ulgamy arkaly",
+  "pay_way.waiting_fill": "Size garaşýar. Siz saýlaýançaňyz hiç zat doldurylmaýar we tölenmeýär.",
+  "pay_way.waiting_pay": "Size garaşýar. Siz saýlaýançaňyz hiç zat tölenmeýär."
+}

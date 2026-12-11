@@ -2011,6 +2011,26 @@ object Words {
     }
     val waiting: String get() = Res.s(R.string.pair_waiting)
   }
+  object PayWay {
+    val add: String get() = Res.s(R.string.pay_way_add)
+    val allowFromNow: String get() = Res.s(R.string.pay_way_allow_from_now)
+    fun ask(taf: String): String = Res.s(R.string.pay_way_ask, taf)
+    val askFirst: String get() = Res.s(R.string.pay_way_ask_first)
+    val cantHere: String get() = Res.s(R.string.pay_way_cant_here)
+    val cardLetsChrome: String get() = Res.s(R.string.pay_way_card_lets_chrome)
+    val cardOnPage: String get() = Res.s(R.string.pay_way_card_on_page)
+    val chrome: String get() = Res.s(R.string.pay_way_chrome)
+    val dontBuy: String get() = Res.s(R.string.pay_way_dont_buy)
+    val getReadyChrome: String get() = Res.s(R.string.pay_way_get_ready_chrome)
+    fun how(total: String): String = Res.s(R.string.pay_way_how, total)
+    val openShop: String get() = Res.s(R.string.pay_way_open_shop)
+    fun openShopAsk(price: String, delivery: String): String = Res.s(R.string.pay_way_open_shop_ask, price, delivery)
+    val shopPage: String get() = Res.s(R.string.pay_way_shop_page)
+    val signNext: String get() = Res.s(R.string.pay_way_sign_next)
+    val token: String get() = Res.s(R.string.pay_way_token)
+    val waitingFill: String get() = Res.s(R.string.pay_way_waiting_fill)
+    val waitingPay: String get() = Res.s(R.string.pay_way_waiting_pay)
+  }
   object People {
     val accountPeople: String get() = Res.s(R.string.people_account_people)
     val accountPeopleTitle: String get() = Res.s(R.string.people_account_people_title)

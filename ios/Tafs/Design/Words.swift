@@ -3750,6 +3750,44 @@ enum Words {
         /// Waiting for your phone…
         static var waiting: String { Words.line("pair.waiting") }
     }
+    enum PayWay {
+        /// Add to the Card
+        static var add: String { Words.line("pay_way.add") }
+        /// Allow this way from now on…
+        static var allowFromNow: String { Words.line("pay_way.allow_from_now") }
+        /// {taf} can buy for you within your Card. When a shop can be paid more than one way, which ways may {taf} use, and in what order?
+        static func ask(taf: String) -> String { Words.line("pay_way.ask", taf) }
+        /// If none of these fits, I'll ask you first.
+        static var askFirst: String { Words.line("pay_way.ask_first") }
+        /// I can't buy it here myself: this shop takes the card in its payment company's own form, which I don't fill.
+        static var cantHere: String { Words.line("pay_way.cant_here") }
+        /// This shop takes the card in its payment company's own form, which I don't fill. Your Card lets me get it ready in your Chrome instead.
+        static var cardLetsChrome: String { Words.line("pay_way.card_lets_chrome") }
+        /// A card made just for this order, on the shop's page
+        static var cardOnPage: String { Words.line("pay_way.card_on_page") }
+        /// Ready in your Chrome, and you pay with your own card
+        static var chrome: String { Words.line("pay_way.chrome") }
+        /// Don't buy it
+        static var dontBuy: String { Words.line("pay_way.dont_buy") }
+        /// Get it ready in your Chrome
+        static var getReadyChrome: String { Words.line("pay_way.get_ready_chrome") }
+        /// How would you like to pay? The total is {total}, as agreed.
+        static func how(total: String) -> String { Words.line("pay_way.how", total) }
+        /// Open the shop's page
+        static var openShop: String { Words.line("pay_way.open_shop") }
+        /// Shall I open the shop's page, for you to pay there? I've checked the price ({price}) and delivery ({delivery}).
+        static func openShopAsk(price: String, delivery: String) -> String { Words.line("pay_way.open_shop_ask", price, delivery) }
+        /// The shop's page, opened for you to pay yourself
+        static var shopPage: String { Words.line("pay_way.shop_page") }
+        /// You'll sign the Card next, as for any limit.
+        static var signNext: String { Words.line("pay_way.sign_next") }
+        /// A card made just for this order, through the shop's own system
+        static var token: String { Words.line("pay_way.token") }
+        /// Waiting for you. Nothing is filled or paid until you choose.
+        static var waitingFill: String { Words.line("pay_way.waiting_fill") }
+        /// Waiting for you. Nothing is paid until you choose.
+        static var waitingPay: String { Words.line("pay_way.waiting_pay") }
+    }
     enum People {
         /// THE ACCOUNT'S PEOPLE
         static var accountPeople: String { Words.line("people.account_people") }

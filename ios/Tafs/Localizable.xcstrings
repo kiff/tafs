@@ -480090,6 +480090,4740 @@
         }
       }
     },
+    "pay_way.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة إلى الـ Card"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card-a əlavə edin"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавяне към Card"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card-এ যোগ করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afegeix al Card"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidat do Card"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zur Card hinzufügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to the Card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir a la Card"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisa Cardile"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter à la Card"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הוספה ל-Card"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card में जोड़ें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodajte u Card"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hozzáadás a Cardhoz"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ավելացրեք Card-ին"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan ke Card"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi alla Card"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardに追加"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაამატეთ Card-ში"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បន្ថែមទៅ Card"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card에 추가"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເພີ່ມໃສ່ Card"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pridėti prie Card"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pievienot Card"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додај во Card"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card-д нэмэх"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card मा थप्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toevoegen aan de Card"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj do Card"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar ao Card"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar ao Card"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adăugați la Card"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pridať do Card"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj v Card"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shtojeni në Card"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodajte u Card"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่มใน Card"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card-a goşuň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card'a ekle"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card میں شامل کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm vào Card"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入 Card"
+          }
+        }
+      }
+    },
+    "pay_way.allow_from_now": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السماح بهذه الطريقة من الآن فصاعدًا…"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundan sonra bu üsula icazə verin…"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешаване на този начин от сега нататък…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখন থেকে এই উপায়ের অনুমতি দিন…"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permet aquesta manera a partir d'ara…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povolit tento způsob odteď…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Weg ab jetzt erlauben…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow this way from now on…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir esta forma a partir de ahora…"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luba see viis edaspidi…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser cette façon désormais…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לאפשר את הדרך הזו מעכשיו…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अब से इस तरीके की अनुमति दें…"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopustite ovaj način od sada…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ennek a módnak az engedélyezése mostantól…"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Թույլատրեք այս եղանակն այսուհետ…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izinkan cara ini mulai sekarang…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti questo modo d'ora in poi…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今後はこの方法を許可…"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ გზის დაშვება ამიერიდან…"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អនុញ្ញាតវិធីនេះចាប់ពីពេលនេះតទៅ…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앞으로 이 방법 허용…"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອະນຸຍາດວິທີນີ້ຕັ້ງແຕ່ນີ້ເປັນຕົ້ນໄປ…"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leisti šį būdą nuo šiol…"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atļaut šo veidu turpmāk…"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволи го овој начин отсега натаму…"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ аргыг одооноос зөвшөөрөх…"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अबदेखि यो तरिका अनुमति दिनुहोस्…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze manier voortaan toestaan…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zezwalaj na ten sposób od teraz…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir esta forma a partir de agora…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir esta forma a partir de agora…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permiteți acest fel de acum înainte…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povoliť tento spôsob odteraz…"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odslej dovoli ta način…"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lejojeni këtë mënyrë nga tani e tutje…"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dozvolite ovaj način od sada…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุญาตวิธีนี้ต่อจากนี้ไป…"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ýola şu wagtdan bäri rugsat beriň…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu yola bundan sonra izin ver…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اب سے اس طریقے کی اجازت دیں…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho phép cách này từ nay về sau…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從現在起允許這種方式…"
+          }
+        }
+      }
+    },
+    "pay_way.ask": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن لـ %1$@ أن يشتري نيابةً عنك ضمن الـ Card الخاصة بك. عندما يمكن الدفع لمتجر بأكثر من طريقة، ما الطرق التي يمكن لـ %1$@ استخدامها، وبأي ترتيب؟"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ Card-ınız daxilində sizin əvəzinizə ala bilər. Mağazada birdən çox üsulla ödəmək mümkün olduqda %1$@ hansı üsullardan və hansı ardıcıllıqla istifadə edə bilər?"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ може да купува вместо вас в рамките на вашата Card. Когато в магазин може да се плати по повече от един начин, кои начини може да използва %1$@ и в какъв ред?"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ আপনার Card-এর মধ্যে আপনার হয়ে কিনতে পারে। কোনো দোকানে একাধিক উপায়ে পেমেন্ট করা গেলে %1$@ কোন কোন উপায় ব্যবহার করতে পারবে, আর কোন ক্রমে?"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pot comprar per tu dins del teu Card. Quan una botiga es pot pagar de més d'una manera, quines maneres pot fer servir %1$@, i en quin ordre?"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ může nakupovat za vás v rámci vaší Card. Když lze v obchodě zaplatit více způsoby, které způsoby smí %1$@ použít a v jakém pořadí?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ kann innerhalb deiner Card für dich kaufen. Wenn ein Shop auf mehr als eine Art bezahlt werden kann: Welche Wege darf %1$@ nutzen, und in welcher Reihenfolge?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ can buy for you within your Card. When a shop can be paid more than one way, which ways may %1$@ use, and in what order?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ puede comprar por ti dentro de tu Card. Cuando una tienda se puede pagar de más de una forma, ¿qué formas puede usar %1$@, y en qué orden?"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf %1$@ saab sinu eest osta sinu Cardi piires. Kui poes saab maksta mitmel viisil, milliseid viise võib taf %1$@ kasutada ja mis järjekorras?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ peut acheter pour vous dans le cadre de votre Card. Quand une boutique peut être payée de plusieurs façons, lesquelles %1$@ peut-il utiliser, et dans quel ordre ?"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ יכול לקנות בשבילך במסגרת ה-Card שלך. כשאפשר לשלם לחנות ביותר מדרך אחת, באילו דרכים %1$@ רשאי להשתמש, ובאיזה סדר?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ आपके Card के भीतर आपके लिए खरीद सकता है। जब किसी दुकान को एक से ज़्यादा तरीकों से भुगतान किया जा सकता है, तो %1$@ कौन-से तरीके, किस क्रम में इस्तेमाल कर सकता है?"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf %1$@ može kupovati umjesto vas unutar vašeg Carda. Kad se u trgovini može platiti na više načina, koje načine taf %1$@ smije koristiti i kojim redom?"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a Cardodon belül vásárolhat helyetted. Ha egy boltban többféleképpen lehet fizetni, mely módokat használhatja %1$@, és milyen sorrendben?"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ը կարող է գնել ձեր փոխարեն՝ ձեր Card-ի շրջանակներում։ Երբ խանութում կարելի է վճարել մեկից ավելի եղանակով, ո՞ր եղանակները կարող է օգտագործել %1$@-ը, և ի՞նչ հերթականությամբ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bisa membeli untuk Anda dalam batas Card Anda. Jika sebuah toko bisa dibayar dengan lebih dari satu cara, cara mana yang boleh dipakai %1$@, dan dengan urutan apa?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ può acquistare per te entro la tua Card. Quando un negozio si può pagare in più modi, quali modi può usare %1$@, e in che ordine?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@はCardの範囲内で代わりに購入できます。ショップで複数の支払い方法が使えるとき、%1$@はどの方法を、どの順番で使えますか？"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ თქვენ მაგივრად იყიდის თქვენი Card-ის ფარგლებში. როცა მაღაზიაში გადახდა ერთზე მეტი გზით შეიძლება, რომელ გზებს გამოიყენებს %1$@ და რა თანმიმდევრობით?"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ អាចទិញជំនួសអ្នកក្នុង Card របស់អ្នក។ ពេលហាងមួយអាចបង់បានច្រើនជាងមួយវិធី តើ %1$@ អាចប្រើវិធីណាខ្លះ និងតាមលំដាប់ណា?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@은(는) Card 안에서 대신 구매할 수 있습니다. 쇼핑몰에서 여러 방법으로 결제할 수 있을 때 %1$@이(가) 어떤 방법을 어떤 순서로 쓸 수 있나요?"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ສາມາດຊື້ແທນທ່ານພາຍໃນ Card ຂອງທ່ານ. ເມື່ອຮ້ານຈ່າຍໄດ້ຫຼາຍກວ່າໜຶ່ງວິທີ, %1$@ ໃຊ້ວິທີໃດໄດ້ແດ່ ແລະ ຕາມລຳດັບໃດ?"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf %1$@ gali pirkti už jus jūsų Card ribose. Kai parduotuvėje galima mokėti keliais būdais, kuriuos būdus taf %1$@ gali naudoti ir kokia tvarka?"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ var pirkt tavā vietā tavas Card ietvaros. Ja veikalā var maksāt vairākos veidos, kurus veidus %1$@ drīkst izmantot un kādā secībā?"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ може да купува наместо тебе во рамки на твојот Card. Кога во продавница може да се плати на повеќе начини, кои начини смее да ги користи %1$@ и по кој редослед?"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ таны Card-ын хүрээнд таны өмнөөс худалдан авч чадна. Дэлгүүрт нэгээс олон аргаар төлж болох үед %1$@ аль аргуудыг, ямар дарааллаар ашиглаж болох вэ?"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ले तपाईंको Card भित्र रहेर तपाईंका लागि किन्न सक्छ। कुनै पसलमा एकभन्दा बढी तरिकाले भुक्तानी गर्न सकिने अवस्थामा %1$@ ले कुन तरिकाहरू, कुन क्रममा प्रयोग गर्न पाउँछ?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ kan binnen je Card voor je kopen. Als een winkel op meer dan één manier betaald kan worden, welke manieren mag %1$@ gebruiken, en in welke volgorde?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ może kupować dla Ciebie w ramach Twojej Card. Gdy w sklepie można zapłacić na więcej niż jeden sposób, z których sposobów może korzystać %1$@ i w jakiej kolejności?"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pode comprar por si dentro do seu Card. Quando uma loja pode ser paga de mais de uma forma, que formas pode %1$@ usar, e por que ordem?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pode comprar por você dentro do seu Card. Quando uma loja pode ser paga de mais de uma forma, quais formas %1$@ pode usar, e em que ordem?"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ poate cumpăra pentru dvs. în limitele Cardului. Când un magazin poate fi plătit în mai multe feluri, ce feluri poate folosi %1$@ și în ce ordine?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ môže nakupovať za vás v rámci vašej Card. Keď sa v obchode dá zaplatiť viacerými spôsobmi, ktoré spôsoby smie %1$@ použiť a v akom poradí?"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ lahko kupuje namesto vas znotraj vaše Card. Ko je v trgovini mogoče plačati na več načinov, katere načine sme %1$@ uporabiti in v kakšnem vrstnem redu?"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf-i %1$@ mund të blejë për ju brenda Card-it tuaj. Kur një dyqan mund të paguhet në më shumë se një mënyrë, cilat mënyra mund të përdorë taf-i %1$@, dhe në çfarë radhe?"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf %1$@ može da kupuje umesto vas u okviru vašeg Carda. Kad u prodavnici može da se plati na više načina, koje načine taf %1$@ sme da koristi i kojim redom?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ซื้อแทนคุณได้ภายใน Card ของคุณ เมื่อร้านรับชำระได้มากกว่าหนึ่งวิธี %1$@ ใช้วิธีใดได้บ้าง และตามลำดับใด"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ siziň Card-yňyzyň çäginde siziň üçin satyn alyp biler. Dükana birden köp ýol bilen töläp bolýan bolsa, %1$@ haýsy ýollary we haýsy tertipde ulanyp biler?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, Card'ınız içinde sizin için satın alabilir. Bir mağazada birden fazla şekilde ödeme yapılabildiğinde %1$@ hangi yolları, hangi sırayla kullanabilir?"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ آپ کے Card کے اندر آپ کے لیے خرید سکتا ہے۔ جب کسی دکان کو ایک سے زیادہ طریقوں سے ادائیگی ہو سکتی ہو، تو %1$@ کون سے طریقے، کس ترتیب سے استعمال کر سکتا ہے؟"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ có thể mua thay bạn trong phạm vi Card của bạn. Khi một cửa hàng có thể thanh toán theo nhiều cách, %1$@ được dùng những cách nào, theo thứ tự nào?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 可以在您的 Card 範圍內替您購買。當一家商店有不只一種付款方式時，%1$@ 可以使用哪些方式，依什麼順序？"
+          }
+        }
+      }
+    },
+    "pay_way.ask_first": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إن لم تناسب أيٌّ منها، سأسألك أولًا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heç biri uyğun gəlməsə, əvvəlcə sizdən soruşaram."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ако никой не пасва, първо ще ви попитам."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কোনোটিই না মিললে আমি আগে আপনাকে জিজ্ঞেস করব।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si cap no encaixa, primer t'ho pregunto."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokud se žádný nehodí, nejdřív se vás zeptám."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn keiner davon passt, frage ich dich zuerst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If none of these fits, I'll ask you first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si ninguna encaja, te pregunto primero."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kui ükski neist ei sobi, küsin enne sinult."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si aucune ne convient, je vous demande d'abord."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אם אף אחת לא מתאימה, אשאל אותך קודם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगर इनमें से कोई भी ठीक न बैठे, तो मैं पहले आपसे पूछूँगा।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako nijedan ne odgovara, najprije ću vas pitati."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha egyik sem megfelelő, előbb megkérdezlek."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Եթե ոչ մեկը չի համապատասխանում, նախ կհարցնեմ ձեզ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika tidak ada yang cocok, saya tanya Anda dulu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se nessuno va bene, prima te lo chiedo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どれも合わない場合は、先にお尋ねします。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თუ არცერთი არ გამოდგება, ჯერ გკითხავთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បើគ្មានវិធីណាសមទេ ខ្ញុំនឹងសួរអ្នកជាមុន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "맞는 방법이 없으면 먼저 물어보겠습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຖ້າບໍ່ມີວິທີໃດເໝາະ, ຂ້ອຍຈະຖາມທ່ານກ່ອນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jei nė vienas netinka, pirmiausia jūsų paklausiu."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja neviens neder, vispirms pajautāšu tev."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ако ниеден не одговара, прво ќе те прашам."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аль нь ч тохирохгүй бол эхлээд танаас асууна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुनै पनि नमिले, म पहिले तपाईंलाई सोध्छु।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als geen ervan past, vraag ik het je eerst."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli żaden nie pasuje, najpierw Cię zapytam."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se nenhuma servir, pergunto-lhe primeiro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se nenhuma servir, pergunto a você antes."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dacă niciunul nu se potrivește, vă întreb mai întâi."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ak sa žiadny nehodí, najprv sa vás opýtam."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Če noben ne ustreza, vas najprej vprašam."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nëse asnjëra nuk përshtatet, ju pyes më parë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako nijedan ne odgovara, prvo ću vas pitati."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หากไม่มีวิธีใดเหมาะ ฉันจะถามคุณก่อน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiç biri gabat gelmese, ilki sizden soraryn."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiçbiri uymazsa önce size sorarım."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اگر ان میں سے کوئی بھی موزوں نہ ہو تو میں پہلے آپ سے پوچھوں گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nếu không cách nào phù hợp, tôi sẽ hỏi bạn trước."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果都不適用，我會先詢問您。"
+          }
+        }
+      }
+    },
+    "pay_way.cant_here": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا أستطيع شراءه هنا بنفسي: يأخذ هذا المتجر البطاقة في نموذج خاص بشركة الدفع لديه، ولا أعبّئ ذلك النموذج."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada özüm ala bilmirəm: bu mağaza kartı ödəniş şirkətinin öz formasında qəbul edir və mən o formanı doldurmuram."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тук не мога да го купя сам: този магазин приема картата в собствения формуляр на платежната си компания, който не попълвам."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আমি এখানে নিজে এটি কিনতে পারি না: এই দোকান তার পেমেন্ট কোম্পানির নিজস্ব ফর্মে কার্ড নেয়, যা আমি পূরণ করি না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No el puc comprar aquí jo mateix: aquesta botiga rep la targeta al formulari propi de la seva empresa de pagaments, que jo no empleno."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tady to sám koupit nemohu: tento obchod přijímá kartu ve vlastním formuláři své platební společnosti, který nevyplňuji."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier kann ich es nicht selbst kaufen: Dieser Shop nimmt die Karte im eigenen Formular seines Zahlungsanbieters entgegen, und das fülle ich nicht aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can't buy it here myself: this shop takes the card in its payment company's own form, which I don't fill."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedo comprarlo aquí yo mismo: esta tienda recibe la tarjeta en el formulario propio de su empresa de pagos, que yo no relleno."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ma ei saa seda siin ise osta: see pood võtab kaardi vastu oma makseettevõtte enda vormis, mida ma ei täida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je ne peux pas l'acheter ici moi-même : cette boutique prend la carte dans le propre formulaire de son prestataire de paiement, que je ne remplis pas."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אני לא יכול לקנות את זה כאן בעצמי: החנות הזו מקבלת את הכרטיס בטופס של חברת התשלומים שלה, ואני לא ממלא אותו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मैं इसे यहाँ खुद नहीं खरीद सकता: यह दुकान अपनी भुगतान कंपनी के अपने फ़ॉर्म में कार्ड लेती है, जिसे मैं नहीं भरता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovdje to ne mogu kupiti sam: ova trgovina prima karticu u vlastitom obrascu svoje platne tvrtke, koji ja ne ispunjavam."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itt nem tudom magam megvenni: ez a bolt a fizetési szolgáltatója saját űrlapján veszi át a kártyát, amelyet én nem töltök ki."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այստեղ ինքս չեմ կարող գնել. այս խանութը քարտն ընդունում է իր վճարային ընկերության սեփական ձևում, որը ես չեմ լրացնում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saya tidak bisa membelinya sendiri di sini: toko ini menerima kartu lewat formulir milik perusahaan pembayarannya, yang tidak saya isi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui non posso acquistarlo da solo: questo negozio prende la carta nel modulo della sua società di pagamento, che io non compilo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここでは自分で購入できません。このショップは決済会社独自のフォームでカードを受け付けており、そのフォームには入力しません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აქ თავად ვერ ვიყიდი: ეს მაღაზია ბარათს თავისი გადახდის კომპანიის საკუთარ ფორმაში იღებს, რომელსაც მე არ ვავსებ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ខ្ញុំមិនអាចទិញដោយខ្លួនឯងនៅទីនេះបានទេ៖ ហាងនេះទទួលកាតក្នុងទម្រង់ផ្ទាល់របស់ក្រុមហ៊ុនទូទាត់របស់ខ្លួន ដែលខ្ញុំមិនបំពេញ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서는 직접 구매할 수 없습니다. 이 쇼핑몰은 결제 회사의 자체 양식으로 카드를 받으며, 저는 그 양식을 입력하지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຂ້ອຍຊື້ເອງຢູ່ນີ້ບໍ່ໄດ້: ຮ້ານນີ້ຮັບບັດໃນແບບຟອມຂອງບໍລິສັດຈ່າຍເງິນຂອງຕົນເອງ ເຊິ່ງຂ້ອຍບໍ່ຕື່ມ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čia pats to nupirkti negaliu: ši parduotuvė priima kortelę savo mokėjimų įmonės formoje, kurios aš nepildau."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šeit es to nevaru nopirkt pats: šis veikals pieņem karti sava maksājumu uzņēmuma formā, ko es neaizpildu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не можам сам да го купам тука: оваа продавница ја прима картичката во сопствениот образец на својата платежна компанија, кој јас не го пополнувам."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Би энд өөрөө худалдан авч чадахгүй: энэ дэлгүүр картыг төлбөрийн компанийнхаа өөрийн маягтаар хүлээн авдаг бөгөөд би тэр маягтыг бөглөдөггүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "म यहाँ आफैं किन्न सक्दिनँ: यो पसलले आफ्नो भुक्तानी कम्पनीको आफ्नै फारममा कार्ड लिन्छ, जुन म भर्दिनँ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier kan ik het niet zelf kopen: deze winkel neemt de kaart aan in het eigen formulier van zijn betaalbedrijf, en dat vul ik niet in."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie mogę tu sam tego kupić: ten sklep przyjmuje kartę we własnym formularzu swojej firmy płatniczej, którego nie wypełniam."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não posso comprá-lo aqui eu mesmo: esta loja recebe o cartão no formulário próprio da sua empresa de pagamentos, que eu não preencho."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não posso comprar isso aqui sozinho: esta loja recebe o cartão no formulário próprio da empresa de pagamentos dela, que eu não preencho."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu îl pot cumpăra singur aici: acest magazin primește cardul în formularul propriu al companiei sale de plăți, pe care nu îl completez."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu to sám kúpiť nemôžem: tento obchod prijíma kartu vo vlastnom formulári svojej platobnej spoločnosti, ktorý nevypĺňam."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tukaj tega ne morem kupiti sam: ta trgovina sprejme kartico v lastnem obrazcu svojega plačilnega podjetja, ki ga ne izpolnjujem."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuk mund ta blej këtu vetë: ky dyqan e merr kartën në formularin e vetë kompanisë së tij të pagesave, të cilin unë nuk e plotësoj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovde to ne mogu sam da kupim: ova prodavnica prima karticu u sopstvenom obrascu svoje platne kompanije, koji ja ne popunjavam."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ฉันซื้อเองที่นี่ไม่ได้ ร้านนี้รับบัตรในแบบฟอร์มของบริษัทชำระเงินของร้านเอง ซึ่งฉันไม่กรอก"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ýerde özüm satyn alyp bilemok: bu dükan karty töleg kompaniýasynyň öz formasynda kabul edýär, men ol formany doldurmaýaryn."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada kendim satın alamam: bu mağaza kartı ödeme şirketinin kendi formunda alıyor ve ben o formu doldurmuyorum."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "میں اسے یہاں خود نہیں خرید سکتا: یہ دکان اپنی ادائیگی کمپنی کے اپنے فارم میں کارڈ لیتی ہے، جسے میں نہیں بھرتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tôi không thể tự mua ở đây: cửa hàng này nhận thẻ trong biểu mẫu riêng của công ty thanh toán, và tôi không điền biểu mẫu đó."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我無法在這裡自行購買：這家商店用其付款公司自己的表單收卡，而我不填寫那種表單。"
+          }
+        }
+      }
+    },
+    "pay_way.card_lets_chrome": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يأخذ هذا المتجر البطاقة في نموذج خاص بشركة الدفع لديه، ولا أعبّئ ذلك النموذج. تسمح لي الـ Card الخاصة بك بتجهيزه في Chrome لديك بدلًا من ذلك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu mağaza kartı ödəniş şirkətinin öz formasında qəbul edir və mən o formanı doldurmuram. Card-ınız bunun əvəzinə onu Chrome-unuzda hazırlamağa icazə verir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този магазин приема картата в собствения формуляр на платежната си компания, който не попълвам. Вашата Card ми позволява вместо това да го подготвя във вашия Chrome."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই দোকান তার পেমেন্ট কোম্পানির নিজস্ব ফর্মে কার্ড নেয়, যা আমি পূরণ করি না। তার বদলে আপনার Card আমাকে এটি আপনার Chrome-এ তৈরি করতে দেয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta botiga rep la targeta al formulari propi de la seva empresa de pagaments, que jo no empleno. El teu Card em permet preparar-ho al teu Chrome en lloc d'això."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento obchod přijímá kartu ve vlastním formuláři své platební společnosti, který nevyplňuji. Vaše Card mi místo toho dovoluje připravit to ve vašem Chromu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Shop nimmt die Karte im eigenen Formular seines Zahlungsanbieters entgegen, und das fülle ich nicht aus. Deine Card erlaubt mir, es stattdessen in deinem Chrome vorzubereiten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This shop takes the card in its payment company's own form, which I don't fill. Your Card lets me get it ready in your Chrome instead."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tienda recibe la tarjeta en el formulario propio de su empresa de pagos, que yo no relleno. Tu Card me permite prepararlo en tu Chrome en su lugar."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See pood võtab kaardi vastu oma makseettevõtte enda vormis, mida ma ei täida. Sinu Card lubab mul selle asemel valmistada selle ette sinu Chrome'is."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette boutique prend la carte dans le propre formulaire de son prestataire de paiement, que je ne remplis pas. Votre Card me permet de la préparer dans votre Chrome à la place."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החנות הזו מקבלת את הכרטיס בטופס של חברת התשלומים שלה, ואני לא ממלא אותו. ה-Card שלך מאפשר לי להכין את זה ב-Chrome שלך במקום."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह दुकान अपनी भुगतान कंपनी के अपने फ़ॉर्म में कार्ड लेती है, जिसे मैं नहीं भरता। इसके बजाय आपका Card मुझे इसे आपके Chrome में तैयार करने देता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova trgovina prima karticu u vlastitom obrascu svoje platne tvrtke, koji ja ne ispunjavam. Vaš Card mi umjesto toga dopušta da to pripremim u vašem Chromeu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a bolt a fizetési szolgáltatója saját űrlapján veszi át a kártyát, amelyet én nem töltök ki. A Cardod megengedi, hogy helyette a Chrome-odban készítsem elő."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս խանութը քարտն ընդունում է իր վճարային ընկերության սեփական ձևում, որը ես չեմ լրացնում։ Ձեր Card-ը թույլ է տալիս դրա փոխարեն պատրաստել ձեր Chrome-ում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toko ini menerima kartu lewat formulir milik perusahaan pembayarannya, yang tidak saya isi. Card Anda mengizinkan saya menyiapkannya di Chrome Anda sebagai gantinya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo negozio prende la carta nel modulo della sua società di pagamento, che io non compilo. La tua Card mi permette invece di prepararlo nel tuo Chrome."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このショップは決済会社独自のフォームでカードを受け付けており、そのフォームには入力しません。代わりに、Cardによりお使いの Chrome で準備できます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს მაღაზია ბარათს თავისი გადახდის კომპანიის საკუთარ ფორმაში იღებს, რომელსაც მე არ ვავსებ. თქვენი Card ნებას მაძლევს, ამის ნაცვლად თქვენს Chrome-ში მოვამზადო."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ហាងនេះទទួលកាតក្នុងទម្រង់ផ្ទាល់របស់ក្រុមហ៊ុនទូទាត់របស់ខ្លួន ដែលខ្ញុំមិនបំពេញ។ Card របស់អ្នកអនុញ្ញាតឱ្យខ្ញុំរៀបចំវាក្នុង Chrome របស់អ្នកជំនួសវិញ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 쇼핑몰은 결제 회사의 자체 양식으로 카드를 받으며, 저는 그 양식을 입력하지 않습니다. 대신 Card에 따라 내 Chrome에 준비할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຮ້ານນີ້ຮັບບັດໃນແບບຟອມຂອງບໍລິສັດຈ່າຍເງິນຂອງຕົນເອງ ເຊິ່ງຂ້ອຍບໍ່ຕື່ມ. Card ຂອງທ່ານອະນຸຍາດໃຫ້ຂ້ອຍກຽມມັນໃນ Chrome ຂອງທ່ານແທນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ši parduotuvė priima kortelę savo mokėjimų įmonės formoje, kurios aš nepildau. Jūsų Card leidžia man vietoj to paruošti tai jūsų Chrome."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis veikals pieņem karti sava maksājumu uzņēmuma formā, ko es neaizpildu. Tava Card ļauj man to tā vietā sagatavot tavā Chrome."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оваа продавница ја прима картичката во сопствениот образец на својата платежна компанија, кој јас не го пополнувам. Твојот Card ми дозволува наместо тоа да го подготвам во твојот Chrome."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ дэлгүүр картыг төлбөрийн компанийнхаа өөрийн маягтаар хүлээн авдаг бөгөөд би тэр маягтыг бөглөдөггүй. Үүний оронд таны Card надад үүнийг таны Chrome дээр бэлтгэхийг зөвшөөрдөг."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो पसलले आफ्नो भुक्तानी कम्पनीको आफ्नै फारममा कार्ड लिन्छ, जुन म भर्दिनँ। त्यसको सट्टा तपाईंको Card ले मलाई यो तपाईंको Chrome मा तयार गर्न दिन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze winkel neemt de kaart aan in het eigen formulier van zijn betaalbedrijf, en dat vul ik niet in. Je Card laat me het in plaats daarvan klaarzetten in je Chrome."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten sklep przyjmuje kartę we własnym formularzu swojej firmy płatniczej, którego nie wypełniam. Twoja Card pozwala mi zamiast tego przygotować to w Twoim Chrome."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta loja recebe o cartão no formulário próprio da sua empresa de pagamentos, que eu não preencho. O seu Card permite-me prepará-lo no seu Chrome em vez disso."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta loja recebe o cartão no formulário próprio da empresa de pagamentos dela, que eu não preencho. Seu Card me permite prepará-lo no seu Chrome em vez disso."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest magazin primește cardul în formularul propriu al companiei sale de plăți, pe care nu îl completez. Cardul dvs. îmi permite să îl pregătesc în schimb în Chrome-ul dvs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento obchod prijíma kartu vo vlastnom formulári svojej platobnej spoločnosti, ktorý nevypĺňam. Vaša Card mi namiesto toho dovoľuje pripraviť to vo vašom Chrome."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta trgovina sprejme kartico v lastnem obrazcu svojega plačilnega podjetja, ki ga ne izpolnjujem. Vaša Card mi namesto tega dovoli, da to pripravim v vašem Chromu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky dyqan e merr kartën në formularin e vetë kompanisë së tij të pagesave, të cilin unë nuk e plotësoj. Card-i juaj më lejon ta përgatis në vend të kësaj në Chrome-in tuaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova prodavnica prima karticu u sopstvenom obrascu svoje platne kompanije, koji ja ne popunjavam. Vaš Card mi umesto toga dozvoljava da to pripremim u vašem Chrome-u."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ร้านนี้รับบัตรในแบบฟอร์มของบริษัทชำระเงินของร้านเอง ซึ่งฉันไม่กรอก Card ของคุณให้ฉันเตรียมใน Chrome ของคุณแทนได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dükan karty töleg kompaniýasynyň öz formasynda kabul edýär, men ol formany doldurmaýaryn. Card-yňyz munuň ýerine ony Chrome-yňyzda taýýarlamaga rugsat berýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu mağaza kartı ödeme şirketinin kendi formunda alıyor ve ben o formu doldurmuyorum. Card'ınız bunun yerine Chrome'unuzda hazırlamama izin veriyor."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ دکان اپنی ادائیگی کمپنی کے اپنے فارم میں کارڈ لیتی ہے، جسے میں نہیں بھرتا۔ اس کے بجائے آپ کا Card مجھے اسے آپ کے Chrome میں تیار کرنے دیتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa hàng này nhận thẻ trong biểu mẫu riêng của công ty thanh toán, và tôi không điền biểu mẫu đó. Thay vào đó, Card của bạn cho phép tôi chuẩn bị trong Chrome của bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這家商店用其付款公司自己的表單收卡，而我不填寫那種表單。您的 Card 允許我改為在您的 Chrome 中準備。"
+          }
+        }
+      }
+    },
+    "pay_way.card_on_page": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطاقة مُنشأة لهذا الطلب فقط، على صفحة المتجر"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız bu sifariş üçün yaradılan kart, mağazanın səhifəsində"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта, създадена само за тази поръчка, на страницата на магазина"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শুধু এই অর্ডারের জন্য তৈরি একটি কার্ড, দোকানের পেজে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una targeta creada només per a aquesta comanda, a la pàgina de la botiga"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karta vytvořená jen pro tuto objednávku, na stránce obchodu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Karte nur für diese Bestellung, auf der Seite des Shops"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A card made just for this order, on the shop's page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una tarjeta creada solo para este pedido, en la página de la tienda"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainult selle tellimuse jaoks loodud kaart, poe lehel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une carte créée uniquement pour cette commande, sur la page de la boutique"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כרטיס שנוצר רק להזמנה הזו, בדף של החנות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिर्फ़ इस ऑर्डर के लिए बनाया गया कार्ड, दुकान के पेज पर"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartica napravljena samo za ovu narudžbu, na stranici trgovine"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csak ehhez a rendeléshez készült kártya, a bolt oldalán"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Միայն այս պատվերի համար ստեղծված քարտ՝ խանութի էջում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartu yang dibuat khusus untuk pesanan ini, di halaman toko"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una carta creata solo per questo ordine, sulla pagina del negozio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この注文専用に作るカード、ショップのページで"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მხოლოდ ამ შეკვეთისთვის შექმნილი ბარათი, მაღაზიის გვერდზე"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កាតដែលបង្កើតសម្រាប់ការបញ្ជាទិញនេះតែប៉ុណ្ណោះ នៅលើទំព័ររបស់ហាង"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 주문만을 위해 만든 카드, 쇼핑몰 페이지에서"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບັດທີ່ສ້າງຂຶ້ນສະເພາະການສັ່ງຊື້ນີ້ ຢູ່ໜ້າຂອງຮ້ານ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kortelė, sukurta tik šiam užsakymui, parduotuvės puslapyje"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte, kas izveidota tikai šim pasūtījumam, veikala lapā"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картичка направена само за оваа нарачка, на страницата на продавницата"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зөвхөн энэ захиалгад зориулж үүсгэсэн карт, дэлгүүрийн хуудсан дээр"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो अर्डरका लागि मात्र बनाइएको कार्ड, पसलको पेजमा"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een kaart alleen voor deze bestelling, op de pagina van de winkel"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karta utworzona tylko dla tego zamówienia, na stronie sklepu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um cartão criado só para esta encomenda, na página da loja"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um cartão criado só para este pedido, na página da loja"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un card creat doar pentru această comandă, pe pagina magazinului"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karta vytvorená len pre túto objednávku, na stránke obchodu"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartica, ustvarjena samo za to naročilo, na strani trgovine"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një kartë e krijuar vetëm për këtë porosi, në faqen e dyqanit"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartica napravljena samo za ovu porudžbinu, na stranici prodavnice"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บัตรที่สร้างขึ้นสำหรับคำสั่งซื้อนี้เท่านั้น บนหน้าของร้าน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diňe şu sargyt üçin döredilen kart, dükanyň sahypasynda"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca bu sipariş için oluşturulan bir kart, mağazanın sayfasında"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صرف اسی آرڈر کے لیے بنایا گیا کارڈ، دکان کے صفحے پر"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một thẻ chỉ tạo cho đơn hàng này, trên trang của cửa hàng"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一張只為這筆訂單產生的卡，在商店的頁面上"
+          }
+        }
+      }
+    },
+    "pay_way.chrome": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاهزة في Chrome لديك، وتدفع ببطاقتك"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-unuzda hazır, ödənişi öz kartınızla edirsiniz"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подготвено във вашия Chrome, а вие плащате със собствената си карта"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার Chrome-এ তৈরি, আর আপনি নিজের কার্ড দিয়ে পেমেন্ট করেন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A punt al teu Chrome, i pagues amb la teva targeta"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Připraveno ve vašem Chromu, platíte vlastní kartou"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit in deinem Chrome, und du bezahlst mit deiner eigenen Karte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready in your Chrome, and you pay with your own card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lista en tu Chrome, y pagas con tu propia tarjeta"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valmis sinu Chrome'is ja maksad oma kaardiga"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prête dans votre Chrome, et vous payez avec votre propre carte"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מוכן ב-Chrome שלך, והתשלום בכרטיס שלך"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके Chrome में तैयार, और आप अपने कार्ड से भुगतान करते हैं"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripremljeno u vašem Chromeu, a plaćate vlastitom karticom"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Előkészítve a Chrome-odban, és a saját kártyáddal fizetsz"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պատրաստ ձեր Chrome-ում, և դուք վճարում եք ձեր սեփական քարտով"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disiapkan di Chrome Anda, dan Anda membayar dengan kartu Anda sendiri"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto nel tuo Chrome, e paghi con la tua carta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お使いの Chrome で準備し、ご自身のカードで支払う"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მზადდება თქვენს Chrome-ში და იხდით საკუთარი ბარათით"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រៀបចំរួចក្នុង Chrome របស់អ្នក ហើយអ្នកបង់ដោយកាតផ្ទាល់ខ្លួន"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 Chrome에 준비, 결제는 본인 카드로"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ກຽມໄວ້ໃນ Chrome ຂອງທ່ານ ແລະ ທ່ານຈ່າຍດ້ວຍບັດຂອງທ່ານເອງ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paruošta jūsų Chrome, o mokate savo kortele"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sagatavots tavā Chrome, un tu maksā ar savu karti"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подготвено во твојот Chrome, а плаќаш со својата картичка"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны Chrome дээр бэлэн, та өөрийн картаар төлнө"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको Chrome मा तयार, र तपाईं आफ्नै कार्डबाट भुक्तानी गर्नुहुन्छ"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klaar in je Chrome, en je betaalt met je eigen kaart"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gotowe w Twoim Chrome, a płacisz własną kartą"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto no seu Chrome, e paga com o seu próprio cartão"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto no seu Chrome, e você paga com seu próprio cartão"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregătit în Chrome-ul dvs., iar dvs. plătiți cu propriul card"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripravené vo vašom Chrome, platíte vlastnou kartou"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripravljeno v vašem Chromu, plačate s svojo kartico"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gati në Chrome-in tuaj, dhe paguani me kartën tuaj"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripremljeno u vašem Chrome-u, a plaćate svojom karticom"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เตรียมไว้ใน Chrome ของคุณ และคุณชำระด้วยบัตรของคุณเอง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-yňyzda taýýar, tölegi öz kartyňyz bilen edýärsiňiz"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome'unuzda hazır, ödemeyi kendi kartınızla siz yaparsınız"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے Chrome میں تیار، اور آپ اپنے کارڈ سے ادائیگی کرتے ہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuẩn bị sẵn trong Chrome của bạn, và bạn thanh toán bằng thẻ của chính mình"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在您的 Chrome 中準備好，由您用自己的卡付款"
+          }
+        }
+      }
+    },
+    "pay_way.dont_buy": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدم الشراء"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almayın"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без покупка"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কিনবেন না"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No el compris"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nekupovat"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht kaufen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't buy it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No comprarlo"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ära osta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne pas l'acheter"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא לקנות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "न खरीदें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemojte kupiti"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vásárlás elvetése"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մի գնեք"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jangan beli"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non acquistarlo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入しない"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ნუ იყიდით"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនទិញ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구매하지 않기"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ຊື້"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepirkti"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepirkt"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не купувај"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Худалдан авахгүй"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नकिन्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet kopen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie kupuj"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não comprar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não comprar"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu îl cumpărați"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nekupovať"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne kupi"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mos e blini"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemojte kupiti"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ซื้อ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satyn almaň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satın alma"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نہ خریدیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không mua"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不要購買"
+          }
+        }
+      }
+    },
+    "pay_way.get_ready_chrome": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجهيزه في Chrome لديك"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-unuzda hazırlayın"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подготвяне във вашия Chrome"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার Chrome-এ তৈরি করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepara-ho al teu Chrome"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Připravit ve vašem Chromu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In deinem Chrome vorbereiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get it ready in your Chrome"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepararlo en tu Chrome"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valmista ette sinu Chrome'is"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparer dans votre Chrome"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכנה ב-Chrome שלך"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने Chrome में तैयार करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripremite u svojem Chromeu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Előkészítés a Chrome-odban"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պատրաստեք ձեր Chrome-ում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siapkan di Chrome Anda"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparalo nel tuo Chrome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お使いの Chrome で準備"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მოამზადეთ თქვენს Chrome-ში"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រៀបចំក្នុង Chrome របស់អ្នក"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 Chrome에 준비"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ກຽມໃນ Chrome ຂອງທ່ານ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paruošti jūsų Chrome"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sagatavot tavā Chrome"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подготви во твојот Chrome"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны Chrome дээр бэлтгэх"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको Chrome मा तयार गर्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klaarzetten in je Chrome"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przygotuj w Twoim Chrome"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparar no seu Chrome"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparar no seu Chrome"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregătiți-l în Chrome-ul dvs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripraviť vo vašom Chrome"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripravi v vašem Chromu"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Përgatiteni në Chrome-in tuaj"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripremite u svom Chrome-u"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เตรียมใน Chrome ของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-yňyzda taýýarlaň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome'unuzda hazırla"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپنے Chrome میں تیار کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuẩn bị trong Chrome của bạn"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在您的 Chrome 中準備"
+          }
+        }
+      }
+    },
+    "pay_way.how": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف تريد الدفع؟ الإجمالي %1$@، كما اتفقنا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necə ödəmək istəyirsiniz? Cəmi, razılaşdığımız kimi, %1$@."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как искате да платите? Общо %1$@, както е договорено."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি কীভাবে পেমেন্ট করতে চান? মোট %1$@, যেমন ঠিক হয়েছে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com vols pagar? El total és %1$@, tal com vam acordar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak chcete zaplatit? Celkem %1$@, jak bylo dohodnuto."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie möchtest du bezahlen? Der Gesamtbetrag ist %1$@, wie vereinbart."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How would you like to pay? The total is %1$@, as agreed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cómo quieres pagar? El total es %1$@, como acordamos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuidas soovid maksta? Kokku on %1$@, nagu kokku lepitud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment souhaitez-vous payer ? Le total est de %1$@, comme convenu."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "איך תרצה לשלם? הסכום הכולל הוא %1$@, כפי שסוכם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप कैसे भुगतान करना चाहेंगे? कुल रकम %1$@ है, जैसा तय हुआ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kako želite platiti? Ukupno %1$@, kako je dogovoreno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hogyan szeretnél fizetni? A végösszeg %1$@, ahogy megbeszéltük."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ինչպե՞ս եք ուզում վճարել։ Ընդհանուրը %1$@ է, ինչպես պայմանավորվել ենք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bagaimana Anda ingin membayar? Totalnya %1$@, sesuai kesepakatan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come vuoi pagare? Il totale è %1$@, come concordato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どの方法で支払いますか？合計は合意どおり%1$@です。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "როგორ გსურთ გადახდა? ჯამი %1$@-ია, როგორც შევთანხმდით."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "តើអ្នកចង់បង់យ៉ាងដូចម្តេច? សរុបគឺ %1$@ ដូចដែលបានព្រមព្រៀង។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어떻게 결제하시겠어요? 합계는 합의한 대로 %1$@입니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ທ່ານຢາກຈ່າຍແນວໃດ? ຍອດລວມແມ່ນ %1$@ ຕາມທີ່ຕົກລົງກັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaip norite mokėti? Iš viso %1$@, kaip sutarta."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kā vēlies maksāt? Kopā %1$@, kā norunāts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Како сакаш да платиш? Вкупно %1$@, како што е договорено."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Та яаж төлөх вэ? Нийт дүн тохиролцсоны дагуу %1$@."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईं कसरी भुक्तानी गर्न चाहनुहुन्छ? कुल रकम %1$@ हो, सहमति भएअनुसार।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoe wil je betalen? Het totaal is %1$@, zoals afgesproken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak chcesz zapłacić? Suma to %1$@, jak ustalono."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como quer pagar? O total é %1$@, como combinado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como você quer pagar? O total é %1$@, como combinado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cum doriți să plătiți? Totalul este %1$@, cum s-a convenit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako chcete zaplatiť? Spolu %1$@, ako bolo dohodnuté."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kako želite plačati? Skupaj %1$@, kot je dogovorjeno."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si dëshironi të paguani? Totali është %1$@, siç u ra dakord."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kako želite da platite? Ukupno %1$@, kako je dogovoreno."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คุณต้องการชำระอย่างไร ยอดรวมคือ %1$@ ตามที่ตกลงไว้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nähili tölemek isleýärsiňiz? Jemi, ylalaşylyşy ýaly, %1$@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nasıl ödemek istersiniz? Toplam, anlaşıldığı gibi %1$@."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کیسے ادائیگی کرنا چاہیں گے؟ کل رقم %1$@ ہے، جیسا کہ طے ہوا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn muốn thanh toán thế nào? Tổng cộng là %1$@, như đã thống nhất."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您想怎麼付款？總額為 %1$@，如先前同意。"
+          }
+        }
+      }
+    },
+    "pay_way.open_shop": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح صفحة المتجر"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mağaza səhifəsini açın"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отваряне на страницата на магазина"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দোকানের পেজ খুলুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obre la pàgina de la botiga"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevřít stránku obchodu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seite des Shops öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the shop's page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la página de la tienda"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ava poe leht"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la page de la boutique"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פתיחת הדף של החנות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकान का पेज खोलें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvorite stranicu trgovine"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bolt oldalának megnyitása"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Բացեք խանութի էջը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka halaman toko"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri la pagina del negozio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショップのページを開く"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გახსენით მაღაზიის გვერდი"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បើកទំព័ររបស់ហាង"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "쇼핑몰 페이지 열기"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເປີດໜ້າຂອງຮ້ານ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atidaryti parduotuvės puslapį"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atvērt veikala lapu"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отвори ја страницата на продавницата"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дэлгүүрийн хуудсыг нээх"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पसलको पेज खोल्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagina van de winkel openen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz stronę sklepu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir a página da loja"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir a página da loja"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deschideți pagina magazinului"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvoriť stránku obchodu"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odpri stran trgovine"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapni faqen e dyqanit"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvorite stranicu prodavnice"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดหน้าของร้าน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dükan sahypasyny açyň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mağaza sayfasını aç"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دکان کا صفحہ کھولیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trang của cửa hàng"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟商店頁面"
+          }
+        }
+      }
+    },
+    "pay_way.open_shop_ask": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل أفتح صفحة المتجر لتدفع هناك؟ تحققت من السعر (%1$@) والتوصيل (%2$@)."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orada ödəməyiniz üçün mağaza səhifəsini açım? Qiyməti (%1$@) və çatdırılmanı (%2$@) yoxladım."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Да отворя ли страницата на магазина, за да платите там? Проверих цената (%1$@) и доставката (%2$@)."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দোকানের পেজ খুলে দেব, যাতে আপনি সেখানে পেমেন্ট করেন? আমি দাম (%1$@) আর ডেলিভারি (%2$@) যাচাই করেছি।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obro la pàgina de la botiga perquè hi paguis? He comprovat el preu (%1$@) i el lliurament (%2$@)."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mám otevřít stránku obchodu, abyste zaplatili tam? Zkontroloval jsem cenu (%1$@) a doručení (%2$@)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soll ich die Seite des Shops öffnen, damit du dort bezahlst? Ich habe den Preis (%1$@) und die Lieferung (%2$@) geprüft."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shall I open the shop's page, for you to pay there? I've checked the price (%1$@) and delivery (%2$@)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Abro la página de la tienda para que pagues allí? He comprobado el precio (%1$@) y el envío (%2$@)."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kas avan poe lehe, et saaksid seal maksta? Kontrollisin hinda (%1$@) ja tarnet (%2$@)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dois-je ouvrir la page de la boutique, pour que vous y payiez ? J'ai vérifié le prix (%1$@) et la livraison (%2$@)."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לפתוח את הדף של החנות כדי שתשלם שם? בדקתי את המחיר (%1$@) ואת המשלוח (%2$@)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्या मैं दुकान का पेज खोल दूँ, ताकि आप वहाँ भुगतान करें? मैंने कीमत (%1$@) और डिलीवरी (%2$@) जाँच ली है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da otvorim stranicu trgovine, da platite ondje? Provjerio sam cijenu (%1$@) i dostavu (%2$@)."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megnyissam a bolt oldalát, hogy ott fizess? Ellenőriztem az árat (%1$@) és a szállítást (%2$@)."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Բացե՞մ խանութի էջը, որպեսզի այնտեղ վճարեք։ Ստուգել եմ գինը (%1$@) և առաքումը (%2$@)։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perlu saya buka halaman toko agar Anda membayar di sana? Saya sudah memeriksa harga (%1$@) dan pengiriman (%2$@)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apro la pagina del negozio, perché tu paghi lì? Ho controllato il prezzo (%1$@) e la consegna (%2$@)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショップのページを開いて、そこで支払いますか？価格（%1$@）と配送（%2$@）は確認済みです。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გავხსნა მაღაზიის გვერდი, რომ იქ გადაიხადოთ? შევამოწმე ფასი (%1$@) და მიწოდება (%2$@)."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "តើឱ្យខ្ញុំបើកទំព័ររបស់ហាង ដើម្បីឱ្យអ្នកបង់នៅទីនោះទេ? ខ្ញុំបានពិនិត្យតម្លៃ (%1$@) និងការដឹកជញ្ជូន (%2$@) ហើយ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "쇼핑몰 페이지를 열어 거기서 결제하시겠어요? 가격(%1$@)과 배송(%2$@)을 확인했습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໃຫ້ຂ້ອຍເປີດໜ້າຂອງຮ້ານ ເພື່ອໃຫ້ທ່ານຈ່າຍຢູ່ນັ້ນບໍ? ຂ້ອຍກວດລາຄາ (%1$@) ແລະ ການຈັດສົ່ງ (%2$@) ແລ້ວ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ar atidaryti parduotuvės puslapį, kad sumokėtumėte ten? Patikrinau kainą (%1$@) ir pristatymą (%2$@)."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai atvērt veikala lapu, lai tu tur samaksātu? Pārbaudīju cenu (%1$@) un piegādi (%2$@)."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Да ја отворам страницата на продавницата, за да платиш таму? Ја проверив цената (%1$@) и испораката (%2$@)."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тэнд төлөхөөр дэлгүүрийн хуудсыг нээх үү? Би үнэ (%1$@) болон хүргэлтийг (%2$@) шалгасан."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले त्यहाँ भुक्तानी गर्न पसलको पेज खोलूँ? मैले मूल्य (%1$@) र डेलिभरी (%2$@) जाँचेको छु।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zal ik de pagina van de winkel openen, zodat je daar betaalt? Ik heb de prijs (%1$@) en de levering (%2$@) gecontroleerd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czy otworzyć stronę sklepu, abyś zapłacił tam? Sprawdziłem cenę (%1$@) i dostawę (%2$@)."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abro a página da loja, para pagar lá? Verifiquei o preço (%1$@) e a entrega (%2$@)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abro a página da loja para você pagar lá? Verifiquei o preço (%1$@) e a entrega (%2$@)."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deschid pagina magazinului, ca să plătiți acolo? Am verificat prețul (%1$@) și livrarea (%2$@)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mám otvoriť stránku obchodu, aby ste zaplatili tam? Skontroloval som cenu (%1$@) a doručenie (%2$@)."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naj odprem stran trgovine, da plačate tam? Preveril sem ceno (%1$@) in dostavo (%2$@)."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta hap faqen e dyqanit, që të paguani atje? Kam kontrolluar çmimin (%1$@) dhe dërgesën (%2$@)."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da otvorim stranicu prodavnice, da platite tamo? Proverio sam cenu (%1$@) i dostavu (%2$@)."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ให้ฉันเปิดหน้าของร้านเพื่อให้คุณชำระที่นั่นไหม ฉันตรวจราคา (%1$@) และการจัดส่ง (%2$@) แล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şol ýerde tölemegiňiz üçin dükan sahypasyny açaýynmy? Bahany (%1$@) we eltip bermegi (%2$@) barladym."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orada ödemeniz için mağaza sayfasını açayım mı? Fiyatı (%1$@) ve teslimatı (%2$@) kontrol ettim."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کیا میں دکان کا صفحہ کھول دوں، تاکہ آپ وہاں ادائیگی کریں؟ میں نے قیمت (%1$@) اور ڈیلیوری (%2$@) جانچ لی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tôi mở trang của cửa hàng để bạn thanh toán ở đó nhé? Tôi đã kiểm tra giá (%1$@) và giao hàng (%2$@)."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要我開啟商店頁面，讓您在那裡付款嗎？我已確認價格（%1$@）和配送（%2$@）。"
+          }
+        }
+      }
+    },
+    "pay_way.shop_page": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحة المتجر، مفتوحة لتدفع بنفسك"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özünüz ödəməyiniz üçün açılan mağaza səhifəsi"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страницата на магазина, отворена, за да платите сами"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দোকানের পেজ, আপনি নিজে পেমেন্ট করার জন্য খুলে দেওয়া"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pàgina de la botiga, oberta perquè paguis tu"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stránka obchodu, otevřená, abyste zaplatili sami"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite des Shops, für dich geöffnet, damit du selbst bezahlst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shop's page, opened for you to pay yourself"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página de la tienda, abierta para que pagues tú"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poe leht, sulle avatud, et ise maksta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page de la boutique, ouverte pour que vous payiez vous-même"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הדף של החנות, פתוח כדי שתשלם בעצמך"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकान का पेज, आपके खुद भुगतान करने के लिए खोला गया"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stranica trgovine, otvorena da platite sami"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bolt oldala, megnyitva, hogy te fizess"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Խանութի էջը՝ բացված, որպեսզի ինքներդ վճարեք"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halaman toko, dibukakan agar Anda membayar sendiri"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pagina del negozio, aperta perché paghi tu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ご自身で支払えるよう開いたショップのページ"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღაზიის გვერდი, გახსნილი, რომ თავად გადაიხადოთ"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទំព័ររបស់ហាង បើកឱ្យអ្នកបង់ដោយខ្លួនឯង"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "직접 결제하도록 열어 둔 쇼핑몰 페이지"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໜ້າຂອງຮ້ານ ເປີດໄວ້ໃຫ້ທ່ານຈ່າຍເອງ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parduotuvės puslapis, atidarytas, kad sumokėtumėte patys"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veikala lapa, atvērta, lai tu samaksātu pats"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страницата на продавницата, отворена за да платиш сам"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Та өөрөө төлөхөөр нээсэн дэлгүүрийн хуудас"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईं आफैं भुक्तानी गर्न खोलिएको पसलको पेज"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De pagina van de winkel, voor je geopend zodat je zelf betaalt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strona sklepu, otwarta, abyś zapłacił sam"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A página da loja, aberta para pagar você mesmo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A página da loja, aberta para você mesmo pagar"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagina magazinului, deschisă ca să plătiți dvs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stránka obchodu, otvorená, aby ste zaplatili sami"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stran trgovine, odprta, da plačate sami"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faqja e dyqanit, e hapur që të paguani vetë"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stranica prodavnice, otvorena da platite sami"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หน้าของร้านที่เปิดไว้ให้คุณชำระเอง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özüňiz tölemegiňiz üçin açylan dükan sahypasy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödemeyi kendiniz yapmanız için açılan mağaza sayfası"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دکان کا صفحہ، آپ کے خود ادائیگی کرنے کے لیے کھولا گیا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang của cửa hàng, mở sẵn để bạn tự thanh toán"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為您開啟的商店頁面，由您自己付款"
+          }
+        }
+      }
+    },
+    "pay_way.sign_next": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد ذلك ستوقّع الـ Card، كما في أي حد."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonra, hər limitdə olduğu kimi, Card-ı imzalayacaqsınız."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "След това ще подпишете Card, както за всеки лимит."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এরপর যেকোনো সীমার মতোই আপনি Card-এ সই করবেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Després signaràs el Card, com per a qualsevol límit."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potom Card podepíšete, jako u každého limitu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danach unterschreibst du die Card, wie bei jedem Limit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You'll sign the Card next, as for any limit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después firmarás la Card, como con cualquier límite."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Järgmisena allkirjastad Cardi, nagu iga piirangu puhul."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous signerez ensuite la Card, comme pour toute limite."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אחר כך תחתום על ה-Card, כמו על כל מגבלה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसके बाद, किसी भी सीमा की तरह, आप Card पर हस्ताक्षर करेंगे।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatim ćete potpisati Card, kao za svako ograničenje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezután aláírod a Cardot, mint bármely korlátnál."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այնուհետև կստորագրեք Card-ը, ինչպես ցանկացած սահմանաչափի դեպքում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selanjutnya Anda menandatangani Card, seperti untuk batas apa pun."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poi firmerai la Card, come per ogni limite."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次に、ほかの上限と同じようにCardに署名します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შემდეგ Card-ს ხელს მოაწერთ, როგორც ნებისმიერ ლიმიტზე."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បន្ទាប់មក អ្នកនឹងចុះហត្ថលេខាលើ Card ដូចដែនកំណត់ណាមួយ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음으로 다른 한도와 마찬가지로 Card에 서명합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຕໍ່ໄປທ່ານຈະລົງລາຍເຊັນ Card ຄືກັບຂີດຈຳກັດອື່ນໆ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toliau pasirašysite Card, kaip ir dėl bet kurio limito."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pēc tam tu parakstīsi Card, kā jebkuram limitam."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потоа ќе го потпишеш Card, како за секое ограничување."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дараа нь та аливаа хязгаарын адил Card-д гарын үсэг зурна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "त्यसपछि कुनै पनि सीमाजस्तै तपाईं Card मा हस्ताक्षर गर्नुहुनेछ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daarna onderteken je de Card, zoals bij elke limiet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potem podpiszesz Card, jak przy każdym limicie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A seguir assina o Card, como em qualquer limite."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em seguida você assina o Card, como em qualquer limite."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apoi semnați Cardul, ca pentru orice limită."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potom Card podpíšete, ako pri každom limite."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nato boste podpisali Card, kot pri vsaki omejitvi."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Më pas do të nënshkruani Card-in, si për çdo kufi."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatim ćete potpisati Card, kao za svako ograničenje."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ขั้นต่อไปคุณจะลงนาม Card เหมือนขีดจำกัดอื่นๆ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soňra islendik çäkde bolşy ýaly, Card-a gol çekersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ardından, her sınırda olduğu gibi Card'ı imzalarsınız."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس کے بعد، کسی بھی حد کی طرح، آپ Card پر دستخط کریں گے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp theo bạn sẽ ký Card, như với mọi hạn mức."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接著您會簽署 Card，和任何限額一樣。"
+          }
+        }
+      }
+    },
+    "pay_way.token": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطاقة مُنشأة لهذا الطلب فقط، عبر نظام المتجر نفسه"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız bu sifariş üçün yaradılan kart, mağazanın öz sistemi ilə"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта, създадена само за тази поръчка, чрез собствената система на магазина"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শুধু এই অর্ডারের জন্য তৈরি একটি কার্ড, দোকানের নিজস্ব সিস্টেমের মাধ্যমে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una targeta creada només per a aquesta comanda, a través del sistema propi de la botiga"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karta vytvořená jen pro tuto objednávku, přes vlastní systém obchodu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Karte nur für diese Bestellung, über das eigene System des Shops"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A card made just for this order, through the shop's own system"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una tarjeta creada solo para este pedido, a través del propio sistema de la tienda"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainult selle tellimuse jaoks loodud kaart, poe enda süsteemi kaudu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une carte créée uniquement pour cette commande, via le propre système de la boutique"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כרטיס שנוצר רק להזמנה הזו, דרך המערכת של החנות עצמה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिर्फ़ इस ऑर्डर के लिए बनाया गया कार्ड, दुकान के अपने सिस्टम से"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartica napravljena samo za ovu narudžbu, preko vlastitog sustava trgovine"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csak ehhez a rendeléshez készült kártya, a bolt saját rendszerén keresztül"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Միայն այս պատվերի համար ստեղծված քարտ՝ խանութի սեփական համակարգով"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartu yang dibuat khusus untuk pesanan ini, melalui sistem toko itu sendiri"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una carta creata solo per questo ordine, tramite il sistema del negozio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この注文専用に作るカード、ショップ独自のシステム経由"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მხოლოდ ამ შეკვეთისთვის შექმნილი ბარათი, მაღაზიის საკუთარი სისტემით"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កាតដែលបង្កើតសម្រាប់ការបញ្ជាទិញនេះតែប៉ុណ្ណោះ តាមរយៈប្រព័ន្ធផ្ទាល់របស់ហាង"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 주문만을 위해 만든 카드, 쇼핑몰 자체 시스템으로"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບັດທີ່ສ້າງຂຶ້ນສະເພາະການສັ່ງຊື້ນີ້ ຜ່ານລະບົບຂອງຮ້ານເອງ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kortelė, sukurta tik šiam užsakymui, per pačios parduotuvės sistemą"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte, kas izveidota tikai šim pasūtījumam, caur paša veikala sistēmu"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картичка направена само за оваа нарачка, преку сопствениот систем на продавницата"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зөвхөн энэ захиалгад зориулж үүсгэсэн карт, дэлгүүрийн өөрийн системээр"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो अर्डरका लागि मात्र बनाइएको कार्ड, पसलकै आफ्नो प्रणालीमार्फत"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een kaart alleen voor deze bestelling, via het eigen systeem van de winkel"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karta utworzona tylko dla tego zamówienia, przez własny system sklepu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um cartão criado só para esta encomenda, através do próprio sistema da loja"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um cartão criado só para este pedido, pelo próprio sistema da loja"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un card creat doar pentru această comandă, prin sistemul propriu al magazinului"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karta vytvorená len pre túto objednávku, cez vlastný systém obchodu"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartica, ustvarjena samo za to naročilo, prek lastnega sistema trgovine"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një kartë e krijuar vetëm për këtë porosi, përmes sistemit të vetë dyqanit"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartica napravljena samo za ovu porudžbinu, preko sopstvenog sistema prodavnice"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บัตรที่สร้างขึ้นสำหรับคำสั่งซื้อนี้เท่านั้น ผ่านระบบของร้านเอง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diňe şu sargyt üçin döredilen kart, dükanyň öz ulgamy arkaly"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca bu sipariş için oluşturulan bir kart, mağazanın kendi sistemi üzerinden"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صرف اسی آرڈر کے لیے بنایا گیا کارڈ، دکان کے اپنے سسٹم کے ذریعے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một thẻ chỉ tạo cho đơn hàng này, qua hệ thống riêng của cửa hàng"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一張只為這筆訂單產生的卡，透過商店自己的系統"
+          }
+        }
+      }
+    },
+    "pay_way.waiting_fill": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بانتظارك. لا يُعبّأ ولا يُدفع شيء حتى تختار."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sizi gözləyir. Siz seçənə qədər heç nə doldurulmur və ödənilmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чака ви. Нищо не се попълва и не се плаща, докато не изберете."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার অপেক্ষায়। আপনি বেছে না নেওয়া পর্যন্ত কিছুই পূরণ বা পেমেন্ট করা হয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T'espera. No s'emplena ni es paga res fins que triïs."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeká na vás. Nic se nevyplní ani nezaplatí, dokud nevyberete."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet auf dich. Nichts wird ausgefüllt oder bezahlt, bis du wählst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for you. Nothing is filled or paid until you choose."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te necesita. No se rellena ni se paga nada hasta que elijas."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ootab sind. Midagi ei täideta ega maksta enne, kui valid."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous attend. Rien n'est rempli ni payé tant que vous n'avez pas choisi."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ממתין לך. שום דבר לא ממולא ולא משולם עד שתבחר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका इंतज़ार। आपके चुनने तक न कुछ भरा जाता है, न भुगतान होता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeka vas. Ništa se ne ispunjava ni ne plaća dok ne odaberete."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rád vár. Semmit nem töltök ki és nem fizetek, amíg nem választasz."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սպասում է ձեզ։ Ոչինչ չի լրացվում և չի վճարվում, մինչև չընտրեք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menunggu Anda. Tidak ada yang diisi atau dibayar sampai Anda memilih."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti aspetta. Nulla viene compilato o pagato finché non scegli."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたを待っています。選ぶまで、何も入力も支払いもしません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გელოდებათ. სანამ არ აირჩევთ, არაფერი შეივსება და არაფერი გადაიხდება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កំពុងរង់ចាំអ្នក។ គ្មានអ្វីត្រូវបានបំពេញ ឬបង់ទេ រហូតដល់អ្នកជ្រើស។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나를 기다리는 중입니다. 선택하기 전에는 아무것도 입력하거나 결제하지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ລໍຖ້າທ່ານ. ບໍ່ມີຫຍັງຖືກຕື່ມ ຫຼື ຈ່າຍ ຈົນກວ່າທ່ານຈະເລືອກ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laukia jūsų. Niekas nepildoma ir nemokama, kol nepasirinksite."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaida tevi. Nekas netiek aizpildīts vai samaksāts, kamēr neizvēlies."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Те чека. Ништо не се пополнува ниту плаќа додека не избереш."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таныг хүлээж байна. Та сонгох хүртэл юу ч бөглөхгүй, төлөхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको प्रतीक्षामा। तपाईंले नरोजेसम्म केही पनि भरिँदैन वा भुक्तानी हुँदैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wacht op jou. Er wordt niets ingevuld of betaald tot je kiest."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czeka na Ciebie. Nic nie zostanie wypełnione ani zapłacone, dopóki nie wybierzesz."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precisa de si. Nada é preenchido nem pago até escolher."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precisa de você. Nada é preenchido nem pago até você escolher."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vă așteaptă. Nimic nu se completează și nu se plătește până nu alegeți."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čaká na vás. Nič sa nevyplní ani nezaplatí, kým nevyberiete."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čaka na vas. Nič se ne izpolni ali plača, dokler ne izberete."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ju pret. Asgjë nuk plotësohet e as paguhet derisa të zgjidhni."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeka vas. Ništa se ne popunjava niti plaća dok ne izaberete."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รอคุณอยู่ จะไม่มีการกรอกหรือชำระสิ่งใดจนกว่าคุณจะเลือก"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size garaşýar. Siz saýlaýançaňyz hiç zat doldurylmaýar we tölenmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sizi bekliyor. Siz seçene kadar hiçbir şey doldurulmaz ya da ödenmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کا منتظر۔ آپ کے منتخب کرنے تک نہ کچھ بھرا جاتا ہے، نہ ادا کیا جاتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chờ bạn. Không có gì được điền hay thanh toán cho đến khi bạn chọn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等您處理。在您選擇之前，不會填寫或支付任何內容。"
+          }
+        }
+      }
+    },
+    "pay_way.waiting_pay": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بانتظارك. لا يُدفع شيء حتى تختار."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sizi gözləyir. Siz seçənə qədər heç nə ödənilmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чака ви. Нищо не се плаща, докато не изберете."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার অপেক্ষায়। আপনি বেছে না নেওয়া পর্যন্ত কিছুই পেমেন্ট করা হয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T'espera. No es paga res fins que triïs."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeká na vás. Nic se nezaplatí, dokud nevyberete."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet auf dich. Nichts wird bezahlt, bis du wählst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for you. Nothing is paid until you choose."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te necesita. No se paga nada hasta que elijas."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ootab sind. Midagi ei maksta enne, kui valid."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous attend. Rien n'est payé tant que vous n'avez pas choisi."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ממתין לך. שום דבר לא משולם עד שתבחר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका इंतज़ार। आपके चुनने तक कोई भुगतान नहीं होता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeka vas. Ništa se ne plaća dok ne odaberete."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rád vár. Semmit nem fizetek, amíg nem választasz."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սպասում է ձեզ։ Ոչինչ չի վճարվում, մինչև չընտրեք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menunggu Anda. Tidak ada yang dibayar sampai Anda memilih."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti aspetta. Nulla viene pagato finché non scegli."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたを待っています。選ぶまで、何も支払いません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გელოდებათ. სანამ არ აირჩევთ, არაფერი გადაიხდება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កំពុងរង់ចាំអ្នក។ គ្មានអ្វីត្រូវបានបង់ទេ រហូតដល់អ្នកជ្រើស។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나를 기다리는 중입니다. 선택하기 전에는 아무것도 결제하지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ລໍຖ້າທ່ານ. ບໍ່ມີຫຍັງຖືກຈ່າຍ ຈົນກວ່າທ່ານຈະເລືອກ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laukia jūsų. Niekas nemokama, kol nepasirinksite."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaida tevi. Nekas netiek samaksāts, kamēr neizvēlies."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Те чека. Ништо не се плаќа додека не избереш."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таныг хүлээж байна. Та сонгох хүртэл юу ч төлөхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको प्रतीक्षामा। तपाईंले नरोजेसम्म केही पनि भुक्तानी हुँदैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wacht op jou. Er wordt niets betaald tot je kiest."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czeka na Ciebie. Nic nie zostanie zapłacone, dopóki nie wybierzesz."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precisa de si. Nada é pago até escolher."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precisa de você. Nada é pago até você escolher."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vă așteaptă. Nimic nu se plătește până nu alegeți."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čaká na vás. Nič sa nezaplatí, kým nevyberiete."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čaka na vas. Nič se ne plača, dokler ne izberete."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ju pret. Asgjë nuk paguhet derisa të zgjidhni."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeka vas. Ništa se ne plaća dok ne izaberete."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รอคุณอยู่ จะไม่มีการชำระสิ่งใดจนกว่าคุณจะเลือก"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size garaşýar. Siz saýlaýançaňyz hiç zat tölenmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sizi bekliyor. Siz seçene kadar hiçbir şey ödenmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کا منتظر۔ آپ کے منتخب کرنے تک کوئی ادائیگی نہیں ہوتی۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chờ bạn. Không có gì được thanh toán cho đến khi bạn chọn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等您處理。在您選擇之前，不會支付任何款項。"
+          }
+        }
+      }
+    },
     "people.account_people": {
       "extractionState": "manual",
       "localizations": {

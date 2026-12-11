@@ -1,0 +1,15 @@
+{
+  "pay_way.ask": "{taf} pode comprar por você dentro do seu Card. Quando uma loja pode ser paga de mais de uma forma, quais formas {taf} pode usar, e em que ordem?",
+  "pay_way.ask_first": "Se nenhuma servir, pergunto a você antes.",
+  "pay_way.cant_here": "Não posso comprar isso aqui sozinho: esta loja recebe o cartão no formulário próprio da empresa de pagamentos dela, que eu não preencho.",
+  "pay_way.card_lets_chrome": "Esta loja recebe o cartão no formulário próprio da empresa de pagamentos dela, que eu não preencho. Seu Card me permite prepará-lo no seu Chrome em vez disso.",
+  "pay_way.card_on_page": "Um cartão criado só para este pedido, na página da loja",
+  "pay_way.chrome": "Pronto no seu Chrome, e você paga com seu próprio cartão",
+  "pay_way.how": "Como você quer pagar? O total é {total}, como combinado.",
+  "pay_way.open_shop_ask": "Abro a página da loja para você pagar lá? Verifiquei o preço ({price}) e a entrega ({delivery}).",
+  "pay_way.shop_page": "A página da loja, aberta para você mesmo pagar",
+  "pay_way.sign_next": "Em seguida você assina o Card, como em qualquer limite.",
+  "pay_way.token": "Um cartão criado só para este pedido, pelo próprio sistema da loja",
+  "pay_way.waiting_fill": "Precisa de você. Nada é preenchido nem pago até você escolher.",
+  "pay_way.waiting_pay": "Precisa de você. Nada é pago até você escolher."
+}
