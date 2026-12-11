@@ -1,4 +1,3 @@
 New:
-• After a call with a taf, what you both said shows in its chat right away.
-• In a chat or a call, the dates and times a taf gives you follow your phone's time zone.
+• In a chat, the dates and times a taf gives you follow your phone's time zone.
 • A taf whose last run stopped on an error says why on its row.

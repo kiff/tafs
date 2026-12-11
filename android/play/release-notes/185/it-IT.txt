@@ -1,4 +1,3 @@
 Novità:
-• Dopo una chiamata con un taf, quello che vi siete detti compare subito nella sua chat.
-• In una chat o una chiamata, date e orari che un taf ti dà seguono il fuso orario del tuo telefono.
+• In una chat, date e orari che un taf ti dà seguono il fuso orario del tuo telefono.
 • Un taf la cui ultima esecuzione si è fermata per un errore dice perché nella sua riga.

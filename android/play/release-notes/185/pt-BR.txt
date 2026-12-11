@@ -1,4 +1,3 @@
 Novidades:
-• Depois de uma chamada com um taf, o que foi dito aparece na hora no chat dele.
-• Em um chat ou uma chamada, as datas e horas que um taf informa seguem o fuso horário do seu celular.
+• Em um chat, as datas e horas que um taf informa seguem o fuso horário do seu celular.
 • Um taf cuja última execução parou por um erro diz o motivo na linha dele.
