@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Pridať do Card",
+  "pay_way.allow_from_now": "Povoliť tento spôsob odteraz…",
+  "pay_way.ask": "{taf} môže nakupovať za vás v rámci vašej Card. Keď sa v obchode dá zaplatiť viacerými spôsobmi, ktoré spôsoby smie {taf} použiť a v akom poradí?",
+  "pay_way.ask_first": "Ak sa žiadny nehodí, najprv sa vás opýtam.",
+  "pay_way.cant_here": "Tu to sám kúpiť nemôžem: tento obchod prijíma kartu vo vlastnom formulári svojej platobnej spoločnosti, ktorý nevypĺňam.",
+  "pay_way.card_lets_chrome": "Tento obchod prijíma kartu vo vlastnom formulári svojej platobnej spoločnosti, ktorý nevypĺňam. Vaša Card mi namiesto toho dovoľuje pripraviť to vo vašom Chrome.",
+  "pay_way.card_on_page": "Karta vytvorená len pre túto objednávku, na stránke obchodu",
+  "pay_way.chrome": "Pripravené vo vašom Chrome, platíte vlastnou kartou",
+  "pay_way.dont_buy": "Nekupovať",
+  "pay_way.get_ready_chrome": "Pripraviť vo vašom Chrome",
+  "pay_way.how": "Ako chcete zaplatiť? Spolu {total}, ako bolo dohodnuté.",
+  "pay_way.open_shop": "Otvoriť stránku obchodu",
+  "pay_way.open_shop_ask": "Mám otvoriť stránku obchodu, aby ste zaplatili tam? Skontroloval som cenu ({price}) a doručenie ({delivery}).",
+  "pay_way.shop_page": "Stránka obchodu, otvorená, aby ste zaplatili sami",
+  "pay_way.sign_next": "Potom Card podpíšete, ako pri každom limite.",
+  "pay_way.token": "Karta vytvorená len pre túto objednávku, cez vlastný systém obchodu",
+  "pay_way.waiting_fill": "Čaká na vás. Nič sa nevyplní ani nezaplatí, kým nevyberiete.",
+  "pay_way.waiting_pay": "Čaká na vás. Nič sa nezaplatí, kým nevyberiete."
+}

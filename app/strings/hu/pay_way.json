@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Hozzáadás a Cardhoz",
+  "pay_way.allow_from_now": "Ennek a módnak az engedélyezése mostantól…",
+  "pay_way.ask": "{taf} a Cardodon belül vásárolhat helyetted. Ha egy boltban többféleképpen lehet fizetni, mely módokat használhatja {taf}, és milyen sorrendben?",
+  "pay_way.ask_first": "Ha egyik sem megfelelő, előbb megkérdezlek.",
+  "pay_way.cant_here": "Itt nem tudom magam megvenni: ez a bolt a fizetési szolgáltatója saját űrlapján veszi át a kártyát, amelyet én nem töltök ki.",
+  "pay_way.card_lets_chrome": "Ez a bolt a fizetési szolgáltatója saját űrlapján veszi át a kártyát, amelyet én nem töltök ki. A Cardod megengedi, hogy helyette a Chrome-odban készítsem elő.",
+  "pay_way.card_on_page": "Csak ehhez a rendeléshez készült kártya, a bolt oldalán",
+  "pay_way.chrome": "Előkészítve a Chrome-odban, és a saját kártyáddal fizetsz",
+  "pay_way.dont_buy": "Vásárlás elvetése",
+  "pay_way.get_ready_chrome": "Előkészítés a Chrome-odban",
+  "pay_way.how": "Hogyan szeretnél fizetni? A végösszeg {total}, ahogy megbeszéltük.",
+  "pay_way.open_shop": "A bolt oldalának megnyitása",
+  "pay_way.open_shop_ask": "Megnyissam a bolt oldalát, hogy ott fizess? Ellenőriztem az árat ({price}) és a szállítást ({delivery}).",
+  "pay_way.shop_page": "A bolt oldala, megnyitva, hogy te fizess",
+  "pay_way.sign_next": "Ezután aláírod a Cardot, mint bármely korlátnál.",
+  "pay_way.token": "Csak ehhez a rendeléshez készült kártya, a bolt saját rendszerén keresztül",
+  "pay_way.waiting_fill": "Rád vár. Semmit nem töltök ki és nem fizetek, amíg nem választasz.",
+  "pay_way.waiting_pay": "Rád vár. Semmit nem fizetek, amíg nem választasz."
+}

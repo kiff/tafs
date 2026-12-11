@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Adăugați la Card",
+  "pay_way.allow_from_now": "Permiteți acest fel de acum înainte…",
+  "pay_way.ask": "{taf} poate cumpăra pentru dvs. în limitele Cardului. Când un magazin poate fi plătit în mai multe feluri, ce feluri poate folosi {taf} și în ce ordine?",
+  "pay_way.ask_first": "Dacă niciunul nu se potrivește, vă întreb mai întâi.",
+  "pay_way.cant_here": "Nu îl pot cumpăra singur aici: acest magazin primește cardul în formularul propriu al companiei sale de plăți, pe care nu îl completez.",
+  "pay_way.card_lets_chrome": "Acest magazin primește cardul în formularul propriu al companiei sale de plăți, pe care nu îl completez. Cardul dvs. îmi permite să îl pregătesc în schimb în Chrome-ul dvs.",
+  "pay_way.card_on_page": "Un card creat doar pentru această comandă, pe pagina magazinului",
+  "pay_way.chrome": "Pregătit în Chrome-ul dvs., iar dvs. plătiți cu propriul card",
+  "pay_way.dont_buy": "Nu îl cumpărați",
+  "pay_way.get_ready_chrome": "Pregătiți-l în Chrome-ul dvs.",
+  "pay_way.how": "Cum doriți să plătiți? Totalul este {total}, cum s-a convenit.",
+  "pay_way.open_shop": "Deschideți pagina magazinului",
+  "pay_way.open_shop_ask": "Deschid pagina magazinului, ca să plătiți acolo? Am verificat prețul ({price}) și livrarea ({delivery}).",
+  "pay_way.shop_page": "Pagina magazinului, deschisă ca să plătiți dvs.",
+  "pay_way.sign_next": "Apoi semnați Cardul, ca pentru orice limită.",
+  "pay_way.token": "Un card creat doar pentru această comandă, prin sistemul propriu al magazinului",
+  "pay_way.waiting_fill": "Vă așteaptă. Nimic nu se completează și nu se plătește până nu alegeți.",
+  "pay_way.waiting_pay": "Vă așteaptă. Nimic nu se plătește până nu alegeți."
+}

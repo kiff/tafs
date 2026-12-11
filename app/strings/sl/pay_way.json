@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Dodaj v Card",
+  "pay_way.allow_from_now": "Odslej dovoli ta način…",
+  "pay_way.ask": "{taf} lahko kupuje namesto vas znotraj vaše Card. Ko je v trgovini mogoče plačati na več načinov, katere načine sme {taf} uporabiti in v kakšnem vrstnem redu?",
+  "pay_way.ask_first": "Če noben ne ustreza, vas najprej vprašam.",
+  "pay_way.cant_here": "Tukaj tega ne morem kupiti sam: ta trgovina sprejme kartico v lastnem obrazcu svojega plačilnega podjetja, ki ga ne izpolnjujem.",
+  "pay_way.card_lets_chrome": "Ta trgovina sprejme kartico v lastnem obrazcu svojega plačilnega podjetja, ki ga ne izpolnjujem. Vaša Card mi namesto tega dovoli, da to pripravim v vašem Chromu.",
+  "pay_way.card_on_page": "Kartica, ustvarjena samo za to naročilo, na strani trgovine",
+  "pay_way.chrome": "Pripravljeno v vašem Chromu, plačate s svojo kartico",
+  "pay_way.dont_buy": "Ne kupi",
+  "pay_way.get_ready_chrome": "Pripravi v vašem Chromu",
+  "pay_way.how": "Kako želite plačati? Skupaj {total}, kot je dogovorjeno.",
+  "pay_way.open_shop": "Odpri stran trgovine",
+  "pay_way.open_shop_ask": "Naj odprem stran trgovine, da plačate tam? Preveril sem ceno ({price}) in dostavo ({delivery}).",
+  "pay_way.shop_page": "Stran trgovine, odprta, da plačate sami",
+  "pay_way.sign_next": "Nato boste podpisali Card, kot pri vsaki omejitvi.",
+  "pay_way.token": "Kartica, ustvarjena samo za to naročilo, prek lastnega sistema trgovine",
+  "pay_way.waiting_fill": "Čaka na vas. Nič se ne izpolni ali plača, dokler ne izberete.",
+  "pay_way.waiting_pay": "Čaka na vas. Nič se ne plača, dokler ne izberete."
+}
