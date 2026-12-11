@@ -1,0 +1,5 @@
+Novedades:
+• Hablar flota sobre el chat de un taf, que conserva toda su altura.
+• Durante una llamada, puedes minimizarla: una barra sobre el chat la muestra, con Silenciar y Finalizar llamada.
+• Lo que tú y la voz dijeron en la llamada aparece en el chat, marcado «Dicho en una llamada».
+• Un chat sigue la nueva ejecución de un taf mientras trabaja, incluso una que el taf empezó por su cuenta.

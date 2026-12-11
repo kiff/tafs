@@ -1,0 +1,5 @@
+New:
+• Talk floats over a taf's chat, so the chat keeps its full height.
+• During a call, make it small: a bar over the chat shows it, with Mute and End call.
+• What you and the voice said in a call shows in the chat, marked "Said in a call".
+• A chat follows a taf's new run as it works, even one it started by itself.

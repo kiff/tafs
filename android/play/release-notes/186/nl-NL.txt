@@ -1,0 +1,5 @@
+Nieuw:
+• Praten zweeft boven de chat van een taf, zodat de chat zijn volle hoogte houdt.
+• Tijdens een gesprek kun je het verkleinen: een balk boven de chat toont het, met Dempen en Gesprek beëindigen.
+• Wat jij en de stem in het gesprek zeiden, staat in de chat, gemarkeerd met 'Gezegd in een gesprek'.
+• Een chat volgt een nieuwe run van een taf terwijl die werkt, ook een die de taf zelf begon.

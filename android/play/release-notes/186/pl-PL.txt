@@ -1,0 +1,5 @@
+Nowości:
+• Mów unosi się nad czatem tafa, który zachowuje pełną wysokość.
+• W trakcie rozmowy możesz ją zmniejszyć: pasek nad czatem ją pokazuje, z Wycisz i Zakończ rozmowę.
+• To, co ty i głos powiedzieliście w rozmowie, pojawia się w czacie z oznaczeniem „Powiedziane w rozmowie”.
+• Czat śledzi nowe uruchomienie tafa w trakcie pracy, także takie, które taf rozpoczął sam.

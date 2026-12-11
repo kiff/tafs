@@ -1,0 +1,5 @@
+Neu:
+• Sprechen schwebt über dem Chat eines tafs, der Chat behält seine volle Höhe.
+• Während eines Anrufs kannst du ihn verkleinern: Eine Leiste über dem Chat zeigt ihn, mit Stummschalten und Anruf beenden.
+• Was du und die Stimme im Anruf gesagt habt, steht im Chat, markiert mit „Im Anruf gesagt“.
+• Ein Chat folgt einem neuen Lauf seines tafs, auch einem, den der taf selbst begonnen hat.

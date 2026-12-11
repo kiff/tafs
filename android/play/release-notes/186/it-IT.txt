@@ -1,0 +1,5 @@
+Novità:
+• Parla fluttua sopra la chat di un taf, che mantiene tutta la sua altezza.
+• Durante una chiamata puoi ridurla: una barra sopra la chat la mostra, con Disattiva microfono e Termina chiamata.
+• Ciò che tu e la voce avete detto nella chiamata appare nella chat, segnato «Detto in una chiamata».
+• Una chat segue la nuova esecuzione di un taf mentre lavora, anche una avviata dal taf stesso.

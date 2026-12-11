@@ -1,0 +1,5 @@
+Nouveau :
+• Parler flotte au-dessus du chat d'un taf, qui garde toute sa hauteur.
+• Pendant un appel, réduisez-le : une barre au-dessus du chat l'affiche, avec Couper le micro et Terminer l’appel.
+• Ce que vous et la voix avez dit pendant l'appel s'affiche dans le chat, marqué « Dit pendant un appel ».
+• Un chat suit la nouvelle exécution d'un taf pendant qu'elle travaille, même lancée par le taf lui-même.
