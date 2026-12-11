@@ -70,12 +70,13 @@ CALL_TURN_KEYS = ("voice.turn.voice", "voice.turn.said_in_call")
 
 
 def call_turn_faults(lines_by_lang):
-    # A call-turn label is a plain line that names no taf: no placeholder, and not the word "taf".
+    # A call-turn label is a plain line that names no taf: no placeholder, and not the word "taf", wherever it
+    # stands (right after kana, Hangul or Han too, where a word edge is never found; never inside a Latin word).
     faults = []
     for lang, lines in sorted(lines_by_lang.items()):
         for key in CALL_TURN_KEYS:
             line = lines.get(key)
-            if not isinstance(line, str) or "{" in line or re.search(r"(?i)\btaf", line):
+            if not isinstance(line, str) or "{" in line or re.search(r"(?i)(?<![a-z])taf", line):
                 faults.append(f"{lang} {key}")
     return faults
 
@@ -312,8 +313,11 @@ class SharedWords(unittest.TestCase):
 
     def test_the_call_turn_check_still_finds_a_planted_taf(self):
         planted = {"en": dict(self.lines["en"], **{"voice.turn.voice": "{taf}"}),
-                   "fr": dict(self.lines["fr"], **{"voice.turn.said_in_call": "Dit par taf"})}
-        self.assertEqual(call_turn_faults(planted), ["en voice.turn.voice", "fr voice.turn.said_in_call"])
+                   "fr": dict(self.lines["fr"], **{"voice.turn.said_in_call": "Dit par taf"}),
+                   "ja": dict(self.lines["ja"], **{"voice.turn.voice": "あなたのtaf"}),
+                   "zh-Hant": dict(self.lines["zh-Hant"], **{"voice.turn.said_in_call": "通話中taf說的話"})}
+        self.assertEqual(call_turn_faults(planted), ["en voice.turn.voice", "fr voice.turn.said_in_call",
+                                                     "ja voice.turn.voice", "zh-Hant voice.turn.said_in_call"])
 
     def test_every_phone_line_the_chrome_extension_shows_is_here(self):
         # The extension carries its own area and these lines of the phones' (chrome.py); a key renamed or removed here would
