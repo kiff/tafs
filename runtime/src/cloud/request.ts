@@ -145,8 +145,9 @@ export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone
     case "needs_you": steps.push({ label: w.step_needs_you, line: view.line, state: "waiting" }); break;
     case "waiting": steps.push({ label: view.line, state: "waiting", ...(view.waiting_for ? { waits_on: "app" as const } : {}) }); break;
     case "working": steps.push({ label: w.work_working, state: "next" }); break;
-    // Done only when every call it made was sent: otherwise its last step is the run's own line, never "Done".
-    case "done": steps.push(!allSent(r.tally) ? { label: view.line, state: "done" } : { label: w.step_done, line: at(r.updated), state: "done" }); break;
+    // Done only when every call it made was sent: otherwise its last step is the run's own line, never "Done", and
+    // failed, so no app draws its done mark beside steps that didn't go through.
+    case "done": steps.push(!allSent(r.tally) ? { label: view.line, state: "failed" } : { label: w.step_done, line: at(r.updated), state: "done" }); break;
     case "stopped": steps.push({ label: w.work_stopped, line: r.status === "COMPLETED" ? view.line : at(r.updated), state: "failed" }); break;
     case "failed": steps.push({ label: w.work_failed, line: view.code ? view.line : r.error ? failedLine(r.error, lang) : at(r.updated), state: "failed" }); break;
   }

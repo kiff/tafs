@@ -165,7 +165,7 @@ describe("a capped run never reads Done, on the work page, the request page or t
     // A Chrome run that opened and read a site's start page, then had two article opens refused.
     const some = run({ stop: "answered", tally: { browse_open_4vxj: { sent: 1, refused: 2 }, browse_read_4vxj: { sent: 1 } } });
     expect(requestOf(some, "UTC", NOW)).toMatchObject({ state: "done", line: "Ended at 11:05 · 2 steps didn't go through" });
-    expect(requestDetail(some, [], [], "UTC", NOW).steps.at(-1)).toEqual({ label: "Ended at 11:05 · 2 steps didn't go through", state: "done" });
+    expect(requestDetail(some, [], [], "UTC", NOW).steps.at(-1)).toEqual({ label: "Ended at 11:05 · 2 steps didn't go through", state: "failed" });
     expect(summaryOf([some], false, "UTC", NOW).line).toBe("Ended at 11:05 · 2 steps didn't go through");
     expect(workOf([some], "UTC", NOW, []).counts).toMatchObject({ done: 1, stopped: 0 });
     // Failed and held count as not sent, the same as refused, in the singular for one.
@@ -177,9 +177,9 @@ describe("a capped run never reads Done, on the work page, the request page or t
     expect(requestOf(run({ stop: "answered", tally: { refund: { held: 2 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · none of its steps went through");
     // A call whose answer never came is never done, and never "didn't go through": its outcome isn't known.
     expect(requestOf(run({ stop: "answered", tally: { send: { sent: 4, unknown: 1 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · 1 step's outcome isn't known");
-    expect(requestOf(run({ stop: "answered", tally: { send: { unknown: 2 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · its steps' outcome isn't known");
+    expect(requestOf(run({ stop: "answered", tally: { send: { unknown: 2 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · its steps' outcomes aren't known");
     expect(requestOf(run({ stop: "answered", tally: { send: { sent: 1, refused: 1, unknown: 2 } } }), "UTC", NOW).line)
-      .toBe("Ended at 11:05 · 1 step didn't go through · 2 steps' outcome isn't known");
+      .toBe("Ended at 11:05 · 1 step didn't go through · 2 steps' outcomes aren't known");
     expect(requestOf(run({ stop: "answered", tally: { send: { refused: 1, unknown: 1 } } }), "UTC", NOW).line)
       .toBe("Ended at 11:05 · 1 step didn't go through · 1 step's outcome isn't known");
     // Every call sent, or no tally at all: Done, as before.
@@ -202,7 +202,7 @@ describe("a capped run never reads Done, on the work page, the request page or t
     const none = run({ stop: "answered", tally: { send: { refused: 1 } } });
     const unk = run({ stop: "answered", tally: { send: { sent: 1, unknown: 2 } } });
     const at = (r: ReturnType<typeof run>, lang: Parameters<typeof requestOf>[6]) => requestOf(r, "UTC", NOW, [], undefined, [], lang).line;
-    expect(at(two, "fr")).toBe("Terminé à 11:05 · 2 étapes n'ont pas abouti");
+    expect(at(two, "fr")).toBe("Fin à 11:05 · 2 étapes n'ont pas abouti");
     expect(at(two, "pl")).toMatch(/ · 2 kroki się nie powiodły$/);
     expect(at(five, "pl")).toMatch(/ · 5 kroków się nie powiodło$/);
     expect(at(five, "cs")).toMatch(/ · 5 kroků se nepovedlo$/);

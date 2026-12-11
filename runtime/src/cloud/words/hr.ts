@@ -306,7 +306,7 @@ export const hr: Words = {
   work_waiting_answer: "Čeka odgovor",
   work_waiting_event: (event: string) => `Čeka događaj aplikacije: ${event}`,
   work_done_at: (t: When) => `Gotovo ${at(t)}`,
-  work_ended_at: (t: When) => `Završeno ${at(t)}`,
+  work_ended_at: (t: When) => `Kraj ${at(t)}`,
   work_steps_not_through: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} korak nije uspio` : form === "few" ? `${n} koraka nisu uspjela` : `${n} koraka nije uspjelo`),
   work_steps_none_through: "nijedan korak nije uspio",
   work_steps_unknown: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `ishod ${n} koraka nije poznat` : `ishod ${n} koraka nije poznat`),
