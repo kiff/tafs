@@ -179,6 +179,16 @@ export function voiceKinds(raw: string | undefined): AccountKind[] | undefined {
   return words.length ? words.filter((k): k is AccountKind => k === "personal" || k === "company") : undefined;
 }
 
+/**
+ * Who may call, from tafs cloud's settings: the switch (TAFS_VOICE), the accounts (TAFS_VOICE_TENANTS, ";" between
+ * them) and the kinds of account (TAFS_VOICE_KINDS, read by voiceKinds). The function's config is built from it.
+ */
+export function voiceAccess(env: Record<string, string | undefined>): Pick<VoiceConfig, "on" | "tenants" | "kinds"> {
+  const tenants = (env.TAFS_VOICE_TENANTS ?? "").split(";").map((x) => x.trim()).filter(Boolean);
+  const kinds = voiceKinds(env.TAFS_VOICE_KINDS);
+  return { on: env.TAFS_VOICE === "on", ...(tenants.length ? { tenants } : {}), ...(kinds ? { kinds } : {}) };
+}
+
 /** Whether calls may start for the account: the switch, the accounts it's limited to, and the kinds of account. */
 export function voiceOn(config: VoiceConfig, tenant: string, kind: AccountKind | undefined): boolean {
   return config.on && (!config.tenants || config.tenants.includes(tenant)) && (!config.kinds || (kind !== undefined && config.kinds.includes(kind)));

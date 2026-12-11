@@ -29,7 +29,7 @@ import type { DoorsConfig, DoorsDeps } from "./doors/doors.js";
 import { emailAPIBase, emailProvider } from "./doors/email.js";
 import type { DoorSecrets, DoorStore } from "./doors/model.js";
 import { whatsappClient } from "./doors/whatsapp.js";
-import { type JsonWebKey, type VoiceConfig, type VoiceDeps, voiceKinds } from "./voice.js";
+import { type JsonWebKey, type VoiceConfig, type VoiceDeps, voiceAccess } from "./voice.js";
 import { eventLog } from "./events.js";
 import type { ReportsDeps } from "./reports.js";
 import { errorKind } from "./logsafe.js";
@@ -773,12 +773,8 @@ function readVoiceConfig(): VoiceConfig {
   const relayURL = process.env.TAFS_VOICE_RELAY_URL ?? "";
   const issuers = list(process.env.TAFS_VOICE_RELAY_ISSUERS), audience = process.env.TAFS_VOICE_RELAY_AUDIENCE ?? "";
   const objectID = process.env.TAFS_VOICE_RELAY_OBJECT_ID ?? "", keysURL = process.env.TAFS_VOICE_RELAY_KEYS_URL ?? "";
-  const tenants = list(process.env.TAFS_VOICE_TENANTS);
-  const kinds = voiceKinds(process.env.TAFS_VOICE_KINDS);
   return {
-    on: process.env.TAFS_VOICE === "on",
-    ...(tenants.length ? { tenants } : {}),
-    ...(kinds ? { kinds } : {}),
+    ...voiceAccess(process.env),
     ...(relayURL.startsWith("wss://") ? { relayURL } : {}),
     ...(issuers.length && audience && objectID && keysURL.startsWith("https://") ? { relay: { issuers, audience, objectID, keys: () => readRelayKeys(keysURL) } } : {}),
   };

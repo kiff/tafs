@@ -4,7 +4,7 @@ import { contract } from "./contract.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import type { DoorStore } from "../src/cloud/doors/model.js";
-import { type JsonWebKey, VOICE, VOICE_CALL_HEADER, type VoiceConfig, voiceConsentWords, voiceKinds, voiceLanguageLine, voiceRefusalLine, wakeRelay } from "../src/cloud/voice.js";
+import { type JsonWebKey, VOICE, VOICE_CALL_HEADER, type VoiceConfig, voiceAccess, voiceConsentWords, voiceKinds, voiceLanguageLine, voiceRefusalLine, wakeRelay } from "../src/cloud/voice.js";
 import { VOICE_CONSENT, VOICE_CONSENT_SIGNED_SHA256, VOICE_CONSENT_VERSION } from "../src/cloud/voice-consent.js";
 import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES } from "../src/cloud/voice-lines.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
@@ -1078,6 +1078,32 @@ describe("Talk by the account's kind (TAFS_VOICE_KINDS)", () => {
     expect(voiceKinds(" personal ; company ")).toEqual(["personal", "company"]);
     expect(voiceKinds("persnal")).toEqual([]);
     expect(voiceKinds("personal;Company")).toEqual(["personal"]);
+  });
+
+  it("builds the function's config from its settings: the kinds named, none for a typo, no limit unset", () => {
+    expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_KINDS: "personal" })).toEqual({ on: true, kinds: ["personal"] });
+    expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_KINDS: "persnal" })).toEqual({ on: true, kinds: [] });
+    expect(voiceAccess({ TAFS_VOICE: "on" })).toEqual({ on: true });
+    expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_TENANTS: "t_a; t_b", TAFS_VOICE_KINDS: "company" })).toEqual({ on: true, tenants: ["t_a", "t_b"], kinds: ["company"] });
+    expect(voiceAccess({})).toEqual({ on: false });
+  });
+
+  it("keeps spoken sends to a call only where calls are on for the account's kind", async () => {
+    const w = world({ kinds: ["personal"] });
+    await w.allow();
+    const spoken = { text: "Refund order 42", spoken: true };
+    expect(await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: "solo", body: spoken })).toMatchObject({ status: 403, body: { code: "voice_call_only" } });
+    expect((await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: "co", body: spoken })).status).toBe(200);
+  });
+
+  it("ends a call that started before the setting with no kind kept, at its next use", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open(RAE, "ana");
+    const record = (await w.store.get(`t_acme#voice-call#${c.call}`)) as Record<string, unknown>;
+    expect(record.kind).toBeUndefined();
+    w.voiceConfig.kinds = ["personal"];
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 5 } })).body.code).toBe("voice_call_ended");
   });
 
   it("changes nothing when the setting isn't there: every kind calls, as before", async () => {
