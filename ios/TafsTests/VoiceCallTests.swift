@@ -704,8 +704,9 @@ final class VoiceCallTests: XCTestCase {
             XCTAssertNotNil(VoiceRelay.read(try json(message)), "\(message)")
         }
         XCTAssertEqual(VoiceRelay.read(#"{"type":"state","state":"sending","window_ms":2500}"#), .state("sending", windowMs: 2500))
-        let fromApp = try XCTUnwrap(socket["from_app"] as? [[String: String]])
-        XCTAssertEqual(Set(fromApp.compactMap { $0["type"] }), ["hello", "stop", "hangup"])
+        // `mute` carries `on` as a boolean, so the messages aren't all strings.
+        let fromApp = try XCTUnwrap(socket["from_app"] as? [[String: Any]])
+        XCTAssertEqual(Set(fromApp.compactMap { $0["type"] as? String }), ["hello", "stop", "hangup", "mute"])
     }
 
     /// The mascot on Talk and on the call moves as the shared motion vector says (`vectors/mascot-motion.json`, the

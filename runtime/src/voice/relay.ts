@@ -156,6 +156,8 @@ export class RelayCall {
   private link?: CallLink;
   private voice?: VoiceSocket;
   private engine?: VoiceCall;
+  /** The app's last mute ({type: mute, on}): the person's microphone is off, and the app sends silence. */
+  private muted = false;
   private readonly far = responses();
   private openedAt = 0;
   /** When a check was last acknowledged (the call's opening, before any), and whether one is on its way. */
@@ -216,6 +218,13 @@ export class RelayCall {
       if (mic) {
         const now = Date.now();
         if (now - this.micAt >= MIC_EVERY_MS) [this.mic, this.micAt] = [mic, now];
+        return;
+      }
+      // The app's mute, which may come before the voice is open: kept, and given to the call's engine once it's made.
+      const muted = muteOf(f.text);
+      if (muted !== undefined) {
+        this.muted = muted;
+        this.engine?.appMute(muted);
         return;
       }
     }
@@ -305,6 +314,7 @@ export class RelayCall {
     this.timers.push(setTimeout(() => void this.end(call.max_reason), call.max_seconds * 1000));
     this.timers.push(setInterval(() => void this.check(), this.d.timing?.checkMs ?? call.check_every_seconds * 1000));
     this.log({ event: "open", max_seconds: call.max_seconds });
+    if (this.muted) this.engine.appMute(true);
     await this.engine.start();
   }
 
@@ -380,6 +390,19 @@ export function relayServer(d: RelayDeps): http.Server {
     call = new RelayCall(socket, d);
   });
   return server;
+}
+
+/**
+ * The app's mute, {type: "mute", on: true | false}: whether the person turned their microphone off. Anything else,
+ * or an `on` that isn't a boolean, is no mute (undefined), so a malformed message changes nothing.
+ */
+export function muteOf(text: string): boolean | undefined {
+  try {
+    const j = JSON.parse(text) as { type?: unknown; on?: unknown };
+    return j && j.type === "mute" && typeof j.on === "boolean" ? j.on : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** A managed identity's token on Azure Container Apps, for a resource. */
