@@ -996,7 +996,8 @@ class Generator(unittest.TestCase):
 
     def test_only_shipped_languages_are_written(self):
         self.assertEqual(sorted(f for f in self.files if f.startswith("ios/")),
-                         ["ios/Tafs/Design/MinimumAge.swift", "ios/Tafs/Design/Words.swift", "ios/Tafs/Localizable.xcstrings"])
+                         ["ios/Tafs/Design/MinimumAge.swift", "ios/Tafs/Design/Words.swift", "ios/Tafs/Localizable.xcstrings",
+                          "ios/Tafs/words_values.json"])
         self.assertNotIn('"de"', self.files["ios/Tafs/Localizable.xcstrings"])
 
     def test_ios_places_each_value_by_position_so_a_language_may_reorder(self):

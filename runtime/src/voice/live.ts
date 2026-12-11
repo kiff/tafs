@@ -87,14 +87,27 @@ export function liveURL(c: LiveConfig): string {
 }
 
 /**
- * The transcription's languages, from the app's language (languages.ts): its locale, then English, which Voice Live
- * takes as a list, so a person whose app is in Polish and who speaks English is still transcribed. English alone for an
- * English app; none for a language with no locale, which Voice Live then detects itself. Never guessed from a device.
+ * The locales Azure's automatic multilingual transcription detects among, as Microsoft's "Voice Live language support"
+ * page lists them: with no language set, one model hears any of these, whatever the app's language.
+ */
+export const AUTO_LOCALES: readonly string[] = ["zh-CN", "en-US", "en-GB", "en-AU", "en-CA", "en-IN", "fr-FR", "fr-CA", "de-DE", "it-IT", "es-ES", "es-MX", "ja-JP", "ko-KR", "hi-IN"];
+
+/**
+ * Heard beside an app language the automatic model doesn't detect: Europe's five largest. Azure takes a defined list of
+ * at most 10, the first the primary, and each one adds latency to every turn, so the list stops here.
+ */
+export const ALSO_HEARD: readonly string[] = ["en-US", "fr-FR", "es-ES", "de-DE", "it-IT"];
+
+/**
+ * The transcription's languages, from the app's language (languages.ts), never guessed from a device. An app language
+ * whose locale is one of AUTO_LOCALES, or that has none: no language set, so Azure's automatic model detects what's
+ * said (French in an English app, Japanese in an Italian one). Any other: its locale first, then ALSO_HEARD, so French
+ * spoken in a Portuguese app is transcribed as French, not as Portuguese words.
  */
 export function speechHint(lang: string | undefined): string | undefined {
   const locale = speechLocale(lang);
-  if (!locale) return undefined;
-  return locale.startsWith("en-") ? locale : `${locale},en-US`;
+  if (!locale || AUTO_LOCALES.includes(locale)) return undefined;
+  return [locale, ...ALSO_HEARD.filter((l) => l !== locale)].join(",");
 }
 
 /** Who the call is with, and when it is for the person: what the voice says when asked its name or the date. */
@@ -133,7 +146,7 @@ function localTime(zone: string, now: Date): string | undefined {
 /** The session the call opens: the operator, the tools, audio only, 24 kHz PCM, Voice Live's own speech to text. */
 export function liveSession(c: LiveConfig, lang: string | undefined, facts: CallFacts = {}): LiveEvent {
   const hint = speechHint(lang);
-  const english = !!hint && /^en-[A-Z]{2}$/.test(hint);
+  const english = /^en-[A-Z]{2}$/.test(speechLocale(lang) ?? "");
   const voice = /^[a-z]{2}-[A-Z]{2}-/.test(c.voice) ? { name: c.voice, type: "azure-standard" } : { name: c.voice, type: "openai" };
   return {
     type: "session.update",

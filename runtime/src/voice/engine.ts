@@ -12,8 +12,9 @@ import { whereToSay } from "./where.js";
  *   from before the taf's last answer or the voice's last reply.
  * - A send waits 2.5 s, longer while they're still talking (8 s at most, then 6 s more for words still coming); a
  *   stop inside it sends nothing. Words added inside it go with it, as said.
- * - Words that aren't a request yet are held: read back after 7 s of quiet, dropped on quiet after that, on a stop,
- *   or 60 s from the first word. Dropped words are never sent.
+ * - Words that aren't a request yet are held: read back after 7 s of quiet, dropped on quiet after that or on a stop.
+ *   At 60 s from the first word they're read back with the question too, never dropped unread: a turn still being said
+ *   is waited for first (15 s at most). Dropped words are never sent.
  * - The taf's answer is masked before the voice gets it (stream.ts); a short one is read as it is.
  * - 30 s with nobody speaking, nothing held, sending or running ends the call.
  * Nothing here logs what anyone said.
@@ -23,6 +24,8 @@ export const TIMING = {
   cancelWindowMs: 2500,
   nudgeMs: 7000,
   holdLongestMs: 60000,
+  /** At the hold's cap, how long it waits for a turn still being said (or transcribed) to end before reading back. */
+  holdTurnEndMs: 15000,
   windowLongestMs: 8000,
   stillTalkingMs: 6000,
   replyGraceMs: 1000,
@@ -390,7 +393,7 @@ export class VoiceCall {
     if (last && !last.sent) this.lastReplyAt = Math.min(this.lastReplyAt, last.stoppedAt - 1);
     h.soFar = soFar;
     h.nudge = setTimeout(() => this.readBack(), this.T.nudgeMs);
-    h.cap ??= setTimeout(() => this.dropHeld("too_long"), Math.max(0, h.firstAt + this.T.holdLongestMs - this.now()));
+    h.cap ??= setTimeout(() => this.capHeld(), Math.max(0, h.firstAt + this.T.holdLongestMs - this.now()));
     this.held = h;
     this.log("held");
     if (soFar) this.d.toApp({ type: "note", text: forVoice(soFar) });
@@ -410,6 +413,27 @@ export class VoiceCall {
       note ? `<so_far>${note}</so_far>` : null,
     );
     h.afterReadBack = setTimeout(() => this.dropHeld("quiet"), this.T.nudgeMs + 3000);
+  }
+  /**
+   * The hold's cap, 60 s from its first word: what's held is read back with the question, the same as after quiet, and
+   * dropped only on the quiet after that. A turn still being said or transcribed is waited for first, at most
+   * holdTurnEndMs, so its words are in the read-back. Nothing held to read: it ends as before.
+   */
+  private capHeld(waitedFrom = this.now()) {
+    const h = this.held;
+    if (!h) return;
+    h.cap = undefined;
+    const midTurn = this.speechLive || this.items.some((it) => !it.sent && !it.stop && it.transcript === null);
+    if (midTurn && this.now() - waitedFrom < this.T.holdTurnEndMs) {
+      h.cap = setTimeout(() => this.capHeld(waitedFrom), 500);
+      return;
+    }
+    if (!(this.heldWords() || h.soFar)) return this.dropHeld("too_long");
+    this.log("held:cap");
+    clearTimeout(h.nudge);
+    clearTimeout(h.afterReadBack);
+    h.firstAt = this.now();
+    this.readBack();
   }
   private dropHeld(why: "too_long" | "quiet" | "stop") {
     const h = this.held;

@@ -4,9 +4,16 @@ A person can talk to one of their tafs: a call from the taf's chat. What they as
 a message in that chat like a typed one, and the taf's answer is spoken back. Voice calls are off until consent A is
 signed and the switch (`TAFS_VOICE`) is on for the account.
 
-Three settings narrow who may call. The first two are read at every check (the chat's Talk, `GET /v1/me/voice`, a call's start, the
-relay's redemption and each use of a call):
+Four settings narrow who may call. The first three are read at every check (the chat's Talk, `GET /v1/me/voice`, a call's start, the
+relay's redemption, each use of a call and spoken sends):
 
+- **`TAFS_VOICE_REVIEW`**: the store review accounts (the App Store's and Google Play's), by KIFF tenant id, `;` between
+  them. They never get Talk, whatever their kind, plan or app build, even when `TAFS_VOICE_TENANTS` names them, and
+  they get the same `voice_off` as an account Talk is off for. Only tafs cloud's own settings hold the list, set by
+  hand with a change-log row; the tenant is KIFF's signed session's, so no account names itself in or out. **Fail
+  closed:** with no `TAFS_VOICE_TENANTS`, Talk opens beyond named accounts only once this list is set. Unset, blank,
+  or with any entry that isn't a tenant id, no account calls at all. A call already open on a tenant the list comes to
+  name ends at its next use. The real ids never go in the repository.
 - **`TAFS_VOICE_TENANTS`**: only these accounts (`;` between them).
 - **`TAFS_VOICE_KINDS`**: only accounts of these kinds, as KIFF gives the account's kind (`personal`, `company`; `;`
   between them). An account whose kind isn't set is never let in, and a word that isn't a kind lets no account in
@@ -162,9 +169,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    else the account's. Where a call in the app's language may
    go badly, it also answers `language_line` (below). It keeps only hashes of the ticket
    and the session, and the hold's key in the call's record, never in an answer or a log.
-2. **The socket:** the relay scales to zero between calls and takes longer to start than an app waits, so a start wakes it while KIFF answers: a GET of the relay's own `/healthz` (its `wss://` address's host), never awaited, its answer ignored, made only once the start's own checks have passed. The app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
+2. **The socket:** the relay keeps one replica always on (each relay deploy sets `--min-replicas 1`), so a call doesn't wait on Azure starting it. A start still wakes it while KIFF answers, for a replica Azure is replacing: a GET of the relay's own `/healthz` (its `wss://` address's host), never awaited, its answer ignored, made only once the start's own checks have passed. The app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
    redeems the ticket with its own identity; tafs cloud opens the call's hold, and only then does the relay get the
-   call's credential, which never reaches the app. A hold that won't open ends the call there. The relay's identity token has 5 s and the redeem 15 s: one that doesn't answer in time closes the socket with 1008 (`identity_timeout`, `redeem_timeout` in the relay's log), never a socket left waiting. The relay logs each step before the call opens (`hello`, `redeemed`, `open`), so a call that stops says where. A ticket that isn't redeemed never reaches Azure, and once it has run out its call no longer holds the
+   call's credential, which never reaches the app. A hold that won't open ends the call there. The relay's identity token has 5 s and the redeem 15 s: one that doesn't answer in time closes the socket with 1008 (`identity_timeout`, `redeem_timeout` in the relay's log), never a socket left waiting. The relay logs each step before the call opens (`hello`, `redeemed`, `open`), so a call that stops says where. Both of the relay's tokens (tafs cloud's and Voice Live's) are fetched at its start and checked every 10 minutes, each fetched again 12 minutes before it expires, more than the interval, so a call doesn't wait on them (a call fetches one itself only past a minute before its expiry); the `tokens` line says only whether each came (`ok` or the fetch's code), never a token. A ticket that isn't redeemed never reaches Azure, and once it has run out its call no longer holds the
    account: the next start ends it as not redeemed. A start on the same sign-in (the same device) ends its unredeemed
    start at once, ticket or not: an app that left the chat with a start on its way drops it, and can't end it, since
    the call's credential never reaches the app. Only the same sign-in, as KIFF replaces a person's voice session only
@@ -185,11 +192,20 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 Each language the apps speak has its call data in `runtime/src/voice/languages.ts`, from Microsoft's own pages (the
 speech model's languages, and the Speech to text locales):
 
-- **The transcript's locale.** The relay asks Voice Live to transcribe in the app language's locale, then English
-  (`"pl-PL,en-US"`), so a person who speaks English with a Polish app is still transcribed. The locale is the
-  language's likely one (CLDR, `Intl.Locale.maximize()`), except where Microsoft's list or our language differs: our
-  `pt` is `pt-PT`, Bengali and Urdu are `bn-IN` and `ur-IN`. Serbian in Latin letters and Turkmen have none, so their
-  language is detected. An English app sends English alone. Nothing is guessed from the device or where it is.
+- **The transcript's languages.** Microsoft's "Voice Live language support" page offers an automatic multilingual
+  model, which detects the language spoken among 15 locales (zh-CN; en-US, en-GB, en-AU, en-CA, en-IN; fr-FR, fr-CA;
+  de-DE; it-IT; es-ES, es-MX; ja-JP; ko-KR; hi-IN). It also offers a defined list of at most 10 locales, the first the
+  primary one, each adding latency. So:
+  - **An app language whose locale is one of the 15** (English, French, German, Spanish, Italian, Japanese, Korean,
+    Hindi): no language is set, so Azure's automatic model hears what's said, French in an English app included.
+  - **Any other app language** (Portuguese, Dutch, Polish and the rest): its locale first, then en-US, fr-FR, es-ES,
+    de-DE and it-IT (`"pt-PT,en-US,fr-FR,es-ES,de-DE,it-IT"`). So French spoken in a Portuguese app is transcribed as
+    French, not as Portuguese words. A language beyond those six, Japanese in a Portuguese app say, isn't covered:
+    each locale added costs latency on every turn.
+  - **No locale** (Serbian in Latin letters, Turkmen): no language set, so Azure detects it.
+  - The locale is the language's likely one (CLDR, `Intl.Locale.maximize()`), except where Microsoft's list or our
+    language differs: our `pt` is `pt-PT`, Bengali and Urdu are `bn-IN` and `ur-IN`. Nothing is guessed from the
+    device or where it is.
 - **Where a call may go badly.** The speech model doesn't list Albanian, Georgian, Bengali, Mongolian, Khmer, Lao and
   Turkmen ("the quality will be low"). A call in those still starts, and its start carries `language_line`: a sentence
   in that language saying the taf may not understand or speak it well yet, that English works best, or Chat. The app
@@ -197,7 +213,9 @@ speech model's languages, and the Speech to text locales):
 4. **A send:** only the person's own transcribed words go, never the voice's note of them; each turn once, and never a
    turn from before the taf's last answer or the voice's last reply. It waits 2.5 s (longer while they're still
    talking, 8 s at most) so a stop can cancel it. Words that aren't a request yet are held, read back after 7 s of
-   quiet and dropped after that, on a stop, or 60 s from the first word; dropped words are never sent.
+   quiet and dropped on the quiet after that, or on a stop. At 60 s from the first word they're read back with the
+   question too, never dropped unread; a turn still being said or transcribed is waited for first (15 s at most). A
+   hold with no words in it ends there. Dropped words are never sent.
 5. **The answer:** links, addresses, ids, codes and long numbers are masked before the voice hears it (amounts too in
    the car). The addresses an answer or a held mail shows are read back whole, as written. A held send is said from
    KIFF's own record of it, and approving stays on the phone.

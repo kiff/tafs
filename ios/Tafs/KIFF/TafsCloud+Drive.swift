@@ -198,6 +198,7 @@ extension TafsCloud {
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue(KIFFClient.acceptLanguageHeader, forHTTPHeaderField: "Accept-Language")
         request.setValue(TafsCloud.deviceTimeZone(), forHTTPHeaderField: TafsCloud.timeZoneHeader)
+        request.setValue(TafsCloud.app(), forHTTPHeaderField: TafsCloud.appHeader)
         let (bytes, response) = try await session.bytes(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else {

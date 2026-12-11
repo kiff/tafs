@@ -80,6 +80,13 @@ export interface VoiceConfig {
    * declaration, not checked. An account whose kind isn't set is never in it, and an empty list lets no account call.
    */
   kinds?: AccountKind[];
+  /**
+   * TAFS_VOICE_REVIEW: the store review accounts, by KIFF's tenant id, which never get Talk, whatever their kind, plan or
+   * app. Only tafs cloud's own settings hold it: the tenant comes from KIFF's signed session, so no account names itself
+   * in or out. Unset, blank or not a list of tenant ids, it's missing, and with no TAFS_VOICE_TENANTS list no account
+   * calls at all (voiceOn): Talk opens beyond named accounts only with the review accounts named.
+   */
+  review?: string[];
   /** The relay's address the app opens. */
   relayURL?: string;
   relay?: RelayIdentity;
@@ -209,17 +216,31 @@ export function voiceKinds(raw: string | undefined): AccountKind[] | undefined {
   return words.length ? words.filter((k): k is AccountKind => k === "personal" || k === "company") : undefined;
 }
 
+/** A KIFF tenant id as TAFS_VOICE_REVIEW may name one. */
+const TENANT_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+/**
+ * TAFS_VOICE_REVIEW as the config holds it: the tenant ids it names, ";" between them. Unset, blank, or any entry that
+ * isn't a tenant id, and it's missing (undefined), never a shorter list: a list read wrong mustn't let a reviewer in.
+ */
+export function voiceReview(raw: string | undefined): string[] | undefined {
+  const ids = (raw ?? "").split(";").map((x) => x.trim()).filter(Boolean);
+  return ids.length && ids.every((id) => TENANT_ID.test(id)) ? ids : undefined;
+}
+
 /**
  * Who may call, from tafs cloud's settings: the switch (TAFS_VOICE), the accounts (TAFS_VOICE_TENANTS, ";" between
- * them) and the kinds of account (TAFS_VOICE_KINDS, read by voiceKinds). The function's config is built from it.
+ * them), the kinds of account (TAFS_VOICE_KINDS, read by voiceKinds) and the store review accounts that never call
+ * (TAFS_VOICE_REVIEW, read by voiceReview). The function's config is built from it.
  */
-export function voiceAccess(env: Record<string, string | undefined>): Pick<VoiceConfig, "on" | "tenants" | "kinds" | "turns" | "minBuilds" | "turnBuilds"> {
+export function voiceAccess(env: Record<string, string | undefined>): Pick<VoiceConfig, "on" | "tenants" | "kinds" | "review" | "turns" | "minBuilds" | "turnBuilds"> {
   const tenants = (env.TAFS_VOICE_TENANTS ?? "").split(";").map((x) => x.trim()).filter(Boolean);
   const kinds = voiceKinds(env.TAFS_VOICE_KINDS);
+  const review = voiceReview(env.TAFS_VOICE_REVIEW);
   const minBuilds = voiceMinBuilds(env.TAFS_VOICE_MIN_BUILDS);
   const turnBuilds = voiceMinBuilds(env.TAFS_VOICE_TURN_BUILDS);
-  return { on: env.TAFS_VOICE === "on", ...(tenants.length ? { tenants } : {}), ...(kinds ? { kinds } : {}), ...(env.TAFS_VOICE_TURNS === "on" ? { turns: true } : {}),
-    ...(minBuilds ? { minBuilds } : {}), ...(turnBuilds ? { turnBuilds } : {}) };
+  return { on: env.TAFS_VOICE === "on", ...(tenants.length ? { tenants } : {}), ...(kinds ? { kinds } : {}), ...(review ? { review } : {}),
+    ...(env.TAFS_VOICE_TURNS === "on" ? { turns: true } : {}), ...(minBuilds ? { minBuilds } : {}), ...(turnBuilds ? { turnBuilds } : {}) };
 }
 
 /** The apps that say their build to tafs cloud, by the name `X-Tafs-App` gives them. */
@@ -291,9 +312,16 @@ export function appBuildOK(config: Pick<VoiceConfig, "minBuilds">, app: AppBuild
   return !!app && !!min && compareBuilds(app.build, min) >= 0;
 }
 
-/** Whether calls may start for the account: the switch, the accounts it's limited to, and the kinds of account. */
+/**
+ * Whether an account may call: the switch on; not a store review account (TAFS_VOICE_REVIEW), even one the account list
+ * names; in the account list when there is one, and with no list only once the review accounts are named (fail closed);
+ * and of a kind the setting lets in. Every way into a call asks it: the chat's Talk, GET /v1/me/voice, the start, the
+ * relay's redemption, each use of the call, and spoken sends.
+ */
 export function voiceOn(config: VoiceConfig, tenant: string, kind: AccountKind | undefined): boolean {
-  return config.on && (!config.tenants || config.tenants.includes(tenant)) && (!config.kinds || (kind !== undefined && config.kinds.includes(kind)));
+  if (!config.on || config.review?.includes(tenant)) return false;
+  if (config.tenants ? !config.tenants.includes(tenant) : !config.review?.length) return false;
+  return !config.kinds || (kind !== undefined && config.kinds.includes(kind));
 }
 
 /** The consent's words in the app's language (its base language, else English), with the SHA-256 a yes names. */

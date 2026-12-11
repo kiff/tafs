@@ -1,0 +1,29 @@
+Mỗi ngày, những việc giống nhau lại chồng chất. Một yêu cầu hỗ trợ để qua đêm thành một khách hàng bực bội. Một khách hàng tiềm năng phải chờ một ngày sẽ mua ở nơi khác. Một bưu kiện trễ mà không ai báo sẽ thành một yêu cầu hoàn tiền.
+
+Với tafs, bạn giao lại những việc đó. Hãy kể cho Coach việc cần làm bằng lời của bạn, hoặc chọn một việc có sẵn. Coach, trợ lý AI trong tafs, kết nối các ứng dụng của bạn và tạo một taf: một tác tử AI, hay đồng đội AI, làm việc đó mỗi ngày, để bạn dành thời gian cho công việc bạn thực sự yêu thích.
+
+VÌ SAO BẠN CÓ THỂ GIAO CHO NÓ
+Mỗi taf làm việc trong giới hạn của một Card do bạn ký: những gì nó tự làm, những gì nó hỏi bạn trước và những gì nó không bao giờ làm. Mọi hành động đều được KIFF kiểm tra theo Card của nó, bên ngoài AI, trước khi đến các ứng dụng của bạn. Không mẹo email hay câu lệnh (prompt) khôn khéo nào có thể đẩy nó vượt quá giới hạn của bạn. Mọi việc lớn đều chờ bạn đồng ý, bằng Face ID hoặc Touch ID. Không trả lời nghĩa là không.
+
+VIỆC BẠN CÓ THỂ GIAO NGAY HÔM NAY
+• Không yêu cầu nào phải chờ: xác nhận mọi yêu cầu hỗ trợ ngay trong ngày, và chuyển cho bạn mọi thứ có hứa hẹn về tiền.
+• Không bao giờ mất khách tiềm năng vì trả lời chậm: biến mỗi lượt điền biểu mẫu mới thành một giao dịch và gửi phản hồi đầu tiên trong vòng một giờ.
+• Báo cho khách trước khi họ hỏi: cảnh báo họ khi một bưu kiện bị trễ. Việc gửi lại hàng chờ bạn đồng ý.
+• Giữ chân khách hàng muốn hủy: đưa ra những gì Card của bạn cho phép, và mọi thứ hơn thế sẽ chờ bạn.
+Sắp có thêm: trả lời câu hỏi về đơn hàng từ cửa hàng của bạn, cấp ứng dụng cho người mới và thu hồi từ người rời đi, đặt chỗ và biên lai. Mọi giới hạn đều do bạn thay đổi.
+
+NHỮNG GÌ BẠN THẤY
+• Đang chờ bạn: những gì đang chờ bạn đồng ý.
+• Sổ ghi: mọi việc các taf của bạn đã làm, mới nhất trước, kèm biên nhận cho mỗi hành động đã được thực hiện.
+• Trò chuyện: hỏi một taf xem nó đã làm gì, hoặc bảo nó làm khác đi, và theo dõi công việc của nó khi đang diễn ra.
+• Bạn quyết định điều gì thực sự đã xảy ra: khi một ứng dụng không thể xác nhận hành động đã thành công, tafs hỏi bạn “Việc này có xảy ra không?” Không có gì được tính là xong dựa trên phỏng đoán.
+
+CÓ GÌ MỚI TRONG 1.3
+• Coach bắt đầu cuộc trò chuyện: hãy nói ngay công việc bằng lời của bạn, những gì cần thiết Coach sẽ hỏi sau trong một lần phê duyệt.
+• Tải xuống dữ liệu của tôi: một lần chạm trong Tài khoản, hoặc trước Xóa tài khoản, sẽ chuẩn bị bản tải xuống các cuộc trò chuyện, ghi chú, phê duyệt và thiết bị của bạn, cùng những gì vai trò của bạn cho phép bạn xem về các taf của mình. Bản này được giữ 24 giờ.
+• Các mục của một taf hiển thị trước những gì chúng chứa. Chạm vào một mục để mở toàn bộ.
+• Một bước không được thực hiện sẽ cho biết lý do.
+• Dòng của mỗi taf cho thấy nó đang làm gì: đang làm việc, đang chờ bạn hoặc đang nghỉ.
+• Trong cuộc trò chuyện, ngày giờ mà taf đưa ra theo múi giờ của thiết bị bạn.
+• Một taf không có ứng dụng chỉ giữ các mục có thể được phê duyệt.
+• Các dòng tiếng Ả Rập, tiếng Do Thái và tiếng Urdu bắt đầu bằng một từ chữ Latinh giờ được đọc từ phải sang trái.

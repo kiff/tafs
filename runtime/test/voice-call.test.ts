@@ -5,7 +5,7 @@ import { contract } from "./contract.js";
 import { handle, type HTTPEvent, type Taf, type ThreadMessage, typedBefore } from "../src/cloud/handler.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import type { DoorStore } from "../src/cloud/doors/model.js";
-import { appBuildOf, appBuildOK, compareBuilds, type JsonWebKey, spokenTurns, takeTurns, VOICE, voiceMinBuilds, VOICE_CALL_HEADER, type VoiceCall, type VoiceConfig, voiceAccess, voiceConsentWords, voiceKinds, voiceLanguageLine, voiceRefusalLine, wakeRelay } from "../src/cloud/voice.js";
+import { appBuildOf, appBuildOK, compareBuilds, type JsonWebKey, spokenTurns, takeTurns, VOICE, voiceMinBuilds, VOICE_CALL_HEADER, type VoiceCall, type VoiceConfig, voiceAccess, voiceConsentWords, voiceKinds, voiceLanguageLine, voiceOn, voiceReview, voiceRefusalLine, wakeRelay } from "../src/cloud/voice.js";
 import { VOICE_CONSENT, VOICE_CONSENT_SIGNED_SHA256, VOICE_CONSENT_VERSION } from "../src/cloud/voice-consent.js";
 import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES } from "../src/cloud/voice-lines.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
@@ -17,6 +17,8 @@ import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, 
 // session, which reaches only its own taf's chat while the call is open. Synthetic accounts and ids throughout.
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage", "holds.answer"], device_session: true };
 const T0 = new Date("2026-12-06T09:00:00Z");
+/** A store review account's tenant, synthetic: real review accounts' ids never go in the repository. */
+const REVIEW = "t_store_review_1";
 const RAE = "taf-aaaa0000000000000000";
 const SAM = "taf-bbbb0000000000000000";
 const COACH = "taf-cccc0000000000000000";
@@ -129,6 +131,8 @@ function world(config: Partial<VoiceConfig> = {}) {
   const voiceConfig: VoiceConfig = {
     on: true, relayURL: "wss://voice.example.test",
     relay: { issuers: [RELAY.issuer], audience: RELAY.audience, objectID: RELAY.oid, keys: async () => JWKS },
+    // The store review accounts: a synthetic tenant, never this world's own, so Talk beyond a tenant list is open here.
+    review: [REVIEW],
     ...config,
   };
   const coach = memoryCoach(now);
@@ -199,6 +203,86 @@ describe("consent A for voice calls", () => {
     expect(r.body.words.sha256).toBe(voiceConsentWords("fr").sha256);
     expect((await w.call("GET", "/v1/me/voice", { token: "ana", language: "pt-BR" })).body.words.lang).toBe("pt-BR");
     expect((await w.call("GET", "/v1/me/voice", { token: "ana", language: "xx" })).body.words.lang).toBe("en");
+  });
+
+  it("version 3.1 says Microsoft may store what's said for a short time, and the whole call is written in the chat for 30 days, in every language", () => {
+    expect(VOICE_CONSENT_VERSION).toBe("2026-12-11");
+    const en = VOICE_CONSENT.en!.body;
+    expect(en).toContain("Microsoft doesn't use any of it to train models or share it with OpenAI. It may store it for a short time to check for misuse, and if its automatic checks flag something, people in Europe may review that part.");
+    expect(en).toContain("tafs keeps no recording, but the whole call is written in the taf's chat as text while you talk: your words, any other voice it picked up, and the replies you hear, each marked as spoken. They're part of the chat, like messages you type, and stay there for 30 days.");
+    expect(en).not.toContain("only what you send to the taf");
+    expect(en).not.toContain("doesn't keep it");
+    for (const [lang, t] of Object.entries(VOICE_CONSENT)) {
+      expect(t.body.split("30").length - 1, lang).toBe(1);
+      expect(t.body.split("OpenAI").length - 1, lang).toBe(2);
+    }
+  });
+
+  it("writes a taf as neuter in Dutch, as every Dutch line does: het taf, never de, elke or deze taf", () => {
+    const article = /\b(de|elke|deze|die|welke|andere|nieuwe)\s+taf\b/i;
+    const nl = VOICE_CONSENT.nl!;
+    for (const line of [nl.title, nl.body, nl.allow, nl.not_now]) expect(line).not.toMatch(article);
+    expect(nl.body).toContain("in de chat van het taf");
+    // The check catches the sentence as it was first written.
+    expect("als tekst in de chat van de taf geschreven").toMatch(article);
+  });
+
+  it("pins every language's words of version 3.1, so a translation can't change without this list changing", () => {
+    // SHA-256 of each language's title, body and buttons, as the apps hash what they're served. Any changed word in
+    // any language fails here until this list changes with it, in the same review.
+    const signed: Record<string, string> = {
+      "ar": "89112af7a95fa65dd62379d87b2c1e8747c3f23937be1d4dede99a75a9703e07",
+      "az": "5a722926e66362814217be4268afb1fbae43b7767e667fc0a2250f66c1d5f189",
+      "bg": "d85c5cf38f791ce552ff880995b69993720ff7ca38d0bc5e530aa6cb12a65327",
+      "bn": "0ae11e020e56e4443b26b5ba4a5a00de68297cbf626a905d622dfbdc4c16c963",
+      "ca": "538a5e3d1365b7b06d5923e9cca1f805477754fcc32932f8961cc0d6b36ad699",
+      "cs": "d64feebfbf2b6f7eede170b1a71f34c61aff8f8dece5019c19d441a42cee41fd",
+      "de": "8ee85824cd0ac7cc494d213b8533b59eeb206dd1fe59e0391593d9b273d77329",
+      "el": "921c879abba805b077a28bda5ae756770b113998ca38041726c56e4deabfcc26",
+      "en": "ed8a8a1e9bf3fe62f37ae064707b3ff04fbde6b63ac8ae5a1938055febb5fda5",
+      "es": "f14e709994e5fa17acaa6fcb4d78d733b75c902137bcf9a9419ba90901144264",
+      "et": "453efb31a139eea1dfd7de15d8a457b13d27feb021b537d037ad80cea5ccacab",
+      "fr": "908459cb1d37fc5a05158c5831bcd94be0e2d5a3be9e7d6e55618b878e8ac62c",
+      "he": "58b59aa1c7bcfedcf9b22b576b26574e7195f575ff84dba833456dcb2bb43897",
+      "hi": "b20363f6f1f3e8d6fdfef0e5ec6404a5626deeb85564e12f3e501d118d3b4459",
+      "hr": "24de5d3e1b68170a4bde42f180a0e130ee2474793838ff2866f6c6cc9fb937ef",
+      "hu": "70ced03391c4b3a27fe69193495e375fa77522ee9a852f274bbfc3693c492a4e",
+      "hy": "63ddd174652aaaa1b87b68a58b1e22d6cbec15d1c1a133f81aa51cab5dffabca",
+      "id": "83ddbf0a331b4c880955935483740814fdb3e03368ffb448e0b32c9d9de96f52",
+      "it": "ea2a72c74a00e3676948f5cc67a31c6df960a70d723ec64fa93aac8e79ca2eac",
+      "ja": "fc9e8ab44d2c65191b170fffda0b04cc0574b3a8a4767b4aac51d5f9e4e84b9d",
+      "ka": "831fdafc9f28ea74fb699d137e2d8bef50f01faa852e0344efee7dfdfe3aec4c",
+      "km": "7f69c96ce56b9345e6903fd4d21ee196461819a0a9e84d9030beb524eecef679",
+      "ko": "20c6c4c4225c4e776673606831fd359aad01ffb650b20beb3d52500fef7f62d8",
+      "lo": "d1bc728076175861c23efa89910619d035d913620a55667f5d0b79f19de6fa51",
+      "lt": "7e3a7f162647e5427cc9eb05c88dec237a364e937ea2313e50ad4894932b8b71",
+      "lv": "25b29335564b4e6af0ca4add6ee80e2714f16ee91fd5ec850a23756cdfd4726e",
+      "mk": "3a9c7184b098edbfa61fc09ad10c1230fb4c1caeb7bc143878b5b772fc6395e6",
+      "mn": "c1dd4e68359197e283e05b3f71442685bda31544587699799563dc78dd898b51",
+      "ne": "d7b4fa1cd4316eef1be4440ad66e6e22377d9733a5d544950930039d73d38a34",
+      "nl": "e659bbc108573197c00b1c71d6c48a78820ec44161811a556cb5691af2a68024",
+      "pl": "931d37fd065d6aade7cc1774c67f9b52720f39b775fc5062403c800a7e830d77",
+      "pt": "4a5981f54eb5fe2b4b10434ebc414a07be23536c54ef3e101c1a3314b9da8076",
+      "pt-BR": "3f8f4019fdc898c0c31a0696d20a005fe7772cc2e31983043a454605f65c9643",
+      "ro": "045becece446ba8090aabf9e74e8a1e8a1197de592243f14e63e111848dceaf1",
+      "sk": "da63b5d94f06cb28e984288d5b11b9bb245142eebcfae66259532efa16592538",
+      "sl": "1c5352ffbc1cddd42c8dec611358996d044add13db1eb770016fb6ecfd40ef6a",
+      "sq": "0d84bd61899eb80795489185dd78ac7b38ed57db3f5e53061fe4c45b62497958",
+      "sr-Latn": "e2aeb977740683d736fb7ce0fc342d18f0cbc854c3c7aeeca91e6000e89eaf84",
+      "th": "a80b8add5bded9fcbd91ef8826a1adaa6d936114912dddbfa43789f17c04bc66",
+      "tk": "ee8050dcc2681369ac0aec0db219d4306704de868b1503a1673c262402e7819a",
+      "tr": "f63e1d37d81643d1b1751732c1107115e56b7ec5f6ce643f5e6cb4781d0b34d0",
+      "ur": "de291d96c65c42978dfb030b1b7b22e3b43d71ed5cb1501f0b9fbb6d1261395a",
+      "vi": "4a8c2c4072a2d5b771292f005c3cc398022a626e51f2ac618842c94974c88ccd",
+      "zh-Hant": "e6ab8fb518956123918aab3cc63fa628c34107e10cd4a05b73c2764c607cfa62",
+    };
+    expect(Object.keys(VOICE_CONSENT).sort()).toEqual(Object.keys(signed).sort());
+    expect(signed.en).toBe(VOICE_CONSENT_SIGNED_SHA256);
+    for (const [lang, sha] of Object.entries(signed)) {
+      const words = voiceConsentWords(lang);
+      expect(words.lang, lang).toBe(lang);
+      expect(words.sha256, lang).toBe(sha);
+    }
   });
 
   it("takes a yes only to the words in force, keeps a withdrawal with its time, and keeps each earlier yes", async () => {
@@ -1087,9 +1171,9 @@ describe("Talk by the account's kind (TAFS_VOICE_KINDS)", () => {
     const src = readFileSync(new URL("../src/cloud/lambda.ts", import.meta.url), "utf8");
     const body = src.slice(src.indexOf("function readVoiceConfig()"), src.indexOf("const voice: VoiceDeps"));
     expect(body.split("...voiceAccess(process.env)").length - 1).toBe(1);
-    expect(body).not.toMatch(/process\.env\.TAFS_VOICE(_TENANTS|_KINDS)?\b(?!_)/);
+    expect(body).not.toMatch(/process\.env\.TAFS_VOICE(_TENANTS|_KINDS|_REVIEW)?\b(?!_)/);
     // Nothing after it sets who may call another way.
-    expect(body).not.toMatch(/\b(on|tenants|kinds)\s*:/);
+    expect(body).not.toMatch(/\b(on|tenants|kinds|review)\s*:/);
   });
 
   it("lets no account call when the list is set but names no kind", async () => {
@@ -1138,6 +1222,133 @@ describe("Talk by the account's kind (TAFS_VOICE_KINDS)", () => {
     const w = world();
     await w.allow();
     for (const token of ["co", "ana", "solo"]) expect((await w.call("GET", "/v1/me/voice", { token })).body.on, token).toBe(true);
+  });
+});
+
+describe("store review accounts get no Talk (TAFS_VOICE_REVIEW)", () => {
+  /** What an account is offered: the chat's Talk, GET /v1/me/voice's on, and a start's answer (the call ended after). */
+  const offered = async (w: ReturnType<typeof world>, token: string, headers: Record<string, string> = {}) => {
+    const flag = (await w.call("GET", `/v1/tafs/${RAE}/conversation`, { token, voice: true, headers })).body.voice;
+    const on = (await w.call("GET", "/v1/me/voice", { token, headers })).body.on;
+    const start = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token, body: {}, headers });
+    if (start.status === 200) await w.end({ call: start.body.call, credential: "" }, { seconds: 0, reason: "hangup" }).catch(() => undefined);
+    return { flag, on, start: start.status === 200 ? "ok" : { status: start.status, body: start.body } };
+  };
+  const refused = { flag: { available: false, why: "off" }, on: false, start: { status: 403, body: { error: "voice calls aren't on for this account", code: "voice_off", line: "Voice calls aren't on for this account." } } };
+
+  it("refuses a marked account exactly as one whose Talk is off: nothing says it's marked", async () => {
+    const off = world({ on: false });
+    await off.allow();
+    expect(await offered(off, "solo")).toEqual(refused);
+  });
+
+  it("refuses a marked personal account at every way in, and lets an unmarked one call", async () => {
+    const marked = world({ kinds: ["personal"], review: ["t_other", "t_acme"] });
+    await marked.allow();
+    expect(await offered(marked, "solo")).toEqual(refused);
+    expect(started(marked)).toEqual([]);
+    const unmarked = world({ kinds: ["personal"] });
+    await unmarked.allow();
+    expect(await offered(unmarked, "solo")).toEqual({ flag: { available: true }, on: true, start: "ok" });
+  });
+
+  it("gives every marked account the same refusal, whatever its kind, its person or its app", async () => {
+    const w = world({ review: ["t_acme"], minBuilds: { ios: [4400] } });
+    await w.allow();
+    await w.allow("ben");
+    for (const token of ["co", "ana", "solo", "ben"]) {
+      for (const headers of [{}, { "X-Tafs-App": "ios/4401" }, { "X-Tafs-App": "ios/4399" }, { "X-Tafs-App": "android/9999" }]) {
+        expect(await offered(w, token, headers), `${token} ${JSON.stringify(headers)}`).toEqual(refused);
+      }
+    }
+  });
+
+  it("wins over the account list: a tenant on both gets no Talk", async () => {
+    const w = world({ tenants: ["t_acme"], review: ["t_acme"] });
+    await w.allow();
+    expect(await offered(w, "ana")).toEqual(refused);
+    // The same list without the mark lets the account in.
+    w.voiceConfig.review = [REVIEW];
+    expect((await offered(w, "ana")).start).toBe("ok");
+  });
+
+  it("matches a tenant exactly: a prefix, the person or another tenant marks nothing", async () => {
+    for (const review of [["t_ac"], ["t_acme_2"], ["u_ana"], ["T_ACME"]]) {
+      const w = world({ review });
+      await w.allow();
+      expect((await offered(w, "ana")).start, review[0]).toBe("ok");
+    }
+  });
+
+  it("reads the mark only from the setting: nothing the account sends lifts it", async () => {
+    const w = world({ review: ["t_acme"] });
+    await w.allow();
+    const start = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "solo", query: "tenant=t_other&review=false",
+      headers: { "X-Tafs-Review": "no", "X-Tafs-Tenant": "t_other" }, body: { review: false, tenant_id: "t_other", account_kind: "company" } });
+    expect(start).toMatchObject({ status: 403, body: { code: "voice_off" } });
+  });
+
+  it("refuses a minted call's redemption once its tenant is marked", async () => {
+    const w = world();
+    await w.allow();
+    const minted = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
+    expect(minted.status).toBe(200);
+    w.voiceConfig.review = [REVIEW, "t_acme"];
+    const r = await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: minted.body.ticket, voice_session: minted.body.voice_session } });
+    expect(r).toMatchObject({ status: 401, body: { code: "ticket_unknown" } });
+    expect(r.body.credential).toBeUndefined();
+  });
+
+  it("ends a call already open at its next use once its tenant is marked, and takes no more spoken words from it", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open(RAE, "ana");
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 5 } })).status).toBe(200);
+    w.voiceConfig.review = [REVIEW, "t_acme"];
+    const sent = await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: c.session, credential: c.credential, body: { text: "Refund order 42", spoken: true } });
+    expect(sent.status).not.toBe(200);
+    expect(sent.body.code).toBe("voice_call_ended");
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 10 } })).body.code).toBe("voice_call_ended");
+  });
+
+  it("treats a marked account's spoken send from its own app as one where Talk is off: it goes as typed, never into a call", async () => {
+    const w = world({ review: ["t_acme"] });
+    await w.allow();
+    expect((await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Refund order 42", spoken: true } })).status).toBe(200);
+    expect(w.kiffCalls.some((c) => c.url.endsWith("/v1/me/sessions/voice"))).toBe(false);
+    // Unmarked, the same send is refused: spoken words come only from a call.
+    w.voiceConfig.review = [REVIEW];
+    expect((await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Refund order 42", spoken: true } })).body.code).toBe("voice_call_only");
+  });
+
+  it("fails closed: with no account list, a missing review list lets no account call; with the list, nothing changes", async () => {
+    for (const review of [undefined, []]) {
+      const open = world({ kinds: ["personal"], review });
+      await open.allow();
+      expect(await offered(open, "solo"), JSON.stringify(review)).toEqual(refused);
+      const listed = world({ tenants: ["t_acme"], review });
+      await listed.allow();
+      expect((await offered(listed, "ana")).start, JSON.stringify(review)).toBe("ok");
+    }
+  });
+
+  it("reads the setting fail-closed: unset, blank or any entry that isn't a tenant id is missing, never a shorter list", () => {
+    expect(voiceReview(undefined)).toBeUndefined();
+    expect(voiceReview(" ; ")).toBeUndefined();
+    expect(voiceReview("t_a")).toEqual(["t_a"]);
+    expect(voiceReview(" t_a ; t-b_2 ")).toEqual(["t_a", "t-b_2"]);
+    for (const raw of ["t_a;review@example.test", "t_a t_b", "t_a;t/b", `t_a;${"x".repeat(129)}`, "t_a;t.b"]) expect(voiceReview(raw), raw).toBeUndefined();
+    expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_REVIEW: "t_a;t_b", TAFS_VOICE_KINDS: "personal" })).toEqual({ on: true, review: ["t_a", "t_b"], kinds: ["personal"] });
+    expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_REVIEW: "t_a;a@b.test" })).toEqual({ on: true });
+    // Built from the function's settings, a missing list closes Talk beyond a tenant list.
+    expect(voiceOn({ ...voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_KINDS: "personal", TAFS_VOICE_REVIEW: "t_a;a@b.test" }) }, "t_acme", "personal")).toBe(false);
+    expect(voiceOn({ ...voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_KINDS: "personal", TAFS_VOICE_REVIEW: "t_review" }) }, "t_acme", "personal")).toBe(true);
+    expect(voiceOn({ ...voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_KINDS: "personal", TAFS_VOICE_REVIEW: "t_review" }) }, "t_review", "personal")).toBe(false);
+  });
+
+  it("is kept on a rerun of the deploy, with the other voice settings", () => {
+    const sh = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
+    expect(sh).toMatch(/\bTAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS\b/);
   });
 });
 
