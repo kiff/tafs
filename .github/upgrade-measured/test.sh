@@ -14,7 +14,7 @@ want() {
   local got gate=shut; got=$(bash "$s" "$1" . 2>&1) || true
   [ "$got" = "$2" ] || fail "$1: got \"$got\", want \"$2\""
   local conclusion _sha _id titled counted measured; read -r conclusion _sha _id titled counted <<<"$got"
-  measured=$(bash "$s" --measured no "${titled:--}" "${counted:--}")
+  measured=$(bash "$s" --measured "" "${titled:--}" "${counted:--}")
   bash "$s" --opens "$conclusion" "$measured" && gate=opens
   [ -z "${3:-}" ] || [ "$gate" = "$3" ] || fail "$1: the gate $gate, want $3"
 }
@@ -61,12 +61,25 @@ want runs-unfetched.json "run 982's jobs can't be read, so it isn't passed over:
 # upgrade.yml fetches jobs until --reads says 0, by the same rule.
 code 0 --reads 901.json; code 0 --reads 932.json; code 0 --reads 1002.json; code 0 --reads 1022.json; code 0 --reads 952.json
 code 1 --reads 902.json; code 1 --reads 942.json; code 1 --reads 1032.json; code 1 --reads 501.json
-# The commit main is held to: the counted one for the plain gate, the one the title ends with for the owner's override
-# or a judged mixed run (upgrade.yml). Nothing else is taken.
-[ "$(bash "$s" --measured no "$B" "$A")" = "$A" ] || fail "--measured no: not the counted commit"
-[ "$(bash "$s" --measured no "$B" -)" = - ] || fail "--measured no: a title's commit stood in for none counted"
-[ "$(bash "$s" --measured yes "$B" "$A")" = "$B" ] || fail "--measured yes: not the title's commit"
-code 1 --measured maybe "$B" "$A"
+# The commit main is held to: with neither owner_override nor mixed_judged, the plain gate's, the counted one; with
+# either, the one the title ends with (upgrade.yml). Nothing else is taken.
+[ "$(bash "$s" --measured "" "$B" "$A")" = "$A" ] || fail "--measured, plain: not the counted commit"
+[ "$(bash "$s" --measured "" "$B" -)" = - ] || fail "--measured, plain: a title's commit stood in for none counted"
+[ "$(bash "$s" --measured "48337502286 48337502287 - why" "$B" "$A")" = "$B" ] || fail "--measured, an override: not the title's commit"
+[ "$(bash "$s" --measured "48337502286" "$B" -)" = "$B" ] || fail "--measured, a judged mixed run: not the title's commit"
+# upgrade.yml calls the reader, --measured and --opens exactly so, once each: the owner's two inputs go to --measured
+# as they are, and the commit it gives is the one --opens and the sources check read. A failing reader stops the step.
+yml=../workflows/upgrade.yml
+for line in \
+  'if ! measured_line=$(bash .github/upgrade-measured.sh eval.runs eval.jobs 2>eval.why); then' \
+  'read -r conclusion agents_sha run_id named counted <<<"$measured_line"' \
+  'measured=$(bash .github/upgrade-measured.sh --measured "$OWNER_OVERRIDE$MIXED_JUDGED" "$named" "$counted")' \
+  'if bash .github/upgrade-measured.sh --opens "$conclusion" "$measured" && git diff --quiet "$measured" HEAD -- $sources; then'; do
+  [ "$(grep -cxF "          $line" "$yml")" = 1 ] || fail "upgrade.yml doesn't hold, once: $line"
+done
+for call in 'upgrade-measured.sh eval.runs' 'upgrade-measured.sh --measured' 'upgrade-measured.sh --opens'; do
+  [ "$(grep -cF "$call" "$yml")" = 1 ] || fail "upgrade.yml calls $call other than once"
+done
 # Only a green run that names a full commit can open the gate.
 code 0 --opens success "$A"
 code 1 --opens success -; code 1 --opens success 3b2884f7a1b2; code 1 --opens success "${A}x"; code 1 --opens failure "$A"

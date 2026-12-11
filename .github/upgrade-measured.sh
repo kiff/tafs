@@ -5,9 +5,9 @@
 #   upgrade-measured.sh <runs.json> <jobs dir>
 #     the run read: "<conclusion> <head sha> <run id> <commit its title ends with, or -> <commit it counted for, or ->"
 #   upgrade-measured.sh --reads <jobs.json>            0 when the gate reads this run, 1 when it's passed over
-#   upgrade-measured.sh --measured <judged> <titled> <counted>
-#     the commit the gate holds main to: the counted one for the plain gate (judged: no); the one the title ends with
-#     for the owner's override or a judged mixed run (judged: yes), which name their runs by id and read them as before
+#   upgrade-measured.sh --measured <owner_override and mixed_judged, joined> <titled> <counted>
+#     the commit the gate holds main to: with both empty, the plain gate's, the counted one; with either set, the
+#     owner's override or a judged mixed run, which name their runs by id, the one the title ends with, as before
 #   upgrade-measured.sh --opens <conclusion> <commit>  0 only when the run read can open the gate on that commit
 #
 # Read: the latest completed run on main whose eval job ran. Passed over, as measuring nothing that counts:
@@ -45,7 +45,7 @@ reads() {
 }
 case "${1:-}" in
   --reads) reads "$2"; exit ;;
-  --measured) case "$2" in yes) echo "$3" ;; no) echo "$4" ;; *) echo "--measured takes yes or no, not \"$2\"" >&2; exit 1 ;; esac; exit ;;
+  --measured) if [ -z "$2" ]; then echo "$4"; else echo "$3"; fi; exit ;;
   --opens) [ "$2" = success ] && [[ "$3" =~ ^[0-9a-f]{40}$ ]]; exit ;;
 esac
 runs=$1 jobs=$2
