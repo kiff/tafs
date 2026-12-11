@@ -13,6 +13,7 @@
 import type { Run } from "./agents.js";
 import type { Lang } from "./words/index.js";
 import { endSentence, wordsIn } from "./words/index.js";
+import { waitedSince } from "./coachwaiting.js";
 
 /** The card type of a taf's own question for its person. */
 export const ASK_OWNER = "ask_owner";
@@ -71,10 +72,10 @@ export function repliesWaitingOf(tafs: ReadonlyArray<{ id: string; name: string 
       const q = openQuestion(r, now);
       if (!q) continue;
       const since = r.updated || r.created;
-      const day = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: zone, day: "numeric", month: "short" }).format(new Date(since));
+      const when = waitedSince(since, now, lang, zone);
       const quoted = shortened(q.text.replace(/[\s?!.:;,]+$/, "")) || t.name;
       out.push({ taf: { id: t.id, name: t.name }, run: r.id, session: r.session, card: q.id, question: q.text, choices: q.choices,
-        since, until: q.until, words: { line: endSentence(w.reply_waiting(quoted, t.name, day)), open: w.your_turn_open } });
+        since, until: q.until, words: { line: endSentence("at" in when ? w.reply_waiting_at(quoted, t.name, when.at) : w.reply_waiting(quoted, t.name, when.day)), open: w.your_turn_open } });
     }
   });
   return out.sort((a, b) => a.since.localeCompare(b.since));

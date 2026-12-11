@@ -9643,7 +9643,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.sessions.find((x) => x.id === session)!.owner = "member:u_ana";
     const home = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
       headers: { Authorization: "Bearer ana" } }, deps)).body) as { coach_waiting: Array<{ words: { line: string; set_aside: string } }>; coach_waiting_clear?: unknown };
-    expect(home.coach_waiting[0]!.words.line).toMatch(/^Set up refunds: Coach is waiting for your approval since \d{1,2} [A-Z][a-z]{2}\.$/);
+    expect(home.coach_waiting[0]!.words.line).toMatch(/^Set up refunds: Coach has been waiting for your approval since \d{2}:\d{2}\.$/);
     expect(home.coach_waiting[0]!.words.set_aside).toBe("Set aside");
     // One chat: no "Set all aside".
     expect(home.coach_waiting_clear).toBeUndefined();
@@ -11475,15 +11475,15 @@ describe("a taf's question that waits on its person", () => {
     const h = await home(w);
     expect(h.replies_waiting).toEqual([
       { taf: { id: RAE, name: "Rae" }, run: "run_fr", session: "sess_run_fr", card: "creneau", question: ASK_FR.text, choices: [], since: ago(90), until: ago(90 - 24 * 60),
-        words: { line: "Quel créneau dois-je réserver sur la page du coiffeur: Rae is waiting for your answer since 11 Nov.", open: "Open" } },
+        words: { line: "Quel créneau dois-je réserver sur la page du coiffeur: Rae has been waiting for your answer since 15:30.", open: "Open" } },
       { taf: { id: RAE, name: "Rae" }, run: "run_size", session: "sess_run_size", card: "size", question: ASK.text, choices: ["Medium", "Large"], since: ago(20), until: ago(20 - 24 * 60),
-        words: { line: "Which size should I order: Rae is waiting for your answer since 11 Nov.", open: "Open" } },
+        words: { line: "Which size should I order: Rae has been waiting for your answer since 16:40.", open: "Open" } },
     ]);
     expect(h.needs_you).toEqual({ count: 2, words: "2 need you." });
     // In the person's language, the taf's own words as it wrote them.
     const fr = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
       headers: { Authorization: "Bearer ana", "Accept-Language": "fr" } }, { ...depsOf(w), coach: memoryCoach(() => w.now) })).body) as Home;
-    expect(fr.replies_waiting?.[1]?.words).toEqual({ line: "Which size should I order : Rae attend votre réponse depuis le 11 nov.", open: "Ouvrir" });
+    expect(fr.replies_waiting?.[1]?.words).toEqual({ line: "Which size should I order : Rae attend votre réponse depuis 16:40.", open: "Ouvrir" });
   });
 
   it("lists none that someone else's run, a run with no person, an answered or a lapsed question, or another card waits on", async () => {

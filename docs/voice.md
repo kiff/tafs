@@ -13,7 +13,8 @@ relay's redemption and each use of a call):
   through it. The kind is the account holder's own choice in KIFF, not checked. A call keeps the kind it started with,
   so a call whose kind the setting stops letting in is refused at its redemption or ends at its next use.
 - **`TAFS_VOICE_MIN_BUILDS`**: each platform's lowest app build Talk is offered on, `<platform>:<build>` with `;`
-  between them (`ios:4400;android:190;windows:1.2.14`; platforms `ios`, `android`, `macos`, `windows`, `linux`).
+  between them (`ios:4400;android:190;windows:1.2.14`; platforms `ios`, `android`, `macos`, `maccatalyst`, `windows`, `linux`; `maccatalyst` is the Mac App Store's app, numbered
+  apart from the iPhone and the native Mac).
   Unset, no limit. Set, an app below its platform's build, of a platform it doesn't name, or that says no build gets
   no Talk: its chat draws none, `GET /v1/me/voice` says `on: false`, and a start is refused (`voice_app_update`). It's
   read on the app's own requests only (the chat, `GET /v1/me/voice`, the start), never on the relay's, so a call

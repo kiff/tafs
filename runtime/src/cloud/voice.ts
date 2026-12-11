@@ -225,7 +225,8 @@ export function voiceAccess(env: Record<string, string | undefined>): Pick<Voice
 }
 
 /** The apps that say their build to tafs cloud, by the name `X-Tafs-App` gives them. */
-export const APP_PLATFORMS = ["ios", "android", "macos", "windows", "linux"] as const;
+/** `maccatalyst` is the Mac App Store's app, the iPhone's code with its own builds: never the iPhone's or the native Mac's floor. */
+export const APP_PLATFORMS = ["ios", "android", "macos", "maccatalyst", "windows", "linux"] as const;
 
 /** A build or version as whole numbers, at most four of them: "4400" is [4400], "1.2.14" is [1, 2, 14]. */
 const BUILD = /^\d{1,9}(?:\.\d{1,9}){0,3}$/;
