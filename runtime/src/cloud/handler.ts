@@ -6,7 +6,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
+import { appBuildOf, checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -1316,7 +1316,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const body = parseBody(event);
     if ("car" in body && typeof body.car !== "boolean") throw new HTTPError(400, "car is true or false");
     return voiced(() => mintCall(voice, { me, taf: found, zone: callZone(body, event, me), coach: found.job === SETUP_JOB, lang: langOf(event), car: body.car === true,
-      bearer: bearer(event), fetch: deps.fetch ?? fetch, kiffBase: deps.kiffBase ?? KIFF_API, now: deps.now?.() ?? new Date() }));
+      bearer: bearer(event), app: appOf(event), fetch: deps.fetch ?? fetch, kiffBase: deps.kiffBase ?? KIFF_API, now: deps.now?.() ?? new Date() }));
   }
   const taf = await owned(me, parts[2] ?? "", deps);
   const action = parts[3];
@@ -1650,7 +1650,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     spokenTurnsShown(event, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    const voice = await chatVoice(me, taf, access, deps);
+    const voice = await chatVoice(event, me, taf, access, deps);
     return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
   }
   if (parts.length === 5 && method === "GET" && action === "conversation") {
@@ -1665,7 +1665,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     spokenTurnsShown(event, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    const voice = await chatVoice(me, taf, access, deps);
+    const voice = await chatVoice(event, me, taf, access, deps);
     return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)) };
   }
   if (parts.length === 4 && method === "GET" && action === "chats") {
@@ -1977,7 +1977,7 @@ async function voiceRoutes(event: HTTPEvent, method: string, parts: string[], de
   if (parts[1] === "me" && parts[2] === "voice") {
     const me = await person(event, deps);
     const lang = langOf(event);
-    if (parts.length === 3 && method === "GET") return voiceStatus(voice, me, lang);
+    if (parts.length === 3 && method === "GET") return voiceStatus(voice, me, lang, appOf(event));
     if (parts.length === 4 && parts[3] === "consent" && method === "POST") return voiced(() => giveVoiceConsent(voice, me, parseBody(event), lang, now));
     if (parts.length === 4 && parts[3] === "consent" && method === "DELETE") return withdrawVoiceConsent(voice, me, lang, now);
   }
@@ -4787,7 +4787,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   noApp.splice(0, noApp.length, ...noApp.filter((c) => !named.includes(c)));
   // Each connected grant's note takes its words now (planque's, as the cards name the app), so a stale one heals.
   if (deps.coach) await refreshConnected(deps.coach, me.tenantID, grants.filter((g) => [...waiting, ...signIns].some((c) => (c.component as { grant: string }).grant === g.id)), deps.now?.() ?? new Date());
-  await markNoApp(event, me, noApp, grants, deps);
+  await markNoApp(event, me, taf, noApp, grants, deps);
   await markMayDo(me, taf, waiting, grants, messages, deps);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
@@ -4901,7 +4901,7 @@ export function cardMoneyLines(components: ThreadComponent[], session: string, a
  * current one. A title or text the card came with is dropped whatever it says; a draft that can't be read, or has a Card
  * or a grant, leaves the card with no words at all.
  */
-async function markNoApp(event: HTTPEvent, me: KIFFIdentity, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<void> {
+async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<void> {
   const lang = langOf(event);
   const w = wordsIn(lang);
   for (const c of cards) {
@@ -4928,6 +4928,17 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, cards: ThreadCompon
       // An item Card refused names which of its checks refused it (ITEM_CARD_CHECKS), by name only.
       const check = why === "item_cards_refused" ? itemCardsCheck(info!.cards!, info!.agent!, true)?.check : undefined;
       console.log(JSON.stringify({ event: "no_app_card_unsigned", why, ...(check ? { check } : {}) }));
+      // Item Cards a new draft mends (anything but not ready): Coach hears it now and drafts again, as a Card's approval
+      // is checked before it's drawn (precheck), and the card is drawn answered. Never left with nothing to approve and
+      // no way on (11 Dec: KIFF had drawn an opening into the item grants, and the person met "Couldn't read what to approve").
+      if (why === "item_cards_refused" && check !== "items_not_ready" && info?.version) {
+        const told = await precheck(event, me, taf, c, { grant: "", draft: card.draft, version: info.version }, grants, deps, true);
+        if (told) {
+          c.answer = told;
+          c.component = { ...card, signs: { card: false, takes: "none" } } as ThreadComponent["component"];
+          continue;
+        }
+      }
     }
     const takes = signs ? takesOf("cards", info!.confirmKey ?? "critical") : "none";
     const label = shownLabel(info?.label);
@@ -5215,7 +5226,7 @@ async function fillApprovalNotes(event: HTTPEvent, me: KIFFIdentity, components:
  * manage Cards or who hasn't agreed to AI use (Coach would take a turn on the answer). The log has the code only.
  */
 async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, ask: { grant: string; draft: string; version: string },
-  grants: Awaited<ReturnType<typeof readGrants>>, deps: Deps): Promise<CardAnswer | undefined> {
+  grants: Awaited<ReturnType<typeof readGrants>>, deps: Deps, noApp = false): Promise<CardAnswer | undefined> {
   if (!deps.coach || !me.capabilities.includes("cards.manage")) return undefined;
   const component = String((c.component as { id?: unknown })?.id ?? "");
   if (!component) return undefined;
@@ -5238,7 +5249,10 @@ async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadC
     await release();
     return undefined;
   }
-  const out = await within(checkDraft({ grant: ask.grant, draft: ask.draft, shown_draft: ask.version }, withRules(checkContext(event, me, deps), me, c.session, deps), grants), PRECHECK_MS).catch(() => undefined);
+  // A taf with no app's card (no grant) is checked as Approve checks it (decideNoApp's checks), else as a Card's approval.
+  const ctx = withRules(checkContext(event, me, deps), me, c.session, deps);
+  const out = await within(noApp ? checkNoApp({ draft: ask.draft, shown_draft: ask.version, card: { draft: ask.draft } }, ctx)
+    : checkDraft({ grant: ask.grant, draft: ask.draft, shown_draft: ask.version }, ctx, grants), PRECHECK_MS).catch(() => undefined);
   if (!out || out.outcome === "read_again") {
     // Not read in time, or not read whole: the next read checks again.
     await release();
@@ -5732,9 +5746,14 @@ export interface ExportedChat {
  * A taf's chat read says whether Talk can be drawn on it (voice.ts voiceFlag): the same checks the call's start makes
  * before KIFF, read now. A config that can't be read says off, never a reason the chat fails.
  */
-async function chatVoice(me: KIFFIdentity, taf: Taf, access: Map<string, Access> | undefined, deps: Deps) {
+async function chatVoice(event: HTTPEvent, me: KIFFIdentity, taf: Taf, access: Map<string, Access> | undefined, deps: Deps) {
   const usable = !access || access.get(taf.kiffAgent)?.use === true;
-  return voiceFlag(voiceDeps(deps), me, taf, taf.job === SETUP_JOB, usable, deps.now?.() ?? new Date()).catch(() => ({ available: false as const, why: "off" as const }));
+  return voiceFlag(voiceDeps(deps), me, taf, taf.job === SETUP_JOB, usable, deps.now?.() ?? new Date(), appOf(event)).catch(() => ({ available: false as const, why: "off" as const }));
+}
+
+/** The app a request says it is (voice.ts appBuildOf): `X-Tafs-App`, else the iPhone's system User-Agent. */
+function appOf(event: HTTPEvent) {
+  return appBuildOf(header(event, "x-tafs-app"), header(event, "user-agent"));
 }
 
 /**

@@ -4,7 +4,7 @@ A person can talk to one of their tafs: a call from the taf's chat. What they as
 a message in that chat like a typed one, and the taf's answer is spoken back. Voice calls are off until consent A is
 signed and the switch (`TAFS_VOICE`) is on for the account.
 
-Two settings narrow who may call, each read at every check (the chat's Talk, `GET /v1/me/voice`, a call's start, the
+Three settings narrow who may call. The first two are read at every check (the chat's Talk, `GET /v1/me/voice`, a call's start, the
 relay's redemption and each use of a call):
 
 - **`TAFS_VOICE_TENANTS`**: only these accounts (`;` between them).
@@ -12,6 +12,17 @@ relay's redemption and each use of a call):
   between them). An account whose kind isn't set is never let in, and a word that isn't a kind lets no account in
   through it. The kind is the account holder's own choice in KIFF, not checked. A call keeps the kind it started with,
   so a call whose kind the setting stops letting in is refused at its redemption or ends at its next use.
+- **`TAFS_VOICE_MIN_BUILDS`**: each platform's lowest app build Talk is offered on, `<platform>:<build>` with `;`
+  between them (`ios:4400;android:190;windows:1.2.14`; platforms `ios`, `android`, `macos`, `windows`, `linux`).
+  Unset, no limit. Set, an app below its platform's build, of a platform it doesn't name, or that says no build gets
+  no Talk: its chat draws none, `GET /v1/me/voice` says `on: false`, and a start is refused (`voice_app_update`). It's
+  read on the app's own requests only (the chat, `GET /v1/me/voice`, the start), never on the relay's, so a call
+  already open goes on. An entry that isn't one (a typo) names nothing, so that platform gets no Talk.
+  - **How an app says its build:** `X-Tafs-App: <platform>/<build>` on every request to tafs cloud, reads
+    included, never to KIFF. A build is up to four whole numbers with dots between them, compared part by part as
+    numbers (`1.2.10` is above `1.2.9`, and `1.2` is `1.2.0`). Until the iPhone and iPad send it, the build in their
+    system's own User-Agent counts (`Tafs/<build> CFNetwork/…`). A header that isn't a build names no app, whatever
+    the User-Agent says.
 
 Code: in tafs cloud, `runtime/src/cloud/voice.ts` (consent A, a call's start, the relay's redemption, the call's
 record and its checks) and the voice routes in `runtime/src/cloud/handler.ts`. The relay is `runtime/src/voice/`:

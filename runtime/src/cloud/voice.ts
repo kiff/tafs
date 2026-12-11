@@ -90,6 +90,12 @@ export interface VoiceConfig {
    * it on, so unset or anything else writes nothing.
    */
   turns?: boolean;
+  /**
+   * TAFS_VOICE_MIN_BUILDS: each platform's lowest app build Talk is offered on (`ios:4400;android:190;windows:1.2.14`).
+   * Unset, no limit. Set, an app below its platform's build, of a platform it doesn't name, or that says no build, gets
+   * no Talk: its chat draws none, `GET /v1/me/voice` says `on: false`, and a start is refused (appBuildOK).
+   */
+  minBuilds?: Record<string, number[]>;
 }
 
 export interface VoiceDeps {
@@ -200,10 +206,75 @@ export function voiceKinds(raw: string | undefined): AccountKind[] | undefined {
  * Who may call, from tafs cloud's settings: the switch (TAFS_VOICE), the accounts (TAFS_VOICE_TENANTS, ";" between
  * them) and the kinds of account (TAFS_VOICE_KINDS, read by voiceKinds). The function's config is built from it.
  */
-export function voiceAccess(env: Record<string, string | undefined>): Pick<VoiceConfig, "on" | "tenants" | "kinds" | "turns"> {
+export function voiceAccess(env: Record<string, string | undefined>): Pick<VoiceConfig, "on" | "tenants" | "kinds" | "turns" | "minBuilds"> {
   const tenants = (env.TAFS_VOICE_TENANTS ?? "").split(";").map((x) => x.trim()).filter(Boolean);
   const kinds = voiceKinds(env.TAFS_VOICE_KINDS);
-  return { on: env.TAFS_VOICE === "on", ...(tenants.length ? { tenants } : {}), ...(kinds ? { kinds } : {}), ...(env.TAFS_VOICE_TURNS === "on" ? { turns: true } : {}) };
+  const minBuilds = voiceMinBuilds(env.TAFS_VOICE_MIN_BUILDS);
+  return { on: env.TAFS_VOICE === "on", ...(tenants.length ? { tenants } : {}), ...(kinds ? { kinds } : {}), ...(env.TAFS_VOICE_TURNS === "on" ? { turns: true } : {}),
+    ...(minBuilds ? { minBuilds } : {}) };
+}
+
+/** The apps that say their build to tafs cloud, by the name `X-Tafs-App` gives them. */
+export const APP_PLATFORMS = ["ios", "android", "macos", "windows", "linux"] as const;
+
+/** A build or version as whole numbers, at most four of them: "4400" is [4400], "1.2.14" is [1, 2, 14]. */
+const BUILD = /^\d{1,9}(?:\.\d{1,9}){0,3}$/;
+const buildOf = (s: string): number[] | undefined => (BUILD.test(s) ? s.split(".").map(Number) : undefined);
+
+/**
+ * TAFS_VOICE_MIN_BUILDS as the config holds it: unset or blank, no limit. Set, each `<platform>:<build>` it names, `;`
+ * between them; an entry that isn't one (a typo) names nothing, so that platform gets no Talk, and a value of only such
+ * entries lets no app in.
+ */
+export function voiceMinBuilds(raw: string | undefined): Record<string, number[]> | undefined {
+  const words = (raw ?? "").split(";").map((x) => x.trim()).filter(Boolean);
+  if (!words.length) return undefined;
+  const out: Record<string, number[]> = {};
+  for (const w of words) {
+    const at = w.indexOf(":");
+    const platform = at > 0 ? w.slice(0, at).trim() : "";
+    const build = at > 0 ? buildOf(w.slice(at + 1).trim()) : undefined;
+    if ((APP_PLATFORMS as readonly string[]).includes(platform) && build) out[platform] = build;
+  }
+  return out;
+}
+
+/** An app as it says it is: its platform and its build, from `X-Tafs-App`, else the iPhone's system User-Agent. */
+export interface AppBuild {
+  platform: (typeof APP_PLATFORMS)[number];
+  build: number[];
+}
+
+/**
+ * The app a request comes from: `X-Tafs-App: <platform>/<build>` (`ios/4400`, `windows/1.2.14`), the header every app
+ * sends tafs cloud; else, for an iPhone or iPad that doesn't send it yet, the build in the system's own User-Agent
+ * (`Tafs/<build> CFNetwork/…`). Undefined for anything else: a header that isn't one names no app.
+ */
+export function appBuildOf(tafsApp: string, userAgent: string): AppBuild | undefined {
+  const m = /^([a-z]{1,16})\/(\S{1,40})$/.exec(tafsApp.trim());
+  if (m) {
+    const build = buildOf(m[2]!);
+    return (APP_PLATFORMS as readonly string[]).includes(m[1]!) && build ? { platform: m[1] as AppBuild["platform"], build } : undefined;
+  }
+  if (tafsApp.trim()) return undefined;
+  const ios = /^tafs\/(\d{1,9}) CFNetwork\//i.exec(userAgent);
+  return ios ? { platform: "ios", build: [Number(ios[1])] } : undefined;
+}
+
+/** Two builds compared part by part as numbers, a missing part read as 0: 1.2.10 is above 1.2.9, and 1.2 is 1.2.0. */
+export function compareBuilds(a: readonly number[], b: readonly number[]): number {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const d = (a[i] ?? 0) - (b[i] ?? 0);
+    if (d !== 0) return d < 0 ? -1 : 1;
+  }
+  return 0;
+}
+
+/** Whether Talk is offered to this app: no limit set, or its platform named and its build at least that platform's. */
+export function appBuildOK(config: Pick<VoiceConfig, "minBuilds">, app: AppBuild | undefined): boolean {
+  if (!config.minBuilds) return true;
+  const min = app ? config.minBuilds[app.platform] : undefined;
+  return !!app && !!min && compareBuilds(app.build, min) >= 0;
 }
 
 /** Whether calls may start for the account: the switch, the accounts it's limited to, and the kinds of account. */
@@ -240,10 +311,10 @@ const KIFF_CALL_ID = /^[A-Za-z0-9_-]{1,128}$/;
  * person to use, and the account's voice minutes for today not used up. Consent is the app's first-use sheet; plan,
  * credits and an open call are KIFF's answer at the tap, in its own words.
  */
-export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, taf: { id: string; kiffAgent?: string }, coach: boolean, usable: boolean, now: Date): Promise<{ available: true } | { available: false; why: VoiceWhyNot }> {
+export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, taf: { id: string; kiffAgent?: string }, coach: boolean, usable: boolean, now: Date, app?: AppBuild): Promise<{ available: true } | { available: false; why: VoiceWhyNot }> {
   if (!deps || !deps.kiff || me.voice) return { available: false, why: "off" };
   const config = await deps.config();
-  if (!voiceOn(config, me.tenantID, me.accountKind) || !config.relayURL || !config.relay) return { available: false, why: "off" };
+  if (!voiceOn(config, me.tenantID, me.accountKind) || !appBuildOK(config, app) || !config.relayURL || !config.relay) return { available: false, why: "off" };
   if (coach) return { available: false, why: "coach" };
   if (!taf.kiffAgent || !KIFF_CALL_ID.test(taf.kiffAgent) || !KIFF_CALL_ID.test(taf.id)) return { available: false, why: "no_agent" };
   if (!usable) return { available: false, why: "not_shared" };
@@ -252,10 +323,10 @@ export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, t
 }
 
 /** GET /v1/me/voice: whether calls are on for the account, the person's consent, and the words in force. */
-export async function voiceStatus(deps: VoiceDeps, me: KIFFIdentity, lang: string) {
+export async function voiceStatus(deps: VoiceDeps, me: KIFFIdentity, lang: string, app?: AppBuild) {
   const [config, consent] = await Promise.all([deps.config(), consentOf(deps, me)]);
   return {
-    on: voiceOn(config, me.tenantID, me.accountKind),
+    on: voiceOn(config, me.tenantID, me.accountKind) && appBuildOK(config, app),
     consent: inForce(consent) ? { version: consent!.version, given_at: consent!.given_at } : null,
     version_in_force: VOICE_CONSENT_VERSION,
     words: voiceConsentWords(lang),
@@ -321,6 +392,8 @@ export interface MintInput {
   car: boolean;
   /** The person's own session, which KIFF mints the call's session on. */
   bearer: string;
+  /** The app the start comes from (appBuildOf): with TAFS_VOICE_MIN_BUILDS set, one below its platform's build is refused. */
+  app?: AppBuild;
   fetch: Fetch;
   kiffBase: string;
   now: Date;
@@ -397,6 +470,7 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   const { me, taf, now } = input;
   const config = await deps.config();
   if (!voiceOn(config, me.tenantID, me.accountKind) || !config.relayURL || !config.relay) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on for this account");
+  if (!appBuildOK(config, input.app)) throw new VoiceRefusal(403, "voice_app_update", "update the app to call your taf");
   if (input.coach) throw new VoiceRefusal(403, "coach", "Coach isn't on voice calls: talk to one of your tafs");
   if (!taf.kiffAgent) throw new VoiceRefusal(403, "not_your_taf", "this taf isn't ready for a call");
   if (!inForce(await consentOf(deps, me))) throw new VoiceRefusal(403, "consent_a", "allow voice first", { words: voiceConsentWords(input.lang) });
