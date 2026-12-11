@@ -4,32 +4,32 @@
     "consent_read": {
       "on": true,
       "consent": null,
-      "version_in_force": "2026-12-06",
+      "version_in_force": "2026-12-11",
       "words": {
         "lang": "en",
-        "version": "2026-12-06",
+        "version": "2026-12-11",
         "title": "Talk to your tafs",
-        "body": "When you talk to a taf, what your microphone hears, from your tap until you stop, goes through tafs cloud's relay to Microsoft Azure in the European Union. There Microsoft's speech service and an OpenAI speech model run by Microsoft understand it and speak back your taf's answers and its finished results, so those go there too, with codes and keys hidden, and in the car without amounts. Other voices near you can be picked up. Microsoft doesn't use any of it to train models or share it with OpenAI, and doesn't keep it, except that if its automatic checks flag something as possible misuse, it may keep that part for people in Europe to review. tafs keeps no recording: only what you send to the taf and its answer stay in the chat, as text. When a taf may send a mail on its own, it first reads it back to you with any address it shows, and sends it if you agree. The voice can't approve, refuse or pay. Turn it off any time in Account.",
+        "body": "When you talk to a taf, what your microphone hears, from your tap until you stop, goes through tafs cloud's relay to Microsoft Azure in the European Union. There Microsoft's speech service and an OpenAI speech model run by Microsoft understand it and speak back your taf's answers and its finished results, so those go there too, with codes and keys hidden, and in the car without amounts. Other voices near you can be picked up. Microsoft doesn't use any of it to train models or share it with OpenAI. It may store it for a short time to check for misuse, and if its automatic checks flag something, people in Europe may review that part. tafs keeps no recording: only what you send to the taf and its answer stay in the chat, as text, for 30 days. When a taf may send a mail on its own, it first reads it back to you with any address it shows, and sends it if you agree. The voice can't approve, refuse or pay. Turn it off any time in Account.",
         "allow": "Allow voice",
         "not_now": "Not now",
-        "sha256": "d5dd541770ea804a41a6b71b2760ce5794382f24774a39ea19bb32751c1dcad6"
+        "sha256": "0fc8ed643f9ef8d812272d176e26a953f55000b259f409a52c19c7fc144bc9d2"
       }
     },
     "consent_given": {
       "on": true,
       "consent": {
-        "version": "2026-12-06",
+        "version": "2026-12-11",
         "given_at": "2026-12-06T09:00:00.000Z"
       },
-      "version_in_force": "2026-12-06",
+      "version_in_force": "2026-12-11",
       "words": {
         "lang": "en",
-        "version": "2026-12-06",
+        "version": "2026-12-11",
         "title": "Talk to your tafs",
-        "body": "When you talk to a taf, what your microphone hears, from your tap until you stop, goes through tafs cloud's relay to Microsoft Azure in the European Union. There Microsoft's speech service and an OpenAI speech model run by Microsoft understand it and speak back your taf's answers and its finished results, so those go there too, with codes and keys hidden, and in the car without amounts. Other voices near you can be picked up. Microsoft doesn't use any of it to train models or share it with OpenAI, and doesn't keep it, except that if its automatic checks flag something as possible misuse, it may keep that part for people in Europe to review. tafs keeps no recording: only what you send to the taf and its answer stay in the chat, as text. When a taf may send a mail on its own, it first reads it back to you with any address it shows, and sends it if you agree. The voice can't approve, refuse or pay. Turn it off any time in Account.",
+        "body": "When you talk to a taf, what your microphone hears, from your tap until you stop, goes through tafs cloud's relay to Microsoft Azure in the European Union. There Microsoft's speech service and an OpenAI speech model run by Microsoft understand it and speak back your taf's answers and its finished results, so those go there too, with codes and keys hidden, and in the car without amounts. Other voices near you can be picked up. Microsoft doesn't use any of it to train models or share it with OpenAI. It may store it for a short time to check for misuse, and if its automatic checks flag something, people in Europe may review that part. tafs keeps no recording: only what you send to the taf and its answer stay in the chat, as text, for 30 days. When a taf may send a mail on its own, it first reads it back to you with any address it shows, and sends it if you agree. The voice can't approve, refuse or pay. Turn it off any time in Account.",
         "allow": "Allow voice",
         "not_now": "Not now",
-        "sha256": "d5dd541770ea804a41a6b71b2760ce5794382f24774a39ea19bb32751c1dcad6"
+        "sha256": "0fc8ed643f9ef8d812272d176e26a953f55000b259f409a52c19c7fc144bc9d2"
       }
     },
     "consent_changed": {
