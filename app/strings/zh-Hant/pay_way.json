@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "加入 Card",
+  "pay_way.allow_from_now": "從現在起允許這種方式…",
+  "pay_way.ask": "{taf} 可以在您的 Card 範圍內替您購買。當一家商店有不只一種付款方式時，{taf} 可以使用哪些方式，依什麼順序？",
+  "pay_way.ask_first": "如果都不適用，我會先詢問您。",
+  "pay_way.cant_here": "我無法在這裡自行購買：這家商店用其付款公司自己的表單收卡，而我不填寫那種表單。",
+  "pay_way.card_lets_chrome": "這家商店用其付款公司自己的表單收卡，而我不填寫那種表單。您的 Card 允許我改為在您的 Chrome 中準備。",
+  "pay_way.card_on_page": "一張只為這筆訂單產生的卡，在商店的頁面上",
+  "pay_way.chrome": "在您的 Chrome 中準備好，由您用自己的卡付款",
+  "pay_way.dont_buy": "不要購買",
+  "pay_way.get_ready_chrome": "在您的 Chrome 中準備",
+  "pay_way.how": "您想怎麼付款？總額為 {total}，如先前同意。",
+  "pay_way.open_shop": "開啟商店頁面",
+  "pay_way.open_shop_ask": "要我開啟商店頁面，讓您在那裡付款嗎？我已確認價格（{price}）和配送（{delivery}）。",
+  "pay_way.shop_page": "為您開啟的商店頁面，由您自己付款",
+  "pay_way.sign_next": "接著您會簽署 Card，和任何限額一樣。",
+  "pay_way.token": "一張只為這筆訂單產生的卡，透過商店自己的系統",
+  "pay_way.waiting_fill": "等您處理。在您選擇之前，不會填寫或支付任何內容。",
+  "pay_way.waiting_pay": "等您處理。在您選擇之前，不會支付任何款項。"
+}

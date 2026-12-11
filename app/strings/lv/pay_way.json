@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Pievienot Card",
+  "pay_way.allow_from_now": "Atļaut šo veidu turpmāk…",
+  "pay_way.ask": "{taf} var pirkt tavā vietā tavas Card ietvaros. Ja veikalā var maksāt vairākos veidos, kurus veidus {taf} drīkst izmantot un kādā secībā?",
+  "pay_way.ask_first": "Ja neviens neder, vispirms pajautāšu tev.",
+  "pay_way.cant_here": "Šeit es to nevaru nopirkt pats: šis veikals pieņem karti sava maksājumu uzņēmuma formā, ko es neaizpildu.",
+  "pay_way.card_lets_chrome": "Šis veikals pieņem karti sava maksājumu uzņēmuma formā, ko es neaizpildu. Tava Card ļauj man to tā vietā sagatavot tavā Chrome.",
+  "pay_way.card_on_page": "Karte, kas izveidota tikai šim pasūtījumam, veikala lapā",
+  "pay_way.chrome": "Sagatavots tavā Chrome, un tu maksā ar savu karti",
+  "pay_way.dont_buy": "Nepirkt",
+  "pay_way.get_ready_chrome": "Sagatavot tavā Chrome",
+  "pay_way.how": "Kā vēlies maksāt? Kopā {total}, kā norunāts.",
+  "pay_way.open_shop": "Atvērt veikala lapu",
+  "pay_way.open_shop_ask": "Vai atvērt veikala lapu, lai tu tur samaksātu? Pārbaudīju cenu ({price}) un piegādi ({delivery}).",
+  "pay_way.shop_page": "Veikala lapa, atvērta, lai tu samaksātu pats",
+  "pay_way.sign_next": "Pēc tam tu parakstīsi Card, kā jebkuram limitam.",
+  "pay_way.token": "Karte, kas izveidota tikai šim pasūtījumam, caur paša veikala sistēmu",
+  "pay_way.waiting_fill": "Gaida tevi. Nekas netiek aizpildīts vai samaksāts, kamēr neizvēlies.",
+  "pay_way.waiting_pay": "Gaida tevi. Nekas netiek samaksāts, kamēr neizvēlies."
+}

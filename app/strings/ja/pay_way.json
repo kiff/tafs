@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Cardに追加",
+  "pay_way.allow_from_now": "今後はこの方法を許可…",
+  "pay_way.ask": "{taf}はCardの範囲内で代わりに購入できます。ショップで複数の支払い方法が使えるとき、{taf}はどの方法を、どの順番で使えますか？",
+  "pay_way.ask_first": "どれも合わない場合は、先にお尋ねします。",
+  "pay_way.cant_here": "ここでは自分で購入できません。このショップは決済会社独自のフォームでカードを受け付けており、そのフォームには入力しません。",
+  "pay_way.card_lets_chrome": "このショップは決済会社独自のフォームでカードを受け付けており、そのフォームには入力しません。代わりに、Cardによりお使いの Chrome で準備できます。",
+  "pay_way.card_on_page": "この注文専用に作るカード、ショップのページで",
+  "pay_way.chrome": "お使いの Chrome で準備し、ご自身のカードで支払う",
+  "pay_way.dont_buy": "購入しない",
+  "pay_way.get_ready_chrome": "お使いの Chrome で準備",
+  "pay_way.how": "どの方法で支払いますか？合計は合意どおり{total}です。",
+  "pay_way.open_shop": "ショップのページを開く",
+  "pay_way.open_shop_ask": "ショップのページを開いて、そこで支払いますか？価格（{price}）と配送（{delivery}）は確認済みです。",
+  "pay_way.shop_page": "ご自身で支払えるよう開いたショップのページ",
+  "pay_way.sign_next": "次に、ほかの上限と同じようにCardに署名します。",
+  "pay_way.token": "この注文専用に作るカード、ショップ独自のシステム経由",
+  "pay_way.waiting_fill": "あなたを待っています。選ぶまで、何も入力も支払いもしません。",
+  "pay_way.waiting_pay": "あなたを待っています。選ぶまで、何も支払いません。"
+}

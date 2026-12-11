@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Pridėti prie Card",
+  "pay_way.allow_from_now": "Leisti šį būdą nuo šiol…",
+  "pay_way.ask": "taf {taf} gali pirkti už jus jūsų Card ribose. Kai parduotuvėje galima mokėti keliais būdais, kuriuos būdus taf {taf} gali naudoti ir kokia tvarka?",
+  "pay_way.ask_first": "Jei nė vienas netinka, pirmiausia jūsų paklausiu.",
+  "pay_way.cant_here": "Čia pats to nupirkti negaliu: ši parduotuvė priima kortelę savo mokėjimų įmonės formoje, kurios aš nepildau.",
+  "pay_way.card_lets_chrome": "Ši parduotuvė priima kortelę savo mokėjimų įmonės formoje, kurios aš nepildau. Jūsų Card leidžia man vietoj to paruošti tai jūsų Chrome.",
+  "pay_way.card_on_page": "Kortelė, sukurta tik šiam užsakymui, parduotuvės puslapyje",
+  "pay_way.chrome": "Paruošta jūsų Chrome, o mokate savo kortele",
+  "pay_way.dont_buy": "Nepirkti",
+  "pay_way.get_ready_chrome": "Paruošti jūsų Chrome",
+  "pay_way.how": "Kaip norite mokėti? Iš viso {total}, kaip sutarta.",
+  "pay_way.open_shop": "Atidaryti parduotuvės puslapį",
+  "pay_way.open_shop_ask": "Ar atidaryti parduotuvės puslapį, kad sumokėtumėte ten? Patikrinau kainą ({price}) ir pristatymą ({delivery}).",
+  "pay_way.shop_page": "Parduotuvės puslapis, atidarytas, kad sumokėtumėte patys",
+  "pay_way.sign_next": "Toliau pasirašysite Card, kaip ir dėl bet kurio limito.",
+  "pay_way.token": "Kortelė, sukurta tik šiam užsakymui, per pačios parduotuvės sistemą",
+  "pay_way.waiting_fill": "Laukia jūsų. Niekas nepildoma ir nemokama, kol nepasirinksite.",
+  "pay_way.waiting_pay": "Laukia jūsų. Niekas nemokama, kol nepasirinksite."
+}

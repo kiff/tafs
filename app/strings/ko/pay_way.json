@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Card에 추가",
+  "pay_way.allow_from_now": "앞으로 이 방법 허용…",
+  "pay_way.ask": "{taf}은(는) Card 안에서 대신 구매할 수 있습니다. 쇼핑몰에서 여러 방법으로 결제할 수 있을 때 {taf}이(가) 어떤 방법을 어떤 순서로 쓸 수 있나요?",
+  "pay_way.ask_first": "맞는 방법이 없으면 먼저 물어보겠습니다.",
+  "pay_way.cant_here": "여기서는 직접 구매할 수 없습니다. 이 쇼핑몰은 결제 회사의 자체 양식으로 카드를 받으며, 저는 그 양식을 입력하지 않습니다.",
+  "pay_way.card_lets_chrome": "이 쇼핑몰은 결제 회사의 자체 양식으로 카드를 받으며, 저는 그 양식을 입력하지 않습니다. 대신 Card에 따라 내 Chrome에 준비할 수 있습니다.",
+  "pay_way.card_on_page": "이 주문만을 위해 만든 카드, 쇼핑몰 페이지에서",
+  "pay_way.chrome": "내 Chrome에 준비, 결제는 본인 카드로",
+  "pay_way.dont_buy": "구매하지 않기",
+  "pay_way.get_ready_chrome": "내 Chrome에 준비",
+  "pay_way.how": "어떻게 결제하시겠어요? 합계는 합의한 대로 {total}입니다.",
+  "pay_way.open_shop": "쇼핑몰 페이지 열기",
+  "pay_way.open_shop_ask": "쇼핑몰 페이지를 열어 거기서 결제하시겠어요? 가격({price})과 배송({delivery})을 확인했습니다.",
+  "pay_way.shop_page": "직접 결제하도록 열어 둔 쇼핑몰 페이지",
+  "pay_way.sign_next": "다음으로 다른 한도와 마찬가지로 Card에 서명합니다.",
+  "pay_way.token": "이 주문만을 위해 만든 카드, 쇼핑몰 자체 시스템으로",
+  "pay_way.waiting_fill": "나를 기다리는 중입니다. 선택하기 전에는 아무것도 입력하거나 결제하지 않습니다.",
+  "pay_way.waiting_pay": "나를 기다리는 중입니다. 선택하기 전에는 아무것도 결제하지 않습니다."
+}

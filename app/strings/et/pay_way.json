@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Lisa Cardile",
+  "pay_way.allow_from_now": "Luba see viis edaspidi…",
+  "pay_way.ask": "taf {taf} saab sinu eest osta sinu Cardi piires. Kui poes saab maksta mitmel viisil, milliseid viise võib taf {taf} kasutada ja mis järjekorras?",
+  "pay_way.ask_first": "Kui ükski neist ei sobi, küsin enne sinult.",
+  "pay_way.cant_here": "Ma ei saa seda siin ise osta: see pood võtab kaardi vastu oma makseettevõtte enda vormis, mida ma ei täida.",
+  "pay_way.card_lets_chrome": "See pood võtab kaardi vastu oma makseettevõtte enda vormis, mida ma ei täida. Sinu Card lubab mul selle asemel valmistada selle ette sinu Chrome'is.",
+  "pay_way.card_on_page": "Ainult selle tellimuse jaoks loodud kaart, poe lehel",
+  "pay_way.chrome": "Valmis sinu Chrome'is ja maksad oma kaardiga",
+  "pay_way.dont_buy": "Ära osta",
+  "pay_way.get_ready_chrome": "Valmista ette sinu Chrome'is",
+  "pay_way.how": "Kuidas soovid maksta? Kokku on {total}, nagu kokku lepitud.",
+  "pay_way.open_shop": "Ava poe leht",
+  "pay_way.open_shop_ask": "Kas avan poe lehe, et saaksid seal maksta? Kontrollisin hinda ({price}) ja tarnet ({delivery}).",
+  "pay_way.shop_page": "Poe leht, sulle avatud, et ise maksta",
+  "pay_way.sign_next": "Järgmisena allkirjastad Cardi, nagu iga piirangu puhul.",
+  "pay_way.token": "Ainult selle tellimuse jaoks loodud kaart, poe enda süsteemi kaudu",
+  "pay_way.waiting_fill": "Ootab sind. Midagi ei täideta ega maksta enne, kui valid.",
+  "pay_way.waiting_pay": "Ootab sind. Midagi ei maksta enne, kui valid."
+}
