@@ -902,15 +902,23 @@ follow the language. Unit tests run on the JVM without Android's resources: ther
 
 **Served words.** tafs cloud serves `app/strings`' lines for each shipped language (`GET /v1/app/words?lang=`,
 [api.md](api.md); app/strings/README.md, "Served words"), so a words or translation fix reaches the app at tafs cloud's
-next deploy, with no build. Each time the app opens or comes back (`MainActivity.onStart`), off the main thread, it makes
-ready the pack it keeps for the screen's language (`filesDir/words`, one file per language with its `ETag`), and asks tafs
-cloud with that `ETag`, with no session, before sign-in too, at most once an hour whether the last ask was answered or not
-(`TafsApplication.servedWordsOpened`, `ServedWordsStore`, design/app-content-served.md). A new pack is kept and made ready;
-a 304, no network, a refusal, a pack for another language or one that isn't a pack keep what the phone has, and with none
-the build's own lines stand. What's ready is shown from the next screen made, as it's created and before it draws
+next deploy, with no build. The phone keeps, per language in `filesDir/words`, the pack as tafs cloud sent it with its
+`ETag`, and the lines that passed this build's checks (usually a handful: the ones that differ from the build), stamped
+with the build's version code. A cold start shows those checked lines before any screen, a small read on the main thread
+with no parse of the pack (`TafsApplication.servedWordsQuick`, `ServedWordsStore.quick`); a new build takes none of another
+build's, and checks the pack again first. Each time the app opens or comes back (`MainActivity.onStart`), off the main
+thread and one at a time per language, the kept pack is checked again if it changed, and tafs cloud is asked with the
+`ETag`, with no session, before sign-in too, at most once an hour whether the last ask was answered or not
+(`TafsApplication.servedWordsOpened`, `ServedWordsStore.opened`). A new pack is kept, checked and made ready; a 304, no
+network, a refusal, a pack for another language or one that isn't a pack keep what the phone has, and with none the build's
+own lines stand. What's ready is shown from the next screen made in that language, as it's created and before it draws
 (`ServedSource.apply`): a screen on show never changes words under the person, so a fix reaches the screen after the next
-one is made (the app opened again after its screen was closed, a rotation, a language pick); coming back to a
+one is made (a cold start, the app opened again after its screen was closed, a rotation, a language pick); coming back to a
 screen still open keeps its words.
+
+The check is the app's own, not tafs cloud's: it compares each served line with the line this build carries (its
+placeholders, its held keys, its resources), which only the app has. tafs cloud leaves the held keys out of every pack too,
+and every app runs the same rule from `vectors/served-words.json`, with `app/strings/served.py` as its reference.
 
 A served line stands for a key only where this build's own line allows it (`ServedOverlay.lines`, by `ServedWords`, the
 rule every app shares through `vectors/served-words.json`): the key is one of this build's plain lines and isn't held, and

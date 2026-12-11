@@ -8,6 +8,7 @@ import bot.tafs.app.model.ServedWordsStore
 import java.io.File
 import java.nio.file.Files
 import java.util.Locale
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -20,7 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * tafs cloud's served words over this build's own lines (docs/languages.md, Served words): which lines a pack may change, how a
+ * tafs cloud's served words over this build's own lines (docs/android-app.md, "Served words"): which lines a pack may change, how a
  * served line becomes a resource's text and back, and the phone's copy with its `ETag`.
  */
 class ServedOverlayTest {
@@ -142,12 +143,12 @@ class ServedOverlayTest {
   }
 
   /** A store for [lang] over [base]; each test starts with no served lines. */
-  private fun store(dir: File, fetches: Fetches, lang: String = "en") = ServedWordsStore(
-    dir, lang, build, idOf = { ids[it] ?: 0 }, builtText = base::string, fetch = fetches::fetch,
+  private fun store(dir: File, fetches: Fetches, lang: String = "en", buildId: String = "186") = ServedWordsStore(
+    dir, lang, { build }, buildId, idOf = { ids[it] ?: 0 }, builtText = base::string, fetch = fetches::fetch,
   )
 
   private fun reading(lang: String = "en"): ServedSource {
-    ServedSource.show("", emptyMap())
+    for (each in listOf("en", "de")) ServedSource.show(each, emptyMap())
     return ServedSource(base) { lang }
   }
 
@@ -166,7 +167,7 @@ class ServedOverlayTest {
     assertEquals("Your tafs", source.string(2))
     words.showKept()
     assertEquals("Your tafs", source.string(2))
-    ServedSource.apply()
+    ServedSource.apply("en")
     assertEquals("All your tafs", source.string(2))
     assertFalse(words.refresh())
     assertEquals(listOf("en" to null, "en" to "\"e1\""), fetches.asked)
@@ -175,12 +176,12 @@ class ServedOverlayTest {
     // The next start shows the phone's copy before anything is asked.
     val again = reading()
     store(dir, Fetches()).showKept()
-    ServedSource.apply()
+    ServedSource.apply("en")
     assertEquals("All your tafs", again.string(2))
     // Another language never shows this one's copy: it has none of its own here.
     val german = reading("de")
     store(dir, Fetches(), lang = "de").showKept()
-    ServedSource.apply()
+    ServedSource.apply("de")
     assertEquals("Your tafs", german.string(2))
   }
 
@@ -211,11 +212,11 @@ class ServedOverlayTest {
     assertTrue(words.refresh())
     repeat(4) { assertFalse(words.refresh()) }
     words.showKept()
-    ServedSource.apply()
+    ServedSource.apply("en")
     assertEquals("All your tafs", source.string(2))
     val kept = reading()
     store(dir, Fetches()).showKept()
-    ServedSource.apply()
+    ServedSource.apply("en")
     assertEquals("All your tafs", kept.string(2))
     assertEquals("\"e1\"", File(dir, "served-words-en.json.etag").readText())
   }
@@ -226,9 +227,51 @@ class ServedOverlayTest {
     val words = store(dir, Fetches(ok("""{"lang":"en","version":"e1","lines":{"approval.sign":"Approve it all"}}""")))
     assertTrue(words.refresh())
     words.showKept()
-    ServedSource.apply()
+    ServedSource.apply("en")
     assertEquals("Approve once", source.string(3))
     assertEquals("en" to 0, ServedSource.serving)
+  }
+
+  @Test fun aColdStartShowsTheLinesThisBuildCheckedBeforeAnyScreenAndNeverAnotherBuilds() = runBlocking {
+    val dir = Files.createTempDirectory("words").toFile()
+    reading()
+    store(dir, Fetches(ok("""{"lang":"en","version":"e1","lines":{"taf.title":"All your tafs","approval.sign":"Approve it all"}}""")))
+      .opened(now = 1_000)
+    // A new process: the quick read gives only what passed this build's checks, the held line left out.
+    val cold = reading()
+    assertEquals(mapOf(2 to "All your tafs"), store(dir, Fetches()).quick())
+    ServedSource.show("en", store(dir, Fetches()).quick())
+    assertEquals("All your tafs", cold.string(2))
+    assertEquals("Approve once", cold.string(3))
+    // Another build, or another language, takes none of them: its own checks run on the pack first.
+    assertEquals(emptyMap<Int, String>(), store(dir, Fetches(), buildId = "187").quick())
+    assertEquals(emptyMap<Int, String>(), store(dir, Fetches(), lang = "de").quick())
+  }
+
+  @Test fun aLateResultForALanguageLeftBehindNeverTakesTheNewOnesPlace() {
+    val german = reading("de")
+    ServedSource.prepare("de", mapOf(2 to "Deine tafs"))
+    ServedSource.prepare("en", mapOf(2 to "All your tafs"))
+    ServedSource.apply("de")
+    assertEquals("Deine tafs", german.string(2))
+  }
+
+  @Test fun anUnchangedPackIsntCheckedAgainAndTwoOpensAtOnceAskOnce() = runBlocking {
+    val dir = Files.createTempDirectory("words").toFile()
+    reading()
+    var checked = 0
+    val fetches = Fetches(ok("""{"lang":"en","version":"e1","lines":{"taf.title":"All your tafs"}}"""))
+    val words = ServedWordsStore(
+      dir, "en", { checked++; build }, "186", idOf = { ids[it] ?: 0 }, builtText = base::string, fetch = fetches::fetch,
+    )
+    kotlinx.coroutines.coroutineScope {
+      repeat(2) { launch(kotlinx.coroutines.Dispatchers.Default) { words.opened(now = 1_000) } }
+    }
+    assertEquals(1, fetches.asked.size)
+    assertEquals(1, checked)
+    words.opened(now = 2_000)
+    assertEquals(1, checked)
+    assertEquals(listOf("served-words-en.json", "served-words-en.json.etag", "served-words-en.lines.json"), dir.list()!!.sorted())
   }
 
   // This build's own table, against its own resources and app/strings: every plain key names a string resource, and each

@@ -6,7 +6,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 
 /**
- * tafs cloud's served words (`GET /v1/app/words`, docs/languages.md) laid over this build's own lines: for each served key, the
+ * tafs cloud's served words (`GET /v1/app/words`, docs/android-app.md, "Served words") laid over this build's own lines: for each served key, the
  * line the app shows in place of its resource, or nothing, and the resource stands. A line is taken only where [ServedWords]
  * says the build's own line allows it, and only for a plain line: a count's plural forms keep the build's, since Android can't
  * list a plural resource's forms to check a served one against. A held key never takes one, by this build's own list

@@ -157,7 +157,7 @@ class MainActivity : FragmentActivity() {
     words = bot.tafs.app.model.ServedSource.over(bot.tafs.app.design.AndroidWords.of(this))
     bot.tafs.app.model.Res.install(words)
     // tafs cloud's served words made ready since the last screen are shown from this one, before it draws (servedWordsOpened).
-    bot.tafs.app.model.ServedSource.apply()
+    bot.tafs.app.model.ServedSource.apply(words.lines)
     // tafs cloud's lines come in the language a request names: after a change, they're read again in this one.
     app.model.screenLanguage(bot.tafs.app.model.Res.language)
     // The app's taps, behind Haptics in Settings: on this window (docs/android-app.md, "Haptics").

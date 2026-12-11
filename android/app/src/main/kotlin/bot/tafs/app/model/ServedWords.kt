@@ -5,7 +5,7 @@ import java.util.regex.Pattern
 /**
  * Whether the app shows a served words line (tafs cloud's `GET /v1/app/words`) in place of its own line for the same key: the
  * same rule in every app, checked against `vectors/served-words.json`, with `app/strings/served.py` as its reference
- * (docs/languages.md). A served line stands for a key only when the key is in the build and isn't held, the line has the
+ * (docs/android-app.md, "Served words"). A served line stands for a key only when the key is in the build and isn't held, the line has the
  * build's shape (a plain line for a plain line, exactly the build's plural forms), each form has the build's placeholders token
  * for token in any order, it has something to show, and it adds no hidden character, markup, address or phone number the
  * build's form doesn't have. Anything else keeps the build's own line, for that key alone.

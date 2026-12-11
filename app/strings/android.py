@@ -113,14 +113,15 @@ def android_text(text, base, derived, formatted):
 FRACTION_MANY = {"cs", "sk", "lt"}
 
 
-def held_keys(english):
-    """The keys a served pack never changes (held.json: a feature's file, a prefix or a key); none before held.json is here."""
-    path = Path(__file__).resolve().parent / "held.json"
-    if not path.exists():
-        return []
-    held = json.loads(path.read_text(encoding="utf-8"))
-    files, prefixes, keys = set(held.get("files", [])), tuple(held.get("prefixes", [])), set(held.get("keys", []))
-    return sorted(k for k in english if k.split(".", 1)[0] in files or k.startswith(prefixes) or k in keys)
+def held_keys(english, folder=None):
+    """
+    The keys a served pack never changes, by held.json's own rule (served.held: a feature's file, a prefix or a key). A
+    missing or broken held.json stops the build, as served.load_held does: an empty list would let the app take a served
+    line for a signing, consent or money key.
+    """
+    import served
+    rules = served.load_held(str(folder or Path(__file__).resolve().parent))
+    return sorted(k for k in english if served.held(k, rules))
 
 
 def words_values(english, all_lines):

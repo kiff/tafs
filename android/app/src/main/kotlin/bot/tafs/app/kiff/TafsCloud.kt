@@ -130,7 +130,7 @@ class TafsCloud(
   suspend fun gallery(): RecipesGallery = get("/v1/recipes/gallery")
 
   /**
-   * The served words for [lang] (`GET /v1/app/words`, docs/languages.md): anyone's read, so no session goes with it, before
+   * The served words for [lang] (`GET /v1/app/words`, docs/android-app.md, "Served words"): anyone's read, so no session goes with it, before
    * sign-in too. With [etag] (the copy this phone keeps), an unchanged pack is a 304 with no body. The answer is at most
    * [WORDS_MAX] bytes; a longer one fails and the phone's own lines stand.
    */

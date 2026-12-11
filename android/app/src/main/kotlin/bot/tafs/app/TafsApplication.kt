@@ -34,8 +34,11 @@ class TafsApplication : Application() {
     // A language picked on Android 12 goes on after the phone moves to 13, as its per-app language.
     bot.tafs.app.design.AppLocale.carryOver(this)
     // The words, in the language Android resolved for tafs, before anything is shown (docs/languages.md), with tafs cloud's
-    // served lines laid over them where the build allows (servedWordsOpened, from each screen).
-    bot.tafs.app.model.Res.install(bot.tafs.app.model.ServedSource.over(bot.tafs.app.design.AndroidWords(this)))
+    // served lines laid over them where the build allows: the ones this build already checked, shown before any screen
+    // (servedWordsQuick), then checked and asked for again as each screen opens (servedWordsOpened).
+    val words = bot.tafs.app.model.ServedSource.over(bot.tafs.app.design.AndroidWords(this))
+    bot.tafs.app.model.Res.install(words)
+    servedWordsQuick(words)
     // The country a short currency symbol counts for: the app locale's, else the device's (a language picked in tafs often has none).
     bot.tafs.watchlink.Amounts.region = {
       java.util.Locale.getDefault().country.ifEmpty { android.content.res.Resources.getSystem().configuration.locales[0].country }
@@ -187,30 +190,40 @@ class TafsApplication : Application() {
   /** The served words' copy and refresh, one per language a screen was made in. */
   private val servedStores = java.util.concurrent.ConcurrentHashMap<String, bot.tafs.app.model.ServedWordsStore>()
 
+  /** The store for [words]' language, made once (the build's table is read only when a pack is checked). */
+  private fun servedStore(words: bot.tafs.app.model.ServedSource): bot.tafs.app.model.ServedWordsStore =
+    servedStores.computeIfAbsent(words.lines) { lang ->
+      bot.tafs.app.model.ServedWordsStore(
+        dir = java.io.File(filesDir, "words"),
+        lang = lang,
+        build = { servedBuild },
+        buildId = BuildConfig.VERSION_CODE.toString(),
+        // By name, since a served key names its line: a resource this build doesn't have is 0, and its key is skipped.
+        idOf = { name -> resources.getIdentifier(name, "string", packageName) },
+        builtText = words::built,
+        fetch = { language, etag -> cloud.words(language, etag) },
+      )
+    }
+
+  /**
+   * A cold start's served words (docs/android-app.md, Served words): the lines this build already checked for the start's
+   * language, a small file read on the main thread before any screen, shown at once. The pack itself is checked again off
+   * the main thread when the first screen opens (servedWordsOpened). A file that doesn't read shows nothing served.
+   */
+  private fun servedWordsQuick(words: bot.tafs.app.model.ServedSource) {
+    runCatching { bot.tafs.app.model.ServedSource.show(words.lines, servedStore(words).quick()) }
+  }
+
   /**
    * The app opened or came back with a screen in [words]' language (docs/android-app.md, Served words; MainActivity.onStart):
-   * off the main thread, the phone's copy for that language is made ready, and tafs cloud is asked once with its `ETag` when
-   * due, at most once an hour. What's ready is shown from the next screen made ([bot.tafs.app.model.ServedSource.apply]), never
-   * under one already shown. Nothing here can stop the app: a failure keeps the build's own lines.
+   * off the main thread, one at a time per language, the kept pack is checked again if it changed, and tafs cloud is asked
+   * once with its `ETag` when due, at most once an hour. What's ready is shown from the next screen made
+   * ([bot.tafs.app.model.ServedSource.apply]), never under one already shown. Nothing here can stop the app: a failure keeps
+   * the build's own lines.
    */
   fun servedWordsOpened(words: bot.tafs.app.model.ServedSource) {
     background.launch(kotlinx.coroutines.Dispatchers.IO) {
-      runCatching {
-        val lang = words.built(R.string.words_language)
-        val store = servedStores.getOrPut(lang) {
-          bot.tafs.app.model.ServedWordsStore(
-            dir = java.io.File(filesDir, "words"),
-            lang = lang,
-            build = servedBuild,
-            // By name, since a served key names its line: a resource this build doesn't have is 0, and its key is skipped.
-            idOf = { name -> resources.getIdentifier(name, "string", packageName) },
-            builtText = words::built,
-            fetch = { language, etag -> cloud.words(language, etag) },
-          )
-        }
-        store.showKept()
-        if (store.due(System.currentTimeMillis()) && store.refresh()) store.showKept()
-      }
+      runCatching { servedStore(words).opened() }
     }
   }
 
