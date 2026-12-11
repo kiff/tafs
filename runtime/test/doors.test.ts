@@ -6037,6 +6037,22 @@ describe("a Slack door made at install (install-door.ts)", () => {
     expect((await plain.check()).body.code).toBe("door_not_checked");
   });
 
+  it("sets a door up again only from a session that approves: a view-only one is refused before planque or KIFF is asked", async () => {
+    const t = installWorld({ refuseOnce: true });
+    await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()));
+    const forwarded = t.subscribes.length, asked = t.kiffAsked.length;
+    // "ana" is the same owner on a session KIFF names no approval mode for: a view-only device.
+    const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/versions/2/door`, requestContext: { http: { method: "POST" } },
+      headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=sig,d=dev_1", ...t.pairHeaders(body()) },
+      body: JSON.stringify({ door: { grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() } }) }, t.deps);
+    expect(r.statusCode).toBe(403);
+    expect(JSON.parse(r.body).code).toBe("view_only");
+    expect(t.subscribes).toHaveLength(forwarded);
+    expect(t.kiffAsked).toHaveLength(asked);
+    const door = (await send(t.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "slack");
+    expect(door.link).toBe("subscription_missing");
+  });
+
   it("sets a door up again only on the live version, with a pair, checked as an install's", async () => {
     const t = installWorld();
     // Version 2 isn't live yet: its door is set up by installing it.
