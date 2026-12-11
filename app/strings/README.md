@@ -128,7 +128,9 @@ phone number. A pack can fix a word or a translation; it can't add a line, so a 
 - **A held line is never served** (`held.json`): a line a person acts on with a signature, a consent, money or their
   security, or that says what happens to their data at a consent or a deletion. Its record is the build the person ran,
   so it changes only with a build. `held.json` holds whole features (`files`), key prefixes (`prefixes`) and single keys
-  (`keys`); the pack leaves them out, and each app's reader refuses them from any pack.
+  (`keys`); the pack leaves them out, and each app's reader refuses them from any pack. Every line either app passes
+  as the title of a fingerprint, Face ID or passcode prompt is held: `python3 app/strings/signed.py` reads both apps'
+  signing calls and lists any reason that isn't, and the strings checks fail on one.
 - **A key's meaning never changes.** Every older build shows a served line on its own old screen, so a sentence that
   says something new is a new key, and the old key is removed once no supported build reads it. An English line that
   changes under the same key needs a commit message in its pull request naming it: `same-meaning: <key>` on a line of

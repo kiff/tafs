@@ -10,6 +10,7 @@ sys.path.insert(0, HERE)
 import generate  # noqa: E402
 import served  # noqa: E402
 import served_check  # noqa: E402
+import signed  # noqa: E402
 
 VECTOR = os.path.join(HERE, "..", "..", "vectors", "served-words.json")
 
@@ -70,6 +71,52 @@ class HeldKeys(unittest.TestCase):
             self.assertTrue(served.held(key, self.rules), key)
         self.assertTrue(any(k.startswith("export.") for k in self.en) and all(served.held(k, self.rules) for k in self.en if k.startswith("export.")))
         self.assertFalse(served.held("common.try_again", self.rules))
+
+    def test_the_money_and_data_lines_at_a_choice_are_held(self):
+        for key in ("usage.solo_terms", "usage.solo_terms_trial", "usage.raise_limit.prompt", "voice.voice_becomes_text_device_not",
+                    "voice.not_on_device", "watch.ask_text_only", "watch.voice_text_only", "watch.kept_to_send", "chrome.shot_kept",
+                    "connect.v2.full_body", "connect.login_what", "door.pair_intro"):
+            self.assertTrue(served.held(key, self.rules), key)
+
+
+class SigningReasons(unittest.TestCase):
+    """Every line either app passes as the title of a fingerprint, Face ID or passcode prompt is held (signed.py)."""
+
+    def test_every_reason_both_apps_sign_under_is_held(self):
+        open_keys, unknown = signed.unheld()
+        self.assertEqual([], [f"{k} ({', '.join(w[:2])})" for k, w in open_keys], "a signing reason a served pack could reword: hold it in held.json")
+        self.assertEqual([], [f"Words.{n} ({app})" for app, n, _ in unknown], "a signing reason that maps to no key")
+
+    def test_the_scan_reads_each_apps_reasons(self):
+        names = {"ios": signed.ios_names(), "android": signed.android_names()}
+        found = {(app, names[app].get(n)) for app, n in signed.reasons()}
+        for app, key in (("android", "taf.remove.prompt"), ("android", "taf.halt.resume_prompt"), ("android", "version.prompt.use"),
+                         ("android", "door.api.new_key_reason"), ("android", "people.rename_group"), ("android", "chrome.switch_prompt"),
+                         ("ios", "taf.remove.prompt"), ("ios", "door.api.new_key_reason"), ("ios", "door.slack.let_read"),
+                         ("ios", "settings.time_zone.prompt"), ("ios", "people.rename_group"), ("ios", "coach.prompt.connect_tools")):
+            self.assertIn((app, key), found)
+        for key in signed.NOT_REASONS:
+            self.assertIn(key, self.en_keys())
+
+    def test_a_new_reason_that_isnt_held_fails(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as root:
+            ios, android = os.path.join(root, "ios"), os.path.join(root, "android")
+            os.makedirs(ios)
+            os.makedirs(android)
+            with open(os.path.join(ios, "A.swift"), "w", encoding="utf-8") as f:
+                f.write('let der = try await signer.signApproval(bytes, reason: Words.Common.tryAgain)\n')
+            with open(os.path.join(android, "A.kt"), "w", encoding="utf-8") as f:
+                f.write("suspend fun retry(id: String, reason: String) = Unit\nscope.launch { actions.retry(id, Words.Common.ok) }\n")
+            found = signed.reasons(ios_root=ios, android_root=android)
+            self.assertIn(("ios", "Common.tryAgain"), found)
+            self.assertIn(("android", "Common.ok"), found)
+            open_keys, _ = signed.unheld(found=found)
+            self.assertEqual(["common.ok", "common.try_again"], [k for k, _ in open_keys])
+
+    @staticmethod
+    def en_keys():
+        return set(generate.load("en"))
 
 
 class WhatAPullRequestMayChange(unittest.TestCase):
