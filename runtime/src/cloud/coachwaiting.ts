@@ -94,6 +94,18 @@ export function waitingRuns(paused: Run[], coach: string, subject: string, now: 
  * nothing is named by its chat, as Coach's history does (`titles`, by session); with neither, the row says what it
  * waits for alone.
  */
+/**
+ * Since when a thing has waited, for a waiting line: its time when that's today where the person is (`at`, HH:MM, which
+ * the lines' `_at` words say as a time), else its day and month (`day`), in the person's language and zone. A line about
+ * something made a minute ago never reads as a date.
+ */
+export function waitedSince(since: string, now: Date, lang: Lang, zone: string): { at: string } | { day: string } {
+  const when = new Date(since);
+  const dayOf = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  if (dayOf(when) === dayOf(now)) return { at: new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(when) };
+  return { day: new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: zone, day: "numeric", month: "short" }).format(when) };
+}
+
 export function coachWaitingOf(paused: Run[], coach: string, subject: string, now: Date, lang: Lang = "en", zone = "UTC",
   titles: Map<string, string> = new Map()): CoachWaiting[] {
   const w = wordsIn(lang);
@@ -101,10 +113,11 @@ export function coachWaitingOf(paused: Run[], coach: string, subject: string, no
     const approves = waitingCards(r, now).some((c) => APPROVES.has(c.type));
     const since = r.updated || r.created;
     const title = waitingOn(r, now) ?? titles.get(r.session)?.trim();
-    const day = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: zone, day: "numeric", month: "short" }).format(new Date(since));
-    const line = title
-      ? endSentence(approves ? w.coach_waiting_named_approval(title, day) : w.coach_waiting_named_answer(title, day))
-      : (approves ? w.coach_waiting_approval : w.coach_waiting_answer);
+    const when = waitedSince(since, now, lang, zone);
+    const named = (t: string) => "at" in when
+      ? (approves ? w.coach_waiting_named_approval_at(t, when.at) : w.coach_waiting_named_answer_at(t, when.at))
+      : (approves ? w.coach_waiting_named_approval(t, when.day) : w.coach_waiting_named_answer(t, when.day));
+    const line = title ? endSentence(named(title)) : (approves ? w.coach_waiting_approval : w.coach_waiting_answer);
     return { taf: coach, session: r.session, run: r.id, since, words: { line, open: w.coach_waiting_open, set_aside: w.coach_waiting_set_aside } };
   }).sort((a, b) => a.since.localeCompare(b.since));
 }

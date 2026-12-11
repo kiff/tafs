@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Run } from "../src/cloud/agents.js";
-import { coachWaitingOf, waitingOn } from "../src/cloud/coachwaiting.js";
+import { coachWaitingOf, waitedSince, waitingOn } from "../src/cloud/coachwaiting.js";
 import { LANGUAGES, plural, wordsIn } from "../src/cloud/words/index.js";
 
 const now = new Date("2026-11-14T10:00:00Z");
@@ -23,14 +23,14 @@ describe("a waiting Coach row names what waits", () => {
   it("over the chat's first message, which may be another job's", () => {
     const [row] = coachWaitingOf([run({ type: "questions", questions: [{ id: "a", text: "Which day should it remind you?" }] })], "coach", "u_ana", now, "en", "UTC",
       new Map([["s1", "Set up a taf that every Friday at 17:00 writes me a short summary"]]));
-    expect(row!.words.line).toBe("Which day should it remind you: Coach is waiting for your answer since 14 Nov.");
+    expect(row!.words.line).toBe("Which day should it remind you: Coach has been waiting for your answer since 09:00.");
   });
 
   it("falls back to the chat's title when the card says nothing, and to no name with neither", () => {
     const silent = run({ type: "approval" });
     expect(waitingOn(silent, now)).toBeUndefined();
     expect(coachWaitingOf([silent], "coach", "u_ana", now, "en", "UTC", new Map([["s1", "Refunds"]]))[0]!.words.line)
-      .toBe("Refunds: Coach is waiting for your approval since 14 Nov.");
+      .toBe("Refunds: Coach has been waiting for your approval since 09:00.");
     expect(coachWaitingOf([silent], "coach", "u_ana", now)[0]!.words.line).toBe("Coach is waiting for your approval.");
   });
 
@@ -67,5 +67,31 @@ describe("a Coach chat that handed a taf over", () => {
     expect(handedOver([{ kind: "answered", body: { type: "result", answer: { version: 3 } } }])).toBe(false);
     expect(handedOver([{ kind: "answered", body: { type: "questions", answer: { taf_id: "x" } } }])).toBe(false);
     expect(handedOver([{ kind: "component", body: { type: "result" } }])).toBe(false);
+  });
+});
+
+// 11 Dec, the Android emulator: "Create this taf: Coach is waiting for your answer since 11 Dec." about a draft made a minute
+// earlier. Today reads as a time, in each language's own words for a time; an earlier day as its date, where the person is.
+describe("since when a line waits", () => {
+  it("is a time when it's today where the person is, and the day and month before that", () => {
+    expect(waitedSince("2026-11-14T09:00:00Z", now, "en", "UTC")).toEqual({ at: "09:00" });
+    expect(waitedSince("2026-11-13T23:30:00Z", now, "en", "UTC")).toEqual({ day: "13 Nov" });
+    // The person's day, not UTC's: 23:30Z on the 13th is already the 14th in Paris, at 00:30; and a wait from 10:00 Paris
+    // on the 14th is yesterday once it's 01:30 there on the 15th.
+    expect(waitedSince("2026-11-13T23:30:00Z", now, "en", "Europe/Paris")).toEqual({ at: "00:30" });
+    expect(waitedSince("2026-11-14T09:00:00Z", new Date("2026-11-15T00:30:00Z"), "en", "Europe/Paris")).toEqual({ day: "14 Nov" });
+    // 24-hour, whatever the language would show by default.
+    expect(waitedSince("2026-11-14T09:00:00Z", new Date("2026-11-14T22:00:00Z"), "en", "America/New_York")).toEqual({ at: "04:00" });
+  });
+
+  it("says a time with each language's own time words, never its date words", () => {
+    const silent = run({ type: "approval" });
+    const line = (lang: Parameters<typeof coachWaitingOf>[4]) => coachWaitingOf([silent], "coach", "u_ana", now, lang, "UTC", new Map([["s1", "Refunds"]]))[0]!.words.line;
+    expect(line("fr")).toContain("09:00");
+    expect(line("fr")).not.toContain("le 09:00");
+    expect(line("de")).toContain("09:00 Uhr");
+    // A day earlier: the date line, as before.
+    expect(coachWaitingOf([silent], "coach", "u_ana", new Date("2026-11-16T10:00:00Z"), "en", "UTC", new Map([["s1", "Refunds"]]))[0]!.words.line)
+      .toBe("Refunds: Coach is waiting for your approval since 14 Nov.");
   });
 });
