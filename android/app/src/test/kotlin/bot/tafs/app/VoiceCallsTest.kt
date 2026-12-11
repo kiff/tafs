@@ -208,7 +208,7 @@ class VoiceCallsTest {
     scope.runCurrent()
   }
 
-  /** A call that ends on its own reads its taf's chat again at once, not only after a tab switch. */
+  /** Each message the call sends to the taf reads its chat once, so the run it starts is followed; nothing else does. */
   @Test fun eachMessageSentDuringACallReadsItsChatOnce() {
     openCall()
     assertTrue("nothing read again before anything goes to the taf", reloaded.isEmpty())
@@ -218,13 +218,16 @@ class VoiceCallsTest {
     listener!!.onText("""{"type":"sent","message":"m1","text":"What is on my calendar?"}""")
     scope.runCurrent()
     assertEquals(listOf("taf_1"), reloaded)
-    // The same state again reads nothing more; a second message reads once more.
+    // A state after it reads nothing more; a second message reads once more.
     listener!!.onText("""{"type":"state","state":"working"}""")
+    scope.runCurrent()
+    assertEquals(listOf("taf_1"), reloaded)
     listener!!.onText("""{"type":"sent","message":"m2","text":"And tomorrow?"}""")
     scope.runCurrent()
     assertEquals(listOf("taf_1", "taf_1"), reloaded)
   }
 
+  /** A call that ends on its own reads its taf's chat again at once, not only after a tab switch. */
   @Test fun aCallThatEndsReadsItsChatAgainAtOnce() {
     openCall()
     assertTrue("nothing read again while nothing went to the taf", reloaded.isEmpty())
