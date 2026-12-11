@@ -95,3 +95,27 @@ describe("since when a line waits", () => {
       .toBe("Refunds: Coach is waiting for your approval since 14 Nov.");
   });
 });
+
+// Each language's three time lines, as each catalog has them (a partial catalog reads English): the time and the names
+// each exactly once, so no catalog drops the time or repeats a name (a review's plants: Spanish's time dropped, French's
+// "depuis le" for a date).
+describe("every catalog's time lines", () => {
+  it("say the time and each name exactly once, and a time's words, never a date's", () => {
+    const count = (s: string, part: string) => s.split(part).length - 1;
+    for (const lang of LANGUAGES) {
+      const w = wordsIn(lang);
+      const lines = [
+        [w.coach_waiting_named_approval_at("TITLE_X", "16:40"), ["TITLE_X"]],
+        [w.coach_waiting_named_answer_at("TITLE_X", "16:40"), ["TITLE_X"]],
+        [w.reply_waiting_at("QUESTION_X", "TAF_X", "16:40"), ["QUESTION_X", "TAF_X"]],
+      ] as const;
+      for (const [line, names] of lines) {
+        expect(count(line, "16:40"), `${lang}: ${line}`).toBe(1);
+        for (const n of names) expect(count(line, n), `${lang}: ${line}`).toBe(1);
+      }
+      // French and Italian put an article before a date ("le 14 nov.", "dal 14"), never before a time.
+      if (lang === "fr") for (const [line] of lines) expect(line, line).not.toMatch(/\ble 16:40/);
+      if (lang === "it") for (const [line] of lines) expect(line, line).not.toMatch(/\bdal 16:40/);
+    }
+  });
+});

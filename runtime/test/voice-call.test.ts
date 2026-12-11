@@ -1371,8 +1371,8 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
 
   it("checks a turns post in spokenTurns alone, with no record of anything but the call's times", () => {
     const rec = { opened_at: T0.toISOString(), minted_at: T0.toISOString() } as VoiceCall;
-    expect(spokenTurns({ turns: [T("voice", "OK")] }, rec, T0)).toEqual([T("voice", "OK")]);
-    expect(() => spokenTurns({ turns: [T("person", "hi")], chat: "x" }, rec, T0)).toThrow(/only turns/);
+    expect(spokenTurns({ turns: [T("voice", "OK")] }, rec, T0, (s) => s)).toEqual([T("voice", "OK")]);
+    expect(() => spokenTurns({ turns: [T("person", "hi")], chat: "x" }, rec, T0, (s) => s)).toThrow(/only turns/);
   });
 
   it("writes the turn's shape the apps build from", async () => {
