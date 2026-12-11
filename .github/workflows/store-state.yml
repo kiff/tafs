@@ -19,6 +19,7 @@ on:
   workflow_run:
     workflows: ["Android", "Store status"]
     types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
