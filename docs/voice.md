@@ -137,10 +137,11 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 
 ### On iPhone and iPad
 
-- **Talk:** a taf's chat (`TafChatView`), never Coach's, shows the 56-point mascot button just above the box at its end side,
-  with a visible Talk under it (the approved voice design, pick F); its face
-  shows the taf's state (Idle, Working, Needs you), and Success for one bounce when a result the open chat showed
-  at work comes back done with something to show (`TalkButton.succeeded`, the same rule as Android's). It shows once tafs cloud says calls are on, and not on a chat whose read says
+- **Talk:** a taf's chat (`TafChatView`), never Coach's, shows the 56-point mascot button floating over the chat's foot at
+  its end side, above the box, with a visible Talk under it (`design/voice-f-mockup`'s chat frames): no band of its own, and
+  the chat leaves 72 points under its last message so the last line scrolls clear (`talkRoom`). Its face is always the
+  Calling still (`mascot-calling`), floating slowly by 3 points, still under Reduce Motion: never the taf's state, no rings
+  and no Success bounce. It shows once tafs cloud says calls are on, and not on a chat whose read says
   `voice.available: false` or sends one it can't read, and
   consent A is given or can be drawn whole (`App/VoiceCalls.swift`, `talkable`). The call starts with **tafs cloud's id**
   for the taf, from `cloudTaf(for:)` as the chat's reads send it, never the KIFF agent the app keys a taf by (a call on
@@ -313,8 +314,10 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
   Mute and End call (`voice.call.end_call`); a tap on the bar opens the full call screen. Its own lines: Mute and Unmute
   (`voice.call.mute`, `voice.call.unmute`), the status while muted (`voice.call.muted`, "Muted": the voice hears nothing
   until Unmute, so the bar never says it's listening then), and the bar's screen-reader name (`voice.call.bar_label`, "Open
-  the call with {taf}"). They're served, not held (`app/strings/served_ok.json`), and a test keeps Mute and Unmute apart and
-  the muted status off the listening, thinking and speaking lines in every language (`app/strings/test_strings.py`).
+  the call with {taf}"). The call screen's chevron makes the call small (`voice.call.minimize`, "Make the call small", its
+  screen-reader name), and on phones the back gesture does the same; neither ever ends the call. They're served, not held (`app/strings/served_ok.json`), and a test keeps Mute and Unmute apart and
+  the muted status off the listening, thinking and speaking lines, and the chevron's name off End call's, in every language
+  (`app/strings/test_strings.py`).
 - **The order to turn them on:** each app's reader first (an unknown `from` left out, never a failed read; `voice` drawn
   as the voice's line; `X-Tafs-App` sent), then `TAFS_VOICE_TURN_BUILDS` set to those builds, then `TAFS_VOICE_TURNS`.
 - **How long:** they're `spoken_turn` events in kiff/agents, kept as messages are (30 days) and erased with the chat and

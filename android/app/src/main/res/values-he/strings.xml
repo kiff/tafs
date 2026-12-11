@@ -3223,6 +3223,7 @@
     <string name="voice_call_line">בזמן שמדברים, הקול והתשובות של ה-taf נשלחים דרך הממסר של tafs cloud אל Microsoft Azure באיחוד האירופי; הקול לא יכול לאשר, לדחות או לשלם, ואפשר לכבות אותו בחשבון.</string>
     <string name="voice_call_listening">האזנה…</string>
     <string name="voice_call_mic_refused">ל-tafs אין גישה למיקרופון. כדי לדבר עם ה-taf, יש לאפשר את הגישה בהגדרות המכשיר.</string>
+    <string name="voice_call_minimize">מזעור השיחה</string>
     <string name="voice_call_minutes_left">דקות כלולות שנותרו החודש: %1$s</string>
     <string name="voice_call_mute">השתקה</string>
     <string name="voice_call_muted">מושתק</string>

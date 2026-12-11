@@ -3303,6 +3303,7 @@
     <string name="voice_call_line">Ko govorite, gredo vaš glas in odgovori vašega tafa prek posredniškega strežnika tafs cloud v Microsoft Azure v Evropski uniji; z glasom ni mogoče odobriti, zavrniti ali plačati, izklopite pa ga v razdelku Račun.</string>
     <string name="voice_call_listening">Posluša…</string>
     <string name="voice_call_mic_refused">tafs ne more uporabljati mikrofona. Če želite govoriti s svojim tafom, ga dovolite v nastavitvah naprave.</string>
+    <string name="voice_call_minimize">Pomanjšaj klic</string>
     <string name="voice_call_minutes_left">Preostale vključene minute ta mesec: %1$s</string>
     <string name="voice_call_mute">Izklopi mikrofon</string>
     <string name="voice_call_muted">Mikrofon izklopljen</string>

@@ -14,6 +14,7 @@
   "voice.call.line": "בזמן שמדברים, הקול והתשובות של ה-taf נשלחים דרך הממסר של tafs cloud אל Microsoft Azure באיחוד האירופי; הקול לא יכול לאשר, לדחות או לשלם, ואפשר לכבות אותו בחשבון.",
   "voice.call.listening": "האזנה…",
   "voice.call.mic_refused": "ל-tafs אין גישה למיקרופון. כדי לדבר עם ה-taf, יש לאפשר את הגישה בהגדרות המכשיר.",
+  "voice.call.minimize": "מזעור השיחה",
   "voice.call.minutes_left": "דקות כלולות שנותרו החודש: {minutes}",
   "voice.call.mute": "השתקה",
   "voice.call.muted": "מושתק",

@@ -3143,6 +3143,7 @@
     <string name="voice_call_line">Enquanto fala, a sua voz e as respostas do seu taf vão, através do relé do tafs cloud, para a Microsoft Azure na União Europeia; a voz não pode aprovar, recusar nem pagar, e pode desativá-la em Conta.</string>
     <string name="voice_call_listening">A ouvir…</string>
     <string name="voice_call_mic_refused">O tafs não consegue usar o microfone. Para falar com o seu taf, permita-o nas definições do dispositivo.</string>
+    <string name="voice_call_minimize">Minimizar a chamada</string>
     <string name="voice_call_minutes_left">Minutos incluídos restantes este mês: %1$s</string>
     <string name="voice_call_mute">Desativar microfone</string>
     <string name="voice_call_muted">Microfone desativado</string>

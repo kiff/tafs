@@ -14,6 +14,7 @@
   "voice.call.line": "話している間、あなたの声とtafの回答はtafs cloudの中継サーバーを経由して欧州連合（EU）のMicrosoft Azureに送られますが、音声で承認、拒否、支払いはできず、［アカウント］でオフにできます。",
   "voice.call.listening": "聞いています…",
   "voice.call.mic_refused": "tafsはマイクを使用できません。tafと話すには、デバイスの設定でマイクを許可してください。",
+  "voice.call.minimize": "通話を小さくする",
   "voice.call.minutes_left": "今月の残りの含まれる時間：{minutes}分",
   "voice.call.mute": "ミュート",
   "voice.call.muted": "ミュート中",

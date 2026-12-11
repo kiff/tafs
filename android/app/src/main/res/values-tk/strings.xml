@@ -3143,6 +3143,7 @@
     <string name="voice_call_line">Siz gürleşýän wagtyňyz sesiňiz we taf-yňyzyň jogaplary tafs cloud-yň relesi arkaly Ýewropa Bileleşigindäki Microsoft Azure-a iberilýär; ses bilen tassyklap, ret edip ýa-da töläp bolmaýar, ony bolsa Hasap bölüminde öçürip bilersiňiz.</string>
     <string name="voice_call_listening">Diňleýär…</string>
     <string name="voice_call_mic_refused">tafs mikrofony ulanyp bilmeýär. Taf-yňyz bilen gürleşmek üçin enjamyňyzyň sazlamalarynda oňa rugsat beriň.</string>
+    <string name="voice_call_minimize">Jaňy kiçelt</string>
     <string name="voice_call_minutes_left">Şu aý galan goşulan minutlar: %1$s</string>
     <string name="voice_call_mute">Mikrofony öçür</string>
     <string name="voice_call_muted">Mikrofon öçürildi</string>

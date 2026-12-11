@@ -14,6 +14,7 @@
   "voice.call.line": "Kui räägid, lähevad su hääl ja su tafi vastused tafs cloudi releeserveri kaudu Microsoft Azure'i Euroopa Liidus; hääl ei saa kinnitada, keelduda ega maksta ning selle saab välja lülitada jaotises Konto.",
   "voice.call.listening": "Kuulab…",
   "voice.call.mic_refused": "tafs ei saa mikrofoni kasutada. Et oma tafiga rääkida, luba see oma seadme seadetes.",
+  "voice.call.minimize": "Minimeeri kõne",
   "voice.call.minutes_left": "Sel kuul alles jäänud paketi minutid: {minutes}",
   "voice.call.mute": "Vaigista",
   "voice.call.muted": "Vaigistatud",

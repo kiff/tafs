@@ -3063,6 +3063,7 @@
     <string name="voice_call_line">ពេលអ្នកនិយាយ សំឡេងរបស់អ្នក និងចម្លើយរបស់ taf ត្រូវបានផ្ញើតាមរយៈម៉ាស៊ីនបញ្ជូនបន្តរបស់ tafs cloud ទៅ Microsoft Azure នៅសហភាពអឺរ៉ុប សំឡេងមិនអាចអនុម័ត បដិសេធ ឬបង់ប្រាក់បានទេ ហើយអ្នកអាចបិទវានៅក្នុងគណនី។</string>
     <string name="voice_call_listening">កំពុងស្តាប់…</string>
     <string name="voice_call_mic_refused">tafs មិនអាចប្រើមីក្រូហ្វូនបានទេ។ ដើម្បីនិយាយជាមួយ taf របស់អ្នក សូមអនុញ្ញាតវានៅក្នុងការកំណត់ឧបករណ៍របស់អ្នក។</string>
+    <string name="voice_call_minimize">បង្រួមការហៅ</string>
     <string name="voice_call_minutes_left">នាទីដែលរួមបញ្ចូលនៅសល់ខែនេះ៖ %1$s</string>
     <string name="voice_call_mute">បិទមីក្រូហ្វូន</string>
     <string name="voice_call_muted">មីក្រូហ្វូនបានបិទ</string>

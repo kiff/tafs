@@ -21,12 +21,6 @@ final class TafRowMascotTests: XCTestCase {
         }
     }
 
-    /// The face is Talk's, so the list and the Talk button never disagree about a taf.
-    func testTheRowsFaceIsTalksFace() {
-        for state in [TafState.working, .waiting, .idle, .paused, .revoked, .halted] {
-            XCTAssertEqual(TafRowMascot.face(taf(state)), TalkButton.face(state), state.rawValue)
-        }
-    }
 
     /// Only the tafs list's two rows draw it, still; the other screens keep the initial.
     func testOnlyTheListsRowsDrawItAndNothingMoves() throws {

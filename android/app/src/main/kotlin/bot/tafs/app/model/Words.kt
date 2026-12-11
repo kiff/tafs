@@ -3394,6 +3394,7 @@ object Words {
       val line: String get() = Res.s(R.string.voice_call_line)
       val listening: String get() = Res.s(R.string.voice_call_listening)
       val micRefused: String get() = Res.s(R.string.voice_call_mic_refused)
+      val minimize: String get() = Res.s(R.string.voice_call_minimize)
       fun minutesLeft(minutes: String): String = Res.s(R.string.voice_call_minutes_left, minutes)
       val mute: String get() = Res.s(R.string.voice_call_mute)
       val muted: String get() = Res.s(R.string.voice_call_muted)

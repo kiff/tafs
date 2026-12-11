@@ -14,6 +14,7 @@
   "voice.call.line": "Selama Anda berbicara, suara Anda dan jawaban taf Anda dikirim melalui relai tafs cloud ke Microsoft Azure di Uni Eropa; suara tidak bisa menyetujui, menolak, atau membayar, dan Anda bisa mematikannya di Akun.",
   "voice.call.listening": "Mendengarkan…",
   "voice.call.mic_refused": "tafs tidak bisa menggunakan mikrofon. Untuk berbicara dengan taf Anda, izinkan di pengaturan perangkat Anda.",
+  "voice.call.minimize": "Perkecil panggilan",
   "voice.call.minutes_left": "Sisa menit termasuk bulan ini: {minutes}",
   "voice.call.mute": "Bisukan",
   "voice.call.muted": "Dibisukan",

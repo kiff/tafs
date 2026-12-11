@@ -14,6 +14,7 @@
   "voice.call.line": "Khi bạn nói, giọng nói của bạn và câu trả lời của taf được gửi qua máy chủ chuyển tiếp của tafs cloud đến Microsoft Azure ở Liên minh châu Âu; giọng nói không thể phê duyệt, từ chối hay thanh toán, và bạn có thể tắt trong Tài khoản.",
   "voice.call.listening": "Đang nghe…",
   "voice.call.mic_refused": "tafs không thể dùng micrô. Để nói chuyện với taf, hãy cho phép trong phần cài đặt của thiết bị.",
+  "voice.call.minimize": "Thu nhỏ cuộc gọi",
   "voice.call.minutes_left": "Số phút đi kèm còn lại tháng này: {minutes}",
   "voice.call.mute": "Tắt tiếng",
   "voice.call.muted": "Đã tắt tiếng",

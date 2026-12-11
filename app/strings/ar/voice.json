@@ -14,6 +14,7 @@
   "voice.call.line": "أثناء حديثك، يُرسَل صوتك وردود taf الخاص بك عبر مُرحِّل tafs cloud إلى Microsoft Azure في الاتحاد الأوروبي؛ لا يستطيع الصوت الموافقة أو الرفض أو الدفع، ويمكنك إيقافه من الحساب.",
   "voice.call.listening": "يستمع…",
   "voice.call.mic_refused": "لا يستطيع tafs استخدام الميكروفون. للتحدث إلى taf، اسمح به في إعدادات جهازك.",
+  "voice.call.minimize": "تصغير المكالمة",
   "voice.call.minutes_left": "الدقائق المضمّنة المتبقية هذا الشهر: {minutes}",
   "voice.call.mute": "كتم الميكروفون",
   "voice.call.muted": "الميكروفون مكتوم",
