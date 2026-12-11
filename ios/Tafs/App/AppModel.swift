@@ -7888,6 +7888,16 @@ final class AppModel: ObservableObject {
                 sampleMessage(.owner, Words.Sample.Chat.question),
                 sampleMessage(.taf, sampleReply(to: Words.Sample.Chat.question, tafID: support.id)),
             ]
+            if Screenshots.turns {
+                chats[support.id]?.append(contentsOf: [
+                    sampleMessage(.said, Words.Sample.Chat.question),
+                    sampleMessage(.voice, Self.sampleHello(support)),
+                ])
+                // The mockup's "After the call" lands at the chat's newest, so Support replies has no held card waiting, which
+                // would land the chat on the card instead (the demo rounds above held two).
+                held.removeAll { $0.tafID == support.id }
+                if let i = tafs.firstIndex(where: { $0.id == support.id }) { tafs[i].state = .working }
+            }
         }
     }
 
@@ -11965,6 +11975,9 @@ enum Screenshots {
     /// reads it.
     static let talksFirstStart = ##"{"setup":null,"start":{"state":"to_give","scheme":"kiff.request.v1","agent_id":"setup","talks_first":true,"requests":[{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":{"agent_id":"setup","label":"Coach","no_tools":true}}]}}"##
     static var call: Bool { voice && UserDefaults.standard.bool(forKey: "call") }
+    /// `-turns YES`, with `-voice YES`: the sample's chat ends with a call's two turns, the person's said words and the
+    /// voice's, as the chat draws them (`SpokenTurn`), for the screenshots beside the mockup's "After the call" frame.
+    static var turns: Bool { voice && UserDefaults.standard.bool(forKey: "turns") }
     /// `-callEnds YES`, with `-call YES`: the call screen shows the UI test a way to have the server end the call, as the
     /// relay's end does (the UI test that the ended call's screen closes by itself), never on a clock.
     static var callEnds: Bool { call && UserDefaults.standard.bool(forKey: "callEnds") }

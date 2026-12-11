@@ -79,9 +79,10 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
         Self.lock.withLock { Self._sent.append(request) }
         let path = request.url.map { $0.path + ($0.query.map { "?" + $0 } ?? "") } ?? ""
         var key = "\(request.httpMethod ?? "GET") \(path)"
-        // What the phone can sign (`?can=`, on Setup's thread) doesn't pick the stub: the read is answered as
-        // the same read without it, unless a test stubs it with it.
-        if let url = request.url, url.query?.hasPrefix("can=") == true, Self.lock.withLock({ Self._responses[key] == nil }) {
+        // What the phone can sign (`?can=`, on Setup's thread) and the chat's ask for a call's turns (`?spoken_turns=1`) don't
+        // pick the stub: the read is answered as the same read without them, unless a test stubs it with them.
+        if let url = request.url, url.query?.hasPrefix("can=") == true || url.query == "spoken_turns=1",
+           Self.lock.withLock({ Self._responses[key] == nil }) {
             key = "\(request.httpMethod ?? "GET") \(url.path)"
         }
         if Self.holdOnce == key {

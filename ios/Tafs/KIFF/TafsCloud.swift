@@ -1108,10 +1108,16 @@ final class TafsCloud {
 
     /// One line of a taf's thread: the owner's messages and the taf's replies and reports.
     struct ChatMessage: Decodable, Equatable, Identifiable {
-        enum From: String, Decodable, CaseIterable { case owner, taf }
+        /// Who wrote it, as the app draws it: the person's typed words (`owner`), the taf's (`taf`), and a call's turns
+        /// (`contracts/voice-call-turns.json`, `spoken: true`): the person's words said in a call (`said`, from `owner`) and
+        /// the voice's (`voice`). A call's turns are their own senders, so nothing that reads the person's last typed message
+        /// or the taf's answer ever takes one for them.
+        enum From: String, Decodable, CaseIterable { case owner, taf, said, voice }
+        /// The senders tafs cloud names (`said` is the app's own, for an `owner` turn marked spoken).
+        static let sent: Set<String> = ["owner", "taf", "voice"]
 
-        /// A thread's messages as the app draws them: one from a sender it doesn't draw (a call's `voice` turn, or one tafs
-        /// cloud adds later) is left out, never a failed read. Any other message that doesn't read still fails the read.
+        /// A thread's messages as the app draws them: one from a sender it doesn't draw (one tafs cloud adds later) is left
+        /// out, never a failed read. Any other message that doesn't read still fails the read.
         struct Drawn: Decodable {
             let list: [ChatMessage]
             private struct Sender: Decodable { let from: String }
@@ -1123,7 +1129,7 @@ final class TafsCloud {
                     let sender = try? c.superDecoder()
                     guard let sender else { break }
                     let from = (try? Sender(from: sender))?.from
-                    if let from, From(rawValue: from) == nil { continue }
+                    if let from, !ChatMessage.sent.contains(from) { continue }
                     out.append(try ChatMessage(from: sender))
                 }
                 list = out
@@ -1225,13 +1231,21 @@ final class TafsCloud {
         }
 
         enum CodingKeys: String, CodingKey {
-            case at, from, kind, text, session, door, work, attachments, answers, delivered, counted, refused, serverID = "id"
+            case at, from, kind, text, session, door, work, attachments, answers, delivered, counted, refused, spoken, serverID = "id"
             case pageTurn = "page_turn"
         }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             at = try c.decode(Date.self, forKey: .at)
-            from = try c.decode(From.self, forKey: .from)
+            // A call's turn (`spoken: true`): the person's as `said`, the voice's as `voice`. Only `true` is spoken.
+            let sender = try c.decode(String.self, forKey: .from)
+            let spoken = ((try? c.decodeIfPresent(Bool.self, forKey: .spoken)) ?? nil) == true
+            switch sender {
+            case "owner": from = spoken ? .said : .owner
+            case "taf": from = .taf
+            case "voice": from = .voice
+            default: throw DecodingError.dataCorruptedError(forKey: .from, in: c, debugDescription: "a sender the app doesn't draw")
+            }
             kind = (try? c.decode(Kind.self, forKey: .kind)) ?? .message
             text = try c.decode(String.self, forKey: .text)
             session = try c.decode(String.self, forKey: .session)
@@ -1543,8 +1557,9 @@ final class TafsCloud {
         var over: Bool { ["COMPLETED", "ERROR", "CANCELLED"].contains(status) }
     }
 
+    /// A taf's chat, with a call's turns (`?spoken_turns=1`): this app draws them (`SpokenTurn`).
     func conversation(_ id: String) async throws -> Thread {
-        try await thread("/v1/tafs/\(escaped(id))/conversation")
+        try await thread("/v1/tafs/\(escaped(id))/conversation?spoken_turns=1")
     }
 
     /// A thread as tafs cloud reads it: the taf's, or a trial's (kiff/tafs#173).

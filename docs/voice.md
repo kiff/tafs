@@ -147,6 +147,18 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   speaker. The socket is URLSession's WebSocket on its own ephemeral session, `wss://` only, no redirect followed, no
   cache or cookies. Audio is `AVAudioEngine` in `.voiceChat` mode with voice processing, converted to and from 16-bit
   PCM, mono, 24 kHz.
+  - **Voice processing stays on for the whole call.** Its noise suppression hands a quiet room's mic over as exact zeros
+    while the person listens, so a moment of silence never counts as a dead mic. A tap that gets no buffer at all in its
+    first 3 s (`heardNothing`), or only exact zeros for 10 s (`onlyZeros`, `zerosFor`), is captured again without
+    processing. The owner's 6407 calls all fell back on
+    zeros (`processed` 0, `peak` under 1,000), with no gain and no echo cancelling. On iOS 17 and later, the voice unit
+    turns other apps' audio down the least it can (`duckingLevel: .min`); the taf's own voice plays through the voice
+    unit's output, which that doesn't change.
+  - **`play_dropped`** counts the relay's frames the speaker couldn't play: those that came while it wasn't running, and
+    those that aren't whole 16-bit PCM of at most 16 KB.
+  - **A call's turns in the chat:** the taf's chat read asks `?spoken_turns=1`. A person's turn reads as `said` and the
+    voice's as `voice`, never as `owner` or `taf`, so no wait for the taf's answer, card answer or watch line takes one.
+    They're drawn as the mockup's "After the call" frame (`SpokenTurn`), and the watch shows none.
 - **Account › Voice:** a switch, on while consent A is given; off withdraws it, which ends a call at once. Signing out,
   or another account, hangs up.
 
