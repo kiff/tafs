@@ -55,6 +55,8 @@ export const he: Partial<Words> = {
   approval_card_next: "ה-Card שלו: מאשרים אותו בשלב הבא",
   approval_cards_unread: "עוד לא ניתן היה לבדוק את ה-Card. יש לקרוא שוב ואז לאשר.",
   approval_uncovered: (tool) => `ה-Card הזה לא מכסה את "${tool}", שניתן ל-taf, ולכן כל קריאה שלו תידחה. שום דבר לא אושר. Coach מנסח אותו שוב.`,
+  approval_items_not_ready: "ה-Card הזה יאפשר ל-taf לשמור פריטים, אבל כלי הפריטים בחשבון שלך עדיין לא מוכנים. שום דבר לא אושר.",
+  approval_item_cards: "ה-Cards של הפריטים בטיוטה הזו אינם כפי ש-tafs cloud נותן אותם. שום דבר לא אושר. Coach מנסח אותם שוב.",
   approval_stray: (tool) => `ה-Card הזה יאפשר ל-taf להשתמש גם ב-"${tool}", שאף חיבור שלו לא נותן. שום דבר לא אושר. Coach מנסח אותו שוב.`,
   approval_browse_act_opens: (tool) => `ה-Card הזה לא יאמר ש-"${tool}" שואל אותך בטלפון לפני כל מילוי או לחיצה, כמו ש-KIFF עושה. שום דבר לא אושר. Coach מנסח אותו שוב.`,
   approval_no_card: "בטיוטת ה-Card הזו אין Card, ולכן היא לא מכסה אף אחד מהכלים של ה-taf. שום דבר לא אושר. Coach מנסח אותה שוב.",

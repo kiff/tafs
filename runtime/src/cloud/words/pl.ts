@@ -152,6 +152,8 @@ export const pl: Words = {
   check_dropped_hourly: "Sprawdzenie nie mogło odczytać aplikacji, więc na razie działa bez sprawdzenia, najwyżej raz na godzinę. Coach może naprawić sprawdzenie.",
   approval_cards_unread: "Nie udało się jeszcze sprawdzić Card. Przeczytaj ponownie, a potem zatwierdź.",
   approval_uncovered: (tool: string) => `Ta Card nie obejmuje „${tool}”, które taf otrzymał, więc każde jego wywołanie zostałoby odrzucone. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
+  approval_items_not_ready: "Ta Card pozwoliłaby tafowi przechowywać elementy, ale narzędzia elementów na Twoim koncie nie są jeszcze gotowe. Nic nie zostało zatwierdzone.",
+  approval_item_cards: "Card elementów w tym szkicu nie są takie, jakie daje tafs cloud. Nic nie zostało zatwierdzone. Coach przygotuje szkic ponownie.",
   approval_stray: (tool: string) => `Ta Card pozwoliłaby tafowi używać także „${tool}”, którego nie daje żadne jego połączenie. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_browse_act_opens: (tool: string) => `Ta Card nie mówiłaby, że „${tool}” pyta cię na telefonie przed każdym wypełnieniem lub kliknięciem, jak robi to KIFF. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_no_card: `Ten szkic nie ma żadnej Card, więc nie obejmuje żadnego narzędzia tafa. Nic nie zostało zatwierdzone. Coach przygotuje go ponownie.`,

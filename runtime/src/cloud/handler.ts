@@ -6220,7 +6220,7 @@ async function noAppCheckRoute(event: HTTPEvent, draft: string, me: KIFFIdentity
   }
   const events = conversation as Array<{ kind?: string; run?: string; body?: unknown }>;
   const card = noAppCard(events, draft);
-  const ctx = { ...withShownRules(checkContext(event, me, deps), events), itemsReady: (agent: string) => itemsReadyForAgent(event, me, agent, deps) };
+  const ctx = withShownRules(checkContext(event, me, deps), events);
   const out = await checkNoApp({ draft, shown_draft: shown, ...(card ? { card } : {}) }, ctx).catch(approvalFailure);
   console.log(`approval check: ${out.outcome === "ok" ? "ok" : out.code}`);
   return out.outcome === "answered" && REDRAFT_CODES.has(out.code) ? { ...out, redraft: true } : out;
@@ -6274,6 +6274,9 @@ function checkContext(event: HTTPEvent, me: KIFFIdentity, deps: Deps): import(".
     tenant: me.tenantID, taf: "", component: "", token: bearer(event), proof: event.headers?.["planque-device-signature"] ?? "",
     store: deps.coach!, planqueBase: deps.planqueBase ?? "", kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, now: deps.now?.() ?? new Date(),
     newID: () => "", lang: langOf(event),
+    // As the tap reads them (approvalContext): without this, every draft carrying the item Cards read as not ready here, so
+    // the chat's precheck never told Coach about an item Card that isn't as tafs cloud gives it before the card was drawn.
+    itemsReady: (agent) => itemsReadyForAgent(event, me, agent, deps),
     removedAgent: async (agent, askedOn) => {
       const [archived, tafs] = await Promise.all([readArchived(bearer(event), deps.fetch, deps.kiffBase), deps.tafs.list(me.tenantID)]);
       return removedAgent(agent, archived, new Set(tafs.filter((t) => !t.removing && t.kiffAgent).map((t) => t.kiffAgent)), askedOn);

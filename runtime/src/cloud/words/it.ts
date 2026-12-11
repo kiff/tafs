@@ -152,6 +152,8 @@ export const it: Words = {
   check_dropped_hourly: "Il suo controllo non è riuscito a leggere l'app, quindi per ora gira senza controllo, al massimo una volta all'ora. Coach può correggerlo.",
   approval_cards_unread: "La Card non è ancora stata verificata. Rileggila, poi approva.",
   approval_uncovered: (tool: string) => `Questa Card non copre «${tool}», che il taf ha ricevuto, quindi ogni sua chiamata verrebbe rifiutata. Non è stato approvato nulla. Coach la riscrive.`,
+  approval_items_not_ready: "Questa Card permetterebbe al taf di conservare elementi, ma gli strumenti per gli elementi del tuo account non sono ancora pronti. Non è stato approvato nulla.",
+  approval_item_cards: "Le Card degli elementi in questa bozza non sono come le dà tafs cloud. Non è stato approvato nulla. Coach la riscrive.",
   approval_stray: (tool: string) => `Questa Card permetterebbe al taf di usare anche «${tool}», che nessun suo collegamento gli dà. Non è stato approvato nulla. Coach la riscrive.`,
   approval_browse_act_opens: (tool: string) => `Questa Card non direbbe che «${tool}» ti chiede sul telefono prima di ogni compilazione o clic, come fa KIFF. Non è stato approvato nulla. Coach la riscrive.`,
   approval_no_card: `Questa bozza non ha nessuna Card, quindi non copre nessuno strumento del taf. Non è stato approvato nulla. Coach la riscrive.`,

@@ -146,6 +146,8 @@ export const id: Words = {
   check_dropped_hourly: "Pemeriksaannya tidak bisa membaca aplikasi, jadi sekarang berjalan tanpa pemeriksaan, paling banyak sekali per jam. Coach bisa memperbaiki pemeriksaan itu.",
   approval_cards_unread: "Card belum bisa diperiksa. Baca lagi, lalu setujui.",
   approval_uncovered: (tool: string) => `Card ini tidak mencakup "${tool}", yang diberikan kepada taf, jadi setiap panggilannya akan ditolak. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
+  approval_items_not_ready: "Card ini akan mengizinkan taf menyimpan butir, tetapi alat butir di akun Anda belum siap. Tidak ada yang disetujui.",
+  approval_item_cards: "Card butir dalam draf ini tidak sesuai dengan yang diberikan tafs cloud. Tidak ada yang disetujui. Coach menyusunnya lagi.",
   approval_stray: (tool: string) => `Card ini juga akan mengizinkan taf memakai "${tool}", yang tidak diberikan oleh koneksi mana pun miliknya. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_browse_act_opens: (tool: string) => `Card ini tidak akan menyebut bahwa "${tool}" bertanya di ponsel Anda sebelum setiap isian atau klik, seperti yang dilakukan KIFF. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_no_card: "Draf Card ini tidak berisi Card, jadi tidak mencakup alat apa pun milik taf. Tidak ada yang disetujui. Coach menyusunnya lagi.",

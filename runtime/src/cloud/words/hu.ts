@@ -146,6 +146,8 @@ export const hu: Words = {
   check_dropped_hourly: "Az ellenőrzése nem tudta beolvasni az alkalmazást, ezért most ellenőrzés nélkül fut, óránként legfeljebb egyszer. A Coach megjavíthatja az ellenőrzést.",
   approval_cards_unread: "A Cardot még nem lehetett ellenőrizni. Olvasd el újra, majd hagyd jóvá.",
   approval_uncovered: (tool: string) => `Ez a Card nem fedi le a(z) „${tool}” eszközt, amelyet a taf megkapott, így minden hívását elutasítanák. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
+  approval_items_not_ready: "Ez a Card megengedné a tafnak, hogy elemeket tároljon, de a fiókod elemeszközei még nem állnak készen. Semmi sem lett jóváhagyva.",
+  approval_item_cards: "A tervezet elem-Cardjai nem olyanok, amilyennek a tafs cloud adja őket. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",
   approval_stray: (tool: string) => `Ez a Card a(z) „${tool}” eszközt is engedné a tafnak, amelyet egyik kapcsolata sem ad. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_browse_act_opens: (tool: string) => `Ez a Card nem mondaná ki, hogy a(z) „${tool}” minden kitöltés vagy kattintás előtt megkérdez a telefonodon, ahogy a KIFF teszi. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_no_card: "Ebben a Card-piszkozatban nincs Card, így a taf egyik eszközét sem fedi le. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",

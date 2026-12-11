@@ -130,6 +130,8 @@ export const ptBR: Words = {
   check_key_not_ready: "sua chave ainda não estava pronta; volta a verificar da próxima vez",
   check_dropped: "A verificação não conseguiu ler o app, por isso, por enquanto, roda nas horas definidas sem verificação. O Coach pode corrigi-la.",
   check_dropped_hourly: "A verificação não conseguiu ler o app, por isso, por enquanto, roda sem verificação, no máximo uma vez por hora. O Coach pode corrigi-la.",
+  approval_items_not_ready: "Este Card deixaria o taf guardar itens, mas as ferramentas de itens da sua conta ainda não estão prontas. Nada foi aprovado.",
+  approval_item_cards: "Os Cards de itens deste rascunho não são como a tafs cloud os dá. Nada foi aprovado. O Coach volta a redigi-lo.",
   approval_stray: (tool: string) => `Este Card também deixaria o taf usar «${tool}», que nenhuma conexão sua lhe dá. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_browse_act_opens: (tool: string) => `Este Card não diria que «${tool}» pergunta no seu celular antes de cada preenchimento ou clique, como o KIFF faz. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_registered_name: (asked: string, given: string) => `Este Card nomeia «${asked}», mas a conexão dá essa ferramenta ao taf como «${given}». Nada foi aprovado. O Coach volta a redigi-lo.`,
