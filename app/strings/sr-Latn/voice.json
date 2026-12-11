@@ -14,6 +14,7 @@
   "voice.call.line": "Dok govorite, vaš glas i odgovori vašeg tafa odlaze preko releja tafs clouda u Microsoft Azure u Evropskoj uniji; glasom se ne može odobriti, odbiti niti platiti, a isključiti ga možete u odeljku Nalog.",
   "voice.call.listening": "Sluša…",
   "voice.call.mic_refused": "tafs ne može da koristi mikrofon. Da biste razgovarali sa svojim tafom, dozvolite ga u podešavanjima uređaja.",
+  "voice.call.minimize": "Smanji poziv",
   "voice.call.minutes_left": "Preostali uključeni minuti ovog meseca: {minutes}",
   "voice.call.mute": "Isključi mikrofon",
   "voice.call.muted": "Mikrofon isključen",

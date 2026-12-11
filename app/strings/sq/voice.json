@@ -14,6 +14,7 @@
   "voice.call.line": "Ndërsa flisni, zëri juaj dhe përgjigjet e taf-it tuaj shkojnë përmes rele-së së tafs cloud te Microsoft Azure në Bashkimin Evropian; zëri nuk mund të miratojë, të refuzojë apo të paguajë, dhe mund ta çaktivizoni te Llogaria.",
   "voice.call.listening": "Po dëgjon…",
   "voice.call.mic_refused": "tafs nuk mund ta përdorë mikrofonin. Për të folur me taf-in tuaj, lejojeni te cilësimet e pajisjes.",
+  "voice.call.minimize": "Zvogëlo thirrjen",
   "voice.call.minutes_left": "Minutat e përfshira të mbetura këtë muaj: {minutes}",
   "voice.call.mute": "Çaktivizo mikrofonin",
   "voice.call.muted": "Mikrofoni i çaktivizuar",

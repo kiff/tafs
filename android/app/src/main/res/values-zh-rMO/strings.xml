@@ -3063,6 +3063,7 @@
     <string name="voice_call_line">您說話時，您的聲音和 taf 的回答會經由 tafs cloud 的中繼伺服器，傳送到位於歐盟的 Microsoft Azure；語音無法核准、拒絕或付款，您可以在「帳號」中關閉。</string>
     <string name="voice_call_listening">正在聆聽…</string>
     <string name="voice_call_mic_refused">tafs 無法使用麥克風。若要和 taf 說話，請在裝置設定中允許使用麥克風。</string>
+    <string name="voice_call_minimize">縮小通話</string>
     <string name="voice_call_minutes_left">本月剩餘的內含分鐘數：%1$s</string>
     <string name="voice_call_mute">靜音</string>
     <string name="voice_call_muted">已靜音</string>

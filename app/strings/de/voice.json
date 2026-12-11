@@ -14,6 +14,7 @@
   "voice.call.line": "Während du sprichst, gehen deine Stimme und die Antworten deines tafs über das Relay von tafs cloud an Microsoft Azure in der Europäischen Union; die Stimme kann nicht freigeben, ablehnen oder bezahlen, und du kannst sie unter Konto ausschalten.",
   "voice.call.listening": "Hört zu…",
   "voice.call.mic_refused": "tafs kann das Mikrofon nicht verwenden. Um mit deinem taf zu sprechen, erlaube es in den Einstellungen deines Geräts.",
+  "voice.call.minimize": "Anruf verkleinern",
   "voice.call.minutes_left": "Inklusivminuten, die diesen Monat übrig sind: {minutes}",
   "voice.call.mute": "Stummschalten",
   "voice.call.muted": "Stummgeschaltet",

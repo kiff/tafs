@@ -3143,6 +3143,7 @@
     <string name="voice_call_line">Pendant que vous parlez, votre voix et les réponses de votre taf partent, via le relais de tafs cloud, vers Microsoft Azure dans l\'Union européenne ; la voix ne peut ni approuver, ni refuser, ni payer, et vous pouvez la désactiver dans Compte.</string>
     <string name="voice_call_listening">À l’écoute…</string>
     <string name="voice_call_mic_refused">tafs ne peut pas utiliser le micro. Pour parler à votre taf, autorisez-le dans les réglages de votre appareil.</string>
+    <string name="voice_call_minimize">Réduire l’appel</string>
     <string name="voice_call_minutes_left">Minutes incluses restantes ce mois-ci : %1$s</string>
     <string name="voice_call_mute">Couper le micro</string>
     <string name="voice_call_muted">Micro coupé</string>

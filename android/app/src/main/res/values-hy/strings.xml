@@ -3143,6 +3143,7 @@
     <string name="voice_call_line">Մինչ խոսում եք, ձեր ձայնը և ձեր taf-ի պատասխանները tafs cloud-ի ռելեի միջոցով ուղարկվում են Microsoft Azure Եվրոպական միությունում, ձայնով հնարավոր չէ հաստատել, մերժել կամ վճարել, և այն կարող եք անջատել Հաշիվ բաժնում։</string>
     <string name="voice_call_listening">Լսում է…</string>
     <string name="voice_call_mic_refused">tafs-ը չի կարող օգտագործել խոսափողը։ Ձեր taf-ի հետ խոսելու համար թույլ տվեք այն ձեր սարքի կարգավորումներում։</string>
+    <string name="voice_call_minimize">Փոքրացնել զանգը</string>
     <string name="voice_call_minutes_left">Այս ամիս մնացած ներառված րոպեներ՝ %1$s</string>
     <string name="voice_call_mute">Անջատել խոսափողը</string>
     <string name="voice_call_muted">Խոսափողն անջատված է</string>

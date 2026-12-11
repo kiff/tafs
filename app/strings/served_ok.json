@@ -2,6 +2,7 @@
   "about": "Keys added after served words began that the Words read let a served pack carry (served_check.py): a new key outside a held file is listed here or in held.json, never neither. Keys that were in app/strings before are served unless held.json holds them.",
   "keys": [
     "voice.call.bar_label",
+    "voice.call.minimize",
     "voice.call.mute",
     "voice.call.muted",
     "voice.call.unmute"

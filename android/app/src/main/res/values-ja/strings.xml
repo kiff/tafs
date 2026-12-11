@@ -3063,6 +3063,7 @@
     <string name="voice_call_line">話している間、あなたの声とtafの回答はtafs cloudの中継サーバーを経由して欧州連合（EU）のMicrosoft Azureに送られますが、音声で承認、拒否、支払いはできず、［アカウント］でオフにできます。</string>
     <string name="voice_call_listening">聞いています…</string>
     <string name="voice_call_mic_refused">tafsはマイクを使用できません。tafと話すには、デバイスの設定でマイクを許可してください。</string>
+    <string name="voice_call_minimize">通話を小さくする</string>
     <string name="voice_call_minutes_left">今月の残りの含まれる時間：%1$s分</string>
     <string name="voice_call_mute">ミュート</string>
     <string name="voice_call_muted">ミュート中</string>

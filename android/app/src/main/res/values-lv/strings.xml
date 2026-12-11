@@ -3223,6 +3223,7 @@
     <string name="voice_call_line">Kamēr tu runā, tava balss un tava taf atbildes caur tafs cloud retranslatoru tiek nosūtītas uz Microsoft Azure Eiropas Savienībā; ar balsi nevar apstiprināt, atteikt vai maksāt, un to var izslēgt sadaļā Konts.</string>
     <string name="voice_call_listening">Klausās…</string>
     <string name="voice_call_mic_refused">tafs nevar izmantot mikrofonu. Lai runātu ar savu taf, atļauj to ierīces iestatījumos.</string>
+    <string name="voice_call_minimize">Samazināt zvanu</string>
     <string name="voice_call_minutes_left">Šomēnes atlikušās iekļautās minūtes: %1$s</string>
     <string name="voice_call_mute">Izslēgt mikrofonu</string>
     <string name="voice_call_muted">Mikrofons izslēgts</string>

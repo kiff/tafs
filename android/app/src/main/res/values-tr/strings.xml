@@ -3143,6 +3143,7 @@
     <string name="voice_call_line">Siz konuşurken sesiniz ve tafınızın yanıtları tafs cloud\'un aktarıcısı üzerinden Avrupa Birliği\'ndeki Microsoft Azure\'a gider; sesle onaylama, reddetme veya ödeme yapılamaz ve sesi Hesap bölümünden kapatabilirsiniz.</string>
     <string name="voice_call_listening">Dinliyor…</string>
     <string name="voice_call_mic_refused">tafs mikrofonu kullanamıyor. Tafınızla konuşmak için cihazınızın ayarlarından izin verin.</string>
+    <string name="voice_call_minimize">Aramayı küçült</string>
     <string name="voice_call_minutes_left">Bu ay kalan dahil dakikalar: %1$s</string>
     <string name="voice_call_mute">Mikrofonu kapat</string>
     <string name="voice_call_muted">Mikrofon kapalı</string>

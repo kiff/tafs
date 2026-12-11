@@ -3143,6 +3143,7 @@
     <string name="voice_call_line">Kui räägid, lähevad su hääl ja su tafi vastused tafs cloudi releeserveri kaudu Microsoft Azure\'i Euroopa Liidus; hääl ei saa kinnitada, keelduda ega maksta ning selle saab välja lülitada jaotises Konto.</string>
     <string name="voice_call_listening">Kuulab…</string>
     <string name="voice_call_mic_refused">tafs ei saa mikrofoni kasutada. Et oma tafiga rääkida, luba see oma seadme seadetes.</string>
+    <string name="voice_call_minimize">Minimeeri kõne</string>
     <string name="voice_call_minutes_left">Sel kuul alles jäänud paketi minutid: %1$s</string>
     <string name="voice_call_mute">Vaigista</string>
     <string name="voice_call_muted">Vaigistatud</string>

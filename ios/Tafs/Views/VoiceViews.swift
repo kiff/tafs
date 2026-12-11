@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Talk (docs/voice.md, the approved voice design): the 56-point mascot
-/// button just above the message box at its end side, with a visible "Talk" under it, since the mic in the box stays
-/// dictation. Its face shows the taf's state (Idle at rest, Working while it runs, Needs you while it waits), cut out
-/// over a soft surface that reads in both themes. Shown only on a taf's chat, never Coach's, once tafs cloud says calls
+/// Talk (docs/voice.md, `design/voice-f-mockup`): the 56-point mascot button floating over the chat's foot at its end side,
+/// above the message box, with a visible "Talk" under it, since the mic in the box stays dictation. Its face is always the
+/// Calling still, cut out over a soft surface that reads in both themes, floating slowly: never the taf's state, no rings and
+/// no bounce. Shown only on a taf's chat, never Coach's, once tafs cloud says calls
 /// are on and consent A is given or can be drawn whole. A tap asks for the microphone, then consent A if it isn't given,
 /// then opens the call, where the mascot is Calling, with tafs cloud's id for the taf.
 struct TalkButton: View {
@@ -11,8 +11,9 @@ struct TalkButton: View {
     /// tafs cloud's id for the taf, as its chat's reads send it.
     let cloudID: String
     let name: String
-    /// The taf's state, which the face shows.
-    var face: MascotState = .idle
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The mockup's slow float (3 points up and down over 4 s), still under Reduce Motion.
+    @State private var floating = false
 
     var body: some View {
         if voice.talkable {
@@ -20,7 +21,11 @@ struct TalkButton: View {
                 Task { await voice.talk(cloudID: cloudID, name: name) }
             } label: {
                 VStack(spacing: 3) {
-                    MascotView(state: face, size: MascotTiming.buttonFace, face: MascotTiming.buttonFace)
+                    Image("mascot-calling").resizable().scaledToFit()
+                        .frame(width: MascotTiming.buttonFace, height: MascotTiming.buttonFace)
+                        .offset(y: floating && !reduceMotion ? -3 : 0)
+                        .animation(reduceMotion ? nil : .easeInOut(duration: MascotTiming.floatPeriod / 2).repeatForever(autoreverses: true), value: floating)
+                        .onAppear { floating = true }
                         .frame(width: MascotTiming.buttonFrame, height: MascotTiming.buttonFrame)
                         .background(Circle().fill(Theme.panel))
                         .overlay(Circle().stroke(Theme.line))
@@ -39,29 +44,6 @@ struct TalkButton: View {
         }
     }
 
-    /// Success, once (the mascot brief: "one bounce, then back to idle"; a missed success shows Idle): a result the open
-    /// chat already showed working or waiting is now done with something to show. A result first seen done, or one that
-    /// came while the chat wasn't on screen, is none. The same rule as Android's, from the chat read's own results, with
-    /// no new field and no clock.
-    static func succeeded(before: [TafsCloud.RunResult], after: [TafsCloud.RunResult]) -> Bool {
-        let was = Dictionary(before.map { ($0.id, $0.state) }, uniquingKeysWith: { _, last in last })
-        return after.contains { r in
-            guard r.state == .done, r.result != nil || !(r.answer ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
-            switch was[r.id] {
-            case .working?, .waiting?: return true
-            default: return false
-            }
-        }
-    }
-
-    /// The face for a taf in `state`: Working while it runs, Needs you while it waits, else Idle.
-    static func face(_ state: TafState?) -> MascotState {
-        switch state {
-        case .working?: return .working
-        case .waiting?: return .needsYou
-        default: return .idle
-        }
-    }
 }
 
 /// tafs cloud's words for a call that didn't start, or the app's for the microphone, above the message box: only on the

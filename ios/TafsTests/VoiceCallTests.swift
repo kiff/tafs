@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import UIKit
 import XCTest
 @testable import Tafs
 
@@ -503,13 +504,73 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(sound.flushed, 1)
     }
 
+    /// The taf's voice on a speaker (the owner's iPad, 11 Dec: about 4 where YouTube is 10): quiet speech is raised toward
+    /// −16 dBFS by at most +12 dB, a voice already loud enough is never lowered, nothing ever passes −1 dBFS, a pause
+    /// doesn't move the gain, and the call's counts say the voice's level as it came and as it played.
+    func testTheVoiceIsRaisedToASpeakersLevelAndNeverClips() {
+        func frame(_ amplitude: Float, _ n: Int = 2400) -> [Float] {
+            (0..<n).map { amplitude * Float(sin(Double($0) * 2 * .pi * 220 / 24_000)) }
+        }
+        func rms(_ s: [Float]) -> Float { (s.map { $0 * $0 }.reduce(0, +) / Float(s.count)).squareRoot() }
+        func db(_ v: Float) -> Float { 20 * log10(v) }
+        func play(_ l: inout VoiceLoudness, _ s: [Float]) -> [Float] {
+            var s = s
+            s.withUnsafeMutableBufferPointer { l.apply($0.baseAddress!, count: $0.count) }
+            return s
+        }
+        // Quiet speech, −30 dBFS RMS: raised by the most, +12 dB, to −18.
+        var quiet = VoiceLoudness()
+        var out: [Float] = []
+        for _ in 0..<20 { out = play(&quiet, frame(0.0447)) }
+        XCTAssertEqual(db(rms(out)), -18, accuracy: 0.3)
+        // Speech at −22 dBFS: raised to the target, −16.
+        var low = VoiceLoudness()
+        for _ in 0..<40 { out = play(&low, frame(0.1125)) }
+        XCTAssertEqual(db(rms(out)), -16, accuracy: 0.3)
+        // Already loud, −9 dBFS RMS: never lowered, and the limiter holds its peaks under −1 dBFS.
+        var loud = VoiceLoudness()
+        for _ in 0..<10 { out = play(&loud, frame(0.5)) }
+        XCTAssertEqual(loud.gain, 1)
+        XCTAssertEqual(db(rms(out)), db(rms(frame(0.5))), accuracy: 0.01, "below the knee, unchanged")
+        // Louder speech after quiet, with the gain still well above 1: its peaks go into the limiter, never past −1 dBFS.
+        var hot = VoiceLoudness()
+        for _ in 0..<20 { _ = play(&hot, frame(0.0447)) }
+        out = play(&hot, frame(0.4))
+        XCTAssertGreaterThan(hot.gain, 1.5, "raised")
+        XCTAssertGreaterThan(out.map { abs($0) }.max()!, VoiceLoudness.knee, "the limiter is what holds it")
+        XCTAssertLessThanOrEqual(out.map { abs($0) }.max()!, VoiceLoudness.ceiling)
+        // The gain ramps across a frame from the last one's, so it never steps: the first frame of quiet speech starts near
+        // 0 dB and ends at +12.
+        var ramp = VoiceLoudness()
+        let input = frame(0.0447)
+        let ramped = play(&ramp, input)
+        XCTAssertEqual(ramped[10] / input[10], 1, accuracy: 0.02)
+        XCTAssertEqual(ramped[2390] / input[2390], VoiceLoudness.maxGain, accuracy: 0.02)
+        XCTAssertLessThanOrEqual(VoiceLoudness.limit(100), VoiceLoudness.ceiling)
+        XCTAssertEqual(VoiceLoudness.limit(-0.5), -0.5)
+        // A pause doesn't move the gain, and isn't counted.
+        let before = quiet.gain, counted = quiet.voiceRMS
+        _ = play(&quiet, frame(0.001))
+        XCTAssertEqual(quiet.gain, before)
+        XCTAssertEqual(quiet.voiceRMS, counted)
+        // The counts, 0 to 32768: −30 dBFS came, −18 played.
+        XCTAssertEqual(Float(quiet.voiceRMS), Float(0.0447) / Float(2).squareRoot() * 32768, accuracy: 20)
+        XCTAssertGreaterThan(quiet.loudRMS, quiet.voiceRMS * 3)
+        XCTAssertEqual(VoiceLoudness().voiceRMS, 0, "nothing spoken, nothing counted")
+        // The call's session: the loudspeaker's mode, with echo cancelling, on the speaker unless a headset is in.
+        let audio = try? String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
+        XCTAssertTrue(audio?.contains("setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])") == true)
+        XCTAssertTrue(audio?.contains("loudness.apply(samples[0], count: Int(buffer.frameLength))") == true, "every frame played goes through it")
+    }
+
     /// The relay ends a call it hears nothing on by itself, so the app's own counts go to it while the call is open (`mic`,
     /// every 5 s): what the microphone heard, converted and sent, as whole numbers. They start with the microphone, and
     /// stop with the call.
     func testAnOpenCallSendsItsMicrophonesCountsUntilItEnds() async throws {
         let dialer = Dialer(), sound = Sound()
         sound.counts = VoiceRelay.MicCounts(buffers: 50, converted: 48, failed: 2, bytes: 98_304, channels: 3, rate: 48_000,
-                                            processed: 0, peak: 1_234, played: 37, playDropped: 1)
+                                            processed: 0, peak: 1_234, played: 37, playDropped: 1,
+                                            voiceRMS: 2_100, voicePeak: 9_000, loudRMS: 5_190, loudPeak: 23_000)
         let session = VoiceSession(start: start, dialer: dialer, audio: sound)
         session.micEvery = 20_000_000
         session.open()
@@ -533,8 +594,13 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(read["peak"] as? Int, 1_234)
         XCTAssertEqual(read["played"] as? Int, 37, "the taf's sound given to the speaker")
         XCTAssertEqual(read["play_dropped"] as? Int, 1)
+        XCTAssertEqual(read["voice_rms"] as? Int, 2_100, "the voice as the relay sent it")
+        XCTAssertEqual(read["voice_peak"] as? Int, 9_000)
+        XCTAssertEqual(read["loud_rms"] as? Int, 5_190, "the voice as the speaker was given it")
+        XCTAssertEqual(read["loud_peak"] as? Int, 23_000)
         XCTAssertEqual(Set(read.keys), ["type", "buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed",
-                                        "processed", "peak", "played", "play_dropped"], "numbers only")
+                                        "processed", "peak", "played", "play_dropped", "voice_rms", "voice_peak", "loud_rms",
+                                        "loud_peak"], "numbers only")
         session.lineText(#"{"type":"ended","reason":"quiet"}"#)
         let sentAtEnd = dialer.line.texts.count
         try await Task.sleep(nanoseconds: 80_000_000)
@@ -743,41 +809,29 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(Double(MascotTiming.callFace), try n("sizes.call_drawn_pt"))
     }
 
-    /// Talk's Success (the mascot brief: one bounce, then back): only a result the open chat showed working or waiting
-    /// that comes back done with something to show. One first seen done, one done with nothing, or one stopped, is none.
-    func testTalksSuccessIsAResultThatArrivedDoneWhileShown() throws {
-        func r(_ state: String, answer: String? = nil, card: Bool = false, id: String = "result.1") throws -> TafsCloud.RunResult {
-            var o: [String: JSONValue] = ["id": .string(id), "at": .string("2026-12-08T06:00:00Z"), "state": .string(state)]
-            if let answer { o["answer"] = .string(answer) }
-            if card {
-                o["result"] = try JSONDecoder().decode(JSONValue.self, from: Data(#"{"kind": "list", "title": "This afternoon's mail", "spoken": {"short": "Three emails."}, "body": {"items": ["a", "b", "c"]}}"#.utf8))
-            }
-            return try XCTUnwrap(TafsCloud.RunResult.read(.object(o)), state)
-        }
-        XCTAssertTrue(TalkButton.succeeded(before: [try r("working")], after: [try r("done", answer: "Filed 2 invoices.")]))
-        XCTAssertTrue(TalkButton.succeeded(before: [try r("waiting")], after: [try r("done", answer: "Sent.")]))
-        XCTAssertFalse(TalkButton.succeeded(before: [], after: [try r("done", answer: "Filed.")]), "first seen done: none")
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [try r("done")]), "done with nothing to show: none")
-        XCTAssertTrue(TalkButton.succeeded(before: [try r("working")], after: [try r("done", card: true)]), "a result card with no answer is something to show")
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [try r("done", answer: "")]), "an empty answer: none")
-        // The read already drops a blank answer; Success holds to it on its own too.
-        var blank = try r("done", answer: "x")
-        blank = TafsCloud.RunResult(id: blank.id, at: blank.at, session: "", run: "", from: "", state: .done, result: nil,
-                                    answer: " \n ", answerCut: false)
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [blank]), "a blank answer: none")
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [try r("stopped", answer: "Stopped.")]))
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("done", answer: "Old.")], after: [try r("done", answer: "Old.")]),
-                       "already done before: none")
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working", id: "result.a")], after: [try r("done", answer: "x", id: "result.b")]),
-                       "another result, first seen done: none")
-        // The chat shows it on Talk for the bounce's length, then the taf's state.
+    /// Talk floats over the chat's foot and its face is always the Calling still (`design/voice-f-mockup`'s chat frames,
+    /// the owner's "it should float over the chat"): never in a band of its own over the box, never the taf's state, and no
+    /// Success bounce or rings. The chat leaves room under its last message so the last line scrolls clear.
+    func testTalkFloatsOverTheChatWithTheCallingFace() throws {
         let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
-        XCTAssertTrue(chat.contains("face: talkSuccess ? .success : TalkButton.face("))
-        XCTAssertTrue(chat.contains("MascotTiming.bounceDuration"))
-        // A result that came while the app was away shows none: nothing bounces until the first read back sets what was shown.
-        XCTAssertTrue(chat.contains("if phase != .active { awayUntilRead = true }"))
-        XCTAssertTrue(chat.contains("guard !awayUntilRead else { return }"))
-        XCTAssertTrue(chat.contains("shownResults = model.chatStates[tafID]?.results ?? []\n                    awayUntilRead = false"))
+        XCTAssertTrue(chat.contains("thread\n                .overlay(alignment: .bottom) {"), "Talk is over the chat")
+        XCTAssertTrue(chat.contains("TalkButton(voice: model.voice, cloudID: cloudID, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf)\n                        }\n                        .frame(maxWidth: Self.readable)"),
+                      "in the messages' column, so on an iPad it's by the box")
+        XCTAssertTrue(chat.contains("Color.clear.frame(height: talkRoom)\n                        Color.clear.frame(height: 1).id(Self.bottom)"),
+                      "the room is above the end the chat scrolls to, pinned or not, so at the newest it's on screen")
+        XCTAssertFalse(chat.contains("HStack {\n                        Spacer()\n                        TalkButton("), "no band of its own")
+        XCTAssertTrue(chat.contains(".padding(.bottom, pinned == nil ? 12 : 0)"), "no room below the end, where a scroll never shows it")
+        XCTAssertEqual(TafChatView.talkRoom, 72, "the mockup's room")
+        for gone in ["talkSuccess", "shownResults", "awayUntilRead", "TalkButton.face("] {
+            XCTAssertFalse(chat.contains(gone), "no bounce or state face: \(gone)")
+        }
+        let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
+        let talk = try XCTUnwrap(views.range(of: "struct TalkButton: View {"))
+        let button = String(views[talk.upperBound...].prefix(2400))
+        XCTAssertTrue(button.contains("Image(\"mascot-calling\")"), "the Calling still")
+        XCTAssertFalse(button.contains("MascotView("), "not the moving mascot, whose Calling draws rings")
+        XCTAssertFalse(button.contains("succeeded("))
+        XCTAssertNotNil(UIImage(named: "mascot-calling"), "the still is in the app")
     }
 }
 
