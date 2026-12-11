@@ -88,7 +88,7 @@ CALL_STATUS = ("voice.call.listening", "voice.call.thinking", "voice.call.speaki
 def call_bar_faults(lines_by_lang):
     # The call made small (docs/voice.md, "The call made small"): Mute and Unmute are two different lines, and the status while
     # muted is its own line, never one that says the voice is listening, thinking or speaking. The bar's name carries the
-    # taf's name ({taf}) and nothing else in braces.
+    # taf's name ({taf}) and nothing else in braces. The way into the bar has its own name, never End call's.
     faults = []
     for lang, lines in sorted(lines_by_lang.items()):
         plain = [lines.get(k) for k in CALL_BAR_PLAIN]
@@ -102,6 +102,10 @@ def call_bar_faults(lines_by_lang):
             faults.append(f"{lang} voice.call.muted")
         if re.findall(r"\{[^}]*\}", lines.get("voice.call.bar_label") or "") != ["{taf}"]:
             faults.append(f"{lang} voice.call.bar_label")
+        # The way into the bar makes the call small and never ends it, so its name is never End call's.
+        minimize = lines.get("voice.call.minimize")
+        if not isinstance(minimize, str) or "{" in minimize or minimize == lines.get("voice.call.end_call"):
+            faults.append(f"{lang} voice.call.minimize")
     return faults
 
 
@@ -351,9 +355,11 @@ class SharedWords(unittest.TestCase):
                    "de": dict(self.lines["de"], **{"voice.call.unmute": self.lines["de"]["voice.call.mute"]}),
                    "ja": dict(self.lines["ja"], **{"voice.call.bar_label": "通話を開く"}),
                    "ar": dict(self.lines["ar"], **{"voice.call.muted": "{taf}"}),
-                   "fr": dict(self.lines["fr"], **{"voice.call.bar_label": "Ouvrir l’appel avec {taf} ({name})"})}
+                   "fr": dict(self.lines["fr"], **{"voice.call.bar_label": "Ouvrir l’appel avec {taf} ({name})"}),
+                   "ko": dict(self.lines["ko"], **{"voice.call.minimize": self.lines["ko"]["voice.call.end_call"]})}
         self.assertEqual(call_bar_faults(planted), ["ar plain", "de voice.call.unmute", "en voice.call.muted",
-                                                    "fr voice.call.bar_label", "ja voice.call.bar_label"])
+                                                    "fr voice.call.bar_label", "ja voice.call.bar_label",
+                                                    "ko voice.call.minimize"])
 
     def test_every_phone_line_the_chrome_extension_shows_is_here(self):
         # The extension carries its own area and these lines of the phones' (chrome.py); a key renamed or removed here would

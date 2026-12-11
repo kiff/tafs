@@ -14,6 +14,7 @@
   "voice.call.line": "Mentre parles, la teva veu i les respostes del teu taf van a través del relé de tafs cloud a Microsoft Azure a la Unió Europea; la veu no pot aprovar, rebutjar ni pagar, i la pots desactivar a Compte.",
   "voice.call.listening": "Escoltant…",
   "voice.call.mic_refused": "tafs no pot fer servir el micròfon. Per parlar amb el teu taf, permet-ho a la configuració del dispositiu.",
+  "voice.call.minimize": "Redueix la trucada",
   "voice.call.minutes_left": "Minuts inclosos que queden aquest mes: {minutes}",
   "voice.call.mute": "Silencia el micròfon",
   "voice.call.muted": "Micròfon silenciat",

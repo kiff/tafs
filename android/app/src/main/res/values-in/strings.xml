@@ -3063,6 +3063,7 @@
     <string name="voice_call_line">Selama Anda berbicara, suara Anda dan jawaban taf Anda dikirim melalui relai tafs cloud ke Microsoft Azure di Uni Eropa; suara tidak bisa menyetujui, menolak, atau membayar, dan Anda bisa mematikannya di Akun.</string>
     <string name="voice_call_listening">Mendengarkan…</string>
     <string name="voice_call_mic_refused">tafs tidak bisa menggunakan mikrofon. Untuk berbicara dengan taf Anda, izinkan di pengaturan perangkat Anda.</string>
+    <string name="voice_call_minimize">Perkecil panggilan</string>
     <string name="voice_call_minutes_left">Sisa menit termasuk bulan ini: %1$s</string>
     <string name="voice_call_mute">Bisukan</string>
     <string name="voice_call_muted">Dibisukan</string>

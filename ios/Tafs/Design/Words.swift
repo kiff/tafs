@@ -6292,6 +6292,8 @@ enum Words {
             static var listening: String { Words.line("voice.call.listening") }
             /// tafs can't use the microphone. To talk to your taf, allow it in your device's settings.
             static var micRefused: String { Words.line("voice.call.mic_refused") }
+            /// Make the call small
+            static var minimize: String { Words.line("voice.call.minimize") }
             /// Included minutes left this month: {minutes}
             static func minutesLeft(minutes: String) -> String { Words.line("voice.call.minutes_left", minutes) }
             /// Mute

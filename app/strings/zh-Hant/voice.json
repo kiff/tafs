@@ -14,6 +14,7 @@
   "voice.call.line": "您說話時，您的聲音和 taf 的回答會經由 tafs cloud 的中繼伺服器，傳送到位於歐盟的 Microsoft Azure；語音無法核准、拒絕或付款，您可以在「帳號」中關閉。",
   "voice.call.listening": "正在聆聽…",
   "voice.call.mic_refused": "tafs 無法使用麥克風。若要和 taf 說話，請在裝置設定中允許使用麥克風。",
+  "voice.call.minimize": "縮小通話",
   "voice.call.minutes_left": "本月剩餘的內含分鐘數：{minutes}",
   "voice.call.mute": "靜音",
   "voice.call.muted": "已靜音",

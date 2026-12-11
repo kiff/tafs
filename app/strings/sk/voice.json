@@ -14,6 +14,7 @@
   "voice.call.line": "Keď hovoríte, váš hlas a odpovede vášho tafu idú cez prenosový server tafs cloud do Microsoft Azure v Európskej únii; hlasom nemožno schvaľovať, odmietať ani platiť a vypnete ho v časti Účet.",
   "voice.call.listening": "Počúva…",
   "voice.call.mic_refused": "tafs nemôže použiť mikrofón. Ak chcete hovoriť so svojím tafom, povoľte ho v nastaveniach zariadenia.",
+  "voice.call.minimize": "Zmenšiť hovor",
   "voice.call.minutes_left": "Zostávajúce zahrnuté minúty tento mesiac: {minutes}",
   "voice.call.mute": "Stlmiť",
   "voice.call.muted": "Stlmené",

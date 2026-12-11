@@ -14,6 +14,7 @@
   "voice.call.line": "Kamēr tu runā, tava balss un tava taf atbildes caur tafs cloud retranslatoru tiek nosūtītas uz Microsoft Azure Eiropas Savienībā; ar balsi nevar apstiprināt, atteikt vai maksāt, un to var izslēgt sadaļā Konts.",
   "voice.call.listening": "Klausās…",
   "voice.call.mic_refused": "tafs nevar izmantot mikrofonu. Lai runātu ar savu taf, atļauj to ierīces iestatījumos.",
+  "voice.call.minimize": "Samazināt zvanu",
   "voice.call.minutes_left": "Šomēnes atlikušās iekļautās minūtes: {minutes}",
   "voice.call.mute": "Izslēgt mikrofonu",
   "voice.call.muted": "Mikrofons izslēgts",

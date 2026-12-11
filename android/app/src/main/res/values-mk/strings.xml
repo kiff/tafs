@@ -3143,6 +3143,7 @@
     <string name="voice_call_line">Додека зборуваш, твојот глас и одговорите на твојот taf одат преку релејот на tafs cloud во Microsoft Azure во Европската Унија; гласот не може да одобри, одбие или плати, а можеш да го исклучиш во Сметка.</string>
     <string name="voice_call_listening">Слуша…</string>
     <string name="voice_call_mic_refused">tafs не може да го користи микрофонот. За да зборуваш со твојот taf, дозволи го во поставките на уредот.</string>
+    <string name="voice_call_minimize">Минимизирај го повикот</string>
     <string name="voice_call_minutes_left">Преостанати вклучени минути овој месец: %1$s</string>
     <string name="voice_call_mute">Исклучи микрофон</string>
     <string name="voice_call_muted">Микрофонот е исклучен</string>

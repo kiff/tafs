@@ -14,6 +14,7 @@
   "voice.call.line": "Amíg beszélsz, a hangod és a tafod válaszai a tafs cloud továbbító szerverén át a Microsoft Azure-hoz kerülnek az Európai Unióban; a hanggal nem lehet jóváhagyni, elutasítani vagy fizetni, és a Fiók menüben kikapcsolhatod.",
   "voice.call.listening": "Figyel…",
   "voice.call.mic_refused": "A tafs nem tudja használni a mikrofont. Ha a tafoddal szeretnél beszélni, engedélyezd az eszközöd beállításaiban.",
+  "voice.call.minimize": "Hívás kicsinyítése",
   "voice.call.minutes_left": "E havi megmaradt csomagperc: {minutes}",
   "voice.call.mute": "Némítás",
   "voice.call.muted": "Némítva",

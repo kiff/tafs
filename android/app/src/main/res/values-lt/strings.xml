@@ -3303,6 +3303,7 @@
     <string name="voice_call_line">Kol kalbate, jūsų balsas ir jūsų taf atsakymai per tafs cloud perdavimo serverį siunčiami į Microsoft Azure Europos Sąjungoje; balsu negalima patvirtinti, atmesti ar mokėti, o išjungti jį galite skiltyje Paskyra.</string>
     <string name="voice_call_listening">Klausosi…</string>
     <string name="voice_call_mic_refused">tafs negali naudoti mikrofono. Kad galėtumėte kalbėti su savo taf, leiskite tai įrenginio nustatymuose.</string>
+    <string name="voice_call_minimize">Sumažinti skambutį</string>
     <string name="voice_call_minutes_left">Šį mėnesį liko įskaičiuotų minučių: %1$s</string>
     <string name="voice_call_mute">Išjungti mikrofoną</string>
     <string name="voice_call_muted">Mikrofonas išjungtas</string>

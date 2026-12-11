@@ -3143,6 +3143,7 @@
     <string name="voice_call_line">Terwijl je praat, gaan je stem en de antwoorden van je taf via de relay van tafs cloud naar Microsoft Azure in de Europese Unie; de stem kan niet goedkeuren, weigeren of betalen, en je zet hem uit in Account.</string>
     <string name="voice_call_listening">Luistert…</string>
     <string name="voice_call_mic_refused">tafs kan de microfoon niet gebruiken. Sta het toe in de instellingen van je apparaat om met je taf te praten.</string>
+    <string name="voice_call_minimize">Gesprek verkleinen</string>
     <string name="voice_call_minutes_left">Inbegrepen minuten over deze maand: %1$s</string>
     <string name="voice_call_mute">Dempen</string>
     <string name="voice_call_muted">Gedempt</string>

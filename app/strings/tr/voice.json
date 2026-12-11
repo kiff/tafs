@@ -14,6 +14,7 @@
   "voice.call.line": "Siz konuşurken sesiniz ve tafınızın yanıtları tafs cloud'un aktarıcısı üzerinden Avrupa Birliği'ndeki Microsoft Azure'a gider; sesle onaylama, reddetme veya ödeme yapılamaz ve sesi Hesap bölümünden kapatabilirsiniz.",
   "voice.call.listening": "Dinliyor…",
   "voice.call.mic_refused": "tafs mikrofonu kullanamıyor. Tafınızla konuşmak için cihazınızın ayarlarından izin verin.",
+  "voice.call.minimize": "Aramayı küçült",
   "voice.call.minutes_left": "Bu ay kalan dahil dakikalar: {minutes}",
   "voice.call.mute": "Mikrofonu kapat",
   "voice.call.muted": "Mikrofon kapalı",
