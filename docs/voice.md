@@ -192,11 +192,20 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 Each language the apps speak has its call data in `runtime/src/voice/languages.ts`, from Microsoft's own pages (the
 speech model's languages, and the Speech to text locales):
 
-- **The transcript's locale.** The relay asks Voice Live to transcribe in the app language's locale, then English
-  (`"pl-PL,en-US"`), so a person who speaks English with a Polish app is still transcribed. The locale is the
-  language's likely one (CLDR, `Intl.Locale.maximize()`), except where Microsoft's list or our language differs: our
-  `pt` is `pt-PT`, Bengali and Urdu are `bn-IN` and `ur-IN`. Serbian in Latin letters and Turkmen have none, so their
-  language is detected. An English app sends English alone. Nothing is guessed from the device or where it is.
+- **The transcript's languages.** Microsoft's "Voice Live language support" page offers an automatic multilingual
+  model, which detects the language spoken among 15 locales (zh-CN; en-US, en-GB, en-AU, en-CA, en-IN; fr-FR, fr-CA;
+  de-DE; it-IT; es-ES, es-MX; ja-JP; ko-KR; hi-IN). It also offers a defined list of at most 10 locales, the first the
+  primary one, each adding latency. So:
+  - **An app language whose locale is one of the 15** (English, French, German, Spanish, Italian, Japanese, Korean,
+    Hindi): no language is set, so Azure's automatic model hears what's said, French in an English app included.
+  - **Any other app language** (Portuguese, Dutch, Polish and the rest): its locale first, then en-US, fr-FR, es-ES,
+    de-DE and it-IT (`"pt-PT,en-US,fr-FR,es-ES,de-DE,it-IT"`). So French spoken in a Portuguese app is transcribed as
+    French, not as Portuguese words. A language beyond those six, Japanese in a Portuguese app say, isn't covered:
+    each locale added costs latency on every turn.
+  - **No locale** (Serbian in Latin letters, Turkmen): no language set, so Azure detects it.
+  - The locale is the language's likely one (CLDR, `Intl.Locale.maximize()`), except where Microsoft's list or our
+    language differs: our `pt` is `pt-PT`, Bengali and Urdu are `bn-IN` and `ur-IN`. Nothing is guessed from the
+    device or where it is.
 - **Where a call may go badly.** The speech model doesn't list Albanian, Georgian, Bengali, Mongolian, Khmer, Lao and
   Turkmen ("the quality will be low"). A call in those still starts, and its start carries `language_line`: a sentence
   in that language saying the taf may not understand or speak it well yet, that English works best, or Chat. The app
@@ -204,7 +213,9 @@ speech model's languages, and the Speech to text locales):
 4. **A send:** only the person's own transcribed words go, never the voice's note of them; each turn once, and never a
    turn from before the taf's last answer or the voice's last reply. It waits 2.5 s (longer while they're still
    talking, 8 s at most) so a stop can cancel it. Words that aren't a request yet are held, read back after 7 s of
-   quiet and dropped after that, on a stop, or 60 s from the first word; dropped words are never sent.
+   quiet and dropped on the quiet after that, or on a stop. At 60 s from the first word they're read back with the
+   question too, never dropped unread; a turn still being said or transcribed is waited for first (15 s at most). A
+   hold with no words in it ends there. Dropped words are never sent.
 5. **The answer:** links, addresses, ids, codes and long numbers are masked before the voice hears it (amounts too in
    the car). The addresses an answer or a held mail shows are read back whole, as written. A held send is said from
    KIFF's own record of it, and approving stays on the phone.

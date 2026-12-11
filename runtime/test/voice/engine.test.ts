@@ -246,15 +246,85 @@ test("held words and the request after them go together; a stop drops them silen
   assert.ok(!u.said().some((s) => /didn't catch/.test(s.instructions)));
 });
 
-test("a hold ends at 60 s from its first word", async () => {
+test("a hold is read back with the question at 60 s from its first word, never dropped unread", async () => {
   const t = harness({ run: () => [] });
-  t.turn("So");
+  t.turn("So about the invoice");
+  t.tool("wait_for_more", { soFar: "the invoice" });
+  // The person keeps adding to it, never quiet for 7 s, as the owner did for a minute.
+  for (let i = 0; i < 11; i++) {
+    await vi.advanceTimersByTimeAsync(5000);
+    t.turn(`and part ${i}`);
+    t.tool("wait_for_more", { soFar: "the invoice" });
+  }
+  assert.ok(!t.logs.includes("held:cap"));
+  await vi.advanceTimersByTimeAsync(5100);
+  assert.ok(t.logs.includes("held:cap"));
+  assert.ok(t.logs.includes("held:read_back"));
+  assert.ok(!t.logs.some((l) => l.startsWith("held:dropped")));
+  const back = t.said().find((s) => /read back/.test(s.instructions));
+  assert.ok(back && back.data.includes("So about the invoice") && back.data.includes("and part 10"), JSON.stringify(back));
+  assert.ok(!t.said().some((s) => /didn't catch/.test(s.instructions)));
+  assert.deepEqual(t.sent, []);
+  // Quiet after the read-back: then it's dropped, as after any read-back.
+  await vi.advanceTimersByTimeAsync(11000);
+  assert.ok(t.logs.includes("held:dropped:quiet"));
+});
+
+test("at the cap, a turn still being said is waited for, and its words are in the read-back", async () => {
+  const t = harness({ run: () => [] });
+  t.turn("About Monday");
+  t.tool("wait_for_more", { soFar: "Monday" });
+  for (let i = 0; i < 11; i++) {
+    await vi.advanceTimersByTimeAsync(5000);
+    t.turn(`more ${i}`);
+    t.tool("wait_for_more");
+  }
+  await vi.advanceTimersByTimeAsync(4000);
+  t.call.onHeard({ kind: "speech_started" });
+  await vi.advanceTimersByTimeAsync(3000);
+  // Past 60 s and the person is still talking: nothing read back yet.
+  assert.ok(!t.logs.includes("held:cap"));
+  t.call.onHeard({ kind: "speech_stopped", item: "late" });
+  await vi.advanceTimersByTimeAsync(1000);
+  assert.ok(!t.logs.includes("held:cap"));
+  t.call.onHeard({ kind: "transcript", item: "late", text: "move it to Tuesday" });
+  await vi.advanceTimersByTimeAsync(600);
+  assert.ok(t.logs.includes("held:cap"));
+  const back = t.said().find((s) => /read back/.test(s.instructions));
+  assert.ok(back?.data.includes("move it to Tuesday"), JSON.stringify(back));
+});
+
+test("at the cap, a turn that never ends is waited for at most 15 s, then read back", async () => {
+  const t = harness({ run: () => [] });
+  t.turn("So the plan");
   t.tool("wait_for_more");
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 11; i++) {
+    await vi.advanceTimersByTimeAsync(5000);
+    t.turn(`then ${i}`);
+    t.tool("wait_for_more");
+  }
+  t.call.onHeard({ kind: "speech_started" });
+  await vi.advanceTimersByTimeAsync(5000 + 14000);
+  assert.ok(!t.logs.includes("held:cap"));
+  await vi.advanceTimersByTimeAsync(1600);
+  assert.ok(t.logs.includes("held:cap"));
+  assert.ok(t.said().some((s) => /read back/.test(s.instructions) && s.data.includes("So the plan")));
+});
+
+test("at the cap, a hold with no words in it ends as before", async () => {
+  const t = harness({ run: () => [] });
+  t.tool("wait_for_more");
+  await vi.advanceTimersByTimeAsync(5000);
+  for (let i = 0; i < 11; i++) {
     t.call.onHeard({ kind: "speech_started" });
+    t.call.onHeard({ kind: "speech_stopped", item: `e${i}` });
+    t.call.onHeard({ kind: "transcript", item: `e${i}`, text: "" });
+    t.tool("wait_for_more");
     await vi.advanceTimersByTimeAsync(5000);
   }
+  await vi.advanceTimersByTimeAsync(2000);
   assert.ok(t.logs.includes("held:dropped:too_long"));
+  assert.ok(!t.logs.includes("held:cap"));
 });
 
 test("a held mail is said from KIFF's record: every address as written, then where it waits", async () => {
