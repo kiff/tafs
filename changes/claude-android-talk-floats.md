@@ -1,0 +1,1 @@
+- **Android names its build to tafs cloud.** Every signed-in request carries `X-Tafs-App: android/<versionCode>`, which tafs cloud reads for Talk's minimum build and for the voice's own turns.
