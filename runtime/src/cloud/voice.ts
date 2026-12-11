@@ -96,6 +96,12 @@ export interface VoiceConfig {
    * no Talk: its chat draws none, `GET /v1/me/voice` says `on: false`, and a start is refused (appBuildOK).
    */
   minBuilds?: Record<string, number[]>;
+  /**
+   * TAFS_VOICE_TURN_BUILDS: each platform's lowest app build that reads the voice's own turns (`from: "voice"`) in a chat,
+   * as TAFS_VOICE_MIN_BUILDS is written. Unset, none does: no app is served one. An app below it, of a platform it doesn't
+   * name, or that says no build gets the chat without them (voiceTurnsRead); the person's own spoken turns are `owner`.
+   */
+  turnBuilds?: Record<string, number[]>;
 }
 
 export interface VoiceDeps {
@@ -206,12 +212,13 @@ export function voiceKinds(raw: string | undefined): AccountKind[] | undefined {
  * Who may call, from tafs cloud's settings: the switch (TAFS_VOICE), the accounts (TAFS_VOICE_TENANTS, ";" between
  * them) and the kinds of account (TAFS_VOICE_KINDS, read by voiceKinds). The function's config is built from it.
  */
-export function voiceAccess(env: Record<string, string | undefined>): Pick<VoiceConfig, "on" | "tenants" | "kinds" | "turns" | "minBuilds"> {
+export function voiceAccess(env: Record<string, string | undefined>): Pick<VoiceConfig, "on" | "tenants" | "kinds" | "turns" | "minBuilds" | "turnBuilds"> {
   const tenants = (env.TAFS_VOICE_TENANTS ?? "").split(";").map((x) => x.trim()).filter(Boolean);
   const kinds = voiceKinds(env.TAFS_VOICE_KINDS);
   const minBuilds = voiceMinBuilds(env.TAFS_VOICE_MIN_BUILDS);
+  const turnBuilds = voiceMinBuilds(env.TAFS_VOICE_TURN_BUILDS);
   return { on: env.TAFS_VOICE === "on", ...(tenants.length ? { tenants } : {}), ...(kinds ? { kinds } : {}), ...(env.TAFS_VOICE_TURNS === "on" ? { turns: true } : {}),
-    ...(minBuilds ? { minBuilds } : {}) };
+    ...(minBuilds ? { minBuilds } : {}), ...(turnBuilds ? { turnBuilds } : {}) };
 }
 
 /** The apps that say their build to tafs cloud, by the name `X-Tafs-App` gives them. */
@@ -268,6 +275,11 @@ export function compareBuilds(a: readonly number[], b: readonly number[]): numbe
     if (d !== 0) return d < 0 ? -1 : 1;
   }
   return 0;
+}
+
+/** Whether this app reads the voice's own turns: TAFS_VOICE_TURN_BUILDS set, its platform named, its build at least that. */
+export function voiceTurnsRead(config: Pick<VoiceConfig, "turnBuilds">, app: AppBuild | undefined): boolean {
+  return !!config.turnBuilds && appBuildOK({ minBuilds: config.turnBuilds }, app);
 }
 
 /** Whether Talk is offered to this app: no limit set, or its platform named and its build at least that platform's. */

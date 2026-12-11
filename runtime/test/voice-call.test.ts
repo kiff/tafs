@@ -1146,8 +1146,8 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
     w.call("POST", `/v1/voice/calls/${call}/turns`, { token: c.session, credential: c.credential, body });
   const record = async (w: ReturnType<typeof world>, call: string) => (await w.store.get(`t_acme#voice-call#${call}`)) as VoiceCall;
   /** The chat as an app reads it: one built for spoken turns asks for them. */
-  const chat = async (w: ReturnType<typeof world>, spoken: boolean): Promise<Array<{ from: string; text: string; spoken?: true; id: string; session: string }>> => {
-    const r = await w.call("GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", ...(spoken ? { query: "spoken_turns=1" } : {}) });
+  const chat = async (w: ReturnType<typeof world>, spoken: boolean, app = "ios/5000"): Promise<Array<{ from: string; text: string; spoken?: true; id: string; session: string }>> => {
+    const r = await w.call("GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", ...(spoken ? { query: "spoken_turns=1" } : {}), headers: { "X-Tafs-App": app } });
     expect(r.status, JSON.stringify(r.body)).toBe(200);
     return r.body.messages as Array<{ from: string; text: string; spoken?: true; id: string }>;
   };
@@ -1168,7 +1168,7 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
   });
 
   it("writes both sides in the person's own chat as they're said, marked spoken, with no run, and shows them only to an app that asks", async () => {
-    const w = world({ turns: true });
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
     await w.allow();
     const c = await w.open();
     w.later(5_000);
@@ -1189,8 +1189,36 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
     expect(written(w).at(-1)).toBe(`appendTurns ${RAE} ${kept.chat} 1`);
   });
 
+  it("serves the voice's own turns only to an app build that reads them, and to none while that setting is unset", async () => {
+    const w = world({ turns: true, turnBuilds: { ios: [5000], android: [200] } });
+    await w.allow();
+    const c = await w.open();
+    await post(w, c, { turns: [T("person", "Hello!"), T("voice", "Hi, I'm Rae.")] });
+    const froms = async (app: string) => (await chat(w, true, app)).map((m) => m.from);
+    expect(await froms("ios/5000")).toEqual(["owner", "voice"]);
+    expect(await froms("android/201")).toEqual(["owner", "voice"]);
+    // An older build, a platform the setting doesn't name, a header that isn't one, or none: the person's turn alone.
+    for (const app of ["ios/4999", "windows/9.9.9", "ios/latest", ""]) expect(await froms(app), app).toEqual(["owner"]);
+    // The iPhone's system User-Agent counts as its build, as for Talk.
+    const ua = await w.call("GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", query: "spoken_turns=1", headers: { "User-Agent": "Tafs/4100 CFNetwork/1568 Darwin/25.0.0" } });
+    expect(ua.body.messages.map((m: { from: string }) => m.from)).toEqual(["owner"]);
+    // Unset: no app reads them.
+    const unset = world({ turns: true });
+    await unset.allow();
+    const u = await unset.open();
+    await post(unset, u, { turns: [T("person", "Hello!"), T("voice", "Hi, I'm Rae.")] });
+    expect((await chat(unset, true)).map((m) => m.from)).toEqual(["owner"]);
+    // A config that can't be read serves none.
+    w.failing.config = true;
+    expect(await froms("ios/5000")).toEqual(["owner"]);
+    w.failing.config = false;
+    expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_TURN_BUILDS: "ios:5000" }).turnBuilds).toEqual({ ios: [5000] });
+    expect(voiceAccess({ TAFS_VOICE: "on" }).turnBuilds).toBeUndefined();
+    expect(readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8")).toContain("TAFS_VOICE_TURN_BUILDS");
+  });
+
   it("takes only {by, text, at}: a post or a turn that names a chat, a taf, a person or an account is refused, and nothing is written", async () => {
-    const w = world({ turns: true });
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
     await w.allow();
     const c = await w.open();
     for (const body of [
@@ -1207,7 +1235,7 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
   });
 
   it("is refused for another call, a closed call, or any session but the call's own", async () => {
-    const w = world({ turns: true });
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
     await w.allow();
     const c = await w.open();
     expect((await post(w, c, { turns: [T("person", "hi")] }, "vc_someone_else")).body.code).toBe("voice_call_ended");
@@ -1218,7 +1246,7 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
   });
 
   it("masks codes and secrets as a typed message's, cuts a long turn, keeps each time within the call, and leaves an empty turn out", async () => {
-    const w = world({ turns: true });
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
     await w.allow();
     const c = await w.open();
     w.later(10_000);
@@ -1233,7 +1261,7 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
   });
 
   it("writes at most VOICE.turnsPerCall turns in a call, counted before they're written, and logs counts only", async () => {
-    const w = world({ turns: true });
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
     await w.allow();
     const c = await w.open();
     const key = `t_acme#voice-call#${c.call}`;
@@ -1259,7 +1287,7 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
   });
 
   it("never stands in for a yes: \"yes, send it\" said while a held call and its approval wait answers nothing and starts nothing", async () => {
-    const w = world({ turns: true });
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
     await w.allow();
     const ana = { requester: { kind: "member" as const, id: "u_ana" } };
     const run = await w.agents.api.startRun("t_acme", RAE, "Refund order 7", ana);
@@ -1287,7 +1315,7 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
   });
 
   it("keeps spoken turns in the data export, marked spoken, and as long as messages", async () => {
-    const w = world({ turns: true });
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
     await w.allow();
     const c = await w.open();
     await post(w, c, { turns: [T("person", "Hello!"), T("voice", "Hi, I'm Rae.")] });
@@ -1300,7 +1328,7 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
   });
 
   it("goes with the account: Delete account erases the chats they're in at kiff/agents, and the call's record keeps no words", async () => {
-    const w = world({ turns: true });
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
     await w.allow();
     const c = await w.open();
     await post(w, c, { turns: [T("person", "Hello!"), T("voice", "Hi, I'm Rae.")] });
@@ -1330,12 +1358,12 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
   });
 
   it("writes the turn's shape the apps build from", async () => {
-    const w = world({ turns: true });
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
     await w.allow();
     const c = await w.open();
     const r = await post(w, c, { turns: [T("person", "Hello!"), T("voice", "Hi, I'm Rae.")] });
     const shown = (await chat(w, true)).map(({ id: _id, ...m }) => m);
-    contract("voice-call-turns", "A voice call's turns in the taf's chat (TAFS_VOICE_TURNS; off, nothing is written). The relay posts POST /v1/voice/calls/{call}/turns with the call's session and credential (as its check), {turns: [{by: person | voice, text, at}]}: at most 10 turns a post, each cut at 2,000 characters and masked as a typed message, its time kept within the call; anything else in the post or a turn is 400 voice_turns_invalid, so no field names a chat, a taf or a person: they all come from the call's record. The answer says how many were written, and `dropped` past the call's 300 turns. A turn starts no run and answers no card. The chat read (GET /v1/tafs/{id}/conversation, and /{session}) carries them only with ?spoken_turns=1: each a message with `spoken: true`, `from: owner` for the person's words and `from: voice` for the voice's own, which is never the taf's answer. Without it, the chat is as before. The data export keeps them, marked spoken.", { post: r.body, messages: shown });
+    contract("voice-call-turns", "A voice call's turns in the taf's chat (TAFS_VOICE_TURNS; off, nothing is written). The relay posts POST /v1/voice/calls/{call}/turns with the call's session and credential (as its check), {turns: [{by: person | voice, text, at}]}: at most 10 turns a post, each cut at 2,000 characters and masked as a typed message, its time kept within the call; anything else in the post or a turn is 400 voice_turns_invalid, so no field names a chat, a taf or a person: they all come from the call's record. The answer says how many were written, and `dropped` past the call's 300 turns. A turn starts no run and answers no card. The chat read (GET /v1/tafs/{id}/conversation, and /{session}) carries them only with ?spoken_turns=1: each a message with `spoken: true`, `from: owner` for the person's words and `from: voice` for the voice's own, which is never the taf's answer, served only to an app whose `X-Tafs-App: <platform>/<build>` is at or past that platform's build in TAFS_VOICE_TURN_BUILDS (none while it's unset). Without the query, the chat is as before; an app must leave out any `from` it doesn't know, never fail the read. The data export keeps them, marked spoken.", { post: r.body, messages: shown });
   });
 });
 

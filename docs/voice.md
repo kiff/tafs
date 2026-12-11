@@ -235,9 +235,24 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
   (`approval.ts`), so spoken words, read now or later, are never a yes.
 - **Who sees them:** the chat read carries them only to an app that asks with `?spoken_turns=1`, as messages with
   `spoken: true`, `from: owner` for the person and `from: voice` for the voice, which is never shown as the taf's answer.
-  Every other reader gets the chat as before. The data export keeps them, marked spoken.
+  The voice's own turns go only to an app whose build reads them (`TAFS_VOICE_TURN_BUILDS`, written as
+  `TAFS_VOICE_MIN_BUILDS` is, read from `X-Tafs-App`): unset, unreadable, an older build, a platform it doesn't name, or
+  no build, and that app gets the person's spoken turns alone. A build that knows only the owner and the taf would fail
+  its whole chat read on one, or draw it as the taf's. Every other reader gets the chat as before. The data export keeps
+  them, marked spoken.
+- **The order to turn them on:** each app's reader first (an unknown `from` left out, never a failed read; `voice` drawn
+  as the voice's line; `X-Tafs-App` sent), then `TAFS_VOICE_TURN_BUILDS` set to those builds, then `TAFS_VOICE_TURNS`.
 - **How long:** they're `spoken_turn` events in kiff/agents, kept as messages are (30 days) and erased with the chat and
   by Delete account. Only counts are logged (`voice_turns_written`, `voice_turns_dropped`).
+- **At 10,000 users:** each finished turn is one write in kiff/agents (DynamoDB, a 2,000-character turn at most, so at
+  most 2 write units) and one swap of the call's record in tafs cloud (its count).
+  - **The most a person can make:** a day's voice time is 1,800 s, so 3 calls of 600 s at most. At 300 turns a call,
+    that's 900 turns a day.
+  - **Everyone at that most:** 9 million turns a day, about 104 a second, and about 27 million write units a day. At
+    on-demand list prices that's about US$34 a day, plus at most 18 GB of new turns a day, kept 30 days.
+  - **A likelier day:** one 5-minute call each, about 40 turns of about 150 characters. That's 400,000 turns, about
+    5 a second, and about 800,000 write units, about US$1 a day. That adds about 60 MB a day, about 1.8 GB kept.
+  - The per-call cap (300) and the day's voice time (`TAFS_VOICE` day seconds) bound it; nothing else writes turns.
 - **kiff/agents' half:** the route that appends them with no run, and a later run reading them as spoken, never as
   typed, is kiff/agents' own change. Until it's live, the switch stays off.
 

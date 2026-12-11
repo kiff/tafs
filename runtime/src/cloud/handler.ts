@@ -6,7 +6,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { appBuildOf, checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
+import { appBuildOf, voiceTurnsRead, checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -1363,7 +1363,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         await markSigns(event, me, taf, components, deps, agreements, messages);
         await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
         lineForOldIPhones(event, components, messages);
-        spokenTurnsShown(event, messages);
+        await spokenTurnsShown(event, messages, deps);
         const latest = await latestRun(me, taf, sessions, deps, langOf(event), seen.runs);
         return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: null, ...(latest.failed ? { failed: latest.failed } : {}) };
       }
@@ -1647,7 +1647,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await markSigns(event, me, taf, components, deps, agreements, messages);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
     lineForOldIPhones(event, components, messages);
-    spokenTurnsShown(event, messages);
+    await spokenTurnsShown(event, messages, deps);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
     const voice = await chatVoice(event, me, taf, access, deps);
@@ -1662,7 +1662,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await markSigns(event, me, taf, components, deps, agreements, messages);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
     lineForOldIPhones(event, components, messages);
-    spokenTurnsShown(event, messages);
+    await spokenTurnsShown(event, messages, deps);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
     const voice = await chatVoice(event, me, taf, access, deps);
@@ -4685,13 +4685,21 @@ export function iphoneBuild(userAgent: string | undefined): number | undefined {
 }
 
 /**
- * A call's spoken turns (`spoken: true`) go only to a reader that asks with `spoken_turns=1`: an app built to draw the
- * voice's turns as the voice's and the person's as spoken. Every other reader gets the chat as it was before them, so an
- * app that knows only the owner and the taf never shows the voice's words as the taf's.
+ * A call's spoken turns (`spoken: true`) go only to a reader that asks with `spoken_turns=1`, and the voice's own turns
+ * only to one whose app build reads them too (voiceTurnsRead, fail closed). Every other reader gets the chat as it was
+ * before them, so an app that knows only the owner and the taf never shows the voice's words as the taf's.
  */
-export function spokenTurnsShown(event: HTTPEvent, messages: ThreadMessage[]): void {
-  if (new URLSearchParams(event.rawQueryString ?? "").get("spoken_turns") === "1") return;
-  for (let i = messages.length - 1; i >= 0; i--) if (messages[i]!.spoken) messages.splice(i, 1);
+export async function spokenTurnsShown(event: HTTPEvent, messages: ThreadMessage[], deps: Deps): Promise<void> {
+  if (!messages.some((m) => m.spoken)) return;
+  const asked = new URLSearchParams(event.rawQueryString ?? "").get("spoken_turns") === "1";
+  // The voice's own turns only to an app whose build reads them (TAFS_VOICE_TURN_BUILDS): a build that knows only the
+  // owner and the taf fails its whole chat read on one, or draws it as the taf's. Unset or unreadable, none is served.
+  const config = asked ? await voiceDeps(deps)?.config().catch(() => undefined) : undefined;
+  const voice = !!config && voiceTurnsRead(config, appOf(event));
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i]!;
+    if (m.spoken && (!asked || (m.from === "voice" && !voice))) messages.splice(i, 1);
+  }
 }
 
 /**
