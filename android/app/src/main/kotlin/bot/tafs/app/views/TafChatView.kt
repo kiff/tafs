@@ -209,6 +209,9 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
   val dictation = remember(tafId) { bot.tafs.app.voice.Dictation(bot.tafs.app.voice.DeviceSpeech(appContext), bot.tafs.app.voice.SavedLanguage(appContext)) }
   androidx.compose.runtime.DisposableEffect(dictation) { onDispose { dictation.stop() } }
+  // A call holds the microphone: dictation stops when one starts, never listening beside it (the box's mic is off for the call).
+  val callHere = voiceUi?.call != null && voiceUi.tafId == tafId
+  androidx.compose.runtime.LaunchedEffect(callHere) { if (callHere) dictation.stop() }
   // Whether the thread follows what arrives: it stops when the owner reads back, and starts again
   // at the bottom.
   var following by remember { mutableStateOf(true) }
@@ -440,7 +443,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   Column(modifier.fillMaxSize()) {
     // The call made small: its bar over this chat, under the taf's name; a tap opens the call screen again.
     if (voice != null && voiceUi?.tafId == tafId) {
-      VoiceCallBar(voiceUi, taf?.name, onOpen = { voice.small(false) }, onMute = voice::mute, onEnd = voice::leave)
+      VoiceCallBar(voiceUi, taf?.name, onOpen = { voice.small(false) }, onMute = voice::mute, onEnd = voice::leave, now = voice.now)
     }
     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
       LazyColumn(
@@ -566,8 +569,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
           TalkButton(taf?.name, enabled = voiceUi?.busy != true, onTalk = talk, modifier = Modifier.padding(end = 16.dp, bottom = 8.dp))
         }
       }
-      // The held call waiting for the owner, when it's out of view; and the way back down.
-      Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      // The held call waiting for the owner, when it's out of view; and the way back down: above Talk, never over it.
+      Column(Modifier.align(Alignment.BottomCenter).padding(bottom = if (talkShown) TalkRoom else 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val waiting = items.lastOrNull { it is ChatItem.Held }
         if (waiting is ChatItem.Held) {
           val index = items.indexOf(waiting)

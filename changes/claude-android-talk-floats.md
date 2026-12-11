@@ -3,3 +3,4 @@
 - **Android: a call's turns in the chat.** The person's spoken words carry "Said in a call", and the voice's own lines are drawn under "The voice · Said in a call", never as the taf's answer.
 - **Android: the call made small.** The chevron and Back make the call a bar over the taf's chat, with its status, time, Mute and End call; Mute sends silence.
 - **Android: a run tafs cloud starts by itself is followed.** A chat that follows an older run's stream follows the new run instead, so Coach's re-draft after a refused approval shows without leaving the chat.
+- **iPhone and iPad follow** in their own change: Talk floating, the call made small and Mute, and the voice's lines are Android's first.

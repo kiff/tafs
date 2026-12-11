@@ -8512,6 +8512,8 @@ class AppModel(
           when (e) {
             is StreamEvent.Session -> {
               live { it.copy(session = e.session, run = e.run ?: it.run) }
+              // A run this chat follows is never taken for a new one: a thread read that lands late, naming it, is not followed again.
+              e.run?.let { resumedRuns += it }
               if (sent != null && e.messageId != null) markSent(tafId, sent, e.messageId)
               // A new Coach conversation is the one shown once it has begun, and so is one tafs cloud started after a hand-over.
               if (tafId == COACH_CHAT) coachSession(e.session, e.newSession)
@@ -9092,7 +9094,8 @@ class AppModel(
    * screen they answered on says it too. Without a message to send again, only the words.
    */
   internal fun runEndedAfterApproval(tafId: String, words: String) {
-    val retry = _state.value.chats[tafId]?.lastOrNull { it.from == ChatMessage.From.owner }?.text?.takeIf { it.isNotBlank() }
+    // Retry sends again what the owner typed, never a call's spoken turn.
+    val retry = _state.value.chats[tafId]?.lastOrNull { it.from == ChatMessage.From.owner && !it.spoken }?.text?.takeIf { it.isNotBlank() }
     _state.update { s ->
       s.copy(
         lastError = words,
@@ -9206,7 +9209,7 @@ class AppModel(
     val words = begun.words?.takeIf { it.isNotBlank() } ?: return
     if (begun.stopped.isEmpty()) return
     val sessions = begun.stopped.map { it.session }.toSet()
-    val retry = _state.value.chats[tafId]?.lastOrNull { it.from == ChatMessage.From.owner && it.session in sessions }?.text?.takeIf { it.isNotBlank() }
+    val retry = _state.value.chats[tafId]?.lastOrNull { it.from == ChatMessage.From.owner && !it.spoken && it.session in sessions }?.text?.takeIf { it.isNotBlank() }
     _state.update { s ->
       s.copy(
         lastError = words,

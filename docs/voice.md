@@ -124,11 +124,14 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   Back make the call a bar over the taf's chat (`VoiceCalls.small`, `VoiceCallBar`); the call goes on, and Back never ends
   it. The bar shows the Calling mascot, the status as on the call screen, or Muted, the call's time, Mute and End call; a tap
   on it opens the call screen again, and TalkBack names it "Open the call with {taf}" with the status as its state. Talk is
-  hidden and the box's mic is off and dimmed while the call holds the microphone. A call that ends while small comes back
+  hidden and the box's mic is off and dimmed while the call holds the microphone, and dictation already listening stops
+  when the call starts. A call that ends while small comes back
   full screen to say so, and why. The chevron's screen-reader name comes with its words (`voice.call.minimize`).
 - **Mute** (Android): the bar's Mute sends silence frames while muted, never no frames (`VoiceSession.muted`), so the relay
   keeps the call and a half-said turn ends; Unmute hears again. The relay's own `{"type":"mute","on":…}` follows once its
   contract line is on main: until then a muted call ends after the relay's 30 s of quiet, as any quiet call does.
+- **iPhone and iPad follow** in their own change: Talk floating over the chat, the call made small with its bar and Mute,
+  and the voice's own lines are Android's first; the iPhone's Talk below is as it is today.
 
 ### On iPhone and iPad
 
@@ -300,7 +303,7 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
 - **kiff/agents' half:** the route that appends them with no run, and a later run reading them as spoken, never as
   typed, is kiff/agents' own change. Until it's live, the switch stays off.
 
-No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. When a call ends, the taf's chat is read again at once and lands at its newest message, so what was said and answered is in view with no tab switch (the voice says the rest is in the chat). Android names itself to tafs cloud on every signed-in request, `X-Tafs-App: android/<versionCode>` (`TafsCloud.app`), and a chat message from a sender it doesn't draw (`from: "voice"` today) is left out of the thread, never a failed read; it doesn't ask for spoken turns (`?spoken_turns=1`) until it draws the voice's own line. Android also reads it each time a message goes to the taf during the call, so the run it starts is followed as it works and its answer is in the chat when the call ends; and it reads it again when the call ends on its own and when the person leaves it (`VoiceCalls`, `ended`). The call's start and a taf's message carry the device's IANA zone (`X-Time-Zone`), which tafs cloud checks and uses for the dates and times it says, else the account's zone. Words not sent live in the
+No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. When a call ends, the taf's chat is read again at once and lands at its newest message, so what was said and answered is in view with no tab switch (the voice says the rest is in the chat). Android names itself to tafs cloud on every signed-in request, `X-Tafs-App: android/<versionCode>` (`TafsCloud.app`), and it asks for a call's turns (`?spoken_turns=1`) on every thread read, Coach's included: the person's spoken words are drawn with "Said in a call" and the voice's lines as "The voice", never as the taf's answer, and a spoken turn is never offered as Retry or matched to a typed message. A chat message from a sender it doesn't draw is left out of the thread, never a failed read. Android also reads it each time a message goes to the taf during the call, so the run it starts is followed as it works and its answer is in the chat when the call ends; and it reads it again when the call ends on its own and when the person leaves it (`VoiceCalls`, `ended`). The call's start and a taf's message carry the device's IANA zone (`X-Time-Zone`), which tafs cloud checks and uses for the dates and times it says, else the account's zone. Words not sent live in the
 relay's memory for the call only. The relay's logs carry codes and counts, never a word anyone said, and never an
 error's own text.
 

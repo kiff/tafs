@@ -445,6 +445,44 @@ class ChatStreamTest {
     assertEquals("run_2", m.state.value.chatLive["refunds-1"]?.run)
   }
 
+  /**
+   * A thread read that lands late, naming a run this chat already followed (its own send's), never cuts the run followed now:
+   * only a run the chat has never followed is taken for a new one.
+   */
+  @Test fun aLateReadNamingARunTheChatAlreadyFollowedNeverCutsTheOneFollowedNow() = runTest {
+    reads()
+    transport.answer(stream, 200, sse(
+      "session" to """{"session":"s1","run":"run_1"}""",
+      "text" to """{"text":"Refunded Ana."}""",
+      "end" to """{"status":"COMPLETED","stop":"end_turn"}""",
+    ))
+    transport.openStream = { request ->
+      if (!request.url.contains("/runs/run_2/stream")) null
+      else {
+        transport.send(request)
+        bot.tafs.app.kiff.StreamedResponse(200, kotlinx.coroutines.flow.flow {
+          sse("activity" to """{"tool":"list_charges","step":"Reading payments…","call_id":"c1"}""").lines().forEach { emit(it) }
+          kotlinx.coroutines.awaitCancellation()
+        })
+      }
+    }
+    transport.answer("GET /v1/tafs/taf_1/runs/run_1/stream", 200, "")
+    transport.answer("GET /v1/tafs/taf_1/runs/run_2/stream", 200, "")
+    val m = model()
+    assertTrue(m.deliverChat("Refund Ana", "refunds-1"))
+    settle()
+    transport.answer(conversation, 200, """{"messages":[],"working":{"session":"s1","run":"run_2"}}""")
+    m.loadChat("refunds-1")
+    settle()
+    assertEquals("run_2", m.state.value.chatLive["refunds-1"]?.run)
+    // A read sent before run_2 began comes back now, still naming the send's run.
+    transport.answer(conversation, 200, """{"messages":[],"working":{"session":"s1","run":"run_1"}}""")
+    m.loadChat("refunds-1")
+    settle()
+    assertTrue("run_1 is never followed again", transport.requestsTo("GET /v1/tafs/taf_1/runs/run_1/stream").isEmpty())
+    assertEquals("run_2 is still the one followed", "run_2", m.state.value.chatLive["refunds-1"]?.run)
+  }
+
   /** run_1's resumed stream left open and silent after its first event, as a stream whose run ended unsaid. */
   private fun quietStream() {
     transport.openStream = { request ->

@@ -75,7 +75,7 @@ class VoiceCalls(
    */
   private val ended: suspend (String) -> Unit = {},
   /** The clock for the call bar's time. */
-  private val now: () -> Long = System::currentTimeMillis,
+  val now: () -> Long = System::currentTimeMillis,
 ) {
   private val _ui = MutableStateFlow(VoiceUi())
   val ui: StateFlow<VoiceUi> = _ui.asStateFlow()

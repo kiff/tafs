@@ -163,6 +163,14 @@ class VoiceDesignTest {
     assertFalse("no Success bounce on Talk", chat.contains("MascotState.Success"))
   }
 
+  @Test fun dictationStopsWhenACallStartsAndNeverListensBesideIt() {
+    // The box's mic is off for a call, so dictation already listening is stopped when the call starts: no one could stop it then.
+    val chat = java.io.File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()
+    assertTrue(chat.contains("val callHere = voiceUi?.call != null && voiceUi.tafId == tafId"))
+    assertTrue(chat.contains("androidx.compose.runtime.LaunchedEffect(callHere) { if (callHere) dictation.stop() }"))
+    assertTrue(chat.contains("MicButton(it, draft, onDraft, enabled = !callOn)"))
+  }
+
   @Test fun talkFloatsOverTheChatAboveTheBoxNeverInABandOfItsOwn() {
     chat()
     val talk = compose.onNodeWithTag(TALK_BUTTON)

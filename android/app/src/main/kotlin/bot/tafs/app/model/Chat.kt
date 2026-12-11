@@ -228,7 +228,8 @@ object SentMessages {
       val copy = messages.indices.firstOrNull { i ->
         val m = messages[i]
         // By tafs cloud's id where the send has one; by its words only where it hasn't (a steer, or an older tafs cloud).
-        i !in taken && m.from == ChatMessage.From.owner &&
+        // A call's spoken turn is never a typed message's copy, even with the same words.
+        i !in taken && m.from == ChatMessage.From.owner && !m.spoken &&
           if (s.serverId != null) m.serverId == s.serverId else m.text == s.text && m.at >= s.at.minus(KEPT)
       } ?: return@filter true
       taken += copy
@@ -321,7 +322,7 @@ object Chat {
     return out
   }
 
-  private fun ChatItem.ownerWords(): String? = (this as? ChatItem.Message)?.message?.takeIf { it.from == ChatMessage.From.owner }?.text
+  private fun ChatItem.ownerWords(): String? = (this as? ChatItem.Message)?.message?.takeIf { it.from == ChatMessage.From.owner && !it.spoken }?.text
 
   /** The owner's message on its way ("pending"): the phone dated it, and what comes while Coach answers it belongs after it. */
   private fun ChatItem.onItsWay(): Boolean =

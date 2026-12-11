@@ -72,8 +72,8 @@ enum class MascotMotion {
 }
 
 /**
- * A taf's face, from its state as tafs cloud names it: Working while it runs, Needs you while it waits, else Idle. Talk and Home's
- * rows draw it. Success shows only on the open chat's Talk, when a result arrives there (`resultArrived`).
+ * A taf's face, from its state as tafs cloud names it: Working while it runs, Needs you while it waits, else Idle. Home's rows
+ * draw it; Talk is always the Calling still (`TalkButton`).
  */
 fun mascotFace(state: bot.tafs.app.model.TafState?): MascotState = when (state) {
   bot.tafs.app.model.TafState.working -> MascotState.Working
