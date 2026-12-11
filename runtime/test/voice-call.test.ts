@@ -1,10 +1,11 @@
+import { readFileSync } from "node:fs";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { contract } from "./contract.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import type { DoorStore } from "../src/cloud/doors/model.js";
-import { type JsonWebKey, VOICE, VOICE_CALL_HEADER, type VoiceConfig, voiceConsentWords, voiceLanguageLine, voiceRefusalLine, wakeRelay } from "../src/cloud/voice.js";
+import { type JsonWebKey, VOICE, VOICE_CALL_HEADER, type VoiceConfig, voiceAccess, voiceConsentWords, voiceKinds, voiceLanguageLine, voiceRefusalLine, wakeRelay } from "../src/cloud/voice.js";
 import { VOICE_CONSENT, VOICE_CONSENT_SIGNED_SHA256, VOICE_CONSENT_VERSION } from "../src/cloud/voice-consent.js";
 import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES } from "../src/cloud/voice-lines.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
@@ -94,7 +95,7 @@ function world(config: Partial<VoiceConfig> = {}) {
     const token = String((init?.headers as Record<string, string>)?.authorization ?? "").replace("Bearer ", "");
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
     kiffCalls.push({ url: String(url), token, body });
-    if (String(url).endsWith("/v1/me/sessions/voice")) return token === "ana" || token === "ana-mac" || token === "co" || token === "ben" ? kiffMint(body) : new Response("{}", { status: 401 });
+    if (String(url).endsWith("/v1/me/sessions/voice")) return token === "ana" || token === "ana-mac" || token === "co" || token === "solo" || token === "ben" ? kiffMint(body) : new Response("{}", { status: 401 });
     const used = /\/v1\/voice\/holds\/([^/]+)\/(open|check|settle)$/.exec(String(url));
     if (used) {
       const [, id, op] = used as unknown as [string, string, string];
@@ -111,7 +112,7 @@ function world(config: Partial<VoiceConfig> = {}) {
     }
     // ben: another person on the same account, for what one person's start does to another's.
     // ana-mac: the same person signed in on another device, so another sign-in.
-    const me = token === "ana" || token === "ana-mac" ? ME : token === "ben" ? { ...ME, subject: "u_ben" } : token === "co" ? { ...ME, account_kind: "company" } : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
+    const me = token === "ana" || token === "ana-mac" ? ME : token === "ben" ? { ...ME, subject: "u_ben" } : token === "co" ? { ...ME, account_kind: "company" } : token === "solo" ? { ...ME, account_kind: "personal" } : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
     // KIFF's credits read, as a plan-less account's: what a runs refusal's words come from.
     if (me && new URL(String(url)).pathname === "/v1/me/usage/credits") {
       const period = { start: "2026-12-01T00:00:00Z", end: "2027-01-01T00:00:00Z" };
@@ -162,8 +163,8 @@ function world(config: Partial<VoiceConfig> = {}) {
     await call("POST", "/v1/me/ai-consent", { token, body: { version: AI_CONSENT_VERSION } });
   };
   /** A started call, redeemed by the relay: what the relay holds. */
-  const open = async (taf = RAE) => {
-    const minted = await call("POST", `/v1/tafs/${taf}/voice/session`, { token: "ana", body: {} });
+  const open = async (taf = RAE, token = "ana") => {
+    const minted = await call("POST", `/v1/tafs/${taf}/voice/session`, { token, body: {} });
     expect(minted.status).toBe(200);
     const redeemed = await call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, now()), body: { ticket: minted.body.ticket, voice_session: minted.body.voice_session } });
     expect(redeemed.status).toBe(200);
@@ -1031,5 +1032,119 @@ describe("why a call's start said voice_unavailable", () => {
       { event: "voice_unavailable", why: "kiff_status", status: 500 },
     ]);
     expect(JSON.stringify(logged)).not.toMatch(/could not|db-7|10\.0\.3\.4/i);
+  });
+});
+
+describe("Talk by the account's kind (TAFS_VOICE_KINDS)", () => {
+  it("with kinds personal, a company account and one whose kind isn't set get no Talk, and a personal one does", async () => {
+    const w = world({ kinds: ["personal"] });
+    await w.allow();
+    for (const [token, on] of [["co", false], ["ana", false], ["solo", true]] as const) {
+      expect((await w.call("GET", "/v1/me/voice", { token })).body.on, token).toBe(on);
+    }
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "co", body: {} })).body.code).toBe("voice_off");
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_off");
+    expect(started(w)).toEqual([]);
+    const c = await w.open(RAE, "solo");
+    expect(await w.store.get(`t_acme#voice-call#${c.call}`)).toMatchObject({ state: "open", kind: "personal" });
+  });
+
+  it("draws Talk on a taf's chat only for a kind the setting lets in", async () => {
+    const w = world({ kinds: ["personal"] });
+    const chat = async (token: string) => (await w.call("GET", `/v1/tafs/${RAE}/conversation`, { token, voice: true })).body.voice;
+    expect(await chat("co")).toEqual({ available: false, why: "off" });
+    expect(await chat("ana")).toEqual({ available: false, why: "off" });
+    expect(await chat("solo")).toEqual({ available: true });
+  });
+
+  it("checks the kind the call started with at each use: a call whose kind the setting stops letting in ends", async () => {
+    const w = world({ kinds: ["personal"] });
+    await w.allow();
+    const c = await w.open(RAE, "solo");
+    // The call's own session carries no kind: the call's record does.
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 5 } })).status).toBe(200);
+    w.voiceConfig.kinds = ["company"];
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 10 } })).body.code).toBe("voice_call_ended");
+  });
+
+  it("refuses a minted call's redemption once the setting no longer lets its kind in", async () => {
+    const w = world({ kinds: ["personal"] });
+    await w.allow();
+    const minted = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "solo", body: {} });
+    expect(minted.status).toBe(200);
+    w.voiceConfig.kinds = ["company"];
+    const r = await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: minted.body.ticket, voice_session: minted.body.voice_session } });
+    expect(r.status).toBe(401);
+  });
+
+  it("refuses the redemption of a company call minted before the setting named only personal accounts", async () => {
+    const w = world();
+    await w.allow();
+    const minted = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "co", body: {} });
+    expect(minted.status).toBe(200);
+    expect(await w.store.get(`t_acme#voice-call#${minted.body.call}`)).toMatchObject({ state: "minted", kind: "company" });
+    w.voiceConfig.kinds = ["personal"];
+    const r = await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: minted.body.ticket, voice_session: minted.body.voice_session } });
+    expect(r).toMatchObject({ status: 401, body: { code: "ticket_unknown" } });
+    // No credential, and no hold opened for it.
+    expect(r.body.credential).toBeUndefined();
+    expect([...w.holds.values()].some((h) => (h as { opened?: boolean }).opened)).toBe(false);
+  });
+
+  it("is wired into the function: its config spreads voiceAccess of its own environment", () => {
+    const src = readFileSync(new URL("../src/cloud/lambda.ts", import.meta.url), "utf8");
+    const body = src.slice(src.indexOf("function readVoiceConfig()"), src.indexOf("const voice: VoiceDeps"));
+    expect(body.split("...voiceAccess(process.env)").length - 1).toBe(1);
+    expect(body).not.toMatch(/process\.env\.TAFS_VOICE(_TENANTS|_KINDS)?\b(?!_)/);
+    // Nothing after it sets who may call another way.
+    expect(body).not.toMatch(/\b(on|tenants|kinds)\s*:/);
+  });
+
+  it("lets no account call when the list is set but names no kind", async () => {
+    const w = world({ kinds: [] });
+    await w.allow();
+    expect((await w.call("GET", "/v1/me/voice", { token: "solo" })).body.on).toBe(false);
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "solo", body: {} })).body.code).toBe("voice_off");
+  });
+
+  it("reads the setting fail-closed: blank is no limit, and a word that isn't a kind lets no account in through it", () => {
+    expect(voiceKinds(undefined)).toBeUndefined();
+    expect(voiceKinds(" ; ")).toBeUndefined();
+    expect(voiceKinds("personal")).toEqual(["personal"]);
+    expect(voiceKinds(" personal ; company ")).toEqual(["personal", "company"]);
+    expect(voiceKinds("persnal")).toEqual([]);
+    expect(voiceKinds("personal;Company")).toEqual(["personal"]);
+  });
+
+  it("builds the function's config from its settings: the kinds named, none for a typo, no limit unset", () => {
+    expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_KINDS: "personal" })).toEqual({ on: true, kinds: ["personal"] });
+    expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_KINDS: "persnal" })).toEqual({ on: true, kinds: [] });
+    expect(voiceAccess({ TAFS_VOICE: "on" })).toEqual({ on: true });
+    expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_TENANTS: "t_a; t_b", TAFS_VOICE_KINDS: "company" })).toEqual({ on: true, tenants: ["t_a", "t_b"], kinds: ["company"] });
+    expect(voiceAccess({})).toEqual({ on: false });
+  });
+
+  it("keeps spoken sends to a call only where calls are on for the account's kind", async () => {
+    const w = world({ kinds: ["personal"] });
+    await w.allow();
+    const spoken = { text: "Refund order 42", spoken: true };
+    expect(await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: "solo", body: spoken })).toMatchObject({ status: 403, body: { code: "voice_call_only" } });
+    expect((await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: "co", body: spoken })).status).toBe(200);
+  });
+
+  it("ends a call that started before the setting with no kind kept, at its next use", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open(RAE, "ana");
+    const record = (await w.store.get(`t_acme#voice-call#${c.call}`)) as Record<string, unknown>;
+    expect(record.kind).toBeUndefined();
+    w.voiceConfig.kinds = ["personal"];
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 5 } })).body.code).toBe("voice_call_ended");
+  });
+
+  it("changes nothing when the setting isn't there: every kind calls, as before", async () => {
+    const w = world();
+    await w.allow();
+    for (const token of ["co", "ana", "solo"]) expect((await w.call("GET", "/v1/me/voice", { token })).body.on, token).toBe(true);
   });
 });
