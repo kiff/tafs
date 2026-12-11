@@ -1,0 +1,4 @@
+Nouveau :
+• Après un appel avec un taf, ce que vous vous êtes dit s'affiche aussitôt dans son chat.
+• Dans un chat ou un appel, les dates et heures qu'un taf vous donne suivent le fuseau horaire de votre téléphone.
+• Un taf dont la dernière exécution s'est arrêtée sur une erreur dit pourquoi sur sa ligne.
