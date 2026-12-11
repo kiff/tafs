@@ -5,7 +5,7 @@ import { contract } from "./contract.js";
 import { handle, type HTTPEvent, type Taf, type ThreadMessage, typedBefore } from "../src/cloud/handler.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import type { DoorStore } from "../src/cloud/doors/model.js";
-import { appBuildOf, appBuildOK, compareBuilds, type JsonWebKey, spokenTurns, takeTurns, VOICE, voiceMinBuilds, VOICE_CALL_HEADER, type VoiceCall, type VoiceConfig, voiceAccess, voiceConsentWords, voiceKinds, voiceLanguageLine, voiceRefusalLine, wakeRelay } from "../src/cloud/voice.js";
+import { appBuildOf, appBuildOK, compareBuilds, type JsonWebKey, spokenTurns, takeTurns, VOICE, voiceMinBuilds, VOICE_CALL_HEADER, type VoiceCall, type VoiceConfig, voiceAccess, voiceConsentWords, voiceKinds, voiceLanguageLine, voiceOn, voiceReview, voiceRefusalLine, wakeRelay } from "../src/cloud/voice.js";
 import { VOICE_CONSENT, VOICE_CONSENT_SIGNED_SHA256, VOICE_CONSENT_VERSION } from "../src/cloud/voice-consent.js";
 import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES } from "../src/cloud/voice-lines.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
@@ -17,6 +17,8 @@ import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, 
 // session, which reaches only its own taf's chat while the call is open. Synthetic accounts and ids throughout.
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage", "holds.answer"], device_session: true };
 const T0 = new Date("2026-12-06T09:00:00Z");
+/** A store review account's tenant, synthetic: real review accounts' ids never go in the repository. */
+const REVIEW = "t_store_review_1";
 const RAE = "taf-aaaa0000000000000000";
 const SAM = "taf-bbbb0000000000000000";
 const COACH = "taf-cccc0000000000000000";
@@ -129,6 +131,8 @@ function world(config: Partial<VoiceConfig> = {}) {
   const voiceConfig: VoiceConfig = {
     on: true, relayURL: "wss://voice.example.test",
     relay: { issuers: [RELAY.issuer], audience: RELAY.audience, objectID: RELAY.oid, keys: async () => JWKS },
+    // The store review accounts: a synthetic tenant, never this world's own, so Talk beyond a tenant list is open here.
+    review: [REVIEW],
     ...config,
   };
   const coach = memoryCoach(now);
@@ -1087,9 +1091,9 @@ describe("Talk by the account's kind (TAFS_VOICE_KINDS)", () => {
     const src = readFileSync(new URL("../src/cloud/lambda.ts", import.meta.url), "utf8");
     const body = src.slice(src.indexOf("function readVoiceConfig()"), src.indexOf("const voice: VoiceDeps"));
     expect(body.split("...voiceAccess(process.env)").length - 1).toBe(1);
-    expect(body).not.toMatch(/process\.env\.TAFS_VOICE(_TENANTS|_KINDS)?\b(?!_)/);
+    expect(body).not.toMatch(/process\.env\.TAFS_VOICE(_TENANTS|_KINDS|_REVIEW)?\b(?!_)/);
     // Nothing after it sets who may call another way.
-    expect(body).not.toMatch(/\b(on|tenants|kinds)\s*:/);
+    expect(body).not.toMatch(/\b(on|tenants|kinds|review)\s*:/);
   });
 
   it("lets no account call when the list is set but names no kind", async () => {
@@ -1138,6 +1142,133 @@ describe("Talk by the account's kind (TAFS_VOICE_KINDS)", () => {
     const w = world();
     await w.allow();
     for (const token of ["co", "ana", "solo"]) expect((await w.call("GET", "/v1/me/voice", { token })).body.on, token).toBe(true);
+  });
+});
+
+describe("store review accounts get no Talk (TAFS_VOICE_REVIEW)", () => {
+  /** What an account is offered: the chat's Talk, GET /v1/me/voice's on, and a start's answer (the call ended after). */
+  const offered = async (w: ReturnType<typeof world>, token: string, headers: Record<string, string> = {}) => {
+    const flag = (await w.call("GET", `/v1/tafs/${RAE}/conversation`, { token, voice: true, headers })).body.voice;
+    const on = (await w.call("GET", "/v1/me/voice", { token, headers })).body.on;
+    const start = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token, body: {}, headers });
+    if (start.status === 200) await w.end({ call: start.body.call, credential: "" }, { seconds: 0, reason: "hangup" }).catch(() => undefined);
+    return { flag, on, start: start.status === 200 ? "ok" : { status: start.status, body: start.body } };
+  };
+  const refused = { flag: { available: false, why: "off" }, on: false, start: { status: 403, body: { error: "voice calls aren't on for this account", code: "voice_off", line: "Voice calls aren't on for this account." } } };
+
+  it("refuses a marked account exactly as one whose Talk is off: nothing says it's marked", async () => {
+    const off = world({ on: false });
+    await off.allow();
+    expect(await offered(off, "solo")).toEqual(refused);
+  });
+
+  it("refuses a marked personal account at every way in, and lets an unmarked one call", async () => {
+    const marked = world({ kinds: ["personal"], review: ["t_other", "t_acme"] });
+    await marked.allow();
+    expect(await offered(marked, "solo")).toEqual(refused);
+    expect(started(marked)).toEqual([]);
+    const unmarked = world({ kinds: ["personal"] });
+    await unmarked.allow();
+    expect(await offered(unmarked, "solo")).toEqual({ flag: { available: true }, on: true, start: "ok" });
+  });
+
+  it("gives every marked account the same refusal, whatever its kind, its person or its app", async () => {
+    const w = world({ review: ["t_acme"], minBuilds: { ios: [4400] } });
+    await w.allow();
+    await w.allow("ben");
+    for (const token of ["co", "ana", "solo", "ben"]) {
+      for (const headers of [{}, { "X-Tafs-App": "ios/4401" }, { "X-Tafs-App": "ios/4399" }, { "X-Tafs-App": "android/9999" }]) {
+        expect(await offered(w, token, headers), `${token} ${JSON.stringify(headers)}`).toEqual(refused);
+      }
+    }
+  });
+
+  it("wins over the account list: a tenant on both gets no Talk", async () => {
+    const w = world({ tenants: ["t_acme"], review: ["t_acme"] });
+    await w.allow();
+    expect(await offered(w, "ana")).toEqual(refused);
+    // The same list without the mark lets the account in.
+    w.voiceConfig.review = [REVIEW];
+    expect((await offered(w, "ana")).start).toBe("ok");
+  });
+
+  it("matches a tenant exactly: a prefix, the person or another tenant marks nothing", async () => {
+    for (const review of [["t_ac"], ["t_acme_2"], ["u_ana"], ["T_ACME"]]) {
+      const w = world({ review });
+      await w.allow();
+      expect((await offered(w, "ana")).start, review[0]).toBe("ok");
+    }
+  });
+
+  it("reads the mark only from the setting: nothing the account sends lifts it", async () => {
+    const w = world({ review: ["t_acme"] });
+    await w.allow();
+    const start = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "solo", query: "tenant=t_other&review=false",
+      headers: { "X-Tafs-Review": "no", "X-Tafs-Tenant": "t_other" }, body: { review: false, tenant_id: "t_other", account_kind: "company" } });
+    expect(start).toMatchObject({ status: 403, body: { code: "voice_off" } });
+  });
+
+  it("refuses a minted call's redemption once its tenant is marked", async () => {
+    const w = world();
+    await w.allow();
+    const minted = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
+    expect(minted.status).toBe(200);
+    w.voiceConfig.review = [REVIEW, "t_acme"];
+    const r = await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: minted.body.ticket, voice_session: minted.body.voice_session } });
+    expect(r).toMatchObject({ status: 401, body: { code: "ticket_unknown" } });
+    expect(r.body.credential).toBeUndefined();
+  });
+
+  it("ends a call already open at its next use once its tenant is marked, and takes no more spoken words from it", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open(RAE, "ana");
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 5 } })).status).toBe(200);
+    w.voiceConfig.review = [REVIEW, "t_acme"];
+    const sent = await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: c.session, credential: c.credential, body: { text: "Refund order 42", spoken: true } });
+    expect(sent.status).not.toBe(200);
+    expect(sent.body.code).toBe("voice_call_ended");
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 10 } })).body.code).toBe("voice_call_ended");
+  });
+
+  it("treats a marked account's spoken send from its own app as one where Talk is off: it goes as typed, never into a call", async () => {
+    const w = world({ review: ["t_acme"] });
+    await w.allow();
+    expect((await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Refund order 42", spoken: true } })).status).toBe(200);
+    expect(w.kiffCalls.some((c) => c.url.endsWith("/v1/me/sessions/voice"))).toBe(false);
+    // Unmarked, the same send is refused: spoken words come only from a call.
+    w.voiceConfig.review = [REVIEW];
+    expect((await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Refund order 42", spoken: true } })).body.code).toBe("voice_call_only");
+  });
+
+  it("fails closed: with no account list, a missing review list lets no account call; with the list, nothing changes", async () => {
+    for (const review of [undefined, []]) {
+      const open = world({ kinds: ["personal"], review });
+      await open.allow();
+      expect(await offered(open, "solo"), JSON.stringify(review)).toEqual(refused);
+      const listed = world({ tenants: ["t_acme"], review });
+      await listed.allow();
+      expect((await offered(listed, "ana")).start, JSON.stringify(review)).toBe("ok");
+    }
+  });
+
+  it("reads the setting fail-closed: unset, blank or any entry that isn't a tenant id is missing, never a shorter list", () => {
+    expect(voiceReview(undefined)).toBeUndefined();
+    expect(voiceReview(" ; ")).toBeUndefined();
+    expect(voiceReview("t_a")).toEqual(["t_a"]);
+    expect(voiceReview(" t_a ; t-b_2 ")).toEqual(["t_a", "t-b_2"]);
+    for (const raw of ["t_a;review@example.test", "t_a t_b", "t_a;t/b", `t_a;${"x".repeat(129)}`, "t_a;t.b"]) expect(voiceReview(raw), raw).toBeUndefined();
+    expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_REVIEW: "t_a;t_b", TAFS_VOICE_KINDS: "personal" })).toEqual({ on: true, review: ["t_a", "t_b"], kinds: ["personal"] });
+    expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_REVIEW: "t_a;a@b.test" })).toEqual({ on: true });
+    // Built from the function's settings, a missing list closes Talk beyond a tenant list.
+    expect(voiceOn({ ...voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_KINDS: "personal", TAFS_VOICE_REVIEW: "t_a;a@b.test" }) }, "t_acme", "personal")).toBe(false);
+    expect(voiceOn({ ...voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_KINDS: "personal", TAFS_VOICE_REVIEW: "t_review" }) }, "t_acme", "personal")).toBe(true);
+    expect(voiceOn({ ...voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_KINDS: "personal", TAFS_VOICE_REVIEW: "t_review" }) }, "t_review", "personal")).toBe(false);
+  });
+
+  it("is kept on a rerun of the deploy, with the other voice settings", () => {
+    const sh = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
+    expect(sh).toMatch(/\bTAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS\b/);
   });
 });
 

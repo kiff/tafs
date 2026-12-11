@@ -1,5 +1,5 @@
 import { liveConfig } from "./live.js";
-import { cachedToken, managedIdentityToken, relayServer } from "./relay.js";
+import { cachedToken, managedIdentityToken, relayServer, TOKENS_EVERY_MS, warmTokens } from "./relay.js";
 
 /**
  * The relay's process. Its settings are names in its environment; a missing or wrong one stops it at start, named,
@@ -30,11 +30,18 @@ if (typeof live === "string") {
 }
 const tafs = https("TAFS_API");
 const audience = need("TAFS_RELAY_AUDIENCE");
+const relayToken = cachedToken(() => managedIdentityToken(audience));
+const voiceToken = cachedToken(() => managedIdentityToken("https://cognitiveservices.azure.com"));
+const log = (fields: Record<string, string | number>) => console.log(JSON.stringify({ at: new Date().toISOString(), ...fields }));
 const server = relayServer({
   endpoints: { tafs, stream: env.TAFS_STREAM_API ? https("TAFS_STREAM_API") : tafs, kiff: https("KIFF_API") },
   live,
-  relayToken: cachedToken(() => managedIdentityToken(audience)),
-  voiceToken: cachedToken(() => managedIdentityToken("https://cognitiveservices.azure.com")),
-  log: (fields) => console.log(JSON.stringify({ at: new Date().toISOString(), ...fields })),
+  relayToken,
+  voiceToken,
+  log,
 });
+// Both tokens fetched now and kept fresh, so no call waits on them; a call that comes first shares the fetch.
+const warm = () => void warmTokens({ relay: relayToken, voice: voiceToken }, log);
+warm();
+setInterval(warm, TOKENS_EVERY_MS).unref();
 server.listen(Number(env.PORT) || 8080, () => console.log(JSON.stringify({ event: "listening" })));

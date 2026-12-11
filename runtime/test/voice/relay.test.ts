@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import type http from "node:http";
 import { liveConfig, type LiveConfig } from "../../src/voice/live.js";
 import { contract } from "../contract.js";
-import { audioFrames, managedIdentityToken, MAX_AUDIO, micCounts, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
+import { audioFrames, cachedToken, managedIdentityToken, MAX_AUDIO, warmTokens, micCounts, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
 import type { LiveEvent } from "../../src/voice/responses.js";
 
 const live = liveConfig({ host: "kiff-voice.services.ai.azure.com" }) as LiveConfig;
@@ -390,4 +390,59 @@ test("the call's end logs the app's playback counts too: the taf's voice handed 
 test("an app's mic message is read as its counts, and any other message as none", () => {
   assert.deepEqual(micCounts(JSON.stringify({ type: "mic", buffers: 0, rate: 0x7fffffff, bytes: 0x80000000, sent: -1, failed: "3" })), { mic_buffers: 0, mic_rate: 0x7fffffff });
   for (const t of ['{"type":"hangup"}', '{"type":"stop"}', "not json", "null", '"mic"', '{"type":"MIC"}']) assert.equal(micCounts(t), undefined);
+});
+
+const jwt = (exp: number) => `h.${Buffer.from(JSON.stringify({ exp })).toString("base64url")}.s`;
+
+test("a token being fetched is shared: a call during the start's fetch waits for it, and nothing fetches twice", async () => {
+  let fetches = 0;
+  let release!: (t: string) => void;
+  const get = () => { fetches++; return new Promise<string>((r) => { release = r; }); };
+  const now = () => 1_000_000;
+  const token = cachedToken(get, now);
+  const atStart = token(), byACall = token();
+  assert.equal(fetches, 1);
+  release(jwt(10_000));
+  assert.equal(await atStart, jwt(10_000));
+  assert.equal(await byACall, jwt(10_000));
+  assert.equal(await token(), jwt(10_000));
+  assert.equal(fetches, 1);
+});
+
+test("a token is fetched again a minute before it expires, and a failed fetch is tried again by the next ask", async () => {
+  let clock = 0, n = 0;
+  const answers: Array<() => Promise<string>> = [async () => jwt(1_000), async () => { throw new Error("identity_503"); }, async () => jwt(5_000)];
+  const token = cachedToken(() => answers[n++]!(), () => clock);
+  assert.equal(await token(), jwt(1_000));
+  clock = 939_000;
+  assert.equal(await token(), jwt(1_000));
+  clock = 940_000;
+  await assert.rejects(token(), { message: "identity_503" });
+  assert.equal(await token(), jwt(5_000));
+  assert.equal(n, 3);
+});
+
+test("the start's warm-up fetches both tokens and logs only whether each came, never a token", async () => {
+  const lines: Array<Record<string, string | number>> = [];
+  const secret = jwt(9_999_999);
+  let asked = 0;
+  await warmTokens({
+    relay: async () => { asked++; return secret; },
+    voice: async () => { asked++; throw new Error("identity_403"); },
+  }, (f) => lines.push(f));
+  assert.equal(asked, 2);
+  assert.deepEqual(lines, [{ event: "tokens", relay: "ok", voice: "identity_403" }]);
+  const other: Array<Record<string, string | number>> = [];
+  await warmTokens({ relay: async () => { throw new Error(`no managed identity ${secret}`); } }, (f) => other.push(f));
+  assert.deepEqual(other, [{ event: "tokens", relay: "identity_failed" }]);
+  assert.ok(!JSON.stringify([lines, other]).includes(secret.split(".")[1]!));
+});
+
+test("the relay's process warms the same getters a call uses, at its start and on a timer", async () => {
+  const { readFileSync } = await import("node:fs");
+  const main = readFileSync(new URL("../../src/voice/main.ts", import.meta.url), "utf8");
+  assert.match(main, /relayToken,\s*voiceToken,/);
+  assert.match(main, /warmTokens\(\{ relay: relayToken, voice: voiceToken \}, log\)/);
+  assert.match(main, /setInterval\(warm, TOKENS_EVERY_MS\)\.unref\(\)/);
+  assert.equal(main.split("managedIdentityToken(").length - 1, 2);
 });

@@ -4,9 +4,16 @@ A person can talk to one of their tafs: a call from the taf's chat. What they as
 a message in that chat like a typed one, and the taf's answer is spoken back. Voice calls are off until consent A is
 signed and the switch (`TAFS_VOICE`) is on for the account.
 
-Three settings narrow who may call. The first two are read at every check (the chat's Talk, `GET /v1/me/voice`, a call's start, the
-relay's redemption and each use of a call):
+Four settings narrow who may call. The first three are read at every check (the chat's Talk, `GET /v1/me/voice`, a call's start, the
+relay's redemption, each use of a call and spoken sends):
 
+- **`TAFS_VOICE_REVIEW`**: the store review accounts (the App Store's and Google Play's), by KIFF tenant id, `;` between
+  them. They never get Talk, whatever their kind, plan or app build, even when `TAFS_VOICE_TENANTS` names them, and
+  they get the same `voice_off` as an account Talk is off for. Only tafs cloud's own settings hold the list, set by
+  hand with a change-log row; the tenant is KIFF's signed session's, so no account names itself in or out. **Fail
+  closed:** with no `TAFS_VOICE_TENANTS`, Talk opens beyond named accounts only once this list is set. Unset, blank,
+  or with any entry that isn't a tenant id, no account calls at all. A call already open on a tenant the list comes to
+  name ends at its next use. The real ids never go in the repository.
 - **`TAFS_VOICE_TENANTS`**: only these accounts (`;` between them).
 - **`TAFS_VOICE_KINDS`**: only accounts of these kinds, as KIFF gives the account's kind (`personal`, `company`; `;`
   between them). An account whose kind isn't set is never let in, and a word that isn't a kind lets no account in
@@ -164,7 +171,7 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    and the session, and the hold's key in the call's record, never in an answer or a log.
 2. **The socket:** the relay scales to zero between calls and takes longer to start than an app waits, so a start wakes it while KIFF answers: a GET of the relay's own `/healthz` (its `wss://` address's host), never awaited, its answer ignored, made only once the start's own checks have passed. The app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
    redeems the ticket with its own identity; tafs cloud opens the call's hold, and only then does the relay get the
-   call's credential, which never reaches the app. A hold that won't open ends the call there. The relay's identity token has 5 s and the redeem 15 s: one that doesn't answer in time closes the socket with 1008 (`identity_timeout`, `redeem_timeout` in the relay's log), never a socket left waiting. The relay logs each step before the call opens (`hello`, `redeemed`, `open`), so a call that stops says where. A ticket that isn't redeemed never reaches Azure, and once it has run out its call no longer holds the
+   call's credential, which never reaches the app. A hold that won't open ends the call there. The relay's identity token has 5 s and the redeem 15 s: one that doesn't answer in time closes the socket with 1008 (`identity_timeout`, `redeem_timeout` in the relay's log), never a socket left waiting. The relay logs each step before the call opens (`hello`, `redeemed`, `open`), so a call that stops says where. Both of the relay's tokens (tafs cloud's and Voice Live's) are fetched at its start and checked every 10 minutes, each fetched again only a minute before it expires, so a call doesn't wait on them; the `tokens` line says only whether each came (`ok` or the fetch's code), never a token. A ticket that isn't redeemed never reaches Azure, and once it has run out its call no longer holds the
    account: the next start ends it as not redeemed. A start on the same sign-in (the same device) ends its unredeemed
    start at once, ticket or not: an app that left the chat with a start on its way drops it, and can't end it, since
    the call's credential never reaches the app. Only the same sign-in, as KIFF replaces a person's voice session only
