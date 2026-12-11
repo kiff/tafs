@@ -13,6 +13,7 @@ import java.io.File
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -80,14 +81,34 @@ class VoiceSessionTest {
     val speech = ByteArray(4_800) { 7 }
     audio.mic!!(speech, speech.size)
     assertTrue("unmuted, the words go as heard", line.audio.last().all { it == 7.toByte() })
-    session.muted = true
+    session.mute(true)
     audio.mic!!(speech, speech.size)
     // Muted: a frame as long, all silence, so the relay keeps the call and a half-said turn ends.
     assertEquals(4_800, line.audio.last().size)
     assertTrue("muted, silence", line.audio.last().all { it == 0.toByte() })
-    session.muted = false
+    session.mute(false)
     audio.mic!!(speech, speech.size)
     assertTrue("unmuted again", line.audio.last().all { it == 7.toByte() })
+  }
+
+  /** The relay is told each time the person turns the microphone off or on, once per change, in the contract's own words. */
+  @Test fun muteTellsTheRelayOncePerChangeAsTheContractWritesIt() {
+    val session = VoiceSession(start, dialer, FakeAudio(), TestScope())
+    session.open()
+    listener!!.onOpen()
+    session.mute(true)
+    session.mute(true)
+    session.mute(false)
+    val mutes = line.texts.drop(1)
+    assertEquals(2, mutes.size)
+    val contract = KiffClient.json.parseToJsonElement(java.io.File("../../contracts/voice-call-socket.json").readText()).jsonObject["answer"]!!.jsonObject["from_app"]!!.jsonArray
+    val written = contract.filter { it.jsonObject["type"]?.jsonPrimitive?.content == "mute" }
+    assertEquals(written, mutes.map { KiffClient.json.parseToJsonElement(it) })
+    // A call that is over sends nothing more.
+    session.hangUp()
+    val after = line.texts.size
+    session.mute(true)
+    assertEquals(after, line.texts.size)
   }
 
   @Test fun aStartThatIsntWholeIsNeverDialled() {

@@ -21,7 +21,8 @@ import kotlin.concurrent.thread
 /**
  * The phone's microphone and speaker for a voice call (docs/voice.md): 16-bit PCM, mono, at 24 kHz both ways, as the relay takes
  * and sends it. The phone is in communication mode for the call, with the platform's echo cancelling and noise suppression where it
- * has them, and plays through the loudspeaker unless a headset is connected. Nothing is kept: audio goes to the socket or the
+ * has them, and plays through the loudspeaker unless a headset is connected, the voice raised to a speaker's level
+ * ([VoiceLoudness]). Nothing is kept: audio goes to the socket or the
  * speaker and nowhere else.
  */
 class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
@@ -32,6 +33,9 @@ class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
   private val player = Executors.newSingleThreadExecutor { Thread(it, "tafs-voice-speaker") }
   private val generation = AtomicInteger()
   private var previousMode = AudioManager.MODE_NORMAL
+
+  /** The voice raised to a speaker's level, on the speaker's thread only; one per call, as this object is. */
+  val loudness = VoiceLoudness()
 
   @Volatile private var running = false
 
@@ -82,7 +86,9 @@ class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
     val at = generation.get()
     speak {
       if (at != generation.get() || !running) return@speak
-      speaker()?.write(pcm, 0, pcm.size, AudioTrack.WRITE_BLOCKING)
+      val out = pcm.copyOf()
+      loudness.apply(out)
+      speaker()?.write(out, 0, out.size, AudioTrack.WRITE_BLOCKING)
     }
   }
 
