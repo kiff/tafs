@@ -2,9 +2,9 @@
   "about": "GET /v1/app/words?lang=<a shipped language> (no session): the apps' served words for that language, from app/strings at the tafs commit tafs cloud runs, every held key left out (app/strings/held.json). `version` is the sha256 of {lang, lines} and the answer's ETag; a conditional GET with it is 304. Each line is in app/strings' own form ({name}, {name|possessive}, a count's plural forms), and each app shows it only where vectors/served-words.json says it may. A lang the apps don't ship is 400 words_language; a build with no pack is 503 words_unavailable. Here, three lines of English's pack. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "lang": "en",
-    "version": "6bf437907ad966e8e07a8d2c3ce2c6a7181194ee7f32220f20b1fbdb60040e76",
+    "version": "fde27a181269342fb5916313e551f6f3a71e6a83dab8a4b8542ccc2ae7695b04",
     "lines": {
-      "needs_you.approve_once": "Approve once",
+      "common.try_again": "Try again",
       "work.requests_need_you": {
         "one": "{count} request needs you",
         "other": "{count} requests need you"

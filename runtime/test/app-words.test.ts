@@ -50,7 +50,8 @@ describe("the apps' served words", () => {
       expect(keys).not.toContain(k);
     }
     expect(keys.some((k) => k.startsWith("approval.") || k.startsWith("billing.") || k.startsWith("sign_in."))).toBe(false);
-    expect(keys).toContain("needs_you.approve_once");
+    expect(keys).toContain("common.try_again");
+    for (const k of ["needs_you.approve_once", "voice.call.line", "taf.remove_body", "connect.v2.key_kept"]) expect(keys).not.toContain(k);
   });
 
   it("serves a regional variant as its base's lines with its own on top", () => {
@@ -106,7 +107,7 @@ describe("the apps' served words", () => {
 
   it("is the answer the apps read", async () => {
     const pack = packOf(STRINGS, "en");
-    const lines = Object.fromEntries(["needs_you.approve_once", "work.requests_need_you", "common.didnt_go_through"].filter((k) => k in pack.lines).map((k) => [k, pack.lines[k]]));
+    const lines = Object.fromEntries(["common.try_again", "work.requests_need_you", "common.didnt_go_through"].filter((k) => k in pack.lines).map((k) => [k, pack.lines[k]]));
     const sample = { lang: "en", version: createHash("sha256").update(JSON.stringify({ lang: "en", lines })).digest("hex"), lines };
     const r = await get("lang=en", {}, async () => sample);
     contract("app-words", "GET /v1/app/words?lang=<a shipped language> (no session): the apps' served words for that language, from app/strings at the tafs commit tafs cloud runs, every held key left out (app/strings/held.json). `version` is the sha256 of {lang, lines} and the answer's ETag; a conditional GET with it is 304. Each line is in app/strings' own form ({name}, {name|possessive}, a count's plural forms), and each app shows it only where vectors/served-words.json says it may. A lang the apps don't ship is 400 words_language; a build with no pack is 503 words_unavailable. Here, three lines of English's pack.", r.body);

@@ -64,9 +64,12 @@ class HeldKeys(unittest.TestCase):
 
     def test_the_consent_and_signature_lines_are_held(self):
         for key in ("onboarding.consent_tick", "extension.page_consent_title", "settings.delete_account.download_first",
-                    "settings.devices.pair_yes", "chrome.release_allow"):
+                    "settings.devices.pair_yes", "chrome.release_allow", "needs_you.approve_once", "voice.call.line",
+                    "taf.remove_body", "record.tool_refused_money",
+                    "connect.v2.key_kept", "onboarding.kiff_terms"):
             self.assertTrue(served.held(key, self.rules), key)
-        self.assertFalse(served.held("needs_you.approve_once", self.rules))
+        self.assertTrue(any(k.startswith("export.") for k in self.en) and all(served.held(k, self.rules) for k in self.en if k.startswith("export.")))
+        self.assertFalse(served.held("common.try_again", self.rules))
 
 
 class WhatAPullRequestMayChange(unittest.TestCase):

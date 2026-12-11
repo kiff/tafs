@@ -132,7 +132,10 @@ phone number. A pack can fix a word or a translation; it can't add a line, so a 
 - **A key's meaning never changes.** Every older build shows a served line on its own old screen, so a sentence that
   says something new is a new key, and the old key is removed once no supported build reads it. An English line that
   changes under the same key needs a commit message in its pull request naming it: `same-meaning: <key>` on a line of
-  its own (several keys may share the line, split by commas). The Words read checks it. A held key needs none.
+  its own (several keys may share the line, split by commas). The Words read checks it. A held key needs none. A
+  translation's line can change its meaning too, with no English change to flag it: so the Words read reads every
+  language's changed lines in a pull request that changes these files, and a sentence that says something new in any
+  language is a new key.
 - **Every new key is decided.** A key that isn't on main yet, outside a held file, is listed in `held.json` or in
   `served_ok.json`, as the Words read decides. No list of words decides it.
 

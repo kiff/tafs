@@ -12691,6 +12691,9 @@ describe("the hosted browser's choice: asking sites not to sell, the account's o
     await s.coach.putAt("t_acme#hosted-choices", { choices: { ask_no_sale: true }, changed_at: "2026-11-01T00:00:00.000Z", at: "2026-11-01T00:00:00.000Z", version: "1", rev: 1 }, new Date("2036-01-01T00:00:00Z"), 0);
     expect((await s.get()).hosted).toMatchObject({ answered: false, choices: { ask_no_sale: false } });
     expect((await s.planque()).body).toEqual({ gpc: false });
+    // And turning it on from there widens: the old yes isn't carried over, so it takes the fingerprint again.
+    const r = await s.put({ choices: { ask_no_sale: true }, version: "2", after: "2026-11-01T00:00:00.000Z" }, false);
+    expect([r.statusCode, JSON.parse(r.body).code]).toEqual([403, "fingerprint_needed"]);
   });
 
   it("answers planque alone, with its own key, for the account it names and no other", async () => {

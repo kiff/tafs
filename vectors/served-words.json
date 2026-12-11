@@ -3,9 +3,9 @@
   "cases": [
     {
       "name": "a reworded line",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "Approve just once",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "Try it again",
       "use": true
     },
     {
@@ -129,11 +129,11 @@
     },
     {
       "name": "a plain line served as a count",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
+      "key": "common.try_again",
+      "built": "Try again",
       "served": {
-        "one": "Approve once",
-        "other": "Approve once"
+        "one": "Try again",
+        "other": "Try again"
       },
       "use": false
     },
@@ -152,100 +152,100 @@
     },
     {
       "name": "a direction override the build's line doesn't have",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "\u202eApprove once",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "\u202eTry again",
       "use": false
     },
     {
       "name": "a direction isolate the build's line doesn't have",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "Approve \u2066once\u2069",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "Try \u2066again\u2069",
       "use": false
     },
     {
       "name": "a zero-width space",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "Approve\u200bonce",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "Try\u200bagain",
       "use": false
     },
     {
       "name": "a control character",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "Approve\tonce",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "Try\tagain",
       "use": false
     },
     {
       "name": "a line break the build's line doesn't have",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "Approve\nonce",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "Try\nagain",
       "use": false
     },
     {
       "name": "a line separator",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "Approve\u2028once",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "Try\u2028again",
       "use": false
     },
     {
       "name": "a markdown link",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "[Approve once](https://example.com)",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "[Try again](https://example.com)",
       "use": false
     },
     {
       "name": "an HTML link",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "<a href=\"https://example.com\">Approve once</a>",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "<a href=\"https://example.com\">Try again</a>",
       "use": false
     },
     {
       "name": "a bold tag",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "<b>Approve</b> once",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "<b>Try</b> again",
       "use": false
     },
     {
       "name": "an entity",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "Approve &lt;once&gt;",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "Try &lt;again&gt;",
       "use": false
     },
     {
       "name": "a web address the build's line doesn't have",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "Approve once at https://example.com",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "Try again at https://example.com",
       "use": false
     },
     {
       "name": "a bare domain",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "Approve once on example.net",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "Try again on example.net",
       "use": false
     },
     {
       "name": "a www address",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "Approve once: www.example.org",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "Try again: www.example.org",
       "use": false
     },
     {
       "name": "an e-mail address the build's line doesn't have",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "Approve once or write to help@example.com",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "Try again or write to help@example.com",
       "use": false
     },
     {
@@ -257,22 +257,22 @@
     },
     {
       "name": "a phone number",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
-      "served": "Approve once or call +33 1 23 45 67 89",
+      "key": "common.try_again",
+      "built": "Try again",
+      "served": "Try again or call +33 1 23 45 67 89",
       "use": false
     },
     {
       "name": "an empty line",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
+      "key": "common.try_again",
+      "built": "Try again",
       "served": "",
       "use": false
     },
     {
       "name": "only white space",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
+      "key": "common.try_again",
+      "built": "Try again",
       "served": "  \n ",
       "use": false
     },
@@ -298,8 +298,8 @@
     },
     {
       "name": "not a line",
-      "key": "needs_you.approve_once",
-      "built": "Approve once",
+      "key": "common.try_again",
+      "built": "Try again",
       "served": 42,
       "use": false
     },

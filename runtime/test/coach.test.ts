@@ -1035,10 +1035,21 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     const lines = log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("run_ended"));
     expect(lines.map((l) => JSON.parse(l))).toEqual([{ event: "run_ended", status: "ERROR", code: "ai_unavailable", state: "needs_you" }]);
     expect(lines.join()).not.toMatch(new RegExp(`${task.json.run}|${RAE}|Rae|order 42`));
-    // A note for a run tafs cloud never started is logged too, with no read back.
-    log.mockClear();
-    await w.send("POST", "/v1/runs/ended", { run: "r_other", agent: RAE, status: "COMPLETED", ref: "bm8.unknown" });
-    expect(log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("run_ended")).map((l) => JSON.parse(l))).toEqual([{ event: "run_ended", status: "COMPLETED" }]);
+    log.mockRestore();
+  });
+
+  // Invariant: an unsigned note whose ref tafs cloud never held reads nobody's run and writes no run_ended line
+  it("reads back and logs a run's end only for a note tafs cloud took, never one with a forged ref", async () => {
+    const w = world();
+    const log = vi.spyOn(console, "log");
+    const read = vi.spyOn(w.agents.api, "getRun");
+    // A ref shaped as tafs cloud's, naming another account, that tafs cloud never minted.
+    const forged = `${Buffer.from("t_someone_else").toString("base64url")}.x`;
+    for (const status of ["ERROR", "CANCELLED", "PAUSED", "COMPLETED"]) {
+      expect((await w.send("POST", "/v1/runs/ended", { run: "r_other", agent: RAE, status, ref: forged })).body).toEqual({ taken: false });
+    }
+    expect(read).not.toHaveBeenCalled();
+    expect(log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("run_ended"))).toEqual([]);
     log.mockRestore();
   });
 

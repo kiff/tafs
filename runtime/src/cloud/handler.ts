@@ -14704,8 +14704,15 @@ async function planqueGPC(event: HTTPEvent, part: string | undefined, deps: Deps
  * Coach's next turn, and the app shows it in Coach's chat at once.
  */
 async function runEnded(event: HTTPEvent, deps: Deps): Promise<unknown> {
+  // The note is unsigned: its run is read back and logged only once tafs cloud took it, so a ref it never held reads
+  // nobody's run and writes no line (logRunEnded).
   const note = parseNote(rawBody(event));
-  if (note) await logRunEnded(note, deps);
+  const out = await runEndedTaken(note, deps);
+  if (note && out.taken) await logRunEnded(note, deps);
+  return out;
+}
+
+async function runEndedTaken(note: ReturnType<typeof parseNote>, deps: Deps): Promise<{ taken: boolean }> {
   // A run that paused waiting for a vendor's event whose event already came (a fast vendor) is answered now.
   if (note && deps.doors) await answerKeptEvents(note, doorContext(deps));
   if (note && deps.doors && await apiRunEnded(note, doorContext(deps), (await deps.doors.config()).publicURL)) return { taken: true };
