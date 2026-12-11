@@ -256,8 +256,8 @@ final class VoiceCallTests: XCTestCase {
             XCTFail("a message of a known sender that doesn't read still fails the read")
         } catch {}
         // The watch shows the person's typed words and the taf's only: a call's turns stay on the phone.
-        XCTAssertEqual(WatchRelay.chatLines(thread.messages).map(\.text), ["Done.", "Typed."])
-        XCTAssertNil(WatchRelay.wholeLine(thread.messages, id: thread.messages[1].id), "the voice's words are never read as the taf's on the wrist")
+        XCTAssertEqual(KeptWatchReading.chatLines(thread.messages).map(\.text), ["Done.", "Typed."])
+        XCTAssertNil(KeptWatchReading.wholeLine(thread.messages, id: thread.messages[1].id), "the voice's words are never read as the taf's on the wrist")
         // Drawn as said, never as the taf's: the voice under its own name, each marked.
         let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
         XCTAssertTrue(views.contains("Text(Words.Voice.Turn.voice + \" · \" + Words.Voice.Turn.saidInCall)"), "the voice is named, never the taf")
