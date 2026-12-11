@@ -1020,6 +1020,8 @@ export const HELD = Object.freeze({
     "voice.no_microphone",
     "voice.not_on_device",
     "voice.tafs_turns_your_voice_into",
+    "voice.turn.said_in_call",
+    "voice.turn.voice",
     "voice.voice_becomes_text_device_not",
     "watch.approve_on_phone",
     "watch.ask_needs_consent",
