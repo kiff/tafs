@@ -1554,6 +1554,23 @@ are not yet.
   into (`filledPages`): a `back` to it reads and looks as after Done, with no field's value, even if the page set the
   attribute back.
 
+## Asking sites not to sell or share
+
+With a yes to `ask_no_sale` in this Chrome's choices (below), a run's tabs ask each site not to sell or share the person's data,
+as Global Privacy Control says it (`gpc.js`, `runner.js`):
+
+- **The header:** each request of a run's tab carries `Sec-GPC: 1`, by the same session rule that sets the tab's user agent,
+  scoped to the run's tabs only (`tabIds`), so a tab of the person's own, opened beside the run, never carries it. It's the
+  signal that holds: it goes with every request, the page's first included.
+- **The property:** `navigator.globalPrivacyControl` reads `true` in the page's own world, set with the dialog guard once the
+  tab's document has committed. That's best effort: a script the page runs before it may read it unset.
+- **Read once per run,** when the run's tab is first fenced, from tafs cloud's choices with the pairing's id, under the same
+  timer as a pause's read: a refusal, a failure, a slow read, no pairing or no yes is no, and the run goes on without asking.
+- **Taken away with the tab:** when the run gives the tab back, stops, or the tab closes, the rule goes with the fence and the
+  property is removed, so the next request carries no `Sec-GPC`.
+- No new permission and no manifest change: the header goes by the run's existing session rules, the property by its existing
+  script injection.
+
 ## Its choices
 
 A paired Chrome's choices are kept by tafs cloud with the account, one record per Chrome (`runtime/src/cloud/chrome-choices.ts`). The extension, the apps, Coach and a run's start read them. They are the Chrome's, for every taf; a taf's own part stays on its Card, and reading the page you're on stays each person's own (`/v1/me/page-consent`). The shapes and cases are [vectors/chrome-choices.json](../vectors/chrome-choices.json).
