@@ -21,6 +21,7 @@ WAT JE ZIET
 • Chat: vraag een taf wat het gedaan heeft, of zeg het wat het anders moet doen, en volg zijn werk terwijl het gebeurt.
 • Jij bepaalt wat er echt gebeurd is: als een app niet kan bevestigen dat een actie is gelukt, vraagt tafs je „Is dit gebeurd?” Niets telt op goed geluk als gedaan.
 • Op een Wear OS-horloge toont de tafs-tegel hoeveel vastgehouden aanroepen op jou wachten zolang het horloge ontgrendeld is, en opent tafs op het horloge.
+• Voeg de complicatie „Vraag tafs” toe aan je wijzerplaat: tik op de microfoon en tafs opent op je ontgrendelde horloge en luistert. De complicatie toont nooit een aantal of een taf.
 
 JE GEGEVENS
 Het taf ziet nooit je wachtwoorden. Goedkeuringen worden ondertekend met een sleutel in de beveiligde hardware van je telefoon. Stilzetten zet één taf, of allemaal, stil met één tik. Geen advertenties, geen trackers. Verwijder je account in de app, onder Account, of zie kiff.dev/nl/tafs/privacy#rights.

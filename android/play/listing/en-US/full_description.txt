@@ -21,6 +21,7 @@ WHAT YOU SEE
 • Chat: ask a taf what it did, or tell it what to do differently, and watch its work as it goes.
 • You decide what really happened: when an app can't confirm an action went through, tafs asks you "Did this happen?" Nothing is counted as done on a guess.
 • On a Wear OS watch, the tafs tile shows how many held calls need you while the watch is unlocked, and opens tafs on the watch.
+• Add the Ask tafs complication to your watch face: tap its microphone, and tafs opens on your unlocked watch, listening. The complication never shows a count or a taf.
 
 YOUR DATA
 The taf never sees your passwords. Approvals are signed with a key kept in your phone's secure hardware. Halt stops one taf, or all of them, with one tap. No ads, no trackers. Delete your account in the app, under Account, or see kiff.dev/tafs/privacy#rights.
