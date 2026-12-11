@@ -4305,6 +4305,28 @@ test("a run stopped while its first page still loads keeps that tab: Chrome's pe
   assert.ok(removed.includes(blank), "a tab going only to about:blank still closes");
 });
 
+test("a tab left while its first page loaded is the taf's once that page is in: the next run's tidy-up closes it", async () => {
+  const c = fakeChrome({ ownerWindow: OWNER_WINDOW });
+  const r = runner(c);
+  await r.handle(step());
+  await r.moreTab(r.runs.get("run_1"));
+  const loading = r.runs.get("run_1").tab;
+  const get = c.tabs.get;
+  let loaded = false;
+  c.tabs.get = async (id) =>
+    id === loading
+      ? { ...(await get(id)), active: false, url: loaded ? "https://shop.example/cart" : "about:blank", pendingUrl: loaded ? undefined : "https://shop.example/cart" }
+      : get(id);
+  await r.stop("run_1");
+  assert.equal((await r.doneTabs())["grant:g_1"].tabs.find((t) => t.id === loading).url, "https://shop.example/cart", "saved with the page it goes to");
+  // The page comes in; the person never touched the tab. The taf's next tidy-up closes it like any tab the taf left.
+  loaded = true;
+  await r.closeDone("grant:g_1", true);
+  const removed = c.calls.filter((x) => x[0] === "tabs.remove").flatMap((x) => [].concat(x[1]));
+  assert.ok(removed.includes(loading), "the tab the taf opened closes");
+  assert.ok(!c.calls.some((x) => x[0] === "tabs.ungroup" && [].concat(x[1]).includes(loading)), "never read as the person's");
+});
+
 test("a tab a finished run left shows no bar while another run works; a tab of the person's still does", async () => {
   const c = fakeChrome({ ownerWindow: OWNER_WINDOW });
   const bars = [];

@@ -1186,7 +1186,12 @@ export class Runner {
       // stays: the person sees the page the taf opened.
       const loading = tab.pendingUrl && !isBlank(tab.pendingUrl);
       if (!run.joined.has(id) && (url == null || isBlank(url)) && !loading) blank.push(id);
-      else tabs.push(run.joined.has(id) ? { id, url, joined: true } : { id, url });
+      // A loading tab is saved with the page it's going to, not its blank one: once that page is in, closeDone would otherwise
+      // read it as moved, the person's, and leave it open and out of the group.
+      else {
+        const saved = loading && (url == null || isBlank(url)) ? tab.pendingUrl : url;
+        tabs.push(run.joined.has(id) ? { id, url: saved, joined: true } : { id, url: saved });
+      }
     }
     if (blank.length) await Promise.resolve(this.chrome.tabs.remove(blank)).catch(() => {});
     done[key] = { name: run.taf || "taf", tabs, window: run.ownWindow && run.windowId != null ? run.windowId : null, group: run.groupId ?? null };
