@@ -215,15 +215,18 @@ enum VoiceRelay {
         var processed = 1
         /// The loudest sample heard, 0 to 32768: 0 means exact silence only.
         var peak = 0
+        /// The taf's sound the speaker was given to play, and what it couldn't take: whether the taf was heard.
+        var played = 0, playDropped = 0
     }
 
     /// The `mic` message: the counts, each a whole number from 0 to 2^31 − 1, so the relay's `ended` line says whether
-    /// the microphone heard, converted and sent, even on a call the relay ends itself.
+    /// the microphone heard, converted and sent, and whether the speaker played the taf, even on a call the relay ends itself.
     static func mic(_ c: MicCounts) -> String {
         func n(_ v: Int) -> Int { min(max(v, 0), Int(Int32.max)) }
         let o: [String: Any] = ["type": "mic", "buffers": n(c.buffers), "converted": n(c.converted), "failed": n(c.failed),
                                 "bytes": n(c.bytes), "channels": n(c.channels), "rate": n(c.rate), "sent": n(c.sent),
-                                "send_failed": n(c.sendFailed), "processed": n(c.processed), "peak": n(c.peak)]
+                                "send_failed": n(c.sendFailed), "processed": n(c.processed), "peak": n(c.peak),
+                                "played": n(c.played), "play_dropped": n(c.playDropped)]
         guard let data = try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys]) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
     }

@@ -109,7 +109,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   consent A is given or can be drawn whole (`App/VoiceCalls.swift`, `talkable`). The call starts with **tafs cloud's id**
   for the taf, from `cloudTaf(for:)` as the chat's reads send it, never the KIFF agent the app keys a taf by (a call on
   the agent's id is refused `not_your_taf`); `VoiceCallTests` fails if the request or the chat names another id. The
-  first tap asks for the microphone, then shows consent A if it isn't given; Allow sends the yes and then starts the call.
+  first tap shows consent A if it isn't given, and asks for nothing else; Allow sends the yes, then asks for the microphone,
+  then starts the call, so the system's microphone prompt never comes before consent A (as Android's).
   A refused start shows tafs cloud's `line` above the box, else its words or message.
 - **Consent A** (`KIFF/VoiceCall.swift`, `VoiceConsentRead.drawable`): drawn only whole, with the SHA-256 checked over
   exactly the words shown (`title\nbody\n[allow] [not_now]\n`); the sheet and the call's screen are presented once,
@@ -220,10 +221,14 @@ IANA time zone in `X-Time-Zone`, as Android's: the taf and its voice say dates a
 On the iPhone and iPad the microphone joins the audio engine's graph through a muted mixer, so its input is pulled with
 voice processing on. A capture that has heard nothing at all 3 s in (no buffer converted, or only exact zeros) starts
 again with voice processing off; without it the voice may hear itself on the loudspeaker, which a headset avoids.
+The speaker's side (the mixer to the output, then the player) is joined only after voice processing is switched, in each
+capture: the switch changes the output's format, and a player joined before it played nothing on an iPad. A call's start
+waits at most 15 s for tafs cloud, so Talk, off while it waits, comes back even when the start went over a line that dropped.
 
 While a call is open, the iPhone and iPad send the relay their microphone's and socket's counts every 5 s, as a message of
-its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak"}`
-(`processed` 1 or 0, whether voice processing is still on; `peak` the loudest sample, 0 to 32768), whole numbers
+its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak","played","play_dropped"}`
+(`processed` 1 or 0, whether voice processing is still on; `peak` the loudest sample, 0 to 32768; `played` and
+`play_dropped` the taf's frames the speaker took and couldn't take, so the relay's end says whether the taf was heard), whole numbers
 only, never audio or words. Once the relay keeps the last `mic` and logs it on `ended`, a call the relay ends for hearing
 nothing still says whether the microphone heard, converted and sent; a relay that doesn't know `mic` ignores it.
 
