@@ -45,6 +45,7 @@ final class VoiceCallTests: XCTestCase {
         }
         func audio(_ pcm: Data) { frames.append(pcm) }
         func close() { closed = true }
+        func sendCounts() -> (sent: Int, failed: Int) { (frames.count, 1) }
     }
 
     @MainActor private final class Dialer: VoiceDialer {
@@ -68,6 +69,8 @@ final class VoiceCallTests: XCTestCase {
         func play(_ pcm: Data) { played.append(pcm) }
         func flush() { flushed += 1 }
         func stop() { micOn = false; stopped += 1 }
+        var counts = VoiceRelay.MicCounts()
+        func micCounts() -> VoiceRelay.MicCounts { counts }
     }
 
     private var start: VoiceStart {
@@ -139,6 +142,89 @@ final class VoiceCallTests: XCTestCase {
         // Coach's chat has no Talk: Coach isn't on voice calls.
         let coach = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/SetupChatView.swift"), encoding: .utf8)
         XCTAssertFalse(coach.contains("TalkButton"))
+    }
+
+    /// A call's words are its taf's chat messages: once the call is over (the relay ended it, or the person hung up), the
+    /// app is told once, with tafs cloud's id for the taf, and reads that chat again then, as Windows, Linux and Android
+    /// do, rather than at the chat's next read, which waits while nothing is at work.
+    func testACallThatEndsTellsTheAppOnceWithItsTafsId() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        var ended: [String] = []
+        voice.onEnded = { ended.append($0) }
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        let line = try XCTUnwrap(dialer.listener)
+        line.lineOpened()
+        line.lineText(#"{"type":"state","state":"listening"}"#)
+        XCTAssertEqual(voice.call?.state.state, "listening")
+        XCTAssertEqual(ended, [], "an open call that changes state isn't over")
+        line.lineText(#"{"type":"ended","reason":"hangup"}"#)
+        XCTAssertEqual(ended, ["taf_1"], "over: told once, with tafs cloud's id")
+        // Ended by the relay: the screen closes by itself, and the chat says why above its box. Talk can be tapped again.
+        XCTAssertNil(voice.call, "never left on a dead call")
+        XCTAssertEqual(voice.error, Words.Voice.Call.ended)
+        XCTAssertEqual(voice.errorTaf, "taf_1")
+        voice.hangUp()
+        line.lineText(#"{"type":"ended","reason":"time"}"#)
+        XCTAssertEqual(ended, ["taf_1"], "and only once")
+
+        // The app reads that taf's chat again then.
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("voice.onEnded = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }"))
+        XCTAssertTrue(model.contains("guard mode == .kiff, let tafID = tafID(cloud: cloudID) else { return }\n        Task { await loadChat(tafID) }"))
+    }
+
+    /// Dates and times are said where the person is, never in UTC. A call's start, as every request to tafs cloud, carries this device's
+    /// IANA zone (`X-Time-Zone`, as Android's): tafs cloud says dates and times there, else in the account's zone.
+    func testTheCallsStartAndEveryRequestCarryThisDevicesTimeZone() async throws {
+        let cloud = stubbedCloud()
+        let before = TafsCloud.deviceTimeZone
+        TafsCloud.deviceTimeZone = { "Pacific/Kiritimati" }
+        defer { TafsCloud.deviceTimeZone = before }
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        _ = try await cloud.startVoice(cloudID: "taf_1", lang: "en")
+        let start = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/taf_1/voice/session" })
+        XCTAssertEqual(start.value(forHTTPHeaderField: "X-Time-Zone"), "Pacific/Kiritimati")
+
+        // Every request built for tafs cloud, in any of its files (the plain one, the message and run streams, the cached
+        // read, Drive's stream), sets the zone where it sets the language. KIFF's and planque's requests aren't tafs cloud's.
+        let kiff = Self.repo.appendingPathComponent("ios/Tafs/KIFF")
+        let files = try FileManager.default.contentsOfDirectory(atPath: kiff.path).filter { $0.hasPrefix("TafsCloud") && $0.hasSuffix(".swift") }
+        XCTAssertTrue(files.contains("TafsCloud+Drive.swift"), "every TafsCloud file is read: \(files)")
+        var language = 0, zone = 0
+        for file in files {
+            let source = try String(contentsOf: kiff.appendingPathComponent(file), encoding: .utf8)
+            let here = source.components(separatedBy: "forHTTPHeaderField: \"Accept-Language\")").count - 1
+            let zoned = source.components(separatedBy: "deviceTimeZone(), forHTTPHeaderField:").count - 1
+            XCTAssertEqual(zoned, here, "\(file): each request with the language carries the zone")
+            language += here
+            zone += zoned
+        }
+        XCTAssertGreaterThanOrEqual(language, 5)
+        XCTAssertEqual(zone, language)
+    }
+
+    func testAPersonsHangUpTellsTheAppToo() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_2/voice/session"] = (200, #"{"call":"c2","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { true }, language: { "en" })
+        var ended: [String] = []
+        voice.onEnded = { ended.append($0) }
+        await voice.load()
+        await voice.talk(cloudID: "taf_2", name: "Front desk")
+        try XCTUnwrap(dialer.listener).lineOpened()
+        voice.hangUp()
+        XCTAssertEqual(ended, ["taf_2"])
+        XCTAssertNil(voice.call, "the person's hang-up closes the screen")
+        XCTAssertNil(voice.error, "with no line: they chose it")
+        voice.close()
+        XCTAssertEqual(ended, ["taf_2"], "closing the screen after isn't a second end")
     }
 
     /// A taf's chat read says whether Talk can be drawn on it (`voice.available`): false, or sent but unreadable, hides it
@@ -338,6 +424,76 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(sound.played.map(\.count), [480])
         session.lineText(#"{"type":"flush"}"#)
         XCTAssertEqual(sound.flushed, 1)
+    }
+
+    /// The relay ends a call it hears nothing on by itself, so the app's own counts go to it while the call is open (`mic`,
+    /// every 5 s): what the microphone heard, converted and sent, as whole numbers. They start with the microphone, and
+    /// stop with the call.
+    func testAnOpenCallSendsItsMicrophonesCountsUntilItEnds() async throws {
+        let dialer = Dialer(), sound = Sound()
+        sound.counts = VoiceRelay.MicCounts(buffers: 50, converted: 48, failed: 2, bytes: 98_304, channels: 3, rate: 48_000,
+                                            processed: 0, peak: 1_234)
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        session.micEvery = 20_000_000
+        session.open()
+        try await Task.sleep(nanoseconds: 80_000_000)
+        XCTAssertFalse(dialer.line.texts.contains { $0.contains(#""type":"mic""#) }, "nothing before the microphone runs")
+        session.lineOpened()
+        dialer.line.frames = [Data(count: 960), Data(count: 960)]
+        try await Task.sleep(nanoseconds: 120_000_000)
+        let mic = try XCTUnwrap(dialer.line.texts.last { $0.contains(#""type":"mic""#) })
+        let read = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(mic.utf8)) as? [String: Any])
+        XCTAssertEqual(read["type"] as? String, "mic")
+        XCTAssertEqual(read["buffers"] as? Int, 50)
+        XCTAssertEqual(read["converted"] as? Int, 48)
+        XCTAssertEqual(read["failed"] as? Int, 2)
+        XCTAssertEqual(read["bytes"] as? Int, 98_304)
+        XCTAssertEqual(read["channels"] as? Int, 3)
+        XCTAssertEqual(read["rate"] as? Int, 48_000)
+        XCTAssertEqual(read["sent"] as? Int, 2)
+        XCTAssertEqual(read["send_failed"] as? Int, 1)
+        XCTAssertEqual(read["processed"] as? Int, 0, "the capture went on without voice processing")
+        XCTAssertEqual(read["peak"] as? Int, 1_234)
+        XCTAssertEqual(Set(read.keys), ["type", "buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed",
+                                        "processed", "peak"], "numbers only")
+        session.lineText(#"{"type":"ended","reason":"quiet"}"#)
+        let sentAtEnd = dialer.line.texts.count
+        try await Task.sleep(nanoseconds: 80_000_000)
+        XCTAssertEqual(dialer.line.texts.count, sentAtEnd, "nothing once the call is over")
+        // Whole numbers from 0 to 2^31 − 1.
+        let clamped = VoiceRelay.mic(VoiceRelay.MicCounts(buffers: -4, bytes: Int.max))
+        XCTAssertTrue(clamped.contains(#""buffers":0"#) && clamped.contains(#""bytes":2147483647"#), clamped)
+    }
+
+    /// The iPad's calls sent the relay nothing it could hear. The microphone joins the engine's graph through a muted mixer,
+    /// so its input is pulled with voice processing on; and a capture that has heard nothing at all a few seconds in (no
+    /// buffer converted, or only exact zeros) starts again with voice processing off.
+    func testAMicrophoneThatHearsNothingIsCapturedAgainWithoutProcessing() throws {
+        func pcm(_ samples: [Int16]) -> Data { samples.withUnsafeBytes { Data($0) } }
+        XCTAssertEqual(VoiceMicCounts.peak(pcm([0, 3, -120, 7])), 120)
+        XCTAssertEqual(VoiceMicCounts.peak(pcm([.min])), 32768, "the loudest negative sample")
+        XCTAssertEqual(VoiceMicCounts.peak(Data()), 0)
+
+        let none = VoiceMicCounts()
+        XCTAssertTrue(none.heardNothing, "no buffer at all")
+        none.buffer(nil)
+        XCTAssertTrue(none.heardNothing, "buffers the converter gave nothing for")
+        let zeros = VoiceMicCounts()
+        for _ in 0..<70 { zeros.buffer(pcm(Array(repeating: 0, count: 480))) }
+        XCTAssertTrue(zeros.heardNothing, "seconds of exact zeros")
+        let room = VoiceMicCounts()
+        room.buffer(pcm(Array(repeating: 0, count: 479) + [2]))
+        XCTAssertFalse(room.heardNothing, "a room's faintest sound is something")
+        XCTAssertEqual(room.peak, 2)
+        XCTAssertEqual(zeros.peak, 0)
+        XCTAssertEqual(VoiceRelay.MicCounts().processed, 1, "voice processing is on until the fallback")
+
+        let source = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
+        XCTAssertTrue(source.contains("sink.outputVolume = 0"), "the sink is muted: nothing of the microphone is played")
+        XCTAssertTrue(source.contains("engine.connect(input, to: sink, format: inFormat)"), "the input is in the graph")
+        XCTAssertTrue(source.contains("guard let self, !Task.isCancelled, self.running, self.processed, self.counts.heardNothing else { return }"))
+        XCTAssertTrue(source.contains("guard self.capture(processed: false) else { return self.stop() }"))
+        XCTAssertEqual(PhoneVoiceAudio.silentFor, 3_000_000_000)
     }
 
     func testTheRelaysEndSaysWhyAndHangingUpSendsHangupOnce() {

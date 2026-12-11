@@ -39,6 +39,9 @@ final class VoiceCalls: ObservableObject {
     /// Which account's calls these are: a sign-out moves it on, so an answer that comes back after it (a start, a yes, a
     /// read) is dropped, never opened or kept for the next person.
     private var generation = 0
+    /// Told once a call is over, with its taf's tafs cloud id: the words of the call are that taf's chat messages, so
+    /// the app reads its chat again then, as Windows, Linux and Android do, and doesn't wait for the next read.
+    var onEnded: ((String) -> Void)?
     /// Whether the app is on screen (the app's scene phase): a start that lands while it's away opens no microphone, as
     /// Android's `onScreen`. No call runs unseen.
     var onScreen = true
@@ -153,13 +156,37 @@ final class VoiceCalls: ObservableObject {
     func stop() { session?.stop() }
 
     /// The person's hang-up, or leaving the call.
-    func hangUp() { session?.hangUp() }
+    func hangUp() {
+        hungUp = true
+        session?.hangUp()
+    }
+
+    /// The person hung up this call: its end closes the screen with no line, since they chose it.
+    private var hungUp = false
+
+    /// Every change of the call on screen, from its session (or the screenshots' sample). Once it's over, the app is told
+    /// (`onEnded`), and a call that ended without the person hanging up (the relay ended it, the line went, the
+    /// microphone was refused) closes its screen by itself and says why above the chat's box: the person is back in the
+    /// chat, with Talk to tap again, never left on a dead call with End call.
+    func changed(_ state: VoiceCallState, cloudID: String) {
+        guard call?.cloudID == cloudID else { return }
+        let wasOver = call?.state.over == true
+        call?.state = state
+        guard state.over, !wasOver else { return }
+        onEnded?(cloudID)
+        if !hungUp {
+            error = state.stateWords
+            errorTaf = cloudID
+        }
+        close()
+    }
 
     /// The call screen closes once the call is over.
     func close() {
         guard let call, call.state.over else { return }
         session = nil
         self.call = nil
+        hungUp = false
     }
 
     /// Clears a refusal shown above the box.
@@ -185,6 +212,14 @@ final class VoiceCalls: ObservableObject {
         read = VoiceConsentRead(on: true, consent: .init(version: "1"), versionInForce: "1")
         guard call, self.call == nil else { return }
         self.call = Call(cloudID: "", name: name, state: VoiceCallState(phase: .open, state: "listening", includedSecondsLeft: 600))
+    }
+
+    /// `-callEnds YES`: the server ends the sample's call, through the same path as the relay's end, when the UI test says
+    /// so (`voice-call.server-ends`), never on a clock: a slow simulator would end it before the test ever saw the call.
+    func sampleServerEnds() {
+        guard Screenshots.callEnds, var state = call?.state else { return }
+        state.phase = .ended
+        changed(state, cloudID: "")
     }
 
     private func start(cloudID: String, name: String) async {
@@ -221,10 +256,8 @@ final class VoiceCalls: ObservableObject {
         let session = VoiceSession(start: started, dialer: dialer(), audio: audio())
         self.session = session
         call = Call(cloudID: cloudID, name: name, state: session.state)
-        session.onChange = { [weak self] state in
-            guard let self, self.call?.cloudID == cloudID else { return }
-            self.call?.state = state
-        }
+        hungUp = false
+        session.onChange = { [weak self] state in self?.changed(state, cloudID: cloudID) }
         session.open()
     }
 }

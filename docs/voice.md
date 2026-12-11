@@ -204,3 +204,24 @@ error's own text.
 
 When the call screen closes, Android's chat comes back at its newest message, where the call's sent words and the taf's
 answer are, and follows what arrives next, whatever was read back before the call (`TafChatView`).
+
+Every request the iPhone and iPad make to tafs cloud, a call's start and a taf's message included, carries the device's
+IANA time zone in `X-Time-Zone`, as Android's: the taf and its voice say dates and times where the person is.
+
+On the iPhone and iPad the microphone joins the audio engine's graph through a muted mixer, so its input is pulled with
+voice processing on. A capture that has heard nothing at all 3 s in (no buffer converted, or only exact zeros) starts
+again with voice processing off; without it the voice may hear itself on the loudspeaker, which a headset avoids.
+
+While a call is open, the iPhone and iPad send the relay their microphone's and socket's counts every 5 s, as a message of
+its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak"}`
+(`processed` 1 or 0, whether voice processing is still on; `peak` the loudest sample, 0 to 32768), whole numbers
+only, never audio or words. Once the relay keeps the last `mic` and logs it on `ended`, a call the relay ends for hearing
+nothing still says whether the microphone heard, converted and sent; a relay that doesn't know `mic` ignores it.
+
+A call that ends without the person hanging up (the relay ended it, the line went, the microphone was refused) closes its
+screen by itself on the iPhone and iPad (`VoiceCalls.changed`): the person is back in the taf's chat, with why it ended
+above the box and Talk to tap again, never on a dead call under End call. Their own End call closes it with no line.
+
+On the iPhone and iPad, the moment a call is over (the relay ended it, or the person hung up) the app reads that taf's chat
+again (`VoiceCalls.onEnded`, `AppModel.callEnded`), so the call's words are there as the screen closes, not at the
+chat's next read, which waits while nothing is at work.

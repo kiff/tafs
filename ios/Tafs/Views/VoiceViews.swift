@@ -209,6 +209,12 @@ struct VoiceCallScreen: View {
                 .buttonStyle(.plain)
                 .padding(.top, 12)
                 .accessibilityIdentifier("voice-call.end")
+                // Only with `-callEnds YES` (the UI test of a call the server ends): the server's end, when the test says.
+                if Screenshots.callEnds {
+                    Button { voice.sampleServerEnds() } label: { Image(systemName: "bolt.horizontal").frame(width: 44, height: 44) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("voice-call.server-ends")
+                }
             }
             .padding(.horizontal, 18).padding(.top, 28).padding(.bottom, 22)
             .frame(maxWidth: 560)

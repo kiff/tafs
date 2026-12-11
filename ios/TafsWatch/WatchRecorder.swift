@@ -1,7 +1,7 @@
 import AVFoundation
 import SwiftUI
 
-/// Not cut off by a pause (row 44, A; as Wear OS's tafs#1587 and #1596), behind `WatchVoice.on` (off): the watch records
+/// Not cut off by a pause (row 44, A; as Wear OS's tafs#1587 and #1596), behind `WatchVoice.on` (on): the watch records
 /// itself, since the system's dictation ends on its own pause rule and hands back text, never the sound. The recording ends
 /// on ✓, at `WatchVoice.limit`, or after about `WatchVoice.quietEnds` with nothing said. Then it goes to the paired iPhone,
 /// which turns it into text with its on-device recognizer only, and the text goes to Check before sending: nothing is sent

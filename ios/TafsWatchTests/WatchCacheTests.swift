@@ -135,6 +135,6 @@ final class WatchCacheTests: XCTestCase {
     func testOffKeepsNothing() {
         cache(on: false).keep([rae])
         XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
-        XCTAssertFalse(WatchCache.on)
+        XCTAssertTrue(WatchCache.on, "on, with the privacy page's line live")
     }
 }

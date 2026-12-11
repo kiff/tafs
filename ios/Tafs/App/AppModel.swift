@@ -281,7 +281,18 @@ final class AppModel: ObservableObject {
     let cloud: TafsCloud
     /// Talking to a taf (docs/voice.md): Talk, consent A and the call, beside the model as Dictation is. Its calls go to
     /// tafs cloud with tafs cloud's id for the taf (`cloudTaf(for:)`), never the KIFF agent.
-    lazy var voice = VoiceCalls(cloud: { [unowned self] in self.cloud })
+    lazy var voice: VoiceCalls = {
+        let voice = VoiceCalls(cloud: { [unowned self] in self.cloud })
+        // A call that ends reads its taf's chat again at once: what was said in it is there (docs/voice.md).
+        voice.onEnded = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }
+        return voice
+    }()
+
+    /// A call with the taf behind `cloudID` is over: its chat is read again now, not at the next read.
+    func callEnded(cloudID: String) {
+        guard mode == .kiff, let tafID = tafID(cloud: cloudID) else { return }
+        Task { await loadChat(tafID) }
+    }
     /// planque, which keeps each taf's vendor sign-ins (kiff/planque, #51).
     let planque: PlanqueClient
     /// The vendor's sign-in page, opened for a connection the owner approved.
@@ -4042,7 +4053,8 @@ final class AppModel: ObservableObject {
                 return
             }
             let r = try await cloud.report(cloudTaf.id, session: session)
-            reports[cloudTaf.id] = RunReport(session: session, at: latest.at, status: r.status, text: r.text)
+            // A run that started and then stopped on an error says why on its row: its report has no text then.
+            reports[cloudTaf.id] = RunReport(session: session, at: latest.at, status: r.status, text: r.text, error: latest.error)
         } catch {
             var r = reports[cloudTaf.id] ?? RunReport()
             r.error = Words.Report.runsNotLoaded(why: "\(error.localizedDescription)")
@@ -11953,6 +11965,9 @@ enum Screenshots {
     /// reads it.
     static let talksFirstStart = ##"{"setup":null,"start":{"state":"to_give","scheme":"kiff.request.v1","agent_id":"setup","talks_first":true,"requests":[{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":{"agent_id":"setup","label":"Coach","no_tools":true}}]}}"##
     static var call: Bool { voice && UserDefaults.standard.bool(forKey: "call") }
+    /// `-callEnds YES`, with `-call YES`: the call screen shows the UI test a way to have the server end the call, as the
+    /// relay's end does (the UI test that the ended call's screen closes by itself), never on a clock.
+    static var callEnds: Bool { call && UserDefaults.standard.bool(forKey: "callEnds") }
     /// `-screen download -download preparing|ready|failed|none`: Download my data's row in that state, over the sample
     /// (no server), for its screenshots beside design/download-my-data-mockup.
     static var download: TafsCloud.DataExport? {
