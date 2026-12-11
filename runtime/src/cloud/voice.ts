@@ -4,8 +4,6 @@ import type { Fetch, KIFFIdentity } from "./kiff.js";
 import { VOICE_CONSENT, VOICE_CONSENT_VERSION, type VoiceConsentText } from "./voice-consent.js";
 import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES, type VoiceRefusalLines } from "./voice-lines.js";
 import { lowQuality } from "../voice/languages.js";
-import { maskedCodes } from "./page-codes.js";
-import { maskSecrets } from "./page-secrets.js";
 
 /**
  * A voice call with a taf (docs/voice-call.md, contracts/voice-call.json).
@@ -886,7 +884,7 @@ const TURN_FIELDS = new Set(["by", "text", "at"]);
  * sends one finds out at once. Each turn's words are masked as a typed message's are and cut at VOICE.turnChars, and
  * its time is kept within the call. A turn with no words is left out.
  */
-export function spokenTurns(body: Record<string, unknown>, record: VoiceCall, now: Date): SpokenTurn[] {
+export function spokenTurns(body: Record<string, unknown>, record: VoiceCall, now: Date, mask: (said: string) => string): SpokenTurn[] {
   const bad = (why: string) => new VoiceRefusal(400, "voice_turns_invalid", why);
   if (Object.keys(body).some((k) => k !== "turns")) throw bad("a turns post carries only turns");
   if (!Array.isArray(body.turns) || body.turns.length === 0) throw bad("turns is a list of the call's turns");
@@ -901,7 +899,7 @@ export function spokenTurns(body: Record<string, unknown>, record: VoiceCall, no
     if (typeof turn.text !== "string") throw bad("a turn's text is words");
     const said = typeof turn.at === "string" ? Date.parse(turn.at) : NaN;
     if (Number.isNaN(said)) throw bad("a turn's at is a time");
-    const text = maskedCodes(maskSecrets(turn.text)).trim().slice(0, VOICE.turnChars);
+    const text = mask(turn.text).trim().slice(0, VOICE.turnChars);
     if (!text) continue;
     out.push({ by: turn.by, text, at: new Date(Math.min(Math.max(said, from), now.getTime())).toISOString() });
   }

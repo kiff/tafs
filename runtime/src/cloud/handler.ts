@@ -1994,7 +1994,8 @@ async function voiceRoutes(event: HTTPEvent, method: string, parts: string[], de
  */
 async function writeCallTurns(event: HTTPEvent, me: KIFFIdentity, call: VoiceCall, voice: VoiceDeps, deps: Deps, now: Date): Promise<unknown> {
   if ((await voice.config()).turns !== true) return { written: 0, off: true };
-  const turns = spokenTurns(parseBody(event), call, now);
+  // Masked as a typed message is, here: the masker reads its vectors, which the relay's bundle (it imports voice.ts) has none of.
+  const turns = spokenTurns(parseBody(event), call, now, (said) => maskedCodes(maskSecrets(said)));
   const { take, dropped, chat } = await takeTurns(voice, call, turns, now);
   if (dropped) console.log(JSON.stringify({ event: "voice_turns_dropped", dropped }));
   if (!take.length) return { written: 0, ...(dropped ? { dropped } : {}) };

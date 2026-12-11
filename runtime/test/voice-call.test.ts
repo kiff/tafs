@@ -10,6 +10,7 @@ import { VOICE_CONSENT, VOICE_CONSENT_SIGNED_SHA256, VOICE_CONSENT_VERSION } fro
 import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES } from "../src/cloud/voice-lines.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
 import KIFF_VOICE from "./fixtures/kiff-voice-session.json" with { type: "json" };
+import SECRET_MASK from "../../vectors/text-secret-mask.json" with { type: "json" };
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // A voice call with a taf: consent A, the call's start, the relay's redemption with its own identity, and the call's
@@ -1321,11 +1322,15 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
     await w.allow();
     const c = await w.open();
     w.later(10_000);
-    const r = await post(w, c, { turns: [T("person", "my code is 482913", "2020-01-01T00:00:00Z"), T("person", "x".repeat(VOICE.turnChars + 50), "2099-01-01T00:00:00Z"), T("voice", "   ")] });
+    // A secret as the shared vector writes it, said in the same turn as a code: each masker is tested on its own.
+    const secret = SECRET_MASK.cases.find((k) => k.name === "a Stripe secret key")!;
+    const r = await post(w, c, { turns: [T("person", `my code is 482913. ${secret.text}`, "2020-01-01T00:00:00Z"), T("person", "x".repeat(VOICE.turnChars + 50), "2099-01-01T00:00:00Z"), T("voice", "   ")] });
     expect(r.body).toEqual({ written: 2 });
     const events = [...w.agents.events.values()].flat().filter((e) => e.kind === "spoken_turn");
     expect(events).toHaveLength(2);
     expect((events[0]!.body as { text: string }).text).not.toContain("482913");
+    expect((events[0]!.body as { text: string }).text).not.toContain("sk_live_");
+    expect((events[0]!.body as { text: string }).text).toContain(secret.masked);
     expect((events[1]!.body as { text: string }).text).toHaveLength(VOICE.turnChars);
     const opened = Date.parse((await record(w, c.call)).opened_at!);
     expect(events.map((e) => Date.parse(e.time))).toEqual([opened, w.now().getTime()]);
@@ -1442,8 +1447,8 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
 
   it("checks a turns post in spokenTurns alone, with no record of anything but the call's times", () => {
     const rec = { opened_at: T0.toISOString(), minted_at: T0.toISOString() } as VoiceCall;
-    expect(spokenTurns({ turns: [T("voice", "OK")] }, rec, T0)).toEqual([T("voice", "OK")]);
-    expect(() => spokenTurns({ turns: [T("person", "hi")], chat: "x" }, rec, T0)).toThrow(/only turns/);
+    expect(spokenTurns({ turns: [T("voice", "OK")] }, rec, T0, (s) => s)).toEqual([T("voice", "OK")]);
+    expect(() => spokenTurns({ turns: [T("person", "hi")], chat: "x" }, rec, T0, (s) => s)).toThrow(/only turns/);
   });
 
   it("writes the turn's shape the apps build from", async () => {
