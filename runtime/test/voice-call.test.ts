@@ -214,6 +214,15 @@ describe("consent A for voice calls", () => {
     }
   });
 
+  it("writes a taf as neuter in Dutch, as every Dutch line does: het taf, never de, elke or deze taf", () => {
+    const article = /\b(de|elke|deze|die|welke|andere|nieuwe)\s+taf\b/i;
+    const nl = VOICE_CONSENT.nl!;
+    for (const line of [nl.title, nl.body, nl.allow, nl.not_now]) expect(line).not.toMatch(article);
+    expect(nl.body).toContain("in de chat van het taf");
+    // The check catches the sentence as it was first written.
+    expect("als tekst in de chat van de taf geschreven").toMatch(article);
+  });
+
   it("pins every language's words of version 3.1, so a translation can't change without this list changing", () => {
     // SHA-256 of each language's title, body and buttons, as the apps hash what they're served. Any changed word in
     // any language fails here until this list changes with it, in the same review.
@@ -247,7 +256,7 @@ describe("consent A for voice calls", () => {
       "mk": "3a9c7184b098edbfa61fc09ad10c1230fb4c1caeb7bc143878b5b772fc6395e6",
       "mn": "c1dd4e68359197e283e05b3f71442685bda31544587699799563dc78dd898b51",
       "ne": "d7b4fa1cd4316eef1be4440ad66e6e22377d9733a5d544950930039d73d38a34",
-      "nl": "dc4fe582baf10aa2edc0af94ff5f5f518fc3a688b5dcba013c9b93de29bafd9d",
+      "nl": "e659bbc108573197c00b1c71d6c48a78820ec44161811a556cb5691af2a68024",
       "pl": "931d37fd065d6aade7cc1774c67f9b52720f39b775fc5062403c800a7e830d77",
       "pt": "4a5981f54eb5fe2b4b10434ebc414a07be23536c54ef3e101c1a3314b9da8076",
       "pt-BR": "3f8f4019fdc898c0c31a0696d20a005fe7772cc2e31983043a454605f65c9643",
