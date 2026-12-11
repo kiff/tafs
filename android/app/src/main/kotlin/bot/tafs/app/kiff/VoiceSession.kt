@@ -151,11 +151,14 @@ class VoiceSession(
   @Volatile var muted = false
     private set
 
-  /** Turns the microphone off or on: silence frames while off, and the relay told each time it changes. */
-  fun mute(on: Boolean) {
+  /**
+   * Turns the microphone off or on: silence frames while off, and the relay told each time it changes, once the socket is open.
+   * A mute before it opens is told right after the hello, which always goes first.
+   */
+  fun mute(on: Boolean): Unit = synchronized(lock) {
     if (muted == on) return
     muted = on
-    if (!over) line?.text(VoiceRelay.mute(on))
+    if (opened && !over) line?.text(VoiceRelay.mute(on))
   }
 
   /** Dials the relay; a start that isn't whole is never opened. */
@@ -200,6 +203,7 @@ class VoiceSession(
     if (line?.text(VoiceRelay.hello(call)) != true) return end()
     opened = true
     helloTimer?.cancel()
+    if (muted) line?.text(VoiceRelay.mute(true))
     val mic = audio.startMic { pcm, length -> if (!over) VoiceRelay.frames(if (muted) ByteArray(length) else pcm, length).forEach { line?.audio(it) } }
     when {
       // Ended while the microphone was starting (a hang-up from another thread): it never stays on.

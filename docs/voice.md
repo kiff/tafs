@@ -106,8 +106,10 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **Audio** (`kiff/AndroidVoiceAudio.kt`): 16-bit PCM, mono, 24 kHz both ways, in communication mode with the phone's echo
   cancelling and noise suppression where it has them, on the loudspeaker unless a headset is connected. The voice is raised to
   a speaker's level before it plays (`kiff/VoiceLoudness.kt`, the same rule as iPhone and iPad's): toward −16 dBFS RMS by at most
-  +12 dB, never lowered, held under −1 dBFS by a soft limiter above −3 dBFS, and following speech frames only, so a pause
-  doesn't pump it. Nothing is kept.
+  +12 dB, never lowered, held under −1 dBFS by a soft limiter above −3 dBFS, following speech frames only, so a pause
+  doesn't pump it, and ramped across each frame from the last one's, so it never steps. It keeps the voice's level as it came
+  and as it played (the `mic` message's four level counts), but Android sends no `mic` message yet, so they aren't sent.
+  Nothing is kept.
 - **Account › Voice:** a switch, on while consent A is given. Turning it off withdraws consent A, which ends a call at once;
   turning it on shows consent A, with no call after it. Signing out hangs up.
 - The minutes line, under the words heard, is the start's: "Included minutes left this month" from
@@ -134,7 +136,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   keeps the call and a half-said turn ends; Unmute hears again. Opened again from the bar, the call screen stays muted
   and says so ("Muted", with Unmute under it), never what it would hear. Each change tells the relay, `{"type":"mute","on":…}`, once
   (`VoiceSession.mute`, `VoiceRelay.mute`), so quiet ends a muted call only after 5 minutes from the mute, not 30 s, and the
-  call's own limits stay (contracts/voice-call-socket.json).
+  call's own limits stay (contracts/voice-call-socket.json). A mute pressed while the call is still connecting is told right
+  after the hello, which always goes first.
 - **iPhone and iPad follow** in their own change: Talk floating over the chat, and the call made small with its bar and
   Mute; the iPhone's Talk below is as it is today. On both, a call's spoken turn is never a card's answer and never counts
   as the owner writing since a card.

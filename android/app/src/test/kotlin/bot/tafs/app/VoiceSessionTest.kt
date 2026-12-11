@@ -111,6 +111,26 @@ class VoiceSessionTest {
     assertEquals(after, line.texts.size)
   }
 
+  /** A mute pressed while the call is still connecting is told right after the hello, which always goes first; never before. */
+  @Test fun aMuteBeforeTheSocketOpensIsToldRightAfterTheHello() {
+    val session = VoiceSession(start, dialer, FakeAudio(), TestScope())
+    session.open()
+    session.mute(true)
+    assertTrue("nothing before the open", line.texts.isEmpty())
+    listener!!.onOpen()
+    assertEquals(listOf("hello", "mute"), line.texts.map { type(it) })
+    assertEquals(VoiceRelay.mute(true), line.texts[1])
+    // Unmuted again before the open: nothing is told.
+    val otherLine = FakeLine()
+    var otherListener: VoiceLineListener? = null
+    val other = VoiceSession(start, VoiceDialer { _, l -> otherListener = l; otherLine }, FakeAudio(), TestScope())
+    other.open()
+    other.mute(true)
+    other.mute(false)
+    otherListener!!.onOpen()
+    assertEquals(listOf("hello"), otherLine.texts.map { type(it) })
+  }
+
   @Test fun aStartThatIsntWholeIsNeverDialled() {
     val session = VoiceSession(start.copy(url = "ws://voice.example.test"), dialer, FakeAudio(), TestScope())
     session.open()

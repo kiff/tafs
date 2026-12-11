@@ -61,13 +61,27 @@ class VoiceLoudnessTest {
     repeat(10) { out = play(loud, frame(0.5f)) }
     assertEquals(1f, loud.gain)
     assertEquals(db(rms(frame(0.5f))), db(rms(out)), 0.01f)
-    // Full scale, after the gain went up: still under −1 dBFS.
+    // Louder speech after quiet, with the gain still well above 1: its peaks go into the limiter, never past −1 dBFS.
     val hot = VoiceLoudness()
     repeat(20) { play(hot, frame(0.0447f)) }
-    out = play(hot, frame(1f))
-    assertTrue("never past the ceiling", samples(out).maxOf { abs(it) } < VoiceLoudness.CEILING + 1f / 32768)
+    out = play(hot, frame(0.4f))
+    assertTrue("raised: ${hot.gain}", hot.gain > 1.5f)
+    val peak = samples(out).maxOf { abs(it) }
+    assertTrue("the limiter is what holds it: $peak", peak > VoiceLoudness.KNEE)
+    assertTrue("never past the ceiling: $peak", peak <= VoiceLoudness.CEILING + 1f / 32768)
     assertTrue(VoiceLoudness.limit(100f) <= VoiceLoudness.CEILING)
     assertEquals(-0.5f, VoiceLoudness.limit(-0.5f))
+  }
+
+  @Test fun theGainRampsAcrossAFrameSoItNeverSteps() {
+    // The first frame of quiet speech starts near 0 dB and ends at +12.
+    val ramp = VoiceLoudness()
+    val input = frame(0.0447f)
+    val ramped = play(ramp, input)
+    val inS = samples(input)
+    val outS = samples(ramped)
+    assertEquals(1f, outS[10] / inS[10], 0.02f)
+    assertEquals(VoiceLoudness.MAX_GAIN, outS[2390] / inS[2390], 0.02f)
   }
 
   @Test fun aPauseNeitherMovesTheGainNorCounts() {

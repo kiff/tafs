@@ -9,7 +9,8 @@ import kotlin.math.tanh
  * The taf's voice made loud enough on a phone's speaker (docs/voice.md). Voice Live's level comes as it is (the relay never scales
  * it), so this is the chain's only gain: raised toward a speech level of −16 dBFS RMS (about −16 LUFS for speech) by at most
  * +12 dB, never lowered, and held under −1 dBFS by a soft limiter above −3 dBFS, so it never clips. The gain follows the voice
- * slowly, from frames that carry speech only, so a pause never pumps it up. It counts the voice as it came and as it was played,
+ * slowly, from frames that carry speech only, so a pause never pumps it up, and ramps across each frame from the last one's,
+ * so it never steps (a relay frame is up to about 340 ms). It counts the voice as it came and as it was played,
  * while it spoke. The same rule, and the same numbers, as iPhone and iPad's.
  */
 class VoiceLoudness {
@@ -21,6 +22,8 @@ class VoiceLoudness {
   private var speechSamples = 0L
   private var voiceTop = 0f
   private var loudTop = 0f
+  /** The gain the last frame ended on: each frame ramps from it to its own, so the gain never steps mid-voice. */
+  private var lastGain = 1f
 
   /** What the next frame is multiplied by, from 1 (0 dB) to [MAX_GAIN]. */
   val gain: Float
@@ -44,10 +47,12 @@ class VoiceLoudness {
     val rms = sqrt(squares / count).toFloat()
     val spoken = rms >= SPEECH
     if (spoken) level = level?.let { it + (rms - it) * FOLLOW } ?: rms
-    val g = gain
+    val from = lastGain
+    val to = gain
+    lastGain = to
     var loud = 0.0
     for (i in 0 until count) {
-      val v = limit(sample(pcm, i) * g)
+      val v = limit(sample(pcm, i) * (from + (to - from) * (i + 1) / count))
       put(pcm, i, v)
       val played = sample(pcm, i)
       loud += (played * played).toDouble()
@@ -60,6 +65,8 @@ class VoiceLoudness {
     speechSamples += count
   }
 
+  // The voice's level as it came and as it played, 0 to 32768, while it spoke: the `mic` message's voice_rms, voice_peak,
+  // loud_rms and loud_peak. Android sends no `mic` message yet, so they're kept for it, unread, until it does.
   val voiceRms: Int get() = whole(rms(voiceSquares))
   val voicePeak: Int get() = whole(voiceTop)
   val loudRms: Int get() = whole(rms(loudSquares))
