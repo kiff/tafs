@@ -18,6 +18,9 @@ LO QUE VES
 • Chat: pregúntale a un taf qué hizo, o dile qué hacer de otra forma, y sigue su trabajo mientras avanza.
 • Tú decides qué pasó de verdad: cuando una app no puede confirmar que una acción se hizo, tafs te pregunta «¿Ocurrió esto?». Nada se da por hecho a ciegas.
 
+NOVEDADES DE LA 1.3.1
+• Habla con un taf: toca Hablar en su chat y di lo que necesitas, y te responde en voz alta. Toda la llamada queda escrita en el chat. La voz no puede aprobar, rechazar ni pagar. Las llamadas de voz vienen con un plan.
+
 NOVEDADES DE LA 1.3
 • Coach empieza la conversación: dile la tarea con tus propias palabras desde el principio, y lo que necesite te lo pedirá después en una sola aprobación.
 • Descargar mis datos: un toque en Cuenta, o antes de Eliminar cuenta, prepara una descarga de tus chats, notas, aprobaciones y dispositivos, y de lo que tu rol te deja ver de tus tafs. Se guarda 24 horas.

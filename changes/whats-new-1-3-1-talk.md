@@ -1,0 +1,1 @@
+- **iPhone, iPad and Mac 1.3.1's What's New names Talk**, in all 30 App Store locales: tap Talk in a taf's chat and say what you need, and it answers out loud; the whole call is written in the chat; the voice can't approve, refuse or pay; voice calls come with a plan. Each part is the app's own words in that language ([ios/store/whats-new](../ios/store/whats-new/README.md)).

@@ -18,6 +18,9 @@ Uskoro stiže još: odgovaranje na pitanja o narudžbama iz vaše trgovine, dava
 • Razgovor: pitajte tafa što je napravio ili mu recite što da radi drukčije i pratite njegov rad dok traje.
 • Vi odlučujete što se zaista dogodilo: kad aplikacija ne može potvrditi da je radnja prošla, tafs vas pita „Je li se ovo dogodilo?” Ništa se ne računa kao obavljeno na temelju nagađanja.
 
+NOVO U VERZIJI 1.3.1
+• Razgovarajte s tafom: u njegovu chatu dodirnite Razgovarajte i recite što vam treba, a on vam odgovara naglas. Cijeli poziv zapisuje se u chat. Glasom se ne može odobriti, odbiti ni platiti. Glasovni pozivi dolaze uz plan.
+
 NOVO U VERZIJI 1.3
 • Coach započinje razgovor: odmah mu svojim riječima recite zadatak, a ono što mu treba zatražit će kasnije u jednom odobrenju.
 • Preuzmi moje podatke: jedan dodir u odjeljku Račun ili prije Izbrišite račun priprema preuzimanje vaših razgovora, bilješki, odobrenja i uređaja te onoga što vam vaša uloga dopušta vidjeti od vaših tafova. Čuva se 24 sata.

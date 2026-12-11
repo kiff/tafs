@@ -18,6 +18,9 @@ YANG ANDA LIHAT
 • Obrolan: tanyakan kepada taf apa yang dilakukannya, atau beri tahu apa yang harus dilakukannya secara berbeda, dan pantau pekerjaannya saat berlangsung.
 • Anda yang memutuskan apa yang benar-benar terjadi: saat aplikasi tidak dapat mengonfirmasi bahwa tindakan berhasil, tafs bertanya kepada Anda “Apakah ini terjadi?” Tidak ada yang dihitung selesai berdasarkan tebakan.
 
+BARU DI 1.3.1
+• Bicara dengan taf: ketuk Bicara di chat-nya dan sampaikan yang Anda perlukan, lalu taf menjawab dengan suara. Seluruh panggilan ditulis di chat. Suara tidak bisa menyetujui, menolak, atau membayar. Panggilan suara tersedia dengan paket langganan.
+
 BARU DI 1.3
 • Coach memulai percakapan: sampaikan tugasnya dengan kata-kata Anda sendiri sejak awal, dan yang dibutuhkannya akan diminta nanti dalam satu persetujuan.
 • Unduh data saya: satu ketukan di Akun, atau sebelum Hapus akun, menyiapkan unduhan chat, catatan, persetujuan, dan perangkat Anda, serta apa yang boleh Anda lihat dari tafs Anda menurut peran Anda. Unduhan disimpan 24 jam.

@@ -18,6 +18,9 @@ WAT JE ZIET
 • Chat: vraag een taf wat het gedaan heeft, of zeg het wat het anders moet doen, en volg zijn werk terwijl het gebeurt.
 • Jij bepaalt wat er echt gebeurd is: als een app niet kan bevestigen dat een actie is gelukt, vraagt tafs je „Is dit gebeurd?” Niets telt op goed geluk als gedaan.
 
+NIEUW IN 1.3.1
+• Praat met een taf: tik in zijn chat op Praten en zeg wat je nodig hebt, en hij antwoordt hardop. Het hele gesprek staat als tekst in de chat. De stem kan niet goedkeuren, weigeren of betalen. Spraakgesprekken horen bij een abonnement.
+
 NIEUW IN 1.3
 • Coach begint het gesprek: vertel meteen in je eigen woorden wat de taak is, en wat Coach nodig heeft, vraagt het later in één goedkeuring.
 • Mijn gegevens downloaden: één tik in Account, of vóór Account verwijderen, maakt een download klaar van je chats, notities, goedkeuringen en apparaten, en van wat je rol je van je tafs laat zien. Hij blijft 24 uur bewaard.

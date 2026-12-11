@@ -18,6 +18,9 @@ QUÈ VEUS
 • Xat: pregunta a un taf què ha fet, o digues-li què ha de fer diferent, i segueix la seva feina mentre avança.
 • Tu decideixes què ha passat de debò: quan una app no pot confirmar que una acció s'ha fet, tafs et pregunta «Ha passat això?». Res no es dona per fet per suposició.
 
+NOVETATS DE LA 1.3.1
+• Parla amb un taf: toca Parla al seu xat i digues què necessites, i et respon en veu alta. Tota la trucada queda escrita al xat. La veu no pot aprovar, rebutjar ni pagar. Les trucades de veu formen part d'un pla.
+
 NOVETATS DE LA 1.3
 • El Coach comença la conversa: digues-li la feina amb les teves paraules des del primer moment, i el que necessiti t'ho demanarà després en una sola aprovació.
 • Baixa les meves dades: un toc a Compte, o abans d'Elimina el compte, prepara una baixada dels teus xats, notes, aprovacions i dispositius, i del que el teu rol et deixa veure dels teus tafs. Es desa 24 hores.

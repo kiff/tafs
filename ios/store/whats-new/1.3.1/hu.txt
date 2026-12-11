@@ -18,6 +18,9 @@ AMIT LÁTSZ
 • Csevegés: kérdezd meg a tafot, mit csinált, vagy mondd meg neki, mit csináljon másképp, és kövesd a munkáját menet közben.
 • Te döntöd el, mi történt valójában: ha egy alkalmazás nem tudja megerősíteni, hogy egy művelet teljesült, a tafs megkérdezi: „Megtörtént ez?” Semmi sem számít késznek találgatás alapján.
 
+AZ 1.3.1 ÚJDONSÁGAI
+• Beszélgetés egy taffal: koppintson a csevegésében a Beszélgetés gombra, és mondja el, mire van szüksége, a taf pedig hangosan válaszol. Az egész hívás leírva megjelenik a csevegésben. A hanggal nem lehet jóváhagyni, elutasítani vagy fizetni. A hanghívás egy csomaggal jár.
+
 AZ 1.3 ÚJDONSÁGAI
 • Coach kezdi a beszélgetést: rögtön mondja el neki a feladatot a saját szavaival, és amire szüksége van, azt később egyetlen jóváhagyásban kéri.
 • Adataim letöltése: egy koppintás a Fiók részben vagy a Fiók törlése előtt letöltést készít a csevegéseiről, jegyzeteiről, jóváhagyásairól és eszközeiről, valamint arról, amit a szerepköre a tafjaiból látni enged. 24 óráig marad meg.

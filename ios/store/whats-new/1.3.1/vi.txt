@@ -18,6 +18,9 @@ NHỮNG GÌ BẠN THẤY
 • Trò chuyện: hỏi một taf xem nó đã làm gì, hoặc bảo nó làm khác đi, và theo dõi công việc của nó khi đang diễn ra.
 • Bạn quyết định điều gì thực sự đã xảy ra: khi một ứng dụng không thể xác nhận hành động đã thành công, tafs hỏi bạn “Việc này có xảy ra không?” Không có gì được tính là xong dựa trên phỏng đoán.
 
+CÓ GÌ MỚI TRONG 1.3.1
+• Nói chuyện với taf: chạm vào Nói chuyện trong cuộc trò chuyện của taf và nói điều bạn cần, taf sẽ trả lời thành tiếng. Toàn bộ cuộc gọi được ghi lại trong cuộc trò chuyện. Giọng nói không thể phê duyệt, từ chối hay thanh toán. Cuộc gọi thoại đi kèm với một gói đăng ký.
+
 CÓ GÌ MỚI TRONG 1.3
 • Coach bắt đầu cuộc trò chuyện: hãy nói ngay công việc bằng lời của bạn, những gì cần thiết Coach sẽ hỏi sau trong một lần phê duyệt.
 • Tải xuống dữ liệu của tôi: một lần chạm trong Tài khoản, hoặc trước Xóa tài khoản, sẽ chuẩn bị bản tải xuống các cuộc trò chuyện, ghi chú, phê duyệt và thiết bị của bạn, cùng những gì vai trò của bạn cho phép bạn xem về các taf của mình. Bản này được giữ 24 giờ.

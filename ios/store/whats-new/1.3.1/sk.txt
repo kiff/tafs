@@ -18,6 +18,9 @@ PRÁCA, KTORÚ MÔŽETE ODOVZDAŤ UŽ DNES
 • Chat: opýtajte sa tafu, čo urobil, alebo mu povedzte, čo má robiť inak, a sledujte jeho prácu priebežne.
 • O tom, čo sa naozaj stalo, rozhodujete vy: keď aplikácia nevie potvrdiť, že akcia prešla, tafs sa vás opýta „Stalo sa to?“ Nič sa nepočíta ako hotové na základe odhadu.
 
+NOVÉ VO VERZII 1.3.1
+• Hovorte s tafom: v jeho chate ťuknite na Hovoriť a povedzte, čo potrebujete, a taf vám odpovie nahlas. Celý hovor sa zapíše do chatu. Hlasom nemožno schvaľovať, odmietať ani platiť. Hlasové hovory sú súčasťou tarifu.
+
 NOVÉ VO VERZII 1.3
 • Coach začína rozhovor: povedzte mu úlohu vlastnými slovami hneď na začiatku a to, čo potrebuje, si vypýta neskôr v jedinom schválení.
 • Stiahnuť moje údaje: jedno ťuknutie v sekcii Účet alebo pred Odstrániť účet pripraví na stiahnutie vaše čety, poznámky, schválenia a zariadenia a to, čo vám z vašich tafov dovoľuje vidieť vaša rola. Stiahnutie sa uchováva 24 hodín.

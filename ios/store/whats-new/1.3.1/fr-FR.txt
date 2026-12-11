@@ -18,6 +18,9 @@ CE QUE VOUS VOYEZ
 • Chat : demandez à un taf ce qu'il a fait, ou dites-lui quoi faire autrement, et suivez son travail en direct.
 • Vous décidez de ce qui s'est vraiment passé : quand une app ne peut pas confirmer qu'une action est passée, tafs vous demande « Est-ce arrivé ? » Rien n'est compté comme fait sur une supposition.
 
+NOUVEAUTÉS DE LA 1.3.1
+• Parlez à un taf : touchez Parler dans son chat et dites ce dont vous avez besoin, il vous répond à voix haute. Tout l'appel est écrit dans le chat. La voix ne peut ni approuver, ni refuser, ni payer. Les appels vocaux sont inclus dans un forfait.
+
 NOUVEAUTÉS DE LA 1.3
 • Coach engage la conversation : dites-lui la tâche avec vos propres mots dès le début, et ce dont il a besoin, il vous le demande plus tard en une seule approbation.
 • Télécharger mes données : un toucher dans Compte, ou avant Supprimer le compte, prépare un téléchargement de vos chats, notes, approbations et appareils, et de ce que votre rôle vous permet de voir de vos tafs. Il est conservé 24 heures.
