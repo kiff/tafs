@@ -67,24 +67,31 @@ final class VoiceCalls: ObservableObject {
         self.read = read
     }
 
-    /// Talk on a taf's chat: the microphone first, then consent A if it isn't given for the words in force, else the
-    /// call. `cloudID` is tafs cloud's id for the taf; Coach's chat has no Talk.
+    /// Talk on a taf's chat: consent A first if it isn't given for the words in force, and only then the microphone and the
+    /// call, so the system's microphone prompt never comes before consent A (as Android's). `cloudID` is tafs cloud's id for
+    /// the taf; Coach's chat has no Talk.
     func talk(cloudID: String, name: String) async {
         guard !busy, call == nil, let read, read.on else { return }
         error = nil
         errorTaf = cloudID
+        if read.given {
+            await callWithMicrophone(cloudID: cloudID, name: name)
+        } else if read.drawable {
+            asking = .taf(cloudID: cloudID, name: name)
+        }
+    }
+
+    /// Consent A given: the microphone, asked for the first time here, then the call. A refused microphone starts nothing.
+    private func callWithMicrophone(cloudID: String, name: String) async {
         let gen = generation
         let allowed = await microphone()
         guard gen == generation else { return }
         guard allowed else {
             error = Words.Voice.Call.micRefused
+            errorTaf = cloudID
             return
         }
-        if read.given {
-            await start(cloudID: cloudID, name: name)
-        } else if read.drawable {
-            asking = .taf(cloudID: cloudID, name: name)
-        }
+        await start(cloudID: cloudID, name: name)
     }
 
     /// Account's switch turned on: consent A asked there, with no call after it.
@@ -110,7 +117,7 @@ final class VoiceCalls: ObservableObject {
             self.read = now
             asking = nil
             busy = false
-            if now.given, case .taf(let cloudID, let name)? = asked { await start(cloudID: cloudID, name: name) }
+            if now.given, case .taf(let cloudID, let name)? = asked { await callWithMicrophone(cloudID: cloudID, name: name) }
         } catch let refused as TafsCloud.CloudError {
             guard gen == generation else { return }
             busy = false

@@ -15,6 +15,7 @@ import { CABLE, CABLE_SAID, LIVRE, LIVRE_SAID } from "./may-do-fixtures.js";
 import { typedMark } from "../src/cloud/may-do.js";
 import { maskedCodes } from "../src/cloud/page-codes.js";
 import { maskSecrets } from "../src/cloud/page-secrets.js";
+import { ITEM_CARD_BODIES } from "../src/cloud/items-mcp.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 /**
@@ -4767,6 +4768,50 @@ describe("a taf with no app and its item Cards", () => {
     } finally {
       log.mockRestore();
     }
+  });
+
+  // 11 Dec, the Android emulator (a new no-app taf, "Tea orders"): KIFF had classed the item writes as writes nothing proves,
+  // so it drew an opening into each item write grant (`opens`). tafs cloud refused the Cards (grant_keys), rightly, but the
+  // card was left with nothing to sign and Coach never heard why: "Couldn't read what to approve", for good. Now Coach is
+  // told at once, with the item Cards as tafs cloud gives them, and the card is drawn answered.
+  it("tells Coach to draft again, once, when the draft's item Cards are refused, and draws the card answered", async () => {
+    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; version: string; label: string; cards: Array<Record<string, unknown> & { grants: Array<Record<string, unknown>> }> };
+    const opened = view.cards.map((c) => ({ ...c, grants: c.grants.map((g) => (/^tafs_(create|update)_item$/.test(String(g.action)) ? { ...g, opens: [{ class: "irreversible" }] } : g)) }));
+    expect(JSON.stringify(opened)).toContain("opens");
+    const s = services();
+    s.drafts.drf_items = { status: "draft", version: "v1", agent_id: view.agent_id, label: view.label, cards: opened };
+    s.connections = OURS;
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    let first, again;
+    const w = await world(s, CARD, { items: true });
+    try {
+      first = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      again = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    } finally {
+      log.mockRestore();
+    }
+    const card = (r: typeof first) => (r!.body.components as Array<{ component: Record<string, unknown>; answer?: { state?: string } }>).find((x) => x.component.id === "a1")!;
+    expect(card(first).answer?.state).toBe("answered");
+    expect(card(first).component.signs).toEqual({ card: false, takes: "none" });
+    // Coach heard the refusal with the item Cards exactly as tafs cloud gives them, to draft again from.
+    expect(String(w.told()?.answer)).toMatch(/^failed: the item Card items-write isn't the one tafs cloud gives, so the draft isn't signed\. Draft it again at once/);
+    expect(String(w.told()?.answer)).toContain(JSON.stringify(ITEM_CARD_BODIES));
+    // Once: the second read draws the same answer and tells Coach nothing more.
+    expect(card(again).answer?.state).toBe("answered");
+    expect(w.agents.calls.filter((c) => c.startsWith("answerCard")).length).toBe(1);
+    // The tap on the card finds it waits no more.
+    expect((await w.call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).status).toBe(409);
+  });
+
+  it("leaves a no-app card whose item tools aren't ready unanswered: a new draft can't mend that, so Coach isn't told to draft again", async () => {
+    const s = ready();
+    s.connections = [];
+    const w = await world(s, CARD, { items: true });
+    const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const c = (chat.body.components as Array<{ component: Record<string, unknown>; answer?: unknown }>).find((x) => x.component.id === "a1")!;
+    expect(c.component.signs).toEqual({ card: false, takes: "none" });
+    expect(c.answer).toBeUndefined();
+    expect(w.agents.calls.filter((x) => x.startsWith("answerCard"))).toEqual([]);
   });
 
   it("marks its card signable from the same read, with what the item Cards let it do, and never the no-Card words", async () => {

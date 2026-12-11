@@ -83,7 +83,12 @@ export interface KeepRule {
   Max?: number;
 }
 
-export const EVENT_KINDS = ["owner_message", "agent_message", "tool_call", "tool_result", "report", "memory_note", "usage", "error"] as const;
+/**
+ * `spoken_turn`: one turn of a voice call written in the person's chat as it was said, with no run (tafs cloud's
+ * `POST /v1/voice/calls/{call}/turns`): `{by: "person" | "voice", text}`. Kept as messages are, and read by a later run
+ * marked as spoken, never as typed.
+ */
+export const EVENT_KINDS = ["owner_message", "agent_message", "tool_call", "tool_result", "report", "memory_note", "usage", "error", "spoken_turn"] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 
 export const KEEP = { never: 0, untilEnd: 1, kept: 2, untilIdle: 3 } as const;
@@ -916,6 +921,18 @@ export class Agents {
     return this.call("POST", tenant, ["agents", agent, "runs"], {
       input, ...runAt(at), ...(ai ? { ai } : {}), ...(notify ? { notify } : {}), background: true,
     }, at.requester || at.grant ? undefined : { ...AS_SERVICE });
+  }
+
+  /**
+   * Writes a voice call's turns in the person's chat as `spoken_turn` events, and starts no run: in the chat `at.session`
+   * names, else the person's live chat as a run would take it (a new one when none is live). Answers the chat written to.
+   * Only the person's own chat, with their run grant when KIFF gave one, as a run's start.
+   */
+  appendTurns(tenant: string, agent: string, turns: ReadonlyArray<{ by: "person" | "voice"; text: string; at: string }>, at: RunAt): Promise<{ session: string }> {
+    return this.call("POST", tenant, ["agents", agent, "turns"], {
+      turns, ...(at.session ? { session_id: at.session } : { chat: "live" }),
+      ...(at.requester ? { requester: at.requester } : {}), ...(at.grant ? { run_grant: at.grant } : {}),
+    });
   }
 
   /**
