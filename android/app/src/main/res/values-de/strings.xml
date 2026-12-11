@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">Diktieren gestoppt. Tippe auf das Mikrofon, um neu zu starten.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs wandelt deine Stimme auf diesem Gerät in Text um. Deine Stimme wird nirgendwohin gesendet.</string>
     <string name="voice_title">Diktieren</string>
+    <string name="voice_turn_said_in_call">Im Anruf gesagt</string>
+    <string name="voice_turn_voice">Die Stimme</string>
     <string name="voice_voice_becomes_text_device_not">Deine Stimme wird auf diesem Gerät zu Text. Sie wird erst gesendet, wenn du sendest.</string>
     <string name="voice_what_you_said_stays_message">Was du gesagt hast, bleibt ungesendet im Nachrichtenfeld.</string>
     <string name="watch_all_chats">Alle Chats</string>

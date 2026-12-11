@@ -46,6 +46,8 @@
   "voice.stopped": "Dictée arrêtée. Touchez le micro pour recommencer.",
   "voice.tafs_turns_your_voice_into": "tafs transforme votre voix en texte sur cet appareil. Votre voix n'est envoyée nulle part.",
   "voice.title": "Dictée",
+  "voice.turn.said_in_call": "Dit pendant un appel",
+  "voice.turn.voice": "La voix",
   "voice.voice_becomes_text_device_not": "Votre voix devient du texte sur cet appareil. Elle n'est envoyée que lorsque vous l'envoyez.",
   "voice.what_you_said_stays_message": "Ce que vous avez dit reste dans le champ de message, non envoyé."
 }

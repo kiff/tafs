@@ -3427,6 +3427,10 @@ object Words {
     val stopped: String get() = Res.s(R.string.voice_stopped)
     val tafsTurnsYourVoiceInto: String get() = Res.s(R.string.voice_tafs_turns_your_voice_into)
     val title: String get() = Res.s(R.string.voice_title)
+    object Turn {
+      val saidInCall: String get() = Res.s(R.string.voice_turn_said_in_call)
+      val voice: String get() = Res.s(R.string.voice_turn_voice)
+    }
     val voiceBecomesTextDeviceNot: String get() = Res.s(R.string.voice_voice_becomes_text_device_not)
     val whatYouSaidStaysMessage: String get() = Res.s(R.string.voice_what_you_said_stays_message)
   }

@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">বলে লেখা বন্ধ হয়েছে। আবার শুরু করতে মাইকে ট্যাপ করুন।</string>
     <string name="voice_tafs_turns_your_voice_into">tafs আপনার কণ্ঠ এই ডিভাইসেই লেখায় রূপান্তরিত করে। আপনার কণ্ঠ কোথাও পাঠানো হয় না।</string>
     <string name="voice_title">বলে লেখা</string>
+    <string name="voice_turn_said_in_call">কলে বলা হয়েছে</string>
+    <string name="voice_turn_voice">কণ্ঠ</string>
     <string name="voice_voice_becomes_text_device_not">আপনার কণ্ঠ এই ডিভাইসেই লেখায় রূপান্তরিত হয়। আপনি পাঠানো পর্যন্ত এটি পাঠানো হয় না।</string>
     <string name="voice_what_you_said_stays_message">আপনি যা বলেছেন তা বার্তার বাক্সে, না পাঠানো অবস্থায় থাকে।</string>
     <string name="watch_all_chats">সব চ্যাট</string>

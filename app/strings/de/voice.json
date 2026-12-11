@@ -46,6 +46,8 @@
   "voice.stopped": "Diktieren gestoppt. Tippe auf das Mikrofon, um neu zu starten.",
   "voice.tafs_turns_your_voice_into": "tafs wandelt deine Stimme auf diesem Gerät in Text um. Deine Stimme wird nirgendwohin gesendet.",
   "voice.title": "Diktieren",
+  "voice.turn.said_in_call": "Im Anruf gesagt",
+  "voice.turn.voice": "Die Stimme",
   "voice.voice_becomes_text_device_not": "Deine Stimme wird auf diesem Gerät zu Text. Sie wird erst gesendet, wenn du sendest.",
   "voice.what_you_said_stays_message": "Was du gesagt hast, bleibt ungesendet im Nachrichtenfeld."
 }

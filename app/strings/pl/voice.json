@@ -46,6 +46,8 @@
   "voice.stopped": "Dyktowanie zatrzymane. Dotknij mikrofonu, aby zacząć ponownie.",
   "voice.tafs_turns_your_voice_into": "tafs zamienia Twój głos w tekst na tym urządzeniu. Twój głos nie jest nigdzie wysyłany.",
   "voice.title": "Dyktowanie",
+  "voice.turn.said_in_call": "Powiedziane w rozmowie",
+  "voice.turn.voice": "Głos",
   "voice.voice_becomes_text_device_not": "Twój głos zamienia się w tekst na tym urządzeniu. Nie zostanie wysłany, dopóki go nie wyślesz.",
   "voice.what_you_said_stays_message": "Podyktowany tekst zostaje w polu wiadomości, niewysłany."
 }

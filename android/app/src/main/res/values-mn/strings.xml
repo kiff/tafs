@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">Хэлж бичих зогслоо. Дахин эхлүүлэхийн тулд микрофоныг товшино уу.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs таны дуу хоолойг энэ төхөөрөмж дээр текст болгодог. Таны дуу хоолой хаашаа ч илгээгдэхгүй.</string>
     <string name="voice_title">Хэлж бичих</string>
+    <string name="voice_turn_said_in_call">Дуудлагын үеэр хэлсэн</string>
+    <string name="voice_turn_voice">Дуу хоолой</string>
     <string name="voice_voice_becomes_text_device_not">Таны дуу хоолой энэ төхөөрөмж дээр текст болно. Та илгээхээс нааш илгээгдэхгүй.</string>
     <string name="voice_what_you_said_stays_message">Таны хэлсэн нь илгээгдээгүй, мессежийн талбарт үлдэнэ.</string>
     <string name="watch_all_chats">Бүх чат</string>

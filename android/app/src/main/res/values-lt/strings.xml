@@ -3335,6 +3335,8 @@
     <string name="voice_stopped">Diktavimas sustojo. Palieskite mikrofoną, kad pradėtumėte iš naujo.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs paverčia jūsų balsą tekstu šiame įrenginyje. Jūsų balsas niekur nesiunčiamas.</string>
     <string name="voice_title">Diktavimas</string>
+    <string name="voice_turn_said_in_call">Pasakyta skambučio metu</string>
+    <string name="voice_turn_voice">Balsas</string>
     <string name="voice_voice_becomes_text_device_not">Jūsų balsas paverčiamas tekstu šiame įrenginyje. Niekas nesiunčiama, kol neišsiųsite.</string>
     <string name="voice_what_you_said_stays_message">Tai, ką pasakėte, lieka žinutės laukelyje, neišsiųsta.</string>
     <string name="watch_all_chats">Visi pokalbiai</string>

@@ -3095,6 +3095,8 @@
     <string name="voice_stopped">받아쓰기가 멈췄습니다. 다시 시작하려면 마이크를 탭하세요.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs는 이 기기에서 음성을 텍스트로 바꿉니다. 음성은 어디에도 보내지 않습니다.</string>
     <string name="voice_title">받아쓰기</string>
+    <string name="voice_turn_said_in_call">통화 중 발언</string>
+    <string name="voice_turn_voice">음성</string>
     <string name="voice_voice_becomes_text_device_not">음성은 이 기기에서 텍스트로 바뀝니다. 직접 보내기 전까지는 보내지 않습니다.</string>
     <string name="voice_what_you_said_stays_message">말한 내용은 보내지 않은 채 메시지 입력란에 남아 있습니다.</string>
     <string name="watch_all_chats">모든 채팅</string>

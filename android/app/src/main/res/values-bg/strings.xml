@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">Диктовката спря. Докоснете микрофона, за да започнете отново.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs превръща гласа ви в текст на това устройство. Гласът ви не се изпраща никъде.</string>
     <string name="voice_title">Диктовка</string>
+    <string name="voice_turn_said_in_call">Казано в разговор</string>
+    <string name="voice_turn_voice">Гласът</string>
     <string name="voice_voice_becomes_text_device_not">Гласът ви става текст на това устройство. Не се изпраща, докато не го изпратите.</string>
     <string name="voice_what_you_said_stays_message">Това, което казахте, остава в полето за съобщение, неизпратено.</string>
     <string name="watch_all_chats">Всички чатове</string>

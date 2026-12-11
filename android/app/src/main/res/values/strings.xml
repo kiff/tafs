@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">Dictation stopped. Tap the mic to start again.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs turns your voice into text on this device. Your voice isn\'t sent anywhere.</string>
     <string name="voice_title">Dictation</string>
+    <string name="voice_turn_said_in_call">Said in a call</string>
+    <string name="voice_turn_voice">The voice</string>
     <string name="voice_voice_becomes_text_device_not">Your voice becomes text on this device. It isn\'t sent until you send it.</string>
     <string name="voice_what_you_said_stays_message">What you said stays in the message box, unsent.</string>
     <string name="watch_all_chats">All chats</string>

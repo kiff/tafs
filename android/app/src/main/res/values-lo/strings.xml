@@ -3095,6 +3095,8 @@
     <string name="voice_stopped">ການເວົ້າໃຫ້ພິມຢຸດ. ແຕະໄມໂຄຣໂຟນເພື່ອເລີ່ມອີກ.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs ປ່ຽນສຽງຂອງທ່ານເປັນຂໍ້ຄວາມໃນອຸປະກອນນີ້. ສຽງຂອງທ່ານບໍ່ຖືກສົ່ງໄປບ່ອນໃດ.</string>
     <string name="voice_title">ການເວົ້າໃຫ້ພິມ</string>
+    <string name="voice_turn_said_in_call">ເວົ້າໃນການໂທ</string>
+    <string name="voice_turn_voice">ສຽງ</string>
     <string name="voice_voice_becomes_text_device_not">ສຽງຂອງທ່ານກາຍເປັນຂໍ້ຄວາມໃນອຸປະກອນນີ້. ມັນບໍ່ຖືກສົ່ງຈົນກວ່າທ່ານຈະສົ່ງ.</string>
     <string name="voice_what_you_said_stays_message">ສິ່ງທີ່ທ່ານເວົ້າຢູ່ໃນກ່ອງຂໍ້ຄວາມ, ຍັງບໍ່ໄດ້ສົ່ງ.</string>
     <string name="watch_all_chats">ການສົນທະນາທັງໝົດ</string>

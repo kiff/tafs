@@ -46,6 +46,8 @@
   "voice.stopped": "El dictat s'ha aturat. Toca el micròfon per començar de nou.",
   "voice.tafs_turns_your_voice_into": "tafs converteix la teva veu en text en aquest dispositiu. La teva veu no s'envia enlloc.",
   "voice.title": "Dictat",
+  "voice.turn.said_in_call": "Dit en una trucada",
+  "voice.turn.voice": "La veu",
   "voice.voice_becomes_text_device_not": "La teva veu es converteix en text en aquest dispositiu. No s'envia fins que l'envies.",
   "voice.what_you_said_stays_message": "El que has dit es queda al quadre de missatge, sense enviar."
 }

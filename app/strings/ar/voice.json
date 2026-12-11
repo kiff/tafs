@@ -46,6 +46,8 @@
   "voice.stopped": "توقف الإملاء. اضغط على الميكروفون للبدء من جديد.",
   "voice.tafs_turns_your_voice_into": "يحوّل tafs صوتك إلى نص على هذا الجهاز. لا يُرسل صوتك إلى أي مكان.",
   "voice.title": "الإملاء",
+  "voice.turn.said_in_call": "قيل في مكالمة",
+  "voice.turn.voice": "الصوت",
   "voice.voice_becomes_text_device_not": "يتحوّل صوتك إلى نص على هذا الجهاز. ولا يُرسل حتى ترسله أنت.",
   "voice.what_you_said_stays_message": "ما قلته يبقى في مربع الرسالة، غير مُرسل."
 }

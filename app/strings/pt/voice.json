@@ -46,6 +46,8 @@
   "voice.stopped": "O ditado parou. Toque no microfone para recomeçar.",
   "voice.tafs_turns_your_voice_into": "O tafs transforma a sua voz em texto neste dispositivo. A sua voz não é enviada para lado nenhum.",
   "voice.title": "Ditado",
+  "voice.turn.said_in_call": "Dito numa chamada",
+  "voice.turn.voice": "A voz",
   "voice.voice_becomes_text_device_not": "A sua voz torna-se texto neste dispositivo. Não é enviada até a enviar.",
   "voice.what_you_said_stays_message": "O que disse fica na caixa de mensagem, por enviar."
 }

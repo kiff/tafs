@@ -3495,6 +3495,8 @@
     <string name="voice_stopped">توقف الإملاء. اضغط على الميكروفون للبدء من جديد.</string>
     <string name="voice_tafs_turns_your_voice_into">يحوّل tafs صوتك إلى نص على هذا الجهاز. لا يُرسل صوتك إلى أي مكان.</string>
     <string name="voice_title">الإملاء</string>
+    <string name="voice_turn_said_in_call">قيل في مكالمة</string>
+    <string name="voice_turn_voice">الصوت</string>
     <string name="voice_voice_becomes_text_device_not">يتحوّل صوتك إلى نص على هذا الجهاز. ولا يُرسل حتى ترسله أنت.</string>
     <string name="voice_what_you_said_stays_message">ما قلته يبقى في مربع الرسالة، غير مُرسل.</string>
     <string name="watch_all_chats">كل المحادثات</string>

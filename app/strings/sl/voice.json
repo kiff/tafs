@@ -46,6 +46,8 @@
   "voice.stopped": "Narekovanje se je ustavilo. Tapnite mikrofon in začnite znova.",
   "voice.tafs_turns_your_voice_into": "tafs vaš glas spremeni v besedilo na tej napravi. Vaš glas se nikamor ne pošlje.",
   "voice.title": "Narekovanje",
+  "voice.turn.said_in_call": "Izrečeno med klicem",
+  "voice.turn.voice": "Glas",
   "voice.voice_becomes_text_device_not": "Vaš glas postane besedilo na tej napravi. Ne pošlje se, dokler ga ne pošljete vi.",
   "voice.what_you_said_stays_message": "Kar ste povedali, ostane v polju za sporočilo, neposlano."
 }
