@@ -62,9 +62,10 @@ class VoiceCalls(
    */
   private val cloudId: (String) -> String?,
   /**
-   * A call with [tafId] (the app's id) is over: tafs cloud has its exchanges in the taf's chat, so the chat is read again at once,
-   * with no tab switch. Called when a call ends on its own while its screen is up, and when the person leaves
-   * one; the chat itself lands at its newest when the screen goes.
+   * The chat of [tafId] (the app's id) is read again: tafs cloud writes a call's exchanges there, so it's read each time a
+   * message goes to the taf during the call (the run it starts is then followed as it works) and at once when the call is
+   * over, with no tab switch: when it ends on its own while its screen is up, and when the person leaves one. The chat
+   * itself lands at its newest when the screen goes.
    */
   private val ended: suspend (String) -> Unit = {},
 ) {
@@ -252,8 +253,14 @@ class VoiceCalls(
     following?.cancel()
     following = scope.launch {
       var over = false
+      var sent = 0
       call.state.collect { s ->
         _ui.update { it.copy(call = s) }
+        // A message went to the taf: its words and the run it starts are in the chat now, read as they come.
+        if (!over && s.sent.size > sent) {
+          sent = s.sent.size
+          scope.launch { ended(tafId) }
+        }
         if (!over && (s.phase == VoiceCallState.Phase.Ended || s.phase == VoiceCallState.Phase.MicRefused)) {
           over = true
           ended(tafId)

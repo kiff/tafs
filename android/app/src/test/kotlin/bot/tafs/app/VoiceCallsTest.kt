@@ -209,9 +209,25 @@ class VoiceCallsTest {
   }
 
   /** A call that ends on its own reads its taf's chat again at once, not only after a tab switch. */
+  @Test fun eachMessageSentDuringACallReadsItsChatOnce() {
+    openCall()
+    assertTrue("nothing read again before anything goes to the taf", reloaded.isEmpty())
+    listener!!.onText("""{"type":"words","turn":"t1","text":"Hello"}""")
+    scope.runCurrent()
+    assertTrue("words only heard aren't in the chat", reloaded.isEmpty())
+    listener!!.onText("""{"type":"sent","message":"m1","text":"What is on my calendar?"}""")
+    scope.runCurrent()
+    assertEquals(listOf("taf_1"), reloaded)
+    // The same state again reads nothing more; a second message reads once more.
+    listener!!.onText("""{"type":"state","state":"working"}""")
+    listener!!.onText("""{"type":"sent","message":"m2","text":"And tomorrow?"}""")
+    scope.runCurrent()
+    assertEquals(listOf("taf_1", "taf_1"), reloaded)
+  }
+
   @Test fun aCallThatEndsReadsItsChatAgainAtOnce() {
     openCall()
-    assertTrue("nothing read again while the call is on", reloaded.isEmpty())
+    assertTrue("nothing read again while nothing went to the taf", reloaded.isEmpty())
     listener!!.onText("""{"type":"ended","reason":"time"}""")
     scope.runCurrent()
     assertEquals(VoiceCallState.Phase.Ended, reading.ui.value.call?.phase)
