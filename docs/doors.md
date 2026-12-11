@@ -495,7 +495,7 @@ as signed, at once, and makes the door with the trigger planque answers. The ins
 - `door_missing`: the door couldn't be made (the channel became another taf's since the checks). When planque made its subscription all the same, the answer names it (`door: {id, link, trigger}`), for the app to delete it as it deletes a door's.
 - `no_event_yet`: set up, and no message has come through it yet.
 - **Check again** (`POST /v1/tafs/{id}/doors/{door}/check`, with the phone's `Planque-Device-Signature`): reads planque's channel list for the door's connection (`GET …/grants/{grant}/channels`, its `member`, Slack's own `is_member` for the app) and moves only the link of a door that's set up and listening: in the channel, `no_event_yet`; not in it, `bot_not_in_channel`; can't tell (no read proof, the list unread or redirected, the channel not listed, `member` not said), `check_unreadable`, never working. A `working` door, or one missing its door or subscription, stays as it is. It answers `{id, link}`; a door that isn't a Slack door made at install is 409 `door_not_checked`. Nothing signed is read or kept.
-- `check_unreadable`: Check again couldn't tell whether the Slack app is in the channel. Never said to work; its line is to come in the words, and until then the apps draw it from the code.
+- `check_unreadable`: Check again couldn't tell whether the Slack app is in the channel. Never said to work; its line (`door_link_unread`) says the channel couldn't be checked, so the taf may not hear it.
 - `working`: written once, on the first message that arrives. Nothing is polled.
 
 A door made before this has no `link`. Nothing signed is kept or logged: only the trigger's id and the codes.

@@ -172,16 +172,24 @@ def version_of(name: str) -> str:
     return name if VERSION.match(name or "") else ""
 
 
+def top_code(r: dict) -> int:
+    """A release's highest version code, from its active artifacts: 0 when it says none."""
+    codes = [a.get("versionCode") for a in r.get("activeArtifacts") or [] if isinstance(a, dict)]
+    return max([int(c) for c in codes if isinstance(c, (int, str)) and str(c).isdigit()], default=0)
+
+
 def published(rs: list) -> dict:
-    """Whether a release on the track is published (live on Google Play), and the first such release's version.
-    In review, approved and not yet published, or not approved: never live."""
-    for r in rs:
-        if r.get("releaseLifecycleState") == PUBLISHED:
-            v = version_of(str(r.get("releaseName", "")))
-            if not v:
-                sys.exit("a published release has no plain version in its name")
-            return {"live": True, "version": v}
-    return {"live": False}
+    """Whether a release on the track is published (live on Google Play), and the newest such release's version: the one
+    with the highest version code, whatever order Play lists them in. In review, approved and not yet published, or not
+    approved: never live."""
+    live = [r for r in rs if r.get("releaseLifecycleState") == PUBLISHED]
+    if not live:
+        return {"live": False}
+    newest = max(live, key=top_code)
+    v = version_of(str(newest.get("releaseName", "")))
+    if not v:
+        sys.exit("a published release has no plain version in its name")
+    return {"live": True, "version": v}
 
 
 def countries(token: str) -> int:

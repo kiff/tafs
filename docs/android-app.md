@@ -516,7 +516,7 @@ than the build's commits nothing.
 - **What kiff.dev's download pages say of Play, as data** (`.github/workflows/store-state.yml`, hourly, after each Android
   run and by hand): `play_status.py --store` reads each production track's releases with Play's own lifecycle state
   (`GET /tracks/{production,wear:production}/releases`, no edit), so only a `PUBLISHED` release makes the phone or the watch
-  "on Google Play"; in review, approved and not yet published, or not approved never does. Production's country count comes
+  "on Google Play" (the newest by version code when several are); in review, approved and not yet published, or not approved never does. Production's country count comes
   from one edit, deleted unsaved, and isn't read while an Android run that can upload is under way (the last count is kept).
   `--states` prints each production release's name and lifecycle state alone. The workflow joins this with the App Store's
   (`asc-status.rb --json`) in `scripts/store_state.py` and attaches `stores.json` to the fixed prerelease `store-state`, which

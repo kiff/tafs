@@ -14,7 +14,8 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "41 * * * *"
-  # Soon after an Android upload or the App Store's status read, so a release reaches the page within the hour.
+  # Soon after an Android run or the App Store's status read on main, so a release reaches the page within the hour.
+  # A pull request's run never starts it (the jobs' if).
   workflow_run:
     workflows: ["Android", "Store status"]
     types: [completed]
@@ -28,7 +29,12 @@ concurrency:
 
 jobs:
   apple:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_run'
+    # By hand or on schedule from main only; after another workflow only for main's own push, dispatch or schedule run,
+    # never a pull request's (a fork's included), so the store keys are used only after main moved.
+    if: >-
+      (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main')
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'
+          && contains(fromJSON('["push","workflow_dispatch","schedule"]'), github.event.workflow_run.event))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: apple-release
@@ -66,7 +72,12 @@ jobs:
           retention-days: 1
 
   play:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_run'
+    # By hand or on schedule from main only; after another workflow only for main's own push, dispatch or schedule run,
+    # never a pull request's (a fork's included), so the store keys are used only after main moved.
+    if: >-
+      (github.event_name != 'workflow_run' && github.ref == 'refs/heads/main')
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'
+          && contains(fromJSON('["push","workflow_dispatch","schedule"]'), github.event.workflow_run.event))
     # The Play token comes from the same workload identity as the uploads, in the same environment; it's read here, never
     # used to write.
     environment: android-release
@@ -148,7 +159,10 @@ jobs:
   # Runs whatever the stores' reads did: a store not read keeps what the last stores.json said of it.
   write:
     needs: [apple, play]
-    if: always() && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_run')
+    if: >-
+      always() && ((github.event_name != 'workflow_run' && github.ref == 'refs/heads/main')
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main'
+          && contains(fromJSON('["push","workflow_dispatch","schedule"]'), github.event.workflow_run.event)))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

@@ -237,6 +237,13 @@ class PlayStore(unittest.TestCase):
         out = p.store("t")
         self.assertEqual(out, {"phone": {"live": True, "version": "1.2.6"}, "wear": {"live": True, "version": "0.4.12"}, "countries": 3})
 
+    def test_the_newest_published_release_is_the_one_shown_whatever_the_order(self):
+        self.answers["/tracks/production/releases"] = {"releases": [
+            {"releaseName": "180 (1.2.2)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED", "activeArtifacts": [{"versionCode": 180}]},
+            {"releaseName": "184 (1.2.6)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED", "activeArtifacts": [{"versionCode": "184"}]},
+            {"releaseName": "186 (1.2.7)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_IN_REVIEW", "activeArtifacts": [{"versionCode": 186}]}]}
+        self.assertEqual(p.store("t", kept_countries=110)["phone"], {"live": True, "version": "1.2.6"})
+
     def test_in_review_approved_or_refused_is_never_live(self):
         for state in ("IN_REVIEW", "APPROVED_NOT_PUBLISHED", "NOT_APPROVED", "DRAFT", "NOT_SENT_FOR_REVIEW"):
             self.answers["/tracks/wear:production/releases"] = {"releases": [

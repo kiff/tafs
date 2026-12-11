@@ -6015,6 +6015,16 @@ describe("a Slack door made at install (install-door.ts)", () => {
     expect(t.logs.join("\n")).not.toMatch(/v1=sig/);
   });
 
+  it("says a door that couldn't be checked in the person's words, never that it works", async () => {
+    const t = installWorld();
+    await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body(), channel_name: "refunds", member: false }, t.pairHeaders(body()));
+    t.channels.status = 502;
+    expect((await t.check()).body.link).toBe("check_unreadable");
+    const door = (await send(t.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "slack");
+    expect(door.words.link).toBe("We couldn't check #refunds, so your taf may not hear it.");
+    expect(door.words.link_fix).toBeUndefined();
+  });
+
   it("checks again only a Slack door made at install, and a door that's missing its subscription keeps its step", async () => {
     const t = installWorld({ refuse: true });
     await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()));
