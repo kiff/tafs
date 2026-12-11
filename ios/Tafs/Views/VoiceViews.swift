@@ -153,6 +153,8 @@ struct VoiceCallScreen: View {
     static let text = Color(hex: 0xE9ECF3)
     static let status = Color(hex: 0xCFE9FF)
     static let soft = Color(hex: 0xC9CEDE)
+    /// The voice's note, under its label (the mockup's `.vnote`).
+    static let noteText = Color(hex: 0x9AA3B8)
     static let end = Color(hex: 0xD64545)
 
     var body: some View {
@@ -189,7 +191,12 @@ struct VoiceCallScreen: View {
                     Text(state.heard).scaledFont(13).foregroundColor(Self.soft).multilineTextAlignment(.center).padding(.top, 6)
                 }
                 if !state.note.isEmpty {
-                    Text(state.note).italic().scaledFont(13).foregroundColor(Self.soft).multilineTextAlignment(.center).padding(.top, 4)
+                    // The voice's wording of what it heard, never the person's words or what's sent: labelled as its note, not
+                    // sent to the taf (the mockup's call frame, `voice.call.note_label`).
+                    (Text(Words.Voice.Call.noteLabel).fontWeight(.semibold).foregroundColor(Self.soft) + Text(" ")
+                        + Text(state.note).italic().foregroundColor(Self.noteText))
+                        .scaledFont(13).multilineTextAlignment(.center).padding(.top, 4)
+                        .accessibilityIdentifier("voice-call.note")
                 }
                 Spacer(minLength: 24)
                 if voice.read?.drawable == true {
@@ -280,5 +287,51 @@ struct VoiceAccountSection: View {
             }
         }
         .task { await voice.load() }
+    }
+}
+
+/// A call's turn in the taf's chat (`contracts/voice-call-turns.json`, docs/voice.md; the mockup's "After the call" frame,
+/// work#850): the person's words said in the call in their own bubble, with "Said in a call" over it; the voice's full width,
+/// where a taf's answer stands, under "The voice · Said in a call" (`voice.turn.voice`), never the taf's name, so it never
+/// reads as the taf's answer. Plain text: nothing in a spoken turn opens, and it answers no card.
+struct SpokenTurn: View {
+    let message: TafsCloud.ChatMessage
+
+    var body: some View {
+        if message.from == .voice {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Words.Voice.Turn.voice + " · " + Words.Voice.Turn.saidInCall)
+                    .scaledFont(12, weight: .semibold).foregroundColor(Theme.dim)
+                    .accessibilityIdentifier("voice-turn.by")
+                Text(message.text).scaledFont(16).foregroundColor(Theme.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("voice-turn")
+        } else {
+            VStack(alignment: .trailing, spacing: 4) {
+                SaidInCall()
+                HStack {
+                    Spacer(minLength: 48)
+                    Text(message.text).scaledFont(15).foregroundColor(.white)
+                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        .background(Theme.brand)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .textSelection(.enabled)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("said-turn")
+        }
+    }
+}
+
+/// The mark on every turn said in a call, the person's and the voice's alike (`voice.turn.said_in_call`).
+struct SaidInCall: View {
+    var body: some View {
+        Label(Words.Voice.Turn.saidInCall, systemImage: "waveform")
+            .scaledFont(11).foregroundColor(Theme.dim)
+            .accessibilityIdentifier("said-in-call")
     }
 }

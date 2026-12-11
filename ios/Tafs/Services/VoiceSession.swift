@@ -266,9 +266,17 @@ final class VoiceSession: VoiceLineListener {
     }
 
     func lineAudio(_ pcm: Data) {
-        guard !over, VoiceRelay.playable(pcm) else { return }
+        guard !over else { return }
+        // A frame that isn't whole 16-bit PCM of at most 16 KB isn't played, and is counted as not played (`play_dropped`).
+        guard VoiceRelay.playable(pcm) else {
+            unplayable += 1
+            return
+        }
         audio.play(pcm)
     }
+
+    /// The relay's frames this call couldn't play, counted beside the speaker's own (`play_dropped`).
+    private(set) var unplayable = 0
 
     /// The socket went. Before it ever opened, it's dialled once more within the same connect limit, so a relay waking
     /// from zero still takes the call, and the screen goes on saying it's connecting. After that, or once open, it ends.
@@ -304,6 +312,7 @@ final class VoiceSession: VoiceLineListener {
     /// The microphone's counts with the socket's sends.
     func counted() -> VoiceRelay.MicCounts {
         var counts = audio.micCounts()
+        counts.playDropped += unplayable
         let sends = line?.sendCounts() ?? (sent: 0, failed: 0)
         counts.sent = sends.sent
         counts.sendFailed = sends.failed
@@ -365,16 +374,19 @@ final class VoiceMicCounts: @unchecked Sendable {
         }
     }
 
-    /// Nothing heard to send: no buffer at all, or only exact silence. A microphone that's on hears its room, never
-    /// exact zeros for seconds.
+    /// The loudest sample sent so far (`peak` in `mic`).
     var peak: Int {
         lock.lock(); defer { lock.unlock() }
         return loudest
     }
 
+    /// Nothing reached the tap to send: no buffer at all, or none the converter turned. Exact zeros aren't nothing: with
+    /// voice processing on, its noise suppression hands a quiet room's mic over as exact silence while the person
+    /// listens, and falling back on that left every call of the owner's 6407 test on the raw mic, with no gain (`processed`
+    /// 0, `peak` under 1,000).
     var heardNothing: Bool {
         lock.lock(); defer { lock.unlock() }
-        return turned == 0 || loudest == 0
+        return turned == 0
     }
 
     /// buffers, converted, failed, wire bytes, channels, rate.
@@ -466,6 +478,11 @@ final class PhoneVoiceAudio: VoiceAudio {
     private func capture(processed: Bool) -> Bool {
         let input = engine.inputNode
         try? input.setVoiceProcessingEnabled(processed)
+        // The voice unit turns other audio down while the mic hears: kept at its least, so the taf is heard at the device's
+        // own volume.
+        if processed, #available(iOS 17.0, *) {
+            input.voiceProcessingOtherAudioDuckingConfiguration = .init(enableAdvancedDucking: false, duckingLevel: .min)
+        }
         // The switch changes the output's format too, so the speaker's side is joined only now, never before it: a player
         // joined before voice processing went on played nothing on an iPad (1.3's calls of 11 Dec, the taf never heard).
         let output = engine.outputNode.inputFormat(forBus: 0)
