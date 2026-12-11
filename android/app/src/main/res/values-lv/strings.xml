@@ -3255,6 +3255,8 @@
     <string name="voice_stopped">Diktēšana apstājās. Pieskaries mikrofonam, lai sāktu vēlreiz.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs šajā ierīcē pārvērš tavu balsi tekstā. Tava balss netiek nekur sūtīta.</string>
     <string name="voice_title">Diktēšana</string>
+    <string name="voice_turn_said_in_call">Teikts zvanā</string>
+    <string name="voice_turn_voice">Balss</string>
     <string name="voice_voice_becomes_text_device_not">Tava balss šajā ierīcē kļūst par tekstu. Tas netiek sūtīts, kamēr tu to nenosūti.</string>
     <string name="voice_what_you_said_stays_message">Tas, ko teici, paliek ziņas laukā, nenosūtīts.</string>
     <string name="watch_all_chats">Visas sarunas</string>

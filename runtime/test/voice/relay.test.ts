@@ -190,7 +190,7 @@ test("a call: redeemed with the relay's token, Voice Live opened with its own, t
   for (const l of r.logs) assert.doesNotMatch(JSON.stringify(l), /dentist|vs|tk|secret|token/);
   // The messages the app got, in order; each message id fixed with its shape kept.
   const fromRelay = r.got.map((m) => ((m as { type?: string }).type === "sent" ? { ...(m as object), message: "<uuid>" } : m));
-  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}, and every 5 s while the call is open {type: mic} with the app's own counts as whole numbers (buffers, converted, failed, bytes, channels, rate, sent, send_failed, processed as 1 or 0, peak as the loudest sample), which the relay logs on the call's end and which a relay that doesn't know it ignores. From the relay, binary frames of the voice (16-bit PCM, 24 kHz, at most 16 KB each), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. The app decides nothing, masks nothing and holds no key.", {
+  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}, and every 5 s while the call is open {type: mic} with the app's own counts as whole numbers (buffers, converted, failed, bytes, channels, rate, sent, send_failed, processed as 1 or 0, peak as the loudest sample, and its player's played and play_dropped buffers), which the relay logs on the call's end and which a relay that doesn't know it ignores. From the relay, binary frames of the voice (16-bit PCM, 24 kHz, at most 16 KB each), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. The app decides nothing, masks nothing and holds no key.", {
     from_app: [{ type: "hello", ticket: "<the start's ticket>", voice_session: "<the start's voice_session>" }, { type: "stop" }, { type: "hangup" }],
     from_relay: fromRelay,
   });
@@ -379,6 +379,12 @@ test("the call's end logs the app's last microphone counts, whole numbers only, 
   assert.doesNotMatch(JSON.stringify(r.logs), /qq-|said|words|extra|failed_text/);
   // A mic message neither ends a call nor reaches Voice Live.
   assert.ok(!r.voice.sent.some((e) => JSON.stringify(e).includes("mic")));
+});
+
+test("the call's end logs the app's playback counts too: the taf's voice handed to the player, and what it dropped", () => {
+  assert.deepEqual(micCounts(JSON.stringify({ type: "mic", buffers: 4, played: 120, play_dropped: 3 })), { mic_buffers: 4, mic_played: 120, mic_play_dropped: 3 });
+  assert.deepEqual(micCounts(JSON.stringify({ type: "mic", played: 0, play_dropped: 0 })), { mic_played: 0, mic_play_dropped: 0 });
+  assert.deepEqual(micCounts(JSON.stringify({ type: "mic", played: -1, play_dropped: 1.5 })), {});
 });
 
 test("an app's mic message is read as its counts, and any other message as none", () => {

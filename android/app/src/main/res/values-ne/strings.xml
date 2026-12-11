@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">बोलेर लेख्ने रोकियो। फेरि सुरु गर्न माइक ट्याप गर्नुहोस्।</string>
     <string name="voice_tafs_turns_your_voice_into">tafs ले तपाईंको आवाजलाई यस उपकरणमा पाठमा बदल्छ। तपाईंको आवाज कहीँ पठाइँदैन।</string>
     <string name="voice_title">बोलेर लेख्ने</string>
+    <string name="voice_turn_said_in_call">कलमा भनिएको</string>
+    <string name="voice_turn_voice">आवाज</string>
     <string name="voice_voice_becomes_text_device_not">तपाईंको आवाज यस उपकरणमा पाठ बन्छ। तपाईंले पठाउनुअघि यो पठाइँदैन।</string>
     <string name="voice_what_you_said_stays_message">तपाईंले भनेको कुरा नपठाइएको अवस्थामा सन्देश बाकसमै रहन्छ।</string>
     <string name="watch_all_chats">सबै च्याट</string>

@@ -46,6 +46,8 @@
   "voice.stopped": "Đọc chính tả đã dừng. Chạm vào micrô để bắt đầu lại.",
   "voice.tafs_turns_your_voice_into": "tafs chuyển giọng nói của bạn thành văn bản trên thiết bị này. Giọng nói của bạn không được gửi đi đâu.",
   "voice.title": "Đọc chính tả",
+  "voice.turn.said_in_call": "Nói trong cuộc gọi",
+  "voice.turn.voice": "Giọng nói",
   "voice.voice_becomes_text_device_not": "Giọng nói của bạn được chuyển thành văn bản trên thiết bị này. Văn bản không được gửi cho đến khi bạn gửi.",
   "voice.what_you_said_stays_message": "Điều bạn đã nói vẫn ở trong hộp tin nhắn, chưa gửi."
 }

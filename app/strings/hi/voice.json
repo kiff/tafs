@@ -46,6 +46,8 @@
   "voice.stopped": "बोलकर लिखना रुक गया। फिर शुरू करने के लिए माइक पर टैप करें।",
   "voice.tafs_turns_your_voice_into": "tafs आपकी आवाज़ को इस डिवाइस पर टेक्स्ट में बदलता है। आपकी आवाज़ कहीं नहीं भेजी जाती।",
   "voice.title": "बोलकर लिखना",
+  "voice.turn.said_in_call": "कॉल में कहा गया",
+  "voice.turn.voice": "आवाज़",
   "voice.voice_becomes_text_device_not": "आपकी आवाज़ इस डिवाइस पर टेक्स्ट बनती है। जब तक आप भेजते नहीं, वह नहीं भेजी जाती।",
   "voice.what_you_said_stays_message": "जो आपने कहा वह संदेश बॉक्स में, बिना भेजे रहता है।"
 }

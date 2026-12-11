@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">Dettatura interrotta. Tocca il microfono per ricominciare.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs trasforma la tua voce in testo su questo dispositivo. La tua voce non viene inviata da nessuna parte.</string>
     <string name="voice_title">Dettatura</string>
+    <string name="voice_turn_said_in_call">Detto in una chiamata</string>
+    <string name="voice_turn_voice">La voce</string>
     <string name="voice_voice_becomes_text_device_not">La tua voce diventa testo su questo dispositivo. Non viene inviata finché non la invii tu.</string>
     <string name="voice_what_you_said_stays_message">Ciò che hai detto resta nella casella del messaggio, non inviato.</string>
     <string name="watch_all_chats">Tutte le chat</string>

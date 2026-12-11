@@ -476,6 +476,24 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (i < 0) throw gone();
       delivered.splice(i, 1);
     },
+    /**
+     * A call's turns in the person's chat, as kiff/agents' turns route would write them: `spoken_turn` events with no run,
+     * in the chat named or the person's live one, only a person's own; nothing else happens (no run, no card).
+     */
+    async appendTurns(tenant, agent, turns, at) {
+      calls.push(`appendTurns ${agent} ${at.session ?? "live"} ${turns.length}`);
+      failing("appendTurns");
+      if (!agents.has(k(tenant, agent))) throw gone();
+      if (at.grant) at = { ...at, requester: { kind: "member", id: at.grant.replace(/^krg_/, "") } };
+      if (!at.requester) throw new AgentsError(400, "a call's turns go only to a person's chat");
+      const { session } = place(tenant, agent, at.session ? { session: at.session, requester: at.requester } : { requester: at.requester, live: true });
+      const list = events.get(session) ?? [];
+      for (const t of turns) list.push({ session, run: "", seq: list.length + 1, time: t.at, kind: "spoken_turn", body: { by: t.by, text: t.text } });
+      events.set(session, list);
+      const s = sessions.find((x) => x.id === session);
+      if (s) s.updated = now().toISOString();
+      return { session };
+    },
     async startRun(tenant, agent, input, at = {}, ai, notify) {
       calls.push(`startRun ${agent} ${at.session ?? (at.live ? "live" : "new")}${at.skills?.length ? ` skills=${at.skills.join(",")}` : ""}${at.only ? ` only=${JSON.stringify(at.only)}` : ""}`);
       failing("startRun");

@@ -3095,6 +3095,8 @@
     <string name="voice_stopped">音声入力が停止しました。もう一度始めるにはマイクをタップしてください。</string>
     <string name="voice_tafs_turns_your_voice_into">tafsはこのデバイス上で声をテキストに変換します。声はどこにも送信されません。</string>
     <string name="voice_title">音声入力</string>
+    <string name="voice_turn_said_in_call">通話中の発言</string>
+    <string name="voice_turn_voice">音声</string>
     <string name="voice_voice_becomes_text_device_not">声はこのデバイス上でテキストになります。あなたが送信するまで送られません。</string>
     <string name="voice_what_you_said_stays_message">話した内容は、未送信のままメッセージ欄に残ります。</string>
     <string name="watch_all_chats">すべてのチャット</string>

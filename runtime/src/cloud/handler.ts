@@ -6,7 +6,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, relayCall, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
+import { appBuildOf, voiceTurnsRead, checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -311,7 +311,7 @@ export type AgentsAPI = Pick<Agents,
   "versions" | "switchVersion" | "cardsInForce" | "checkTool" | "startTrial" | "trial" | "beginSwitch" | "replaceSwitchDraft" | "cancelSwitch" | "createVersion" | "getVersion" |
   "createAttachment" | "readAttachment" | "listFiles" | "readDeliveredFile" | "downloadDeliveredFile" | "deleteDeliveredFile" |
   "halt" | "resume" | "halted" | "eraseTenant" | "aiSpent" | "runs" | "pausedRuns" |
-  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource" | "payOf" | "createExport" | "exportDownload">>;
+  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource" | "payOf" | "createExport" | "exportDownload" | "appendTurns">>;
 
 export interface Deps {
   agents: AgentsAPI;
@@ -1316,7 +1316,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const body = parseBody(event);
     if ("car" in body && typeof body.car !== "boolean") throw new HTTPError(400, "car is true or false");
     return voiced(() => mintCall(voice, { me, taf: found, zone: callZone(body, event, me), coach: found.job === SETUP_JOB, lang: langOf(event), car: body.car === true,
-      bearer: bearer(event), fetch: deps.fetch ?? fetch, kiffBase: deps.kiffBase ?? KIFF_API, now: deps.now?.() ?? new Date() }));
+      bearer: bearer(event), app: appOf(event), fetch: deps.fetch ?? fetch, kiffBase: deps.kiffBase ?? KIFF_API, now: deps.now?.() ?? new Date() }));
   }
   const taf = await owned(me, parts[2] ?? "", deps);
   const action = parts[3];
@@ -1363,6 +1363,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         await markSigns(event, me, taf, components, deps, agreements, messages);
         await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
         lineForOldIPhones(event, components, messages);
+        await spokenTurnsShown(event, messages, deps);
         const latest = await latestRun(me, taf, sessions, deps, langOf(event), seen.runs);
         return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: null, ...(latest.failed ? { failed: latest.failed } : {}) };
       }
@@ -1646,9 +1647,10 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await markSigns(event, me, taf, components, deps, agreements, messages);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
     lineForOldIPhones(event, components, messages);
+    await spokenTurnsShown(event, messages, deps);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    const voice = await chatVoice(me, taf, access, deps);
+    const voice = await chatVoice(event, me, taf, access, deps);
     return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
   }
   if (parts.length === 5 && method === "GET" && action === "conversation") {
@@ -1660,9 +1662,10 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await markSigns(event, me, taf, components, deps, agreements, messages);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
     lineForOldIPhones(event, components, messages);
+    await spokenTurnsShown(event, messages, deps);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    const voice = await chatVoice(me, taf, access, deps);
+    const voice = await chatVoice(event, me, taf, access, deps);
     return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)) };
   }
   if (parts.length === 4 && method === "GET" && action === "chats") {
@@ -1965,14 +1968,45 @@ async function voiceRoutes(event: HTTPEvent, method: string, parts: string[], de
     if (!me.voice || !call || call.call !== parts[3]) throw new HTTPError(403, "only a voice call's own session checks it", { code: "voice_call_scope" });
     return voiced<unknown>(() => checkVoiceCall(voice, call, parseBody(event), now));
   }
+  if (parts[1] === "voice" && parts[2] === "calls" && parts.length === 5 && method === "POST" && parts[4] === "turns") {
+    const me = await person(event, deps);
+    const call = voiceCalls.get(me);
+    if (!me.voice || !call || call.call !== parts[3]) throw new HTTPError(403, "only a voice call's own session writes its turns", { code: "voice_call_scope" });
+    return voiced<unknown>(() => writeCallTurns(event, me, call, voice, deps, now));
+  }
   if (parts[1] === "me" && parts[2] === "voice") {
     const me = await person(event, deps);
     const lang = langOf(event);
-    if (parts.length === 3 && method === "GET") return voiceStatus(voice, me, lang);
+    if (parts.length === 3 && method === "GET") return voiceStatus(voice, me, lang, appOf(event));
     if (parts.length === 4 && parts[3] === "consent" && method === "POST") return voiced(() => giveVoiceConsent(voice, me, parseBody(event), lang, now));
     if (parts.length === 4 && parts[3] === "consent" && method === "DELETE") return withdrawVoiceConsent(voice, me, lang, now);
   }
   throw new HTTPError(404, "not found");
+}
+
+/**
+ * POST /v1/voice/calls/{call}/turns {turns: [{by, text, at}]}: the call's turns as they're said, the person's and the
+ * voice's, written in the person's own chat as `spoken_turn` events, with no run (TAFS_VOICE_TURNS; off, nothing is
+ * written). With the call's session and credential, as its check (voiceGate). The chat is the call's: its account, taf
+ * and person from the call's record, the person's live chat for the first turns and the same chat for every later one.
+ * A turn starts nothing and answers nothing: no run, no card, no held call. KIFF's Card is answered only on the device,
+ * under its key (approval.ts), so words written here, read now or later, are never a yes. Only counts are logged.
+ */
+async function writeCallTurns(event: HTTPEvent, me: KIFFIdentity, call: VoiceCall, voice: VoiceDeps, deps: Deps, now: Date): Promise<unknown> {
+  if ((await voice.config()).turns !== true) return { written: 0, off: true };
+  // Masked as a typed message is, here: the masker reads its vectors, which the relay's bundle (it imports voice.ts) has none of.
+  const turns = spokenTurns(parseBody(event), call, now, (said) => maskedCodes(maskSecrets(said)));
+  const { take, dropped, chat } = await takeTurns(voice, call, turns, now);
+  if (dropped) console.log(JSON.stringify({ event: "voice_turns_dropped", dropped }));
+  if (!take.length) return { written: 0, ...(dropped ? { dropped } : {}) };
+  if (!deps.agents.appendTurns) throw new HTTPError(503, "a call's turns aren't written here", { code: "voice_turns_unavailable" });
+  const taf = await deps.tafs.get(call.tenant, call.taf).catch(() => undefined);
+  if (!taf || taf.removing) throw new HTTPError(403, "this voice call has ended", { code: "voice_call_ended" });
+  const at = await granted(event, taf.kiffAgent, { requester: member(me), ...(chat ? { session: chat } : { live: true }) }, deps);
+  const written = await agentsCall(() => deps.agents.appendTurns!(call.tenant, taf.id, take, at));
+  await keepCallChat(voice, call, written.session);
+  console.log(JSON.stringify({ event: "voice_turns_written", turns: take.length }));
+  return { written: take.length, ...(dropped ? { dropped } : {}) };
 }
 
 /**
@@ -3848,7 +3882,13 @@ export interface ThreadMessage {
    */
   id: string;
   at: string;
-  from: "owner" | "taf";
+  /** `voice`: a call's voice said it (a `spoken_turn`): never the taf's answer, and only to a reader that asks (spokenTurnsShown). */
+  from: "owner" | "taf" | "voice";
+  /**
+   * A call's turn as it was said, written with no run (a `spoken_turn`, TAFS_VOICE_TURNS): the person's words or the
+   * voice's. Never typed: never a card's answer, never what the person typed before a card (typedBefore).
+   */
+  spoken?: true;
   /** `continued`: the first item of a chat that follows on from one that went quiet (keepContinued), tafs cloud's words, with `note`. */
   kind: "kickoff" | "message" | "continued";
   text: string;
@@ -4108,6 +4148,14 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         }
         continue;
       }
+      if (e.kind === "spoken_turn") {
+        // A call's turn as it was said (writeCallTurns): the person's or the voice's, marked spoken, with no run.
+        const b = (e.body ?? {}) as { by?: unknown; text?: unknown };
+        const text = typeof b.text === "string" ? b.text.trim() : "";
+        if (!text || (b.by !== "person" && b.by !== "voice")) continue;
+        messages.push({ id: `spoken.${r.session.id}.${e.seq}`, at: iso(e.time), from: b.by === "voice" ? "voice" : "owner", kind: "message", text, session: r.session.id, spoken: true });
+        continue;
+      }
       if (e.kind !== "owner_message" && e.kind !== "agent_message" && e.kind !== "report") continue;
       if (lines.has(`${e.run}.${e.seq}`)) continue;
       const text = typeof (e.body as { text?: unknown })?.text === "string" ? ((e.body as { text: string }).text).trim() : "";
@@ -4283,7 +4331,7 @@ async function resultsOf(me: KIFFIdentity, taf: Taf, deps: Deps, read: Array<{ s
 
 /** The owner's message already in the thread with these words, in this chat, at this time: one send, recorded twice. */
 function sameOwnerMessage(messages: ThreadMessage[], session: string, at: string, text: string): ThreadMessage | undefined {
-  return messages.find((m) => m.from === "owner" && m.session === session && m.at === at && m.text === text);
+  return messages.find((m) => m.from === "owner" && !m.spoken && m.session === session && m.at === at && m.text === text);
 }
 
 /** One entry of the thread in order: a message, a card at its place, a held call, or a drive's end. */
@@ -4638,6 +4686,24 @@ export function iphoneBuild(userAgent: string | undefined): number | undefined {
 }
 
 /**
+ * A call's spoken turns (`spoken: true`) go only to a reader that asks with `spoken_turns=1`, and the voice's own turns
+ * only to one whose app build reads them too (voiceTurnsRead, fail closed). Every other reader gets the chat as it was
+ * before them, so an app that knows only the owner and the taf never shows the voice's words as the taf's.
+ */
+export async function spokenTurnsShown(event: HTTPEvent, messages: ThreadMessage[], deps: Deps): Promise<void> {
+  if (!messages.some((m) => m.spoken)) return;
+  const asked = new URLSearchParams(event.rawQueryString ?? "").get("spoken_turns") === "1";
+  // The voice's own turns only to an app whose build reads them (TAFS_VOICE_TURN_BUILDS): a build that knows only the
+  // owner and the taf fails its whole chat read on one, or draws it as the taf's. Unset or unreadable, none is served.
+  const config = asked ? await voiceDeps(deps)?.config().catch(() => undefined) : undefined;
+  const voice = !!config && voiceTurnsRead(config, appOf(event));
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i]!;
+    if (m.spoken && (!asked || (m.from === "voice" && !voice))) messages.splice(i, 1);
+  }
+}
+
+/**
  * On an iPhone build that can't approve a taf with no app, each open no-app card (a draft and no grant, unanswered) is
  * followed by one line of tafs cloud's, in the person's language, saying so and where it can be approved. A note in the
  * chat, nothing more: no card changes, nothing is marked or signed, and every other reader gets the chat as it was.
@@ -4730,7 +4796,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   noApp.splice(0, noApp.length, ...noApp.filter((c) => !named.includes(c)));
   // Each connected grant's note takes its words now (planque's, as the cards name the app), so a stale one heals.
   if (deps.coach) await refreshConnected(deps.coach, me.tenantID, grants.filter((g) => [...waiting, ...signIns].some((c) => (c.component as { grant: string }).grant === g.id)), deps.now?.() ?? new Date());
-  await markNoApp(event, me, noApp, grants, deps);
+  await markNoApp(event, me, taf, noApp, grants, deps);
   await markMayDo(me, taf, waiting, grants, messages, deps);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
@@ -4844,7 +4910,7 @@ export function cardMoneyLines(components: ThreadComponent[], session: string, a
  * current one. A title or text the card came with is dropped whatever it says; a draft that can't be read, or has a Card
  * or a grant, leaves the card with no words at all.
  */
-async function markNoApp(event: HTTPEvent, me: KIFFIdentity, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<void> {
+async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<void> {
   const lang = langOf(event);
   const w = wordsIn(lang);
   for (const c of cards) {
@@ -4871,6 +4937,17 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, cards: ThreadCompon
       // An item Card refused names which of its checks refused it (ITEM_CARD_CHECKS), by name only.
       const check = why === "item_cards_refused" ? itemCardsCheck(info!.cards!, info!.agent!, true)?.check : undefined;
       console.log(JSON.stringify({ event: "no_app_card_unsigned", why, ...(check ? { check } : {}) }));
+      // Item Cards a new draft mends (anything but not ready): Coach hears it now and drafts again, as a Card's approval
+      // is checked before it's drawn (precheck), and the card is drawn answered. Never left with nothing to approve and
+      // no way on (11 Dec: KIFF had drawn an opening into the item grants, and the person met "Couldn't read what to approve").
+      if (why === "item_cards_refused" && info?.version) {
+        const told = await precheck(event, me, taf, c, { grant: "", draft: card.draft, version: info.version }, grants, deps, true);
+        if (told) {
+          c.answer = told;
+          c.component = { ...card, signs: { card: false, takes: "none" } } as ThreadComponent["component"];
+          continue;
+        }
+      }
     }
     const takes = signs ? takesOf("cards", info!.confirmKey ?? "critical") : "none";
     const label = shownLabel(info?.label);
@@ -4936,7 +5013,7 @@ function shownLabel(label: string | undefined): string {
  */
 export function typedBefore(messages: readonly ThreadMessage[], c: Pick<ThreadComponent, "at" | "session">): ThreadMessage[] {
   const at = Date.parse(c.at);
-  return messages.filter((m) => m.from === "owner" && m.kind === "message" && !m.door && m.session === c.session && Date.parse(m.at) <= at);
+  return messages.filter((m) => m.from === "owner" && m.kind === "message" && !m.door && !m.spoken && m.session === c.session && Date.parse(m.at) <= at);
 }
 
 /** How long a typed message's mark is kept, as long as the chat's messages (PAGE.keptMs), and how many a taf keeps. */
@@ -5158,7 +5235,7 @@ async function fillApprovalNotes(event: HTTPEvent, me: KIFFIdentity, components:
  * manage Cards or who hasn't agreed to AI use (Coach would take a turn on the answer). The log has the code only.
  */
 async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, ask: { grant: string; draft: string; version: string },
-  grants: Awaited<ReturnType<typeof readGrants>>, deps: Deps): Promise<CardAnswer | undefined> {
+  grants: Awaited<ReturnType<typeof readGrants>>, deps: Deps, noApp = false): Promise<CardAnswer | undefined> {
   if (!deps.coach || !me.capabilities.includes("cards.manage")) return undefined;
   const component = String((c.component as { id?: unknown })?.id ?? "");
   if (!component) return undefined;
@@ -5181,7 +5258,10 @@ async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadC
     await release();
     return undefined;
   }
-  const out = await within(checkDraft({ grant: ask.grant, draft: ask.draft, shown_draft: ask.version }, withRules(checkContext(event, me, deps), me, c.session, deps), grants), PRECHECK_MS).catch(() => undefined);
+  // A taf with no app's card (no grant) is checked as Approve checks it (decideNoApp's checks), else as a Card's approval.
+  const ctx = withRules(checkContext(event, me, deps), me, c.session, deps);
+  const out = await within(noApp ? checkNoApp({ draft: ask.draft, shown_draft: ask.version, card: { draft: ask.draft } }, ctx)
+    : checkDraft({ grant: ask.grant, draft: ask.draft, shown_draft: ask.version }, ctx, grants), PRECHECK_MS).catch(() => undefined);
   if (!out || out.outcome === "read_again") {
     // Not read in time, or not read whole: the next read checks again.
     await release();
@@ -5668,16 +5748,21 @@ export interface ExportedChat {
   updated: string;
   archived: boolean;
   /** `read_items`: on a run's last taf message, the ids of the items its turn read that are in this export's items (frame 4). */
-  messages: Array<{ id: string; at: string; from: "owner" | "taf"; text: string; attachments?: Array<{ name: string; type: string; size: number }>; read_items?: string[] }>;
+  messages: Array<{ id: string; at: string; from: "owner" | "taf" | "voice"; spoken?: true; text: string; attachments?: Array<{ name: string; type: string; size: number }>; read_items?: string[] }>;
 }
 
 /**
  * A taf's chat read says whether Talk can be drawn on it (voice.ts voiceFlag): the same checks the call's start makes
  * before KIFF, read now. A config that can't be read says off, never a reason the chat fails.
  */
-async function chatVoice(me: KIFFIdentity, taf: Taf, access: Map<string, Access> | undefined, deps: Deps) {
+async function chatVoice(event: HTTPEvent, me: KIFFIdentity, taf: Taf, access: Map<string, Access> | undefined, deps: Deps) {
   const usable = !access || access.get(taf.kiffAgent)?.use === true;
-  return voiceFlag(voiceDeps(deps), me, taf, taf.job === SETUP_JOB, usable, deps.now?.() ?? new Date()).catch(() => ({ available: false as const, why: "off" as const }));
+  return voiceFlag(voiceDeps(deps), me, taf, taf.job === SETUP_JOB, usable, deps.now?.() ?? new Date(), appOf(event)).catch(() => ({ available: false as const, why: "off" as const }));
+}
+
+/** The app a request says it is (voice.ts appBuildOf): `X-Tafs-App`, else the iPhone's system User-Agent. */
+function appOf(event: HTTPEvent) {
+  return appBuildOf(header(event, "x-tafs-app"), header(event, "user-agent"));
 }
 
 /**
@@ -5741,7 +5826,7 @@ export async function exportData(me: KIFFIdentity, accessOf: () => Promise<Map<s
       chats.push({
         session: s.id, kind: s.kind, started: iso(s.started), updated: iso(s.updated), archived: s.archived === true,
         messages: messages.map((m) => ({
-          id: m.id, at: m.at, from: m.from, text: m.text,
+          id: m.id, at: m.at, from: m.from, ...(m.spoken ? { spoken: true as const } : {}), text: m.text,
           ...(m.attachments?.length ? { attachments: m.attachments.map((a) => ({ name: a.name, type: a.media_type, size: a.size })) } : {}),
           ...(readOn.has(m) ? { read_items: readOn.get(m)! } : {}),
         })),
@@ -5795,7 +5880,7 @@ export function readableExport(data: { exported_at: string; tafs: Array<{ name: 
     for (const c of taf.chats) {
       lines.push(`## ${c.kind === "trial" ? "Trial" : "Chat"} started ${c.started}${c.archived ? " (archived)" : ""}`, "");
       for (const m of c.messages) {
-        lines.push(`${m.at} ${m.from === "owner" ? "You" : taf.name}:`, m.text);
+        lines.push(`${m.at} ${m.from === "owner" ? "You" : m.from === "voice" ? "The voice" : taf.name}${m.spoken ? " (spoken on a call)" : ""}:`, m.text);
         for (const a of m.attachments ?? []) lines.push(`[attached: ${a.name}, ${a.type}, ${a.size} bytes]`);
         for (const id of m.read_items ?? []) lines.push(`[read the item: ${titleOf.get(id) ?? id} (${id})]`);
         lines.push("");

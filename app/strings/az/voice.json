@@ -46,6 +46,8 @@
   "voice.stopped": "Səsli yazma dayandı. Yenidən başlamaq üçün mikrofona toxunun.",
   "voice.tafs_turns_your_voice_into": "tafs səsinizi bu cihazda mətnə çevirir. Səsiniz heç yerə göndərilmir.",
   "voice.title": "Səsli yazma",
+  "voice.turn.said_in_call": "Zəngdə deyilib",
+  "voice.turn.voice": "Səs",
   "voice.voice_becomes_text_device_not": "Səsiniz bu cihazda mətnə çevrilir. Siz göndərməyincə göndərilmir.",
   "voice.what_you_said_stays_message": "Dediyiniz mesaj qutusunda, göndərilməmiş qalır."
 }

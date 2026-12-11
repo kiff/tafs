@@ -46,6 +46,8 @@
   "voice.stopped": "Dettatura interrotta. Tocca il microfono per ricominciare.",
   "voice.tafs_turns_your_voice_into": "tafs trasforma la tua voce in testo su questo dispositivo. La tua voce non viene inviata da nessuna parte.",
   "voice.title": "Dettatura",
+  "voice.turn.said_in_call": "Detto in una chiamata",
+  "voice.turn.voice": "La voce",
   "voice.voice_becomes_text_device_not": "La tua voce diventa testo su questo dispositivo. Non viene inviata finché non la invii tu.",
   "voice.what_you_said_stays_message": "Ciò che hai detto resta nella casella del messaggio, non inviato."
 }

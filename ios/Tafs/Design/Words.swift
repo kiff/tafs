@@ -6357,6 +6357,12 @@ enum Words {
         static var tafsTurnsYourVoiceInto: String { Words.line("voice.tafs_turns_your_voice_into") }
         /// Dictation
         static var title: String { Words.line("voice.title") }
+        enum Turn {
+            /// Said in a call
+            static var saidInCall: String { Words.line("voice.turn.said_in_call") }
+            /// The voice
+            static var voice: String { Words.line("voice.turn.voice") }
+        }
         /// Your voice becomes text on this device. It isn't sent until you send it.
         static var voiceBecomesTextDeviceNot: String { Words.line("voice.voice_becomes_text_device_not") }
         /// What you said stays in the message box, unsent.

@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">Dikteerimine lõppes. Uuesti alustamiseks puuduta mikrofoni.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs muudab sinu hääle selles seadmes tekstiks. Sinu häält ei saadeta kuhugi.</string>
     <string name="voice_title">Dikteerimine</string>
+    <string name="voice_turn_said_in_call">Öeldud kõnes</string>
+    <string name="voice_turn_voice">Hääl</string>
     <string name="voice_voice_becomes_text_device_not">Sinu hääl muutub selles seadmes tekstiks. Seda ei saadeta enne, kui sa selle saadad.</string>
     <string name="voice_what_you_said_stays_message">See, mida ütlesid, jääb sõnumikasti saatmata.</string>
     <string name="watch_all_chats">Kõik vestlused</string>

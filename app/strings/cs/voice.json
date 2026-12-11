@@ -46,6 +46,8 @@
   "voice.stopped": "Diktování se zastavilo. Klepněte na mikrofon a začněte znovu.",
   "voice.tafs_turns_your_voice_into": "tafs mění váš hlas na text přímo v tomto zařízení. Váš hlas se nikam neodesílá.",
   "voice.title": "Diktování",
+  "voice.turn.said_in_call": "Řečeno v hovoru",
+  "voice.turn.voice": "Hlas",
   "voice.voice_becomes_text_device_not": "Váš hlas se v tomto zařízení změní na text. Neodešle se, dokud ho neodešlete vy.",
   "voice.what_you_said_stays_message": "Co jste řekli, zůstane v poli zprávy, neodeslané."
 }

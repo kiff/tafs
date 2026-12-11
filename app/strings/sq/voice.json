@@ -46,6 +46,8 @@
   "voice.stopped": "Diktimi u ndal. Prekni mikrofonin për të filluar sërish.",
   "voice.tafs_turns_your_voice_into": "tafs e kthen zërin tuaj në tekst në këtë pajisje. Zëri juaj nuk dërgohet askund.",
   "voice.title": "Diktimi",
+  "voice.turn.said_in_call": "Thënë në një thirrje",
+  "voice.turn.voice": "Zëri",
   "voice.voice_becomes_text_device_not": "Zëri juaj kthehet në tekst në këtë pajisje. Nuk dërgohet derisa ta dërgoni ju.",
   "voice.what_you_said_stays_message": "Ajo që thatë qëndron në kutinë e mesazhit, e padërguar."
 }

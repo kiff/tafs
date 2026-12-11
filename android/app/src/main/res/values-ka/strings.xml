@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">კარნახი შეწყდა. შეეხეთ მიკროფონს ხელახლა დასაწყებად.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs თქვენს ხმას ტექსტად აქცევს ამ მოწყობილობაზე. თქვენი ხმა არსად იგზავნება.</string>
     <string name="voice_title">კარნახი</string>
+    <string name="voice_turn_said_in_call">ნათქვამია ზარში</string>
+    <string name="voice_turn_voice">ხმა</string>
     <string name="voice_voice_becomes_text_device_not">თქვენი ხმა ტექსტად იქცევა ამ მოწყობილობაზე. ის არ იგზავნება, სანამ თქვენ არ გააგზავნით.</string>
     <string name="voice_what_you_said_stays_message">რაც თქვით, რჩება შეტყობინების ველში, გაუგზავნელი.</string>
     <string name="watch_all_chats">ყველა ჩატი</string>

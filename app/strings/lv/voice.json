@@ -46,6 +46,8 @@
   "voice.stopped": "Diktēšana apstājās. Pieskaries mikrofonam, lai sāktu vēlreiz.",
   "voice.tafs_turns_your_voice_into": "tafs šajā ierīcē pārvērš tavu balsi tekstā. Tava balss netiek nekur sūtīta.",
   "voice.title": "Diktēšana",
+  "voice.turn.said_in_call": "Teikts zvanā",
+  "voice.turn.voice": "Balss",
   "voice.voice_becomes_text_device_not": "Tava balss šajā ierīcē kļūst par tekstu. Tas netiek sūtīts, kamēr tu to nenosūti.",
   "voice.what_you_said_stays_message": "Tas, ko teici, paliek ziņas laukā, nenosūtīts."
 }

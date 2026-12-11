@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">Diktimi u ndal. Prekni mikrofonin për të filluar sërish.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs e kthen zërin tuaj në tekst në këtë pajisje. Zëri juaj nuk dërgohet askund.</string>
     <string name="voice_title">Diktimi</string>
+    <string name="voice_turn_said_in_call">Thënë në një thirrje</string>
+    <string name="voice_turn_voice">Zëri</string>
     <string name="voice_voice_becomes_text_device_not">Zëri juaj kthehet në tekst në këtë pajisje. Nuk dërgohet derisa ta dërgoni ju.</string>
     <string name="voice_what_you_said_stays_message">Ajo që thatë qëndron në kutinë e mesazhit, e padërguar.</string>
     <string name="watch_all_chats">Të gjitha bisedat</string>
