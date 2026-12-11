@@ -6,7 +6,29 @@
     },
     {
       "name": "eval",
-      "conclusion": "success"
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Run the suites",
+          "conclusion": "success"
+        },
+        {
+          "name": "An override doesn't count for the Upgrade gate",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "A run at another repeat doesn't count for the Upgrade gate",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "A run of some cases doesn't count for the Upgrade gate",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Counts for the Upgrade gate, tafs 3b2884f7a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "conclusion": "success"
+        }
+      ]
     }
   ]
 }

@@ -2,7 +2,25 @@
   "jobs": [
     {
       "name": "eval",
-      "conclusion": "success"
+      "conclusion": "failure",
+      "steps": [
+        {
+          "name": "Run the suites",
+          "conclusion": "failure"
+        },
+        {
+          "name": "An override doesn't count for the Upgrade gate",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "A run at another repeat doesn't count for the Upgrade gate",
+          "conclusion": "failure"
+        },
+        {
+          "name": "A run of some cases doesn't count for the Upgrade gate",
+          "conclusion": "skipped"
+        }
+      ]
     }
   ]
 }

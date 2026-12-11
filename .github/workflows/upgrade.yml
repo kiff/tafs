@@ -91,17 +91,17 @@ jobs:
           # terminal colours the Eval's log has ("contains terminal escape sequences"), which stopped the gate.
           joblog() { curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/kiff/agents/actions/jobs/$1/logs"; }
-          # The latest completed Eval on main whose eval job ran (.github/upgrade-measured.sh, tested in upgrade-gate.yml):
-          # a scheduled night on Bedrock measured nothing, so it neither opens nor closes the gate. The tafs commit it
-          # measured is the full sha its title ends with, when kiff/agents ran it on a tafs ref; else its eval/tafs.ref, as before.
-          # A run of some cases, or on another model, never counts (kiff/agents' eval.yml), so it's passed over, here and in the script alike.
+          # The Eval the gate reads, and the tafs commit it measured (.github/upgrade-measured.sh, tested in upgrade-gate.yml),
+          # from each run's own jobs, never its title: the latest completed run on main whose eval job ran and that didn't
+          # run a "doesn't count" step for some cases or an override; its commit is in the name of its successful "Counts
+          # for the Upgrade gate, tafs <sha>" step, else "-". Jobs are fetched newest first until --reads says 0.
           gh api "repos/kiff/agents/actions/workflows/eval.yml/runs?branch=main&status=completed&per_page=20" > eval.runs
           mkdir -p eval.jobs
-          for id in $(bash .github/upgrade-measured.sh --counting eval.runs); do
+          for id in $(jq -r '.workflow_runs[].id' eval.runs); do
             gh api "repos/kiff/agents/actions/runs/$id/jobs" > "eval.jobs/$id.json"
-            jq -e '.jobs | any(.name == "eval" and .conclusion != "skipped" and .conclusion != null)' "eval.jobs/$id.json" >/dev/null && break
+            bash .github/upgrade-measured.sh --reads "eval.jobs/$id.json" && break
           done
-          read -r conclusion agents_sha run_id named <<<"$(bash .github/upgrade-measured.sh eval.runs eval.jobs)"
+          read -r conclusion agents_sha run_id named counted <<<"$(bash .github/upgrade-measured.sh eval.runs eval.jobs)"
           if [ "$named" != - ]; then
             ref=$(git rev-parse --verify "$named^{commit}")
           else
@@ -206,9 +206,14 @@ jobs:
             echo "evaluated=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # Only a green run that names the tafs commit it measured (its title's end) can open the plain gate (the script's
-          # --opens, tested): one that names none is read, so a red one still shuts it, but eval/tafs.ref is never taken.
-          if bash .github/upgrade-measured.sh --opens "$conclusion" "$named" && git diff --quiet "$ref" HEAD -- $sources; then
+          # The commit main is held to (the script's --measured, tested): for the plain gate, the one the run's Counts step
+          # names, so a run without that step never opens it; for the owner's override or a judged mixed run, which name
+          # their runs by id, the one its title ends with, as before. Only a green run with a full commit opens (--opens):
+          # one that names none is read, so a red one still shuts the gate, but eval/tafs.ref is never taken.
+          judged=no
+          [ -z "$OWNER_OVERRIDE$MIXED_JUDGED" ] || judged=yes
+          measured=$(bash .github/upgrade-measured.sh --measured "$judged" "$named" "$counted")
+          if bash .github/upgrade-measured.sh --opens "$conclusion" "$measured" && git diff --quiet "$measured" HEAD -- $sources; then
             echo "evaluated=true" >> "$GITHUB_OUTPUT"
           else
             echo "evaluated=false" >> "$GITHUB_OUTPUT"
