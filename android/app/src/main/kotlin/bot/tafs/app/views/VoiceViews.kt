@@ -145,6 +145,7 @@ private object CallLook {
 
 /** The call's status line, About voice, its one button and the disclosure, for the tests. */
 const val CALL_STATUS = "voice-call-status"
+const val CALL_UNMUTE = "voice-call-unmute"
 const val CALL_NOTE = "voice-call-note"
 
 /**
@@ -232,7 +233,7 @@ internal fun callTime(seconds: Long): String =
  * back. A call never runs unseen: when the app leaves the screen (home, another app, the screen off), it ends.
  */
 @Composable
-fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: () -> Unit, onClose: () -> Unit, onSmall: () -> Unit) {
+fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: () -> Unit, onClose: () -> Unit, onSmall: () -> Unit, onUnmute: () -> Unit = {}) {
   val call = ui.call ?: return
   // Made small: the bar over the chat stands in for the screen ([VoiceCallBar]).
   if (ui.small) return
@@ -260,7 +261,8 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
         }
         Spacer(Modifier.weight(1f))
         // A tap on the mascot is the stop; TalkBack names it, and reads what the call is doing as its state.
-        val doing = stateWords(call)
+        // Muted from the bar, the screen says so: never "Listening" while the voice hears silence.
+        val doing = if (ui.muted && !over) Words.Voice.Call.muted else stateWords(call)
         Box(
           Modifier.tapping(enabled = !over, onClickLabel = Words.Chat.stop, onClick = onStop)
             .semantics { if (!over) { contentDescription = Words.Chat.stop; stateDescription = doing } },
@@ -272,7 +274,16 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
           )
         }
         Spacer(Modifier.height(16.dp))
-        Text(stateWords(call), style = scaled(18, FontWeight.SemiBold, CallLook.ink), textAlign = TextAlign.Center, modifier = Modifier.testTag(CALL_STATUS))
+        Text(doing, style = scaled(18, FontWeight.SemiBold, CallLook.ink), textAlign = TextAlign.Center, modifier = Modifier.testTag(CALL_STATUS))
+        // Muted stays muted until the person says otherwise: Unmute is here as on the bar.
+        if (ui.muted && !over) {
+          Spacer(Modifier.height(8.dp))
+          Text(
+            Words.Voice.Call.unmute,
+            style = scaled(15, FontWeight.SemiBold, CallLook.ink).copy(textDecoration = TextDecoration.Underline),
+            modifier = Modifier.tapping(onClickLabel = Words.Voice.Call.unmute, onClick = onUnmute).padding(12.dp).testTag(CALL_UNMUTE),
+          )
+        }
         if (call.heard.isNotBlank()) {
           Spacer(Modifier.height(8.dp))
           Text(call.heard, style = scaled(16, color = CallLook.ink), textAlign = TextAlign.Center)

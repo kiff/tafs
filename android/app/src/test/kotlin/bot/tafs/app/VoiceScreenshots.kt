@@ -133,6 +133,37 @@ class VoiceScreenshots(private val theme: String) {
     shot("call")
   }
 
+  /** A chat with its messages scrolled to the newest: Talk floats over them, and the newest ends above it. */
+  @Test fun chatScrolled() {
+    phone()
+    val t0 = java.time.Instant.parse("2026-12-11T09:00:00Z")
+    val lines = (0 until 10).map { i ->
+      if (i % 2 == 0) bot.tafs.app.model.ChatMessage(t0.plusSeconds(60L * i), bot.tafs.app.model.ChatMessage.From.owner, "What came in since ${9 + i / 2}:00?", "s1")
+      else bot.tafs.app.model.ChatMessage(t0.plusSeconds(60L * i), bot.tafs.app.model.ChatMessage.From.taf, "Three new messages: two invoices and a reply from Dana about Friday's call.", "s1")
+    }
+    val withLines = state.copy(chats = mapOf("inbox-1" to lines))
+    compose.setContent { TafsTheme { Box(Modifier.fillMaxSize().background(Theme.background)) { TafChatView("inbox-1", withLines, actions) } } }
+    scope.runCurrent()
+    shot("chat-scrolled")
+  }
+
+  /** The call made small: the bar over the chat, and the bar muted. */
+  @Test fun bar() {
+    phone()
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 200, contract["start"]!!.jsonObject["answer"]!!.toString())
+    compose.setContent { TafsTheme { Box(Modifier.fillMaxSize().background(Theme.background)) { TafChatView("inbox-1", state, actions) } } }
+    scope.runCurrent()
+    voice.talk("inbox-1")
+    scope.runCurrent()
+    listener!!.onOpen()
+    listener!!.onText("""{"type":"state","state":"listening"}""")
+    scope.runCurrent()
+    voice.small(true)
+    shot("bar")
+    voice.mute(true)
+    shot("bar-muted")
+  }
+
   companion object {
     @JvmStatic
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")

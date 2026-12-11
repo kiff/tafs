@@ -95,7 +95,8 @@ data class SetupShape(
       shown?.answer?.let { recorded(it, shown.component) }?.let { return it }
       val since = shown?.firstAt ?: Instant.MIN
       return messages.asReversed().asSequence()
-        .filter { it.from == ChatMessage.From.owner && it.at >= since }
+        // A call's spoken turn is never a card's answer, whatever its words.
+        .filter { it.from == ChatMessage.From.owner && !it.spoken && it.at >= since }
         .mapNotNull { CoachAnswer.parse(it.text) }
         .firstOrNull { it.id == id }?.let { Answer(it.text) }
     }
@@ -130,7 +131,8 @@ data class SetupShape(
         }
       }
 
-    private fun wroteSince(at: Instant): Boolean = messages.any { it.from == ChatMessage.From.owner && it.at > at }
+    // Typed words only: a call's spoken turn isn't writing since (as on iPhone and iPad).
+    private fun wroteSince(at: Instant): Boolean = messages.any { it.from == ChatMessage.From.owner && !it.spoken && it.at > at }
   }
 
   companion object {

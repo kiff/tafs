@@ -197,7 +197,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     if (voiceUi.tafId == tafId) {
       // End call ends the call and lands in this chat, where its results are (the design's one button); the chevron and Back
       // make it small, a bar over this chat (VoiceCallBar).
-      VoiceCallScreen(voiceUi, taf?.name, onStop = { voice.stop() }, onEnd = voice::leave, onClose = voice::close, onSmall = { voice.small(true) })
+      VoiceCallScreen(voiceUi, taf?.name, onStop = { voice.stop() }, onEnd = voice::leave, onClose = voice::close, onSmall = { voice.small(true) }, onUnmute = { voice.mute(false) })
     }
   }
   // What the owner wrote and hasn't sent, kept by the app, not the screen: leaving the chat and coming back keeps it, as iOS does.
@@ -732,7 +732,7 @@ private fun Composer(
       Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       attach?.invoke()
       androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-      dictation?.let { MicButton(it, draft, onDraft, enabled = !callOn) }
+      dictation?.let { MicButton(it, draft, enabled = !callOn, onText = onDraft) }
       if (onStop != null && empty) {
         // While the taf works and the box is empty, Send is Stop: its run is cancelled.
         Box(

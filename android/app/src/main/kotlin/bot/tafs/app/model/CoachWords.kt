@@ -231,10 +231,11 @@ object CoachWords {
   fun latestAnswers(messages: List<bot.tafs.app.model.ChatMessage>): List<bot.tafs.app.model.ChatMessage> {
     val last = HashMap<Pair<String, String>, Int>()
     messages.forEachIndexed { i, m ->
-      if (m.from == bot.tafs.app.model.ChatMessage.From.owner) CoachAnswer.parse(m.text)?.let { last[it.type to it.id] = i }
+      // A call's spoken turn is never a card's answer, so it never hides one.
+      if (m.from == bot.tafs.app.model.ChatMessage.From.owner && !m.spoken) CoachAnswer.parse(m.text)?.let { last[it.type to it.id] = i }
     }
     return messages.filterIndexed { i, m ->
-      val a = if (m.from == bot.tafs.app.model.ChatMessage.From.owner) CoachAnswer.parse(m.text) else null
+      val a = if (m.from == bot.tafs.app.model.ChatMessage.From.owner && !m.spoken) CoachAnswer.parse(m.text) else null
       a == null || !a.failed || last[a.type to a.id] == i
     }
   }
@@ -383,7 +384,7 @@ object CoachWords {
       .maxByOrNull { it.answer!!.at!! } ?: return false
     val answeredAt = result.answer!!.at!!
     if (messages.none { it.from == ChatMessage.From.taf && it.kind != ChatMessage.Kind.note && it.session == result.session && it.at > answeredAt }) return false
-    return messages.none { it.from == ChatMessage.From.owner && it.at > answeredAt }
+    return messages.none { it.from == ChatMessage.From.owner && !it.spoken && it.at > answeredAt }
   }
 
   /** The plan, shown pinned above the thread rather than in it. */
@@ -415,7 +416,7 @@ object CoachWords {
    */
   fun afterItsWords(c: ShownComponent, messages: List<ChatMessage>, first: Boolean = false): java.time.Instant {
     if (c.answer != null && c.answer.at == null) return c.firstAt
-    val nextOwner = messages.firstOrNull { it.from == ChatMessage.From.owner && it.at > c.firstAt }?.at
+    val nextOwner = messages.firstOrNull { it.from == ChatMessage.From.owner && !it.spoken && it.at > c.firstAt }?.at
     val end = listOfNotNull(nextOwner, c.answer?.at).minOrNull()
     val after = messages.filter { it.from == ChatMessage.From.taf && it.kind != ChatMessage.Kind.note && it.session == c.session && it.at >= c.firstAt && (end == null || it.at < end) }
     return (if (first) after.firstOrNull() else after.lastOrNull())?.at ?: c.firstAt

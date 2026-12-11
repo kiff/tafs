@@ -40,6 +40,7 @@ import bot.tafs.app.views.CALL_DISCLOSURE
 import bot.tafs.app.views.CALL_END
 import bot.tafs.app.views.CALL_NOTE
 import bot.tafs.app.views.CALL_STATUS
+import bot.tafs.app.views.CALL_UNMUTE
 import bot.tafs.app.views.noteLine
 import bot.tafs.app.views.CoachActions
 import bot.tafs.app.views.ConnectionActions
@@ -168,7 +169,7 @@ class VoiceDesignTest {
     val chat = java.io.File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()
     assertTrue(chat.contains("val callHere = voiceUi?.call != null && voiceUi.tafId == tafId"))
     assertTrue(chat.contains("androidx.compose.runtime.LaunchedEffect(callHere) { if (callHere) dictation.stop() }"))
-    assertTrue(chat.contains("MicButton(it, draft, onDraft, enabled = !callOn)"))
+    assertTrue(chat.contains("MicButton(it, draft, enabled = !callOn, onText = onDraft)"))
   }
 
   @Test fun talkFloatsOverTheChatAboveTheBoxNeverInABandOfItsOwn() {
@@ -325,6 +326,26 @@ class VoiceDesignTest {
     compose.waitForIdle()
     assertTrue(sent.any { it.contains("\"hangup\"") })
     assertNull(voice.ui.value.call)
+  }
+
+  @Test fun muteCarriesIntoTheCallScreenWhichSaysMutedAndOffersUnmute() {
+    chat()
+    call()
+    compose.onNodeWithTag(CALL_SMALL).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithContentDescription(Words.Voice.Call.mute).performClick()
+    compose.waitForIdle()
+    // Back to the full screen from the bar: it says Muted, never what it would hear, and it stays muted.
+    compose.onNodeWithContentDescription(Words.Voice.Call.barLabel("Inbox summaries")).performClick()
+    compose.waitForIdle()
+    assertFalse(voice.ui.value.small)
+    assertTrue(voice.ui.value.muted)
+    compose.onNodeWithTag(CALL_STATUS).assertTextEquals(Words.Voice.Call.muted)
+    compose.onNodeWithTag(CALL_UNMUTE).performClick()
+    compose.waitForIdle()
+    assertFalse(voice.ui.value.muted)
+    compose.onNodeWithTag(CALL_UNMUTE).assertDoesNotExist()
+    compose.onNodeWithTag(CALL_STATUS).assert(androidx.compose.ui.test.hasText(Words.Voice.Call.muted).not())
   }
 
   @Test fun aCallThatEndsWhileSmallComesBackFullScreenToSaySo() {

@@ -128,10 +128,12 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   when the call starts. A call that ends while small comes back
   full screen to say so, and why. The chevron's screen-reader name comes with its words (`voice.call.minimize`).
 - **Mute** (Android): the bar's Mute sends silence frames while muted, never no frames (`VoiceSession.muted`), so the relay
-  keeps the call and a half-said turn ends; Unmute hears again. The relay's own `{"type":"mute","on":…}` follows once its
+  keeps the call and a half-said turn ends; Unmute hears again. Opened again from the bar, the call screen stays muted
+  and says so ("Muted", with Unmute under it), never what it would hear. The relay's own `{"type":"mute","on":…}` follows once its
   contract line is on main: until then a muted call ends after the relay's 30 s of quiet, as any quiet call does.
-- **iPhone and iPad follow** in their own change: Talk floating over the chat, the call made small with its bar and Mute,
-  and the voice's own lines are Android's first; the iPhone's Talk below is as it is today.
+- **iPhone and iPad follow** in their own change: Talk floating over the chat, and the call made small with its bar and
+  Mute; the iPhone's Talk below is as it is today. On both, a call's spoken turn is never a card's answer and never counts
+  as the owner writing since a card.
 
 ### On iPhone and iPad
 

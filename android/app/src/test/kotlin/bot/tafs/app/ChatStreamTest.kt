@@ -483,6 +483,43 @@ class ChatStreamTest {
     assertEquals("run_2 is still the one followed", "run_2", m.state.value.chatLive["refunds-1"]?.run)
   }
 
+  /**
+   * A read that left before a send, landing after the send's run began, never cuts it, even naming a run this phone never
+   * followed (one another device or tafs cloud started): the read is older than the run the chat follows now.
+   */
+  @Test fun aReadThatLeftBeforeASendNeverCutsTheSendsRunWhateverRunItNames() = runTest {
+    reads()
+    transport.openStream = { request ->
+      if (!request.url.endsWith("/messages/stream")) null
+      else {
+        transport.send(request)
+        bot.tafs.app.kiff.StreamedResponse(200, kotlinx.coroutines.flow.flow {
+          sse("session" to """{"session":"s1","run":"run_2"}""", "activity" to """{"tool":"list_charges","step":"Reading payments…","call_id":"c1"}""").lines().forEach { emit(it) }
+          kotlinx.coroutines.awaitCancellation()
+        })
+      }
+    }
+    transport.answer(stream, 200, "")
+    transport.answer("GET /v1/tafs/taf_1/runs/run_1/stream", 200, "")
+    val m = model()
+    m.loadChat("refunds-1")
+    settle()
+    // The next read leaves now, and its answer comes back only after the send: it names run_1, which this phone never followed.
+    // Answers go in the order reads finish: the send's own read, which left after run_2 began, finishes first and names it.
+    transport.answer(conversation, 200, """{"messages":[],"working":{"session":"s1","run":"run_2"}}""")
+    transport.answer(conversation, 200, """{"messages":[],"working":{"session":"s1","run":"run_1"}}""")
+    val late = transport.holdNext(conversation)
+    backgroundScope.launch { m.loadChat("refunds-1") }
+    settle()
+    backgroundScope.launch { m.deliverChat("Refund Ana", "refunds-1") }
+    settle()
+    assertEquals("run_2", m.state.value.chatLive["refunds-1"]?.run)
+    late.complete(Unit)
+    settle()
+    assertTrue("run_1 is never opened: " + transport.requests.map { it.method + " " + it.url.substringAfter("/v1/") }, transport.requestsTo("GET /v1/tafs/taf_1/runs/run_1/stream").isEmpty())
+    assertEquals("the send's run is still followed", "run_2", m.state.value.chatLive["refunds-1"]?.run)
+  }
+
   /** run_1's resumed stream left open and silent after its first event, as a stream whose run ended unsaid. */
   private fun quietStream() {
     transport.openStream = { request ->

@@ -52,7 +52,7 @@ import bot.tafs.app.voice.SpeechLanguage
  * sends them. The microphone is asked for at the first tap.
  */
 @Composable
-fun MicButton(dictation: Dictation, text: String, onText: (String) -> Unit, enabled: Boolean = true) {
+fun MicButton(dictation: Dictation, text: String, enabled: Boolean = true, onText: (String) -> Unit) {
   val context = LocalContext.current
   val state by dictation.state.collectAsState()
   val listening = state == Dictation.State.Listening
