@@ -49,6 +49,7 @@ class SealedFillV2Test {
       val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key); updateAAD(aad) }
       return SavedSignIns.ValueCipher.Encrypted.Sealed(c.iv + c.doFinal(plain), false)
     }
+    override fun keyState() = SavedSignIns.ValueCipher.KeyState.USABLE
     override fun decrypt(sealed: ByteArray, aad: ByteArray): SavedSignIns.ValueCipher.Result {
       decrypts++
       if (locked) return SavedSignIns.ValueCipher.Result.Locked

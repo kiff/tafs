@@ -35,6 +35,8 @@ class SavedSignInsTest {
     var sealing: SavedSignIns.ValueCipher.Encrypted? = null
     var fresh = false
     var decrypts = 0
+    var keyState = SavedSignIns.ValueCipher.KeyState.USABLE
+    override fun keyState() = keyState
     override fun encrypt(plain: ByteArray, aad: ByteArray): SavedSignIns.ValueCipher.Encrypted {
       sealing?.let { return it }
       if (state != null) return SavedSignIns.ValueCipher.Encrypted.Locked
@@ -56,7 +58,8 @@ class SavedSignInsTest {
   private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
   private val prefs = context.getSharedPreferences(SavedSignIns.FILE, android.content.Context.MODE_PRIVATE)
   private val cipher = SoftCipher()
-  private val store = SavedSignIns(prefs, cipher)
+  private var clock = 1_765_000_000_000L
+  private val store = SavedSignIns(prefs, cipher) { clock }
   private val site = "https://www.decathlon.fr"
   private fun unlock(fill: String = "n_1") = SavedSignIns.ApprovalUnlock(fill)
 
@@ -72,6 +75,50 @@ class SavedSignInsTest {
       assertEquals(256, spec.keySize)
       assertArrayEquals(arrayOf(KeyProperties.BLOCK_MODE_GCM), spec.blockModes)
     }
+  }
+
+  /** Each saved sign-in keeps when it was saved, for the list (frame 4), outside the ciphertext; one saved before that reads 0. */
+  @Test fun aSavedSignInKeepsWhenItWasSavedOutsideItsCiphertext() {
+    val a = store.save(site, "a".toByteArray(), "pass-one".toByteArray())!!
+    clock += 86_400_000L
+    val b = store.save("https://shop.example", "b".toByteArray(), "pass-two".toByteArray())!!
+    assertEquals(1_765_000_000_000L, a.saved)
+    assertEquals(1_765_000_000_000L + 86_400_000L, b.saved)
+    assertEquals(listOf(a.saved, b.saved), store.list().map { it.saved })
+    // Saving the same site again replaces it, with the new date.
+    clock += 1_000L
+    val again = store.save(site, "a2".toByteArray(), "pass-three".toByteArray())!!
+    assertEquals(clock, store.list().single { it.origin == site }.saved)
+    assertEquals(again.id, store.list().single { it.origin == site }.id)
+    // The date is no part of what the ciphertext is bound to: the entry still opens.
+    assertTrue(store.open(again.id, unlock()) is SavedSignIns.Read.Values)
+    // An entry written before the date was kept reads as 0, never fails the list.
+    val raw = prefs.getString("entries", null)!!.replace(Regex(",?\"saved\":[0-9]+"), "")
+    prefs.edit().putString("entries", raw).commit()
+    assertEquals(listOf(0L, 0L), store.list().map { it.saved })
+  }
+
+  /**
+   * Settings' check as it opens (frame 6): a key made invalid, or gone while entries remain, clears every saved sign-in and says
+   * so once; a usable key, or nothing saved, changes nothing. It never reads a value.
+   */
+  @Test fun aKeyMadeInvalidClearsTheListOnceWithNoTouch() {
+    assertFalse("nothing saved: nothing to clear", store.clearIfKeyGone())
+    store.save(site, "a".toByteArray(), "pass-one".toByteArray())!!
+    assertFalse(store.clearIfKeyGone())
+    assertEquals(1, store.list().size)
+    val reads = cipher.decrypts
+    cipher.keyState = SavedSignIns.ValueCipher.KeyState.INVALIDATED
+    assertTrue(store.clearIfKeyGone())
+    assertTrue(store.list().isEmpty())
+    assertFalse("once: the list is already empty", store.clearIfKeyGone())
+    assertEquals("no value read", reads, cipher.decrypts)
+    // A key that's gone while entries remain is the same: they can never open.
+    cipher.keyState = SavedSignIns.ValueCipher.KeyState.USABLE
+    store.save(site, "a".toByteArray(), "pass-one".toByteArray())!!
+    cipher.keyState = SavedSignIns.ValueCipher.KeyState.MISSING
+    assertTrue(store.clearIfKeyGone())
+    assertTrue(store.list().isEmpty())
   }
 
   @Test fun aSavedSignInIsOneCiphertextAndItsFileHoldsNoValue() {
