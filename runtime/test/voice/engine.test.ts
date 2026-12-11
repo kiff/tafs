@@ -526,3 +526,24 @@ test("a mute repeated doesn't restart its 5 minutes, and a call never muted ends
   await vi.advanceTimersByTimeAsync(30500);
   assert.deepEqual(u.ended, ["quiet"]);
 });
+
+test("muted, a call whose taf is still working isn't ended: quiet is counted from when the run ends, not from the mute", async () => {
+  const t = harness();
+  await t.call.start();
+  t.turn("Find the invoice");
+  t.tool("send_to_taf");
+  await vi.advanceTimersByTimeAsync(2600);
+  assert.equal(t.sent.length, 1);
+  t.call.appMute(true);
+  // The run works for six minutes, longer than the muted limit: the call stays.
+  await vi.advanceTimersByTimeAsync(360000);
+  assert.deepEqual(t.ended, []);
+  t.finishRun();
+  t.call.onHeard({ kind: "audio_done" });
+  t.call.onHeard({ kind: "response_done", status: "completed" });
+  // Quiet counted from the run's end, not from the mute: still there just before 5 minutes, ended just after.
+  await vi.advanceTimersByTimeAsync(290000);
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(15000);
+  assert.deepEqual(t.ended, ["quiet"]);
+});

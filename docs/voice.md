@@ -223,8 +223,9 @@ speech model's languages, and the Speech to text locales):
    sign-out. **Mute:** the app sends `{type: mute, on: true}` when the person turns their microphone off and
    `{type: mute, on: false}` when they turn it on, and sends silence frames while muted, never no frames (so a
    half-said turn ends as if they'd stopped, and the end line's frame counts still tell a muted call from a dead
-   microphone). Muted, quiet ends the call only 5 minutes after the mute, not 30 s, so someone reading the chat with
-   the call made small keeps it; unmuted, the 30 s start again. A mute sent before the voice opens is kept. A
+   microphone). Muted, quiet ends the call only after 5 minutes, not 30 s, counted from the mute or from the end of
+   whatever was going on (a run working, the voice speaking, a hold), whichever is later, so someone reading the chat
+   with the call made small keeps it; unmuted, the 30 s start again. A mute sent before the voice opens is kept. A
    repeated mute doesn't restart its 5 minutes. An app that never sends it ends at 30 s as before. Mute changes none
    of the call's own limits (its 10 minutes, the day's, the hold's, KIFF's session). The relay logs `mute:on`,
    `mute:off` and `ended:quiet:muted`. A call that reaches its length ends saying what set it: `credits` when the hold's minutes and credits cut

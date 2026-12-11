@@ -232,8 +232,8 @@ export class VoiceCall {
   // ---- the app ----
 
   /**
-   * The app's mute: while on, quiet doesn't end the call until mutedQuietMs from the mute (the person reading the chat
-   * with the call made small). Off, the 30 s of quiet start again from now. The call's own end (its seconds, the day's,
+   * The app's mute: while on, quiet ends the call only after mutedQuietMs, from the mute or the last thing going on (a
+   * run, the voice speaking, a hold), whichever is later: the person reading the chat with the call made small. Off, the 30 s of quiet start again from now. The call's own end (its seconds, the day's,
    * KIFF's session) is the relay's and is unchanged.
    */
   appMute(on: boolean): void {
@@ -342,14 +342,14 @@ export class VoiceCall {
     this.quietSince = this.now();
     const tick = () => {
       if (this.ended) return;
-      if (this.muted) {
-        if (this.now() - this.mutedSince >= this.T.mutedQuietMs) {
+      // Anything going on keeps the call, muted or not: mute only lengthens how long quiet may last.
+      if (this.run || this.window || this.speaking || this.speechLive || this.held) this.quietSince = this.now();
+      else if (this.muted) {
+        if (this.now() - Math.max(this.mutedSince, this.quietSince) >= this.T.mutedQuietMs) {
           this.log("ended:quiet:muted");
           return this.d.end("quiet");
         }
-        this.quietSince = this.now();
-      } else if (this.run || this.window || this.speaking || this.speechLive || this.held) this.quietSince = this.now();
-      else if (this.now() - this.quietSince >= this.T.idleMs) {
+      } else if (this.now() - this.quietSince >= this.T.idleMs) {
         this.log("ended:quiet");
         return this.d.end("quiet");
       }
