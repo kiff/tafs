@@ -24,6 +24,8 @@ One row per feature, one column per device: **done**, **partial** (what's missin
 | Apple Watch | built 25, partial 4, not started 1, not for it 4 | the [Watches](#watches) table |
 | Chrome extension | done 11, partial 2, not for it 2 | the [Chrome extension](#chrome-extension) table |
 
+**Linux, read again on 11 Dec:** its own checklist at tafs-linux `1a25fcd` reads done 37, partial 18, not started 5 and not for it 6, over the 66 iPad files it lists. The iPad has 76 view files now. Of the 10 that checklist doesn't list, 9 are drawn on Linux: VoiceViews (tafs-linux#219, tafs-linux#221), DownloadMyDataView (tafs-linux#224), ResultCardView (tafs-linux#214), TafItemViews (tafs-linux#213, tafs-linux#236), AppEventCard, CaseViews, HeldMailViews, ConnectScreen and PlanCards. RunWatchView is the tenth: Watch the run says this computer can't (tafs-linux#229). The Linux row above is from 9 Dec. What moved on 11 Dec is in [11 Dec, device by device](#11-dec-device-by-device).
+
 **The three biggest gaps**
 1. **The desktops are behind the iPad's newest screens.** The table had 59 of the iPad's 71 view files; the other 12 are in it now. **macOS 12** has 60 done and 8 not for it: the held mail card and RunWatchView aren't started, and the alerts prompt is partial. **Windows** has 55 done and 8 not for it: Account › Brand, its mail preview and RunWatchView aren't started, and four are partial (the alerts prompt, Connect's routes, the held mail card's Change, a held reply's unread reason). **Linux** has 40 done: 22 are partial, each naming what it lacks, and 4 aren't started (Account › Brand and its preview, and RunWatchView).
 2. **Mac 13+ and the Chrome extension** are what's partial on a computer: Mac 13+'s 2 wait on the owner's check on a signed Mac ([mac-app.md](mac-app.md#the-owners-check-on-a-signed-mac)), and the extension's 2 are named in its [table](#chrome-extension).
@@ -517,9 +519,27 @@ Read against kiff/tafs main and each desktop repo's main. **done** means merged 
 **Still open from 6 Dec:**
 - **Where the direction comes from.** iPhone and iPad (`Locale.Language.characterDirection`) and Chrome (`Intl.Locale`'s text info, tafs#2949) read it from CLDR, and Android from the system's locale. macOS 12 (`Words.rightToLeft`), Windows (`Locale.RightToLeft`) and Linux (`locale::right_to_left`) read a list of codes. Each list holds every right-to-left language that ships, so nothing reads wrong today. But a language added later would need all three lists changed, so each moves to its platform's locale data in its next batch.
 - **The language switch on iPhone and iPad** lands with tafs#2938. Every other app already switches in place, apart from Windows, which starts again.
-- **Voice calls:** Android first (tafs#2945). iPhone, iPad and the desktops follow.
+- **Voice calls:** Android first (tafs#2945). iPhone, iPad and the desktops follow. On 11 Dec, Talk is on main for every app with a screen; see [11 Dec, device by device](#11-dec-device-by-device).
 - **Mail on its thread:** iPhone and iPad (tafs#2948), Windows (tafs-windows#414) and Linux (tafs-linux#195) are in review. Android and macOS 12 are still to build.
 - **A held reply's concerns on the iPhone and iPad case thread.** With tafs#2948, a held reply that a drawn case covers is shown only on its thread. `CaseViews` draws Send there without `proposal.concerns`, which `contracts/door-case-concerns.json` forbids. It has to land, with a contract test, before cases are switched on.
+
+## 11 Dec, device by device
+
+Read against kiff/tafs main `8713ca9` (live in tafs cloud), tafs-macos main `c29e4bd`, tafs-windows main `5563fa5` and tafs-linux main `1a25fcd`. **done** means merged on main. A phone row still waits for its build to ship, and a desktop row for its next release: macOS 12 v0.1-14, Windows v1.2.13 and Linux v1.2.6 are the latest published.
+
+| Feature | iPhone/iPad | Android | Apple Watch | Wear OS | macOS 12 | Windows | Linux | Chrome extension |
+| :- | :- | :- | :- | :- | :- | :- | :- | :- |
+| Voice calls: Talk on a taf, consent A and the call screen (the 6 Dec row) | done (tafs#3074) | done (tafs#2945, tafs#3090) | — | — | done on main (tafs-macos#413, tafs-macos#414); not in a published build yet | done (tafs-windows#438) | done (tafs-linux#219, tafs-linux#221; one redial for a cold relay, tafs-linux#225), in v1.2.6 | — |
+| After a call, the taf's chat opens at its newest message | in review: tafs#3242 | done (tafs#3244); ships in Android 185 | — | — | in review: tafs-macos#417 | done (tafs-windows#450) | done (tafs-linux#226) | — |
+| A call says dates and times in the person's own zone. tafs cloud takes the start's `time_zone`, else `X-Time-Zone`, else the account's (tafs#3229) | in review: tafs#3242 (`X-Time-Zone` wherever `Accept-Language` is) | done (tafs#3244: the call's start, a taf's message and the streamed send) | — | — | in review: tafs-macos#417 | not yet: the start's body is the language only and no request sets `X-Time-Zone`, so a call speaks in the account's zone | not yet: as Windows (`voice::start_body` is `{lang}`, and `cloud_send` sets no `X-Time-Zone`) | — |
+| A call tells the relay what its microphone did: `{type: mic}` every 5 s, whole numbers only, logged on the call's end (the relay's half is tafs#3229) | in review: tafs#3242, with the iPad's capture fix | not sent: calls on Android hear | — | — | in review: tafs-macos#417 | not yet | not yet | — |
+| A run that stopped on an error says why on its taf's line (the run's error kept; the report's first line, else that error, else when it ran) | in review: tafs#3242 | done (tafs#3245); ships in Android 185 | — | — | done already (`LastResult.line`) | done (tafs-windows#474) | done (tafs-linux#248) | — (no last result) |
+| Voice messages from the watch: the watch records, the paired phone turns it into text and deletes it | the phone's side is in the Apple Watch cell | the phone's side is in the Wear OS cell | in review: tafs#3242 (`WatchVoice.on`; copies older than 2 minutes are deleted whenever an app runs again, and the whole folder at each start) | done: the recording goes to the phone inside the request, and the phone deletes it once read (`PhoneRoute.kt`) | — | — | — | — |
+
+**Still open from 11 Dec:**
+- **The call's zone and its microphone counts on Windows and Linux:** one batch on each, then a release of each.
+- **iPhone, iPad and Apple Watch** wait on tafs#3242, and **macOS 12** on tafs-macos#417 and its next published build.
+- **Words served by tafs cloud** (`GET /v1/app/words`): tafs cloud's first step is in review (tafs#3246). No app reads served words yet: each reads `app/strings` at its pin.
 
 ## Counting checks
 
