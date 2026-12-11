@@ -4,6 +4,15 @@ A person can talk to one of their tafs: a call from the taf's chat. What they as
 a message in that chat like a typed one, and the taf's answer is spoken back. Voice calls are off until consent A is
 signed and the switch (`TAFS_VOICE`) is on for the account.
 
+Two settings narrow who may call, each read at every check (the chat's Talk, `GET /v1/me/voice`, a call's start, the
+relay's redemption and each use of a call):
+
+- **`TAFS_VOICE_TENANTS`**: only these accounts (`;` between them).
+- **`TAFS_VOICE_KINDS`**: only accounts of these kinds, as KIFF gives the account's kind (`personal`, `company`; `;`
+  between them). An account whose kind isn't set is never let in, and a word that isn't a kind lets no account in
+  through it. The kind is the account holder's own choice in KIFF, not checked. A call keeps the kind it started with,
+  so a call whose kind the setting stops letting in is refused at its redemption or ends at its next use.
+
 Code: in tafs cloud, `runtime/src/cloud/voice.ts` (consent A, a call's start, the relay's redemption, the call's
 record and its checks) and the voice routes in `runtime/src/cloud/handler.ts`. The relay is `runtime/src/voice/`:
 `relay.ts` (the app's socket, Voice Live and tafs cloud), `engine.ts` (the call's conversation), `live.ts` (what the

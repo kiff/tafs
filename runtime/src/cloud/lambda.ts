@@ -29,7 +29,7 @@ import type { DoorsConfig, DoorsDeps } from "./doors/doors.js";
 import { emailAPIBase, emailProvider } from "./doors/email.js";
 import type { DoorSecrets, DoorStore } from "./doors/model.js";
 import { whatsappClient } from "./doors/whatsapp.js";
-import { type JsonWebKey, type VoiceConfig, type VoiceDeps } from "./voice.js";
+import { type JsonWebKey, type VoiceConfig, type VoiceDeps, voiceAccess } from "./voice.js";
 import { eventLog } from "./events.js";
 import type { ReportsDeps } from "./reports.js";
 import { errorKind } from "./logsafe.js";
@@ -765,7 +765,7 @@ async function readRelayKeys(url: string): Promise<JsonWebKey[]> {
 
 /**
  * Voice calls (voice.ts), off unless TAFS_VOICE is "on", and then only for the accounts in TAFS_VOICE_TENANTS when it's
- * set (";" between them). The relay's address and its Entra identity (issuers, tafs cloud's audience, the managed identity's object id and
+ * set (";" between them), and only for accounts of the kinds in TAFS_VOICE_KINDS ("personal", "company") when that's set. The relay's address and its Entra identity (issuers, tafs cloud's audience, the managed identity's object id and
  * the tenant's keys) are settings, never secrets: a ticket is redeemed only by a token Entra signed for that identity.
  */
 function readVoiceConfig(): VoiceConfig {
@@ -773,10 +773,8 @@ function readVoiceConfig(): VoiceConfig {
   const relayURL = process.env.TAFS_VOICE_RELAY_URL ?? "";
   const issuers = list(process.env.TAFS_VOICE_RELAY_ISSUERS), audience = process.env.TAFS_VOICE_RELAY_AUDIENCE ?? "";
   const objectID = process.env.TAFS_VOICE_RELAY_OBJECT_ID ?? "", keysURL = process.env.TAFS_VOICE_RELAY_KEYS_URL ?? "";
-  const tenants = list(process.env.TAFS_VOICE_TENANTS);
   return {
-    on: process.env.TAFS_VOICE === "on",
-    ...(tenants.length ? { tenants } : {}),
+    ...voiceAccess(process.env),
     ...(relayURL.startsWith("wss://") ? { relayURL } : {}),
     ...(issuers.length && audience && objectID && keysURL.startsWith("https://") ? { relay: { issuers, audience, objectID, keys: () => readRelayKeys(keysURL) } } : {}),
   };
