@@ -22,8 +22,6 @@ NOWOŚCI W WERSJI 1.3
 • Coach zaczyna rozmowę: od razu opisz zadanie własnymi słowami, a o to, czego potrzebuje, poprosi później w jednym zatwierdzeniu.
 • Pobierz moje dane: jedno dotknięcie w sekcji Konto lub przed Usuń konto przygotowuje do pobrania Twoje czaty, notatki, zatwierdzenia i urządzenia oraz to, co Twoja rola pozwala Ci zobaczyć z Twoich tafów. Pobranie jest dostępne przez 24 godziny.
 • Elementy tafa najpierw pokazują, co zawierają. Dotknij elementu, aby otworzyć go w całości.
-• Taf, który potrzebuje od Ciebie słowa lub wyboru, pyta o to w swoim czacie, a Czeka na Ciebie to pokazuje.
-• Propozycje z wyszukiwania produktów pojawiają się w Aktywności tafa, z ceną podaną przez sklep. Żaden sklep nie płaci za wybór.
 • Krok, który nie został wykonany, mówi dlaczego.
 • Wiersz każdego tafa pokazuje, co robi: pracuje, czeka na Ciebie lub odpoczywa.
 • W czacie daty i godziny podawane przez tafa są zgodne ze strefą czasową Twojego telefonu.

@@ -22,8 +22,6 @@ NOVIDADES DA 1.3
 • O Coach começa a conversa: diga-lhe logo a tarefa por palavras suas, e o que ele precisar pede-lhe depois numa só aprovação.
 • Transferir os meus dados: um toque em Conta, ou antes de Eliminar conta, prepara uma transferência das suas conversas, notas, aprovações e dispositivos, e do que a sua função lhe deixa ver dos seus tafs. Fica guardada 24 horas.
 • Os itens de um taf mostram primeiro o que contêm. Toque num para o abrir por inteiro.
-• Um taf que precise de uma palavra ou de uma escolha sua pergunta no chat dele, e Precisa de si mostra-o.
-• As escolhas de uma pesquisa de produtos aparecem na Atividade de um taf, com o preço que a loja indica. Nenhuma loja paga para ser escolhida.
 • Um passo que não foi feito diz porquê.
 • A linha de cada taf mostra o que está a fazer: a trabalhar, à sua espera ou em repouso.
 • Num chat, as datas e horas que um taf indica seguem o fuso horário do seu telemóvel.

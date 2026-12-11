@@ -22,8 +22,6 @@ NOUVEAUTÉS DE LA 1.3
 • Coach engage la conversation : dites-lui la tâche avec vos propres mots dès le début, et ce dont il a besoin, il vous le demande plus tard en une seule approbation.
 • Télécharger mes données : un toucher dans Compte, ou avant Supprimer le compte, prépare un téléchargement de vos chats, notes, approbations et appareils, et de ce que votre rôle vous permet de voir de vos tafs. Il est conservé 24 heures.
 • Les éléments d'un taf montrent d'abord ce qu'ils contiennent. Touchez-en un pour l'ouvrir en entier.
-• Un taf qui a besoin d'un mot ou d'un choix de votre part vous le demande dans son chat, et Vous attend le liste.
-• Les choix d'une recherche de produits s'affichent dans l'Activité d'un taf, avec le prix tel que la boutique l'indique. Aucune boutique ne paie pour être choisie.
 • Une étape qui n'a pas été faite dit pourquoi.
 • La ligne de chaque taf montre ce qu'il fait : il travaille, il vous attend, ou il est au repos.
 • Dans un chat, les dates et heures qu'un taf vous donne suivent le fuseau horaire de votre téléphone.

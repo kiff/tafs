@@ -22,8 +22,6 @@ NOVÉ VE VERZI 1.3
 • Coach začíná rozhovor: řekněte mu úkol vlastními slovy hned na začátku a to, co potřebuje, si vyžádá později v jediném schválení.
 • Stáhnout moje data: jedno klepnutí v sekci Účet nebo před Smazat účet připraví ke stažení vaše chaty, poznámky, schválení a zařízení a to, co vám z vašich tafů dovoluje vidět vaše role. Stažení se uchovává 24 hodin.
 • Položky tafu nejdřív ukazují, co obsahují. Klepnutím položku otevřete celou.
-• Taf, který od vás potřebuje slovo nebo volbu, se zeptá ve svém chatu a Čeká na vás to uvede.
-• Výběr z hledání produktů se zobrazuje v Aktivitě tafu, s cenou, jak ji uvádí obchod. Žádný obchod neplatí za to, aby byl vybrán.
 • Krok, který se neprovedl, řekne proč.
 • Řádek každého tafu ukazuje, co dělá: pracuje, čeká na vás, nebo odpočívá.
 • V chatu se data a časy, které vám taf sdělí, řídí časovým pásmem vašeho telefonu.

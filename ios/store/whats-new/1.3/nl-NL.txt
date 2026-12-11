@@ -22,8 +22,6 @@ NIEUW IN 1.3
 • Coach begint het gesprek: vertel meteen in je eigen woorden wat de taak is, en wat Coach nodig heeft, vraagt het later in één goedkeuring.
 • Mijn gegevens downloaden: één tik in Account, of vóór Account verwijderen, maakt een download klaar van je chats, notities, goedkeuringen en apparaten, en van wat je rol je van je tafs laat zien. Hij blijft 24 uur bewaard.
 • De items van een taf tonen eerst wat ze bevatten. Tik op een item om het helemaal te openen.
-• Een taf die een woord of een keuze van je nodig heeft, vraagt het in zijn chat, en Wacht op jou toont het.
-• De keuzes van een productzoekopdracht staan in de Activiteit van een taf, met de prijs zoals de winkel die geeft. Geen winkel betaalt om gekozen te worden.
 • Een stap die niet is gezet, zegt waarom.
 • De regel van elke taf toont wat hij doet: aan het werk, wacht op jou, of in rust.
 • In een chat volgen datums en tijden die een taf je geeft de tijdzone van je telefoon.

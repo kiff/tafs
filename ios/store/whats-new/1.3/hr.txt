@@ -22,8 +22,6 @@ NOVO U VERZIJI 1.3
 • Coach započinje razgovor: odmah mu svojim riječima recite zadatak, a ono što mu treba zatražit će kasnije u jednom odobrenju.
 • Preuzmi moje podatke: jedan dodir u odjeljku Račun ili prije Izbrišite račun priprema preuzimanje vaših razgovora, bilješki, odobrenja i uređaja te onoga što vam vaša uloga dopušta vidjeti od vaših tafova. Čuva se 24 sata.
 • Stavke tafa najprije pokazuju što sadrže. Dodirnite stavku da biste je otvorili cijelu.
-• Taf kojem od vas treba riječ ili izbor pita to u svom razgovoru, a Čeka vas to navodi.
-• Odabiri iz pretraživanja proizvoda prikazuju se u Aktivnosti tafa, s cijenom kako je navodi trgovina. Nijedna trgovina ne plaća da bude odabrana.
 • Korak koji nije napravljen kaže zašto.
 • Redak svakog tafa pokazuje što radi: radi, čeka vas ili miruje.
 • U razgovoru datumi i vremena koje vam taf navede prate vremensku zonu vašeg telefona.

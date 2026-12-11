@@ -22,8 +22,6 @@ NEU IN 1.3
 • Coach beginnt das Gespräch: Nenne ihm die Aufgabe gleich in deinen eigenen Worten, und was er braucht, erfragt er später in einer einzigen Freigabe.
 • Meine Daten herunterladen: Ein Tipp unter Konto oder vor Konto löschen bereitet einen Download deiner Chats, Notizen, Freigaben und Geräte vor, dazu was deine Rolle von deinen tafs sehen lässt. Er wird 24 Stunden aufbewahrt.
 • Die Einträge eines tafs zeigen zuerst, was sie enthalten. Tippe auf einen, um ihn ganz zu öffnen.
-• Braucht ein taf ein Wort oder eine Wahl von dir, fragt er in seinem Chat, und Braucht dich führt es auf.
-• Die Treffer einer Produktsuche erscheinen unter Aktivität eines tafs, mit dem Preis, wie der Shop ihn angibt. Kein Shop zahlt dafür, ausgewählt zu werden.
 • Ein Schritt, der nicht ausgeführt wurde, sagt, warum.
 • Die Zeile jedes tafs zeigt, was er gerade tut: arbeiten, auf dich warten oder ruhen.
 • Im Chat folgen Datum und Uhrzeit, die dir ein taf nennt, der Zeitzone deines Telefons.

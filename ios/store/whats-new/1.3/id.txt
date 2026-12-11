@@ -22,8 +22,6 @@ BARU DI 1.3
 • Coach memulai percakapan: sampaikan tugasnya dengan kata-kata Anda sendiri sejak awal, dan yang dibutuhkannya akan diminta nanti dalam satu persetujuan.
 • Unduh data saya: satu ketukan di Akun, atau sebelum Hapus akun, menyiapkan unduhan chat, catatan, persetujuan, dan perangkat Anda, serta apa yang boleh Anda lihat dari tafs Anda menurut peran Anda. Unduhan disimpan 24 jam.
 • Item taf menampilkan isinya lebih dulu. Ketuk salah satunya untuk membuka seluruh item.
-• Taf yang butuh satu kata atau pilihan dari Anda menanyakannya di chat-nya, dan Menunggu Anda mencantumkannya.
-• Pilihan dari pencarian produk muncul di Aktivitas taf, dengan harga seperti yang diberikan toko. Tidak ada toko yang membayar agar dipilih.
 • Langkah yang tidak dijalankan menyebutkan alasannya.
 • Baris setiap taf menunjukkan apa yang sedang dikerjakannya: bekerja, menunggu Anda, atau diam.
 • Di chat, tanggal dan waktu yang diberikan taf mengikuti zona waktu ponsel Anda.

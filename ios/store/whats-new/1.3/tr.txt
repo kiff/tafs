@@ -22,8 +22,6 @@ NELER GÖRÜRSÜNÜZ
 • Coach sohbeti başlatır: işi en baştan kendi sözlerinizle söyleyin; ihtiyaç duyduklarını daha sonra tek bir onayda ister.
 • Verilerimi indir: Hesap'ta veya Hesabı sil'den önce tek dokunuş; sohbetlerinizin, notlarınızın, onaylarınızın ve cihazlarınızın, ayrıca rolünüzün tafs'larınızdan görmenize izin verdiklerinin indirmesini hazırlar. 24 saat saklanır.
 • Bir tafın öğeleri önce içerdiklerini gösterir. Tamamını açmak için birine dokunun.
-• Sizden bir söz veya bir seçim gereken taf bunu kendi sohbetinde sorar ve Sizi bekliyor bunu listeler.
-• Bir ürün aramasının seçimleri bir tafın Etkinlik bölümünde, mağazanın verdiği fiyatla görünür. Hiçbir mağaza seçilmek için ödeme yapmaz.
 • Yapılmayan bir adım nedenini söyler.
 • Her tafın satırı ne yaptığını gösterir: çalışıyor, sizi bekliyor veya boşta.
 • Sohbette bir tafın size verdiği tarih ve saatler telefonunuzun saat dilimini izler.

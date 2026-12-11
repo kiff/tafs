@@ -22,8 +22,6 @@ NOVETATS DE LA 1.3
 • El Coach comença la conversa: digues-li la feina amb les teves paraules des del primer moment, i el que necessiti t'ho demanarà després en una sola aprovació.
 • Baixa les meves dades: un toc a Compte, o abans d'Elimina el compte, prepara una baixada dels teus xats, notes, aprovacions i dispositius, i del que el teu rol et deixa veure dels teus tafs. Es desa 24 hores.
 • Els elements d'un taf mostren primer el que contenen. Toca'n un per obrir-lo sencer.
-• Un taf que necessita una paraula o una tria teva t'ho pregunta al seu xat, i Et necessita ho mostra.
-• Les opcions d'una cerca de productes apareixen a l'Activitat d'un taf, amb el preu tal com el dona la botiga. Cap botiga no paga per ser triada.
 • Un pas que no s'ha fet diu per què.
 • La fila de cada taf mostra què fa: treballa, t'espera o reposa.
 • En un xat, les dates i hores que et dona un taf segueixen la zona horària del teu telèfon.

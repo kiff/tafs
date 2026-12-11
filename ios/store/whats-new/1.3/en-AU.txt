@@ -22,8 +22,6 @@ NEW IN 1.3
 • Coach starts the conversation: tell it the job in your own words straight away, and it asks for what it needs in one approval later.
 • Download my data: one tap in Account, or before Delete account, prepares a download of your chats, notes, approvals and devices, and what your role lets you see of your tafs. It's kept 24 hours.
 • A taf's items lead with what they hold. Tap one to open the whole item.
-• A taf that needs a word or a choice from you asks in its chat, and Needs you lists it.
-• A product search's picks show in a taf's Activity, with the price as the shop gives it. No shop pays to be picked.
 • A step that wasn't made says why.
 • Each taf's row shows what it's doing: working, waiting for you, or idle.
 • In a chat, the dates and times a taf gives you follow your phone's time zone.

@@ -22,8 +22,6 @@ NOVITÀ DELLA 1.3
 • Coach avvia la conversazione: digli subito il compito con parole tue, e quello che gli serve te lo chiede dopo in un'unica approvazione.
 • Scarica i miei dati: un tocco in Account, o prima di Elimina account, prepara un download delle tue chat, note, approvazioni e dispositivi, e di ciò che il tuo ruolo ti permette di vedere dei tuoi taf. Resta disponibile 24 ore.
 • Gli elementi di un taf mostrano prima ciò che contengono. Toccane uno per aprirlo per intero.
-• Un taf che ha bisogno di una parola o di una scelta da te te lo chiede nella sua chat, e Ti aspetta lo elenca.
-• I risultati di una ricerca di prodotti compaiono nell'Attività di un taf, con il prezzo indicato dal negozio. Nessun negozio paga per essere scelto.
 • Un passaggio non eseguito dice perché.
 • La riga di ogni taf mostra cosa sta facendo: lavora, ti aspetta o è inattivo.
 • In una chat, date e orari che un taf ti dà seguono il fuso orario del tuo telefono.

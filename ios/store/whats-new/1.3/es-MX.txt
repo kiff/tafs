@@ -22,8 +22,6 @@ NOVEDADES DE LA 1.3
 • Coach empieza la conversación: dile la tarea con tus propias palabras desde el principio, y lo que necesite te lo pedirá después en una sola aprobación.
 • Descargar mis datos: un toque en Cuenta, o antes de Eliminar cuenta, prepara una descarga de tus chats, notas, aprobaciones y dispositivos, y de lo que tu rol te deja ver de tus tafs. Se guarda 24 horas.
 • Los elementos de un taf muestran primero lo que contienen. Toca uno para abrirlo entero.
-• Un taf que necesita una palabra o una elección tuya te lo pregunta en su chat, y Te necesita lo muestra.
-• Las opciones de una búsqueda de productos aparecen en la Actividad de un taf, con el precio que da la tienda. Ninguna tienda paga por ser elegida.
 • Un paso que no se hizo dice por qué.
 • La fila de cada taf muestra lo que está haciendo: trabajando, esperándote o en reposo.
 • En un chat, las fechas y horas que te da un taf siguen la zona horaria de tu celular.

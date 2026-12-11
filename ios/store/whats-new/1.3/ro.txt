@@ -22,8 +22,6 @@ NOUTĂȚI ÎN 1.3
 • Coach începe conversația: spuneți-i sarcina în cuvintele dumneavoastră încă de la început, iar ce îi trebuie vă cere mai târziu, într-o singură aprobare.
 • Descărcați datele mele: o atingere în Cont sau înainte de Ștergeți contul pregătește o descărcare a conversațiilor, notițelor, aprobărilor și dispozitivelor dumneavoastră, plus ce vă lasă rolul să vedeți din taf-urile dumneavoastră. Se păstrează 24 de ore.
 • Elementele unui taf arată întâi ce conțin. Atingeți unul ca să-l deschideți complet.
-• Un taf care are nevoie de un cuvânt sau de o alegere de la dumneavoastră vă întreabă în chatul lui, iar Vă așteaptă îl afișează.
-• Opțiunile unei căutări de produse apar în Activitatea unui taf, cu prețul așa cum îl dă magazinul. Niciun magazin nu plătește ca să fie ales.
 • Un pas care nu a fost făcut spune de ce.
 • Rândul fiecărui taf arată ce face: lucrează, vă așteaptă sau stă.
 • Într-un chat, datele și orele pe care vi le dă un taf urmează fusul orar al telefonului dumneavoastră.
