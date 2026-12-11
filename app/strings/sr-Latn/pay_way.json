@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Dodajte u Card",
+  "pay_way.allow_from_now": "Dozvolite ovaj način od sada…",
+  "pay_way.ask": "Taf {taf} može da kupuje umesto vas u okviru vašeg Carda. Kad u prodavnici može da se plati na više načina, koje načine taf {taf} sme da koristi i kojim redom?",
+  "pay_way.ask_first": "Ako nijedan ne odgovara, prvo ću vas pitati.",
+  "pay_way.cant_here": "Ovde to ne mogu sam da kupim: ova prodavnica prima karticu u sopstvenom obrascu svoje platne kompanije, koji ja ne popunjavam.",
+  "pay_way.card_lets_chrome": "Ova prodavnica prima karticu u sopstvenom obrascu svoje platne kompanije, koji ja ne popunjavam. Vaš Card mi umesto toga dozvoljava da to pripremim u vašem Chrome-u.",
+  "pay_way.card_on_page": "Kartica napravljena samo za ovu porudžbinu, na stranici prodavnice",
+  "pay_way.chrome": "Pripremljeno u vašem Chrome-u, a plaćate svojom karticom",
+  "pay_way.dont_buy": "Nemojte kupiti",
+  "pay_way.get_ready_chrome": "Pripremite u svom Chrome-u",
+  "pay_way.how": "Kako želite da platite? Ukupno {total}, kako je dogovoreno.",
+  "pay_way.open_shop": "Otvorite stranicu prodavnice",
+  "pay_way.open_shop_ask": "Da otvorim stranicu prodavnice, da platite tamo? Proverio sam cenu ({price}) i dostavu ({delivery}).",
+  "pay_way.shop_page": "Stranica prodavnice, otvorena da platite sami",
+  "pay_way.sign_next": "Zatim ćete potpisati Card, kao za svako ograničenje.",
+  "pay_way.token": "Kartica napravljena samo za ovu porudžbinu, preko sopstvenog sistema prodavnice",
+  "pay_way.waiting_fill": "Čeka vas. Ništa se ne popunjava niti plaća dok ne izaberete.",
+  "pay_way.waiting_pay": "Čeka vas. Ništa se ne plaća dok ne izaberete."
+}

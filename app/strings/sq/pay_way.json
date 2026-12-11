@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Shtojeni në Card",
+  "pay_way.allow_from_now": "Lejojeni këtë mënyrë nga tani e tutje…",
+  "pay_way.ask": "taf-i {taf} mund të blejë për ju brenda Card-it tuaj. Kur një dyqan mund të paguhet në më shumë se një mënyrë, cilat mënyra mund të përdorë taf-i {taf}, dhe në çfarë radhe?",
+  "pay_way.ask_first": "Nëse asnjëra nuk përshtatet, ju pyes më parë.",
+  "pay_way.cant_here": "Nuk mund ta blej këtu vetë: ky dyqan e merr kartën në formularin e vetë kompanisë së tij të pagesave, të cilin unë nuk e plotësoj.",
+  "pay_way.card_lets_chrome": "Ky dyqan e merr kartën në formularin e vetë kompanisë së tij të pagesave, të cilin unë nuk e plotësoj. Card-i juaj më lejon ta përgatis në vend të kësaj në Chrome-in tuaj.",
+  "pay_way.card_on_page": "Një kartë e krijuar vetëm për këtë porosi, në faqen e dyqanit",
+  "pay_way.chrome": "Gati në Chrome-in tuaj, dhe paguani me kartën tuaj",
+  "pay_way.dont_buy": "Mos e blini",
+  "pay_way.get_ready_chrome": "Përgatiteni në Chrome-in tuaj",
+  "pay_way.how": "Si dëshironi të paguani? Totali është {total}, siç u ra dakord.",
+  "pay_way.open_shop": "Hapni faqen e dyqanit",
+  "pay_way.open_shop_ask": "Ta hap faqen e dyqanit, që të paguani atje? Kam kontrolluar çmimin ({price}) dhe dërgesën ({delivery}).",
+  "pay_way.shop_page": "Faqja e dyqanit, e hapur që të paguani vetë",
+  "pay_way.sign_next": "Më pas do të nënshkruani Card-in, si për çdo kufi.",
+  "pay_way.token": "Një kartë e krijuar vetëm për këtë porosi, përmes sistemit të vetë dyqanit",
+  "pay_way.waiting_fill": "Ju pret. Asgjë nuk plotësohet e as paguhet derisa të zgjidhni.",
+  "pay_way.waiting_pay": "Ju pret. Asgjë nuk paguhet derisa të zgjidhni."
+}
