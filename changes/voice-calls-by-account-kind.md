@@ -1,0 +1,1 @@
+- **tafs cloud: voice calls can be limited to accounts of one kind** (`TAFS_VOICE_KINDS`, such as `personal`). An account of another kind, or whose kind isn't set, sees no Talk on a taf's chat, `GET /v1/me/voice` answers `on: false`, and a call can't start ([voice](../docs/voice.md)).
