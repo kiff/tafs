@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { TAF_SKILLS } from "../src/taf-skills.js";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { fcmMessage } from "../src/cloud/fcm.js";
 import { membersOf } from "../src/cloud/kiff.js";
 import { balanceView } from "../src/cloud/credits.js";
@@ -12664,6 +12664,10 @@ describe("the hosted browser's choice: asking sites not to sell, the account's o
     expect(on.statusCode).toBe(200);
     expect(JSON.parse(on.body).hosted).toEqual({ answered: true, answered_at: NOW.toISOString(), version: "2", changed_at: NOW.toISOString(), choices: { ask_no_sale: true } });
     expect(s.signed).toHaveLength(1);
+    // The phone's signature is checked over this PUT, its path and its exact body, never another request's.
+    const body = JSON.stringify({ choices: { ask_no_sale: true }, version: "2", after: null });
+    expect(s.signed[0]).toMatchObject({ method: "PUT", uri: "/v1/me/hosted/choices", signature: "t=2026-12-10T23:00:00Z,v1=sig",
+      body_sha256: createHash("sha256").update(body, "utf8").digest("hex") });
     expect((await s.planque()).body).toEqual({ gpc: true });
     contract("hosted-choices", "GET /v1/me/hosted/choices once the account said yes: the hosted browser's choice, kept by tafs cloud with the account (beside each paired Chrome's, the same words and version), and the line in the person's language. planque reads `{gpc}` with its own key (GET /v1/planque/gpc/{tenant}) and sends Global Privacy Control in the account's hosted tabs only with a signed yes to the current words.", await s.get());
   });
@@ -12684,6 +12688,16 @@ describe("the hosted browser's choice: asking sites not to sell, the account's o
     // The last signed yes stays on the record, as proof of what was given when; turning it on again takes the fingerprint.
     expect(JSON.parse(off.body).hosted).toMatchObject({ answered: true, answered_at: NOW.toISOString(), choices: { ask_no_sale: false } });
     expect((await s.put({ choices: { ask_no_sale: true }, version: "2", after: NOW.toISOString() }, false)).statusCode).toBe(403);
+  });
+
+  it("records no yes from an unsigned change: turning it off on an account with no record stays unanswered", async () => {
+    const s = setup();
+    const off = await s.put({ choices: { ask_no_sale: false }, version: "2", after: null }, false);
+    expect(off.statusCode).toBe(200);
+    const hosted = JSON.parse(off.body).hosted;
+    expect(hosted).toMatchObject({ answered: false, choices: { ask_no_sale: false } });
+    expect(hosted).not.toHaveProperty("answered_at");
+    expect((await s.get()).hosted).not.toHaveProperty("answered_at");
   });
 
   it("reads a yes to other words as none, so planque sends nothing", async () => {

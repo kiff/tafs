@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { causeOf, isTestAccount, readFailed, runEndedLine, STUCK_MS, summary, TEST_ACCOUNTS, toolName } from "../src/cloud/runcauses.js";
+import { readFileSync } from "node:fs";
+import { causeOf, isTestAccount, readFailed, runEndedLine, runStop, STUCK_MS, summary, TEST_ACCOUNTS, toolName } from "../src/cloud/runcauses.js";
 
 const NOW = new Date("2026-12-10T22:00:00Z");
 const run = (r: Record<string, unknown>) => ({ status: "COMPLETED", created: "2026-12-10T20:00:00Z", updated: "2026-12-10T20:05:00Z", ...r }) as Parameters<typeof causeOf>[0];
@@ -44,6 +45,21 @@ describe("why a run didn't run to done, as codes and tool names only", () => {
     expect(isTestAccount("t_test", list)).toBe(true);
     expect(isTestAccount("t_someone", list)).toBe(false);
     expect(isTestAccount("t_test ", list)).toBe(false);
+  });
+
+  it("gives the runs list and the run's end log only values from the closed lists: an unknown status, code or state is other", () => {
+    expect(runStop(run({ status: "WEIRD", code: "new_code_from_agents" }))).toEqual({ status: "other", code: "other" });
+    expect(runStop(run({ status: "ERROR", stop: "turn_cap" }))).toEqual({ status: "ERROR", code: "turn_cap" });
+    expect(runStop(run({ status: "COMPLETED" }))).toEqual({ status: "COMPLETED" });
+    expect(runEndedLine("ERROR", { code: "new_code_from_agents", state: "sleeping" } as never)).toEqual({ event: "run_ended", status: "ERROR", code: "other", state: "other" });
+  });
+
+  // Invariant: the runs read checks the account against TEST_ACCOUNTS before any read of the table or kiff/agents
+  it("checks the account before any read, in the script itself", () => {
+    const src = readFileSync(new URL("../scripts/runs-read.ts", import.meta.url), "utf8");
+    const gate = src.indexOf("if (!isTestAccount(account)) throw");
+    expect(gate).toBeGreaterThan(0);
+    for (const read of ["new GetItemCommand(", "agents.runs("]) expect(src.indexOf(read)).toBeGreaterThan(gate);
   });
 
   it("says a failed read as one fixed line, never the error's words", () => {
