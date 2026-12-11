@@ -581,6 +581,29 @@ describe("the call's session", () => {
     expect(started(w)).toEqual([]);
   });
 
+  it("starts no call on a yes to words no longer in force: the person agrees to the words in force first", async () => {
+    const w = world();
+    // A yes on record to an earlier version of consent A's words, never withdrawn.
+    await w.store.put("t_acme#voice-consent#u_ana", { version: "2026-11-01", sha256: "0".repeat(64), lang: "en", given_at: T0.toISOString() });
+    const r = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
+    expect(r.status).toBe(403);
+    expect(r.body.code).toBe("consent_a");
+    expect(started(w)).toEqual([]);
+  });
+
+  it("ends an open call at its next use once the consent on record isn't in force, however the record changed", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open();
+    // Not through DELETE /v1/me/voice/consent, which ends the call itself: the record alone says it's withdrawn.
+    const consent = (await w.store.get("t_acme#voice-consent#u_ana")) as Record<string, unknown>;
+    await w.store.put("t_acme#voice-consent#u_ana", { ...consent, withdrawn_at: T0.toISOString() });
+    const check = await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 5 } });
+    expect(check.status).toBe(403);
+    expect(check.body.code).toBe("consent_a");
+    expect(await w.store.get(`t_acme#voice-call#${c.call}`)).toMatchObject({ state: "ended", reason: "consent" });
+  });
+
   it("counts the seconds the relay reports, never more than the call could have lasted, and frees the account at its end", async () => {
     const w = world();
     await w.allow();
