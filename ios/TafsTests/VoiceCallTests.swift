@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import UIKit
 import XCTest
 @testable import Tafs
 
@@ -743,41 +744,25 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(Double(MascotTiming.callFace), try n("sizes.call_drawn_pt"))
     }
 
-    /// Talk's Success (the mascot brief: one bounce, then back): only a result the open chat showed working or waiting
-    /// that comes back done with something to show. One first seen done, one done with nothing, or one stopped, is none.
-    func testTalksSuccessIsAResultThatArrivedDoneWhileShown() throws {
-        func r(_ state: String, answer: String? = nil, card: Bool = false, id: String = "result.1") throws -> TafsCloud.RunResult {
-            var o: [String: JSONValue] = ["id": .string(id), "at": .string("2026-12-08T06:00:00Z"), "state": .string(state)]
-            if let answer { o["answer"] = .string(answer) }
-            if card {
-                o["result"] = try JSONDecoder().decode(JSONValue.self, from: Data(#"{"kind": "list", "title": "This afternoon's mail", "spoken": {"short": "Three emails."}, "body": {"items": ["a", "b", "c"]}}"#.utf8))
-            }
-            return try XCTUnwrap(TafsCloud.RunResult.read(.object(o)), state)
-        }
-        XCTAssertTrue(TalkButton.succeeded(before: [try r("working")], after: [try r("done", answer: "Filed 2 invoices.")]))
-        XCTAssertTrue(TalkButton.succeeded(before: [try r("waiting")], after: [try r("done", answer: "Sent.")]))
-        XCTAssertFalse(TalkButton.succeeded(before: [], after: [try r("done", answer: "Filed.")]), "first seen done: none")
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [try r("done")]), "done with nothing to show: none")
-        XCTAssertTrue(TalkButton.succeeded(before: [try r("working")], after: [try r("done", card: true)]), "a result card with no answer is something to show")
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [try r("done", answer: "")]), "an empty answer: none")
-        // The read already drops a blank answer; Success holds to it on its own too.
-        var blank = try r("done", answer: "x")
-        blank = TafsCloud.RunResult(id: blank.id, at: blank.at, session: "", run: "", from: "", state: .done, result: nil,
-                                    answer: " \n ", answerCut: false)
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [blank]), "a blank answer: none")
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [try r("stopped", answer: "Stopped.")]))
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("done", answer: "Old.")], after: [try r("done", answer: "Old.")]),
-                       "already done before: none")
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working", id: "result.a")], after: [try r("done", answer: "x", id: "result.b")]),
-                       "another result, first seen done: none")
-        // The chat shows it on Talk for the bounce's length, then the taf's state.
+    /// Talk floats over the chat's foot and its face is always the Calling still (`design/voice-f-mockup`'s chat frames,
+    /// the owner's "it should float over the chat"): never in a band of its own over the box, never the taf's state, and no
+    /// Success bounce or rings. The chat leaves room under its last message so the last line scrolls clear.
+    func testTalkFloatsOverTheChatWithTheCallingFace() throws {
         let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
-        XCTAssertTrue(chat.contains("face: talkSuccess ? .success : TalkButton.face("))
-        XCTAssertTrue(chat.contains("MascotTiming.bounceDuration"))
-        // A result that came while the app was away shows none: nothing bounces until the first read back sets what was shown.
-        XCTAssertTrue(chat.contains("if phase != .active { awayUntilRead = true }"))
-        XCTAssertTrue(chat.contains("guard !awayUntilRead else { return }"))
-        XCTAssertTrue(chat.contains("shownResults = model.chatStates[tafID]?.results ?? []\n                    awayUntilRead = false"))
+        XCTAssertTrue(chat.contains("thread\n                .overlay(alignment: .bottomTrailing) {"), "Talk is over the chat")
+        XCTAssertFalse(chat.contains("HStack {\n                        Spacer()\n                        TalkButton("), "no band of its own")
+        XCTAssertTrue(chat.contains(".padding(.bottom, pinned == nil ? 12 + talkRoom : 0)"), "the last line scrolls clear")
+        XCTAssertEqual(TafChatView.talkRoom, 72, "the mockup's room")
+        for gone in ["talkSuccess", "shownResults", "awayUntilRead", "TalkButton.face("] {
+            XCTAssertFalse(chat.contains(gone), "no bounce or state face: \(gone)")
+        }
+        let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
+        let talk = try XCTUnwrap(views.range(of: "struct TalkButton: View {"))
+        let button = String(views[talk.upperBound...].prefix(2400))
+        XCTAssertTrue(button.contains("Image(\"mascot-calling\")"), "the Calling still")
+        XCTAssertFalse(button.contains("MascotView("), "not the moving mascot, whose Calling draws rings")
+        XCTAssertFalse(button.contains("succeeded("))
+        XCTAssertNotNil(UIImage(named: "mascot-calling"), "the still is in the app")
     }
 }
 

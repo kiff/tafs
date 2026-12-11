@@ -137,10 +137,11 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 
 ### On iPhone and iPad
 
-- **Talk:** a taf's chat (`TafChatView`), never Coach's, shows the 56-point mascot button just above the box at its end side,
-  with a visible Talk under it (the approved voice design, pick F); its face
-  shows the taf's state (Idle, Working, Needs you), and Success for one bounce when a result the open chat showed
-  at work comes back done with something to show (`TalkButton.succeeded`, the same rule as Android's). It shows once tafs cloud says calls are on, and not on a chat whose read says
+- **Talk:** a taf's chat (`TafChatView`), never Coach's, shows the 56-point mascot button floating over the chat's foot at
+  its end side, above the box, with a visible Talk under it (`design/voice-f-mockup`'s chat frames): no band of its own, and
+  the chat leaves 72 points under its last message so the last line scrolls clear (`talkRoom`). Its face is always the
+  Calling still (`mascot-calling`), floating slowly by 3 points, still under Reduce Motion: never the taf's state, no rings
+  and no Success bounce. It shows once tafs cloud says calls are on, and not on a chat whose read says
   `voice.available: false` or sends one it can't read, and
   consent A is given or can be drawn whole (`App/VoiceCalls.swift`, `talkable`). The call starts with **tafs cloud's id**
   for the taf, from `cloudTaf(for:)` as the chat's reads send it, never the KIFF agent the app keys a taf by (a call on

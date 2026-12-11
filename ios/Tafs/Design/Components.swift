@@ -19,7 +19,7 @@ struct TafAvatar: View {
 
 /// A taf's row in the tafs list (iPhone's Your tafs, the iPad's sidebar): the mascot's still for the taf's state, in
 /// place of its initial (the validated stills, design/voice-f-mockup "Home, ten tafs"). Working while it runs, Needs you
-/// while it waits, else Idle, as Talk's face (`TalkButton.face`). Nothing in the list moves: `motion: .still`, so at most
+/// while it waits, else Idle. Nothing in the list moves: `motion: .still`, so at most
 /// one mascot moves on a screen. Bare, as the frame draws it: the still alone at the row's size, with no tile or line,
 /// one shape on every device. Its doors (docs/doors.md) keep their lit rim while one is open, as tafs cloud serves it
 /// (`avatar_rim`); with none open the row is the frame exactly. Every other screen keeps `TafAvatar`'s initial.
@@ -28,7 +28,13 @@ struct TafRowMascot: View {
     var size: CGFloat = 40
 
     /// The still a taf's row draws for its state.
-    static func face(_ taf: Taf) -> MascotState { TalkButton.face(taf.state) }
+    static func face(_ taf: Taf) -> MascotState {
+        switch taf.state {
+        case .working: return .working
+        case .waiting: return .needsYou
+        default: return .idle
+        }
+    }
 
     var body: some View {
         MascotView(state: Self.face(taf), size: size, face: size, motion: .still)
