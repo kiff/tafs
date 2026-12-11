@@ -316,6 +316,16 @@ tafs cloud returns one view of a taf for both apps. The apps show it as it is.
   next run; one that works from its chat says so, as before. The push for a run Coach handed a
   taf says it stopped before it finished, and at which limit, never "It finished"
   ([coach.md](coach.md#coachs-own-tools)); so does Coach's line for it.
+- **"Done" only when every call it made was sent.** A run that answered reads "Done at 14:20" only
+  when its `tally` (kiff/agents' count of its calls by tool, from their records) has every counted
+  call `sent`. Otherwise its state stays `done`, and its line says what happened, by count only:
+  "Ended at 14:20 · 2 steps didn't go through" for calls refused, failed or held and never
+  answered; "Ended at 14:20 · 1 step's outcome isn't known" for a call whose answer never came;
+  both clauses when both happen; "Ended at 14:20 · none of its steps went through" when none was
+  sent; "Ended at 14:20 · its steps' outcome isn't known" when every one's answer is missing. The
+  line never names a tool, an address, a site or a refusal's words. The request page's last step
+  is that line in place of "Done", and the list says it in place of "Last done at". A run with no
+  `tally` (a kiff/agents from before it) reads "Done", as before (`work.ts`, `endedLine`).
 - **A scheduled time that didn't end in finished work** is in `skipped` on the same view: up to
   5 from the last 7 days, newest first, each `{due, why, words}`. `why` is one of:
   - `missed` or `busy`: the schedule skipped it, because it came more than an hour late or

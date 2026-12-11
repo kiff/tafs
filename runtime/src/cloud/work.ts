@@ -216,6 +216,47 @@ function sentAny(tally: Run["tally"] | undefined): boolean {
   return Object.values(tally ?? {}).some((t) => typeof t?.sent === "number" && t.sent > 0);
 }
 
+/**
+ * How a run's counted calls went, from kiff/agents' tally (never the model's words): `sent`, the calls that went;
+ * `missed`, those that weren't sent (refused, failed, or held and never answered); `unknown`, those whose answer never
+ * came. A run with no tally counts none, and a count that isn't a whole positive number counts nothing.
+ */
+export function missedOf(tally: Run["tally"] | undefined): { sent: number; missed: number; unknown: number } {
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+  let sent = 0, missed = 0, unknown = 0;
+  for (const t of Object.values(tally ?? {})) {
+    sent += n(t?.sent);
+    missed += n(t?.refused) + n(t?.failed) + n(t?.held);
+    unknown += n(t?.unknown);
+  }
+  return { sent, missed, unknown };
+}
+
+/** Whether every call a run counted was sent: none refused, failed, held or unknown (none counted is all sent). */
+export function allSent(tally: Run["tally"] | undefined): boolean {
+  const { missed, unknown } = missedOf(tally);
+  return !missed && !unknown;
+}
+
+/**
+ * The line of a run that answered while not every counted call was sent ("Done" only when each was), or undefined: the
+ * time, then a clause for the calls that didn't go through and one for those whose outcome isn't known, by count only,
+ * never a tool, an address or a refusal's words. None sent at all says so.
+ */
+function endedLine(r: Run, at: When, lang: Lang): string | undefined {
+  if (allSent(r.tally)) return undefined;
+  const { sent, missed, unknown } = missedOf(r.tally);
+  const w = wordsIn(lang);
+  const parts = [w.work_ended_at(at)];
+  if (!sent && !unknown) parts.push(w.work_steps_none_through);
+  else if (!sent && !missed) parts.push(w.work_steps_all_unknown);
+  else {
+    if (missed) parts.push(w.work_steps_not_through(missed, plural(lang, missed)));
+    if (unknown) parts.push(w.work_steps_unknown(unknown, plural(lang, unknown)));
+  }
+  return parts.join(" · ");
+}
+
 /** The run codes tafs cloud words itself, by catalog key. */
 const CODE_WORDS: Record<string, "code_ai_unavailable"> = { ai_unavailable: "code_ai_unavailable" };
 
@@ -327,7 +368,9 @@ export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], ag
       // Done only when it answered (or a run from before stops were kept): any other stop, one tafs doesn't know
       // included, reads as stopped, never as success.
       if (r.stop && r.stop !== "answered") return { ...base, state: "stopped", line: w.work_stopped_at(at(r.updated)) };
-      return { ...base, state: "done", line: w.work_done_at(at(r.updated)) };
+      // It answered: "Done" only when every call it made was sent, by their records; otherwise what happened to them
+      // (endedLine). The state stays done: only its words change.
+      return { ...base, state: "done", line: endedLine(r, at(r.updated), lang) ?? w.work_done_at(at(r.updated)) };
     }
     case "CANCELLED":
       return { ...base, state: "stopped", line: w.work_stopped };
@@ -382,6 +425,8 @@ export function summaryOf(runs: Run[], how: boolean | TafNow, zone: string, now:
   const last = runs.find((r) => r.status === "COMPLETED");
   // The last one cut off at a cap says so, as its request does.
   if (last && last.stop && last.stop !== "answered") return { status: "idle", line: requestOf(last, zone, now, [], undefined, [], lang).line, needs_you: 0, attention: true };
+  // The last one answered while not every call it made was sent says so, as its request does, never "Last done".
+  if (last && (!last.stop || last.stop === "answered") && !allSent(last.tally)) return { status: "idle", line: requestOf(last, zone, now, [], undefined, [], lang).line, needs_you: 0 };
   return { status: "idle", line: last ? w.work_last_done(whenIn(last.updated, zone, now, lang)) : w.work_nothing_yet, needs_you: 0 };
 }
 
