@@ -749,7 +749,10 @@ final class VoiceCallTests: XCTestCase {
     /// Success bounce or rings. The chat leaves room under its last message so the last line scrolls clear.
     func testTalkFloatsOverTheChatWithTheCallingFace() throws {
         let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
-        XCTAssertTrue(chat.contains("thread\n                .overlay(alignment: .bottomTrailing) {"), "Talk is over the chat")
+        XCTAssertTrue(chat.contains("thread\n                .overlay(alignment: .bottom) {"), "Talk is over the chat")
+        XCTAssertTrue(chat.contains("TalkButton(voice: model.voice, cloudID: cloudID, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf)\n                        }\n                        .frame(maxWidth: Self.readable)"),
+                      "in the messages' column, so on an iPad it's by the box")
+        XCTAssertTrue(chat.contains("Color.clear.frame(height: max(turn.room(viewport), talkRoom))"), "a pinned answer keeps Talk's room too")
         XCTAssertFalse(chat.contains("HStack {\n                        Spacer()\n                        TalkButton("), "no band of its own")
         XCTAssertTrue(chat.contains(".padding(.bottom, pinned == nil ? 12 + talkRoom : 0)"), "the last line scrolls clear")
         XCTAssertEqual(TafChatView.talkRoom, 72, "the mockup's room")

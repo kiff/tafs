@@ -54,10 +54,16 @@ struct TafChatView: View {
             // Talk floats over the chat's foot, at its end side above the box (`design/voice-f-mockup`'s chat frames): no
             // band of its own, and the chat scrolls under it, with room under its last message (`talkRoom`).
             thread
-                .overlay(alignment: .bottomTrailing) {
+                .overlay(alignment: .bottom) {
+                    // In the messages' column (`readable`), so on an iPad it sits by the box, not at the screen's far edge.
                     if let cloudID = talkCloudID {
-                        TalkButton(voice: model.voice, cloudID: cloudID, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf)
-                            .padding(.trailing, 14).padding(.bottom, 8)
+                        HStack {
+                            Spacer()
+                            TalkButton(voice: model.voice, cloudID: cloudID, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf)
+                        }
+                        .frame(maxWidth: Self.readable)
+                        .padding(.horizontal, 14).padding(.bottom, 8)
+                        .frame(maxWidth: .infinity)
                     }
                 }
             VStack(spacing: 0) {
@@ -270,7 +276,8 @@ struct TafChatView: View {
                     // the answer has grown below it (kiff/tafs#243): the screen less the turn it
                     // starts (the 845 test), so as the answer grows the room shrinks by as much, and
                     // nothing moves. It stays once the run ends, until the next message is pinned.
-                    if pinned != nil { Color.clear.frame(height: turn.room(viewport)) }
+                    // With Talk floating, never less than its room, so a long answer's last line still scrolls clear of it.
+                    if pinned != nil { Color.clear.frame(height: max(turn.room(viewport), talkRoom)) }
                 }
                 .coordinateSpace(name: PinnedTurn.space)
                 .onPreferenceChange(PinnedTopKey.self) { turn.top = $0 }
