@@ -160,8 +160,14 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   open, a slow network's TLS and the relay's cold start included: the session sets no idle timeout (on URLSession it would end an open call after a quiet stretch), and a socket that fails before it opens is dialled once more after 1 s; a failure is logged as `voice_socket_failed status= opened= after_ms=`, numbers only), then the microphone, and a hello that fails to send ends the call; a text the contract doesn't name ends the call; audio
   that isn't whole 16-bit PCM of at most 16 KB is dropped; every end closes the socket and stops the microphone and the
   speaker. The socket is URLSession's WebSocket on its own ephemeral session, `wss://` only, no redirect followed, no
-  cache or cookies. Audio is `AVAudioEngine` in `.voiceChat` mode with voice processing, converted to and from 16-bit
-  PCM, mono, 24 kHz.
+  cache or cookies. Audio is `AVAudioEngine` in `.videoChat` mode (the loudspeaker's, with the same echo cancelling as
+  `.voiceChat`) with voice processing, converted to and from 16-bit PCM, mono, 24 kHz.
+  - **The voice's level** (`VoiceLoudness`): the relay never scales Voice Live's voice, so the player is the chain's only
+    gain. Speech is raised toward −16 dBFS RMS (about −16 LUFS) by at most +12 dB, never lowered, and a soft limiter
+    above −3 dBFS holds it under −1 dBFS. The gain follows speech frames only (−50 dBFS and up), so a pause doesn't pump
+    it. The `mic` message adds `voice_rms` and `voice_peak` (the level as it came) and `loud_rms` and `loud_peak` (as
+    played), 0 to 32768 while the voice spoke, so one call shows the before and after at one volume. A relay that
+    doesn't list them yet ignores them. The owner's iPad played the voice at about 4 where YouTube is 10 (11 Dec).
   - **Voice processing stays on for the whole call.** Its noise suppression hands a quiet room's mic over as exact zeros
     while the person listens, so a moment of silence never counts as a dead mic. A tap that gets no buffer at all in its
     first 3 s (`heardNothing`), or only exact zeros for 10 s (`onlyZeros`, `zerosFor`), is captured again without

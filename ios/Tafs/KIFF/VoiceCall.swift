@@ -217,6 +217,9 @@ enum VoiceRelay {
         var peak = 0
         /// The taf's sound the speaker was given to play, and what it couldn't take: whether the taf was heard.
         var played = 0, playDropped = 0
+        /// The taf's voice while it spoke, 0 to 32768: its level as the relay sent it (`voice_`) and as the speaker was
+        /// given it, raised and limited (`loud_`), each as RMS and peak. The same call's before and after, at one volume.
+        var voiceRMS = 0, voicePeak = 0, loudRMS = 0, loudPeak = 0
     }
 
     /// The `mic` message: the counts, each a whole number from 0 to 2^31 − 1, so the relay's `ended` line says whether
@@ -226,7 +229,9 @@ enum VoiceRelay {
         let o: [String: Any] = ["type": "mic", "buffers": n(c.buffers), "converted": n(c.converted), "failed": n(c.failed),
                                 "bytes": n(c.bytes), "channels": n(c.channels), "rate": n(c.rate), "sent": n(c.sent),
                                 "send_failed": n(c.sendFailed), "processed": n(c.processed), "peak": n(c.peak),
-                                "played": n(c.played), "play_dropped": n(c.playDropped)]
+                                "played": n(c.played), "play_dropped": n(c.playDropped),
+                                "voice_rms": n(c.voiceRMS), "voice_peak": n(c.voicePeak),
+                                "loud_rms": n(c.loudRMS), "loud_peak": n(c.loudPeak)]
         guard let data = try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys]) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
     }

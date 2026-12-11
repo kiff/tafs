@@ -413,7 +413,7 @@ final class VoiceSendCounts: @unchecked Sendable {
     var line: (sent: Int, failed: Int) { lock.lock(); defer { lock.unlock() }; return (out, bad) }
 }
 
-/// The phone's microphone and speaker for a call (docs/voice.md): 16-bit PCM, mono, 24 kHz both ways, in the voice-chat
+/// The phone's microphone and speaker for a call (docs/voice.md): 16-bit PCM, mono, 24 kHz both ways, in the video-chat
 /// mode with the phone's echo cancelling and noise suppression, on the loudspeaker unless a headset is connected.
 /// Nothing is kept.
 @MainActor
@@ -433,7 +433,8 @@ final class PhoneVoiceAudio: VoiceAudio {
         let c = counts.line
         return VoiceRelay.MicCounts(buffers: c.buffers, converted: c.converted, failed: c.failed, bytes: c.bytes,
                                     channels: c.channels, rate: c.rate, processed: processed ? 1 : 0, peak: counts.peak,
-                                    played: played, playDropped: unplayed)
+                                    played: played, playDropped: unplayed, voiceRMS: loudness.voiceRMS,
+                                    voicePeak: loudness.voicePeak, loudRMS: loudness.loudRMS, loudPeak: loudness.loudPeak)
     }
 
     /// Whether the microphone may be used, asking the person the first time.
@@ -462,7 +463,9 @@ final class PhoneVoiceAudio: VoiceAudio {
         guard AVAudioSession.sharedInstance().recordPermission == .granted else { return false }
         let session = AVAudioSession.sharedInstance()
         do {
-            try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetooth])
+            // `.videoChat`, not `.voiceChat`: the same echo cancelling and noise suppression, made for the loudspeaker. The
+            // owner's iPad played the voice at about 4 where YouTube is 10 at full volume (11 Dec).
+            try session.setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])
             try session.setActive(true)
             self.onPCM = onPCM
             counts = VoiceMicCounts()
@@ -537,12 +540,15 @@ final class PhoneVoiceAudio: VoiceAudio {
     /// The taf's sound this call was given and scheduled to play; logged once when it stops.
     private(set) var played = 0
     private(set) var unplayed = 0
+    /// The taf's voice raised to a speaker's level, this call's own (docs/voice.md).
+    private(set) var loudness = VoiceLoudness()
 
     func play(_ pcm: Data) {
-        guard running, let buffer = Self.floats(pcm, format: playFormat) else {
+        guard running, let buffer = Self.floats(pcm, format: playFormat), let samples = buffer.floatChannelData else {
             unplayed += 1
             return
         }
+        loudness.apply(samples[0], count: Int(buffer.frameLength))
         played += 1
         player.scheduleBuffer(buffer, completionHandler: nil)
     }
@@ -633,4 +639,77 @@ final class PhoneVoiceAudio: VoiceAudio {
         buffer.frameLength = AVAudioFrameCount(count)
         return buffer
     }
+}
+
+/// The taf's voice made loud enough on a phone's or tablet's speaker (the owner's iPad, 11 Dec: "it is still low"). Voice
+/// Live's level comes as it is (the relay never scales it), so this is the chain's only gain: raised toward a speech level
+/// of −16 dBFS RMS (about −16 LUFS for speech) by at most +12 dB, never lowered, and held under −1 dBFS by a soft limiter
+/// above −3 dBFS, so it never clips. The gain follows the voice slowly, from frames that carry speech only, so a pause
+/// never pumps it up. It counts the voice as it came and as it was played, while it spoke, for the call's `mic` message.
+struct VoiceLoudness {
+    /// −16 dBFS: the speech level the voice is raised toward.
+    static let target: Float = 0.1585
+    /// +12 dB: the most it's raised.
+    static let maxGain: Float = 3.981
+    /// −3 dBFS: below it the limiter changes nothing.
+    static let knee: Float = 0.7079
+    /// −1 dBFS: the limiter's ceiling, never passed.
+    static let ceiling: Float = 0.8913
+    /// −50 dBFS RMS: a quieter frame is a pause, which neither moves the gain nor counts toward the levels.
+    static let speech: Float = 0.003162
+    /// Each speech frame moves the voice's level this part of the way toward its own.
+    static let follow: Float = 0.2
+
+    /// The voice's running RMS, from speech frames; none before the first.
+    private(set) var level: Float?
+    private var voiceSquares = 0.0, loudSquares = 0.0, speechSamples = 0
+    private var voiceTop: Float = 0, loudTop: Float = 0
+
+    /// What the next frame is multiplied by, from 1 (0 dB) to `maxGain`.
+    var gain: Float {
+        guard let level, level > 0 else { return 1 }
+        return min(max(Self.target / level, 1), Self.maxGain)
+    }
+
+    mutating func apply(_ samples: UnsafeMutablePointer<Float>, count: Int) {
+        guard count > 0 else { return }
+        var squares = 0.0
+        var top: Float = 0
+        for i in 0..<count {
+            squares += Double(samples[i] * samples[i])
+            top = max(top, abs(samples[i]))
+        }
+        let rms = Float((squares / Double(count)).squareRoot())
+        let spoken = rms >= Self.speech
+        if spoken { level = level.map { $0 + (rms - $0) * Self.follow } ?? rms }
+        let g = gain
+        var loud = 0.0
+        for i in 0..<count {
+            let v = Self.limit(samples[i] * g)
+            samples[i] = v
+            loud += Double(v * v)
+            if spoken { loudTop = max(loudTop, abs(v)) }
+        }
+        guard spoken else { return }
+        voiceTop = max(voiceTop, top)
+        voiceSquares += squares
+        loudSquares += loud
+        speechSamples += count
+    }
+
+    /// A sample through the soft limiter: unchanged up to `knee`, then bent toward `ceiling`, which it never passes.
+    static func limit(_ v: Float) -> Float {
+        let a = abs(v)
+        guard a > knee else { return v }
+        let room = ceiling - knee
+        let bent = knee + room * Float(tanh(Double((a - knee) / room)))
+        return v < 0 ? -bent : bent
+    }
+
+    private static func whole(_ v: Float) -> Int { Int((min(max(v, 0), 1) * 32768).rounded()) }
+    private func rms(_ squares: Double) -> Float { speechSamples > 0 ? Float((squares / Double(speechSamples)).squareRoot()) : 0 }
+    var voiceRMS: Int { Self.whole(rms(voiceSquares)) }
+    var voicePeak: Int { Self.whole(voiceTop) }
+    var loudRMS: Int { Self.whole(rms(loudSquares)) }
+    var loudPeak: Int { Self.whole(loudTop) }
 }
