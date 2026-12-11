@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@29", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@82", "drive-the-app@3", "halting@2", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@23", "the-dial@10", "the-tafs@4", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@29", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@82", "drive-the-app@3", "halting@2", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@23", "the-dial@11", "the-tafs@4", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -175,9 +175,12 @@ describe("Coach's skills, as files", () => {
       // 48394161836, desk: 4 rules on one line, refused by show's row count, and the confirm counted as agreed to nothing).
       // the-dial at 2,060 (@10), 10 Dec: a Slack door hears only through the taf's Slackbot connection, and a door that answers
       // carries the bot's post on its Card, else says it can't answer (a door drafted with only "Find a channel" read nothing back).
-      // a-browser-taf at 2,900 (@29), 10 Dec: a consent banner is the owner's, handed over in their Chrome by a taf that can,
+      // a-browser-taf at 2,900 (@29): a consent banner is the owner's, handed over in their Chrome by a taf that can,
       // and in the hosted browser told and stopped on that site (it has no hand-over for one), never the least consent.
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 3830, "name-the-tools": 2160, "a-browser-taf": 2900, "the-dial": 2060 };
+      // the-dial at 2,300 (@11): a Slack door's channel picked by name at install, what Slack needs, the door read back
+      // from tafs_state and other tafs on its channel, never the owner's own Slack (the Phase A runs: "still waiting for your
+      // approval" after the install, and an id asked for).
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 3830, "name-the-tools": 2160, "a-browser-taf": 2900, "the-dial": 2300 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -202,8 +205,9 @@ describe("Coach's core", () => {
     // 2,620 since 5 Dec: the map's line for connect-for-a-taf@1 (Connect apps' rules, read before offering a connection), with
     // connect-an-app@42 back under its own size, so a setup's start doesn't grow.
     // 2,650 since 7 Dec: the voice line (Talk is on every taf's chat): with none, Coach told account A's owner that
-    // reaching a taf by voice "depends on its doors in tafs".
-    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2650);
+    // reaching a taf by voice "depends on its doors in tafs". 2,700 with who Coach is (Gabi, an AI, never the
+    // model or its maker), asked its name: with none, the voice once said a model's name.
+    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2700);
     expect(SETUP_CORE).toContain(SKILLS_MAP);
     for (const s of COACH_SKILLS) expect(SETUP_CORE.includes(`  - ${s.name}: ${s.description}`), s.name).toBe(!NAMED_ONLY.includes(s.name));
     // The watch's skill is named-only: Coach's map never names it, so no phone conversation reads it (docs/watch-ask.md).
@@ -404,6 +408,18 @@ describe("Coach's core", () => {
     expect(body).toContain("the version's Card also holds that bot's post-a-message tool, as planque lists it for the connection");
     expect(body).toContain("\"It reads every message in <channel>, but it can't answer there: nothing on its Card can post.\"");
     expect(body).toContain("Which one is the owner's to say: when their words don't, ask it in the questions card.");
+  });
+
+  // In earlier runs (the-dial@11), Coach asked for a channel's id, said a door made at install still waited for
+  // approval, and offered the owner's own Slack after they declined the bot.
+  it("takes a Slack door's channel by name, reads the door back after the install, and never offers the owner's own Slack", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("Never offer that sign-in for a door, also after the owner declined the bot: say the door needs the taf's own Slack app, and stop.");
+    expect(body).toContain("The owner picks the channel by name when they install the version in tafs, from the channels the app lists: never ask for an id.");
+    expect(body).toContain("from a link they paste, the id after /archives/ goes in config.channel.");
+    expect(body).toContain("the Slack app the taf connects through is invited to the channel (/invite and its name), and a direct message reaches the taf only when written to that app.");
+    expect(body).toContain("After the install, read tafs_state: a Slack door listed there is made, so never say it waits for approval; say its says line, and its fix when there is one.");
+    expect(body).toContain("When shared_with lists other tafs on that channel, say before the install that each message there wakes each of them, and each run is paid for, and ask whether that's wanted.");
   });
 
   it("leaves a door's own send to the doors in tafs: never connects its tools or drafts their Cards", () => {
@@ -1268,7 +1284,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     // planque's and KIFF's tools never reach tafs cloud (KIFF's gateway serves them): their skills come with the start.
     expect(toolSkills("kiff_draft")).toEqual([]);
     expect(toolSkills("catalog")).toEqual([]);
-    expect(toolSkills("taf_dial")).toEqual(["the-dial@10"]);
+    expect(toolSkills("taf_dial")).toEqual(["the-dial@11"]);
     expect(toolSkills("taf_task")).toEqual(["the-tafs@4"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@2"]);
     expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@9"]);

@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { installPrivacyControl, removePrivacyControl } from "../src/gpc.js";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { Runner, lateLoad, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
@@ -3753,13 +3754,13 @@ test("a send the fence stopped during an act fails it with sent_data; a tracker'
 
 // Row 5, `form`: a step that says its form sends a GET runs under the send fence, with the tab's pages held to that form's own host.
 const SEARCH = { method: "get", action: "https://shop.example/search" };
-async function formRun(c) {
+async function formRun(c, more = {}) {
   c.setPage({
     ...ACT_PAGE("rd_form"),
     fields: [{ ref: "f1", label: "Search", kind: "search", form: SEARCH }],
     controls: [{ ref: "c2", label: "Send", submits: true, form: SEARCH }, { ref: "c3", label: "Save", submits: true, form: { method: "post", action: "https://shop.example/save" } }],
   });
-  const r = runner(c);
+  const r = runner(c, more);
   const opened = await r.handle(step());
   assert.equal(opened.error, undefined, JSON.stringify(opened.error));
   return { r, read: opened.page };
@@ -5156,4 +5157,170 @@ test("a page a sealed fill typed into is remembered: a back to it reads as after
   const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
   assert.equal((await r.handle(sealedStep(release))).error, undefined);
   assert.deepEqual([...r.runs.get("run_1").filledPages], ["https://shop.example/"]);
+});
+
+// Global Privacy Control (docs/chrome.md, "Asking sites not to sell or share"): with the person's yes, read once at the run's
+// start, every request of the run's own tabs carries Sec-GPC: 1, and the page's navigator.globalPrivacyControl reads true; both
+// go when the tab goes back to the person or the run ends, and no other tab ever has either.
+function gpcSpy(c) {
+  const ran = [];
+  const run = c.scripting.executeScript;
+  c.scripting.executeScript = async (o) => {
+    if (o.func && /PrivacyControl/.test(o.func.name)) ran.push([o.func.name, o.target.tabId, o.world, !!o.injectImmediately]);
+    return run(o);
+  };
+  return ran;
+}
+const gpcRules = (c) => c.calls.filter((x) => x[0] === "dnr").flatMap((x) => (x[1].addRules || []).filter((r) => r.action.type === "modifyHeaders" && r.action.requestHeaders.some((h) => h.header === "sec-gpc")));
+
+test("with the person's yes, every request of a run's tab carries Sec-GPC: 1 beside the agent's User-Agent, and its page reads globalPrivacyControl", async () => {
+  const c = fakeChrome();
+  const ran = gpcSpy(c);
+  let asked = 0;
+  const r = runner(c, { userAgent: "Mozilla/5.0 (Macintosh) Chrome/131.0", askNoSale: async () => (asked++, true) });
+  await r.handle(step());
+  const tab = [...c.tabsMap.keys()][0];
+  const [, rules] = c.calls.find((x) => x[0] === "dnr");
+  const headers = rules.addRules.filter((x) => x.action.type === "modifyHeaders");
+  assert.equal(headers.length, 1, "the tab's one header rule carries both");
+  assert.deepEqual(headers[0].action.requestHeaders, [
+    { header: "user-agent", operation: "set", value: "Mozilla/5.0 (Macintosh) Chrome/131.0 KIFF-User/1 (+https://agent.kiff.dev)" },
+    { header: "sec-gpc", operation: "set", value: "1" },
+  ]);
+  assert.deepEqual(headers[0].condition.tabIds, [tab], "the run's tab only");
+  assert.ok(headers[0].condition.resourceTypes.includes("main_frame"), "from the tab's first request, its page included");
+  const fenced = c.calls.findIndex((x) => x[0] === "dnr");
+  const loaded = c.calls.findIndex((x) => x[0] === "tabs.update" && x[2].url === "https://shop.example/");
+  assert.ok(fenced < loaded, "set before the run's page loads");
+  // The tab's page gets the property, in the page's own world, as early as the dialog guard (and so does each document the
+  // run's own work commits there: the same call, `guardDialogs`).
+  assert.ok(ran.some(([name, t, world, early]) => name === "installPrivacyControl" && t === tab && world === "MAIN" && early), JSON.stringify(ran));
+  // A pop-up the run's page opens on its sites is fenced with it too, and the yes isn't read again.
+  c.listeners.created({ sourceTabId: tab, tabId: 556, url: "https://shop.example/help" });
+  await new Promise((x) => setTimeout(x, 5));
+  assert.deepEqual(gpcRules(c).map((x) => x.condition.tabIds[0]).sort(), [tab, 556].sort());
+  assert.equal(asked, 1, "read once for the run");
+  await r.stop("run_1");
+});
+
+test("no yes, an answer that isn't true, a failed read: no Sec-GPC rule and no property, the agent's User-Agent as ever", async () => {
+  for (const [why, askNoSale] of [["no yes", async () => false], ["not true", async () => "true"], ["a failed read", async () => { throw new Error("offline"); }], ["no reader", undefined]]) {
+    const c = fakeChrome();
+    const ran = gpcSpy(c);
+    const r = runner(c, askNoSale ? { askNoSale } : {});
+    await r.handle(step());
+    assert.deepEqual(gpcRules(c), [], why);
+    assert.deepEqual(ran, [], why);
+    const ua = c.calls.find((x) => x[0] === "dnr")[1].addRules.filter((x) => x.action.type === "modifyHeaders");
+    assert.deepEqual(ua[0].action.requestHeaders.map((h) => h.header), ["user-agent"], why);
+    await r.stop("run_1");
+  }
+});
+
+test("a tab the person takes back loses Sec-GPC and the property at once; a tab of theirs beside the run never has either", async () => {
+  const c = fakeChrome();
+  const ran = gpcSpy(c);
+  const r = runner(c, { askNoSale: async () => true });
+  await r.handle(step());
+  const tab = [...c.tabsMap.keys()][0];
+  const [, rules] = c.calls.find((x) => x[0] === "dnr");
+  const gpcRule = rules.addRules.find((x) => x.action.type === "modifyHeaders").id;
+  // A tab of the person's, opened beside the run: no rule names it.
+  c.tabsMap.set(777, "https://shop.example/mine");
+  c.listeners.committed({ tabId: 777, frameId: 0, url: "https://shop.example/mine", documentId: "dm" });
+  await new Promise((x) => setTimeout(x, 0));
+  assert.ok(gpcRules(c).every((x) => !x.condition.tabIds.includes(777)), "never the person's own tab");
+  assert.ok(!ran.some(([, t]) => t === 777), "nor its page");
+  // The person's own Back in the run's tab: it's theirs now. Its rule goes, so its next request carries no Sec-GPC, and the
+  // property comes off the page it shows.
+  c.listeners.committed({ tabId: tab, frameId: 0, url: "https://shop.example/", transitionType: "link", transitionQualifiers: ["forward_back"] });
+  await new Promise((x) => setTimeout(x, 0));
+  const removed = c.calls.filter((x) => x[0] === "dnr" && (x[1].removeRuleIds || []).includes(gpcRule));
+  assert.ok(removed.length >= 1, "the tab's header rule is removed with its fence");
+  assert.ok(ran.some(([name, t, world]) => name === "removePrivacyControl" && t === tab && world === "MAIN"), JSON.stringify(ran));
+  // Its later pages are the person's: no property goes in again.
+  const before = ran.filter(([name]) => name === "installPrivacyControl").length;
+  c.listeners.committed({ tabId: tab, frameId: 0, url: "https://shop.example/next", documentId: "d9" });
+  await new Promise((x) => setTimeout(x, 0));
+  assert.equal(ran.filter(([name]) => name === "installPrivacyControl").length, before);
+  await r.stop("run_1");
+});
+
+test("when the run ends, its tabs' Sec-GPC rules go with their fences and the property comes off their pages", async () => {
+  const c = fakeChrome();
+  const ran = gpcSpy(c);
+  const r = runner(c, { askNoSale: async () => true });
+  await r.handle(step());
+  const tab = [...c.tabsMap.keys()][0];
+  const gpcRule = gpcRules(c)[0].id;
+  await r.stop("run_1");
+  assert.ok(c.calls.some((x) => x[0] === "dnr" && (x[1].removeRuleIds || []).includes(gpcRule)), "removed with the fence");
+  assert.ok(ran.some(([name, t]) => name === "removePrivacyControl" && t === tab));
+});
+
+test("a held form's own request, let through above the tab's rules, still carries Sec-GPC with the person's yes", async () => {
+  const c = fakeChrome();
+  const { r, read } = await formRun(c, { askNoSale: async () => true });
+  c.requests = [OWN_SEARCH];
+  const out = await r.handle(fencedAct(read, { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }));
+  assert.equal(out.error, undefined, JSON.stringify(out.error));
+  const [up] = holdUps(c);
+  const header = up[1].addRules[2];
+  assert.deepEqual(header.action.requestHeaders.map((h) => [h.header, h.header === "sec-gpc" ? h.value : "…"]), [["user-agent", "…"], ["sec-gpc", "1"]]);
+  await r.stop("run_1");
+});
+
+test("a held form's own request carries no Sec-GPC without the person's yes", async () => {
+  for (const [why, askNoSale] of [["no yes", async () => false], ["a failed read", async () => { throw new Error("offline"); }]]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c, { askNoSale });
+    c.requests = [OWN_SEARCH];
+    const out = await r.handle(fencedAct(read, { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }));
+    assert.equal(out.error, undefined, JSON.stringify(out.error));
+    const [up] = holdUps(c);
+    assert.deepEqual(up[1].addRules[2].action.requestHeaders.map((h) => h.header), ["user-agent"], why);
+    await r.stop("run_1");
+  }
+});
+
+test("two tabs fenced before the yes is read share the one read", async () => {
+  const c = fakeChrome();
+  let asked = 0;
+  let answer;
+  const r = runner(c, { askNoSale: () => (asked++, new Promise((x) => { answer = x; })) });
+  const run = { gpc: null };
+  const first = r.gpcOf(run);
+  const second = r.gpcOf(run);
+  await new Promise((x) => setTimeout(x, 0));
+  answer(true);
+  assert.deepEqual(await Promise.all([first, second]), [true, true]);
+  assert.equal(asked, 1, "read once for the run");
+  assert.equal(run.gpc, true);
+  // A read that fails is no, for both, and still read once.
+  const c2 = fakeChrome();
+  let asked2 = 0;
+  const r2 = runner(c2, { askNoSale: async () => { asked2++; throw new Error("offline"); } });
+  const run2 = { gpc: null };
+  assert.deepEqual(await Promise.all([r2.gpcOf(run2), r2.gpcOf(run2)]), [false, false]);
+  assert.equal(asked2, 1);
+});
+
+test("the page's globalPrivacyControl: installed reads true, removed reads as before", () => {
+  const nav = globalThis.navigator;
+  assert.ok(nav, "this test needs a navigator");
+  const had = Object.getOwnPropertyDescriptor(nav, "globalPrivacyControl");
+  assert.equal(had, undefined, "no own property to begin with");
+  const before = nav.globalPrivacyControl;
+  try {
+    installPrivacyControl();
+    assert.equal(nav.globalPrivacyControl, true);
+    removePrivacyControl();
+    assert.equal(Object.getOwnPropertyDescriptor(nav, "globalPrivacyControl"), undefined, "the extension's own property is gone");
+    assert.equal(nav.globalPrivacyControl, before);
+    // Removing when none was set changes nothing.
+    removePrivacyControl();
+    assert.equal(nav.globalPrivacyControl, before);
+  } finally {
+    if (Object.getOwnPropertyDescriptor(nav, "globalPrivacyControl")) delete nav.globalPrivacyControl;
+  }
 });

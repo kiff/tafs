@@ -141,7 +141,7 @@ function world(config: Partial<VoiceConfig> = {}) {
     now,
     ...(voice ? { voice: { store, config: async () => { if (failing.config) throw new Error("config unread"); return voiceConfig; } } } : {}),
   });
-  const call = async (method: string, path: string, opts: { token?: string; body?: unknown; language?: string; credential?: string; voice?: boolean } = {}) => {
+  const call = async (method: string, path: string, opts: { token?: string; body?: unknown; language?: string; credential?: string; voice?: boolean; zone?: string } = {}) => {
     const event: HTTPEvent = {
       rawPath: path,
       requestContext: { http: { method } },
@@ -149,6 +149,7 @@ function world(config: Partial<VoiceConfig> = {}) {
         ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}),
         ...(opts.language ? { "Accept-Language": opts.language } : {}),
         ...(opts.credential ? { [VOICE_CALL_HEADER]: opts.credential } : {}),
+        ...(opts.zone ? { "X-Time-Zone": opts.zone } : {}),
       },
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
     };
@@ -474,6 +475,77 @@ describe("the relay's redemption", () => {
     expect(ok.body.credential).toMatch(new RegExp(`^${m3.call}\\.[A-Za-z0-9_-]{43}$`));
     expect(JSON.stringify([...w3.store.held.entries()])).not.toContain(ok.body.credential.split(".")[1]);
     expect((await w3.call("POST", "/v1/voice/redeem", { token: relayToken(), body: { ticket: m3.ticket, voice_session: m3.voice_session } })).body.code).toBe("ticket_unknown");
+  });
+});
+
+// Asked its name, the voice once said a model's name, and it said dates in UTC. The relay now gets
+// the taf's name and the person's zone with the call, and a taf's message says the person's own date and time.
+describe("who the call speaks for, and the person's time", () => {
+  const ZONE = "[tafs time zone] The person's time zone is";
+  it("redeems a call with its taf's name and the zone the phone sent, a known zone only, else the device's or the account's", async () => {
+    const w = world();
+    await w.allow();
+    const m = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { time_zone: "Pacific/Kiritimati", locale: "en-KI" } })).body;
+    const ok = await w.call("POST", "/v1/voice/redeem", { token: relayToken(), body: { ticket: m.ticket, voice_session: m.voice_session } });
+    expect(ok.body).toMatchObject({ taf: RAE, name: "Rae", zone: "Pacific/Kiritimati" });
+    // A zone this runtime doesn't know is dropped for the device's header; neither gives the account's, here none.
+    const w2 = world();
+    await w2.allow();
+    const m2 = (await w2.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", zone: "America/Adak", body: { time_zone: "Mars/Olympus" } })).body;
+    expect((await w2.call("POST", "/v1/voice/redeem", { token: relayToken(), body: { ticket: m2.ticket, voice_session: m2.voice_session } })).body.zone).toBe("America/Adak");
+    const w3 = world();
+    await w3.allow();
+    const m3 = (await w3.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
+    const r3 = (await w3.call("POST", "/v1/voice/redeem", { token: relayToken(), body: { ticket: m3.ticket, voice_session: m3.voice_session } })).body;
+    expect(r3.name).toBe("Rae");
+    expect(r3).not.toHaveProperty("zone");
+  });
+
+  it("keeps a device's zone this runtime doesn't know out of the call, for the account's or none", async () => {
+    const start = async (w: ReturnType<typeof world>) => {
+      await w.allow();
+      const m = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", zone: "Mars/Olympus", body: {} })).body;
+      return (await w.call("POST", "/v1/voice/redeem", { token: relayToken(), body: { ticket: m.ticket, voice_session: m.voice_session } })).body;
+    };
+    expect(await start(world())).not.toHaveProperty("zone");
+    const me = ME as Record<string, unknown>;
+    me.time_zone = "Asia/Tokyo";
+    try {
+      expect((await start(world())).zone).toBe("Asia/Tokyo");
+    } finally {
+      delete me.time_zone;
+    }
+  });
+
+  it("redeems a taf's long name cut to 80 characters", async () => {
+    const w = world();
+    const long = `R${"a".repeat(119)}`;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, name: long });
+    await w.allow();
+    const m = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
+    const r = (await w.call("POST", "/v1/voice/redeem", { token: relayToken(), body: { ticket: m.ticket, voice_session: m.voice_session } })).body;
+    expect(r.name).toBe(long.slice(0, 80));
+  });
+
+  it("says the call's zone in each spoken message to its taf, and a typed one says the device's; Coach's keeps its own line", async () => {
+    const w = world();
+    // 23:30 UTC on the 6th is already the 7th, 13:30, at UTC+14.
+    const at = new Date("2026-12-06T23:30:00Z");
+    w.at(at);
+    await w.allow();
+    const m = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { time_zone: "Pacific/Kiritimati" } })).body;
+    const r = (await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, at), body: { ticket: m.ticket, voice_session: m.voice_session } })).body;
+    expect((await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: m.voice_session, credential: r.credential, body: { text: "What's the date?", spoken: true } })).status).toBe(200);
+    expect(w.agents.saids.at(-1)!.text).toContain(`${ZONE} Pacific/Kiritimati: it's Monday, 7 December 2026 at 13:30 there now.`);
+    // Typed, outside a call: the device's zone, at UTC-10 still the 6th.
+    expect((await w.call("POST", `/v1/tafs/${SAM}/messages`, { token: "ana", zone: "America/Adak", body: { text: "What's the date?" } })).status).toBe(200);
+    expect(w.agents.saids.at(-1)!.text).toContain(`${ZONE} America/Adak: it's Sunday, 6 December 2026 at 13:30 there now.`);
+    // A zone the device sends that isn't one, and an account in UTC: no line, as before.
+    expect((await w.call("POST", `/v1/tafs/${SAM}/messages`, { token: "ana", zone: "Not/AZone", body: { text: "And now?" } })).status).toBe(200);
+    expect(w.agents.saids.at(-1)!.text).not.toContain("[tafs time zone]");
+    // Coach: the account's zone for its crons (withZone), never the device's.
+    expect((await w.call("POST", `/v1/tafs/${COACH}/messages`, { token: "ana", zone: "America/Adak", body: { text: "hello" } })).status).toBe(200);
+    expect(w.agents.saids.at(-1)!.text).not.toContain(ZONE);
   });
 });
 

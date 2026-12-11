@@ -381,7 +381,7 @@ export class FixtureSites {
     execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-keyout", key, "-out", cert, "-days", "1", "-subj", "/CN=shop.test", "-addext", "subjectAltName=DNS:shop.test,DNS:news.test,DNS:other.test,DNS:bank.test,DNS:bank.shop.test,DNS:google.com,DNS:www.google.com,DNS:accounts.google.com,DNS:me.github.io,IP:127.0.0.1"], { stdio: "ignore" });
     this.hits = []; // every request, as "host path?query"
     this.posts = []; // every POST, as "host path?query"
-    this.agents = []; // every request's User-Agent, as { hit: "host path?query", ua }
+    this.agents = []; // every request's User-Agent and Sec-GPC, as { hit: "host path?query", ua, gpc }
     this.hosts = new Map(); // a host answered by a test's own handler (serve)
     this.server = createServer({ key: readFileSync(key), cert: readFileSync(cert) }, (req, res) => this.answer(req, res));
     // A WebSocket's opening request is logged as any request is, then refused: what it asked for is all a test needs.
@@ -409,7 +409,7 @@ export class FixtureSites {
     if (this.hosts.has(host)) return this.hosts.get(host)(req, res);
     const path = new URL(req.url, "https://x").pathname;
     this.hits.push(host + " " + req.url);
-    this.agents.push({ hit: host + " " + req.url, ua: String(req.headers["user-agent"] || "") });
+    this.agents.push({ hit: host + " " + req.url, ua: String(req.headers["user-agent"] || ""), gpc: req.headers["sec-gpc"] ?? null });
     if (req.method === "POST") this.posts.push(host + " " + req.url);
     // A redirect off the run's sites: the page answers 302 to other.test.
     // On any host: a link to `to`, a 302 to `to`, and a page that only says where it is (the fence's targets: bank.shop.test,

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGE_NAMES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
+import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGE_NAMES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withPersonTime, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { legalLinks } from "../src/cloud/sheet.js";
 import { jobById, systemPrompt } from "../src/jobs.js";
@@ -291,12 +291,26 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     expect(withZone("hello", "UTC", at)).toBe("hello");
     expect(withZone("hello", "Not/AZone", at)).toBe("hello");
     const paris = withZone("Mondays at 9 please", "Europe/Paris", at);
-    expect(paris).toBe("[tafs time zone] The account's time zone is Europe/Paris: it's Wednesday 22:29 there now. Every time you write or say (a cron, an at, a time in a message) is in it, as the owner says it: never convert it to UTC.\nThe owner says: Mondays at 9 please");
+    expect(paris).toBe("[tafs time zone] The account's time zone is Europe/Paris: it's Wednesday, 11 November 2026 at 22:29 there now. Every time you write or say (a cron, an at, a time in a message) is in it, as the owner says it: never convert it to UTC.\nThe owner says: Mondays at 9 please");
     expect(ownerWords(paris)).toBe("Mondays at 9 please");
     // With the language line too, both come before the owner's words, after tafs' own opening.
     const both = withZone(withLanguage("[tafs connections]\nnone\nThe owner says: lundi à 9 h", "fr"), "Europe/Paris", at);
     expect(both.split("\n").map((l) => l.slice(0, 18))).toEqual(["[tafs connections]", "none", "[tafs language] Th", "[tafs time zone] T", "The owner says: lu"]);
     expect(ownerWords(both)).toBe("lundi à 9 h");
+  });
+
+  // A taf once said the date in UTC, kiff/agents' only clock. A taf's message says the person's.
+  it("tells a taf the person's zone and their date and time, on either side of midnight UTC, and the owner's words stay theirs", () => {
+    const at = new Date("2026-12-06T23:30:00Z");
+    for (const zone of [undefined, "UTC", "Not/AZone"]) expect(withPersonTime("hello", zone, at)).toBe("hello");
+    const ahead = withPersonTime("What's the date?", "Pacific/Kiritimati", at);
+    expect(ahead).toBe(`[tafs time zone] The person's time zone is Pacific/Kiritimati: it's Monday, 7 December 2026 at 13:30 there now. Say every date and time to them in it, never in UTC: the "Today is" line is UTC's.\nThe owner says: What's the date?`);
+    expect(ownerWords(ahead)).toBe("What's the date?");
+    expect(withPersonTime("x", "America/Adak", at)).toContain("it's Sunday, 6 December 2026 at 13:30 there now.");
+    // With the language line, both before the person's words.
+    const both = withPersonTime(withLanguage("[tafs connections]\nnone\nThe owner says: quelle date ?", "fr"), "Europe/Paris", at);
+    expect(both.split("\n").map((l) => l.slice(0, 18))).toEqual(["[tafs connections]", "none", "[tafs language] Th", "[tafs time zone] T", "The owner says: qu"]);
+    expect(ownerWords(both)).toBe("quelle date ?");
   });
 
   it("says a taf's owner's language in its instructions when it isn't English, and reads it back", () => {
