@@ -1497,6 +1497,21 @@ describe("Talk from a minimum app build (TAFS_VOICE_MIN_BUILDS)", () => {
     }
   });
 
+  it("reads the Mac App Store's app as its own platform, never the iPhone's or the native Mac's floor", async () => {
+    expect(appBuildOf("maccatalyst/26", "")).toEqual({ platform: "maccatalyst", build: [26] });
+    for (const [min, ok] of [
+      [{ ios: [4400], macos: [16] }, false],
+      [{ ios: [20], macos: [20] }, false],
+      [{ maccatalyst: [26] }, true],
+      [{ maccatalyst: [27] }, false],
+    ] as const) {
+      const w = world({ minBuilds: min as Record<string, number[]> });
+      await w.allow();
+      expect((await offered(w, { "X-Tafs-App": "maccatalyst/26" })).on, JSON.stringify(min)).toBe(ok);
+    }
+    expect(voiceMinBuilds("maccatalyst:26;ios:4400")).toEqual({ maccatalyst: [26], ios: [4400] });
+  });
+
   it("never stops a call the relay holds: the relay's redemption and checks carry no app, and go on", async () => {
     const w = world({ minBuilds: MIN });
     await w.allow();
