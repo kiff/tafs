@@ -50,6 +50,8 @@ export const VOICE = {
   turnsPerPost: 10,
   /** At most this many turns in one call: one every two seconds of its longest length. The rest aren't written. */
   turnsPerCall: 300,
+  /** At most this many turns an account writes in a day (UTC), whatever its calls: a day's 1,800 s at one every 2 s. */
+  turnsPerDay: 900,
 } as const;
 
 /** The header the relay sends the call's credential in, beside the call's session as its bearer. */
@@ -189,6 +191,7 @@ const keys = {
   ticket: (hash: string) => `voice-ticket#${hash}`,
   credential: (hash: string) => `voice-credential#${hash}`,
   day: (tenant: string, day: string) => `${tenant}#voice-day#${day}`,
+  dayTurns: (tenant: string, day: string) => `${tenant}#voice-day-turns#${day}`,
 };
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -909,18 +912,37 @@ export function spokenTurns(body: Record<string, unknown>, record: VoiceCall, no
  * open call's, and none while TAFS_VOICE_TURNS isn't on. Counted before they're written, so a write that fails still
  * uses them up: the cap is never passed, whatever fails.
  */
-export async function takeTurns(deps: VoiceDeps, record: VoiceCall, turns: SpokenTurn[]): Promise<{ take: SpokenTurn[]; dropped: number; chat?: string }> {
+export async function takeTurns(deps: VoiceDeps, record: VoiceCall, turns: SpokenTurn[], now: Date): Promise<{ take: SpokenTurn[]; dropped: number; chat?: string }> {
   if (!turns.length || (await deps.config()).turns !== true) return { take: [], dropped: 0 };
   const key = keys.call(record.tenant, record.call);
+  const first = (await deps.store.get(key)) as VoiceCall | undefined;
+  if (!first || first.state !== "open") throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
+  // The day's turns first, then the call's: a day reserved and then not used is only counted, never passed.
+  const want = Math.min(turns.length, Math.max(0, VOICE.turnsPerCall - (first.turns ?? 0)));
+  const got = want ? await reserveDayTurns(deps, record.tenant, want, now) : 0;
   for (let attempt = 0; attempt < 8; attempt++) {
     const current = (await deps.store.get(key)) as VoiceCall | undefined;
     if (!current || current.state !== "open") throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
     const used = current.turns ?? 0;
-    const take = turns.slice(0, Math.max(0, VOICE.turnsPerCall - used));
+    const take = turns.slice(0, Math.min(got, Math.max(0, VOICE.turnsPerCall - used)));
     if (!take.length) return { take, dropped: turns.length, ...(current.chat ? { chat: current.chat } : {}) };
     if (await deps.store.swap(key, current, { ...current, turns: used + take.length }, new Date(current.expires_at))) {
       return { take, dropped: turns.length - take.length, ...(current.chat ? { chat: current.chat } : {}) };
     }
+  }
+  throw new VoiceRefusal(503, "voice_busy", "try the turns again");
+}
+
+/** Takes up to `want` of the account's turns for today (VOICE.turnsPerDay), read and written as one change: how many it got. */
+async function reserveDayTurns(deps: VoiceDeps, tenant: string, want: number, now: Date): Promise<number> {
+  const key = keys.dayTurns(tenant, utcDay(now));
+  const expires = new Date(now.getTime() + 2 * 86_400_000);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const prev = await deps.store.get(key);
+    const used = typeof prev === "number" ? prev : 0;
+    const got = Math.min(want, Math.max(0, VOICE.turnsPerDay - used));
+    if (!got) return 0;
+    if (await deps.store.swap(key, prev === undefined ? undefined : prev, used + got, expires)) return got;
   }
   throw new VoiceRefusal(503, "voice_busy", "try the turns again");
 }

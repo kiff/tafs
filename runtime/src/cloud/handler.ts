@@ -1995,7 +1995,7 @@ async function voiceRoutes(event: HTTPEvent, method: string, parts: string[], de
 async function writeCallTurns(event: HTTPEvent, me: KIFFIdentity, call: VoiceCall, voice: VoiceDeps, deps: Deps, now: Date): Promise<unknown> {
   if ((await voice.config()).turns !== true) return { written: 0, off: true };
   const turns = spokenTurns(parseBody(event), call, now);
-  const { take, dropped, chat } = await takeTurns(voice, call, turns);
+  const { take, dropped, chat } = await takeTurns(voice, call, turns, now);
   if (dropped) console.log(JSON.stringify({ event: "voice_turns_dropped", dropped }));
   if (!take.length) return { written: 0, ...(dropped ? { dropped } : {}) };
   if (!deps.agents.appendTurns) throw new HTTPError(503, "a call's turns aren't written here", { code: "voice_turns_unavailable" });
@@ -4939,7 +4939,7 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: Th
       // Item Cards a new draft mends (anything but not ready): Coach hears it now and drafts again, as a Card's approval
       // is checked before it's drawn (precheck), and the card is drawn answered. Never left with nothing to approve and
       // no way on (11 Dec: KIFF had drawn an opening into the item grants, and the person met "Couldn't read what to approve").
-      if (why === "item_cards_refused" && check !== "items_not_ready" && info?.version) {
+      if (why === "item_cards_refused" && info?.version) {
         const told = await precheck(event, me, taf, c, { grant: "", draft: card.draft, version: info.version }, grants, deps, true);
         if (told) {
           c.answer = told;

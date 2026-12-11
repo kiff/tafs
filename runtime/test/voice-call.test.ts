@@ -1327,6 +1327,24 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
     expect(r.body.readable).toContain("The voice (spoken on a call):\nHi, I'm Rae.");
   });
 
+  it("writes at most VOICE.turnsPerDay turns an account's day, across its calls, and starts again the next day", async () => {
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
+    await w.allow();
+    const c = await w.open();
+    await w.store.put("t_acme#voice-day-turns#2026-12-06", VOICE.turnsPerDay - 1);
+    expect((await post(w, c, { turns: [T("person", "one"), T("person", "two"), T("person", "three")] })).body).toEqual({ written: 1, dropped: 2 });
+    expect(await w.store.get("t_acme#voice-day-turns#2026-12-06")).toBe(VOICE.turnsPerDay);
+    // Another call the same day writes none.
+    await w.end(c, { seconds: 10, reason: "hangup" });
+    const c2 = await w.open();
+    expect((await post(w, c2, { turns: [T("person", "four")] })).body).toEqual({ written: 0, dropped: 1 });
+    // The next day (UTC) starts again.
+    w.later(24 * 3600_000);
+    await w.end(c2, { seconds: 10, reason: "hangup" });
+    const c3 = await w.open();
+    expect((await post(w, c3, { turns: [T("person", "five")] })).body).toEqual({ written: 1 });
+  });
+
   it("goes with the account: Delete account erases the chats they're in at kiff/agents, and the call's record keeps no words", async () => {
     const w = world({ turns: true, turnBuilds: { ios: [5000] } });
     await w.allow();
@@ -1344,10 +1362,10 @@ describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
     const rec = { call: "vc1", tenant: "t_acme", state: "open", opened_at: T0.toISOString(), expires_at: new Date(T0.getTime() + VOICE.recordMs).toISOString() } as VoiceCall;
     await store.put("t_acme#voice-call#vc1", rec);
     const turns = [T("person", "hi")];
-    expect(await takeTurns({ store, config: async () => ({ on: true }) }, rec, turns)).toEqual({ take: [], dropped: 0 });
+    expect(await takeTurns({ store, config: async () => ({ on: true }) }, rec, turns, T0)).toEqual({ take: [], dropped: 0 });
     expect(((await store.get("t_acme#voice-call#vc1")) as VoiceCall).turns).toBeUndefined();
     await store.put("t_acme#voice-call#vc1", { ...rec, state: "ended" });
-    await expect(takeTurns({ store, config: async () => ({ on: true, turns: true }) }, rec, turns)).rejects.toMatchObject({ code: "voice_call_ended" });
+    await expect(takeTurns({ store, config: async () => ({ on: true, turns: true }) }, rec, turns, T0)).rejects.toMatchObject({ code: "voice_call_ended" });
     expect(((await store.get("t_acme#voice-call#vc1")) as VoiceCall).turns).toBeUndefined();
   });
 

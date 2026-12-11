@@ -228,8 +228,8 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
   chat all come from the call's record. Anything else in the post or a turn is refused (`voice_turns_invalid`).
 - **Where:** the person's live chat with the call's taf for the first turns, and the same chat for every later turn of
   the call. tafs cloud keeps the chat's id and a count on the call's record, never a word.
-- **The limits:** 10 turns a post, 2,000 characters a turn (the rest cut), 300 turns a call (counted before they're
-  written, so a failed write still uses them). Words are masked as a typed message's are.
+- **The limits:** 10 turns a post, 2,000 characters a turn (the rest cut), 300 turns a call and 900 an account's day
+  (UTC), each counted before they're written, so a failed write still uses them. Words are masked as a typed message's are.
 - **Nothing happens because of a turn:** no run, no card answered, no held call let go. A turn is never what the
   person typed before a card (`typedBefore`), and KIFF's Card is answered only on the device, under its key
   (`approval.ts`), so spoken words, read now or later, are never a yes.
@@ -244,15 +244,15 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
   as the voice's line; `X-Tafs-App` sent), then `TAFS_VOICE_TURN_BUILDS` set to those builds, then `TAFS_VOICE_TURNS`.
 - **How long:** they're `spoken_turn` events in kiff/agents, kept as messages are (30 days) and erased with the chat and
   by Delete account. Only counts are logged (`voice_turns_written`, `voice_turns_dropped`).
-- **At 10,000 users:** each finished turn is one write in kiff/agents (DynamoDB, a 2,000-character turn at most, so at
-  most 2 write units) and one swap of the call's record in tafs cloud (its count).
-  - **The most a person can make:** a day's voice time is 1,800 s, so 3 calls of 600 s at most. At 300 turns a call,
-    that's 900 turns a day.
-  - **Everyone at that most:** 9 million turns a day, about 104 a second, and about 27 million write units a day. At
-    on-demand list prices that's about US$34 a day, plus at most 18 GB of new turns a day, kept 30 days.
+- **At 10,000 users:** what bounds the writes is in the code: 300 turns a call (`VOICE.turnsPerCall`) and 900 turns an
+  account's day, UTC, across its calls (`VOICE.turnsPerDay`). A turn is cut at 2,000 UTF-16 units, so at most about
+  6 KB in UTF-8.
+  - **Each turn:** one event write in kiff/agents (DynamoDB, at most 7 write units). Each post (1 to 10 turns) adds two
+    one-unit swaps in tafs cloud: the day's count and the call's record. So a turn costs at most 9 write units.
+  - **Everyone at the day's cap:** 10,000 × 900 is 9 million turns a day, about 104 a second, and at most 81 million
+    write units. At on-demand list prices that's about US$101 a day, plus at most 54 GB of new turns a day, kept 30 days.
   - **A likelier day:** one 5-minute call each, about 40 turns of about 150 characters. That's 400,000 turns, about
-    5 a second, and about 800,000 write units, about US$1 a day. That adds about 60 MB a day, about 1.8 GB kept.
-  - The per-call cap (300) and the day's voice time (`TAFS_VOICE` day seconds) bound it; nothing else writes turns.
+    5 a second, about 1.2 million write units, about US$1.50 a day, and about 60 MB a day (1.8 GB kept).
 - **kiff/agents' half:** the route that appends them with no run, and a later run reading them as spoken, never as
   typed, is kiff/agents' own change. Until it's live, the switch stays off.
 
