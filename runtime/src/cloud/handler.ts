@@ -238,6 +238,8 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   POST /v1/tafs/{id}/versions/{n}/trial  {input?}: a trial of version n, its writes decided by KIFF, nothing sent
  *   GET  /v1/tafs/{id}/trials/{run}     a trial so far: its run and what KIFF decided for each write
  *   POST /v1/tafs/{id}/versions/{n}/live   make version n live, once its Card revision is confirmed in KIFF
+ *   POST /v1/tafs/{id}/versions/{n}/door   {door: {grant, channel, subscribe, …}}: the live version's Slack door set up again
+ *                                         (door_missing, subscription_missing), the same signed pair as an install's, nothing else changed
  *   POST /v1/tafs/{id}/versions/{n}/try    the KIFF draft to confirm as version n's trial Card (kiff/tafs#173)
  *   PUT  /v1/tafs/{id}/trial            {n, draft}: open the trial, once KIFF has that draft trying
  *   GET  /v1/tafs/{id}/trial            the open trial, or none
@@ -7561,6 +7563,19 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     await tellCoachLive(me, taf, n, deps);
     return { live: n, went_back: true };
   }
+  if (sub === "door") {
+    // Setup's step for a Slack door whose links stopped short (door_missing, subscription_missing): the same signed pair
+    // as an install's, for the live version, with nothing else changed: no new version, no switch, no Cards. Checked as
+    // the install checks it (the pair, this request's signature as the person's approval key, the taf's own Slack bot,
+    // the channel free), then planque's subscription forwarded and the door made or mended.
+    approvingSession(event, me, "door");
+    if (!version.live) throw new HTTPError(409, "set up the door of the version that's live", { code: "door_not_live_version" });
+    if (parseBody(event).door === undefined) throw new HTTPError(400, "say the door: {door: {grant, channel, subscribe}}", { code: "door_pair_invalid" });
+    const pair = await doorPairChecked(event, me, taf, n, deps, true);
+    const door = await doorAtInstall(event, me, taf, pair!.pair, pair!.grants, deps);
+    await tellChange(me.tenantID, "taf", taf.id, deps);
+    return { live: n, door };
+  }
   if (sub === "live") {
     approvingSession(event, me, "live");
     // A Slack door made by this install (install-door.ts): the pair is checked, and the install's signature with it, before
@@ -8251,7 +8266,7 @@ async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n
  * connection (subscribeOf); the connection is this taf's own Slack bot, as planque lists it with the phone's read proof;
  * and KIFF says the install's signature is this person's approval key. Undefined for an install with no door.
  */
-async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<{ pair: DoorPair; grants: ApprovalGrant[] } | undefined> {
+async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps, repair = false): Promise<{ pair: DoorPair; grants: ApprovalGrant[] } | undefined> {
   const body = parseBody(event);
   if (body.door === undefined) return undefined;
   if (!deps.planqueBase || !deps.doors) throw new HTTPError(503, "Connect apps isn't set up here");
@@ -8285,7 +8300,7 @@ async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
       if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
       return approvalFailure(err);
     });
-    console.log(JSON.stringify({ event: "version_install", signed: true, door: true, taf: taf.id, n }));
+    console.log(JSON.stringify({ event: repair ? "door_set_up_again" : "version_install", signed: true, door: true, taf: taf.id, n }));
     return { pair, grants };
   } catch (err) {
     if (err instanceof PairError) {

@@ -5833,7 +5833,7 @@ describe("a Slack door made at install (install-door.ts)", () => {
   const kiffSig = (subscribe: string, g = "grt_bot") => `t=${AT},v3=c2ln,with=sha256:${sum(planqueMessage(PLANQUE, "t_acme", "POST", path(g), subscribe, AT))}`;
   const planqueSig = `t=${AT},v3=c2ln,with=sha256:${"a".repeat(64)}`;
 
-  function installWorld(opts: { refuse?: boolean; noSlack?: boolean; race?: boolean } = {}) {
+  function installWorld(opts: { refuse?: boolean; refuseOnce?: boolean; noSlack?: boolean; race?: boolean } = {}) {
     const w = world();
     const made0 = depsOf(w);
     // A deployment where the Slack door isn't offered: no planque hand-off secret.
@@ -5842,6 +5842,7 @@ describe("a Slack door made at install (install-door.ts)", () => {
     const subscribes: Array<{ url: string; body: string; sig: string | null }> = [];
     const kiffAsked: unknown[] = [];
     let made = opts.refuse ? 1 : 0;
+    let refusedOnce = false;
     const grants = [
       { id: "grt_bot", status: "connected", digest: "d", entry: "connector:composio:slackbot", request: { agent: "refunds" } },
       { id: "grt_other_taf", status: "connected", digest: "d", entry: "connector:composio:slackbot", request: { agent: "someone-else" } },
@@ -5853,6 +5854,8 @@ describe("a Slack door made at install (install-door.ts)", () => {
       if (u === `${PLANQUE}/v1/accounts/t_acme/grants`) return new Response(JSON.stringify({ grants }), { status: 200 });
       if (u.startsWith(`${PLANQUE}/v1/accounts/t_acme/grants/`) && init?.method === "POST") {
         subscribes.push({ url: u, body: String(init.body), sig: new Headers(init.headers).get("planque-device-signature") });
+        // Late once (the phone slept between the signature and the send): planque refuses that one alone.
+        if (opts.refuseOnce && !refusedOnce) { refusedOnce = true; return new Response(JSON.stringify({ error: "signature_expired" }), { status: 409 }); }
         // planque takes each signature once: the same one again is replayed.
         if (made++ > 0) return new Response(JSON.stringify({ error: "signature_replayed" }), { status: 409 });
         // Another taf takes the channel while planque makes the trigger: the door can't be made after all.
@@ -5867,11 +5870,11 @@ describe("a Slack door made at install (install-door.ts)", () => {
     ]);
     const taf = w.tafs.held.get(`t_acme#${REFUNDS}`)!;
     w.tafs.held.set(`t_acme#${REFUNDS}`, { ...taf, knobs: { "2": { wakes: [{ kind: "app_event", grant: "grt_bot", event: EVENT, name: "Slack · any message in #refunds" }], busy: "skip", results: ["app"] } } } as Taf);
-    const install = async (door: Record<string, unknown>, headers: Record<string, string>) => {
+    const install = async (door: Record<string, unknown> | undefined, headers: Record<string, string>, sub = "live", n = 2) => {
       const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { logs.push(a.map(String).join(" ")); });
       try {
-        const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/versions/2/live`, requestContext: { http: { method: "POST" } },
-          headers: { Authorization: "Bearer ana_key", "planque-device-signature": "t=1,v1=sig,d=dev_1", ...headers }, body: JSON.stringify({ door }) }, deps);
+        const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/versions/${n}/${sub}`, requestContext: { http: { method: "POST" } },
+          headers: { Authorization: "Bearer ana_key", "planque-device-signature": "t=1,v1=sig,d=dev_1", ...headers }, body: JSON.stringify(door === undefined ? {} : { door }) }, deps);
         return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
       } finally { spy.mockRestore(); }
     };
@@ -5938,6 +5941,38 @@ describe("a Slack door made at install (install-door.ts)", () => {
     const kept = (await send(refused.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "slack");
     expect(kept.link).toBe("subscription_missing");
     expect(kept.trigger).toBeUndefined();
+  });
+
+  it("sets the live version's door up again with the same signed pair, nothing else changed: a missing subscription mended", async () => {
+    const t = installWorld({ refuseOnce: true });
+    const first = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()));
+    expect(first.body).toEqual({ live: 2, door: { id: "slack", link: "subscription_missing" } });
+    const versionsBefore = JSON.stringify(t.w.agents.versions.get(`t_acme|${REFUNDS}`));
+    // Setup's step: the pair signed again for version 2, which is live. planque makes the trigger now.
+    const again = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()), "door");
+    expect(again.status).toBe(200);
+    expect(again.body).toEqual({ live: 2, door: { id: "slack", link: "no_event_yet" } });
+    const doors = (await send(t.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.filter((d: { kind: string }) => d.kind === "slack");
+    expect(doors).toHaveLength(1);
+    expect(doors[0]).toMatchObject({ trigger: "ti_1", link: "no_event_yet" });
+    // No new version, no switch: the versions are as they were. KIFF was asked about each signed request, once each.
+    expect(JSON.stringify(t.w.agents.versions.get(`t_acme|${REFUNDS}`))).toBe(versionsBefore);
+    expect(t.kiffAsked).toHaveLength(2);
+    expect(t.logs.some((l) => l.includes('"door_set_up_again"'))).toBe(true);
+    expect(t.logs.join("\n")).not.toMatch(/c2ln|sha256:|ca_1|"channels"/);
+  });
+
+  it("sets a door up again only on the live version, with a pair, checked as an install's", async () => {
+    const t = installWorld();
+    // Version 2 isn't live yet: its door is set up by installing it.
+    expect((await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()), "door")).body.code).toBe("door_not_live_version");
+    await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()));
+    // No pair at all, a pair not signed together, or another channel than the one signed: refused, nothing forwarded.
+    const forwarded = t.subscribes.length;
+    expect((await t.install(undefined, {}, "door")).body.code).toBe("door_pair_invalid");
+    expect((await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, { "kiff-device-signature": kiffSig(body()) }, "door")).body.code).toBe("door_pair_unsigned");
+    expect((await t.install({ grant: "grt_bot", channel: "C0OTHER", subscribe: body() }, t.pairHeaders(body()), "door")).body.code).toBe("door_pair_mismatch");
+    expect(t.subscribes).toHaveLength(forwarded);
   });
 
   it("refuses an install whose channel the taf can't take, before planque is asked: another channel's door, or another taf's channel", async () => {
