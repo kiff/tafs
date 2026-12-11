@@ -126,7 +126,7 @@ final class TafsCloud {
     /// This device's IANA time zone goes with every request to tafs cloud (`X-Time-Zone`), as Android's: a call's start and
     /// a taf's message included, so the taf and its voice say dates and times where the person is, never in UTC. tafs
     /// cloud checks the zone and falls back to the account's. Tests set another device's zone here.
-    static let timeZoneHeader = "X-Time-Zone"
+    nonisolated static let timeZoneHeader = "X-Time-Zone"
     nonisolated(unsafe) static var deviceTimeZone: () -> String = { TimeZone.current.identifier }
     /// This app and its build, on every request to tafs cloud (`X-Tafs-App: <platform>/<build>`, docs/voice.md): tafs cloud
     /// offers Talk, and a call's turns in the chat, only from builds that read them. An iPhone or iPad says `ios`. The Mac
@@ -134,7 +134,7 @@ final class TafsCloud {
     /// native Mac app's (`macos`), so it never borrows either's minimum, and until tafs cloud names it, it's offered
     /// nothing new. The build is the bundle's own (`CFBundleVersion`), `0` with none. Never to KIFF or planque. Tests set
     /// another app here.
-    static let appHeader = "X-Tafs-App"
+    nonisolated static let appHeader = "X-Tafs-App"
     nonisolated(unsafe) static var app: () -> String = {
         #if targetEnvironment(macCatalyst)
         let platform = "maccatalyst"
