@@ -4,6 +4,8 @@ import type { Fetch, KIFFIdentity } from "./kiff.js";
 import { VOICE_CONSENT, VOICE_CONSENT_VERSION, type VoiceConsentText } from "./voice-consent.js";
 import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES, type VoiceRefusalLines } from "./voice-lines.js";
 import { lowQuality } from "../voice/languages.js";
+import { maskedCodes } from "./page-codes.js";
+import { maskSecrets } from "./page-secrets.js";
 
 /**
  * A voice call with a taf (docs/voice-call.md, contracts/voice-call.json).
@@ -42,6 +44,14 @@ export const VOICE = {
   skewMs: 60_000,
   /** How long a start's wake of the relay may stay open: past a cold start, so the request itself holds the wake. */
   wakeMs: 30_000,
+  /** A turn written in the chat (TAFS_VOICE_TURNS) keeps at most this many characters; the rest is cut. */
+  turnChars: 2000,
+  /** At most this many turns in one post. */
+  turnsPerPost: 10,
+  /** At most this many turns in one call: one every two seconds of its longest length. The rest aren't written. */
+  turnsPerCall: 300,
+  /** At most this many turns an account writes in a day (UTC), whatever its calls: a day's 1,800 s at one every 2 s. */
+  turnsPerDay: 900,
 } as const;
 
 /** The header the relay sends the call's credential in, beside the call's session as its bearer. */
@@ -77,6 +87,23 @@ export interface VoiceConfig {
   relay?: RelayIdentity;
   /** An account's call seconds in a day, VOICE.daySeconds by default. */
   daySeconds?: number;
+  /**
+   * TAFS_VOICE_TURNS: a call's every turn written in the person's chat as it's said. Read on each post; only "on" turns
+   * it on, so unset or anything else writes nothing.
+   */
+  turns?: boolean;
+  /**
+   * TAFS_VOICE_MIN_BUILDS: each platform's lowest app build Talk is offered on (`ios:4400;android:190;windows:1.2.14`).
+   * Unset, no limit. Set, an app below its platform's build, of a platform it doesn't name, or that says no build, gets
+   * no Talk: its chat draws none, `GET /v1/me/voice` says `on: false`, and a start is refused (appBuildOK).
+   */
+  minBuilds?: Record<string, number[]>;
+  /**
+   * TAFS_VOICE_TURN_BUILDS: each platform's lowest app build that reads the voice's own turns (`from: "voice"`) in a chat,
+   * as TAFS_VOICE_MIN_BUILDS is written. Unset, none does: no app is served one. An app below it, of a platform it doesn't
+   * name, or that says no build gets the chat without them (voiceTurnsRead); the person's own spoken turns are `owner`.
+   */
+  turnBuilds?: Record<string, number[]>;
 }
 
 export interface VoiceDeps {
@@ -127,6 +154,10 @@ export interface VoiceCall {
   /** KIFF's hold for the call: its id, and its key until the call is settled. */
   hold?: string;
   hold_key?: string;
+  /** How many of the call's turns were taken to be written in the chat (TAFS_VOICE_TURNS): counts, never words. */
+  turns?: number;
+  /** The chat the call's turns go to, once the first is written: every later turn of the call goes there too. */
+  chat?: string;
 }
 
 interface ConsentRecord {
@@ -160,6 +191,7 @@ const keys = {
   ticket: (hash: string) => `voice-ticket#${hash}`,
   credential: (hash: string) => `voice-credential#${hash}`,
   day: (tenant: string, day: string) => `${tenant}#voice-day#${day}`,
+  dayTurns: (tenant: string, day: string) => `${tenant}#voice-day-turns#${day}`,
 };
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -183,10 +215,81 @@ export function voiceKinds(raw: string | undefined): AccountKind[] | undefined {
  * Who may call, from tafs cloud's settings: the switch (TAFS_VOICE), the accounts (TAFS_VOICE_TENANTS, ";" between
  * them) and the kinds of account (TAFS_VOICE_KINDS, read by voiceKinds). The function's config is built from it.
  */
-export function voiceAccess(env: Record<string, string | undefined>): Pick<VoiceConfig, "on" | "tenants" | "kinds"> {
+export function voiceAccess(env: Record<string, string | undefined>): Pick<VoiceConfig, "on" | "tenants" | "kinds" | "turns" | "minBuilds" | "turnBuilds"> {
   const tenants = (env.TAFS_VOICE_TENANTS ?? "").split(";").map((x) => x.trim()).filter(Boolean);
   const kinds = voiceKinds(env.TAFS_VOICE_KINDS);
-  return { on: env.TAFS_VOICE === "on", ...(tenants.length ? { tenants } : {}), ...(kinds ? { kinds } : {}) };
+  const minBuilds = voiceMinBuilds(env.TAFS_VOICE_MIN_BUILDS);
+  const turnBuilds = voiceMinBuilds(env.TAFS_VOICE_TURN_BUILDS);
+  return { on: env.TAFS_VOICE === "on", ...(tenants.length ? { tenants } : {}), ...(kinds ? { kinds } : {}), ...(env.TAFS_VOICE_TURNS === "on" ? { turns: true } : {}),
+    ...(minBuilds ? { minBuilds } : {}), ...(turnBuilds ? { turnBuilds } : {}) };
+}
+
+/** The apps that say their build to tafs cloud, by the name `X-Tafs-App` gives them. */
+export const APP_PLATFORMS = ["ios", "android", "macos", "windows", "linux"] as const;
+
+/** A build or version as whole numbers, at most four of them: "4400" is [4400], "1.2.14" is [1, 2, 14]. */
+const BUILD = /^\d{1,9}(?:\.\d{1,9}){0,3}$/;
+const buildOf = (s: string): number[] | undefined => (BUILD.test(s) ? s.split(".").map(Number) : undefined);
+
+/**
+ * TAFS_VOICE_MIN_BUILDS as the config holds it: unset or blank, no limit. Set, each `<platform>:<build>` it names, `;`
+ * between them; an entry that isn't one (a typo) names nothing, so that platform gets no Talk, and a value of only such
+ * entries lets no app in.
+ */
+export function voiceMinBuilds(raw: string | undefined): Record<string, number[]> | undefined {
+  const words = (raw ?? "").split(";").map((x) => x.trim()).filter(Boolean);
+  if (!words.length) return undefined;
+  const out: Record<string, number[]> = {};
+  for (const w of words) {
+    const at = w.indexOf(":");
+    const platform = at > 0 ? w.slice(0, at).trim() : "";
+    const build = at > 0 ? buildOf(w.slice(at + 1).trim()) : undefined;
+    if ((APP_PLATFORMS as readonly string[]).includes(platform) && build) out[platform] = build;
+  }
+  return out;
+}
+
+/** An app as it says it is: its platform and its build, from `X-Tafs-App`, else the iPhone's system User-Agent. */
+export interface AppBuild {
+  platform: (typeof APP_PLATFORMS)[number];
+  build: number[];
+}
+
+/**
+ * The app a request comes from: `X-Tafs-App: <platform>/<build>` (`ios/4400`, `windows/1.2.14`), the header every app
+ * sends tafs cloud; else, for an iPhone or iPad that doesn't send it yet, the build in the system's own User-Agent
+ * (`Tafs/<build> CFNetwork/…`). Undefined for anything else: a header that isn't one names no app.
+ */
+export function appBuildOf(tafsApp: string, userAgent: string): AppBuild | undefined {
+  const m = /^([a-z]{1,16})\/(\S{1,40})$/.exec(tafsApp.trim());
+  if (m) {
+    const build = buildOf(m[2]!);
+    return (APP_PLATFORMS as readonly string[]).includes(m[1]!) && build ? { platform: m[1] as AppBuild["platform"], build } : undefined;
+  }
+  if (tafsApp.trim()) return undefined;
+  const ios = /^tafs\/(\d{1,9}) CFNetwork\//i.exec(userAgent);
+  return ios ? { platform: "ios", build: [Number(ios[1])] } : undefined;
+}
+
+/** Two builds compared part by part as numbers, a missing part read as 0: 1.2.10 is above 1.2.9, and 1.2 is 1.2.0. */
+export function compareBuilds(a: readonly number[], b: readonly number[]): number {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const d = (a[i] ?? 0) - (b[i] ?? 0);
+    if (d !== 0) return d < 0 ? -1 : 1;
+  }
+  return 0;
+}
+
+/** Whether this app reads the voice's own turns: TAFS_VOICE_TURN_BUILDS set, its platform named, its build at least that. */
+export function voiceTurnsRead(config: Pick<VoiceConfig, "turnBuilds">, app: AppBuild | undefined): boolean {
+  return !!config.turnBuilds && appBuildOK({ minBuilds: config.turnBuilds }, app);
+}
+
+/** Whether Talk is offered to this app: no limit set, or its platform named and its build at least that platform's. */
+export function appBuildOK(config: Pick<VoiceConfig, "minBuilds">, app: AppBuild | undefined): boolean {
+  if (!config.minBuilds) return true;
+  const min = app ? config.minBuilds[app.platform] : undefined;
+  return !!app && !!min && compareBuilds(app.build, min) >= 0;
 }
 
 /** Whether calls may start for the account: the switch, the accounts it's limited to, and the kinds of account. */
@@ -223,10 +326,10 @@ const KIFF_CALL_ID = /^[A-Za-z0-9_-]{1,128}$/;
  * person to use, and the account's voice minutes for today not used up. Consent is the app's first-use sheet; plan,
  * credits and an open call are KIFF's answer at the tap, in its own words.
  */
-export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, taf: { id: string; kiffAgent?: string }, coach: boolean, usable: boolean, now: Date): Promise<{ available: true } | { available: false; why: VoiceWhyNot }> {
+export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, taf: { id: string; kiffAgent?: string }, coach: boolean, usable: boolean, now: Date, app?: AppBuild): Promise<{ available: true } | { available: false; why: VoiceWhyNot }> {
   if (!deps || !deps.kiff || me.voice) return { available: false, why: "off" };
   const config = await deps.config();
-  if (!voiceOn(config, me.tenantID, me.accountKind) || !config.relayURL || !config.relay) return { available: false, why: "off" };
+  if (!voiceOn(config, me.tenantID, me.accountKind) || !appBuildOK(config, app) || !config.relayURL || !config.relay) return { available: false, why: "off" };
   if (coach) return { available: false, why: "coach" };
   if (!taf.kiffAgent || !KIFF_CALL_ID.test(taf.kiffAgent) || !KIFF_CALL_ID.test(taf.id)) return { available: false, why: "no_agent" };
   if (!usable) return { available: false, why: "not_shared" };
@@ -235,10 +338,10 @@ export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, t
 }
 
 /** GET /v1/me/voice: whether calls are on for the account, the person's consent, and the words in force. */
-export async function voiceStatus(deps: VoiceDeps, me: KIFFIdentity, lang: string) {
+export async function voiceStatus(deps: VoiceDeps, me: KIFFIdentity, lang: string, app?: AppBuild) {
   const [config, consent] = await Promise.all([deps.config(), consentOf(deps, me)]);
   return {
-    on: voiceOn(config, me.tenantID, me.accountKind),
+    on: voiceOn(config, me.tenantID, me.accountKind) && appBuildOK(config, app),
     consent: inForce(consent) ? { version: consent!.version, given_at: consent!.given_at } : null,
     version_in_force: VOICE_CONSENT_VERSION,
     words: voiceConsentWords(lang),
@@ -304,6 +407,8 @@ export interface MintInput {
   car: boolean;
   /** The person's own session, which KIFF mints the call's session on. */
   bearer: string;
+  /** The app the start comes from (appBuildOf): with TAFS_VOICE_MIN_BUILDS set, one below its platform's build is refused. */
+  app?: AppBuild;
   fetch: Fetch;
   kiffBase: string;
   now: Date;
@@ -380,6 +485,7 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   const { me, taf, now } = input;
   const config = await deps.config();
   if (!voiceOn(config, me.tenantID, me.accountKind) || !config.relayURL || !config.relay) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on for this account");
+  if (!appBuildOK(config, input.app)) throw new VoiceRefusal(403, "voice_app_update", "update the app to call your taf");
   if (input.coach) throw new VoiceRefusal(403, "coach", "Coach isn't on voice calls: talk to one of your tafs");
   if (!taf.kiffAgent) throw new VoiceRefusal(403, "not_your_taf", "this taf isn't ready for a call");
   if (!inForce(await consentOf(deps, me))) throw new VoiceRefusal(403, "consent_a", "allow voice first", { words: voiceConsentWords(input.lang) });
@@ -646,7 +752,7 @@ function voiceRoute(method: string, path: string): { taf?: string; call?: string
     if (method === "GET" && (p.length === 4 || p.length === 5) && action === "conversation") return { taf };
     return undefined;
   }
-  if (p[1] === "voice" && p[2] === "calls" && p.length === 5 && method === "POST" && p[4] === "check") return { call: p[3]! };
+  if (p[1] === "voice" && p[2] === "calls" && p.length === 5 && method === "POST" && (p[4] === "check" || p[4] === "turns")) return { call: p[3]! };
   return undefined;
 }
 
@@ -762,4 +868,91 @@ export async function endCall(deps: VoiceDeps, record: VoiceCall, body: Record<s
   const reason = typeof body.reason === "string" && END_REASONS.has(body.reason) ? body.reason : "error";
   const ended = await endRecord(deps, record.tenant, record.call, reason, body.seconds, now);
   return { ended: true, seconds: ended?.seconds ?? record.seconds, reason: ended?.reason ?? reason };
+}
+
+/** One turn of a call as it was said: the person's words, or the voice's own. */
+export interface SpokenTurn {
+  by: "person" | "voice";
+  text: string;
+  at: string;
+}
+
+const TURN_FIELDS = new Set(["by", "text", "at"]);
+
+/**
+ * A turns post's body, `{turns: [{by, text, at}]}` and nothing else: no field may name a chat, a taf, a person or an
+ * account, which all come from the call's record. Anything else in the body or a turn is refused, so a client that
+ * sends one finds out at once. Each turn's words are masked as a typed message's are and cut at VOICE.turnChars, and
+ * its time is kept within the call. A turn with no words is left out.
+ */
+export function spokenTurns(body: Record<string, unknown>, record: VoiceCall, now: Date): SpokenTurn[] {
+  const bad = (why: string) => new VoiceRefusal(400, "voice_turns_invalid", why);
+  if (Object.keys(body).some((k) => k !== "turns")) throw bad("a turns post carries only turns");
+  if (!Array.isArray(body.turns) || body.turns.length === 0) throw bad("turns is a list of the call's turns");
+  if (body.turns.length > VOICE.turnsPerPost) throw bad(`at most ${VOICE.turnsPerPost} turns in one post`);
+  const from = Date.parse(record.opened_at ?? record.minted_at);
+  const out: SpokenTurn[] = [];
+  for (const t of body.turns as unknown[]) {
+    if (!t || typeof t !== "object" || Array.isArray(t)) throw bad("a turn is {by, text, at}");
+    const turn = t as Record<string, unknown>;
+    if (Object.keys(turn).some((k) => !TURN_FIELDS.has(k))) throw bad("a turn carries only by, text and at");
+    if (turn.by !== "person" && turn.by !== "voice") throw bad("a turn is by the person or the voice");
+    if (typeof turn.text !== "string") throw bad("a turn's text is words");
+    const said = typeof turn.at === "string" ? Date.parse(turn.at) : NaN;
+    if (Number.isNaN(said)) throw bad("a turn's at is a time");
+    const text = maskedCodes(maskSecrets(turn.text)).trim().slice(0, VOICE.turnChars);
+    if (!text) continue;
+    out.push({ by: turn.by, text, at: new Date(Math.min(Math.max(said, from), now.getTime())).toISOString() });
+  }
+  return out;
+}
+
+/**
+ * The turns of a post the call may still write, counted on its record first: past VOICE.turnsPerCall none is. Only an
+ * open call's, and none while TAFS_VOICE_TURNS isn't on. Counted before they're written, so a write that fails still
+ * uses them up: the cap is never passed, whatever fails.
+ */
+export async function takeTurns(deps: VoiceDeps, record: VoiceCall, turns: SpokenTurn[], now: Date): Promise<{ take: SpokenTurn[]; dropped: number; chat?: string }> {
+  if (!turns.length || (await deps.config()).turns !== true) return { take: [], dropped: 0 };
+  const key = keys.call(record.tenant, record.call);
+  const first = (await deps.store.get(key)) as VoiceCall | undefined;
+  if (!first || first.state !== "open") throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
+  // The day's turns first, then the call's: a day reserved and then not used is only counted, never passed.
+  const want = Math.min(turns.length, Math.max(0, VOICE.turnsPerCall - (first.turns ?? 0)));
+  const got = want ? await reserveDayTurns(deps, record.tenant, want, now) : 0;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const current = (await deps.store.get(key)) as VoiceCall | undefined;
+    if (!current || current.state !== "open") throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
+    const used = current.turns ?? 0;
+    const take = turns.slice(0, Math.min(got, Math.max(0, VOICE.turnsPerCall - used)));
+    if (!take.length) return { take, dropped: turns.length, ...(current.chat ? { chat: current.chat } : {}) };
+    if (await deps.store.swap(key, current, { ...current, turns: used + take.length }, new Date(current.expires_at))) {
+      return { take, dropped: turns.length - take.length, ...(current.chat ? { chat: current.chat } : {}) };
+    }
+  }
+  throw new VoiceRefusal(503, "voice_busy", "try the turns again");
+}
+
+/** Takes up to `want` of the account's turns for today (VOICE.turnsPerDay), read and written as one change: how many it got. */
+async function reserveDayTurns(deps: VoiceDeps, tenant: string, want: number, now: Date): Promise<number> {
+  const key = keys.dayTurns(tenant, utcDay(now));
+  const expires = new Date(now.getTime() + 2 * 86_400_000);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const prev = await deps.store.get(key);
+    const used = typeof prev === "number" ? prev : 0;
+    const got = Math.min(want, Math.max(0, VOICE.turnsPerDay - used));
+    if (!got) return 0;
+    if (await deps.store.swap(key, prev === undefined ? undefined : prev, used + got, expires)) return got;
+  }
+  throw new VoiceRefusal(503, "voice_busy", "try the turns again");
+}
+
+/** Keeps the chat the call's first turns went to, so its later ones go there too. One already kept stays. */
+export async function keepCallChat(deps: VoiceDeps, record: VoiceCall, chat: string): Promise<void> {
+  const key = keys.call(record.tenant, record.call);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const current = (await deps.store.get(key)) as VoiceCall | undefined;
+    if (!current || current.chat || !chat) return;
+    if (await deps.store.swap(key, current, { ...current, chat }, new Date(current.expires_at))) return;
+  }
 }

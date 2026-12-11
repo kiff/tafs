@@ -4,7 +4,7 @@ A person can talk to one of their tafs: a call from the taf's chat. What they as
 a message in that chat like a typed one, and the taf's answer is spoken back. Voice calls are off until consent A is
 signed and the switch (`TAFS_VOICE`) is on for the account.
 
-Two settings narrow who may call, each read at every check (the chat's Talk, `GET /v1/me/voice`, a call's start, the
+Three settings narrow who may call. The first two are read at every check (the chat's Talk, `GET /v1/me/voice`, a call's start, the
 relay's redemption and each use of a call):
 
 - **`TAFS_VOICE_TENANTS`**: only these accounts (`;` between them).
@@ -12,6 +12,17 @@ relay's redemption and each use of a call):
   between them). An account whose kind isn't set is never let in, and a word that isn't a kind lets no account in
   through it. The kind is the account holder's own choice in KIFF, not checked. A call keeps the kind it started with,
   so a call whose kind the setting stops letting in is refused at its redemption or ends at its next use.
+- **`TAFS_VOICE_MIN_BUILDS`**: each platform's lowest app build Talk is offered on, `<platform>:<build>` with `;`
+  between them (`ios:4400;android:190;windows:1.2.14`; platforms `ios`, `android`, `macos`, `windows`, `linux`).
+  Unset, no limit. Set, an app below its platform's build, of a platform it doesn't name, or that says no build gets
+  no Talk: its chat draws none, `GET /v1/me/voice` says `on: false`, and a start is refused (`voice_app_update`). It's
+  read on the app's own requests only (the chat, `GET /v1/me/voice`, the start), never on the relay's, so a call
+  already open goes on. An entry that isn't one (a typo) names nothing, so that platform gets no Talk.
+  - **How an app says its build:** `X-Tafs-App: <platform>/<build>` on every request to tafs cloud, reads
+    included, never to KIFF. A build is up to four whole numbers with dots between them, compared part by part as
+    numbers (`1.2.10` is above `1.2.9`, and `1.2` is `1.2.0`). Until the iPhone and iPad send it, the build in their
+    system's own User-Agent counts (`Tafs/<build> CFNetwork/…`). A header that isn't a build names no app, whatever
+    the User-Agent says.
 
 Code: in tafs cloud, `runtime/src/cloud/voice.ts` (consent A, a call's start, the relay's redemption, the call's
 record and its checks) and the voice routes in `runtime/src/cloud/handler.ts`. The relay is `runtime/src/voice/`:
@@ -201,12 +212,50 @@ speech model's languages, and the Speech to text locales):
    come only from its answers, so a call it answered nothing in reads 0 whether audio came or not.
    While a call is open, the app sends `{type: mic}` every 5 s with its own counts, whole numbers only: its
    microphone's buffers, how many converted and failed, their bytes, the channels and rate it captured at, and its
-   socket's sends and failed sends, whether voice processing is still on (`processed`, 1 or 0), and the loudest sample
-   (`peak`, 0 to 32768). The relay keeps the last one (at most one a second, also before the voice is open)
+   socket's sends and failed sends, whether voice processing is still on (`processed`, 1 or 0), the loudest sample
+   (`peak`, 0 to 32768), and its player's: the buffers of the taf's voice it handed to the player (`played`) and those the
+   player dropped (`play_dropped`), so a call with no voice heard says whether the relay sent none or the app played none. The relay keeps the last one (at most one a second, also before the voice is open)
    and logs it on the call's end as `mic_*`, anything else in it left out, so a call the relay ends, which never gets
    the app's hang-up, still says where the audio stopped. A relay that doesn't know the message ignores it.
 
 ## What is kept
+
+**A call's turns in the chat (`TAFS_VOICE_TURNS`, off until the words for it are live).** With it on, every turn of a
+call is written in the taf's chat as it's said, the person's and the voice's, each marked as spoken
+(`contracts/voice-call-turns.json`):
+
+- **The write:** the relay posts `POST /v1/voice/calls/{call}/turns` with the call's session and credential, as its
+  check, carrying `{turns: [{by: person | voice, text, at}]}` and nothing else. The account, the taf, the person and the
+  chat all come from the call's record. Anything else in the post or a turn is refused (`voice_turns_invalid`).
+- **Where:** the person's live chat with the call's taf for the first turns, and the same chat for every later turn of
+  the call. tafs cloud keeps the chat's id and a count on the call's record, never a word.
+- **The limits:** 10 turns a post, 2,000 characters a turn (the rest cut), 300 turns a call and 900 an account's day
+  (UTC), each counted before they're written, so a failed write still uses them. Words are masked as a typed message's are.
+- **Nothing happens because of a turn:** no run, no card answered, no held call let go. A turn is never what the
+  person typed before a card (`typedBefore`), and KIFF's Card is answered only on the device, under its key
+  (`approval.ts`), so spoken words, read now or later, are never a yes.
+- **Who sees them:** the chat read carries them only to an app that asks with `?spoken_turns=1`, as messages with
+  `spoken: true`, `from: owner` for the person and `from: voice` for the voice, which is never shown as the taf's answer.
+  The voice's own turns go only to an app whose build reads them (`TAFS_VOICE_TURN_BUILDS`, written as
+  `TAFS_VOICE_MIN_BUILDS` is, read from `X-Tafs-App`): unset, unreadable, an older build, a platform it doesn't name, or
+  no build, and that app gets the person's spoken turns alone. A build that knows only the owner and the taf would fail
+  its whole chat read on one, or draw it as the taf's. Every other reader gets the chat as before. The data export keeps
+  them, marked spoken.
+- **The order to turn them on:** each app's reader first (an unknown `from` left out, never a failed read; `voice` drawn
+  as the voice's line; `X-Tafs-App` sent), then `TAFS_VOICE_TURN_BUILDS` set to those builds, then `TAFS_VOICE_TURNS`.
+- **How long:** they're `spoken_turn` events in kiff/agents, kept as messages are (30 days) and erased with the chat and
+  by Delete account. Only counts are logged (`voice_turns_written`, `voice_turns_dropped`).
+- **At 10,000 users:** what bounds the writes is in the code: 300 turns a call (`VOICE.turnsPerCall`) and 900 turns an
+  account's day, UTC, across its calls (`VOICE.turnsPerDay`). A turn is cut at 2,000 UTF-16 units, so at most about
+  6 KB in UTF-8.
+  - **Each turn:** one event write in kiff/agents (DynamoDB, at most 7 write units). Each post (1 to 10 turns) adds two
+    one-unit swaps in tafs cloud: the day's count and the call's record. So a turn costs at most 9 write units.
+  - **Everyone at the day's cap:** 10,000 × 900 is 9 million turns a day, about 104 a second, and at most 81 million
+    write units. At on-demand list prices that's about US$101 a day, plus at most 54 GB of new turns a day, kept 30 days.
+  - **A likelier day:** one 5-minute call each, about 40 turns of about 150 characters. That's 400,000 turns, about
+    5 a second, about 1.2 million write units, about US$1.50 a day, and about 60 MB a day (1.8 GB kept).
+- **kiff/agents' half:** the route that appends them with no run, and a later run reading them as spoken, never as
+  typed, is kiff/agents' own change. Until it's live, the switch stays off.
 
 No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. When a call ends, the taf's chat is read again at once and lands at its newest message, so what was said and answered is in view with no tab switch (the voice says the rest is in the chat). Android reads it when the call ends on its own and when the person leaves it (`VoiceCalls`, `ended`). The call's start and a taf's message carry the device's IANA zone (`X-Time-Zone`), which tafs cloud checks and uses for the dates and times it says, else the account's zone. Words not sent live in the
 relay's memory for the call only. The relay's logs carry codes and counts, never a word anyone said, and never an

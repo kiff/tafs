@@ -1092,6 +1092,11 @@ refused item Card says which refusal it is (`approval.ts`, `itemCardsRefused`), 
   can't mend it;
 - **a Card that isn't as tafs cloud gives it** (`item_cards`): a new draft mends it. The chat's check reads the item
   tools as the tap does (`checkContext`), so Coach hears it before the card is drawn and drafts again on its own.
+  That holds for a taf with no app too (`markNoApp`): its card is checked as Approve checks it (`checkNoApp`), Coach
+  is told once, with each item Card exactly as tafs cloud gives it (`ITEM_CARD_BODIES`) to draft from, and the card is
+  drawn answered. Before, such a card was left with nothing to sign and Coach never heard why: the person read
+  "Couldn't read what to approve" with no way on. That happened when KIFF drew an opening (`opens`) into the item write
+  grants, as it did while it classed them as writes nothing proves; a grant takes only `action` and KIFF's `title`.
 
 A taf finds things by id, never by name (`set-up-a-taf@10`, `the-dial@5`). What it makes and uses
 again, such as a sheet, it keeps by the id the call gives back; an app's guide names those (its

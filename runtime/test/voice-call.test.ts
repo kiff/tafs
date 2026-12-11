@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { contract } from "./contract.js";
-import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { handle, type HTTPEvent, type Taf, type ThreadMessage, typedBefore } from "../src/cloud/handler.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import type { DoorStore } from "../src/cloud/doors/model.js";
-import { type JsonWebKey, VOICE, VOICE_CALL_HEADER, type VoiceConfig, voiceAccess, voiceConsentWords, voiceKinds, voiceLanguageLine, voiceRefusalLine, wakeRelay } from "../src/cloud/voice.js";
+import { appBuildOf, appBuildOK, compareBuilds, type JsonWebKey, spokenTurns, takeTurns, VOICE, voiceMinBuilds, VOICE_CALL_HEADER, type VoiceCall, type VoiceConfig, voiceAccess, voiceConsentWords, voiceKinds, voiceLanguageLine, voiceRefusalLine, wakeRelay } from "../src/cloud/voice.js";
 import { VOICE_CONSENT, VOICE_CONSENT_SIGNED_SHA256, VOICE_CONSENT_VERSION } from "../src/cloud/voice-consent.js";
 import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES } from "../src/cloud/voice-lines.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
@@ -112,7 +112,7 @@ function world(config: Partial<VoiceConfig> = {}) {
     }
     // ben: another person on the same account, for what one person's start does to another's.
     // ana-mac: the same person signed in on another device, so another sign-in.
-    const me = token === "ana" || token === "ana-mac" ? ME : token === "ben" ? { ...ME, subject: "u_ben" } : token === "co" ? { ...ME, account_kind: "company" } : token === "solo" ? { ...ME, account_kind: "personal" } : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
+    const me = token === "ana" || token === "ana-mac" ? ME : token === "ana-owner" ? { ...ME, capabilities: [...ME.capabilities, "account.delete"] } : token === "ben" ? { ...ME, subject: "u_ben" } : token === "co" ? { ...ME, account_kind: "company" } : token === "solo" ? { ...ME, account_kind: "personal" } : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
     // KIFF's credits read, as a plan-less account's: what a runs refusal's words come from.
     if (me && new URL(String(url)).pathname === "/v1/me/usage/credits") {
       const period = { start: "2026-12-01T00:00:00Z", end: "2027-01-01T00:00:00Z" };
@@ -140,17 +140,20 @@ function world(config: Partial<VoiceConfig> = {}) {
     forward: async () => undefined,
     fetch,
     now,
+    accountData: { erase: async () => undefined },
     ...(voice ? { voice: { store, config: async () => { if (failing.config) throw new Error("config unread"); return voiceConfig; } } } : {}),
   });
-  const call = async (method: string, path: string, opts: { token?: string; body?: unknown; language?: string; credential?: string; voice?: boolean; zone?: string } = {}) => {
+  const call = async (method: string, path: string, opts: { token?: string; body?: unknown; language?: string; credential?: string; voice?: boolean; zone?: string; query?: string; headers?: Record<string, string> } = {}) => {
     const event: HTTPEvent = {
       rawPath: path,
+      ...(opts.query ? { rawQueryString: opts.query } : {}),
       requestContext: { http: { method } },
       headers: {
         ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}),
         ...(opts.language ? { "Accept-Language": opts.language } : {}),
         ...(opts.credential ? { [VOICE_CALL_HEADER]: opts.credential } : {}),
         ...(opts.zone ? { "X-Time-Zone": opts.zone } : {}),
+        ...opts.headers,
       },
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
     };
@@ -1134,5 +1137,324 @@ describe("Talk by the account's kind (TAFS_VOICE_KINDS)", () => {
     const w = world();
     await w.allow();
     for (const token of ["co", "ana", "solo"]) expect((await w.call("GET", "/v1/me/voice", { token })).body.on, token).toBe(true);
+  });
+});
+
+describe("a call's turns in the chat (TAFS_VOICE_TURNS)", () => {
+  const T = (by: "person" | "voice", text: string, at = T0.toISOString()) => ({ by, text, at });
+  const post = (w: ReturnType<typeof world>, c: { call: string; credential: string; session: string }, body: unknown, call = c.call) =>
+    w.call("POST", `/v1/voice/calls/${call}/turns`, { token: c.session, credential: c.credential, body });
+  const record = async (w: ReturnType<typeof world>, call: string) => (await w.store.get(`t_acme#voice-call#${call}`)) as VoiceCall;
+  /** The chat as an app reads it: one built for spoken turns asks for them. */
+  const chat = async (w: ReturnType<typeof world>, spoken: boolean, app = "ios/5000"): Promise<Array<{ from: string; text: string; spoken?: true; id: string; session: string }>> => {
+    const r = await w.call("GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", ...(spoken ? { query: "spoken_turns=1" } : {}), headers: { "X-Tafs-App": app } });
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    return r.body.messages as Array<{ from: string; text: string; spoken?: true; id: string }>;
+  };
+  const written = (w: ReturnType<typeof world>) => w.agents.calls.filter((c) => c.startsWith("appendTurns"));
+
+  it("writes nothing while the switch is off: unset or any word but on", async () => {
+    for (const turns of [undefined, false]) {
+      const w = world(turns === undefined ? {} : { turns });
+      await w.allow();
+      const c = await w.open();
+      expect(await post(w, c, { turns: [T("person", "Hello!")] })).toEqual({ status: 200, body: { written: 0, off: true } });
+      expect(written(w)).toEqual([]);
+      expect((await record(w, c.call)).turns).toBeUndefined();
+    }
+    for (const word of [undefined, "", "On", "true", "1", "yes"]) expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_TURNS: word }).turns, String(word)).toBeUndefined();
+    expect(voiceAccess({ TAFS_VOICE_TURNS: "on" }).turns).toBe(true);
+    expect(readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8")).toContain("TAFS_VOICE_TURNS");
+  });
+
+  it("writes both sides in the person's own chat as they're said, marked spoken, with no run, and shows them only to an app that asks", async () => {
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
+    await w.allow();
+    const c = await w.open();
+    w.later(5_000);
+    const r = await post(w, c, { turns: [T("person", "Hello!", new Date(T0.getTime() + 2_000).toISOString()), T("voice", "Hi, I'm Rae. What can I do?", new Date(T0.getTime() + 3_000).toISOString())] });
+    expect(r).toEqual({ status: 200, body: { written: 2 } });
+    expect(written(w)).toEqual([`appendTurns ${RAE} live 2`]);
+    expect(started(w)).toEqual([]);
+    const kept = await record(w, c.call);
+    expect(kept).toMatchObject({ turns: 2, chat: expect.stringMatching(/^sess/) });
+    // The record keeps counts and the chat's id, never words.
+    expect(JSON.stringify(kept)).not.toContain("Hello");
+    const shown = await chat(w, true);
+    expect(shown.map((m) => [m.from, m.text, m.spoken])).toEqual([["owner", "Hello!", true], ["voice", "Hi, I'm Rae. What can I do?", true]]);
+    expect(await chat(w, false)).toEqual([]);
+    // Later turns go to the same chat, even once the person has another chat with the taf.
+    await w.agents.api.startRun("t_acme", RAE, "typed elsewhere", { requester: { kind: "member", id: "u_ana" } });
+    expect((await post(w, c, { turns: [T("person", "Thanks")] })).body).toEqual({ written: 1 });
+    expect(written(w).at(-1)).toBe(`appendTurns ${RAE} ${kept.chat} 1`);
+  });
+
+  it("serves the voice's own turns only to an app build that reads them, and to none while that setting is unset", async () => {
+    const w = world({ turns: true, turnBuilds: { ios: [5000], android: [200] } });
+    await w.allow();
+    const c = await w.open();
+    await post(w, c, { turns: [T("person", "Hello!"), T("voice", "Hi, I'm Rae.")] });
+    const froms = async (app: string) => (await chat(w, true, app)).map((m) => m.from);
+    expect(await froms("ios/5000")).toEqual(["owner", "voice"]);
+    expect(await froms("android/201")).toEqual(["owner", "voice"]);
+    // An older build, a platform the setting doesn't name, a header that isn't one, or none: the person's turn alone.
+    for (const app of ["ios/4999", "windows/9.9.9", "ios/latest", ""]) expect(await froms(app), app).toEqual(["owner"]);
+    // The iPhone's system User-Agent counts as its build, as for Talk.
+    const ua = await w.call("GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", query: "spoken_turns=1", headers: { "User-Agent": "Tafs/4100 CFNetwork/1568 Darwin/25.0.0" } });
+    expect(ua.body.messages.map((m: { from: string }) => m.from)).toEqual(["owner"]);
+    // Unset: no app reads them.
+    const unset = world({ turns: true });
+    await unset.allow();
+    const u = await unset.open();
+    await post(unset, u, { turns: [T("person", "Hello!"), T("voice", "Hi, I'm Rae.")] });
+    expect((await chat(unset, true)).map((m) => m.from)).toEqual(["owner"]);
+    // A config that can't be read serves none.
+    w.failing.config = true;
+    expect(await froms("ios/5000")).toEqual(["owner"]);
+    w.failing.config = false;
+    expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_TURN_BUILDS: "ios:5000" }).turnBuilds).toEqual({ ios: [5000] });
+    expect(voiceAccess({ TAFS_VOICE: "on" }).turnBuilds).toBeUndefined();
+    expect(readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8")).toContain("TAFS_VOICE_TURN_BUILDS");
+  });
+
+  it("takes only {by, text, at}: a post or a turn that names a chat, a taf, a person or an account is refused, and nothing is written", async () => {
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
+    await w.allow();
+    const c = await w.open();
+    for (const body of [
+      { turns: [T("person", "hi")], session: "sess-other" }, { turns: [T("person", "hi")], taf: SAM }, { turns: [T("person", "hi")], tenant: "t_other" },
+      { turns: [{ ...T("person", "hi"), session: "sess-other" }] }, { turns: [{ ...T("person", "hi"), taf: SAM }] }, { turns: [{ ...T("person", "hi"), subject: "u_ben" }] },
+      { turns: [T("taf" as never, "hi")] }, { turns: [{ by: "person", text: 7, at: T0.toISOString() }] }, { turns: [{ by: "person", text: "hi", at: "soon" }] },
+      { turns: [] }, { turns: "hi" }, { turns: Array.from({ length: VOICE.turnsPerPost + 1 }, () => T("person", "hi")) },
+    ]) {
+      const r = await post(w, c, body);
+      expect([r.status, r.body.code], JSON.stringify(body)).toEqual([400, "voice_turns_invalid"]);
+    }
+    expect(written(w)).toEqual([]);
+    expect((await record(w, c.call)).turns).toBeUndefined();
+  });
+
+  it("is refused for another call, a closed call, or any session but the call's own", async () => {
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
+    await w.allow();
+    const c = await w.open();
+    expect((await post(w, c, { turns: [T("person", "hi")] }, "vc_someone_else")).body.code).toBe("voice_call_ended");
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/turns`, { token: "ana", body: { turns: [T("person", "hi")] } })).body.code).toBe("voice_call_scope");
+    await w.end(c, { seconds: 5, reason: "hangup" });
+    expect((await post(w, c, { turns: [T("person", "hi")] })).body.code).toBe("voice_call_ended");
+    expect(written(w)).toEqual([]);
+  });
+
+  it("masks codes and secrets as a typed message's, cuts a long turn, keeps each time within the call, and leaves an empty turn out", async () => {
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
+    await w.allow();
+    const c = await w.open();
+    w.later(10_000);
+    const r = await post(w, c, { turns: [T("person", "my code is 482913", "2020-01-01T00:00:00Z"), T("person", "x".repeat(VOICE.turnChars + 50), "2099-01-01T00:00:00Z"), T("voice", "   ")] });
+    expect(r.body).toEqual({ written: 2 });
+    const events = [...w.agents.events.values()].flat().filter((e) => e.kind === "spoken_turn");
+    expect(events).toHaveLength(2);
+    expect((events[0]!.body as { text: string }).text).not.toContain("482913");
+    expect((events[1]!.body as { text: string }).text).toHaveLength(VOICE.turnChars);
+    const opened = Date.parse((await record(w, c.call)).opened_at!);
+    expect(events.map((e) => Date.parse(e.time))).toEqual([opened, w.now().getTime()]);
+  });
+
+  it("writes at most VOICE.turnsPerCall turns in a call, counted before they're written, and logs counts only", async () => {
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
+    await w.allow();
+    const c = await w.open();
+    const key = `t_acme#voice-call#${c.call}`;
+    await w.store.put(key, { ...(await record(w, c.call)), turns: VOICE.turnsPerCall - 1 }, new Date(T0.getTime() + VOICE.recordMs));
+    const logs: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => { logs.push(String(line)); });
+    try {
+      expect((await post(w, c, { turns: [T("person", "one"), T("person", "two secret words"), T("person", "three")] })).body).toEqual({ written: 1, dropped: 2 });
+      expect((await post(w, c, { turns: [T("person", "four")] })).body).toEqual({ written: 0, dropped: 1 });
+      // A write kiff/agents fails still used its turns up: the cap is never passed.
+      await w.store.put(key, { ...(await record(w, c.call)), turns: VOICE.turnsPerCall - 1 }, new Date(T0.getTime() + VOICE.recordMs));
+      w.agents.fail.set("appendTurns", new Error("agents down"));
+      expect((await post(w, c, { turns: [T("person", "five")] })).status).toBe(502);
+      expect((await record(w, c.call)).turns).toBe(VOICE.turnsPerCall);
+    } finally {
+      spy.mockRestore();
+    }
+    // The one written, and the one kiff/agents failed, to the chat the first went to.
+    expect(written(w)).toEqual([`appendTurns ${RAE} live 1`, `appendTurns ${RAE} ${(await record(w, c.call)).chat} 1`]);
+    const turnLogs = logs.filter((l) => l.includes("voice_turns"));
+    expect(turnLogs.length).toBeGreaterThan(0);
+    for (const l of turnLogs) expect(l).not.toMatch(/one|two|secret|three|four|five/);
+  });
+
+  it("never stands in for a yes: \"yes, send it\" said while a held call and its approval wait answers nothing and starts nothing", async () => {
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
+    await w.allow();
+    const ana = { requester: { kind: "member" as const, id: "u_ana" } };
+    const run = await w.agents.api.startRun("t_acme", RAE, "Refund order 7", ana);
+    const waiting = w.agents.runs.find((r) => r.id === run.id)!;
+    w.agents.ask(waiting, { type: "approval", id: "ap1", grant: "g1" });
+    Object.assign(waiting, { status: "PAUSED", requirements: [{ call_id: "c1", tool: "stripe_refund", input: {}, operation: "op", exception: "exc_1", expires: "2026-12-06T10:00:00Z" }] });
+    const was = JSON.stringify(waiting);
+    const c = await w.open();
+    w.agents.calls.length = 0;
+    const kiffBefore = w.kiffCalls.length;
+    expect((await post(w, c, { turns: [T("person", "yes, send it"), T("person", "approve")] })).body).toEqual({ written: 2 });
+    // The only thing done in kiff/agents is the write: no run, no card answered, no held call let go, no steer.
+    expect(w.agents.calls).toEqual([`appendTurns ${RAE} live 2`]);
+    expect(JSON.stringify(w.agents.runs.find((r) => r.id === run.id))).toBe(was);
+    // And nothing at KIFF past the call's own checks: no approval, no draft, no grant.
+    expect(w.kiffCalls.slice(kiffBefore).map((k) => new URL(k.url).pathname).filter((p) => !/^\/v1\/me(\/access|\/run-grants(\/.*)?)?$/.test(p))).toEqual([]);
+    // Spoken words are never what the person typed before a card.
+    const shown = await chat(w, true);
+    expect(shown.filter((m) => m.spoken).map((m) => m.text)).toEqual(["yes, send it", "approve"]);
+    const card = { at: new Date(w.now().getTime() + 60_000).toISOString(), session: shown[0]!.session };
+    const typed: ThreadMessage = { id: "run9.in", at: T0.toISOString(), from: "owner", kind: "message", text: "Refund order 7", session: card.session };
+    const before = typedBefore([...(shown as ThreadMessage[]), typed], card);
+    expect(before).toContainEqual(typed);
+    expect(before.filter((m) => m.spoken)).toEqual([]);
+  });
+
+  it("keeps spoken turns in the data export, marked spoken, and as long as messages", async () => {
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
+    await w.allow();
+    const c = await w.open();
+    await post(w, c, { turns: [T("person", "Hello!"), T("voice", "Hi, I'm Rae.")] });
+    const r = await w.call("GET", "/v1/me/chats/export", { token: "ana" });
+    expect(r.status).toBe(200);
+    const msgs = r.body.tafs.find((t: { id: string }) => t.id === RAE).chats.flatMap((x: { messages: unknown[] }) => x.messages);
+    expect(msgs.map((m: { from: string; text: string; spoken?: true }) => [m.from, m.text, m.spoken])).toEqual([["owner", "Hello!", true], ["voice", "Hi, I'm Rae.", true]]);
+    expect(r.body.readable).toContain("You (spoken on a call):\nHello!");
+    expect(r.body.readable).toContain("The voice (spoken on a call):\nHi, I'm Rae.");
+  });
+
+  it("writes at most VOICE.turnsPerDay turns an account's day, across its calls, and starts again the next day", async () => {
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
+    await w.allow();
+    const c = await w.open();
+    await w.store.put("t_acme#voice-day-turns#2026-12-06", VOICE.turnsPerDay - 1);
+    expect((await post(w, c, { turns: [T("person", "one"), T("person", "two"), T("person", "three")] })).body).toEqual({ written: 1, dropped: 2 });
+    expect(await w.store.get("t_acme#voice-day-turns#2026-12-06")).toBe(VOICE.turnsPerDay);
+    // Another call the same day writes none.
+    await w.end(c, { seconds: 10, reason: "hangup" });
+    const c2 = await w.open();
+    expect((await post(w, c2, { turns: [T("person", "four")] })).body).toEqual({ written: 0, dropped: 1 });
+    // The next day (UTC) starts again.
+    w.later(24 * 3600_000);
+    await w.end(c2, { seconds: 10, reason: "hangup" });
+    const c3 = await w.open();
+    expect((await post(w, c3, { turns: [T("person", "five")] })).body).toEqual({ written: 1 });
+  });
+
+  it("goes with the account: Delete account erases the chats they're in at kiff/agents, and the call's record keeps no words", async () => {
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
+    await w.allow();
+    const c = await w.open();
+    await post(w, c, { turns: [T("person", "Hello!"), T("voice", "Hi, I'm Rae.")] });
+    expect(JSON.stringify(await record(w, c.call))).not.toMatch(/Hello|Rae\./);
+    const r = await w.call("POST", "/v1/account/delete", { token: "ana-owner", body: {} });
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(w.agents.calls).toContain("eraseTenant");
+    expect(w.agents.sessions.filter((s) => (s as { tenant?: string }).tenant === "t_acme")).toEqual([]);
+  });
+
+  it("takes no turn itself while the switch is off, nor for a call that ended between its check and the count", async () => {
+    const store = memoryStore(() => T0);
+    const rec = { call: "vc1", tenant: "t_acme", state: "open", opened_at: T0.toISOString(), expires_at: new Date(T0.getTime() + VOICE.recordMs).toISOString() } as VoiceCall;
+    await store.put("t_acme#voice-call#vc1", rec);
+    const turns = [T("person", "hi")];
+    expect(await takeTurns({ store, config: async () => ({ on: true }) }, rec, turns, T0)).toEqual({ take: [], dropped: 0 });
+    expect(((await store.get("t_acme#voice-call#vc1")) as VoiceCall).turns).toBeUndefined();
+    await store.put("t_acme#voice-call#vc1", { ...rec, state: "ended" });
+    await expect(takeTurns({ store, config: async () => ({ on: true, turns: true }) }, rec, turns, T0)).rejects.toMatchObject({ code: "voice_call_ended" });
+    expect(((await store.get("t_acme#voice-call#vc1")) as VoiceCall).turns).toBeUndefined();
+  });
+
+  it("checks a turns post in spokenTurns alone, with no record of anything but the call's times", () => {
+    const rec = { opened_at: T0.toISOString(), minted_at: T0.toISOString() } as VoiceCall;
+    expect(spokenTurns({ turns: [T("voice", "OK")] }, rec, T0)).toEqual([T("voice", "OK")]);
+    expect(() => spokenTurns({ turns: [T("person", "hi")], chat: "x" }, rec, T0)).toThrow(/only turns/);
+  });
+
+  it("writes the turn's shape the apps build from", async () => {
+    const w = world({ turns: true, turnBuilds: { ios: [5000] } });
+    await w.allow();
+    const c = await w.open();
+    const r = await post(w, c, { turns: [T("person", "Hello!"), T("voice", "Hi, I'm Rae.")] });
+    const shown = (await chat(w, true)).map(({ id: _id, ...m }) => m);
+    contract("voice-call-turns", "A voice call's turns in the taf's chat (TAFS_VOICE_TURNS; off, nothing is written). The relay posts POST /v1/voice/calls/{call}/turns with the call's session and credential (as its check), {turns: [{by: person | voice, text, at}]}: at most 10 turns a post, each cut at 2,000 characters and masked as a typed message, its time kept within the call; anything else in the post or a turn is 400 voice_turns_invalid, so no field names a chat, a taf or a person: they all come from the call's record. The answer says how many were written, and `dropped` past the call's 300 turns. A turn starts no run and answers no card. The chat read (GET /v1/tafs/{id}/conversation, and /{session}) carries them only with ?spoken_turns=1: each a message with `spoken: true`, `from: owner` for the person's words and `from: voice` for the voice's own, which is never the taf's answer, served only to an app whose `X-Tafs-App: <platform>/<build>` is at or past that platform's build in TAFS_VOICE_TURN_BUILDS (none while it's unset). Without the query, the chat is as before; an app must leave out any `from` it doesn't know, never fail the read. The data export keeps them, marked spoken.", { post: r.body, messages: shown });
+  });
+});
+
+describe("Talk from a minimum app build (TAFS_VOICE_MIN_BUILDS)", () => {
+  const MIN = { ios: [4400], windows: [1, 2, 14] };
+  const app = (h: Record<string, string>) => ({ headers: h });
+  /** What an app with these headers is offered: the chat's Talk, GET /v1/me/voice's on, and a start's answer. */
+  const offered = async (w: ReturnType<typeof world>, headers: Record<string, string>) => {
+    const flag = (await w.call("GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", headers })).body.voice;
+    const on = (await w.call("GET", "/v1/me/voice", { token: "ana", headers })).body.on;
+    const start = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {}, headers });
+    if (start.status === 200) await w.end({ call: start.body.call, credential: "" }, { seconds: 0, reason: "hangup" }).catch(() => undefined);
+    return { flag: flag.available, on, start: start.status === 200 ? "ok" : start.body.code };
+  };
+
+  it("changes nothing while unset: an app that says no build is offered Talk as before", async () => {
+    const w = world();
+    await w.allow();
+    expect(await offered(w, {})).toEqual({ flag: true, on: true, start: "ok" });
+  });
+
+  it("offers Talk only from each named platform's build, and to no app that says none, an unnamed platform or a header that isn't one", async () => {
+    for (const [headers, ok] of [
+      [{}, false],
+      [{ "User-Agent": "Tafs/4399 CFNetwork/1568 Darwin/25.0.0" }, false],
+      [{ "User-Agent": "Tafs/4400 CFNetwork/1568 Darwin/25.0.0" }, true],
+      [{ "X-Tafs-App": "ios/4401" }, true],
+      [{ "X-Tafs-App": "windows/1.2.9" }, false],
+      [{ "X-Tafs-App": "windows/1.2.14" }, true],
+      [{ "X-Tafs-App": "windows/1.10.0" }, true],
+      [{ "X-Tafs-App": "linux/9.9.9" }, false],
+      [{ "X-Tafs-App": "android/999" }, false],
+      // The header decides when it's sent: one that isn't a build names no app, whatever the User-Agent says.
+      [{ "X-Tafs-App": "ios/latest", "User-Agent": "Tafs/4500 CFNetwork/1568 Darwin/25.0.0" }, false],
+      [{ "X-Tafs-App": "ios/4399", "User-Agent": "Tafs/4500 CFNetwork/1568 Darwin/25.0.0" }, false],
+      [{ "User-Agent": "tafs-android" }, false],
+    ] as const) {
+      const w = world({ minBuilds: MIN });
+      await w.allow();
+      const got = await offered(w, headers);
+      expect(got, JSON.stringify(headers)).toEqual(ok ? { flag: true, on: true, start: "ok" } : { flag: false, on: false, start: "voice_app_update" });
+    }
+  });
+
+  it("never stops a call the relay holds: the relay's redemption and checks carry no app, and go on", async () => {
+    const w = world({ minBuilds: MIN });
+    await w.allow();
+    const minted = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {}, headers: { "X-Tafs-App": "ios/4400" } });
+    expect(minted.status).toBe(200);
+    const redeemed = await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: minted.body.ticket, voice_session: minted.body.voice_session } });
+    expect(redeemed.status).toBe(200);
+    const check = await w.call("POST", `/v1/voice/calls/${minted.body.call}/check`, { token: minted.body.voice_session, credential: redeemed.body.credential, body: { seconds: 5 } });
+    expect(check.status).toBe(200);
+  });
+
+  it("reads the setting fail-closed, compares builds part by part, and the deploy keeps it", () => {
+    expect(voiceMinBuilds(undefined)).toBeUndefined();
+    expect(voiceMinBuilds(" ; ")).toBeUndefined();
+    expect(voiceMinBuilds("ios:4400; windows:1.2.14")).toEqual(MIN);
+    // A typo names nothing: that platform, and with only typos every app, gets no Talk.
+    expect(voiceMinBuilds("ios:44OO;iphone:1;windows:1.2.14")).toEqual({ windows: [1, 2, 14] });
+    expect(voiceMinBuilds("ios=4400")).toEqual({});
+    expect(appBuildOK({ minBuilds: {} }, { platform: "ios", build: [9999] })).toBe(false);
+    expect(appBuildOK({}, undefined)).toBe(true);
+    expect(compareBuilds([1, 2, 10], [1, 2, 9])).toBe(1);
+    expect(compareBuilds([1, 2], [1, 2, 0])).toBe(0);
+    expect(compareBuilds([1, 2, 0, 1], [1, 2])).toBe(1);
+    expect(compareBuilds([4399], [4400])).toBe(-1);
+    expect(appBuildOf("macos/2.0.1", "")).toEqual({ platform: "macos", build: [2, 0, 1] });
+    expect(appBuildOf("", "Tafs/4400 CFNetwork/1568 Darwin/25.0.0")).toEqual({ platform: "ios", build: [4400] });
+    for (const bad of ["ios/", "ios/1.2.3.4.5", "ios/-1", "IOS/4400", "ios/4400 extra", "watch/12", "ios/1e3"]) expect(appBuildOf(bad, "Tafs/4500 CFNetwork/1"), bad).toBeUndefined();
+    expect(voiceAccess({ TAFS_VOICE: "on", TAFS_VOICE_MIN_BUILDS: "ios:4400" }).minBuilds).toEqual({ ios: [4400] });
+    expect(voiceAccess({ TAFS_VOICE: "on" }).minBuilds).toBeUndefined();
+    expect(readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8")).toContain("TAFS_VOICE_MIN_BUILDS");
   });
 });

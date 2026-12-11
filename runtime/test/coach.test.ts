@@ -896,6 +896,9 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect((await w.tool("run_stop", { taf: RAE, run: run.id }, { act: "u_max" })).json).toMatchObject({ status: "CANCELLED" });
     // Changing versions takes manage, which no one here has.
     expect(await w.tool("version_try", { taf: RAE, n: 2 }, { act: "u_max" })).toMatchObject({ isError: true, text: expect.stringContaining("people who manage it") });
+    // Who may stop a taf's schedule, and who may change where its results go (owner email included).
+    expect(await w.tool("taf_pause", { taf: RAE, action: "pause" }, { act: "u_ana" })).toMatchObject({ isError: true, text: expect.stringContaining("oversee or manage it") });
+    expect(await w.tool("taf_results", { taf: RAE, places: ["owner_email"] }, { act: "u_max" })).toMatchObject({ isError: true, text: expect.stringContaining("people who manage it") });
   });
 
   it("steers a run a person started in the app from their own Coach chat, never from anyone else's", async () => {
