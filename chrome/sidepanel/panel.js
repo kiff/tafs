@@ -12,13 +12,21 @@ import { wordsLanguage, direction } from "../src/direction.js";
 import { firstRunSteps, chosenWords } from "../src/firstrun.js";
 import { kiffErrorWords } from "../src/kiff.js";
 import { startsDay, timeLabel, dayLabel, workLine, workRows, pluralKey, canReport, reportBody, reportOutcome, ownerActions, cardShown, REPORT_NOTE_MAX } from "../src/chatrow.js";
+import { openServed, askServed, sayServed } from "../src/served.js";
 
-const t = (key, ...subs) => chrome.i18n.getMessage(key, subs) || key;
+// The words' language: the catalog served, which is English for a language the extension doesn't ship (direction.js).
+const WORDS = wordsLanguage(chrome.i18n.getMessage);
+// tafs cloud's served words for that language, as kept at the last ask, laid over the catalog before anything is drawn
+// (served.js): a line is the served one only where the shared vector says it may be, else the catalog's. A new pack is
+// asked for in the background and kept for the next open, so nothing on screen changes under the person.
+const SERVED = await openServed(WORDS, async (folder) => (await fetch(chrome.runtime.getURL(`_locales/${folder}/messages.json`))).json());
+askServed(WORDS);
+const t = (key, ...subs) => sayServed(SERVED, key, subs) ?? (chrome.i18n.getMessage(key, subs) || key);
 // The panel's language, for each message's time and a day's header (chatrow.js), as its words are.
 const LANG = chrome.i18n.getUILanguage();
-// The page's language and direction are the words' own: the catalog served, which is English for a language the extension
-// doesn't ship (direction.js). The layout is logical (start and end), so Arabic, Hebrew and Urdu read right to left.
-document.documentElement.lang = wordsLanguage(chrome.i18n.getMessage);
+// The page's language and direction are the words' own. The layout is logical (start and end), so Arabic, Hebrew and Urdu
+// read right to left.
+document.documentElement.lang = WORDS;
 document.documentElement.dir = direction(document.documentElement.lang);
 /** [text] into `el` by the one right-to-left rule (paragraphs.js): words from outside the catalog, such as a taf's name or a site. */
 const drawn = (el, text) => setWords(document, el, text, document.documentElement.dir);
@@ -152,7 +160,8 @@ const STEP_WORDS = {
  * without the taf, so it's yours now"), else the code as it is ("not done (<code>)"). Only a plain code names a key.
  */
 function stepRefusedWords(code) {
-  const own = /^[a-z_]{1,40}$/.test(String(code)) ? chrome.i18n.getMessage("step_refused_" + code) : "";
+  // A code with no line of its own gives no line, served or not: only the catalog's names are served.
+  const own = /^[a-z_]{1,40}$/.test(String(code)) && chrome.i18n.getMessage("step_refused_" + code) ? t("step_refused_" + code) : "";
   return own || t("step_refused", code);
 }
 

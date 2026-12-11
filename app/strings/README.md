@@ -84,7 +84,8 @@ The terms, the voice and the rules are in [docs/languages.md](../../docs/languag
   `extension.*` lines, under their names there without the area (`extension.pair_title` is `pair_title`), and the
   phones' lines it shows, under its own name for each (`EXTENSION_KEYS`). A count is its six `_zero` … `_other` lines,
   and `{name}` is Chrome's `$NAME$`. English's notes for translators are in `extension_notes.json`. The `extension.*`
-  lines are in no other app's files.
+  lines are in no other app's files. It also writes `chrome/src/wordkeys.js`, the served words reader's map: each
+  name's shared key, each count's forms in each language, and `held.json`'s rules.
 
 **Nobody edits the generated files by hand.** `python3 app/strings/generate.py --check`
 fails when one differs from what the generator writes, and CI runs it.
