@@ -197,11 +197,12 @@ describe("consent A for voice calls", () => {
     expect((await w.call("GET", "/v1/me/voice", { token: "ana", language: "xx" })).body.words.lang).toBe("en");
   });
 
-  it("version 3.1 says Microsoft may store what's said for a short time, and the chat keeps it for 30 days, in every language", () => {
+  it("version 3.1 says Microsoft may store what's said for a short time, and the whole call is written in the chat for 30 days, in every language", () => {
     expect(VOICE_CONSENT_VERSION).toBe("2026-12-11");
     const en = VOICE_CONSENT.en!.body;
     expect(en).toContain("Microsoft doesn't use any of it to train models or share it with OpenAI. It may store it for a short time to check for misuse, and if its automatic checks flag something, people in Europe may review that part.");
-    expect(en).toContain("only what you send to the taf and its answer stay in the chat, as text, for 30 days.");
+    expect(en).toContain("tafs keeps no recording, but the whole call is written in the taf's chat as text while you talk: your words, any other voice it picked up, and the replies you hear, each marked as spoken. They're part of the chat, like messages you type, and stay there for 30 days.");
+    expect(en).not.toContain("only what you send to the taf");
     expect(en).not.toContain("doesn't keep it");
     for (const [lang, t] of Object.entries(VOICE_CONSENT)) {
       expect(t.body.split("30").length - 1, lang).toBe(1);
