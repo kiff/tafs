@@ -54,13 +54,13 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 
 ### On Android
 
-- **Talk:** as the voice design draws it (F as refined on 6 Dec): the 56 dp mascot just above the box at its end side (the
-  left in a right-to-left language), never in the box, with a visible "Talk" under it, since the box's mic stays dictation
-  (`views/VoiceViews.kt`, `TalkButton`). Its face is the taf's state as tafs cloud names it: Working while it runs, Needs you
-  while it waits, else Idle (`talkFace`). A result arriving while the chat is on screen (a run the chat showed working or
-  waiting comes back done with something to show, `resultArrived`) shows Success: one bounce, then the taf's state again. A run
-  first seen already done, or one that came while the chat was unseen, shows none. It moves as Home's `look.mascot_motion` says
-  (`LocalMascotMotion`), and is still with the
+- **Talk:** as the voice design draws it (`design/voice-f-mockup`, Talk floating over the chat):
+  the 56 dp mascot floating over the chat at its bottom end (the left in a right-to-left language), never in a band of its
+  own and never in the box, with a visible "Talk" under it, since the box's mic stays dictation (`views/VoiceViews.kt`,
+  `TalkButton`; `views/TafChatView.kt`, `talkShown`). The chat's list ends with room as tall as Talk (`TalkRoom`), so at its
+  newest the last message ends above it, and scrolled up the chat passes under it. Its face is always the Calling still,
+  floating, with no rings and no Success bounce (`Mascot(..., effects = false)`), whatever the taf is doing. It's hidden while
+  a call is on. It moves as Home's `look.mascot_motion` says (`LocalMascotMotion`), and is still with the
   phone's animations off. TalkBack reads it as one button, "Talk to {taf}". A taf's chat, never Coach's, shows it once tafs
   cloud says calls are on (`on`) and consent A is given or can be drawn whole (`app/VoiceCalls.kt`, `VoiceUi.talkable`), and
   only where that taf's chat read says a call would start (`VoiceUi.talkableOn`). That word is the chat read's `voice`
@@ -117,8 +117,23 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **The pictures** (Android): `VoiceScreenshots` draws a taf's chat with Talk and the call while the taf thinks, light and
   dark, from tafs cloud's own voice answers (`contracts/voice-call.json`) with no account or device, into
   `docs/screenshots/android/voice/` when asked (`-PvoiceScreenshots`), to read beside the voice design. Every run draws them, so
-  a screen that no longer draws fails. `VoiceDesignTest` holds what the design says: Talk above the box and never in it, its
-  face, the per-taf flag, one End call, About voice, and a call ending when the app leaves the screen.
+  a screen that no longer draws fails. `VoiceDesignTest` holds what the design says: Talk floating over the chat above the
+  box and never in a band, the Calling still with no rings, the per-taf flag, one End call, About voice, the call made small
+  and its bar, Mute, a call's turns drawn as said, and a call ending when the app leaves the screen.
+- **The call made small** (Android): the chevron at the top of the call screen, at the start side of the taf's name, and
+  Back make the call a bar over the taf's chat (`VoiceCalls.small`, `VoiceCallBar`); the call goes on, and Back never ends
+  it. The bar shows the Calling mascot, the status as on the call screen, or Muted, the call's time, Mute and End call; a tap
+  on it opens the call screen again, and TalkBack names it "Open the call with {taf}" with the status as its state. Talk is
+  hidden and the box's mic is off and dimmed while the call holds the microphone, and dictation already listening stops
+  when the call starts. A call that ends while small comes back
+  full screen to say so, and why. The chevron's screen-reader name comes with its words (`voice.call.minimize`).
+- **Mute** (Android): the bar's Mute sends silence frames while muted, never no frames (`VoiceSession.muted`), so the relay
+  keeps the call and a half-said turn ends; Unmute hears again. Opened again from the bar, the call screen stays muted
+  and says so ("Muted", with Unmute under it), never what it would hear. The relay's own `{"type":"mute","on":…}` follows once its
+  contract line is on main: until then a muted call ends after the relay's 30 s of quiet, as any quiet call does.
+- **iPhone and iPad follow** in their own change: Talk floating over the chat, and the call made small with its bar and
+  Mute; the iPhone's Talk below is as it is today. On both, a call's spoken turn is never a card's answer and never counts
+  as the owner writing since a card.
 
 ### On iPhone and iPad
 
@@ -302,7 +317,7 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
 - **kiff/agents' half:** the route that appends them with no run, and a later run reading them as spoken, never as
   typed, is kiff/agents' own change. Until it's live, the switch stays off.
 
-No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. When a call ends, the taf's chat is read again at once and lands at its newest message, so what was said and answered is in view with no tab switch (the voice says the rest is in the chat). Android also reads it each time a message goes to the taf during the call, so the run it starts is followed as it works and its answer is in the chat when the call ends; and it reads it again when the call ends on its own and when the person leaves it (`VoiceCalls`, `ended`). The call's start and a taf's message carry the device's IANA zone (`X-Time-Zone`), which tafs cloud checks and uses for the dates and times it says, else the account's zone. Words not sent live in the
+No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. When a call ends, the taf's chat is read again at once and lands at its newest message, so what was said and answered is in view with no tab switch (the voice says the rest is in the chat). Android names itself to tafs cloud on every signed-in request, `X-Tafs-App: android/<versionCode>` (`TafsCloud.app`), and it asks for a call's turns (`?spoken_turns=1`) on every thread read, Coach's included: the person's spoken words are drawn with "Said in a call" and the voice's lines as "The voice", never as the taf's answer, and a spoken turn is never offered as Retry or matched to a typed message. A chat message from a sender it doesn't draw is left out of the thread, never a failed read. Android also reads it each time a message goes to the taf during the call, so the run it starts is followed as it works and its answer is in the chat when the call ends; and it reads it again when the call ends on its own and when the person leaves it (`VoiceCalls`, `ended`). The call's start and a taf's message carry the device's IANA zone (`X-Time-Zone`), which tafs cloud checks and uses for the dates and times it says, else the account's zone. Words not sent live in the
 relay's memory for the call only. The relay's logs carry codes and counts, never a word anyone said, and never an
 error's own text.
 

@@ -143,6 +143,12 @@ class VoiceSession(
 
   @Volatile private var over = false
 
+  /**
+   * Mute, from the call bar: while on, the microphone's frames go as silence, never as no frames, so the relay keeps the call and
+   * a half-said turn ends (docs/voice.md). The relay's own mute message waits for its contract line.
+   */
+  @Volatile var muted = false
+
   /** Dials the relay; a start that isn't whole is never opened. */
   fun open() {
     val call = start
@@ -185,7 +191,7 @@ class VoiceSession(
     if (line?.text(VoiceRelay.hello(call)) != true) return end()
     opened = true
     helloTimer?.cancel()
-    val mic = audio.startMic { pcm, length -> if (!over) VoiceRelay.frames(pcm, length).forEach { line?.audio(it) } }
+    val mic = audio.startMic { pcm, length -> if (!over) VoiceRelay.frames(if (muted) ByteArray(length) else pcm, length).forEach { line?.audio(it) } }
     when {
       // Ended while the microphone was starting (a hang-up from another thread): it never stays on.
       over -> audio.stop()

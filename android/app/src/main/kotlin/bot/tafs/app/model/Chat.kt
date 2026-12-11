@@ -115,7 +115,7 @@ data class DoorMark(
   val why: String? = null,
 )
 
-/** One line of a taf's thread: the owner's messages and the taf's replies. */
+/** One line of a taf's thread: the owner's messages, the taf's replies, and in a call's turns the voice's own lines. */
 data class ChatMessage(
   val at: Instant,
   val from: From,
@@ -153,8 +153,14 @@ data class ChatMessage(
   val pageTurn: Boolean = false,
   /** On a run's last answer: the items that run read, drawn as rows under it, each opening the whole item (docs/chat.md). */
   val readItems: List<bot.tafs.app.kiff.TafItem> = emptyList(),
+  /**
+   * Said in a call, not typed (tafs cloud's `spoken: true`, docs/voice.md "A call's turns in the chat"): the person's own words as
+   * heard, or the voice's line ([From.voice]). Drawn with "Said in a call", never as a run's start or an answer to a card.
+   */
+  val spoken: Boolean = false,
 ) {
-  enum class From { owner, taf }
+  /** [voice] is the call's voice (`from: "voice"`): drawn as the voice's line, never as the taf's answer, and never counted as one. */
+  enum class From { owner, taf, voice }
   enum class Kind { kickoff, message, note }
 
   /**
@@ -164,6 +170,7 @@ data class ChatMessage(
   val id: String
     get() = when {
       from == From.taf -> "$session|${at.toEpochMilli()}|taf|${kind.name}"
+      from == From.voice -> "$session|voice|" + (serverId ?: "${at.toEpochMilli()}|${text.hashCode()}")
       serverId != null -> "$session|owner|$serverId"
       else -> "$session|${at.toEpochMilli()}|owner|${text.hashCode()}"
     }
@@ -221,7 +228,8 @@ object SentMessages {
       val copy = messages.indices.firstOrNull { i ->
         val m = messages[i]
         // By tafs cloud's id where the send has one; by its words only where it hasn't (a steer, or an older tafs cloud).
-        i !in taken && m.from == ChatMessage.From.owner &&
+        // A call's spoken turn is never a typed message's copy, even with the same words.
+        i !in taken && m.from == ChatMessage.From.owner && !m.spoken &&
           if (s.serverId != null) m.serverId == s.serverId else m.text == s.text && m.at >= s.at.minus(KEPT)
       } ?: return@filter true
       taken += copy
@@ -314,7 +322,7 @@ object Chat {
     return out
   }
 
-  private fun ChatItem.ownerWords(): String? = (this as? ChatItem.Message)?.message?.takeIf { it.from == ChatMessage.From.owner }?.text
+  private fun ChatItem.ownerWords(): String? = (this as? ChatItem.Message)?.message?.takeIf { it.from == ChatMessage.From.owner && !it.spoken }?.text
 
   /** The owner's message on its way ("pending"): the phone dated it, and what comes while Coach answers it belongs after it. */
   private fun ChatItem.onItsWay(): Boolean =
@@ -384,6 +392,7 @@ object Chat {
       val key = when {
         server == null -> item.id
         m.from == ChatMessage.From.owner -> "o|$server"
+        m.from == ChatMessage.From.voice -> "v|$server"
         else -> runOf(server)?.let { run -> "t|$run|${perRun.merge(run, 1, Int::plus)!! - 1}" } ?: item.id
       }
       if (seen.add(key)) key else "$key#$i".also { seen.add(it) }

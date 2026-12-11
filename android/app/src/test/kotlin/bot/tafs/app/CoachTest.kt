@@ -166,7 +166,7 @@ class CoachTest {
     val m = coach(thread(listOf(msg("taf", "Let's plan it.", "2026-10-28T08:00:00Z")), listOf(shown(plan, "2026-10-28T08:00:01Z"), shown(notice, "2026-10-28T08:00:02Z"))))
     assertEquals(listOf("Let's plan it."), m.state.value.chats[COACH_CHAT]!!.map { it.text })
     assertEquals(listOf("plan", "n1"), m.state.value.coachComponents.map { it.id })
-    assertEquals("https://cloud.tafs.kiff.dev/v1/tafs/setup_1/conversation", transport.requestsTo(conversation).single().url)
+    assertEquals("https://cloud.tafs.kiff.dev/v1/tafs/setup_1/conversation?spoken_turns=1", transport.requestsTo(conversation).single().url)
   }
 
   @Test fun aCardTheAppDoesNotKnowOrCannotReadIsLeftOutAndTheThreadStillReads() = runTest {
