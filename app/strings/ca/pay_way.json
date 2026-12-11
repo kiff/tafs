@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Afegeix al Card",
+  "pay_way.allow_from_now": "Permet aquesta manera a partir d'ara…",
+  "pay_way.ask": "{taf} pot comprar per tu dins del teu Card. Quan una botiga es pot pagar de més d'una manera, quines maneres pot fer servir {taf}, i en quin ordre?",
+  "pay_way.ask_first": "Si cap no encaixa, primer t'ho pregunto.",
+  "pay_way.cant_here": "No el puc comprar aquí jo mateix: aquesta botiga rep la targeta al formulari propi de la seva empresa de pagaments, que jo no empleno.",
+  "pay_way.card_lets_chrome": "Aquesta botiga rep la targeta al formulari propi de la seva empresa de pagaments, que jo no empleno. El teu Card em permet preparar-ho al teu Chrome en lloc d'això.",
+  "pay_way.card_on_page": "Una targeta creada només per a aquesta comanda, a la pàgina de la botiga",
+  "pay_way.chrome": "A punt al teu Chrome, i pagues amb la teva targeta",
+  "pay_way.dont_buy": "No el compris",
+  "pay_way.get_ready_chrome": "Prepara-ho al teu Chrome",
+  "pay_way.how": "Com vols pagar? El total és {total}, tal com vam acordar.",
+  "pay_way.open_shop": "Obre la pàgina de la botiga",
+  "pay_way.open_shop_ask": "Obro la pàgina de la botiga perquè hi paguis? He comprovat el preu ({price}) i el lliurament ({delivery}).",
+  "pay_way.shop_page": "La pàgina de la botiga, oberta perquè paguis tu",
+  "pay_way.sign_next": "Després signaràs el Card, com per a qualsevol límit.",
+  "pay_way.token": "Una targeta creada només per a aquesta comanda, a través del sistema propi de la botiga",
+  "pay_way.waiting_fill": "T'espera. No s'emplena ni es paga res fins que triïs.",
+  "pay_way.waiting_pay": "T'espera. No es paga res fins que triïs."
+}

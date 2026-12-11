@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Card'a ekle",
+  "pay_way.allow_from_now": "Bu yola bundan sonra izin ver…",
+  "pay_way.ask": "{taf}, Card'ınız içinde sizin için satın alabilir. Bir mağazada birden fazla şekilde ödeme yapılabildiğinde {taf} hangi yolları, hangi sırayla kullanabilir?",
+  "pay_way.ask_first": "Hiçbiri uymazsa önce size sorarım.",
+  "pay_way.cant_here": "Burada kendim satın alamam: bu mağaza kartı ödeme şirketinin kendi formunda alıyor ve ben o formu doldurmuyorum.",
+  "pay_way.card_lets_chrome": "Bu mağaza kartı ödeme şirketinin kendi formunda alıyor ve ben o formu doldurmuyorum. Card'ınız bunun yerine Chrome'unuzda hazırlamama izin veriyor.",
+  "pay_way.card_on_page": "Yalnızca bu sipariş için oluşturulan bir kart, mağazanın sayfasında",
+  "pay_way.chrome": "Chrome'unuzda hazır, ödemeyi kendi kartınızla siz yaparsınız",
+  "pay_way.dont_buy": "Satın alma",
+  "pay_way.get_ready_chrome": "Chrome'unuzda hazırla",
+  "pay_way.how": "Nasıl ödemek istersiniz? Toplam, anlaşıldığı gibi {total}.",
+  "pay_way.open_shop": "Mağaza sayfasını aç",
+  "pay_way.open_shop_ask": "Orada ödemeniz için mağaza sayfasını açayım mı? Fiyatı ({price}) ve teslimatı ({delivery}) kontrol ettim.",
+  "pay_way.shop_page": "Ödemeyi kendiniz yapmanız için açılan mağaza sayfası",
+  "pay_way.sign_next": "Ardından, her sınırda olduğu gibi Card'ı imzalarsınız.",
+  "pay_way.token": "Yalnızca bu sipariş için oluşturulan bir kart, mağazanın kendi sistemi üzerinden",
+  "pay_way.waiting_fill": "Sizi bekliyor. Siz seçene kadar hiçbir şey doldurulmaz ya da ödenmez.",
+  "pay_way.waiting_pay": "Sizi bekliyor. Siz seçene kadar hiçbir şey ödenmez."
+}

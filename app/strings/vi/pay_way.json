@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Thêm vào Card",
+  "pay_way.allow_from_now": "Cho phép cách này từ nay về sau…",
+  "pay_way.ask": "{taf} có thể mua thay bạn trong phạm vi Card của bạn. Khi một cửa hàng có thể thanh toán theo nhiều cách, {taf} được dùng những cách nào, theo thứ tự nào?",
+  "pay_way.ask_first": "Nếu không cách nào phù hợp, tôi sẽ hỏi bạn trước.",
+  "pay_way.cant_here": "Tôi không thể tự mua ở đây: cửa hàng này nhận thẻ trong biểu mẫu riêng của công ty thanh toán, và tôi không điền biểu mẫu đó.",
+  "pay_way.card_lets_chrome": "Cửa hàng này nhận thẻ trong biểu mẫu riêng của công ty thanh toán, và tôi không điền biểu mẫu đó. Thay vào đó, Card của bạn cho phép tôi chuẩn bị trong Chrome của bạn.",
+  "pay_way.card_on_page": "Một thẻ chỉ tạo cho đơn hàng này, trên trang của cửa hàng",
+  "pay_way.chrome": "Chuẩn bị sẵn trong Chrome của bạn, và bạn thanh toán bằng thẻ của chính mình",
+  "pay_way.dont_buy": "Không mua",
+  "pay_way.get_ready_chrome": "Chuẩn bị trong Chrome của bạn",
+  "pay_way.how": "Bạn muốn thanh toán thế nào? Tổng cộng là {total}, như đã thống nhất.",
+  "pay_way.open_shop": "Mở trang của cửa hàng",
+  "pay_way.open_shop_ask": "Tôi mở trang của cửa hàng để bạn thanh toán ở đó nhé? Tôi đã kiểm tra giá ({price}) và giao hàng ({delivery}).",
+  "pay_way.shop_page": "Trang của cửa hàng, mở sẵn để bạn tự thanh toán",
+  "pay_way.sign_next": "Tiếp theo bạn sẽ ký Card, như với mọi hạn mức.",
+  "pay_way.token": "Một thẻ chỉ tạo cho đơn hàng này, qua hệ thống riêng của cửa hàng",
+  "pay_way.waiting_fill": "Đang chờ bạn. Không có gì được điền hay thanh toán cho đến khi bạn chọn.",
+  "pay_way.waiting_pay": "Đang chờ bạn. Không có gì được thanh toán cho đến khi bạn chọn."
+}

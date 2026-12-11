@@ -1,0 +1,20 @@
+{
+  "pay_way.add": "Tambahkan ke Card",
+  "pay_way.allow_from_now": "Izinkan cara ini mulai sekarang…",
+  "pay_way.ask": "{taf} bisa membeli untuk Anda dalam batas Card Anda. Jika sebuah toko bisa dibayar dengan lebih dari satu cara, cara mana yang boleh dipakai {taf}, dan dengan urutan apa?",
+  "pay_way.ask_first": "Jika tidak ada yang cocok, saya tanya Anda dulu.",
+  "pay_way.cant_here": "Saya tidak bisa membelinya sendiri di sini: toko ini menerima kartu lewat formulir milik perusahaan pembayarannya, yang tidak saya isi.",
+  "pay_way.card_lets_chrome": "Toko ini menerima kartu lewat formulir milik perusahaan pembayarannya, yang tidak saya isi. Card Anda mengizinkan saya menyiapkannya di Chrome Anda sebagai gantinya.",
+  "pay_way.card_on_page": "Kartu yang dibuat khusus untuk pesanan ini, di halaman toko",
+  "pay_way.chrome": "Disiapkan di Chrome Anda, dan Anda membayar dengan kartu Anda sendiri",
+  "pay_way.dont_buy": "Jangan beli",
+  "pay_way.get_ready_chrome": "Siapkan di Chrome Anda",
+  "pay_way.how": "Bagaimana Anda ingin membayar? Totalnya {total}, sesuai kesepakatan.",
+  "pay_way.open_shop": "Buka halaman toko",
+  "pay_way.open_shop_ask": "Perlu saya buka halaman toko agar Anda membayar di sana? Saya sudah memeriksa harga ({price}) dan pengiriman ({delivery}).",
+  "pay_way.shop_page": "Halaman toko, dibukakan agar Anda membayar sendiri",
+  "pay_way.sign_next": "Selanjutnya Anda menandatangani Card, seperti untuk batas apa pun.",
+  "pay_way.token": "Kartu yang dibuat khusus untuk pesanan ini, melalui sistem toko itu sendiri",
+  "pay_way.waiting_fill": "Menunggu Anda. Tidak ada yang diisi atau dibayar sampai Anda memilih.",
+  "pay_way.waiting_pay": "Menunggu Anda. Tidak ada yang dibayar sampai Anda memilih."
+}
