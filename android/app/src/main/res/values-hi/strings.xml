@@ -3131,6 +3131,7 @@
     <string name="voice_bubble_label">%1$s से बात करें</string>
     <string name="voice_bubble_talk">बात करें</string>
     <string name="voice_call_about">आवाज़ के बारे में</string>
+    <string name="voice_call_bar_label">%1$s के साथ कॉल खोलें</string>
     <string name="voice_call_chat">चैट</string>
     <string name="voice_call_company_limit_reached">आपकी कंपनी अपनी मासिक खर्च सीमा तक पहुँच गई है। बिलिंग संभालने वाला व्यक्ति इसे बढ़ा सकता है।</string>
     <string name="voice_call_connecting">कनेक्ट हो रहा है…</string>
@@ -3143,11 +3144,14 @@
     <string name="voice_call_listening">सुन रहा है…</string>
     <string name="voice_call_mic_refused">tafs माइक्रोफ़ोन का इस्तेमाल नहीं कर सकता। अपने taf से बात करने के लिए, अपने डिवाइस की सेटिंग में इसकी अनुमति दें।</string>
     <string name="voice_call_minutes_left">इस महीने बचे शामिल मिनट: %1$s</string>
+    <string name="voice_call_mute">म्यूट करें</string>
+    <string name="voice_call_muted">म्यूट है</string>
     <string name="voice_call_no_plan">वॉइस कॉल प्लान के साथ आती हैं। अपने taf से बात करने के लिए एक प्लान चुनें।</string>
     <string name="voice_call_note_label">आवाज़ की टिप्पणी · आपके taf को नहीं भेजी जाती</string>
     <string name="voice_call_speaking">बोल रहा है…</string>
     <string name="voice_call_thinking">सोच रहा है…</string>
     <string name="voice_call_unavailable">वॉइस अभी उपलब्ध नहीं है। थोड़ी देर में फिर कोशिश करें।</string>
+    <string name="voice_call_unmute">अनम्यूट करें</string>
     <string name="voice_call_uses_credits">यह कॉल क्रेडिट इस्तेमाल करती है: हर मिनट %1$s।</string>
     <string name="voice_cancel_dictating">बोलकर लिखना रद्द करें</string>
     <string name="voice_cannot">यह फ़ोन %1$s को फ़ोन पर ही पहचान नहीं सकता, इसलिए माइक यहाँ काम नहीं करता। आप इसके बजाय टाइप कर सकते हैं।</string>
@@ -3175,6 +3179,8 @@
     <string name="voice_stopped">बोलकर लिखना रुक गया। फिर शुरू करने के लिए माइक पर टैप करें।</string>
     <string name="voice_tafs_turns_your_voice_into">tafs आपकी आवाज़ को इस डिवाइस पर टेक्स्ट में बदलता है। आपकी आवाज़ कहीं नहीं भेजी जाती।</string>
     <string name="voice_title">बोलकर लिखना</string>
+    <string name="voice_turn_said_in_call">कॉल में कहा गया</string>
+    <string name="voice_turn_voice">आवाज़</string>
     <string name="voice_voice_becomes_text_device_not">आपकी आवाज़ इस डिवाइस पर टेक्स्ट बनती है। जब तक आप भेजते नहीं, वह नहीं भेजी जाती।</string>
     <string name="voice_what_you_said_stays_message">जो आपने कहा वह संदेश बॉक्स में, बिना भेजे रहता है।</string>
     <string name="watch_all_chats">सभी चैट</string>

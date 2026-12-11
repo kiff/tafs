@@ -3051,6 +3051,7 @@
     <string name="voice_bubble_label">%1$sと話す</string>
     <string name="voice_bubble_talk">話す</string>
     <string name="voice_call_about">音声について</string>
+    <string name="voice_call_bar_label">%1$sとの通話を開く</string>
     <string name="voice_call_chat">チャット</string>
     <string name="voice_call_company_limit_reached">会社が毎月の利用上限に達しました。請求を管理する人が上限を引き上げられます。</string>
     <string name="voice_call_connecting">接続しています…</string>
@@ -3063,11 +3064,14 @@
     <string name="voice_call_listening">聞いています…</string>
     <string name="voice_call_mic_refused">tafsはマイクを使用できません。tafと話すには、デバイスの設定でマイクを許可してください。</string>
     <string name="voice_call_minutes_left">今月の残りの含まれる時間：%1$s分</string>
+    <string name="voice_call_mute">ミュート</string>
+    <string name="voice_call_muted">ミュート中</string>
     <string name="voice_call_no_plan">音声通話はプランに含まれます。tafsと話すにはプランを選択してください。</string>
     <string name="voice_call_note_label">音声が書いたメモ・tafには送信されません</string>
     <string name="voice_call_speaking">話しています…</string>
     <string name="voice_call_thinking">考えています…</string>
     <string name="voice_call_unavailable">現在、音声は使用できません。少し待ってからもう一度お試しください。</string>
+    <string name="voice_call_unmute">ミュート解除</string>
     <string name="voice_call_uses_credits">この通話はクレジットを使います：1分あたり%1$s。</string>
     <string name="voice_cancel_dictating">音声入力をキャンセル</string>
     <string name="voice_cannot">このスマートフォンは端末上で%1$sを認識できないため、ここではマイクが使えません。代わりに入力できます。</string>
@@ -3095,6 +3099,8 @@
     <string name="voice_stopped">音声入力が停止しました。もう一度始めるにはマイクをタップしてください。</string>
     <string name="voice_tafs_turns_your_voice_into">tafsはこのデバイス上で声をテキストに変換します。声はどこにも送信されません。</string>
     <string name="voice_title">音声入力</string>
+    <string name="voice_turn_said_in_call">通話中の発言</string>
+    <string name="voice_turn_voice">音声</string>
     <string name="voice_voice_becomes_text_device_not">声はこのデバイス上でテキストになります。あなたが送信するまで送られません。</string>
     <string name="voice_what_you_said_stays_message">話した内容は、未送信のままメッセージ欄に残ります。</string>
     <string name="watch_all_chats">すべてのチャット</string>

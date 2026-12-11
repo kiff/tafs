@@ -66,6 +66,45 @@ def may_do_ids(lines, prefix):
 AS_YOU_WOULD = re.compile(r"\b(as|like|the way) (you would|you'd|a person|a human|a real person|you do)\b", re.IGNORECASE)
 
 
+CALL_TURN_KEYS = ("voice.turn.voice", "voice.turn.said_in_call")
+
+
+def call_turn_faults(lines_by_lang):
+    # A call-turn label is a plain line that names no taf: no placeholder, and not the word "taf", wherever it
+    # stands (right after kana, Hangul or Han too, where a word edge is never found; never inside a Latin word).
+    faults = []
+    for lang, lines in sorted(lines_by_lang.items()):
+        for key in CALL_TURN_KEYS:
+            line = lines.get(key)
+            if not isinstance(line, str) or "{" in line or re.search(r"(?i)(?<![a-z])taf", line):
+                faults.append(f"{lang} {key}")
+    return faults
+
+
+CALL_BAR_PLAIN = ("voice.call.mute", "voice.call.unmute", "voice.call.muted")
+CALL_STATUS = ("voice.call.listening", "voice.call.thinking", "voice.call.speaking")
+
+
+def call_bar_faults(lines_by_lang):
+    # The call made small (docs/voice.md, "The call made small"): Mute and Unmute are two different lines, and the status while
+    # muted is its own line, never one that says the voice is listening, thinking or speaking. The bar's name carries the
+    # taf's name ({taf}) and nothing else in braces.
+    faults = []
+    for lang, lines in sorted(lines_by_lang.items()):
+        plain = [lines.get(k) for k in CALL_BAR_PLAIN]
+        if any(not isinstance(line, str) or "{" in line for line in plain):
+            faults.append(f"{lang} plain")
+            continue
+        mute, unmute, muted = plain
+        if mute == unmute:
+            faults.append(f"{lang} voice.call.unmute")
+        if muted in [lines.get(k) for k in CALL_STATUS]:
+            faults.append(f"{lang} voice.call.muted")
+        if re.findall(r"\{[^}]*\}", lines.get("voice.call.bar_label") or "") != ["{taf}"]:
+            faults.append(f"{lang} voice.call.bar_label")
+    return faults
+
+
 def latin_words(text):
     return set(LATIN_WORD.findall(re.sub(r"\{[^}]*\}", "", text)))
 
@@ -290,6 +329,30 @@ class SharedWords(unittest.TestCase):
     def test_a_shipped_language_has_every_key(self):
         for lang in self.langs["shipped"]:
             self.assertEqual(sorted(set(self.source) - set(self.lines[lang])), [], lang)
+
+    def test_a_call_turns_labels_name_no_taf_in_any_language(self):
+        # A call's turns in the chat (docs/voice.md, What is kept): the voice's turn is labelled as the voice's, never with the
+        # taf's name, so nobody reads it as the taf's answer; and the mark on every spoken turn is one plain line.
+        self.assertEqual(call_turn_faults(self.lines), [])
+
+    def test_the_call_turn_check_still_finds_a_planted_taf(self):
+        planted = {"en": dict(self.lines["en"], **{"voice.turn.voice": "{taf}"}),
+                   "fr": dict(self.lines["fr"], **{"voice.turn.said_in_call": "Dit par taf"}),
+                   "ja": dict(self.lines["ja"], **{"voice.turn.voice": "あなたのtaf"}),
+                   "zh-Hant": dict(self.lines["zh-Hant"], **{"voice.turn.said_in_call": "通話中taf說的話"})}
+        self.assertEqual(call_turn_faults(planted), ["en voice.turn.voice", "fr voice.turn.said_in_call",
+                                                     "ja voice.turn.voice", "zh-Hant voice.turn.said_in_call"])
+
+    def test_the_call_bar_says_muted_only_when_muted_in_every_language(self):
+        self.assertEqual(call_bar_faults(self.lines), [])
+
+    def test_the_call_bar_check_still_finds_a_planted_fault(self):
+        planted = {"en": dict(self.lines["en"], **{"voice.call.muted": self.lines["en"]["voice.call.listening"]}),
+                   "de": dict(self.lines["de"], **{"voice.call.unmute": self.lines["de"]["voice.call.mute"]}),
+                   "ja": dict(self.lines["ja"], **{"voice.call.bar_label": "通話を開く"}),
+                   "ar": dict(self.lines["ar"], **{"voice.call.muted": "{taf}"})}
+        self.assertEqual(call_bar_faults(planted), ["ar plain", "de voice.call.unmute", "en voice.call.muted",
+                                                    "ja voice.call.bar_label"])
 
     def test_every_phone_line_the_chrome_extension_shows_is_here(self):
         # The extension carries its own area and these lines of the phones' (chrome.py); a key renamed or removed here would

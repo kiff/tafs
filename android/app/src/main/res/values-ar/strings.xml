@@ -3451,6 +3451,7 @@
     <string name="voice_bubble_label">تحدّث إلى %1$s</string>
     <string name="voice_bubble_talk">تحدّث</string>
     <string name="voice_call_about">عن الصوت</string>
+    <string name="voice_call_bar_label">فتح المكالمة مع %1$s</string>
     <string name="voice_call_chat">المحادثة</string>
     <string name="voice_call_company_limit_reached">بلغت شركتك حد الإنفاق الشهري. يمكن لمن يدير الفوترة رفعه.</string>
     <string name="voice_call_connecting">جارٍ الاتصال…</string>
@@ -3463,11 +3464,14 @@
     <string name="voice_call_listening">يستمع…</string>
     <string name="voice_call_mic_refused">لا يستطيع tafs استخدام الميكروفون. للتحدث إلى taf، اسمح به في إعدادات جهازك.</string>
     <string name="voice_call_minutes_left">الدقائق المضمّنة المتبقية هذا الشهر: %1$s</string>
+    <string name="voice_call_mute">كتم الميكروفون</string>
+    <string name="voice_call_muted">الميكروفون مكتوم</string>
     <string name="voice_call_no_plan">المكالمات الصوتية تأتي مع خطة. اختر خطة لتتحدث إلى tafs لديك.</string>
     <string name="voice_call_note_label">ملاحظة الصوت · لا تُرسَل إلى taf الخاص بك</string>
     <string name="voice_call_speaking">يتحدّث…</string>
     <string name="voice_call_thinking">يفكّر…</string>
     <string name="voice_call_unavailable">الصوت غير متاح الآن. حاول مرة أخرى بعد قليل.</string>
+    <string name="voice_call_unmute">إلغاء كتم الميكروفون</string>
     <string name="voice_call_uses_credits">تستخدم هذه المكالمة الأرصدة: %1$s في الدقيقة.</string>
     <string name="voice_cancel_dictating">إلغاء الإملاء</string>
     <string name="voice_cannot">لا يستطيع هذا الهاتف التعرّف على اللغة (%1$s) على الهاتف نفسه، لذا لا يعمل الميكروفون هنا. يمكنك الكتابة بدلًا من ذلك.</string>
@@ -3495,6 +3499,8 @@
     <string name="voice_stopped">توقف الإملاء. اضغط على الميكروفون للبدء من جديد.</string>
     <string name="voice_tafs_turns_your_voice_into">يحوّل tafs صوتك إلى نص على هذا الجهاز. لا يُرسل صوتك إلى أي مكان.</string>
     <string name="voice_title">الإملاء</string>
+    <string name="voice_turn_said_in_call">قيل في مكالمة</string>
+    <string name="voice_turn_voice">الصوت</string>
     <string name="voice_voice_becomes_text_device_not">يتحوّل صوتك إلى نص على هذا الجهاز. ولا يُرسل حتى ترسله أنت.</string>
     <string name="voice_what_you_said_stays_message">ما قلته يبقى في مربع الرسالة، غير مُرسل.</string>
     <string name="watch_all_chats">كل المحادثات</string>
