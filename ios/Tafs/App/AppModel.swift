@@ -7893,6 +7893,10 @@ final class AppModel: ObservableObject {
                     sampleMessage(.said, Words.Sample.Chat.question),
                     sampleMessage(.voice, Self.sampleHello(support)),
                 ])
+                // The mockup's "After the call" lands at the chat's newest, so Support replies has no held card waiting, which
+                // would land the chat on the card instead (the demo rounds above held two).
+                held.removeAll { $0.tafID == support.id }
+                if let i = tafs.firstIndex(where: { $0.id == support.id }) { tafs[i].state = .working }
             }
         }
     }
@@ -7911,11 +7915,6 @@ final class AppModel: ObservableObject {
 
     private func apply(_ s: SampleStore.Snapshot) {
         tafs = s.tafs; held = s.held; record = s.record
-        // A call's turns, for the screenshots beside the mockup's "After the call": that frame lands at the chat's newest, so
-        // Support replies has no held card waiting, which would land the chat on the card instead.
-        if Screenshots.turns, let support = tafs.first(where: { $0.name == TafTemplates.support.name }) {
-            held.removeAll { $0.tafID == support.id }
-        }
         scriptPosition = s.scriptPosition; templateOf = s.templateOf
         notifyHeld()
     }
