@@ -206,12 +206,14 @@ jobs:
             echo "evaluated=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [ "$conclusion" = success ] && git diff --quiet "$ref" HEAD -- $sources; then
+          # Only a run that names the tafs commit it measured (its title's end) can open the plain gate: one that names
+          # none is read, so a red one still shuts it, but eval/tafs.ref is never taken for what a green one measured.
+          if [ "$conclusion" = success ] && [ "$named" != - ] && git diff --quiet "$ref" HEAD -- $sources; then
             echo "evaluated=true" >> "$GITHUB_OUTPUT"
           else
             echo "evaluated=false" >> "$GITHUB_OUTPUT"
             # The warning says what this run still does, so it never reads as more or less than it is.
-            why="the latest Eval didn't pass, or the definition sources changed since kiff/tafs@${ref:0:12}"
+            why="the latest Eval didn't pass, named no tafs commit, or the definition sources changed since kiff/tafs@${ref:0:12}"
             if [ "$DRY_RUN_ASKED" = true ]; then
               echo "::warning::Not evaluated: $why. A dry run: nothing is written."
             elif [ "$TEST_ONLY_ASKED" = true ]; then
