@@ -712,7 +712,7 @@ struct KeptWatchReading: WatchReading {
     /// The taf's message `id` whole (Read more), at most `WatchCoachAnswer.wholeLength`. Never the person's own words, and
     /// nothing that isn't a message: those are nil, and the rest stays on the phone.
     nonisolated static func wholeLine(_ messages: [TafsCloud.ChatMessage], id: String) -> WatchCoachAnswer? {
-        guard let m = messages.first(where: { $0.id == id }), m.kind == .message, m.from != .owner,
+        guard let m = messages.first(where: { $0.id == id }), m.kind == .message, m.from == .taf,
               !m.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         var whole = WatchCoachAnswer.whole(m.text, approveOnPhone: false)
         whole.at = m.at
@@ -720,7 +720,8 @@ struct KeptWatchReading: WatchReading {
     }
 
     nonisolated static func chatLines(_ messages: [TafsCloud.ChatMessage]) -> [WatchChatLine] {
-        let said = messages.filter { $0.kind == .message && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        // The person's typed words and the taf's: a call's turns stay on the phone, never shown on the wrist as the taf's.
+        let said = messages.filter { [.owner, .taf].contains($0.from) && $0.kind == .message && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         return said.suffix(WatchChatLine.last).map { m in
             let cut = WatchCoachAnswer.cut(m.text, more: false, approveOnPhone: false)
             return WatchChatLine(id: m.id, mine: m.from == .owner, at: m.at, text: cut.text, more: cut.more)

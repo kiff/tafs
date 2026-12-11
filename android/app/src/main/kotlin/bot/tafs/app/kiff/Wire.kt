@@ -575,6 +575,8 @@ data class WireChatMessage(
   val refused: WireRefused? = null,
   /** Coach's answer from a turn that read a page in the person's Chrome: its links ask before they open (docs/chat.md). */
   @kotlinx.serialization.SerialName("page_turn") val pageTurn: Boolean? = null,
+  /** Said in a call (docs/voice.md): the person's words as heard, or the voice's own (`from: "voice"`). Only with `?spoken_turns=1`. */
+  val spoken: Boolean? = null,
   /**
    * On a run's last taf message: the items that run read (`list_items`, `read_item`), each served as the items route serves it,
    * read apart so one the app can't read is left out, never the message (docs/chat.md, "The items an answer read").

@@ -71,6 +71,25 @@ class VoiceSessionTest {
     assertEquals(VoiceCallState.Phase.Open, session.state.value.phase)
   }
 
+  @Test fun mutedTheMicrophoneSendsSilenceNeverNoFrames() {
+    val scope = TestScope()
+    val audio = FakeAudio()
+    val session = VoiceSession(start, dialer, audio, scope)
+    session.open()
+    listener!!.onOpen()
+    val speech = ByteArray(4_800) { 7 }
+    audio.mic!!(speech, speech.size)
+    assertTrue("unmuted, the words go as heard", line.audio.last().all { it == 7.toByte() })
+    session.muted = true
+    audio.mic!!(speech, speech.size)
+    // Muted: a frame as long, all silence, so the relay keeps the call and a half-said turn ends.
+    assertEquals(4_800, line.audio.last().size)
+    assertTrue("muted, silence", line.audio.last().all { it == 0.toByte() })
+    session.muted = false
+    audio.mic!!(speech, speech.size)
+    assertTrue("unmuted again", line.audio.last().all { it == 7.toByte() })
+  }
+
   @Test fun aStartThatIsntWholeIsNeverDialled() {
     val session = VoiceSession(start.copy(url = "ws://voice.example.test"), dialer, FakeAudio(), TestScope())
     session.open()

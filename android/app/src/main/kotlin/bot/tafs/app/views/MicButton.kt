@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -51,7 +52,7 @@ import bot.tafs.app.voice.SpeechLanguage
  * sends them. The microphone is asked for at the first tap.
  */
 @Composable
-fun MicButton(dictation: Dictation, text: String, onText: (String) -> Unit) {
+fun MicButton(dictation: Dictation, text: String, enabled: Boolean = true, onText: (String) -> Unit) {
   val context = LocalContext.current
   val state by dictation.state.collectAsState()
   val listening = state == Dictation.State.Listening
@@ -83,10 +84,12 @@ fun MicButton(dictation: Dictation, text: String, onText: (String) -> Unit) {
   Box(
     Modifier
       .requiredSize(40.dp)
+      // Off and dimmed while a call holds the microphone (the voice F mockup): dictation and a call never listen together.
+      .alpha(if (enabled) 1f else 0.4f)
       .clip(CircleShape)
       .background(if (listening) Theme.no else Theme.panel)
       .border(BorderStroke(1.dp, Theme.line), CircleShape)
-      .tapping {
+      .tapping(enabled = enabled) {
         if (listening) dictation.stop()
         else if (!dictation.mayListen && dictation.available) ask.launch(Manifest.permission.RECORD_AUDIO)
         else dictation.start(text, onText)

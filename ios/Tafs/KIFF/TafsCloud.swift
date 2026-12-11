@@ -126,8 +126,23 @@ final class TafsCloud {
     /// This device's IANA time zone goes with every request to tafs cloud (`X-Time-Zone`), as Android's: a call's start and
     /// a taf's message included, so the taf and its voice say dates and times where the person is, never in UTC. tafs
     /// cloud checks the zone and falls back to the account's. Tests set another device's zone here.
-    static let timeZoneHeader = "X-Time-Zone"
+    nonisolated static let timeZoneHeader = "X-Time-Zone"
     nonisolated(unsafe) static var deviceTimeZone: () -> String = { TimeZone.current.identifier }
+    /// This app and its build, on every request to tafs cloud (`X-Tafs-App: <platform>/<build>`, docs/voice.md): tafs cloud
+    /// offers Talk, and a call's turns in the chat, only from builds that read them. An iPhone or iPad says `ios`. The Mac
+    /// App Store app built from this code says `maccatalyst`: its builds are numbered apart from the iPhone's and from the
+    /// native Mac app's (`macos`), so it never borrows either's minimum, and until tafs cloud names it, it's offered
+    /// nothing new. The build is the bundle's own (`CFBundleVersion`), `0` with none. Never to KIFF or planque. Tests set
+    /// another app here.
+    nonisolated static let appHeader = "X-Tafs-App"
+    nonisolated(unsafe) static var app: () -> String = {
+        #if targetEnvironment(macCatalyst)
+        let platform = "maccatalyst"
+        #else
+        let platform = "ios"
+        #endif
+        return "\(platform)/\((Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "0")"
+    }
 
     /// Keeps the server's representation validator; 304 leaves cached pages intact.
     func representation(_ path: String, etag: String? = nil, headers: [String: String] = [:]) async throws -> (Data?, String?) {
@@ -139,6 +154,7 @@ final class TafsCloud {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue(KIFFClient.acceptLanguageHeader, forHTTPHeaderField: "Accept-Language")
         request.setValue(Self.deviceTimeZone(), forHTTPHeaderField: Self.timeZoneHeader)
+        request.setValue(Self.app(), forHTTPHeaderField: Self.appHeader)
         request.setValue(etag, forHTTPHeaderField: "If-None-Match")
         for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
         let (data, response) = try await session.data(for: request)
@@ -1092,7 +1108,33 @@ final class TafsCloud {
 
     /// One line of a taf's thread: the owner's messages and the taf's replies and reports.
     struct ChatMessage: Decodable, Equatable, Identifiable {
-        enum From: String, Decodable { case owner, taf }
+        /// Who wrote it, as the app draws it: the person's typed words (`owner`), the taf's (`taf`), and a call's turns
+        /// (`contracts/voice-call-turns.json`, `spoken: true`): the person's words said in a call (`said`, from `owner`) and
+        /// the voice's (`voice`). A call's turns are their own senders, so nothing that reads the person's last typed message
+        /// or the taf's answer ever takes one for them.
+        enum From: String, Decodable, CaseIterable { case owner, taf, said, voice }
+        /// The senders tafs cloud names (`said` is the app's own, for an `owner` turn marked spoken).
+        static let sent: Set<String> = ["owner", "taf", "voice"]
+
+        /// A thread's messages as the app draws them: one from a sender it doesn't draw (one tafs cloud adds later) is left
+        /// out, never a failed read. Any other message that doesn't read still fails the read.
+        struct Drawn: Decodable {
+            let list: [ChatMessage]
+            private struct Sender: Decodable { let from: String }
+            private struct Skipped: Decodable {}
+            init(from decoder: Decoder) throws {
+                var c = try decoder.unkeyedContainer()
+                var out: [ChatMessage] = []
+                while !c.isAtEnd {
+                    let sender = try? c.superDecoder()
+                    guard let sender else { break }
+                    let from = (try? Sender(from: sender))?.from
+                    if let from, !ChatMessage.sent.contains(from) { continue }
+                    out.append(try ChatMessage(from: sender))
+                }
+                list = out
+            }
+        }
         enum Kind: String, Decodable { case kickoff, message }
         /// A taf's (or Setup's) message is the same message while its text grows: tafs cloud
         /// writes a turn's words as one message, so a reload can bring more of it. Keyed by its
@@ -1189,13 +1231,21 @@ final class TafsCloud {
         }
 
         enum CodingKeys: String, CodingKey {
-            case at, from, kind, text, session, door, work, attachments, answers, delivered, counted, refused, serverID = "id"
+            case at, from, kind, text, session, door, work, attachments, answers, delivered, counted, refused, spoken, serverID = "id"
             case pageTurn = "page_turn"
         }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             at = try c.decode(Date.self, forKey: .at)
-            from = try c.decode(From.self, forKey: .from)
+            // A call's turn (`spoken: true`): the person's as `said`, the voice's as `voice`. Only `true` is spoken.
+            let sender = try c.decode(String.self, forKey: .from)
+            let spoken = ((try? c.decodeIfPresent(Bool.self, forKey: .spoken)) ?? nil) == true
+            switch sender {
+            case "owner": from = spoken ? .said : .owner
+            case "taf": from = .taf
+            case "voice": from = .voice
+            default: throw DecodingError.dataCorruptedError(forKey: .from, in: c, debugDescription: "a sender the app doesn't draw")
+            }
             kind = (try? c.decode(Kind.self, forKey: .kind)) ?? .message
             text = try c.decode(String.self, forKey: .text)
             session = try c.decode(String.self, forKey: .session)
@@ -1507,8 +1557,9 @@ final class TafsCloud {
         var over: Bool { ["COMPLETED", "ERROR", "CANCELLED"].contains(status) }
     }
 
+    /// A taf's chat, with a call's turns (`?spoken_turns=1`): this app draws them (`SpokenTurn`).
     func conversation(_ id: String) async throws -> Thread {
-        try await thread("/v1/tafs/\(escaped(id))/conversation")
+        try await thread("/v1/tafs/\(escaped(id))/conversation?spoken_turns=1")
     }
 
     /// A thread as tafs cloud reads it: the taf's, or a trial's (kiff/tafs#173).
@@ -1525,7 +1576,7 @@ final class TafsCloud {
             init(from decoder: Decoder) throws { capped = try? Capped(from: decoder) }
         }
         struct Response: Decodable {
-            let messages: [ChatMessage]; let working: Working?; let steering: Lenient?; let capped: LenientCap?
+            let messages: ChatMessage.Drawn; let working: Working?; let steering: Lenient?; let capped: LenientCap?
             /// Where the latest run stopped without finishing, any stop tafs cloud names (`turn_cap`,
             /// `cost_cap`, `max_token`, `refused`); `capped` carries the two caps alone, for older apps.
             var stopped: LenientCap? = nil
@@ -1544,7 +1595,7 @@ final class TafsCloud {
             }
         }
         let r: Response = try await send("GET", path)
-        return Thread(messages: r.messages, working: r.working?.session, workingRun: r.working?.run, steering: r.steering?.steering,
+        return Thread(messages: r.messages.list, working: r.working?.session, workingRun: r.working?.run, steering: r.steering?.steering,
                       capped: r.stopped?.capped ?? r.capped?.capped, askCoach: (r.components ?? []).compactMap(\.askCoach),
                       loopCards: (r.components ?? []).compactMap(\.loop), questions: (r.components ?? []).compactMap(\.question),
                       failed: r.failed?.failed,
@@ -2025,6 +2076,7 @@ final class TafsCloud {
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         request.setValue(KIFFClient.acceptLanguageHeader, forHTTPHeaderField: "Accept-Language")
         request.setValue(Self.deviceTimeZone(), forHTTPHeaderField: Self.timeZoneHeader)
+        request.setValue(Self.app(), forHTTPHeaderField: Self.appHeader)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(MessageBody(text, target, files: files, messageID: messageID))
         guard let token else { throw CloudError(status: 401, message: Words.Error.signInFirst) }
@@ -2045,6 +2097,7 @@ final class TafsCloud {
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         request.setValue(KIFFClient.acceptLanguageHeader, forHTTPHeaderField: "Accept-Language")
         request.setValue(Self.deviceTimeZone(), forHTTPHeaderField: Self.timeZoneHeader)
+        request.setValue(Self.app(), forHTTPHeaderField: Self.appHeader)
         guard let token else { throw CloudError(status: 401, message: Words.Error.signInFirst) }
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         return try await events(request)
@@ -3206,14 +3259,14 @@ final class TafsCloud {
             }
         }
         struct Response: Decodable {
-            let messages: [ChatMessage]; let components: [LenientShown]?; let working: Working?; let coachLines: [LenientLine]?
+            let messages: ChatMessage.Drawn; let components: [LenientShown]?; let working: Working?; let coachLines: [LenientLine]?
             let items: [LenientDrive]?; let steering: LenientSteering?
             /// One with no words, or of another shape, is no line, never the thread with it.
             let failed: RunFailed.Lenient?
             enum CodingKeys: String, CodingKey { case messages, components, working, items, steering, failed, coachLines = "coach_lines" }
         }
         let r = try KIFFClient.decoder.decode(Response.self, from: data)
-        return SetupThread(messages: r.messages, components: SetupThread.fold((r.components ?? []).compactMap(\.shown)),
+        return SetupThread(messages: r.messages.list, components: SetupThread.fold((r.components ?? []).compactMap(\.shown)),
                            working: r.working?.session, coachLines: (r.coachLines ?? []).compactMap(\.line),
                            drives: (r.items ?? []).compactMap(\.drive), workingRun: r.working?.run, steering: r.steering?.steering,
                            failed: r.failed?.failed)
@@ -3609,6 +3662,7 @@ final class TafsCloud {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue(KIFFClient.acceptLanguageHeader, forHTTPHeaderField: "Accept-Language")
         request.setValue(Self.deviceTimeZone(), forHTTPHeaderField: Self.timeZoneHeader)
+        request.setValue(Self.app(), forHTTPHeaderField: Self.appHeader)
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             // Bytes already encoded are sent as they are: a signed request's signature covers exactly them.
