@@ -304,6 +304,27 @@ class SharedWords(unittest.TestCase):
             notes = json.load(f)
         self.assertEqual(sorted(set(notes) - set(chrome.names(self.source))), [])
 
+    def test_android_holds_every_key_held_json_names(self):
+        # The app refuses a served line for each key words_values.json holds: it must be every key held.json's rule names.
+        import android
+        import chrome
+        import served
+        rules = served.load_held()
+        phone = generate.phone_lines(self.source, chrome)  # the lines Android writes: never the Chrome extension's own
+        want = sorted(k for k in phone if served.held(k, rules))
+        self.assertGreater(len(want), 1000)
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "android", "app", "src", "main", "res",
+                               "raw", "words_values.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["held"], want)
+        self.assertEqual(android.held_keys(phone), want)
+
+    def test_android_stops_without_held_json(self):
+        # No held.json is no build, never a build that holds nothing.
+        import android
+        with tempfile.TemporaryDirectory() as empty:
+            with self.assertRaises(FileNotFoundError):
+                android.held_keys(self.source, folder=empty)
+
     def test_every_phone_line_the_watch_shows_is_here(self):
         # The Wear OS watch carries its own area and these lines of the phone's (android.py); a key renamed or removed
         # here would otherwise just drop out of the watch's files.
