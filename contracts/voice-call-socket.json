@@ -8,18 +8,18 @@
         "voice_session": "<the start's voice_session>"
       },
       {
+        "type": "stop"
+      },
+      {
+        "type": "hangup"
+      },
+      {
         "type": "mute",
         "on": true
       },
       {
         "type": "mute",
         "on": false
-      },
-      {
-        "type": "stop"
-      },
-      {
-        "type": "hangup"
       }
     ],
     "from_relay": [
