@@ -14,6 +14,7 @@
   "voice.call.line": "Siz gürleşýän wagtyňyz sesiňiz we taf-yňyzyň jogaplary tafs cloud-yň relesi arkaly Ýewropa Bileleşigindäki Microsoft Azure-a iberilýär; ses bilen tassyklap, ret edip ýa-da töläp bolmaýar, ony bolsa Hasap bölüminde öçürip bilersiňiz.",
   "voice.call.listening": "Diňleýär…",
   "voice.call.mic_refused": "tafs mikrofony ulanyp bilmeýär. Taf-yňyz bilen gürleşmek üçin enjamyňyzyň sazlamalarynda oňa rugsat beriň.",
+  "voice.call.minimize": "Jaňy kiçelt",
   "voice.call.minutes_left": "Şu aý galan goşulan minutlar: {minutes}",
   "voice.call.mute": "Mikrofony öçür",
   "voice.call.muted": "Mikrofon öçürildi",

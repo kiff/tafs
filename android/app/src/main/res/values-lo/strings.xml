@@ -3063,6 +3063,7 @@
     <string name="voice_call_line">ໃນຂະນະທີ່ທ່ານລົມ, ສຽງຂອງທ່ານ ແລະ ຄຳຕອບຂອງ taf ຈະຖືກສົ່ງຜ່ານເຄື່ອງສົ່ງຕໍ່ຂອງ tafs cloud ໄປ Microsoft Azure ໃນສະຫະພາບເອີຣົບ; ສຽງບໍ່ສາມາດອະນຸມັດ, ປະຕິເສດ ຫຼື ຈ່າຍເງິນໄດ້, ແລະ ທ່ານປິດໄດ້ໃນບັນຊີ.</string>
     <string name="voice_call_listening">ກຳລັງຟັງ…</string>
     <string name="voice_call_mic_refused">tafs ບໍ່ສາມາດໃຊ້ໄມໂຄຣໂຟນໄດ້. ເພື່ອລົມກັບ taf ຂອງທ່ານ, ໃຫ້ອະນຸຍາດໃນການຕັ້ງຄ່າອຸປະກອນຂອງທ່ານ.</string>
+    <string name="voice_call_minimize">ຫຍໍ້ການໂທ</string>
     <string name="voice_call_minutes_left">ນາທີທີ່ລວມມາທີ່ເຫຼືອເດືອນນີ້: %1$s</string>
     <string name="voice_call_mute">ປິດໄມ</string>
     <string name="voice_call_muted">ປິດໄມຢູ່</string>

@@ -3143,6 +3143,7 @@
     <string name="voice_call_line">Ndërsa flisni, zëri juaj dhe përgjigjet e taf-it tuaj shkojnë përmes rele-së së tafs cloud te Microsoft Azure në Bashkimin Evropian; zëri nuk mund të miratojë, të refuzojë apo të paguajë, dhe mund ta çaktivizoni te Llogaria.</string>
     <string name="voice_call_listening">Po dëgjon…</string>
     <string name="voice_call_mic_refused">tafs nuk mund ta përdorë mikrofonin. Për të folur me taf-in tuaj, lejojeni te cilësimet e pajisjes.</string>
+    <string name="voice_call_minimize">Zvogëlo thirrjen</string>
     <string name="voice_call_minutes_left">Minutat e përfshira të mbetura këtë muaj: %1$s</string>
     <string name="voice_call_mute">Çaktivizo mikrofonin</string>
     <string name="voice_call_muted">Mikrofoni i çaktivizuar</string>

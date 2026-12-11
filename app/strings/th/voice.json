@@ -14,6 +14,7 @@
   "voice.call.line": "ขณะที่คุณพูด เสียงของคุณและคำตอบของ taf จะถูกส่งผ่านเซิร์ฟเวอร์ส่งต่อของ tafs cloud ไปยัง Microsoft Azure ในสหภาพยุโรป เสียงไม่สามารถอนุมัติ ปฏิเสธ หรือชำระเงินได้ และคุณปิดได้ในบัญชี",
   "voice.call.listening": "กำลังฟัง…",
   "voice.call.mic_refused": "tafs ใช้ไมโครโฟนไม่ได้ หากต้องการคุยกับ taf ของคุณ ให้อนุญาตในการตั้งค่าอุปกรณ์",
+  "voice.call.minimize": "ย่อการโทร",
   "voice.call.minutes_left": "นาทีที่รวมในแพ็กเกจที่เหลือเดือนนี้: {minutes}",
   "voice.call.mute": "ปิดไมค์",
   "voice.call.muted": "ปิดไมค์อยู่",

@@ -14,6 +14,7 @@
   "voice.call.line": "Cât timp vorbiți, vocea dvs. și răspunsurile tafului dvs. ajung prin releul tafs cloud la Microsoft Azure în Uniunea Europeană; vocea nu poate aproba, refuza sau plăti, iar o puteți dezactiva din Cont.",
   "voice.call.listening": "Ascultă…",
   "voice.call.mic_refused": "tafs nu poate folosi microfonul. Pentru a vorbi cu taful dvs., permiteți-l din setările dispozitivului.",
+  "voice.call.minimize": "Minimizează apelul",
   "voice.call.minutes_left": "Minute incluse rămase luna aceasta: {minutes}",
   "voice.call.mute": "Dezactivează microfonul",
   "voice.call.muted": "Microfon dezactivat",

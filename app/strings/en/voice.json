@@ -14,6 +14,7 @@
   "voice.call.line": "While you talk, your voice and your taf's answers go through tafs cloud's relay to Microsoft Azure in the European Union; the voice can't approve, refuse or pay, and you can turn it off in Account.",
   "voice.call.listening": "Listening…",
   "voice.call.mic_refused": "tafs can't use the microphone. To talk to your taf, allow it in your device's settings.",
+  "voice.call.minimize": "Make the call small",
   "voice.call.minutes_left": "Included minutes left this month: {minutes}",
   "voice.call.mute": "Mute",
   "voice.call.muted": "Muted",

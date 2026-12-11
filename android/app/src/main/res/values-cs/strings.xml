@@ -3303,6 +3303,7 @@
     <string name="voice_call_line">Když mluvíte, váš hlas a odpovědi vašeho tafu jdou přes přenosový server tafs cloud do Microsoft Azure v Evropské unii; hlasem nelze schvalovat, odmítat ani platit a vypnete ho v části Účet.</string>
     <string name="voice_call_listening">Poslouchá…</string>
     <string name="voice_call_mic_refused">tafs nemůže použít mikrofon. Abyste mohli mluvit se svým tafem, povolte ho v nastavení zařízení.</string>
+    <string name="voice_call_minimize">Zmenšit hovor</string>
     <string name="voice_call_minutes_left">Zbývající zahrnuté minuty tento měsíc: %1$s</string>
     <string name="voice_call_mute">Ztlumit</string>
     <string name="voice_call_muted">Ztlumeno</string>

@@ -14,6 +14,7 @@
   "voice.call.line": "Kol kalbate, jūsų balsas ir jūsų taf atsakymai per tafs cloud perdavimo serverį siunčiami į Microsoft Azure Europos Sąjungoje; balsu negalima patvirtinti, atmesti ar mokėti, o išjungti jį galite skiltyje Paskyra.",
   "voice.call.listening": "Klausosi…",
   "voice.call.mic_refused": "tafs negali naudoti mikrofono. Kad galėtumėte kalbėti su savo taf, leiskite tai įrenginio nustatymuose.",
+  "voice.call.minimize": "Sumažinti skambutį",
   "voice.call.minutes_left": "Šį mėnesį liko įskaičiuotų minučių: {minutes}",
   "voice.call.mute": "Išjungti mikrofoną",
   "voice.call.muted": "Mikrofonas išjungtas",

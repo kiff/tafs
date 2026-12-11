@@ -3463,6 +3463,7 @@
     <string name="voice_call_line">أثناء حديثك، يُرسَل صوتك وردود taf الخاص بك عبر مُرحِّل tafs cloud إلى Microsoft Azure في الاتحاد الأوروبي؛ لا يستطيع الصوت الموافقة أو الرفض أو الدفع، ويمكنك إيقافه من الحساب.</string>
     <string name="voice_call_listening">يستمع…</string>
     <string name="voice_call_mic_refused">لا يستطيع tafs استخدام الميكروفون. للتحدث إلى taf، اسمح به في إعدادات جهازك.</string>
+    <string name="voice_call_minimize">تصغير المكالمة</string>
     <string name="voice_call_minutes_left">الدقائق المضمّنة المتبقية هذا الشهر: %1$s</string>
     <string name="voice_call_mute">كتم الميكروفون</string>
     <string name="voice_call_muted">الميكروفون مكتوم</string>

@@ -3063,6 +3063,7 @@
     <string name="voice_call_line">Khi bạn nói, giọng nói của bạn và câu trả lời của taf được gửi qua máy chủ chuyển tiếp của tafs cloud đến Microsoft Azure ở Liên minh châu Âu; giọng nói không thể phê duyệt, từ chối hay thanh toán, và bạn có thể tắt trong Tài khoản.</string>
     <string name="voice_call_listening">Đang nghe…</string>
     <string name="voice_call_mic_refused">tafs không thể dùng micrô. Để nói chuyện với taf, hãy cho phép trong phần cài đặt của thiết bị.</string>
+    <string name="voice_call_minimize">Thu nhỏ cuộc gọi</string>
     <string name="voice_call_minutes_left">Số phút đi kèm còn lại tháng này: %1$s</string>
     <string name="voice_call_mute">Tắt tiếng</string>
     <string name="voice_call_muted">Đã tắt tiếng</string>

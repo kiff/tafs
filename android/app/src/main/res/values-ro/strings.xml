@@ -3223,6 +3223,7 @@
     <string name="voice_call_line">Cât timp vorbiți, vocea dvs. și răspunsurile tafului dvs. ajung prin releul tafs cloud la Microsoft Azure în Uniunea Europeană; vocea nu poate aproba, refuza sau plăti, iar o puteți dezactiva din Cont.</string>
     <string name="voice_call_listening">Ascultă…</string>
     <string name="voice_call_mic_refused">tafs nu poate folosi microfonul. Pentru a vorbi cu taful dvs., permiteți-l din setările dispozitivului.</string>
+    <string name="voice_call_minimize">Minimizează apelul</string>
     <string name="voice_call_minutes_left">Minute incluse rămase luna aceasta: %1$s</string>
     <string name="voice_call_mute">Dezactivează microfonul</string>
     <string name="voice_call_muted">Microfon dezactivat</string>

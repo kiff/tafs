@@ -3143,6 +3143,7 @@
     <string name="voice_call_line">Mentre parles, la teva veu i les respostes del teu taf van a través del relé de tafs cloud a Microsoft Azure a la Unió Europea; la veu no pot aprovar, rebutjar ni pagar, i la pots desactivar a Compte.</string>
     <string name="voice_call_listening">Escoltant…</string>
     <string name="voice_call_mic_refused">tafs no pot fer servir el micròfon. Per parlar amb el teu taf, permet-ho a la configuració del dispositiu.</string>
+    <string name="voice_call_minimize">Redueix la trucada</string>
     <string name="voice_call_minutes_left">Minuts inclosos que queden aquest mes: %1$s</string>
     <string name="voice_call_mute">Silencia el micròfon</string>
     <string name="voice_call_muted">Micròfon silenciat</string>
