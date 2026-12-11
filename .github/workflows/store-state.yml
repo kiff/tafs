@@ -1,0 +1,189 @@
+name: Store state
+
+# What kiff.dev's download pages say of the app stores, as data: stores.json, attached to the fixed prerelease
+# "store-state", which the site reads every 10 minutes (kiff/cloud web/internal/content/stores). For Google Play, whether
+# the phone and the watch have a published production release (Play's own lifecycle state: in review, approved and not
+# yet published, or not approved is never published) and in how many countries production is offered; for the App Store,
+# whether the iPhone and iPad app and the Mac App Store's are on sale. Read only toward both stores: it uploads, changes
+# and submits nothing there, and prints only versions, states and a count.
+#
+# A store whose read fails or is skipped keeps what the last stores.json said of it and when, so the page never loses a
+# claim to a failed read; the site's download check reads each store's read_at and says when one is too old.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 * * * *"
+  # Soon after an Android upload or the App Store's status read, so a release reaches the page within the hour.
+  workflow_run:
+    workflows: ["Android", "Store status"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-state
+  cancel-in-progress: false
+
+jobs:
+  apple:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: apple-release
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The reader's tests
+        run: ruby ios/scripts/test_asc_status.rb
+      - name: Write the App Store Connect key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+      - name: What's on sale
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          ruby ios/scripts/asc-status.rb --json > "$RUNNER_TEMP/out/apple.json"
+          cat "$RUNNER_TEMP/out/apple.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apple
+          path: ${{ runner.temp }}/out/apple.json
+          retention-days: 1
+
+  play:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_run'
+    # The Play token comes from the same workload identity as the uploads, in the same environment; it's read here, never
+    # used to write.
+    environment: android-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The reader only reads
+        run: |
+          if grep -n "commit" play/play_status.py; then
+            echo "::error::play/play_status.py names Play's save call: it must only read"
+            exit 1
+          fi
+          python3 -m unittest play/test_play_status.py
+      # The lifecycle states are read with no edit. The countries need one, so while an Android run that can upload is
+      # queued or running (its release may have an edit open, and a newer edit makes it expire), the countries aren't
+      # read: the last stores.json's count is kept.
+      - name: No Android upload under way
+        id: busy
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          n=0
+          for status in queued in_progress waiting requested pending; do
+            c=$(gh api "repos/$REPO/actions/workflows/android.yml/runs?status=$status&per_page=50" \
+              --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | length')
+            n=$((n + c))
+          done
+          kept=$(gh release download store-state --repo "$REPO" --pattern stores.json --output - 2>/dev/null \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["play"]["countries"])' 2>/dev/null || true)
+          if [ "$n" -gt 0 ] && [ -n "$kept" ]; then
+            echo "kept=$kept" >> "$GITHUB_OUTPUT"
+            echo "An Android run that can upload is under way ($n): Play's countries aren't read now; $kept is kept." | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ "$n" -gt 0 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "An Android run that can upload is under way ($n), and no count was read before: Play isn't read now." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - id: google
+        if: steps.busy.outputs.skip != 'true'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.PLAY_WIF_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+      - name: What's published
+        if: steps.busy.outputs.skip != 'true'
+        env:
+          PLAY_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          KEPT: ${{ steps.busy.outputs.kept }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          if [ -n "$KEPT" ]; then
+            python3 play/play_status.py --store --kept-countries "$KEPT" > "$RUNNER_TEMP/out/play.json"
+          else
+            python3 play/play_status.py --store > "$RUNNER_TEMP/out/play.json"
+          fi
+          cat "$RUNNER_TEMP/out/play.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.busy.outputs.skip != 'true'
+        with:
+          name: play
+          path: ${{ runner.temp }}/out/play.json
+          retention-days: 1
+
+  # Runs whatever the stores' reads did: a store not read keeps what the last stores.json said of it.
+  write:
+    needs: [apple, play]
+    if: always() && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_run')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The writer's tests
+        run: python3 -W error -m unittest scripts/test_store_state.py
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/in
+      - name: Write stores.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          in="$RUNNER_TEMP/in"
+          last=$(gh release download store-state --repo "$REPO" --pattern stores.json --output - 2>/dev/null || true)
+          apple=$(cat "$in/apple/apple.json" 2>/dev/null || true)
+          play=$(cat "$in/play/play.json" 2>/dev/null || true)
+          python3 scripts/store_state.py "$last" "$apple" "$play" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$RUNNER_TEMP/stores.json"
+          cat "$RUNNER_TEMP/stores.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Attach it to the store-state prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if ! gh release view store-state --repo "$REPO" >/dev/null 2>&1; then
+            gh release create store-state --repo "$REPO" --prerelease --title "Store state" \
+              --notes "Where the apps stand in the app stores, for kiff.dev's download pages (store-state.yml). Not a release of the app."
+          fi
+          gh release upload store-state "$RUNNER_TEMP/stores.json" --repo "$REPO" --clobber

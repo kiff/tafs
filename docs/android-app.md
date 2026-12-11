@@ -511,8 +511,16 @@ than the build's commits nothing.
   `completed` in Play's tracks API, the same as a live one, so "completed" there never means live on its own; Play Console's
   Publishing overview says which. Wear 0.4.0 read `completed` on `wear:production` from 22 to 26 Nov while it was in review,
   and Google rejected it.
-  It can make only those five calls (open, read tracks, read listings, delete, list subscriptions), by their exact shape, and the file never names Play's save call: the job checks that
+  It can make only those seven calls (open, read tracks, read listings, read production's countries, delete, list subscriptions, list a production track's releases), by their exact shape, and the file never names Play's save call: the job checks that
   with a grep before any token exists, and `test_play_status.py` checks it too. Same workload identity as the uploads.
+- **What kiff.dev's download pages say of Play, as data** (`.github/workflows/store-state.yml`, hourly, after each Android
+  run and by hand): `play_status.py --store` reads each production track's releases with Play's own lifecycle state
+  (`GET /tracks/{production,wear:production}/releases`, no edit), so only a `PUBLISHED` release makes the phone or the watch
+  "on Google Play"; in review, approved and not yet published, or not approved never does. Production's country count comes
+  from one edit, deleted unsaved, and isn't read while an Android run that can upload is under way (the last count is kept).
+  `--states` prints each production release's name and lifecycle state alone. The workflow joins this with the App Store's
+  (`asc-status.rb --json`) in `scripts/store_state.py` and attaches `stores.json` to the fixed prerelease `store-state`, which
+  the site reads every 10 minutes; a store whose read fails keeps what it said and when.
 - **Prices on Play, as exact amounts** (`.github/workflows/play-prices.yml`, by hand from main only): Play Console charms
   every price it saves to .99 (US $9.95 became $9.99, France €21.80 became €21.99), and tafs' prices never end in .99, so
   `android/play/play_prices.py` sets prices through Play's Developer API, which takes an exact amount (units and nanos). It
