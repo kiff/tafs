@@ -189,6 +189,12 @@ final class VoiceCallTests: XCTestCase {
         _ = try await cloud.startVoice(cloudID: "taf_1", lang: "en")
         let start = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/taf_1/voice/session" })
         XCTAssertEqual(start.value(forHTTPHeaderField: "X-Time-Zone"), "Pacific/Kiritimati")
+        XCTAssertEqual(start.value(forHTTPHeaderField: "X-Tafs-App"), TafsCloud.app(), "the app and its build")
+        #if targetEnvironment(macCatalyst)
+        XCTAssertTrue(TafsCloud.app().hasPrefix("maccatalyst/"), "the Mac App Store app says maccatalyst, never ios")
+        #else
+        XCTAssertTrue(TafsCloud.app().hasPrefix("ios/"), "an iPhone or iPad says ios")
+        #endif
 
         // Every request built for tafs cloud, in any of its files (the plain one, the message and run streams, the cached
         // read, Drive's stream), sets the zone where it sets the language. KIFF's and planque's requests aren't tafs cloud's.
@@ -201,6 +207,8 @@ final class VoiceCallTests: XCTestCase {
             let here = source.components(separatedBy: "forHTTPHeaderField: \"Accept-Language\")").count - 1
             let zoned = source.components(separatedBy: "deviceTimeZone(), forHTTPHeaderField:").count - 1
             XCTAssertEqual(zoned, here, "\(file): each request with the language carries the zone")
+            let built = source.components(separatedBy: ".app(), forHTTPHeaderField:").count - 1
+            XCTAssertEqual(built, here, "\(file): each request with the language says the app and its build")
             language += here
             zone += zoned
         }
@@ -225,6 +233,28 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertNil(voice.error, "with no line: they chose it")
         voice.close()
         XCTAssertEqual(ended, ["taf_2"], "closing the screen after isn't a second end")
+    }
+
+    /// A call's voice turn (`from: "voice"`, `contracts/voice-call-turns.json`), or a sender tafs cloud adds later, is left
+    /// out of the thread, never a failed read: one such message used to fail the whole chat. A message that doesn't read
+    /// otherwise still fails it.
+    func testAMessageFromASenderTheAppDoesntDrawIsLeftOutNeverAFailedRead() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/tafs/taf_1/conversation"] = (200, #"""
+        {"messages":[
+         {"at":"2026-12-06T09:00:00.000Z","from":"owner","kind":"message","text":"Hello!","session":"sess1","spoken":true},
+         {"at":"2026-12-06T09:00:01.000Z","from":"voice","kind":"message","text":"Hi, I'm Rae.","session":"sess1","spoken":true},
+         {"at":"2026-12-06T09:00:02.000Z","from":"taf","kind":"message","text":"Done.","session":"sess1"},
+         {"at":"2026-12-06T09:00:03.000Z","from":"someone_new","kind":"message","text":"?","session":"sess1"}
+        ]}
+        """#)
+        let thread = try await cloud.conversation("taf_1")
+        XCTAssertEqual(thread.messages.map(\.text), ["Hello!", "Done."])
+        StubProtocol.responses["GET /v1/tafs/taf_1/conversation"] = (200, #"{"messages":[{"from":"owner"}]}"#)
+        do {
+            _ = try await cloud.conversation("taf_1")
+            XCTFail("a message of a known sender that doesn't read still fails the read")
+        } catch {}
     }
 
     /// A taf's chat read says whether Talk can be drawn on it (`voice.available`): false, or sent but unreadable, hides it

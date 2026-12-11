@@ -238,6 +238,38 @@ the app in sample mode.
 | `-listSettlesOnReturn YES` | The list opens on its first taf, and its last taf moves to the top each time the app comes back (`ListTapUITests`) |
 | `-routeWalk YES` | A debug build only: the route walk's hook ([below](#the-app-maps-walk)) |
 
+## Served words
+
+tafs cloud serves the apps' words for each shipped language (`GET /v1/app/words?lang=`, docs/languages.md), so a words or
+translation fix merged to `app/strings` reaches the iPhone and iPad at the next tafs cloud deploy, with no new build. The
+rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), the same in every app:
+
+- **When it asks:** when the app opens or comes back, at most once an hour per language (`ServedWordsStore.opened`), with
+  the kept pack's `ETag` and no session, so it works before sign-in too. A language picked in Account asks for its own.
+- **What it keeps:** one file per language in Application Support, written whole. A 304, no network, a refusal, a pack for
+  another language or one that isn't a pack keep what the phone has; with none, the build's own lines stand.
+- **When it shows:** a kept pack is laid over the catalog (`Words.served`) before the first screen is drawn, when the app
+  comes back and after a language pick, never under a screen on show: a pack asked for now shows from the next return.
+- **Which lines:** a served line stands for a key only where this build's own line allows it (`ServedOverlay.lines`, by
+  `ServedWords`): the key is one of the build's plain lines (`words_values.json`'s `plain`, written by
+  `app/strings/generate.py`), it isn't held (`held.json` as it was when the build was made), its placeholders are the
+  build's token for token, and it adds no hidden or direction character, markup, address or phone number. A count keeps the
+  build's plural forms.
+- **Format:** a served line is written as the catalog writes it (`{name}` as `%1$@` by its place, `%` doubled in a line with
+  values) and read back the same way; `ServedWordsTests` checks every shipped language's lines both ways.
+- **Off** in a screenshots or UI test run (`Screenshots.enabled`): its screens read the build's own lines, and nothing is asked.
+- The watch, the widgets and the notification extension read the build's catalog only.
+
+## What the app says it is, and a sender it doesn't draw
+
+- **`X-Tafs-App`:** every request to tafs cloud says the app and its build (`TafsCloud.app`, beside `X-Time-Zone`): `ios/<build>`
+  on an iPhone or iPad, `maccatalyst/<build>` on the Mac App Store app built from this code, whose builds are numbered
+  apart from the iPhone's and the native Mac app's (`macos`). The build is `CFBundleVersion`. tafs cloud offers Talk, and a
+  call's turns in the chat, only from builds that read them (docs/voice.md). Never to KIFF or planque.
+- **A sender it doesn't draw:** a thread's message from any sender but `owner` and `taf` (a call's `voice` turn, or one tafs
+  cloud adds later) is left out (`ChatMessage.Drawn`), never a failed read. A message of a known sender that doesn't read
+  still fails the read. The app doesn't ask for a call's turns (`?spoken_turns=1`) until it draws the voice's own.
+
 ## The taf layout and KIFF's words
 
 - **The bar** (`TafsBar`, in `TafsApp`'s `RootView`): **Account · Tafs · Needs you · Record**,
