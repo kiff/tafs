@@ -36,5 +36,13 @@ counting runs-bedrock-night.json "303 302 301 "
 counting runs-notlast.json ""
 counting runs-repeat-after-full.json "932 931 "
 counting runs-override-named.json "941 "
+# Only a green run that names its tafs commit can open the plain gate (upgrade.yml reads --opens): green with a
+# commit opens; green with none, or with less than a full sha, doesn't; red doesn't.
+opens() { local got=0; bash "$s" --opens "$1" "$2" || got=1; [ "$got" = "$3" ] || { echo "FAIL: --opens $1 $2: exit $got, want $3"; fails=$((fails + 1)); }; }
+opens success 4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f 0
+opens success - 1
+opens success 3b2884f7a1b2 1
+opens success 4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7fx 1
+opens failure 4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f 1
 if [ "$fails" -gt 0 ]; then echo "$fails failed"; exit 1; fi
 echo "upgrade-measured: every case holds"

@@ -6,6 +6,11 @@
 #
 #   upgrade-measured.sh <runs.json> <jobs dir>
 #   upgrade-measured.sh --counting <runs.json>
+#   upgrade-measured.sh --opens <conclusion> <tafs ref or ->
+#
+# --opens: 0 only when the run read can open the plain gate, green and naming the tafs commit it measured. One that
+# names none is still read, so a red one still shuts the gate, but kiff/agents' eval/tafs.ref is never taken for what a
+# green one measured.
 #
 # A run of some cases ("…, cases <names>" in its title, kiff/agents' cases input) never counts for the Upgrade, as
 # kiff/agents' eval.yml says of it, nor does one on another model or effort (", override <label>"): each is passed over
@@ -19,6 +24,10 @@
 # exits 1 when no run's eval job ran.
 set -euo pipefail
 counts() { case "$1" in *", cases "* | *", override "*) return 1 ;; esac; }
+if [ "${1:-}" = --opens ]; then
+  [ "$2" = success ] && [[ "$3" =~ ^[0-9a-f]{40}$ ]]
+  exit
+fi
 if [ "${1:-}" = --counting ]; then
   while read -r id title; do counts "$title" && echo "$id"; done < <(jq -r '.workflow_runs[] | "\(.id) \(.display_title)"' "$2")
   exit 0
