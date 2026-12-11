@@ -1,8 +1,13 @@
 # What's New, per App Store version
 
-One folder per iPhone and iPad version (`1.1/`), one plain-text file per App Store Connect locale code (`en-US.txt`, `de-DE.txt`…),
+One folder per App Store version (`1.1/`), one plain-text file per App Store Connect locale code (`en-US.txt`, `de-DE.txt`…),
 each the version's "What's New" exactly as it is entered for that locale, under App Store Connect's 4,000-character limit.
 Screen names are the app's own words in that language, and no line gives a price.
+
+**One folder serves every device.** `store-release.yml`'s `prepare` reads the same `<version>/` folder for iPhone and iPad
+(`IOS`) and for the Mac (`MAC_OS`), so no line names a single device: "your device", never a phone, an iPhone, an iPad or a
+Mac. `scripts/test_store_listing.py` checks it in every locale. `1.3/` says "your phone's time zone" and stays as it was
+submitted; `1.3.1/` is the same text with "your device's time zone".
 
 **Until launch, What's New is the feature list.** Each version is a first version for anyone installing it, so its What's New
 starts with what tafs does, then what the version adds. From 1.2: the listing description's own paragraphs on the jobs, Coach,
