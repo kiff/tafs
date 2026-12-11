@@ -20,6 +20,8 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 IOS_CATALOG = os.path.join(REPO, "ios", "Tafs", "Localizable.xcstrings")
 IOS_SWIFT = os.path.join(REPO, "ios", "Tafs", "Design", "Words.swift")
 IOS_AGES = os.path.join(REPO, "ios", "Tafs", "Design", "MinimumAge.swift")
+# What the iPhone and iPad app needs to take a served line (ios_values): beside the catalog, in the phone's bundle only.
+IOS_VALUES = os.path.join(REPO, "ios", "Tafs", "words_values.json")
 
 PLURAL_FORMS = ("zero", "one", "two", "few", "many", "other")
 KEY = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
@@ -263,6 +265,24 @@ def ios_form_key(key, form):
     return f"{key}|{form}"
 
 
+def ios_values(source, lines, held_rules):
+    """What the iPhone and iPad app needs to take a served line (docs/ios-app.md, Served words): each formatted key's values
+    in the order its catalog entry gives them, `%1$@` first (a name, `count` first for a count, then each derived `name|form`),
+    the keys `held_rules` holds (served.py), and every plain line's key (`plain`): the only entries a served line may stand
+    for, never the catalog's own `_plural` or `_language`. With it the app reads its own line back as app/strings writes it,
+    checks a served one against that, and writes the served one as `%N$@`, as `ios_text` does."""
+    import served
+    values = {}
+    for key in sorted(source):
+        names = arguments(key, source) + [f"{name}|{form}" for name, form in derived(key, source, lines)]
+        if names:
+            values[key] = names
+    plain = sorted(k for k in source if not isinstance(source[k], dict))
+    held = sorted(k for k in source if served.held(k, held_rules))
+    return json.dumps({"values": values, "held": held, "plain": plain}, ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":")) + "\n"
+
+
 def ios_catalog(source, shipped, lines):
     def unit(value):
         return {"stringUnit": {"state": "translated", "value": value}}
@@ -488,8 +508,16 @@ def ios_swift(source, lines=None, shipped=("en",)):
             "        return picked.split(separator: \"|\").last.map(String.init) ?? \"other\"",
             "    }",
             "",
+            "    /// tafs cloud's served lines laid over the catalog's, by key, in the catalog's own form (`%1$@`), and the language",
+            "    /// they're in: only the phone app sets them (ServedWords.swift, docs/ios-app.md). A line is read from them only while",
+            "    /// the catalog's language is theirs, so a language picked in the app reads its own catalog until its own are set.",
+            "    nonisolated(unsafe) static var served: (language: String, lines: [String: String]) = (\"\", [:])",
+            "",
+            "    /// The catalog's own line for a key, never a served one: what a served line is checked against.",
+            "    static func built(_ key: String) -> String { bundle.localizedString(forKey: key, value: nil, table: nil) }",
+            "",
             "    private static func filled(_ key: String, _ values: [String]) -> String {",
-            "        let format = bundle.localizedString(forKey: key, value: nil, table: nil)",
+            f"        let format = served.lines.isEmpty || served.language != built(\"{IOS_LANGUAGE_KEY}\") ? built(key) : served.lines[key] ?? built(key)",
             "        return values.isEmpty ? format : String(format: format, locale: locale, arguments: isolated(values, in: locale))",
             "    }",
             "",
@@ -534,6 +562,13 @@ def generated(folder=HERE, preview=()):
     every = {lang: phone_lines(lang_lines, chrome) for lang, lang_lines in lines.items()}
     files = {IOS_CATALOG: ios_catalog(apps, shipped, every), IOS_SWIFT: ios_swift(apps, every, shipped),
              IOS_AGES: ios_ages(ages(folder))}
+    if not preview:
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        import served
+        # A folder without held.json (a test's own) holds nothing.
+        held = served.load_held(folder) if os.path.exists(os.path.join(folder, "held.json")) else {}
+        files[IOS_VALUES] = ios_values(apps, every, held)
     android = None if preview else emitter("android")
     if android:
         files.update(android.generated(apps, every, langs))

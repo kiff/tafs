@@ -6763,8 +6763,16 @@ enum Words {
         return picked.split(separator: "|").last.map(String.init) ?? "other"
     }
 
+    /// tafs cloud's served lines laid over the catalog's, by key, in the catalog's own form (`%1$@`), and the language
+    /// they're in: only the phone app sets them (ServedWords.swift, docs/ios-app.md). A line is read from them only while
+    /// the catalog's language is theirs, so a language picked in the app reads its own catalog until its own are set.
+    nonisolated(unsafe) static var served: (language: String, lines: [String: String]) = ("", [:])
+
+    /// The catalog's own line for a key, never a served one: what a served line is checked against.
+    static func built(_ key: String) -> String { bundle.localizedString(forKey: key, value: nil, table: nil) }
+
     private static func filled(_ key: String, _ values: [String]) -> String {
-        let format = bundle.localizedString(forKey: key, value: nil, table: nil)
+        let format = served.lines.isEmpty || served.language != built("_language") ? built(key) : served.lines[key] ?? built(key)
         return values.isEmpty ? format : String(format: format, locale: locale, arguments: isolated(values, in: locale))
     }
 
