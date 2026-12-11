@@ -66,6 +66,49 @@ def may_do_ids(lines, prefix):
 AS_YOU_WOULD = re.compile(r"\b(as|like|the way) (you would|you'd|a person|a human|a real person|you do)\b", re.IGNORECASE)
 
 
+CALL_TURN_KEYS = ("voice.turn.voice", "voice.turn.said_in_call")
+
+
+def call_turn_faults(lines_by_lang):
+    # A call-turn label is a plain line that names no taf: no placeholder, and not the word "taf", wherever it
+    # stands (right after kana, Hangul or Han too, where a word edge is never found; never inside a Latin word).
+    faults = []
+    for lang, lines in sorted(lines_by_lang.items()):
+        for key in CALL_TURN_KEYS:
+            line = lines.get(key)
+            if not isinstance(line, str) or "{" in line or re.search(r"(?i)(?<![a-z])taf", line):
+                faults.append(f"{lang} {key}")
+    return faults
+
+
+CALL_BAR_PLAIN = ("voice.call.mute", "voice.call.unmute", "voice.call.muted")
+CALL_STATUS = ("voice.call.listening", "voice.call.thinking", "voice.call.speaking")
+
+
+def call_bar_faults(lines_by_lang):
+    # The call made small (docs/voice.md, "The call made small"): Mute and Unmute are two different lines, and the status while
+    # muted is its own line, never one that says the voice is listening, thinking or speaking. The bar's name carries the
+    # taf's name ({taf}) and nothing else in braces. The way into the bar has its own name, never End call's.
+    faults = []
+    for lang, lines in sorted(lines_by_lang.items()):
+        plain = [lines.get(k) for k in CALL_BAR_PLAIN]
+        if any(not isinstance(line, str) or "{" in line for line in plain):
+            faults.append(f"{lang} plain")
+            continue
+        mute, unmute, muted = plain
+        if mute == unmute:
+            faults.append(f"{lang} voice.call.unmute")
+        if muted in [lines.get(k) for k in CALL_STATUS]:
+            faults.append(f"{lang} voice.call.muted")
+        if re.findall(r"\{[^}]*\}", lines.get("voice.call.bar_label") or "") != ["{taf}"]:
+            faults.append(f"{lang} voice.call.bar_label")
+        # The way into the bar makes the call small and never ends it, so its name is never End call's.
+        minimize = lines.get("voice.call.minimize")
+        if not isinstance(minimize, str) or "{" in minimize or minimize == lines.get("voice.call.end_call"):
+            faults.append(f"{lang} voice.call.minimize")
+    return faults
+
+
 def latin_words(text):
     return set(LATIN_WORD.findall(re.sub(r"\{[^}]*\}", "", text)))
 
@@ -291,6 +334,33 @@ class SharedWords(unittest.TestCase):
         for lang in self.langs["shipped"]:
             self.assertEqual(sorted(set(self.source) - set(self.lines[lang])), [], lang)
 
+    def test_a_call_turns_labels_name_no_taf_in_any_language(self):
+        # A call's turns in the chat (docs/voice.md, What is kept): the voice's turn is labelled as the voice's, never with the
+        # taf's name, so nobody reads it as the taf's answer; and the mark on every spoken turn is one plain line.
+        self.assertEqual(call_turn_faults(self.lines), [])
+
+    def test_the_call_turn_check_still_finds_a_planted_taf(self):
+        planted = {"en": dict(self.lines["en"], **{"voice.turn.voice": "{taf}"}),
+                   "fr": dict(self.lines["fr"], **{"voice.turn.said_in_call": "Dit par taf"}),
+                   "ja": dict(self.lines["ja"], **{"voice.turn.voice": "あなたのtaf"}),
+                   "zh-Hant": dict(self.lines["zh-Hant"], **{"voice.turn.said_in_call": "通話中taf說的話"})}
+        self.assertEqual(call_turn_faults(planted), ["en voice.turn.voice", "fr voice.turn.said_in_call",
+                                                     "ja voice.turn.voice", "zh-Hant voice.turn.said_in_call"])
+
+    def test_the_call_bar_says_muted_only_when_muted_in_every_language(self):
+        self.assertEqual(call_bar_faults(self.lines), [])
+
+    def test_the_call_bar_check_still_finds_a_planted_fault(self):
+        planted = {"en": dict(self.lines["en"], **{"voice.call.muted": self.lines["en"]["voice.call.listening"]}),
+                   "de": dict(self.lines["de"], **{"voice.call.unmute": self.lines["de"]["voice.call.mute"]}),
+                   "ja": dict(self.lines["ja"], **{"voice.call.bar_label": "通話を開く"}),
+                   "ar": dict(self.lines["ar"], **{"voice.call.muted": "{taf}"}),
+                   "fr": dict(self.lines["fr"], **{"voice.call.bar_label": "Ouvrir l’appel avec {taf} ({name})"}),
+                   "ko": dict(self.lines["ko"], **{"voice.call.minimize": self.lines["ko"]["voice.call.end_call"]})}
+        self.assertEqual(call_bar_faults(planted), ["ar plain", "de voice.call.unmute", "en voice.call.muted",
+                                                    "fr voice.call.bar_label", "ja voice.call.bar_label",
+                                                    "ko voice.call.minimize"])
+
     def test_every_phone_line_the_chrome_extension_shows_is_here(self):
         # The extension carries its own area and these lines of the phones' (chrome.py); a key renamed or removed here would
         # otherwise just drop out of its catalogs, and the extension would show the line's name.
@@ -303,6 +373,27 @@ class SharedWords(unittest.TestCase):
         with open(chrome.NOTES, encoding="utf-8") as f:
             notes = json.load(f)
         self.assertEqual(sorted(set(notes) - set(chrome.names(self.source))), [])
+
+    def test_android_holds_every_key_held_json_names(self):
+        # The app refuses a served line for each key words_values.json holds: it must be every key held.json's rule names.
+        import android
+        import chrome
+        import served
+        rules = served.load_held()
+        phone = generate.phone_lines(self.source, chrome)  # the lines Android writes: never the Chrome extension's own
+        want = sorted(k for k in phone if served.held(k, rules))
+        self.assertGreater(len(want), 1000)
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "android", "app", "src", "main", "res",
+                               "raw", "words_values.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["held"], want)
+        self.assertEqual(android.held_keys(phone), want)
+
+    def test_android_stops_without_held_json(self):
+        # No held.json is no build, never a build that holds nothing.
+        import android
+        with tempfile.TemporaryDirectory() as empty:
+            with self.assertRaises(FileNotFoundError):
+                android.held_keys(self.source, folder=empty)
 
     def test_every_phone_line_the_watch_shows_is_here(self):
         # The Wear OS watch carries its own area and these lines of the phone's (android.py); a key renamed or removed
@@ -905,7 +996,8 @@ class Generator(unittest.TestCase):
 
     def test_only_shipped_languages_are_written(self):
         self.assertEqual(sorted(f for f in self.files if f.startswith("ios/")),
-                         ["ios/Tafs/Design/MinimumAge.swift", "ios/Tafs/Design/Words.swift", "ios/Tafs/Localizable.xcstrings"])
+                         ["ios/Tafs/Design/MinimumAge.swift", "ios/Tafs/Design/Words.swift", "ios/Tafs/Localizable.xcstrings",
+                          "ios/Tafs/words_values.json"])
         self.assertNotIn('"de"', self.files["ios/Tafs/Localizable.xcstrings"])
 
     def test_ios_places_each_value_by_position_so_a_language_may_reorder(self):

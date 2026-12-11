@@ -35,6 +35,8 @@ actor WatchVoiceInbox {
     nonisolated func place(_ file: URL, metadata: [String: Any]?) -> String? {
         guard on, let id = (metadata?[WatchVoice.metadataKey] as? String)?.lowercased(), WatchVoice.isID(id) else { return nil }
         let kept = folder.appendingPathComponent(id)
+        // The phone runs again for this file: anything a put-away app's timer never erased goes first.
+        WatchVoice.sweepOlder(in: folder)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try? FileManager.default.removeItem(at: kept)
         do {
@@ -82,6 +84,9 @@ actor WatchVoiceInbox {
     nonisolated func sweep() {
         try? FileManager.default.removeItem(at: folder)
     }
+
+    /// Back on screen: anything older than `keepFor` that a put-away app's timer never erased.
+    nonisolated func sweepOlder() { WatchVoice.sweepOlder(in: folder) }
 
     private func file(_ id: String) async -> URL? {
         if let url = arrived[id] { return url }

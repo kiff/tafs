@@ -1,16 +1,22 @@
 {
-  "about": "GET /v1/tafs/{id}/runs for someone who may use the taf: two runs, one that stopped on an error and one with none. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "about": "GET /v1/tafs/{id}/runs for someone who may use the taf: two runs, one that stopped on an error and one with none. `error` is why it stopped, in the person's language for a code tafs cloud words, else kiff/agents' words; `status` is kiff/agents' run status, `code` its stop code when it has one, and `stopped_at` the tools whose calls failed or were refused, each a known name or `other`. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "runs": [
       {
         "session": "sess3",
         "at": "2026-10-16T12:00:00.000Z",
-        "error": null
+        "error": null,
+        "status": "PENDING"
       },
       {
         "session": "sess1",
         "at": "2026-10-16T12:00:00.000Z",
-        "error": "The taf stopped before it finished: the app didn't answer."
+        "error": "The taf stopped before it finished: the app didn't answer.",
+        "status": "ERROR",
+        "stopped_at": [
+          "browse_read(failed)",
+          "other(refused)"
+        ]
       }
     ]
   }

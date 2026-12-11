@@ -1,0 +1,1 @@
+- **Android 1.86.0 (186):** the next internal build, with Talk floating over the chat, the call made small with Mute, a call's turns in the chat, and runs followed. From 186, its Play notes are in every language the store listing has (16), not 11.

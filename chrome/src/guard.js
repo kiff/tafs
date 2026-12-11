@@ -88,7 +88,9 @@ export const KEYS = Object.freeze(["Enter", "Escape", "ArrowDown", "ArrowUp"]);
 /** Why `act` may not run on `page`: `{code, why}`, or null when it may. */
 export function refuse(page, act) {
   // The extension keeps no saved sign-in: a step naming one is refused first, whatever its kind or field.
-  if (act && act.sealed !== undefined) return { code: CODE.secretField, why: "the extension keeps no saved sign-in and never types one" };
+  if (act && act.sealed !== undefined) return { code: CODE.secretField, why: "the extension keeps no saved sign-in, and a saved value comes only by the phone's sealed fill" };
+  // A fill the phone sealed (`fields`) goes only by the runner's sealed fill, behind its switch: never as an act of one ref.
+  if (act && act.fields !== undefined) return { code: CODE.secretField, why: "a sealed fill goes only by the phone's release" };
   if (!act || !KINDS.includes(act.kind)) {
     return { code: CODE.badStep, why: "an act is a click, fill, select, check, press or scroll of one ref, a scroll of the page, or back" };
   }
@@ -181,11 +183,26 @@ function sameWords(a, b) {
   return fold(a) === fold(b);
 }
 
-/** Whether a step's `form` is exactly the mark the read gave: its two keys and nothing else (page.js `sameMark`). */
+/** Whether a step's `form` is the mark the read gave: its `method` and `action`, and its `enctype` when it says one, and nothing
+ * else (page.js `sameMark`). */
 function sameForm(read, step) {
   if (!read || !step || typeof step !== "object" || Array.isArray(step)) return false;
   const keys = Object.keys(step);
-  return keys.length === 2 && keys.includes("method") && keys.includes("action") && step.method === read.method && step.action === read.action;
+  if (keys.some((k) => k !== "method" && k !== "action" && k !== "enctype") || !keys.includes("method") || !keys.includes("action")) return false;
+  if (keys.includes("enctype") && step.enctype !== read.enctype) return false;
+  return step.method === read.method && step.action === read.action;
+}
+
+/**
+ * Why a step that names its form isn't the owner's Chrome's to run: `{code, why}`, or null. A step that names a POST `form`
+ * is `form_post_hosted`: no extension reads the body Chrome sends, so the hosted browser takes it. A POST submit from a step
+ * that names no `form` runs as before: an irreversible submit the owner approved on the Card, never lowered, on the run's
+ * sites. Every POST to an https address is marked (page.js `formSends`), so KIFF sees what goes out.
+ */
+export function formRefusal(page, act) {
+  if (!act || !act.ref) return null;
+  if (act.form && typeof act.form === "object" && act.form.method === "post") return { code: "form_post_hosted", why: act.ref + " names a POST form" };
+  return null;
 }
 
 /**

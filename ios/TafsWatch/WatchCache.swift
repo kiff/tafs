@@ -11,8 +11,8 @@ import Foundation
 /// watch is locked (and a watch taken off the wrist locks). **Cleared:** on either sign-out (on the phone, or on this watch),
 /// whenever the app opens or is put away on a watch with no passcode, and after 24 hours. A file that won't read is none.
 ///
-/// Behind `on` (off): the privacy page's Apple Watch paragraph says the watch keeps nothing apart from its Inbox, so this is
-/// switched on only with its sentence live there, and the owner's yes.
+/// Behind `on` (on): the privacy page's Apple Watch paragraph says what the watch keeps of its taf list (kiff/cloud
+/// `516e481`), with the owner's yes.
 @MainActor
 final class WatchCache {
     struct Kept: Codable, Equatable {
@@ -27,8 +27,8 @@ final class WatchCache {
         var tafs: [Taf]
     }
 
-    /// Off until the privacy page says so (above).
-    nonisolated static let on = false
+    /// On, with the privacy page's line live (above).
+    nonisolated static let on = true
     /// After this, what's kept is old enough to mislead, and goes.
     nonisolated static let keepFor: TimeInterval = 24 * 60 * 60
 

@@ -1,0 +1,29 @@
+Jeden Tag stapeln sich dieselben Aufgaben. Ein Ticket, das über Nacht liegen bleibt, wird zum verärgerten Kunden. Ein Lead, der einen Tag wartet, kauft woanders. Ein verspätetes Paket, das niemand erwähnt, wird zur Erstattungsanfrage.
+
+Mit tafs gibst du diese Aufgaben ab. Sag Coach die Aufgabe in deinen eigenen Worten oder wähle eine fertige. Coach, der KI-Assistent in tafs, verbindet deine Apps und baut einen taf: einen KI-Agenten oder KI-Kollegen, der diese Aufgabe jeden Tag erledigt. So bleibt dir Zeit für die Arbeit, die dir wirklich Freude macht.
+
+WARUM DU IHN MACHEN LASSEN KANNST
+Jeder taf arbeitet mit einer Card, die du unterschreibst: was er selbst macht, was er dich zuerst fragt und was er nie macht. KIFF prüft jede Aktion gegen seine Card, außerhalb der KI, bevor sie deine Apps erreicht. Kein Prompt ändert ein Limit, auch kein Trick in einer E-Mail. Alles Große wartet auf dein Ja, mit Face ID oder Touch ID. Keine Antwort heißt Nein.
+
+AUFGABEN, DIE DU HEUTE ABGEBEN KANNST
+• Kein Ticket wartet: bestätigt jedes Support-Ticket noch am selben Tag und gibt alles, was Geld verspricht, an dich weiter.
+• Verlier keinen Lead mehr an eine langsame Antwort: macht aus jedem neuen Formulareintrag einen Deal und schickt innerhalb einer Stunde eine erste Antwort.
+• Sag es Kunden, bevor sie fragen: warnt sie, wenn sich ein Paket verspätet. Ein Neuversand wartet auf dein Ja.
+• Halte Kunden, die kündigen: bietet an, was deine Card erlaubt, und alles Weitere wartet auf dich.
+Weitere kommen: Fragen zu Bestellungen aus deinem Shop beantworten, neuen Leuten ihre Apps einrichten und sie Ausscheidenden wieder entziehen, Termine und Belege. Jedes Limit kannst du ändern.
+
+WAS DU SIEHST
+• Braucht dich: was auf dein Ja wartet.
+• Protokoll: alles, was deine tafs getan haben, das Neueste zuerst, mit einem Beleg für jede Aktion, die durchging.
+• Chat: Frag einen taf, was er getan hat, oder sag ihm, was er anders machen soll, und verfolge seine Arbeit live.
+• Du entscheidest, was wirklich passiert ist: Wenn eine App nicht bestätigen kann, dass eine Aktion durchging, fragt dich tafs „Ist das passiert?“ Nichts zählt auf Verdacht als erledigt.
+
+NEU IN 1.3
+• Coach beginnt das Gespräch: Nenne ihm die Aufgabe gleich in deinen eigenen Worten, und was er braucht, erfragt er später in einer einzigen Freigabe.
+• Meine Daten herunterladen: Ein Tipp unter Konto oder vor Konto löschen bereitet einen Download deiner Chats, Notizen, Freigaben und Geräte vor, dazu was deine Rolle von deinen tafs sehen lässt. Er wird 24 Stunden aufbewahrt.
+• Die Einträge eines tafs zeigen zuerst, was sie enthalten. Tippe auf einen, um ihn ganz zu öffnen.
+• Ein Schritt, der nicht ausgeführt wurde, sagt, warum.
+• Die Zeile jedes tafs zeigt, was er gerade tut: arbeiten, auf dich warten oder ruhen.
+• Im Chat folgen Datum und Uhrzeit, die dir ein taf nennt, der Zeitzone deines Geräts.
+• Ein taf ohne App, der nur Einträge führt, kann freigegeben werden.
+• Arabische, hebräische und Urdu-Zeilen, die mit einem lateinischen Wort beginnen, lesen sich jetzt von rechts nach links.

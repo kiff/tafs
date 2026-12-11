@@ -11,6 +11,9 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
@@ -37,16 +40,22 @@ import bot.tafs.app.views.CALL_DISCLOSURE
 import bot.tafs.app.views.CALL_END
 import bot.tafs.app.views.CALL_NOTE
 import bot.tafs.app.views.CALL_STATUS
+import bot.tafs.app.views.CALL_UNMUTE
 import bot.tafs.app.views.noteLine
 import bot.tafs.app.views.CoachActions
 import bot.tafs.app.views.ConnectionActions
 import bot.tafs.app.views.DoorActions
 import bot.tafs.app.views.TALK_BUTTON
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
+import bot.tafs.app.views.CALL_BAR_END
+import bot.tafs.app.views.CALL_BAR
+import bot.tafs.app.views.CALL_SMALL
+import bot.tafs.app.views.SAID_IN_CALL
+import bot.tafs.app.views.VOICE_TURN
 import bot.tafs.app.views.TafActions
 import bot.tafs.app.views.TafChatView
 import bot.tafs.app.kiff.RunResult
-import bot.tafs.app.views.talkFace
-import bot.tafs.app.views.resultArrived
 import java.io.File
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -144,55 +153,60 @@ class VoiceDesignTest {
     compose.waitForIdle()
   }
 
-  @Test fun talksFaceIsTheTafsStateAsTafsCloudNamesIt() {
-    assertEquals(MascotState.Working, talkFace(TafState.working))
-    assertEquals(MascotState.NeedsYou, talkFace(TafState.waiting))
-    for (other in listOf(TafState.idle, TafState.paused, TafState.revoked, TafState.halted, null)) assertEquals(MascotState.Idle, talkFace(other))
+  @Test fun talkIsTheCallingStillFloatingWithNoRingsAndNoBounce() {
+    // Talk's face is the Calling still whatever the taf is doing, with the state's rings off and no Success bounce
+    // (design/voice-f-mockup: what its frames draw, and nothing more).
+    val source = java.io.File("src/main/kotlin/bot/tafs/app/views/VoiceViews.kt").readText()
+    val button = source.substringAfter("fun TalkButton(").substringBefore("\n}\n")
+    assertTrue(button.contains("Mascot(MascotState.Calling, motion = LocalMascotMotion.current, effects = false)"))
+    assertFalse("no face but Calling", Regex("""Mascot\((?!MascotState\.Calling)""").containsMatchIn(button))
+    val chat = java.io.File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()
+    assertFalse("no Success bounce on Talk", chat.contains("MascotState.Success"))
   }
 
-  @Test fun successIsAResultArrivingInTheChatNeverOneAlreadyThere() {
-    fun run(state: RunResult.State, answer: String? = "Three new mails.") =
-      RunResult(id = "result.r1", at = "2026-12-08T05:00:00Z", session = "s1", run = "r1", from = "By hand", state = state, answer = answer)
-    val working = mapOf("result.r1" to RunResult.State.working)
-    assertTrue("working, then done with an answer", resultArrived(working, listOf(run(RunResult.State.done))))
-    assertTrue("waiting, then done", resultArrived(mapOf("result.r1" to RunResult.State.waiting), listOf(run(RunResult.State.done))))
-    assertFalse("first seen already done: nothing says it arrived now", resultArrived(emptyMap(), listOf(run(RunResult.State.done))))
-    assertFalse("done, read again", resultArrived(mapOf("result.r1" to RunResult.State.done), listOf(run(RunResult.State.done))))
-    assertFalse("stopped isn't a result", resultArrived(working, listOf(run(RunResult.State.stopped))))
-    assertFalse("done with nothing to show", resultArrived(working, listOf(run(RunResult.State.done, answer = null))))
-    assertFalse("done with a blank answer", resultArrived(working, listOf(run(RunResult.State.done, answer = ""))))
-    assertFalse("done with only spaces and a line break", resultArrived(working, listOf(run(RunResult.State.done, answer = "  \n"))))
-    val card = bot.tafs.app.kiff.TafResult(bot.tafs.app.kiff.TafResult.Kind.summary, "Inbox", "Three new mails.")
-    assertTrue("done with a result card and no answer", resultArrived(working, listOf(run(RunResult.State.done, answer = null).copy(result = card))))
-    assertFalse("still working", resultArrived(working, listOf(run(RunResult.State.working))))
+  @Test fun dictationStopsWhenACallStartsAndNeverListensBesideIt() {
+    // The box's mic is off for a call, so dictation already listening is stopped when the call starts: no one could stop it then.
+    val chat = java.io.File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()
+    assertTrue(chat.contains("val callHere = voiceUi?.call != null && voiceUi.tafId == tafId"))
+    assertTrue(chat.contains("androidx.compose.runtime.LaunchedEffect(callHere) { if (callHere) dictation.stop() }"))
+    assertTrue(chat.contains("MicButton(it, draft, enabled = !callOn, onText = onDraft)"))
   }
 
-  @Test fun aResultThatCameWhileTheChatWasAwayDoesntBounceTalkOnReturn() {
-    fun run(id: String, state: RunResult.State) =
-      RunResult(id = id, at = "2026-12-08T05:00:00Z", session = "s1", run = id, from = "By hand", state = state, answer = "Three new mails.")
-    val seen = bot.tafs.app.views.RunsSeen()
-    assertFalse("first read", seen.read(listOf(run("result.r1", RunResult.State.working))))
-    // The app goes out of sight, the run finishes meanwhile, and the first read back only sets what's shown.
-    seen.stopped()
-    assertFalse("finished while away", seen.read(listOf(run("result.r1", RunResult.State.done))))
-    // On screen again, a run that finishes in view still bounces it.
-    assertFalse(seen.read(listOf(run("result.r1", RunResult.State.done), run("result.r2", RunResult.State.working))))
-    assertTrue("finished in view", seen.read(listOf(run("result.r1", RunResult.State.done), run("result.r2", RunResult.State.done))))
-    // Without the stop, the same finish would bounce it.
-    val stayed = bot.tafs.app.views.RunsSeen()
-    stayed.read(listOf(run("result.r1", RunResult.State.working)))
-    assertTrue(stayed.read(listOf(run("result.r1", RunResult.State.done))))
-  }
-
-  @Test fun talkIsTheMascotJustAboveTheBoxNeverInIt() {
+  @Test fun talkFloatsOverTheChatAboveTheBoxNeverInABandOfItsOwn() {
     chat()
     val talk = compose.onNodeWithTag(TALK_BUTTON)
     talk.assertContentDescriptionEquals(Words.Voice.Bubble.label("Inbox summaries")).assertHasClickAction().assertIsDisplayed()
+    val at = talk.getUnclippedBoundsInRoot()
     // Above the box: Talk ends where the box's first line starts, or higher.
     val box = compose.onNodeWithText(Words.Chat.messageTaf("Inbox summaries")).getUnclippedBoundsInRoot()
-    assertTrue("Talk sits above the box", talk.getUnclippedBoundsInRoot().bottom <= box.top)
+    assertTrue("Talk sits above the box", at.bottom <= box.top)
+    // Over the chat, not under it: the thread runs down past Talk, so the chat scrolls under it and no band is lost.
+    val thread = compose.onNodeWithTag("chat-thread").getUnclippedBoundsInRoot()
+    assertTrue("the thread reaches under Talk (${thread.bottom} vs ${at.bottom})", thread.bottom >= at.bottom && thread.top < at.top)
     // One Talk, and its word under the mascot, not a word inside the box's row.
     compose.onNodeWithText(Words.Voice.Bubble.talk).assertDoesNotExist() // merged into Talk's one button for TalkBack
+  }
+
+  @Test fun aCallsTurnsAreDrawnAsSaidAndTheVoicesLineIsNeverTheTafs() {
+    val t0 = java.time.Instant.parse("2026-12-11T17:04:00Z")
+    val turns = listOf(
+      bot.tafs.app.model.ChatMessage(t0, bot.tafs.app.model.ChatMessage.From.owner, "What came in this afternoon?", "s1", serverId = "m1", spoken = true),
+      bot.tafs.app.model.ChatMessage(t0.plusSeconds(5), bot.tafs.app.model.ChatMessage.From.voice, "Three new emails.", "s1", serverId = "m2", spoken = true),
+      bot.tafs.app.model.ChatMessage(t0.plusSeconds(60), bot.tafs.app.model.ChatMessage.From.owner, "Draft a reply to Acme", "s1", serverId = "m3"),
+      bot.tafs.app.model.ChatMessage(t0.plusSeconds(90), bot.tafs.app.model.ChatMessage.From.taf, "Drafted a reply to Acme.", "s1"),
+    )
+    transport.answer("GET /v1/me/voice", 200, given.toString())
+    voice.offered("inbox-1", true)
+    compose.setContent { TafsTheme { TafChatView("inbox-1", state.copy(chats = mapOf("inbox-1" to turns)), actions) } }
+    scope.runCurrent()
+    compose.waitForIdle()
+    // The person's spoken words carry "Said in a call"; their typed message doesn't.
+    compose.onAllNodesWithTag(SAID_IN_CALL).assertCountEquals(1)
+    // The voice's line: "The voice · Said in a call", its words, and never the taf's name over it.
+    compose.onNodeWithTag(VOICE_TURN).assertIsDisplayed()
+    compose.onNodeWithText(Words.Voice.Turn.voice + " · " + Words.Voice.Turn.saidInCall).assertIsDisplayed()
+    compose.onNodeWithText("Three new emails.").assertIsDisplayed()
+    compose.onNodeWithText("Inbox summaries · " + Words.Voice.Turn.saidInCall).assertDoesNotExist()
   }
 
   @Test fun noTalkUntilTafsCloudTurnsCallsOn() {
@@ -267,6 +281,87 @@ class VoiceDesignTest {
     assertNull(voice.ui.value.call)
     compose.onNodeWithTag(CALL_END).assertDoesNotExist()
     compose.onNodeWithTag(TALK_BUTTON).assertExists()
+  }
+
+  @Test fun theChevronMakesTheCallSmallAndTheBarOpensItAgain() {
+    chat()
+    call()
+    // TalkBack finds it by its words, as a button it can press.
+    compose.onNodeWithContentDescription(Words.Voice.Call.minimize).assertIsDisplayed().assertHasClickAction()
+    compose.onNodeWithTag(CALL_SMALL).assertContentDescriptionEquals(Words.Voice.Call.minimize)
+    compose.onNodeWithTag(CALL_SMALL).performClick()
+    scope.runCurrent()
+    compose.waitForIdle()
+    // Small: the call goes on, the bar stands over the chat, and the full screen is gone.
+    assertTrue(voice.ui.value.small)
+    assertNotNull(voice.ui.value.call)
+    assertTrue("never a hang-up", sent.none { it.contains("\"hangup\"") })
+    compose.onNodeWithTag(CALL_BAR).assertIsDisplayed()
+    compose.onNodeWithTag(CALL_STATUS).assertDoesNotExist()
+    compose.onNodeWithContentDescription(Words.Voice.Call.barLabel("Inbox summaries")).assertIsDisplayed()
+    // Talk is hidden while the call is on: the bar is in its place. The box's mic is off.
+    compose.onNodeWithTag(TALK_BUTTON).assertDoesNotExist()
+    compose.onNodeWithContentDescription(Words.Voice.dictate).assertIsNotEnabled()
+    // A tap on the bar opens the call screen again.
+    compose.onNodeWithContentDescription(Words.Voice.Call.barLabel("Inbox summaries")).performClick()
+    compose.waitForIdle()
+    assertFalse(voice.ui.value.small)
+    compose.onNodeWithTag(CALL_STATUS).assertIsDisplayed()
+  }
+
+  @Test fun muteOnTheBarSaysMutedAndUnmuteHearsAgain() {
+    chat()
+    call()
+    compose.onNodeWithTag(CALL_SMALL).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithContentDescription(Words.Voice.Call.mute).performClick()
+    compose.waitForIdle()
+    assertTrue(voice.ui.value.muted)
+    val bar = compose.onNodeWithContentDescription(Words.Voice.Call.barLabel("Inbox summaries"))
+    bar.assert(androidx.compose.ui.test.hasStateDescription(Words.Voice.Call.muted))
+    compose.onNodeWithContentDescription(Words.Voice.Call.unmute).performClick()
+    compose.waitForIdle()
+    assertFalse(voice.ui.value.muted)
+    bar.assert(androidx.compose.ui.test.hasStateDescription(Words.Voice.Call.muted).not())
+    // End call on the bar ends it and leaves the chat as it is.
+    compose.onNodeWithTag(CALL_BAR_END).performClick()
+    scope.runCurrent()
+    compose.waitForIdle()
+    assertTrue(sent.any { it.contains("\"hangup\"") })
+    assertNull(voice.ui.value.call)
+  }
+
+  @Test fun muteCarriesIntoTheCallScreenWhichSaysMutedAndOffersUnmute() {
+    chat()
+    call()
+    compose.onNodeWithTag(CALL_SMALL).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithContentDescription(Words.Voice.Call.mute).performClick()
+    compose.waitForIdle()
+    // Back to the full screen from the bar: it says Muted, never what it would hear, and it stays muted.
+    compose.onNodeWithContentDescription(Words.Voice.Call.barLabel("Inbox summaries")).performClick()
+    compose.waitForIdle()
+    assertFalse(voice.ui.value.small)
+    assertTrue(voice.ui.value.muted)
+    compose.onNodeWithTag(CALL_STATUS).assertTextEquals(Words.Voice.Call.muted)
+    compose.onNodeWithTag(CALL_UNMUTE).performClick()
+    compose.waitForIdle()
+    assertFalse(voice.ui.value.muted)
+    compose.onNodeWithTag(CALL_UNMUTE).assertDoesNotExist()
+    compose.onNodeWithTag(CALL_STATUS).assert(androidx.compose.ui.test.hasText(Words.Voice.Call.muted).not())
+  }
+
+  @Test fun aCallThatEndsWhileSmallComesBackFullScreenToSaySo() {
+    chat()
+    call()
+    compose.onNodeWithTag(CALL_SMALL).performClick()
+    compose.waitForIdle()
+    listener!!.onText("""{"type":"ended","reason":"quiet"}""")
+    scope.runCurrent()
+    compose.waitForIdle()
+    assertFalse(voice.ui.value.small)
+    compose.onNodeWithTag(CALL_BAR).assertDoesNotExist()
+    compose.onNodeWithTag(CALL_STATUS).assertIsDisplayed()
   }
 
   @Test fun aboutVoiceShowsTafsCloudsConsentWordsOverTheCall() {

@@ -89,6 +89,9 @@ object VoiceRelay {
   /** The person's hang-up. */
   val hangup: String get() = message(buildJsonObject { put("type", "hangup") })
 
+  /** The person turned their microphone off ([on] true) or on again: the relay then keeps a muted call past its 30 s of quiet. */
+  fun mute(on: Boolean): String = message(buildJsonObject { put("type", "mute"); put("on", on) })
+
   /** Recorded PCM as the socket takes it: frames of at most [MAX_FRAME_BYTES], each an even size (a trailing odd byte is dropped). */
   fun frames(pcm: ByteArray, length: Int = pcm.size): List<ByteArray> {
     val whole = length - length % 2

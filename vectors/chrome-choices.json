@@ -1,6 +1,6 @@
 {
   "about": "A paired Chrome's choices, kept by tafs cloud with the account (docs/chrome.md \"Its choices\"; work#604, frame 6). `GET /v1/me/chromes/choices` answers one entry per Chrome planque pairs with the account, by its planque id. An entry with `answered: false` hasn't been given a yes to the current words: the extension keeps today's behaviour there (Resume after a touch, cookie banners left alone), whatever `choices` reads. `PUT /v1/me/chromes/{chrome_id}/choices` with `{choices, version, after}` turns choices on or off, where `after` is the entry's `changed_at` as read (null for a Chrome with no record): a change since refuses it (409 `choices_changed`), so a signed yes can't be sent again after a later change. Only a PUT the phone's approval key signed writes `answered_at`; a narrowing with the session alone keeps the last signed yes. A Chrome with no signed yes to the current words counts as all off, so a first PUT with anything on takes the fingerprint. Turning any on takes the phone's approval key behind its fingerprint (KIFF-Device-Signature, or a computer's KIFF-Passkey-Assertion), turning them off takes the session alone. tafs cloud's tests read this file (runtime/test/cloud.test.ts); the extension and the apps test their readers against the same bytes.",
-  "version": "1",
+  "version": "2",
   "planque_chromes": [
     {
       "chrome_id": "chr_work0001",
@@ -18,21 +18,21 @@
   "kept": {
     "chr_work0001": {
       "choices": {
-        "refuse_cookies": true,
+        "ask_no_sale": true,
         "go_on_after_you": true
       },
       "changed_at": "2026-12-08T16:00:00.000Z",
       "at": "2026-12-08T16:00:00.000Z",
-      "version": "1"
+      "version": "2"
     },
     "chr_home0002": {
       "choices": {
-        "refuse_cookies": true,
+        "ask_no_sale": true,
         "go_on_after_you": false
       },
       "changed_at": "2026-12-08T16:05:00.000Z",
       "at": "2026-12-08T16:00:00.000Z",
-      "version": "1"
+      "version": "2"
     }
   },
   "get": {
@@ -42,10 +42,10 @@
         "name": "Work Mac",
         "answered": true,
         "answered_at": "2026-12-08T16:00:00.000Z",
-        "version": "1",
+        "version": "2",
         "changed_at": "2026-12-08T16:00:00.000Z",
         "choices": {
-          "refuse_cookies": true,
+          "ask_no_sale": true,
           "go_on_after_you": true
         }
       },
@@ -54,10 +54,10 @@
         "name": "Home PC",
         "answered": true,
         "answered_at": "2026-12-08T16:00:00.000Z",
-        "version": "1",
+        "version": "2",
         "changed_at": "2026-12-08T16:05:00.000Z",
         "choices": {
-          "refuse_cookies": true,
+          "ask_no_sale": true,
           "go_on_after_you": false
         }
       },
@@ -65,14 +65,17 @@
         "chrome_id": "chr_new00003",
         "name": "Laptop",
         "answered": false,
-        "version": "1",
+        "version": "2",
         "changed_at": null,
         "choices": {
-          "refuse_cookies": false,
+          "ask_no_sale": false,
           "go_on_after_you": false
         }
       }
-    ]
+    ],
+    "words": {
+      "ask_no_sale": "When your taf works on a site, its browser asks the site not to sell or share your data. Cookie banners stay yours to answer."
+    }
   },
   "put": [
     {
@@ -80,10 +83,10 @@
       "chrome_id": "chr_work0001",
       "body": {
         "choices": {
-          "refuse_cookies": true,
+          "ask_no_sale": true,
           "go_on_after_you": false
         },
-        "version": "1",
+        "version": "2",
         "after": "2026-12-08T16:00:00.000Z"
       },
       "signed": false,
@@ -95,10 +98,10 @@
       "chrome_id": "chr_home0002",
       "body": {
         "choices": {
-          "refuse_cookies": true,
+          "ask_no_sale": true,
           "go_on_after_you": true
         },
-        "version": "1",
+        "version": "2",
         "after": "2026-12-08T16:05:00.000Z"
       },
       "signed": false,
@@ -110,10 +113,10 @@
       "chrome_id": "chr_home0002",
       "body": {
         "choices": {
-          "refuse_cookies": true,
+          "ask_no_sale": true,
           "go_on_after_you": true
         },
-        "version": "1",
+        "version": "2",
         "after": "2026-12-08T16:05:00.000Z"
       },
       "signed": true,
@@ -125,10 +128,10 @@
       "chrome_id": "chr_home0002",
       "body": {
         "choices": {
-          "refuse_cookies": true,
+          "ask_no_sale": true,
           "go_on_after_you": true
         },
-        "version": "1",
+        "version": "2",
         "after": "2026-12-08T16:00:00.000Z"
       },
       "signed": true,
@@ -140,10 +143,10 @@
       "chrome_id": "chr_new00003",
       "body": {
         "choices": {
-          "refuse_cookies": true,
+          "ask_no_sale": true,
           "go_on_after_you": true
         },
-        "version": "1",
+        "version": "2",
         "after": null
       },
       "signed": false,
@@ -155,10 +158,10 @@
       "chrome_id": "chr_new00003",
       "body": {
         "choices": {
-          "refuse_cookies": true,
+          "ask_no_sale": true,
           "go_on_after_you": true
         },
-        "version": "1",
+        "version": "2",
         "after": null
       },
       "signed": true,
@@ -170,10 +173,10 @@
       "chrome_id": "chr_new00003",
       "body": {
         "choices": {
-          "refuse_cookies": false,
+          "ask_no_sale": false,
           "go_on_after_you": false
         },
-        "version": "1",
+        "version": "2",
         "after": null
       },
       "signed": false,
@@ -185,10 +188,10 @@
       "chrome_id": "chr_work0001",
       "body": {
         "choices": {
-          "refuse_cookies": false,
+          "ask_no_sale": false,
           "go_on_after_you": false
         },
-        "version": "1"
+        "version": "2"
       },
       "signed": false,
       "status": 400
@@ -198,10 +201,10 @@
       "chrome_id": "chr_work0001",
       "body": {
         "choices": {
-          "refuse_cookies": false,
+          "ask_no_sale": false,
           "go_on_after_you": false
         },
-        "version": "0",
+        "version": "1",
         "after": "2026-12-08T16:00:00.000Z"
       },
       "signed": false,
@@ -212,9 +215,9 @@
       "chrome_id": "chr_work0001",
       "body": {
         "choices": {
-          "refuse_cookies": false
+          "ask_no_sale": false
         },
-        "version": "1",
+        "version": "2",
         "after": "2026-12-08T16:00:00.000Z"
       },
       "signed": false,
@@ -225,11 +228,11 @@
       "chrome_id": "chr_work0001",
       "body": {
         "choices": {
-          "refuse_cookies": false,
+          "ask_no_sale": false,
           "go_on_after_you": false,
           "accept_cookies": true
         },
-        "version": "1",
+        "version": "2",
         "after": "2026-12-08T16:00:00.000Z"
       },
       "signed": false,
@@ -240,10 +243,10 @@
       "chrome_id": "chr_other999",
       "body": {
         "choices": {
-          "refuse_cookies": false,
+          "ask_no_sale": false,
           "go_on_after_you": false
         },
-        "version": "1",
+        "version": "2",
         "after": null
       },
       "signed": false,

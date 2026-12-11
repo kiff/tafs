@@ -23,6 +23,8 @@
   // What each ref's element was when it was read (its tag, kind, words and target): an act on a ref whose element has since
   // changed into something else is refused, not done.
   let prints = new Map();
+  // What the last read saw each marked submit would send, by its ref (`expectOf`): held only here.
+  let expects = new Map();
   let current = null; // {read_id, href}
   let dialog = null; // the last dialog the page raised since the last read
 
@@ -179,8 +181,246 @@
 
   const FIELD_SKIP = new Set(["hidden", "submit", "button", "image", "reset", "file"]);
 
-  /** Whether Chrome's own autofill filled `el` (its `:autofill` state): the person's data, with or without a hand-over. */
+  // The fields a sealed fill typed into (fillSealed), for the life of this document: each reads with no value and `sealed`, is
+  // covered in every picture as an autofilled one is, and takes no later act (`sealed_field`).
+  const SEALED = new WeakSet();
+  // And the run's marks of each value a sealed fill typed (sealmarks.js, from the worker with every injection: `keepMarks`): a
+  // keyed digest of each value and a keyed rolling hash of it by length, never the value. A field the page puts in place of a
+  // filled one (a "show password" swap, a re-render) that holds a filled value is sealed too, and text that shows one is masked,
+  // on every page of the run. The marks are only compared here, never sent anywhere.
+  const MARKS = []; // [{key: Uint8Array, hex, base, digests: Set, rolls: Map(length → Set)}]
+  const ROLL_P = 67108859; // as sealmarks.js: a prime under 2^26, so a hash times the base stays exact in a double
+  const SEALED_MARK = "[sealed]";
+  // The value the taf's own act last typed into a field (`act` fill): a field showing exactly that isn't marked by the marks, so
+  // a guess typed into an ordinary field never reads back as sealed.
+  const TYPED = new WeakMap();
+  // What the taf's own act set a choice to (`act` select or check): a select's chosen values, or a box's or radio's checked
+  // state. A marked submit goes only while each choice still holds what the step set (`actPinsHold`): a page that switches it
+  // after the step sends nothing.
+  const CHOSEN = new WeakMap();
+
+  /** SHA-256 of `bytes`, as hex: synchronous, for the per-document digest of a sealed value (never sent anywhere). */
+  function sha256Hex(bytes) {
+    const K = new Uint32Array([0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
+      0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+      0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb,
+      0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f,
+      0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+    const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    const n = (((bytes.length + 8) >> 6) + 1) << 6;
+    const m = new Uint8Array(n);
+    m.set(bytes);
+    m[bytes.length] = 0x80;
+    const dv = new DataView(m.buffer);
+    const bits = bytes.length * 8;
+    dv.setUint32(n - 8, Math.floor(bits / 0x100000000));
+    dv.setUint32(n - 4, bits >>> 0);
+    const w = new Uint32Array(64);
+    const r = (x, k) => (x >>> k) | (x << (32 - k));
+    for (let o = 0; o < n; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0;
+        const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        [h, g, f, e, d, c, b, a] = [g, f, e, (d + t1) >>> 0, c, b, a, (t1 + t2) >>> 0];
+      }
+      [a, b, c, d, e, f, g, h].forEach((x, i) => (H[i] = (H[i] + x) >>> 0));
+    }
+    m.fill(0);
+    return Array.from(H, (x) => x.toString(16).padStart(8, "0")).join("");
+  }
+
+  /** A value's keyed digest under one set of marks' key: SHA-256 over the key, then the value (sealmarks.js `digestOf`). */
+  function sealDigest(value, key) {
+    const v = new TextEncoder().encode(String(value));
+    const all = new Uint8Array(key.length + v.length);
+    all.set(key);
+    all.set(v, key.length);
+    const out = sha256Hex(all);
+    v.fill(0);
+    all.fill(0);
+    return out;
+  }
+
+  function rollOf(text, from, len, base) {
+    let h = 0;
+    for (let i = 0; i < len; i++) h = (h * base + text.charCodeAt(from + i)) % ROLL_P;
+    return h;
+  }
+
+  const HEX64 = /^[0-9a-f]{64}$/;
+
+  /**
+   * Takes the run's marks (sealmarks.js) from the worker: `{key, base, digests, rolls}`. Marks under a key already held are merged
+   * into it. Returns the set, or null for marks of another shape, which are kept nowhere.
+   */
+  function keepMarks(m) {
+    if (!m || typeof m.key !== "string" || !HEX64.test(m.key) || !Number.isSafeInteger(m.base) || m.base < 256 || m.base >= ROLL_P) return null;
+    if (!Array.isArray(m.digests) || !m.digests.every((d) => typeof d === "string" && HEX64.test(d))) return null;
+    if (!Array.isArray(m.rolls) || !m.rolls.every((r) => Array.isArray(r) && Number.isSafeInteger(r[0]) && r[0] > 0 && Number.isSafeInteger(r[1]) && r[1] >= 0 && r[1] < ROLL_P)) return null;
+    let set = MARKS.find((x) => x.hex === m.key);
+    if (!set) {
+      set = { hex: m.key, key: Uint8Array.from(m.key.match(/../g), (h) => parseInt(h, 16)), base: m.base, digests: new Set(), rolls: new Map() };
+      MARKS.push(set);
+    }
+    if (set.base !== m.base) return null;
+    for (const d of m.digests) set.digests.add(d);
+    for (const [len, h] of m.rolls) {
+      if (!set.rolls.has(len)) set.rolls.set(len, new Set());
+      set.rolls.get(len).add(h);
+    }
+    return set;
+  }
+
+  /** Whether [value] is one the marks name exactly. */
+  function markedValue(value) {
+    return MARKS.some((set) => set.digests.has(sealDigest(value, set.key)));
+  }
+
+  /** Whether any value is looked for in text: marks of at least SEALED_MIN characters. */
+  function marksInText() {
+    return MARKS.some((set) => set.rolls.size > 0);
+  }
+
+  /** Where in `text` a value a sealed fill typed is: `[start, end]` pairs, in order, merged. Empty before any sealed fill. */
+  function sealedSpans(text) {
+    if (!marksInText() || typeof text !== "string" || !text) return [];
+    const found = [];
+    for (const set of MARKS) {
+      for (const [len, hashes] of set.rolls) {
+        if (text.length < len) continue;
+        let pow = 1;
+        for (let i = 1; i < len; i++) pow = (pow * set.base) % ROLL_P;
+        let h = rollOf(text, 0, len, set.base);
+        for (let i = 0; ; i++) {
+          if (hashes.has(h) && set.digests.has(sealDigest(text.slice(i, i + len), set.key))) found.push([i, i + len]);
+          if (i + len >= text.length) break;
+          h = (h - ((text.charCodeAt(i) * pow) % ROLL_P) + ROLL_P) % ROLL_P;
+          h = (h * set.base + text.charCodeAt(i + len)) % ROLL_P;
+        }
+      }
+    }
+    found.sort((a, b) => a[0] - b[0]);
+    const out = [];
+    for (const [a, b] of found) {
+      if (out.length && a <= out[out.length - 1][1]) out[out.length - 1][1] = Math.max(out[out.length - 1][1], b);
+      else out.push([a, b]);
+    }
+    return out;
+  }
+
+  /** Whether `el`'s value is just what the taf's own act typed into it (`TYPED`). */
+  function typedByTaf(el) {
+    return !!el && TYPED.has(el) && TYPED.get(el) === el.value;
+  }
+
+  /** A choice's state as `CHOSEN` keeps it: a select's chosen option values, one per line, or whether a box or radio is checked. */
+  function choiceOf(el) {
+    if (el.tagName === "SELECT") return Array.from(el.options).filter((o) => o.selected).map((o) => o.value).join("\n");
+    return el.checked ? "checked" : "";
+  }
+
+  /** The radios of [el]'s group, [el] included: the same form (or none) and the same name, as the browser groups them. */
+  function radioGroup(el) {
+    const name = el.getAttribute("name");
+    if (!name) return [el];
+    let scope;
+    try {
+      scope = el.form ? Array.from(FORM_GETS.elements.call(el.form)) : Array.from(document.querySelectorAll("input")).filter((r) => !r.form);
+    } catch {
+      return [el];
+    }
+    return scope.filter((r) => r.tagName === "INPUT" && String(r.type) === "radio" && r.getAttribute("name") === name);
+  }
+
+  /** [el]'s choice, and its group's for a radio, no longer held to a step: something other than a select or check step set it. */
+  function unpin(el) {
+    if (!el || el.tagName !== "INPUT" && el.tagName !== "SELECT" && el.tagName !== "TEXTAREA") return;
+    TYPED.delete(el);
+    for (const r of el.tagName === "INPUT" && String(el.type) === "radio" ? radioGroup(el) : [el]) CHOSEN.delete(r);
+  }
+
+  /**
+   * Whether every field of [form] the taf's own acts set still holds what they set: the words typed (`TYPED`) and each choice
+   * (`CHOSEN`). [skip] is the field this act types into itself. A page that rewrote typed words or switched a choice after the
+   * step fails it, so its submit never goes.
+   */
+  function actPinsHold(form, skip) {
+    let listed;
+    try {
+      listed = Array.from(FORM_GETS.elements.call(form));
+    } catch {
+      return false;
+    }
+    for (const el of listed) {
+      if (el === skip) continue;
+      if (TYPED.has(el) && TYPED.get(el) !== el.value) return false;
+      if (CHOSEN.has(el) && CHOSEN.get(el) !== choiceOf(el)) return false;
+    }
+    return true;
+  }
+
+  /** Whether a field (input or text area) holds text with a filled value in it, and isn't what the taf itself typed there. */
+  function holdsSealed(el) {
+    return !!el && el.tagName !== "SELECT" && !typedByTaf(el) && sealedSpans(String(el.value || "")).length > 0;
+  }
+
+  /** `text` with each sealed value in it replaced by SEALED_MARK. */
+  function maskSealed(text) {
+    const spans = sealedSpans(text);
+    if (!spans.length) return text;
+    let out = "";
+    let at = 0;
+    for (const [a, b] of spans) {
+      out += text.slice(at, a) + SEALED_MARK;
+      at = b;
+    }
+    return out + text.slice(at);
+  }
+
+  // The answer's own names, never page text: left as they are.
+  const SCRUB_SKIP = new Set(["read_id", "ref", "kind", "role", "next_ref", "next_print", "code", "error"]);
+
+  /** A read's answer with each sealed value in any of its strings masked (maskSealed), for the document's life. */
+  // A read's field whose value is just what the taf's own act typed: its value is given back as typed (`typedByTaf`).
+  const AS_TYPED = new WeakSet();
+
+  function scrubSealed(x, key) {
+    if (!marksInText()) return x;
+    if (typeof x === "string") return SCRUB_SKIP.has(key) ? x : maskSealed(x);
+    if (Array.isArray(x)) return x.map((v) => scrubSealed(v, key));
+    if (x && typeof x === "object") {
+      for (const k of Object.keys(x)) if (!(k === "value" && AS_TYPED.has(x))) x[k] = scrubSealed(x[k], k);
+    }
+    return x;
+  }
+
+  /**
+   * Whether `el` holds what the phone filled: an element a sealed fill typed into, or a text field or text area whose value is one
+   * it typed (one the page swapped in), which is marked from then on. Not a field showing just what the taf's own act typed.
+   */
+  function sealedNow(el) {
+    if (SEALED.has(el)) return true;
+    if (!MARKS.length || !el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA") || !el.value) return false;
+    if (typedByTaf(el) || !markedValue(el.value)) return false;
+    SEALED.add(el);
+    return true;
+  }
+
+  /**
+   * Whether Chrome's own autofill filled `el` (its `:autofill` state), or the phone did (a sealed fill): the person's data, with or
+   * without a hand-over.
+   */
   function autofilled(el) {
+    if (sealedNow(el)) return true;
     for (const sel of [":autofill", ":-webkit-autofill"]) {
       try {
         if (el.matches(sel)) return true;
@@ -218,13 +458,22 @@
         field.value = M.maskText(clean(el.value, 500), field.label);
       }
       if (bare || autofilled(el)) delete field.value;
+      if (typedByTaf(el)) AS_TYPED.add(field);
+      if (sealedNow(el)) field.sealed = true;
       if (unusable(el)) field.disabled = true;
       if (personalField(el)) field.personal = true;
       // Enter in a one-line field sends its form as its default button would (`enter`).
       if (el.tagName === "INPUT" && el.form) {
-        if (!marks.has(el.form)) marks.set(el.form, formMark(defaultButton(el.form), el.form));
-        const form = marks.get(el.form);
-        if (form) field.form = form;
+        if (!marks.has(el.form)) {
+          const button = defaultButton(el.form);
+          const sent = formSends(button, el.form);
+          marks.set(el.form, sent && expectOf(button, el.form, sent));
+        }
+        const expected = marks.get(el.form);
+        if (expected) {
+          field.form = expected.mark;
+          expects.set(ref, expected);
+        }
       }
       out.push(field);
     }
@@ -279,11 +528,13 @@
   // A form's and a submitter's own getters, from their prototypes: a field the page names "method" or "action" is also a
   // property of its form, and must never stand in for what the browser sends.
   const getterOf = (proto, name) => Object.getOwnPropertyDescriptor(proto, name).get;
-  const FORM_GETS = { method: getterOf(HTMLFormElement.prototype, "method"), action: getterOf(HTMLFormElement.prototype, "action") };
+  const FORM_GETS = { method: getterOf(HTMLFormElement.prototype, "method"), action: getterOf(HTMLFormElement.prototype, "action"), enctype: getterOf(HTMLFormElement.prototype, "enctype"), elements: getterOf(HTMLFormElement.prototype, "elements") };
   const SUBMITTER_GETS = {
-    BUTTON: { method: getterOf(HTMLButtonElement.prototype, "formMethod"), action: getterOf(HTMLButtonElement.prototype, "formAction") },
-    INPUT: { method: getterOf(HTMLInputElement.prototype, "formMethod"), action: getterOf(HTMLInputElement.prototype, "formAction") },
+    BUTTON: { method: getterOf(HTMLButtonElement.prototype, "formMethod"), action: getterOf(HTMLButtonElement.prototype, "formAction"), enctype: getterOf(HTMLButtonElement.prototype, "formEnctype") },
+    INPUT: { method: getterOf(HTMLInputElement.prototype, "formMethod"), action: getterOf(HTMLInputElement.prototype, "formAction"), enctype: getterOf(HTMLInputElement.prototype, "formEnctype") },
   };
+  /** The one body a form step may send: the bytes its hold compares are this serializer's, in UTF-8. */
+  const URLENCODED = "application/x-www-form-urlencoded";
   const FORM_METHODS = ["get", "post", "dialog"];
   const FORM_UNHELD = new Set(["hidden", "submit", "button", "image", "reset"]);
   const FORM_SHOWN_TYPES = new Set(["text", "search"]);
@@ -362,17 +613,65 @@
   }
 
   /**
-   * What a submit of [form] by [submitter] sends, as the browser decides it (row 5, `form`): `{method, action}`, from the
-   * submitter's own `formmethod` and `formaction` when it has them, else the form's. `method` is `get`, `post` or `dialog`; one
-   * that can't be read is `post`, the strictest. `action` is the absolute https address with no query or fragment (a GET's fields
-   * replace its query), as a read shows an address. Null, so no step can say it, when the form holds a password, card, code,
-   * personal or file field (KIFF can't see the fields), when it's a GET that shows no field to type in or choose from
-   * (`shownField`: KIFF lowers a GET form's submit to a write only with its mark, and a GET of only buttons and hidden fields, an unsubscribe or a
-   * confirm, sends what the page chose, not a search; a POST or a dialog keeps its mark, as KIFF never lowers one), or when its
-   * action isn't https. The page's structure decides; never a word on the page.
+   * What a submit of [form] by [submitter] sends, as the browser decides it (row 5, `form`): `{method, action, enctype}`, from
+   * the submitter's own `formmethod`, `formaction` and `formenctype` when it has them, else the form's. `method` is `get`, `post`
+   * or `dialog`; one that can't be read is `post`, the strictest. `action` is the absolute https address with no query or
+   * fragment (a GET's fields replace its query), as a read shows an address. Every POST is marked (`formSends`). A GET or a
+   * dialog is null, so no step can say it, when the form holds a password, card, code, personal or file field (KIFF can't see
+   * the fields), when it's a GET that shows no field to type in or choose from (`shownField`: KIFF lowers a GET form's submit to
+   * a write only with its mark, and a GET of only buttons and hidden fields, an unsubscribe or a confirm, sends what the page
+   * chose, not a search), when a GET's bytes can't be said (another charset), or when its action isn't https. The page's
+   * structure decides; never a word on the page.
    */
   function formMark(submitter, form) {
+    const sent = formSends(submitter, form);
+    return sent ? sent.mark : null;
+  }
+
+  /**
+   * What [formMark] reads, with what only this page keeps (`formSends`): `{mark, method, action}`, `action` the submit's own
+   * absolute address as the browser has it (unmasked, its query and fragment kept), or null as formMark. The mark says the
+   * `enctype` that goes out: a GET's entries always go as a urlencoded query, whatever the form's `enctype` or the submitter's
+   * `formenctype`; a POST's and a dialog's are the submitter's `formenctype`, else the form's `enctype`.
+   *
+   * Every submit whose method is POST to an https address is marked, whatever it holds or sends (a multipart or `text/plain`
+   * body, a password or file field, another charset), so KIFF sees the method that goes out and never lowers it; one to an
+   * address that isn't https takes no mark, as any form's, and stays irreversible. A GET is marked only when its address can be
+   * said byte for byte: on a UTF-8 page, from a form with no `accept-charset`.
+   */
+  function formSends(submitter, form) {
     if (!(form instanceof HTMLFormElement)) return null;
+    const own = submitter ? SUBMITTER_GETS[submitter.tagName] : null;
+    let method;
+    let action;
+    try {
+      method = own && submitter.hasAttribute("formmethod") ? own.method.call(submitter) : FORM_GETS.method.call(form);
+      action = own && submitter.hasAttribute("formaction") ? own.action.call(submitter) : FORM_GETS.action.call(form);
+    } catch {
+      method = "post";
+      action = "";
+    }
+    method = typeof method === "string" ? method.toLowerCase() : "";
+    if (!FORM_METHODS.includes(method)) method = "post";
+    let enctype;
+    try {
+      enctype = String(own && submitter.hasAttribute("formenctype") ? own.enctype.call(submitter) : FORM_GETS.enctype.call(form));
+    } catch {
+      enctype = "";
+    }
+    if (method === "get") enctype = URLENCODED;
+    let raw = "";
+    let shown = "";
+    try {
+      const to = new URL(String(action));
+      raw = to.href;
+      to.search = "";
+      to.hash = "";
+      shown = M.maskURL(to.href);
+    } catch {
+      raw = "";
+    }
+    if (method === "post") return shown ? { mark: { method, action: shown, enctype }, method, action: raw } : null;
     const fields = Array.from(document.querySelectorAll("input, textarea, select")).filter((x) => x.form === form);
     const held = fields.some((x) => {
       const type = (x.getAttribute("type") || "").toLowerCase();
@@ -382,35 +681,85 @@
       return kind === "password" || kind === "card" || kind === "code" || personalField(x);
     });
     if (held) return null;
-    const own = submitter ? SUBMITTER_GETS[submitter.tagName] : null;
-    let method;
-    let action;
-    try {
-      method = own && submitter.hasAttribute("formmethod") ? own.method.call(submitter) : FORM_GETS.method.call(form);
-      action = own && submitter.hasAttribute("formaction") ? own.action.call(submitter) : FORM_GETS.action.call(form);
-    } catch {
-      return null;
-    }
-    method = typeof method === "string" ? method.toLowerCase() : "";
-    if (!FORM_METHODS.includes(method)) method = "post";
     if (method === "get" && !fields.some(shownField)) return null;
-    let to;
-    try {
-      to = new URL(String(action));
-    } catch {
-      return null;
-    }
-    to.search = "";
-    to.hash = "";
-    const shown = M.maskURL(to.href);
-    return shown ? { method, action: shown } : null;
+    if (method === "get" && (document.characterSet !== "UTF-8" || form.hasAttribute("accept-charset"))) return null;
+    return shown ? { mark: { method, action: shown, enctype }, method, action: raw } : null;
   }
 
-  /** Whether a step's `form` is exactly the mark the page gives: its two keys and nothing else. */
+  // The kinds of a form's listed elements that send nothing, and those whose entries `entriesOf` builds.
+  const LISTED_SILENT = new Set(["FIELDSET", "OUTPUT", "OBJECT"]);
+  const ENTRY_BUTTONS = new Set(["submit", "image", "reset", "button"]);
+
+  /**
+   * The entries a submit of [form] by [submitter] sends, as the HTML standard constructs a form's entry list, built here so that a
+   * read stays silent (a `FormData` would fire the page's `formdata` event): `[{el, name, value}]`, in tree order. Null when what
+   * it sends can't be said here, so such a submit is never let go: a file field, an image submitter (its click point counts), a
+   * hard-wrapped textarea, a `dirname`, or a form-associated element of the page's own. A page's `formdata` listener that adds an
+   * entry at the submit is the request hold's to stop (`Runner.formHold`, the exact address).
+   */
+  function entriesOf(form, submitter) {
+    // `form.elements` leaves image buttons out: an image submitter is said here, as one that sends its click point.
+    if (submitter && submitter.tagName === "INPUT" && String(submitter.type) === "image") return null;
+    const out = [];
+    let listed;
+    try {
+      listed = Array.from(FORM_GETS.elements.call(form));
+    } catch {
+      return null;
+    }
+    for (const el of listed) {
+      if (LISTED_SILENT.has(el.tagName)) continue;
+      if (el.tagName !== "INPUT" && el.tagName !== "BUTTON" && el.tagName !== "SELECT" && el.tagName !== "TEXTAREA") return null;
+      if (el.matches(":disabled")) continue;
+      const type = el.tagName === "INPUT" || el.tagName === "BUTTON" ? String(el.type) : "";
+      if ((el.tagName === "BUTTON" || ENTRY_BUTTONS.has(type)) && el !== submitter) continue;
+      if (el.hasAttribute("dirname")) return null;
+      if ((type === "checkbox" || type === "radio") && !el.checked) continue;
+      if (type === "file") return null;
+      const name = el.getAttribute("name") || "";
+      if (!name) continue;
+      if (el.tagName === "SELECT") {
+        for (const o of Array.from(el.options)) if (o.selected && !o.matches(":disabled")) out.push({ el, kind: "SELECT", name, value: o.value });
+        continue;
+      }
+      if (el.tagName === "TEXTAREA" && (el.getAttribute("wrap") || "").toLowerCase() === "hard") return null;
+      // A submit or reset input with no value sends Chrome's own label for it, in the browser's language: not one said here.
+      if (el.tagName === "INPUT" && (type === "submit" || type === "reset") && !el.hasAttribute("value")) return null;
+      const value = type === "hidden" && name.toLowerCase() === "_charset_" ? "UTF-8" : String(el.value);
+      out.push({ el, kind: el.tagName + "/" + type, name, value });
+    }
+    return out;
+  }
+
+  /** Which field sent each entry, and as what kind (tag and type), in order: a field swapped or changed in kind sends otherwise. */
+  function shapeOf(entries) {
+    return entries.map((e) => e.kind).join("\n");
+  }
+
+  /** [entries] as the browser sends them in a urlencoded submit: line breaks as CRLF, then the urlencoded serializer's bytes. */
+  function urlencoded(entries) {
+    const crlf = (x) => x.replace(/\r\n|\r|\n/g, "\r\n");
+    return new URLSearchParams(entries.map((e) => [crlf(e.name), crlf(e.value)])).toString();
+  }
+
+  /**
+   * What the read saw a marked submit would send (`expects`, by the ref of its control or field): `{form, submitter, method,
+   * action, entries}`, `entries` null when it can't be said. Kept in this page only, never in a read and never sent anywhere:
+   * its values are the person's.
+   */
+  function expectOf(submitter, form, sent) {
+    return { form, submitter, mark: sent.mark, method: sent.method, action: sent.action, entries: entriesOf(form, submitter) };
+  }
+
+  /** Whether a step's `form` is the mark the page gives: its `method` and `action`, and its `enctype` when it says one, and
+   * nothing else (guard.js `sameForm`). */
   function sameMark(got, want) {
     if (!got || !want || typeof want !== "object" || Array.isArray(want)) return false;
     const keys = Object.keys(want);
-    return keys.length === 2 && keys.includes("method") && keys.includes("action") && want.method === got.method && want.action === got.action;
+    const extra = keys.filter((k) => k !== "method" && k !== "action" && k !== "enctype");
+    if (extra.length || !keys.includes("method") || !keys.includes("action")) return false;
+    if (keys.includes("enctype") && want.enctype !== got.enctype) return false;
+    return want.method === got.method && want.action === got.action;
   }
 
   function controlsOf() {
@@ -427,8 +776,11 @@
       const control = { ref, label: M.maskText(label), submits };
       if (placesOrder(el, formSubmit)) control.places_order = true;
       if (formSubmit && el.form) {
-        const form = formMark(el, el.form);
-        if (form) control.form = form;
+        const sent = formSends(el, el.form);
+        if (sent) {
+          control.form = sent.mark;
+          expects.set(ref, expectOf(el, el.form, sent));
+        }
       }
       out.push(control);
     }
@@ -829,7 +1181,8 @@
     previousPrints = prints;
     refs = new Map();
     prints = new Map();
-    const text = M.maskText(bodyText(!!(opts && opts.withoutEditable)).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim());
+    expects = new Map();
+    const text = M.maskText(maskSealed(bodyText(!!(opts && opts.withoutEditable))).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim());
     const start = Number.isSafeInteger(offset) && offset > 0 ? Math.min(offset, text.length) : 0;
     // A window never ends inside a surrogate pair (an emoji): it stops one short, and the next starts with the whole character.
     let end = Math.min(start + MAX_TEXT, text.length);
@@ -870,7 +1223,8 @@
     if (dialog) page.dialog = dialog;
     dialog = null;
     current = { read_id: page.read_id, href: location.href };
-    return page;
+    // A value the phone filled, wherever the page wrote it (a label, a link, the title, a dialog): masked in every string.
+    return scrubSealed(page);
   }
 
   /** Whether `el` is what a person would hit at its centre: on screen and not under another element. */
@@ -1045,7 +1399,7 @@
 
   /**
    * Does one act (`{kind, ref, value?}`) planned from read `readId`, or says why not: `{ok: true}` or `{ok: false, code}`.
-   * The service worker reads the page back afterwards. Nothing here ever types a saved value: the extension keeps none.
+   * The service worker reads the page back afterwards. Nothing here types a saved value: only fillSealed does, for the phone's sealed fill.
    * `opts.fence`: what the run's fence lets the tab reach (`offFence`); a link or a submit it wouldn't is refused before anything is
    * done (`site_not_listed`, or `site_blocked` for a sensitive site or Chrome's own pages), with the address it would have gone to
    * (`url`, with no query or fragment).
@@ -1063,6 +1417,8 @@
     }
     const el = refs.get(a.ref);
     if (!el || !el.isConnected || prints.get(a.ref) !== printOf(el)) return { ok: false, code: "ref_unknown" };
+    // A field the phone filled takes no later fill, key or choice: a taf can't read it back by editing it.
+    if (sealedNow(el) && a.kind !== "click" && a.kind !== "scroll") return { ok: false, code: "sealed_field" };
     // Unusable before unseen: an inert part of the page is also never on top, and the taf is told the page's own reason.
     if (unusable(el)) return { ok: false, code: "disabled" };
     // A consent banner, around the element or over it, is the person's to answer: before seen or unseen, since under a banner
@@ -1084,8 +1440,15 @@
       if (why) return { ok: false, code: why, url: bare(to.href) };
     }
     // A step that says what its form sends (`form`, row 5) is held to it at the submit itself: the page's script may have changed
-    // the form since the read. A submit that would send otherwise is stopped before it goes, and the act answers form_mismatch.
-    const watch = a.form !== undefined ? watchSubmit(a.form) : null;
+    // the form since the read. A submit that would send otherwise than the read saw, its entries' bytes included, is stopped
+    // before it goes, and the act answers form_mismatch. One the read couldn't say, or a POST, doesn't start.
+    let expected = null;
+    if (a.form !== undefined) {
+      const got = expectedFor(a, readId);
+      if (!got.expected) return { ok: false, code: got.code };
+      expected = got.expected;
+    }
+    const watch = expected ? watchSubmit(a.form, expected) : null;
     try {
       const done = actOn(el, kind, a);
       if (done) return done;
@@ -1097,14 +1460,134 @@
     return { ok: true };
   }
 
+  /** The kinds of field each part of a saved sign-in goes into (docs/chrome.md, "What the extension does with one"): a password field; a text, email or username one. */
+  const SEAL_PART_KINDS = { password: ["password"], username: ["text", "email", "username"] };
+
+  /**
+   * A sealed fill (docs/chrome.md, "What the extension does with one"): `entries` [{ref, part, value}] from read `readId`, opened in the service
+   * worker, each typed into its field, and then marked (SEALED). Only in the top frame, only at `origin` exactly, only on the read
+   * the release names. Every field is checked before any is typed into, so a refusal fills nothing: `seal_origin` for another
+   * frame, origin or read; `secret_field` for a field its part doesn't fit; the act's own codes otherwise. The values go
+   * nowhere else: no answer, error or log here carries one.
+   */
+  function fillSealed(entries, readId, origin, marks) {
+    unoutline();
+    if (window.top !== window || location.origin !== origin) return { ok: false, code: "seal_origin" };
+    if (!current || current.read_id !== readId || current.href !== location.href) return { ok: false, code: "seal_origin" };
+    if (dialog) return { ok: false, code: "dialog_open" };
+    if (!Array.isArray(entries) || entries.length < 1 || entries.length > 2) return { ok: false, code: "seal_invalid" };
+    const els = [];
+    for (const e of entries) {
+      const el = e && refs.get(e.ref);
+      if (!el || !el.isConnected || prints.get(e.ref) !== printOf(el)) return { ok: false, code: "ref_unknown" };
+      if (els.includes(el)) return { ok: false, code: "seal_invalid" };
+      if (sealedNow(el)) return { ok: false, code: "sealed_field" };
+      if (!Object.hasOwn(SEAL_PART_KINDS, e.part)) return { ok: false, code: "seal_invalid" };
+      if (!el.matches("input") || !SEAL_PART_KINDS[e.part].includes(kindOf(el))) return { ok: false, code: "secret_field" };
+      if (typeof e.value !== "string") return { ok: false, code: "seal_invalid" };
+      if (unusable(el)) return { ok: false, code: "disabled" };
+      if (el.readOnly) return { ok: false, code: "read_only" };
+      if (!visible(el) || !onTop(el)) return { ok: false, code: "not_visible" };
+      els.push(el);
+    }
+    // The run's marks come with the values, from the worker, and must name each one: else nothing is typed.
+    const set = keepMarks(marks);
+    if (!set || !entries.every((e) => set.digests.has(sealDigest(e.value, set.key)))) return { ok: false, code: "seal_invalid" };
+    for (let i = 0; i < els.length; i++) {
+      // Not kept for the session history: Chrome would put a username back into the page's next document after a Back, where
+      // no mark of this one is left.
+      els[i].setAttribute("autocomplete", "off");
+      setValue(els[i], entries[i].value);
+      SEALED.add(els[i]);
+      TYPED.delete(els[i]);
+    }
+    current = null; // the next act needs a new read
+    return { ok: true };
+  }
+
+  /**
+   * What act [a] on the read [readId] would send, as that read saw it (`expects`), the act's own typed value put in (a line typed
+   * into a one-line field and sent by its Enter): `{expected: {form, submitter, method, action, body}}`, `body` the urlencoded
+   * bytes, or `{code}`. A POST isn't one the owner's Chrome sends: no extension reads the body Chrome sends, so it can't be held to
+   * the read, and the hosted browser takes it (`form_post_hosted`). A submit whose entries the read couldn't say (`entriesOf`), or
+   * whose mark isn't the step's, is form_mismatch.
+   */
+  function expectedFor(a, readId) {
+    if (!current || current.read_id !== readId || current.href !== location.href) return { code: "page_changed" };
+    const seen = expects.get(a.ref);
+    if (!seen || !sameMark(seen.mark, a.form)) return { code: "form_mismatch" };
+    if (seen.method === "post") return { code: "form_post_hosted" };
+    if (!seen.entries) return { code: "form_mismatch" };
+    const el = refs.get(a.ref);
+    // What the taf typed or chose in this form must still be what it set (`actPinsHold`); the field this act types into is set
+    // by the act itself.
+    if (!actPinsHold(seen.form, el && typedEnter(el, a) ? el : null)) return { code: "form_mismatch" };
+    let entries = seen.entries;
+    if (el && typedEnter(el, a)) {
+      const typed = stepValue(el, String(a.value).replace(/[\r\n]+$/, ""), true);
+      entries = entries.map((e) => (e.el === el ? { ...e, value: typed } : e));
+    }
+    // The fields themselves must be the read's, in kind too: a hidden field turned into a shown one isn't what the read saw.
+    const now = entriesOf(seen.form, seen.submitter);
+    if (!now || shapeOf(now) !== shapeOf(seen.entries) || now.some((e, i) => e.el !== seen.entries[i].el)) return { code: "form_mismatch" };
+    return { expected: { form: seen.form, submitter: seen.submitter, method: seen.method, action: seen.action, body: urlencoded(entries), shape: shapeOf(seen.entries), els: seen.entries.map((e) => e.el) } };
+  }
+
+  /**
+   * What a fill of [text] sets [el] to before any page script runs, done the same way on a field of the same kind that isn't on
+   * the page: in one go as `setValue` sets it, or one character at a time as `typeInto` types it ([typed]). The browser cleans
+   * each value it's given (a date, a number, a textarea's line breaks), so only the same steps give the same value.
+   */
+  function stepValue(el, text, typed) {
+    const probe = el.tagName === "TEXTAREA" ? document.createElement("textarea") : document.createElement("input");
+    if (probe.tagName === "INPUT") {
+      probe.type = el.getAttribute("type") || "text";
+      if (el.hasAttribute("multiple")) probe.multiple = true;
+    }
+    const setter = Object.getOwnPropertyDescriptor(probe.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set;
+    if (!typed) {
+      setter.call(probe, text);
+      return probe.value;
+    }
+    setter.call(probe, "");
+    for (const ch of text) setter.call(probe, probe.value + ch);
+    return probe.value;
+  }
+
+
+  /**
+   * The exact address a GET step's submit loads (runner.js `formHold` lets that one through and nothing else): `{ok, url}`, the
+   * read's action with its query replaced by the read's entries, as the browser builds it, and no fragment (a request carries
+   * none); or the refusal. It goes to the extension's own hold only, never in a read or an answer: its values are the person's.
+   */
+  function formRequest(a, readId) {
+    const got = expectedFor(a, readId);
+    if (!got.expected) return { ok: false, code: got.code };
+    if (got.expected.method !== "get") return { ok: false, code: "form_mismatch" };
+    let to;
+    try {
+      to = new URL(got.expected.action);
+    } catch {
+      return { ok: false, code: "form_mismatch" };
+    }
+    to.search = "";
+    to.hash = "";
+    return { ok: true, url: to.href + "?" + got.expected.body };
+  }
+
   /**
    * While an act whose step says `form` runs: every submit the page makes is checked first (capture phase, on the window), and
-   * one whose submitter and form send otherwise than `want` (`formMark`) is stopped before anything goes.
+   * one whose submitter, form, mark, address or entries' bytes aren't what the read saw ([expected], `expectedFor`) is stopped
+   * before anything goes. A page's `formdata` listener that adds an entry after this check is the request hold's to stop.
    */
-  function watchSubmit(want) {
+  function watchSubmit(want, expected) {
     const state = { off: false, stop: null };
     const check = (e) => {
-      if (sameMark(formMark(e.submitter || null, e.target), want)) return;
+      const submitter = e.submitter || null;
+      const sent = e.target === expected.form && submitter === expected.submitter ? formSends(submitter, e.target) : null;
+      const entries = sent && sent.method === expected.method && sent.action === expected.action ? entriesOf(e.target, submitter) : null;
+      const same = entries && shapeOf(entries) === expected.shape && entries.every((x, i) => x.el === expected.els[i]);
+      if (same && sameMark(sent.mark, want) && urlencoded(entries) === expected.body) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       state.off = true;
@@ -1123,6 +1606,8 @@
         if (el.form && el.form.target) el.form.target = "_self";
         // A submitter's own formtarget wins over its form's target: it goes in this tab too.
         if (el.form && el.formTarget) el.formTarget = "_self";
+        // A click on a box or a radio, or on its label, sets it as the click lands, not as a step said: it's held to nothing.
+        unpin(el.tagName === "LABEL" ? el.control : el.matches("input[type=checkbox], input[type=radio]") ? el : null);
         press(el);
         break;
       case "fill":
@@ -1141,6 +1626,9 @@
           enter(el);
         } else if (a.keys === true) typeInto(el, String(a.value));
         else setValue(el, String(a.value));
+        // What the step typed, as the field's kind cleans it, not what the page's listeners left: a page that rewrote it isn't
+        // the taf's (`actPinsHold`, `typedByTaf`).
+        TYPED.set(el, typedEnter(el, a) ? stepValue(el, String(a.value).replace(/[\r\n]+$/, ""), true) : stepValue(el, String(a.value), a.keys === true));
         break;
       case "press": {
         if (!KEYS.has(a.value)) return { ok: false, code: "bad_step" };
@@ -1166,6 +1654,7 @@
         // A choice the page disabled (or one in a disabled group) is never chosen, and no change is told (0.2.20).
         if (option.matches(":disabled")) return { ok: false, code: "disabled" };
         el.value = option.value;
+        CHOSEN.set(el, choiceOf(el)); // what the step set, before the page's listeners run
         el.dispatchEvent(new Event("input", { bubbles: true }));
         el.dispatchEvent(new Event("change", { bubbles: true }));
         break;
@@ -1175,7 +1664,14 @@
         // A radio is unchecked only by choosing another of its group: asking to uncheck a checked one would answer ok and change
         // nothing (0.2.20).
         if (kind === "radio" && a.value === "unchecked" && el.checked) return { ok: false, code: "bad_step" };
-        if (el.checked !== (a.value !== "unchecked")) press(el);
+        {
+          // What the step set, whatever the page's click listeners then do. A radio checked sets its whole group: it checked, the
+          // rest not, so a radio the taf picked before in the group isn't held to its old pick.
+          const on = a.value !== "unchecked";
+          if (kind === "radio" && on) for (const r of radioGroup(el)) CHOSEN.set(r, r === el ? "checked" : "");
+          else CHOSEN.set(el, on ? "checked" : "");
+          if (el.checked !== on) press(el);
+        }
         break;
       default:
         return { ok: false, code: "bad_step" };
@@ -1199,6 +1695,13 @@
     // A press on the floating bar is the person answering the run, not using the page: its buttons say so themselves.
     if (e.composedPath().some(ourBar)) return;
     const el = typedInto(e);
+    // What the person typed into, or pressed on (a box, a radio, a select or a label), is theirs now: no step's pin holds it.
+    if (el) unpin(el);
+    else if (e.type === "pointerdown") {
+      const at = e.composedPath()[0];
+      const hit = at && at.nodeType === 1 ? at.closest("input, select, textarea, label") : null;
+      unpin(hit && hit.tagName === "LABEL" ? hit.control : hit);
+    }
     const info = {};
     if (el) {
       if (secretField(el)) info.secret = true;
@@ -1293,7 +1796,7 @@
       if (!visible(el)) continue;
       const kind = kindOf(el);
       const value = el.tagName === "SELECT" ? "" : String(el.value || "");
-      if (kind === "password" || kind === "card" || kind === "code" || (value && M.maskText(value) !== value) || coverFields || autofilled(el)) out.push(el);
+      if (kind === "password" || kind === "card" || kind === "code" || (value && M.maskText(value) !== value) || coverFields || autofilled(el) || holdsSealed(el)) out.push(el);
     }
     return out;
   }
@@ -1328,10 +1831,11 @@
         }
         seen++;
         const text = node.nodeValue || "";
-        if (text.length < 13) continue;
+        const sealed = sealedSpans(text);
+        if (text.length < 13 && !sealed.length) continue;
         const parent = node.parentElement;
         if (!parent || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(parent.tagName) || !visible(parent)) continue;
-        for (const [start, end] of M.secretSpans(text)) {
+        for (const [start, end] of [...(text.length < 13 ? [] : M.secretSpans(text)), ...sealed]) {
           const range = document.createRange();
           range.setStart(node, start);
           range.setEnd(node, end);
@@ -1521,9 +2025,10 @@
           if (el.tagName === "INPUT" && LOOK_SKIP.has(type)) continue;
           if (!drawn(el)) continue;
           const kind = M.fieldKind(lookAttrs(el));
-          fields.push({ kind });
-          if (kind === "password" || coverFields || autofilled(el)) lookCovers.push({ el, chain });
-          if (kind !== "password" && el.tagName !== "SELECT" && el.value) texts.push(String(el.value));
+          fields.push(sealedNow(el) ? { kind, sealed: true } : { kind });
+          const showsSealed = holdsSealed(el);
+          if (kind === "password" || coverFields || autofilled(el) || showsSealed) lookCovers.push({ el, chain });
+          if (kind !== "password" && el.tagName !== "SELECT" && el.value && !sealedNow(el) && !showsSealed) texts.push(String(el.value));
         }
         if (coverFields) {
           for (const el of r.querySelectorAll('[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
@@ -1556,6 +2061,11 @@
           const parent = node.parentElement;
           if (!parent || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(parent.tagName)) continue;
           const t = node.nodeValue || "";
+          // Text that shows a value the phone filled: covered in the picture, and not read for the text check.
+          if (sealedSpans(t).length) {
+            if (drawn(parent)) lookCovers.push({ el: parent, chain });
+            continue;
+          }
           if (t.trim()) texts.push(t);
         }
       }
@@ -2177,6 +2687,10 @@
    * hand-over.
    */
   function readPage(opts = {}) {
+    return scrubSealed(treeRead(opts));
+  }
+
+  function treeRead(opts) {
     const sites = Array.isArray(opts.sites) ? opts.sites : [];
     const withoutEditable = !!opts.withoutEditable;
     if (!document.body) return { error: "page_changed" };
@@ -2410,7 +2924,7 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, formRequest, fillSealed, keepMarks: (m) => !!keepMarks(m), kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
     viewWords: { refused: REFUSED_WORDS },
     actWords: { submit: SUBMIT_WORDS, personalTypes: PERSONAL_TYPES, personalAutocomplete: PERSONAL_AUTOCOMPLETE } };
 })(globalThis);

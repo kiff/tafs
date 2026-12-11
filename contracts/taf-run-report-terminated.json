@@ -4,7 +4,8 @@
     "session": "sess1",
     "report": {
       "status": "terminated",
-      "text": ""
+      "text": "",
+      "counted": "From the Record — done: 1 · refused: 1 · failed: 1"
     }
   }
 }

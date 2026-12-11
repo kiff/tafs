@@ -26,10 +26,13 @@ function sameAddress(a, b) {
     return false;
   }
 }
-import { refuse, mismatch, submitting } from "./guard.js";
+import { refuse, mismatch, submitting, formRefusal } from "./guard.js";
 import { installDialogGuard } from "./dialogs.js";
+import { installPrivacyControl, removePrivacyControl } from "./gpc.js";
 import { randomId } from "./crypto.js";
-import { checkAllowances, checkSites } from "./protocol.js";
+import { Nonces, checkAllowances, checkSites } from "./protocol.js";
+import { checkReleaseV2, openAll } from "./seal.js";
+import { addMarks, newMarks } from "./sealmarks.js";
 
 const LOAD_TIMEOUT_MS = 30_000;
 /**
@@ -76,6 +79,8 @@ const FORM_RULES = [11 + SENSITIVE_LABELS_URLS.length, 12 + SENSITIVE_LABELS_URL
 /** The ids, from a tab's first, of the three rules any step that says its form adds while its submit is held (`Runner.formHold`):
  * every page of the tab blocked, the mark's own request allowed, and that request's KIFF-User header. */
 const HOLD_RULES = [13 + SENSITIVE_LABELS_URLS.length, 14 + SENSITIVE_LABELS_URLS.length, 15 + SENSITIVE_LABELS_URLS.length];
+/** The longest exact address a form hold lets through: Chrome takes a rule's regexFilter of at most 2 KB. */
+const HOLD_PATTERN_MAX = 2000;
 /** Payment hosts: a blocked send to one fails a view act like a send to the shop (vectors/browser-read.json `payment_hosts`). */
 export const PAYMENT_HOSTS = ["stripe.com", "stripe.network", "paypal.com", "adyen.com", "braintreegateway.com", "checkout.com", "klarna.com", "pay.google.com", "mollie.com", "squareup.com", "apple-pay-gateway.apple.com", "pay.amazon.com", "payments.amazon.com", "pay-api.amazon.com"];
 /** Words in an address's path that mean a cart or checkout (vectors/browser-read.json `cart_paths`). */
@@ -286,7 +291,7 @@ export class Runner {
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
    * `sleep` waits, so tests can run without real time.
    */
-  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, waitsOnPerson = async () => false, goOnAfterUse = async () => false, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent }) {
+  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, waitsOnPerson = async () => false, goOnAfterUse = async () => false, doneStore = null, panel = null, drawnStore = null, askNoSale = async () => false, userAgent = globalThis.navigator && globalThis.navigator.userAgent, sealedFill = false, sealKey = () => null, sealNonces = null }) {
     /** Chrome's own User-Agent, for the KIFF-User rule (`agentUA`). */
     this.userAgent = userAgent;
     this.chrome = chrome;
@@ -295,6 +300,11 @@ export class Runner {
     // switched off. None: every run opens its own tab.
     this.panel = panel;
     this.paired = paired; // {chromeId, phoneKey} of the pairing, to check the phone's own allowances
+    // The sealed fill (fillSealed): this build's switch (config `sealedFill`), the pairing's seal key ({recipient, recipientPub,
+    // signed}, seal.js keptSealKey) and the releases' nonces already taken (in `chrome.storage.session`, as step nonces are).
+    this.sealedFill = sealedFill === true;
+    this.sealKey = sealKey;
+    this.sealNonces = sealNonces || new Nonces(now);
     this.onChange = onChange;
     this.sleep = sleep;
     this.say = say; // the extension's own words (chrome.i18n), for the bar a run shows in its tab
@@ -303,6 +313,10 @@ export class Runner {
     // Whether a run the person paused by using its tab goes on by itself once they stop (the consent-once design, the owner's choice):
     // the person's yes, read from tafs cloud, and the `cookies` permission a sign-in is seen by. Off unless both say so.
     this.goOnAfterUse = goOnAfterUse;
+    // Whether a run's own tabs ask each site not to sell or share the person's data (Global Privacy Control): the person's yes,
+    // read from tafs cloud once at the run's start (`gpcOf`). Off unless it says so.
+    this.askNoSale = askNoSale;
+    this.gpcReads = new WeakMap(); // run → its one read of the yes, while it's out
     this.onRunState = onRunState; // a run's Pause, Resume or Stop ({run, state, at}), for planque (runstate.js); the service worker signs and keeps it
     // Whether a run's taf waits on the person's answer to its question, read from tafs cloud by the service worker: the sweep
     // keeps such a run, and its tab, until it's answered (docs/chrome.md, "A taf's question"). False when it can't be read.
@@ -550,6 +564,7 @@ export class Runner {
   async fence(run, tabId) {
     const dnr = this.chrome.declarativeNetRequest;
     if (!dnr) return;
+    const gpc = await this.gpcOf(run);
     if (dnr.isRegexSupported && this.labelsHeld === undefined) {
       const said = await Promise.all([USER_INFO, ...SENSITIVE_LABELS_URLS].map((regex) => Promise.resolve(dnr.isRegexSupported({ regex })).catch(() => null)));
       this.labelsHeld = said.every((x) => x && x.isSupported);
@@ -570,10 +585,31 @@ export class Runner {
     rules.push({
       // Above every allow, a view act's held path (11) included, so every request the tab makes says it's an agent.
       id: ids[10 + SENSITIVE_LABELS_URLS.length], priority: 20,
-      action: { type: "modifyHeaders", requestHeaders: [{ header: "user-agent", operation: "set", value: agentUA(this.userAgent) }] },
+      action: { type: "modifyHeaders", requestHeaders: this.tabHeaders(gpc) },
       condition: { tabIds: [tabId], resourceTypes: REQUEST_TYPES },
     });
     await dnr.updateSessionRules({ removeRuleIds: ids, addRules: rules });
+  }
+
+  /**
+   * The headers every request of a run's tab carries (the KIFF-User rule, and a held form's own request): the agent's User-Agent,
+   * and with the person's yes (`gpc`), `Sec-GPC: 1`. They go with the tab's fence, when the run ends or the tab goes back to the
+   * person (`unfence`).
+   */
+  tabHeaders(gpc) {
+    const headers = [{ header: "user-agent", operation: "set", value: agentUA(this.userAgent) }];
+    if (gpc) headers.push({ header: "sec-gpc", operation: "set", value: "1" });
+    return headers;
+  }
+
+  /** Whether [run]'s tabs send Global Privacy Control: read once, at its first fence, and held to its end. */
+  async gpcOf(run) {
+    if (run.gpc == null) {
+      // Two tabs fenced before the answer comes share the one read.
+      if (!this.gpcReads.has(run)) this.gpcReads.set(run, Promise.resolve().then(() => this.askNoSale(run)).then((yes) => yes === true, () => false));
+      run.gpc = await this.gpcReads.get(run);
+    }
+    return run.gpc;
   }
 
   async unfence(tabId) {
@@ -1106,7 +1142,8 @@ export class Runner {
       if (!tab) continue; // already gone
       const win = tab.active ? await c.windows.get(tab.windowId).catch(() => null) : null;
       const inUse = tab.active && win && win.focused;
-      const moved = typeof t !== "number" && t.url != null && (tab.url || "") !== t.url;
+      // Not moved while it's still loading the page it was saved with: that page hasn't come in yet.
+      const moved = typeof t !== "number" && t.url != null && (tab.url || "") !== t.url && (tab.pendingUrl || "") !== t.url;
       if (inUse || moved) {
         kept = true;
         // Still in the run's own group: it leaves it. One the person put in a group of their own stays there.
@@ -1150,7 +1187,12 @@ export class Runner {
       // stays: the person sees the page the taf opened.
       const loading = tab.pendingUrl && !isBlank(tab.pendingUrl);
       if (!run.joined.has(id) && (url == null || isBlank(url)) && !loading) blank.push(id);
-      else tabs.push(run.joined.has(id) ? { id, url, joined: true } : { id, url });
+      // A loading tab is saved with the page it's going to, not its blank one: once that page is in, closeDone would otherwise
+      // read it as moved, the person's, and leave it open and out of the group.
+      else {
+        const saved = loading && (url == null || isBlank(url)) ? tab.pendingUrl : url;
+        tabs.push(run.joined.has(id) ? { id, url: saved, joined: true } : { id, url: saved });
+      }
     }
     if (blank.length) await Promise.resolve(this.chrome.tabs.remove(blank)).catch(() => {});
     done[key] = { name: run.taf || "taf", tabs, window: run.ownWindow && run.windowId != null ? run.windowId : null, group: run.groupId ?? null };
@@ -1200,6 +1242,7 @@ export class Runner {
       await this.signsOff(t);
       this.tabRun.delete(t);
       await this.unfence(t);
+      await this.privacyControlOff(run, t);
     }
     // A tab of the person's that joined the run is never closed by the extension. Their Stop, and an end that closes the run's
     // tabs (unpairing, a run that couldn't be set up), give it back out of the group; any other end leaves it in the "· done" group.
@@ -1378,6 +1421,7 @@ export class Runner {
         steps: [],
         sentData: {}, // act kind (or op, for a view) → how many steps the send fence failed with sent_data
         site: "",
+        gpc: null, // whether its tabs send Global Privacy Control, read once before its first tab is fenced (`gpcOf`)
       };
       this.runs.set(run.id, run);
       // One run of a taf at a time on the person's screen: a newer run of the taf (same name, same grant: never another taf's),
@@ -1861,6 +1905,7 @@ export class Runner {
       await this.inTab(t, () => globalThis.TafsBar && globalThis.TafsBar.hide()).catch(() => {});
       await this.signsOff(t);
       await this.unfence(t);
+      await this.privacyControlOff(run, t);
     }
     if (mine.length) await Promise.resolve(this.chrome.tabs.ungroup(mine)).catch(() => {});
     if (run.tab != null && mine.includes(run.tab)) run.tab = [...run.tabs][0] ?? null;
@@ -1961,8 +2006,19 @@ export class Runner {
     await this.sleep(SETTLE_MS);
   }
 
+  /**
+   * A tab going back to the person, or the run ending: the page's `navigator.globalPrivacyControl` the run set is taken away from
+   * its document (its header went with the fence). Pages it opens next are the person's own, with neither.
+   */
+  async privacyControlOff(run, tabId) {
+    if (run.gpc !== true) return;
+    await Promise.resolve(this.chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: removePrivacyControl })).catch(() => {});
+  }
+
   async guardDialogs(tabId, run) {
     await this.chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", injectImmediately: true, func: installDialogGuard, args: [run.token] });
+    // With the person's yes, the page's own `navigator.globalPrivacyControl` too, in the same world as early (gpc.js).
+    if (run.gpc === true) await this.chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", injectImmediately: true, func: installPrivacyControl }).catch(() => {});
   }
 
   async inject(tabId, run) {
@@ -1971,6 +2027,9 @@ export class Runner {
     await this.noteDrawn(tabId);
     await c.scripting.executeScript({ target: { tabId }, files: ["src/mask.js", "src/signs.js", "src/page.js"] });
     await c.scripting.executeScript({ target: { tabId }, func: (token) => globalThis.TafsPage.listen(token), args: [run.token] });
+    // The run's marks of what its sealed fills typed (sealmarks.js), so this document masks a filled value too: the next page, a
+    // page put back by Back. Digests and rolling hashes under the run's own key, never a value.
+    if (run.sealMarks) await c.scripting.executeScript({ target: { tabId }, func: (m) => globalThis.TafsPage.keepMarks(m), args: [run.sealMarks] });
   }
 
   async inTab(tabId, func, args) {
@@ -2130,9 +2189,11 @@ export class Runner {
     if (run.tab == null) return { error: { code: "no_page" } };
     const page = run.pages.get(step.read_id);
     if (!page) return { error: { code: "page_changed" } };
+    // A fill the phone sealed names its fields, not one ref: its own path, or secret_field as guard.js says when it's off.
+    if (step.act && step.act.fields !== undefined) return this.fillSealed(run, step, page);
     const refused = refuse(page, step.act);
     if (refused) return { error: { code: refused.code } };
-    // The extension keeps no saved sign-in and never types one: a step naming one is refused, as a secret field is.
+    // The extension keeps no saved sign-in: a step naming one the v1 way (`sealed`) is refused, as a secret field is.
     if (step.act.sealed) return { error: { code: "secret_field" } };
     // A step's own words (its label, whether it submits, where its link goes) are the page's, or nothing runs: what the owner
     // was shown is what acts.
@@ -2148,6 +2209,19 @@ export class Runner {
     // The person's own tab is checked again as it is now: they may have moved it since the read, or switched its site off.
     const theirs = await this.joinedNow(run, run.tab);
     if (theirs) return { error: { code: theirs } };
+    // After the owner's own pause and their tab's check, so a run that should pause still does. A POST form step isn't the
+    // owner's Chrome's: a POST's body is the write itself, and no extension reads the body Chrome
+    // sends, so it can't be held to the read. A step that names a POST `form` is refused before anything runs, the pointer and
+    // the picture included, and the hosted browser, which holds both methods, takes it (`form_post_hosted`, guard.js
+    // `formRefusal`).
+    const formOut = formRefusal(page, step.act);
+    if (formOut) return { error: { code: formOut.code } };
+    // A form step whose form sends off the run's sites is refused before its hold goes up: the hold lets exactly the form's
+    // address through, and that address is never one the run may reach.
+    if (step.act.form && typeof step.act.form.action === "string") {
+      const off = refuseURL(step.act.form.action, run.sites, run.allowed);
+      if (off) return { error: { code: off.code } };
+    }
     // Back (gap 7): where the tab was before, read and fenced as any page is; nothing is clicked or typed. It submits nothing, so
     // it goes under the send fence too: a page that would send on the way back fails it (`sent_data`).
     if (step.act.kind === "back") {
@@ -2194,12 +2268,23 @@ export class Runner {
     // submit) runs under the send fence too, with the tab's pages held to that form's own host: a script that sends anything
     // else instead, or takes the tab elsewhere, is stopped, and the step fails form_mismatch.
     const getForm = step.act.form && step.act.form.method === "get" ? step.act.form : null;
-    // And any step that says its form, GET or POST, has its submit held at the request (`formHold`): the tab's first page request
-    // in the act must be the mark's method to the mark's exact origin and path. A page's own `form.submit()` fires no submit
-    // event, and a page's listener can stop ours, so the event alone isn't proof of what was sent.
+    // And a step that says its form (a GET or a dialog: a POST never gets here) has its submit held at the request (`formHold`):
+    // a GET's first page request in the act must be the exact address the read's form sends, and a dialog's makes none. A page's
+    // own `form.submit()` fires no submit event, a page's listener can stop ours, and a page's `formdata` listener adds entries
+    // after ours has looked, so the event alone isn't proof of what was sent.
     let hold = null;
     try {
-      if (step.act.form) hold = await this.formHold(run, tabId, step.act.form);
+      if (step.act.form) {
+        // A GET's whole request is its address: the page gives the exact one the read's form sends (page.js `formRequest`, the
+        // step's typed value put in), kept in this extension only, and the hold lets that address through and nothing else.
+        let exact = null;
+        if (step.act.form.method === "get") {
+          const req = await this.inTab(tabId, (a, id) => globalThis.TafsPage.formRequest(a, id), [step.act, step.read_id]);
+          if (!req || !req.ok || typeof req.url !== "string") return { error: refusalOf((req && req.code) || "form_mismatch", req) };
+          exact = req.url;
+        }
+        hold = await this.formHold(run, tabId, step.act.form, exact);
+      }
       if (hold && hold.refused) return { error: hold.refused };
       if (!submitting(page, step.act) || getForm) fence = await this.sendFence(run, tabId, getForm && { url: getForm.action }, hold && hold.claims);
       // In the person's tab, the run's sites go with the act: a link or a form's submit that would leave them is refused in the page
@@ -2233,6 +2318,86 @@ export class Runner {
       run.stepError = null;
       if (fence) await fence.lift();
       if (hold) await hold.lift();
+    }
+    return this.read(run, 0, { ran: true });
+  }
+
+  /**
+   * A sealed fill (docs/chrome.md, "What the extension does with one"): a saved sign-in the phone sealed to this Chrome, released for this step,
+   * this read and this tab's origin. In order, each refusal filling nothing: the switch, the pairing and its seal key
+   * (`secret_field` without them, as before); the person's tab as it is now; the tab's live top-level origin, https, and the
+   * release's (`seal_origin`); the phone's release v2 signature over this step (seal.js checkReleaseV2) and its nonce, taken once
+   * (`seal_invalid`); each field in the read, of its part's kind (`secret_field` otherwise, as the docs' table says); the seals opened here, in the service worker, where the key is
+   * (`seal_invalid`). The values go to the page as one `executeScript` argument (page.js fillSealed, which checks the frame,
+   * origin, read and fields again before typing any), under the send fence: a page that sends on their input fails the step
+   * (`sent_data`). No answer, error, log or record carries a value; what this worker held of them is dropped at once.
+   */
+  async fillSealed(run, step, page) {
+    const pairing = this.paired();
+    const key = this.sealedFill ? this.sealKey() : null;
+    if (!pairing || !key || !step.act || step.act.kind !== "fill" || step.release === undefined) return { error: { code: "secret_field" } };
+    if (!Array.isArray(step.act.fields) || step.act.fields.some((f) => !f || typeof f.ref !== "string")) return { error: { code: "seal_invalid" } };
+    // A run that went on by itself never touches what the person filled: it pauses, as for any act on their field.
+    if (run.wentOn && step.act.fields.some((f) => run.wentOn.fields.has(f.ref))) {
+      run.paused = "owner";
+      run.at = this.now();
+      this.record(run, { op: "pause", by: "owner" });
+      return { error: { code: "paused_by_owner" } };
+    }
+    const theirs = await this.joinedNow(run, run.tab);
+    if (theirs) return { error: { code: theirs } };
+    const tab = await this.chrome.tabs.get(run.tab).catch(() => null);
+    const origin = originOf(tab && tab.url);
+    if (!origin || !step.release || step.release.origin !== origin) return { error: { code: "seal_origin" } };
+    let checked;
+    try {
+      checked = await checkReleaseV2(step.release, { phoneKey: pairing.phoneKey, chromeId: pairing.chromeId, step, origin, now: this.now() });
+    } catch {
+      return { error: { code: "seal_invalid" } };
+    }
+    // Each field is in the read the release names, of the kind its part goes into; the page checks them again as they are then.
+    for (const f of checked.body.fields) {
+      const field = (page.fields || []).find((x) => x.ref === f.field_ref);
+      const kinds = f.part === "password" ? ["password"] : ["text", "email", "username"];
+      if (!field) return { error: { code: "ref_unknown" } };
+      if (!kinds.includes(field.kind)) return { error: { code: "secret_field" } };
+      if (field.disabled) return { error: { code: "disabled" } };
+    }
+    // The nonce is taken last before opening, so a release refused above can still be used once the page is right.
+    if (!(await this.sealNonces.take(checked.body.nonce).catch(() => false))) return { error: { code: "seal_invalid" } };
+    await this.pictureOf(run, step, page);
+    let values;
+    try {
+      values = await openAll(checked, { recipient: key.recipient, recipientPub: key.recipientPub, origin });
+    } catch {
+      return { error: { code: "seal_invalid" } };
+    }
+    const entries = checked.body.fields.map((f, i) => ({ ref: f.field_ref, part: f.part, value: values[i] }));
+    values.length = 0;
+    // The run's marks with these values in, made here before the values go: kept for the run once the page has typed them.
+    const prior = run.sealMarks || newMarks();
+    const marks = { key: prior.key, base: prior.base, digests: [...prior.digests], rolls: prior.rolls.map((r) => [...r]) };
+    for (const e of entries) await addMarks(marks, e.value);
+    const tabId = run.tab;
+    run.stepping = tabId;
+    run.stepError = null;
+    let fence = null;
+    try {
+      fence = await this.sendFence(run, tabId);
+      const done = await this.inTab(tabId, (e, id, o, m) => globalThis.TafsPage.fillSealed(e, id, o, m), [entries, step.read_id, origin, marks]).catch(() => null);
+      if (!done || !done.ok) return { error: refusalOf(done && done.code, null) };
+      run.sealMarks = marks;
+      // Chrome can put a text field's value back on a history navigation, in a new document the marks don't reach: a back to this
+      // page reads and looks as after a hand-over (`back`, `handedFields`), with no field's value.
+      (run.filledPages ||= new Set()).add(tab.url);
+      if (fence.sent) return { error: { code: "sent_data" } };
+      if (run.stepError) return { error: { code: run.stepError } };
+      if (run.taken.size) return { error: { code: "given_back" } };
+    } finally {
+      for (const e of entries) e.value = "";
+      run.stepping = null;
+      run.stepError = null;
+      if (fence) await fence.lift();
     }
     return this.read(run, 0, { ran: true });
   }
@@ -2336,7 +2501,7 @@ export class Runner {
    * subdomains): a GET form's action. With `path`, to its host and its path too, only the query free to change: the page a view
    * act starts on. `off` then says a page elsewhere was stopped, `off_site` (another host) or `not_a_view` (another path).
    */
-  async formHold(run, tabId, form) {
+  async formHold(run, tabId, form, exact = null) {
     const dnr = this.chrome.declarativeNetRequest;
     const wr = this.chrome.webRequest;
     // A mark that can't be held is refused as the step's answer, never thrown (a throw would read as Chrome being unavailable).
@@ -2349,7 +2514,17 @@ export class Runner {
     } catch {
       u = null;
     }
-    if (!u || u.protocol !== "https:" || u.username || u.password || !/^(get|post|dialog)$/.test(method)) return refusal("form_mismatch");
+    if (!u || u.protocol !== "https:" || u.username || u.password || !/^(get|dialog)$/.test(method)) return refusal(method === "post" ? "form_post_hosted" : "form_mismatch");
+    // A GET is let through only at the exact address the read's form sends, on the mark's own origin and path.
+    let want = null;
+    if (method === "get") {
+      try {
+        want = new URL(exact);
+      } catch {
+        want = null;
+      }
+      if (!want || want.origin !== u.origin || want.pathname !== u.pathname || want.hash || want.href !== exact) return refusal("form_mismatch");
+    }
     // The mark's own request is let through the hold at a priority above the tab's fence, so it must be one the fence lets through
     // itself: refused as `refuseURL` refuses it, it's refused here, before anything runs.
     const refused = refuseURL(u.href, run.sites, run.allowed);
@@ -2360,7 +2535,14 @@ export class Runner {
     const ids = (await this.ruleIds(tabId)).filter((_, i) => HOLD_RULES.includes(i));
     const pages = { tabIds: [tabId], resourceTypes: ["main_frame"] };
     const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const own = { ...pages, requestDomains: [host], requestMethods: [method], regexFilter: "^https://" + esc(host) + (port ? ":" + port : "(:443)?") + esc(path) + "([?#].*)?$" };
+    // Exact, byte for byte and case for case: one more field, a value the page changed, an alias of a name (`%71` for `q`) or a
+    // `;` inside a value is another address, and it's blocked. A request carries no fragment.
+    const own = { ...pages, requestDomains: [host], requestMethods: [method], isUrlFilterCaseSensitive: true, regexFilter: "^" + esc(want ? want.href : u.origin + path) + "$" };
+    if (own.regexFilter.length > HOLD_PATTERN_MAX) return refusal("form_mismatch");
+    if (want && dnr.isRegexSupported) {
+      const ok = await dnr.isRegexSupported({ regex: own.regexFilter, isCaseSensitive: true }).catch(() => null);
+      if (!ok || !ok.isSupported) return refusal("form_mismatch");
+    }
     // The tab's frames' pages are held too, and none is let through: a form a page's script sends into a frame (its target, or
     // its submitter's formtarget, set after the click reset them) sends nothing. A frame stopped isn't the act's page request, so
     // it doesn't fail the step by itself; with no page request in the tab, the step isn't held (`held`), and sent nothing.
@@ -2369,7 +2551,7 @@ export class Runner {
     if (method !== "dialog") {
       rules.push({ id: ids[1], priority: 10, action: { type: "allow" }, condition: own });
       // Chrome drops a header rule below a matching allow (`fence`), so the request let through says it's an agent at its own.
-      rules.push({ id: ids[2], priority: 11, action: { type: "modifyHeaders", requestHeaders: [{ header: "user-agent", operation: "set", value: agentUA(this.userAgent) }] }, condition: own });
+      rules.push({ id: ids[2], priority: 11, action: { type: "modifyHeaders", requestHeaders: this.tabHeaders(run.gpc === true) }, condition: own });
     }
     const isOwn = (d) => {
       let r = null;
@@ -2378,6 +2560,8 @@ export class Runner {
       } catch {
         return false;
       }
+      r.hash = "";
+      if (want) return String(d.method || "").toLowerCase() === method && r.href === want.href;
       return String(d.method || "").toLowerCase() === method && r.protocol === "https:" && !r.username && !r.password && r.hostname.toLowerCase() === host && r.port === port && r.pathname === path;
     };
     // Observing only, and only while this act runs: the first page request's method and address, read before any redirect

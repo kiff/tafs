@@ -193,3 +193,21 @@ describe("what a request answered", () => {
     expect(read({ ...own, trigger: "schedule", source: "sch_1" })).toBe("Ana's refund is 89 euros.");
   });
 });
+
+describe("a request whose steps didn't all go through", () => {
+  const NOW = new Date("2026-11-02T23:00:00Z");
+  const last = (r: Run) => requestDetail(r, [], [], "UTC", NOW).steps.at(-1)!;
+
+  it("ends on the run's own line, marked failed, never done, whenever a call wasn't sent", () => {
+    for (const tally of [{ browse_open_4vxj: { sent: 1, refused: 2 } }, { send: { failed: 1 } }, { refund: { held: 1 } }, { send: { sent: 2, unknown: 1 } }]) {
+      const step = last({ ...run, stop: "answered", tally });
+      expect(step.state).toBe("failed");
+      expect(step.label).toMatch(/^Ended at 22:42 · /);
+    }
+  });
+
+  it("ends on Done, marked done, when every call was sent or none was counted", () => {
+    expect(last({ ...run, stop: "answered", tally: { send: { sent: 2 } } })).toEqual({ label: "Done", line: "22:42", state: "done" });
+    expect(last({ ...run, stop: "answered" })).toEqual({ label: "Done", line: "22:42", state: "done" });
+  });
+});

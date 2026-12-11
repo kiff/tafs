@@ -487,7 +487,7 @@ with no app switch since row 35 (tafs cloud's own switch still decides):
 - **Words:** `coach.chats.from_your_watch` and `coach.chats.sent_from_your_watch`. The rest are
   `calendar.today` and tafs cloud's own.
 
-**Row 44, A on Apple Watch: not cut off by a pause, and the phone turns it into text (built, behind `WatchVoice.on`, off;
+**Row 44, A on Apple Watch: not cut off by a pause, and the phone turns it into text (built, behind `WatchVoice.on`, on with the privacy page's line;
 as Wear OS's tafs#1587 and #1596).** W12's path below, without Play and Pause. `VoiceModel`, `AudioRecorderMic`,
 `VoiceRecordScreen` on the watch; `WatchVoiceInbox`, `OnDeviceWatchTranscriber` and `WatchLink`'s file delegate on the phone;
 `VoiceModelTests`, `WatchVoiceInboxTests`.
@@ -507,7 +507,10 @@ as Wear OS's tafs#1587 and #1596).** W12's path below, without Play and Pause. `
 - **Deleted:** on the phone as soon as it's read, whatever the outcome, and otherwise 2 minutes after it arrived, even if no
   request comes (`WatchVoice.keepFor`), and anything a process left when the phone's link starts; on the watch once the
   text is back, on Cancel or when the screen closes (any transfer still on its way is cancelled first), and when the app or
-  a recording starts. The phone's copy is protected until the phone's first unlock, so it can be read while the phone is
+  a recording starts. A timer in an app the system put away doesn't run, so each app also sweeps any copy older than 2
+  minutes when it runs again (`WatchVoice.sweepOlder`): the phone on each recording's arrival and when it comes on screen,
+  the watch when it comes on screen. The privacy page says it: every copy is gone within 2 minutes, or within 2 minutes of
+  the app running again. The phone's copy is protected until the phone's first unlock, so it can be read while the phone is
   locked in a pocket; only a recording's id (a UUID) names a file, and the recognizer gets 20 s at most, then its task is
   cancelled.
 - **Switched on only** with the privacy page's Apple Watch paragraph saying so (today: "It makes no recording"), its
@@ -714,7 +717,7 @@ and never to tafs cloud directly.
   Coach the phone didn't answer: its words, its message id and the chat it continues. Complete file protection; gone once
   the phone takes it, on Delete, on either sign-out, and, as the Inbox, when the app opens or is put away without a passcode. **On with its sentence on the privacy page** and the owner's
   yes.
-- **So it opens at once, behind `WatchCache.on` (off; row 44, D, as Wear OS's tafs#1594):** `tafs.watch_cache`, Your
+- **So it opens at once, behind `WatchCache.on` (on with the privacy page's line; row 44, D, as Wear OS's tafs#1594):** `tafs.watch_cache`, Your
   tafs as last read: each taf's id, name, and whether it's halted or paused. Never a taf's state line (it can name what a
   held call wants), a held call's details, an amount, or a chat. Needs you isn't kept: with a passcode the Inbox already
   opens at once with its count. Complete file protection, so it can't be read while the watch is locked or off the wrist;

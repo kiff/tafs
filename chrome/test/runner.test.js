@@ -1,9 +1,14 @@
 import { test } from "node:test";
+import { installPrivacyControl, removePrivacyControl } from "../src/gpc.js";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { Runner, lateLoad, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
 import { SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, refuseURL, fenceDomains } from "../src/sites.js";
-import { LABEL, sign, newKeyPair, publicSPKI, b64u } from "../src/crypto.js";
+import { LABEL, sign, newKeyPair, publicSPKI, b64u, fromB64u, signingBytes } from "../src/crypto.js";
+import { SEAL, aadFor, keptSealKey } from "../src/seal.js";
+import { digestOf } from "../src/sealmarks.js";
+import { memoryStore } from "../src/store.js";
+import { Nonces } from "../src/protocol.js";
 import { Panels, joinFront, MARK_MS } from "../src/panels.js";
 
 // The paired phone: it signs each grant's sites (tafs-chrome/sites/v1) and sensitive allowances.
@@ -173,6 +178,26 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         if (src.includes("TafsPage.pageKind")) return [{ result: c.kind || { signIn: false, filledPassword: false, payment: false, checkout: false } }];
         // A page with the signs loaded points where it's asked (page.js `aim`); a test that wants an aim to fail says so itself.
         if (src.includes("TafsPage.aim")) return [{ result: { ok: true } }];
+        // The exact address a GET form step sends (page.js formRequest): what a test sets, or the mark's action with the read's
+        // one field.
+        if (src.includes("TafsPage.formRequest")) {
+          calls.push(["page", "formRequest"]);
+          return [{ result: "formRequest" in c ? c.formRequest : { ok: true, url: o.args[0].form.action + "?q=boots" } }];
+        }
+        // A sealed fill (page.js fillSealed): what the page was given, copied as Chrome's structured clone would, and its answer.
+        // The run's marks handed to a document (page.js keepMarks): what it was given, as cloned.
+        if (src.includes("TafsPage.keepMarks")) {
+          calls.push(["page", "keepMarks"]);
+          (c.marksKept ||= []).push(structuredClone(o.args[0]));
+          return [{ result: true }];
+        }
+        if (src.includes("TafsPage.fillSealed")) {
+          calls.push(["page", "fillSealed"]);
+          c.sealGiven = structuredClone(o.args);
+          c.sealArgs = o.args;
+          for (const d of c.blocked || []) for (const x of c.webRequest.onErrorOccurred.added) x.f(d);
+          return [{ result: c.sealAnswer || { ok: true } }];
+        }
         if (src.includes("TafsPage.act")) {
           calls.push(["page", "act start"]);
           // While the act runs, the tab's page requests start (`requests`, before any block), and under the fence, Chrome tells the
@@ -2149,7 +2174,7 @@ function panelPort(windowId) {
  * A Chrome with the person's tab in front of window 3 (`tab` changes it), the side panel open there, and the worker's panels: the
  * person sent from that panel, and tafs cloud's answer named run "kr_1" (`mark: false`: no send). `consent` is the page consent.
  */
-async function joining({ tab = {}, consent = true, off = [], mark = true, clock = { at: 1_000_000 }, page = null } = {}) {
+async function joining({ tab = {}, consent = true, off = [], mark = true, clock = { at: 1_000_000 }, page = null, more = {} } = {}) {
   const c = fakeChrome({ ownerWindow: OWNER_WINDOW, page });
   const theirs = { id: THEIRS, windowId: 3, active: true, incognito: false, pinned: false, groupId: -1, url: "https://shop.example/", ...tab };
   c.tabsMap.set(THEIRS, theirs.url);
@@ -2176,7 +2201,7 @@ async function joining({ tab = {}, consent = true, off = [], mark = true, clock 
     off: async () => off,
   };
   // A page that answers is never outrun by the step timeout here (the bar wrapper above adds a turn).
-  const r = new Runner({ chrome: c, sleep: (ms) => (ms >= 20_000 ? new Promise(() => {}) : Promise.resolve()), paired: () => paired, panel, now: () => clock.at });
+  const r = new Runner({ chrome: c, sleep: (ms) => (ms >= 20_000 ? new Promise(() => {}) : Promise.resolve()), paired: () => paired, panel, now: () => clock.at, ...more });
   return { c, r, panels, port: p, asked, clock };
 }
 
@@ -3729,13 +3754,13 @@ test("a send the fence stopped during an act fails it with sent_data; a tracker'
 
 // Row 5, `form`: a step that says its form sends a GET runs under the send fence, with the tab's pages held to that form's own host.
 const SEARCH = { method: "get", action: "https://shop.example/search" };
-async function formRun(c) {
+async function formRun(c, more = {}) {
   c.setPage({
     ...ACT_PAGE("rd_form"),
     fields: [{ ref: "f1", label: "Search", kind: "search", form: SEARCH }],
     controls: [{ ref: "c2", label: "Send", submits: true, form: SEARCH }, { ref: "c3", label: "Save", submits: true, form: { method: "post", action: "https://shop.example/save" } }],
   });
-  const r = runner(c);
+  const r = runner(c, more);
   const opened = await r.handle(step());
   assert.equal(opened.error, undefined, JSON.stringify(opened.error));
   return { r, read: opened.page };
@@ -3746,11 +3771,10 @@ const OWN_SEARCH = { requestId: "r1", method: "GET", url: "https://shop.example/
 const OWN_SAVE = { requestId: "r1", method: "POST", url: "https://shop.example/save" };
 const sendFenceUps = (c) => c.calls.filter((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.condition.excludedRequestMethods));
 
-test("a step whose form sends a GET is fenced, its pages held to the form's own host; a POST's isn't, and a step with no form isn't", async () => {
+test("a step whose form sends a GET is fenced, its pages held to the form's own host; a step with no form isn't", async () => {
   for (const [act, fenced, requests] of [
     [{ kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }, true, [OWN_SEARCH]],
     [{ kind: "press", ref: "f1", value: "Enter", submits: true, label: "Search", form: SEARCH }, true, [OWN_SEARCH]],
-    [{ kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } }, false, [OWN_SAVE]],
     [{ kind: "click", ref: "c2", submits: true, label: "Send" }, false, []],
   ]) {
     const c = fakeChrome();
@@ -3794,10 +3818,10 @@ test("a GET form's step that a page turns into a send, or into a page elsewhere,
 // that says its form is held at the request too: the act's first page request must be the mark's method to its exact address.
 const holdUps = (c) => c.calls.filter((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.action.type === "block" && r.priority === 10 && Object.keys(r.condition).join() === "tabIds,resourceTypes" && r.condition.resourceTypes.join() === "main_frame,sub_frame"));
 
-test("a step that says its form holds the tab's pages to the mark's own request: its method, exact origin and path, and the agent's header", async () => {
+test("a step that says its GET form holds the tab's pages to the exact address the read's form sends, and the agent's header", async () => {
   for (const [act, method, own] of [
     [{ kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }, "get", OWN_SEARCH],
-    [{ kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } }, "post", OWN_SAVE],
+    [{ kind: "press", ref: "f1", value: "Enter", submits: true, label: "Search", form: SEARCH }, "get", OWN_SEARCH],
   ]) {
     const c = fakeChrome();
     const { r, read } = await formRun(c);
@@ -3815,11 +3839,18 @@ test("a step that says its form holds the tab's pages to the mark's own request:
     assert.deepEqual(allow.condition.requestDomains, ["shop.example"]);
     assert.deepEqual(header.condition, allow.condition, "the request let through still says it's an agent");
     assert.match(header.action.requestHeaders[0].value, /KIFF-User/);
-    const path = new URL(act.form.action).pathname;
+    assert.equal(allow.condition.isUrlFilterCaseSensitive, true, "case counts: Q isn't q");
+    assert.ok(c.calls.some((x) => x[0] === "page" && x[1] === "formRequest"), "the page gave the exact address");
     const re = new RegExp(allow.condition.regexFilter);
     assert.deepEqual(
-      ["https://shop.example" + path + "?q=boots", "https://shop.example:443" + path, "https://shop.example" + path + "/x", "https://shop.example" + path + "x", "https://shop.example/account/close?q=boots", "https://a.shop.example" + path, "http://shop.example" + path].map((u) => re.test(u)),
-      [true, true, false, false, false, false, false],
+      [
+        "https://shop.example/search?q=boots",
+        "https://shop.example/search?q=boots&member=m-1001", "https://shop.example/search?member=m-1001&q=boots", "https://shop.example/search?q=boots;member=m-1001",
+        "https://shop.example/search?%71=boots", "https://shop.example/search?Q=boots", "https://shop.example/search?q=boot", "https://shop.example/search?q=boots&q=boots",
+        "https://shop.example/search?", "https://shop.example/search", "https://shop.example/search/?q=boots", "https://shop.example/account/close?q=boots",
+        "https://a.shop.example/search?q=boots", "http://shop.example/search?q=boots", "https://shop.example:8443/search?q=boots",
+      ].map((u) => re.test(u)),
+      [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false],
       method,
     );
     assert.ok(c.calls.some((x) => x[0] === "dnr" && !x[1].addRules && x[1].removeRuleIds && x[1].removeRuleIds.length === 3 && up[1].addRules.every((y) => x[1].removeRuleIds.includes(y.id))), method + ": taken down");
@@ -3827,14 +3858,18 @@ test("a step that says its form holds the tab's pages to the mark's own request:
   }
 });
 
-test("a page that sends the step's form elsewhere, or sends nothing, or sends twice, fails with form_mismatch; a redirect of the mark's own request doesn't", async () => {
+test("a page that sends the step's form elsewhere, or otherwise, or sends nothing, or sends twice, fails with form_mismatch; a redirect of the mark's own request doesn't", async () => {
   const get = { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH };
-  const post = { kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } };
   for (const [act, requests, code, why] of [
     [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/account/close?q=boots" }], "form_mismatch", "GET: the page's form.submit() to another path"],
-    [post, [{ requestId: "r1", method: "POST", url: "https://shop.example/account/close" }], "form_mismatch", "POST: the page's form.submit() to another path"],
-    [post, [{ requestId: "r1", method: "GET", url: "https://shop.example/save" }], "form_mismatch", "POST: sent as a GET"],
+    [get, [{ requestId: "r1", method: "POST", url: "https://shop.example/search?q=boots" }], "form_mismatch", "GET: sent as a POST"],
     [get, [{ requestId: "r1", method: "GET", url: "https://shop.example:8443/search?q=boots" }], "form_mismatch", "GET: another port"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots&member=m-1001" }], "form_mismatch", "GET: a field added (c)"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=sandals" }], "form_mismatch", "GET: a value changed (c2, c3)"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?" }], "form_mismatch", "GET: a field dropped"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots;member=m-1001" }], "form_mismatch", "GET: a ; inside the value"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?%71=boots" }], "form_mismatch", "GET: the name aliased"],
+    [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots#top" }], undefined, "a fragment isn't sent: the same request"],
     [get, [], "form_mismatch", "a page whose listener stopped the submit watch, and no request went"],
     [get, [{ requestId: "r1", method: "GET", url: "https://shop.example/search?q=boots" }, { requestId: "r1", method: "GET", url: "https://shop.example/results?q=boots" }], undefined, "the server's redirect of the mark's own request"],
   ]) {
@@ -3849,8 +3884,148 @@ test("a page that sends the step's form elsewhere, or sends nothing, or sends tw
   const c = fakeChrome();
   const { r, read } = await formRun(c);
   c.requests = [];
-  c.blocked = [{ url: "https://shop.example/account/close?q=boots", method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
-  assert.equal((await r.handle(fencedAct(read, post))).error.code, "form_mismatch", "a page the hold stopped");
+  c.blocked = [{ url: "https://shop.example/search?q=boots&member=m-1001", method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
+  assert.equal((await r.handle(fencedAct(read, get))).error.code, "form_mismatch", "a page the hold stopped");
+});
+
+// Every POST is marked by the read (page.js `formSends`): a multipart submit, a urlencoded POST's field, and a GET form's button
+// that posts by its own formmethod. A step that names that POST mark is refused; one that names no form runs as an approved
+// irreversible submit, as before, never lowered.
+const POST_MULTI = { method: "post", action: "https://shop.example/upload", enctype: "multipart/form-data" };
+const POST_NOTE = { method: "post", action: "https://shop.example/note", enctype: "application/x-www-form-urlencoded" };
+const POST_KEEP = { method: "post", action: "https://shop.example/keep", enctype: "application/x-www-form-urlencoded" };
+async function postRun(c, events) {
+  c.setPage({
+    ...ACT_PAGE("rd_post"),
+    fields: [{ ref: "f1", label: "Search", kind: "search", form: SEARCH }, { ref: "f2", label: "Note", kind: "text", form: POST_NOTE }],
+    controls: [
+      { ref: "c2", label: "Send", submits: true, form: SEARCH },
+      { ref: "c4", label: "Upload", submits: true, form: POST_MULTI },
+      { ref: "c5", label: "Keep", submits: true, form: POST_KEEP },
+    ],
+  });
+  const shots = { capture: async () => (events.push("capture"), { png: "data:image/png;base64,AAAA" }), send: async () => "sent" };
+  const r = runner(c, { shots });
+  const opened = await r.handle(step());
+  assert.equal(opened.error, undefined, JSON.stringify(opened.error));
+  return { r, read: opened.page };
+}
+
+const POST_ACTS = [
+  [{ kind: "click", ref: "c4", submits: true, label: "Upload" }, POST_MULTI, "a multipart POST's submit clicked"],
+  [{ kind: "press", ref: "f2", value: "Enter", submits: true, label: "Note" }, POST_NOTE, "Enter in a urlencoded POST's field"],
+  [{ kind: "fill", ref: "f2", value: "kept\n", keys: true, submits: true, label: "Note" }, POST_NOTE, "a typed Enter in it"],
+  [{ kind: "press", ref: "c4", value: "Enter", submits: true, label: "Upload" }, POST_MULTI, "Enter on the POST's own button"],
+  [{ kind: "click", ref: "c5", submits: true, label: "Keep" }, POST_KEEP, "a GET form's button that posts by its formmethod"],
+];
+
+test("a GET form step whose form sends off the run's sites is refused before its hold goes up, and nothing is asked of the page", async () => {
+  for (const [action, code] of [["https://other.example/search", "site_not_listed"], ["https://bank.shop.example/search", "site_blocked"]]) {
+    const form = { method: "get", action, enctype: "application/x-www-form-urlencoded" };
+    const c = fakeChrome();
+    c.setPage({ ...ACT_PAGE("rd_off"), fields: [{ ref: "f1", label: "Search", kind: "search", form }], controls: [{ ref: "c2", label: "Send", submits: true, form }] });
+    const r = runner(c);
+    const opened = await r.handle(step());
+    const before = c.calls.length;
+    const out = await r.handle(fencedAct(opened.page, { kind: "click", ref: "c2", submits: true, label: "Send", form }));
+    const after = c.calls.slice(before);
+    assert.deepEqual(out.error, { code }, action);
+    assert.equal(after.filter((x) => x[0] === "dnr" && x[1].addRules).length, 0, action + ": no rule went up");
+    assert.equal(after.filter(ranInPage).length, 0, action + ": nothing ran in the page");
+  }
+});
+
+test("a run that went on by itself pauses for the owner before a form step's own refusals: off its sites, or a POST form named", async () => {
+  for (const [form, why] of [
+    [{ method: "get", action: "https://other.example/search", enctype: "application/x-www-form-urlencoded" }, "off the run's sites"],
+    [{ method: "post", action: "https://shop.example/save", enctype: "application/x-www-form-urlencoded" }, "a POST form"],
+  ]) {
+    const c = fakeChrome();
+    c.setPage({ ...ACT_PAGE("rd_went"), fields: [{ ref: "f1", label: "Search", kind: "search", form }], controls: [{ ref: "c2", label: "Send", submits: true, form }] });
+    const r = runner(c);
+    const opened = await r.handle(step());
+    const run = [...r.runs.values()][0];
+    // The person used the tab and the run went on by itself: its next submit waits for them.
+    run.wentOn = { fields: new Set(["f1"]), next: true };
+    const out = await r.handle(fencedAct(opened.page, { kind: "click", ref: "c2", submits: true, label: "Send", form }));
+    assert.deepEqual(out.error, { code: "paused_by_owner" }, why);
+    assert.equal(run.paused, "owner", why);
+    assert.ok(run.steps.some((x) => x.op === "pause" && x.by === "owner"), why + ": the pause is recorded");
+  }
+});
+
+test("a step that names the POST mark the read gives is refused form_post_hosted: no picture, no pointer, nothing asked of the page", async () => {
+  for (const [act, form, why] of POST_ACTS) {
+    const events = [];
+    const c = fakeChrome();
+    const { r, read } = await postRun(c, events);
+    const before = c.calls.length;
+    c.requests = [OWN_SAVE];
+    const out = await r.handle(fencedAct(read, { ...act, form }));
+    assert.deepEqual(out.error, { code: "form_post_hosted" }, why);
+    const after = c.calls.slice(before);
+    assert.deepEqual(events, [], why + ": no picture");
+    assert.equal(after.filter(ranInPage).length, 0, why + ": nothing ran in the page, no pointer, no outline");
+    assert.equal(after.filter((x) => x[0] === "dnr" && x[1].addRules).length, 0, why + ": no rule went up");
+  }
+});
+
+test("a POST submit from a step that names no form runs as an approved submit, as before: unheld, never lowered", async () => {
+  for (const [act, , why] of POST_ACTS) {
+    const events = [];
+    const c = fakeChrome();
+    const { r, read } = await postRun(c, events);
+    c.requests = [OWN_SAVE];
+    const out = await r.handle(fencedAct(read, act));
+    assert.equal(out.error, undefined, why + ": " + JSON.stringify(out.error));
+    assert.ok(c.calls.some((x) => x[0] === "page" && x[1] === "act end"), why + ": the act ran");
+    assert.equal(holdUps(c).length, 0, why + ": no form hold, as no form was named");
+  }
+});
+
+test("a POST form step is refused form_post_hosted before anything runs: no hold, no fence, nothing asked of the page", async () => {
+  const post = { kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } };
+  const c = fakeChrome();
+  const { r, read } = await formRun(c);
+  const before = c.calls.length;
+  c.requests = [OWN_SAVE];
+  const out = await r.handle(fencedAct(read, post));
+  assert.deepEqual(out.error, { code: "form_post_hosted" });
+  const after = c.calls.slice(before);
+  assert.equal(after.filter((x) => x[0] === "dnr" && x[1].addRules).length, 0, "no rule went up");
+  assert.equal(after.filter((x) => x[0] === "page" && /act|formRequest/.test(x[1])).length, 0, "the page was asked nothing");
+  assert.equal(after.filter(ranInPage).length, 0, "nothing ran in the page: no pointer, no outline");
+  assert.equal(c.webRequest.onBeforeRequest.added.length, 1, "only the runner's standing listener");
+});
+
+test("a GET step whose page can't say the exact address, or says one off the mark, is refused before the act", async () => {
+  for (const [answer, code, why] of [
+    [{ ok: false, code: "form_mismatch" }, "form_mismatch", "the read couldn't say the entries"],
+    [{ ok: false, code: "page_changed" }, "page_changed", "another read"],
+    [null, "form_mismatch", "no answer"],
+    [{ ok: true, url: "https://shop.example/account/close?q=boots" }, "form_mismatch", "another path"],
+    [{ ok: true, url: "https://other.example/search?q=boots" }, "form_mismatch", "another origin"],
+    [{ ok: true, url: "https://shop.example/search?q=boots#x" }, "form_mismatch", "a fragment"],
+    [{ ok: true, url: "https://shop.example/search?q=" + "b".repeat(2100) }, "form_mismatch", "past Chrome's 2 KB pattern"],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c);
+    c.formRequest = answer;
+    const before = c.calls.length;
+    const out = await r.handle(fencedAct(read, { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }));
+    assert.equal(out.error && out.error.code, code, why);
+    assert.equal(c.calls.slice(before).filter((x) => x[0] === "page" && x[1] === "act start").length, 0, why + ": no act");
+  }
+});
+
+test("a GET hold whose exact address Chrome's regex engine refuses is refused before the act", async () => {
+  const c = fakeChrome();
+  const { r, read } = await formRun(c);
+  c.declarativeNetRequest.isRegexSupported = async () => ({ isSupported: false, reason: "memoryLimitExceeded" });
+  const before = c.calls.length;
+  const out = await r.handle(fencedAct(read, { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }));
+  assert.equal(out.error && out.error.code, "form_mismatch");
+  assert.equal(c.calls.slice(before).filter((x) => x[0] === "page" && x[1] === "act start").length, 0, "no act");
 });
 
 test("a dialog's mark holds when the act makes no page request, and fails when a page request goes", async () => {
@@ -4128,6 +4303,45 @@ test("a run stopped while its first page still loads keeps that tab: Chrome's pe
   assert.ok(!removed.includes(loading), "the loading tab stays");
   assert.ok(!removed.includes(shop), "the tab the taf worked on stays");
   assert.ok(removed.includes(blank), "a tab going only to about:blank still closes");
+});
+
+test("a tab left while its first page loaded is the taf's once that page is in: the next run's tidy-up closes it", async () => {
+  const c = fakeChrome({ ownerWindow: OWNER_WINDOW });
+  const r = runner(c);
+  await r.handle(step());
+  await r.moreTab(r.runs.get("run_1"));
+  const loading = r.runs.get("run_1").tab;
+  const get = c.tabs.get;
+  let loaded = false;
+  c.tabs.get = async (id) =>
+    id === loading
+      ? { ...(await get(id)), active: false, url: loaded ? "https://shop.example/cart" : "about:blank", pendingUrl: loaded ? undefined : "https://shop.example/cart" }
+      : get(id);
+  await r.stop("run_1");
+  assert.equal((await r.doneTabs())["grant:g_1"].tabs.find((t) => t.id === loading).url, "https://shop.example/cart", "saved with the page it goes to");
+  // The page comes in; the person never touched the tab. The taf's next tidy-up closes it like any tab the taf left.
+  loaded = true;
+  await r.closeDone("grant:g_1", true);
+  const removed = c.calls.filter((x) => x[0] === "tabs.remove").flatMap((x) => [].concat(x[1]));
+  assert.ok(removed.includes(loading), "the tab the taf opened closes");
+  assert.ok(!c.calls.some((x) => x[0] === "tabs.ungroup" && [].concat(x[1]).includes(loading)), "never read as the person's");
+});
+
+test("a tab left while its first page loaded, still loading at the next run's tidy-up, closes too", async () => {
+  const c = fakeChrome({ ownerWindow: OWNER_WINDOW });
+  const r = runner(c);
+  await r.handle(step());
+  await r.moreTab(r.runs.get("run_1"));
+  const loading = r.runs.get("run_1").tab;
+  const get = c.tabs.get;
+  c.tabs.get = async (id) =>
+    id === loading ? { ...(await get(id)), active: false, url: "about:blank", pendingUrl: "https://shop.example/cart" } : get(id);
+  await r.stop("run_1");
+  // Run again at once: the page hasn't come in when the tidy-up reads the tab.
+  await r.closeDone("grant:g_1", true);
+  const removed = c.calls.filter((x) => x[0] === "tabs.remove").flatMap((x) => [].concat(x[1]));
+  assert.ok(removed.includes(loading), "the tab the taf opened closes");
+  assert.ok(!c.calls.some((x) => x[0] === "tabs.ungroup" && [].concat(x[1]).includes(loading)), "never read as the person's");
 });
 
 test("a tab a finished run left shows no bar while another run works; a tab of the person's still does", async () => {
@@ -4781,38 +4995,6 @@ test("a late redirect the step does load goes while the GET form's fence still h
 // the run's own checks decide where it may land, as for any page the run's act opens. Chrome's fence for the run's tab still holds
 // when the address loads, and the run's own navigation check stops it: the tab goes to its blank page, the step answers why, and
 // nothing there is read.
-test("a POST form's late redirect off the run's sites is stopped by the run's fence: the step answers why, and nothing there is read", async () => {
-  const post = { kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } };
-  for (const [to, code] of [["https://other.example/done", "site_not_listed"], ["https://bank.shop.example/done", "site_blocked"]]) {
-    const c = fakeChrome();
-    const { r, read } = await formRun(c);
-    c.requests = [OWN_SAVE];
-    c.blocked = [{ requestId: "r1", url: to, method: "GET", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
-    // Chrome starts the late load's navigation in the tab, and the run's listener sees it start, before the page is there.
-    const update = c.tabs.update;
-    c.tabs.update = async (id, props) => {
-      await update(id, props);
-      if (props.url === to) c.listeners.before({ tabId: id, frameId: 0, url: to });
-    };
-    const out = await r.handle(fencedAct(read, post));
-    assert.equal(out.error && out.error.code, code, to);
-    assert.equal(out.page, undefined, to + ": nothing read");
-    const load = c.calls.findIndex((x) => x[0] === "tabs.update" && x[1] === 100 && x[2].url === to);
-    assert.ok(load >= 0, to + ": the late load was asked for, as a POST form's is");
-    assert.ok(c.calls.slice(load + 1).some((x) => x[0] === "tabs.update" && x[1] === 100 && x[2].url === "about:blank"), to + ": the tab goes to its blank page");
-    assert.equal(c.tabsMap.get(100), "about:blank", to + ": and stays there");
-    // The rules in force when the address loads: the hold's are down, there's no send fence, and the run's own fence for the tab is up.
-    const rules = new Map();
-    for (const x of c.calls.slice(0, load)) {
-      if (x[0] !== "dnr") continue;
-      for (const id of x[1].removeRuleIds || []) rules.delete(id);
-      for (const rule of x[1].addRules || []) rules.set(rule.id, rule);
-    }
-    assert.equal(dnrAllows([...rules.values()], 100, to), false, to + ": Chrome's fence stops it too");
-    assert.equal(dnrAllows([...rules.values()], 100, "https://shop.example/done"), true, "and lets the run's own site through");
-  }
-});
-
 test("lateLoad: https only, no user info, and for a GET form exactly its host; a POST form's redirect keeps to the run's own checks", () => {
   const get = { method: "get", action: "https://shop.example/search" };
   assert.equal(lateLoad("https://shop.example/results?q=1", get), "https://shop.example/results?q=1");
@@ -4820,4 +5002,364 @@ test("lateLoad: https only, no user info, and for a GET form exactly its host; a
   for (const bad of ["https://a.shop.example/x", "https://other.example/x", "http://shop.example/x", "https://u@shop.example/x", "javascript:alert(1)", "data:text/html,x", "not a url"]) assert.equal(lateLoad(bad, get), null, bad);
   assert.equal(lateLoad("https://other.example/x", null), "https://other.example/x", "POST: the run's fence and site checks decide, as for any page");
   assert.equal(lateLoad("http://other.example/x", null), null);
+});
+
+
+// The sealed fill (docs/chrome.md, "What the extension does with one"), behind its switch: a phone's release v2 for this step, read and origin,
+// its seals opened here with the pairing's seal key, the values handed to the page once, under the send fence.
+const sealGen = await import("../../scripts/chrome_seal_vectors.mjs");
+const SIGNIN_PAGE = { read_id: "rd_sign", url: "https://shop.example/", title: "Sign in", text: "", fields: [{ ref: "f1", label: "Email", kind: "email" }, { ref: "f2", label: "Password", kind: "password", masked: true }], controls: [{ ref: "c1", label: "Sign in" }], links: [] };
+
+/** A seal key kept for this pairing (seal.js keptSealKey), as the service worker holds it. */
+async function sealKeyFor(chromeId = "chr_1") {
+  const signer = await newKeyPair();
+  return keptSealKey(memoryStore(), { signingKey: signer.privateKey, chromeId });
+}
+
+/**
+ * The phone's release v2 for `act` on read `readId` at `origin`, each value sealed to `to` (the raw public point) under the
+ * seal context (the body without the digests), then signed with each field's seal_sha256.
+ */
+async function releaseFor({ moveTo, op = "act_1", readId = "rd_sign", origin = "https://shop.example", fields, values, to, nonce = "n_" + Math.random().toString(36).slice(2), exp = Date.now() + 60_000, savedOrigin = origin, signer = phone.privateKey, sealFields = fields }) {
+  const context = { chrome_id: "chr_1", op, origin, read_id: readId, fields: fields.map((f) => ({ field_ref: f.ref, part: f.part })), nonce, exp };
+  const bytes = signingBytes(SEAL.releaseV2, context);
+  const boxes = values.map((v, i) => {
+    const aad = aadFor(bytes, savedOrigin, sealFields[i].ref, sealFields[i].part, i);
+    return sealGen.seal(sealGen.keyPair(crypto.getRandomValues(new Uint8Array(32))), to, new TextEncoder().encode(sealGen.INFO), aad, sealGen.pad(v)).sealed;
+  });
+  const body = { ...context, fields: context.fields.map((f, i) => ({ ...f, seal_sha256: sealGen.sealSha256(boxes[i]) })) };
+  const sig = await sign(signer, SEAL.releaseV2, body);
+  return { v: 2, ...body, sig, seals: boxes.map((b) => b64u(b)) };
+}
+
+const SIGNIN_FIELDS = [{ ref: "f1", part: "username" }, { ref: "f2", part: "password" }];
+
+async function sealedRun({ sealedFill = true, key, more = {} } = {}) {
+  const c = fakeChrome({ page: SIGNIN_PAGE });
+  const k = key === undefined ? await sealKeyFor() : key;
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, sealedFill, sealKey: () => k, ...more });
+  await r.handle(step());
+  return { c, r, key: k };
+}
+
+const sealedStep = (release, act = { kind: "fill", fields: SIGNIN_FIELDS }) => step({ id: release ? release.op : "act_1", op: "act", read_id: "rd_sign", act, release });
+
+test("a sealed fill is refused secret_field while its switch is off, and with no seal key, before the page is touched", async () => {
+  for (const o of [{ sealedFill: false }, { key: null }]) {
+    const { c, r, key } = await sealedRun(o);
+    const to = key ? key.recipientPub : (await sealKeyFor()).recipientPub;
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to });
+    const before = c.calls.filter(ranInPage).length;
+    assert.equal((await r.handle(sealedStep(release))).error.code, "secret_field", JSON.stringify(o));
+    assert.equal(c.calls.filter(ranInPage).length, before, "nothing ran in the page");
+    assert.equal(c.sealGiven, undefined);
+  }
+  // The guard refuses a `fields` act on any other path, as it refuses `sealed`.
+  const { refuse } = await import("../src/guard.js");
+  assert.equal(refuse(SIGNIN_PAGE, { kind: "fill", fields: SIGNIN_FIELDS }).code, "secret_field");
+});
+
+test("a sealed fill opens each seal here and hands the page its values once, under the send fence, then reads the page back", async () => {
+  const { c, r, key } = await sealedRun();
+  const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw sécret ✓"], to: key.recipientPub });
+  const out = await r.handle(sealedStep(release));
+  assert.equal(out.error, undefined, JSON.stringify(out.error));
+  assert.ok(out.page, "the page is read back");
+  assert.deepEqual(c.sealGiven.slice(0, 3), [[{ ref: "f1", part: "username", value: "ana_test" }, { ref: "f2", part: "password", value: "pw sécret ✓" }], "rd_sign", "https://shop.example"]);
+  // With them, the run's marks (sealmarks.js): a key of the run's own, each value's digest under it, no value.
+  const marks = c.sealGiven[3];
+  assert.match(marks.key, /^[0-9a-f]{64}$/);
+  for (const v of ["ana_test", "pw sécret ✓", "pw sécret ✓".replace(/\s+/g, " ")]) assert.ok(marks.digests.includes(await digestOf(marks.key, v)), v);
+  assert.ok(marks.rolls.some(([n]) => n === "ana_test".length));
+  assert.ok(!JSON.stringify(marks).includes("ana_test") && !JSON.stringify(marks).includes("sécret"));
+  // The read back, and every later read, hands the page the same marks, so a next page masks a filled value too.
+  assert.deepEqual(c.marksKept, [marks], "the read back after the fill");
+  await r.handle(step({ id: "read_2", op: "read" }));
+  assert.deepEqual(c.marksKept, [marks, marks], "a later read");
+  assert.deepEqual(c.sealArgs[0].map((e) => e.value), ["", ""], "what this worker held of the values is dropped once the page has them");
+  const fenced = c.calls.findIndex((x) => x[0] === "dnr");
+  assert.ok(fenced >= 0 && fenced < c.calls.findIndex((x) => x[0] === "page" && x[1] === "fillSealed"), "the send fence is up first");
+  const said = JSON.stringify([out, c.calls.filter((x) => x[1] !== "fillSealed"), r.state()]);
+  for (const v of ["ana_test", "pw sécret"]) assert.ok(!said.includes(v), v + " is in no answer, call or state");
+  // The same release again: its nonce was taken.
+  assert.equal((await r.handle(sealedStep(release))).error.code, "seal_invalid");
+});
+
+test("a sealed fill is refused when the tab, the release, the fields or the seals aren't what the phone signed", async () => {
+  const cases = [
+    ["released for another origin of the run's sites", { origin: "https://www.shop.example" }, "seal_origin"],
+    ["the tab moved to another origin of the run's sites", { moveTo: "https://www.shop.example/" }, "seal_origin"],
+    ["signed by another key", { signer: (await newKeyPair()).privateKey }, "seal_invalid"],
+    ["for another step", { op: "act_2" }, "seal_invalid", (rel) => sealedStep({ ...rel, op: "act_1" })],
+    ["for another read", { readId: "rd_other" }, "seal_invalid"],
+    ["expired", { exp: Date.now() - 1 }, "seal_invalid"],
+    ["too far ahead", { exp: Date.now() + 10 * 60_000 }, "seal_invalid"],
+    ["a seal made for another field", { sealFields: [{ ref: "f2", part: "username" }, { ref: "f2", part: "password" }] }, "seal_invalid"],
+    ["a seal for another saved origin", { savedOrigin: "https://other.example" }, "seal_invalid"],
+  ];
+  for (const [name, o, code, stepOf] of cases) {
+    const { c, r, key } = await sealedRun();
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub, ...o });
+    if (o.moveTo) c.tabsMap.set([...c.tabsMap.keys()][0], o.moveTo);
+    const out = await r.handle(stepOf ? stepOf(release) : sealedStep(release));
+    assert.equal(out.error && out.error.code, code, name);
+    assert.equal(c.sealGiven, undefined, name + ": nothing reached the page");
+  }
+  // The step's fields aren't the release's (swapped parts), and a sealed key that isn't this pairing's.
+  {
+    const { c, r, key } = await sealedRun();
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+    const out = await r.handle(sealedStep(release, { kind: "fill", fields: [{ ref: "f1", part: "password" }, { ref: "f2", part: "username" }] }));
+    assert.equal(out.error.code, "seal_invalid");
+    assert.equal(c.sealGiven, undefined);
+  }
+  {
+    const { c, r } = await sealedRun();
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: (await sealKeyFor()).recipientPub });
+    assert.equal((await r.handle(sealedStep(release))).error.code, "seal_invalid", "sealed to another key");
+    assert.equal(c.sealGiven, undefined);
+  }
+});
+
+test("a sealed fill goes only into a field its part fits, in the read; the page's refusal and a send it tried come back", async () => {
+  {
+    const { c, r, key } = await sealedRun();
+    const fields = [{ ref: "f2", part: "username" }];
+    const release = await releaseFor({ fields, values: ["ana_test"], to: key.recipientPub });
+    assert.equal((await r.handle(sealedStep(release, { kind: "fill", fields }))).error.code, "secret_field", "a username into a password field");
+    assert.equal(c.sealGiven, undefined);
+  }
+  {
+    const { c, r, key } = await sealedRun();
+    const fields = [{ ref: "f9", part: "password" }];
+    const release = await releaseFor({ fields, values: ["pw_secret"], to: key.recipientPub });
+    assert.equal((await r.handle(sealedStep(release, { kind: "fill", fields }))).error.code, "ref_unknown");
+    assert.equal(c.sealGiven, undefined);
+  }
+  {
+    const { c, r, key } = await sealedRun();
+    c.sealAnswer = { ok: false, code: "seal_origin" };
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+    assert.equal((await r.handle(sealedStep(release))).error.code, "seal_origin");
+    assert.deepEqual(c.sealArgs[0].map((e) => e.value), ["", ""]);
+  }
+  {
+    const { c, r, key } = await sealedRun();
+    c.blocked = [{ url: "https://shop.example/track", method: "POST", type: "xmlhttprequest", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+    assert.equal((await r.handle(sealedStep(release))).error.code, "sent_data");
+  }
+});
+
+test("a sealed release's nonce is kept where a stopped worker finds it again", async () => {
+  const kept = { list: [], get: async () => kept.list, set: async (l) => (kept.list = l) };
+  const key = await sealKeyFor();
+  const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+  const first = await sealedRun({ key, more: { sealNonces: new Nonces(Date.now, kept) } });
+  assert.equal((await first.r.handle(sealedStep(release))).error, undefined);
+  const again = await sealedRun({ key, more: { sealNonces: new Nonces(Date.now, kept) } });
+  assert.equal((await again.r.handle(sealedStep(release))).error.code, "seal_invalid", "a new worker refuses it too");
+});
+
+test("a sealed fill holds to the person's use of the tab: their tab moved, or a field they filled, opens nothing and spends no nonce", async () => {
+  // In the person's own tab, joined: a page the run's work never reached there is theirs.
+  {
+    const key = await sealKeyFor();
+    const j = await joining({ page: SIGNIN_PAGE, more: { sealedFill: true, sealKey: () => key, now: Date.now } });
+    assert.ok((await j.r.handle(started())).page);
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+    const fill = () => j.r.handle(started({ id: "act_1", op: "act", read_id: "rd_sign", act: { kind: "fill", fields: SIGNIN_FIELDS }, release }));
+    j.c.tabsMap.set(THEIRS, "https://shop.example/theirs");
+    assert.equal((await fill()).error.code, "page_changed");
+    assert.equal(j.c.sealGiven, undefined, "nothing reached the page");
+    j.c.tabsMap.set(THEIRS, "https://shop.example/");
+    assert.equal((await fill()).error, undefined, "the same release still fills: its nonce wasn't spent");
+    assert.deepEqual(j.c.sealGiven[0].map((e) => e.value), ["ana_test", "pw_secret"]);
+  }
+  // A run that went on by itself after the person used its tab never touches a field they filled.
+  {
+    const { c, r, key } = await sealedRun();
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+    const run = r.runs.get("run_1");
+    run.wentOn = { fields: new Set(["f2"]), next: false };
+    assert.equal((await r.handle(sealedStep(release))).error.code, "paused_by_owner");
+    assert.equal(run.paused, "owner");
+    assert.equal(c.sealGiven, undefined, "nothing reached the page");
+    run.wentOn = null;
+    run.paused = null;
+    assert.equal((await r.handle(sealedStep(release))).error, undefined, "its nonce wasn't spent");
+  }
+});
+
+test("a page a sealed fill typed into is remembered: a back to it reads as after a hand-over", async () => {
+  const { r, key } = await sealedRun();
+  const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+  assert.equal((await r.handle(sealedStep(release))).error, undefined);
+  assert.deepEqual([...r.runs.get("run_1").filledPages], ["https://shop.example/"]);
+});
+
+// Global Privacy Control (docs/chrome.md, "Asking sites not to sell or share"): with the person's yes, read once at the run's
+// start, every request of the run's own tabs carries Sec-GPC: 1, and the page's navigator.globalPrivacyControl reads true; both
+// go when the tab goes back to the person or the run ends, and no other tab ever has either.
+function gpcSpy(c) {
+  const ran = [];
+  const run = c.scripting.executeScript;
+  c.scripting.executeScript = async (o) => {
+    if (o.func && /PrivacyControl/.test(o.func.name)) ran.push([o.func.name, o.target.tabId, o.world, !!o.injectImmediately]);
+    return run(o);
+  };
+  return ran;
+}
+const gpcRules = (c) => c.calls.filter((x) => x[0] === "dnr").flatMap((x) => (x[1].addRules || []).filter((r) => r.action.type === "modifyHeaders" && r.action.requestHeaders.some((h) => h.header === "sec-gpc")));
+
+test("with the person's yes, every request of a run's tab carries Sec-GPC: 1 beside the agent's User-Agent, and its page reads globalPrivacyControl", async () => {
+  const c = fakeChrome();
+  const ran = gpcSpy(c);
+  let asked = 0;
+  const r = runner(c, { userAgent: "Mozilla/5.0 (Macintosh) Chrome/131.0", askNoSale: async () => (asked++, true) });
+  await r.handle(step());
+  const tab = [...c.tabsMap.keys()][0];
+  const [, rules] = c.calls.find((x) => x[0] === "dnr");
+  const headers = rules.addRules.filter((x) => x.action.type === "modifyHeaders");
+  assert.equal(headers.length, 1, "the tab's one header rule carries both");
+  assert.deepEqual(headers[0].action.requestHeaders, [
+    { header: "user-agent", operation: "set", value: "Mozilla/5.0 (Macintosh) Chrome/131.0 KIFF-User/1 (+https://agent.kiff.dev)" },
+    { header: "sec-gpc", operation: "set", value: "1" },
+  ]);
+  assert.deepEqual(headers[0].condition.tabIds, [tab], "the run's tab only");
+  assert.ok(headers[0].condition.resourceTypes.includes("main_frame"), "from the tab's first request, its page included");
+  const fenced = c.calls.findIndex((x) => x[0] === "dnr");
+  const loaded = c.calls.findIndex((x) => x[0] === "tabs.update" && x[2].url === "https://shop.example/");
+  assert.ok(fenced < loaded, "set before the run's page loads");
+  // The tab's page gets the property, in the page's own world, as early as the dialog guard (and so does each document the
+  // run's own work commits there: the same call, `guardDialogs`).
+  assert.ok(ran.some(([name, t, world, early]) => name === "installPrivacyControl" && t === tab && world === "MAIN" && early), JSON.stringify(ran));
+  // A pop-up the run's page opens on its sites is fenced with it too, and the yes isn't read again.
+  c.listeners.created({ sourceTabId: tab, tabId: 556, url: "https://shop.example/help" });
+  await new Promise((x) => setTimeout(x, 5));
+  assert.deepEqual(gpcRules(c).map((x) => x.condition.tabIds[0]).sort(), [tab, 556].sort());
+  assert.equal(asked, 1, "read once for the run");
+  await r.stop("run_1");
+});
+
+test("no yes, an answer that isn't true, a failed read: no Sec-GPC rule and no property, the agent's User-Agent as ever", async () => {
+  for (const [why, askNoSale] of [["no yes", async () => false], ["not true", async () => "true"], ["a failed read", async () => { throw new Error("offline"); }], ["no reader", undefined]]) {
+    const c = fakeChrome();
+    const ran = gpcSpy(c);
+    const r = runner(c, askNoSale ? { askNoSale } : {});
+    await r.handle(step());
+    assert.deepEqual(gpcRules(c), [], why);
+    assert.deepEqual(ran, [], why);
+    const ua = c.calls.find((x) => x[0] === "dnr")[1].addRules.filter((x) => x.action.type === "modifyHeaders");
+    assert.deepEqual(ua[0].action.requestHeaders.map((h) => h.header), ["user-agent"], why);
+    await r.stop("run_1");
+  }
+});
+
+test("a tab the person takes back loses Sec-GPC and the property at once; a tab of theirs beside the run never has either", async () => {
+  const c = fakeChrome();
+  const ran = gpcSpy(c);
+  const r = runner(c, { askNoSale: async () => true });
+  await r.handle(step());
+  const tab = [...c.tabsMap.keys()][0];
+  const [, rules] = c.calls.find((x) => x[0] === "dnr");
+  const gpcRule = rules.addRules.find((x) => x.action.type === "modifyHeaders").id;
+  // A tab of the person's, opened beside the run: no rule names it.
+  c.tabsMap.set(777, "https://shop.example/mine");
+  c.listeners.committed({ tabId: 777, frameId: 0, url: "https://shop.example/mine", documentId: "dm" });
+  await new Promise((x) => setTimeout(x, 0));
+  assert.ok(gpcRules(c).every((x) => !x.condition.tabIds.includes(777)), "never the person's own tab");
+  assert.ok(!ran.some(([, t]) => t === 777), "nor its page");
+  // The person's own Back in the run's tab: it's theirs now. Its rule goes, so its next request carries no Sec-GPC, and the
+  // property comes off the page it shows.
+  c.listeners.committed({ tabId: tab, frameId: 0, url: "https://shop.example/", transitionType: "link", transitionQualifiers: ["forward_back"] });
+  await new Promise((x) => setTimeout(x, 0));
+  const removed = c.calls.filter((x) => x[0] === "dnr" && (x[1].removeRuleIds || []).includes(gpcRule));
+  assert.ok(removed.length >= 1, "the tab's header rule is removed with its fence");
+  assert.ok(ran.some(([name, t, world]) => name === "removePrivacyControl" && t === tab && world === "MAIN"), JSON.stringify(ran));
+  // Its later pages are the person's: no property goes in again.
+  const before = ran.filter(([name]) => name === "installPrivacyControl").length;
+  c.listeners.committed({ tabId: tab, frameId: 0, url: "https://shop.example/next", documentId: "d9" });
+  await new Promise((x) => setTimeout(x, 0));
+  assert.equal(ran.filter(([name]) => name === "installPrivacyControl").length, before);
+  await r.stop("run_1");
+});
+
+test("when the run ends, its tabs' Sec-GPC rules go with their fences and the property comes off their pages", async () => {
+  const c = fakeChrome();
+  const ran = gpcSpy(c);
+  const r = runner(c, { askNoSale: async () => true });
+  await r.handle(step());
+  const tab = [...c.tabsMap.keys()][0];
+  const gpcRule = gpcRules(c)[0].id;
+  await r.stop("run_1");
+  assert.ok(c.calls.some((x) => x[0] === "dnr" && (x[1].removeRuleIds || []).includes(gpcRule)), "removed with the fence");
+  assert.ok(ran.some(([name, t]) => name === "removePrivacyControl" && t === tab));
+});
+
+test("a held form's own request, let through above the tab's rules, still carries Sec-GPC with the person's yes", async () => {
+  const c = fakeChrome();
+  const { r, read } = await formRun(c, { askNoSale: async () => true });
+  c.requests = [OWN_SEARCH];
+  const out = await r.handle(fencedAct(read, { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }));
+  assert.equal(out.error, undefined, JSON.stringify(out.error));
+  const [up] = holdUps(c);
+  const header = up[1].addRules[2];
+  assert.deepEqual(header.action.requestHeaders.map((h) => [h.header, h.header === "sec-gpc" ? h.value : "…"]), [["user-agent", "…"], ["sec-gpc", "1"]]);
+  await r.stop("run_1");
+});
+
+test("a held form's own request carries no Sec-GPC without the person's yes", async () => {
+  for (const [why, askNoSale] of [["no yes", async () => false], ["a failed read", async () => { throw new Error("offline"); }]]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c, { askNoSale });
+    c.requests = [OWN_SEARCH];
+    const out = await r.handle(fencedAct(read, { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }));
+    assert.equal(out.error, undefined, JSON.stringify(out.error));
+    const [up] = holdUps(c);
+    assert.deepEqual(up[1].addRules[2].action.requestHeaders.map((h) => h.header), ["user-agent"], why);
+    await r.stop("run_1");
+  }
+});
+
+test("two tabs fenced before the yes is read share the one read", async () => {
+  const c = fakeChrome();
+  let asked = 0;
+  let answer;
+  const r = runner(c, { askNoSale: () => (asked++, new Promise((x) => { answer = x; })) });
+  const run = { gpc: null };
+  const first = r.gpcOf(run);
+  const second = r.gpcOf(run);
+  await new Promise((x) => setTimeout(x, 0));
+  answer(true);
+  assert.deepEqual(await Promise.all([first, second]), [true, true]);
+  assert.equal(asked, 1, "read once for the run");
+  assert.equal(run.gpc, true);
+  // A read that fails is no, for both, and still read once.
+  const c2 = fakeChrome();
+  let asked2 = 0;
+  const r2 = runner(c2, { askNoSale: async () => { asked2++; throw new Error("offline"); } });
+  const run2 = { gpc: null };
+  assert.deepEqual(await Promise.all([r2.gpcOf(run2), r2.gpcOf(run2)]), [false, false]);
+  assert.equal(asked2, 1);
+});
+
+test("the page's globalPrivacyControl: installed reads true, removed reads as before", () => {
+  const nav = globalThis.navigator;
+  assert.ok(nav, "this test needs a navigator");
+  const had = Object.getOwnPropertyDescriptor(nav, "globalPrivacyControl");
+  assert.equal(had, undefined, "no own property to begin with");
+  const before = nav.globalPrivacyControl;
+  try {
+    installPrivacyControl();
+    assert.equal(nav.globalPrivacyControl, true);
+    removePrivacyControl();
+    assert.equal(Object.getOwnPropertyDescriptor(nav, "globalPrivacyControl"), undefined, "the extension's own property is gone");
+    assert.equal(nav.globalPrivacyControl, before);
+    // Removing when none was set changes nothing.
+    removePrivacyControl();
+    assert.equal(nav.globalPrivacyControl, before);
+  } finally {
+    if (Object.getOwnPropertyDescriptor(nav, "globalPrivacyControl")) delete nav.globalPrivacyControl;
+  }
 });

@@ -1,0 +1,1 @@
+- iPhone and iPad: a call's voice is louder on the speaker, and never clips ([docs/voice.md](docs/voice.md)).

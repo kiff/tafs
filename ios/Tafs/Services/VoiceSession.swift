@@ -9,6 +9,12 @@ protocol VoiceLine: AnyObject {
     func text(_ message: String, failed: (@MainActor @Sendable () -> Void)?)
     func audio(_ pcm: Data)
     func close()
+    /// Frames handed to the socket so far, and sends it reported failed.
+    func sendCounts() -> (sent: Int, failed: Int)
+}
+
+extension VoiceLine {
+    func sendCounts() -> (sent: Int, failed: Int) { (0, 0) }
 }
 
 /// What the socket tells the session: open, a text message, an audio frame, or gone (closed or failed).
@@ -36,6 +42,12 @@ protocol VoiceAudio: AnyObject {
     /// Stops playing now: what's queued is dropped.
     func flush()
     func stop()
+    /// What the microphone heard and converted so far, and its input's channels and rate.
+    func micCounts() -> VoiceRelay.MicCounts
+}
+
+extension VoiceAudio {
+    func micCounts() -> VoiceRelay.MicCounts { VoiceRelay.MicCounts() }
 }
 
 /// URLSession's WebSocket, and only that: the platform's TLS as it is (no trust override or pinning of our own), its own
@@ -118,6 +130,8 @@ private final class VoiceSocket: NSObject, VoiceLine, URLSessionWebSocketDelegat
         task.send(.data(pcm)) { error in if error != nil { sends.failed() } }
     }
 
+    func sendCounts() -> (sent: Int, failed: Int) { sends.line }
+
     func close() {
         let c = sends.line
         Self.log.notice("voice_audio_out frames=\(c.sent, privacy: .public) failed=\(c.failed, privacy: .public)")
@@ -176,6 +190,9 @@ final class VoiceSession: VoiceLineListener {
     private var redialed = false
     private var redial: Task<Void, Never>?
     private(set) var over = false
+    /// The `mic` message's timer, while the call is open; tests make it quicker.
+    private var micTimer: Task<Void, Never>?
+    var micEvery = VoiceRelay.micEvery
 
     init(start: VoiceStart, dialer: VoiceDialer, audio: VoiceAudio) {
         self.start = start
@@ -223,7 +240,9 @@ final class VoiceSession: VoiceLineListener {
         if over {
             // Ended while the microphone was starting: it never stays on.
             audio.stop()
-        } else if !mic {
+        } else if mic {
+            countMic()
+        } else {
             state.phase = .micRefused
             line?.text(VoiceRelay.hangup, failed: nil)
             end()
@@ -247,9 +266,17 @@ final class VoiceSession: VoiceLineListener {
     }
 
     func lineAudio(_ pcm: Data) {
-        guard !over, VoiceRelay.playable(pcm) else { return }
+        guard !over else { return }
+        // A frame that isn't whole 16-bit PCM of at most 16 KB isn't played, and is counted as not played (`play_dropped`).
+        guard VoiceRelay.playable(pcm) else {
+            unplayable += 1
+            return
+        }
         audio.play(pcm)
     }
+
+    /// The relay's frames this call couldn't play, counted beside the speaker's own (`play_dropped`).
+    private(set) var unplayable = 0
 
     /// The socket went. Before it ever opened, it's dialled once more within the same connect limit, so a relay waking
     /// from zero still takes the call, and the screen goes on saying it's connecting. After that, or once open, it ends.
@@ -270,10 +297,33 @@ final class VoiceSession: VoiceLineListener {
         end()
     }
 
+    /// While the call is open, the microphone's and the socket's counts go to the relay every `micEvery` (`mic`).
+    private func countMic() {
+        micTimer = Task { @MainActor [weak self] in
+            while true {
+                guard let every = self?.micEvery else { return }
+                try? await Task.sleep(nanoseconds: every)
+                guard let self, !Task.isCancelled, !self.over else { return }
+                self.line?.text(VoiceRelay.mic(self.counted()), failed: nil)
+            }
+        }
+    }
+
+    /// The microphone's counts with the socket's sends.
+    func counted() -> VoiceRelay.MicCounts {
+        var counts = audio.micCounts()
+        counts.playDropped += unplayable
+        let sends = line?.sendCounts() ?? (sent: 0, failed: 0)
+        counts.sent = sends.sent
+        counts.sendFailed = sends.failed
+        return counts
+    }
+
     /// Ends once: a call already ended, or refused the microphone, keeps that; anything else is ended here.
     private func end() {
         guard !over else { return }
         over = true
+        micTimer?.cancel()
         helloTimer?.cancel()
         redial?.cancel()
         audio.stop()
@@ -296,6 +346,8 @@ final class VoiceMicCounts: @unchecked Sendable {
     private var missed = 0
     private(set) var channels = 0
     private(set) var rate = 0
+    /// The loudest sample heard, as the wire's 16-bit magnitude: 0 means every buffer was exact silence.
+    private var loudest = 0
 
     func input(channels: Int, rate: Double) {
         lock.lock(); defer { lock.unlock() }
@@ -308,6 +360,40 @@ final class VoiceMicCounts: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         heard += 1
         if let converted { turned += 1; bytes += converted.count } else { missed += 1 }
+        if let converted { loudest = max(loudest, Self.peak(converted)) }
+    }
+
+    /// The loudest 16-bit little-endian sample's magnitude in `pcm`.
+    static func peak(_ pcm: Data) -> Int {
+        pcm.withUnsafeBytes { raw in
+            var top = 0
+            for i in 0..<(raw.count / 2) {
+                top = max(top, abs(Int(Int16(littleEndian: raw.loadUnaligned(fromByteOffset: i * 2, as: Int16.self)))))
+            }
+            return top
+        }
+    }
+
+    /// The loudest sample sent so far (`peak` in `mic`).
+    var peak: Int {
+        lock.lock(); defer { lock.unlock() }
+        return loudest
+    }
+
+    /// Nothing reached the tap to send: no buffer at all, or none the converter turned. Exact zeros aren't nothing: with
+    /// voice processing on, its noise suppression hands a quiet room's mic over as exact silence while the person
+    /// listens, and falling back on that left every call of the owner's 6407 test on the raw mic, with no gain (`processed`
+    /// 0, `peak` under 1,000).
+    var heardNothing: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return turned == 0
+    }
+
+    /// Buffers came, but every one was exact silence: under voice processing, a quiet room for a while, so it counts only
+    /// after `zerosFor` (`watchForNothing`); for that long, a tap that hears nothing.
+    var onlyZeros: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return turned > 0 && loudest == 0
     }
 
     /// buffers, converted, failed, wire bytes, channels, rate.
@@ -327,7 +413,7 @@ final class VoiceSendCounts: @unchecked Sendable {
     var line: (sent: Int, failed: Int) { lock.lock(); defer { lock.unlock() }; return (out, bad) }
 }
 
-/// The phone's microphone and speaker for a call (docs/voice.md): 16-bit PCM, mono, 24 kHz both ways, in the voice-chat
+/// The phone's microphone and speaker for a call (docs/voice.md): 16-bit PCM, mono, 24 kHz both ways, in the video-chat
 /// mode with the phone's echo cancelling and noise suppression, on the loudspeaker unless a headset is connected.
 /// Nothing is kept.
 @MainActor
@@ -343,6 +429,14 @@ final class PhoneVoiceAudio: VoiceAudio {
     /// This call's microphone, counted; logged once when it stops.
     private(set) var counts = VoiceMicCounts()
 
+    func micCounts() -> VoiceRelay.MicCounts {
+        let c = counts.line
+        return VoiceRelay.MicCounts(buffers: c.buffers, converted: c.converted, failed: c.failed, bytes: c.bytes,
+                                    channels: c.channels, rate: c.rate, processed: processed ? 1 : 0, peak: counts.peak,
+                                    played: played, playDropped: unplayed, voiceRMS: loudness.voiceRMS,
+                                    voicePeak: loudness.voicePeak, loudRMS: loudness.loudRMS, loudPeak: loudness.loudPeak)
+    }
+
     /// Whether the microphone may be used, asking the person the first time.
     nonisolated static func microphoneAllowed() async -> Bool {
         await withCheckedContinuation { done in
@@ -350,28 +444,42 @@ final class PhoneVoiceAudio: VoiceAudio {
         }
     }
 
+    /// The microphone's way into the engine's graph, muted: input that's part of no graph isn't pulled on every device
+    /// with voice processing on, and its tap then hears nothing (the iPad's calls of 10 Dec, where no speech ever came).
+    private let sink = AVAudioMixerNode()
+    /// This call's recorded sound goes here.
+    private var onPCM: (@Sendable (Data) -> Void)?
+    /// Whether the phone's voice processing (echo cancelling, noise suppression) is on for this capture.
+    private(set) var processed = true
+    private var watch: Task<Void, Never>?
+    /// How long the microphone may hear nothing at all before the capture starts again without voice processing.
+    static let silentFor: UInt64 = 3_000_000_000
+    /// How long the microphone may hand over only exact zeros before the capture starts again without voice processing:
+    /// long enough that a quiet room while the person listens to the taf's first words never counts (the owner's 6407
+    /// calls all fell back at 3 s), short enough that a device whose processed tap is only silence still gets a mic.
+    static let zerosFor: UInt64 = 10_000_000_000
+
     func startMic(_ onPCM: @escaping @Sendable (Data) -> Void) -> Bool {
         guard AVAudioSession.sharedInstance().recordPermission == .granted else { return false }
         let session = AVAudioSession.sharedInstance()
         do {
-            try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetooth])
+            // `.videoChat`, not `.voiceChat`: the same echo cancelling and noise suppression, made for the loudspeaker. The
+            // owner's iPad played the voice at about 4 where YouTube is 10 at full volume (11 Dec).
+            try session.setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])
             try session.setActive(true)
-            let input = engine.inputNode
-            try? input.setVoiceProcessingEnabled(true)
-            let inFormat = input.outputFormat(forBus: 0)
+            self.onPCM = onPCM
             counts = VoiceMicCounts()
-            counts.input(channels: Int(inFormat.channelCount), rate: inFormat.sampleRate)
-            guard inFormat.sampleRate > 0, let converter = Self.micConverter(from: inFormat, to: wire) else {
+            processed = true
+            engine.attach(player)
+            guard capture(processed: true) else {
                 stop()
                 return false
             }
-            engine.attach(player)
-            engine.connect(player, to: engine.mainMixerNode, format: playFormat)
-            input.installTap(onBus: 0, bufferSize: 2048, format: inFormat, block: Self.recording(converter, to: wire, counts: counts, onPCM: onPCM))
             running = true
             engine.prepare()
             try engine.start()
             player.play()
+            watchForNothing()
             return true
         } catch {
             stop()
@@ -379,8 +487,69 @@ final class PhoneVoiceAudio: VoiceAudio {
         }
     }
 
+    /// Taps the microphone, with voice processing on or off: the speaker's side joined after the switch, its format read
+    /// after the switch, the input joined to the graph through the muted sink, and each buffer converted to the wire.
+    private func capture(processed: Bool) -> Bool {
+        let input = engine.inputNode
+        try? input.setVoiceProcessingEnabled(processed)
+        // The voice unit turns other apps' audio down while the mic hears: kept at its least. The taf's own voice plays
+        // through the voice unit's output, which this doesn't change.
+        if processed, #available(iOS 17.0, *) {
+            input.voiceProcessingOtherAudioDuckingConfiguration = .init(enableAdvancedDucking: false, duckingLevel: .min)
+        }
+        // The switch changes the output's format too, so the speaker's side is joined only now, never before it: a player
+        // joined before voice processing went on played nothing on an iPad (1.3's calls of 11 Dec, the taf never heard).
+        let output = engine.outputNode.inputFormat(forBus: 0)
+        engine.connect(engine.mainMixerNode, to: engine.outputNode, format: output.channelCount > 0 ? output : nil)
+        engine.connect(player, to: engine.mainMixerNode, format: playFormat)
+        let inFormat = input.outputFormat(forBus: 0)
+        counts.input(channels: Int(inFormat.channelCount), rate: inFormat.sampleRate)
+        guard inFormat.sampleRate > 0, inFormat.channelCount > 0, let converter = Self.micConverter(from: inFormat, to: wire),
+              let onPCM else { return false }
+        if sink.engine == nil { engine.attach(sink) }
+        sink.outputVolume = 0
+        engine.connect(input, to: sink, format: inFormat)
+        engine.connect(sink, to: engine.mainMixerNode, format: nil)
+        input.installTap(onBus: 0, bufferSize: 2048, format: inFormat, block: Self.recording(converter, to: wire, counts: counts, onPCM: onPCM))
+        return true
+    }
+
+    /// A microphone that has heard nothing at all a few seconds in, with voice processing on, is captured again with it
+    /// off: some devices hand the tap nothing, or only silence, once processing is on. Without processing the voice
+    /// may hear itself on the loudspeaker; a headset avoids that.
+    private func watchForNothing() {
+        watch = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: Self.silentFor)
+            guard let self, !Task.isCancelled, self.running, self.processed else { return }
+            if !self.counts.heardNothing {
+                // Buffers came: only exact zeros for longer than a quiet room's listening is a mic that hears nothing.
+                try? await Task.sleep(nanoseconds: Self.zerosFor - Self.silentFor)
+                guard !Task.isCancelled, self.running, self.processed, self.counts.onlyZeros else { return }
+            }
+            self.engine.inputNode.removeTap(onBus: 0)
+            self.engine.stop()
+            self.processed = false
+            Self.log.notice("voice_mic_unprocessed buffers=\(self.counts.line.buffers, privacy: .public)")
+            guard self.capture(processed: false) else { return self.stop() }
+            self.engine.prepare()
+            do { try self.engine.start() } catch { return self.stop() }
+            self.player.play()
+        }
+    }
+
+    /// The taf's sound this call was given and scheduled to play; logged once when it stops.
+    private(set) var played = 0
+    private(set) var unplayed = 0
+    /// The taf's voice raised to a speaker's level, this call's own (docs/voice.md).
+    private(set) var loudness = VoiceLoudness()
+
     func play(_ pcm: Data) {
-        guard running, let buffer = Self.floats(pcm, format: playFormat) else { return }
+        guard running, let buffer = Self.floats(pcm, format: playFormat), let samples = buffer.floatChannelData else {
+            unplayed += 1
+            return
+        }
+        loudness.apply(samples[0], count: Int(buffer.frameLength))
+        played += 1
         player.scheduleBuffer(buffer, completionHandler: nil)
     }
 
@@ -391,10 +560,15 @@ final class PhoneVoiceAudio: VoiceAudio {
     }
 
     func stop() {
+        watch?.cancel()
+        watch = nil
         if running {
             engine.inputNode.removeTap(onBus: 0)
             let c = counts.line
             Self.log.notice("voice_mic buffers=\(c.buffers, privacy: .public) converted=\(c.converted, privacy: .public) failed=\(c.failed, privacy: .public) bytes=\(c.bytes, privacy: .public) channels=\(c.channels, privacy: .public) rate=\(c.rate, privacy: .public)")
+        }
+        if played + unplayed > 0 {
+            Self.log.notice("voice_play buffers=\(self.played, privacy: .public) dropped=\(self.unplayed, privacy: .public) playing=\(self.player.isPlaying, privacy: .public) engine=\(self.engine.isRunning, privacy: .public)")
         }
         running = false
         player.stop()
@@ -465,4 +639,80 @@ final class PhoneVoiceAudio: VoiceAudio {
         buffer.frameLength = AVAudioFrameCount(count)
         return buffer
     }
+}
+
+/// The taf's voice made loud enough on a phone's or tablet's speaker (the owner's iPad, 11 Dec: "it is still low"). Voice
+/// Live's level comes as it is (the relay never scales it), so this is the chain's only gain: raised toward a speech level
+/// of −16 dBFS RMS (about −16 LUFS for speech) by at most +12 dB, never lowered, and held under −1 dBFS by a soft limiter
+/// above −3 dBFS, so it never clips. The gain follows the voice slowly, from frames that carry speech only, so a pause
+/// never pumps it up, and ramps across each frame, so it never steps. It counts the voice as it came and as it was played, while it spoke, for the call's `mic` message.
+struct VoiceLoudness {
+    /// −16 dBFS: the speech level the voice is raised toward.
+    static let target: Float = 0.1585
+    /// +12 dB: the most it's raised.
+    static let maxGain: Float = 3.981
+    /// −3 dBFS: below it the limiter changes nothing.
+    static let knee: Float = 0.7079
+    /// −1 dBFS: the limiter's ceiling, never passed.
+    static let ceiling: Float = 0.8913
+    /// −50 dBFS RMS: a quieter frame is a pause, which neither moves the gain nor counts toward the levels.
+    static let speech: Float = 0.003162
+    /// Each speech frame moves the voice's level this part of the way toward its own.
+    static let follow: Float = 0.2
+
+    /// The voice's running RMS, from speech frames; none before the first.
+    private(set) var level: Float?
+    /// The gain the last frame ended at: each frame ramps from it to its own, so a step never clicks.
+    private var lastGain: Float = 1
+    private var voiceSquares = 0.0, loudSquares = 0.0, speechSamples = 0
+    private var voiceTop: Float = 0, loudTop: Float = 0
+
+    /// What the next frame is multiplied by, from 1 (0 dB) to `maxGain`.
+    var gain: Float {
+        guard let level, level > 0 else { return 1 }
+        return min(max(Self.target / level, 1), Self.maxGain)
+    }
+
+    mutating func apply(_ samples: UnsafeMutablePointer<Float>, count: Int) {
+        guard count > 0 else { return }
+        var squares = 0.0
+        var top: Float = 0
+        for i in 0..<count {
+            squares += Double(samples[i] * samples[i])
+            top = max(top, abs(samples[i]))
+        }
+        let rms = Float((squares / Double(count)).squareRoot())
+        let spoken = rms >= Self.speech
+        if spoken { level = level.map { $0 + (rms - $0) * Self.follow } ?? rms }
+        let from = lastGain, to = gain
+        lastGain = to
+        var loud = 0.0
+        for i in 0..<count {
+            let v = Self.limit(samples[i] * (from + (to - from) * Float(i + 1) / Float(count)))
+            samples[i] = v
+            loud += Double(v * v)
+            if spoken { loudTop = max(loudTop, abs(v)) }
+        }
+        guard spoken else { return }
+        voiceTop = max(voiceTop, top)
+        voiceSquares += squares
+        loudSquares += loud
+        speechSamples += count
+    }
+
+    /// A sample through the soft limiter: unchanged up to `knee`, then bent toward `ceiling`, which it never passes.
+    static func limit(_ v: Float) -> Float {
+        let a = abs(v)
+        guard a > knee else { return v }
+        let room = ceiling - knee
+        let bent = knee + room * Float(tanh(Double((a - knee) / room)))
+        return v < 0 ? -bent : bent
+    }
+
+    private static func whole(_ v: Float) -> Int { Int((min(max(v, 0), 1) * 32768).rounded()) }
+    private func rms(_ squares: Double) -> Float { speechSamples > 0 ? Float((squares / Double(speechSamples)).squareRoot()) : 0 }
+    var voiceRMS: Int { Self.whole(rms(voiceSquares)) }
+    var voicePeak: Int { Self.whole(voiceTop) }
+    var loudRMS: Int { Self.whole(rms(loudSquares)) }
+    var loudPeak: Int { Self.whole(loudTop) }
 }

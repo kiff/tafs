@@ -246,15 +246,105 @@ test("held words and the request after them go together; a stop drops them silen
   assert.ok(!u.said().some((s) => /didn't catch/.test(s.instructions)));
 });
 
-test("a hold ends at 60 s from its first word", async () => {
+test("a hold is read back with the question at 60 s from its first word, never dropped unread", async () => {
   const t = harness({ run: () => [] });
-  t.turn("So");
+  t.turn("So about the invoice");
+  t.tool("wait_for_more", { soFar: "the invoice" });
+  // The person keeps adding to it, never quiet for 7 s, as the owner did for a minute.
+  for (let i = 0; i < 11; i++) {
+    await vi.advanceTimersByTimeAsync(5000);
+    t.turn(`and part ${i}`);
+    t.tool("wait_for_more", { soFar: "the invoice" });
+  }
+  assert.ok(!t.logs.includes("held:cap"));
+  await vi.advanceTimersByTimeAsync(5100);
+  assert.ok(t.logs.includes("held:cap"));
+  assert.ok(t.logs.includes("held:read_back"));
+  assert.ok(!t.logs.some((l) => l.startsWith("held:dropped")));
+  const back = t.said().find((s) => /read back/.test(s.instructions));
+  assert.ok(back && back.data.includes("So about the invoice") && back.data.includes("and part 10"), JSON.stringify(back));
+  assert.ok(!t.said().some((s) => /didn't catch/.test(s.instructions)));
+  assert.deepEqual(t.sent, []);
+  // Quiet after the read-back: then it's dropped, as after any read-back.
+  await vi.advanceTimersByTimeAsync(11000);
+  assert.ok(t.logs.includes("held:dropped:quiet"));
+});
+
+test("after the cap's read-back, words still held get their own 60 s, not a second read-back at once", async () => {
+  const t = harness({ run: () => [] });
+  t.turn("So about the invoice");
   t.tool("wait_for_more");
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 11; i++) {
+    await vi.advanceTimersByTimeAsync(5000);
+    t.turn(`and ${i}`);
+    t.tool("wait_for_more");
+  }
+  await vi.advanceTimersByTimeAsync(5100);
+  assert.equal(t.logs.filter((l) => l === "held:cap").length, 1);
+  // They answer the read-back with more that isn't a request yet: held again, and no second cap straight away.
+  await vi.advanceTimersByTimeAsync(2000);
+  t.turn("and the other one");
+  t.tool("wait_for_more");
+  await vi.advanceTimersByTimeAsync(1000);
+  assert.equal(t.logs.filter((l) => l === "held:cap").length, 1);
+  assert.equal(t.logs.filter((l) => l === "held:read_back").length, 1);
+});
+
+test("at the cap, a turn still being said is waited for, and its words are in the read-back", async () => {
+  const t = harness({ run: () => [] });
+  t.turn("About Monday");
+  t.tool("wait_for_more", { soFar: "Monday" });
+  for (let i = 0; i < 11; i++) {
+    await vi.advanceTimersByTimeAsync(5000);
+    t.turn(`more ${i}`);
+    t.tool("wait_for_more");
+  }
+  await vi.advanceTimersByTimeAsync(4000);
+  t.call.onHeard({ kind: "speech_started" });
+  await vi.advanceTimersByTimeAsync(3000);
+  // Past 60 s and the person is still talking: nothing read back yet.
+  assert.ok(!t.logs.includes("held:cap"));
+  t.call.onHeard({ kind: "speech_stopped", item: "late" });
+  await vi.advanceTimersByTimeAsync(1000);
+  assert.ok(!t.logs.includes("held:cap"));
+  t.call.onHeard({ kind: "transcript", item: "late", text: "move it to Tuesday" });
+  await vi.advanceTimersByTimeAsync(600);
+  assert.ok(t.logs.includes("held:cap"));
+  const back = t.said().find((s) => /read back/.test(s.instructions));
+  assert.ok(back?.data.includes("move it to Tuesday"), JSON.stringify(back));
+});
+
+test("at the cap, a turn that never ends is waited for at most 15 s, then read back", async () => {
+  const t = harness({ run: () => [] });
+  t.turn("So the plan");
+  t.tool("wait_for_more");
+  for (let i = 0; i < 11; i++) {
+    await vi.advanceTimersByTimeAsync(5000);
+    t.turn(`then ${i}`);
+    t.tool("wait_for_more");
+  }
+  t.call.onHeard({ kind: "speech_started" });
+  await vi.advanceTimersByTimeAsync(5000 + 14000);
+  assert.ok(!t.logs.includes("held:cap"));
+  await vi.advanceTimersByTimeAsync(1600);
+  assert.ok(t.logs.includes("held:cap"));
+  assert.ok(t.said().some((s) => /read back/.test(s.instructions) && s.data.includes("So the plan")));
+});
+
+test("at the cap, a hold with no words in it ends as before", async () => {
+  const t = harness({ run: () => [] });
+  t.tool("wait_for_more");
+  await vi.advanceTimersByTimeAsync(5000);
+  for (let i = 0; i < 11; i++) {
     t.call.onHeard({ kind: "speech_started" });
+    t.call.onHeard({ kind: "speech_stopped", item: `e${i}` });
+    t.call.onHeard({ kind: "transcript", item: `e${i}`, text: "" });
+    t.tool("wait_for_more");
     await vi.advanceTimersByTimeAsync(5000);
   }
+  await vi.advanceTimersByTimeAsync(2000);
   assert.ok(t.logs.includes("held:dropped:too_long"));
+  assert.ok(!t.logs.includes("held:cap"));
 });
 
 test("a held mail is said from KIFF's record: every address as written, then where it waits", async () => {
@@ -392,4 +482,68 @@ test("nothing anyone said reaches the log", async () => {
   await vi.advanceTimersByTimeAsync(3000);
   assert.ok(t.logs.length > 0);
   for (const l of t.logs) assert.doesNotMatch(l, /secret/i);
+});
+
+test("muted, quiet doesn't end the call at 30 s: it waits up to 5 minutes from the mute, then ends on quiet", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  await vi.advanceTimersByTimeAsync(10000);
+  t.call.appMute(true);
+  await vi.advanceTimersByTimeAsync(60000);
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(300000 - 60000 - 1000);
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(1500);
+  assert.deepEqual(t.ended, ["quiet"]);
+  assert.ok(t.logs.includes("mute:on") && t.logs.includes("ended:quiet:muted"));
+});
+
+test("unmuted, the 30 s of quiet start again from the unmute", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  t.call.appMute(true);
+  await vi.advanceTimersByTimeAsync(120000);
+  t.call.appMute(false);
+  await vi.advanceTimersByTimeAsync(29000);
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(1500);
+  assert.deepEqual(t.ended, ["quiet"]);
+  assert.ok(t.logs.includes("mute:off") && t.logs.includes("ended:quiet") && !t.logs.includes("ended:quiet:muted"));
+});
+
+test("a mute repeated doesn't restart its 5 minutes, and a call never muted ends at 30 s as before", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  t.call.appMute(true);
+  await vi.advanceTimersByTimeAsync(200000);
+  t.call.appMute(true);
+  await vi.advanceTimersByTimeAsync(101000);
+  assert.deepEqual(t.ended, ["quiet"]);
+  assert.equal(t.logs.filter((l) => l === "mute:on").length, 1);
+
+  const u = harness({ run: () => [] });
+  await u.call.start();
+  await vi.advanceTimersByTimeAsync(30500);
+  assert.deepEqual(u.ended, ["quiet"]);
+});
+
+test("muted, a call whose taf is still working isn't ended: quiet is counted from when the run ends, not from the mute", async () => {
+  const t = harness();
+  await t.call.start();
+  t.turn("Find the invoice");
+  t.tool("send_to_taf");
+  await vi.advanceTimersByTimeAsync(2600);
+  assert.equal(t.sent.length, 1);
+  t.call.appMute(true);
+  // The run works for six minutes, longer than the muted limit: the call stays.
+  await vi.advanceTimersByTimeAsync(360000);
+  assert.deepEqual(t.ended, []);
+  t.finishRun();
+  t.call.onHeard({ kind: "audio_done" });
+  t.call.onHeard({ kind: "response_done", status: "completed" });
+  // Quiet counted from the run's end, not from the mute: still there just before 5 minutes, ended just after.
+  await vi.advanceTimersByTimeAsync(290000);
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(15000);
+  assert.deepEqual(t.ended, ["quiet"]);
 });

@@ -80,6 +80,47 @@ class VoiceCallsTest {
     assertEquals(VoiceCallState.Phase.Connecting, voice.ui.value.call?.phase)
   }
 
+  @Test fun notNowSendsNothingAndCallsNoTafAndAsksAgainNextTime() {
+    transport.answer("GET /v1/me/voice", 200, answer("consent_read"))
+    kotlinx.coroutines.runBlocking { voice.load() }
+    voice.talk("taf_1")
+    assertEquals("taf_1", voice.ui.value.asking)
+    voice.notNow()
+    scope.runCurrent()
+    assertNull(voice.ui.value.asking)
+    assertTrue(transport.requests.none { it.method == "POST" })
+    assertNull(listener)
+    // The next tap asks again, with nothing given.
+    voice.talk("taf_1")
+    assertEquals("taf_1", voice.ui.value.asking)
+  }
+
+  @Test fun theChatsAllowGivesTheYesAndCallsOnlyThroughItsOwnTalk() {
+    // The chat asks for the microphone after the yes (TafChatView's Talk): its Allow gives consent A and starts no call itself.
+    transport.answer("GET /v1/me/voice", 200, answer("consent_read"))
+    kotlinx.coroutines.runBlocking { voice.load() }
+    voice.talk("taf_1")
+    transport.answer("POST /v1/me/voice/consent", 200, answer("consent_given"))
+    assertTrue(kotlinx.coroutines.runBlocking { voice.allow(call = false) })
+    scope.runCurrent()
+    assertEquals(1, transport.requestsTo("POST /v1/me/voice/consent").size)
+    assertTrue(transport.requestsTo("POST /v1/tafs/taf_1/voice/session").isEmpty())
+    assertNull(listener)
+    // Its Talk then calls, once the microphone is allowed.
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 200, start)
+    voice.talk("taf_1")
+    scope.runCurrent()
+    assertEquals(1, transport.requestsTo("POST /v1/tafs/taf_1/voice/session").size)
+  }
+
+  @Test fun theChatsTalkAsksConsentBeforeTheMicrophone() {
+    // Source check on TafChatView: without consent A given, Talk opens the consent sheet before any microphone prompt.
+    val view = File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()
+    val talk = view.substringAfter("val talk: () -> Unit = {").substringBefore("\n  }")
+    assertTrue(talk, talk.indexOf("read?.given != true) voice?.talk(tafId)") in 0 until talk.indexOf("askMic.launch"))
+    assertTrue(view.contains("onAllow = { voiceScope.launch { if (voice.allow(call = false)) talk() } }"))
+  }
+
   @Test fun theBubbleIsntOfferedUntilTafsCloudTurnsCallsOn() {
     val off = JsonObject(contract["consent_read"]!!.jsonObject + ("on" to JsonPrimitive(false))).toString()
     transport.answer("GET /v1/me/voice", 200, off)
@@ -152,6 +193,101 @@ class VoiceCallsTest {
     transport.answer("DELETE /v1/me/voice/consent", 503, """{"error":"try again"}""")
     kotlinx.coroutines.runBlocking { voice.withdraw() }
     assertEquals(VoiceCalls.ACCOUNT, voice.ui.value.errorFor)
+  }
+
+  private val reloaded = mutableListOf<String>()
+  private val reading = VoiceCalls(cloud, scope, audio = { Sound() }, dialer = VoiceDialer { _, l -> listener = l; line }, language = { "fr" }, cloudId = { it }, ended = { reloaded += it })
+
+  private fun openCall() {
+    transport.answer("GET /v1/me/voice", 200, given())
+    kotlinx.coroutines.runBlocking { reading.load() }
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 200, start)
+    reading.talk("taf_1")
+    scope.runCurrent()
+    listener!!.onOpen()
+    scope.runCurrent()
+  }
+
+  /** Each message the call sends to the taf reads its chat once, so the run it starts is followed; nothing else does. */
+  @Test fun eachMessageSentDuringACallReadsItsChatOnce() {
+    openCall()
+    assertTrue("nothing read again before anything goes to the taf", reloaded.isEmpty())
+    listener!!.onText("""{"type":"words","turn":"t1","text":"Hello"}""")
+    scope.runCurrent()
+    assertTrue("words only heard aren't in the chat", reloaded.isEmpty())
+    listener!!.onText("""{"type":"sent","message":"m1","text":"What is on my calendar?"}""")
+    scope.runCurrent()
+    assertEquals(listOf("taf_1"), reloaded)
+    // A state after it reads nothing more; a second message reads once more.
+    listener!!.onText("""{"type":"state","state":"working"}""")
+    scope.runCurrent()
+    assertEquals(listOf("taf_1"), reloaded)
+    listener!!.onText("""{"type":"sent","message":"m2","text":"And tomorrow?"}""")
+    scope.runCurrent()
+    assertEquals(listOf("taf_1", "taf_1"), reloaded)
+  }
+
+  /** A call that ends on its own reads its taf's chat again at once, not only after a tab switch. */
+  @Test fun aCallThatEndsReadsItsChatAgainAtOnce() {
+    openCall()
+    assertTrue("nothing read again while nothing went to the taf", reloaded.isEmpty())
+    listener!!.onText("""{"type":"ended","reason":"time"}""")
+    scope.runCurrent()
+    assertEquals(VoiceCallState.Phase.Ended, reading.ui.value.call?.phase)
+    assertEquals(listOf("taf_1"), reloaded)
+    // Its screen closing reads nothing more: the chat was read when the call ended.
+    reading.close()
+    scope.runCurrent()
+    assertEquals(listOf("taf_1"), reloaded)
+  }
+
+  /** End call, Back or the app leaving the screen after a call that already ended reads nothing more. */
+  @Test fun leavingACallThatAlreadyEndedReadsItsChatOnce() {
+    openCall()
+    listener!!.onText("""{"type":"ended","reason":"time"}""")
+    scope.runCurrent()
+    reading.leave()
+    scope.runCurrent()
+    assertEquals(listOf("taf_1"), reloaded)
+  }
+
+  /** End call (or Back) on an open call reads its taf's chat again too. */
+  @Test fun leavingAnOpenCallReadsItsChatAgain() {
+    openCall()
+    reading.leave()
+    scope.runCurrent()
+    assertEquals(listOf("taf_1"), reloaded)
+  }
+
+  /** Leaving with no call reads nothing. */
+  @Test fun leavingWithNoCallReadsNothing() {
+    reading.leave()
+    scope.runCurrent()
+    assertTrue(reloaded.isEmpty())
+  }
+
+  /** The call and a taf's message, sent or streamed, carry this phone's IANA zone, so tafs cloud says dates and times in it, not in UTC. */
+  @Test fun theCallAndAMessageCarryThisPhonesTimeZone() {
+    val was = java.util.TimeZone.getDefault()
+    java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Pacific/Kiritimati"))
+    try {
+      openCall()
+      assertEquals("Pacific/Kiritimati", transport.requestsTo("POST /v1/tafs/taf_1/voice/session").single().headers["X-Time-Zone"])
+      transport.answer("POST /v1/tafs/taf_1/messages", 200, "{}")
+      kotlinx.coroutines.runBlocking { runCatching { cloud.sendMessage("taf_1", "what's the date?") } }
+      assertEquals("Pacific/Kiritimati", transport.requestsTo("POST /v1/tafs/taf_1/messages").single().headers["X-Time-Zone"])
+      // The app's usual send streams the message, and a run is resumed the same way: both carry it.
+      transport.answer("POST /v1/tafs/taf_1/messages/stream", 200, "")
+      transport.answer("GET /v1/tafs/taf_1/runs/run_1/stream", 200, "")
+      kotlinx.coroutines.runBlocking {
+        runCatching { cloud.streamMessage("taf_1", "what's the date?") }
+        runCatching { cloud.resumeRun("taf_1", "run_1") }
+      }
+      assertEquals("Pacific/Kiritimati", transport.requestsTo("POST /v1/tafs/taf_1/messages/stream").single().headers["X-Time-Zone"])
+      assertEquals("Pacific/Kiritimati", transport.requestsTo("GET /v1/tafs/taf_1/runs/run_1/stream").single().headers["X-Time-Zone"])
+    } finally {
+      java.util.TimeZone.setDefault(was)
+    }
   }
 
   /** A call that closes brings the chat back at its newest, following again, where the call's words and the answer are. */

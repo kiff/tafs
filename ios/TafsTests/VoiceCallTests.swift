@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import UIKit
 import XCTest
 @testable import Tafs
 
@@ -45,6 +46,7 @@ final class VoiceCallTests: XCTestCase {
         }
         func audio(_ pcm: Data) { frames.append(pcm) }
         func close() { closed = true }
+        func sendCounts() -> (sent: Int, failed: Int) { (frames.count, 1) }
     }
 
     @MainActor private final class Dialer: VoiceDialer {
@@ -68,6 +70,8 @@ final class VoiceCallTests: XCTestCase {
         func play(_ pcm: Data) { played.append(pcm) }
         func flush() { flushed += 1 }
         func stop() { micOn = false; stopped += 1 }
+        var counts = VoiceRelay.MicCounts()
+        func micCounts() -> VoiceRelay.MicCounts { counts }
     }
 
     private var start: VoiceStart {
@@ -139,6 +143,128 @@ final class VoiceCallTests: XCTestCase {
         // Coach's chat has no Talk: Coach isn't on voice calls.
         let coach = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/SetupChatView.swift"), encoding: .utf8)
         XCTAssertFalse(coach.contains("TalkButton"))
+    }
+
+    /// A call's words are its taf's chat messages: once the call is over (the relay ended it, or the person hung up), the
+    /// app is told once, with tafs cloud's id for the taf, and reads that chat again then, as Windows, Linux and Android
+    /// do, rather than at the chat's next read, which waits while nothing is at work.
+    func testACallThatEndsTellsTheAppOnceWithItsTafsId() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        var ended: [String] = []
+        voice.onEnded = { ended.append($0) }
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        let line = try XCTUnwrap(dialer.listener)
+        line.lineOpened()
+        line.lineText(#"{"type":"state","state":"listening"}"#)
+        XCTAssertEqual(voice.call?.state.state, "listening")
+        XCTAssertEqual(ended, [], "an open call that changes state isn't over")
+        line.lineText(#"{"type":"ended","reason":"hangup"}"#)
+        XCTAssertEqual(ended, ["taf_1"], "over: told once, with tafs cloud's id")
+        // Ended by the relay: the screen closes by itself, and the chat says why above its box. Talk can be tapped again.
+        XCTAssertNil(voice.call, "never left on a dead call")
+        XCTAssertEqual(voice.error, Words.Voice.Call.ended)
+        XCTAssertEqual(voice.errorTaf, "taf_1")
+        voice.hangUp()
+        line.lineText(#"{"type":"ended","reason":"time"}"#)
+        XCTAssertEqual(ended, ["taf_1"], "and only once")
+
+        // The app reads that taf's chat again then.
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("voice.onEnded = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }"))
+        XCTAssertTrue(model.contains("guard mode == .kiff, let tafID = tafID(cloud: cloudID) else { return }\n        Task { await loadChat(tafID) }"))
+    }
+
+    /// Dates and times are said where the person is, never in UTC. A call's start, as every request to tafs cloud, carries this device's
+    /// IANA zone (`X-Time-Zone`, as Android's): tafs cloud says dates and times there, else in the account's zone.
+    func testTheCallsStartAndEveryRequestCarryThisDevicesTimeZone() async throws {
+        let cloud = stubbedCloud()
+        let before = TafsCloud.deviceTimeZone
+        TafsCloud.deviceTimeZone = { "Pacific/Kiritimati" }
+        defer { TafsCloud.deviceTimeZone = before }
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        _ = try await cloud.startVoice(cloudID: "taf_1", lang: "en")
+        let start = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/taf_1/voice/session" })
+        XCTAssertEqual(start.value(forHTTPHeaderField: "X-Time-Zone"), "Pacific/Kiritimati")
+        XCTAssertEqual(start.value(forHTTPHeaderField: "X-Tafs-App"), TafsCloud.app(), "the app and its build")
+        #if targetEnvironment(macCatalyst)
+        XCTAssertTrue(TafsCloud.app().hasPrefix("maccatalyst/"), "the Mac App Store app says maccatalyst, never ios")
+        #else
+        XCTAssertTrue(TafsCloud.app().hasPrefix("ios/"), "an iPhone or iPad says ios")
+        #endif
+
+        // Every request built for tafs cloud, in any of its files (the plain one, the message and run streams, the cached
+        // read, Drive's stream), sets the zone where it sets the language. KIFF's and planque's requests aren't tafs cloud's.
+        let kiff = Self.repo.appendingPathComponent("ios/Tafs/KIFF")
+        let files = try FileManager.default.contentsOfDirectory(atPath: kiff.path).filter { $0.hasPrefix("TafsCloud") && $0.hasSuffix(".swift") }
+        XCTAssertTrue(files.contains("TafsCloud+Drive.swift"), "every TafsCloud file is read: \(files)")
+        var language = 0, zone = 0
+        for file in files {
+            let source = try String(contentsOf: kiff.appendingPathComponent(file), encoding: .utf8)
+            let here = source.components(separatedBy: "forHTTPHeaderField: \"Accept-Language\")").count - 1
+            let zoned = source.components(separatedBy: "deviceTimeZone(), forHTTPHeaderField:").count - 1
+            XCTAssertEqual(zoned, here, "\(file): each request with the language carries the zone")
+            let built = source.components(separatedBy: ".app(), forHTTPHeaderField:").count - 1
+            XCTAssertEqual(built, here, "\(file): each request with the language says the app and its build")
+            language += here
+            zone += zoned
+        }
+        XCTAssertGreaterThanOrEqual(language, 5)
+        XCTAssertEqual(zone, language)
+    }
+
+    func testAPersonsHangUpTellsTheAppToo() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_2/voice/session"] = (200, #"{"call":"c2","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { true }, language: { "en" })
+        var ended: [String] = []
+        voice.onEnded = { ended.append($0) }
+        await voice.load()
+        await voice.talk(cloudID: "taf_2", name: "Front desk")
+        try XCTUnwrap(dialer.listener).lineOpened()
+        voice.hangUp()
+        XCTAssertEqual(ended, ["taf_2"])
+        XCTAssertNil(voice.call, "the person's hang-up closes the screen")
+        XCTAssertNil(voice.error, "with no line: they chose it")
+        voice.close()
+        XCTAssertEqual(ended, ["taf_2"], "closing the screen after isn't a second end")
+    }
+
+    /// A call's turns in the taf's chat (`contracts/voice-call-turns.json`): the person's spoken words are their own sender
+    /// (`said`), never `owner`, and the voice's are `voice`, never `taf`, so nothing that reads the person's last typed message
+    /// or the taf's answer takes one. The chat read asks for them (`?spoken_turns=1`). A sender tafs cloud adds later is
+    /// left out, never a failed read; a message of a known sender that doesn't read still fails it.
+    func testACallsTurnsReadAsTheirOwnSendersAndAnUnknownSenderIsLeftOut() async throws {
+        let cloud = stubbedCloud()
+        let turns = try contract("voice-call-turns")
+        StubProtocol.responses["GET /v1/tafs/taf_1/conversation"] = (200, try json(["messages": (turns["messages"] as? [Any] ?? []) + [
+            ["at": "2026-12-06T09:00:02.000Z", "from": "taf", "kind": "message", "text": "Done.", "session": "sess1"],
+            ["at": "2026-12-06T09:00:03.000Z", "from": "owner", "kind": "message", "text": "Typed.", "session": "sess1"],
+            ["at": "2026-12-06T09:00:04.000Z", "from": "someone_new", "kind": "message", "text": "?", "session": "sess1"],
+        ]]))
+        let thread = try await cloud.conversation("taf_1")
+        XCTAssertEqual(thread.messages.map(\.from), [.said, .voice, .taf, .owner], "the contract's two turns, then the rest; the unknown one left out")
+        XCTAssertEqual(StubProtocol.sent.last { $0.url?.path == "/v1/tafs/taf_1/conversation" }?.url?.query, "spoken_turns=1")
+        StubProtocol.responses["GET /v1/tafs/taf_1/conversation"] = (200, #"{"messages":[{"from":"owner"}]}"#)
+        do {
+            _ = try await cloud.conversation("taf_1")
+            XCTFail("a message of a known sender that doesn't read still fails the read")
+        } catch {}
+        // The watch shows the person's typed words and the taf's only: a call's turns stay on the phone.
+        XCTAssertEqual(KeptWatchReading.chatLines(thread.messages).map(\.text), ["Done.", "Typed."])
+        XCTAssertNil(KeptWatchReading.wholeLine(thread.messages, id: thread.messages[1].id), "the voice's words are never read as the taf's on the wrist")
+        // Drawn as said, never as the taf's: the voice under its own name, each marked.
+        let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
+        XCTAssertTrue(views.contains("Text(Words.Voice.Turn.voice + \" · \" + Words.Voice.Turn.saidInCall)"), "the voice is named, never the taf")
+        XCTAssertTrue(views.contains("Words.Voice.Turn.saidInCall"))
+        let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(chat.contains("case .message(let m) where m.from == .said || m.from == .voice:"))
     }
 
     /// A taf's chat read says whether Talk can be drawn on it (`voice.available`): false, or sent but unreadable, hides it
@@ -230,6 +356,30 @@ final class VoiceCallTests: XCTestCase {
         let screen = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
         XCTAssertTrue(screen.contains(".onChange(of: scenePhase) { phase in"), "the screen watches the scene phase")
         XCTAssertTrue(screen.contains("if Self.endsCall(on: phase) { voice.hangUp(); voice.close() }"), "and ends the call on it")
+    }
+
+    /// Consent A comes before the system's microphone prompt: a tap without the yes asks for nothing but consent A, Not now
+    /// asks nothing and sends nothing, and only Allow's yes asks for the microphone, then calls.
+    func testConsentAComesBeforeTheMicrophoneAndNotNowAsksNothing() async throws {
+        let cloud = stubbedCloud()
+        let read = try contract("voice-call")
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try json(try XCTUnwrap(read["consent_read"])))
+        StubProtocol.responses["POST /v1/me/voice/consent"] = (200, try json(try XCTUnwrap(read["consent_given"])))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        var asked = 0
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { asked += 1; return true }, language: { "en" })
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        XCTAssertEqual(voice.asking, .taf(cloudID: "taf_1", name: "Day assistant"))
+        XCTAssertEqual(asked, 0, "no microphone prompt before consent A")
+        voice.notNow()
+        XCTAssertEqual(asked, 0, "Not now asks for nothing")
+        XCTAssertTrue(StubProtocol.sent.filter { $0.httpMethod == "POST" }.isEmpty, "and sends nothing")
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        await voice.allow()
+        XCTAssertEqual(asked, 1, "the microphone is asked for after the yes")
+        XCTAssertEqual(dialer.dialed.count, 1)
     }
 
     func testAMicrophoneRefusedStartsNothing() async throws {
@@ -327,6 +477,18 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(dialer.line.closed)
     }
 
+    /// The voice's note on the call screen is labelled as its note, never shown bare where it could read as the person's
+    /// words or as what was sent (the mockup's call frame, `voice.call.note_label`).
+    func testTheVoicesNoteIsLabelledAsItsNoteNotSent() throws {
+        XCTAssertEqual(Words.Voice.Call.noteLabel, Words.line("voice.call.note_label"))
+        XCTAssertFalse(Words.Voice.Call.noteLabel.isEmpty)
+        let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
+        let note = try XCTUnwrap(views.range(of: "if !state.note.isEmpty {"))
+        let drawn = String(views[note.upperBound...].prefix(600))
+        XCTAssertTrue(drawn.contains("Text(Words.Voice.Call.noteLabel)"), "the label is drawn with the note")
+        XCTAssertTrue(drawn.contains("+ Text(state.note)"), "beside it, in the same line")
+    }
+
     func testOnlyWholeFramesArePlayedAndAFlushStopsTheVoice() {
         let dialer = Dialer(), sound = Sound()
         let session = VoiceSession(start: start, dialer: dialer, audio: sound)
@@ -336,8 +498,190 @@ final class VoiceCallTests: XCTestCase {
         session.lineAudio(Data(count: VoiceRelay.maxFrameBytes + 2))
         session.lineAudio(Data(count: 480))
         XCTAssertEqual(sound.played.map(\.count), [480])
+        XCTAssertEqual(session.unplayable, 2, "the two frames it couldn't play are counted")
+        XCTAssertEqual(session.counted().playDropped, 2, "and sent as not played")
         session.lineText(#"{"type":"flush"}"#)
         XCTAssertEqual(sound.flushed, 1)
+    }
+
+    /// The taf's voice on a speaker (the owner's iPad, 11 Dec: about 4 where YouTube is 10): quiet speech is raised toward
+    /// −16 dBFS by at most +12 dB, a voice already loud enough is never lowered, nothing ever passes −1 dBFS, a pause
+    /// doesn't move the gain, and the call's counts say the voice's level as it came and as it played.
+    func testTheVoiceIsRaisedToASpeakersLevelAndNeverClips() {
+        func frame(_ amplitude: Float, _ n: Int = 2400) -> [Float] {
+            (0..<n).map { amplitude * Float(sin(Double($0) * 2 * .pi * 220 / 24_000)) }
+        }
+        func rms(_ s: [Float]) -> Float { (s.map { $0 * $0 }.reduce(0, +) / Float(s.count)).squareRoot() }
+        func db(_ v: Float) -> Float { 20 * log10(v) }
+        func play(_ l: inout VoiceLoudness, _ s: [Float]) -> [Float] {
+            var s = s
+            s.withUnsafeMutableBufferPointer { l.apply($0.baseAddress!, count: $0.count) }
+            return s
+        }
+        // Quiet speech, −30 dBFS RMS: raised by the most, +12 dB, to −18.
+        var quiet = VoiceLoudness()
+        var out: [Float] = []
+        for _ in 0..<20 { out = play(&quiet, frame(0.0447)) }
+        XCTAssertEqual(db(rms(out)), -18, accuracy: 0.3)
+        // Speech at −22 dBFS: raised to the target, −16.
+        var low = VoiceLoudness()
+        for _ in 0..<40 { out = play(&low, frame(0.1125)) }
+        XCTAssertEqual(db(rms(out)), -16, accuracy: 0.3)
+        // Already loud, −9 dBFS RMS: never lowered, and the limiter holds its peaks under −1 dBFS.
+        var loud = VoiceLoudness()
+        for _ in 0..<10 { out = play(&loud, frame(0.5)) }
+        XCTAssertEqual(loud.gain, 1)
+        XCTAssertEqual(db(rms(out)), db(rms(frame(0.5))), accuracy: 0.01, "below the knee, unchanged")
+        // Louder speech after quiet, with the gain still well above 1: its peaks go into the limiter, never past −1 dBFS.
+        var hot = VoiceLoudness()
+        for _ in 0..<20 { _ = play(&hot, frame(0.0447)) }
+        out = play(&hot, frame(0.4))
+        XCTAssertGreaterThan(hot.gain, 1.5, "raised")
+        XCTAssertGreaterThan(out.map { abs($0) }.max()!, VoiceLoudness.knee, "the limiter is what holds it")
+        XCTAssertLessThanOrEqual(out.map { abs($0) }.max()!, VoiceLoudness.ceiling)
+        // The gain ramps across a frame from the last one's, so it never steps: the first frame of quiet speech starts near
+        // 0 dB and ends at +12.
+        var ramp = VoiceLoudness()
+        let input = frame(0.0447)
+        let ramped = play(&ramp, input)
+        XCTAssertEqual(ramped[10] / input[10], 1, accuracy: 0.02)
+        XCTAssertEqual(ramped[2390] / input[2390], VoiceLoudness.maxGain, accuracy: 0.02)
+        XCTAssertLessThanOrEqual(VoiceLoudness.limit(100), VoiceLoudness.ceiling)
+        XCTAssertEqual(VoiceLoudness.limit(-0.5), -0.5)
+        // A pause doesn't move the gain, and isn't counted.
+        let before = quiet.gain, counted = quiet.voiceRMS
+        _ = play(&quiet, frame(0.001))
+        XCTAssertEqual(quiet.gain, before)
+        XCTAssertEqual(quiet.voiceRMS, counted)
+        // The counts, 0 to 32768: −30 dBFS came, −18 played.
+        XCTAssertEqual(Float(quiet.voiceRMS), Float(0.0447) / Float(2).squareRoot() * 32768, accuracy: 20)
+        XCTAssertGreaterThan(quiet.loudRMS, quiet.voiceRMS * 3)
+        XCTAssertEqual(VoiceLoudness().voiceRMS, 0, "nothing spoken, nothing counted")
+        // The call's session: the loudspeaker's mode, with echo cancelling, on the speaker unless a headset is in.
+        let audio = try? String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
+        XCTAssertTrue(audio?.contains("setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])") == true)
+        XCTAssertTrue(audio?.contains("loudness.apply(samples[0], count: Int(buffer.frameLength))") == true, "every frame played goes through it")
+    }
+
+    /// The relay ends a call it hears nothing on by itself, so the app's own counts go to it while the call is open (`mic`,
+    /// every 5 s): what the microphone heard, converted and sent, as whole numbers. They start with the microphone, and
+    /// stop with the call.
+    func testAnOpenCallSendsItsMicrophonesCountsUntilItEnds() async throws {
+        let dialer = Dialer(), sound = Sound()
+        sound.counts = VoiceRelay.MicCounts(buffers: 50, converted: 48, failed: 2, bytes: 98_304, channels: 3, rate: 48_000,
+                                            processed: 0, peak: 1_234, played: 37, playDropped: 1,
+                                            voiceRMS: 2_100, voicePeak: 9_000, loudRMS: 5_190, loudPeak: 23_000)
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        session.micEvery = 20_000_000
+        session.open()
+        try await Task.sleep(nanoseconds: 80_000_000)
+        XCTAssertFalse(dialer.line.texts.contains { $0.contains(#""type":"mic""#) }, "nothing before the microphone runs")
+        session.lineOpened()
+        dialer.line.frames = [Data(count: 960), Data(count: 960)]
+        try await Task.sleep(nanoseconds: 120_000_000)
+        let mic = try XCTUnwrap(dialer.line.texts.last { $0.contains(#""type":"mic""#) })
+        let read = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(mic.utf8)) as? [String: Any])
+        XCTAssertEqual(read["type"] as? String, "mic")
+        XCTAssertEqual(read["buffers"] as? Int, 50)
+        XCTAssertEqual(read["converted"] as? Int, 48)
+        XCTAssertEqual(read["failed"] as? Int, 2)
+        XCTAssertEqual(read["bytes"] as? Int, 98_304)
+        XCTAssertEqual(read["channels"] as? Int, 3)
+        XCTAssertEqual(read["rate"] as? Int, 48_000)
+        XCTAssertEqual(read["sent"] as? Int, 2)
+        XCTAssertEqual(read["send_failed"] as? Int, 1)
+        XCTAssertEqual(read["processed"] as? Int, 0, "the capture went on without voice processing")
+        XCTAssertEqual(read["peak"] as? Int, 1_234)
+        XCTAssertEqual(read["played"] as? Int, 37, "the taf's sound given to the speaker")
+        XCTAssertEqual(read["play_dropped"] as? Int, 1)
+        XCTAssertEqual(read["voice_rms"] as? Int, 2_100, "the voice as the relay sent it")
+        XCTAssertEqual(read["voice_peak"] as? Int, 9_000)
+        XCTAssertEqual(read["loud_rms"] as? Int, 5_190, "the voice as the speaker was given it")
+        XCTAssertEqual(read["loud_peak"] as? Int, 23_000)
+        XCTAssertEqual(Set(read.keys), ["type", "buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed",
+                                        "processed", "peak", "played", "play_dropped", "voice_rms", "voice_peak", "loud_rms",
+                                        "loud_peak"], "numbers only")
+        session.lineText(#"{"type":"ended","reason":"quiet"}"#)
+        let sentAtEnd = dialer.line.texts.count
+        try await Task.sleep(nanoseconds: 80_000_000)
+        XCTAssertEqual(dialer.line.texts.count, sentAtEnd, "nothing once the call is over")
+        // Whole numbers from 0 to 2^31 − 1.
+        let clamped = VoiceRelay.mic(VoiceRelay.MicCounts(buffers: -4, bytes: Int.max))
+        XCTAssertTrue(clamped.contains(#""buffers":0"#) && clamped.contains(#""bytes":2147483647"#), clamped)
+    }
+
+    /// The iPad's calls sent the relay nothing it could hear. The microphone joins the engine's graph through a muted mixer,
+    /// so its input is pulled with voice processing on; and a capture that has heard nothing at all a few seconds in (no
+    /// buffer converted, or only exact zeros) starts again with voice processing off.
+    /// The taf is heard: the speaker's side of the graph is joined only after voice processing is switched, in each
+    /// capture, never in the call's start before it. A player joined before the switch played nothing on an iPad (1.3's calls
+    /// of 11 Dec). What was played is counted and logged when the call stops.
+    func testTheSpeakerIsJoinedOnlyAfterVoiceProcessingIsSwitched() throws {
+        let source = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
+        func body(_ from: String, _ to: String) throws -> String {
+            let start = try XCTUnwrap(source.range(of: from), from)
+            let end = try XCTUnwrap(source.range(of: to, range: start.upperBound..<source.endIndex), to)
+            return String(source[start.lowerBound..<end.lowerBound])
+        }
+        let joinPlayer = "engine.connect(player, to: engine.mainMixerNode, format: playFormat)"
+        let joinOutput = "engine.connect(engine.mainMixerNode, to: engine.outputNode"
+        let switched = "try? input.setVoiceProcessingEnabled(processed)"
+        let start = try body("func startMic(_ onPCM: @escaping @Sendable (Data) -> Void) -> Bool {", "private func capture(")
+        XCTAssertFalse(start.contains(joinPlayer), "the start joins no player before the switch")
+        XCTAssertFalse(start.contains("mainMixerNode"), "nor the mixer, which joins the output as it's first read")
+        let capture = try body("private func capture(", "private func watchForNothing(")
+        let at = { (s: String) throws -> String.Index in try XCTUnwrap(capture.range(of: s), s).lowerBound }
+        XCTAssertLessThan(try at(switched), try at(joinOutput), "the output joined after the switch")
+        XCTAssertLessThan(try at(joinOutput), try at(joinPlayer), "then the player")
+        XCTAssertEqual(source.components(separatedBy: joinPlayer).count - 1, 1, "joined in one place: each capture")
+        XCTAssertTrue(source.contains("Self.log.notice(\"voice_play buffers="), "what was played is logged at the stop")
+    }
+
+    /// A call's start gives up well before the requests' 70 s: Talk is off while it waits, and a start sent over a line that
+    /// dropped could hang that long (the iPad's call of 11 Dec).
+    func testACallsStartGivesUpSoTalkComesBack() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        _ = try await cloud.startVoice(cloudID: "taf_1", lang: "en")
+        let start = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/taf_1/voice/session" })
+        XCTAssertEqual(start.timeoutInterval, 15)
+        XCTAssertEqual(TafsCloud.voiceStartWait, 15)
+    }
+
+    func testAMicrophoneThatHearsNothingIsCapturedAgainWithoutProcessing() throws {
+        func pcm(_ samples: [Int16]) -> Data { samples.withUnsafeBytes { Data($0) } }
+        XCTAssertEqual(VoiceMicCounts.peak(pcm([0, 3, -120, 7])), 120)
+        XCTAssertEqual(VoiceMicCounts.peak(pcm([.min])), 32768, "the loudest negative sample")
+        XCTAssertEqual(VoiceMicCounts.peak(Data()), 0)
+
+        let none = VoiceMicCounts()
+        XCTAssertTrue(none.heardNothing, "no buffer at all")
+        none.buffer(nil)
+        XCTAssertTrue(none.heardNothing, "buffers the converter gave nothing for")
+        let zeros = VoiceMicCounts()
+        for _ in 0..<70 { zeros.buffer(pcm(Array(repeating: 0, count: 480))) }
+        XCTAssertFalse(zeros.heardNothing, "seconds of exact zeros are a quiet room under noise suppression, not yet a dead mic")
+        XCTAssertTrue(zeros.onlyZeros, "only zeros: a dead mic once it lasts past zerosFor")
+        XCTAssertFalse(none.onlyZeros, "no buffer at all is heardNothing's, at 3 s")
+        let room = VoiceMicCounts()
+        room.buffer(pcm(Array(repeating: 0, count: 479) + [2]))
+        XCTAssertFalse(room.heardNothing, "a room's faintest sound is something")
+        XCTAssertEqual(room.peak, 2)
+        XCTAssertEqual(zeros.peak, 0)
+        XCTAssertEqual(VoiceRelay.MicCounts().processed, 1, "voice processing is on until the fallback")
+
+        let source = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
+        XCTAssertTrue(source.contains("sink.outputVolume = 0"), "the sink is muted: nothing of the microphone is played")
+        XCTAssertTrue(source.contains("engine.connect(input, to: sink, format: inFormat)"), "the input is in the graph")
+        XCTAssertTrue(source.contains("guard let self, !Task.isCancelled, self.running, self.processed else { return }"))
+        XCTAssertTrue(source.contains("if !self.counts.heardNothing {"), "buffers came: only zeros past zerosFor falls back")
+        XCTAssertTrue(source.contains("guard self.capture(processed: false) else { return self.stop() }"))
+        XCTAssertEqual(PhoneVoiceAudio.silentFor, 3_000_000_000)
+        XCTAssertTrue(source.contains("return turned == 0\n"), "no buffers at all is a dead mic at 3 s")
+        XCTAssertTrue(source.contains("return turned > 0 && loudest == 0"), "only zeros is one at 10 s")
+        XCTAssertEqual(PhoneVoiceAudio.zerosFor, 10_000_000_000)
+        XCTAssertTrue(source.contains("guard !Task.isCancelled, self.running, self.processed, self.counts.onlyZeros else { return }"))
+        XCTAssertTrue(source.contains("duckingLevel: .min"), "the voice unit turns the taf down the least it can")
     }
 
     func testTheRelaysEndSaysWhyAndHangingUpSendsHangupOnce() {
@@ -426,8 +770,9 @@ final class VoiceCallTests: XCTestCase {
             XCTAssertNotNil(VoiceRelay.read(try json(message)), "\(message)")
         }
         XCTAssertEqual(VoiceRelay.read(#"{"type":"state","state":"sending","window_ms":2500}"#), .state("sending", windowMs: 2500))
-        let fromApp = try XCTUnwrap(socket["from_app"] as? [[String: String]])
-        XCTAssertEqual(Set(fromApp.compactMap { $0["type"] }), ["hello", "stop", "hangup"])
+        // `mute` carries `on` as a boolean, so the messages aren't all strings.
+        let fromApp = try XCTUnwrap(socket["from_app"] as? [[String: Any]])
+        XCTAssertEqual(Set(fromApp.compactMap { $0["type"] as? String }), ["hello", "stop", "hangup", "mute"])
     }
 
     /// The mascot on Talk and on the call moves as the shared motion vector says (`vectors/mascot-motion.json`, the
@@ -464,41 +809,29 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(Double(MascotTiming.callFace), try n("sizes.call_drawn_pt"))
     }
 
-    /// Talk's Success (the mascot brief: one bounce, then back): only a result the open chat showed working or waiting
-    /// that comes back done with something to show. One first seen done, one done with nothing, or one stopped, is none.
-    func testTalksSuccessIsAResultThatArrivedDoneWhileShown() throws {
-        func r(_ state: String, answer: String? = nil, card: Bool = false, id: String = "result.1") throws -> TafsCloud.RunResult {
-            var o: [String: JSONValue] = ["id": .string(id), "at": .string("2026-12-08T06:00:00Z"), "state": .string(state)]
-            if let answer { o["answer"] = .string(answer) }
-            if card {
-                o["result"] = try JSONDecoder().decode(JSONValue.self, from: Data(#"{"kind": "list", "title": "This afternoon's mail", "spoken": {"short": "Three emails."}, "body": {"items": ["a", "b", "c"]}}"#.utf8))
-            }
-            return try XCTUnwrap(TafsCloud.RunResult.read(.object(o)), state)
-        }
-        XCTAssertTrue(TalkButton.succeeded(before: [try r("working")], after: [try r("done", answer: "Filed 2 invoices.")]))
-        XCTAssertTrue(TalkButton.succeeded(before: [try r("waiting")], after: [try r("done", answer: "Sent.")]))
-        XCTAssertFalse(TalkButton.succeeded(before: [], after: [try r("done", answer: "Filed.")]), "first seen done: none")
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [try r("done")]), "done with nothing to show: none")
-        XCTAssertTrue(TalkButton.succeeded(before: [try r("working")], after: [try r("done", card: true)]), "a result card with no answer is something to show")
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [try r("done", answer: "")]), "an empty answer: none")
-        // The read already drops a blank answer; Success holds to it on its own too.
-        var blank = try r("done", answer: "x")
-        blank = TafsCloud.RunResult(id: blank.id, at: blank.at, session: "", run: "", from: "", state: .done, result: nil,
-                                    answer: " \n ", answerCut: false)
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [blank]), "a blank answer: none")
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [try r("stopped", answer: "Stopped.")]))
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("done", answer: "Old.")], after: [try r("done", answer: "Old.")]),
-                       "already done before: none")
-        XCTAssertFalse(TalkButton.succeeded(before: [try r("working", id: "result.a")], after: [try r("done", answer: "x", id: "result.b")]),
-                       "another result, first seen done: none")
-        // The chat shows it on Talk for the bounce's length, then the taf's state.
+    /// Talk floats over the chat's foot and its face is always the Calling still (`design/voice-f-mockup`'s chat frames,
+    /// the owner's "it should float over the chat"): never in a band of its own over the box, never the taf's state, and no
+    /// Success bounce or rings. The chat leaves room under its last message so the last line scrolls clear.
+    func testTalkFloatsOverTheChatWithTheCallingFace() throws {
         let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
-        XCTAssertTrue(chat.contains("face: talkSuccess ? .success : TalkButton.face("))
-        XCTAssertTrue(chat.contains("MascotTiming.bounceDuration"))
-        // A result that came while the app was away shows none: nothing bounces until the first read back sets what was shown.
-        XCTAssertTrue(chat.contains("if phase != .active { awayUntilRead = true }"))
-        XCTAssertTrue(chat.contains("guard !awayUntilRead else { return }"))
-        XCTAssertTrue(chat.contains("shownResults = model.chatStates[tafID]?.results ?? []\n                    awayUntilRead = false"))
+        XCTAssertTrue(chat.contains("thread\n                .overlay(alignment: .bottom) {"), "Talk is over the chat")
+        XCTAssertTrue(chat.contains("TalkButton(voice: model.voice, cloudID: cloudID, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf)\n                        }\n                        .frame(maxWidth: Self.readable)"),
+                      "in the messages' column, so on an iPad it's by the box")
+        XCTAssertTrue(chat.contains("Color.clear.frame(height: talkRoom)\n                        Color.clear.frame(height: 1).id(Self.bottom)"),
+                      "the room is above the end the chat scrolls to, pinned or not, so at the newest it's on screen")
+        XCTAssertFalse(chat.contains("HStack {\n                        Spacer()\n                        TalkButton("), "no band of its own")
+        XCTAssertTrue(chat.contains(".padding(.bottom, pinned == nil ? 12 : 0)"), "no room below the end, where a scroll never shows it")
+        XCTAssertEqual(TafChatView.talkRoom, 72, "the mockup's room")
+        for gone in ["talkSuccess", "shownResults", "awayUntilRead", "TalkButton.face("] {
+            XCTAssertFalse(chat.contains(gone), "no bounce or state face: \(gone)")
+        }
+        let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
+        let talk = try XCTUnwrap(views.range(of: "struct TalkButton: View {"))
+        let button = String(views[talk.upperBound...].prefix(2400))
+        XCTAssertTrue(button.contains("Image(\"mascot-calling\")"), "the Calling still")
+        XCTAssertFalse(button.contains("MascotView("), "not the moving mascot, whose Calling draws rings")
+        XCTAssertFalse(button.contains("succeeded("))
+        XCTAssertNotNil(UIImage(named: "mascot-calling"), "the still is in the app")
     }
 }
 

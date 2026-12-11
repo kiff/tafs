@@ -16,6 +16,8 @@ struct TafsApp: App {
     init() {
         // The lines are read in the language picked in the app before anything is drawn.
         AppLanguage.apply()
+        // tafs cloud's served words this phone keeps, over the build's lines, before anything is drawn (docs/ios-app.md).
+        ServedWordsStore.shared.show()
         // The platform's currency data the watch relay strips amounts with, read once in the background.
         Task.detached(priority: .utility) { WatchAmount.warmUp() }
     }
@@ -96,6 +98,10 @@ struct TafsApp: App {
             // screen, KIFF's words for a window still held are read again.
             if phase == .background { model.wentToBackground() }
             if phase == .active { model.cameToForeground() }
+            // A watch recording a put-away app's timer never erased goes (docs/watch-app.md).
+            if phase == .active { WatchVoiceInbox.shared.sweepOlder() }
+            // Back on screen: the served words kept, and a newer pack asked for at most once an hour (docs/ios-app.md).
+            if phase == .active { ServedWordsStore.shared.opened() }
             // Back from the browser: a re-link waiting there asks KIFF again at once.
             if phase == .active, model.relink != nil { model.nudgeSignIn() }
             if phase == .active, model.mode == .kiff { Task { await model.refresh(); model.settleListOrder() } }

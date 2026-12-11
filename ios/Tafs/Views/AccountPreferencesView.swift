@@ -47,6 +47,8 @@ struct LanguagePicker: View {
     private func pick(_ code: String?) {
         guard (code ?? "") != chosen else { return }
         AppLanguage.choose(code)
+        // The language's own served words, before the screens read again in it (docs/ios-app.md).
+        ServedWordsStore.shared.opened()
         model.languageChanged()
         dismiss()
     }

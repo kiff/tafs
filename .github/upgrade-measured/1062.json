@@ -1,0 +1,30 @@
+{
+  "jobs": [
+    {
+      "name": "eval",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Run the suites",
+          "conclusion": "success"
+        },
+        {
+          "name": "An override doesn't count for the Upgrade gate",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "A run at another repeat doesn't count for the Upgrade gate",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "A run of some cases doesn't count for the Upgrade gate",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Counts for the Upgrade gate, tafs 4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f",
+          "conclusion": "failure"
+        }
+      ]
+    }
+  ]
+}

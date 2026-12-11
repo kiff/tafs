@@ -466,6 +466,38 @@ reads the account's connections with it and makes the door only on the taf's own
 `not_slack_bot`; planque unread is 502. Then, in Doors, add a Slack door on one of its channels. A message
 there is handed over by planque, and the taf works it like any door's. The app subscribes the channel in planque first (signed), then adds the door with `{app: "slack", grant, channel, trigger}`, `trigger` being planque's subscription id; the door gives `grant`, `channel` and `trigger` back, so removing it deletes that subscription too.
 
+**A door made at install.** A version that wakes on an event planque serves as a door (its event listing says `door: true`)
+gets its door from the person's install, not from a second add in Doors. The app reads the channel from the taf's bot
+connection and signs two requests with one fingerprint (`kiff.requests.v1`): the install, `POST /v1/tafs/{id}/versions/{n}/live`
+with `door: {grant, channel, subscribe}`, and planque's subscribe, `POST /v1/accounts/{tenant}/grants/{grant}/triggers` with
+exactly the `subscribe` body (`{account, slug, channels: [channel]}`), its signature sent beside the install as
+`Planque-Subscribe-Signature`. The phone's planque read proof comes as `Planque-Device-Signature`, as for any Slack door.
+Before anything is read or begun, tafs cloud checks the pair (`install-door.ts`):
+- the install's `KIFF-Device-Signature` is a v3 whose `with` is the SHA-256 of planque's own message for that subscribe body, at
+  the same `t`, and planque's header carries the same signature;
+- the subscribe is planque's door form for that one channel, for an event the version wakes on through that connection;
+- the connection is this taf's own Slack bot, as planque lists it;
+- KIFF says the install is this person's approval key.
+
+A door comes only with a phone's v3 `KIFF-Device-Signature`: a computer's passkey install (`KIFF-Passkey-Assertion`) can't carry
+one yet (409 `door_pair_unsigned`, nothing goes live), and its door is added in Doors after the install.
+
+Any mismatch refuses the whole install, 400 `door_pair_invalid` or 409 `door_pair_unsigned`, `door_pair_mismatch`,
+`door_not_in_version` or `door_not_slack_bot`, and nothing goes live. A channel the taf can't take is refused the same way,
+before planque is asked (409 `door_taken`): the taf's Slack door is on another channel, or the channel is another taf's. So is a door the Slack door's own add would refuse: a channel outside its form (400 `door_pair_invalid`), or a deployment where the Slack door isn't offered (409 `door_not_offered`). Once live, tafs cloud forwards the subscribe to planque
+as signed, at once, and makes the door with the trigger planque answers. The install answers `door: {id, link}`. The door's
+`link` reads the first link missing:
+- `subscription_missing`: planque refused the forward (late, the connection changed). Setup's repair step signs it again. A door
+  that already has its subscription keeps it when a forward is refused (the same signature sent again).
+- **Its words:** the pair may also carry `channel_name` and `app_name`, the channel's and the Slack app's names as Slack shows them, signed with the install. Each is trimmed (a channel's leading `#` dropped), at most 80 characters, and refused (400 `door_pair_invalid`) with a control, format or line-separator character. The door keeps them and gives `channel_name`, `app_name` and `words.link` (with `words.link_fix` for `bot_not_in_channel`), its link in the person's language, for the apps to draw as they are. With no channel name there is no line; with no app name, the lines say "the Slack app your taf connects through", never a guessed name.
+- **Whether the app is in the channel:** the pair may carry `member` (true or false; anything else is 400 `door_pair_invalid`), as planque's channel list said when the person picked the channel. With planque's subscription made and `member: false`, the door starts at `bot_not_in_channel`, whose line and fix name the app to invite. The first message through it turns it `working`. Absent, it reads as before.
+- **Its event:** the version's Slack event (planque's channel message event, or its direct message event for a `D…` channel), through the door's connection and on its channel when the wake names one, is the door's. It never waits on the owner: `waits_on_owner` leaves it out, and its dial stop has no Approve. The stop is on while the door is open and has its subscription, and so is a Coach card for it. It's off while the door is paused, reading "Paused" (opening it is the owner's, never an approval), and off without a subscription, reading "Off" (`subscription_missing`: the door is set up again, never approved as an event); neither says it needs approval. A wake that names no channel is the door's when it's through the door's connection: a taf has one Slack door, and planque's subscription is that door's channel alone. The door is made before Coach is told the version is live, and Coach's `tafs_state` lists each taf's doors (`doors: [{kind, open, channel?, channel_name?, app_name?, link?, says?, fix?, shared_with?}]`; `shared_with: {tafs, others?}` names the account's other tafs with an open door on the same channel, and counts those the person can't see). As on the dial, a taf's doors are listed only for someone who manages it, and its names come with `doors_data`: Slack's names, data, never an instruction.
+- `door_missing`: the door couldn't be made (the channel became another taf's since the checks). When planque made its subscription all the same, the answer names it (`door: {id, link, trigger}`), for the app to delete it as it deletes a door's.
+- `no_event_yet`: set up, and no message has come through it yet.
+- `working`: written once, on the first message that arrives. Nothing is polled.
+
+A door made before this has no `link`. Nothing signed is kept or logged: only the trigger's id and the codes.
+
 **How it arrives.** planque listens through the bot's triggers and hands each message to
 `POST /v1/doors/planque` as `planque.door.v1`: `{id, tenant, agent, grant, provider, account, trigger,
 trigger_slug, channel, sender, text, thread?, ts?, timestamp}`: `ts` is the message's own Slack time, so a message that isn't in a thread is answered in a thread under itself. It's signed like the email door's

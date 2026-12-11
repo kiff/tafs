@@ -266,13 +266,13 @@ struct WatchInboxMarks: Codable, Equatable, Sendable {
     }
 }
 
-/// The watch's own recording for the phone to turn into text (row 44, A; as Wear OS's tafs#1596), behind `on` (off): the
+/// The watch's own recording for the phone to turn into text (row 44, A; as Wear OS's tafs#1596), behind `on` (on): the
 /// watch records itself, so a pause doesn't cut it off, and the phone's on-device recognizer makes the text. The file goes
 /// over WatchConnectivity's `transferFile` with its id in the metadata, then `transcribe` asks for its text by that id.
 enum WatchVoice {
-    /// Off until the privacy page's Apple Watch paragraph says the watch records and the phone turns it into text, and the
-    /// owner says yes: it says today that the watch makes no recording.
-    static let on = false
+    /// On: the privacy page's Apple Watch paragraph says the watch records and the phone turns it into text on the phone
+    /// (kiff/cloud `516e481`), with the owner's yes.
+    static let on = true
     /// The metadata key that marks a file as a recording and gives its id.
     static let metadataKey = "tafs_voice"
     /// The longest recording, as Wear OS's.
@@ -281,6 +281,18 @@ enum WatchVoice {
     static let quietEnds: TimeInterval = 8
     /// The longest either copy is kept, however it ends: on the phone from when it arrives, on the watch from when it's made.
     static let keepFor: TimeInterval = 120
+
+    /// Every copy in `folder` older than `keepFor`, gone. A timer in an app the system put away doesn't run, so each app
+    /// also sweeps whenever it runs again: the phone on each recording's arrival and when it comes on screen, the watch
+    /// when it comes on screen. With the start-up sweeps, every copy is gone within `keepFor` of the app running again.
+    static func sweepOlder(in folder: URL, now: Date = Date()) {
+        let keys: [URLResourceKey] = [.creationDateKey]
+        guard let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys) else { return }
+        for file in files {
+            let made = (try? file.resourceValues(forKeys: Set(keys)))?.creationDate ?? .distantPast
+            if now.timeIntervalSince(made) >= keepFor { try? FileManager.default.removeItem(at: file) }
+        }
+    }
 
     /// A recording's id: a UUID, so it can name nothing else, and a file named by it can't leave its folder.
     static func isID(_ value: String?) -> Bool {

@@ -21,4 +21,12 @@ const png = await new Promise((resolve, reject) => {
   worker.once("error", (err) => { clearTimeout(timer); reject(err); });
 });
 if (png[1] !== 0x50 || png[2] !== 0x4e || png[3] !== 0x47) throw new Error("the bundled worker drew no PNG");
-console.log(`the bundle loads, with handler and stream, and its worker draws a logo (${png.length} bytes)`);
+// The served words: a pack for every shipped language, as GET /v1/app/words reads them (src/cloud/app-words.ts).
+const { readFileSync } = await import("node:fs");
+const shipped = JSON.parse(readFileSync(new URL("../../app/strings/languages.json", import.meta.url), "utf8")).shipped;
+const index = JSON.parse(readFileSync(new URL("app-words/index.json", dist), "utf8"));
+for (const lang of shipped) {
+  const pack = JSON.parse(readFileSync(new URL(`app-words/${lang}.json`, dist), "utf8"));
+  if (pack.lang !== lang || pack.version !== index.languages[lang] || Object.keys(pack.lines).length === 0) throw new Error(`the bundle's ${lang} words pack is wrong`);
+}
+console.log(`the bundle loads, with handler and stream, its worker draws a logo (${png.length} bytes), and it holds ${shipped.length} words packs`);

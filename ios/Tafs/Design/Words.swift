@@ -6268,6 +6268,8 @@ enum Words {
         enum Call {
             /// About voice
             static var about: String { Words.line("voice.call.about") }
+            /// Open the call with {taf}
+            static func barLabel(taf: String) -> String { Words.line("voice.call.bar_label", taf) }
             /// Chat
             static var chat: String { Words.line("voice.call.chat") }
             /// Your company reached its monthly spend limit. Whoever manages billing can raise it.
@@ -6290,8 +6292,14 @@ enum Words {
             static var listening: String { Words.line("voice.call.listening") }
             /// tafs can't use the microphone. To talk to your taf, allow it in your device's settings.
             static var micRefused: String { Words.line("voice.call.mic_refused") }
+            /// Make the call small
+            static var minimize: String { Words.line("voice.call.minimize") }
             /// Included minutes left this month: {minutes}
             static func minutesLeft(minutes: String) -> String { Words.line("voice.call.minutes_left", minutes) }
+            /// Mute
+            static var mute: String { Words.line("voice.call.mute") }
+            /// Muted
+            static var muted: String { Words.line("voice.call.muted") }
             /// Voice calls come with a plan. Choose one to talk to your tafs.
             static var noPlan: String { Words.line("voice.call.no_plan") }
             /// The voice's note · not sent to your taf
@@ -6302,6 +6310,8 @@ enum Words {
             static var thinking: String { Words.line("voice.call.thinking") }
             /// Voice isn't available right now. Try again in a moment.
             static var unavailable: String { Words.line("voice.call.unavailable") }
+            /// Unmute
+            static var unmute: String { Words.line("voice.call.unmute") }
             /// This call uses credits: {credits} a minute.
             static func usesCredits(credits: String) -> String { Words.line("voice.call.uses_credits", credits) }
         }
@@ -6357,6 +6367,12 @@ enum Words {
         static var tafsTurnsYourVoiceInto: String { Words.line("voice.tafs_turns_your_voice_into") }
         /// Dictation
         static var title: String { Words.line("voice.title") }
+        enum Turn {
+            /// Said in a call
+            static var saidInCall: String { Words.line("voice.turn.said_in_call") }
+            /// The voice
+            static var voice: String { Words.line("voice.turn.voice") }
+        }
         /// Your voice becomes text on this device. It isn't sent until you send it.
         static var voiceBecomesTextDeviceNot: String { Words.line("voice.voice_becomes_text_device_not") }
         /// What you said stays in the message box, unsent.
@@ -6763,8 +6779,23 @@ enum Words {
         return picked.split(separator: "|").last.map(String.init) ?? "other"
     }
 
+    /// tafs cloud's served lines laid over the catalog's, by key, in the catalog's own form (`%1$@`), and the language
+    /// they're in: only the phone app sets them (ServedWords.swift, docs/ios-app.md). A line is read from them only while
+    /// the catalog's language is theirs, so a language picked in the app reads its own catalog until its own are set.
+    static var served: (language: String, lines: [String: String]) {
+        get { servedLock.lock(); defer { servedLock.unlock() }; return servedNow }
+        set { servedLock.lock(); servedNow = newValue; servedLock.unlock() }
+    }
+    /// Written on the main actor, read from any thread (a widget's or the notification's line): behind a lock.
+    private static let servedLock = NSLock()
+    nonisolated(unsafe) private static var servedNow: (language: String, lines: [String: String]) = ("", [:])
+
+    /// The catalog's own line for a key, never a served one: what a served line is checked against.
+    static func built(_ key: String) -> String { bundle.localizedString(forKey: key, value: nil, table: nil) }
+
     private static func filled(_ key: String, _ values: [String]) -> String {
-        let format = bundle.localizedString(forKey: key, value: nil, table: nil)
+        let laid = served
+        let format = laid.lines.isEmpty || laid.language != built("_language") ? built(key) : laid.lines[key] ?? built(key)
         return values.isEmpty ? format : String(format: format, locale: locale, arguments: isolated(values, in: locale))
     }
 

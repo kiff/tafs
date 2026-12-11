@@ -12,7 +12,7 @@ import { startQRPairing, readQRPairing, qrText, typedText } from "./qrpair.js";
 import { Runner } from "./runner.js";
 import { Relay, MAX_RESULT_BYTES } from "./relay.js";
 import { tafOfRun, tafsHere, waitsForQuestion } from "./coachchat.js";
-import { signedSitesOf } from "./protocol.js";
+import { Nonces, signedSitesOf } from "./protocol.js";
 import { Coach, reusing } from "./coach.js";
 import { withBegan } from "./chatrow.js";
 import { HandAnswers, handMessage } from "./hand.js";
@@ -22,7 +22,8 @@ import { Looks } from "./look.js";
 import { kiffOffer, claimProof, claim, logout as kiffLogout, signOut as kiffSignOut } from "./kiff.js";
 import { Panels, joinFront } from "./panels.js";
 import { firstRunDue } from "./firstrun.js";
-import { goOnAfterUseOf } from "./choices.js";
+import { askNoSaleOf, goOnAfterUseOf } from "./choices.js";
+import { keptSealKey } from "./seal.js";
 
 const WAKE = "tafs-wake";
 
@@ -95,8 +96,12 @@ const panel = {
  * pairing id, or any failure: it waits for Resume.
  */
 const goOnHere = goOnAfterUseOf({ pairing: () => kept.pairing, choices: async () => (await coach()).chromeChoices() });
+const askNoSaleHere = askNoSaleOf({ pairing: () => kept.pairing, choices: async () => (await coach()).chromeChoices() });
 
-const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, looks, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}), waitsOnPerson, goOnAfterUse: goOnHere });
+// The sealed fill, behind this build's switch (config `sealedFill`, off): the runner gets the pairing's seal key, and the releases'
+// nonces kept in `chrome.storage.session` (never on disk), so a worker that starts again still refuses a replayed release.
+const sealNonces = new Nonces(Date.now, { get: async () => (await chrome.storage.session.get("sealNonces")).sealNonces, set: (sealNonces) => chrome.storage.session.set({ sealNonces }) });
+const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, looks, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}), waitsOnPerson, askNoSale: askNoSaleHere, sealedFill: config().sealedFill, sealKey: () => kept.sealKey, sealNonces, goOnAfterUse: goOnHere });
 // A session cookie set on a run's sites while the person uses its tab: they may have signed in, so a pause their use caused
 // waits for Resume (condition 4, docs/chrome.md "When you use its tab"). Only the cookie's name, site and flags are read, never its value.
 if (chrome.cookies && chrome.cookies.onChanged) chrome.cookies.onChanged.addListener((change) => runner.cookieChanged(change));
@@ -113,7 +118,7 @@ function publish(extra = {}) {
   chrome.action.setTitle({ title: actionTitle(live, (key, sub) => chrome.i18n.getMessage(key, sub)) }).catch(() => {});
 }
 
-const kept = { keys: null, pairing: null };
+const kept = { keys: null, pairing: null, sealKey: null };
 
 async function load() {
   // The extension keeps no sign-in (docs/chrome.md, "What's kept"): what an earlier version saved is deleted on every start.
@@ -122,6 +127,9 @@ async function load() {
   await forgetSavedSignIns(indexedStore).catch(() => {});
   kept.keys = (await indexedStore.get("keys")) || null;
   kept.pairing = (await indexedStore.get("pairing")) || null;
+  // The encryption key a phone seals a fill to (docs/chrome.md, "Release v2 and the seal"): made once per pairing, kept with
+  // it and wiped with it, and sent beside every hello under its own signature. Nothing opens with it while sealed fills are off.
+  kept.sealKey = kept.keys && kept.pairing ? await keptSealKey(indexedStore, { signingKey: kept.keys.privateKey, chromeId: kept.pairing.chromeId }).catch(() => null) : null;
 }
 
 async function manifestHash() {
@@ -140,6 +148,7 @@ async function wipe() {
   await chrome.storage.session.clear();
   kept.keys = null;
   kept.pairing = null;
+  kept.sealKey = null;
   publish();
 }
 

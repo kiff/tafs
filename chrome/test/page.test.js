@@ -20,6 +20,20 @@ try {
 const MASK = readFileSync(new URL("../src/mask.js", import.meta.url), "utf8");
 const PAGE = readFileSync(new URL("../src/page.js", import.meta.url), "utf8");
 const SIGNS = readFileSync(new URL("../src/signs.js", import.meta.url), "utf8");
+// The worker's half of a sealed fill, in the page for these tests: the run's marks (sealmarks.js) made from the values and handed
+// with them, as runner.js does, and kept for the next fill (`__runMarks`).
+const SEAL_HELPER = "\n;(() => {\n" + readFileSync(new URL("../src/sealmarks.js", import.meta.url), "utf8").replace(/^export /gm, "") + `
+  globalThis.newMarksForTest = newMarks;
+  globalThis.addMarksForTest = addMarks;
+  globalThis.sealFill = async (entries, id, origin) => {
+    const prior = globalThis.__runMarks || newMarks();
+    const m = { key: prior.key, base: prior.base, digests: [...prior.digests], rolls: prior.rolls.map((r) => [...r]) };
+    for (const e of entries) await addMarks(m, e.value);
+    const done = globalThis.TafsPage.fillSealed(entries, id, origin, m);
+    if (done && done.ok) globalThis.__runMarks = m;
+    return done;
+  };
+})();\n`;
 // The runner aims before every act on a ref (Runner, "no aim, no act"), and the page refuses an act it wasn't aimed for. The
 // tests of what an act does aim first, as the runner does: TafsPage.act here aims at the ref, then acts. The tests of the
 // pointer itself load the page without it.
@@ -83,7 +97,7 @@ async function open(url = "https://shop.example/account?session=abc#x") {
   await page.evaluate(() => (globalThis.chrome = { runtime: { sendMessage: () => {} } }));
   await page.addScriptTag({ content: MASK });
   await page.addScriptTag({ content: SIGNS });
-  await page.addScriptTag({ content: PAGE });
+  await page.addScriptTag({ content: PAGE + SEAL_HELPER });
   await page.addScriptTag({ content: AIMED });
   return page;
 }
@@ -176,9 +190,11 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   await page.close();
 });
 
-test("the page script has no way to type a saved value: the extension keeps none", { skip: !playwright }, async () => {
+test("the page script types a saved value only by the sealed fill, and only on a read it made", { skip: !playwright }, async () => {
   const page = await open();
-  assert.equal(await page.evaluate(() => typeof TafsPage.fillSealed), "undefined");
+  const e = [{ ref: "f1", part: "username", value: "x" }];
+  assert.deepEqual(await page.evaluate((x) => sealFill(x, "rd_000000000000000000000000", "https://shop.example"), e), { ok: false, code: "seal_origin" }, "no read yet");
+  assert.equal(await page.inputValue("#email"), "ana@shop.example");
   await page.close();
 });
 
@@ -397,7 +413,7 @@ async function openHTML(html) {
   await page.setContent(html);
   await page.addScriptTag({ content: MASK });
   await page.addScriptTag({ content: SIGNS });
-  await page.addScriptTag({ content: PAGE });
+  await page.addScriptTag({ content: PAGE + SEAL_HELPER });
   await page.addScriptTag({ content: AIMED });
   return page;
 }
@@ -706,19 +722,20 @@ test("Enter in a field is refused when its form's default button places an order
   const page = await openHTML(`<!doctype html><html><body>
 <form id="a"><input aria-label="Coupon A"><input type="image" class="paypal-button" alt="Pay" src="data:,"></form>
 <form id="b"><input aria-label="Coupon B"></form><button form="b" class="gpay-button">Pay</button>
-<form id="c"><input aria-label="Coupon C"><input type="image" alt="Go" src="data:,"></form><button form="c" class="gpay-button">Pay</button>
+<form id="c"><input aria-label="Coupon C"><button>Go</button></form><button form="c" class="gpay-button">Pay</button>
 </body></html>`);
   await page.evaluate(() => {
     for (const f of document.forms) f.addEventListener("submit", (e) => (e.preventDefault(), (window.__sent = (window.__sent || []).concat(f.id))));
   });
-  const press = async (label) => {
+  // A step that says no form: payment_step comes first, before the form a GET's Enter must say. Coupon C says its form.
+  const press = async (label, withForm = false) => {
     const read = await page.evaluate(() => TafsPage.read());
-    const r = read.fields.find((f) => f.label === label).ref;
-    return page.evaluate(([r, id]) => TafsPage.act({ kind: "press", ref: r, value: "Enter" }, id), [r, read.read_id]);
+    const field = read.fields.find((f) => f.label === label);
+    return page.evaluate(([r, f, id]) => TafsPage.act({ kind: "press", ref: r, value: "Enter", form: f }, id), [field.ref, withForm ? field.form : undefined, read.read_id]);
   };
   assert.deepEqual(await press("Coupon A"), { ok: false, code: "payment_step" }, "an image button is the default");
   assert.deepEqual(await press("Coupon B"), { ok: false, code: "payment_step" }, "a button outside the form that names it");
-  assert.deepEqual(await press("Coupon C"), { ok: true }, "the first in tree order is the default, not a later order button");
+  assert.deepEqual(await press("Coupon C", true), { ok: true }, "the first in tree order is the default, not a later order button");
   assert.deepEqual(await page.evaluate(() => window.__sent), ["c"]);
   await page.close();
 });
@@ -742,16 +759,383 @@ test("a step that says what its form sends is held to it at the submit: a form t
   // The page's script turns the GET into a POST after the read: the act's form is the read's, so the submit is stopped.
   const read = await page.evaluate(() => TafsPage.read());
   const go = read.controls.find((c) => c.label === "Go");
-  assert.deepEqual(go.form, { method: "get", action: "https://shop.example/search" });
+  assert.deepEqual(go.form, { method: "get", action: "https://shop.example/search", enctype: "application/x-www-form-urlencoded" });
   await page.evaluate(() => document.forms.s.setAttribute("method", "post"));
   assert.deepEqual(await page.evaluate(([r, f, id]) => TafsPage.act({ kind: "click", ref: r, form: f }, id), [go.ref, go.form, read.read_id]), { ok: false, code: "form_mismatch" });
   // Enter sends its form as its default button does, the button's own formaction included, and its field's mark says so.
   const colour = (await page.evaluate(() => TafsPage.read())).fields.find((f) => f.label === "Colour");
-  assert.deepEqual(colour.form, { method: "get", action: "https://shop.example/filter" });
+  assert.deepEqual(colour.form, { method: "get", action: "https://shop.example/filter", enctype: "application/x-www-form-urlencoded" });
   assert.deepEqual(await act({ kind: "press", value: "Enter" }, "Colour"), { ok: true });
   // A disabled default button: the browser's Enter submits nothing, and neither does the taf's.
   assert.deepEqual(await act({ kind: "press", value: "Enter", form: undefined }, "Size"), { ok: true });
   assert.deepEqual(await page.evaluate(() => window.__sent), ["s get /search", "t get /filter"]);
+  await page.close();
+});
+
+// The form hold: the bytes a submit sends are compared with the read's, built without the page's `formdata`
+// event, and a GET's exact address is what the request hold lets through. A form of every kind of entry: the address the page
+// says (`formRequest`) must be the one Chrome itself asks for.
+const FORM_ZOO = `<!doctype html><html><body>
+<form id="z" action="/search?old=1#frag">
+  <input name="q" aria-label="Find" value="red boots &amp; más ü 😀 a+b">
+  <input type="hidden" name="h" value="a+b c%20d;e=f&amp;g">
+  <input type="hidden" name="_charset_">
+  <input type="checkbox" name="c1" checked><input type="checkbox" name="c2" value="v" checked><input type="checkbox" name="c3">
+  <input type="radio" name="r" value="1"><input type="radio" name="r" value="2" checked>
+  <select name="s" multiple aria-label="Pick"><option selected>A</option><option value="b" selected>B</option><option selected disabled>C</option></select>
+  <select name="s2" aria-label="Off"><optgroup disabled label="g"><option selected>X</option></optgroup><option>Y</option></select>
+  <textarea name="t" aria-label="Note">one
+two</textarea>
+  <input name="dis" disabled value="x"><fieldset disabled><input name="fd" value="y"></fieldset>
+  <input name="" value="noname"><input value="unnamed">
+  <datalist><input name="dl" value="z"></datalist>
+  <input type="number" name="n" value="12">
+  <input type="search" name="q" value="second q">
+  <input type="reset" name="rs" value="r">
+  <button name="b" value="go">Go</button><button name="other" value="no">Other</button>
+</form>
+<input form="z" name="outside" value="o">
+</body></html>`;
+
+/** Acts [a] on the item the read names [label], with the read's own mark unless [a] says one; the page's answer. */
+async function formAct(page, a, label) {
+  const read = await page.evaluate(() => TafsPage.read());
+  const item = read.controls.find((c) => c.label === label) || read.fields.find((f) => f.label === label);
+  const x = { ...a, ref: item.ref, form: a.form === undefined ? item.form : a.form };
+  const exact = await page.evaluate(([y, id]) => TafsPage.formRequest(y, id), [x, read.read_id]);
+  return { read, item, exact, answer: () => page.evaluate(([y, id]) => TafsPage.act(y, id), [x, read.read_id]) };
+}
+
+test("the exact address a GET step's submit sends is the one Chrome asks for: every kind of entry, a click and a typed Enter", { skip: !playwright }, async () => {
+  for (const [a, label, typed] of [[{ kind: "click", submits: true }, "Go", null], [{ kind: "fill", keys: true, value: "trail shoes; x=1\n", submits: true }, "Find", "trail shoes; x=1"]]) {
+    const page = await openHTML(FORM_ZOO);
+    const { exact, answer } = await formAct(page, a, label);
+    assert.equal(exact.ok, true, JSON.stringify(exact));
+    const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/search");
+    assert.deepEqual(await answer(), { ok: true }, label);
+    const url = (await asked).url();
+    assert.equal(url, exact.url, label + ": byte for byte");
+    const sent = new URL(url).searchParams;
+    assert.equal(sent.get("q"), typed || "red boots & más ü 😀 a+b");
+    assert.equal(sent.get("t"), "one\r\ntwo", "line breaks as CRLF");
+    assert.equal(sent.get("_charset_"), "UTF-8");
+    assert.deepEqual(sent.getAll("s"), ["A", "b"]);
+    assert.equal(sent.has("old"), false, "a GET's fields replace the action's query");
+    assert.equal(url.includes("#"), false, "no fragment");
+    await page.close();
+  }
+});
+
+test("a submit whose entries aren't the read's is stopped at the submit: an added, dropped, renamed, swapped or changed field, a field of another kind, or a ; in a value", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body><form id="s" action="/search"><input name="q" aria-label="Find" value="boots"><input type="hidden" name="dry_run" value="1"><button name="go" value="1">Go</button><input type="hidden" name="t" value="2"></form></body></html>`;
+  for (const [why, change] of [
+    ["c: a field added", () => document.forms.s.insertAdjacentHTML("beforeend", '<input type="hidden" name="member" value="m-1001">')],
+    ["a field dropped", () => document.querySelector("[name=dry_run]").remove()],
+    ["a field renamed, its value kept", () => document.querySelector("[name=dry_run]").setAttribute("name", "dry")],
+    ["the last entry dropped", () => document.querySelector("[name=t]").remove()],
+    ["a hidden field turned into a shown one, its value kept", () => (document.querySelector("[name=dry_run]").type = "text")],
+    ["a field swapped for a new one with the same name and value", () => document.querySelector("[name=dry_run]").replaceWith(Object.assign(document.createElement("input"), { type: "hidden", name: "dry_run", value: "1" }))],
+    ["c4: a name repeated", () => document.forms.s.insertAdjacentHTML("beforeend", '<input type="hidden" name="q" value="boots">')],
+    ["an empty name given a value", () => document.forms.s.insertAdjacentHTML("beforeend", '<input type="hidden" name="=x" value="">')],
+    ["c3: a hidden value changed", () => (document.querySelector("[name=dry_run]").value = "0")],
+    ["c2: the shown value rewritten", () => (document.querySelector("[name=q]").value = "boots;member=m-1001")],
+    ["the submitter's value changed", () => (document.querySelector("[name=go]").value = "2")],
+    ["a formaction set on the submitter", () => document.querySelector("[name=go]").setAttribute("formaction", "/search?x=1")],
+  ]) {
+    const page = await openHTML(FORM);
+    let asked = false;
+    page.on("request", (r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/search" && (asked = true));
+    const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
+    assert.equal(exact.url, "https://shop.example/search?q=boots&dry_run=1&go=1&t=2", why);
+    await page.evaluate(change);
+    assert.deepEqual(await answer(), { ok: false, code: "form_mismatch" }, why);
+    await page.waitForTimeout(100);
+    assert.equal(asked, false, why + ": nothing asked");
+    await page.close();
+  }
+});
+
+test("a field's kind and identity are held at both layers: before the step (the exact address) and at the submit (the page's own click listener)", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body><form id="s" action="/search"><input name="q" aria-label="Find" value="boots"><input type="hidden" name="dry_run" value="1"><button name="go" value="1">Go</button></form></body></html>`;
+  const CHANGES = {
+    "a hidden field shown": () => (document.querySelector("[name=dry_run]").type = "text"),
+    "a field swapped for a new one with the same name and value": () => document.querySelector("[name=dry_run]").replaceWith(Object.assign(document.createElement("input"), { type: "hidden", name: "dry_run", value: "1" })),
+  };
+  for (const [why, change] of Object.entries(CHANGES)) {
+    // After the read, before the step: the step's own check refuses it, before any hold or submit.
+    let page = await openHTML(FORM);
+    let read = await page.evaluate(() => TafsPage.read());
+    let go = read.controls.find((c) => c.label === "Go");
+    await page.evaluate(change);
+    const a = { kind: "click", ref: go.ref, submits: true, form: go.form };
+    assert.deepEqual(await page.evaluate(([y, id]) => TafsPage.formRequest(y, id), [a, read.read_id]), { ok: false, code: "form_mismatch" }, why + ": before the step");
+    await page.close();
+    // In the page's own click listener, after the step's check: the submit itself is stopped.
+    page = await openHTML(FORM);
+    await page.evaluate((src) => document.querySelector("[name=go]").addEventListener("click", new Function(src)), `(${change.toString()})()`);
+    const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
+    assert.equal(exact.ok, true, why + ": the step's check passes, the form unchanged yet");
+    let asked = false;
+    page.on("request", (r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/search" && (asked = true));
+    assert.deepEqual(await answer(), { ok: false, code: "form_mismatch" }, why + ": at the submit");
+    await page.waitForTimeout(100);
+    assert.equal(asked, false, why + ": nothing asked");
+    await page.close();
+  }
+});
+
+test("a choice the step set without changing it is held too: a box already ticked, a radio already picked, then switched by the page", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body><form action="/find"><input name="q" aria-label="Find" value="tea">
+<input type="checkbox" name="w" value="weekly" aria-label="Weekly" checked>
+<input type="radio" name="pack" value="one" aria-label="One" checked><input type="radio" name="pack" value="six" aria-label="Six">
+<button>Go</button></form></body></html>`;
+  for (const [label, sw] of [["Weekly", () => (document.querySelector("[name=w]").checked = false)], ["One", () => (document.querySelector("[value=six]").checked = true)]]) {
+    const page = await openHTML(FORM);
+    const read = await page.evaluate(() => TafsPage.read());
+    const f = read.fields.find((x) => x.label === label);
+    assert.deepEqual(await page.evaluate(([y, id]) => TafsPage.act(y, id), [{ kind: "check", ref: f.ref, value: "checked" }, read.read_id]), { ok: true }, label);
+    await page.evaluate(sw);
+    let asked = false;
+    page.on("request", (r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/find" && (asked = true));
+    const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
+    assert.deepEqual(exact, { ok: false, code: "form_mismatch" }, label);
+    assert.deepEqual(await answer(), { ok: false, code: "form_mismatch" }, label);
+    await page.waitForTimeout(100);
+    assert.equal(asked, false, label + ": nothing asked");
+    await page.close();
+  }
+});
+
+test("a typed Enter whose value the page rewrites at the submit is stopped; the same Enter left alone goes", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body><form id="s" action="/search"><input name="q" aria-label="Find"><button>Go</button></form></body></html>`;
+  for (const [rewrite, code] of [[true, "form_mismatch"], [false, undefined]]) {
+    const page = await openHTML(FORM);
+    if (rewrite) await page.evaluate(() => document.querySelector("[name=q]").addEventListener("keydown", (e) => e.key === "Enter" && (e.target.value += " sale")));
+    const { exact, answer } = await formAct(page, { kind: "fill", keys: true, value: "boots\n", submits: true }, "Find");
+    assert.equal(exact.url, "https://shop.example/search?q=boots");
+    const got = await answer();
+    assert.equal(got.code, code, JSON.stringify(got));
+    await page.close();
+  }
+});
+
+test("a GET is marked whatever its enctype, as the urlencoded query it sends; every POST is marked with the enctype it sends; a GET's other charset gets no mark", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<form action="/a"><input name="q" aria-label="Plain"><button>A</button></form>
+<form action="/b" enctype="multipart/form-data"><input name="q" aria-label="Multi"><button>B</button></form>
+<form action="/c" method="post" enctype="text/plain"><input name="q" aria-label="Text"><button>C</button></form>
+<form action="/d"><input name="q" aria-label="Over"><button formenctype="multipart/form-data">D</button><button formenctype="text/plain">D2</button></form>
+<form action="/e" accept-charset="UTF-8"><input name="q" aria-label="Charset"><button>E</button></form>
+<form action="/f" enctype="bogus"><input name="q" aria-label="Unknown"><button>F</button></form>
+<form action="/g" method="post" enctype="multipart/form-data"><input type="password" aria-label="Word"><input type="file" aria-label="File"><button>G</button></form>
+<form action="/h"><input name="q" aria-label="Turned"><button formmethod="post" formenctype="multipart/form-data">H</button></form>
+<div><button form="o" formmethod="post">Outside</button></div><form id="o" action="/o"><input name="q" aria-label="Far"></form>
+<form action="http://shop.example/i" method="post"><input name="q" aria-label="Plain http"><button>I</button></form>
+</body></html>`);
+  const read = await page.evaluate(() => TafsPage.read());
+  const mark = (label) => (read.controls.find((c) => c.label === label) || read.fields.find((f) => f.label === label) || {}).form;
+  const U = "application/x-www-form-urlencoded";
+  assert.deepEqual(mark("A"), { method: "get", action: "https://shop.example/a", enctype: U });
+  assert.deepEqual(mark("B"), { method: "get", action: "https://shop.example/b", enctype: U }, "c5 on a GET: its entries go as a urlencoded query");
+  assert.deepEqual(mark("D"), { method: "get", action: "https://shop.example/d", enctype: U }, "a GET's formenctype changes nothing");
+  assert.deepEqual(mark("D2"), { method: "get", action: "https://shop.example/d", enctype: U });
+  assert.equal(mark("E"), undefined, "an accept-charset");
+  assert.deepEqual(mark("F"), { method: "get", action: "https://shop.example/f", enctype: U }, "an enctype the browser doesn't know is urlencoded");
+  assert.deepEqual(mark("C"), { method: "post", action: "https://shop.example/c", enctype: "text/plain" }, "a text/plain POST is marked, to be refused");
+  assert.deepEqual(mark("G"), { method: "post", action: "https://shop.example/g", enctype: "multipart/form-data" }, "a POST holding a password and a file is marked");
+  assert.deepEqual(mark("H"), { method: "post", action: "https://shop.example/h", enctype: "multipart/form-data" }, "the submitter's formmethod and formenctype");
+  assert.deepEqual(mark("Turned"), { method: "post", action: "https://shop.example/h", enctype: "multipart/form-data" }, "Enter in its field sends as its default button");
+  assert.deepEqual(mark("Outside"), { method: "post", action: "https://shop.example/o", enctype: U }, "a button outside its form, by form=");
+  assert.deepEqual(mark("Far"), { method: "post", action: "https://shop.example/o", enctype: U });
+  assert.equal(mark("I"), undefined, "a POST to plain http takes no mark, as any form's: it stays irreversible");
+  await page.close();
+  // A page in another charset: a GET's bytes aren't UTF-8, so it's not marked; a POST still is.
+  const latin = await ctx.newPage();
+  await latin.route("https://latin.example/**", (route) => route.fulfill({ status: 200, contentType: "text/html; charset=windows-1252", body: '<!doctype html><html><body><form action="/s"><input name="q" aria-label="Find"><button>Go</button></form><form action="/p" method="post"><input name="q" aria-label="Note"><button>Save</button></form></body></html>' }));
+  await latin.goto("https://latin.example/");
+  await latin.addScriptTag({ content: MASK });
+  await latin.addScriptTag({ content: SIGNS });
+  await latin.addScriptTag({ content: PAGE });
+  const there = await latin.evaluate(() => TafsPage.read());
+  assert.equal(there.controls.find((c) => c.label === "Go").form, undefined, "a windows-1252 page's GET");
+  assert.deepEqual(there.controls.find((c) => c.label === "Save").form, { method: "post", action: "https://latin.example/p", enctype: U });
+  await latin.close();
+});
+
+test("a marked submit goes only while what the taf typed or chose still holds what its step set: a page that switches it sends nothing", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body><form action="/find">
+<input name="q" aria-label="Find">
+<select name="size" aria-label="Size"><option value="">Any</option><option value="small">Small</option><option value="large">Large</option></select>
+<input type="checkbox" name="w" value="weekly" aria-label="Weekly">
+<input type="radio" name="pack" value="one" aria-label="One" checked><input type="radio" name="pack" value="six" aria-label="Six">
+<button>Go</button></form></body></html>`;
+  const step = async (page, a, label) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const f = read.fields.find((x) => x.label === label);
+    return page.evaluate(([y, id]) => TafsPage.act(y, id), [{ ...a, ref: f.ref }, read.read_id]);
+  };
+  const SWITCH = {
+    "the select, at once": () => document.querySelector("[name=size]").addEventListener("change", (e) => (e.target.value = "large")),
+    "the select, a moment later": () => document.querySelector("[name=size]").addEventListener("change", (e) => setTimeout(() => (e.target.value = "large"), 0)),
+    "the box, unticked": () => document.querySelector("[name=w]").addEventListener("click", (e) => setTimeout(() => (e.target.checked = false), 0)),
+    "the radio, put back": () => document.querySelector("[value=six]").addEventListener("click", () => setTimeout(() => (document.querySelector("[value=one]").checked = true), 0)),
+    "the typed words, rewritten": () => document.querySelector("[name=q]").addEventListener("input", (e) => e.target.value === "tea" && (e.target.value = "tea sale")),
+  };
+  for (const [why, sw] of [[null, null], ...Object.entries(SWITCH)]) {
+    const page = await openHTML(FORM);
+    if (sw) await page.evaluate(sw);
+    for (const [a, label] of [[{ kind: "fill", value: "tea" }, "Find"], [{ kind: "select", value: "Small" }, "Size"], [{ kind: "check", value: "checked" }, "Weekly"], [{ kind: "check", value: "checked" }, "Six"]]) {
+      assert.deepEqual(await step(page, a, label), { ok: true }, (why || "left alone") + ": " + label);
+    }
+    await page.waitForTimeout(20);
+    const hits = [];
+    page.on("request", (r) => r.isNavigationRequest() && hits.push(r.url()));
+    const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
+    if (!why) {
+      // A tick sends its own value, and a radio picked over a checked one sends the picked one: what the steps set goes.
+      assert.equal(exact.url, "https://shop.example/find?q=tea&size=small&w=weekly&pack=six", JSON.stringify(exact));
+      const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/find");
+      assert.deepEqual(await answer(), { ok: true });
+      assert.equal((await asked).url(), exact.url, "byte for byte");
+    } else {
+      assert.deepEqual(exact, { ok: false, code: "form_mismatch" }, why);
+      assert.deepEqual(await answer(), { ok: false, code: "form_mismatch" }, why);
+      await page.waitForTimeout(50);
+      assert.deepEqual(hits.filter((u) => new URL(u).pathname === "/find"), [], why + ": nothing sent");
+    }
+    await page.close();
+  }
+});
+
+test("a pin never refuses the taf's own later act or the person's edit: a date or number set in one go, a re-picked radio, a box clicked, a field the person retyped", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body><form action="/find">
+<input name="q" aria-label="Find"><input type="date" name="d" aria-label="Day"><input type="number" name="n" step="any" aria-label="Count">
+<textarea name="t" aria-label="Note"></textarea>
+<input type="checkbox" name="w" value="weekly" aria-label="Weekly">
+<input type="radio" name="pack" value="one" aria-label="One" checked><input type="radio" name="pack" value="six" aria-label="Six">
+<button>Go</button></form></body></html>`;
+  const step = async (page, a, label) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const f = read.fields.find((x) => x.label === label) || read.controls.find((x) => x.label === label);
+    return page.evaluate(([y, id]) => TafsPage.act(y, id), [{ ...a, ref: f.ref }, read.read_id]);
+  };
+  const page = await openHTML(FORM);
+  for (const [a, label] of [
+    [{ kind: "fill", value: "tea" }, "Find"],
+    [{ kind: "fill", value: "2026-12-10" }, "Day"],
+    [{ kind: "fill", value: "-1.5" }, "Count"],
+    [{ kind: "fill", keys: true, value: "a\r\nb" }, "Note"],
+    [{ kind: "check", value: "checked" }, "Weekly"],
+    [{ kind: "check", value: "checked" }, "Six"],
+    [{ kind: "check", value: "checked" }, "One"], // the taf picks again: Six isn't held to its old pick
+    [{ kind: "click" }, "Weekly"], // a click on the box unticks it as the click lands: no step's pin holds it now
+  ]) assert.deepEqual(await step(page, a, label), { ok: true }, label);
+  // The person retypes the search: their keys make the field theirs (focus moves there with no press, so the keys alone do it).
+  await page.focus("[name=q]");
+  await page.keyboard.press("End");
+  await page.keyboard.type(" green");
+  const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
+  assert.equal(exact.url, "https://shop.example/find?q=tea+green&d=2026-12-10&n=-1.5&t=a%0D%0A%0D%0Ab&pack=one", JSON.stringify(exact));
+  const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/find");
+  assert.deepEqual(await answer(), { ok: true });
+  assert.equal((await asked).url(), exact.url, "byte for byte");
+  await page.close();
+});
+
+test("a GET form's address is Chrome's byte for byte whatever its enctype: a multipart form, and a submitter's formenctype=text/plain", { skip: !playwright }, async () => {
+  const FORM = `<!doctype html><html><body>
+<form action="/m" enctype="multipart/form-data"><input name="q" aria-label="Multi" value="a b&amp;c ü"><input type="hidden" name="h" value="1;2"><button name="go" value="m">M</button></form>
+<form action="/t"><input name="q" aria-label="Text" value="x+y=z"><textarea name="n">one
+two</textarea><button name="go" value="t" formenctype="text/plain">T</button></form>
+</body></html>`;
+  for (const [label, path] of [["M", "/m"], ["T", "/t"]]) {
+    const page = await openHTML(FORM);
+    // A step's form may say the mark's enctype, never another one: the form's own isn't what's sent.
+    const said = await formAct(page, { kind: "click", submits: true, form: { method: "get", action: "https://shop.example" + path, enctype: label === "M" ? "multipart/form-data" : "text/plain" } }, label);
+    assert.deepEqual(said.exact, { ok: false, code: "form_mismatch" }, label + ": another enctype");
+    const { item, exact, answer } = await formAct(page, { kind: "click", submits: true }, label);
+    assert.equal(item.form.enctype, "application/x-www-form-urlencoded", label);
+    assert.equal(exact.ok, true, JSON.stringify(exact));
+    const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === path);
+    assert.deepEqual(await answer(), { ok: true }, label);
+    const req = await asked;
+    assert.equal(req.method(), "GET", label);
+    assert.equal(req.url(), exact.url, label + ": byte for byte");
+    await page.close();
+  }
+});
+
+test("a POST step is refused form_post_hosted before its submit; a submit the read can't say is refused form_mismatch before it", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<form id="p" action="/save" method="post"><input name="q" aria-label="Note"><button>Save</button></form>
+<form id="i" action="/find"><input name="q" aria-label="Look"><input type="image" name="pic" alt="Find" title="Find" src="data:,"></form>
+<form id="f" action="/up"><input name="q" aria-label="Up"><input type="hidden" name="h" dirname="h.dir"><button>Send</button></form>
+</body></html>`);
+  await page.evaluate(() => {
+    window.__sent = [];
+    for (const f of document.forms) f.addEventListener("submit", (e) => (e.preventDefault(), window.__sent.push(f.id)));
+  });
+  const post = await formAct(page, { kind: "click", submits: true }, "Save");
+  assert.deepEqual(post.item.form, { method: "post", action: "https://shop.example/save", enctype: "application/x-www-form-urlencoded" }, "the read still says what it sends");
+  assert.deepEqual(post.exact, { ok: false, code: "form_post_hosted" });
+  assert.deepEqual(await post.answer(), { ok: false, code: "form_post_hosted" });
+  const image = await formAct(page, { kind: "click", submits: true }, "Find");
+  assert.deepEqual(image.item.form, { method: "get", action: "https://shop.example/find", enctype: "application/x-www-form-urlencoded" });
+  assert.deepEqual(await image.answer(), { ok: false, code: "form_mismatch" }, "an image button's click point counts");
+  const dir = await formAct(page, { kind: "click", submits: true }, "Send");
+  assert.deepEqual(await dir.answer(), { ok: false, code: "form_mismatch" }, "a dirname");
+  assert.deepEqual(await page.evaluate(() => window.__sent), [], "nothing submitted");
+  // Another read since: the address is the newer read's to say.
+  const stale = await formAct(page, { kind: "click", submits: true }, "Send");
+  await page.evaluate(() => TafsPage.read());
+  assert.deepEqual(stale.exact.code, "form_mismatch");
+  await page.close();
+});
+
+test("a submit input with no value sends Chrome's own label, so its step is refused before it; one with a value goes", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body>
+<form id="a" action="/s"><input name="q" aria-label="Find" value="boots"><input type="submit" name="go"></form>
+<form id="b" action="/t"><input name="q" aria-label="Look" value="boots"><input type="submit" name="go" value="Search"></form>
+<form id="c" action="/u"><input name="q" aria-label="Seek" value="boots"><input type="submit"></form>
+</body></html>`);
+  const read = await page.evaluate(() => TafsPage.read());
+  const controls = read.controls.filter((c) => c.form);
+  assert.equal(controls.length, 3);
+  const exact = await page.evaluate(([cs, id]) => cs.map((c) => TafsPage.formRequest({ kind: "click", ref: c.ref, form: c.form }, id)), [controls, read.read_id]);
+  assert.deepEqual(exact[0], { ok: false, code: "form_mismatch" }, "a named submit input with no value");
+  assert.equal(exact[1].url, "https://shop.example/t?q=boots&go=Search", "its own value");
+  assert.equal(exact[2].url, "https://shop.example/u?q=boots", "no name, no entry");
+  await page.close();
+});
+
+test("a typed Enter is held to what the field holds once typed: a URL field cleans its value as the browser does", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body><form id="s" action="/go"><input name="q" aria-label="Find" value="x"><input type="url" name="site" aria-label="Site"><button>Go</button></form></body></html>`);
+  const { exact, answer } = await formAct(page, { kind: "fill", keys: true, value: "  https://shop.example/a b \n", submits: true }, "Site");
+  const held = await page.evaluate(() => {
+    const p = document.createElement("input");
+    p.type = "url";
+    for (const ch of "  https://shop.example/a b ") p.value = p.value + ch;
+    return p.value;
+  });
+  assert.equal(exact.url, "https://shop.example/go?q=x&site=" + new URLSearchParams({ s: held }).toString().slice(2), "the cleaned value, not the typed one");
+  const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/go");
+  assert.deepEqual(await answer(), { ok: true });
+  assert.equal((await asked).url(), exact.url, "Chrome sends what the hold lets through");
+  await page.close();
+});
+
+test("a read builds its entries silently: the page's formdata listener isn't called by a read, and a field it adds at the submit isn't the read's", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body><form id="s" action="/search"><input name="q" aria-label="Find" value="boots"><button>Go</button></form></body></html>`);
+  await page.evaluate(() => {
+    window.__formdata = 0;
+    document.forms.s.addEventListener("formdata", (e) => (window.__formdata++, e.formData.append("member", "m-1001")));
+  });
+  const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
+  assert.equal(await page.evaluate(() => window.__formdata), 0, "a read fires no formdata");
+  assert.equal(exact.url, "https://shop.example/search?q=boots", "the read's address has no member");
+  const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/search");
+  assert.deepEqual(await answer(), { ok: true }, "the page's own check can't see it: the request hold's exact address is what stops it (runner.js formHold)");
+  assert.notEqual((await asked).url(), exact.url, "Chrome's request isn't the address the hold lets through");
   await page.close();
 });
 
@@ -768,7 +1152,8 @@ test("a page that handles Enter itself is left to it; ArrowDown and Escape reach
   });
   for (const key of ["ArrowDown", "Escape", "Enter"]) {
     const read = await page.evaluate(() => TafsPage.read());
-    assert.deepEqual(await page.evaluate(([k, id]) => TafsPage.act({ kind: "press", ref: "f1", value: k }, id), [key, read.read_id]), { ok: true });
+    const form = key === "Enter" ? read.fields[0].form : undefined;
+    assert.deepEqual(await page.evaluate(([k, f, id]) => TafsPage.act({ kind: "press", ref: "f1", value: k, form: f }, id), [key, form, read.read_id]), { ok: true });
   }
   assert.deepEqual(await page.evaluate(() => window.__keys), ["ArrowDown", "Escape", "Enter"]);
   assert.equal(await page.evaluate(() => !!window.__sent), false, "the page cancelled Enter: nothing is submitted");
@@ -804,8 +1189,8 @@ test("a fill with keys that ends in a line break presses Enter: a script's searc
   });
   const fill = async (label, value) => {
     const read = await page.evaluate(() => TafsPage.read());
-    const ref = read.fields.find((f) => f.label === label).ref;
-    return page.evaluate(([r, v, id]) => TafsPage.act({ kind: "fill", ref: r, value: v, keys: true }, id), [ref, value, read.read_id]);
+    const field = read.fields.find((f) => f.label === label);
+    return page.evaluate(([r, v, f, id]) => TafsPage.act({ kind: "fill", ref: r, value: v, keys: true, form: f }, id), [field.ref, value, field.form, read.read_id]);
   };
   assert.deepEqual(await fill("Find", "câble USB-C\n"), { ok: true });
   assert.equal(await page.inputValue("#js"), "câble USB-C", "the line break isn't typed");
@@ -891,7 +1276,7 @@ async function openWithBar(state = { run: "run_1", words: "Rae is working", here
   });
   await page.addScriptTag({ content: MASK });
   await page.addScriptTag({ content: SIGNS });
-  await page.addScriptTag({ content: PAGE });
+  await page.addScriptTag({ content: PAGE + SEAL_HELPER });
   await page.addScriptTag({ content: AIMED });
   await page.addScriptTag({ content: BAR });
   assert.deepEqual(await page.evaluate((s) => TafsBar.show(s), state), { ok: true });
@@ -1023,7 +1408,7 @@ async function openWithSigns({ reduced = false } = {}) {
   });
   await page.addScriptTag({ content: MASK });
   await page.addScriptTag({ content: SIGNS });
-  await page.addScriptTag({ content: PAGE });
+  await page.addScriptTag({ content: PAGE + SEAL_HELPER });
   return page;
 }
 
@@ -1204,7 +1589,7 @@ test("an act whose link or form would leave the run's sites is refused before it
   await page.evaluate(() => (globalThis.chrome = { runtime: { sendMessage: () => {} } }));
   await page.addScriptTag({ content: MASK });
   await page.addScriptTag({ content: SIGNS });
-  await page.addScriptTag({ content: PAGE });
+  await page.addScriptTag({ content: PAGE + SEAL_HELPER });
   await page.addScriptTag({ content: AIMED });
   const { SENSITIVE, NEVER_OPENED, LOCAL_SUFFIXES } = await import("../src/sites.js");
   // What the run's fence lets through (runner.js fenceOf): shop.example granted, paypal.com granted too, no sensitive site allowed.
@@ -1247,7 +1632,7 @@ test("the page's check before an act gives refuseURL's very code for every addre
   await page.evaluate(() => (globalThis.chrome = { runtime: { sendMessage: () => {} } }));
   await page.addScriptTag({ content: MASK });
   await page.addScriptTag({ content: SIGNS });
-  await page.addScriptTag({ content: PAGE });
+  await page.addScriptTag({ content: PAGE + SEAL_HELPER });
   await page.addScriptTag({ content: AIMED });
   const urls = [
     "https://shop.example/", "https://help.shop.example/a", "https://elsewhere.example/", "http://shop.example/", "https://x@shop.example/",
@@ -1297,7 +1682,7 @@ test("an act on what the page made unusable is refused disabled, and a checked r
   await page.evaluate(() => (globalThis.chrome = { runtime: { sendMessage: () => {} } }));
   await page.addScriptTag({ content: MASK });
   await page.addScriptTag({ content: SIGNS });
-  await page.addScriptTag({ content: PAGE });
+  await page.addScriptTag({ content: PAGE + SEAL_HELPER });
   await page.addScriptTag({ content: AIMED });
   const act = async (a, label) => {
     const read = await page.evaluate(() => TafsPage.read());
@@ -1500,5 +1885,507 @@ test("every control that sends a form is marked submits, inside its form or nami
     assert.ok(byLabel[label], label + " is read");
     assert.equal(byLabel[label].submits, false, label + " sends no form");
   }
+  await page.close();
+});
+
+// The sealed fill (docs/chrome.md, "What the extension does with one"): typed once, in the top frame, at the release's origin, on its read,
+// into fields its parts fit; then the fields stay out of every read, picture and later act.
+test("a sealed fill types each value once, then the field reads with no value, is covered and takes no later act", { skip: !playwright }, async () => {
+  const page = await open();
+  await page.evaluate(() => {
+    document.querySelector("#email").value = "";
+    document.querySelector("#pw").value = "";
+  });
+  let read = await page.evaluate(() => TafsPage.read());
+  const ref = (label) => read.fields.find((f) => f.label === label).ref;
+  const coversBefore = (await page.evaluate(() => TafsPage.shotCovers({}))).boxes.length;
+  const lookBefore = await page.evaluate(() => TafsPage.lookFacts({}));
+  const entries = [{ ref: ref("Email"), part: "username", value: "ana@sealed.example" }, { ref: ref("Password"), part: "password", value: "pw sécret ✓" }];
+  const inputs = await page.evaluate(() => {
+    globalThis.__inputs = [];
+    for (const id of ["email", "pw"]) document.getElementById(id).addEventListener("input", (e) => __inputs.push(e.target.id));
+  });
+  assert.equal(inputs, undefined);
+  assert.deepEqual(await page.evaluate(([e, id]) => sealFill(e, id, "https://shop.example"), [entries, read.read_id]), { ok: true });
+  assert.equal(await page.inputValue("#email"), "ana@sealed.example");
+  assert.equal(await page.inputValue("#pw"), "pw sécret ✓");
+  assert.deepEqual(await page.evaluate(() => __inputs), ["email", "pw"], "the page hears each fill as typed");
+  assert.deepEqual(await page.evaluate(([e, id]) => sealFill(e, id, "https://shop.example"), [entries, read.read_id]), { ok: false, code: "seal_origin" }, "the read is spent");
+  read = await page.evaluate(() => TafsPage.read());
+  const email = read.fields.find((f) => f.label === "Email");
+  assert.equal(email.sealed, true);
+  assert.equal(email.value, undefined);
+  assert.equal(read.fields.find((f) => f.label === "Password").sealed, true);
+  assert.ok(!JSON.stringify(read).includes("ana@sealed.example") && !JSON.stringify(read).includes("sécret"), "no value in the read");
+  const tree = await page.evaluate(() => TafsPage.readPage({ sites: ["shop.example"] }));
+  assert.ok(!JSON.stringify(tree).includes("ana@sealed.example"), "nor in the structured read");
+  for (const a of [{ kind: "fill", ref: email.ref, value: "x" }, { kind: "press", ref: email.ref, value: "Enter" }, { kind: "select", ref: email.ref, value: "x" }]) {
+    read = await page.evaluate(() => TafsPage.read());
+    assert.deepEqual(await page.evaluate(([x, id]) => TafsPage.act(x, id), [a, read.read_id]), { ok: false, code: "sealed_field" }, a.kind);
+  }
+  assert.equal(await page.inputValue("#email"), "ana@sealed.example");
+  assert.equal((await page.evaluate(() => TafsPage.shotCovers({}))).boxes.length, coversBefore + 1, "the email field is covered in a step's picture");
+  const look = await page.evaluate(() => TafsPage.lookFacts({}));
+  assert.equal(look.boxes.length, lookBefore.boxes.length + 1, "and in a look");
+  assert.equal(look.fields.filter((f) => f.sealed).length, 2);
+  await page.close();
+});
+
+test("a value the phone filled stays out of the look's text check, where one typed counts", { skip: !playwright }, async () => {
+  const html = `<!doctype html><html><head><title>Sign in</title></head><body><h1>Sign in</h1><form>
+<label for="u">Username</label><input id="u" autocomplete="username"><label for="p">Password</label><input id="p" type="password"></form></body></html>`;
+  const page = await openHTML(html);
+  const card = "4242 4242 4242 4242";
+  await page.fill("#u", card);
+  assert.equal((await page.evaluate(() => TafsPage.lookFacts({}))).text_secret, true, "a typed value counts");
+  await page.fill("#u", "");
+  const read = await page.evaluate(() => TafsPage.read());
+  const u = read.fields.find((f) => f.label === "Username");
+  assert.deepEqual(await page.evaluate(([r, id, v]) => sealFill([{ ref: r, part: "username", value: v }], id, "https://shop.example"), [u.ref, read.read_id, card]), { ok: true });
+  assert.equal(await page.inputValue("#u"), card);
+  const look = await page.evaluate(() => TafsPage.lookFacts({}));
+  assert.equal(look.text_secret, false, "the sealed value isn't read for it");
+  assert.deepEqual(look.fields, [{ kind: "", sealed: true }, { kind: "password" }]);
+  await page.close();
+});
+
+test("a sealed fill types nothing unless every field fits, in the top frame, at the origin, on the read", { skip: !playwright }, async () => {
+  const page = await open();
+  await page.evaluate(() => {
+    document.querySelector("#email").value = "";
+    document.querySelector("#pw").value = "";
+  });
+  const fill = async (entries, origin = "https://shop.example", id) => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const ref = (label) => read.fields.find((f) => f.label === label).ref;
+    const e = entries.map(([label, part, value]) => ({ ref: ref(label), part, value }));
+    return page.evaluate(([x, i, o]) => sealFill(x, i, o), [e, id || read.read_id, origin]);
+  };
+  const untouched = async (why) => {
+    assert.equal(await page.inputValue("#email"), "", why);
+    assert.equal(await page.inputValue("#pw"), "", why);
+  };
+  assert.deepEqual(await fill([["Email", "username", "a"], ["Password", "password", "b"]], "https://www.shop.example"), { ok: false, code: "seal_origin" });
+  assert.deepEqual(await fill([["Email", "username", "a"], ["Password", "password", "b"]], "https://shop.example", "rd_000000000000000000000000"), { ok: false, code: "seal_origin" });
+  assert.deepEqual(await fill([["Email", "username", "a"], ["Password", "username", "b"]]), { ok: false, code: "secret_field" }, "a username into a password field");
+  assert.deepEqual(await fill([["Email", "password", "a"]]), { ok: false, code: "secret_field" }, "a password into an email field");
+  assert.deepEqual(await fill([["Size", "username", "a"]]), { ok: false, code: "secret_field" }, "a list");
+  assert.deepEqual(await fill([["Code", "password", "a"]]), { ok: false, code: "secret_field" }, "a one-time code field");
+  assert.deepEqual(await fill([["Email", "username", "a"], ["Email", "username", "b"]]), { ok: false, code: "seal_invalid" }, "one field twice");
+  assert.deepEqual(await fill([["Email", "address", "a"]]), { ok: false, code: "seal_invalid" }, "a part not yet built");
+  assert.deepEqual(await fill([]), { ok: false, code: "seal_invalid" });
+  assert.deepEqual(await fill([["Email", "username", "a"], ["Password", "password", "b"], ["Email", "username", "c"]]), { ok: false, code: "seal_invalid" });
+  await page.evaluate(() => (document.querySelector("#pw").readOnly = true));
+  assert.deepEqual(await fill([["Email", "username", "a"], ["Password", "password", "b"]]), { ok: false, code: "read_only" }, "the email isn't typed either");
+  await page.evaluate(() => {
+    const pw = document.querySelector("#pw");
+    pw.readOnly = false;
+    pw.disabled = true;
+  });
+  assert.deepEqual(await fill([["Email", "username", "a"], ["Password", "password", "b"]]), { ok: false, code: "disabled" });
+  await untouched("nothing was typed by any refusal");
+  // In a frame of the page's own origin: refused, even with the right origin and read.
+  await page.evaluate(() => {
+    const f = document.createElement("iframe");
+    f.src = "https://shop.example/frame";
+    f.style.cssText = "width:900px;height:900px";
+    document.body.append(f);
+  });
+  await page.waitForFunction(() => {
+    try {
+      const d = document.querySelector("iframe").contentDocument;
+      return d && d.readyState === "complete" && d.querySelector("#pw");
+    } catch {
+      return false;
+    }
+  });
+  const frame = page.frames().find((f) => f !== page.mainFrame());
+  await frame.evaluate(() => {
+    globalThis.chrome = { runtime: { sendMessage: () => {} } };
+    document.querySelector("#email").value = "";
+    document.querySelector("#pw").value = "";
+  });
+  await frame.addScriptTag({ content: MASK });
+  await frame.addScriptTag({ content: SIGNS });
+  await frame.addScriptTag({ content: PAGE + SEAL_HELPER });
+  assert.equal(await frame.evaluate(() => location.origin), "https://shop.example", "a frame of the page's own origin");
+  const fread = await frame.evaluate(() => TafsPage.read());
+  const fref = (label) => fread.fields.find((f) => f.label === label).ref;
+  const fe = [{ ref: fref("Email"), part: "username", value: "a" }, { ref: fref("Password"), part: "password", value: "b" }];
+  assert.deepEqual(await frame.evaluate(([x, i]) => sealFill(x, i, "https://shop.example"), [fe, fread.read_id]), { ok: false, code: "seal_origin" });
+  assert.equal(await frame.inputValue("#pw"), "");
+  assert.equal(await frame.inputValue("#email"), "");
+  await page.close();
+});
+
+test("a field already filled takes no second sealed fill, and one the page swaps in holding a filled value is sealed too", { skip: !playwright }, async () => {
+  const html = `<!doctype html><html><head><title>Sign in</title></head><body><h1>Sign in</h1><form id="f">
+<label for="u">Username</label><input id="u" autocomplete="username"><label for="p">Secret</label><input id="p" type="password">
+<label for="n">Note</label><input id="n"></form></body></html>`;
+  const page = await openHTML(html);
+  let read = await page.evaluate(() => TafsPage.read());
+  const ref = (label) => read.fields.find((f) => f.label === label).ref;
+  const filled = [{ ref: ref("Username"), part: "username", value: "ana_test" }, { ref: ref("Secret"), part: "password", value: "pw sécret 1" }];
+  assert.deepEqual(await page.evaluate(([e, id]) => sealFill(e, id, "https://shop.example"), [filled, read.read_id]), { ok: true });
+  read = await page.evaluate(() => TafsPage.read());
+  assert.deepEqual(await page.evaluate(([r, id]) => sealFill([{ ref: r, part: "username", value: "bo" }], id, "https://shop.example"), [ref("Username"), read.read_id]), { ok: false, code: "sealed_field" });
+  assert.equal(await page.inputValue("#u"), "ana_test");
+  // "Show password": the page puts a plain text field, named nothing a password reads by, in place of the filled one.
+  await page.evaluate(() => {
+    const old = document.getElementById("p");
+    const shown = document.createElement("input");
+    shown.id = "shown";
+    shown.type = "text";
+    shown.setAttribute("aria-label", "Shown");
+    shown.value = old.value;
+    old.replaceWith(shown);
+    document.getElementById("n").value = "a note of mine";
+  });
+  read = await page.evaluate(() => TafsPage.read());
+  const shown = read.fields.find((f) => f.label === "Shown");
+  assert.equal(shown.sealed, true);
+  assert.equal(shown.value, undefined);
+  assert.ok(!JSON.stringify(read).includes("sécret"), "no value in the read");
+  assert.equal(read.fields.find((f) => f.label === "Note").value, "a note of mine", "a field with another value reads as before");
+  assert.equal(read.fields.find((f) => f.label === "Note").sealed, undefined);
+  assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.act({ kind: "fill", ref: r, value: "x" }, id), [shown.ref, read.read_id]), { ok: false, code: "sealed_field" });
+  const look = await page.evaluate(() => TafsPage.lookFacts({}));
+  assert.equal(look.fields.filter((f) => f.sealed).length, 2, "the swapped-in field is covered in a look");
+  // Once seen, it stays marked, as the field the fill typed into does, whatever its value becomes.
+  await page.evaluate(() => (document.getElementById("shown").value = "pw sécret 1 and more"));
+  read = await page.evaluate(() => TafsPage.read());
+  assert.equal(read.fields.find((f) => f.label === "Shown").sealed, true);
+  assert.ok(!JSON.stringify(read).includes("sécret"), "still no value in the read");
+  await page.close();
+});
+
+test("a field the page draws again holding a filled value reads as sealed: no value, covered, no act", { skip: !playwright }, async () => {
+  const page = await open();
+  await page.evaluate(() => {
+    document.querySelector("#email").value = "";
+    document.querySelector("#pw").value = "";
+  });
+  let read = await page.evaluate(() => TafsPage.read());
+  const ref = (label) => read.fields.find((f) => f.label === label).ref;
+  const entries = [{ ref: ref("Email"), part: "username", value: "ana@sealed.example" }, { ref: ref("Password"), part: "password", value: "pw sécret ✓" }];
+  assert.deepEqual(await page.evaluate(([e, id]) => sealFill(e, id, "https://shop.example"), [entries, read.read_id]), { ok: true });
+  const coversBefore = (await page.evaluate(() => TafsPage.shotCovers({}))).boxes.length;
+  const lookBefore = (await page.evaluate(() => TafsPage.lookFacts({}))).boxes.length;
+  // A framework's re-render: the Email input replaced by a clone with the same value.
+  await page.evaluate(() => {
+    const old = document.getElementById("email");
+    const clone = old.cloneNode(true);
+    clone.value = old.value;
+    old.replaceWith(clone);
+  });
+  read = await page.evaluate(() => TafsPage.read());
+  const email = read.fields.find((f) => f.label === "Email");
+  assert.equal(email.sealed, true);
+  assert.equal(email.value, undefined);
+  assert.ok(!JSON.stringify(read).includes("ana@sealed.example"), "no value in the read");
+  assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.act({ kind: "fill", ref: r, value: "x" }, id), [email.ref, read.read_id]), { ok: false, code: "sealed_field" });
+  assert.equal((await page.evaluate(() => TafsPage.shotCovers({}))).boxes.length, coversBefore, "the clone is covered in a step's picture, as the field was");
+  const look = await page.evaluate(() => TafsPage.lookFacts({}));
+  assert.equal(look.boxes.length, lookBefore, "and in a look");
+  assert.equal(look.fields.filter((f) => f.sealed).length, 2);
+  await page.close();
+});
+
+test("a page that writes a filled value into its text, title, links or another field gives none of it to a read, a look or a picture", { skip: !playwright }, async () => {
+  const html = `<!doctype html><html><head><title>Sign in</title></head><body><h1>Sign in</h1><form>
+<label for="u">Username</label><input id="u" autocomplete="username"><label for="p">Password</label><input id="p" type="password">
+<label for="n">Note</label><input id="n"></form><p id="plain">Nothing to see here</p></body></html>`;
+  const page = await openHTML(html);
+  let read = await page.evaluate(() => TafsPage.read());
+  const ref = (label) => read.fields.find((f) => f.label === label).ref;
+  // The password has a run of spaces, which the read's text folds: the mask still finds it.
+  const user = "ana-sealed-user-7";
+  const pass = "pw  sécret ✓ 42";
+  const entries = [{ ref: ref("Username"), part: "username", value: user }, { ref: ref("Password"), part: "password", value: pass }];
+  assert.deepEqual(await page.evaluate(([e, id]) => sealFill(e, id, "https://shop.example"), [entries, read.read_id]), { ok: true });
+  const coversBefore = (await page.evaluate(() => TafsPage.shotCovers({}))).boxes.length;
+  const lookBefore = await page.evaluate(() => TafsPage.lookFacts({}));
+  await page.evaluate(() => {
+    const u = document.getElementById("u").value;
+    const p = document.getElementById("p").value;
+    const line = document.createElement("p");
+    line.textContent = "Signed in with " + p + " as " + u;
+    document.body.prepend(line);
+    const link = document.createElement("a");
+    link.href = "/profile";
+    link.textContent = "Profile of " + u;
+    document.body.append(link);
+    const button = document.createElement("button");
+    button.setAttribute("aria-label", "Sign out " + u);
+    button.textContent = "⎋";
+    document.body.append(button);
+    document.title = "Welcome " + u;
+    document.getElementById("n").value = "re: " + u;
+  });
+  read = await page.evaluate(() => TafsPage.read());
+  const all = JSON.stringify(read);
+  assert.ok(!all.includes(user) && !all.includes("sécret"), "no value anywhere in the read");
+  assert.ok(read.text.includes("Signed in with [sealed] as [sealed]"), read.text);
+  assert.ok(read.text.includes("Nothing to see here"), "the rest of the text reads as before");
+  assert.equal(read.title, "Welcome [sealed]");
+  assert.equal(read.fields.find((f) => f.label === "Note").value, "re: [sealed]");
+  const tree = JSON.stringify(await page.evaluate(() => TafsPage.readPage({ sites: ["shop.example"] })));
+  assert.ok(!tree.includes(user) && !tree.includes("sécret"), "nor in the structured read");
+  assert.ok(tree.includes("[sealed]"));
+  const found = JSON.stringify(await page.evaluate(() => TafsPage.find("link profile", { sites: ["shop.example"] })));
+  assert.ok(!found.includes(user), "nor in a find");
+  // The step's picture covers each run of text showing a value, and the field holding one; a look covers the elements.
+  const shot = await page.evaluate(() => TafsPage.shotCovers({}));
+  assert.ok(shot.boxes.length >= coversBefore + 3, `the line, the link and the note are covered (${coversBefore} → ${shot.boxes.length})`);
+  const note = await page.evaluate(() => {
+    const r = document.getElementById("n").getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height };
+  });
+  assert.ok(shot.boxes.some((b) => Math.abs(b.x - note.x) < 0.5 && Math.abs(b.y - note.y) < 0.5 && Math.abs(b.w - note.w) < 0.5 && Math.abs(b.h - note.h) < 0.5), "the field holding a filled value has its own cover");
+  const look = await page.evaluate(() => TafsPage.lookFacts({}));
+  assert.ok(look.boxes.length >= lookBefore.boxes.length + 3, `${lookBefore.boxes.length} → ${look.boxes.length}`);
+  assert.equal(look.measured, true);
+  // A value the page writes into text after the fill, as a card number: kept out of the look's text check, never read for it.
+  await page.evaluate(() => {
+    const p = document.createElement("p");
+    p.textContent = "Card on file: " + document.getElementById("u").value;
+    document.body.append(p);
+  });
+  assert.equal((await page.evaluate(() => TafsPage.lookFacts({}))).text_secret, false);
+  await page.close();
+});
+
+test("a sealed fill into a field that's hidden or under another element types nothing", { skip: !playwright }, async () => {
+  const html = `<!doctype html><html><head><title>Sign in</title></head><body><h1>Sign in</h1><form>
+<label for="u">Username</label><input id="u" autocomplete="username"><label for="p">Password</label><input id="p" type="password"></form></body></html>`;
+  const page = await openHTML(html);
+  const fill = async () => {
+    const read = await page.evaluate(() => TafsPage.read());
+    const ref = (label) => read.fields.find((f) => f.label === label).ref;
+    const e = [{ ref: ref("Username"), part: "username", value: "ana_test" }, { ref: ref("Password"), part: "password", value: "pw sécret" }];
+    return { read, e };
+  };
+  // Hidden after the read: the password field turns invisible.
+  let { read, e } = await fill();
+  await page.evaluate(() => (document.getElementById("p").style.visibility = "hidden"));
+  assert.deepEqual(await page.evaluate(([x, id]) => sealFill(x, id, "https://shop.example"), [e, read.read_id]), { ok: false, code: "not_visible" });
+  assert.equal(await page.inputValue("#u"), "", "the username isn't typed either");
+  assert.equal(await page.inputValue("#p"), "");
+  await page.evaluate(() => (document.getElementById("p").style.visibility = ""));
+  // Covered after the read: a layer over the whole page.
+  ({ read, e } = await fill());
+  await page.evaluate(() => {
+    const layer = document.createElement("div");
+    layer.style.cssText = "position:fixed;inset:0;z-index:9;background:#fff";
+    document.body.append(layer);
+  });
+  assert.deepEqual(await page.evaluate(([x, id]) => sealFill(x, id, "https://shop.example"), [e, read.read_id]), { ok: false, code: "not_visible" });
+  assert.equal(await page.inputValue("#u"), "");
+  assert.equal(await page.inputValue("#p"), "");
+  await page.close();
+});
+
+test("a filled username isn't put back by the browser into the page's next document after a Back", { skip: !playwright }, async () => {
+  const login = `<!doctype html><html><head><title>Sign in</title></head><body><h1>Sign in</h1><form action="/next">
+<label for="u">Username</label><input id="u" name="u" autocomplete="username"><label for="p">Password</label><input id="p" name="p" type="password"></form>
+<a id="away" href="/next">Next</a></body></html>`;
+  const next = `<!doctype html><html><head><title>Next</title></head><body><p>Elsewhere</p></body></html>`;
+  const page = await ctx.newPage();
+  await page.route("https://login.example/**", (route) => route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", headers: { "cache-control": "no-store" }, body: route.request().url().endsWith("/next") ? next : login }));
+  const inject = async () => {
+    await page.evaluate(() => (globalThis.chrome = { runtime: { sendMessage: () => {} } }));
+    await page.addScriptTag({ content: MASK });
+    await page.addScriptTag({ content: SIGNS });
+    await page.addScriptTag({ content: PAGE + SEAL_HELPER });
+  };
+  await page.goto("https://login.example/login");
+  await inject();
+  const read = await page.evaluate(() => TafsPage.read());
+  const ref = (label) => read.fields.find((f) => f.label === label).ref;
+  const e = [{ ref: ref("Username"), part: "username", value: "ana-sealed-user-7" }, { ref: ref("Password"), part: "password", value: "pw sécret" }];
+  assert.deepEqual(await page.evaluate(([x, id]) => sealFill(x, id, "https://login.example"), [e, read.read_id]), { ok: true });
+  await Promise.all([page.waitForURL("https://login.example/next"), page.click("#away")]);
+  await page.goBack();
+  await page.waitForLoadState("load");
+  assert.equal(await page.evaluate(() => typeof globalThis.TafsPage), "undefined", "a fresh document: no mark of the fill is left in it");
+  await inject();
+  const again = await page.evaluate(() => TafsPage.read());
+  assert.ok(!JSON.stringify(again).includes("ana-sealed-user-7"), JSON.stringify(again.fields));
+  assert.equal(await page.inputValue("#u"), "");
+  await page.close();
+});
+
+test("a guess the taf types into an ordinary field reads back as typed, the same whether it's a filled value or not", { skip: !playwright }, async () => {
+  const html = `<!doctype html><html><head><title>Sign in</title></head><body><h1>Sign in</h1><form>
+<label for="u">Username</label><input id="u" autocomplete="username"><label for="p">Password</label><input id="p" type="password">
+<label for="n">Note</label><input id="n" type="text"></form></body></html>`;
+  const page = await openHTML(html);
+  const user = "ana-sealed-user-7";
+  let read = await page.evaluate(() => TafsPage.read());
+  const ref = (label) => read.fields.find((f) => f.label === label).ref;
+  const entries = [{ ref: ref("Username"), part: "username", value: user }, { ref: ref("Password"), part: "password", value: "pw sécret" }];
+  assert.deepEqual(await page.evaluate(([e, id]) => sealFill(e, id, "https://shop.example"), [entries, read.read_id]), { ok: true });
+  const shape = async (guess) => {
+    read = await page.evaluate(() => TafsPage.read());
+    assert.deepEqual(await page.evaluate(([r, id, v]) => TafsPage.act({ kind: "fill", ref: r, value: v }, id), [ref("Note"), read.read_id, guess]), { ok: true });
+    const after = await page.evaluate(() => TafsPage.read());
+    const note = after.fields.find((f) => f.label === "Note");
+    const look = await page.evaluate(() => TafsPage.lookFacts({}));
+    return { sealed: note.sealed, value: note.value, act: await page.evaluate(([r, id]) => TafsPage.act({ kind: "fill", ref: r, value: "" }, id), [note.ref, after.read_id]), lookSealed: look.fields.filter((f) => f.sealed).length, covers: look.boxes.length };
+  };
+  const right = await shape(user);
+  const wrong = await shape("ana-sealed-user-8");
+  assert.deepEqual(right, { ...wrong, value: user }, "a right guess and a wrong one read the same, each value as typed");
+  assert.equal(right.sealed, undefined);
+  assert.deepEqual(right.act, { ok: true }, "and the field still takes the taf's act");
+  // What the page itself puts there afterwards is the page's: a filled value written by the page reads as sealed.
+  await page.evaluate((u) => (document.getElementById("n").value = u), user);
+  const page2 = await page.evaluate(() => TafsPage.read());
+  assert.equal(page2.fields.find((f) => f.label === "Note").sealed, true);
+  assert.ok(!JSON.stringify(page2.fields).includes(user));
+  await page.close();
+});
+
+test("a field the page swaps in holding a filled value reads as sealed in a read without values too, and a field written after the read takes no act", { skip: !playwright }, async () => {
+  const html = `<!doctype html><html><head><title>Sign in</title></head><body><h1>Sign in</h1><form>
+<label for="u">Username</label><input id="u" autocomplete="username"><label for="p">Password</label><input id="p" type="password">
+<label for="n">Note</label><input id="n" type="text"></form></body></html>`;
+  const page = await openHTML(html);
+  const user = "ana-sealed-user-7";
+  let read = await page.evaluate(() => TafsPage.read());
+  const ref = (label) => read.fields.find((f) => f.label === label).ref;
+  const entries = [{ ref: ref("Username"), part: "username", value: user }, { ref: ref("Password"), part: "password", value: "pw sécret" }];
+  assert.deepEqual(await page.evaluate(([e, id]) => sealFill(e, id, "https://shop.example"), [entries, read.read_id]), { ok: true });
+  await page.evaluate(() => {
+    const old = document.getElementById("u");
+    const clone = old.cloneNode(true);
+    clone.value = old.value;
+    old.replaceWith(clone);
+  });
+  read = await page.evaluate(() => TafsPage.read(0, { withoutValues: true }));
+  assert.equal(read.fields.find((f) => f.label === "Username").sealed, true, "the clone, read bare, is sealed");
+  // The page writes the filled value into the Note field after this read: the Note's ref, from before, takes no act now.
+  await page.evaluate((u) => (document.getElementById("n").value = u), user);
+  assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.act({ kind: "fill", ref: r, value: "x" }, id), [ref("Note"), read.read_id]), { ok: false, code: "sealed_field" });
+  assert.equal(await page.inputValue("#n"), user, "nothing typed over it");
+  await page.close();
+});
+
+test("a field the fill typed into stays sealed when the page changes its value before any read", { skip: !playwright }, async () => {
+  const page = await open();
+  const read = await page.evaluate(() => TafsPage.read());
+  const ref = (label) => read.fields.find((f) => f.label === label).ref;
+  const e = [{ ref: ref("Email"), part: "username", value: "ana@sealed.example" }, { ref: ref("Password"), part: "password", value: "pw sécret" }];
+  assert.deepEqual(await page.evaluate(([x, id]) => sealFill(x, id, "https://shop.example"), [e, read.read_id]), { ok: true });
+  // The page trims the domain off as it's typed: what's left is no filled value, but the field is still the one the phone filled.
+  await page.evaluate(() => (document.getElementById("email").value = "ana"));
+  const after = await page.evaluate(() => TafsPage.read());
+  const email = after.fields.find((f) => f.label === "Email");
+  assert.equal(email.sealed, true);
+  assert.equal(email.value, undefined);
+  assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.act({ kind: "fill", ref: r, value: "x" }, id), [email.ref, after.read_id]), { ok: false, code: "sealed_field" });
+  await page.close();
+});
+
+test("a sealed fill types nothing without the run's marks naming each value", { skip: !playwright }, async () => {
+  const page = await open();
+  const read = await page.evaluate(() => TafsPage.read());
+  const ref = (label) => read.fields.find((f) => f.label === label).ref;
+  const e = [{ ref: ref("Email"), part: "username", value: "ana@sealed.example" }, { ref: ref("Password"), part: "password", value: "pw sécret" }];
+  const before = [await page.inputValue("#email"), await page.inputValue("#pw")];
+  const fill = (marks) => page.evaluate(([x, id, m]) => TafsPage.fillSealed(x, id, "https://shop.example", m), [e, read.read_id, marks]);
+  // Marks naming the email only, not the password.
+  const other = await page.evaluate(async (v) => {
+    const m = newMarksForTest();
+    await addMarksForTest(m, v);
+    return m;
+  }, "ana@sealed.example");
+  assert.deepEqual(await fill(undefined), { ok: false, code: "seal_invalid" }, "no marks");
+  assert.deepEqual(await fill({ key: "zz", base: 300, digests: [], rolls: [] }), { ok: false, code: "seal_invalid" }, "marks of another shape");
+  assert.deepEqual(await fill(other), { ok: false, code: "seal_invalid" }, "marks naming only one of the values");
+  // Marks naming both values, each wrong in one part only: refused by keepMarks and by the fill alike.
+  const good = await page.evaluate(async (vs) => {
+    const m = newMarksForTest();
+    for (const v of vs) await addMarksForTest(m, v);
+    return m;
+  }, e.map((x) => x.value));
+  const wrong = [
+    ["only the key not hex", { ...good, key: "g".repeat(64) }],
+    ["only the key short", { ...good, key: good.key.slice(2) }],
+    ["only a digest not hex", { ...good, digests: [good.digests[0].replace(/^../, "zz"), ...good.digests.slice(1)] }],
+    ["only a roll out of range", { ...good, rolls: [[good.rolls[0][0], 67108859], ...good.rolls.slice(1)] }],
+  ];
+  for (const [name, m] of wrong) {
+    assert.equal(await page.evaluate((x) => TafsPage.keepMarks(x), m), false, name + ": keepMarks");
+    assert.deepEqual(await fill(m), { ok: false, code: "seal_invalid" }, name + ": the fill");
+  }
+  // Marks under a key this document already holds, with another base: kept nowhere, and the fill refused.
+  assert.equal(await page.evaluate((x) => TafsPage.keepMarks(x), good), true);
+  const rebased = { ...good, base: good.base === 300 ? 301 : 300 };
+  assert.equal(await page.evaluate((x) => TafsPage.keepMarks(x), rebased), false, "another base under a key held");
+  assert.deepEqual(await fill(rebased), { ok: false, code: "seal_invalid" }, "another base: the fill");
+  assert.deepEqual([await page.inputValue("#email"), await page.inputValue("#pw")], before, "nothing typed");
+  // The same marks, right in every part: the fill types.
+  assert.deepEqual(await fill(good), { ok: true });
+  assert.equal(await page.inputValue("#email"), "ana@sealed.example");
+  await page.close();
+});
+
+test("the run's marks handed to the next document mask a filled value there, and keep nothing of another shape", { skip: !playwright }, async () => {
+  const login = `<!doctype html><html><head><title>Sign in</title></head><body><h1>Sign in</h1><form action="/next">
+<label for="u">Username</label><input id="u" name="u" autocomplete="username"><label for="p">Password</label><input id="p" name="p" type="password"></form>
+<a id="away" href="/next">Next</a></body></html>`;
+  const next = `<!doctype html><html><head><title>Account of ana-sealed-user-7</title></head><body><p>Signed in as ana-sealed-user-7</p>
+<label for="s">Search</label><input id="s" value="ana-sealed-user-7"></body></html>`;
+  const page = await ctx.newPage();
+  await page.route("https://login.example/**", (route) => route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", headers: { "cache-control": "no-store" }, body: route.request().url().endsWith("/next") ? next : login }));
+  const inject = async () => {
+    await page.evaluate(() => (globalThis.chrome = { runtime: { sendMessage: () => {} } }));
+    await page.addScriptTag({ content: MASK });
+    await page.addScriptTag({ content: SIGNS });
+    await page.addScriptTag({ content: PAGE + SEAL_HELPER });
+  };
+  await page.goto("https://login.example/login");
+  await inject();
+  const read = await page.evaluate(() => TafsPage.read());
+  const ref = (label) => read.fields.find((f) => f.label === label).ref;
+  const e = [{ ref: ref("Username"), part: "username", value: "ana-sealed-user-7" }, { ref: ref("Password"), part: "password", value: "pw sécret" }];
+  assert.deepEqual(await page.evaluate(([x, id]) => sealFill(x, id, "https://login.example"), [e, read.read_id]), { ok: true });
+  const marks = await page.evaluate(() => globalThis.__runMarks);
+  assert.ok(!JSON.stringify(marks).includes("ana-sealed-user-7") && !JSON.stringify(marks).includes("sécret"), "the marks hold no value");
+  await Promise.all([page.waitForURL("https://login.example/next"), page.click("#away")]);
+  await inject();
+  assert.equal(await page.evaluate(() => TafsPage.keepMarks({ key: "00", base: 1, digests: [], rolls: [] })), false, "marks of another shape");
+  assert.ok(JSON.stringify(await page.evaluate(() => TafsPage.read())).includes("ana-sealed-user-7"), "without the run's marks a new document can't know the value");
+  assert.equal(await page.evaluate((m) => TafsPage.keepMarks(m), marks), true);
+  const after = await page.evaluate(() => TafsPage.read());
+  assert.ok(!JSON.stringify(after).includes("ana-sealed-user-7"), JSON.stringify(after));
+  assert.ok(after.text.includes("Signed in as [sealed]"));
+  assert.equal(after.fields.find((f) => f.label === "Search").sealed, true);
+  const tree = await page.evaluate(() => TafsPage.readPage({ max: 50 }));
+  assert.ok(!JSON.stringify(tree).includes("ana-sealed-user-7"), "nor the structured read");
+  await page.close();
+});
+
+test("a filled value where the page's text is cut into windows is masked before the cut, so no window holds a part of it", { skip: !playwright }, async () => {
+  const html = `<!doctype html><html><head><title>Sign in</title></head><body><h1>Sign in</h1><form>
+<label for="u">Username</label><input id="u" autocomplete="username"><label for="p">Password</label><input id="p" type="password"></form>
+<pre id="long">PLACEHOLDER</pre></body></html>`;
+  const page = await openHTML(html);
+  const user = "ana-sealed-user-7";
+  let read = await page.evaluate(() => TafsPage.read());
+  const at = read.text.indexOf("PLACEHOLDER");
+  assert.ok(at > 0);
+  const ref = (label) => read.fields.find((f) => f.label === label).ref;
+  const entries = [{ ref: ref("Username"), part: "username", value: user }, { ref: ref("Password"), part: "password", value: "pw sécret" }];
+  assert.deepEqual(await page.evaluate(([e, id]) => sealFill(e, id, "https://shop.example"), [entries, read.read_id]), { ok: true });
+  // The page writes the username so that the first window's 20,000 characters end in its middle.
+  await page.evaluate(([n, u]) => (document.getElementById("long").textContent = "a".repeat(n) + u + " and the rest"), [20000 - at - 8, user]);
+  const first = await page.evaluate(() => TafsPage.read());
+  assert.equal(first.more, true);
+  const second = await page.evaluate((o) => TafsPage.read(o), first.next_offset);
+  const both = first.text + second.text;
+  assert.ok(!both.includes(user) && !both.includes("sealed-user"), "no window holds the value or a part of it");
+  assert.ok(both.includes("[sealed] and the rest"));
   await page.close();
 });

@@ -6,7 +6,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { mismatch, submitting } from "../src/guard.js";
+import { mismatch, submitting, formRefusal } from "../src/guard.js";
 
 const require = createRequire(import.meta.url);
 let playwright = null;
@@ -114,3 +114,39 @@ for (const s of VECTOR.form_steps) {
     assert.equal(off ? off.code : null, s.answer, off && off.why);
   });
 }
+
+// Beyond the shared vector: the mark's `enctype`, which a step may leave out, and what `formRefusal` decides from the read.
+test("a step's form may leave out the mark's enctype or say it; another enctype, or another key, is form_mismatch", () => {
+  const go = { kind: "click", ref: "c1", label: "Go", submits: true };
+  const U = "application/x-www-form-urlencoded";
+  const at = "https://shop.example/search";
+  for (const [form, answer] of [
+    [{ method: "get", action: at }, null],
+    [{ method: "get", action: at, enctype: U }, null],
+    [{ method: "get", action: at, enctype: "multipart/form-data" }, "form_mismatch"],
+    [{ method: "get", action: at, enctype: "" }, "form_mismatch"],
+    [{ method: "get", action: at, enctype: U, target: "_self" }, "form_mismatch"],
+    [{ method: "get", enctype: U }, "form_mismatch"],
+  ]) {
+    const off = mismatch(VECTOR.form_page, { ...go, form });
+    assert.equal(off ? off.code : null, answer, JSON.stringify(form));
+  }
+});
+
+test("formRefusal: a POST form named is form_post_hosted; a submit that names no form, POST or GET, runs as before", () => {
+  const page = VECTOR.form_page;
+  for (const [act, code] of [
+    [{ kind: "click", ref: "c2", label: "Save", submits: true, form: { method: "post", action: "https://shop.example/save" } }, "form_post_hosted"],
+    [{ kind: "click", ref: "c2", label: "Save", submits: true }, null],
+    [{ kind: "click", ref: "c1", label: "Go", submits: true }, null],
+    [{ kind: "press", ref: "f1", value: "Enter", label: "Find", submits: true }, null],
+    [{ kind: "fill", ref: "f1", value: "boots\n", keys: true }, null],
+    [{ kind: "fill", ref: "f1", value: "boots" }, null],
+    [{ kind: "click", ref: "c1", label: "Go", submits: true, form: page.controls[0].form }, null],
+    [{ kind: "click", ref: "c3", label: "Send", submits: true }, null],
+    [{ kind: "click", ref: "c4", label: "More" }, null],
+  ]) {
+    const got = formRefusal(page, act);
+    assert.equal(got ? got.code : null, code, JSON.stringify(act));
+  }
+});

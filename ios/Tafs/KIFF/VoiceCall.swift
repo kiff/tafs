@@ -205,6 +205,37 @@ enum VoiceRelay {
     /// The person's hang-up.
     static var hangup: String { message(["type": "hangup"]) }
 
+    /// How often an open call tells the relay what its microphone and socket did (`mic`).
+    static let micEvery: UInt64 = 5_000_000_000
+
+    /// What this call's microphone and socket did so far, as whole numbers only: no audio and no words.
+    struct MicCounts: Equatable {
+        var buffers = 0, converted = 0, failed = 0, bytes = 0, channels = 0, rate = 0, sent = 0, sendFailed = 0
+        /// 1 while the phone's voice processing is on, 0 once the capture went on without it.
+        var processed = 1
+        /// The loudest sample heard, 0 to 32768: 0 means exact silence only.
+        var peak = 0
+        /// The taf's sound the speaker was given to play, and what it couldn't take: whether the taf was heard.
+        var played = 0, playDropped = 0
+        /// The taf's voice while it spoke, 0 to 32768: its level as the relay sent it (`voice_`) and as the speaker was
+        /// given it, raised and limited (`loud_`), each as RMS and peak. The same call's before and after, at one volume.
+        var voiceRMS = 0, voicePeak = 0, loudRMS = 0, loudPeak = 0
+    }
+
+    /// The `mic` message: the counts, each a whole number from 0 to 2^31 − 1, so the relay's `ended` line says whether
+    /// the microphone heard, converted and sent, and whether the speaker played the taf, even on a call the relay ends itself.
+    static func mic(_ c: MicCounts) -> String {
+        func n(_ v: Int) -> Int { min(max(v, 0), Int(Int32.max)) }
+        let o: [String: Any] = ["type": "mic", "buffers": n(c.buffers), "converted": n(c.converted), "failed": n(c.failed),
+                                "bytes": n(c.bytes), "channels": n(c.channels), "rate": n(c.rate), "sent": n(c.sent),
+                                "send_failed": n(c.sendFailed), "processed": n(c.processed), "peak": n(c.peak),
+                                "played": n(c.played), "play_dropped": n(c.playDropped),
+                                "voice_rms": n(c.voiceRMS), "voice_peak": n(c.voicePeak),
+                                "loud_rms": n(c.loudRMS), "loud_peak": n(c.loudPeak)]
+        guard let data = try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys]) else { return "{}" }
+        return String(decoding: data, as: UTF8.self)
+    }
+
     /// Recorded PCM as the socket takes it: frames of at most `maxFrameBytes`, each an even size (a trailing odd byte is
     /// dropped).
     static func frames(_ pcm: Data) -> [Data] {

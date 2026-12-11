@@ -84,7 +84,8 @@ The terms, the voice and the rules are in [docs/languages.md](../../docs/languag
   `extension.*` lines, under their names there without the area (`extension.pair_title` is `pair_title`), and the
   phones' lines it shows, under its own name for each (`EXTENSION_KEYS`). A count is its six `_zero` … `_other` lines,
   and `{name}` is Chrome's `$NAME$`. English's notes for translators are in `extension_notes.json`. The `extension.*`
-  lines are in no other app's files.
+  lines are in no other app's files. It also writes `chrome/src/wordkeys.js`, the served words reader's map: each
+  name's shared key, each count's forms in each language, and `held.json`'s rules.
 
 **Nobody edits the generated files by hand.** `python3 app/strings/generate.py --check`
 fails when one differs from what the generator writes, and CI runs it.
@@ -115,6 +116,34 @@ fails when one differs from what the generator writes, and CI runs it.
   "Done" filter does beside "Held" and "Refused" (`TERM_AS_PLURAL` in the test).
 - no English is left in the iPhone and iPad app's code (`ios_literals.py`), nor in the Android app's
   (`android_literals.py`, with `android_kept.json`).
+
+## Served words
+
+tafs cloud serves these lines too (`GET /v1/app/words?lang=`, docs/api.md), so a merged words fix reaches every app at the
+next runtime deploy, with no build. The pack is built with the runtime from the tafs commit it runs, one per shipped
+language (a regional variant over its base), and each app shows a served line only where its own build's line for the
+same key allows it (`vectors/served-words.json`, with `served.py` as its reference): the key is in the build and not
+held, with the build's placeholders token for token, its plural forms, and no new hidden character, markup, address or
+phone number. A pack can fix a word or a translation; it can't add a line, so a new screen still needs a build.
+
+- **A held line is never served** (`held.json`): a line a person acts on with a signature, a consent, money or their
+  security, or that says what happens to their data at a consent or a deletion. Its record is the build the person ran,
+  so it changes only with a build. `held.json` holds whole features (`files`), key prefixes (`prefixes`) and single keys
+  (`keys`); the pack leaves them out, and each app's reader refuses them from any pack. Every line either app passes
+  as the title of a fingerprint, Face ID or passcode prompt is held: `python3 app/strings/signed.py` reads both apps'
+  signing calls and lists any reason that isn't, and the strings checks fail on one.
+- **A key's meaning never changes.** Every older build shows a served line on its own old screen, so a sentence that
+  says something new is a new key, and the old key is removed once no supported build reads it. An English line that
+  changes under the same key needs a commit message in its pull request naming it: `same-meaning: <key>` on a line of
+  its own (several keys may share the line, split by commas). The Words read checks it. A held key needs none. A
+  translation's line can change its meaning too, with no English change to flag it: so the Words read reads every
+  language's changed lines in a pull request that changes these files, and a sentence that says something new in any
+  language is a new key.
+- **Every new key is decided.** A key that isn't on main yet, outside a held file, is listed in `held.json` or in
+  `served_ok.json`, as the Words read decides. No list of words decides it.
+
+`python3 app/strings/served_check.py --base <the pull request's base>` refuses both, and CI runs it on every pull request
+that changes these files.
 
 ## English left in code
 

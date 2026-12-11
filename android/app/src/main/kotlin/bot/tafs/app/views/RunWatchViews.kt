@@ -1,6 +1,5 @@
 package bot.tafs.app.views
 
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -137,7 +136,7 @@ fun RunWatchSheet(grant: String, actions: RunWatchActions, onClose: () -> Unit) 
         WatchPhase.Starting, is WatchPhase.Watching -> when (val f = (p as? WatchPhase.Watching)?.frame) {
           null -> CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 60.dp), color = Theme.amber)
           is RunWatchFrame.Picture -> {
-            val bitmap = remember(f) { BitmapFactory.decodeByteArray(f.jpeg, 0, f.jpeg.size)?.asImageBitmap() }
+            val bitmap = remember(f) { shotBitmap(f.jpeg)?.asImageBitmap() }
             bitmap?.let {
               Image(
                 it, contentDescription = null, contentScale = ContentScale.FillWidth,
