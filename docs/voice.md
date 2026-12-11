@@ -244,6 +244,11 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
   no build, and that app gets the person's spoken turns alone. A build that knows only the owner and the taf would fail
   its whole chat read on one, or draw it as the taf's. Every other reader gets the chat as before. The data export keeps
   them, marked spoken.
+- **How an app draws them:** a `voice` turn carries the name "The voice" (`voice.turn.voice`) where a taf's answer carries
+  the taf's name, so it's never read as the taf's answer, and every `spoken: true` turn, the person's and the voice's,
+  carries the mark "Said in a call" (`voice.turn.said_in_call`). Both are plain lines in every language, and a test keeps
+  them free of the taf's name (`app/strings/test_strings.py`). The call screen's "The voice's note · not sent to your taf"
+  stays on the call screen only: in the chat, a later run reads the turns as spoken.
 - **The order to turn them on:** each app's reader first (an unknown `from` left out, never a failed read; `voice` drawn
   as the voice's line; `X-Tafs-App` sent), then `TAFS_VOICE_TURN_BUILDS` set to those builds, then `TAFS_VOICE_TURNS`.
 - **How long:** they're `spoken_turn` events in kiff/agents, kept as messages are (30 days) and erased with the chat and

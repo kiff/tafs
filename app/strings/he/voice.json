@@ -46,6 +46,8 @@
   "voice.stopped": "ההכתבה נעצרה. יש ללחוץ על המיקרופון כדי להתחיל שוב.",
   "voice.tafs_turns_your_voice_into": "tafs הופך את הקול שלך לטקסט בהתקן הזה. הקול שלך לא נשלח לשום מקום.",
   "voice.title": "הכתבה",
+  "voice.turn.said_in_call": "נאמר בשיחה",
+  "voice.turn.voice": "הקול",
   "voice.voice_becomes_text_device_not": "הקול שלך הופך לטקסט בהתקן הזה. הוא לא נשלח עד שתשלח.",
   "voice.what_you_said_stays_message": "מה שאמרת נשאר בתיבת ההודעה, לא נשלח."
 }

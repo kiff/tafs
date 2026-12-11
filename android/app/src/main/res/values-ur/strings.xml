@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">بول کر لکھنا رک گیا۔ دوبارہ شروع کرنے کے لیے مائیک پر ٹیپ کریں۔</string>
     <string name="voice_tafs_turns_your_voice_into">tafs آپ کی آواز کو اس ڈیوائس پر متن میں بدلتا ہے۔ آپ کی آواز کہیں نہیں بھیجی جاتی۔</string>
     <string name="voice_title">بول کر لکھنا</string>
+    <string name="voice_turn_said_in_call">کال میں کہا گیا</string>
+    <string name="voice_turn_voice">آواز</string>
     <string name="voice_voice_becomes_text_device_not">آپ کی آواز اس ڈیوائس پر متن بن جاتی ہے۔ جب تک آپ بھیجیں نہیں یہ نہیں بھیجی جاتی۔</string>
     <string name="voice_what_you_said_stays_message">جو آپ نے کہا وہ پیغام کے خانے میں بغیر بھیجے رہتا ہے۔</string>
     <string name="watch_all_chats">تمام چیٹس</string>

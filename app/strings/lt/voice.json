@@ -46,6 +46,8 @@
   "voice.stopped": "Diktavimas sustojo. Palieskite mikrofoną, kad pradėtumėte iš naujo.",
   "voice.tafs_turns_your_voice_into": "tafs paverčia jūsų balsą tekstu šiame įrenginyje. Jūsų balsas niekur nesiunčiamas.",
   "voice.title": "Diktavimas",
+  "voice.turn.said_in_call": "Pasakyta skambučio metu",
+  "voice.turn.voice": "Balsas",
   "voice.voice_becomes_text_device_not": "Jūsų balsas paverčiamas tekstu šiame įrenginyje. Niekas nesiunčiama, kol neišsiųsite.",
   "voice.what_you_said_stays_message": "Tai, ką pasakėte, lieka žinutės laukelyje, neišsiųsta."
 }

@@ -3335,6 +3335,8 @@
     <string name="voice_stopped">Dyktowanie zatrzymane. Dotknij mikrofonu, aby zacząć ponownie.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs zamienia Twój głos w tekst na tym urządzeniu. Twój głos nie jest nigdzie wysyłany.</string>
     <string name="voice_title">Dyktowanie</string>
+    <string name="voice_turn_said_in_call">Powiedziane w rozmowie</string>
+    <string name="voice_turn_voice">Głos</string>
     <string name="voice_voice_becomes_text_device_not">Twój głos zamienia się w tekst na tym urządzeniu. Nie zostanie wysłany, dopóki go nie wyślesz.</string>
     <string name="voice_what_you_said_stays_message">Podyktowany tekst zostaje w polu wiadomości, niewysłany.</string>
     <string name="watch_all_chats">Wszystkie czaty</string>

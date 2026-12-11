@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">Səsli yazma dayandı. Yenidən başlamaq üçün mikrofona toxunun.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs səsinizi bu cihazda mətnə çevirir. Səsiniz heç yerə göndərilmir.</string>
     <string name="voice_title">Səsli yazma</string>
+    <string name="voice_turn_said_in_call">Zəngdə deyilib</string>
+    <string name="voice_turn_voice">Səs</string>
     <string name="voice_voice_becomes_text_device_not">Səsiniz bu cihazda mətnə çevrilir. Siz göndərməyincə göndərilmir.</string>
     <string name="voice_what_you_said_stays_message">Dediyiniz mesaj qutusunda, göndərilməmiş qalır.</string>
     <string name="watch_all_chats">Bütün söhbətlər</string>

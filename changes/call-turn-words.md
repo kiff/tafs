@@ -1,0 +1,1 @@
+- **A call's turns have their words in every language:** the voice's turn is named "The voice" (`voice.turn.voice`), never the taf, and every spoken turn is marked "Said in a call" (`voice.turn.said_in_call`), in the 43 shipped languages and Greek, for every app's reader before call turns are turned on; a test keeps both lines free of the taf's name ([voice.md](docs/voice.md)).

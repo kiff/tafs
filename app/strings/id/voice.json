@@ -46,6 +46,8 @@
   "voice.stopped": "Dikte berhenti. Ketuk mikrofon untuk memulai lagi.",
   "voice.tafs_turns_your_voice_into": "tafs mengubah suara Anda menjadi teks di perangkat ini. Suara Anda tidak dikirim ke mana pun.",
   "voice.title": "Dikte",
+  "voice.turn.said_in_call": "Diucapkan dalam panggilan",
+  "voice.turn.voice": "Suara",
   "voice.voice_becomes_text_device_not": "Suara Anda menjadi teks di perangkat ini. Teks tidak dikirim sampai Anda mengirimnya.",
   "voice.what_you_said_stays_message": "Yang Anda ucapkan tetap di kotak pesan, belum terkirim."
 }

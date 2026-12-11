@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">Diktowka durdy. Täzeden başlamak üçin mikrofona basyň.</string>
     <string name="voice_tafs_turns_your_voice_into">tafs sesiňizi bu enjamda tekste öwürýär. Sesiňiz hiç ýere iberilmeýär.</string>
     <string name="voice_title">Diktowka</string>
+    <string name="voice_turn_said_in_call">Jaňda aýdylan</string>
+    <string name="voice_turn_voice">Ses</string>
     <string name="voice_voice_becomes_text_device_not">Sesiňiz bu enjamda tekste öwrülýär. Siz ibermeýänçäňiz ol iberilmeýär.</string>
     <string name="voice_what_you_said_stays_message">Aýdanyňyz habar gutusynda, iberilmän galýar.</string>
     <string name="watch_all_chats">Ähli söhbetdeşlikler</string>

@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">Թելադրումը դադարեց։ Հպեք խոսափողին՝ նորից սկսելու համար։</string>
     <string name="voice_tafs_turns_your_voice_into">tafs-ը ձեր ձայնը վերածում է տեքստի այս սարքում։ Ձեր ձայնը ոչ մի տեղ չի ուղարկվում։</string>
     <string name="voice_title">Թելադրում</string>
+    <string name="voice_turn_said_in_call">Ասված է զանգի ժամանակ</string>
+    <string name="voice_turn_voice">Ձայնը</string>
     <string name="voice_voice_becomes_text_device_not">Ձեր ձայնը վերածվում է տեքստի այս սարքում։ Այն չի ուղարկվում, մինչև չուղարկեք։</string>
     <string name="voice_what_you_said_stays_message">Ինչ ասացիք, մնում է հաղորդագրության դաշտում՝ չուղարկված։</string>
     <string name="watch_all_chats">Բոլոր զրույցները</string>

@@ -46,6 +46,8 @@
   "voice.stopped": "بول کر لکھنا رک گیا۔ دوبارہ شروع کرنے کے لیے مائیک پر ٹیپ کریں۔",
   "voice.tafs_turns_your_voice_into": "tafs آپ کی آواز کو اس ڈیوائس پر متن میں بدلتا ہے۔ آپ کی آواز کہیں نہیں بھیجی جاتی۔",
   "voice.title": "بول کر لکھنا",
+  "voice.turn.said_in_call": "کال میں کہا گیا",
+  "voice.turn.voice": "آواز",
   "voice.voice_becomes_text_device_not": "آپ کی آواز اس ڈیوائس پر متن بن جاتی ہے۔ جب تک آپ بھیجیں نہیں یہ نہیں بھیجی جاتی۔",
   "voice.what_you_said_stays_message": "جو آپ نے کہا وہ پیغام کے خانے میں بغیر بھیجے رہتا ہے۔"
 }

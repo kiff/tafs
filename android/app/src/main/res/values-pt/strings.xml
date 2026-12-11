@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">O ditado parou. Toque no microfone para recomeçar.</string>
     <string name="voice_tafs_turns_your_voice_into">O tafs transforma a sua voz em texto neste dispositivo. A sua voz não é enviada para lado nenhum.</string>
     <string name="voice_title">Ditado</string>
+    <string name="voice_turn_said_in_call">Dito numa chamada</string>
+    <string name="voice_turn_voice">A voz</string>
     <string name="voice_voice_becomes_text_device_not">A sua voz torna-se texto neste dispositivo. Não é enviada até a enviar.</string>
     <string name="voice_what_you_said_stays_message">O que disse fica na caixa de mensagem, por enviar.</string>
     <string name="watch_all_chats">Todos os chats</string>

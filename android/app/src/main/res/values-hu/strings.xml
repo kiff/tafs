@@ -3175,6 +3175,8 @@
     <string name="voice_stopped">A diktálás leállt. Koppints a mikrofonra az újrakezdéshez.</string>
     <string name="voice_tafs_turns_your_voice_into">A tafs ezen az eszközön alakítja szöveggé a hangodat. A hangod sehová sem kerül el.</string>
     <string name="voice_title">Diktálás</string>
+    <string name="voice_turn_said_in_call">Hívásban hangzott el</string>
+    <string name="voice_turn_voice">A hang</string>
     <string name="voice_voice_becomes_text_device_not">A hangod ezen az eszközön lesz szöveg. Nem megy el, amíg el nem küldöd.</string>
     <string name="voice_what_you_said_stays_message">Amit mondtál, az üzenetmezőben marad, elküldetlenül.</string>
     <string name="watch_all_chats">Összes csevegés</string>
