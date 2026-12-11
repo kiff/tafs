@@ -504,13 +504,73 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(sound.flushed, 1)
     }
 
+    /// The taf's voice on a speaker (the owner's iPad, 11 Dec: about 4 where YouTube is 10): quiet speech is raised toward
+    /// −16 dBFS by at most +12 dB, a voice already loud enough is never lowered, nothing ever passes −1 dBFS, a pause
+    /// doesn't move the gain, and the call's counts say the voice's level as it came and as it played.
+    func testTheVoiceIsRaisedToASpeakersLevelAndNeverClips() {
+        func frame(_ amplitude: Float, _ n: Int = 2400) -> [Float] {
+            (0..<n).map { amplitude * Float(sin(Double($0) * 2 * .pi * 220 / 24_000)) }
+        }
+        func rms(_ s: [Float]) -> Float { (s.map { $0 * $0 }.reduce(0, +) / Float(s.count)).squareRoot() }
+        func db(_ v: Float) -> Float { 20 * log10(v) }
+        func play(_ l: inout VoiceLoudness, _ s: [Float]) -> [Float] {
+            var s = s
+            s.withUnsafeMutableBufferPointer { l.apply($0.baseAddress!, count: $0.count) }
+            return s
+        }
+        // Quiet speech, −30 dBFS RMS: raised by the most, +12 dB, to −18.
+        var quiet = VoiceLoudness()
+        var out: [Float] = []
+        for _ in 0..<20 { out = play(&quiet, frame(0.0447)) }
+        XCTAssertEqual(db(rms(out)), -18, accuracy: 0.3)
+        // Speech at −22 dBFS: raised to the target, −16.
+        var low = VoiceLoudness()
+        for _ in 0..<40 { out = play(&low, frame(0.1125)) }
+        XCTAssertEqual(db(rms(out)), -16, accuracy: 0.3)
+        // Already loud, −9 dBFS RMS: never lowered, and the limiter holds its peaks under −1 dBFS.
+        var loud = VoiceLoudness()
+        for _ in 0..<10 { out = play(&loud, frame(0.5)) }
+        XCTAssertEqual(loud.gain, 1)
+        XCTAssertEqual(db(rms(out)), db(rms(frame(0.5))), accuracy: 0.01, "below the knee, unchanged")
+        // Louder speech after quiet, with the gain still well above 1: its peaks go into the limiter, never past −1 dBFS.
+        var hot = VoiceLoudness()
+        for _ in 0..<20 { _ = play(&hot, frame(0.0447)) }
+        out = play(&hot, frame(0.4))
+        XCTAssertGreaterThan(hot.gain, 1.5, "raised")
+        XCTAssertGreaterThan(out.map { abs($0) }.max()!, VoiceLoudness.knee, "the limiter is what holds it")
+        XCTAssertLessThanOrEqual(out.map { abs($0) }.max()!, VoiceLoudness.ceiling)
+        // The gain ramps across a frame from the last one's, so it never steps: the first frame of quiet speech starts near
+        // 0 dB and ends at +12.
+        var ramp = VoiceLoudness()
+        let input = frame(0.0447)
+        let ramped = play(&ramp, input)
+        XCTAssertEqual(ramped[10] / input[10], 1, accuracy: 0.02)
+        XCTAssertEqual(ramped[2390] / input[2390], VoiceLoudness.maxGain, accuracy: 0.02)
+        XCTAssertLessThanOrEqual(VoiceLoudness.limit(100), VoiceLoudness.ceiling)
+        XCTAssertEqual(VoiceLoudness.limit(-0.5), -0.5)
+        // A pause doesn't move the gain, and isn't counted.
+        let before = quiet.gain, counted = quiet.voiceRMS
+        _ = play(&quiet, frame(0.001))
+        XCTAssertEqual(quiet.gain, before)
+        XCTAssertEqual(quiet.voiceRMS, counted)
+        // The counts, 0 to 32768: −30 dBFS came, −18 played.
+        XCTAssertEqual(Float(quiet.voiceRMS), Float(0.0447) / Float(2).squareRoot() * 32768, accuracy: 20)
+        XCTAssertGreaterThan(quiet.loudRMS, quiet.voiceRMS * 3)
+        XCTAssertEqual(VoiceLoudness().voiceRMS, 0, "nothing spoken, nothing counted")
+        // The call's session: the loudspeaker's mode, with echo cancelling, on the speaker unless a headset is in.
+        let audio = try? String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
+        XCTAssertTrue(audio?.contains("setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])") == true)
+        XCTAssertTrue(audio?.contains("loudness.apply(samples[0], count: Int(buffer.frameLength))") == true, "every frame played goes through it")
+    }
+
     /// The relay ends a call it hears nothing on by itself, so the app's own counts go to it while the call is open (`mic`,
     /// every 5 s): what the microphone heard, converted and sent, as whole numbers. They start with the microphone, and
     /// stop with the call.
     func testAnOpenCallSendsItsMicrophonesCountsUntilItEnds() async throws {
         let dialer = Dialer(), sound = Sound()
         sound.counts = VoiceRelay.MicCounts(buffers: 50, converted: 48, failed: 2, bytes: 98_304, channels: 3, rate: 48_000,
-                                            processed: 0, peak: 1_234, played: 37, playDropped: 1)
+                                            processed: 0, peak: 1_234, played: 37, playDropped: 1,
+                                            voiceRMS: 2_100, voicePeak: 9_000, loudRMS: 5_190, loudPeak: 23_000)
         let session = VoiceSession(start: start, dialer: dialer, audio: sound)
         session.micEvery = 20_000_000
         session.open()
@@ -534,8 +594,13 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(read["peak"] as? Int, 1_234)
         XCTAssertEqual(read["played"] as? Int, 37, "the taf's sound given to the speaker")
         XCTAssertEqual(read["play_dropped"] as? Int, 1)
+        XCTAssertEqual(read["voice_rms"] as? Int, 2_100, "the voice as the relay sent it")
+        XCTAssertEqual(read["voice_peak"] as? Int, 9_000)
+        XCTAssertEqual(read["loud_rms"] as? Int, 5_190, "the voice as the speaker was given it")
+        XCTAssertEqual(read["loud_peak"] as? Int, 23_000)
         XCTAssertEqual(Set(read.keys), ["type", "buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed",
-                                        "processed", "peak", "played", "play_dropped"], "numbers only")
+                                        "processed", "peak", "played", "play_dropped", "voice_rms", "voice_peak", "loud_rms",
+                                        "loud_peak"], "numbers only")
         session.lineText(#"{"type":"ended","reason":"quiet"}"#)
         let sentAtEnd = dialer.line.texts.count
         try await Task.sleep(nanoseconds: 80_000_000)

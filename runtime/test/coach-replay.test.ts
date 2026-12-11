@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COACH_CARDS } from "../src/cloud/coach.js";
+import { CONNECTS_TODAY } from "../src/cloud/recipes.js";
+import { RECIPES } from "../src/recipes.js";
 import { type Taf } from "../src/cloud/handler.js";
 import { T, world } from "./coach-world.js";
 
@@ -11,12 +13,19 @@ import { T, world } from "./coach-world.js";
  * seeded from the file's state, and must be answered exactly as recorded. kiff/agents replays the same files for its
  * own side of each turn. A new file is a new test, with no new code. UPDATE_REPLAYS=1 writes the answers again, so a
  * change that moves one shows in review.
+ *
+ * A call marked `"side": "agents"` is one of kiff/agents' own tools (`planque`, which asks planque for a connection, and
+ * `show`, the card the owner answers): it never reaches tafs cloud, so it isn't sent here, and its recorded answer is the
+ * one agents' replay serves. Every other call is tafs cloud's and is sent and checked as before.
  */
 
 const DIR = new URL("../../contracts/coach-replays/", import.meta.url);
 const UPDATE = process.env.UPDATE_REPLAYS === "1";
 
-interface Call { tool: string; input: Record<string, unknown>; result?: unknown; is_error?: boolean }
+interface Call { tool: string; input: Record<string, unknown>; result?: unknown; is_error?: boolean; side?: "agents" }
+
+/** kiff/agents' own tools: Coach calls them, and they never reach tafs cloud's /v1/mcp. */
+const AGENTS_TOOLS = new Set(["planque", "show"]);
 interface Replay {
   about: string;
   source: "recorded" | "hand-written";
@@ -52,7 +61,13 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
       expect(r.turns.length, f).toBeGreaterThan(0);
       for (const t of r.turns) {
         expect(typeof (t.owner ?? t.text), f).toBe("string");
-        for (const c of t.calls) expect(Object.keys(c).sort(), f).toEqual(expect.arrayContaining(["input", "tool"]));
+        for (const c of t.calls) {
+          expect(Object.keys(c).sort(), f).toEqual(expect.arrayContaining(["input", "tool"]));
+          // An agents tool is marked as agents', with the answer it gave, so it's never sent to tafs cloud as if it were one
+          // of its own; a tafs cloud tool is never marked.
+          expect(c.side === "agents", `${f}: ${c.tool}`).toBe(AGENTS_TOOLS.has(c.tool));
+          if (c.side === "agents") expect(c.result, `${f}: ${c.tool}`).toBeDefined();
+        }
       }
     }
   });
@@ -103,11 +118,29 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(draftsAndSetsResults(of(turn("taf_dial"), turn("taf_results")))).toBe(-1);
   });
 
+  // A turn with no calls ends Coach's turn, as kiff/agents' loop ends it: Coach then waits for the person, so the next
+  // turn starts with their words. Words and calls in one reply are one turn.
+  const speaksUnasked = (r: Replay) => r.turns.findIndex((t, i) => i > 0 && !t.owner && r.turns[i - 1].calls.length === 0);
+  it("starts a turn after one with no calls with the person's words", () => {
+    for (const f of files) {
+      const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
+      expect(speaksUnasked(r), `${f}: turn ${speaksUnasked(r) + 1}`).toBe(-1);
+    }
+    const chat = (...turns: Replay["turns"]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns } as unknown as Replay);
+    expect(speaksUnasked(chat({ owner: "x", text: "a", calls: [] }, { text: "b", calls: [] }))).toBe(1);
+    expect(speaksUnasked(chat({ owner: "x", text: "a", calls: [] }, { owner: "y", calls: [] }))).toBe(-1);
+    expect(speaksUnasked(chat({ owner: "x", calls: [{ tool: "tafs_state", input: {} }] }, { owner: "", text: "b", calls: [] }))).toBe(-1);
+  });
+
   // Coach helps and never executes: a tool whose Card holds every call for the owner (a count of 0 that asks: a stop, a
   // pause, a label, an install, where results go) is the last call of its turn, so Coach waits for the owner's yes and
   // never acts on as if it were done. The tools come from COACH_CARDS, so a Card narrowed later is held to it too.
   const heldEveryCall = new Set(COACH_CARDS.filter((c) => c.limit === 0 && c.asks).flatMap((c) => c.actions));
-  const actsAfterAsking = (r: Replay) => r.turns.findIndex((t) => t.calls.some((c, i) => heldEveryCall.has(c.tool) && i < t.calls.length - 1));
+  // kiff/agents' cards the run waits on wait the same way: the answer is the call's result. This is show's whole
+  // Answerable list (kiff/agents tool/show/answer.go), the person's cards and the result card a service answers alike.
+  const OWNER_CARDS = new Set(["confirm", "questions", "approval", "sign_in", "result", "drive", "ask_owner"]);
+  const waits = (c: Call) => heldEveryCall.has(c.tool) || (c.tool === "show" && OWNER_CARDS.has(String(c.input.type)));
+  const actsAfterAsking = (r: Replay) => r.turns.findIndex((t) => t.calls.some((c, i) => waits(c) && i < t.calls.length - 1));
   it("waits after a call the owner approves: it's the last of its turn", () => {
     expect([...heldEveryCall]).toEqual(expect.arrayContaining(["run_stop", "taf_pause", "taf_labels", "version_install", "taf_results"]));
     for (const f of files) {
@@ -118,6 +151,66 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     const of = (...turns: Replay["turns"]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns } as unknown as Replay);
     expect(actsAfterAsking(of(turn("tafs_state", "taf_pause")))).toBe(-1);
     expect(actsAfterAsking(of(turn("tafs_state"), turn("taf_pause", "tafs_state")))).toBe(1);
+    // An approval card shown by agents waits too; a card no one answers (steps) doesn't.
+    const card = (type: string) => ({ tool: "show", side: "agents" as const, input: { type }, result: "x" });
+    const plan = { tool: "planque", side: "agents" as const, input: {}, result: {} };
+    const turnOf = (...calls: Call[]) => ({ owner: "x", calls });
+    expect(actsAfterAsking(of(turnOf(plan, card("approval"))))).toBe(-1);
+    expect(actsAfterAsking(of(turnOf(card("approval"), plan)))).toBe(0);
+    expect(actsAfterAsking(of(turnOf(card("drive"), plan)))).toBe(0);
+    expect(actsAfterAsking(of(turnOf(card("steps"), plan)))).toBe(-1);
+  });
+
+  // A connection works the first time only when Coach asks for each one the job needs, and only for an app that connects:
+  // a replay that drafts from a recipe (taf_estimate {recipe}) asks planque, on agents' side, for an app in each of the
+  // recipe's connections (one of its alternatives), each one an app that connects today (CONNECTS_TODAY). A replay that
+  // connects nothing (an estimate alone) isn't held to it.
+  const appOf = (entry: string) => (entry.startsWith("connector:") ? entry.split(":").pop()! : entry.replace(/(-key)?@\d+$/, ""));
+  const asked = (r: Replay) => r.turns.flatMap((t) => t.calls).filter((c) => c.tool === "planque" && c.input.action === "request" && typeof c.input.entry === "string").map((c) => appOf(String(c.input.entry)));
+  const missing = (r: Replay) => {
+    const recipe = r.turns.flatMap((t) => t.calls).find((c) => c.tool === "taf_estimate" && typeof c.input.recipe === "string")?.input.recipe;
+    const connections = RECIPES.find((x) => x.id === recipe)?.connections ?? [];
+    const apps = new Set(asked(r));
+    if (!apps.size) return [];
+    return connections.filter((group) => !group.some((app) => apps.has(app))).map((group) => group.join(" | "));
+  };
+  it("asks for each connection its recipe needs, only for apps that connect today", () => {
+    for (const f of files) {
+      const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
+      if (f.startsWith("connect-")) expect(asked(r).length, `${f}: a connection case that asks for no connection`).toBeGreaterThan(0);
+      expect(missing(r), f).toEqual([]);
+      for (const app of asked(r)) if (app !== "browser") expect(CONNECTS_TODAY.has(app), `${f}: ${app}`).toBe(true);
+    }
+    // Each connection is held to: a recipe's group with none of its apps asked for is named.
+    const ask = (entry: string) => ({ tool: "planque", side: "agents" as const, input: { action: "request", entry }, result: {} });
+    const job = (...calls: Call[]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns: [{ owner: "x", calls: [{ tool: "taf_estimate", input: { recipe: "file-receipts" } }, ...calls] }] } as unknown as Replay);
+    expect(missing(job(ask("connector:composio:gmail"), ask("connector:composio:googledrive"), ask("googlesheets@1")))).toEqual([]);
+    expect(missing(job(ask("connector:composio:gmail"), ask("googlesheets@1")))).toEqual(["googledrive"]);
+    expect(appOf("typeform-key@1")).toBe("typeform");
+  });
+
+  // The owner approves each connection on its own card: a planque request is followed, later in its turn, by an owner
+  // card (an approval, or sign_in to sign in again) that names the grant the request was answered with. Two requests
+  // under one card, a request with no card, or a card for another grant leave a request unapproved.
+  const unapproved = (r: Replay) => r.turns.flatMap((t, n) => t.calls.flatMap((c, i) => {
+    if (c.tool !== "planque" || c.input.action !== "request") return [];
+    const grant = (c.result as { id?: unknown } | undefined)?.id;
+    const card = t.calls.slice(i + 1).some((k) => k.tool === "show" && (k.input.type === "approval" || k.input.type === "sign_in") && k.input.grant === grant);
+    return typeof grant === "string" && card ? [] : [`turn ${n + 1}: ${String(c.input.entry)}`];
+  }));
+  it("asks the owner for each connection on a card of its own", () => {
+    for (const f of files) {
+      const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
+      expect(unapproved(r), f).toEqual([]);
+    }
+    const ask = (entry: string, id: string) => ({ tool: "planque", side: "agents" as const, input: { action: "request", entry }, result: { id } });
+    const card = (grant: string) => ({ tool: "show", side: "agents" as const, input: { type: "approval", grant }, result: "approved" });
+    const chat = (...calls: Call[]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns: [{ owner: "x", calls }] } as unknown as Replay);
+    expect(unapproved(chat(ask("gmail@1", "g1"), card("g1")))).toEqual([]);
+    expect(unapproved(chat(ask("gmail@1", "g1")))).toEqual(["turn 1: gmail@1"]);
+    expect(unapproved(chat(card("g1"), ask("gmail@1", "g1")))).toEqual(["turn 1: gmail@1"]);
+    expect(unapproved(chat(ask("gmail@1", "g1"), ask("stripe@1", "g2"), card("g1")))).toEqual(["turn 1: stripe@1"]);
+    expect(unapproved(chat(ask("gmail@1", "g1"), card("g2")))).toEqual(["turn 1: gmail@1"]);
   });
 
   for (const f of files) {
@@ -131,6 +224,8 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
       }
       for (const [ti, turn] of r.turns.entries()) {
         for (const [ci, c] of turn.calls.entries()) {
+          // agents' own call: its recorded answer stands, served by agents' replay.
+          if (c.side === "agents") continue;
           const got = await w.tool(c.tool, c.input);
           const result = steady(got.json ?? got.text);
           if (UPDATE) { c.result = result; c.is_error = got.isError; continue; }

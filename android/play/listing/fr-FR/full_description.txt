@@ -21,6 +21,7 @@ CE QUE VOUS VOYEZ
 • Chat : demandez à un taf ce qu'il a fait, ou dites-lui quoi faire autrement, et suivez son travail en direct.
 • Vous décidez de ce qui s'est vraiment passé : quand une app ne peut pas confirmer qu'une action est passée, tafs vous demande « Est-ce arrivé ? » Rien n'est compté comme fait sur une supposition.
 • Sur une montre Wear OS, la vignette tafs indique combien d'appels retenus vous attendent quand la montre est déverrouillée, et ouvre tafs sur la montre.
+• Ajoutez à votre cadran la complication « Demander à tafs » : touchez son micro, et tafs s'ouvre sur votre montre déverrouillée, à l'écoute. La complication n'affiche jamais de nombre ni de taf.
 
 VOS DONNÉES
 Le taf ne voit jamais vos mots de passe. Les approbations sont signées avec une clé conservée dans le matériel sécurisé de votre téléphone. Bloquer arrête un taf, ou tous, d'un geste. Pas de publicité, pas de traceurs. Supprimez votre compte dans l'app, depuis Compte, ou voir kiff.dev/fr/tafs/privacy#rights.
