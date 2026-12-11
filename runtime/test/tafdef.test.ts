@@ -182,7 +182,7 @@ describe("a taf's definition on kiff/agents", () => {
     const keep = definition(ID, jobById("refunds")).keep;
     expect(keep.tool_call).toEqual({ Keep: 1, Retention: 0 });
     expect(keep.tool_result).toEqual({ Keep: 1, Retention: 0 });
-    for (const kind of ["owner_message", "agent_message", "report", "memory_note", "usage", "error"] as const) {
+    for (const kind of ["owner_message", "agent_message", "report", "memory_note", "usage", "error", "spoken_turn"] as const) {
       expect(keep[kind], kind).toEqual({ Keep: 2, Retention: RETENTION_NS });
     }
   });

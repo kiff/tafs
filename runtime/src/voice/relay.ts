@@ -59,8 +59,12 @@ export function addUsage(t: Tokens, ev: LiveEvent): void {
   t.out_audio += n(o.audio_tokens);
 }
 
-/** The counts an app's `mic` message may carry: its microphone's buffers and what became of them, and its socket's sends. */
-export const MIC_KEYS = ["buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed", "processed", "peak"] as const;
+/**
+ * The counts an app's `mic` message may carry: its microphone's buffers and what became of them, its socket's sends,
+ * and its player's: the buffers of the taf's voice it handed to the player (`played`) and those the player dropped
+ * (`play_dropped`), so a call's end tells "the relay sent no voice" from "the app didn't play it".
+ */
+export const MIC_KEYS = ["buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed", "processed", "peak", "played", "play_dropped"] as const;
 /** How often an app's `mic` message is kept: one a second at most, whatever the app sends. */
 export const MIC_EVERY_MS = 1000;
 
