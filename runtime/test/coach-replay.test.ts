@@ -161,6 +161,7 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
   it("asks for each connection its recipe needs, only for apps that connect today", () => {
     for (const f of files) {
       const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
+      if (f.startsWith("connect-")) expect(asked(r).length, `${f}: a connection case that asks for no connection`).toBeGreaterThan(0);
       expect(missing(r), f).toEqual([]);
       for (const app of asked(r)) if (app !== "browser") expect(CONNECTS_TODAY.has(app), `${f}: ${app}`).toBe(true);
     }
@@ -170,6 +171,30 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(missing(job(ask("connector:composio:gmail"), ask("connector:composio:googledrive"), ask("googlesheets@1")))).toEqual([]);
     expect(missing(job(ask("connector:composio:gmail"), ask("googlesheets@1")))).toEqual(["googledrive"]);
     expect(appOf("typeform-key@1")).toBe("typeform");
+  });
+
+  // The owner approves each connection on its own card: a planque request is followed, later in its turn, by an owner
+  // card (an approval, or sign_in to sign in again) that names the grant the request was answered with. Two requests
+  // under one card, a request with no card, or a card for another grant leave a request unapproved.
+  const unapproved = (r: Replay) => r.turns.flatMap((t, n) => t.calls.flatMap((c, i) => {
+    if (c.tool !== "planque" || c.input.action !== "request") return [];
+    const grant = (c.result as { id?: unknown } | undefined)?.id;
+    const card = t.calls.slice(i + 1).some((k) => k.tool === "show" && (k.input.type === "approval" || k.input.type === "sign_in") && k.input.grant === grant);
+    return typeof grant === "string" && card ? [] : [`turn ${n + 1}: ${String(c.input.entry)}`];
+  }));
+  it("asks the owner for each connection on a card of its own", () => {
+    for (const f of files) {
+      const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
+      expect(unapproved(r), f).toEqual([]);
+    }
+    const ask = (entry: string, id: string) => ({ tool: "planque", side: "agents" as const, input: { action: "request", entry }, result: { id } });
+    const card = (grant: string) => ({ tool: "show", side: "agents" as const, input: { type: "approval", grant }, result: "approved" });
+    const chat = (...calls: Call[]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns: [{ owner: "x", calls }] } as unknown as Replay);
+    expect(unapproved(chat(ask("gmail@1", "g1"), card("g1")))).toEqual([]);
+    expect(unapproved(chat(ask("gmail@1", "g1")))).toEqual(["turn 1: gmail@1"]);
+    expect(unapproved(chat(card("g1"), ask("gmail@1", "g1")))).toEqual(["turn 1: gmail@1"]);
+    expect(unapproved(chat(ask("gmail@1", "g1"), ask("stripe@1", "g2"), card("g1")))).toEqual(["turn 1: stripe@1"]);
+    expect(unapproved(chat(ask("gmail@1", "g1"), card("g2")))).toEqual(["turn 1: gmail@1"]);
   });
 
   for (const f of files) {
