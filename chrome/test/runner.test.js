@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { installPrivacyControl, removePrivacyControl } from "../src/gpc.js";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { Runner, lateLoad, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
@@ -5267,4 +5268,59 @@ test("a held form's own request, let through above the tab's rules, still carrie
   const header = up[1].addRules[2];
   assert.deepEqual(header.action.requestHeaders.map((h) => [h.header, h.header === "sec-gpc" ? h.value : "…"]), [["user-agent", "…"], ["sec-gpc", "1"]]);
   await r.stop("run_1");
+});
+
+test("a held form's own request carries no Sec-GPC without the person's yes", async () => {
+  for (const [why, askNoSale] of [["no yes", async () => false], ["a failed read", async () => { throw new Error("offline"); }]]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c, { askNoSale });
+    c.requests = [OWN_SEARCH];
+    const out = await r.handle(fencedAct(read, { kind: "click", ref: "c2", submits: true, label: "Send", form: SEARCH }));
+    assert.equal(out.error, undefined, JSON.stringify(out.error));
+    const [up] = holdUps(c);
+    assert.deepEqual(up[1].addRules[2].action.requestHeaders.map((h) => h.header), ["user-agent"], why);
+    await r.stop("run_1");
+  }
+});
+
+test("two tabs fenced before the yes is read share the one read", async () => {
+  const c = fakeChrome();
+  let asked = 0;
+  let answer;
+  const r = runner(c, { askNoSale: () => (asked++, new Promise((x) => { answer = x; })) });
+  const run = { gpc: null };
+  const first = r.gpcOf(run);
+  const second = r.gpcOf(run);
+  await new Promise((x) => setTimeout(x, 0));
+  answer(true);
+  assert.deepEqual(await Promise.all([first, second]), [true, true]);
+  assert.equal(asked, 1, "read once for the run");
+  assert.equal(run.gpc, true);
+  // A read that fails is no, for both, and still read once.
+  const c2 = fakeChrome();
+  let asked2 = 0;
+  const r2 = runner(c2, { askNoSale: async () => { asked2++; throw new Error("offline"); } });
+  const run2 = { gpc: null };
+  assert.deepEqual(await Promise.all([r2.gpcOf(run2), r2.gpcOf(run2)]), [false, false]);
+  assert.equal(asked2, 1);
+});
+
+test("the page's globalPrivacyControl: installed reads true, removed reads as before", () => {
+  const nav = globalThis.navigator;
+  assert.ok(nav, "this test needs a navigator");
+  const had = Object.getOwnPropertyDescriptor(nav, "globalPrivacyControl");
+  assert.equal(had, undefined, "no own property to begin with");
+  const before = nav.globalPrivacyControl;
+  try {
+    installPrivacyControl();
+    assert.equal(nav.globalPrivacyControl, true);
+    removePrivacyControl();
+    assert.equal(Object.getOwnPropertyDescriptor(nav, "globalPrivacyControl"), undefined, "the extension's own property is gone");
+    assert.equal(nav.globalPrivacyControl, before);
+    // Removing when none was set changes nothing.
+    removePrivacyControl();
+    assert.equal(nav.globalPrivacyControl, before);
+  } finally {
+    if (Object.getOwnPropertyDescriptor(nav, "globalPrivacyControl")) delete nav.globalPrivacyControl;
+  }
 });

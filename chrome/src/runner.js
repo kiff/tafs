@@ -316,6 +316,7 @@ export class Runner {
     // Whether a run's own tabs ask each site not to sell or share the person's data (Global Privacy Control): the person's yes,
     // read from tafs cloud once at the run's start (`gpcOf`). Off unless it says so.
     this.askNoSale = askNoSale;
+    this.gpcReads = new WeakMap(); // run → its one read of the yes, while it's out
     this.onRunState = onRunState; // a run's Pause, Resume or Stop ({run, state, at}), for planque (runstate.js); the service worker signs and keeps it
     // Whether a run's taf waits on the person's answer to its question, read from tafs cloud by the service worker: the sweep
     // keeps such a run, and its tab, until it's answered (docs/chrome.md, "A taf's question"). False when it can't be read.
@@ -603,7 +604,11 @@ export class Runner {
 
   /** Whether [run]'s tabs send Global Privacy Control: read once, at its first fence, and held to its end. */
   async gpcOf(run) {
-    if (run.gpc == null) run.gpc = (await Promise.resolve().then(() => this.askNoSale(run)).catch(() => false)) === true;
+    if (run.gpc == null) {
+      // Two tabs fenced before the answer comes share the one read.
+      if (!this.gpcReads.has(run)) this.gpcReads.set(run, Promise.resolve().then(() => this.askNoSale(run)).then((yes) => yes === true, () => false));
+      run.gpc = await this.gpcReads.get(run);
+    }
     return run.gpc;
   }
 
