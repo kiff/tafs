@@ -1,0 +1,1 @@
+- iPhone and iPad: a call can be made small to a bar over the taf's chat, with the call's time, Mute and End call, and the chat fills as the call sends; Mute keeps the call going while the voice hears nothing ([docs/voice.md](docs/voice.md)).

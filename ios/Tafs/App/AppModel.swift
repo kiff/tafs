@@ -285,6 +285,7 @@ final class AppModel: ObservableObject {
         let voice = VoiceCalls(cloud: { [unowned self] in self.cloud })
         // A call that ends reads its taf's chat again at once: what was said in it is there (docs/voice.md).
         voice.onEnded = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }
+        voice.onSent = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }
         return voice
     }()
 
@@ -11981,6 +11982,9 @@ enum Screenshots {
     /// `-callEnds YES`, with `-call YES`: the call screen shows the UI test a way to have the server end the call, as the
     /// relay's end does (the UI test that the ended call's screen closes by itself), never on a clock.
     static var callEnds: Bool { call && UserDefaults.standard.bool(forKey: "callEnds") }
+    /// `-small YES` with `-call YES`: the sample's call made small, the call bar over the chat; `-muted YES` mutes it.
+    static var small: Bool { call && UserDefaults.standard.bool(forKey: "small") }
+    static var muted: Bool { call && UserDefaults.standard.bool(forKey: "muted") }
     /// `-screen download -download preparing|ready|failed|none`: Download my data's row in that state, over the sample
     /// (no server), for its screenshots beside design/download-my-data-mockup.
     static var download: TafsCloud.DataExport? {

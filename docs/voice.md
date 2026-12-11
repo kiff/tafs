@@ -138,9 +138,18 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   (`VoiceSession.mute`, `VoiceRelay.mute`), so quiet ends a muted call only after 5 minutes from the mute, not 30 s, and the
   call's own limits stay (contracts/voice-call-socket.json). A mute pressed while the call is still connecting is told right
   after the hello, which always goes first.
-- **iPhone and iPad follow** in their own change: Talk floating over the chat, and the call made small with its bar and
-  Mute; the iPhone's Talk below is as it is today. On both, a call's spoken turn is never a card's answer and never counts
-  as the owner writing since a card.
+- **The call made small and Mute** (iPhone and iPad), as Android's: the chevron at the start side of the taf's name on the
+  call screen (`voice-call.small`, VoiceOver "Make the call small") makes the call a bar over that taf's chat
+  (`VoiceCalls.small`, `VoiceCallBar`) with the Calling still, the status or Muted, the call's time, Mute and End call; a
+  tap on the bar ("Open the call with {taf}") opens the call screen again. Made small is never a hang-up: the screen's
+  cover stays off while small, and the app leaving the screen still ends a small call. Leaving the chat brings the call
+  screen back, so a call never goes on out of sight. Talk is hidden and the box's mic is off and dimmed during a call,
+  and dictation already listening stops as it starts; typing stays on. Each message the call sends reads the chat again
+  (`onSent`). Mute (`VoiceSession.mute`, `VoiceRelay.mute`) sends silence of the same length while on, and tells the relay
+  `{"type":"mute","on":…}` once per change, never before the hello: a mute made while connecting goes right after it.
+  Opened again, the call screen says "Muted" with Unmute under it. A call that ends while small closes its bar, and the
+  chat says why above its box, as a call screen's end does. On both, a call's spoken turn is never a card's answer and
+  never counts as the owner writing since a card.
 
 ### On iPhone and iPad
 

@@ -145,6 +145,100 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertFalse(coach.contains("TalkButton"))
     }
 
+    /// Mute (docs/voice.md, the relay's terms): `{type: mute, on}` with a JSON boolean, never before the hello, since the
+    /// relay reads the first frame as the hello and ends the call on anything else. A mute made while the call connects goes
+    /// right after the hello. Muted, the microphone's frames go as silence of the same length, never as none; a mute that
+    /// changes nothing sends nothing, and an ended call sends none.
+    func testMuteTellsTheRelayOnlyAfterTheHelloAndSendsSilence() throws {
+        let dialer = Dialer(), sound = Sound()
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        session.open()
+        session.mute(true)
+        XCTAssertTrue(dialer.line.texts.isEmpty, "nothing before the hello")
+        session.lineOpened()
+        XCTAssertEqual(dialer.line.texts.count, 2)
+        XCTAssertTrue(dialer.line.texts[0].contains(#""type":"hello""#), "the hello first")
+        XCTAssertEqual(dialer.line.texts[1], #"{"on":true,"type":"mute"}"#, "then the mute made while it connected")
+        let pcm = Data((0..<960).map { UInt8($0 % 251) })
+        session.recorded(pcm)
+        XCTAssertEqual(dialer.line.frames.last, Data(count: 960), "muted: silence of the same length")
+        session.mute(true)
+        XCTAssertEqual(dialer.line.texts.count, 2, "no change, nothing sent")
+        session.mute(false)
+        XCTAssertEqual(dialer.line.texts.last, #"{"on":false,"type":"mute"}"#)
+        session.recorded(pcm)
+        XCTAssertEqual(dialer.line.frames.last, pcm, "unmuted: the microphone again")
+        session.hangUp()
+        let afterEnd = dialer.line.texts.count
+        session.mute(true)
+        XCTAssertEqual(dialer.line.texts.count, afterEnd, "nothing once the call is over")
+        XCTAssertEqual(VoiceRelay.mute(true), #"{"on":true,"type":"mute"}"#)
+    }
+
+    /// The call made small (`design/voice-f-mockup`, "During the call, made small"): the bar stands in for the call screen
+    /// and the call goes on; Mute from it tells the relay; the bar's time counts from the call's first state; each message the
+    /// call sends the taf reads the chat again, once; and the call's end clears all of it. An ended call is never made small.
+    func testACallMadeSmallKeepsGoingMutesAndReadsTheChatAtEachSend() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        var sent: [String] = []
+        voice.onSent = { sent.append($0) }
+        voice.makeSmall(true)
+        XCTAssertFalse(voice.small, "no call, nothing to make small")
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        let line = try XCTUnwrap(dialer.listener)
+        line.lineOpened()
+        XCTAssertNil(voice.openedAt, "not open until the relay says so")
+        line.lineText(#"{"type":"state","state":"listening"}"#)
+        XCTAssertNotNil(voice.openedAt)
+        voice.makeSmall(true)
+        XCTAssertTrue(voice.small)
+        XCTAssertNotNil(voice.call, "made small, the call goes on")
+        voice.mute(true)
+        XCTAssertTrue(voice.muted)
+        XCTAssertEqual(dialer.line.texts.last, #"{"on":true,"type":"mute"}"#)
+        line.lineText(#"{"type":"sent","message":"m1","text":"Draft a reply to Acme"}"#)
+        XCTAssertEqual(sent, ["taf_1"], "a message sent: the chat is read again")
+        line.lineText(#"{"type":"state","state":"thinking"}"#)
+        XCTAssertEqual(sent, ["taf_1"], "once per send")
+        line.lineText(#"{"type":"sent","message":"m2","text":"And file the invoice"}"#)
+        XCTAssertEqual(sent, ["taf_1", "taf_1"])
+        voice.makeSmall(false)
+        XCTAssertFalse(voice.small, "a tap on the bar opens the call screen again")
+        voice.makeSmall(true)
+        line.lineText(#"{"type":"ended","reason":"time"}"#)
+        XCTAssertNil(voice.call)
+        XCTAssertFalse(voice.small)
+        XCTAssertFalse(voice.muted)
+        XCTAssertNil(voice.openedAt)
+        // The bar's time: minutes and seconds.
+        let now = Date()
+        XCTAssertEqual(VoiceCallBar.time(since: now.addingTimeInterval(-58), now: now), "0:58")
+        XCTAssertEqual(VoiceCallBar.time(since: now.addingTimeInterval(-605), now: now), "10:05")
+        XCTAssertEqual(VoiceCallBar.time(since: nil, now: now), "0:00")
+        // The views: the cover is off while small and never hangs up for it; a small call still ends off screen; the bar
+        // sits over its own taf's chat; Talk is hidden and the composer's mic dimmed while a call is on; leaving the chat
+        // brings the call screen back.
+        let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
+        XCTAssertTrue(views.contains("Binding(get: { voice.call != nil && !voice.small },"))
+        XCTAssertTrue(views.contains("set: { shown in if !shown, !voice.small { voice.hangUp(); voice.close() } }"))
+        XCTAssertTrue(views.contains("if voice.small, VoiceCallScreen.endsCall(on: phase) { voice.hangUp(); voice.close() }"))
+        XCTAssertTrue(views.contains("Button { voice.makeSmall(true) } label: {"), "the chevron")
+        XCTAssertTrue(views.contains(".accessibilityLabel(Words.Voice.Call.minimize)"))
+        XCTAssertTrue(views.contains(".accessibilityLabel(Words.Voice.Call.barLabel(taf: call.name))"))
+        let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(chat.contains("if model.voice.small, model.voice.call?.cloudID == callCloudID { VoiceCallBar(voice: model.voice) }"))
+        XCTAssertTrue(chat.contains("guard model.voice.call == nil else { return nil }"), "Talk hidden during a call")
+        XCTAssertTrue(chat.contains(".disabled(model.voice.call != nil)"), "the composer's mic off during a call")
+        XCTAssertTrue(chat.contains(".onDisappear { if model.voice.small, model.voice.call?.cloudID == callCloudID { model.voice.makeSmall(false) } }"))
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("voice.onSent = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }"))
+    }
+
     /// A call's words are its taf's chat messages: once the call is over (the relay ended it, or the person hung up), the
     /// app is told once, with tafs cloud's id for the taf, and reads that chat again then, as Windows, Linux and Android
     /// do, rather than at the chat's next read, which waits while nothing is at work.

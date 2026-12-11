@@ -1058,6 +1058,9 @@ jobs:
             shoot 11b-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
             # A call's turns in the taf's chat, beside design/voice-f-mockup's "After the call".
             shoot 11c-voice-turns -screenshots YES -tab tafs -screen chat -voice YES -turns YES
+            # The call made small: its bar over the chat, then muted (design/voice-f-mockup, "During the call, made small").
+            shoot 11d-voice-small -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -turns YES
+            shoot 11e-voice-muted -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -muted YES -turns YES
             shoot coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance dark
             shoot dark-tab-tafs -screenshots YES -tab tafs
@@ -1071,6 +1074,8 @@ jobs:
             shoot dark-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
             shoot dark-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
             shoot dark-voice-turns -screenshots YES -tab tafs -screen chat -voice YES -turns YES
+            shoot dark-voice-small -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -turns YES
+            shoot dark-voice-muted -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -muted YES -turns YES
             shoot dark-coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance light
             small_pass

@@ -18,6 +18,13 @@ final class VoiceCalls: ObservableObject {
     @Published private(set) var errorTaf: String?
     /// The call on screen: its taf's name and its state, until it's closed.
     @Published private(set) var call: Call?
+    /// The call made small (`design/voice-f-mockup`, "During the call, made small"): the call bar over its taf's chat in
+    /// place of the call screen, and the call goes on. False opens the call screen again.
+    @Published private(set) var small = false
+    /// Mute, from the call bar or the call screen: the microphone sends silence until Unmute, and the call goes on.
+    @Published private(set) var muted = false
+    /// When the call opened (its first state from the relay): the call bar's time counts from it.
+    @Published private(set) var openedAt: Date?
 
     enum Asking: Equatable {
         case taf(cloudID: String, name: String)
@@ -42,6 +49,11 @@ final class VoiceCalls: ObservableObject {
     /// Told once a call is over, with its taf's tafs cloud id: the words of the call are that taf's chat messages, so
     /// the app reads its chat again then, as Windows, Linux and Android do, and doesn't wait for the next read.
     var onEnded: ((String) -> Void)?
+    /// Told each time the call sends the taf a message, with its taf's tafs cloud id: its words and the run it starts are
+    /// in the chat now, so the chat under the call bar is read again as they come, as Android's.
+    var onSent: ((String) -> Void)?
+    /// How many of this call's sends the chat was told about.
+    private var sentTold = 0
     /// Whether the app is on screen (the app's scene phase): a start that lands while it's away opens no microphone, as
     /// Android's `onScreen`. No call runs unseen.
     var onScreen = true
@@ -162,6 +174,20 @@ final class VoiceCalls: ObservableObject {
     /// The person's tap during a call: cancels a send in its window, or stops the run.
     func stop() { session?.stop() }
 
+    /// Makes the call small (the chevron at the top of the call screen), or opens the call screen again (a tap on the bar).
+    /// A call that's over is never made small: its screen closes.
+    func makeSmall(_ on: Bool) {
+        guard let call, !call.state.over else { return }
+        small = on
+    }
+
+    /// Mute or Unmute, from the call bar or the call screen (the screenshots' sample has no session: only the state flips).
+    func mute(_ on: Bool) {
+        guard let call, !call.state.over else { return }
+        session?.mute(on)
+        muted = on
+    }
+
     /// The person's hang-up, or leaving the call.
     func hangUp() {
         hungUp = true
@@ -179,6 +205,11 @@ final class VoiceCalls: ObservableObject {
         guard call?.cloudID == cloudID else { return }
         let wasOver = call?.state.over == true
         call?.state = state
+        if openedAt == nil, state.phase == .open { openedAt = Date() }
+        if !state.over, state.sent.count > sentTold {
+            sentTold = state.sent.count
+            onSent?(cloudID)
+        }
         guard state.over, !wasOver else { return }
         onEnded?(cloudID)
         if !hungUp {
@@ -194,6 +225,10 @@ final class VoiceCalls: ObservableObject {
         session = nil
         self.call = nil
         hungUp = false
+        small = false
+        muted = false
+        openedAt = nil
+        sentTold = 0
     }
 
     /// Clears a refusal shown above the box.
@@ -210,6 +245,10 @@ final class VoiceCalls: ObservableObject {
         error = nil
         errorTaf = nil
         call = nil
+        small = false
+        muted = false
+        openedAt = nil
+        sentTold = 0
     }
 
     /// The screenshots' sample (`Screenshots.voice`): calls on and consent A given, and with `call`, a call to `name` that's
@@ -223,6 +262,10 @@ final class VoiceCalls: ObservableObject {
         state.heard = Words.Sample.Chat.question
         state.note = Words.Sample.Support.nextStep
         self.call = Call(cloudID: "", name: name, state: state)
+        // The call bar's sample: made small, a minute in, and muted with `-muted YES`.
+        openedAt = Date().addingTimeInterval(-58)
+        small = Screenshots.small
+        muted = Screenshots.muted
     }
 
     /// `-callEnds YES`: the server ends the sample's call, through the same path as the relay's end, when the UI test says
@@ -268,6 +311,10 @@ final class VoiceCalls: ObservableObject {
         self.session = session
         call = Call(cloudID: cloudID, name: name, state: session.state)
         hungUp = false
+        small = false
+        muted = false
+        openedAt = nil
+        sentTold = 0
         session.onChange = { [weak self] state in self?.changed(state, cloudID: cloudID) }
         session.open()
     }

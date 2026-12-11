@@ -51,6 +51,8 @@ struct TafChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // The call made small: its bar over this chat, under the taf's name, while the call to this taf goes on.
+            if model.voice.small, model.voice.call?.cloudID == callCloudID { VoiceCallBar(voice: model.voice) }
             // Talk floats over the chat's foot, at its end side above the box (`design/voice-f-mockup`'s chat frames): no
             // band of its own, and the chat scrolls under it, with room under its last message (`talkRoom`).
             thread
@@ -82,6 +84,11 @@ struct TafChatView: View {
                 DictationBar(dictation: model.dictation)
             }
         }
+        // Leaving this chat with its call made small brings the call screen back: the bar lives only here, and a call never
+        // goes on out of sight.
+        .onDisappear { if model.voice.small, model.voice.call?.cloudID == callCloudID { model.voice.makeSmall(false) } }
+        // A call takes the microphone: dictation already listening stops as it starts.
+        .onChange(of: model.voice.call != nil) { calling in if calling { model.dictation.stop() } }
         .task(id: tafID) {
             await model.followChat(tafID)
         }
@@ -102,7 +109,12 @@ struct TafChatView: View {
     /// Talk to the taf (docs/voice.md): the call goes to tafs cloud's id for the taf, as its chat's reads send it. Only where
     /// this chat's read says the taf can take a call (`voice.available` true): a read with no `voice`, or a chat not read yet,
     /// draws no Talk, as on Android, Linux and Windows.
+    /// tafs cloud's id for this chat's taf, as a call to it is keyed (the screenshots' sample call has none).
+    private var callCloudID: String? { model.mode == .kiff ? model.cloudTaf(for: tafID)?.id : (Screenshots.voice ? "" : nil) }
+
     private var talkCloudID: String? {
+        // Hidden while a call is on: the call bar stands in its place (the mockup's "During the call, made small").
+        guard model.voice.call == nil else { return nil }
         guard model.chatStates[tafID]?.voiceAvailable == true || Screenshots.voice else { return nil }
         return model.mode == .kiff ? model.cloudTaf(for: tafID)?.id : (Screenshots.voice ? "" : nil)
     }
@@ -546,8 +558,11 @@ struct TafChatView: View {
             HStack(alignment: .center, spacing: 10) {
                 if model.filesTarget(key) != nil { AttachButton(key: key) }
                 Spacer()
-            // Speak instead of typing (kiff/tafs#208): the words wait in the box, unsent.
+            // Speak instead of typing (kiff/tafs#208): the words wait in the box, unsent. Off and dimmed while a call holds
+            // the microphone; typing stays on.
             MicButton(dictation: model.dictation, text: $draft)
+                .disabled(model.voice.call != nil)
+                .opacity(model.voice.call != nil ? 0.4 : 1)
             if thinking && empty {
                 // While the taf works, Send is Stop: its run is cancelled.
                 Button { Task { await model.stopChat(tafID) } } label: {
