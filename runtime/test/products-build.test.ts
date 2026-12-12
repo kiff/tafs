@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buildProducts, type ProductRead } from "../src/cloud/products.js";
+import { buildProducts, type ProductRead, SHOP_TEXT } from "../src/cloud/products.js";
 import { schemaErrors } from "./json-schema.js";
 
 // The products producer: a taf's picks made into one item from planque's kept reads. Every shop fact is the read's, the
@@ -92,6 +92,51 @@ describe("the products producer", () => {
       const r = buildProducts({ picks: [{ read_id: "prd_A1", rank: 1 }] }, reads(read("prd_A1", { was })), ctx, ids);
       if (!("ok" in r)) throw new Error("refused");
       expect((r.ok.preview as { items: Array<{ was?: unknown }> }).items[0].was).toBeUndefined();
+    }
+  });
+
+  it("serves the shop's text cleaned and cut to a card's length, never refused for it, and an empty name is no card", () => {
+    const one = (over: Partial<ProductRead["product"]>) => {
+      const r = buildProducts({ picks: [{ read_id: "prd_A1", rank: 1 }] }, reads(read("prd_A1", over)), ctx, ids);
+      return r;
+    };
+    const long = one({ name: "TV ".repeat(150), seller: "Shop ".repeat(60) });
+    if (!("ok" in long)) throw new Error("refused");
+    const it0 = (long.ok.preview as { items: Array<Record<string, any>> }).items[0];
+    expect([...it0.title.text].length).toBeLessThanOrEqual(SHOP_TEXT.title);
+    expect(it0.title.text.endsWith("…")).toBe(true);
+    expect([...it0.seller.text].length).toBeLessThanOrEqual(SHOP_TEXT.seller);
+    expect(it0.thumb.alt).toBe(it0.title.text);
+    // A direction override or a control can't flip or hide what the card shows.
+    const flipped = one({ name: "Cheap TV\u202e 99 €\u0007", seller: "\u2066Shop\u2069\nLtd" });
+    if (!("ok" in flipped)) throw new Error("refused");
+    const it1 = (flipped.ok.preview as { items: Array<Record<string, any>> }).items[0];
+    expect(it1.title.text).toBe("Cheap TV 99 €");
+    expect(it1.seller.text).toBe("Shop Ltd");
+    expect(refusedOf(one({ name: "\u202e\u200b " }))).toEqual(["picks[0].read_id not_allowed"]);
+    expect("ok" in one({ seller: "\u202e" }) && (one({ seller: "\u202e" }) as any).ok.preview.items[0].seller).toBeUndefined();
+  });
+
+  it("serves the typed facts only inside the contract's ranges: anything else isn't stated", () => {
+    const edges: Array<[Partial<ProductRead["product"]>, (i: Record<string, any>) => void]> = [
+      [{ delivery: { min_days: -1, max_days: 4 } }, (i) => expect(i.delivery).toEqual({ max_days: 4, by: "them" })],
+      [{ delivery: { min_days: 5, max_days: 2 } }, (i) => expect(i.delivery).toBeUndefined()],
+      [{ delivery: { max_days: 366 } }, (i) => expect(i.delivery).toBeUndefined()],
+      [{ delivery: { rate: { minor: -100, currency: "EUR" }, min_days: 1 } }, (i) => expect(i.delivery).toEqual({ min_days: 1, by: "them" })],
+      [{ returns: { window: "finite", days: 0 } }, (i) => expect(i.returns).toBeUndefined()],
+      [{ returns: { window: "unlimited", days: 30 } }, (i) => expect(i.returns).toEqual({ window: "unlimited", by: "them" })],
+      [{ returns: { window: "forever" as never } }, (i) => expect(i.returns).toBeUndefined()],
+      [{ was: { minor: 1.5, currency: "EUR" } }, (i) => expect(i.was).toBeUndefined()],
+    ];
+    for (const [over, check] of edges) {
+      const r = buildProducts({ picks: [{ read_id: "prd_A1", rank: 1 }] }, reads(read("prd_A1", over)), ctx, ids);
+      if (!("ok" in r)) throw new Error("refused " + JSON.stringify(over));
+      expect(schemaErrors(r.ok.preview, PREVIEW)).toEqual([]);
+      check((r.ok.preview as { items: Array<Record<string, any>> }).items[0]);
+    }
+    // A price the contract can't take is no card.
+    for (const price of [{ minor: -1, currency: "EUR" }, { minor: 100, currency: "eur" }, { minor: 0.5, currency: "EUR" }]) {
+      expect(refusedOf(buildProducts({ picks: [{ read_id: "prd_A1", rank: 1 }] }, reads(read("prd_A1", { price })), ctx, ids))).toEqual(["picks[0].read_id not_allowed"]);
     }
   });
 });

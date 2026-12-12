@@ -10,6 +10,7 @@
  */
 import { randomBytes } from "node:crypto";
 import { display, type Pick, type Picks, productsPreviewProblems, type Refusal } from "./items.js";
+import { line } from "./plain.js";
 import type { Lang } from "./words/index.js";
 
 /** Money as planque types it: minor units in an ISO 4217 currency. */
@@ -56,6 +57,27 @@ const money = (m: ReadMoney, lang: Lang) => {
   return { value, display: display(value, lang, "UTC") };
 };
 
+/**
+ * The shop's own text on a card is page text: cleaned as a stranger's words are (no control, format or direction
+ * character, one line, `plain.ts`) and cut to a length a card holds, never refused, since it's the shop's data, not the
+ * taf's. In characters, not bytes, so no letter is split.
+ */
+export const SHOP_TEXT = { title: 200, seller: 120 } as const;
+export function shopText(v: string | undefined, max: number): string | undefined {
+  if (typeof v !== "string") return;
+  const s = [...line(v)];
+  if (!s.length) return;
+  return s.length > max ? `${s.slice(0, max - 1).join("").trimEnd()}…` : s.join("");
+}
+
+/** Planque's day bounds (`maxDeliveryDays`, `maxReturnDays`), the contract's too. */
+const MAX_DAYS = 365;
+const dayCount = (n: unknown, min: number): number | undefined =>
+  typeof n === "number" && Number.isInteger(n) && n >= min && n <= MAX_DAYS ? n : undefined;
+/** Money as the contract takes it: whole, not negative minor units, in a three-letter code. Anything else isn't stated. */
+const readMoney = (m: ReadMoney | undefined): ReadMoney | undefined =>
+  m && Number.isSafeInteger(m.minor) && m.minor >= 0 && /^[A-Z]{3}$/.test(m.currency) ? m : undefined;
+
 /** A thumb id: random, url-safe, and nothing of the product or the shop in it. */
 export const thumbId = () => `th_${randomBytes(12).toString("base64url")}`;
 
@@ -95,32 +117,44 @@ export function buildProducts(picks: Picks, reads: ReadonlyMap<string, ProductRe
     if (!r || r.id !== p.read_id || r.agent !== ctx.agent || (r.run ?? "") !== (ctx.run ?? "")) { refused.push({ path, reason: "not_found" }); return; }
     const domain = shopDomain(r.url);
     const pr = r.product;
-    const price = pr.price;
-    if (!price || !domain || !pr.name) { refused.push({ path, reason: "not_allowed" }); return; }
+    const price = readMoney(pr.price);
+    const name = shopText(pr.name, SHOP_TEXT.title);
+    if (!price || !domain || !name) { refused.push({ path, reason: "not_allowed" }); return; }
     const picture = pictureOf(pr.image);
     let thumb: { src: string; alt: string } | undefined;
     if (picture) {
       const id = newThumb();
       thumbs[id] = picture;
-      thumb = { src: `/v1/thumbs/${id}`, alt: pr.name };
+      thumb = { src: `/v1/thumbs/${id}`, alt: name };
     }
+    // Delivery and returns only as the contract types them: a value outside its range, or days the wrong way round, isn't
+    // stated, and a delivery with nothing stated is left out.
     const d = pr.delivery;
-    const delivery = d && (d.rate || d.min_days !== undefined || d.max_days !== undefined)
-      ? { ...(d.rate ? { rate: money(d.rate, ctx.lang) } : {}), ...(d.min_days !== undefined ? { min_days: d.min_days } : {}),
-          ...(d.max_days !== undefined ? { max_days: d.max_days } : {}), by: "them" as const }
+    const rate = readMoney(d?.rate);
+    let minDays = dayCount(d?.min_days, 0), maxDays = dayCount(d?.max_days, 0);
+    if (minDays !== undefined && maxDays !== undefined && minDays > maxDays) minDays = maxDays = undefined;
+    const delivery = rate || minDays !== undefined || maxDays !== undefined
+      ? { ...(rate ? { rate: money(rate, ctx.lang) } : {}), ...(minDays !== undefined ? { min_days: minDays } : {}),
+          ...(maxDays !== undefined ? { max_days: maxDays } : {}), by: "them" as const }
       : undefined;
     const rt = pr.returns;
-    const returns = rt ? { window: rt.window, ...(rt.window === "finite" && rt.days ? { days: rt.days } : {}), ...(rt.free ? { free: true as const } : {}), by: "them" as const } : undefined;
+    const windows = ["finite", "unlimited", "not_permitted"] as const;
+    const days = rt?.window === "finite" ? dayCount(rt.days, 1) : undefined;
+    const returns = rt && windows.includes(rt.window) && (rt.window !== "finite" || days !== undefined)
+      ? { window: rt.window, ...(days !== undefined ? { days } : {}), ...(rt.free === true ? { free: true as const } : {}), by: "them" as const }
+      : undefined;
+    const was = readMoney(pr.was);
+    const seller = shopText(pr.seller, SHOP_TEXT.seller);
     return {
       product: r.id,
       ...(p.rank !== undefined ? { rank: p.rank } : { late: true as const }),
-      title: { text: pr.name, by: "them" as const },
+      title: { text: name, by: "them" as const },
       ...(thumb ? { thumb } : {}),
       price: { ...money(price, ctx.lang), ...(pr.from ? { from: true as const } : {}) },
-      ...(pr.was && pr.was.currency === price.currency && pr.was.minor > price.minor ? { was: { ...money(pr.was, ctx.lang), by: "them" as const } } : {}),
+      ...(was && was.currency === price.currency && was.minor > price.minor ? { was: { ...money(was, ctx.lang), by: "them" as const } } : {}),
       shop_domain: domain,
       open: { route: "product" as const, id: r.id },
-      ...(pr.seller ? { seller: { text: pr.seller, by: "them" as const } } : {}),
+      ...(seller ? { seller: { text: seller, by: "them" as const } } : {}),
       ...(delivery ? { delivery } : {}),
       ...(returns ? { returns } : {}),
       ...(p.reason ? { reason: { text: p.reason, by: "taf" as const } } : {}),
