@@ -203,7 +203,7 @@ struct BrowserWaysSections: View {
 
     /// The sites shown under the cloud browser before "and {count} more" (connections v2 §3), which opens the rest in place.
     static let sitesShown = 6
-    @State private var allSites = false
+    @State private var allSites = Screenshots.allSites
 
     var body: some View {
         if !apps.ways.isEmpty || !apps.savedSignIns.isEmpty {

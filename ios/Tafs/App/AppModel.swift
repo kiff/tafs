@@ -12046,6 +12046,8 @@ enum Screenshots {
     /// two ways and saved sign-ins, Needs you's sign-in cards, and a taf's setup with a cloud browser connection, from
     /// `Samples/connect-apps-browser.json`, `sign-ins.json` and `taf-setup-browser.json`, the sample taken as managing the taf.
     static var browser: Bool { enabled && UserDefaults.standard.bool(forKey: "browser") }
+    /// `-allSites YES`: Connect apps' cloud browser with "and {count} more" already opened, every site shown.
+    static var allSites: Bool { enabled && UserDefaults.standard.bool(forKey: "allSites") }
     /// `-browserSheet YES`, with `-browser YES -screen setup`: the taf's browser connection that no version uses, opened.
     static var browserSheet: Bool { browser && UserDefaults.standard.bool(forKey: "browserSheet") }
     /// `-screen coach`: Coach mode open over the sample, as the reference set shows it.

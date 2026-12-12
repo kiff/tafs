@@ -1070,6 +1070,8 @@ jobs:
             shoot 11e-voice-muted -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -muted YES -turns YES
             # Connect apps with its Browsers (design/ipad-connect-apps-mockup): Pair a Chrome, and the sites under the cloud browser.
             shoot 9d-connect-apps-browsers -screenshots YES -browser YES -tab account -screen connect-apps
+            # The cloud browser's sites past six, opened in place by "and {count} more" (connections v2).
+            shoot 9e-connect-apps-sites-all -screenshots YES -browser YES -allSites YES -tab account -screen connect-apps
             shoot coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance dark
             shoot dark-tab-tafs -screenshots YES -tab tafs

@@ -141,6 +141,120 @@
         "title": "Sign in again",
         "words": "Sign in to the site yourself."
       }
+    },
+    {
+      "grant": "g_sample_browser",
+      "site": "timesheets.example",
+      "used_by": [
+        "Payroll"
+      ],
+      "used_by_words": "used by Payroll",
+      "health": {
+        "state": "signed_in",
+        "checked_at": "2026-11-28T07:00:00Z",
+        "words": {
+          "line": "Signed in · checked today 07:00"
+        }
+      },
+      "sign_in": {
+        "title": "Sign in again",
+        "words": "Sign in to the site yourself."
+      }
+    },
+    {
+      "grant": "g_sample_browser",
+      "site": "expenses.example",
+      "used_by": [
+        "Month end"
+      ],
+      "used_by_words": "used by Month end",
+      "health": {
+        "state": "signed_in",
+        "checked_at": "2026-11-28T07:00:00Z",
+        "words": {
+          "line": "Signed in · checked today 07:00"
+        }
+      },
+      "sign_in": {
+        "title": "Sign in again",
+        "words": "Sign in to the site yourself."
+      }
+    },
+    {
+      "grant": "g_sample_browser",
+      "site": "carrier-tracking.example",
+      "used_by": [
+        "Late parcels"
+      ],
+      "used_by_words": "used by Late parcels",
+      "health": {
+        "state": "signed_in",
+        "checked_at": "2026-11-28T07:00:00Z",
+        "words": {
+          "line": "Signed in · checked today 07:00"
+        }
+      },
+      "sign_in": {
+        "title": "Sign in again",
+        "words": "Sign in to the site yourself."
+      }
+    },
+    {
+      "grant": "g_sample_browser",
+      "site": "inventory.example",
+      "used_by": [
+        "Month end"
+      ],
+      "used_by_words": "used by Month end",
+      "health": {
+        "state": "signed_in",
+        "checked_at": "2026-11-28T07:00:00Z",
+        "words": {
+          "line": "Signed in · checked today 07:00"
+        }
+      },
+      "sign_in": {
+        "title": "Sign in again",
+        "words": "Sign in to the site yourself."
+      }
+    },
+    {
+      "grant": "g_sample_browser",
+      "site": "hr-portal.example",
+      "used_by": [
+        "Payroll"
+      ],
+      "used_by_words": "used by Payroll",
+      "health": {
+        "state": "signed_in",
+        "checked_at": "2026-11-28T07:00:00Z",
+        "words": {
+          "line": "Signed in · checked today 07:00"
+        }
+      },
+      "sign_in": {
+        "title": "Sign in again",
+        "words": "Sign in to the site yourself."
+      }
+    },
+    {
+      "grant": "g_sample_browser",
+      "site": "shop-admin.example",
+      "used_by": [
+        "Late parcels"
+      ],
+      "used_by_words": "used by Late parcels",
+      "health": {
+        "state": "signed_in",
+        "checked_at": "2026-11-28T07:00:00Z",
+        "words": {
+          "line": "Signed in · checked today 07:00"
+        }
+      },
+      "sign_in": {
+        "title": "Sign in again",
+        "words": "Sign in to the site yourself."
+      }
     }
   ]
 }
