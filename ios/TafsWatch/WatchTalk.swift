@@ -26,6 +26,8 @@ final class WatchTalk: ObservableObject {
     private var session: VoiceSession?
     /// Bumped at End: an answer from the phone that lands after it opens nothing.
     private var generation = 0
+    /// The call being asked for or open on the wrist, if any (one at a time): the account's wipe ends it (`endOpen`).
+    private static weak var open: WatchTalk?
 
     init(phone: PhoneAsking, clock: @escaping () -> Date = Date.init,
          dialer: @escaping @MainActor () -> VoiceDialer = { URLSessionVoiceDialer() },
@@ -51,6 +53,7 @@ final class WatchTalk: ObservableObject {
         guard !busy else { return }
         generation += 1
         let gen = generation
+        Self.open = self
         stage = .asking
         let reached = await phone.reach(WatchRequest(.voiceStart, made: clock(), taf: taf))
         guard gen == generation else { return }
@@ -88,7 +91,12 @@ final class WatchTalk: ObservableObject {
         session?.hangUp()
         session = nil
         stage = .idle
+        if Self.open === self { Self.open = nil }
     }
+
+    /// The phone signed out, or another account came (`WatchAccountMark`'s wipe): the call on the wrist ends with it, its
+    /// ticket and session dropped, as End drops them. Nothing of one account's call goes on under another.
+    static func endOpen() { open?.end() }
 
     /// The phone's words for a call it didn't start; a phone from before Talk on the wrist says to update it.
     static func why(_ reply: WatchReply) -> String {

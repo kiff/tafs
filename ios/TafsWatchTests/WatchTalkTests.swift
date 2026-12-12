@@ -73,6 +73,26 @@ final class WatchTalkTests: XCTestCase {
         XCTAssertFalse(talk.busy)
     }
 
+    /// The phone signs out (or another account comes) during a call: the account's wipe ends it, the relay is told, and the
+    /// ticket and session go, as at End; a call asked for when the wipe came opens nothing after it.
+    func testTheAccountsWipeEndsTheCallOnTheWrist() async {
+        let dialer = Dialer()
+        let talk = made(Phone(WatchReply(.ok, voiceCall: call)), dialer: dialer)
+        await talk.talk(taf: "taf_cloud_1")
+        XCTAssertTrue(talk.busy)
+        WatchTalk.endOpen()
+        XCTAssertEqual(talk.stage, .idle)
+        XCTAssertTrue(dialer.line.texts.contains(VoiceRelay.hangup), "the relay is told")
+        XCTAssertFalse(talk.busy)
+        // Nothing left open: a second wipe does nothing.
+        WatchTalk.endOpen()
+        XCTAssertEqual(talk.stage, .idle)
+        // And the app's wipe calls it first.
+        let app = try? String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("TafsWatch/TafsWatchApp.swift"), encoding: .utf8)
+        XCTAssertTrue(app?.contains("WatchAccountMark.shared.onWipe {\n            // A call on the wrist ends first: its ticket and session were the account's that's gone.\n            WatchTalk.endOpen()") ?? false)
+    }
+
     func testAPhoneThatSaysNoStartsNothingAndSaysWhy() async {
         let phone = Phone(WatchReply(.failed, line: "No voice minutes or credits left for a call."))
         let dialer = Dialer(), asked = Counter()
