@@ -540,6 +540,7 @@ final class PhoneVoiceAudio: VoiceAudio {
             try engine.start()
             player.play()
             watchForNothing()
+            watchInterruptions()
             return true
         } catch {
             stop()
@@ -621,9 +622,37 @@ final class PhoneVoiceAudio: VoiceAudio {
         player.play()
     }
 
+    /// A call now lives outside the app, through a phone call, an alarm or a route change: when one ends, the call's audio
+    /// starts again (`resume`), so the call isn't left open with its engine stopped.
+    private var resumers: [NSObjectProtocol] = []
+
+    private func watchInterruptions() {
+        let center = NotificationCenter.default
+        resumers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            guard raw.flatMap(AVAudioSession.InterruptionType.init(rawValue:)) == .ended else { return }
+            Task { @MainActor in self?.resume() }
+        })
+        resumers.append(center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.resume() }
+        })
+    }
+
+    /// The call's audio after an interruption or a route change: the session active again, and the engine and the player
+    /// started again where they stopped. Nothing once the call has stopped.
+    func resume() {
+        guard running else { return }
+        try? AVAudioSession.sharedInstance().setActive(true)
+        if !engine.isRunning { try? engine.start() }
+        if !player.isPlaying { player.play() }
+        Self.log.notice("voice_resumed engine=\(self.engine.isRunning, privacy: .public)")
+    }
+
     func stop() {
         watch?.cancel()
         watch = nil
+        resumers.forEach { NotificationCenter.default.removeObserver($0) }
+        resumers = []
         if running {
             engine.inputNode.removeTap(onBus: 0)
             let c = counts.line

@@ -484,10 +484,18 @@ final class VoiceCallTests: XCTestCase {
         let now = Date()
         XCTAssertEqual(CallLiveActivity.staleDate(now: now), now.addingTimeInterval(30))
         XCTAssertTrue(live.contains("try? await Task.sleep(nanoseconds: 15_000_000_000)"), "a live call's state, sent again")
-        // The earpiece: `.defaultToSpeaker` off first, or "no override" is the speaker again.
+        // The earpiece: the voice-call mode with no `.defaultToSpeaker` (`.videoChat` plays on the speaker by itself).
         XCTAssertEqual(CallAudioRoute.earpieceOptions, [.allowBluetooth])
         let route = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/CallAudioRoute.swift"), encoding: .utf8)
-        XCTAssertTrue(route.contains("try? session.setCategory(.playAndRecord, mode: session.mode, options: Self.earpieceOptions)"))
+        XCTAssertTrue(route.contains("try? session.setCategory(.playAndRecord, mode: .voiceChat, options: Self.earpieceOptions)"))
+        // A stale Live Activity says the call ended, with no timer; a phone call or a route change starts the audio again.
+        let widget = try String(contentsOf: Self.repo.appendingPathComponent("ios/TafsWidgets/TafsWidgets.swift"), encoding: .utf8)
+        XCTAssertTrue(widget.contains("Text(context.attributes.endedLabel)"))
+        XCTAssertTrue(widget.contains("if !context.isStale {\n            if #available(iOS 17.0, *) {"), "no Mute or End on a stale one")
+        let session = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
+        XCTAssertTrue(session.contains("forName: AVAudioSession.interruptionNotification"))
+        XCTAssertTrue(session.contains("forName: .AVAudioEngineConfigurationChange, object: engine"))
+        XCTAssertTrue(session.contains("if !engine.isRunning { try? engine.start() }"))
     }
 
     /// The Audio button's icon follows the output's kind, and a tap lists the outputs unless an iPhone has only its own:

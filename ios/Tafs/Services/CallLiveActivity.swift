@@ -31,7 +31,8 @@ final class CallLiveActivity {
         }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let attributes = CallActivityAttributes(tafName: call.name, muteLabel: Words.Voice.Call.mute,
-                                                unmuteLabel: Words.Voice.Call.unmute, endLabel: Words.Voice.Call.endCall)
+                                                unmuteLabel: Words.Voice.Call.unmute, endLabel: Words.Voice.Call.endCall,
+                                                endedLabel: Words.Voice.Call.ended)
         activity = try? Activity.request(attributes: attributes, content: ActivityContent(state: state, staleDate: Self.staleDate()))
         shown = state
         keepFresh()

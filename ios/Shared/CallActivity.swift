@@ -19,6 +19,8 @@ struct CallActivityAttributes: ActivityAttributes {
     var muteLabel: String
     var unmuteLabel: String
     var endLabel: String
+    /// What a stale one says (its app gone, a force-quit or a crash): the call is over, with no timer and no buttons.
+    var endedLabel: String
 }
 
 /// What the Live Activity's buttons do, in the app that holds the call: set by `VoiceCalls`, nil in the widget extension and

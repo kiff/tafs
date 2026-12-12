@@ -58,22 +58,22 @@ final class CallAudioRoute: ObservableObject {
         return !(output == nil || output == .builtInSpeaker || output == .builtInReceiver)
     }
 
-    /// With nothing else to play on: the earpiece, or the loudspeaker. The call starts with `.defaultToSpeaker`, under which
-    /// "no override" is the speaker again, so the earpiece needs that option off first (the same category and mode); the
-    /// speaker is an override on top of it.
+    /// With nothing else to play on: the earpiece, or the loudspeaker. The call starts in `.videoChat`, which plays on the
+    /// speaker by itself (Apple's documentation: the mode sets `.defaultToSpeaker`), so the earpiece is the voice-call mode,
+    /// `.voiceChat`, with the same echo cancelling and no `.defaultToSpeaker`; the speaker is `.videoChat` again. The engine
+    /// starts again after the change (`PhoneVoiceAudio.resume`).
     func toggleSpeaker() {
         let session = AVAudioSession.sharedInstance()
         let onSpeaker = session.currentRoute.outputs.first?.portType == .builtInSpeaker
         if onSpeaker {
-            try? session.setCategory(.playAndRecord, mode: session.mode, options: Self.earpieceOptions)
-            try? session.overrideOutputAudioPort(.none)
+            try? session.setCategory(.playAndRecord, mode: .voiceChat, options: Self.earpieceOptions)
         } else {
-            try? session.overrideOutputAudioPort(.speaker)
+            try? session.setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])
         }
         read()
     }
 
-    /// The call's options with the earpiece as its own output: Bluetooth kept, `.defaultToSpeaker` off.
+    /// The earpiece's options: Bluetooth kept, `.defaultToSpeaker` off.
     nonisolated static let earpieceOptions: AVAudioSession.CategoryOptions = [.allowBluetooth]
 }
 

@@ -129,21 +129,24 @@ private struct CallButtons: View {
     let context: ActivityViewContext<CallActivityAttributes>
 
     var body: some View {
-        if #available(iOS 17.0, *) {
-            HStack(spacing: 8) {
-                Button(intent: CallMuteIntent(on: !context.state.muted)) {
-                    Image(systemName: context.state.muted ? "mic.slash.fill" : "mic.fill")
-                        .font(.system(size: 14, weight: .semibold)).foregroundColor(context.state.muted ? .black : .white)
-                        .frame(width: 36, height: 36).background(Circle().fill(context.state.muted ? Color.white : callPanel))
+        // Stale (the app gone): no Mute or End, which would act on nothing.
+        if !context.isStale {
+            if #available(iOS 17.0, *) {
+                HStack(spacing: 8) {
+                    Button(intent: CallMuteIntent(on: !context.state.muted)) {
+                        Image(systemName: context.state.muted ? "mic.slash.fill" : "mic.fill")
+                            .font(.system(size: 14, weight: .semibold)).foregroundColor(context.state.muted ? .black : .white)
+                            .frame(width: 36, height: 36).background(Circle().fill(context.state.muted ? Color.white : callPanel))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(context.state.muted ? context.attributes.unmuteLabel : context.attributes.muteLabel)
+                    Button(intent: CallEndIntent()) {
+                        Image(systemName: "xmark").font(.system(size: 14, weight: .bold)).foregroundColor(.white)
+                            .frame(width: 36, height: 36).background(Circle().fill(callRed))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(context.attributes.endLabel)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(context.state.muted ? context.attributes.unmuteLabel : context.attributes.muteLabel)
-                Button(intent: CallEndIntent()) {
-                    Image(systemName: "xmark").font(.system(size: 14, weight: .bold)).foregroundColor(.white)
-                        .frame(width: 36, height: 36).background(Circle().fill(callRed))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(context.attributes.endLabel)
             }
         }
     }
@@ -156,9 +159,14 @@ struct CallActivityWidget: Widget {
                 callMascot(28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(context.attributes.tafName).font(.headline).foregroundColor(.white).lineLimit(1)
-                    HStack(spacing: 6) {
-                        callTime(context.state.since).font(.subheadline.weight(.semibold))
-                        Text(context.state.state).font(.subheadline).foregroundColor(Color(white: 0.8)).lineLimit(1)
+                    // Stale (the app gone, a force-quit or a crash): the call is over, with no timer counting on.
+                    if context.isStale {
+                        Text(context.attributes.endedLabel).font(.subheadline).foregroundColor(Color(white: 0.8)).lineLimit(1)
+                    } else {
+                        HStack(spacing: 6) {
+                            callTime(context.state.since).font(.subheadline.weight(.semibold))
+                            Text(context.state.state).font(.subheadline).foregroundColor(Color(white: 0.8)).lineLimit(1)
+                        }
                     }
                 }
                 Spacer(minLength: 0)
@@ -174,9 +182,13 @@ struct CallActivityWidget: Widget {
                 DynamicIslandExpandedRegion(.center) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(context.attributes.tafName).font(.headline).foregroundColor(islandText).lineLimit(1)
-                        HStack(spacing: 6) {
-                            callTime(context.state.since).font(.subheadline.weight(.semibold))
-                            Text(context.state.state).font(.subheadline).foregroundColor(islandDim).lineLimit(1)
+                        if context.isStale {
+                            Text(context.attributes.endedLabel).font(.subheadline).foregroundColor(islandDim).lineLimit(1)
+                        } else {
+                            HStack(spacing: 6) {
+                                callTime(context.state.since).font(.subheadline.weight(.semibold))
+                                Text(context.state.state).font(.subheadline).foregroundColor(islandDim).lineLimit(1)
+                            }
                         }
                     }
                 }
@@ -184,7 +196,9 @@ struct CallActivityWidget: Widget {
             } compactLeading: {
                 callMascot(20)
             } compactTrailing: {
-                callTime(context.state.since).font(.caption.weight(.semibold)).frame(maxWidth: 48)
+                if !context.isStale {
+                    callTime(context.state.since).font(.caption.weight(.semibold)).frame(maxWidth: 48)
+                }
             } minimal: {
                 callMascot(20)
             }
