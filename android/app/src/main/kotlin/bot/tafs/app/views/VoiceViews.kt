@@ -70,6 +70,7 @@ import bot.tafs.app.design.scaled
 import bot.tafs.app.design.tapping
 import bot.tafs.app.drive.DriveDialog
 import bot.tafs.app.drive.DriveSheet
+import bot.tafs.app.kiff.RelayEvent
 import bot.tafs.app.kiff.VoiceCallState
 import bot.tafs.app.kiff.VoiceConsentRead
 import bot.tafs.app.model.Words
@@ -141,6 +142,8 @@ private object CallLook {
   val soft = Color(0xFFA8A49C)
   val panel = Color(0xFF1F1E1B)
   val end = Color(0xFFDB1F25)
+  /** The one accent, as everywhere: here the credits-low dot. */
+  val amber = Color(0xFFFF8A1F)
 }
 
 /** The call's status line, About voice, its one button and the disclosure, for the tests. */
@@ -165,6 +168,9 @@ const val CALL_SMALL = "voice-call-small"
 const val CALL_BAR = "voice-call-bar"
 const val CALL_BAR_END = "voice-call-bar-end"
 const val CALL_MUTE = "voice-call-mute"
+const val CALL_KEEP_GOING = "voice-call-keep-going"
+const val CALL_REMINDERS_OFF = "voice-call-reminders-off"
+const val CALL_LOW_CREDIT = "voice-call-low-credit"
 
 /**
  * The call made small (the voice F mockup's "During the call, made small"): a bar over its taf's chat with the Calling mascot, the
@@ -188,7 +194,12 @@ fun VoiceCallBar(ui: VoiceUi, tafName: String?, onOpen: () -> Unit, onMute: (Boo
     horizontalArrangement = Arrangement.spacedBy(10.dp),
   ) {
     val open = Words.Voice.Call.barLabel(tafName.orEmpty())
-    val status = if (ui.muted) Words.Voice.Call.muted else stateWords(call)
+    val status = when {
+      call.nudging && call.phase == VoiceCallState.Phase.Open -> Words.Voice.Call.stillThere
+      ui.muted -> Words.Voice.Call.muted
+      else -> stateWords(call)
+    }
+    val low = lowCreditLeft(call.lowCredit, now)
     Row(
       // One button for TalkBack, "Open the call with {taf}", with the call's status as its state.
       Modifier.weight(1f).tapping(onClickLabel = open, onClick = onOpen).clearAndSetSemantics { contentDescription = open; stateDescription = status; role = Role.Button },
@@ -198,7 +209,11 @@ fun VoiceCallBar(ui: VoiceUi, tafName: String?, onOpen: () -> Unit, onMute: (Boo
       Mascot(MascotState.Calling, frame = 36.dp, face = 30.dp, motion = LocalMascotMotion.current, effects = false)
       Column {
         Text(status, style = scaled(14, FontWeight.SemiBold, CallLook.ink))
-        Text(callTime(seconds), style = scaled(12, color = CallLook.soft))
+        // Credits low: the line, in ink beside an amber dot, in place of the time (work#907's bar, two lines).
+        if (low != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+          Box(Modifier.size(8.dp).clip(CircleShape).background(CallLook.amber))
+          Text(lowCreditLine(low, null, bar = true), style = scaled(12, color = CallLook.ink), modifier = Modifier.testTag(CALL_LOW_CREDIT))
+        } else Text(callTime(seconds), style = scaled(12, color = CallLook.soft))
       }
     }
     val muteName = if (ui.muted) Words.Voice.Call.unmute else Words.Voice.Call.mute
@@ -233,7 +248,10 @@ internal fun callTime(seconds: Long): String =
  * back. A call never runs unseen: when the app leaves the screen (home, another app, the screen off), it ends.
  */
 @Composable
-fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: () -> Unit, onClose: () -> Unit, onSmall: () -> Unit, onUnmute: () -> Unit = {}) {
+fun VoiceCallScreen(
+  ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: () -> Unit, onClose: () -> Unit, onSmall: () -> Unit, onUnmute: () -> Unit = {},
+  onKeepGoing: () -> Unit = {}, onRemindersOff: () -> Unit = {}, now: () -> Long = System::currentTimeMillis,
+) {
   val call = ui.call ?: return
   // Made small: the bar over the chat stands in for the screen ([VoiceCallBar]).
   if (ui.small) return
@@ -263,7 +281,12 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
         Spacer(Modifier.weight(1f))
         // A tap on the mascot is the stop; TalkBack names it, and reads what the call is doing as its state.
         // Muted from the bar, the screen says so: never "Listening" while the voice hears silence.
-        val doing = if (ui.muted && !over) Words.Voice.Call.muted else stateWords(call)
+        val nudging = call.nudging && !over
+        val doing = when {
+          nudging -> Words.Voice.Call.stillThere
+          ui.muted && !over -> Words.Voice.Call.mutedCantHear
+          else -> stateWords(call)
+        }
         Box(
           Modifier.tapping(enabled = !over, onClickLabel = Words.Chat.stop, onClick = onStop)
             .semantics { if (!over) { contentDescription = Words.Chat.stop; stateDescription = doing } },
@@ -285,6 +308,23 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
             modifier = Modifier.tapping(onClickLabel = Words.Voice.Call.unmute, onClick = onUnmute).padding(12.dp).testTag(CALL_UNMUTE),
           )
         }
+        // The voice asks whether to go on, after a stretch with nothing heard: Keep going answers it, and "Don't ask again this
+        // call" turns the nudges off. The relay decides when to ask and when to end; the screen only answers.
+        if (nudging) {
+          Spacer(Modifier.height(12.dp))
+          Box(
+            Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).background(CallLook.ink).tapping(onClick = onKeepGoing)
+              .padding(horizontal = 24.dp).testTag(CALL_KEEP_GOING),
+            contentAlignment = Alignment.Center,
+          ) {
+            Text(Words.Voice.Call.keepGoing, style = scaled(16, FontWeight.SemiBold, CallLook.ground))
+          }
+          Text(
+            Words.Voice.Call.dontAskAgain,
+            style = scaled(14, color = CallLook.ink).copy(textDecoration = TextDecoration.Underline),
+            modifier = Modifier.tapping(onClick = onRemindersOff).padding(12.dp).testTag(CALL_REMINDERS_OFF),
+          )
+        }
         if (call.heard.isNotBlank()) {
           Spacer(Modifier.height(8.dp))
           Text(call.heard, style = scaled(16, color = CallLook.ink), textAlign = TextAlign.Center)
@@ -293,7 +333,12 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onEnd: ()
           Spacer(Modifier.height(6.dp))
           Text(noteLine(call.note), style = scaled(15, color = CallLook.soft), textAlign = TextAlign.Center, modifier = Modifier.testTag(CALL_NOTE))
         }
-        minutesLine(call)?.takeIf { !over }?.let {
+        // Credits low (the relay says so once, near the end): the line counts down and takes the minutes line's place.
+        val low = lowCreditLeft(call.lowCredit, now)
+        if (low != null && !over) {
+          Spacer(Modifier.height(12.dp))
+          Text(lowCreditLine(low, call.lowCredit?.creditsPerMinute, bar = false), style = scaled(13, color = CallLook.ink), textAlign = TextAlign.Center, modifier = Modifier.testTag(CALL_LOW_CREDIT))
+        } else minutesLine(call)?.takeIf { !over }?.let {
           Spacer(Modifier.height(12.dp))
           Text(it, style = scaled(12, color = CallLook.soft), textAlign = TextAlign.Center)
         }
@@ -374,6 +419,33 @@ internal fun minutesLine(call: VoiceCallState): String? {
     perMinute != null && perMinute > 0 -> Words.Voice.Call.usesCredits(perMinute.toString())
     else -> null
   }
+}
+
+/**
+ * The seconds left on low credit, counted down from when the relay said so ([low]), or null with none said. The relay says it once,
+ * so the screen counts: one tick a second, never below 0.
+ */
+@Composable
+internal fun lowCreditLeft(low: RelayEvent.LowCredit?, now: () -> Long): Int? {
+  if (low == null) return null
+  val since = remember(low) { now() }
+  val left by produceState(low.leftSeconds, low) {
+    while (true) {
+      value = (low.leftSeconds - ((now() - since) / 1000).toInt()).coerceAtLeast(0)
+      kotlinx.coroutines.delay(1000)
+    }
+  }
+  return left
+}
+
+/**
+ * Credits low in words: under a minute, the last line; else the minutes left rounded up, with the credits a minute on the full
+ * screen when the relay gave them ([perMinute]), and the bar's short form ([bar]).
+ */
+internal fun lowCreditLine(leftSeconds: Int, perMinute: Int?, bar: Boolean): String {
+  if (leftSeconds < 60) return Words.Voice.Call.lowCreditLast
+  val minutes = (leftSeconds + 59) / 60
+  return if (bar || perMinute == null) Words.Voice.Call.lowCreditBar(minutes) else Words.Voice.Call.lowCredit(minutes, perMinute.toString())
 }
 
 /** Why the call ended, in the app's words for the relay's reason; any other reason is the plain "The call ended." */

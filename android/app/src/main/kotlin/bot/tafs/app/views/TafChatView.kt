@@ -197,7 +197,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     if (voiceUi.tafId == tafId) {
       // End call ends the call and lands in this chat, where its results are (the design's one button); the chevron and Back
       // make it small, a bar over this chat (VoiceCallBar).
-      VoiceCallScreen(voiceUi, taf?.name, onStop = { voice.stop() }, onEnd = voice::leave, onClose = voice::close, onSmall = { voice.small(true) }, onUnmute = { voice.mute(false) })
+      VoiceCallScreen(voiceUi, taf?.name, onStop = { voice.stop() }, onEnd = voice::leave, onClose = voice::close, onSmall = { voice.small(true) }, onUnmute = { voice.mute(false) }, onKeepGoing = voice::keepGoing, onRemindersOff = voice::remindersOff, now = voice.now)
     }
   }
   // What the owner wrote and hasn't sent, kept by the app, not the screen: leaving the chat and coming back keeps it, as iOS does.

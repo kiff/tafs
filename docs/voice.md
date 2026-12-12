@@ -82,7 +82,13 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen, dark in either theme, with the taf's name, the
   mascot Calling, what the relay says it's doing right under it (connecting, listening, thinking, speaking), then the words as
   heard and the voice's note, labelled "The voice's note · not sent to your taf" (`voice.call.note_label`, upright, then the
-  note in italic, as the mockup draws it), and under those, small, the minutes and language lines. Tapping the mascot is the stop. About
+  note in italic, as the mockup draws it), and under those, small, the minutes and language lines. On Android the hello lists
+  `reads: ["nudge", "minutes", "low_credit"]`, and the screen draws them: while the voice's nudge is on, "Still there?" with
+  Keep going (`keep_going`) and "Don't ask again this call" (`reminders_off`), the bar saying "Still there?" too; credits low
+  (`low_credit`, said once), the line counts its seconds down, whole minutes rounded up, with the credits a minute, and
+  "under a minute left" at the end, in place of the minutes line, the bar's in ink beside an amber dot in place of the
+  time; `minutes` moves the minutes line as the call uses them; and muted, "Muted · the taf can't hear you"
+  (`views/VoiceViews.kt`, `lowCreditLine`). The relay decides when to nudge and when to end; the screen only answers. Tapping the mascot is the stop. About
   voice opens tafs cloud's consent A words over the call, only where they can be drawn whole (else the app's short line), and Close puts them away with the call going on. One End call ends
   the call and goes back to the chat, where the results are (`VoiceCalls.leave`); so does Back. No call runs unseen: the app
   leaving the screen (home, another app, the screen off), or leaving the taf's chat inside the app (Back to Home, another

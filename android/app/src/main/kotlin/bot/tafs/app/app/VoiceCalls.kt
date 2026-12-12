@@ -195,6 +195,16 @@ class VoiceCalls(
     _ui.update { it.copy(muted = on) }
   }
 
+  /** Keep going, the answer to the voice's nudge: the relay keeps the call, and the nudge goes. */
+  fun keepGoing() {
+    session?.keepGoing()
+  }
+
+  /** "Don't ask again this call": no more nudges in this call. */
+  fun remindersOff() {
+    session?.remindersOff()
+  }
+
   /** [tafId]'s chat read said whether a call to it would start ([available]); null when tafs cloud didn't say. */
   fun offered(tafId: String, available: Boolean?) =
     _ui.update { it.copy(offered = if (available == null) it.offered - tafId else it.offered + (tafId to available)) }
