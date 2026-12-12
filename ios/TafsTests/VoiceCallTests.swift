@@ -175,6 +175,27 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(VoiceRelay.mute(true), #"{"on":true,"type":"mute"}"#)
     }
 
+    /// `mic.peak` is what went to the relay: a muted call's loud microphone never shows in it (as Android's).
+    func testAMutedCallsPeakIsWhatWasSentNotWhatWasHeard() throws {
+        func level(_ v: Int16) -> Data {
+            var data = Data()
+            for _ in 0..<480 { withUnsafeBytes(of: v.littleEndian) { data.append(contentsOf: $0) } }
+            return data
+        }
+        let dialer = Dialer(), sound = Sound()
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        session.open()
+        session.lineOpened()
+        session.recorded(level(1_000))
+        XCTAssertEqual(session.counted().peak, 1_000)
+        session.mute(true)
+        session.recorded(level(20_000))
+        XCTAssertEqual(session.counted().peak, 1_000, "loud while muted: nothing of it was sent")
+        session.mute(false)
+        session.recorded(level(3_000))
+        XCTAssertEqual(session.counted().peak, 3_000)
+    }
+
     /// The call made small (`design/voice-f-mockup`, "During the call, made small"): the bar stands in for the call screen
     /// and the call goes on; Mute from it tells the relay; the bar's time counts from the call's first state; each message the
     /// call sends the taf reads the chat again, once; and the call's end clears all of it. An ended call is never made small.

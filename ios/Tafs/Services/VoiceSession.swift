@@ -264,8 +264,14 @@ final class VoiceSession: VoiceLineListener {
     /// The microphone's sound, in the socket's frames, while the call is open: silence of the same length while muted.
     func recorded(_ pcm: Data) {
         guard !over, opened else { return }
-        for frame in VoiceRelay.frames(muted ? Data(count: pcm.count) : pcm) { line?.audio(frame) }
+        let sent = muted ? Data(count: pcm.count) : pcm
+        // `mic.peak` is what went to the relay, never what the microphone heard while muted (as Android's).
+        sentPeak = max(sentPeak, VoiceMicCounts.peak(sent))
+        for frame in VoiceRelay.frames(sent) { line?.audio(frame) }
     }
+
+    /// The loudest sample sent to the relay so far: zeros while muted, whatever the microphone heard.
+    private var sentPeak = 0
 
     /// A text the contract doesn't name ends the call (the socket's terms): the app never acts on a message it can't
     /// read.
@@ -324,6 +330,7 @@ final class VoiceSession: VoiceLineListener {
     /// The microphone's counts with the socket's sends.
     func counted() -> VoiceRelay.MicCounts {
         var counts = audio.micCounts()
+        counts.peak = sentPeak
         counts.playDropped += unplayable
         let sends = line?.sendCounts() ?? (sent: 0, failed: 0)
         counts.sent = sends.sent
