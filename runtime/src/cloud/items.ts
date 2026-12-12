@@ -77,7 +77,35 @@ export interface Step { text: string; state: { code: ItemStateCode }; at?: strin
 export type Preview =
   | { type: "text"; text: string; quoted?: true }
   | { type: "table"; columns: string[]; rows: string[][] }
-  | { type: "image" | "chart"; file: string; alt: string };
+  | { type: "image" | "chart"; file: string; alt: string }
+  | ProductsPreview;
+
+/** Money as an item keeps it: minor units in an ISO 4217 currency, never a display string. */
+export interface StoredMoney { amount_minor: number; currency: string }
+
+/**
+ * One pick of a products item, as kept: the shop's facts typed (from planque's read), the taf's lines as its own, and the
+ * picture by its thumb id only. Words and displays are added when it's served, in the viewer's language.
+ */
+export interface ProductPick {
+  product: string;
+  rank?: number;
+  late?: true;
+  title: string;
+  thumb?: string;
+  price: StoredMoney;
+  from?: true;
+  was?: StoredMoney;
+  shop_domain: string;
+  seller?: string;
+  delivery?: { rate?: StoredMoney; min_days?: number; max_days?: number };
+  returns?: { window: "finite" | "unlimited" | "not_permitted"; days?: number; free?: true };
+  reason?: string;
+  trade_off?: string;
+}
+
+/** A products item's preview, as kept: made only by the products producer (products.ts), never by a taf's create_item. */
+export interface ProductsPreview { type: "products"; items: ProductPick[]; left_out?: string }
 
 /** The fields a taf sets, as kept: every text plain and within its caps. */
 export interface ItemFields {
@@ -543,6 +571,39 @@ function servedState(code: ItemStateCode, lang: Lang): { code: ItemStateCode; la
   return { code, ...(label ? { label } : {}), tone: TONES[code] };
 }
 
+/**
+ * A products preview as the apps get it (the contract's products preview): each price and earlier price with its display
+ * in the viewer's language and zone, the shop's facts marked as theirs, the taf's lines as its own, a picture only as its
+ * /v1/thumbs/ address, and tafs cloud's how line in the viewer's language.
+ */
+export function servedProducts(p: ProductsPreview, lang: Lang, zone: string) {
+  const money = (m: StoredMoney) => {
+    const value = { type: "money" as const, amount_minor: m.amount_minor, currency: m.currency };
+    return { value, display: display(value, lang, zone) };
+  };
+  return {
+    type: "products" as const, by: "tafs" as By, how: { text: wordsIn(lang).picked_how, by: "tafs" as By },
+    items: p.items.map((x) => ({
+      product: x.product,
+      ...(x.rank !== undefined ? { rank: x.rank } : { late: true as const }),
+      title: { text: x.title, by: "them" as By },
+      ...(x.thumb ? { thumb: { src: `/v1/thumbs/${x.thumb}`, alt: x.title } } : {}),
+      price: { ...money(x.price), ...(x.from ? { from: true as const } : {}) },
+      ...(x.was ? { was: { ...money(x.was), by: "them" as By } } : {}),
+      shop_domain: x.shop_domain,
+      open: { route: "product" as const, id: x.product },
+      ...(x.seller ? { seller: { text: x.seller, by: "them" as By } } : {}),
+      ...(x.delivery ? { delivery: { ...(x.delivery.rate ? { rate: money(x.delivery.rate) } : {}),
+        ...(x.delivery.min_days !== undefined ? { min_days: x.delivery.min_days } : {}),
+        ...(x.delivery.max_days !== undefined ? { max_days: x.delivery.max_days } : {}), by: "them" as By } } : {}),
+      ...(x.returns ? { returns: { ...x.returns, by: "them" as By } } : {}),
+      ...(x.reason ? { reason: { text: x.reason, by: "taf" as By } } : {}),
+      ...(x.trade_off ? { trade_off: { text: x.trade_off, by: "taf" as By } } : {}),
+    })),
+    ...(p.left_out ? { left_out: { text: p.left_out, by: "taf" as By } } : {}),
+  };
+}
+
 /** How many of an item's facts its card shows, first ones first; every fact shows once it's opened (design/typed-items-mockup). */
 export const CARD_FACTS = 4;
 
@@ -554,6 +615,7 @@ export function served(item: StoredItem, v: ItemViewer) {
   // The step the bar names beside its line: the first that isn't done, none once all are. Served, so no app has a rule.
   const current = f.steps?.findIndex((s) => s.state.code !== "done") ?? -1;
   const preview = !f.preview ? undefined
+    : f.preview.type === "products" ? servedProducts(f.preview, v.lang, v.zone)
     : f.preview.type === "text" ? { type: "text", text: f.preview.text, by: byOf(f.preview) }
       : f.preview.type === "table" ? { type: "table", columns: f.preview.columns, rows: f.preview.rows, by: "taf" as By }
         : { type: f.preview.type, src: `/v1/tafs/${item.taf}/items/${encodeURIComponent(item.id)}/preview`, alt: f.preview.alt };

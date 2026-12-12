@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildProducts, type ProductRead, SHOP_TEXT } from "../src/cloud/products.js";
+import { en } from "../src/cloud/words/en.js";
+import { wordsIn } from "../src/cloud/words/index.js";
+import { checkCreate, display, served } from "../src/cloud/items.js";
 import { schemaErrors } from "./json-schema.js";
 
 // The products producer: a taf's picks made into one item from planque's kept reads. Every shop fact is the read's, the
@@ -15,7 +18,7 @@ const read = (id: string, over: Partial<ProductRead["product"]> = {}, rest: Part
   ...rest,
 });
 const reads = (...rs: ProductRead[]) => new Map(rs.map((r) => [r.id, r]));
-const ctx = { agent: "agent_tv", run: "run_1", lang: "en" as const, how: "Picked from the shops that answered. No shop pays to be picked." };
+const ctx = { agent: "agent_tv", run: "run_1", lang: "en" as const };
 let n = 0;
 const ids = () => `th_t${++n}`;
 const refusedOf = (r: ReturnType<typeof buildProducts>) => ("refused" in r ? r.refused.map((x) => `${x.path} ${x.reason}`) : []);
@@ -41,7 +44,7 @@ describe("the products producer", () => {
     const p = r.ok.preview as { items: Array<Record<string, any>>; how: unknown; left_out: unknown };
     // Every preview this builds is the contract's own products preview.
     expect(schemaErrors(p, PREVIEW)).toEqual([]);
-    expect(p.how).toEqual({ text: ctx.how, by: "tafs" });
+    expect(p.how).toEqual({ text: en.picked_how, by: "tafs" });
     expect(p.left_out).toEqual({ text: "Two sets over the budget", by: "taf" });
     const [a, b, c] = p.items;
     expect(a).toMatchObject({ product: "prd_A1", rank: 1, title: { text: "TV prd_A1", by: "them" }, shop_domain: "tv-shop-a.example",
@@ -142,5 +145,47 @@ describe("the products producer", () => {
     for (const price of [{ minor: -1, currency: "EUR" }, { minor: 100, currency: "eur" }, { minor: 0.5, currency: "EUR" }]) {
       expect(refusedOf(buildProducts({ picks: [{ read_id: "prd_A1", rank: 1 }] }, reads(read("prd_A1", { price })), ctx, ids))).toEqual(["picks[0].read_id not_allowed"]);
     }
+  });
+});
+
+describe("the products item, kept and served", () => {
+  const one = () => {
+    const r = buildProducts({ picks: [{ read_id: "prd_A1", rank: 1, reason: "Lowest with delivery" }] },
+      reads(read("prd_A1", { was: { minor: 39900, currency: "EUR" }, delivery: { rate: { minor: 490, currency: "EUR" }, max_days: 3 } })), ctx, () => "th_k1");
+    if (!("ok" in r)) throw new Error("refused");
+    return r.ok;
+  };
+
+  // The item keeps the typed facts only: no display string, no how line and no picture address, so each viewer's
+  // language and zone are applied when it's served, and the picture is only ever its thumb id.
+  it("keeps the facts typed, with no words, no display and no picture address", () => {
+    const { stored, thumbs } = one();
+    const kept = JSON.stringify(stored);
+    for (const never of ["display", "how", "by", "€", "https://img", "/v1/thumbs/"]) expect(kept, never).not.toContain(never);
+    expect(stored.items[0]).toMatchObject({ product: "prd_A1", rank: 1, title: "TV prd_A1", thumb: "th_k1",
+      price: { amount_minor: 37900, currency: "EUR" }, was: { amount_minor: 39900, currency: "EUR" },
+      delivery: { rate: { amount_minor: 490, currency: "EUR" }, max_days: 3 }, reason: "Lowest with delivery" });
+    expect(thumbs).toEqual({ th_k1: "https://img.tv-shop-a.example/prd_A1.jpg" });
+  });
+
+  // served() speaks the viewer's language: the how line and each display are French for a French viewer, from the same
+  // kept item, and what it serves is the contract's products preview.
+  it("serves each display and the how line in the viewer's language", () => {
+    const { stored: kept } = one();
+    const item = { id: "products:run_1", kind: "products", key: "run_1", taf: "taf_1", version: 1, fields: { title: { text: "Picks" }, state: { code: "neutral" as const }, preview: kept },
+      at: "2026-12-12T15:00:00Z", updated_at: "2026-12-12T15:00:00Z" };
+    const fr = served(item, { lang: "fr", zone: "Europe/Paris", taf: "TV", apps: () => undefined }).preview as Record<string, any>;
+    expect(fr.how).toEqual({ text: wordsIn("fr").picked_how, by: "tafs" });
+    expect(fr.items[0].price.display).toBe(display({ type: "money", amount_minor: 37900, currency: "EUR" }, "fr", "Europe/Paris"));
+    expect(fr.items[0].price.display).not.toBe(display({ type: "money", amount_minor: 37900, currency: "EUR" }, "en", "UTC"));
+    expect(fr.items[0].thumb).toEqual({ src: "/v1/thumbs/th_k1", alt: "TV prd_A1" });
+    expect(schemaErrors(fr, PREVIEW)).toEqual([]);
+  });
+
+  // Only the producer makes a products preview: a taf's create_item naming one is refused, as any type not its own is.
+  it("is never a taf's own preview", async () => {
+    const got = await checkCreate({ key: "k1", kind: "pick", title: { text: "x" }, state: { code: "neutral" }, preview: one().stored },
+      { connection: async () => undefined, file: async () => undefined, item: async () => false });
+    expect("refused" in got && got.refused.some((x) => x.path === "preview.type" && x.reason === "not_allowed")).toBe(true);
   });
 });

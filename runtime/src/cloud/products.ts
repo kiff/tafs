@@ -9,7 +9,7 @@
  * on the item's record for `GET /v1/thumbs/<id>` to fetch through KIFF.
  */
 import { randomBytes } from "node:crypto";
-import { display, type Pick, type Picks, productsPreviewProblems, type Refusal } from "./items.js";
+import { type Pick, type Picks, type ProductPick, type ProductsPreview, productsPreviewProblems, type Refusal, servedProducts, type StoredMoney } from "./items.js";
 import { line } from "./plain.js";
 import type { Lang } from "./words/index.js";
 
@@ -42,20 +42,18 @@ export interface PicksContext {
   agent: string;
   run?: string;
   lang: Lang;
-  /** The `how` line in the person's language (`commerce.picked_how`), never the taf's. */
-  how: string;
 }
 
 /** The preview the item serves, and each thumb id's picture address, kept on the record only. */
 export interface BuiltProducts {
+  /** The preview as the item keeps it: typed, with no display and no how line (items.ts `ProductsPreview`). */
+  stored: ProductsPreview;
+  /** The same preview served in the context's language, as the apps get it: what the checks read. */
   preview: Record<string, unknown>;
   thumbs: Record<string, string>;
 }
 
-const money = (m: ReadMoney, lang: Lang) => {
-  const value = { type: "money" as const, amount_minor: m.minor, currency: m.currency };
-  return { value, display: display(value, lang, "UTC") };
-};
+const stored = (m: ReadMoney): StoredMoney => ({ amount_minor: m.minor, currency: m.currency });
 
 /**
  * The shop's own text on a card is page text: cleaned as a stranger's words are (no control, format or direction
@@ -111,7 +109,7 @@ export function buildProducts(picks: Picks, reads: ReadonlyMap<string, ProductRe
   { ok: BuiltProducts } | { refused: Refusal[] } {
   const refused: Refusal[] = [];
   const thumbs: Record<string, string> = {};
-  const items = picks.picks.map((p: Pick, i) => {
+  const items = picks.picks.map((p: Pick, i): ProductPick | undefined => {
     const path = `picks[${i}].read_id`;
     const r = reads.get(p.read_id);
     if (!r || r.id !== p.read_id || r.agent !== ctx.agent || (r.run ?? "") !== (ctx.run ?? "")) { refused.push({ path, reason: "not_found" }); return; }
@@ -121,11 +119,10 @@ export function buildProducts(picks: Picks, reads: ReadonlyMap<string, ProductRe
     const name = shopText(pr.name, SHOP_TEXT.title);
     if (!price || !domain || !name) { refused.push({ path, reason: "not_allowed" }); return; }
     const picture = pictureOf(pr.image);
-    let thumb: { src: string; alt: string } | undefined;
+    let thumb: string | undefined;
     if (picture) {
-      const id = newThumb();
-      thumbs[id] = picture;
-      thumb = { src: `/v1/thumbs/${id}`, alt: name };
+      thumb = newThumb();
+      thumbs[thumb] = picture;
     }
     // Delivery and returns only as the contract types them: a value outside its range, or days the wrong way round, isn't
     // stated, and a delivery with nothing stated is left out.
@@ -134,40 +131,38 @@ export function buildProducts(picks: Picks, reads: ReadonlyMap<string, ProductRe
     let minDays = dayCount(d?.min_days, 0), maxDays = dayCount(d?.max_days, 0);
     if (minDays !== undefined && maxDays !== undefined && minDays > maxDays) minDays = maxDays = undefined;
     const delivery = rate || minDays !== undefined || maxDays !== undefined
-      ? { ...(rate ? { rate: money(rate, ctx.lang) } : {}), ...(minDays !== undefined ? { min_days: minDays } : {}),
-          ...(maxDays !== undefined ? { max_days: maxDays } : {}), by: "them" as const }
+      ? { ...(rate ? { rate: stored(rate) } : {}), ...(minDays !== undefined ? { min_days: minDays } : {}),
+          ...(maxDays !== undefined ? { max_days: maxDays } : {}) }
       : undefined;
     const rt = pr.returns;
     const windows = ["finite", "unlimited", "not_permitted"] as const;
     const days = rt?.window === "finite" ? dayCount(rt.days, 1) : undefined;
     const returns = rt && windows.includes(rt.window) && (rt.window !== "finite" || days !== undefined)
-      ? { window: rt.window, ...(days !== undefined ? { days } : {}), ...(rt.free === true ? { free: true as const } : {}), by: "them" as const }
+      ? { window: rt.window, ...(days !== undefined ? { days } : {}), ...(rt.free === true ? { free: true as const } : {}) }
       : undefined;
     const was = readMoney(pr.was);
     const seller = shopText(pr.seller, SHOP_TEXT.seller);
     return {
       product: r.id,
       ...(p.rank !== undefined ? { rank: p.rank } : { late: true as const }),
-      title: { text: name, by: "them" as const },
+      title: name,
       ...(thumb ? { thumb } : {}),
-      price: { ...money(price, ctx.lang), ...(pr.from ? { from: true as const } : {}) },
-      ...(was && was.currency === price.currency && was.minor > price.minor ? { was: { ...money(was, ctx.lang), by: "them" as const } } : {}),
+      price: stored(price),
+      ...(pr.from ? { from: true as const } : {}),
+      ...(was && was.currency === price.currency && was.minor > price.minor ? { was: stored(was) } : {}),
       shop_domain: domain,
-      open: { route: "product" as const, id: r.id },
-      ...(seller ? { seller: { text: seller, by: "them" as const } } : {}),
+      ...(seller ? { seller } : {}),
       ...(delivery ? { delivery } : {}),
       ...(returns ? { returns } : {}),
-      ...(p.reason ? { reason: { text: p.reason, by: "taf" as const } } : {}),
-      ...(p.trade_off ? { trade_off: { text: p.trade_off, by: "taf" as const } } : {}),
+      ...(p.reason ? { reason: p.reason } : {}),
+      ...(p.trade_off ? { trade_off: p.trade_off } : {}),
     };
   });
   if (refused.length) return { refused };
-  const built = items as NonNullable<(typeof items)[number]>[];
-  const preview = {
-    type: "products", by: "tafs", how: { text: ctx.how, by: "tafs" }, items: built,
-    ...(picks.left_out ? { left_out: { text: picks.left_out, by: "taf" } } : {}),
-  };
+  const kept: ProductsPreview = { type: "products", items: items as ProductPick[], ...(picks.left_out ? { left_out: picks.left_out } : {}) };
+  // What the apps would get, in the context's language: the checks read that, so what's kept always serves as published.
+  const preview = servedProducts(kept, ctx.lang, "UTC");
   const problems = productsPreviewProblems(preview as Parameters<typeof productsPreviewProblems>[0]);
   if (problems.length) return { refused: problems.map((path) => ({ path, reason: "bad_value" as const })) };
-  return { ok: { preview, thumbs } };
+  return { ok: { stored: kept, preview: preview as unknown as Record<string, unknown>, thumbs } };
 }
