@@ -193,8 +193,8 @@ export type Heard =
   | { kind: "transcript"; item: string; text: string }
   | { kind: "audio"; response: string; pcm: Buffer }
   | { kind: "audio_done" }
-  | { kind: "response_created" }
-  | { kind: "response_done"; status: string }
+  | { kind: "response_created"; response?: string }
+  | { kind: "response_done"; status: string; response?: string }
   | { kind: "tool_call"; name: ToolName; call: string; request: string; soFar: string; id: string; part: "start" | "more" | "" }
   | { kind: "error"; code: string };
 
@@ -227,11 +227,14 @@ export function heard(ev: LiveEvent): Heard | null {
     case "response.audio.done":
     case "response.output_audio.done":
       return { kind: "audio_done" };
-    case "response.created":
-      return { kind: "response_created" };
+    case "response.created": {
+      const id = s((ev.response as { id?: unknown } | undefined)?.id);
+      return id ? { kind: "response_created", response: id } : { kind: "response_created" };
+    }
     case "response.done": {
-      const r = ev.response as { status?: unknown } | undefined;
-      return { kind: "response_done", status: s(r?.status) };
+      const r = ev.response as { status?: unknown; id?: unknown } | undefined;
+      const id = s(r?.id);
+      return id ? { kind: "response_done", status: s(r?.status), response: id } : { kind: "response_done", status: s(r?.status) };
     }
     case "response.function_call_arguments.done": {
       const name = s(ev.name);
@@ -277,6 +280,11 @@ export function resultsNote(about: "offered" | "waiting", xs: VoiceResult[]): Li
 }
 
 export const CANCEL: LiveEvent = { type: "response.cancel" };
+
+/** Cancels one response by its id: a line the voice says is out of band, so a plain cancel doesn't reach it. */
+export function cancelResponse(id: string): LiveEvent {
+  return { type: "response.cancel", response_id: id };
+}
 
 /** The person's audio, 16-bit PCM at 24 kHz. */
 export function audioIn(pcm: Buffer): LiveEvent {

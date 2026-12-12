@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { CANCEL, resultsNote, say, toolOutput, type Heard, type ToolStatus } from "./live.js";
+import { CANCEL, cancelResponse, resultsNote, say, toolOutput, type Heard, type ToolStatus } from "./live.js";
 import type { LiveEvent } from "./responses.js";
 import type { VoiceResult } from "./results.js";
 import type { HeldMail, RunEvent } from "./stream.js";
@@ -48,6 +48,8 @@ export const TIMING = {
   quietFloorMs: 15 * 60000,
   /** The credits paying for less than this, with no more to hold: the voice says so, once. */
   lowCreditMs: 120000,
+  /** A line waits at most this long for the voice's answer in progress to end; past it, it's said anyway. */
+  sayWaitMs: 5000,
   transcriptWaitMs: 3000,
   readingWaitMs: 10000,
   recentResultsMs: 24 * 3600e3,
@@ -176,6 +178,17 @@ export class VoiceCall {
   private mutedSince = 0;
   private playEnd = 0;
   private responseId = "";
+  /**
+   * One answer at a time. The responses Voice Live has open (created, not done), and the lines sent whose response
+   * hasn't been created yet; the latest response, and the earlier ones it replaced, whose audio never plays again;
+   * the lines waiting for the answer in progress to end.
+   */
+  private openResponses = 0;
+  private linesSent = 0;
+  private latestResponse = "";
+  private replaced = new Set<string>();
+  private lines: LiveEvent[] = [];
+  private linesTimer?: NodeJS.Timeout;
   private speakEndTimer?: NodeJS.Timeout;
   private lastStatusAt = 0;
   private pendingStatus: string | null = null;
@@ -220,8 +233,52 @@ export class VoiceCall {
     if (this.held) return "holding";
     return "listening";
   }
+  /**
+   * A line the voice says. While an answer is in progress it waits for that answer's end (at most sayWaitMs), so two
+   * answers are never spoken at once; the person speaking first drops it (heardSpeech).
+   */
   private speak(instructions: string, data?: string | null) {
-    if (!this.ended) this.d.toVoice(say(instructions, data));
+    if (this.ended) return;
+    const line = say(instructions, data);
+    if (this.openResponses + this.linesSent === 0 && this.lines.length === 0) return this.sendLine(line);
+    this.lines.push(line);
+    this.log("line:waits");
+    this.linesTimer ??= setTimeout(() => {
+      this.linesTimer = undefined;
+      this.openResponses = 0;
+      this.linesSent = 0;
+      this.nextLine();
+    }, this.T.sayWaitMs);
+  }
+  private sendLine(line: LiveEvent) {
+    this.linesSent++;
+    this.d.toVoice(line);
+  }
+  /** The next waiting line, once no answer is in progress. */
+  private nextLine() {
+    if (this.ended || this.openResponses + this.linesSent > 0) return;
+    const line = this.lines.shift();
+    if (!this.lines.length) clearTimeout(this.linesTimer), (this.linesTimer = undefined);
+    if (line) this.sendLine(line);
+  }
+  /** A new response replaces the one before it: the earlier one's audio stops and never plays after it. */
+  private responseCreated(id?: string) {
+    if (this.linesSent > 0) this.linesSent--;
+    this.openResponses++;
+    if (!id) return;
+    if (this.latestResponse && this.latestResponse !== id) {
+      this.replaced.add(this.latestResponse);
+      if (this.speaking && this.responseId === this.latestResponse) {
+        this.d.toVoice(cancelResponse(this.latestResponse));
+        this.voiceCleared();
+        this.log("answer:replaced");
+      }
+    }
+    this.latestResponse = id;
+  }
+  private responseDone() {
+    if (this.openResponses > 0) this.openResponses--;
+    this.nextLine();
   }
   private answerTool(call: string, status: ToolStatus, note: string) {
     if (!this.ended) this.d.toVoice(toolOutput(call, status, note));
@@ -243,6 +300,8 @@ export class VoiceCall {
     this.resultsStop();
     clearTimeout(this.idleTimer);
     clearTimeout(this.speakEndTimer);
+    clearTimeout(this.linesTimer);
+    this.lines = [];
     if (this.reply?.timer) clearTimeout(this.reply.timer);
     this.ended = true;
     // A run keeps working after the call: its answer is in the chat.
@@ -274,8 +333,14 @@ export class VoiceCall {
     if (this.ended) return;
     switch (h.kind) {
       case "speech_started":
-        // The person talks over the voice: it stops (Voice Live cancels its response; the app stops playing).
+        // The person talks over the voice: it stops (Voice Live cancels its own response, and a line is cancelled by
+        // its id; the app stops playing). A line still waiting is dropped: the person's turn comes first.
+        if (this.speaking && this.responseId) this.d.toVoice(cancelResponse(this.responseId));
         if (this.speaking) this.voiceCleared();
+        if (this.lines.length) this.log("line:dropped");
+        this.lines = [];
+        clearTimeout(this.linesTimer);
+        this.linesTimer = undefined;
         // Anything they say answers a nudge.
         this.nudgedAt = 0;
         this.idle();
@@ -293,10 +358,12 @@ export class VoiceCall {
       }
       case "response_created":
         if (this.window?.answering) this.window.answerStarted = true;
+        this.responseCreated(h.response);
         break;
       case "response_done":
         if (this.window?.answering && this.window.answerStarted && h.status !== "cancelled") this.window.answering = false;
         this.voiceDone();
+        this.responseDone();
         break;
       case "transcript": {
         const it = this.items.find((i) => i.id === h.item);
@@ -307,6 +374,8 @@ export class VoiceCall {
         break;
       }
       case "audio":
+        // An answer a later one replaced never speaks again.
+        if (this.replaced.has(h.response)) break;
         if (h.response !== this.responseId) this.responseId = h.response;
         if (!this.speaking) this.voiceStarted();
         clearTimeout(this.speakEndTimer);

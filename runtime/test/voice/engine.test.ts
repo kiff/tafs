@@ -9,7 +9,11 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 /** A call with a fake voice and a fake taf: what reached each is recorded, never asked of the engine. */
-function harness(opts: { run?: (words: string) => TafEvent[]; results?: VoiceResult[] } = {}) {
+/**
+ * holdLines: a line the voice is asked to say gets no response from Voice Live until the test plays one. Otherwise
+ * each line is created and done at once, as Voice Live answers it.
+ */
+function harness(opts: { run?: (words: string) => TafEvent[]; results?: VoiceResult[]; holdLines?: boolean } = {}) {
   const voice: LiveEvent[] = [];
   const app: ToApp[] = [];
   const audio: Buffer[] = [];
@@ -18,10 +22,17 @@ function harness(opts: { run?: (words: string) => TafEvent[]; results?: VoiceRes
   const logs: string[] = [];
   let stops = 0;
   let release: (() => void) | null = null;
-  const call = new VoiceCall({
+  let lineN = 0;
+  const call: VoiceCall = new VoiceCall({
     lang: "en-GB",
     car: false,
-    toVoice: (ev) => voice.push(ev),
+    toVoice: (ev) => {
+      voice.push(ev);
+      if (ev.type !== "response.create" || opts.holdLines) return;
+      const response = `line_${++lineN}`;
+      call.onHeard({ kind: "response_created", response });
+      call.onHeard({ kind: "response_done", status: "completed", response });
+    },
     toApp: (m) => app.push(m),
     audioToApp: (pcm) => audio.push(pcm),
     end: (r) => ended.push(r),
@@ -616,4 +627,85 @@ test("muted, a call whose taf is still working isn't ended: quiet is counted fro
   assert.ok(t.logs.includes("nudge"));
   await vi.advanceTimersByTimeAsync(31000);
   assert.deepEqual(t.ended, ["quiet"]);
+});
+
+// The owner's iPad call: the voice read back held words while the person spoke, then answered them, then read back
+// again: two answers in one turn. One answer at a time; a later one replaces the earlier and never speaks after it.
+test("a line while the voice is answering waits for its end, and the person speaking drops it", async () => {
+  const t = harness({ run: () => [], holdLines: true });
+  t.call.onHeard({ kind: "response_created", response: "r_1" });
+  t.call.onHeard({ kind: "audio", response: "r_1", pcm: Buffer.alloc(4800) });
+  t.turn("I'm running late");
+  t.call.onHeard({ kind: "response_created", response: "r_2" });
+  t.call.onHeard({ kind: "audio", response: "r_2", pcm: Buffer.alloc(4800) });
+  t.tool("wait_for_more", { soFar: "running late" });
+  await vi.advanceTimersByTimeAsync(7100);
+  // The read-back is due, but r_1 and r_2 haven't ended: nothing is said over them.
+  assert.equal(t.said().length, 0);
+  assert.ok(t.logs.includes("line:waits"));
+  t.call.onHeard({ kind: "response_done", status: "completed", response: "r_1" });
+  assert.equal(t.said().length, 0);
+  t.call.onHeard({ kind: "audio_done" });
+  t.call.onHeard({ kind: "response_done", status: "completed", response: "r_2" });
+  assert.equal(t.said().length, 1);
+  assert.match(t.said()[0].instructions, /gone quiet/);
+
+  // A line waiting when the person speaks is never said: their turn comes first.
+  const u = harness({ run: () => [], holdLines: true });
+  u.call.onHeard({ kind: "response_created", response: "r_1" });
+  u.turn("I'm running late");
+  u.tool("wait_for_more", { soFar: "running late" });
+  await vi.advanceTimersByTimeAsync(7100);
+  assert.ok(u.logs.includes("line:waits"));
+  u.call.onHeard({ kind: "speech_started" });
+  assert.ok(u.logs.includes("line:dropped"));
+  u.call.onHeard({ kind: "response_done", status: "completed", response: "r_1" });
+  await vi.advanceTimersByTimeAsync(6000);
+  assert.equal(u.said().filter((x) => /gone quiet/.test(x.instructions)).length, 0);
+});
+
+test("two answers 1 s apart: the later one replaces the earlier, whose audio never plays again", async () => {
+  const t = harness({ run: () => [] });
+  t.call.onHeard({ kind: "response_created", response: "r_1" });
+  t.call.onHeard({ kind: "audio", response: "r_1", pcm: Buffer.alloc(4800) });
+  assert.equal(t.audio.length, 1);
+  await vi.advanceTimersByTimeAsync(1000);
+  t.call.onHeard({ kind: "response_created", response: "r_2" });
+  // r_1 is cancelled by its id and the app stops playing it.
+  assert.ok(t.voice.some((e) => e.type === "response.cancel" && e.response_id === "r_1"));
+  assert.ok(t.app.some((m) => m.type === "flush"));
+  assert.ok(t.logs.includes("answer:replaced"));
+  t.call.onHeard({ kind: "audio", response: "r_1", pcm: Buffer.alloc(4800) });
+  assert.equal(t.audio.length, 1);
+  t.call.onHeard({ kind: "audio", response: "r_2", pcm: Buffer.alloc(4800) });
+  assert.equal(t.audio.length, 2);
+  // r_1's late end doesn't end r_2's turn early, and no later audio of r_1 ever plays.
+  t.call.onHeard({ kind: "response_done", status: "cancelled", response: "r_1" });
+  t.call.onHeard({ kind: "audio", response: "r_1", pcm: Buffer.alloc(4800) });
+  t.call.onHeard({ kind: "audio", response: "r_2", pcm: Buffer.alloc(4800) });
+  assert.equal(t.audio.length, 3);
+});
+
+test("the person talking over a line cancels it by its id; a line Voice Live never answers is said after sayWaitMs", async () => {
+  const t = harness({ run: () => [], holdLines: true });
+  t.turn("I'm running late");
+  t.tool("wait_for_more", { soFar: "running late" });
+  await vi.advanceTimersByTimeAsync(7100);
+  assert.equal(t.said().length, 1);
+  t.call.onHeard({ kind: "response_created", response: "line_a" });
+  t.call.onHeard({ kind: "audio", response: "line_a", pcm: Buffer.alloc(4800) });
+  t.call.onHeard({ kind: "speech_started" });
+  assert.ok(t.voice.some((e) => e.type === "response.cancel" && e.response_id === "line_a"));
+
+  // A line sent whose response never comes doesn't hold the next one for ever.
+  const u = harness({ run: () => [], holdLines: true });
+  u.turn("I'm running late");
+  u.tool("wait_for_more", { soFar: "running late" });
+  await vi.advanceTimersByTimeAsync(7100);
+  assert.equal(u.said().length, 1);
+  await vi.advanceTimersByTimeAsync(10100);
+  // The second line (didn't catch a request) waited for the first's response, then went after sayWaitMs.
+  assert.ok(u.logs.includes("line:waits"));
+  await vi.advanceTimersByTimeAsync(5100);
+  assert.equal(u.said().length, 2);
 });
