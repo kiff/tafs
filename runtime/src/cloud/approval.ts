@@ -1,4 +1,4 @@
-import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
+import { hasItemCards, ITEM_CORE_CARD_BODIES, itemCardsCheck, type ItemsReady, onlyItemCards, readyActions } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
 import { grantSuffix, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
@@ -250,7 +250,9 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     const itemsReady = ready;
     const items = itemCardsCheck(draft.cards, draft.agent, itemsReady);
     if (items) return itemCardsRefused(items, W);
-    const stray = strayAction(grant, others, draft.cards, itemsReady ? new Set([...inForce, ...ITEM_ACTIONS]) : inForce);
+    // The item actions the read gives count as given: the picks tool's only once it's connected too.
+    const given = readyActions(itemsReady);
+    const stray = strayAction(grant, others, draft.cards, given.length ? new Set([...inForce, ...given]) : inForce);
     if (stray) {
       return { outcome: "answered", answer: `failed: the Card covers "${stray}", which no connection of this taf gives it, so it isn't signed. Draft it again over the taf's connected tools only.`, note: W.stray(stray), code: "stray" };
     }
@@ -1211,7 +1213,7 @@ export interface DecideContext {
    * read of KIFF's connections clean, and the agent a live taf's, never Coach's): a draft's item Cards are signed only
    * then. Unset, or a read that fails, reads as not ready.
    */
-  itemsReady?: (agent: string) => Promise<boolean>;
+  itemsReady?: (agent: string) => Promise<ItemsReady>;
   /**
    * Whether a connected grant's added tools with the Card's draft over them are asked as one signature
    * (`tools_and_cards`): on once planque takes the paired approve and declares an addition's tools to KIFF while they wait.
@@ -1559,7 +1561,7 @@ const ITEMS_UNREAD = Symbol("items unread");
  * Whether the account's item tools are ready for this agent (ctx.itemsReady), read only when the draft carries an item
  * Card or names an item action. A read that fails is logged and answered as unread (itemsUnread), never as not ready.
  */
-async function itemsReadyOf(ctx: DecideContext, agent: string, cards: readonly unknown[]): Promise<boolean | typeof ITEMS_UNREAD> {
+async function itemsReadyOf(ctx: DecideContext, agent: string, cards: readonly unknown[]): Promise<ItemsReady | typeof ITEMS_UNREAD> {
   if (!ctx.itemsReady || !hasItemCards(cards)) return false;
   try {
     return await ctx.itemsReady(agent);
@@ -1583,7 +1585,7 @@ function itemCardsRefused({ check, why }: { check: string; why: string }, W: Ret
   if (check === "items_not_ready") {
     return { outcome: "answered", answer: `failed: ${why}, so the draft isn't signed. The taf can't keep items yet: say so, and show no approval while its agreed rules say it keeps something; never draft it again without the item Cards.`, note: W.itemsNotReady, code: "items_not_ready" };
   }
-  return { outcome: "answered", answer: `failed: ${why}, so the draft isn't signed. Draft it again at once with the item Cards exactly as tafs cloud gives them; never without them while the agreed rules say the taf keeps something. Each item Card is exactly this, with "subject" the taf's own agent and nothing added: no other key on a Card or a grant, no limit per action, no condition (an id KIFF says is taken goes under the agent, \`<agent>-items-write\`): ${JSON.stringify(ITEM_CARD_BODIES)}`, note: W.itemCards, code: "item_cards" };
+  return { outcome: "answered", answer: `failed: ${why}, so the draft isn't signed. Draft it again at once with the item Cards exactly as tafs cloud gives them; never without them while the agreed rules say the taf keeps something. Each item Card is exactly this, with "subject" the taf's own agent and nothing added: no other key on a Card or a grant, no limit per action, no condition (an id KIFF says is taken goes under the agent, \`<agent>-items-write\`): ${JSON.stringify(ITEM_CORE_CARD_BODIES)}`, note: W.itemCards, code: "item_cards" };
 }
 
 /**

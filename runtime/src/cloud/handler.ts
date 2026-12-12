@@ -76,7 +76,7 @@ import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type Dele
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
-import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
+import { type ItemsReady, PICKS_CONNECTIONS, ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
 import { allItems, forgetRead, getItem, liftOpen, listItems, readIdsOf, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
@@ -4950,9 +4950,9 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: Th
       const why: "draft_unread" | "draft_status" | "draft_incomplete" | "has_grant" | "not_item_cards" | "item_cards_refused" | "items_not_ready" =
         !info ? "draft_unread" : info.status !== "draft" ? "draft_status" : !info.version || !info.agent || !Array.isArray(info.cards) ? "draft_incomplete"
           : grants.some((g) => g.request?.agent === info.agent) ? "has_grant" : !onlyItemCards(info.cards) ? "not_item_cards"
-          : itemCardsRefusal(info.cards, info.agent, true) ? "item_cards_refused" : "items_not_ready";
+          : itemCardsRefusal(info.cards, info.agent, SHAPE_ONLY) ? "item_cards_refused" : "items_not_ready";
       // An item Card refused names which of its checks refused it (ITEM_CARD_CHECKS), by name only.
-      const check = why === "item_cards_refused" ? itemCardsCheck(info!.cards!, info!.agent!, true)?.check : undefined;
+      const check = why === "item_cards_refused" ? itemCardsCheck(info!.cards!, info!.agent!, SHAPE_ONLY)?.check : undefined;
       console.log(JSON.stringify({ event: "no_app_card_unsigned", why, ...(check ? { check } : {}) }));
       // Item Cards a new draft mends (anything but not ready): Coach hears it now and drafts again, as a Card's approval
       // is checked before it's drawn (precheck), and the card is drawn answered. Never left with nothing to approve and
@@ -4970,19 +4970,24 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: Th
     const label = shownLabel(info?.label);
     // Only tafs cloud's checked words are drawn over the fingerprint: any title or text the card came with (the model's) goes.
     const words = signs
-      ? { title: label ? w.approval_no_app_title(label) : w.approval_no_app_title_unnamed, text: items ? noAppItemsText(w, lang) : w.approval_no_app_text, draft_version: info!.version }
+      ? { title: label ? w.approval_no_app_title(label) : w.approval_no_app_title_unnamed, text: items ? noAppItemsText(w, lang, info!.cards!, info!.agent!) : w.approval_no_app_text, draft_version: info!.version }
       : {};
     c.component = { ...card, ...words, signs: { card: signs, takes } } as ThreadComponent["component"];
   }
 }
 
+/** Every item tool as connected: a Card check that reads only whether the Cards are as tafs cloud gives them. */
+const SHAPE_ONLY = { items: true, picks: true } as const;
+
 /**
- * What a taf with no app's approval says when its draft carries the item Cards: the catalog's own lines for them (as
- * Coach's tools step draws them, itemToolsGroup), each Card's tools with its count, so the person reads what they sign.
+ * What a taf with no app's approval says when its draft carries the item Cards: the catalog's own lines for the ones it
+ * carries (as Coach's tools step draws them, itemToolsGroup), each Card's tools with its count, so the person reads what
+ * they sign, and never a Card that isn't in the draft.
  */
-function noAppItemsText(w: ReturnType<typeof wordsIn>, lang: Lang): string {
+function noAppItemsText(w: ReturnType<typeof wordsIn>, lang: Lang, cards: readonly unknown[], agent: string): string {
   const group = itemToolsGroup(ITEM_CONNECTIONS, w as unknown as Record<string, unknown>, lang);
-  const lines = ITEM_CARDS.map((card) => {
+  const ids = new Set(cards.map((c) => (c as { id?: unknown })?.id));
+  const lines = ITEM_CARDS.filter((card) => ids.has(card.id) || ids.has(`${agent}-${card.id}`)).map((card) => {
     const tools = group.tools.filter((t) => t.card === card.id);
     return `${tools.map((t) => t.name).join("; ")}: ${tools[0]!.does}`;
   });
@@ -6185,22 +6190,28 @@ export function itemCardsTaf(taf: Pick<Taf, "removing" | "job"> | undefined): bo
  * still given).
  */
 function itemToolsMissing(event: HTTPEvent, there: Parameters<typeof itemToolsPlan>[0], deps: Deps): typeof ITEM_CONNECTIONS {
-  if (!deps.items?.on || !deps.publicURL || !checksItemTools(event)) return [];
-  const plan = itemToolsPlan(there, `${deps.publicURL}/v1/items/mcp`);
-  return plan.taken ? [] : plan.missing;
+  const checks = itemToolsChecked(event);
+  if (!deps.items?.on || !deps.publicURL || !checks) return [];
+  const url = `${deps.publicURL}/v1/items/mcp`;
+  const plan = itemToolsPlan(there, url);
+  if (plan.taken) return [];
+  // The picks tool only to an app whose check takes it (2): an app that checks the four alone would refuse the whole batch.
+  const picks = checks >= 2 ? itemToolsPlan(there, url, PICKS_CONNECTIONS) : { missing: [] };
+  return [...plan.missing, ...(picks.taken ? [] : picks.missing)];
 }
 
 /** The header an app sends once its batch check accepts the item tools at this server's items address. */
 export const ITEM_TOOLS_HEADER = "x-tafs-item-tools";
 
 /**
- * Whether the app asking checks the item tools before signing (\`X-Tafs-Item-Tools: 1\`): its batch check takes the four
- * item tools at exactly \`/v1/items/mcp\`. An app that doesn't say so is given Coach's tools as before items: its check
- * would refuse the whole batch, and the person couldn't give Coach anything. Items then stay off for the account until an
- * app that checks them gives them; nothing is signed that the app didn't show.
+ * Which item tools the app asking checks before signing (\`X-Tafs-Item-Tools\`): \`1\`, the four item tools at exactly
+ * \`/v1/items/mcp\`; \`2\`, those and the picks tool (\`tafs_show_picks\`). An app that doesn't say so is given Coach's tools
+ * as before items (0): its check would refuse the whole batch, and the person couldn't give Coach anything. Items then
+ * stay off for the account until an app that checks them gives them; nothing is signed that the app didn't show.
  */
-function checksItemTools(event: HTTPEvent): boolean {
-  return Object.entries(event.headers ?? {}).some(([k, v]) => k.toLowerCase() === ITEM_TOOLS_HEADER && v?.trim() === "1");
+function itemToolsChecked(event: HTTPEvent): 0 | 1 | 2 {
+  const v = Object.entries(event.headers ?? {}).find(([k]) => k.toLowerCase() === ITEM_TOOLS_HEADER)?.[1]?.trim();
+  return v === "2" ? 2 : v === "1" ? 1 : 0;
 }
 
 /** Coach's connect batch with the missing item tools added, under the same one confirmation. */
@@ -6218,11 +6229,16 @@ function withItemTools<S extends { groups: unknown[] }>(step: S, items: typeof I
  * connected at this server's /v1/items/mcp, control-marked, for its own tool (itemToolsPlan: none missing, none taken).
  * A read that fails reads as not ready.
  */
-async function itemsReadyFor(event: HTTPEvent, deps: Deps): Promise<boolean> {
+async function itemsReadyFor(event: HTTPEvent, deps: Deps): Promise<{ items: boolean; picks: boolean }> {
   // This server's address from its configuration alone (TAFS_PUBLIC_URL), never a request's Host header.
-  if (!deps.items?.on || !deps.publicURL) return false;
-  const plan = itemToolsPlan(await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway), `${deps.publicURL}/v1/items/mcp`);
-  return !plan.taken && plan.missing.length === 0;
+  if (!deps.items?.on || !deps.publicURL) return { items: false, picks: false };
+  const there = await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway);
+  const url = `${deps.publicURL}/v1/items/mcp`;
+  const plan = itemToolsPlan(there, url);
+  const items = !plan.taken && plan.missing.length === 0;
+  // The picks tool too, for its own Card only: the four never wait on it.
+  const picks = itemToolsPlan(there, url, PICKS_CONNECTIONS);
+  return { items, picks: items && !picks.taken && picks.missing.length === 0 };
 }
 
 /**
@@ -6231,7 +6247,7 @@ async function itemsReadyFor(event: HTTPEvent, deps: Deps): Promise<boolean> {
  * approved). Never Coach's (Setup is a taf) nor a taf being removed; a removed taf's agent is refused by the approval
  * itself (agentRefusal, removedOrUnread). A read that fails throws, so the approval answers it as unread.
  */
-async function itemsReadyForAgent(event: HTTPEvent, me: KIFFIdentity, agent: string, deps: Deps): Promise<boolean> {
+async function itemsReadyForAgent(event: HTTPEvent, me: KIFFIdentity, agent: string, deps: Deps): Promise<ItemsReady> {
   if (!agent) return false;
   const taf = (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent);
   if (taf && !itemCardsTaf(taf)) return false;
@@ -7025,7 +7041,7 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     // Beside the start's reads, never after them: a chat's first words wait on none of it (#574).
     keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps),
     // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
-    deps.items?.on ? itemsReadyFor(event, deps).catch(() => false) : Promise.resolve(false)]);
+    deps.items?.on ? itemsReadyFor(event, deps).then((r) => r.items, () => false) : Promise.resolve(false)]);
   const skills = asNamed(startSkills(entry, state), live?.skills);
   if (skills.length) at.skills = skills;
   // Room is kept for the lines that go in after it (the language, the time zone): the whole start fits kiff/agents' bound.

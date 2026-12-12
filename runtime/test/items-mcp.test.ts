@@ -5,6 +5,7 @@ import { coachConnect, type CoachStore, extendUpdate, OP_ARG, serveMCP, TOOLS as
 import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, sweepOpenItems, type Taf } from "../src/cloud/handler.js";
 import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
 import { itemCardsTaf } from "../src/cloud/handler.js";
+import { ITEM_CORE_CONNECTIONS, PICKS_CONNECTIONS, readyActions } from "../src/cloud/items-mcp.js";
 import { ITEM_CARD_BODIES, ITEM_CARD_CHECKS, ITEM_CONNECTIONS, ITEM_TOOLS, itemCardsCheck, itemCardsRefusal, itemConnectionOf, itemConnections, ITEM_LINES, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP, withItemConnections } from "../src/cloud/items-mcp.js";
 import { ITEM_TOOLS_LINE, withConnections } from "../src/cloud/connections.js";
 import { allItems, createItem, getItem, ITEMS_READ, itemKeys, liftOpen, listItems, noteRead, readIdsOf, removeItems, updateItem } from "../src/cloud/items-store.js";
@@ -688,7 +689,9 @@ describe("who sees a taf's items: default-deny for who doesn't manage it", () =>
 // How the item tools reach an account: under names no vendor's connector uses, read back on every plan, and refused
 // at this server whenever items are off. Each call's taf is its permit's subject, never the name.
 describe("the item tools' connection", () => {
-  const URL_ = "https://tafs.test/v1/items/mcp";
+  /** Every item tool connected, the picks tool too. */
+const ALL = { items: true, picks: true } as const;
+const URL_ = "https://tafs.test/v1/items/mcp";
   const ours = ITEM_CONNECTIONS.map((t) => ({ name: t.name, url: URL_, control: true, tool: t.tool }));
 
   it("marks the two reads read-only and leaves the two writes unmarked, none destructive", () => {
@@ -709,7 +712,10 @@ describe("the item tools' connection", () => {
   });
 
   it("plans the missing ones, and counts one there as ours only at this server, control-marked, for its own tool", () => {
-    expect(itemToolsPlan([], URL_).missing.map((t) => t.name)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
+    expect(itemToolsPlan([], URL_).missing.map((t) => t.name)).toEqual(ITEM_CORE_CONNECTIONS.map((t) => t.name));
+    // The picks tool is planned on its own, never holding the four back.
+    expect(itemToolsPlan([], URL_, PICKS_CONNECTIONS).missing.map((t) => t.name)).toEqual(["tafs_show_picks"]);
+    expect(itemToolsPlan(ours, URL_, PICKS_CONNECTIONS).missing).toEqual([]);
     expect(itemToolsPlan(ours, URL_)).toEqual({ missing: [] });
     expect(itemToolsPlan(ours.slice(1), URL_).missing.map((t) => t.name)).toEqual(["tafs_create_item"]);
     // A vendor's connection under the same name, or ours in any other form, is taken: nothing is drafted over it.
@@ -722,7 +728,7 @@ describe("the item tools' connection", () => {
       expect(itemToolsPlan([row, ...ours.slice(1)], URL_), what).toEqual({ missing: [], taken: "tafs_create_item" });
     }
     // A bare name a vendor holds (a CRM's create_item) is no concern of ours: ours are never named so.
-    expect(itemToolsPlan([{ name: "create_item", url: "https://crm.example/mcp", tool: "create_item" }], URL_).missing).toHaveLength(ITEM_CONNECTIONS.length);
+    expect(itemToolsPlan([{ name: "create_item", url: "https://crm.example/mcp", tool: "create_item" }], URL_).missing).toHaveLength(ITEM_CORE_CONNECTIONS.length);
   });
 
   it("gives item Cards only to a live taf: never one being removed, never Setup (Coach's own)", () => {
@@ -760,14 +766,31 @@ describe("the item tools' connection", () => {
     expect(itemConnectionOf({ name: "read_item", annotations: { readOnlyHint: true } }).read).toBe(true);
   });
 
+  // The picks Card is signed only once the account has the picks tool too: readiness for the four never signs it, so an
+  // account or a phone from before the picks tool is unchanged, and the four never wait on it.
+  it("signs the picks Card only with the picks tool connected, and the write and read Cards without it", () => {
+    const core = ITEM_CARD_BODIES.filter((c) => c.id !== "items-picks");
+    const picks = ITEM_CARD_BODIES.filter((c) => c.id === "items-picks");
+    expect(itemCardsRefusal(core, "refunds-x", true)).toBeUndefined();
+    expect(itemCardsRefusal(core, "refunds-x", { items: true, picks: false })).toBeUndefined();
+    for (const ready of [true, { items: true, picks: false }, { items: false, picks: true }] as const) {
+      expect(itemCardsCheck(picks, "refunds-x", ready)?.check, JSON.stringify(ready)).toBe("items_not_ready");
+      expect(itemCardsCheck([...core, ...picks], "refunds-x", ready)?.check, JSON.stringify(ready)).toBe("items_not_ready");
+    }
+    expect(itemCardsRefusal([...core, ...picks], "refunds-x", ALL)).toBeUndefined();
+    expect(readyActions(true)).toEqual(ITEM_CORE_CONNECTIONS.map((t) => t.name));
+    expect(readyActions({ items: false, picks: true })).toEqual([]);
+    expect(readyActions(ALL)).toEqual([...ITEM_CORE_CONNECTIONS, ...PICKS_CONNECTIONS].map((t) => t.name));
+  });
+
   it("takes the item Cards as the skill writes them, with the draft's agent and domain or without", () => {
     expect(ITEM_CARD_BODIES).toEqual([
       { id: "items-write", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] },
       { id: "items-read", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] },
       { id: "items-picks", on_exceed: "refuse", grants: [{ action: "tafs_show_picks" }], aggregates: [{ quantity: "count", limit: 200, window: "calendar_day" }] },
     ]);
-    expect(itemCardsRefusal(ITEM_CARD_BODIES, "refunds-x", true)).toBeUndefined();
-    expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, subject: "refunds-x", domain: "gateway" })), "refunds-x", true)).toBeUndefined();
+    expect(itemCardsRefusal(ITEM_CARD_BODIES, "refunds-x", ALL)).toBeUndefined();
+    expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, subject: "refunds-x", domain: "gateway" })), "refunds-x", ALL)).toBeUndefined();
     expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, subject: "another-taf" })), "refunds-x", true)).toMatch(/isn't the one tafs cloud gives/);
     expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, domain: "payments" })), "refunds-x", true)).toMatch(/isn't the one tafs cloud gives/);
     // Anything beside its own keys is refused: an opening, a condition, a hold, or more on its count.
@@ -789,7 +812,7 @@ describe("the item tools' connection", () => {
   // (kiff/agents' underAgent, after KIFF's 409), and are the same item Cards; under another agent's name they aren't.
   it("takes an item Card under its draft's own agent name, never another agent's", () => {
     const named = (agent: string) => ITEM_CARD_BODIES.map((c) => ({ ...c, id: `${agent}-${c.id}` }));
-    expect(itemCardsRefusal(named("coffee-k3x9"), "coffee-k3x9", true)).toBeUndefined();
+    expect(itemCardsRefusal(named("coffee-k3x9"), "coffee-k3x9", ALL)).toBeUndefined();
     expect(itemCardsRefusal([named("coffee-k3x9")[0]!, ITEM_CARD_BODIES[1]!], "coffee-k3x9", true)).toBeUndefined();
     expect(itemCardsRefusal(named("other-taf"), "coffee-k3x9", true)).toMatch(/isn't an item Card/);
     expect(itemCardsRefusal([{ ...ITEM_CARD_BODIES[0]!, id: "coffee-k3x9-items-writes" }], "coffee-k3x9", true)).toMatch(/isn't an item Card/);

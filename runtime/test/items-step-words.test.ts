@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FULL_LANGUAGES, WHOLE_PARTIAL_LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
-import { ITEM_CONNECTIONS, itemToolsGroup } from "../src/cloud/items-mcp.js";
+import { ITEM_CORE_CONNECTIONS as ITEM_CONNECTIONS, itemToolsGroup } from "../src/cloud/items-mcp.js";
 import { coachToolsStep } from "../src/cloud/coach.js";
 
 // Coach's tools step shows the item tools as one more group (items-mcp.ts itemToolsGroup). In every language written in

@@ -15,7 +15,7 @@ import { CABLE, CABLE_SAID, LIVRE, LIVRE_SAID } from "./may-do-fixtures.js";
 import { typedMark } from "../src/cloud/may-do.js";
 import { maskedCodes } from "../src/cloud/page-codes.js";
 import { maskSecrets } from "../src/cloud/page-secrets.js";
-import { ITEM_CARD_BODIES } from "../src/cloud/items-mcp.js";
+import { ITEM_CORE_CARD_BODIES as ITEM_CARD_BODIES } from "../src/cloud/items-mcp.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 /**

@@ -106,6 +106,30 @@ export const ITEM_CONNECTIONS = ITEM_TOOLS.map((t) => itemConnectionOf(t as { na
 /** The item tools' actions in KIFF: what an item Card grants, and nothing else does. */
 export const ITEM_ACTIONS: readonly string[] = ITEM_CONNECTIONS.map((t) => t.name);
 
+/** The connection a products search shows its picks through: offered only to an app that checks it (X-Tafs-Item-Tools: 2). */
+export const PICKS_CONNECTION = "tafs_show_picks";
+/**
+ * The four item tools every app that checks item tools knows: an account is ready for items when these are connected,
+ * whether or not the picks tool is, so an account or a phone from before the picks tool is unchanged.
+ */
+export const ITEM_CORE_CONNECTIONS = ITEM_CONNECTIONS.filter((t) => t.name !== PICKS_CONNECTION);
+export const PICKS_CONNECTIONS = ITEM_CONNECTIONS.filter((t) => t.name === PICKS_CONNECTION);
+
+/**
+ * Whether the account's item tools are ready, on tafs cloud's own read: `items` for the four (the write and read Cards),
+ * `picks` for the picks tool too (its own Card). A plain boolean is the four alone: the picks Card is never signed on it.
+ */
+export type ItemsReady = boolean | Readonly<{ items: boolean; picks: boolean }>;
+export function readyOf(r: ItemsReady): { items: boolean; picks: boolean } {
+  return typeof r === "boolean" ? { items: r, picks: false } : { items: r.items, picks: r.items && r.picks };
+}
+
+/** The item actions a readiness gives: the four's with the items ready, the picks tool's only with it connected too. */
+export function readyActions(r: ItemsReady): string[] {
+  const { items, picks } = readyOf(r);
+  return [...(items ? ITEM_CORE_CONNECTIONS.map((t) => t.name) : []), ...(picks ? PICKS_CONNECTIONS.map((t) => t.name) : [])];
+}
+
 /**
  * The item Cards a taf's own draft carries once the account's item tools are connected (draft-the-card): the writes
  * and the reads apart, so reads never use up the writes' count, each refused past its count and never held for the owner.
@@ -127,6 +151,12 @@ export const ITEM_CARD_BODIES = ITEM_CARDS.map((c) => ({
   id: c.id, on_exceed: "refuse", grants: c.actions.map((action) => ({ action })),
   aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
 }));
+
+/**
+ * The item Cards every item taf's draft carries: the write and read Cards. The picks Card (items-picks) is drafted only
+ * for a taf that searches products, so it's never in what Coach is told every item taf carries.
+ */
+export const ITEM_CORE_CARD_BODIES = ITEM_CARD_BODIES.filter((c) => c.id !== "items-picks");
 
 /** Whether a Card is an item Card by its id, or names an item action on any grant (itemCardsRefusal reads each such one). */
 function touchesItems(raw: unknown): boolean {
@@ -167,15 +197,16 @@ export type ItemCardCheck = (typeof ITEM_CARD_CHECKS)[number];
  * ready (`ready`: items on, itemToolsPlan clean), and only with each item Card exactly as ITEM_CARDS has it, for the
  * draft's own agent: no other grant, no condition, no hold, one daily count. An item action on any other Card is refused.
  */
-export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready: boolean): string | undefined {
+export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready: ItemsReady): string | undefined {
   return itemCardsCheck(cards, agent, ready)?.why;
 }
 
 /** itemCardsRefusal's answer with the check that made it (ITEM_CARD_CHECKS), for the logs. */
-export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: boolean): { check: ItemCardCheck; why: string } | undefined {
+export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: ItemsReady): { check: ItemCardCheck; why: string } | undefined {
   const touching = cards.filter(touchesItems);
   if (!touching.length) return undefined;
-  if (!ready) return { check: "items_not_ready", why: "the account's item tools aren't connected here, or items are off" };
+  const r = readyOf(ready);
+  if (!r.items) return { check: "items_not_ready", why: "the account's item tools aren't connected here, or items are off" };
   const seen = new Set<string>();
   for (const raw of touching) {
     const c = raw as { id?: unknown; subject?: unknown; domain?: unknown; on_exceed?: unknown; hold_expiry?: unknown; grants?: unknown; aggregates?: unknown; revises?: unknown; unchanged?: unknown };
@@ -184,6 +215,10 @@ export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: 
     const want = ITEM_CARDS.find((w) => w.id === c.id || (agent !== "" && c.id === `${agent}-${w.id}`));
     if (!want) return { check: "not_an_item_card", why: "an item action is on a Card that isn't an item Card" };
     if (seen.has(want.id)) return { check: "twice", why: `the item Card ${want.id} is there twice` };
+    // The picks Card only once the account has the picks tool too: a phone from before it never connected it.
+    if (want.actions.some((a) => a === PICKS_CONNECTION) && !r.picks) {
+      return { check: "items_not_ready", why: "the account's product picks tool isn't connected here" };
+    }
     seen.add(want.id);
     const grants = Array.isArray(c.grants) ? c.grants : [];
     const actions = grants.map((g) => (g as { action?: unknown })?.action);
@@ -224,12 +259,15 @@ export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: 
  * What connecting the item tools at `url` (this server's /v1/items/mcp) still needs, from the account's connections:
  * the ones to connect, or the first of their names another connection holds. One there counts as ours only when it's
  * control-marked, at exactly this URL, for exactly its tool: anything else (a vendor's, an older address, another tool)
- * is `taken`, and nothing is drafted over it. Read on every plan, so an "exists" is never taken for "done".
+ * is `taken`, and nothing is drafted over it. Read on every plan, so an "exists" is never taken for "done". `tools` is
+ * the four by default; the picks tool is planned on its own (PICKS_CONNECTIONS), so it never holds the four back.
  */
-export function itemToolsPlan(there: ReadonlyArray<{ name: string; url?: unknown; control?: unknown; tool?: unknown }>, url: string): { missing: typeof ITEM_CONNECTIONS; taken?: string } {
+export function itemToolsPlan(
+  there: ReadonlyArray<{ name: string; url?: unknown; control?: unknown; tool?: unknown }>, url: string, tools: typeof ITEM_CONNECTIONS = ITEM_CORE_CONNECTIONS,
+): { missing: typeof ITEM_CONNECTIONS; taken?: string } {
   const byName = new Map(there.map((c) => [c.name, c]));
   const missing: typeof ITEM_CONNECTIONS = [];
-  for (const t of ITEM_CONNECTIONS) {
+  for (const t of tools) {
     const c = byName.get(t.name);
     if (!c) { missing.push(t); continue; }
     if (c.control !== true || c.url !== url || c.tool !== t.tool) return { missing: [], taken: t.name };
