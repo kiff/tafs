@@ -18,9 +18,6 @@ WHAT YOU SEE
 • Chat: ask a taf what it did, or tell it what to do differently, and watch its work as it goes.
 • You decide what really happened: when an app can't confirm an action went through, tafs asks you "Did this happen?" Nothing is counted as done on a guess.
 
-NEW IN 1.3.1
-• Talk to a taf: tap Talk in its chat and say what you need, and it answers out loud. The whole call is written in the chat. The voice can't approve, refuse or pay. Voice calls come with a plan.
-
 NEW IN 1.3
 • Coach starts the conversation: tell it the job in your own words straight away, and it asks for what it needs in one approval later.
 • Download my data: one tap in Account, or before Delete account, prepares a download of your chats, notes, approvals and devices, and what your role lets you see of your tafs. It's kept 24 hours.

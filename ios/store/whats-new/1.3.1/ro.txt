@@ -18,9 +18,6 @@ CE VEDEȚI
 • Conversație: întrebați un taf ce a făcut sau spuneți-i ce să facă altfel și urmăriți-i munca pe măsură ce lucrează.
 • Dumneavoastră decideți ce s-a întâmplat cu adevărat: când o aplicație nu poate confirma că o acțiune a trecut, tafs vă întreabă „S-a întâmplat asta?” Nimic nu este considerat făcut pe baza unei presupuneri.
 
-NOUTĂȚI ÎN 1.3.1
-• Vorbiți cu un taf: atingeți Vorbiți în chatul lui și spuneți ce vă trebuie, iar el vă răspunde cu voce tare. Tot apelul rămâne scris în chat. Vocea nu poate aproba, refuza sau plăti. Apelurile vocale vin cu un plan.
-
 NOUTĂȚI ÎN 1.3
 • Coach începe conversația: spuneți-i sarcina în cuvintele dumneavoastră încă de la început, iar ce îi trebuie vă cere mai târziu, într-o singură aprobare.
 • Descărcați datele mele: o atingere în Cont sau înainte de Ștergeți contul pregătește o descărcare a conversațiilor, notițelor, aprobărilor și dispozitivelor dumneavoastră, plus ce vă lasă rolul să vedeți din taf-urile dumneavoastră. Se păstrează 24 de ore.

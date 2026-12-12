@@ -18,9 +18,6 @@ WAS DU SIEHST
 • Chat: Frag einen taf, was er getan hat, oder sag ihm, was er anders machen soll, und verfolge seine Arbeit live.
 • Du entscheidest, was wirklich passiert ist: Wenn eine App nicht bestätigen kann, dass eine Aktion durchging, fragt dich tafs „Ist das passiert?“ Nichts zählt auf Verdacht als erledigt.
 
-NEU IN 1.3.1
-• Sprich mit einem taf: Tippe in seinem Chat auf Sprechen und sag, was du brauchst, und er antwortet laut. Der ganze Anruf steht als Text im Chat. Die Stimme kann nicht freigeben, ablehnen oder bezahlen. Sprachanrufe gehören zu einem Tarif.
-
 NEU IN 1.3
 • Coach beginnt das Gespräch: Nenne ihm die Aufgabe gleich in deinen eigenen Worten, und was er braucht, erfragt er später in einer einzigen Freigabe.
 • Meine Daten herunterladen: Ein Tipp unter Konto oder vor Konto löschen bereitet einen Download deiner Chats, Notizen, Freigaben und Geräte vor, dazu was deine Rolle von deinen tafs sehen lässt. Er wird 24 Stunden aufbewahrt.

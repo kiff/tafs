@@ -18,9 +18,6 @@ CO VIDÍTE
 • Chat: zeptejte se tafu, co udělal, nebo mu řekněte, co má dělat jinak, a sledujte jeho práci průběžně.
 • O tom, co se opravdu stalo, rozhodujete vy: když aplikace nemůže potvrdit, že akce proběhla, tafs se vás zeptá „Stalo se to?“ Nic se nepočítá jako hotové na základě odhadu.
 
-NOVÉ VE VERZI 1.3.1
-• Mluvte s tafem: v jeho chatu klepněte na Mluvit a řekněte, co potřebujete, a taf vám odpoví nahlas. Celý hovor se zapíše do chatu. Hlasem nelze schvalovat, odmítat ani platit. Hlasové hovory jsou součástí tarifu.
-
 NOVÉ VE VERZI 1.3
 • Coach začíná rozhovor: řekněte mu úkol vlastními slovy hned na začátku a to, co potřebuje, si vyžádá později v jediném schválení.
 • Stáhnout moje data: jedno klepnutí v sekci Účet nebo před Smazat účet připraví ke stažení vaše chaty, poznámky, schválení a zařízení a to, co vám z vašich tafů dovoluje vidět vaše role. Stažení se uchovává 24 hodin.

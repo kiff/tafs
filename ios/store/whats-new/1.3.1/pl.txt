@@ -18,9 +18,6 @@ CO WIDZISZ
 • Czat: zapytaj tafa, co zrobił, albo powiedz mu, co ma robić inaczej, i śledź jego pracę na bieżąco.
 • To Ty decydujesz, co naprawdę się stało: gdy aplikacja nie może potwierdzić, że akcja przeszła, tafs pyta Cię „Czy to się wydarzyło?”. Nic nie jest uznawane za wykonane na podstawie domysłów.
 
-NOWOŚCI W WERSJI 1.3.1
-• Mów do tafa: w jego czacie dotknij Mów i powiedz, czego potrzebujesz, a taf odpowie na głos. Cała rozmowa zapisuje się w czacie. Głos nie może zatwierdzać, odrzucać ani płacić. Rozmowy głosowe są częścią planu.
-
 NOWOŚCI W WERSJI 1.3
 • Coach zaczyna rozmowę: od razu opisz zadanie własnymi słowami, a o to, czego potrzebuje, poprosi później w jednym zatwierdzeniu.
 • Pobierz moje dane: jedno dotknięcie w sekcji Konto lub przed Usuń konto przygotowuje do pobrania Twoje czaty, notatki, zatwierdzenia i urządzenia oraz to, co Twoja rola pozwala Ci zobaczyć z Twoich tafów. Pobranie jest dostępne przez 24 godziny.
