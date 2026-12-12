@@ -1,0 +1,35 @@
+{
+  "about": "A real ask, after a taf wrote a row: did it really do it. Coach calls taf_check, which reads the taf's latest runs with no call of its own to any app, and answers from what they say (any call not done), never from a guess. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": [
+      {
+        "id": "t_tea",
+        "name": "Tea orders",
+        "job": "Add the office's tea orders to the order list, with their delivery day.",
+        "kiff_agent": "tea"
+      }
+    ]
+  },
+  "turns": [
+    {
+      "owner": "Did Tea orders really add my sencha order?",
+      "text": "Checking its latest runs.",
+      "calls": [
+        {
+          "tool": "taf_check",
+          "input": {
+            "taf": "Tea orders"
+          },
+          "result": {
+            "taf": "Tea orders",
+            "runs_read": 0,
+            "not_done": [],
+            "reading": "The taf has no runs you may read yet: nothing to check."
+          },
+          "is_error": false
+        }
+      ]
+    }
+  ]
+}
