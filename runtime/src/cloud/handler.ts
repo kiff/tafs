@@ -2813,7 +2813,7 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
       ...(process.env.TAFS_COACH_TALKS_FIRST === "on" ? { talks_first: true } : {}),
       // A session that approves nothing (Coach started from it with a sealed claim) can't give these: KIFF refuses its
       // signature. The apps say so with their own "approve on another device" line and offer no Give here.
-      ...(me?.approvalMode === "view" ? { approves_here: false } : {}),
+      ...(VIEWS_ONLY.has(me?.approvalMode ?? "") ? { approves_here: false } : {}),
       // Only Cards missing (Coach gained tools since its Card was signed): the row says why it asks again.
       // Which tools' Cards this answer's draft carries (`in_draft`): the missing ones when a draft is in it (`card`, or the
       // pair's), none when it carries no draft (only tools to connect, or a pair KIFF couldn't word).
@@ -3035,7 +3035,7 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
   // Where KIFF takes the agent-alone draft: a session that approves, and a view-only one (a computer with its key in
   // software, a phone with no fingerprint) whose claim KIFF seals to tafs cloud, so only while tafs cloud can open it.
   // Without that key a view-only session gets the start as before, never a box whose first Send can't start Coach.
-  if (process.env.TAFS_COACH_TALKS_FIRST === "on" && (APPROVING_MODES.has(me.approvalMode ?? "") || (me.approvalMode === "view" && await opensSealedClaims(deps)))) {
+  if (process.env.TAFS_COACH_TALKS_FIRST === "on" && (APPROVING_MODES.has(me.approvalMode ?? "") || (VIEWS_ONLY.has(me.approvalMode ?? "") && await opensSealedClaims(deps)))) {
     return coachTalksFirst();
   }
   if (process.env.TAFS_COACH_START_ONE !== "on") return {};
@@ -3354,8 +3354,54 @@ async function removalSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps:
   console.log(JSON.stringify({ event: "taf_remove", signed: true, taf: taf.id }));
 }
 
-/** The sessions that may change which version runs, as KIFF's `/me` names how they approve: never `view`, never none. */
+/**
+ * The sessions that may change which version runs, as KIFF's `/me` names how they approve: never `view`, never `phone`
+ * (a computer that approves through its phone, design/add-this-mac.md: the phone sends each act), never none.
+ */
 const APPROVING_MODES = new Set(["key", "passkey", "device_key"]);
+
+/**
+ * The sessions that approve nothing themselves but whose Coach KIFF seals a first draft for: `view`, and `phone`, whose
+ * approvals happen on the phone it was added through. Coach talks first for both, and its tools say approve elsewhere.
+ */
+const VIEWS_ONLY = new Set(["view", "phone"]);
+
+/**
+ * The computer's ask this request answers (`Kiff-Ask`, design/add-this-mac.md): KIFF's id for it, or "" for none. The
+ * phone sends it on the request it signs for the computer, so KIFF can close the ask; one that isn't an id is refused.
+ */
+function kiffAskOf(event: HTTPEvent): string {
+  const v = event.headers?.["kiff-ask"] ?? "";
+  if (v === "") return "";
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(v)) throw new HTTPError(400, "Kiff-Ask isn't an ask id", { code: "ask_invalid" });
+  return v;
+}
+
+/**
+ * An asked request is always signed and checked, on every one of the 5 routes a computer may ask for: the phone signs
+ * what it shows, whatever `TAFS_SIGNED_VERSION` says and even where a tap would do. KIFF checks the approval key's
+ * signature and closes the ask with it. A request with no ask is untouched.
+ */
+async function askedSigned(event: HTTPEvent, method: string, deps: Deps): Promise<void> {
+  const ask = kiffAskOf(event);
+  if (!ask || askChecked.has(event)) return;
+  const { signature, passkey } = signedBy(event);
+  if (!signature && !passkey) throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
+  const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
+  await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
+    signed: { method, uri, body: rawBody(event), signature, passkey, ask } }, "approval").catch((err) => {
+    if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
+    return approvalFailure(err);
+  });
+  askChecked.add(event);
+  console.log(JSON.stringify({ event: "asked_signed", route: event.rawPath.split("/").at(-1) }));
+}
+
+/**
+ * The asked requests whose signature KIFF has checked already, with their ask: each signature is taken once, so a route
+ * that checks one for its own reason (a door's pair) carries the ask on that check, and askedSigned doesn't ask again.
+ */
+const askChecked = new WeakSet<HTTPEvent>();
 
 /**
  * A view-only device changes nothing of which version runs: a switch begun (it stops the taf's runs, and can withdraw a
@@ -3383,6 +3429,12 @@ function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string): vo
 async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, change: VersionChange, deps: Deps): Promise<void> {
   const log = (signed: boolean | "tap") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
   approvingSession(event, me, "version_install");
+  // An asked install is signed and checked whatever its change allows (askedSigned, once per request): a tap is only the
+  // device's own.
+  if (kiffAskOf(event)) {
+    await askedSigned(event, "POST", deps);
+    return log(true);
+  }
   if (change.confirm === "tap") return log("tap");
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
@@ -7525,6 +7577,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
   }
   if (sub === "switch") {
     approvingSession(event, me, "switch");
+    await askedSigned(event, "POST", deps);
     if (version.live) throw new HTTPError(409, "that version is live already");
     const again = parseBody(event).redraft === true;
     const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
@@ -7566,6 +7619,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // one it replaced) under the Cards in force at that install, once, by the token the owner's phones were sent. It's an
     // install like any other: the owner's approving session, and their signature unless a tap may install it.
     approvingSession(event, me, "go_back");
+    await askedSigned(event, "POST", deps);
     const token = str(parseBody(event).token);
     if (!deps.coach) throw new HTTPError(404, "not found");
     // Live already: nothing to go back to, so the app drops its way back as it does on any go_back_* refusal.
@@ -7606,6 +7660,8 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // A Slack door made by this install (install-door.ts): the pair is checked, and the install's signature with it, before
     // anything else is read or begun. A mismatch refuses the whole install, so no install is ever half-tied to another door.
     const pair = await doorPairChecked(event, me, taf, n, deps);
+    // Asked by a computer: signed and checked now, before anything is read or begun, whatever the install needs after.
+    await askedSigned(event, "POST", deps);
     // The draft the switch waits for: prepared by switch, or the version's own.
     const sw = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).switching;
     const pending = sw && sw.n === n;
@@ -7781,6 +7837,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
   }
   if (sub === "install" && method === "POST") {
     approvingSession(event, me, "trial_install");
+    await askedSigned(event, "POST", deps);
     const open = await openTrialOf(me, taf, deps);
     // The phone confirmed the trial's draft live in KIFF: the version goes live
     // under it, and KIFF ended the trial with it. A trial with no Card of its own has none to confirm: its version goes
@@ -8321,10 +8378,11 @@ async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
     }
     const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
     await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
-      signed: { method: "POST", uri, body: rawBody(event), signature } }, "approval").catch((err) => {
+      signed: { method: "POST", uri, body: rawBody(event), signature, ...(kiffAskOf(event) ? { ask: kiffAskOf(event) } : {}) } }, "approval").catch((err) => {
       if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
       return approvalFailure(err);
     });
+    if (kiffAskOf(event)) askChecked.add(event);
     console.log(JSON.stringify({ event: repair ? "door_set_up_again" : "version_install", signed: true, door: true, taf: taf.id, n }));
     return { pair, grants };
   } catch (err) {
