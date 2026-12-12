@@ -23,7 +23,7 @@ const https = (name: string): string => {
   return v;
 };
 
-const live = liveConfig({ host: need("VOICE_LIVE_HOST"), model: env.VOICE_LIVE_MODEL, voice: env.VOICE_LIVE_VOICE, apiVersion: env.VOICE_LIVE_API_VERSION, pauseMs: Number(env.VOICE_LIVE_PAUSE_MS) });
+const live = liveConfig({ host: need("VOICE_LIVE_HOST"), model: env.VOICE_LIVE_MODEL, voice: env.VOICE_LIVE_VOICE, apiVersion: env.VOICE_LIVE_API_VERSION, pauseMs: Number(env.VOICE_LIVE_PAUSE_MS), allToTaf: env.VOICE_ALL_TO_TAF === "on" });
 if (typeof live === "string") {
   console.error(`voice relay: ${live}`);
   process.exit(2);
