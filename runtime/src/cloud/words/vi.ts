@@ -744,6 +744,7 @@ export const vi: Words = {
   step_worked: "Đã xử lý",
   step_not_made: (t: string) => `Chưa tạo · ${t}`,
   step_trial_would_ask: "Không thực hiện trong lần thử này: ngoài lần thử, bước này hỏi bạn trước. Không có gì được gửi.",
+  step_chrome_offline: "Chrome của bạn hiện không được kết nối. Bảng bên tafs trong Chrome cho biết nó có được kết nối hay không.",
   step_call_failed: (t: string) => `Không thành công · ${t}`,
   step_held: "Đang giữ để bạn phê duyệt",
   step_held_line: (t: string) => `Vượt quá Card · ${t}`,

@@ -527,6 +527,33 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(r.raw).not.toContain("Not done in this trial");
   });
 
+  it("says a step refused for a Chrome that isn't connected in tafs cloud's words to the person, by planque's code alone", async () => {
+    // A test on Android, 12 Dec: planque's refusal is written for the taf ("the owner's Chrome isn't connected to planque…"), and
+    // the step read it to the person in the third person, with "planque" cut out of "connected to planque".
+    const planque = "Refused by planque: the owner's Chrome isn't connected to planque right now, and planque can't tell why; its tafs side panel says whether it's connected. This step can run once it is. Nothing was sent.";
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "browse_open", input: { url: "https://en.wikipedia.org/wiki/Tallinn" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: planque, is_error: true, state: "forwarded", code: "chrome_offline" } } },
+      // The same words with no code (a tool's own answer can carry any words): the scrubbed line, never tafs cloud's.
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "browse_open", input: { url: "https://en.wikipedia.org/wiki/Tartu" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: planque, is_error: true, state: "forwarded" } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "What is the population of Tallinn?" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    const line = "Your Chrome isn't connected right now. The tafs side panel in Chrome shows whether it is.";
+    expect(steps).toEqual([
+      expect.objectContaining({ call_id: "c1", status: "error", failed: true, why: line }),
+      expect.objectContaining({ call_id: "c2", status: "error", failed: true }),
+    ]);
+    expect(steps[1]!.why).not.toBe(line);
+    expect(steps[1]!.why).not.toMatch(/connected to right|\bto\s+right now/);
+    // Kept so, so the thread's reread says the same; planque's own line is kept beside it, for Coach and the log.
+    await new Promise((f) => setTimeout(f, 0));
+    const kept = await w.coach.get(stepWhyKey("t_acme", r.events[0]!.data.run as string)) as StepWhys;
+    expect(kept[0]).toEqual(expect.objectContaining({ call: "c1", why: line, refusal: expect.stringContaining("Chrome isn't connected") }));
+  });
+
   it("ends a connection request refused for naming no way to connect as not made, never a failed sign-in (2 Dec)", async () => {
     // A taf with no app: Coach asked with a name alone, and the connection tool refused it before asking anything.
     const w = world();

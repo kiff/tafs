@@ -749,6 +749,7 @@ export const nl: Words = {
   step_worked: "Eraan gewerkt",
   step_not_made: (t) => `Niet uitgevoerd · ${t}`,
   step_trial_would_ask: "Niet gedaan in deze proef: daarbuiten vraagt deze stap het jou eerst. Er is niets verzonden.",
+  step_chrome_offline: "Je Chrome is nu niet verbonden. Het zijpaneel van tafs in Chrome laat zien of hij verbonden is.",
   step_call_failed: (t) => `Niet gelukt · ${t}`,
   step_held: "Vastgehouden voor je goedkeuring",
   step_held_line: (t) => `Buiten zijn Card · ${t}`,

@@ -744,6 +744,7 @@ export const ro: Words = {
   step_worked: "Lucrat",
   step_not_made: (t: string) => `Nefăcut · ${t}`,
   step_trial_would_ask: "Nefăcut în această încercare: în afara ei, acest pas vă întreabă mai întâi. Nu s-a trimis nimic.",
+  step_chrome_offline: "Chrome-ul dvs. nu este conectat acum. Panoul lateral tafs din Chrome arată dacă este conectat.",
   step_call_failed: (t: string) => `Nu a trecut · ${t}`,
   step_held: "Reținut pentru aprobarea dvs.",
   step_held_line: (t: string) => `Peste Card · ${t}`,
