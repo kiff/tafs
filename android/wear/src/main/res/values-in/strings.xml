@@ -55,7 +55,6 @@
     <string name="voice_call_ended">Panggilan berakhir.</string>
     <string name="voice_call_ended_credits">Panggilan berakhir: menit suara dan kredit Anda habis.</string>
     <string name="voice_call_ended_limit">Panggilan mencapai batas waktunya.</string>
-    <string name="voice_call_line">Selama Anda berbicara, suara Anda dan jawaban taf Anda dikirim melalui relai tafs cloud ke Microsoft Azure di Uni Eropa; suara tidak bisa menyetujui, menolak, atau membayar, dan Anda bisa mematikannya di Akun.</string>
     <string name="voice_call_listening">Mendengarkan…</string>
     <string name="voice_call_mic_refused">tafs tidak bisa menggunakan mikrofon. Untuk berbicara dengan taf Anda, izinkan di pengaturan perangkat Anda.</string>
     <string name="voice_call_speaking">Berbicara…</string>

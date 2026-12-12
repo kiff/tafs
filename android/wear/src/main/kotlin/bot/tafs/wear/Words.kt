@@ -96,7 +96,6 @@ object Words {
       val ended: String get() = Res.s(R.string.voice_call_ended)
       val endedCredits: String get() = Res.s(R.string.voice_call_ended_credits)
       val endedLimit: String get() = Res.s(R.string.voice_call_ended_limit)
-      val line: String get() = Res.s(R.string.voice_call_line)
       val listening: String get() = Res.s(R.string.voice_call_listening)
       val micRefused: String get() = Res.s(R.string.voice_call_mic_refused)
       val speaking: String get() = Res.s(R.string.voice_call_speaking)

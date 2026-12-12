@@ -56,7 +56,6 @@
     <string name="voice_call_ended">Het gesprek is beëindigd.</string>
     <string name="voice_call_ended_credits">Het gesprek is beëindigd: je spraakminuten en credits zijn op.</string>
     <string name="voice_call_ended_limit">Het gesprek heeft zijn tijdslimiet bereikt.</string>
-    <string name="voice_call_line">Terwijl je praat, gaan je stem en de antwoorden van je taf via de relay van tafs cloud naar Microsoft Azure in de Europese Unie; de stem kan niet goedkeuren, weigeren of betalen, en je zet hem uit in Account.</string>
     <string name="voice_call_listening">Luistert…</string>
     <string name="voice_call_mic_refused">tafs kan de microfoon niet gebruiken. Sta het toe in de instellingen van je apparaat om met je taf te praten.</string>
     <string name="voice_call_speaking">Spreekt…</string>

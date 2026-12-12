@@ -56,7 +56,6 @@
     <string name="voice_call_ended">Повикот заврши.</string>
     <string name="voice_call_ended_credits">Повикот заврши: твоите гласовни минути и кредити се потрошија.</string>
     <string name="voice_call_ended_limit">Повикот го достигна својот временски лимит.</string>
-    <string name="voice_call_line">Додека зборуваш, твојот глас и одговорите на твојот taf одат преку релејот на tafs cloud во Microsoft Azure во Европската Унија; гласот не може да одобри, одбие или плати, а можеш да го исклучиш во Сметка.</string>
     <string name="voice_call_listening">Слуша…</string>
     <string name="voice_call_mic_refused">tafs не може да го користи микрофонот. За да зборуваш со твојот taf, дозволи го во поставките на уредот.</string>
     <string name="voice_call_speaking">Зборува…</string>

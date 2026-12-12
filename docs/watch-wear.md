@@ -457,10 +457,14 @@ watch. Off, the watch draws no Talk and the phone starts no call for a watch, wh
   answered signed out). The phone starts the call with its own session and language (`VoiceCalls.startForWatch`), as its own
   Talk does: tafs cloud checks the switch, consent A, the taf, the minutes and that no other call is open. The phone opens
   nothing itself, and answers `voice_call` with only `call`, `url`, `ticket`, `voice_session` and `max_seconds`. A start is an
-  act: never retried (`PhoneRoute.isRead`).
+  act: never retried (`PhoneRoute.isRead`). It goes only to a phone that is near (the Data Layer's `isNearby`, looked up at that
+  moment, `PhoneRoute.needsNear`), never to one reached through the cloud's relay of the link, so the call's ticket and session
+  never leave the watch and the phone's direct link. With no phone near, nothing is sent and the watch says "Your phone isn't
+  in reach. Bring it closer, then try again." (DPIA 5 amendment 1, section 2a).
 - **The call:** the watch dials tafs cloud's relay itself, on its own Wi-Fi or mobile data or through the phone's, with the
   phone's own call session (`:voice`: `VoiceSession`, `OkHttpVoiceDialer`, `AndroidVoiceAudio`). Its screen shows the taf's
-  name, the Calling face, what the call is doing in the phone's words for it, the phone's line on where the voice goes, and End.
+  name, the Calling face, what the call is doing in the phone's words for it, where the voice goes ("Your voice goes through
+  tafs cloud to Microsoft Azure in the EU.", `watch.talk_line`, true on both routes), and End.
 - **What can't start, and why:** tafs cloud's own line as the phone passed it on (no minutes, consent A not given, another call
   open), the microphone refused, sign in on your phone, update your phone, or why the phone couldn't be reached. Nothing is
   recorded.
@@ -472,8 +476,7 @@ watch. Off, the watch draws no Talk and the phone starts no call for a watch, wh
 - **The watch's own connection:** the Wear app now has `INTERNET`, for the relay alone. Everything else still goes through the
   phone.
 - **Not built yet:** the watch's own sign-in for calls with the phone away, pinned tafs on a tile and the watch face, the
-  route line ("On the watch's Wi-Fi") and "Tell me when I can call". Frame 5's shorter line on where the voice goes waits on
-  the watch Talk words, written for every language; until then the watch shows the phone's (`voice.call.line`).
+  route line ("On the watch's Wi-Fi") and "Tell me when I can call".
 
 ## Versions
 

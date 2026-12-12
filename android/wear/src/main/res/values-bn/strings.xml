@@ -56,7 +56,6 @@
     <string name="voice_call_ended">কল শেষ হয়েছে।</string>
     <string name="voice_call_ended_credits">কল শেষ হয়েছে: আপনার ভয়েস মিনিট ও ক্রেডিট ফুরিয়ে গেছে।</string>
     <string name="voice_call_ended_limit">কলটি তার সময়সীমায় পৌঁছেছে।</string>
-    <string name="voice_call_line">আপনি কথা বলার সময় আপনার কণ্ঠ ও আপনার taf-এর উত্তর tafs cloud-এর রিলের মাধ্যমে ইউরোপীয় ইউনিয়নে Microsoft Azure-এ যায়; ভয়েস দিয়ে অনুমোদন, প্রত্যাখ্যান বা অর্থপ্রদান করা যায় না, এবং আপনি অ্যাকাউন্ট থেকে এটি বন্ধ করতে পারেন।</string>
     <string name="voice_call_listening">শুনছে…</string>
     <string name="voice_call_mic_refused">tafs মাইক্রোফোন ব্যবহার করতে পারছে না। আপনার taf-এর সঙ্গে কথা বলতে, ডিভাইসের সেটিংসে এর অনুমতি দিন।</string>
     <string name="voice_call_speaking">বলছে…</string>

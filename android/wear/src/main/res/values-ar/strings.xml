@@ -60,7 +60,6 @@
     <string name="voice_call_ended">انتهت المكالمة.</string>
     <string name="voice_call_ended_credits">انتهت المكالمة: نفدت دقائقك الصوتية وأرصدتك.</string>
     <string name="voice_call_ended_limit">بلغت المكالمة حدها الزمني.</string>
-    <string name="voice_call_line">أثناء حديثك، يُرسَل صوتك وردود taf الخاص بك عبر مُرحِّل tafs cloud إلى Microsoft Azure في الاتحاد الأوروبي؛ لا يستطيع الصوت الموافقة أو الرفض أو الدفع، ويمكنك إيقافه من الحساب.</string>
     <string name="voice_call_listening">يستمع…</string>
     <string name="voice_call_mic_refused">لا يستطيع tafs استخدام الميكروفون. للتحدث إلى taf، اسمح به في إعدادات جهازك.</string>
     <string name="voice_call_speaking">يتحدّث…</string>

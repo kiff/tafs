@@ -56,7 +56,6 @@
     <string name="voice_call_ended">Զանգն ավարտվեց։</string>
     <string name="voice_call_ended_credits">Զանգն ավարտվեց․ ձեր ձայնային րոպեներն ու կրեդիտները սպառվեցին։</string>
     <string name="voice_call_ended_limit">Զանգը հասավ իր ժամանակի սահմանաչափին։</string>
-    <string name="voice_call_line">Մինչ խոսում եք, ձեր ձայնը և ձեր taf-ի պատասխանները tafs cloud-ի ռելեի միջոցով ուղարկվում են Microsoft Azure Եվրոպական միությունում, ձայնով հնարավոր չէ հաստատել, մերժել կամ վճարել, և այն կարող եք անջատել Հաշիվ բաժնում։</string>
     <string name="voice_call_listening">Լսում է…</string>
     <string name="voice_call_mic_refused">tafs-ը չի կարող օգտագործել խոսափողը։ Ձեր taf-ի հետ խոսելու համար թույլ տվեք այն ձեր սարքի կարգավորումներում։</string>
     <string name="voice_call_speaking">Խոսում է…</string>

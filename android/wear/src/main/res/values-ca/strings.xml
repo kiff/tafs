@@ -56,7 +56,6 @@
     <string name="voice_call_ended">La trucada ha acabat.</string>
     <string name="voice_call_ended_credits">La trucada ha acabat: s\'han esgotat els teus minuts de veu i crèdits.</string>
     <string name="voice_call_ended_limit">La trucada ha arribat al seu límit de temps.</string>
-    <string name="voice_call_line">Mentre parles, la teva veu i les respostes del teu taf van a través del relé de tafs cloud a Microsoft Azure a la Unió Europea; la veu no pot aprovar, rebutjar ni pagar, i la pots desactivar a Compte.</string>
     <string name="voice_call_listening">Escoltant…</string>
     <string name="voice_call_mic_refused">tafs no pot fer servir el micròfon. Per parlar amb el teu taf, permet-ho a la configuració del dispositiu.</string>
     <string name="voice_call_speaking">Parlant…</string>

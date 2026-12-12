@@ -74,4 +74,41 @@ class PhoneRouteTest {
     assertTrue(r.ask(write, "/p", reply) is PhoneRoute.Tried.Reply)
     assertEquals(listOf("n1", "n2"), p.sent)
   }
+
+  /** A call's start (DPIA 5 amendment 1, 2a): only a phone that is near, found now; a reachable one that isn't gets nothing. */
+  @Test fun aCallsStartGoesOnlyToAPhoneThatIsNear() = runTest {
+    val call = WatchRequest.VoiceStart(0, "taf_1")
+    val p = Phone(mutableListOf("far"))
+    var nearAsked = 0
+    // A phone reached through the cloud only: reachable, never near.
+    val r = PhoneRoute(p::lookup, p::send, settleMs = 0, near = { nearAsked++; null })
+    // Even after a read went to it, so the route knows it.
+    assertTrue(r.ask(read, "/p", reply) is PhoneRoute.Tried.Reply)
+    assertEquals(PhoneRoute.Tried.NoPhone(retried = false), r.ask(call, "/v", reply))
+    assertEquals("the call's start is never sent to the far phone", listOf("far"), p.sent)
+    assertEquals(1, nearAsked)
+  }
+
+  @Test fun aCallsStartGoesToTheNearPhoneNotTheOneReachedLast() = runTest {
+    val call = WatchRequest.VoiceStart(0, "taf_1")
+    val p = Phone(mutableListOf("far"))
+    val r = PhoneRoute(p::lookup, p::send, settleMs = 0, near = { "near" })
+    r.ask(read, "/p", reply)
+    assertTrue(r.ask(call, "/v", reply) is PhoneRoute.Tried.Reply)
+    assertEquals(listOf("far", "near"), p.sent)
+  }
+
+  @Test fun aCallsStartThatFailsIsNeverSentAgain() = runTest {
+    val call = WatchRequest.VoiceStart(0, "taf_1")
+    val p = Phone(mutableListOf(), fails = mutableSetOf("near"))
+    val r = PhoneRoute(p::lookup, p::send, settleMs = 0, near = { "near" })
+    assertTrue(r.ask(call, "/v", reply) is PhoneRoute.Tried.Failed)
+    assertEquals(listOf("near"), p.sent)
+  }
+
+  @Test fun onlyACallsStartNeedsANearPhone() {
+    assertTrue(PhoneRoute.needsNear(WatchRequest.VoiceStart(0, "taf_1")))
+    assertEquals(false, PhoneRoute.needsNear(read))
+    assertEquals(false, PhoneRoute.needsNear(write))
+  }
 }

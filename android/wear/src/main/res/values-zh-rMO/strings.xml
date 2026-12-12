@@ -55,7 +55,6 @@
     <string name="voice_call_ended">通話已結束。</string>
     <string name="voice_call_ended_credits">通話已結束：您的語音分鐘數和點數已用完。</string>
     <string name="voice_call_ended_limit">通話已達時間上限。</string>
-    <string name="voice_call_line">您說話時，您的聲音和 taf 的回答會經由 tafs cloud 的中繼伺服器，傳送到位於歐盟的 Microsoft Azure；語音無法核准、拒絕或付款，您可以在「帳號」中關閉。</string>
     <string name="voice_call_listening">正在聆聽…</string>
     <string name="voice_call_mic_refused">tafs 無法使用麥克風。若要和 taf 說話，請在裝置設定中允許使用麥克風。</string>
     <string name="voice_call_speaking">正在說話…</string>

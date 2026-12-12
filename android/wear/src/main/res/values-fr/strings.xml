@@ -56,7 +56,6 @@
     <string name="voice_call_ended">L\'appel est terminé.</string>
     <string name="voice_call_ended_credits">L\'appel est terminé : vos minutes de voix et vos crédits sont épuisés.</string>
     <string name="voice_call_ended_limit">L\'appel a atteint sa durée maximale.</string>
-    <string name="voice_call_line">Pendant que vous parlez, votre voix et les réponses de votre taf partent, via le relais de tafs cloud, vers Microsoft Azure dans l\'Union européenne ; la voix ne peut ni approuver, ni refuser, ni payer, et vous pouvez la désactiver dans Compte.</string>
     <string name="voice_call_listening">À l’écoute…</string>
     <string name="voice_call_mic_refused">tafs ne peut pas utiliser le micro. Pour parler à votre taf, autorisez-le dans les réglages de votre appareil.</string>
     <string name="voice_call_speaking">Parle…</string>

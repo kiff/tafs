@@ -56,7 +56,6 @@
     <string name="voice_call_ended">Thirrja përfundoi.</string>
     <string name="voice_call_ended_credits">Thirrja përfundoi: minutat e zërit dhe kreditet tuaja u mbaruan.</string>
     <string name="voice_call_ended_limit">Thirrja arriti kufirin e saj kohor.</string>
-    <string name="voice_call_line">Ndërsa flisni, zëri juaj dhe përgjigjet e taf-it tuaj shkojnë përmes rele-së së tafs cloud te Microsoft Azure në Bashkimin Evropian; zëri nuk mund të miratojë, të refuzojë apo të paguajë, dhe mund ta çaktivizoni te Llogaria.</string>
     <string name="voice_call_listening">Po dëgjon…</string>
     <string name="voice_call_mic_refused">tafs nuk mund ta përdorë mikrofonin. Për të folur me taf-in tuaj, lejojeni te cilësimet e pajisjes.</string>
     <string name="voice_call_speaking">Po flet…</string>

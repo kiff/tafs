@@ -56,7 +56,6 @@
     <string name="voice_call_ended">Дуудлага дууслаа.</string>
     <string name="voice_call_ended_credits">Дуудлага дууслаа: таны дуут минут, кредит дууссан.</string>
     <string name="voice_call_ended_limit">Дуудлага хугацааны хязгаартаа хүрлээ.</string>
-    <string name="voice_call_line">Таныг ярьж байх үед таны дуу хоолой болон taf-ын хариултууд tafs cloud-ын дамжуулагчаар дамжин Европын холбоон дахь Microsoft Azure руу очно; дуу хоолойгоор зөвшөөрөх, татгалзах, төлбөр төлөх боломжгүй бөгөөд та үүнийг Бүртгэл хэсгээс унтрааж болно.</string>
     <string name="voice_call_listening">Сонсож байна…</string>
     <string name="voice_call_mic_refused">tafs микрофон ашиглах боломжгүй байна. Өөрийн taf-тай ярихын тулд төхөөрөмжийнхөө тохиргоонд зөвшөөрнө үү.</string>
     <string name="voice_call_speaking">Ярьж байна…</string>

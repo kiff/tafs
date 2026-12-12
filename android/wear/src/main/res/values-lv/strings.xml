@@ -57,7 +57,6 @@
     <string name="voice_call_ended">Zvans beidzās.</string>
     <string name="voice_call_ended_credits">Zvans beidzās: tavas balss minūtes un kredīti ir izlietoti.</string>
     <string name="voice_call_ended_limit">Zvans sasniedza savu laika limitu.</string>
-    <string name="voice_call_line">Kamēr tu runā, tava balss un tava taf atbildes caur tafs cloud retranslatoru tiek nosūtītas uz Microsoft Azure Eiropas Savienībā; ar balsi nevar apstiprināt, atteikt vai maksāt, un to var izslēgt sadaļā Konts.</string>
     <string name="voice_call_listening">Klausās…</string>
     <string name="voice_call_mic_refused">tafs nevar izmantot mikrofonu. Lai runātu ar savu taf, atļauj to ierīces iestatījumos.</string>
     <string name="voice_call_speaking">Runā…</string>

@@ -57,7 +57,6 @@
     <string name="voice_call_ended">Poziv je završio.</string>
     <string name="voice_call_ended_credits">Poziv je završio: potrošili ste glasovne minute i kredite.</string>
     <string name="voice_call_ended_limit">Poziv je dosegao svoje vremensko ograničenje.</string>
-    <string name="voice_call_line">Dok govorite, vaš glas i odgovori vašeg tafa odlaze preko releja tafs clouda u Microsoft Azure u Europskoj uniji; glasom se ne može odobriti, odbiti ni platiti, a isključiti ga možete u odjeljku Račun.</string>
     <string name="voice_call_listening">Sluša…</string>
     <string name="voice_call_mic_refused">tafs ne može upotrijebiti mikrofon. Da biste razgovarali sa svojim tafom, dopustite ga u postavkama uređaja.</string>
     <string name="voice_call_speaking">Govori…</string>

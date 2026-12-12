@@ -58,7 +58,6 @@
     <string name="voice_call_ended">Skambutis baigėsi.</string>
     <string name="voice_call_ended_credits">Skambutis baigėsi: baigėsi jūsų balso minutės ir kreditai.</string>
     <string name="voice_call_ended_limit">Skambutis pasiekė savo laiko limitą.</string>
-    <string name="voice_call_line">Kol kalbate, jūsų balsas ir jūsų taf atsakymai per tafs cloud perdavimo serverį siunčiami į Microsoft Azure Europos Sąjungoje; balsu negalima patvirtinti, atmesti ar mokėti, o išjungti jį galite skiltyje Paskyra.</string>
     <string name="voice_call_listening">Klausosi…</string>
     <string name="voice_call_mic_refused">tafs negali naudoti mikrofono. Kad galėtumėte kalbėti su savo taf, leiskite tai įrenginio nustatymuose.</string>
     <string name="voice_call_speaking">Kalba…</string>

@@ -56,7 +56,6 @@
     <string name="voice_call_ended">कल सकियो।</string>
     <string name="voice_call_ended_credits">कल सकियो: तपाईंका भ्वाइस मिनेट र क्रेडिट सकिए।</string>
     <string name="voice_call_ended_limit">कल आफ्नो समय सीमामा पुग्यो।</string>
-    <string name="voice_call_line">तपाईं कुरा गर्दा तपाईंको आवाज र तपाईंको taf का जवाफहरू tafs cloud को रिले हुँदै युरोपेली संघमा रहेको Microsoft Azure मा जान्छन्; आवाजले स्वीकृत गर्न, अस्वीकार गर्न वा भुक्तानी गर्न सक्दैन, र तपाईं खातामा गएर यसलाई बन्द गर्न सक्नुहुन्छ।</string>
     <string name="voice_call_listening">सुन्दैछ…</string>
     <string name="voice_call_mic_refused">tafs ले माइक्रोफोन प्रयोग गर्न सक्दैन। आफ्नो taf सँग कुरा गर्न, आफ्नो यन्त्रको सेटिङमा यसलाई अनुमति दिनुहोस्।</string>
     <string name="voice_call_speaking">बोल्दैछ…</string>

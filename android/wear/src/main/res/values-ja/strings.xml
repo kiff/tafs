@@ -55,7 +55,6 @@
     <string name="voice_call_ended">通話が終了しました。</string>
     <string name="voice_call_ended_credits">通話が終了しました：音声の残り時間とクレジットがなくなりました。</string>
     <string name="voice_call_ended_limit">通話が制限時間に達しました。</string>
-    <string name="voice_call_line">話している間、あなたの声とtafの回答はtafs cloudの中継サーバーを経由して欧州連合（EU）のMicrosoft Azureに送られますが、音声で承認、拒否、支払いはできず、［アカウント］でオフにできます。</string>
     <string name="voice_call_listening">聞いています…</string>
     <string name="voice_call_mic_refused">tafsはマイクを使用できません。tafと話すには、デバイスの設定でマイクを許可してください。</string>
     <string name="voice_call_speaking">話しています…</string>

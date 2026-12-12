@@ -55,7 +55,6 @@
     <string name="voice_call_ended">Cuộc gọi đã kết thúc.</string>
     <string name="voice_call_ended_credits">Cuộc gọi đã kết thúc: phút thoại và tín dụng của bạn đã hết.</string>
     <string name="voice_call_ended_limit">Cuộc gọi đã đạt giới hạn thời gian.</string>
-    <string name="voice_call_line">Khi bạn nói, giọng nói của bạn và câu trả lời của taf được gửi qua máy chủ chuyển tiếp của tafs cloud đến Microsoft Azure ở Liên minh châu Âu; giọng nói không thể phê duyệt, từ chối hay thanh toán, và bạn có thể tắt trong Tài khoản.</string>
     <string name="voice_call_listening">Đang nghe…</string>
     <string name="voice_call_mic_refused">tafs không thể dùng micrô. Để nói chuyện với taf, hãy cho phép trong phần cài đặt của thiết bị.</string>
     <string name="voice_call_speaking">Đang nói…</string>

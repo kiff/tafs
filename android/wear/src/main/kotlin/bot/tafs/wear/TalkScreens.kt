@@ -38,8 +38,8 @@ internal fun ScalingLazyListScope.talkButton(tafId: String, name: String, act: A
 }
 
 /**
- * The call (frames 5, 9 and 10): the taf's name, its Calling face, what the call is doing in the phone's words for it, the line on
- * where the voice goes while it's open, and End. A call that can't start says why, in the phone's or tafs cloud's words, with Close.
+ * The call (frames 5, 9 and 10): the taf's name, its Calling face, what the call is doing in the phone's words for it, the watch's
+ * line on where the voice goes while it's open (true on both routes: its own connection or the phone's), and End. A call that can't start says why, in the phone's or tafs cloud's words, with Close.
  * Back ends the call, as End does; nothing of it stays once it's left.
  */
 @Composable
@@ -56,7 +56,7 @@ internal fun TalkScreen(talk: WatchModel.Talk, name: String, act: Actions) {
     }
     if (talk is WatchModel.Talk.On && !over) {
       item {
-        Text(Words.Voice.Call.line, style = MaterialTheme.typography.labelSmall, color = Look.dim, textAlign = TextAlign.Center,
+        Text(Words.Watch.talkLine, style = MaterialTheme.typography.labelSmall, color = Look.dim, textAlign = TextAlign.Center,
           modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp))
       }
     }

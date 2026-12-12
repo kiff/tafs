@@ -58,7 +58,6 @@
     <string name="voice_call_ended">Rozmowa się zakończyła.</string>
     <string name="voice_call_ended_credits">Rozmowa się zakończyła: skończyły się Twoje minuty głosowe i kredyty.</string>
     <string name="voice_call_ended_limit">Rozmowa osiągnęła swój limit czasu.</string>
-    <string name="voice_call_line">Gdy mówisz, Twój głos i odpowiedzi Twojego tafa trafiają przez serwer pośredniczący tafs cloud do Microsoft Azure w Unii Europejskiej; głos nie może zatwierdzać, odrzucać ani płacić, a wyłączysz go w sekcji Konto.</string>
     <string name="voice_call_listening">Słucha…</string>
     <string name="voice_call_mic_refused">tafs nie może używać mikrofonu. Aby rozmawiać ze swoim tafem, zezwól na to w ustawieniach urządzenia.</string>
     <string name="voice_call_speaking">Mówi…</string>

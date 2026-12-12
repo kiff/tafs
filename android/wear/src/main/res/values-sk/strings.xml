@@ -58,7 +58,6 @@
     <string name="voice_call_ended">Hovor sa skončil.</string>
     <string name="voice_call_ended_credits">Hovor sa skončil: minuli sa vám hlasové minúty a kredity.</string>
     <string name="voice_call_ended_limit">Hovor dosiahol svoj časový limit.</string>
-    <string name="voice_call_line">Keď hovoríte, váš hlas a odpovede vášho tafu idú cez prenosový server tafs cloud do Microsoft Azure v Európskej únii; hlasom nemožno schvaľovať, odmietať ani platiť a vypnete ho v časti Účet.</string>
     <string name="voice_call_listening">Počúva…</string>
     <string name="voice_call_mic_refused">tafs nemôže použiť mikrofón. Ak chcete hovoriť so svojím tafom, povoľte ho v nastaveniach zariadenia.</string>
     <string name="voice_call_speaking">Hovorí…</string>

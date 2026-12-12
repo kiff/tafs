@@ -56,7 +56,6 @@
     <string name="voice_call_ended">Der Anruf ist beendet.</string>
     <string name="voice_call_ended_credits">Der Anruf ist beendet: Deine Sprachminuten und Credits sind aufgebraucht.</string>
     <string name="voice_call_ended_limit">Der Anruf hat sein Zeitlimit erreicht.</string>
-    <string name="voice_call_line">Während du sprichst, gehen deine Stimme und die Antworten deines tafs über das Relay von tafs cloud an Microsoft Azure in der Europäischen Union; die Stimme kann nicht freigeben, ablehnen oder bezahlen, und du kannst sie unter Konto ausschalten.</string>
     <string name="voice_call_listening">Hört zu…</string>
     <string name="voice_call_mic_refused">tafs kann das Mikrofon nicht verwenden. Um mit deinem taf zu sprechen, erlaube es in den Einstellungen deines Geräts.</string>
     <string name="voice_call_speaking">Spricht…</string>

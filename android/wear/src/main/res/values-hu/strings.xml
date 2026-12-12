@@ -56,7 +56,6 @@
     <string name="voice_call_ended">A hívás véget ért.</string>
     <string name="voice_call_ended_credits">A hívás véget ért: elfogytak a hangperceid és a kreditjeid.</string>
     <string name="voice_call_ended_limit">A hívás elérte az időkorlátját.</string>
-    <string name="voice_call_line">Amíg beszélsz, a hangod és a tafod válaszai a tafs cloud továbbító szerverén át a Microsoft Azure-hoz kerülnek az Európai Unióban; a hanggal nem lehet jóváhagyni, elutasítani vagy fizetni, és a Fiók menüben kikapcsolhatod.</string>
     <string name="voice_call_listening">Figyel…</string>
     <string name="voice_call_mic_refused">A tafs nem tudja használni a mikrofont. Ha a tafoddal szeretnél beszélni, engedélyezd az eszközöd beállításaiban.</string>
     <string name="voice_call_speaking">Beszél…</string>

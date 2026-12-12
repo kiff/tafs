@@ -55,7 +55,6 @@
     <string name="voice_call_ended">ការហៅបានបញ្ចប់។</string>
     <string name="voice_call_ended_credits">ការហៅបានបញ្ចប់៖ នាទីសំឡេង និងក្រេឌីតរបស់អ្នកអស់ហើយ។</string>
     <string name="voice_call_ended_limit">ការហៅបានដល់ដែនកំណត់ពេលវេលារបស់វា។</string>
-    <string name="voice_call_line">ពេលអ្នកនិយាយ សំឡេងរបស់អ្នក និងចម្លើយរបស់ taf ត្រូវបានផ្ញើតាមរយៈម៉ាស៊ីនបញ្ជូនបន្តរបស់ tafs cloud ទៅ Microsoft Azure នៅសហភាពអឺរ៉ុប សំឡេងមិនអាចអនុម័ត បដិសេធ ឬបង់ប្រាក់បានទេ ហើយអ្នកអាចបិទវានៅក្នុងគណនី។</string>
     <string name="voice_call_listening">កំពុងស្តាប់…</string>
     <string name="voice_call_mic_refused">tafs មិនអាចប្រើមីក្រូហ្វូនបានទេ។ ដើម្បីនិយាយជាមួយ taf របស់អ្នក សូមអនុញ្ញាតវានៅក្នុងការកំណត់ឧបករណ៍របស់អ្នក។</string>
     <string name="voice_call_speaking">កំពុងនិយាយ…</string>

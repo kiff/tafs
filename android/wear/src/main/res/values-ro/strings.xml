@@ -57,7 +57,6 @@
     <string name="voice_call_ended">Apelul s-a încheiat.</string>
     <string name="voice_call_ended_credits">Apelul s-a încheiat: minutele de voce și creditele dvs. s-au epuizat.</string>
     <string name="voice_call_ended_limit">Apelul a atins limita de timp.</string>
-    <string name="voice_call_line">Cât timp vorbiți, vocea dvs. și răspunsurile tafului dvs. ajung prin releul tafs cloud la Microsoft Azure în Uniunea Europeană; vocea nu poate aproba, refuza sau plăti, iar o puteți dezactiva din Cont.</string>
     <string name="voice_call_listening">Ascultă…</string>
     <string name="voice_call_mic_refused">tafs nu poate folosi microfonul. Pentru a vorbi cu taful dvs., permiteți-l din setările dispozitivului.</string>
     <string name="voice_call_speaking">Vorbește…</string>

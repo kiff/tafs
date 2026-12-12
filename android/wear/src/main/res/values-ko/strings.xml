@@ -55,7 +55,6 @@
     <string name="voice_call_ended">통화가 종료되었습니다.</string>
     <string name="voice_call_ended_credits">통화가 종료되었습니다: 음성 시간과 크레딧을 모두 사용했습니다.</string>
     <string name="voice_call_ended_limit">통화가 제한 시간에 도달했습니다.</string>
-    <string name="voice_call_line">말하는 동안 내 목소리와 taf의 답변은 tafs cloud의 중계 서버를 거쳐 유럽연합(EU)에 있는 Microsoft Azure로 전송되며, 음성으로는 승인, 거절, 결제를 할 수 없고 계정에서 끌 수 있습니다.</string>
     <string name="voice_call_listening">듣는 중…</string>
     <string name="voice_call_mic_refused">tafs가 마이크를 사용할 수 없습니다. taf와 대화하려면 기기 설정에서 마이크를 허용하세요.</string>
     <string name="voice_call_speaking">말하는 중…</string>
