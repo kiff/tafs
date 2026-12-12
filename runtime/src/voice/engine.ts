@@ -118,6 +118,8 @@ interface Held {
   nudge?: NodeJS.Timeout;
   afterReadBack?: NodeJS.Timeout;
   cap?: NodeJS.Timeout;
+  /** What the last read-back said, while its answer is awaited: the cap never reads the same words back again. */
+  readBack?: string;
 }
 interface Reading {
   id: string;
@@ -346,7 +348,7 @@ export class VoiceCall {
         this.idle();
         this.speechLive = true;
         this.holdWindow();
-        if (this.held) clearTimeout(this.held.nudge), clearTimeout(this.held.afterReadBack);
+        if (this.held) clearTimeout(this.held.nudge), clearTimeout(this.held.afterReadBack), (this.held.afterReadBack = undefined);
         break;
       case "speech_stopped": {
         this.speechLive = false;
@@ -563,6 +565,7 @@ export class VoiceCall {
     const h: Held = this.held ?? { firstAt: last && !last.sent ? last.stoppedAt : this.now(), soFar: "" };
     clearTimeout(h.nudge);
     clearTimeout(h.afterReadBack);
+    h.afterReadBack = undefined;
     if (last && !last.sent) this.lastReplyAt = Math.min(this.lastReplyAt, last.stoppedAt - 1);
     h.soFar = soFar;
     h.nudge = setTimeout(() => this.readBack(), this.T.nudgeMs);
@@ -580,7 +583,8 @@ export class VoiceCall {
     const h = this.held;
     if (!h || this.run || this.window) return;
     this.log("held:read_back");
-    const note = forVoice(this.heldWords() || h.soFar);
+    h.readBack = this.heldWords() || h.soFar;
+    const note = forVoice(h.readBack);
     this.speak(
       "The person has gone quiet. In their language, read back in a few words what they've said so far, from the note below, then ask what they'd like done.",
       note ? `<so_far>${note}</so_far>` : null,
@@ -602,9 +606,16 @@ export class VoiceCall {
       return;
     }
     if (!(this.heldWords() || h.soFar)) return this.dropHeld("too_long");
+    // The same words were just read back and their answer is awaited (the 12 Dec iPad call: a read-back, then the cap's
+    // own 4 s later): nothing new to say, so the quiet after that read-back decides, as it would have.
+    if (h.afterReadBack && h.readBack === (this.heldWords() || h.soFar)) {
+      this.log("held:cap:already_read");
+      return;
+    }
     this.log("held:cap");
     clearTimeout(h.nudge);
     clearTimeout(h.afterReadBack);
+    h.afterReadBack = undefined;
     h.firstAt = this.now();
     this.readBack();
   }

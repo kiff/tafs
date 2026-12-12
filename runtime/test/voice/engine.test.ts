@@ -709,3 +709,27 @@ test("the person talking over a line cancels it by its id; a line Voice Live nev
   await vi.advanceTimersByTimeAsync(5100);
   assert.equal(u.said().length, 2);
 });
+
+// The owner's iPad call, 12 Dec: a hold read back at 7 s of quiet, then the hold's 60 s cap 4 s later read the same
+// words back again at the same instant (relay log: held:cap and held:read_back at one millisecond). Words read back and
+// awaiting their answer are never read back again by the cap; the quiet after the first read-back decides.
+test("the cap never reads back the words a read-back just said", async () => {
+  const t = harness({ run: () => [] });
+  t.turn("So about the invoice");
+  t.tool("wait_for_more", { soFar: "the invoice" });
+  // More is said and held for 48 s, then quiet: the read-back comes 7 s later, at 55 s, and the cap is due at 60 s.
+  for (let i = 0; i < 8; i++) {
+    await vi.advanceTimersByTimeAsync(6000);
+    t.turn(`and part ${i}`);
+    t.tool("wait_for_more", { soFar: "the invoice" });
+  }
+  await vi.advanceTimersByTimeAsync(7100);
+  assert.equal(t.logs.filter((l) => l === "held:read_back").length, 1);
+  await vi.advanceTimersByTimeAsync(5000);
+  assert.ok(t.logs.includes("held:cap:already_read"));
+  assert.equal(t.logs.filter((l) => l === "held:read_back").length, 1);
+  assert.equal(t.said().filter((s) => /gone quiet/.test(s.instructions)).length, 1);
+  // The quiet after that one read-back drops it, as before.
+  await vi.advanceTimersByTimeAsync(5000);
+  assert.ok(t.logs.includes("held:dropped:quiet"));
+});

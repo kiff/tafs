@@ -264,8 +264,9 @@ speech model's languages, and the Speech to text locales):
    turn from before the taf's last answer or the voice's last reply. It waits 2.5 s (longer while they're still
    talking, 8 s at most) so a stop can cancel it. Words that aren't a request yet are held, read back after 7 s of
    quiet and dropped on the quiet after that, or on a stop. At 60 s from the first word they're read back with the
-   question too, never dropped unread; a turn still being said or transcribed is waited for first (15 s at most). A
-   hold with no words in it ends there. Dropped words are never sent.
+   question too, never dropped unread; a turn still being said or transcribed is waited for first (15 s at most). Words
+   a read-back has just said, and whose answer is still awaited, aren't read back again at 60 s: the quiet after that
+   read-back decides. A hold with no words in it ends there. Dropped words are never sent.
 5. **The answer:** links, addresses, ids, codes and long numbers are masked before the voice hears it (amounts too in
    the car). The addresses an answer or a held mail shows are read back whole, as written. A held send is said from
    KIFF's own record of it, and approving stays on the phone.
