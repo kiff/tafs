@@ -37,7 +37,7 @@ final class RightToLeftLinesFlowTests: XCTestCase {
     }
 
     /// The side comes from the language alone only while no view fixes one: no view is pinned left to right (the Mac's
-    /// key sheets are its only ones; the iPhone and iPad have none), and no UIKit text is set to `.left` or `.right`, which
+    /// key sheets are its only ones; the iPhone and iPad have none), and no UIKit text is set to `.left` or `.right` (`textAlignment`, or a paragraph style's `alignment`), which
     /// are absolute, unlike `.leading`. One landing fails here, so a right-to-left line never sits on the left unseen.
     func testNoViewFixesALinesSide() throws {
         let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
@@ -46,7 +46,7 @@ final class RightToLeftLinesFlowTests: XCTestCase {
         for case let file as URL in enumerator where file.pathExtension == "swift" {
             for line in try String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n")
                 where line.contains(".environment(\\.layoutDirection, .leftToRight)")
-                || line.range(of: #"(alignment\s*=\s*\.(left|right)\b)|(NSTextAlignment\.(left|right)\b)"#, options: .regularExpression) != nil {
+                || line.range(of: #"([Aa]lignment\s*=\s*\.(left|right)\b)|(NSTextAlignment\.(left|right)\b)"#, options: .regularExpression) != nil {
                 fixed.append("\(file.lastPathComponent): \(line.trimmingCharacters(in: .whitespaces))")
             }
         }
