@@ -107,6 +107,25 @@ export async function readCredits(token: string, previous: boolean, doFetch: Fet
     free: k.free && typeof k.free === "object" ? k.free : {}, ...(k.balance && typeof k.balance === "object" ? { balance: k.balance } : {}) };
 }
 
+/**
+ * A taf's own credit use, as a data line for its run (words/index.ts withOwnCredits): its rows of the period's credits,
+ * matched as Plan & usage matches them (creditsView), and its week-one figures when they're kept. Only its own, never
+ * another taf's, the account's total or money; English, as tafs cloud's other data lines are. Asked "how many credits
+ * have you used?", a taf said its Card counts calls, not credits, while the note beside it in the chat gave the figure.
+ */
+export function ownCreditsLine(k: KIFFCredits, taf: { id: string; kiffAgent: string }, weekOne?: { credits: number; month: number }): string {
+  let c = 0, r = 0;
+  for (const a of k.by_agent) {
+    if (a.runtime_agent !== taf.id && a.agent !== taf.kiffAgent) continue;
+    c += count(a.credits);
+    r += count(a.runs);
+  }
+  const n = (x: number, one: string, many: string) => `${x} ${x === 1 ? one : many}`;
+  const day = (iso: string) => iso.slice(0, 10);
+  const week = weekOne ? ` Your first week used ${n(count(weekOne.credits), "credit", "credits")}, about ${count(weekOne.month)} a month at that pace.` : "";
+  return `Your own credit use, as tafs cloud counts it: ${n(c, "credit", "credits")} over ${n(r, "run", "runs")} this period (${day(k.period.start)} to ${day(k.period.end)}, UTC).${week} When asked about your credits, say these figures as they are: never one of your own, and never another taf's or the account's.`;
+}
+
 /** The account's balance now, from KIFF's credits read; unreadable from a KIFF from before it. */
 export async function readBalance(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<KIFFBalance> {
   return (await readBalanceAndRuns(token, doFetch, base)).balance;
