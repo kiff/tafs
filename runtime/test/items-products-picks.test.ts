@@ -178,6 +178,15 @@ describe("a products item through the item tools", () => {
     expect(w.asked).toEqual([]);
   });
 
+  it("keeps a read per account: another account's same read id is asked of planque, never served from the first's copy", async () => {
+    const w = world();
+    const both: ItemsMCPConfig = { ...w.cfg, tafOf: async (tenant, agent) => ((tenant === TENANT || tenant === "t_other") && agent === AGENT ? (await w.cfg.tafOf(TENANT, agent)) : undefined) };
+    expect((await w.call("create_item", ARGS, permit("create_item", ARGS), both)).isError).toBe(false);
+    expect(w.asked).toEqual([[TENANT, "prd_A1"], [TENANT, "prd_B2"]]);
+    await w.call("create_item", ARGS, permit("create_item", ARGS, { tenant: "t_other" }), both);
+    expect(w.asked.slice(2)).toEqual([["t_other", "prd_A1"], ["t_other", "prd_B2"]]);
+  });
+
   it("uses none of the run's writes when planque can't answer: only a kept item counts", async () => {
     const answers: Record<string, ProductReadResult> = { prd_B2: { unavailable: "no_answer" } };
     const w = world(answers);
