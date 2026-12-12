@@ -66,8 +66,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   only where that taf's chat read says a call would start (`VoiceUi.talkableOn`). That word is the chat read's `voice`
   (`{available, why}`), which tafs cloud sends on every chat read, Coach's too (`runtime/src/cloud/voice.ts`, `voiceFlag`):
   `available` is false when calls are off for the account (`off`), on Coach (`coach`), for a taf with no KIFF agent a call can
-  take (`no_agent`), for a taf not shared with the person to use (`not_shared`), or once today's voice minutes are used
-  (`day_used`). The app reads `available` only and draws no words for `why`: Talk simply isn't drawn. A chat read with no
+  take (`no_agent`), or for a taf not shared with the person to use (`not_shared`). A day's calls no longer take Talk away
+  (row 25), so `day_used` comes only from a tafs cloud from before it. The app reads `available` only and draws no words for `why`: Talk simply isn't drawn. A chat read with no
   `voice`, or a chat not read yet, draws no Talk either, as on Linux and Windows.
   A `voice` the app can't read draws no Talk. Consent A comes first: without the yes, the first tap shows only consent A;
   Allow sends the yes, then Android's microphone prompt comes (where the permission isn't given yet), then the call.
@@ -114,8 +114,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   turning it on shows consent A, with no call after it. Signing out hangs up.
 - The minutes line, under the words heard, is the start's: "Included minutes left this month" from
   `included_seconds_left` while a whole minute is left (rounded down), else "This call uses credits: N a minute" from
-  `credits_per_minute`. A start without them draws no line. The start's `day_left_seconds`, the day's safety cap, is never
-  shown as minutes left.
+  `credits_per_minute`. A start without them draws no line. A start no longer carries `day_left_seconds` (row 25: there's
+  no day's cap); an app that reads it gets nothing, as from a start without it.
 - **The language line** (Android): where the start carries `language_line` (a call in the app's language may go badly),
   the call screen draws it under the minutes line, as tafs cloud wrote it, until the call ends. A start without it, or
   with a blank one, draws nothing (`VoiceCallState.languageLine`).
@@ -135,8 +135,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **Mute** (Android): the bar's Mute sends silence frames while muted, never no frames (`VoiceSession.muted`), so the relay
   keeps the call and a half-said turn ends; Unmute hears again. Opened again from the bar, the call screen stays muted
   and says so ("Muted", with Unmute under it), never what it would hear. Each change tells the relay, `{"type":"mute","on":…}`, once
-  (`VoiceSession.mute`, `VoiceRelay.mute`), so quiet ends a muted call only after 5 minutes from the mute, not 30 s, and the
-  call's own limits stay (contracts/voice-call-socket.json). A mute pressed while the call is still connecting is told right
+  (`VoiceSession.mute`, `VoiceRelay.mute`), so the voice asks whether to go on only after 5 minutes from the mute, not a
+  minute, and the call's credits still end it (contracts/voice-call-socket.json). A mute pressed while the call is still connecting is told right
   after the hello, which always goes first.
 - **The call made small and Mute** (iPhone and iPad), as Android's: the chevron at the start side of the taf's name on the
   call screen (`voice-call.small`, VoiceOver "Make the call small") makes the call a bar over that taf's chat
@@ -203,10 +203,10 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 ## A call
 
 1. **The start** (`POST /v1/tafs/{id}/voice/session`): tafs cloud checks the switch, consent A, that the taf is the
-   person's and isn't Coach, the day's minutes and that no call is open, then asks KIFF for the call's own session,
-   which reaches only this taf, with the call's hold for the day's minutes left: the plan's included voice seconds
+   person's and isn't Coach, and that no call is open, then asks KIFF for the call's own session, which reaches only
+   this taf, with the call's first hold of 10 minutes (`VOICE.firstHoldSeconds`; more comes by extends, step 6): the plan's included voice seconds
    first, then credits at 20 a minute (`402 voice_credits` or `402 no_plan` when a minute's call isn't covered, and `402 company_limit` when a Company account's calls go past its credits and its monthly spend limit is reached). Each of
-   these, and `voice_unavailable` and `429 voice_day_used`, also carries `line`: its sentence in the app's language
+   these, and `voice_unavailable`, also carries `line`: its sentence in the app's language
    (`Accept-Language`, its base language, else English), for the app to show as it is. `no_plan` carries the same sentence as `words` too, since the runs' `no_plan` has its own `words` and an app that draws `words` would show the runs' line. On `voice_credits` it's the same
    on every plan: the minutes and credits are used; add a pack or wait for the plan to renew.
    So do `409 voice_open` (a call already open on the account), `401 session_ended` (sign in again), `403 voice_off`,
@@ -269,17 +269,38 @@ speech model's languages, and the Speech to text locales):
 5. **The answer:** links, addresses, ids, codes and long numbers are masked before the voice hears it (amounts too in
    the car). The addresses an answer or a held mail shows are read back whole, as written. A held send is said from
    KIFF's own record of it, and approving stays on the phone.
-6. **The end:** a hang-up, 30 s with nobody speaking, 10 minutes, the day's 30 minutes, a withdrawn consent or a
-   sign-out. **Mute:** the app sends `{type: mute, on: true}` when the person turns their microphone off and
-   `{type: mute, on: false}` when they turn it on, and sends silence frames while muted, never no frames (so a
-   half-said turn ends as if they'd stopped, and the end line's frame counts still tell a muted call from a dead
-   microphone). Muted, quiet ends the call only after 5 minutes, not 30 s, counted from the mute or from the end of
-   whatever was going on (a run working, the voice speaking, a hold), whichever is later, so someone reading the chat
-   with the call made small keeps it; unmuted, the 30 s start again. A mute sent before the voice opens is kept. A
-   repeated mute doesn't restart its 5 minutes. An app that never sends it ends at 30 s as before. Mute changes none
-   of the call's own limits (its 10 minutes, the day's, the hold's, KIFF's session). The relay logs `mute:on`,
-   `mute:off` and `ended:quiet:muted`. A call that reaches its length ends saying what set it: `credits` when the hold's minutes and credits cut
-   it short, `day` for the day's minutes, `time` otherwise. The relay reports the call's seconds every 15 s, and tafs
+6. **A call has no length of its own (row 25):** no 10 minutes and no day's 30. It goes on while the person talks and
+   the account's included minutes and credits pay.
+   - **The hold grows as it runs low.** A check with under 2 minutes of the hold left (`VOICE.extendBelowSeconds`) makes
+     tafs cloud ask KIFF for more of the same hold (`POST /v1/voice/holds/{id}/extend`, the hold's key and an
+     `Idempotency-Key` naming the hold's length it starts from). KIFF adds at most 5 minutes, the included minutes first,
+     then credits, and only as the hold runs low. One that adds less than 5 minutes, or that KIFF refuses for credits, is
+     the last: the check says `more: false`, and the call ends at its hold's end as `credits`. One KIFF doesn't answer is
+     asked again at the next check. KIFF ending the call's session there ends the call.
+   - **What it holds is renewed while it's open.** Each check renews the call's record, its credential and the account's
+     open call for 11 minutes (`VOICE.recordMs`); a check after the record ran out is refused and renews nothing. Each
+     extend renews KIFF's voice session, never past a minute after what the hold has paid for.
+   - **The check's answer** carries `left_seconds`, `more` (whether more can be held) and `credits_per_minute`. The relay
+     sets the call's end from it at each check. A tafs cloud that never says `more` ends calls at their first hold, as
+     before.
+   - **A warm nudge on silence.** A minute with nothing heard from the person (`TIMING.nudgeQuietMs`), and nothing held,
+     sending or running, and the voice asks, in its own words and the person's language, whether they'd like to go on.
+     30 s with no answer (`TIMING.nudgeWaitMs`) ends the call as `quiet`. Anything they say keeps it. Asked to stop
+     reminding them, the voice calls its fifth tool, `reminders_off`: no nudge comes again in the call, and only
+     15 minutes of complete quiet end it (`TIMING.quietFloorMs`, logged `ended:quiet:floor`).
+   - **Credits running out.** With no more to hold and under 2 minutes left (`TIMING.lowCreditMs`), the voice is told
+     once, at a pause, with the minutes and the rate, and tells the person (`low_credit` in the log). At zero the call
+     ends as `credits`.
+   - **The facts block.** At most once a minute, the relay renews the voice's instructions with the call's length so
+     far and, once no more can be held, the minutes left and the rate: data for the voice, never a rule.
+   **The end:** a hang-up, an unanswered nudge, the credits, a withdrawn consent or a sign-out. **Mute:** the app sends
+   `{type: mute, on: true}` when the person turns their microphone off and `{type: mute, on: false}` when they turn it
+   on, and sends silence frames while muted, never no frames (so a half-said turn ends as if they'd stopped, and the end
+   line's frame counts still tell a muted call from a dead microphone). Muted, the nudge waits 5 minutes, not a minute,
+   counted from the mute or from the end of whatever was going on (a run working, the voice speaking, a hold), whichever
+   is later, so someone reading the chat with the call made small keeps it; unmuted, the minute starts again. A mute
+   sent before the voice opens is kept. A repeated mute doesn't restart its 5 minutes. Mute changes nothing about the
+   credits' end. The relay logs `mute:on`, `mute:off`, `nudge` and `ended:quiet:muted`. The relay reports the call's seconds every 15 s, and tafs
    cloud sends each count to the hold; a hold KIFF has settled ends the call. A check that fails is tried again at the
    next one, and the call ends when one fails 30 s or more after the last acknowledged count, or hangs that long. At the end the relay reports the last count
    with its own identity, so a call whose session is gone still ends; tafs cloud settles the hold once at that count,
@@ -311,8 +332,8 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
   chat all come from the call's record. Anything else in the post or a turn is refused (`voice_turns_invalid`).
 - **Where:** the person's live chat with the call's taf for the first turns, and the same chat for every later turn of
   the call. tafs cloud keeps the chat's id and a count on the call's record, never a word.
-- **The limits:** 10 turns a post, 2,000 characters a turn (the rest cut), 300 turns a call and 900 an account's day
-  (UTC), each counted before they're written, so a failed write still uses them. Words are masked as a typed message's are.
+- **The limits:** 10 turns a post, 2,000 characters a turn (the rest cut), 7,200 turns a call and 21,600 an account's
+  day (UTC), one every 2 s of four hours and of twelve: with no call length (row 25) they only bound a stuck relay, each counted before they're written, so a failed write still uses them. Words are masked as a typed message's are.
 - **Nothing happens because of a turn:** no run, no card answered, no held call let go. A turn is never what the
   person typed before a card (`typedBefore`), and KIFF's Card is answered only on the device, under its key
   (`approval.ts`), so spoken words, read now or later, are never a yes.
@@ -341,13 +362,15 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
   as the voice's line; `X-Tafs-App` sent), then `TAFS_VOICE_TURN_BUILDS` set to those builds, then `TAFS_VOICE_TURNS`.
 - **How long:** they're `spoken_turn` events in kiff/agents, kept as messages are (30 days) and erased with the chat and
   by Delete account. Only counts are logged (`voice_turns_written`, `voice_turns_dropped`).
-- **At 10,000 users:** what bounds the writes is in the code: 300 turns a call (`VOICE.turnsPerCall`) and 900 turns an
-  account's day, UTC, across its calls (`VOICE.turnsPerDay`). A turn is cut at 2,000 UTF-16 units, so at most about
+- **At 10,000 users:** what bounds the writes is in the code: 7,200 turns a call (`VOICE.turnsPerCall`) and 21,600
+  turns an account's day, UTC, across its calls (`VOICE.turnsPerDay`). What bounds them in practice is the credits:
+  past the included minutes a call uses 20 credits a minute. A turn is cut at 2,000 UTF-16 units, so at most about
   6 KB in UTF-8.
   - **Each turn:** one event write in kiff/agents (DynamoDB, at most 7 write units). Each post (1 to 10 turns) adds two
     one-unit swaps in tafs cloud: the day's count and the call's record. So a turn costs at most 9 write units.
-  - **Everyone at the day's cap:** 10,000 × 900 is 9 million turns a day, about 104 a second, and at most 81 million
-    write units. At on-demand list prices that's about US$101 a day, plus at most 54 GB of new turns a day, kept 30 days.
+  - **Everyone at the day's cap:** 10,000 × 21,600 is 216 million turns a day, about 2,500 a second, and at most
+    1.9 billion write units. At on-demand list prices that's about US$2,400 a day, plus at most 1.3 TB of new turns a
+    day, kept 30 days. Only twelve hours of calls a day for every account reach it, which no plan's credits pay for.
   - **A likelier day:** one 5-minute call each, about 40 turns of about 150 characters. That's 400,000 turns, about
     5 a second, about 1.2 million write units, about US$1.50 a day, and about 60 MB a day (1.8 GB kept).
 - **kiff/agents' half:** the route that appends them with no run, and a later run reading them as spoken, never as

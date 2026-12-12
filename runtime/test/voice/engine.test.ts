@@ -406,16 +406,24 @@ test("the voice's audio reaches the app; the person talking over it flushes it",
   assert.ok(t.app.some((m) => m.type === "flush"));
 });
 
-test("30 s of silence ends the call, counted from the last speech, never while words are held", async () => {
+test("a minute of silence brings a nudge, and 30 s with no answer ends the call; nothing ends it while words are held", async () => {
   const t = harness({ run: () => [] });
   await t.call.start();
-  await vi.advanceTimersByTimeAsync(29000);
+  await vi.advanceTimersByTimeAsync(59000);
   assert.deepEqual(t.ended, []);
+  assert.ok(!t.logs.includes("nudge"));
   t.turn("Hmm");
+  await vi.advanceTimersByTimeAsync(59000);
+  assert.ok(!t.logs.includes("nudge"));
+  await vi.advanceTimersByTimeAsync(1500);
+  assert.ok(t.logs.includes("nudge"));
+  assert.match(t.said().at(-1)!.instructions, /said nothing for 6\d seconds.*whether they'd like to go on/);
+  assert.deepEqual(t.ended, []);
   await vi.advanceTimersByTimeAsync(29000);
   assert.deepEqual(t.ended, []);
   await vi.advanceTimersByTimeAsync(1500);
   assert.deepEqual(t.ended, ["quiet"]);
+  assert.ok(t.logs.includes("ended:quiet"));
 
   const u = harness({ run: () => [] });
   await u.call.start();
@@ -423,6 +431,56 @@ test("30 s of silence ends the call, counted from the last speech, never while w
   u.tool("wait_for_more");
   await vi.advanceTimersByTimeAsync(15000);
   assert.deepEqual(u.ended, []);
+});
+
+test("an answer to the nudge keeps the call going, and a later silence nudges again", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  await vi.advanceTimersByTimeAsync(61000);
+  assert.equal(t.logs.filter((l) => l === "nudge").length, 1);
+  // The voice says the nudge: its speaking doesn't count as the answer, and the wait runs from after it.
+  t.voiceSays(4000);
+  await vi.advanceTimersByTimeAsync(4000 + 25000);
+  assert.deepEqual(t.ended, []);
+  t.turn("Yes, I'm here");
+  await vi.advanceTimersByTimeAsync(40000);
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(25000);
+  assert.equal(t.logs.filter((l) => l === "nudge").length, 2);
+  assert.deepEqual(t.ended, []);
+});
+
+test("reminders_off: no nudge comes again in the call, and only 15 minutes of complete quiet end it", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  t.turn("Stop asking me if I'm still here");
+  t.tool("reminders_off");
+  assert.equal(t.toolOutputs().at(-1)!.status, "accepted");
+  assert.ok(t.logs.includes("reminders_off"));
+  await vi.advanceTimersByTimeAsync(10 * 60000);
+  assert.ok(!t.logs.includes("nudge"));
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(5 * 60000 + 1000);
+  assert.deepEqual(t.ended, ["quiet"]);
+  assert.ok(t.logs.includes("ended:quiet:floor"));
+});
+
+test("low credits with no more to hold: the voice is told once, at a pause, with the minutes and the rate; with more to hold, never", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  t.call.credits(500, true, 20);
+  t.call.credits(100, true, 20);
+  await vi.advanceTimersByTimeAsync(1000);
+  assert.ok(!t.logs.includes("low_credit"));
+  t.call.credits(110, false, 20);
+  await vi.advanceTimersByTimeAsync(1000);
+  assert.ok(t.logs.includes("low_credit"));
+  assert.match(t.said().at(-1)!.instructions, /about 2 more minutes of this call, at 20 credits a minute, and the call ends when they run out/);
+  t.call.credits(80, false, 20);
+  await vi.advanceTimersByTimeAsync(1000);
+  assert.equal(t.logs.filter((l) => l === "low_credit").length, 1);
+  assert.deepEqual(t.ended, []);
+  t.call.close();
 });
 
 test("a call that ends while words are held sends nothing, and no timer speaks after it", async () => {
@@ -484,45 +542,54 @@ test("nothing anyone said reaches the log", async () => {
   for (const l of t.logs) assert.doesNotMatch(l, /secret/i);
 });
 
-test("muted, quiet doesn't end the call at 30 s: it waits up to 5 minutes from the mute, then ends on quiet", async () => {
+test("muted, the nudge waits 5 minutes from the mute instead of one, then the call ends 30 s after it", async () => {
   const t = harness({ run: () => [] });
   await t.call.start();
   await vi.advanceTimersByTimeAsync(10000);
   t.call.appMute(true);
   await vi.advanceTimersByTimeAsync(60000);
-  assert.deepEqual(t.ended, []);
+  assert.ok(!t.logs.includes("nudge"));
   await vi.advanceTimersByTimeAsync(300000 - 60000 - 1000);
-  assert.deepEqual(t.ended, []);
+  assert.ok(!t.logs.includes("nudge"));
   await vi.advanceTimersByTimeAsync(1500);
+  assert.ok(t.logs.includes("nudge"));
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(30500);
   assert.deepEqual(t.ended, ["quiet"]);
   assert.ok(t.logs.includes("mute:on") && t.logs.includes("ended:quiet:muted"));
 });
 
-test("unmuted, the 30 s of quiet start again from the unmute", async () => {
+test("unmuted, the minute before a nudge starts again from the unmute", async () => {
   const t = harness({ run: () => [] });
   await t.call.start();
   t.call.appMute(true);
   await vi.advanceTimersByTimeAsync(120000);
   t.call.appMute(false);
-  await vi.advanceTimersByTimeAsync(29000);
-  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(59000);
+  assert.ok(!t.logs.includes("nudge"));
   await vi.advanceTimersByTimeAsync(1500);
+  assert.ok(t.logs.includes("nudge"));
+  await vi.advanceTimersByTimeAsync(30500);
   assert.deepEqual(t.ended, ["quiet"]);
   assert.ok(t.logs.includes("mute:off") && t.logs.includes("ended:quiet") && !t.logs.includes("ended:quiet:muted"));
 });
 
-test("a mute repeated doesn't restart its 5 minutes, and a call never muted ends at 30 s as before", async () => {
+test("a mute repeated doesn't restart its 5 minutes, and a call never muted nudges at a minute", async () => {
   const t = harness({ run: () => [] });
   await t.call.start();
   t.call.appMute(true);
   await vi.advanceTimersByTimeAsync(200000);
   t.call.appMute(true);
   await vi.advanceTimersByTimeAsync(101000);
+  assert.ok(t.logs.includes("nudge"));
+  await vi.advanceTimersByTimeAsync(30500);
   assert.deepEqual(t.ended, ["quiet"]);
   assert.equal(t.logs.filter((l) => l === "mute:on").length, 1);
 
   const u = harness({ run: () => [] });
   await u.call.start();
+  await vi.advanceTimersByTimeAsync(60500);
+  assert.ok(u.logs.includes("nudge"));
   await vi.advanceTimersByTimeAsync(30500);
   assert.deepEqual(u.ended, ["quiet"]);
 });
@@ -541,9 +608,12 @@ test("muted, a call whose taf is still working isn't ended: quiet is counted fro
   t.finishRun();
   t.call.onHeard({ kind: "audio_done" });
   t.call.onHeard({ kind: "response_done", status: "completed" });
-  // Quiet counted from the run's end, not from the mute: still there just before 5 minutes, ended just after.
+  // Quiet counted from the run's end, not from the mute: no nudge just before 5 minutes, one just after, then the end.
   await vi.advanceTimersByTimeAsync(290000);
+  assert.ok(!t.logs.includes("nudge"));
   assert.deepEqual(t.ended, []);
   await vi.advanceTimersByTimeAsync(15000);
+  assert.ok(t.logs.includes("nudge"));
+  await vi.advanceTimersByTimeAsync(31000);
   assert.deepEqual(t.ended, ["quiet"]);
 });

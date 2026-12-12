@@ -18,22 +18,33 @@ import { lowQuality } from "../voice/languages.js";
  *
  * KIFF makes the call's hold with its session: the included voice seconds and credits the call may use. Its key comes
  * to tafs cloud alone, which keeps it in the call's record (never in an answer, never logged) and uses it to open the
- * hold at the redemption, to send each count, and to settle it once at the end; the key goes with the settle. A call
- * starts only on a hold its own start made, and any failure of the hold ends the call rather than runs it unmetered.
+ * hold at the redemption, to send each count, to extend it while the call goes on, and to settle it once at the end;
+ * the key goes with the settle. A call starts only on a hold its own start made, and any failure of the hold ends the
+ * call rather than runs it unmetered.
+ *
+ * A call has no length of its own and no day's limit (row 25): it lasts while the person talks and the account's
+ * included minutes and credits pay. Each check with under VOICE.extendBelowSeconds left asks KIFF for more of the same
+ * hold, which also renews the call's KIFF session; each check renews the call's record, its credential and the
+ * account's open call for VOICE.recordMs. A call KIFF won't extend ends at its hold's end, as `credits`.
  */
 
 /** A published signing key, as a JWKS lists it. */
 export type JsonWebKey = { kty?: string; kid?: string; [field: string]: unknown };
 
 export const VOICE = {
-  /** A call's longest length. */
-  callSeconds: 600,
-  /** A call's record, the call's KIFF session and its credential last this long: a crashed relay can't lock an account. */
+  /** What a call's first hold asks KIFF for (KIFF's own first take is at most this); more comes by extends. */
+  firstHoldSeconds: 600,
+  /**
+   * A call's record and its credential last this long from the last check, and KIFF's session as long from the last
+   * extend: a crashed relay can't lock an account, and an open call's checks keep them.
+   */
   recordMs: 11 * 60_000,
+  /** A check with less than this left of the hold asks KIFF for more. */
+  extendBelowSeconds: 120,
+  /** The most one extend adds (KIFF's own limit): one that adds less was the credits' last. */
+  extendSeconds: 300,
   /** A ticket works once, for this long. */
   ticketMs: 60_000,
-  /** An account's minutes in a day (UTC), unless the switch's config says otherwise. */
-  daySeconds: 1800,
   /** A call is started only when it can last this long. */
   minSeconds: 60,
   /** The relay reports a call's seconds at least this often, so an unreported end costs at most this much. */
@@ -46,10 +57,10 @@ export const VOICE = {
   turnChars: 2000,
   /** At most this many turns in one post. */
   turnsPerPost: 10,
-  /** At most this many turns in one call: one every two seconds of its longest length. The rest aren't written. */
-  turnsPerCall: 300,
-  /** At most this many turns an account writes in a day (UTC), whatever its calls: a day's 1,800 s at one every 2 s. */
-  turnsPerDay: 900,
+  /** At most this many turns in one call: one every two seconds of four hours, so a stuck relay is still bounded. */
+  turnsPerCall: 7200,
+  /** At most this many turns an account writes in a day (UTC), whatever its calls: twelve hours at one every 2 s. */
+  turnsPerDay: 21600,
 } as const;
 
 /** The header the relay sends the call's credential in, beside the call's session as its bearer. */
@@ -90,8 +101,6 @@ export interface VoiceConfig {
   /** The relay's address the app opens. */
   relayURL?: string;
   relay?: RelayIdentity;
-  /** An account's call seconds in a day, VOICE.daySeconds by default. */
-  daySeconds?: number;
   /**
    * TAFS_VOICE_TURNS: a call's every turn written in the person's chat as it's said. Read on each post; only "on" turns
    * it on, so unset or anything else writes nothing.
@@ -149,9 +158,14 @@ export interface VoiceCall {
   reason?: string;
   /** The seconds the relay last reported, already counted in the day. */
   seconds: number;
+  /** The hold's seconds: the most the call may last until KIFF extends it. */
   max_seconds: number;
-  /** What set max_seconds: the hold's minutes and credits, the day's minutes, or the call's own limit. */
+  /** What set max_seconds: the hold's minutes and credits, or the first hold's own size ("day": from before row 25). */
   max_reason?: "credits" | "day" | "time";
+  /** The credits a minute past the included minutes, as KIFF gave them at the start. */
+  rate?: number;
+  /** KIFF won't extend the hold again (the credits' last, or a refusal): the call ends at max_seconds. */
+  last?: true;
   expires_at: string;
   ticket_sha256: string;
   session_sha256: string;
@@ -350,7 +364,7 @@ const KIFF_CALL_ID = /^[A-Za-z0-9_-]{1,128}$/;
  * Whether a call to this taf would start, as far as tafs cloud can tell before the tap, for its chat read: the app draws
  * Talk only when `available`. Each check mintChecked makes before KIFF is here, with what the route checks before it: calls
  * on for the account with its relay and KIFF, never Coach, a KIFF agent of a shape KIFF takes, the taf shared with the
- * person to use, and the account's voice minutes for today not used up. Consent is the app's first-use sheet; plan,
+ * person to use. Consent is the app's first-use sheet; plan,
  * credits and an open call are KIFF's answer at the tap, in its own words.
  */
 export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, taf: { id: string; kiffAgent?: string }, coach: boolean, usable: boolean, now: Date, app?: AppBuild): Promise<{ available: true } | { available: false; why: VoiceWhyNot }> {
@@ -360,7 +374,6 @@ export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, t
   if (coach) return { available: false, why: "coach" };
   if (!taf.kiffAgent || !KIFF_CALL_ID.test(taf.kiffAgent) || !KIFF_CALL_ID.test(taf.id)) return { available: false, why: "no_agent" };
   if (!usable) return { available: false, why: "not_shared" };
-  if ((config.daySeconds ?? VOICE.daySeconds) - await dayUsed(deps, me.tenantID, now) < VOICE.minSeconds) return { available: false, why: "day_used" };
   return { available: true };
 }
 
@@ -404,11 +417,6 @@ export async function withdrawVoiceConsent(deps: VoiceDeps, me: KIFFIdentity, la
 }
 
 const utcDay = (now: Date) => now.toISOString().slice(0, 10);
-
-async function dayUsed(deps: VoiceDeps, tenant: string, now: Date): Promise<number> {
-  const n = await deps.store.get(keys.day(tenant, utcDay(now)));
-  return typeof n === "number" ? n : 0;
-}
 
 /** Adds seconds to the account's day, read and written as one change. */
 async function addToDay(deps: VoiceDeps, tenant: string, seconds: number, now: Date): Promise<void> {
@@ -516,8 +524,6 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   if (input.coach) throw new VoiceRefusal(403, "coach", "Coach isn't on voice calls: talk to one of your tafs");
   if (!taf.kiffAgent) throw new VoiceRefusal(403, "not_your_taf", "this taf isn't ready for a call");
   if (!inForce(await consentOf(deps, me))) throw new VoiceRefusal(403, "consent_a", "allow voice first", { words: voiceConsentWords(input.lang) });
-  const dayLeft = (config.daySeconds ?? VOICE.daySeconds) - await dayUsed(deps, me.tenantID, now);
-  if (dayLeft < VOICE.minSeconds) throw new VoiceRefusal(429, "voice_day_used", "today's voice minutes are used");
   const call = randomUUID();
   let expires = new Date(now.getTime() + VOICE.recordMs);
   const by = sha256(input.bearer);
@@ -531,7 +537,7 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   let session: KIFFVoiceSession;
   try {
     if (!deps.kiff) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on for this account");
-    session = await kiffVoiceSession(input, taf.kiffAgent, Math.min(VOICE.callSeconds, dayLeft));
+    session = await kiffVoiceSession(input, taf.kiffAgent, VOICE.firstHoldSeconds);
   } catch (err) {
     await freeOpen(deps, me.tenantID, call);
     throw err;
@@ -549,10 +555,11 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   }
   if (ends < expires.getTime()) expires = new Date(ends);
   const sessionSeconds = Math.floor((expires.getTime() - now.getTime()) / 1000) - 60;
-  const others = Math.min(VOICE.callSeconds, dayLeft, sessionSeconds);
+  const others = Math.min(VOICE.firstHoldSeconds, sessionSeconds);
   const maxSeconds = Math.max(0, Math.min(others, hold.max_seconds));
-  // Why the call can't last longer, so its end says so: the hold's minutes and credits only when they cut it short.
-  const maxReason: VoiceCall["max_reason"] = hold.max_seconds < others ? "credits" : dayLeft < VOICE.callSeconds && dayLeft <= sessionSeconds ? "day" : "time";
+  // Why the first hold is this long: the hold's minutes and credits when they cut it short, else its own size, which
+  // extends make longer.
+  const maxReason: VoiceCall["max_reason"] = hold.max_seconds < others ? "credits" : "time";
   if (maxSeconds < VOICE.minSeconds) {
     await settleHold(deps, hold.id, hold.key, 0);
     await freeOpen(deps, me.tenantID, call);
@@ -564,12 +571,13 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
     ...(taf.name ? { name: taf.name.slice(0, 80) } : {}), ...(input.zone ? { zone: input.zone } : {}),
     ...(me.accountKind ? { kind: me.accountKind } : {}),
     state: "minted", minted_at: now.toISOString(), seconds: 0, max_seconds: maxSeconds, max_reason: maxReason, expires_at: expires.toISOString(),
+    ...(hold.credits_per_minute ? { rate: hold.credits_per_minute } : {}), ...(hold.max_seconds < others ? { last: true as const } : {}),
     ticket_sha256: sha256(ticket), session_sha256: sha256(token), hold: hold.id, hold_key: hold.key,
   };
   await deps.store.put(keys.call(me.tenantID, call), record, expires);
   await deps.store.put(keys.ticket(record.ticket_sha256), { tenant: me.tenantID, call }, new Date(now.getTime() + VOICE.ticketMs));
   return {
-    call, url: config.relayURL, ticket, voice_session: token, max_seconds: maxSeconds, day_left_seconds: dayLeft, expires_at: record.expires_at,
+    call, url: config.relayURL, ticket, voice_session: token, max_seconds: maxSeconds, expires_at: record.expires_at,
     included_seconds_left: hold.included_seconds_left, credits_per_minute: hold.credits_per_minute,
     ...(voiceLanguageLine(input.lang) ? { language_line: voiceLanguageLine(input.lang) } : {}),
   };
@@ -843,16 +851,25 @@ async function freeOpen(deps: VoiceDeps, tenant: string, call: string): Promise<
 
 /**
  * POST /v1/voice/calls/{call}/check {seconds}: the relay's report every VOICE.checkSeconds. The seconds since its last
- * report count in the day; it answers how long the call may still last. A refusal (in voiceGate) ends the call.
+ * report count in the day; the count reaches KIFF's hold. With under VOICE.extendBelowSeconds of the hold left, KIFF is
+ * asked for more of it (extendCall). Each check renews the call's record, its credential and the account's open call
+ * for VOICE.recordMs: only an open call's, so a check after the call's end renews nothing (voiceGate refuses it first).
+ * It answers how long the call may still last, whether KIFF may give more (`more`), and the credits a minute. A
+ * refusal (in voiceGate) ends the call.
  */
 export async function checkCall(deps: VoiceDeps, record: VoiceCall, body: Record<string, unknown>, now: Date) {
   const key = keys.call(record.tenant, record.call);
   for (let attempt = 0; attempt < 8; attempt++) {
     const current = (await deps.store.get(key)) as VoiceCall | undefined;
-    if (!current || current.state !== "open") throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
+    if (!current || current.state !== "open" || Date.parse(current.expires_at) <= now.getTime()) {
+      throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
+    }
     const seconds = countable(current, body.seconds, now);
-    if (await deps.store.swap(key, current, { ...current, seconds, checked_at: now.toISOString() }, new Date(current.expires_at))) {
+    const expires = new Date(now.getTime() + VOICE.recordMs);
+    const next: VoiceCall = { ...current, seconds, checked_at: now.toISOString(), expires_at: expires.toISOString() };
+    if (await deps.store.swap(key, current, next, expires)) {
       await addToDay(deps, record.tenant, seconds - current.seconds, now);
+      await renewCall(deps, next, expires);
       // The count reaches the hold too. A hold KIFF refuses (settled: it heard nothing for 90 s) ends the call; one
       // KIFF didn't answer isn't acknowledged, and the relay ends a call with no acknowledged check for 30 s.
       const held = current.hold && current.hold_key ? await useHold(deps, current.hold, current.hold_key, "check", seconds) : "refused";
@@ -861,12 +878,70 @@ export async function checkCall(deps: VoiceDeps, record: VoiceCall, body: Record
         throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
       }
       if (held === "unavailable") throw new VoiceRefusal(503, "voice_busy", "try the check again");
-      const config = await deps.config();
-      const dayLeft = (config.daySeconds ?? VOICE.daySeconds) - await dayUsed(deps, record.tenant, now);
-      return { left_seconds: Math.max(0, Math.min(current.max_seconds - seconds, dayLeft)), seconds };
+      const after = next.max_seconds - seconds < VOICE.extendBelowSeconds && !next.last ? await extendCall(deps, next, now) : next;
+      return { left_seconds: Math.max(0, after.max_seconds - seconds), seconds, more: !after.last, ...(after.rate ? { credits_per_minute: after.rate } : {}) };
     }
   }
   throw new VoiceRefusal(503, "voice_busy", "try the check again");
+}
+
+/** The call's credential and the account's open call, renewed with its record: until expires, while it's this call. */
+async function renewCall(deps: VoiceDeps, record: VoiceCall, expires: Date): Promise<void> {
+  if (record.credential_sha256) await deps.store.put(keys.credential(record.credential_sha256), { tenant: record.tenant, call: record.call }, expires);
+  const open = (await deps.store.get(keys.open(record.tenant))) as OpenCall | undefined;
+  if (open?.call === record.call) await deps.store.swap(keys.open(record.tenant), open, open, expires);
+}
+
+/** KIFF's answer to an extend: the hold's new length, no more (the credits are used), the call's end, or try again. */
+type ExtendAnswer = { kind: "ok"; max: number } | { kind: "no_more" } | { kind: "ended"; reason: string } | { kind: "later" };
+
+/**
+ * One extend of the call's hold, with its key and an idempotency key that names the hold's length it starts from, so a
+ * check retried after KIFF took the extend asks the same one again and KIFF takes it once.
+ */
+async function extendHold(deps: VoiceDeps, hold: string, key: string, from: number): Promise<ExtendAnswer> {
+  if (!deps.kiff) return { kind: "later" };
+  try {
+    const res = await deps.kiff.fetch(`${deps.kiff.base}/v1/voice/holds/${encodeURIComponent(hold)}/extend`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "idempotency-key": `${hold}:${from}`, accept: "application/json" },
+      signal: AbortSignal.timeout(5000),
+    });
+    const j = (await res.json().catch(() => ({}))) as { max_seconds?: unknown; error?: unknown };
+    if (res.ok) return typeof j.max_seconds === "number" && Number.isFinite(j.max_seconds) ? { kind: "ok", max: j.max_seconds } : { kind: "later" };
+    if (res.status === 402) return { kind: "no_more" };
+    if (res.status === 409 && j.error === "voice_session_ended") return { kind: "ended", reason: "signed_out" };
+    // A KIFF without the route (404 on its path, 503 unavailable) or one that's busy: the call goes on to its hold's end.
+    if (res.status === 409 || (res.status === 404 && j.error === "voice_hold_not_found")) return { kind: "ended", reason: "error" };
+    return { kind: "later" };
+  } catch {
+    return { kind: "later" };
+  }
+}
+
+/**
+ * Asks KIFF for more of the open call's hold and keeps what it gave in the call's record. An extend that adds less than
+ * VOICE.extendSeconds, or that KIFF refuses for credits, is the last: the call ends at its hold's end. One KIFF didn't
+ * answer is asked again at the next check. KIFF ending the call's session ends the call.
+ */
+async function extendCall(deps: VoiceDeps, record: VoiceCall, now: Date): Promise<VoiceCall> {
+  if (!record.hold || !record.hold_key) return record;
+  const answer = await extendHold(deps, record.hold, record.hold_key, record.max_seconds);
+  if (answer.kind === "later") return record;
+  if (answer.kind === "ended") {
+    await endRecord(deps, record.tenant, record.call, answer.reason, record.seconds, now);
+    throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
+  }
+  const key = keys.call(record.tenant, record.call);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const current = (await deps.store.get(key)) as VoiceCall | undefined;
+    if (!current || current.state !== "open") return record;
+    const max = answer.kind === "ok" ? Math.max(current.max_seconds, answer.max) : current.max_seconds;
+    const last = answer.kind === "no_more" || max - current.max_seconds < VOICE.extendSeconds;
+    const next: VoiceCall = { ...current, max_seconds: max, max_reason: "credits", ...(last ? { last: true as const } : {}) };
+    if (await deps.store.swap(key, current, next, new Date(current.expires_at))) return next;
+  }
+  return record;
 }
 
 const END_REASONS = new Set(["hangup", "quiet", "time", "day", "credits", "consent", "signed_out", "error"]);

@@ -4,7 +4,7 @@ import { resultNote, type VoiceResult } from "./results.js";
 import type { LiveEvent } from "./responses.js";
 
 /**
- * Azure Voice Live, as a call uses it: what the voice is told, the four tools it may call, the session it opens, and the
+ * Azure Voice Live, as a call uses it: what the voice is told, the five tools it may call, the session it opens, and the
  * events the relay sends it. The relay builds every event here; nothing an app or a taf wrote is sent as an event.
  */
 
@@ -17,6 +17,7 @@ export const OPERATOR = [
   "One turn that, as a whole, asks for something is a request, however long it is and even when it starts with context: send it.",
   "When what they've said has no ask in it yet (only context), or trails off ('and…'), it isn't a request yet: call wait_for_more with a short note of what you have, and say nothing. Their next words join the same request.",
   "When the page says they've gone quiet, read back what you have in a few words and ask what they'd like done, for example: 'Late for the ten o'clock. What should I do?'",
+  "When the page says they've said nothing for a while, ask warmly, in a few words, whether they'd like to go on. If they ask you to stop reminding them, call reminders_off and carry on; anything else they say just goes on with the call.",
   "If you were cut off, or they spoke over you: 'Sorry, I got cut off. So far I have … What else?'",
   "If the taf will clearly need one detail they haven't given (who, which one), ask one short question, then send.",
   "Don't ask them to confirm before sending: when something needs a yes, the taf asks for it itself.",
@@ -37,7 +38,7 @@ const fn = (name: string, description: string, properties: Record<string, unknow
   type: "function", name, description, parameters: { type: "object", properties, required, additionalProperties: false },
 });
 
-/** The four tools. Their arguments are the voice's own notes: a signal and a check only, never sent to the taf. */
+/** The five tools. Their arguments are the voice's own notes: a signal and a check only, never sent to the taf. */
 export const TOOLS = [
   fn("send_to_taf",
     "Hand the person's request to their taf, which does the work, once they have finished saying it. request is your short note of what they asked; the page sends their own transcribed words, not your note.",
@@ -51,8 +52,11 @@ export const TOOLS = [
   fn("hear_result",
     "Use when the person wants to hear one of the taf's results the page told you about (<taf_result>), or more of the one being read. part 'start' begins a result; 'more' goes on with the one being read (its details, or a list's next item). The page reads it; say nothing.",
     { id: { type: "string", description: "The result's id, from the page's note." }, part: { type: "string", enum: ["start", "more"] } }, ["id", "part"]),
+  fn("reminders_off",
+    "Use when the person asks you to stop checking whether they're still there, in any words. No more of those questions come in this call; the call goes on. Sends nothing.",
+    {}, []),
 ];
-export type ToolName = "send_to_taf" | "wait_for_more" | "stop" | "hear_result";
+export type ToolName = "send_to_taf" | "wait_for_more" | "stop" | "hear_result" | "reminders_off";
 const TOOL_NAMES = new Set<string>(TOOLS.map((t) => t.name));
 
 export interface LiveConfig {
@@ -117,6 +121,12 @@ export interface CallFacts {
   /** The person's IANA zone. */
   zone?: string;
   now?: Date;
+  /** The call's length so far, in seconds. */
+  callSeconds?: number;
+  /** Once no more can be held: the seconds the account's credits still pay for. */
+  leftSeconds?: number;
+  /** The credits a minute past the included minutes. */
+  perMinute?: number;
 }
 
 /**
@@ -132,6 +142,11 @@ export function operatorFor(facts: CallFacts = {}): string {
   const lines = [OPERATOR, who, "Never say or suggest you're a person, and never name the AI model behind you, the company that made it, or any AI product or assistant."];
   const local = facts.zone && facts.zone !== "UTC" ? localTime(facts.zone, facts.now ?? new Date()) : undefined;
   if (local) lines.push(`For the person it's ${local} now (${facts.zone}): say every date and time in their zone, never in UTC.`);
+  // The call's facts, as data: what's true now, for the voice to say if asked or when the page asks it to.
+  const n = (x: number | undefined) => (typeof x === "number" && Number.isFinite(x) && x >= 0 ? Math.floor(x) : undefined);
+  const call = n(facts.callSeconds), left = n(facts.leftSeconds), rate = n(facts.perMinute);
+  if (call !== undefined) lines.push(`This call has lasted about ${Math.max(1, Math.round(call / 60))} minute${Math.round(call / 60) === 1 ? "" : "s"}.`);
+  if (left !== undefined) lines.push(`The account's credits pay for about ${Math.max(0, Math.round(left / 60))} more minutes of it${rate ? `, at ${rate} credits a minute` : ""}; it ends when they run out.`);
   return lines.join(" ");
 }
 

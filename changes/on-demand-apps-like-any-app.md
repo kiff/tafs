@@ -1,1 +1,0 @@
-- **An app set up on demand is treated like every other app** (tafs cloud): Coach still drafts its writes to ask you first, but you may open any of them to run on its own, up to a count, and tafs cloud no longer refuses that Card. Money still asks each time, deleting stays off until you open it, and a tool that hands out access always asks ([docs/coach.md](../docs/coach.md)).
