@@ -3378,7 +3378,8 @@ function kiffAskOf(event: HTTPEvent): string {
 }
 
 /**
- * An asked request is always signed and checked, on every one of the 5 routes a computer may ask for: the phone signs
+ * An asked request is always signed and checked, on every one of the 4 routes a computer may ask for (live, switch, go-back
+ * and trial install; a door's install is live's): the phone signs
  * what it shows, whatever `TAFS_SIGNED_VERSION` says and even where a tap would do. KIFF checks the approval key's
  * signature and closes the ask with it. A request with no ask is untouched.
  */

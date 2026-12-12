@@ -5485,6 +5485,26 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed", calls: 0 } } });
     expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
 
+    // Asked by a computer (Add this Mac): the phone's install of the trial is always signed and checked, and KIFF is given
+    // the ask, once; unsigned it's refused and the trial stays open, whatever TAFS_SIGNED_VERSION says.
+    const askedW = doorOnly();
+    await call(askedW, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } });
+    const kiffAsked: Array<Record<string, unknown>> = [];
+    const askedDeps = { ...depsOf(askedW), fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) {
+        kiffAsked.push(JSON.parse(String(init?.body)));
+        return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      }
+      return (depsOf(askedW).fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    expect(await call(askedW, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", headers: { "kiff-ask": "ask_02" }, deps: askedDeps }))
+      .toMatchObject({ status: 403, body: { code: "signature_required" } });
+    expect(kiffAsked).toEqual([]);
+    expect(askedW.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
+    expect(await call(askedW, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", headers: { "kiff-ask": "ask_02", "kiff-device-signature": "t=2026-11-29T08:00:30Z,v1=sig" }, deps: askedDeps }))
+      .toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed" } } });
+    expect(kiffAsked).toEqual([expect.objectContaining({ method: "POST", uri: `/v1/tafs/${RAE}/trial/install`, ask: "ask_02" })]);
+
     // Never without a draft otherwise, worked out again at the open, whatever the app sends.
     const withCard = doorOnly();
     withCard.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices_live" }] } as never];
@@ -7330,6 +7350,11 @@ describe("trying a version (kiff/tafs#173)", () => {
     await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_v2" } });
     w.account.drafts!.drf_v2 = { status: "confirmed", agent_id: "rae" };
     w.account.trials.drf_v2 = { status: "ended", ended_by: "install", calls: 1, held: 0, refused: 0 };
+    // Asked by a computer (Add this Mac): with its Card confirmed nothing else checks a signature on this install, so the
+    // ask's own check is what refuses it unsigned, before anything is read or moved.
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", headers: { "kiff-ask": "ask_04" }, body: { check: shown } })).body)
+      .toMatchObject({ code: "signature_required" });
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
     // Without the read carried back (an app that can't show it): refused as before, nothing moved.
     expect((await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).body).toMatchObject({ code: "no_tool" });
     expect((await w.agents.api.getSchedule("t_acme", RAE))!.check!.tool).toBe("list_client_invoices_aaa1");
