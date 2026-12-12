@@ -5,10 +5,19 @@
     "extension.step_refused_site_refused_captcha",
     "extension.step_refused_site_refused_denied",
     "extension.step_refused_site_refused_empty",
+    "voice.call.audio",
     "voice.call.bar_label",
+    "voice.call.dont_ask_again",
+    "voice.call.keep_going",
+    "voice.call.low_credit",
+    "voice.call.low_credit_bar",
+    "voice.call.low_credit_last",
     "voice.call.minimize",
     "voice.call.mute",
     "voice.call.muted",
+    "voice.call.muted_cant_hear",
+    "voice.call.still_there",
+    "voice.call.tap_to_go_on",
     "voice.call.unmute"
   ]
 }

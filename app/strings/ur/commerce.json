@@ -4,6 +4,25 @@
   "commerce.compare.price": "قیمت",
   "commerce.compare.returns": "واپسی",
   "commerce.compare.shop": "دکان",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} دن",
+    "other": "{min}–{count} دن"
+  },
+  "commerce.delivery.free": "مفت ڈیلیوری",
+  "commerce.delivery.from_days": {
+    "one": "{count} دن یا زیادہ",
+    "other": "{count} دن یا زیادہ"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} دن",
+    "other": "{count} دن"
+  },
+  "commerce.delivery.rate": "ڈیلیوری: {price}",
+  "commerce.delivery.same_day": "اسی دن",
+  "commerce.delivery.within_days": {
+    "one": "زیادہ سے زیادہ {count} دن",
+    "other": "زیادہ سے زیادہ {count} دن"
+  },
   "commerce.found": "نتائج: {count}",
   "commerce.no_answer": "وقت پر جواب نہیں دیا",
   "commerce.not_stated": "دکان نے نہیں بتایا",
@@ -17,6 +36,17 @@
   "commerce.price_from": "{price} سے شروع",
   "commerce.price_was": "پہلے {price}، دکان کے مطابق",
   "commerce.rank": "نمبر {rank}",
+  "commerce.returns.days": {
+    "one": "واپسی: {count} دن",
+    "other": "واپسی: {count} دن"
+  },
+  "commerce.returns.free_days": {
+    "one": "مفت واپسی: {count} دن",
+    "other": "مفت واپسی: {count} دن"
+  },
+  "commerce.returns.free_unlimited": "مفت واپسی: کسی بھی وقت",
+  "commerce.returns.not_permitted": "واپسی نہیں",
+  "commerce.returns.unlimited": "واپسی: کسی بھی وقت",
   "commerce.seller_unstated": "دکان نے نہیں بتایا کہ اسے کون بیچتا ہے",
   "commerce.shop_late": "{shop} نے وقت پر جواب نہیں دیا، اس لیے یہ اس فہرست میں نہیں ہے۔",
   "commerce.show_more": "مزید {count} دکھائیں",

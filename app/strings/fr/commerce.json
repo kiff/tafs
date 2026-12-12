@@ -4,6 +4,25 @@
   "commerce.compare.price": "Prix",
   "commerce.compare.returns": "Retours",
   "commerce.compare.shop": "Boutique",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} jour",
+    "other": "{min}–{count} jours"
+  },
+  "commerce.delivery.free": "Livraison gratuite",
+  "commerce.delivery.from_days": {
+    "one": "{count} jour ou plus",
+    "other": "{count} jours ou plus"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} jour",
+    "other": "{count} jours"
+  },
+  "commerce.delivery.rate": "Livraison : {price}",
+  "commerce.delivery.same_day": "Le jour même",
+  "commerce.delivery.within_days": {
+    "one": "{count} jour maximum",
+    "other": "{count} jours maximum"
+  },
   "commerce.found": "Résultats : {count}",
   "commerce.no_answer": "Pas de réponse à temps",
   "commerce.not_stated": "Non indiqué par la boutique",
@@ -17,6 +36,17 @@
   "commerce.price_from": "à partir de {price}",
   "commerce.price_was": "{price} avant, selon la boutique",
   "commerce.rank": "n° {rank}",
+  "commerce.returns.days": {
+    "one": "Retours : {count} jour",
+    "other": "Retours : {count} jours"
+  },
+  "commerce.returns.free_days": {
+    "one": "Retours gratuits : {count} jour",
+    "other": "Retours gratuits : {count} jours"
+  },
+  "commerce.returns.free_unlimited": "Retours gratuits : à tout moment",
+  "commerce.returns.not_permitted": "Pas de retours",
+  "commerce.returns.unlimited": "Retours : à tout moment",
   "commerce.seller_unstated": "La boutique n'a pas indiqué qui vend cet article",
   "commerce.shop_late": "{shop} n'a pas répondu à temps, et n'est donc pas dans cette liste.",
   "commerce.show_more": "Afficher {count} de plus",

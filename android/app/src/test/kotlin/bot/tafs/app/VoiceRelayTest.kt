@@ -58,7 +58,7 @@ class VoiceRelayTest {
     assertEquals(VoiceCallState.Phase.Ended, call.phase)
     assertEquals("hangup", call.ended)
     assertEquals(listOf("Book the dentist"), call.sent)
-    assertEquals(1800, call.dayLeftSeconds)
+    assertEquals(0, call.dayLeftSeconds) // no day's cap is sent any more
     assertEquals(600, call.maxSeconds)
     // The plan's minutes and a minute's credits are the start's, as tafs cloud sends them.
     assertEquals(start.includedSecondsLeft, call.includedSecondsLeft)

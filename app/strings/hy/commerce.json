@@ -4,6 +4,25 @@
   "commerce.compare.price": "Գին",
   "commerce.compare.returns": "Վերադարձ",
   "commerce.compare.shop": "Խանութ",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} օր",
+    "other": "{min}–{count} օր"
+  },
+  "commerce.delivery.free": "Անվճար առաքում",
+  "commerce.delivery.from_days": {
+    "one": "{count} օր կամ ավելի",
+    "other": "{count} օր կամ ավելի"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} օր",
+    "other": "{count} օր"
+  },
+  "commerce.delivery.rate": "Առաքում: {price}",
+  "commerce.delivery.same_day": "Նույն օրը",
+  "commerce.delivery.within_days": {
+    "one": "Մինչև {count} օր",
+    "other": "Մինչև {count} օր"
+  },
   "commerce.found": "Արդյունքներ՝ {count}",
   "commerce.no_answer": "Ժամանակին չպատասխանեց",
   "commerce.not_stated": "Խանութը չի նշել",
@@ -17,6 +36,17 @@
   "commerce.price_from": "{price}-ից",
   "commerce.price_was": "Նախկինում {price}, ըստ խանութի",
   "commerce.rank": "№{rank}",
+  "commerce.returns.days": {
+    "one": "Վերադարձ: {count} օր",
+    "other": "Վերադարձ: {count} օր"
+  },
+  "commerce.returns.free_days": {
+    "one": "Անվճար վերադարձ: {count} օր",
+    "other": "Անվճար վերադարձ: {count} օր"
+  },
+  "commerce.returns.free_unlimited": "Անվճար վերադարձ: ցանկացած ժամանակ",
+  "commerce.returns.not_permitted": "Վերադարձ չկա",
+  "commerce.returns.unlimited": "Վերադարձ: ցանկացած ժամանակ",
   "commerce.seller_unstated": "Խանութը չի նշել, թե ով է սա վաճառում",
   "commerce.shop_late": "{shop} կայքը ժամանակին չպատասխանեց, ուստի այս ցանկում չէ։",
   "commerce.show_more": "Ցույց տալ ևս {count}",

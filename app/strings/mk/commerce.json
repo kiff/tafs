@@ -4,6 +4,25 @@
   "commerce.compare.price": "Цена",
   "commerce.compare.returns": "Враќање",
   "commerce.compare.shop": "Продавница",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} ден",
+    "other": "{min}–{count} дена"
+  },
+  "commerce.delivery.free": "Бесплатна испорака",
+  "commerce.delivery.from_days": {
+    "one": "{count} ден или повеќе",
+    "other": "{count} дена или повеќе"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} ден",
+    "other": "{count} дена"
+  },
+  "commerce.delivery.rate": "Испорака: {price}",
+  "commerce.delivery.same_day": "Истиот ден",
+  "commerce.delivery.within_days": {
+    "one": "До {count} ден",
+    "other": "До {count} дена"
+  },
   "commerce.found": "Резултати: {count}",
   "commerce.no_answer": "Не одговори навреме",
   "commerce.not_stated": "Продавницата не го наведува",
@@ -17,6 +36,17 @@
   "commerce.price_from": "од {price}",
   "commerce.price_was": "Претходно {price}, според продавницата",
   "commerce.rank": "бр. {rank}",
+  "commerce.returns.days": {
+    "one": "Враќање: {count} ден",
+    "other": "Враќање: {count} дена"
+  },
+  "commerce.returns.free_days": {
+    "one": "Бесплатно враќање: {count} ден",
+    "other": "Бесплатно враќање: {count} дена"
+  },
+  "commerce.returns.free_unlimited": "Бесплатно враќање: во секое време",
+  "commerce.returns.not_permitted": "Без враќање",
+  "commerce.returns.unlimited": "Враќање: во секое време",
   "commerce.seller_unstated": "Продавницата не навела кој го продава ова",
   "commerce.shop_late": "{shop} не одговори навреме, па не е на оваа листа.",
   "commerce.show_more": "Прикажи уште {count}",

@@ -4,6 +4,25 @@
   "commerce.compare.price": "Qiymət",
   "commerce.compare.returns": "Qaytarma",
   "commerce.compare.shop": "Mağaza",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} gün",
+    "other": "{min}–{count} gün"
+  },
+  "commerce.delivery.free": "Pulsuz çatdırılma",
+  "commerce.delivery.from_days": {
+    "one": "{count} gün və ya daha çox",
+    "other": "{count} gün və ya daha çox"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} gün",
+    "other": "{count} gün"
+  },
+  "commerce.delivery.rate": "Çatdırılma: {price}",
+  "commerce.delivery.same_day": "Eyni gün",
+  "commerce.delivery.within_days": {
+    "one": "Ən çox {count} gün",
+    "other": "Ən çox {count} gün"
+  },
   "commerce.found": "{count} nəticə",
   "commerce.no_answer": "Vaxtında cavab vermədi",
   "commerce.not_stated": "Mağaza bunu göstərməyib",
@@ -17,6 +36,17 @@
   "commerce.price_from": "{price}-dan",
   "commerce.price_was": "Əvvəl {price}, mağazanın dediyinə görə",
   "commerce.rank": "№{rank}",
+  "commerce.returns.days": {
+    "one": "Qaytarma: {count} gün",
+    "other": "Qaytarma: {count} gün"
+  },
+  "commerce.returns.free_days": {
+    "one": "Pulsuz qaytarma: {count} gün",
+    "other": "Pulsuz qaytarma: {count} gün"
+  },
+  "commerce.returns.free_unlimited": "Pulsuz qaytarma: istənilən vaxt",
+  "commerce.returns.not_permitted": "Qaytarma yoxdur",
+  "commerce.returns.unlimited": "Qaytarma: istənilən vaxt",
   "commerce.seller_unstated": "Mağaza bunu kimin satdığını göstərməyib",
   "commerce.shop_late": "{shop} vaxtında cavab vermədiyi üçün bu siyahıda yoxdur.",
   "commerce.show_more": "Daha {count} göstər",

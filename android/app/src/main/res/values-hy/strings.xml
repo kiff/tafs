@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Գին</string>
     <string name="commerce_compare_returns">Վերադարձ</string>
     <string name="commerce_compare_shop">Խանութ</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s օր</item>
+        <item quantity="other">%2$s–%1$s օր</item>
+    </plurals>
+    <string name="commerce_delivery_free">Անվճար առաքում</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s օր կամ ավելի</item>
+        <item quantity="other">%1$s օր կամ ավելի</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s օր</item>
+        <item quantity="other">%1$s օր</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Առաքում: %1$s</string>
+    <string name="commerce_delivery_same_day">Նույն օրը</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Մինչև %1$s օր</item>
+        <item quantity="other">Մինչև %1$s օր</item>
+    </plurals>
     <string name="commerce_found">Արդյունքներ՝ %1$s</string>
     <string name="commerce_no_answer">Ժամանակին չպատասխանեց</string>
     <string name="commerce_not_stated">Խանութը չի նշել</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">%1$s-ից</string>
     <string name="commerce_price_was">Նախկինում %1$s, ըստ խանութի</string>
     <string name="commerce_rank">№%1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Վերադարձ: %1$s օր</item>
+        <item quantity="other">Վերադարձ: %1$s օր</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Անվճար վերադարձ: %1$s օր</item>
+        <item quantity="other">Անվճար վերադարձ: %1$s օր</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Անվճար վերադարձ: ցանկացած ժամանակ</string>
+    <string name="commerce_returns_not_permitted">Վերադարձ չկա</string>
+    <string name="commerce_returns_unlimited">Վերադարձ: ցանկացած ժամանակ</string>
     <string name="commerce_seller_unstated">Խանութը չի նշել, թե ով է սա վաճառում</string>
     <string name="commerce_shop_late">%1$s կայքը ժամանակին չպատասխանեց, ուստի այս ցանկում չէ։</string>
     <string name="commerce_show_more">Ցույց տալ ևս %1$s</string>
@@ -3136,25 +3166,40 @@
     <string name="voice_bubble_label">Խոսել՝ %1$s</string>
     <string name="voice_bubble_talk">Խոսել</string>
     <string name="voice_call_about">Ձայնի մասին</string>
+    <string name="voice_call_audio">Ձայն</string>
     <string name="voice_call_bar_label">Բացել զանգը՝ %1$s</string>
     <string name="voice_call_chat">Զրույց</string>
     <string name="voice_call_company_limit_reached">Ձեր ընկերությունը հասել է իր ամսական ծախսի սահմանաչափին։ Վճարումները կառավարողը կարող է այն բարձրացնել։</string>
     <string name="voice_call_connecting">Միանում է…</string>
+    <string name="voice_call_dont_ask_again">Այս զանգում այլևս չհարցնել</string>
     <string name="voice_call_end">Ավարտել</string>
     <string name="voice_call_end_call">Ավարտել զանգը</string>
     <string name="voice_call_ended">Զանգն ավարտվեց։</string>
     <string name="voice_call_ended_credits">Զանգն ավարտվեց․ ձեր ձայնային րոպեներն ու կրեդիտները սպառվեցին։</string>
     <string name="voice_call_ended_limit">Զանգը հասավ իր ժամանակի սահմանաչափին։</string>
+    <string name="voice_call_keep_going">Շարունակել</string>
     <string name="voice_call_line">Մինչ խոսում եք, ձեր ձայնը և ձեր taf-ի պատասխանները tafs cloud-ի ռելեի միջոցով ուղարկվում են Microsoft Azure Եվրոպական միությունում, ձայնով հնարավոր չէ հաստատել, մերժել կամ վճարել, և այն կարող եք անջատել Հաշիվ բաժնում։</string>
     <string name="voice_call_listening">Լսում է…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="one">Կրեդիտները վերջանում են. մնացել է մոտ %1$s րոպե, րոպեում %2$s։ Զանգը շարունակվում է։</item>
+        <item quantity="other">Կրեդիտները վերջանում են. մնացել է մոտ %1$s րոպե, րոպեում %2$s։ Զանգը շարունակվում է։</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="one">Քիչ կրեդիտ · մնացել է մոտ %1$s րոպե</item>
+        <item quantity="other">Քիչ կրեդիտ · մնացել է մոտ %1$s րոպե</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">Քիչ կրեդիտ · մնացել է մեկ րոպեից պակաս</string>
     <string name="voice_call_mic_refused">tafs-ը չի կարող օգտագործել խոսափողը։ Ձեր taf-ի հետ խոսելու համար թույլ տվեք այն ձեր սարքի կարգավորումներում։</string>
     <string name="voice_call_minimize">Փոքրացնել զանգը</string>
     <string name="voice_call_minutes_left">Այս ամիս մնացած ներառված րոպեներ՝ %1$s</string>
     <string name="voice_call_mute">Անջատել խոսափողը</string>
     <string name="voice_call_muted">Խոսափողն անջատված է</string>
+    <string name="voice_call_muted_cant_hear">Խոսափողն անջատված է · taf-ը ձեզ չի լսում</string>
     <string name="voice_call_no_plan">Ձայնային զանգերը տրվում են պլանի հետ։ Ընտրեք պլան՝ ձեր taf-երի հետ խոսելու համար։</string>
     <string name="voice_call_note_label">Ձայնի նշումը · չի ուղարկվում ձեր taf-ին</string>
     <string name="voice_call_speaking">Խոսում է…</string>
+    <string name="voice_call_still_there">Դեռ այստե՞ղ եք</string>
+    <string name="voice_call_tap_to_go_on">Հպեք՝ շարունակելու համար</string>
     <string name="voice_call_thinking">Մտածում է…</string>
     <string name="voice_call_unavailable">Ձայնը հիմա հասանելի չէ։ Փորձեք մի պահ անց։</string>
     <string name="voice_call_unmute">Միացնել խոսափողը</string>

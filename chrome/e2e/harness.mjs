@@ -175,10 +175,12 @@ export async function inWorker(h, func, arg) {
 
 /** How many fence rules a run's tab holds here (runner.js `fence`): every one but the allowance's, as no grant here allows a sensitive site,
  * the three send blocks, which a view act adds only while it runs, a held address's three, and a form's held submit's three, each
- * added only while its step runs. */
+ * added only while its step runs, and the full scope's label rules, which only a full-scope run's tab holds. */
 export { FENCE_RULES } from "../src/runner.js";
 import { FENCE_RULES as ALL_RULES } from "../src/runner.js";
-export const RULES_PER_TAB = ALL_RULES - 10;
+import { NAMED_ONLY_LABELS_URLS } from "../src/sites.js";
+// A listed run's tab: the full scope's own label rules (the named-only labels) aren't among them.
+export const RULES_PER_TAB = ALL_RULES - NAMED_ONLY_LABELS_URLS.length - 10;
 
 /** Chrome's declarativeNetRequest session rules, as the service worker reads them: the fences of the runs' tabs. */
 export function sessionRules(h) {

@@ -4,6 +4,41 @@
   "commerce.compare.price": "السعر",
   "commerce.compare.returns": "الإرجاع",
   "commerce.compare.shop": "المتجر",
+  "commerce.delivery.days_range": {
+    "zero": "{min}–{count} يوم",
+    "one": "{min}–{count} يوم",
+    "two": "{min}–{count} يوم",
+    "few": "{min}–{count} أيام",
+    "many": "{min}–{count} يومًا",
+    "other": "{min}–{count} يوم"
+  },
+  "commerce.delivery.free": "توصيل مجاني",
+  "commerce.delivery.from_days": {
+    "zero": "لا أيام أو أكثر",
+    "one": "يوم واحد أو أكثر",
+    "two": "يومان أو أكثر",
+    "few": "{count} أيام أو أكثر",
+    "many": "{count} يومًا أو أكثر",
+    "other": "{count} يوم أو أكثر"
+  },
+  "commerce.delivery.in_days": {
+    "zero": "لا أيام",
+    "one": "يوم واحد",
+    "two": "يومان",
+    "few": "{count} أيام",
+    "many": "{count} يومًا",
+    "other": "{count} يوم"
+  },
+  "commerce.delivery.rate": "التوصيل: {price}",
+  "commerce.delivery.same_day": "في اليوم نفسه",
+  "commerce.delivery.within_days": {
+    "zero": "حتى لا أيام",
+    "one": "حتى يوم واحد",
+    "two": "حتى يومان",
+    "few": "حتى {count} أيام",
+    "many": "حتى {count} يومًا",
+    "other": "حتى {count} يوم"
+  },
   "commerce.found": "النتائج: {count}",
   "commerce.no_answer": "لم يرد في الوقت المناسب",
   "commerce.not_stated": "لم يذكره المتجر",
@@ -17,6 +52,25 @@
   "commerce.price_from": "من {price}",
   "commerce.price_was": "كان {price}، بحسب المتجر",
   "commerce.rank": "رقم {rank}",
+  "commerce.returns.days": {
+    "zero": "الإرجاع: لا أيام",
+    "one": "الإرجاع: يوم واحد",
+    "two": "الإرجاع: يومان",
+    "few": "الإرجاع: {count} أيام",
+    "many": "الإرجاع: {count} يومًا",
+    "other": "الإرجاع: {count} يوم"
+  },
+  "commerce.returns.free_days": {
+    "zero": "إرجاع مجاني: لا أيام",
+    "one": "إرجاع مجاني: يوم واحد",
+    "two": "إرجاع مجاني: يومان",
+    "few": "إرجاع مجاني: {count} أيام",
+    "many": "إرجاع مجاني: {count} يومًا",
+    "other": "إرجاع مجاني: {count} يوم"
+  },
+  "commerce.returns.free_unlimited": "إرجاع مجاني: في أي وقت",
+  "commerce.returns.not_permitted": "لا يُقبل الإرجاع",
+  "commerce.returns.unlimited": "الإرجاع: في أي وقت",
   "commerce.seller_unstated": "لم يذكر المتجر من يبيع هذا المنتج",
   "commerce.shop_late": "لم يرد {shop} في الوقت المناسب، لذا ليس في هذه القائمة.",
   "commerce.show_more": "عرض {count} أخرى",

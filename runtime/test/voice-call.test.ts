@@ -76,9 +76,12 @@ function world(config: Partial<VoiceConfig> = {}) {
   const store = memoryStore(now);
   // KIFF: the person's session, and each voice session it minted, by token.
   const sessions = new Map<string, Record<string, unknown>>();
-  const kiffCalls: Array<{ url: string; token: string; body?: unknown }> = [];
+  const kiffCalls: Array<{ url: string; token: string; body?: unknown; idem?: string }> = [];
   // KIFF's holds, one per call's session: its key, whether it opened, its last count, and its settle.
-  const holds = new Map<string, { key: string; max: number; opened: boolean; last: number; settled?: number }>();
+  // `more`: the seconds the account's credits may still add by extends; `ops`: each extend taken, by its idempotency key.
+  const holds = new Map<string, { key: string; max: number; opened: boolean; last: number; settled?: number; more?: number; ops?: Map<string, number> }>();
+  /** How KIFF answers an extend, when a test changes it: a status and body; undefined, as KIFF would. */
+  let extendAnswer: (id: string) => { status: number; body: unknown } | undefined = () => undefined;
   /** How KIFF answers a use of a hold, when a test changes it: the status; undefined, as KIFF would. */
   let holdAnswer: (op: string, id: string) => number | undefined = () => undefined;
   let kiffMint: (body: { taf: string; agent: string; max_seconds?: number }) => Response = (body) => {
@@ -97,7 +100,29 @@ function world(config: Partial<VoiceConfig> = {}) {
   const fetch = (async (url: string, init?: RequestInit) => {
     const token = String((init?.headers as Record<string, string>)?.authorization ?? "").replace("Bearer ", "");
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
-    kiffCalls.push({ url: String(url), token, body });
+    const idem = (init?.headers as Record<string, string> | undefined)?.["idempotency-key"];
+    kiffCalls.push({ url: String(url), token, body, ...(idem ? { idem } : {}) });
+    const extend = /\/v1\/voice\/holds\/([^/]+)\/extend$/.exec(String(url));
+    if (extend) {
+      const id = extend[1]!;
+      const h = holds.get(id);
+      const json = (status: number, b: unknown) => new Response(JSON.stringify(b), { status });
+      const forced = extendAnswer(id);
+      if (forced) return json(forced.status, forced.body);
+      if (!h || h.key !== token) return json(404, { error: "voice_hold_not_found" });
+      if (h.settled !== undefined) return json(409, { error: "voice_hold_settled" });
+      if (!h.opened) return json(409, { error: "voice_hold_not_open" });
+      if (!idem) return json(400, { error: "idempotency_key_required" });
+      h.ops ??= new Map();
+      if (!h.ops.has(idem)) {
+        const add = Math.min(300, h.more ?? 3600);
+        if (add < 60) return json(402, { error: "voice_hold_credits" });
+        h.more = (h.more ?? 3600) - add;
+        h.max += add;
+        h.ops.set(idem, add);
+      }
+      return json(200, { id, max_seconds: h.max, settled: false });
+    }
     if (String(url).endsWith("/v1/me/sessions/voice")) return token === "ana" || token === "ana-mac" || token === "co" || token === "solo" || token === "ben" ? kiffMint(body) : new Response("{}", { status: 401 });
     const used = /\/v1\/voice\/holds\/([^/]+)\/(open|check|settle)$/.exec(String(url));
     if (used) {
@@ -184,6 +209,7 @@ function world(config: Partial<VoiceConfig> = {}) {
   return {
     agents, store, kiffCalls, call, allow, open, end, voiceConfig, now, holds, sessions, access, failing, tafs,
     holdAnswers: (f: typeof holdAnswer) => { holdAnswer = f; },
+    extendAnswers: (f: typeof extendAnswer) => { extendAnswer = f; },
     at: (d: Date) => { clock = d; },
     later: (ms: number) => { clock = new Date(clock.getTime() + ms); },
     mintAnswer: (f: typeof kiffMint) => { kiffMint = f; },
@@ -317,7 +343,7 @@ describe("consent A for voice calls", () => {
 });
 
 describe("starting a voice call", () => {
-  it("refuses before calling KIFF: the switch, another account, Coach, a taf not theirs, no consent, a used day", async () => {
+  it("refuses before calling KIFF: the switch, another account, Coach, a taf not theirs, no consent", async () => {
     const off = world({ on: false });
     await off.allow();
     expect((await off.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_off");
@@ -361,10 +387,7 @@ describe("starting a voice call", () => {
     w.failing.tafs = true;
     expect(await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).toMatchObject({ status: 503, body: { code: "voice_unread" } });
     w.failing.tafs = false;
-    await w.store.put("t_acme#voice-day#2026-12-06", VOICE.daySeconds - 30);
-    const used = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
-    expect(used).toMatchObject({ status: 429, body: { code: "voice_day_used" } });
-    for (const x of [off, elsewhere, w]) expect(x.kiffCalls.filter((c) => c.url.endsWith("/sessions/voice"))).toEqual([]);
+    for (const x of [off, elsewhere]) expect(x.kiffCalls.filter((c) => c.url.endsWith("/sessions/voice"))).toEqual([]);
   });
 
   it("asks KIFF for the call's session on the person's own, and keeps only hashes of the ticket and the session", async () => {
@@ -372,7 +395,7 @@ describe("starting a voice call", () => {
     await w.allow();
     const r = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { car: true } });
     expect(r.status).toBe(200);
-    expect(r.body).toMatchObject({ url: "wss://voice.example.test", max_seconds: 600, day_left_seconds: VOICE.daySeconds, voice_session: "vs-1", included_seconds_left: 600, credits_per_minute: 20 });
+    expect(r.body).toMatchObject({ url: "wss://voice.example.test", max_seconds: 600, voice_session: "vs-1", included_seconds_left: 600, credits_per_minute: 20 });
     expect(r.body.ticket).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(JSON.stringify(r.body)).not.toContain("kvh_");
     expect(w.kiffCalls.filter((c) => c.url.endsWith("/v1/me/sessions/voice"))).toEqual([{ url: expect.any(String), token: "ana", body: { taf: RAE, agent: "rae", max_seconds: 600 } }]);
@@ -792,9 +815,8 @@ describe("the call's hold", () => {
     // Coach isn't on voice calls: its own line, in the app's language, beside the English error.
     expect(await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: {}, language: "fr" })).toMatchObject({ body: { code: "coach", line: VOICE_REFUSAL_LINES.fr!.coach, error: expect.stringContaining("Coach") } });
     expect((await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: {}, language: "he" })).body.line).toBe(VOICE_REFUSAL_LINES.he!.coach);
-    // Today's minutes are used: the same words the bubble says.
-    await w.store.put("t_acme#voice-day#2026-12-06", VOICE.daySeconds - 30);
-    expect(await start("de")).toMatchObject({ code: "voice_day_used", line: VOICE_REFUSAL_LINES.de!.day_used });
+    // A day's calls no longer stop calls (row 25), so the day's own line is only for an older tafs cloud's code.
+    expect(voiceRefusalLine("voice_day_used", "de")).toBe(VOICE_REFUSAL_LINES.de!.day_used);
     // Consent A keeps its words as they are: no line.
     expect(voiceRefusalLine("consent_a", "fr")).toBeUndefined();
     // Each refusal that had none has its line now, by its code, with a region reading its base language.
@@ -822,7 +844,7 @@ describe("the call's hold", () => {
     }
   });
 
-  it("says what caps the call: the hold's minutes and credits only when they cut it short, else the day, else the call's own limit", async () => {
+  it("says what caps the call's first hold: the hold's minutes and credits only when they cut it short, else its own size", async () => {
     const redeemed = async (w: ReturnType<typeof world>) => {
       const minted = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
       return (await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: minted.ticket, voice_session: minted.voice_session } })).body;
@@ -830,10 +852,11 @@ describe("the call's hold", () => {
     const full = world();
     await full.allow();
     expect(await redeemed(full)).toMatchObject({ max_seconds: 600, max_reason: "time" });
+    // A day's calls cap nothing (row 25): 50 minutes already talked today, and the call still asks its full first hold.
     const day = world();
     await day.allow();
-    await day.store.put("t_acme#voice-day#2026-12-06", VOICE.daySeconds - 200);
-    expect(await redeemed(day)).toMatchObject({ max_seconds: 200, max_reason: "day" });
+    await day.store.put("t_acme#voice-day#2026-12-06", 3000);
+    expect(await redeemed(day)).toMatchObject({ max_seconds: 600, max_reason: "time" });
     // 4 included minutes and 19 credits: a 297 s call, cut short by them.
     const short = world();
     await short.allow();
@@ -847,13 +870,153 @@ describe("the call's hold", () => {
     expect(await redeemed(short)).toMatchObject({ max_seconds: 297, max_reason: "credits" });
   });
 
-  it("asks for the day's minutes left, and calls last no longer than the hold", async () => {
+  it("asks KIFF for a first hold of its own size, whatever the day's calls, and says no day's minutes", async () => {
     const w = world();
     await w.allow();
-    await w.store.put("t_acme#voice-day#2026-12-06", VOICE.daySeconds - 200);
+    await w.store.put("t_acme#voice-day#2026-12-06", 3000);
     const r = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
-    expect(r.body.max_seconds).toBe(200);
-    expect(w.kiffCalls.find((c) => c.url.endsWith("/v1/me/sessions/voice"))?.body).toMatchObject({ max_seconds: 200 });
+    expect(r.body.max_seconds).toBe(VOICE.firstHoldSeconds);
+    expect(r.body).not.toHaveProperty("day_left_seconds");
+    expect(w.kiffCalls.find((c) => c.url.endsWith("/v1/me/sessions/voice"))?.body).toMatchObject({ max_seconds: VOICE.firstHoldSeconds });
+  });
+
+  it("has no call length: a check near the hold's end extends it, and each check renews the record, its credential and the open call", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open();
+    const check = (seconds: number) => w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds } });
+    const extends_ = () => w.kiffCalls.filter((k) => k.url.endsWith("/extend"));
+    // 8 minutes in: 2 minutes or more left, so no extend yet.
+    w.later(480_000);
+    // The included seconds are used first: 600 at the start, so 120 left at 480 s, and none past 600.
+    expect(await check(480)).toMatchObject({ status: 200, body: { left_seconds: 120, more: true, credits_per_minute: 20, included_seconds_left: 120 } });
+    expect(extends_()).toHaveLength(0);
+    // Under 2 minutes left: five more, under a key naming the hold and the length it starts from.
+    w.later(15_000);
+    expect(await check(495)).toMatchObject({ status: 200, body: { seconds: 495, left_seconds: 405, more: true } });
+    expect(extends_().map((k) => k.idem)).toEqual(["vh_1:600"]);
+    expect(w.holds.get("vh_1")).toMatchObject({ max: 900 });
+    const record = await w.store.get(`t_acme#voice-call#${c.call}`) as { expires_at: string; max_seconds: number; opened_at: string };
+    // Renewed to what the hold now pays for (its open, 900 s, a check and a minute), never past it.
+    const coveredEnd = Date.parse(record.opened_at) + (900 + VOICE.checkSeconds + 60) * 1000;
+    expect(record).toMatchObject({ max_seconds: 900, expires_at: new Date(Math.min(w.now().getTime() + VOICE.recordMs, coveredEnd)).toISOString() });
+    // Past the first 11 minutes, the call, its credential and the account's open call are all still its own.
+    w.later(240_000);
+    expect(await check(735)).toMatchObject({ status: 200, body: { left_seconds: 165, included_seconds_left: 0 } });
+    expect(await w.store.get("t_acme#voice-open")).toMatchObject({ call: c.call });
+    expect((await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+    w.later(60_000);
+    expect(await check(795)).toMatchObject({ status: 200, body: { left_seconds: 405, more: true } });
+    expect(extends_().map((k) => k.idem)).toEqual(["vh_1:600", "vh_1:900"]);
+    // It ends when it's ended, and is settled at what it used, past the first hold.
+    w.later(30_000);
+    expect((await w.end(c, { seconds: 825, reason: "hangup" })).body).toEqual({ ended: true, seconds: 825, reason: "hangup" });
+    expect(w.holds.get("vh_1")).toMatchObject({ settled: 825 });
+  });
+
+  it("a call's record never outlives what its hold paid for: a check past it ends the call as credits", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open();
+    w.holds.get("vh_1")!.more = 100;
+    const check = (seconds: number) => w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds } });
+    const record = async (x: typeof w, call: string) => (await x.store.get(`t_acme#voice-call#${call}`)) as VoiceCall;
+    const opened = Date.parse((await record(w, c.call)).opened_at!);
+    // 100 s more: the last hold, 700 s. Each renewal stops at its covered end: the open, 700 s, a check and a minute.
+    w.later(500_000);
+    expect(await check(500)).toMatchObject({ status: 200, body: { left_seconds: 200, more: false } });
+    const covered = opened + (700 + VOICE.checkSeconds + 60) * 1000;
+    for (const at of [600_000, 680_000, 710_000]) {
+      w.later(at - (w.now().getTime() - opened));
+      expect((await check(at / 1000)).status).toBe(200);
+      const r = await record(w, c.call);
+      expect(Date.parse(r.expires_at)).toBeLessThanOrEqual(covered);
+      expect(await w.store.get(`t_acme#voice-open`)).toMatchObject({ call: c.call });
+    }
+    // The hold's seconds used and a check past them, the relay still checking: the call ends as credits, settled at
+    // what the hold paid for, and its credential no longer posts a turn.
+    w.later(covered - 60_000 - w.now().getTime());
+    expect((await check(790)).body.code).toBe("voice_call_ended");
+    expect(await record(w, c.call)).toMatchObject({ state: "ended", reason: "credits", seconds: 700 });
+    expect(w.holds.get("vh_1")).toMatchObject({ settled: 700 });
+    expect(await w.store.get("t_acme#voice-open")).toBeUndefined();
+    const turn = await w.call("POST", `/v1/voice/calls/${c.call}/turns`, { token: c.session, credential: c.credential, body: { turns: [{ role: "person", text: "hi", at: w.now().toISOString() }] } });
+    expect(turn.status).toBeGreaterThanOrEqual(400);
+  });
+
+  it("a check after the call's record ran out renews nothing, and the call is over", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open();
+    w.later(VOICE.recordMs + 1000);
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 600 } })).body.code).toBe("voice_call_ended");
+    expect(w.kiffCalls.some((k) => k.url.endsWith("/extend"))).toBe(false);
+  });
+
+  it("the credits' last extend says no more comes, and the call ends at its hold's end as credits", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open();
+    w.holds.get("vh_1")!.more = 100;
+    const check = (seconds: number) => w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds } });
+    w.later(500_000);
+    // 100 s more, less than an extend's five minutes: the last.
+    expect(await check(500)).toMatchObject({ status: 200, body: { left_seconds: 200, more: false } });
+    w.later(150_000);
+    expect(await check(650)).toMatchObject({ status: 200, body: { left_seconds: 50, more: false } });
+    expect(w.kiffCalls.filter((k) => k.url.endsWith("/extend"))).toHaveLength(1);
+    w.later(60_000);
+    expect(await check(710)).toMatchObject({ status: 200, body: { left_seconds: 0, more: false } });
+
+    // No credits for a minute more: KIFF refuses, nothing changes, and it isn't asked again.
+    const x = world();
+    await x.allow();
+    const d = await x.open();
+    x.holds.get("vh_1")!.more = 30;
+    x.later(500_000);
+    expect(await x.call("POST", `/v1/voice/calls/${d.call}/check`, { token: d.session, credential: d.credential, body: { seconds: 500 } })).toMatchObject({ status: 200, body: { left_seconds: 100, more: false } });
+    x.later(15_000);
+    await x.call("POST", `/v1/voice/calls/${d.call}/check`, { token: d.session, credential: d.credential, body: { seconds: 515 } });
+    expect(x.kiffCalls.filter((k) => k.url.endsWith("/extend"))).toHaveLength(1);
+    expect(x.holds.get("vh_1")).toMatchObject({ max: 600 });
+  });
+
+  it("KIFF ending the call's session at an extend ends the call; one KIFF didn't answer is asked again", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open();
+    const check = (seconds: number) => w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds } });
+    w.extendAnswers(() => ({ status: 503, body: {} }));
+    w.later(500_000);
+    expect(await check(500)).toMatchObject({ status: 200, body: { left_seconds: 100, more: true } });
+    w.extendAnswers(() => undefined);
+    w.later(15_000);
+    expect(await check(515)).toMatchObject({ status: 200, body: { left_seconds: 385, more: true } });
+    expect(w.kiffCalls.filter((k) => k.url.endsWith("/extend")).map((k) => k.idem)).toEqual(["vh_1:600", "vh_1:600"]);
+
+    // KIFF answering that its hold still covers more than its margin keeps the call, and the next check asks again.
+    const e = world();
+    await e.allow();
+    const f = await e.open();
+    const checkE = (seconds: number) => e.call("POST", `/v1/voice/calls/${f.call}/check`, { token: f.session, credential: f.credential, body: { seconds } });
+    e.extendAnswers(() => ({ status: 409, body: { error: "voice_extend_early" } }));
+    e.later(500_000);
+    expect(await checkE(500)).toMatchObject({ status: 200, body: { left_seconds: 100, more: true } });
+    expect(await e.store.get(`t_acme#voice-call#${f.call}`)).toMatchObject({ state: "open" });
+    e.extendAnswers(() => undefined);
+    e.later(15_000);
+    expect(await checkE(515)).toMatchObject({ status: 200, body: { left_seconds: 385, more: true } });
+    expect(e.kiffCalls.filter((k) => k.url.endsWith("/extend")).map((k) => k.idem)).toEqual(["vh_1:600", "vh_1:600"]);
+
+    const x = world();
+    await x.allow();
+    const d = await x.open();
+    x.extendAnswers(() => ({ status: 409, body: { error: "voice_session_ended" } }));
+    x.later(500_000);
+    expect((await x.call("POST", `/v1/voice/calls/${d.call}/check`, { token: d.session, credential: d.credential, body: { seconds: 500 } })).body.code).toBe("voice_call_ended");
+    expect(await x.store.get(`t_acme#voice-call#${d.call}`)).toMatchObject({ state: "ended", reason: "signed_out", seconds: 500 });
+    expect(x.holds.get("vh_1")).toMatchObject({ settled: 500 });
+    expect(await x.store.get("t_acme#voice-open")).toBeUndefined();
   });
 
   it("opens the hold at the redemption; a hold that won't open ends the call before the relay gets its credential", async () => {
@@ -984,7 +1147,7 @@ describe("the call's contract", () => {
     const khmer = world();
     await khmer.allow();
     const low = await khmer.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {}, language: "km" });
-    contract("voice-call", "A voice call with a taf, as every app starts it: consent A read in the app's language and given (409 consent_changed when the words or version aren't the ones in force), the start (POST /v1/tafs/{id}/voice/session) and its refusals by code. The start says how long the call may last (`max_seconds`), the plan's included voice seconds left this period before it (`included_seconds_left`) and the credits a minute past them (`credits_per_minute`); 402 voice_credits when there aren't enough for a minute's call, 402 company_limit when a Company account's calls go past its credits and its monthly spend limit is reached, 402 no_plan without a plan. A refusal that has its words (no_plan, company_limit, voice_credits, voice_unavailable, voice_day_used) also carries `line`, its sentence in the app's language (Accept-Language, its base language, else English), for the app to show as it is. Where a call in the app's language may go badly (the speech model doesn't list it), the start also carries `language_line`, a sentence in that language saying so, for the app to show as it is before the call; elsewhere there's none. The app opens the relay's socket at `url` and sends {type: hello, ticket, voice_session} first, within 5 s; contracts/voice-call-socket.json has the socket's messages.", {
+    contract("voice-call", "A voice call with a taf, as every app starts it: consent A read in the app's language and given (409 consent_changed when the words or version aren't the ones in force), the start (POST /v1/tafs/{id}/voice/session) and its refusals by code. The start says how long the call's first hold lasts (`max_seconds`; a call has no length of its own, and goes on while the account's included minutes and credits pay), the plan's included voice seconds left this period before it (`included_seconds_left`) and the credits a minute past them (`credits_per_minute`); 402 voice_credits when there aren't enough for a minute's call, 402 company_limit when a Company account's calls go past its credits and its monthly spend limit is reached, 402 no_plan without a plan. A refusal that has its words (no_plan, company_limit, voice_credits, voice_unavailable) also carries `line`, its sentence in the app's language (Accept-Language, its base language, else English), for the app to show as it is. Where a call in the app's language may go badly (the speech model doesn't list it), the start also carries `language_line`, a sentence in that language saying so, for the app to show as it is before the call; elsewhere there's none. The app opens the relay's socket at `url` and sends {type: hello, ticket, voice_session} first, within 5 s; contracts/voice-call-socket.json has the socket's messages.", {
       consent_read: consentRead.body,
       consent_given: given.body,
       consent_changed: { status: changed.status, code: changed.body.code },
@@ -1037,10 +1200,10 @@ describe("whether a taf's chat can draw Talk", () => {
     expect(await voiceOf(world({ on: false }), RAE)).toEqual({ available: false, why: "off" });
     // On for the account, but no relay to call through: a tap would fail at the start, so no Talk.
     expect(await voiceOf(world({ relayURL: "" }), RAE)).toEqual({ available: false, why: "off" });
-    // Today's voice minutes used up for the account: the start says voice_day_used, so no Talk.
+    // A long day of calls doesn't take Talk away (row 25): only credits end a call, and KIFF says so at the tap.
     const used = world();
-    await used.store.put("t_acme#voice-day#2026-12-06", VOICE.daySeconds - 30);
-    expect(await voiceOf(used, RAE)).toEqual({ available: false, why: "day_used" });
+    await used.store.put("t_acme#voice-day#2026-12-06", 3000);
+    expect(await voiceOf(used, RAE)).toEqual({ available: true });
     // A config tafs cloud can't read says off, and the chat still reads.
     const unread = world();
     unread.failing.config = true;

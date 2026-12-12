@@ -427,7 +427,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     // README.txt names kiff.dev's web dashboard by its own labels, in English as the page shows them ("Settings → Data &
     // deletion → Export my data"): the account's record at KIFF is exported there, not in the app.
     Settings: ["export_readme"],
-    run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "approval_on_demand", "version_blocked_one_waiting", "version_blocked_many_waiting"], // "to run" (and "run out"): the verb, not a run
+    run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "version_blocked_one_waiting", "version_blocked_many_waiting"], // "to run" (and "run out"): the verb, not a run
   };
 
   it("uses the glossary's word for each glossary term, in every line of every language", () => {
