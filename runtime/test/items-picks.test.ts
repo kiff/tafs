@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { checkPicks, PICKS_LIMITS } from "../src/cloud/items.js";
 
-// show_picks: the taf's own part of a products item. The shop's facts come from planque's kept reads, and the how line is
+// A products item's picks (create_item's picks, update_item's set.picks): the taf's own part of it. The shop's facts come from planque's kept reads, and the how line is
 // tafs cloud's, so the call takes read ids, their order and the taf's own lines, and nothing else.
 const reasons = (r: ReturnType<typeof checkPicks>) => ("refused" in r ? r.refused.map((x) => `${x.path} ${x.reason}`) : []);
 
-describe("a show_picks call", () => {
+describe("a products item's picks", () => {
   it("takes ranked picks, then late finds, with the taf's reasons and what it left out", () => {
     const r = checkPicks({ title: "A TV", 
       picks: [

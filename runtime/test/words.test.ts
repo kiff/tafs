@@ -189,7 +189,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
   it("names each item tool in English as the connect step's fallback does, so the two never drift", () => {
     const w = en as Record<string, unknown>;
     for (const [tool, line] of Object.entries(ITEM_LINES)) expect(w[`ct_${tool}`], tool).toBe(line);
-    const own = Object.keys(w).filter((k) => /^ct_tafs_(\w+_items?|show_picks)$/.test(k)).map((k) => k.slice(3)).sort();
+    const own = Object.keys(w).filter((k) => /^ct_tafs_\w+_items?$/.test(k)).map((k) => k.slice(3)).sort();
     expect(own).toEqual(Object.keys(ITEM_LINES).sort());
   });
 

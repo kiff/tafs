@@ -1031,7 +1031,6 @@ export const ur: Partial<Words> = {
   ct_tafs_update_item: "اپنے tafs کو ان کے اپنے آئٹمز اپ ڈیٹ کرنے دیں",
   ct_tafs_list_items: "اپنے tafs کو ان کے اپنے آئٹمز کی فہرست بنانے دیں",
   ct_tafs_read_item: "اپنے tafs کو ان کے اپنے آئٹمز میں سے ایک پڑھنے دیں",
-  ct_tafs_show_picks: "اپنے tafs کو وہ پروڈکٹس دکھانے دیں جو انہوں نے چنے ہیں",
   ct_replaces: "پچھلے کنکشن کی جگہ لیتا ہے",
   start_lead: "شروع کریں Coach کو نیچے والے ٹولز دیتا ہے۔ آپ انہیں اس ڈیوائس پر منظور کرتے ہیں۔",
   start_button: "شروع کریں",

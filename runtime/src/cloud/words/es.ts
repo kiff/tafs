@@ -1032,7 +1032,6 @@ export const es: Words = {
   ct_tafs_update_item: "Permitir que tus tafs actualicen sus propios elementos",
   ct_tafs_list_items: "Permitir que tus tafs enumeren sus propios elementos",
   ct_tafs_read_item: "Permitir que tus tafs lean uno de sus propios elementos",
-  ct_tafs_show_picks: "Permitir que tus tafs te muestren los productos que eligieron",
   ct_replaces: "sustituye a la conexión anterior",
   // Coach's tools step, at the end of a first Start (coach.ts coachToolsStep): its groups, each tool, and their limits from Coach's Cards.
   // Coach's start and a taf made with no plan yet (the first run, 13 Nov).

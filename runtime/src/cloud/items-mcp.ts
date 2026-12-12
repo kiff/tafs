@@ -7,7 +7,7 @@
  * What a model reads back, an item kept or changed included, is data a taf wrote, someone else's words maybe among it,
  * so it comes inside a fence the writer can't guess (framed). A refusal names only paths and reasons, so it comes bare.
  */
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import contract from "../../../contracts/taf-item.json" with { type: "json" };
 import { type CoachStore, OP_ARG } from "./coach.js";
 import {
@@ -41,7 +41,7 @@ export interface ItemsMCPConfig {
   tafOf: (tenant: string, agent: string) => Promise<ItemsTaf | undefined>;
   /**
    * planque's product read, by id, on the permit's account (planque-products.ts readProduct, with tafs cloud's
-   * `tafs_products` key). Missing: show_picks is refused, and nothing is kept.
+   * `tafs_products` key). Missing: a products item (create_item with `picks`) is refused, and nothing is kept.
    */
   productRead?: (tenant: string, readId: string) => Promise<ProductReadResult>;
   now: () => Date;
@@ -85,11 +85,6 @@ export const ITEM_TOOLS = [
     inputSchema: withOp(T.read_item),
     annotations: { readOnlyHint: true },
   },
-  {
-    name: "show_picks",
-    description: "Show the person the products this taf picked, as one card: name each pick by the read id browse_product gave (ranked 1, 2, 3…, then any late finds), with your own reason and trade-off, and a short title for the search. Every shop fact (name, price, delivery, returns, picture) comes from the read, never from you. Calling again in the same run replaces the picks. The whole card is kept, or nothing and every problem is named.",
-    inputSchema: withOp(T.show_picks),
-  },
 ] as const;
 
 /**
@@ -106,30 +101,6 @@ export const ITEM_CONNECTIONS = ITEM_TOOLS.map((t) => itemConnectionOf(t as { na
 /** The item tools' actions in KIFF: what an item Card grants, and nothing else does. */
 export const ITEM_ACTIONS: readonly string[] = ITEM_CONNECTIONS.map((t) => t.name);
 
-/** The connection a products search shows its picks through: offered only to an app that checks it (X-Tafs-Item-Tools: 2). */
-export const PICKS_CONNECTION = "tafs_show_picks";
-/**
- * The four item tools every app that checks item tools knows: an account is ready for items when these are connected,
- * whether or not the picks tool is, so an account or a phone from before the picks tool is unchanged.
- */
-export const ITEM_CORE_CONNECTIONS = ITEM_CONNECTIONS.filter((t) => t.name !== PICKS_CONNECTION);
-export const PICKS_CONNECTIONS = ITEM_CONNECTIONS.filter((t) => t.name === PICKS_CONNECTION);
-
-/**
- * Whether the account's item tools are ready, on tafs cloud's own read: `items` for the four (the write and read Cards),
- * `picks` for the picks tool too (its own Card). A plain boolean is the four alone: the picks Card is never signed on it.
- */
-export type ItemsReady = boolean | Readonly<{ items: boolean; picks: boolean }>;
-export function readyOf(r: ItemsReady): { items: boolean; picks: boolean } {
-  return typeof r === "boolean" ? { items: r, picks: false } : { items: r.items, picks: r.items && r.picks };
-}
-
-/** The item actions a readiness gives: the four's with the items ready, the picks tool's only with it connected too. */
-export function readyActions(r: ItemsReady): string[] {
-  const { items, picks } = readyOf(r);
-  return [...(items ? ITEM_CORE_CONNECTIONS.map((t) => t.name) : []), ...(picks ? PICKS_CONNECTIONS.map((t) => t.name) : [])];
-}
-
 /**
  * The item Cards a taf's own draft carries once the account's item tools are connected (draft-the-card): the writes
  * and the reads apart, so reads never use up the writes' count, each refused past its count and never held for the owner.
@@ -138,9 +109,6 @@ export function readyActions(r: ItemsReady): string[] {
 export const ITEM_CARDS = [
   { id: "items-write", actions: ["tafs_create_item", "tafs_update_item"], limit: 500 },
   { id: "items-read", actions: ["tafs_list_items", "tafs_read_item"], limit: 2000 },
-  // A products card a day per search, with room to change the picks: apart from the writes, so a taf that searches never
-  // uses up the items it keeps.
-  { id: "items-picks", actions: ["tafs_show_picks"], limit: 200 },
 ] as const;
 
 /**
@@ -151,12 +119,6 @@ export const ITEM_CARD_BODIES = ITEM_CARDS.map((c) => ({
   id: c.id, on_exceed: "refuse", grants: c.actions.map((action) => ({ action })),
   aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
 }));
-
-/**
- * The item Cards every item taf's draft carries: the write and read Cards. The picks Card (items-picks) is drafted only
- * for a taf that searches products, so it's never in what Coach is told every item taf carries.
- */
-export const ITEM_CORE_CARD_BODIES = ITEM_CARD_BODIES.filter((c) => c.id !== "items-picks");
 
 /** Whether a Card is an item Card by its id, or names an item action on any grant (itemCardsRefusal reads each such one). */
 function touchesItems(raw: unknown): boolean {
@@ -197,16 +159,15 @@ export type ItemCardCheck = (typeof ITEM_CARD_CHECKS)[number];
  * ready (`ready`: items on, itemToolsPlan clean), and only with each item Card exactly as ITEM_CARDS has it, for the
  * draft's own agent: no other grant, no condition, no hold, one daily count. An item action on any other Card is refused.
  */
-export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready: ItemsReady): string | undefined {
+export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready: boolean): string | undefined {
   return itemCardsCheck(cards, agent, ready)?.why;
 }
 
 /** itemCardsRefusal's answer with the check that made it (ITEM_CARD_CHECKS), for the logs. */
-export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: ItemsReady): { check: ItemCardCheck; why: string } | undefined {
+export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: boolean): { check: ItemCardCheck; why: string } | undefined {
   const touching = cards.filter(touchesItems);
   if (!touching.length) return undefined;
-  const r = readyOf(ready);
-  if (!r.items) return { check: "items_not_ready", why: "the account's item tools aren't connected here, or items are off" };
+  if (!ready) return { check: "items_not_ready", why: "the account's item tools aren't connected here, or items are off" };
   const seen = new Set<string>();
   for (const raw of touching) {
     const c = raw as { id?: unknown; subject?: unknown; domain?: unknown; on_exceed?: unknown; hold_expiry?: unknown; grants?: unknown; aggregates?: unknown; revises?: unknown; unchanged?: unknown };
@@ -215,10 +176,6 @@ export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: 
     const want = ITEM_CARDS.find((w) => w.id === c.id || (agent !== "" && c.id === `${agent}-${w.id}`));
     if (!want) return { check: "not_an_item_card", why: "an item action is on a Card that isn't an item Card" };
     if (seen.has(want.id)) return { check: "twice", why: `the item Card ${want.id} is there twice` };
-    // The picks Card only once the account has the picks tool too: a phone from before it never connected it.
-    if (want.actions.some((a) => a === PICKS_CONNECTION) && !r.picks) {
-      return { check: "items_not_ready", why: "the account's product picks tool isn't connected here" };
-    }
     seen.add(want.id);
     const grants = Array.isArray(c.grants) ? c.grants : [];
     const actions = grants.map((g) => (g as { action?: unknown })?.action);
@@ -259,15 +216,12 @@ export function itemCardsCheck(cards: readonly unknown[], agent: string, ready: 
  * What connecting the item tools at `url` (this server's /v1/items/mcp) still needs, from the account's connections:
  * the ones to connect, or the first of their names another connection holds. One there counts as ours only when it's
  * control-marked, at exactly this URL, for exactly its tool: anything else (a vendor's, an older address, another tool)
- * is `taken`, and nothing is drafted over it. Read on every plan, so an "exists" is never taken for "done". `tools` is
- * the four by default; the picks tool is planned on its own (PICKS_CONNECTIONS), so it never holds the four back.
+ * is `taken`, and nothing is drafted over it. Read on every plan, so an "exists" is never taken for "done".
  */
-export function itemToolsPlan(
-  there: ReadonlyArray<{ name: string; url?: unknown; control?: unknown; tool?: unknown }>, url: string, tools: typeof ITEM_CONNECTIONS = ITEM_CORE_CONNECTIONS,
-): { missing: typeof ITEM_CONNECTIONS; taken?: string } {
+export function itemToolsPlan(there: ReadonlyArray<{ name: string; url?: unknown; control?: unknown; tool?: unknown }>, url: string): { missing: typeof ITEM_CONNECTIONS; taken?: string } {
   const byName = new Map(there.map((c) => [c.name, c]));
   const missing: typeof ITEM_CONNECTIONS = [];
-  for (const t of tools) {
+  for (const t of ITEM_CONNECTIONS) {
     const c = byName.get(t.name);
     if (!c) { missing.push(t); continue; }
     if (c.control !== true || c.url !== url || c.tool !== t.tool) return { missing: [], taken: t.name };
@@ -296,7 +250,6 @@ export const ITEM_LINES: Readonly<Record<string, string>> = {
   tafs_update_item: "Let your tafs update their own items",
   tafs_list_items: "Let your tafs list their own items",
   tafs_read_item: "Let your tafs read one of their own items",
-  tafs_show_picks: "Let your tafs show you the products they picked",
 };
 
 /** A connect batch: the body the phone signs and sends as it is, and the lines the owner reads. */
@@ -404,6 +357,8 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
   const limited = () => refusedAnswer([{ path: "", reason: "limit" }]);
   switch (tool.name) {
     case "create_item": {
+      // A products item: tafs cloud builds it from planque's kept reads (keepProducts); the taf names the picks.
+      if (a.kind === "products" || a.picks !== undefined) return await keepProducts(cfg, p, taf, run, viewer, now, a);
       const checked = await checkCreate(a, ctx);
       if ("refused" in checked) return refusedAnswer(checked.refused);
       if (!(await countWrite(cfg.store, p.tenant, taf.id, run, now))) return limited();
@@ -418,6 +373,9 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
     case "update_item": {
       const id = a.id;
       if (typeof id !== "string" || !ITEM_ID.test(id)) return notFound("id");
+      // New picks for a products item: built again from planque's reads, as when it was made.
+      const set = a.set as Record<string, unknown> | undefined;
+      if (set && typeof set === "object" && !Array.isArray(set) && set.picks !== undefined) return await keepProducts(cfg, p, taf, run, viewer, now, a, id);
       // Read again when another write came in between, so neither is lost; the check runs on what's kept now.
       for (let i = 0; i < 3; i++) {
         const from = await getItem(cfg.store, p.tenant, taf.id, id);
@@ -442,36 +400,6 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
       await readBy(cfg, p, taf.id, page.items.map((i) => i.id), now);
       return text(framed("items", { items: page.items.map(listRow), ...(page.next ? { next: page.next } : {}) }, fence()));
     }
-    case "show_picks": {
-      const checked = checkPicks(a);
-      if ("refused" in checked) return refusedAnswer(checked.refused);
-      if (!cfg.productRead) return plainRefusal("product reads aren't connected here");
-      if (!(await countWrite(cfg.store, p.tenant, taf.id, run, now))) return limited();
-      // Each read from planque, on the permit's account only: a read another account kept is not found there.
-      const got = await Promise.all(checked.ok.picks.map((pk) => cfg.productRead!(p.tenant, pk.read_id)));
-      const reads = new Map<string, ProductRead>();
-      const gone: Refusal[] = [];
-      for (const [i, r] of got.entries()) {
-        if ("ok" in r) reads.set(checked.ok.picks[i]!.read_id, r.ok);
-        else if ("gone" in r) gone.push({ path: `picks[${i}].read_id`, reason: "not_found" });
-        else return plainRefusal("planque couldn't give the product reads just now: call again");
-      }
-      if (gone.length) return refusedAnswer(gone);
-      // Held to the permit's own agent and run: a read another taf or another run made reads as not found.
-      const built = buildProducts(checked.ok, reads, { agent: p.subject, ...(p.run ? { run: p.run } : {}), lang: MODEL_VIEW.lang });
-      if ("refused" in built) return refusedAnswer(built.refused);
-      const key = picksKey(run);
-      const fields: ItemFields = { title: { text: checked.ok.title }, state: { code: "done" }, preview: built.ok.stored };
-      for (let i = 0; i < 3; i++) {
-        const from = await getItem(cfg.store, p.tenant, taf.id, `products:${key}`);
-        const kept = from
-          ? await updateItem(cfg.store, p.tenant, from, run, fields, now, taf.reach, built.ok.thumbs)
-          : await createItem(cfg.store, p.tenant, taf.id, run, { id: `products:${key}`, key, kind: "products", fields, thumbs: built.ok.thumbs }, now, taf.reach);
-        if ("ok" in kept) return text(framed("item", { id: kept.ok.item.id, version: kept.ok.version, item: served(kept.ok.item, viewer) }, fence()));
-        if (kept.refused === "limit") return limited();
-      }
-      return plainRefusal("the card changed while this call was being kept: call again");
-    }
     case "read_item": {
       for (const k of Object.keys(a)) if (k !== "id") return refusedAnswer([{ path: k, reason: "unknown_field", allowed: ["id"] }]);
       const id = a.id;
@@ -485,12 +413,101 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
 
 const fence = () => randomBytes(9).toString("hex");
 
+/** How long a product read is kept here once read: the hour planque keeps it, so the same picks shown again ask nothing. */
+export const PRODUCT_READ_CACHE_MS = 60 * 60_000;
+const readKey = (tenant: string, readId: string) => `${tenant}#product-read#${readId}`;
+
 /**
- * A products item's key: one card for each run, so calling again in the run replaces its picks. The run as it is when it
- * makes a valid key, else a hash of it, so a long or unusual run id still keeps one card.
+ * A planque product read, by id, for the permit's account: from what this server kept of it when there is one, else
+ * planque's answer, kept for PRODUCT_READ_CACHE_MS from its own read time. Only a read that came back whole is kept;
+ * gone or unavailable is asked again next time.
  */
-export function picksKey(run: string): string {
-  return ITEM_ID.test(`products:${run}`) ? run : `r_${createHash("sha256").update(run).digest("base64url").slice(0, 43)}`;
+async function productReadFor(cfg: ItemsMCPConfig, tenant: string, readId: string, now: Date): Promise<ProductReadResult> {
+  const kept = await cfg.store.get(readKey(tenant, readId)).catch(() => undefined) as ProductRead | undefined;
+  if (kept && kept.id === readId) return { ok: kept };
+  const got = await cfg.productRead!(tenant, readId);
+  if ("ok" in got) {
+    const until = Math.max(now.getTime() + 60_000, (Date.parse(got.ok.read_at) || now.getTime()) + PRODUCT_READ_CACHE_MS);
+    await cfg.store.put(readKey(tenant, readId), got.ok, new Date(Math.min(until, now.getTime() + PRODUCT_READ_CACHE_MS))).catch(() => undefined);
+  }
+  return got;
+}
+
+/**
+ * A products item, made or given new picks: \`create_item\` with \`kind: "products"\`, the taf's own \`key\` and \`title\`, and
+ * \`picks\` (the read ids in order, the taf's reasons, what it left out); or \`update_item\` with \`set.picks\` (and the
+ * title, if it changes) on a products item. tafs cloud reads each pick from planque for the permit's account, held to the
+ * permit's agent and run, and builds the item itself: the shop's facts are the reads', never the taf's, and each picture's
+ * address stays on the record. The same item writes, Cards and limits as any item: no tool or Card of its own.
+ */
+async function keepProducts(cfg: ItemsMCPConfig, p: Permit, taf: ItemsTaf, run: string, viewer: ItemViewer, now: Date,
+  a: Record<string, unknown>, updating?: string) {
+  const refused: Refusal[] = [];
+  const allowed = updating ? ["id", "set"] : ["key", "kind", "title", "picks"];
+  for (const k of Object.keys(a)) if (!allowed.includes(k)) refused.push({ path: k, reason: "unknown_field", allowed });
+  const set = (updating ? a.set : a) as Record<string, unknown>;
+  if (updating) for (const k of Object.keys(set)) if (!["title", "picks"].includes(k)) refused.push({ path: `set.${k}`, reason: "unknown_field", allowed: ["title", "picks"] });
+  let key: string | undefined;
+  if (!updating) {
+    if (a.kind !== "products") refused.push({ path: "picks", reason: "not_allowed" });
+    if (typeof a.key !== "string" || !ITEM_ID.test(`products:${a.key}`)) refused.push({ path: "key", reason: a.key === undefined ? "missing" : "bad_value" });
+    else key = a.key;
+  }
+  const from = updating ? await getItem(cfg.store, p.tenant, taf.id, updating) : undefined;
+  if (updating && !from) return refusedAnswer([{ path: "id", reason: "not_found" }]);
+  if (from && from.item.kind !== "products") return refusedAnswer([{ path: "set.picks", reason: "not_allowed" }]);
+  // The title the call gives ({text, quoted?}, as every item's), or on an update the one the item has.
+  const given = set.title as { text?: unknown; quoted?: unknown } | undefined;
+  const titlePath = updating ? "set.title" : "title";
+  if (given !== undefined && (!given || typeof given !== "object" || Array.isArray(given)
+    || Object.keys(given).some((k) => k !== "text" && k !== "quoted") || (given.quoted !== undefined && given.quoted !== true))) {
+    refused.push({ path: titlePath, reason: "bad_value" });
+  }
+  const title = given !== undefined ? (given && typeof given === "object" ? given.text : given) : from?.item.fields.title.text;
+  const quoted = given !== undefined ? given?.quoted === true : from?.item.fields.title.quoted === true;
+  const picks = set.picks as Record<string, unknown> | undefined;
+  const checked = checkPicks(picks && typeof picks === "object" && !Array.isArray(picks) ? { ...picks, title } : picks);
+  if ("refused" in checked) {
+    for (const r of checked.refused) refused.push({ ...r, path: r.path === "title" ? `${titlePath}.text` : `${updating ? "set." : ""}picks${r.path ? "." + r.path : ""}` });
+  }
+  if (refused.length || "refused" in checked) return refusedAnswer(refused);
+  if (!cfg.productRead) return plainRefusal("product reads aren't connected here");
+  if (!(await countWrite(cfg.store, p.tenant, taf.id, run, now))) return refusedAnswer([{ path: "", reason: "limit" }]);
+  // Each read from planque (or kept here), on the permit's account only: a read another account kept is not found there.
+  const got = await Promise.all(checked.ok.picks.map((pk) => productReadFor(cfg, p.tenant, pk.read_id, now)));
+  const reads = new Map<string, ProductRead>();
+  const gone: Refusal[] = [];
+  const at = updating ? "set.picks" : "picks";
+  for (const [i, r] of got.entries()) {
+    if ("ok" in r) reads.set(checked.ok.picks[i]!.read_id, r.ok);
+    else if ("gone" in r) gone.push({ path: `${at}.picks[${i}].read_id`, reason: "not_found" });
+    else return plainRefusal("planque couldn't give the product reads just now: call again");
+  }
+  if (gone.length) return refusedAnswer(gone);
+  // Held to the permit's own agent and run: a read another taf or another run made reads as not found.
+  const built = buildProducts(checked.ok, reads, { agent: p.subject, ...(p.run ? { run: p.run } : {}), lang: MODEL_VIEW.lang });
+  if ("refused" in built) return refusedAnswer(built.refused.map((r) => ({ ...r, path: `${at}.${r.path}` })));
+  const fields: ItemFields = { title: { text: checked.ok.title, ...(quoted ? { quoted: true as const } : {}) }, state: { code: "done" }, preview: built.ok.stored };
+  if (!from) {
+    const id = `products:${key!}`;
+    const kept = await createItem(cfg.store, p.tenant, taf.id, run, { id, key: key!, kind: "products", fields, thumbs: built.ok.thumbs }, now, taf.reach);
+    if ("refused" in kept) {
+      return kept.refused === "exists"
+        ? text(JSON.stringify({ refused: [{ path: "key", reason: "exists" }], id }), true)
+        : refusedAnswer([{ path: "", reason: "limit" }]);
+    }
+    return text(framed("item", { id, version: kept.ok.version, item: served(kept.ok.item, viewer) }, fence()));
+  }
+  // Read again when another write came in between, so neither is lost.
+  let base = from;
+  for (let i = 0; i < 3; i++) {
+    const kept = await updateItem(cfg.store, p.tenant, base, run, { ...base.item.fields, ...fields }, now, taf.reach, built.ok.thumbs);
+    if ("ok" in kept) return text(framed("item", { id: updating, version: kept.ok.version, item: served(kept.ok.item, viewer) }, fence()));
+    const again = await getItem(cfg.store, p.tenant, taf.id, updating!);
+    if (!again) return refusedAnswer([{ path: "id", reason: "not_found" }]);
+    base = again;
+  }
+  return plainRefusal("the item changed while this call was being kept: read it and call again");
 }
 
 /**

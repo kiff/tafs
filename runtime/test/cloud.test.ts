@@ -14,7 +14,7 @@ import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, c
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
-import { ITEM_CORE_CONNECTIONS as ITEM_CONNECTIONS, ITEM_LINES, itemConnections, PICKS_CONNECTIONS } from "../src/cloud/items-mcp.js";
+import { ITEM_CONNECTIONS, ITEM_LINES, itemConnections } from "../src/cloud/items-mcp.js";
 import { BOT_POSTS, definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
 import type { Held, Mandate } from "../src/cloud/home.js";
 import { headlineOf, mascotMotionOf, windowWords } from "../src/cloud/home.js";
@@ -3962,20 +3962,6 @@ describe("Setup (kiff/agents#91)", () => {
     // All four: given.
     w.account.connections = [...coach, ...ours];
     expect(await tools()).toEqual({ state: "given" });
-    // An app whose check takes the picks tool too (2) is given it on its own, after the four, with its own Card's limit;
-    // one that checks the four (1) reads "given" as before, so an account or a phone from before it is unchanged.
-    const picksApp = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test", "x-tafs-item-tools": "2" } })).body.tools;
-    const picks = await picksApp();
-    expect(names(picks)).toEqual(PICKS_CONNECTIONS.map((t) => t.name));
-    expect(groupsOf(picks).at(-1)!.tools.map((x) => [x.tool, x.card, x.limit, x.in_draft])).toEqual([["tafs_show_picks", "items-picks", 200, false]]);
-    w.account.connections = [...coach, ...ours, ...(itemConnections(PICKS_CONNECTIONS, at, "tafs_op") as Array<{ name: string }>)];
-    expect(await picksApp()).toEqual({ state: "given" });
-    // With the four missing too, an app that sends 2 gets all five in one batch: the four first.
-    w.account.connections = coach;
-    expect(names(await picksApp())).toEqual([...ITEM_CONNECTIONS, ...PICKS_CONNECTIONS].map((t) => t.name));
-    // Any other value is no check at all: Coach's tools as before items.
-    expect(await (async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test", "x-tafs-item-tools": "3" } })).body.tools)()).toEqual({ state: "given" });
-    w.account.connections = [...coach, ...ours];
     // A vendor's connection holds an item name: the item tools are left out (items stay off for the account), Coach's given.
     w.account.connections = [...coach, { name: "tafs_create_item", url: "https://crm.example/mcp", tool: "tafs_create_item" }];
     expect(await tools()).toEqual({ state: "given" });

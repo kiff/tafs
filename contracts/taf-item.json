@@ -416,6 +416,59 @@
           "link",
           "folder"
         ]
+      },
+      "picks": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "picks"
+        ],
+        "properties": {
+          "picks": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "read_id"
+              ],
+              "properties": {
+                "read_id": {
+                  "type": "string",
+                  "pattern": "^prd_[A-Za-z0-9]{1,64}$",
+                  "description": "The id browse_product gave for the page read."
+                },
+                "rank": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                },
+                "late": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "trade_off": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          },
+          "left_out": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "description": "A products item's picks, which tafs cloud builds the item from: planque's read ids in order (ranked 1, 2, 3…, then late finds), the taf's own reason and trade-off for each, and what it left out. Only with kind \"products\" (create_item) or on a products item (update_item set). Every shop fact comes from planque's read, never from here."
       }
     },
     "create_item": {
@@ -570,6 +623,9 @@
         },
         "refs": {
           "$ref": "#/$defs/refs"
+        },
+        "picks": {
+          "$ref": "#/$defs/picks"
         }
       }
     },
@@ -788,6 +844,9 @@
                   "type": "null"
                 }
               ]
+            },
+            "picks": {
+              "$ref": "#/$defs/picks"
             }
           }
         },
@@ -838,65 +897,6 @@
         "id": {
           "type": "string",
           "minLength": 1
-        }
-      }
-    },
-    "show_picks": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "title",
-        "picks"
-      ],
-      "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 120,
-          "description": "A short title for the search, in the person's words."
-        },
-        "picks": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 12,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "read_id"
-            ],
-            "properties": {
-              "read_id": {
-                "type": "string",
-                "pattern": "^prd_[A-Za-z0-9]{1,64}$",
-                "description": "The id browse_product gave for the page read."
-              },
-              "rank": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 8
-              },
-              "late": {
-                "type": "boolean",
-                "const": true
-              },
-              "reason": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 200
-              },
-              "trade_off": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 200
-              }
-            }
-          }
-        },
-        "left_out": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 300
         }
       }
     }

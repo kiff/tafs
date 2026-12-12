@@ -1027,7 +1027,6 @@ export const lt: Words = {
   ct_tafs_update_item: "Leisti savo taf atnaujinti savo elementus",
   ct_tafs_list_items: "Leisti savo taf išvardyti savo elementus",
   ct_tafs_read_item: "Leisti savo taf perskaityti vieną iš savo elementų",
-  ct_tafs_show_picks: "Leisti savo taf parodyti jums produktus, kuriuos jie išrinko",
   ct_replaces: "pakeičia ankstesnį ryšį",
   start_lead: "Pradėjus Coach gauna žemiau esančius įrankius. Juos patvirtini šiame įrenginyje.",
   start_button: "Pradėti",

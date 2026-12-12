@@ -1027,7 +1027,6 @@ export const tr: Words = {
   ct_tafs_update_item: "taf'larınızın kendi öğelerini güncellemesine izin verin",
   ct_tafs_list_items: "taf'larınızın kendi öğelerini listelemesine izin verin",
   ct_tafs_read_item: "taf'larınızın kendi öğelerinden birini okumasına izin verin",
-  ct_tafs_show_picks: "taf'larınızın seçtikleri ürünleri size göstermesine izin verin",
   ct_replaces: "önceki bağlantının yerini alır",
   start_lead: "Başlat, Coach'a aşağıdaki araçları verir. Onları bu cihazda siz onaylarsınız.",
   start_button: "Başlat",

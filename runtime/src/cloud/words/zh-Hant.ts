@@ -1027,7 +1027,6 @@ export const zhHant: Words = {
   ct_tafs_update_item: "讓您的 taf 更新它們自己的項目",
   ct_tafs_list_items: "讓您的 taf 列出它們自己的項目",
   ct_tafs_read_item: "讓您的 taf 讀取它們自己的一個項目",
-  ct_tafs_show_picks: "讓您的 taf 向您顯示它們挑選的商品",
   ct_replaces: "取代先前的連線",
   start_lead: "啟動會把下列工具交給 Coach。您在這部裝置上核准它們。",
   start_button: "啟動",

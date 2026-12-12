@@ -1027,7 +1027,6 @@ export const cs: Words = {
   ct_tafs_update_item: "Dovolit tafům aktualizovat jejich vlastní položky",
   ct_tafs_list_items: "Dovolit tafům vypsat jejich vlastní položky",
   ct_tafs_read_item: "Dovolit tafům přečíst jednu z jejich vlastních položek",
-  ct_tafs_show_picks: "Dovolit tafům ukázat vám produkty, které vybraly",
   ct_replaces: "nahrazuje dřívější připojení",
   start_lead: "Start dá Coachovi nástroje níže. Schvalujete je na tomto zařízení.",
   start_button: "Spustit",

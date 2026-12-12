@@ -1032,7 +1032,6 @@ export const nl: Words = {
   ct_tafs_update_item: "Je tafs hun eigen onderdelen laten bijwerken",
   ct_tafs_list_items: "Je tafs hun eigen onderdelen laten opsommen",
   ct_tafs_read_item: "Je tafs een van hun eigen onderdelen laten lezen",
-  ct_tafs_show_picks: "Je tafs de producten laten tonen die ze hebben gekozen",
   ct_replaces: "vervangt de eerdere koppeling",
   // Coach's tools step, at the end of a first Start (coach.ts coachToolsStep): its groups, each tool, and their limits from Coach's Cards.
   // Coach's start and a taf made with no plan yet (the first run, 13 Nov).

@@ -1027,7 +1027,6 @@ export const et: Words = {
   ct_tafs_update_item: "Luba oma tafidel uuendada oma kirjeid",
   ct_tafs_list_items: "Luba oma tafidel loetleda oma kirjeid",
   ct_tafs_read_item: "Luba oma tafidel lugeda üht oma kirjet",
-  ct_tafs_show_picks: "Luba oma tafidel näidata sulle tooteid, mille nad valisid",
   ct_replaces: "asendab varasema ühenduse",
   start_lead: "Start annab Coachile allolevad tööriistad. Sa kiidad need sellel seadmel heaks.",
   start_button: "Alusta",

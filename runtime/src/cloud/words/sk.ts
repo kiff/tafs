@@ -1027,7 +1027,6 @@ export const sk: Words = {
   ct_tafs_update_item: "Dovoliť tafom aktualizovať ich vlastné položky",
   ct_tafs_list_items: "Dovoliť tafom vypísať ich vlastné položky",
   ct_tafs_read_item: "Dovoliť tafom prečítať jednu z ich vlastných položiek",
-  ct_tafs_show_picks: "Dovoliť tafom ukázať vám produkty, ktoré vybrali",
   ct_replaces: "nahrádza skoršie pripojenie",
   start_lead: "Spustenie dá Coachovi nástroje nižšie. Schvaľujete ich na tomto zariadení.",
   start_button: "Spustiť",

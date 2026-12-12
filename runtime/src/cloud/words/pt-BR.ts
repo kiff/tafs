@@ -482,7 +482,6 @@ export const ptBR: Words = {
   ct_tafs_update_item: "Permitir que seus tafs atualizem os próprios itens",
   ct_tafs_list_items: "Permitir que seus tafs listem os próprios itens",
   ct_tafs_read_item: "Permitir que seus tafs leiam um dos próprios itens",
-  ct_tafs_show_picks: "Permitir que seus tafs mostrem os produtos que escolheram",
   ct_replaces: "substitui a conexão anterior",
   cts_title: "Dê ao Coach suas ferramentas",
   cts_details: "Cada ferramenta e seus limites",
