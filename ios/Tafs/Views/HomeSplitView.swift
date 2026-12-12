@@ -293,8 +293,9 @@ struct HomeSplitView: View {
             // As one sidebar for the whole app, the mascot and "tafs" is the way to the tafs list (the owner's
             // layout): every taf is there; beside it, only those relevant now.
             if tab != nil {
+                // Selected (Overview open), it takes the same grey fill as every other selected row: a clear row drew only
+                // an outline, which reads as keyboard focus.
                 NavigationLink(value: HomeSelection.overview) { brand.modifier(drives(Words.App.name, .overview)) }
-                    .listRowBackground(Color.clear)
             }
             if tab != nil {
                 // The app's screens, each an item, opened beside the sidebar.
