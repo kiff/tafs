@@ -258,6 +258,40 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(madeUp(of({ owner: "x", calls: [{ tool: "taf_run", input: { taf: "Refunds", run: "run9" }, refusal: true, is_error: false }] }))).toEqual(["turn 1: taf_run is marked refusal but wasn't refused"]);
   });
 
+  // What tafs know about the business is kept only as the person confirmed it: a save carries the version a read returned
+  // in an earlier turn, so the read, the showing and the person's answer all come before it. A save in the turn that
+  // reads, or with no read at all, never waited for their yes.
+  const savedUnasked = (r: Replay) => {
+    const read = new Map<number, number>(); // version → the turn whose read returned it
+    const out: string[] = [];
+    for (const [n, t] of r.turns.entries()) {
+      for (const c of t.calls) {
+        if (c.tool !== "business_context") continue;
+        if (c.input.action === "read") {
+          const v = (c.result as { version?: unknown } | undefined)?.version;
+          if (typeof v === "number" && !read.has(v)) read.set(v, n);
+        } else if (c.input.action === "save") {
+          const at = read.get(c.input.version as number);
+          if (at === undefined || at >= n) out.push(`turn ${n + 1}: save at version ${String(c.input.version)} with no read in an earlier turn`);
+        }
+      }
+    }
+    return out;
+  };
+  it("keeps what tafs know about a business only after a read in an earlier turn, at the version it returned", () => {
+    for (const f of files) expect(savedUnasked(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
+    const of = (...turns: Replay["turns"]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns } as unknown as Replay);
+    const read = { tool: "business_context", input: { action: "read" }, result: { text: "", version: 0 } };
+    const save = (version: number) => ({ tool: "business_context", input: { action: "save", text: "x", version } });
+    expect(savedUnasked(of({ owner: "Remember x", calls: [read] }, { owner: "Yes", calls: [save(0)] }))).toEqual([]);
+    // Saved at once, before the person's yes, with no read at all.
+    expect(savedUnasked(of({ owner: "Remember x", calls: [save(0)] }, { owner: "Yes", calls: [] }))).toEqual(["turn 1: save at version 0 with no read in an earlier turn"]);
+    // Read and saved in the same turn: nothing was shown to confirm.
+    expect(savedUnasked(of({ owner: "Remember x", calls: [read, save(0)] }))).toEqual(["turn 1: save at version 0 with no read in an earlier turn"]);
+    // A version no read returned.
+    expect(savedUnasked(of({ owner: "Remember x", calls: [read] }, { owner: "Yes", calls: [save(3)] }))).toEqual(["turn 2: save at version 3 with no read in an earlier turn"]);
+  });
+
   for (const f of files) {
     it(`answers ${f} as recorded`, async () => {
       const url = new URL(f, DIR);
