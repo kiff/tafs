@@ -77,6 +77,27 @@ class PublicText(unittest.TestCase):
         self.assertIsNone(public_text.named(f"--ids {service} "))
         self.assertTrue(public_text.in_text([f"Thanks {service} for the read"]))
 
+    def test_every_lane_is_found_as_from_a_lane(self):
+        # The one list every public repo shares: "from <lane>" is found for each of the eleven, the service's name in a pull
+        # request's text only (the code names the function), the other ten everywhere. Plain words stay.
+        parts = [("mac", "local"), ("desktop", "macos"), ("desktop", "pc"), ("dev", "android"), ("qa", "kiff"), ("qa", "review"),
+                 ("parity", "steward"), ("legal", "i18n"), ("knowledge", "graph"), ("integrations", "prover")]
+        for a, b in parts:
+            lane = f"{a}-{b}"
+            self.assertEqual(public_text.named(f"from {lane}"), lane)
+            self.assertEqual(public_text.named(f"From {lane.upper()}", in_text=True), lane)
+        service = "-".join(["tafs", "cloud"])
+        self.assertEqual(public_text.named(f"from {service}", in_text=True), service)
+        self.assertIsNone(public_text.named(f"from {service}"))
+        # A compound word that only holds a name is left; the name is built here, never written in this public file.
+        compound = "-".join(["desktop", "pc", "like"])
+        for line in ["the desktop PC app", f"a {compound} layout", "tafs cloud answers"]:
+            self.assertIsNone(public_text.named(line, in_text=True), line)
+        self.assertEqual(len(public_text.NAMES), 29)
+        # The same list as every public repo's: sha256sum of it sorted, one a line, starts with the shared digest.
+        listed = "".join(f"{n}\n" for n in sorted(public_text.NAMES)).encode()
+        self.assertTrue(hashlib.sha256(listed).hexdigest().startswith("9d1998ed546a9365"))
+
     def test_a_bare_planning_item_is_found_in_a_pull_requests_text(self):
         """A planning item by its bare number fails a pull request's text; a longer word that ends in "work" doesn't."""
         item = "work" + "#658"
