@@ -220,6 +220,18 @@ struct VoiceCallScreen: View {
     /// The call's raised surface: the chevron's circle and Mute's (the mockup's `.callbar .mute`).
     static let panel = Color(hex: 0x2A2E3A)
 
+    /// The call screen's Mute: Unmute while muted, the microphone off until then.
+    private var muteButton: some View {
+        Button { voice.mute(!voice.muted) } label: {
+            Self.control(voice.muted ? "mic.slash.fill" : "mic.fill", voice.muted ? Words.Voice.Call.muted : Words.Voice.Call.mute,
+                         fill: voice.muted ? Self.text : Self.panel, ink: voice.muted ? Self.ground : Self.text)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(voice.muted ? Words.Voice.Call.unmute : Words.Voice.Call.mute)
+        .accessibilityAddTraits(.isButton)
+    }
+
     /// One of the call's round buttons, with its name under it (the mockup's `.ctl`).
     static func control(_ symbol: String, _ label: String, fill: Color, ink: Color) -> some View {
         VStack(spacing: 6) {
@@ -299,15 +311,12 @@ struct VoiceCallScreen: View {
                 // in use and whose tap lists the outputs (or switches earpiece and speaker on an iPhone with nothing else).
                 if !state.over {
                     HStack(alignment: .top, spacing: 28) {
-                        Button { voice.mute(!voice.muted) } label: {
-                            Self.control(voice.muted ? "mic.slash.fill" : "mic.fill", voice.muted ? Words.Voice.Call.muted : Words.Voice.Call.mute,
-                                         fill: voice.muted ? Self.text : Self.panel, ink: voice.muted ? Self.ground : Self.text)
+                        // Muted, the same button is Unmute (its own name, which the UI tests find it by).
+                        if voice.muted {
+                            muteButton.accessibilityIdentifier("voice-call.unmute")
+                        } else {
+                            muteButton.accessibilityIdentifier("voice-call.screen-mute")
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(voice.muted ? Words.Voice.Call.unmute : Words.Voice.Call.mute)
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityIdentifier(voice.muted ? "voice-call.unmute" : "voice-call.screen-mute")
                         // One End call: it hangs up and goes back to the chat, where the results are.
                         Button { voice.hangUp(); voice.close() } label: {
                             Self.control("xmark", Words.Voice.Call.endCall, fill: Self.end, ink: .white)
