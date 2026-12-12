@@ -1,1 +1,2 @@
 - Android: a call no longer hangs up on a message type the relay adds later. The call screen and bar now show when the voice asks whether to go on (Keep going, or no more reminders this call), when credits run low (counting down, under a minute at the end), the minutes left as the call uses them, and "Muted · the taf can't hear you".
+- Android: Save or Share on a data download that's no longer kept says so, and that a new one can be started, instead of an error on our side.

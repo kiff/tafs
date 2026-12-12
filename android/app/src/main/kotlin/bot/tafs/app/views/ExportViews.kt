@@ -194,10 +194,12 @@ fun DataExportRow(
     error = null
     scope.launch {
       try {
-        val fresh = freshZip(onRead)
+        val read = onRead()
+        val fresh = freshZip(read)
         val url = fresh?.url
         if (fresh == null || url == null) {
-          error = Words.Error.onOurSide
+          // A download that's no longer kept (its 24 hours over, or deleted) says so; only a read that failed is on our side.
+          error = zipMissingWords(read)
           return@launch
         }
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
@@ -361,8 +363,19 @@ internal fun copyToFile(input: java.io.InputStream, to: File): Fetched {
  * link for a minute and a row can stay on screen far longer. Null when the read fails or the zip isn't ready any more, and then
  * nothing is downloaded: the row's old link is never tried.
  */
+internal fun freshZip(read: bot.tafs.app.kiff.DataExportStatus?): bot.tafs.app.kiff.DataExportStatus? =
+  read?.takeIf { it.ready }
+
+/** [freshZip] of a read made now, at the tap. */
 internal suspend fun freshZip(onRead: suspend () -> bot.tafs.app.kiff.DataExportStatus?): bot.tafs.app.kiff.DataExportStatus? =
-  onRead()?.takeIf { it.ready }
+  freshZip(onRead())
+
+/**
+ * Why there's no zip to download at the tap: tafs cloud answered and the download isn't kept any more ([read] not ready), so the
+ * person can start a new one; or the read itself failed (null), which is on our side.
+ */
+internal fun zipMissingWords(read: bot.tafs.app.kiff.DataExportStatus?): String =
+  if (read != null && !read.ready) Words.Export.downloadGone else Words.Error.onOurSide
 
 internal fun clearDownloads(dir: File) {
   dir.listFiles()?.filter { it.name.startsWith(ExportWords.ZIP_PREFIX) }?.forEach { it.delete() }

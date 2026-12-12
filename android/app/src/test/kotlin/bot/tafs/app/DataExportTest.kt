@@ -5,6 +5,9 @@ import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.PlanqueClient
 import bot.tafs.app.kiff.TafsCloud
 import bot.tafs.app.model.ExportWords
+import bot.tafs.app.model.Words
+import bot.tafs.app.views.freshZip
+import bot.tafs.app.views.zipMissingWords
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
@@ -25,6 +28,21 @@ import org.junit.Test
 class DataExportTest {
   private val transport = FakeTransport()
   private val route = "/v1/me/data-export"
+
+  /**
+   * Save after the download's 24 hours: tafs cloud answers and it's no longer kept, so the person is told so and can start a new
+   * one. Only a read that failed is on our side; a ready one downloads.
+   */
+  @Test fun anExpiredDownloadSaysItsGoneNotThatItsOnOurSide() {
+    for (gone in listOf(DataExportStatus("none"), DataExportStatus("expired"), DataExportStatus("ready", url = null))) {
+      assertNull(freshZip(gone))
+      assertEquals(gone.status, Words.Export.downloadGone, zipMissingWords(gone))
+    }
+    assertNull(freshZip(null))
+    assertEquals(Words.Error.onOurSide, zipMissingWords(null))
+    val ready = DataExportStatus("ready", url = "https://example.test/z.zip")
+    assertEquals(ready, freshZip(ready))
+  }
 
   @Test fun theStatusIsReadAsTafsCloudSaysIt() {
     val ready = DataExportStatus.read("""{"status":"ready","at":"2026-12-08T17:00:00.000Z","size":1048576,"url":"https://files.example/x.zip?sig=1","expires":"2026-12-08T17:01:00Z"}""".toByteArray())!!
