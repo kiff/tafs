@@ -1123,6 +1123,41 @@
     <string name="commerce_compare_price">السعر</string>
     <string name="commerce_compare_returns">الإرجاع</string>
     <string name="commerce_compare_shop">المتجر</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="zero">%2$s–%1$s يوم</item>
+        <item quantity="one">%2$s–%1$s يوم</item>
+        <item quantity="two">%2$s–%1$s يوم</item>
+        <item quantity="few">%2$s–%1$s أيام</item>
+        <item quantity="many">%2$s–%1$s يومًا</item>
+        <item quantity="other">%2$s–%1$s يوم</item>
+    </plurals>
+    <string name="commerce_delivery_free">توصيل مجاني</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="zero">لا أيام أو أكثر</item>
+        <item quantity="one">يوم واحد أو أكثر</item>
+        <item quantity="two">يومان أو أكثر</item>
+        <item quantity="few">%1$s أيام أو أكثر</item>
+        <item quantity="many">%1$s يومًا أو أكثر</item>
+        <item quantity="other">%1$s يوم أو أكثر</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="zero">لا أيام</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$s أيام</item>
+        <item quantity="many">%1$s يومًا</item>
+        <item quantity="other">%1$s يوم</item>
+    </plurals>
+    <string name="commerce_delivery_rate">التوصيل: %1$s</string>
+    <string name="commerce_delivery_same_day">في اليوم نفسه</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="zero">حتى لا أيام</item>
+        <item quantity="one">حتى يوم واحد</item>
+        <item quantity="two">حتى يومان</item>
+        <item quantity="few">حتى %1$s أيام</item>
+        <item quantity="many">حتى %1$s يومًا</item>
+        <item quantity="other">حتى %1$s يوم</item>
+    </plurals>
     <string name="commerce_found">النتائج: %1$s</string>
     <string name="commerce_no_answer">لم يرد في الوقت المناسب</string>
     <string name="commerce_not_stated">لم يذكره المتجر</string>
@@ -1136,6 +1171,25 @@
     <string name="commerce_price_from">من %1$s</string>
     <string name="commerce_price_was">كان %1$s، بحسب المتجر</string>
     <string name="commerce_rank">رقم %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="zero">الإرجاع: لا أيام</item>
+        <item quantity="one">الإرجاع: يوم واحد</item>
+        <item quantity="two">الإرجاع: يومان</item>
+        <item quantity="few">الإرجاع: %1$s أيام</item>
+        <item quantity="many">الإرجاع: %1$s يومًا</item>
+        <item quantity="other">الإرجاع: %1$s يوم</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="zero">إرجاع مجاني: لا أيام</item>
+        <item quantity="one">إرجاع مجاني: يوم واحد</item>
+        <item quantity="two">إرجاع مجاني: يومان</item>
+        <item quantity="few">إرجاع مجاني: %1$s أيام</item>
+        <item quantity="many">إرجاع مجاني: %1$s يومًا</item>
+        <item quantity="other">إرجاع مجاني: %1$s يوم</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">إرجاع مجاني: في أي وقت</string>
+    <string name="commerce_returns_not_permitted">لا يُقبل الإرجاع</string>
+    <string name="commerce_returns_unlimited">الإرجاع: في أي وقت</string>
     <string name="commerce_seller_unstated">لم يذكر المتجر من يبيع هذا المنتج</string>
     <string name="commerce_shop_late">لم يرد %1$s في الوقت المناسب، لذا ليس في هذه القائمة.</string>
     <string name="commerce_show_more">عرض %1$s أخرى</string>
@@ -3456,25 +3510,48 @@
     <string name="voice_bubble_label">تحدّث إلى %1$s</string>
     <string name="voice_bubble_talk">تحدّث</string>
     <string name="voice_call_about">عن الصوت</string>
+    <string name="voice_call_audio">الصوت</string>
     <string name="voice_call_bar_label">فتح المكالمة مع %1$s</string>
     <string name="voice_call_chat">المحادثة</string>
     <string name="voice_call_company_limit_reached">بلغت شركتك حد الإنفاق الشهري. يمكن لمن يدير الفوترة رفعه.</string>
     <string name="voice_call_connecting">جارٍ الاتصال…</string>
+    <string name="voice_call_dont_ask_again">لا تسأل مجددًا في هذه المكالمة</string>
     <string name="voice_call_end">إنهاء</string>
     <string name="voice_call_end_call">إنهاء المكالمة</string>
     <string name="voice_call_ended">انتهت المكالمة.</string>
     <string name="voice_call_ended_credits">انتهت المكالمة: نفدت دقائقك الصوتية وأرصدتك.</string>
     <string name="voice_call_ended_limit">بلغت المكالمة حدها الزمني.</string>
+    <string name="voice_call_keep_going">متابعة</string>
     <string name="voice_call_line">أثناء حديثك، يُرسَل صوتك وردود taf الخاص بك عبر مُرحِّل tafs cloud إلى Microsoft Azure في الاتحاد الأوروبي؛ لا يستطيع الصوت الموافقة أو الرفض أو الدفع، ويمكنك إيقافه من الحساب.</string>
     <string name="voice_call_listening">يستمع…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="zero">أرصدتك على وشك النفاد: بقي نحو %1$s د، بمعدل %2$s في الدقيقة. المكالمة مستمرة.</item>
+        <item quantity="one">أرصدتك على وشك النفاد: بقي نحو %1$s د، بمعدل %2$s في الدقيقة. المكالمة مستمرة.</item>
+        <item quantity="two">أرصدتك على وشك النفاد: بقي نحو %1$s د، بمعدل %2$s في الدقيقة. المكالمة مستمرة.</item>
+        <item quantity="few">أرصدتك على وشك النفاد: بقي نحو %1$s د، بمعدل %2$s في الدقيقة. المكالمة مستمرة.</item>
+        <item quantity="many">أرصدتك على وشك النفاد: بقي نحو %1$s د، بمعدل %2$s في الدقيقة. المكالمة مستمرة.</item>
+        <item quantity="other">أرصدتك على وشك النفاد: بقي نحو %1$s د، بمعدل %2$s في الدقيقة. المكالمة مستمرة.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="zero">أرصدة قليلة · بقي نحو %1$s د</item>
+        <item quantity="one">أرصدة قليلة · بقي نحو %1$s د</item>
+        <item quantity="two">أرصدة قليلة · بقي نحو %1$s د</item>
+        <item quantity="few">أرصدة قليلة · بقي نحو %1$s د</item>
+        <item quantity="many">أرصدة قليلة · بقي نحو %1$s د</item>
+        <item quantity="other">أرصدة قليلة · بقي نحو %1$s د</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">أرصدة قليلة · بقي أقل من دقيقة</string>
     <string name="voice_call_mic_refused">لا يستطيع tafs استخدام الميكروفون. للتحدث إلى taf، اسمح به في إعدادات جهازك.</string>
     <string name="voice_call_minimize">تصغير المكالمة</string>
     <string name="voice_call_minutes_left">الدقائق المضمّنة المتبقية هذا الشهر: %1$s</string>
     <string name="voice_call_mute">كتم الميكروفون</string>
     <string name="voice_call_muted">الميكروفون مكتوم</string>
+    <string name="voice_call_muted_cant_hear">الميكروفون مكتوم · لا يسمعك taf</string>
     <string name="voice_call_no_plan">المكالمات الصوتية تأتي مع خطة. اختر خطة لتتحدث إلى tafs لديك.</string>
     <string name="voice_call_note_label">ملاحظة الصوت · لا تُرسَل إلى taf الخاص بك</string>
     <string name="voice_call_speaking">يتحدّث…</string>
+    <string name="voice_call_still_there">هل ما زلت هنا؟</string>
+    <string name="voice_call_tap_to_go_on">انقر للمتابعة</string>
     <string name="voice_call_thinking">يفكّر…</string>
     <string name="voice_call_unavailable">الصوت غير متاح الآن. حاول مرة أخرى بعد قليل.</string>
     <string name="voice_call_unmute">إلغاء كتم الميكروفون</string>

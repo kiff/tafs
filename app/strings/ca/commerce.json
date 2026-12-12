@@ -4,6 +4,25 @@
   "commerce.compare.price": "Preu",
   "commerce.compare.returns": "Devolucions",
   "commerce.compare.shop": "Botiga",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} dia",
+    "other": "{min}–{count} dies"
+  },
+  "commerce.delivery.free": "Lliurament gratuït",
+  "commerce.delivery.from_days": {
+    "one": "{count} dia o més",
+    "other": "{count} dies o més"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} dia",
+    "other": "{count} dies"
+  },
+  "commerce.delivery.rate": "Lliurament: {price}",
+  "commerce.delivery.same_day": "El mateix dia",
+  "commerce.delivery.within_days": {
+    "one": "Fins a {count} dia",
+    "other": "Fins a {count} dies"
+  },
   "commerce.found": "Resultats: {count}",
   "commerce.no_answer": "No ha respost a temps",
   "commerce.not_stated": "La botiga no ho indica",
@@ -17,6 +36,17 @@
   "commerce.price_from": "des de {price}",
   "commerce.price_was": "{price} abans, segons la botiga",
   "commerce.rank": "núm. {rank}",
+  "commerce.returns.days": {
+    "one": "Devolucions: {count} dia",
+    "other": "Devolucions: {count} dies"
+  },
+  "commerce.returns.free_days": {
+    "one": "Devolucions gratuïtes: {count} dia",
+    "other": "Devolucions gratuïtes: {count} dies"
+  },
+  "commerce.returns.free_unlimited": "Devolucions gratuïtes: en qualsevol moment",
+  "commerce.returns.not_permitted": "Sense devolucions",
+  "commerce.returns.unlimited": "Devolucions: en qualsevol moment",
   "commerce.seller_unstated": "La botiga no ha indicat qui ho ven",
   "commerce.shop_late": "{shop} no ha respost a temps, així que no és en aquesta llista.",
   "commerce.show_more": "Mostra'n {count} més",

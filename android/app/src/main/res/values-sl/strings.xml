@@ -1057,6 +1057,33 @@
     <string name="commerce_compare_price">Cena</string>
     <string name="commerce_compare_returns">Vračila</string>
     <string name="commerce_compare_shop">Trgovina</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s dan</item>
+        <item quantity="two">%2$s–%1$s dneva</item>
+        <item quantity="few">%2$s–%1$s dnevi</item>
+        <item quantity="other">%2$s–%1$s dni</item>
+    </plurals>
+    <string name="commerce_delivery_free">Brezplačna dostava</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s dan ali več</item>
+        <item quantity="two">%1$s dneva ali več</item>
+        <item quantity="few">%1$s dnevi ali več</item>
+        <item quantity="other">%1$s dni ali več</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s dan</item>
+        <item quantity="two">%1$s dneva</item>
+        <item quantity="few">%1$s dnevi</item>
+        <item quantity="other">%1$s dni</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Dostava: %1$s</string>
+    <string name="commerce_delivery_same_day">Isti dan</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Največ %1$s dan</item>
+        <item quantity="two">Največ %1$s dneva</item>
+        <item quantity="few">Največ %1$s dnevi</item>
+        <item quantity="other">Največ %1$s dni</item>
+    </plurals>
     <string name="commerce_found">Rezultati: %1$s</string>
     <string name="commerce_no_answer">Ni odgovoril pravočasno</string>
     <string name="commerce_not_stated">Trgovina tega ne navaja</string>
@@ -1070,6 +1097,21 @@
     <string name="commerce_price_from">od %1$s</string>
     <string name="commerce_price_was">Prej %1$s, pravi trgovina</string>
     <string name="commerce_rank">št. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Vračila: %1$s dan</item>
+        <item quantity="two">Vračila: %1$s dneva</item>
+        <item quantity="few">Vračila: %1$s dnevi</item>
+        <item quantity="other">Vračila: %1$s dni</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Brezplačna vračila: %1$s dan</item>
+        <item quantity="two">Brezplačna vračila: %1$s dneva</item>
+        <item quantity="few">Brezplačna vračila: %1$s dnevi</item>
+        <item quantity="other">Brezplačna vračila: %1$s dni</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Brezplačna vračila: kadar koli</string>
+    <string name="commerce_returns_not_permitted">Brez vračil</string>
+    <string name="commerce_returns_unlimited">Vračila: kadar koli</string>
     <string name="commerce_seller_unstated">Trgovina ni navedla, kdo to prodaja</string>
     <string name="commerce_shop_late">%1$s ni odgovoril pravočasno, zato ga ni na tem seznamu.</string>
     <string name="commerce_show_more">Pokaži še: %1$s</string>
@@ -3296,25 +3338,44 @@
     <string name="voice_bubble_label">Pogovor: %1$s</string>
     <string name="voice_bubble_talk">Pogovor</string>
     <string name="voice_call_about">O glasu</string>
+    <string name="voice_call_audio">Zvok</string>
     <string name="voice_call_bar_label">Odpri klic: %1$s</string>
     <string name="voice_call_chat">Klepet</string>
     <string name="voice_call_company_limit_reached">Vaše podjetje je doseglo svojo mesečno omejitev porabe. Tisti, ki upravlja obračunavanje, jo lahko zviša.</string>
     <string name="voice_call_connecting">Povezovanje…</string>
+    <string name="voice_call_dont_ask_again">V tem klicu ne sprašuj več</string>
     <string name="voice_call_end">Končaj</string>
     <string name="voice_call_end_call">Končaj klic</string>
     <string name="voice_call_ended">Klic se je končal.</string>
     <string name="voice_call_ended_credits">Klic se je končal: porabili ste glasovne minute in kredite.</string>
     <string name="voice_call_ended_limit">Klic je dosegel svojo časovno omejitev.</string>
+    <string name="voice_call_keep_going">Nadaljuj</string>
     <string name="voice_call_line">Ko govorite, gredo vaš glas in odgovori vašega tafa prek posredniškega strežnika tafs cloud v Microsoft Azure v Evropski uniji; z glasom ni mogoče odobriti, zavrniti ali plačati, izklopite pa ga v razdelku Račun.</string>
     <string name="voice_call_listening">Posluša…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="one">Krediti vam pohajajo: ostalo je približno %1$s min, po %2$s na minuto. Klic se nadaljuje.</item>
+        <item quantity="two">Krediti vam pohajajo: ostalo je približno %1$s min, po %2$s na minuto. Klic se nadaljuje.</item>
+        <item quantity="few">Krediti vam pohajajo: ostalo je približno %1$s min, po %2$s na minuto. Klic se nadaljuje.</item>
+        <item quantity="other">Krediti vam pohajajo: ostalo je približno %1$s min, po %2$s na minuto. Klic se nadaljuje.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="one">Malo kreditov · ostalo približno %1$s min</item>
+        <item quantity="two">Malo kreditov · ostalo približno %1$s min</item>
+        <item quantity="few">Malo kreditov · ostalo približno %1$s min</item>
+        <item quantity="other">Malo kreditov · ostalo približno %1$s min</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">Malo kreditov · ostala je manj kot minuta</string>
     <string name="voice_call_mic_refused">tafs ne more uporabljati mikrofona. Če želite govoriti s svojim tafom, ga dovolite v nastavitvah naprave.</string>
     <string name="voice_call_minimize">Pomanjšaj klic</string>
     <string name="voice_call_minutes_left">Preostale vključene minute ta mesec: %1$s</string>
     <string name="voice_call_mute">Izklopi mikrofon</string>
     <string name="voice_call_muted">Mikrofon izklopljen</string>
+    <string name="voice_call_muted_cant_hear">Mikrofon izklopljen · taf vas ne sliši</string>
     <string name="voice_call_no_plan">Glasovni klici so del naročnine. Izberite jo, da se boste lahko pogovarjali s svojimi tafi.</string>
     <string name="voice_call_note_label">Opomba glasu · ni poslana vašemu tafu</string>
     <string name="voice_call_speaking">Govori…</string>
+    <string name="voice_call_still_there">Ste še tam?</string>
+    <string name="voice_call_tap_to_go_on">Tapnite za nadaljevanje</string>
     <string name="voice_call_thinking">Razmišlja…</string>
     <string name="voice_call_unavailable">Glas trenutno ni na voljo. Poskusite čez trenutek.</string>
     <string name="voice_call_unmute">Vklopi mikrofon</string>

@@ -4,6 +4,29 @@
   "commerce.compare.price": "Cena",
   "commerce.compare.returns": "Vrátenie",
   "commerce.compare.shop": "Obchod",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} deň",
+    "few": "{min}–{count} dni",
+    "other": "{min}–{count} dní"
+  },
+  "commerce.delivery.free": "Doprava zadarmo",
+  "commerce.delivery.from_days": {
+    "one": "{count} deň alebo viac",
+    "few": "{count} dni alebo viac",
+    "other": "{count} dní alebo viac"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} deň",
+    "few": "{count} dni",
+    "other": "{count} dní"
+  },
+  "commerce.delivery.rate": "Doručenie: {price}",
+  "commerce.delivery.same_day": "V ten istý deň",
+  "commerce.delivery.within_days": {
+    "one": "Max. {count} deň",
+    "few": "Max. {count} dni",
+    "other": "Max. {count} dní"
+  },
   "commerce.found": "Výsledky: {count}",
   "commerce.no_answer": "Neodpovedal včas",
   "commerce.not_stated": "Obchod neuvádza",
@@ -17,6 +40,19 @@
   "commerce.price_from": "od {price}",
   "commerce.price_was": "Predtým {price}, podľa obchodu",
   "commerce.rank": "č. {rank}",
+  "commerce.returns.days": {
+    "one": "Vrátenie: {count} deň",
+    "few": "Vrátenie: {count} dni",
+    "other": "Vrátenie: {count} dní"
+  },
+  "commerce.returns.free_days": {
+    "one": "Vrátenie zadarmo: {count} deň",
+    "few": "Vrátenie zadarmo: {count} dni",
+    "other": "Vrátenie zadarmo: {count} dní"
+  },
+  "commerce.returns.free_unlimited": "Vrátenie zadarmo: kedykoľvek",
+  "commerce.returns.not_permitted": "Bez možnosti vrátenia",
+  "commerce.returns.unlimited": "Vrátenie: kedykoľvek",
   "commerce.seller_unstated": "Obchod neuviedol, kto to predáva",
   "commerce.shop_late": "{shop} neodpovedal včas, preto v tomto zozname nie je.",
   "commerce.show_more": "Zobraziť ďalšie: {count}",
