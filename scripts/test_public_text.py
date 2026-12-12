@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -130,6 +131,16 @@ class PublicText(unittest.TestCase):
             self.assertEqual(public_text.named("@exampleteam-lane"), name, "an @mention is caught too, outside KEEP")
         finally:
             public_text.NAMES.discard(hashlib.sha256(name.encode()).hexdigest()[:16])
+
+    def test_a_word_of_many_parts_is_read_quickly_and_a_name_deep_in_it_is_found(self):
+        # Anyone can write a review on a public pull request: its words must never hold the check past its time.
+        lane = "-".join(["qa", "kiff"])
+        long_word = "-".join(["a"] * 20000)
+        started = time.monotonic()
+        self.assertIsNone(public_text.named(f"{long_word} note", in_text=True))
+        self.assertEqual(public_text.named(f"{long_word}-{lane}-{long_word}"), lane)
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertGreaterEqual(public_text.RUN_PARTS, 2, "every name on the list has up to two parts")
 
     def test_a_name_in_a_files_path_is_found(self):
         lane = "-".join(["qa", "kiff"])  # built here so this file never spells it out
