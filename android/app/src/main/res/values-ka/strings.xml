@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">ფასი</string>
     <string name="commerce_compare_returns">დაბრუნება</string>
     <string name="commerce_compare_shop">მაღაზია</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s დღე</item>
+        <item quantity="other">%2$s–%1$s დღე</item>
+    </plurals>
+    <string name="commerce_delivery_free">უფასო მიწოდება</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s დღე ან მეტი</item>
+        <item quantity="other">%1$s დღე ან მეტი</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s დღე</item>
+        <item quantity="other">%1$s დღე</item>
+    </plurals>
+    <string name="commerce_delivery_rate">მიწოდება: %1$s</string>
+    <string name="commerce_delivery_same_day">იმავე დღეს</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">მაქს. %1$s დღე</item>
+        <item quantity="other">მაქს. %1$s დღე</item>
+    </plurals>
     <string name="commerce_found">შედეგები: %1$s</string>
     <string name="commerce_no_answer">დროულად არ უპასუხა</string>
     <string name="commerce_not_stated">მაღაზიას არ აქვს მითითებული</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">%1$s-დან</string>
     <string name="commerce_price_was">ადრე %1$s, მაღაზიის თქმით</string>
     <string name="commerce_rank">№%1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">დაბრუნება: %1$s დღე</item>
+        <item quantity="other">დაბრუნება: %1$s დღე</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">უფასო დაბრუნება: %1$s დღე</item>
+        <item quantity="other">უფასო დაბრუნება: %1$s დღე</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">უფასო დაბრუნება: ნებისმიერ დროს</string>
+    <string name="commerce_returns_not_permitted">დაბრუნება შეუძლებელია</string>
+    <string name="commerce_returns_unlimited">დაბრუნება: ნებისმიერ დროს</string>
     <string name="commerce_seller_unstated">მაღაზიას არ მიუთითებია, ვინ ყიდის ამას</string>
     <string name="commerce_shop_late">%1$s დროულად არ გამოეხმაურა, ამიტომ ამ სიაში არ არის.</string>
     <string name="commerce_show_more">კიდევ %1$s-ის ჩვენება</string>
@@ -3166,25 +3196,40 @@
     <string name="voice_bubble_label">საუბარი: %1$s</string>
     <string name="voice_bubble_talk">საუბარი</string>
     <string name="voice_call_about">ხმის შესახებ</string>
+    <string name="voice_call_audio">ხმა</string>
     <string name="voice_call_bar_label">ზარის გახსნა: %1$s</string>
     <string name="voice_call_chat">ჩატი</string>
     <string name="voice_call_company_limit_reached">თქვენმა კომპანიამ მიაღწია თავის თვიურ ხარჯვის ლიმიტს. ანგარიშსწორების მმართველს შეუძლია მისი გაზრდა.</string>
     <string name="voice_call_connecting">უკავშირდება…</string>
+    <string name="voice_call_dont_ask_again">ამ ზარში აღარ იკითხო</string>
     <string name="voice_call_end">დასრულება</string>
     <string name="voice_call_end_call">ზარის დასრულება</string>
     <string name="voice_call_ended">ზარი დასრულდა.</string>
     <string name="voice_call_ended_credits">ზარი დასრულდა: თქვენი ხმოვანი წუთები და კრედიტები ამოიწურა.</string>
     <string name="voice_call_ended_limit">ზარმა თავის დროის ლიმიტს მიაღწია.</string>
+    <string name="voice_call_keep_going">გაგრძელება</string>
     <string name="voice_call_line">როცა ლაპარაკობთ, თქვენი ხმა და თქვენი taf-ის პასუხები tafs cloud-ის რელეს გავლით იგზავნება Microsoft Azure-ში ევროკავშირში; ხმით ვერ დაამტკიცებთ, ვერ უარყოფთ და ვერ გადაიხდით, და მისი გამორთვა შეგიძლიათ ანგარიშში.</string>
     <string name="voice_call_listening">უსმენს…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="one">კრედიტები გეწურებათ: დარჩა დაახლოებით %1$s წთ, წუთში %2$s. ზარი გრძელდება.</item>
+        <item quantity="other">კრედიტები გეწურებათ: დარჩა დაახლოებით %1$s წთ, წუთში %2$s. ზარი გრძელდება.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="one">ცოტა კრედიტი · დარჩა დაახლ. %1$s წთ</item>
+        <item quantity="other">ცოტა კრედიტი · დარჩა დაახლ. %1$s წთ</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">ცოტა კრედიტი · დარჩა წუთზე ნაკლები</string>
     <string name="voice_call_mic_refused">tafs-ს არ შეუძლია მიკროფონის გამოყენება. თქვენს taf-თან სასაუბროდ, დაუშვით ის მოწყობილობის პარამეტრებში.</string>
     <string name="voice_call_minimize">ზარის ჩაკეცვა</string>
     <string name="voice_call_minutes_left">ამ თვეში დარჩენილი ჩართული წუთები: %1$s</string>
     <string name="voice_call_mute">მიკროფონის გამორთვა</string>
     <string name="voice_call_muted">მიკროფონი გამორთულია</string>
+    <string name="voice_call_muted_cant_hear">მიკროფონი გამორთულია · taf ვერ გისმენთ</string>
     <string name="voice_call_no_plan">ხმოვანი ზარები გეგმას მოყვება. აირჩიეთ გეგმა, რომ თქვენს taf-ებს ესაუბროთ.</string>
     <string name="voice_call_note_label">ხმის შენიშვნა · არ იგზავნება თქვენს taf-თან</string>
     <string name="voice_call_speaking">საუბრობს…</string>
+    <string name="voice_call_still_there">ისევ აქ ხართ?</string>
+    <string name="voice_call_tap_to_go_on">შეეხეთ გასაგრძელებლად</string>
     <string name="voice_call_thinking">ფიქრობს…</string>
     <string name="voice_call_unavailable">ხმა ახლა მიუწვდომელია. სცადეთ ცოტა ხანში.</string>
     <string name="voice_call_unmute">მიკროფონის ჩართვა</string>

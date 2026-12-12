@@ -1024,6 +1024,29 @@
     <string name="commerce_compare_price">מחיר</string>
     <string name="commerce_compare_returns">החזרות</string>
     <string name="commerce_compare_shop">חנות</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s ימים</item>
+        <item quantity="two">%2$s–%1$s ימים</item>
+        <item quantity="other">%2$s–%1$s ימים</item>
+    </plurals>
+    <string name="commerce_delivery_free">משלוח חינם</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">יום אחד או יותר</item>
+        <item quantity="two">יומיים או יותר</item>
+        <item quantity="other">%1$s ימים או יותר</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">יום אחד</item>
+        <item quantity="two">יומיים</item>
+        <item quantity="other">%1$s ימים</item>
+    </plurals>
+    <string name="commerce_delivery_rate">משלוח: %1$s</string>
+    <string name="commerce_delivery_same_day">באותו יום</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">עד יום אחד</item>
+        <item quantity="two">עד יומיים</item>
+        <item quantity="other">עד %1$s ימים</item>
+    </plurals>
     <string name="commerce_found">תוצאות: %1$s</string>
     <string name="commerce_no_answer">לא ענתה בזמן</string>
     <string name="commerce_not_stated">החנות לא ציינה</string>
@@ -1037,6 +1060,19 @@
     <string name="commerce_price_from">החל מ-%1$s</string>
     <string name="commerce_price_was">%1$s קודם, לפי החנות</string>
     <string name="commerce_rank">מס׳ %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">החזרות: יום אחד</item>
+        <item quantity="two">החזרות: יומיים</item>
+        <item quantity="other">החזרות: %1$s ימים</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">החזרות חינם: יום אחד</item>
+        <item quantity="two">החזרות חינם: יומיים</item>
+        <item quantity="other">החזרות חינם: %1$s ימים</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">החזרות חינם: בכל עת</string>
+    <string name="commerce_returns_not_permitted">אין החזרות</string>
+    <string name="commerce_returns_unlimited">החזרות: בכל עת</string>
     <string name="commerce_seller_unstated">החנות לא ציינה מי מוכר את זה</string>
     <string name="commerce_shop_late">%1$s לא ענתה בזמן, ולכן היא לא ברשימה הזו.</string>
     <string name="commerce_show_more">הצגת %1$s נוספים</string>
@@ -3248,25 +3284,42 @@
     <string name="voice_bubble_label">לדבר עם %1$s</string>
     <string name="voice_bubble_talk">שיחה קולית</string>
     <string name="voice_call_about">על הקול</string>
+    <string name="voice_call_audio">שמע</string>
     <string name="voice_call_bar_label">פתיחת השיחה עם %1$s</string>
     <string name="voice_call_chat">שיחה</string>
     <string name="voice_call_company_limit_reached">החברה הגיעה למגבלת ההוצאה החודשית שלה. מי שמנהלים את החיוב יכולים להעלות אותה.</string>
     <string name="voice_call_connecting">מתחבר…</string>
+    <string name="voice_call_dont_ask_again">לא לשאול שוב בשיחה הזו</string>
     <string name="voice_call_end">סיום</string>
     <string name="voice_call_end_call">סיום שיחה</string>
     <string name="voice_call_ended">השיחה הסתיימה.</string>
     <string name="voice_call_ended_credits">השיחה הסתיימה: דקות הקול והקרדיטים נגמרו.</string>
     <string name="voice_call_ended_limit">השיחה הגיעה למגבלת הזמן שלה.</string>
+    <string name="voice_call_keep_going">להמשיך</string>
     <string name="voice_call_line">בזמן שמדברים, הקול והתשובות של ה-taf נשלחים דרך הממסר של tafs cloud אל Microsoft Azure באיחוד האירופי; הקול לא יכול לאשר, לדחות או לשלם, ואפשר לכבות אותו בחשבון.</string>
     <string name="voice_call_listening">האזנה…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="one">הקרדיטים אוזלים: נשארו בערך %1$s דק\', ב-%2$s לדקה. השיחה ממשיכה.</item>
+        <item quantity="two">הקרדיטים אוזלים: נשארו בערך %1$s דק\', ב-%2$s לדקה. השיחה ממשיכה.</item>
+        <item quantity="other">הקרדיטים אוזלים: נשארו בערך %1$s דק\', ב-%2$s לדקה. השיחה ממשיכה.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="one">מעט קרדיטים · נשארו בערך %1$s דק\'</item>
+        <item quantity="two">מעט קרדיטים · נשארו בערך %1$s דק\'</item>
+        <item quantity="other">מעט קרדיטים · נשארו בערך %1$s דק\'</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">מעט קרדיטים · נשארה פחות מדקה</string>
     <string name="voice_call_mic_refused">ל-tafs אין גישה למיקרופון. כדי לדבר עם ה-taf, יש לאפשר את הגישה בהגדרות המכשיר.</string>
     <string name="voice_call_minimize">מזעור השיחה</string>
     <string name="voice_call_minutes_left">דקות כלולות שנותרו החודש: %1$s</string>
     <string name="voice_call_mute">השתקה</string>
     <string name="voice_call_muted">מושתק</string>
+    <string name="voice_call_muted_cant_hear">מושתק · ה-taf לא שומע אותך</string>
     <string name="voice_call_no_plan">שיחות קול כלולות בתוכנית. בחירת תוכנית מאפשרת לדבר עם ה-taf שלך.</string>
     <string name="voice_call_note_label">הערת הקול · לא נשלחת ל-taf</string>
     <string name="voice_call_speaking">דיבור…</string>
+    <string name="voice_call_still_there">עדיין שם?</string>
+    <string name="voice_call_tap_to_go_on">הקש כדי להמשיך</string>
     <string name="voice_call_thinking">חשיבה…</string>
     <string name="voice_call_unavailable">שיחות קול לא זמינות כרגע. יש לנסות שוב בעוד רגע.</string>
     <string name="voice_call_unmute">ביטול השתקה</string>

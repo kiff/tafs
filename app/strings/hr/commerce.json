@@ -4,6 +4,29 @@
   "commerce.compare.price": "Cijena",
   "commerce.compare.returns": "Povrati",
   "commerce.compare.shop": "Trgovina",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} dan",
+    "few": "{min}–{count} dana",
+    "other": "{min}–{count} dana"
+  },
+  "commerce.delivery.free": "Besplatna dostava",
+  "commerce.delivery.from_days": {
+    "one": "{count} dan ili više",
+    "few": "{count} dana ili više",
+    "other": "{count} dana ili više"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} dan",
+    "few": "{count} dana",
+    "other": "{count} dana"
+  },
+  "commerce.delivery.rate": "Dostava: {price}",
+  "commerce.delivery.same_day": "Isti dan",
+  "commerce.delivery.within_days": {
+    "one": "Najviše {count} dan",
+    "few": "Najviše {count} dana",
+    "other": "Najviše {count} dana"
+  },
   "commerce.found": "Rezultati: {count}",
   "commerce.no_answer": "Nije odgovorio na vrijeme",
   "commerce.not_stated": "Trgovina to ne navodi",
@@ -17,6 +40,19 @@
   "commerce.price_from": "od {price}",
   "commerce.price_was": "Prije {price}, prema trgovini",
   "commerce.rank": "br. {rank}",
+  "commerce.returns.days": {
+    "one": "Povrati: {count} dan",
+    "few": "Povrati: {count} dana",
+    "other": "Povrati: {count} dana"
+  },
+  "commerce.returns.free_days": {
+    "one": "Besplatni povrati: {count} dan",
+    "few": "Besplatni povrati: {count} dana",
+    "other": "Besplatni povrati: {count} dana"
+  },
+  "commerce.returns.free_unlimited": "Besplatni povrati: bilo kada",
+  "commerce.returns.not_permitted": "Bez povrata",
+  "commerce.returns.unlimited": "Povrati: bilo kada",
   "commerce.seller_unstated": "Trgovina nije navela tko ovo prodaje",
   "commerce.shop_late": "{shop} nije odgovorio na vrijeme, pa nije na ovom popisu.",
   "commerce.show_more": "Prikaži još: {count}",

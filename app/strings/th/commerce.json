@@ -4,6 +4,21 @@
   "commerce.compare.price": "ราคา",
   "commerce.compare.returns": "การคืนสินค้า",
   "commerce.compare.shop": "ร้าน",
+  "commerce.delivery.days_range": {
+    "other": "{min}–{count} วัน"
+  },
+  "commerce.delivery.free": "จัดส่งฟรี",
+  "commerce.delivery.from_days": {
+    "other": "{count} วัน ขึ้นไป"
+  },
+  "commerce.delivery.in_days": {
+    "other": "{count} วัน"
+  },
+  "commerce.delivery.rate": "การจัดส่ง: {price}",
+  "commerce.delivery.same_day": "ภายในวันเดียวกัน",
+  "commerce.delivery.within_days": {
+    "other": "ไม่เกิน {count} วัน"
+  },
   "commerce.found": "ผลลัพธ์ {count} รายการ",
   "commerce.no_answer": "ตอบกลับไม่ทันเวลา",
   "commerce.not_stated": "ร้านไม่ได้ระบุ",
@@ -17,6 +32,15 @@
   "commerce.price_from": "เริ่มต้น {price}",
   "commerce.price_was": "ก่อนหน้านี้ {price} ตามที่ร้านแจ้ง",
   "commerce.rank": "อันดับ {rank}",
+  "commerce.returns.days": {
+    "other": "การคืนสินค้า: {count} วัน"
+  },
+  "commerce.returns.free_days": {
+    "other": "คืนสินค้าฟรี: {count} วัน"
+  },
+  "commerce.returns.free_unlimited": "คืนสินค้าฟรี: ได้ทุกเมื่อ",
+  "commerce.returns.not_permitted": "ไม่รับคืนสินค้า",
+  "commerce.returns.unlimited": "การคืนสินค้า: ได้ทุกเมื่อ",
   "commerce.seller_unstated": "ร้านค้าไม่ได้ระบุว่าใครเป็นผู้ขาย",
   "commerce.shop_late": "{shop} ตอบกลับไม่ทันเวลา จึงไม่อยู่ในรายการนี้",
   "commerce.show_more": "แสดงอีก {count} รายการ",

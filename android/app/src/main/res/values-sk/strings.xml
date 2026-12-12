@@ -1057,6 +1057,33 @@
     <string name="commerce_compare_price">Cena</string>
     <string name="commerce_compare_returns">Vrátenie</string>
     <string name="commerce_compare_shop">Obchod</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s deň</item>
+        <item quantity="few">%2$s–%1$s dni</item>
+        <item quantity="many">%2$s–%1$s dní</item>
+        <item quantity="other">%2$s–%1$s dní</item>
+    </plurals>
+    <string name="commerce_delivery_free">Doprava zadarmo</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s deň alebo viac</item>
+        <item quantity="few">%1$s dni alebo viac</item>
+        <item quantity="many">%1$s dní alebo viac</item>
+        <item quantity="other">%1$s dní alebo viac</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s deň</item>
+        <item quantity="few">%1$s dni</item>
+        <item quantity="many">%1$s dní</item>
+        <item quantity="other">%1$s dní</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Doručenie: %1$s</string>
+    <string name="commerce_delivery_same_day">V ten istý deň</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Max. %1$s deň</item>
+        <item quantity="few">Max. %1$s dni</item>
+        <item quantity="many">Max. %1$s dní</item>
+        <item quantity="other">Max. %1$s dní</item>
+    </plurals>
     <string name="commerce_found">Výsledky: %1$s</string>
     <string name="commerce_no_answer">Neodpovedal včas</string>
     <string name="commerce_not_stated">Obchod neuvádza</string>
@@ -1070,6 +1097,21 @@
     <string name="commerce_price_from">od %1$s</string>
     <string name="commerce_price_was">Predtým %1$s, podľa obchodu</string>
     <string name="commerce_rank">č. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Vrátenie: %1$s deň</item>
+        <item quantity="few">Vrátenie: %1$s dni</item>
+        <item quantity="many">Vrátenie: %1$s dní</item>
+        <item quantity="other">Vrátenie: %1$s dní</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Vrátenie zadarmo: %1$s deň</item>
+        <item quantity="few">Vrátenie zadarmo: %1$s dni</item>
+        <item quantity="many">Vrátenie zadarmo: %1$s dní</item>
+        <item quantity="other">Vrátenie zadarmo: %1$s dní</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Vrátenie zadarmo: kedykoľvek</string>
+    <string name="commerce_returns_not_permitted">Bez možnosti vrátenia</string>
+    <string name="commerce_returns_unlimited">Vrátenie: kedykoľvek</string>
     <string name="commerce_seller_unstated">Obchod neuviedol, kto to predáva</string>
     <string name="commerce_shop_late">%1$s neodpovedal včas, preto v tomto zozname nie je.</string>
     <string name="commerce_show_more">Zobraziť ďalšie: %1$s</string>
@@ -3330,25 +3372,44 @@
     <string name="voice_bubble_label">Hovor: %1$s</string>
     <string name="voice_bubble_talk">Hovoriť</string>
     <string name="voice_call_about">O hlase</string>
+    <string name="voice_call_audio">Zvuk</string>
     <string name="voice_call_bar_label">Otvoriť hovor: %1$s</string>
     <string name="voice_call_chat">Chat</string>
     <string name="voice_call_company_limit_reached">Vaša firma dosiahla svoj mesačný limit výdavkov. Ten, kto spravuje fakturáciu, ho môže zvýšiť.</string>
     <string name="voice_call_connecting">Pripája sa…</string>
+    <string name="voice_call_dont_ask_again">V tomto hovore sa už nepýtať</string>
     <string name="voice_call_end">Ukončiť</string>
     <string name="voice_call_end_call">Ukončiť hovor</string>
     <string name="voice_call_ended">Hovor sa skončil.</string>
     <string name="voice_call_ended_credits">Hovor sa skončil: minuli sa vám hlasové minúty a kredity.</string>
     <string name="voice_call_ended_limit">Hovor dosiahol svoj časový limit.</string>
+    <string name="voice_call_keep_going">Pokračovať</string>
     <string name="voice_call_line">Keď hovoríte, váš hlas a odpovede vášho tafu idú cez prenosový server tafs cloud do Microsoft Azure v Európskej únii; hlasom nemožno schvaľovať, odmietať ani platiť a vypnete ho v časti Účet.</string>
     <string name="voice_call_listening">Počúva…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="one">Dochádzajú vám kredity: zostáva asi %1$s min, pri %2$s za minútu. Hovor pokračuje.</item>
+        <item quantity="few">Dochádzajú vám kredity: zostáva asi %1$s min, pri %2$s za minútu. Hovor pokračuje.</item>
+        <item quantity="many">Dochádzajú vám kredity: zostáva asi %1$s min, pri %2$s za minútu. Hovor pokračuje.</item>
+        <item quantity="other">Dochádzajú vám kredity: zostáva asi %1$s min, pri %2$s za minútu. Hovor pokračuje.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="one">Málo kreditov · zostáva asi %1$s min</item>
+        <item quantity="few">Málo kreditov · zostáva asi %1$s min</item>
+        <item quantity="many">Málo kreditov · zostáva asi %1$s min</item>
+        <item quantity="other">Málo kreditov · zostáva asi %1$s min</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">Málo kreditov · zostáva menej ako minúta</string>
     <string name="voice_call_mic_refused">tafs nemôže použiť mikrofón. Ak chcete hovoriť so svojím tafom, povoľte ho v nastaveniach zariadenia.</string>
     <string name="voice_call_minimize">Zmenšiť hovor</string>
     <string name="voice_call_minutes_left">Zostávajúce zahrnuté minúty tento mesiac: %1$s</string>
     <string name="voice_call_mute">Stlmiť</string>
     <string name="voice_call_muted">Stlmené</string>
+    <string name="voice_call_muted_cant_hear">Stlmené · taf vás nepočuje</string>
     <string name="voice_call_no_plan">Hlasové hovory sú súčasťou tarifu. Vyberte si ho a hovorte so svojimi tafmi.</string>
     <string name="voice_call_note_label">Poznámka hlasu · neodosiela sa vášmu tafu</string>
     <string name="voice_call_speaking">Hovorí…</string>
+    <string name="voice_call_still_there">Ste tam?</string>
+    <string name="voice_call_tap_to_go_on">Ťuknutím pokračujte</string>
     <string name="voice_call_thinking">Premýšľa…</string>
     <string name="voice_call_unavailable">Hlas teraz nie je dostupný. Skúste to o chvíľu.</string>
     <string name="voice_call_unmute">Zrušiť stlmenie</string>

@@ -80,6 +80,7 @@
     "version.number",
     "version.number_note",
     "version.trial.chat_name",
+    "voice.call.audio",
     "voice.call.chat",
     "work.duration.seconds"
   ],
@@ -141,6 +142,7 @@
     "version.number",
     "version.title",
     "version.trial.chat_name",
+    "voice.call.audio",
     "voice.call.chat",
     "watch.menu",
     "work.duration.minutes",
@@ -191,6 +193,7 @@
     "taf.section.chat",
     "usage.solo",
     "version.trial.chat_name",
+    "voice.call.audio",
     "voice.call.chat",
     "work.duration.minutes",
     "work.duration.seconds"
@@ -253,6 +256,7 @@
     "taf.section.setup",
     "usage.solo",
     "version.trial.chat_name",
+    "voice.call.audio",
     "voice.call.chat",
     "watch.menu",
     "work.duration.minutes",
@@ -395,6 +399,7 @@
     "usage.solo",
     "usage.week",
     "version.trial.chat_name",
+    "voice.call.audio",
     "voice.call.chat",
     "watch.menu",
     "watch.page.inbox",
@@ -825,6 +830,7 @@
     "taf.section.setup",
     "usage.solo",
     "version.trial.chat_name",
+    "voice.call.audio",
     "work.duration.minutes",
     "work.duration.seconds"
   ],
@@ -994,6 +1000,7 @@
     "taf.section.setup",
     "usage.solo",
     "version.trial.chat_name",
+    "voice.call.audio",
     "watch.menu"
   ],
   "vi": [
@@ -1190,6 +1197,7 @@
     "taf.section.setup",
     "usage.solo",
     "version.trial.chat_name",
+    "voice.call.audio",
     "work.duration.minutes",
     "work.duration.seconds"
   ],

@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Prezzo</string>
     <string name="commerce_compare_returns">Resi</string>
     <string name="commerce_compare_shop">Negozio</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s giorno</item>
+        <item quantity="other">%2$s–%1$s giorni</item>
+    </plurals>
+    <string name="commerce_delivery_free">Consegna gratuita</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s giorno o più</item>
+        <item quantity="other">%1$s giorni o più</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s giorno</item>
+        <item quantity="other">%1$s giorni</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Consegna: %1$s</string>
+    <string name="commerce_delivery_same_day">In giornata</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Fino a %1$s giorno</item>
+        <item quantity="other">Fino a %1$s giorni</item>
+    </plurals>
     <string name="commerce_found">Risultati: %1$s</string>
     <string name="commerce_no_answer">Nessuna risposta in tempo</string>
     <string name="commerce_not_stated">Non indicato dal negozio</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">da %1$s</string>
     <string name="commerce_price_was">%1$s prima, secondo il negozio</string>
     <string name="commerce_rank">n. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Resi: %1$s giorno</item>
+        <item quantity="other">Resi: %1$s giorni</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Resi gratuiti: %1$s giorno</item>
+        <item quantity="other">Resi gratuiti: %1$s giorni</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Resi gratuiti: in qualsiasi momento</string>
+    <string name="commerce_returns_not_permitted">Nessun reso</string>
+    <string name="commerce_returns_unlimited">Resi: in qualsiasi momento</string>
     <string name="commerce_seller_unstated">Il negozio non ha indicato chi lo vende</string>
     <string name="commerce_shop_late">%1$s non ha risposto in tempo, quindi non è in questo elenco.</string>
     <string name="commerce_show_more">Mostra altri %1$s</string>
@@ -3166,25 +3196,40 @@
     <string name="voice_bubble_label">Parla con %1$s</string>
     <string name="voice_bubble_talk">Parla</string>
     <string name="voice_call_about">Informazioni sulla voce</string>
+    <string name="voice_call_audio">Audio</string>
     <string name="voice_call_bar_label">Apri la chiamata con %1$s</string>
     <string name="voice_call_chat">Chat</string>
     <string name="voice_call_company_limit_reached">La tua azienda ha raggiunto il suo limite di spesa mensile. Chi gestisce la fatturazione può aumentarlo.</string>
     <string name="voice_call_connecting">Connessione…</string>
+    <string name="voice_call_dont_ask_again">Non chiedere più in questa chiamata</string>
     <string name="voice_call_end">Termina</string>
     <string name="voice_call_end_call">Termina chiamata</string>
     <string name="voice_call_ended">La chiamata è terminata.</string>
     <string name="voice_call_ended_credits">La chiamata è terminata: i tuoi minuti di voce e i crediti sono esauriti.</string>
     <string name="voice_call_ended_limit">La chiamata ha raggiunto il suo limite di tempo.</string>
+    <string name="voice_call_keep_going">Continua</string>
     <string name="voice_call_line">Mentre parli, la tua voce e le risposte del tuo taf vanno tramite il relay di tafs cloud a Microsoft Azure nell\'Unione europea; la voce non può approvare, rifiutare né pagare, e puoi disattivarla in Account.</string>
     <string name="voice_call_listening">In ascolto…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="one">I crediti stanno finendo: restano circa %1$s min, a %2$s al minuto. La chiamata continua.</item>
+        <item quantity="other">I crediti stanno finendo: restano circa %1$s min, a %2$s al minuto. La chiamata continua.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="one">Crediti bassi · restano circa %1$s min</item>
+        <item quantity="other">Crediti bassi · restano circa %1$s min</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">Crediti bassi · resta meno di un minuto</string>
     <string name="voice_call_mic_refused">tafs non può usare il microfono. Per parlare con il tuo taf, consentilo nelle impostazioni del dispositivo.</string>
     <string name="voice_call_minimize">Riduci la chiamata</string>
     <string name="voice_call_minutes_left">Minuti inclusi rimasti questo mese: %1$s</string>
     <string name="voice_call_mute">Disattiva microfono</string>
     <string name="voice_call_muted">Microfono disattivato</string>
+    <string name="voice_call_muted_cant_hear">Microfono disattivato · il taf non ti sente</string>
     <string name="voice_call_no_plan">Le chiamate vocali sono incluse in un piano. Scegline uno per parlare con i tuoi tafs.</string>
     <string name="voice_call_note_label">Nota della voce · non inviata al tuo taf</string>
     <string name="voice_call_speaking">Sta parlando…</string>
+    <string name="voice_call_still_there">Ci sei ancora?</string>
+    <string name="voice_call_tap_to_go_on">Tocca per continuare</string>
     <string name="voice_call_thinking">Sta pensando…</string>
     <string name="voice_call_unavailable">La voce non è disponibile in questo momento. Riprova tra un attimo.</string>
     <string name="voice_call_unmute">Riattiva microfono</string>

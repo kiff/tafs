@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Цена</string>
     <string name="commerce_compare_returns">Враќање</string>
     <string name="commerce_compare_shop">Продавница</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s ден</item>
+        <item quantity="other">%2$s–%1$s дена</item>
+    </plurals>
+    <string name="commerce_delivery_free">Бесплатна испорака</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s ден или повеќе</item>
+        <item quantity="other">%1$s дена или повеќе</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s ден</item>
+        <item quantity="other">%1$s дена</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Испорака: %1$s</string>
+    <string name="commerce_delivery_same_day">Истиот ден</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">До %1$s ден</item>
+        <item quantity="other">До %1$s дена</item>
+    </plurals>
     <string name="commerce_found">Резултати: %1$s</string>
     <string name="commerce_no_answer">Не одговори навреме</string>
     <string name="commerce_not_stated">Продавницата не го наведува</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">од %1$s</string>
     <string name="commerce_price_was">Претходно %1$s, според продавницата</string>
     <string name="commerce_rank">бр. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Враќање: %1$s ден</item>
+        <item quantity="other">Враќање: %1$s дена</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Бесплатно враќање: %1$s ден</item>
+        <item quantity="other">Бесплатно враќање: %1$s дена</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Бесплатно враќање: во секое време</string>
+    <string name="commerce_returns_not_permitted">Без враќање</string>
+    <string name="commerce_returns_unlimited">Враќање: во секое време</string>
     <string name="commerce_seller_unstated">Продавницата не навела кој го продава ова</string>
     <string name="commerce_shop_late">%1$s не одговори навреме, па не е на оваа листа.</string>
     <string name="commerce_show_more">Прикажи уште %1$s</string>
@@ -3166,25 +3196,40 @@
     <string name="voice_bubble_label">Гласовен повик: %1$s</string>
     <string name="voice_bubble_talk">Зборувај</string>
     <string name="voice_call_about">За гласот</string>
+    <string name="voice_call_audio">Звук</string>
     <string name="voice_call_bar_label">Отвори го повикот: %1$s</string>
     <string name="voice_call_chat">Разговор</string>
     <string name="voice_call_company_limit_reached">Твојата компанија го достигна својот месечен лимит за трошење. Тој што управува со наплатата може да го зголеми.</string>
     <string name="voice_call_connecting">Се поврзува…</string>
+    <string name="voice_call_dont_ask_again">Не прашувај повеќе во овој повик</string>
     <string name="voice_call_end">Заврши</string>
     <string name="voice_call_end_call">Заврши повик</string>
     <string name="voice_call_ended">Повикот заврши.</string>
     <string name="voice_call_ended_credits">Повикот заврши: твоите гласовни минути и кредити се потрошија.</string>
     <string name="voice_call_ended_limit">Повикот го достигна својот временски лимит.</string>
+    <string name="voice_call_keep_going">Продолжи</string>
     <string name="voice_call_line">Додека зборуваш, твојот глас и одговорите на твојот taf одат преку релејот на tafs cloud во Microsoft Azure во Европската Унија; гласот не може да одобри, одбие или плати, а можеш да го исклучиш во Сметка.</string>
     <string name="voice_call_listening">Слуша…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="one">Кредитите ти се трошат: остануваат околу %1$s мин., по %2$s во минута. Повикот продолжува.</item>
+        <item quantity="other">Кредитите ти се трошат: остануваат околу %1$s мин., по %2$s во минута. Повикот продолжува.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="one">Малку кредити · остануваат околу %1$s мин.</item>
+        <item quantity="other">Малку кредити · остануваат околу %1$s мин.</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">Малку кредити · останува помалку од минута</string>
     <string name="voice_call_mic_refused">tafs не може да го користи микрофонот. За да зборуваш со твојот taf, дозволи го во поставките на уредот.</string>
     <string name="voice_call_minimize">Минимизирај го повикот</string>
     <string name="voice_call_minutes_left">Преостанати вклучени минути овој месец: %1$s</string>
     <string name="voice_call_mute">Исклучи микрофон</string>
     <string name="voice_call_muted">Микрофонот е исклучен</string>
+    <string name="voice_call_muted_cant_hear">Микрофонот е исклучен · taf не те слуша</string>
     <string name="voice_call_no_plan">Гласовните повици доаѓаат со план. Избери план за да разговараш со твоите tafови.</string>
     <string name="voice_call_note_label">Белешка на гласот · не се испраќа до твојот taf</string>
     <string name="voice_call_speaking">Зборува…</string>
+    <string name="voice_call_still_there">Сè уште си тука?</string>
+    <string name="voice_call_tap_to_go_on">Допри за да продолжиш</string>
     <string name="voice_call_thinking">Размислува…</string>
     <string name="voice_call_unavailable">Гласот не е достапен во моментов. Обиди се повторно за малку.</string>
     <string name="voice_call_unmute">Вклучи микрофон</string>

@@ -4,6 +4,21 @@
   "commerce.compare.price": "តម្លៃ",
   "commerce.compare.returns": "ការប្រគល់ត្រឡប់",
   "commerce.compare.shop": "ហាង",
+  "commerce.delivery.days_range": {
+    "other": "{min}–{count} ថ្ងៃ"
+  },
+  "commerce.delivery.free": "ដឹកជញ្ជូនឥតគិតថ្លៃ",
+  "commerce.delivery.from_days": {
+    "other": "{count} ថ្ងៃ ឬច្រើនជាងនេះ"
+  },
+  "commerce.delivery.in_days": {
+    "other": "{count} ថ្ងៃ"
+  },
+  "commerce.delivery.rate": "ការដឹកជញ្ជូន: {price}",
+  "commerce.delivery.same_day": "ក្នុងថ្ងៃតែមួយ",
+  "commerce.delivery.within_days": {
+    "other": "មិនលើស {count} ថ្ងៃ"
+  },
   "commerce.found": "លទ្ធផល៖ {count}",
   "commerce.no_answer": "មិនបានឆ្លើយតបទាន់ពេល",
   "commerce.not_stated": "ហាងមិនបានបញ្ជាក់",
@@ -17,6 +32,15 @@
   "commerce.price_from": "ចាប់ពី {price}",
   "commerce.price_was": "ពីមុន {price} តាមការប្រាប់របស់ហាង",
   "commerce.rank": "លេខ {rank}",
+  "commerce.returns.days": {
+    "other": "ការប្រគល់ត្រឡប់: {count} ថ្ងៃ"
+  },
+  "commerce.returns.free_days": {
+    "other": "ប្រគល់ត្រឡប់ឥតគិតថ្លៃ: {count} ថ្ងៃ"
+  },
+  "commerce.returns.free_unlimited": "ប្រគល់ត្រឡប់ឥតគិតថ្លៃ: គ្រប់ពេល",
+  "commerce.returns.not_permitted": "មិនទទួលប្រគល់ត្រឡប់វិញ",
+  "commerce.returns.unlimited": "ការប្រគល់ត្រឡប់: គ្រប់ពេល",
   "commerce.seller_unstated": "ហាងមិនបានបញ្ជាក់ថាអ្នកណាជាអ្នកលក់ទេ",
   "commerce.shop_late": "{shop} មិនបានឆ្លើយតបទាន់ពេល ដូច្នេះមិនមាននៅក្នុងបញ្ជីនេះទេ។",
   "commerce.show_more": "បង្ហាញ {count} ទៀត",

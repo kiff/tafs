@@ -1,0 +1,1 @@
+- **A computer added through your phone can ask your phone to install, switch or go back** (tafs cloud's half of Add this Mac): the act your phone sends for it is always signed by your phone's screen lock and checked, and the computer itself still approves nothing; Coach talks first there as on a view-only device ([docs/api.md](../docs/api.md)).

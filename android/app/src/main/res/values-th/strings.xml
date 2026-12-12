@@ -958,6 +958,21 @@
     <string name="commerce_compare_price">ราคา</string>
     <string name="commerce_compare_returns">การคืนสินค้า</string>
     <string name="commerce_compare_shop">ร้าน</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="other">%2$s–%1$s วัน</item>
+    </plurals>
+    <string name="commerce_delivery_free">จัดส่งฟรี</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="other">%1$s วัน ขึ้นไป</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="other">%1$s วัน</item>
+    </plurals>
+    <string name="commerce_delivery_rate">การจัดส่ง: %1$s</string>
+    <string name="commerce_delivery_same_day">ภายในวันเดียวกัน</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="other">ไม่เกิน %1$s วัน</item>
+    </plurals>
     <string name="commerce_found">ผลลัพธ์ %1$s รายการ</string>
     <string name="commerce_no_answer">ตอบกลับไม่ทันเวลา</string>
     <string name="commerce_not_stated">ร้านไม่ได้ระบุ</string>
@@ -971,6 +986,15 @@
     <string name="commerce_price_from">เริ่มต้น %1$s</string>
     <string name="commerce_price_was">ก่อนหน้านี้ %1$s ตามที่ร้านแจ้ง</string>
     <string name="commerce_rank">อันดับ %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="other">การคืนสินค้า: %1$s วัน</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="other">คืนสินค้าฟรี: %1$s วัน</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">คืนสินค้าฟรี: ได้ทุกเมื่อ</string>
+    <string name="commerce_returns_not_permitted">ไม่รับคืนสินค้า</string>
+    <string name="commerce_returns_unlimited">การคืนสินค้า: ได้ทุกเมื่อ</string>
     <string name="commerce_seller_unstated">ร้านค้าไม่ได้ระบุว่าใครเป็นผู้ขาย</string>
     <string name="commerce_shop_late">%1$s ตอบกลับไม่ทันเวลา จึงไม่อยู่ในรายการนี้</string>
     <string name="commerce_show_more">แสดงอีก %1$s รายการ</string>
@@ -3084,25 +3108,38 @@
     <string name="voice_bubble_label">คุยกับ %1$s</string>
     <string name="voice_bubble_talk">คุย</string>
     <string name="voice_call_about">เกี่ยวกับเสียง</string>
+    <string name="voice_call_audio">เสียง</string>
     <string name="voice_call_bar_label">เปิดการโทรกับ %1$s</string>
     <string name="voice_call_chat">แชต</string>
     <string name="voice_call_company_limit_reached">บริษัทของคุณใช้จ่ายถึงขีดจำกัดรายเดือนแล้ว ผู้ที่จัดการการเรียกเก็บเงินเพิ่มขีดจำกัดได้</string>
     <string name="voice_call_connecting">กำลังเชื่อมต่อ…</string>
+    <string name="voice_call_dont_ask_again">ไม่ต้องถามอีกในการโทรนี้</string>
     <string name="voice_call_end">สิ้นสุด</string>
     <string name="voice_call_end_call">วางสาย</string>
     <string name="voice_call_ended">การโทรสิ้นสุดแล้ว</string>
     <string name="voice_call_ended_credits">การโทรสิ้นสุดแล้ว: นาทีเสียงและเครดิตของคุณหมดแล้ว</string>
     <string name="voice_call_ended_limit">การโทรถึงขีดจำกัดเวลาแล้ว</string>
+    <string name="voice_call_keep_going">ทำต่อ</string>
     <string name="voice_call_line">ขณะที่คุณพูด เสียงของคุณและคำตอบของ taf จะถูกส่งผ่านเซิร์ฟเวอร์ส่งต่อของ tafs cloud ไปยัง Microsoft Azure ในสหภาพยุโรป เสียงไม่สามารถอนุมัติ ปฏิเสธ หรือชำระเงินได้ และคุณปิดได้ในบัญชี</string>
     <string name="voice_call_listening">กำลังฟัง…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="other">เครดิตใกล้หมด: เหลือประมาณ %1$s นาที นาทีละ %2$s การโทรยังดำเนินต่อ</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="other">เครดิตเหลือน้อย · เหลือประมาณ %1$s นาที</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">เครดิตเหลือน้อย · เหลือไม่ถึงหนึ่งนาที</string>
     <string name="voice_call_mic_refused">tafs ใช้ไมโครโฟนไม่ได้ หากต้องการคุยกับ taf ของคุณ ให้อนุญาตในการตั้งค่าอุปกรณ์</string>
     <string name="voice_call_minimize">ย่อการโทร</string>
     <string name="voice_call_minutes_left">นาทีที่รวมในแพ็กเกจที่เหลือเดือนนี้: %1$s</string>
     <string name="voice_call_mute">ปิดไมค์</string>
     <string name="voice_call_muted">ปิดไมค์อยู่</string>
+    <string name="voice_call_muted_cant_hear">ปิดไมค์อยู่ · taf ไม่ได้ยินคุณ</string>
     <string name="voice_call_no_plan">การโทรด้วยเสียงมาพร้อมกับแพ็กเกจ เลือกแพ็กเกจเพื่อคุยกับ taf ของคุณ</string>
     <string name="voice_call_note_label">บันทึกของเสียง · ไม่ได้ส่งถึง taf ของคุณ</string>
     <string name="voice_call_speaking">กำลังพูด…</string>
+    <string name="voice_call_still_there">ยังอยู่ไหม</string>
+    <string name="voice_call_tap_to_go_on">แตะเพื่อทำต่อ</string>
     <string name="voice_call_thinking">กำลังคิด…</string>
     <string name="voice_call_unavailable">ตอนนี้ใช้เสียงไม่ได้ ลองอีกครั้งในอีกสักครู่</string>
     <string name="voice_call_unmute">เปิดไมค์</string>

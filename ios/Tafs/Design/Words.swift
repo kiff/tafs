@@ -1925,6 +1925,22 @@ enum Words {
             /// Shop
             static var shop: String { Words.line("commerce.compare.shop") }
         }
+        enum Delivery {
+            /// {min}–{count} days
+            static func daysRange(count: Int, min: String) -> String { Words.count("commerce.delivery.days_range", count, min) }
+            /// Free delivery
+            static var free: String { Words.line("commerce.delivery.free") }
+            /// {count} days or more
+            static func fromDays(count: Int) -> String { Words.count("commerce.delivery.from_days", count) }
+            /// {count} days
+            static func inDays(count: Int) -> String { Words.count("commerce.delivery.in_days", count) }
+            /// Delivery: {price}
+            static func rate(price: String) -> String { Words.line("commerce.delivery.rate", price) }
+            /// Same day
+            static var sameDay: String { Words.line("commerce.delivery.same_day") }
+            /// Up to {count} days
+            static func withinDays(count: Int) -> String { Words.count("commerce.delivery.within_days", count) }
+        }
         /// {count} found
         static func found(count: String) -> String { Words.line("commerce.found", count) }
         /// Didn't answer in time
@@ -1953,6 +1969,18 @@ enum Words {
         static func priceWas(price: String) -> String { Words.line("commerce.price_was", price) }
         /// #{rank}
         static func rank(rank: String) -> String { Words.line("commerce.rank", rank) }
+        enum Returns {
+            /// Returns: {count} days
+            static func days(count: Int) -> String { Words.count("commerce.returns.days", count) }
+            /// Free returns: {count} days
+            static func freeDays(count: Int) -> String { Words.count("commerce.returns.free_days", count) }
+            /// Free returns: any time
+            static var freeUnlimited: String { Words.line("commerce.returns.free_unlimited") }
+            /// No returns
+            static var notPermitted: String { Words.line("commerce.returns.not_permitted") }
+            /// Returns: any time
+            static var unlimited: String { Words.line("commerce.returns.unlimited") }
+        }
         /// The shop didn't state who sells this
         static var sellerUnstated: String { Words.line("commerce.seller_unstated") }
         /// {shop} didn't answer in time, so it isn't in this list.
@@ -6328,6 +6356,8 @@ enum Words {
         enum Call {
             /// About voice
             static var about: String { Words.line("voice.call.about") }
+            /// Audio
+            static var audio: String { Words.line("voice.call.audio") }
             /// Open the call with {taf}
             static func barLabel(taf: String) -> String { Words.line("voice.call.bar_label", taf) }
             /// Chat
@@ -6336,6 +6366,8 @@ enum Words {
             static var companyLimitReached: String { Words.line("voice.call.company_limit_reached") }
             /// Connecting…
             static var connecting: String { Words.line("voice.call.connecting") }
+            /// Don't ask again this call
+            static var dontAskAgain: String { Words.line("voice.call.dont_ask_again") }
             /// End
             static var end: String { Words.line("voice.call.end") }
             /// End call
@@ -6346,10 +6378,18 @@ enum Words {
             static var endedCredits: String { Words.line("voice.call.ended_credits") }
             /// The call reached its time limit.
             static var endedLimit: String { Words.line("voice.call.ended_limit") }
+            /// Keep going
+            static var keepGoing: String { Words.line("voice.call.keep_going") }
             /// While you talk, your voice and your taf's answers go through tafs cloud's relay to Microsoft Azure in the European Union; the voice can't approve, refuse or pay, and you can turn it off in Account.
             static var line: String { Words.line("voice.call.line") }
             /// Listening…
             static var listening: String { Words.line("voice.call.listening") }
+            /// Credits are running low: about {count} min left, at {credits} a minute. The call goes on.
+            static func lowCredit(count: Int, credits: String) -> String { Words.count("voice.call.low_credit", count, credits) }
+            /// Credits low · about {count} min left
+            static func lowCreditBar(count: Int) -> String { Words.count("voice.call.low_credit_bar", count) }
+            /// Credits low · under a minute left
+            static var lowCreditLast: String { Words.line("voice.call.low_credit_last") }
             /// tafs can't use the microphone. To talk to your taf, allow it in your device's settings.
             static var micRefused: String { Words.line("voice.call.mic_refused") }
             /// Make the call small
@@ -6360,12 +6400,18 @@ enum Words {
             static var mute: String { Words.line("voice.call.mute") }
             /// Muted
             static var muted: String { Words.line("voice.call.muted") }
+            /// Muted · the taf can't hear you
+            static var mutedCantHear: String { Words.line("voice.call.muted_cant_hear") }
             /// Voice calls come with a plan. Choose one to talk to your tafs.
             static var noPlan: String { Words.line("voice.call.no_plan") }
             /// The voice's note · not sent to your taf
             static var noteLabel: String { Words.line("voice.call.note_label") }
             /// Speaking…
             static var speaking: String { Words.line("voice.call.speaking") }
+            /// Still there?
+            static var stillThere: String { Words.line("voice.call.still_there") }
+            /// Tap to go on
+            static var tapToGoOn: String { Words.line("voice.call.tap_to_go_on") }
             /// Thinking…
             static var thinking: String { Words.line("voice.call.thinking") }
             /// Voice isn't available right now. Try again in a moment.
