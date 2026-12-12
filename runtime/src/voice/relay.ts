@@ -1,6 +1,6 @@
 import http from "node:http";
 import { VoiceCall, type EndReason, type Timing, type ToApp } from "./engine.js";
-import { audioIn, heard, liveSession, liveURL, type LiveConfig } from "./live.js";
+import { audioIn, heard, liveSession, liveURL, operatorFor, type LiveConfig } from "./live.js";
 import { fromFar, responses, toFar, type LiveEvent } from "./responses.js";
 import { acceptUpgrade, openSocket, type Frame, type Socket } from "./ws.js";
 import { CallLink, endReasonOf, redeem, REDEEM_MS, Refused, UPSTREAM_MS, type Endpoints, type Redeemed } from "./tafs.js";
@@ -42,6 +42,9 @@ export function audioFrames(pcm: Buffer): Buffer[] {
 }
 /** A call with no check acknowledged for this long ends: what's been counted is never far behind the call. */
 export const NO_ACK_MS = 30_000;
+
+/** The voice's facts (the call's length, the credits' minutes left) are renewed at most this often. */
+export const FACTS_EVERY_MS = 60_000;
 
 /** Voice Live's token counts over a call, from each response's usage: text, audio and cached input; text and audio output. */
 interface Tokens { in_text: number; in_audio: number; in_cached: number; out_text: number; out_audio: number }
@@ -177,6 +180,10 @@ export class RelayCall {
   private mic: Record<string, number> = {};
   private micAt = 0;
   private timers: NodeJS.Timeout[] = [];
+  private endTimer?: NodeJS.Timeout;
+  /** The call's hold, in seconds from its open: the first hold's, then as each check says (an extend makes it longer). */
+  private holdSeconds = 0;
+  private factsAt = Date.now();
   private ended = false;
   private hello = false;
   /** Frees the wait for Voice Live's session, also when the call ends first. */
@@ -203,7 +210,7 @@ export class RelayCall {
     this.app.close(1008);
   }
   private seconds(): number {
-    return this.openedAt ? Math.min(this.call?.max_seconds ?? 0, Math.ceil((Date.now() - this.openedAt) / 1000)) : 0;
+    return this.openedAt ? Math.min(this.holdSeconds, Math.ceil((Date.now() - this.openedAt) / 1000)) : 0;
   }
 
   onFrame(f: Frame): void {
@@ -314,7 +321,9 @@ export class RelayCall {
       log: (code) => this.log({ event: code }),
       timing: this.d.timing,
     });
-    this.timers.push(setTimeout(() => void this.end(call.max_reason), call.max_seconds * 1000));
+    // The call lasts while its hold does: each check sets how long that is now (an extend makes it longer).
+    this.holdSeconds = call.max_seconds;
+    this.until(call.max_seconds, call.max_reason);
     this.timers.push(setInterval(() => void this.check(), this.d.timing?.checkMs ?? call.check_every_seconds * 1000));
     this.log({ event: "open", max_seconds: call.max_seconds });
     if (this.muted) this.engine.appMute(true);
@@ -341,9 +350,19 @@ export class RelayCall {
     if (this.checking) return void (this.unacknowledged() && this.end("error"));
     this.checking = true;
     try {
-      const { left_seconds } = await this.link.check(this.seconds());
+      const seconds = this.seconds();
+      const answer = await this.link.check(seconds);
+      const { more, credits_per_minute } = answer;
       this.ackedAt = Date.now();
-      if (left_seconds <= 0) void this.end(this.seconds() >= (this.call?.max_seconds ?? 0) ? (this.call?.max_reason ?? "time") : "day");
+      // A tafs cloud that extends holds says `more`: only credits end its calls, and its hold is what it says now. One
+      // that doesn't ends them as it said, never past the first hold.
+      const reason: EndReason = more === undefined ? (this.call?.max_reason ?? "time") : "credits";
+      const left_seconds = more === undefined ? Math.min(answer.left_seconds, this.holdSeconds - seconds) : answer.left_seconds;
+      if (more !== undefined) this.holdSeconds = Math.max(this.holdSeconds, seconds + left_seconds);
+      if (left_seconds <= 0) return void this.end(reason);
+      this.until(left_seconds, reason);
+      this.engine?.credits(left_seconds, more ?? true, credits_per_minute);
+      this.facts(seconds, left_seconds, more ?? true, credits_per_minute);
     } catch (err) {
       if (err instanceof Refused && err.status >= 400 && err.status < 500) void this.end(endReasonOf(err.code));
       // A check that didn't reach tafs cloud is tried again at the next one; the call ends when a check fails 30 s
@@ -352,6 +371,24 @@ export class RelayCall {
     } finally {
       this.checking = false;
     }
+  }
+
+  /** The call ends in seconds from now, with reason: the one timer for the hold's end, set again at each check. */
+  private until(seconds: number, reason: EndReason) {
+    clearTimeout(this.endTimer);
+    this.endTimer = setTimeout(() => void this.end(reason), Math.max(0, seconds) * 1000);
+    this.timers.push(this.endTimer);
+  }
+
+  /**
+   * The voice's facts, renewed with its instructions at most once a minute: the call's length so far, and, once no more
+   * can be held, the minutes left and the rate. Data for the voice, never a rule: the floors are the engine's.
+   */
+  private facts(seconds: number, left: number, more: boolean, rate?: number) {
+    if (!this.voice || !this.call || Date.now() - this.factsAt < FACTS_EVERY_MS) return;
+    this.factsAt = Date.now();
+    this.voice.send({ type: "session.update", session: { instructions: operatorFor({ name: this.call.name, zone: this.call.zone, now: new Date(),
+      callSeconds: seconds, ...(more ? {} : { leftSeconds: left }), ...(rate ? { perMinute: rate } : {}) }) } });
   }
 
   /** The call ends once, whatever ended it. */

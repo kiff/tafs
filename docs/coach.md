@@ -400,13 +400,12 @@ things (`runtime/src/cloud/approval.ts`):
   otherwise (no such connection, a connection planque failed, a request whose digest isn't its
   hash, a connection already connected with no Card to confirm, a draft KIFF dropped). The
   card shows tafs cloud's `note` ("Already approved", or why).
-  An app set up on demand (kiff/planque#87) asks the owner for every change: a draft
-  that would let one of its write or money tools run without asking is answered
-  `failed: …` too, naming the tool, so Coach drafts it again with that tool held (0 a
-  day); the owner widens it later as a version. Coach drafts that from the start: it
-  reads `on_demand` on the grant (or `; on_demand` on a reused connection), never asks
-  "how many a day" for those writes, and says "every change asks you first" as one line of
-  the rules notice, so the owner's first Card isn't refused. Every other write is the
+  An app set up on demand (kiff/planque#87) starts with every change asking the owner:
+  Coach drafts its write and money tools held (0 a day), reads `on_demand` on the grant
+  (or `; on_demand` on a reused connection), and says "{app} was set up today: every
+  change asks you until you open it" as one line of the rules notice. The owner may open
+  any of its writes on the Card as any other app's, and tafs cloud signs that draft; money
+  still asks each call. Every other write is the
   owner's choice on the Card, per write: "on its own, up to N a day" or "ask me each time".
   Coach recommends one from what the owner asked of the taf ("on its own" with their number
   if they asked for it hands-free, else "ask me each time"), with its reason in one clause,
