@@ -1,1 +1,2 @@
 - **The public-text check holds the one list of names every public repo shares** (scripts): "from" and any working lane's name is found in code, paths and a pull request's text, the service's own name in a pull request's text only.
+- **One more of Coach's real asks replayed with no model** (tafs cloud): "put Refunds under Money", set as the taf's whole list of labels after reading the ones it has ([contracts/coach-replays](../contracts/coach-replays)).
