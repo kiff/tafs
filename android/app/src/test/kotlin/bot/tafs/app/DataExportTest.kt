@@ -34,9 +34,14 @@ class DataExportTest {
    * one. Only a read that failed is on our side; a ready one downloads.
    */
   @Test fun anExpiredDownloadSaysItsGoneNotThatItsOnOurSide() {
-    for (gone in listOf(DataExportStatus("none"), DataExportStatus("expired"), DataExportStatus("ready", url = null))) {
+    for (gone in listOf(DataExportStatus("none"), DataExportStatus("expired"))) {
       assertNull(freshZip(gone))
       assertEquals(gone.status, Words.Export.downloadGone, zipMissingWords(gone))
+    }
+    // Preparing or failed (a ready one with no link reads as failed): the fresh read is on the row, which says it; nothing more here.
+    for (onRow in listOf(DataExportStatus("preparing"), DataExportStatus("failed"), DataExportStatus("ready", url = null))) {
+      assertNull(freshZip(onRow))
+      assertNull(onRow.status, zipMissingWords(onRow))
     }
     assertNull(freshZip(null))
     assertEquals(Words.Error.onOurSide, zipMissingWords(null))

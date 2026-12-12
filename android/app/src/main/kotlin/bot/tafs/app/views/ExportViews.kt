@@ -198,7 +198,7 @@ fun DataExportRow(
         val fresh = freshZip(read)
         val url = fresh?.url
         if (fresh == null || url == null) {
-          // A download that's no longer kept (its 24 hours over, or deleted) says so; only a read that failed is on our side.
+          // A download no longer kept says so; one preparing or failed shows on the row; only a read that failed is on our side.
           error = zipMissingWords(read)
           return@launch
         }
@@ -371,11 +371,15 @@ internal suspend fun freshZip(onRead: suspend () -> bot.tafs.app.kiff.DataExport
   freshZip(onRead())
 
 /**
- * Why there's no zip to download at the tap: tafs cloud answered and the download isn't kept any more ([read] not ready), so the
- * person can start a new one; or the read itself failed (null), which is on our side.
+ * What the row says when there's no zip to download at the tap. A download no longer kept (`none`: its 24 hours are over, or a
+ * new one replaced it) says so, so the person can start a new one. One preparing or failed says nothing more: the fresh read is
+ * already on the row, which shows it in its own words. A read that failed (null) is on our side.
  */
-internal fun zipMissingWords(read: bot.tafs.app.kiff.DataExportStatus?): String =
-  if (read != null && !read.ready) Words.Export.downloadGone else Words.Error.onOurSide
+internal fun zipMissingWords(read: bot.tafs.app.kiff.DataExportStatus?): String? = when {
+  read == null -> Words.Error.onOurSide
+  read.preparing || read.failed -> null
+  else -> Words.Export.downloadGone
+}
 
 internal fun clearDownloads(dir: File) {
   dir.listFiles()?.filter { it.name.startsWith(ExportWords.ZIP_PREFIX) }?.forEach { it.delete() }
