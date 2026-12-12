@@ -1675,7 +1675,7 @@
     <string name="export_kiff_export">Card, odločitve in zapisi so v izvozu KIFF. Skrbnik ga prenese na %1$s.</string>
     <string name="export_not_exported">Vaši klepeti niso bili izvoženi. %1$s</string>
     <string name="export_not_offered">Datotek ni bilo mogoče shraniti v ta telefon. Sprostite nekaj prostora in poskusite znova.</string>
-    <string name="export_own_chats_each_taf_coach">Vaši klepeti z vsakim tafom, vključno s Coachem, imena datotek, ki ste jih priložili, in vaši zapiski, kot berljiva datoteka in kot JSON. Izvozite jih lahko samo vi.</string>
+    <string name="export_own_chats_each_taf_coach">Vaši klepeti z vsakim tafom, vključno s Coachem, imena datotek, ki ste jih priložili, in vaši zapiski. Zraven to, kar tafi sproti posodabljajo in lahko vidite, na primer rezervacija ali ponudba, ter za vsak taf, ki ga upravljate, primeri, ki so jih shranila njegova vrata. Vse kot berljiva datoteka in kot JSON. Svoje klepete lahko izvozite samo vi.</string>
     <string name="export_preparing">Pripravljam vaše klepete…</string>
     <string name="export_ready_share_again">Pripravljeno: %1$s. Deli znova</string>
     <string name="export_row">Izvozi moje klepete</string>

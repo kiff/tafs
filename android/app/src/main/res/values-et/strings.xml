@@ -1571,7 +1571,7 @@
     <string name="export_kiff_export">Cardid, otsused ja kirjed on KIFFi ekspordis. Administraator laadib selle alla aadressilt %1$s.</string>
     <string name="export_not_exported">Sinu vestlusi ei eksporditud. %1$s</string>
     <string name="export_not_offered">Faile ei õnnestunud selles telefonis salvestada. Vabasta ruumi ja proovi uuesti.</string>
-    <string name="export_own_chats_each_taf_coach">Sinu enda vestlused iga tafiga, ka Coachiga, sinu lisatud failide nimed ja sinu märkmed, loetava failina ja JSON-ina. Eksportida saad neid ainult sina.</string>
+    <string name="export_own_chats_each_taf_coach">Sinu enda vestlused iga tafiga, ka Coachiga, sinu lisatud failide nimed ja sinu märkmed. Nendega koos see, mida tafid ajakohasena hoiavad ja mida sa näed, näiteks broneering või pakkumine, ning iga sinu hallatava tafi kohta juhtumid, mida selle uksed hoidsid. Kõik loetava failina ja JSON-ina. Oma vestlusi saad eksportida ainult sina.</string>
     <string name="export_preparing">Vestluste ettevalmistamine…</string>
     <string name="export_ready_share_again">Valmis: %1$s. Jaga uuesti</string>
     <string name="export_row">Ekspordi minu vestlused</string>

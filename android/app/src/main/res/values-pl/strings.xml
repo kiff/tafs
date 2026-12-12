@@ -1675,7 +1675,7 @@
     <string name="export_kiff_export">Card, decyzje i rejestry są w eksporcie KIFF. Pobiera go administrator na %1$s.</string>
     <string name="export_not_exported">Twoje czaty nie zostały wyeksportowane. %1$s</string>
     <string name="export_not_offered">Nie udało się zapisać plików na tym telefonie. Zwolnij trochę miejsca, a potem spróbuj ponownie.</string>
-    <string name="export_own_chats_each_taf_coach">Twoje własne czaty z każdym tafem, w tym z Coachem, nazwy załączonych plików i Twoje notatki, jako czytelny plik i jako JSON. Tylko Ty możesz je wyeksportować.</string>
+    <string name="export_own_chats_each_taf_coach">Twoje własne czaty z każdym tafem, w tym z Coachem, nazwy załączonych plików i Twoje notatki. Do tego to, co tafs aktualizują i co możesz zobaczyć, na przykład rezerwacja lub oferta, a dla każdego tafa, którym zarządzasz, sprawy zachowane przez jego drzwi. Wszystko jako czytelny plik i jako JSON. Tylko Ty możesz wyeksportować swoje czaty.</string>
     <string name="export_preparing">Przygotowywanie Twoich czatów…</string>
     <string name="export_ready_share_again">Gotowe: %1$s. Udostępnij ponownie</string>
     <string name="export_row">Eksportuj moje czaty</string>

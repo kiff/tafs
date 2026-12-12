@@ -3041,7 +3041,7 @@ enum Words {
         static func notExported(why: String) -> String { Words.line("export.not_exported", why) }
         /// The files couldn't be saved on this phone. Free up some space, then try again.
         static var notOffered: String { Words.line("export.not_offered") }
-        /// Your own chats with each taf, Coach's included, the names of the files you attached, and your notes, as a readable file and as JSON. Only you can export them.
+        /// Your own chats with each taf, Coach's included, the names of the files you attached, and your notes. With them, what the tafs keep up to date that you can see, such as a booking or a quote, and, for each taf you manage, the cases its doors kept. All as a readable file and as JSON. Only you can export your chats.
         static var ownChatsEachTafCoach: String { Words.line("export.own_chats_each_taf_coach") }
         /// Preparing your chats…
         static var preparing: String { Words.line("export.preparing") }

@@ -10,7 +10,7 @@
   "export.kiff_export": "Les Cards, les décisions et les registres sont dans l'export de KIFF. Un administrateur le télécharge sur {page}.",
   "export.not_exported": "Vos chats n'ont pas été exportés. {why}",
   "export.not_offered": "Les fichiers n'ont pas pu être enregistrés sur ce téléphone. Libérez de l'espace, puis réessayez.",
-  "export.own_chats_each_taf_coach": "Vos propres chats avec chaque taf, y compris Coach, les noms des fichiers que vous avez joints et vos notes, sous forme de fichier lisible et en JSON. Vous seul pouvez les exporter.",
+  "export.own_chats_each_taf_coach": "Vos propres chats avec chaque taf, y compris Coach, les noms des fichiers que vous avez joints et vos notes. Avec eux, ce que les tafs tiennent à jour et que vous pouvez voir, comme une réservation ou un devis, et, pour chaque taf que vous gérez, les cas que ses portes ont gardés. Le tout sous forme de fichier lisible et en JSON. Vous seul pouvez exporter vos chats.",
   "export.preparing": "Préparation de vos chats…",
   "export.ready_share_again": "Prêt : {files}. Partager à nouveau",
   "export.row": "Exporter mes chats",

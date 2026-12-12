@@ -1519,7 +1519,7 @@
     <string name="export_kiff_export">Card、決定、記録はKIFFのエクスポートに含まれます。管理者が %1$s からダウンロードします。</string>
     <string name="export_not_exported">チャットはエクスポートされませんでした。%1$s</string>
     <string name="export_not_offered">このスマートフォンにファイルを保存できませんでした。空き容量を増やしてから、もう一度お試しください。</string>
-    <string name="export_own_chats_each_taf_coach">各tafとのあなたのチャット（Coachを含む）、添付したファイルの名前、あなたのメモを、読めるファイルとJSONで書き出します。エクスポートできるのはあなただけです。</string>
+    <string name="export_own_chats_each_taf_coach">各tafとのあなたのチャット（Coachを含む）、添付したファイルの名前、あなたのメモ。あわせて、tafが最新に保っていてあなたが見られるもの（予約や見積もりなど）と、あなたが管理する各tafについて、その窓口が保管した案件。すべて読めるファイルとJSONで書き出します。あなたのチャットをエクスポートできるのはあなただけです。</string>
     <string name="export_preparing">チャットを準備しています…</string>
     <string name="export_ready_share_again">準備完了：%1$s。もう一度共有</string>
     <string name="export_row">チャットをエクスポート</string>

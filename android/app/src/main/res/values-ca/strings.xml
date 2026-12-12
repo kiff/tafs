@@ -1571,7 +1571,7 @@
     <string name="export_kiff_export">Les Card, les decisions i els registres són a l\'exportació de KIFF. Un administrador la baixa a %1$s.</string>
     <string name="export_not_exported">No s\'han exportat els teus xats. %1$s</string>
     <string name="export_not_offered">No s\'han pogut desar els fitxers en aquest telèfon. Allibera una mica d\'espai i torna-ho a provar.</string>
-    <string name="export_own_chats_each_taf_coach">Els teus propis xats amb cada taf, també els de Coach, els noms dels fitxers que has adjuntat i les teves notes, com a fitxer llegible i com a JSON. Només tu els pots exportar.</string>
+    <string name="export_own_chats_each_taf_coach">Els teus propis xats amb cada taf, també els de Coach, els noms dels fitxers que has adjuntat i les teves notes. Amb ells, el que els taf mantenen al dia i que pots veure, com una reserva o un pressupost, i, de cada taf que gestiones, els casos que han guardat les seves portes. Tot com a fitxer llegible i com a JSON. Només tu pots exportar els teus xats.</string>
     <string name="export_preparing">Preparant els teus xats…</string>
     <string name="export_ready_share_again">A punt: %1$s. Comparteix de nou</string>
     <string name="export_row">Exporta els meus xats</string>

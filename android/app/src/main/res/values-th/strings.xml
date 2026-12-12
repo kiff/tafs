@@ -1519,7 +1519,7 @@
     <string name="export_kiff_export">Card การตัดสินใจ และบันทึก อยู่ในข้อมูลส่งออกของ KIFF ผู้ดูแลระบบดาวน์โหลดได้ที่ %1$s</string>
     <string name="export_not_exported">ยังไม่ได้ส่งออกแชตของคุณ %1$s</string>
     <string name="export_not_offered">บันทึกไฟล์บนโทรศัพท์เครื่องนี้ไม่ได้ ลองเพิ่มพื้นที่ว่างแล้วลองอีกครั้ง</string>
-    <string name="export_own_chats_each_taf_coach">แชตของคุณเองกับแต่ละ taf รวมถึง Coach ชื่อไฟล์ที่คุณแนบ และบันทึกของคุณ ในรูปแบบไฟล์ที่อ่านได้และ JSON มีเพียงคุณเท่านั้นที่ส่งออกได้</string>
+    <string name="export_own_chats_each_taf_coach">แชตของคุณเองกับแต่ละ taf รวมถึง Coach ชื่อไฟล์ที่คุณแนบ และบันทึกของคุณ พร้อมกับสิ่งที่ taf คอยอัปเดตและคุณดูได้ เช่น การจองหรือใบเสนอราคา และสำหรับแต่ละ taf ที่คุณจัดการ เรื่องที่ประตูของ taf นั้นเก็บไว้ ทั้งหมดในรูปแบบไฟล์ที่อ่านได้และ JSON มีเพียงคุณเท่านั้นที่ส่งออกแชตของคุณได้</string>
     <string name="export_preparing">กำลังเตรียมแชตของคุณ…</string>
     <string name="export_ready_share_again">พร้อมแล้ว: %1$s แชร์อีกครั้ง</string>
     <string name="export_row">ส่งออกแชตของฉัน</string>

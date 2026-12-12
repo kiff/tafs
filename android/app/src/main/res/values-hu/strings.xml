@@ -1571,7 +1571,7 @@
     <string name="export_kiff_export">A Cardok, a döntések és a nyilvántartás a KIFF exportjában vannak. Egy adminisztrátor tölti le: %1$s.</string>
     <string name="export_not_exported">A csevegéseid exportálása nem sikerült. %1$s</string>
     <string name="export_not_offered">A fájlokat nem sikerült menteni erre a telefonra. Szabadíts fel helyet, majd próbáld újra.</string>
-    <string name="export_own_chats_each_taf_coach">A saját csevegéseid minden taffal, a Coach-csal is, a csatolt fájlok nevei és a jegyzeteid, olvasható fájlként és JSON-ként. Csak te exportálhatod őket.</string>
+    <string name="export_own_chats_each_taf_coach">A saját csevegéseid minden taffal, a Coach-csal is, a csatolt fájlok nevei és a jegyzeteid. Velük együtt az, amit a tafok naprakészen tartanak és te láthatsz, például egy foglalás vagy egy árajánlat, és minden általad kezelt tafnál az esetek, amelyeket az ajtói megőriztek. Mindez olvasható fájlként és JSON-ként. A csevegéseidet csak te exportálhatod.</string>
     <string name="export_preparing">Csevegések előkészítése…</string>
     <string name="export_ready_share_again">Kész: %1$s. Újbóli megosztás</string>
     <string name="export_row">Csevegéseim exportálása</string>

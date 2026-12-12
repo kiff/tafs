@@ -1571,7 +1571,7 @@
     <string name="export_kiff_export">Card-lar, kararlar we ýazgylar KIFF-iň eksportynda. Ony admin %1$s salgysyndan ýükläp alýar.</string>
     <string name="export_not_exported">Söhbetdeşlikleriňiz eksport edilmedi. %1$s</string>
     <string name="export_not_offered">Faýllar bu telefonda saklanyp bilinmedi. Birneme ýer boşadyň, soňra täzeden synanyşyň.</string>
-    <string name="export_own_chats_each_taf_coach">Her taf bilen, Coach bilen hem, öz söhbetdeşlikleriňiz, goşan faýllaryňyzyň atlary we bellikleriňiz, okalýan faýl we JSON görnüşinde. Olary diňe siz eksport edip bilersiňiz.</string>
+    <string name="export_own_chats_each_taf_coach">Her taf bilen, Coach bilen hem, öz söhbetdeşlikleriňiz, goşan faýllaryňyzyň atlary we bellikleriňiz. Olar bilen bilelikde tafs-laryň täzeläp saklaýan we siziň görüp bilýän zatlary, meselem, bronlama ýa-da teklip, we dolandyrýan her taf-yňyz üçin onuň gapylarynyň saklan işleri. Hemmesi okalýan faýl we JSON görnüşinde. Söhbetdeşlikleriňizi diňe siz eksport edip bilersiňiz.</string>
     <string name="export_preparing">Söhbetdeşlikleriňiz taýýarlanýar…</string>
     <string name="export_ready_share_again">Taýýar: %1$s. Täzeden paýlaşyň</string>
     <string name="export_row">Söhbetdeşliklerimi eksport etmek</string>

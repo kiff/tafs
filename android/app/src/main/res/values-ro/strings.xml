@@ -1623,7 +1623,7 @@
     <string name="export_kiff_export">Cardurile, deciziile și evidențele sunt în exportul KIFF. Un administrator îl descarcă din %1$s.</string>
     <string name="export_not_exported">Conversațiile dvs. nu au fost exportate. %1$s</string>
     <string name="export_not_offered">Fișierele nu au putut fi salvate pe acest telefon. Eliberați spațiu, apoi încercați din nou.</string>
-    <string name="export_own_chats_each_taf_coach">Propriile conversații cu fiecare taf, inclusiv cu Coach, numele fișierelor atașate și notițele dvs., ca fișier lizibil și ca JSON. Doar dvs. le puteți exporta.</string>
+    <string name="export_own_chats_each_taf_coach">Propriile conversații cu fiecare taf, inclusiv cu Coach, numele fișierelor atașate și notițele dvs. Împreună cu ele, ce țin la zi tafurile și puteți vedea, cum ar fi o rezervare sau o ofertă, și, pentru fiecare taf pe care îl gestionați, cazurile păstrate de ușile lui. Totul ca fișier lizibil și ca JSON. Doar dvs. vă puteți exporta conversațiile.</string>
     <string name="export_preparing">Se pregătesc conversațiile…</string>
     <string name="export_ready_share_again">Gata: %1$s. Distribuiți din nou</string>
     <string name="export_row">Exportați conversațiile mele</string>

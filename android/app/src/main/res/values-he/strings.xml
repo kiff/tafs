@@ -1623,7 +1623,7 @@
     <string name="export_kiff_export">ה-Card, ההחלטות והרשומות נמצאים בייצוא של KIFF. מנהל מוריד אותו ב-%1$s.</string>
     <string name="export_not_exported">השיחות שלך לא יוצאו. %1$s</string>
     <string name="export_not_offered">לא ניתן היה לשמור את הקבצים בטלפון הזה. יש לפנות קצת מקום ולנסות שוב.</string>
-    <string name="export_own_chats_each_taf_coach">השיחות שלך עם כל taf, כולל Coach, שמות הקבצים שצירפת וההערות שלך, כקובץ קריא וכ-JSON. רק אתה יכול לייצא אותן.</string>
+    <string name="export_own_chats_each_taf_coach">השיחות שלך עם כל taf, כולל Coach, שמות הקבצים שצירפת וההערות שלך. ואיתן, מה שה-taf שומרים מעודכן ואתה יכול לראות, כמו הזמנה או הצעת מחיר, ולכל taf שאתה מנהל, המקרים שהדלתות שלו שמרו. הכול כקובץ קריא וכ-JSON. רק אתה יכול לייצא את השיחות שלך.</string>
     <string name="export_preparing">מכין את השיחות שלך…</string>
     <string name="export_ready_share_again">מוכן: %1$s. שיתוף נוסף</string>
     <string name="export_row">ייצוא השיחות שלי</string>

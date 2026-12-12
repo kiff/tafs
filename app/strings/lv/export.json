@@ -10,7 +10,7 @@
   "export.kiff_export": "Card, lēmumi un ieraksti ir KIFF eksportā. Administrators to lejupielādē {page}.",
   "export.not_exported": "Tavas sarunas netika eksportētas. {why}",
   "export.not_offered": "Failus nevarēja saglabāt šajā tālrunī. Atbrīvo vietu, tad mēģini vēlreiz.",
-  "export.own_chats_each_taf_coach": "Tavas sarunas ar katru taf, arī ar Coach, tevis pievienoto failu nosaukumi un tavas piezīmes, kā lasāms fails un kā JSON. Tās vari eksportēt tikai tu.",
+  "export.own_chats_each_taf_coach": "Tavas sarunas ar katru taf, arī ar Coach, tevis pievienoto failu nosaukumi un tavas piezīmes. Kopā ar tām tas, ko taf uztur aktuālu un tu vari redzēt, piemēram, rezervācija vai piedāvājums, un par katru taf, ko tu pārvaldi, lietas, ko saglabājušas tā durvis. Viss kā lasāms fails un kā JSON. Savas sarunas vari eksportēt tikai tu.",
   "export.preparing": "Sagatavo tavas sarunas…",
   "export.ready_share_again": "Gatavs: {files}. Kopīgot vēlreiz",
   "export.row": "Eksportēt manas sarunas",
