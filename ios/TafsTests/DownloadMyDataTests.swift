@@ -186,6 +186,34 @@ final class DownloadMyDataTests: XCTestCase {
 
     /// Save or Share after the download's 24 hours: the fresh read says `none`, so the row says it's no longer kept (and
     /// to start a new one), never "couldn't be prepared", and nothing is downloaded.
+    /// tafs cloud's link lasts a minute, so a Save or Share tapped long after the ready row was drawn downloads from the link a
+    /// fresh read gives at the tap, never the one the row was drawn with.
+    func testALateSaveDownloadsTheFreshLinkNotTheRows() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"ready","at":"2026-12-08T17:00:00Z","size":2,"url":"https://exports.test/old"}"#)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let model = AppModel(signer: TwoKeySigner(), kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: URLSession(configuration: config)), cloud: cloud)
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        // The row is drawn with the first link.
+        await model.loadDataExport()
+        XCTAssertEqual(model.dataExport?.url?.absoluteString, "https://exports.test/old")
+        // Minutes later: tafs cloud now gives a new link for the same zip.
+        StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"ready","at":"2026-12-08T17:00:00Z","size":2,"url":"https://exports.test/new"}"#)
+        let kept = AppModel.exportDownload
+        defer { AppModel.exportDownload = kept }
+        var asked: [String] = []
+        AppModel.exportDownload = { link in
+            asked.append(link.absoluteString)
+            throw URLError(.notConnectedToInternet)
+        }
+        _ = await model.dataExportFile()
+        XCTAssertEqual(asked, ["https://exports.test/new"], "only the fresh link is downloaded, never the row's")
+    }
+
     func testASaveAfterTheDownloadIsGoneSaysItsNoLongerKept() async throws {
         let cloud = stubbedCloud()
         StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"none"}"#)
