@@ -1,0 +1,1 @@
+- **One more of Coach's real asks replayed with no model** (tafs cloud): "stop that taf right now" while nothing of it runs, answered from the account's state with nothing stopped or paused unasked ([contracts/coach-replays](../contracts/coach-replays)).
