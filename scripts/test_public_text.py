@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -89,9 +90,14 @@ class PublicText(unittest.TestCase):
         service = "-".join(["tafs", "cloud"])
         self.assertEqual(public_text.named(f"from {service}", in_text=True), service)
         self.assertIsNone(public_text.named(f"from {service}"))
-        # A compound word that only holds a name is left; the name is built here, never written in this public file.
-        compound = "-".join(["desktop", "pc", "like"])
-        for line in ["the desktop PC app", f"a {compound} layout", "tafs cloud answers"]:
+        # A name inside a longer hyphenated word is still the name; the words are built here, never written in this file.
+        lane = "-".join(["desktop", "pc"])
+        for compound in [f"{lane}-like", f"pre-{lane}", f"a-{lane}-b"]:
+            self.assertEqual(public_text.named(f"a {compound} layout"), lane, compound)
+        self.assertEqual(public_text.named(f"a {service}-like answer", in_text=True), service)
+        self.assertIsNone(public_text.named(f"a {service}-like answer"), "the service's name, in code, is the function's")
+        # Plain words stay, and so does a word that only shares a part with a name.
+        for line in ["the desktop PC app", "a desktop-app layout", "a pc-like screen", "tafs cloud answers"]:
             self.assertIsNone(public_text.named(line, in_text=True), line)
         self.assertEqual(len(public_text.NAMES), 29)
         # The same list as every public repo's: sha256sum of it sorted, one a line, starts with the shared digest.
@@ -114,15 +120,27 @@ class PublicText(unittest.TestCase):
                      "dashlane.com", "a PM2.5 reading", "a read on the same connection)"]:
             self.assertIsNone(public_text.named(line), line)
 
-    def test_a_name_is_matched_by_its_hash_as_a_whole_word(self):
+    def test_a_name_is_matched_by_its_hash_as_whole_parts(self):
         name = "exampleteam-lane"
         public_text.NAMES.add(hashlib.sha256(name.encode()).hexdigest()[:16])
         try:
             self.assertEqual(public_text.named(f"(exampleteam-lane's read)"), name)
-            self.assertIsNone(public_text.named("an exampleteam-lane-two note"))
+            self.assertEqual(public_text.named("an exampleteam-lane-two note"), name, "inside a longer hyphenated word")
+            self.assertIsNone(public_text.named("an exampleteam-lanes note"), "a part is matched whole, never a prefix of one")
+            self.assertIsNone(public_text.named("an exampleteam note"), "one part of a name alone isn't the name")
             self.assertEqual(public_text.named("@exampleteam-lane"), name, "an @mention is caught too, outside KEEP")
         finally:
             public_text.NAMES.discard(hashlib.sha256(name.encode()).hexdigest()[:16])
+
+    def test_a_word_of_many_parts_is_read_quickly_and_a_name_deep_in_it_is_found(self):
+        # Anyone can write a review on a public pull request: its words must never hold the check past its time.
+        lane = "-".join(["qa", "kiff"])
+        long_word = "-".join(["a"] * 20000)
+        started = time.monotonic()
+        self.assertIsNone(public_text.named(f"{long_word} note", in_text=True))
+        self.assertEqual(public_text.named(f"{long_word}-{lane}-{long_word}"), lane)
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertGreaterEqual(public_text.RUN_PARTS, 2, "every name on the list has up to two parts")
 
     def test_a_name_in_a_files_path_is_found(self):
         lane = "-".join(["qa", "kiff"])  # built here so this file never spells it out
