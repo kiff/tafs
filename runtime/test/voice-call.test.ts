@@ -895,8 +895,10 @@ describe("the call's hold", () => {
     expect(await check(495)).toMatchObject({ status: 200, body: { seconds: 495, left_seconds: 405, more: true } });
     expect(extends_().map((k) => k.idem)).toEqual(["vh_1:600"]);
     expect(w.holds.get("vh_1")).toMatchObject({ max: 900 });
-    const record = await w.store.get(`t_acme#voice-call#${c.call}`) as { expires_at: string; max_seconds: number };
-    expect(record).toMatchObject({ max_seconds: 900, expires_at: new Date(w.now().getTime() + VOICE.recordMs).toISOString() });
+    const record = await w.store.get(`t_acme#voice-call#${c.call}`) as { expires_at: string; max_seconds: number; opened_at: string };
+    // Renewed to what the hold now pays for (its open, 900 s, a check and a minute), never past it.
+    const coveredEnd = Date.parse(record.opened_at) + (900 + VOICE.checkSeconds + 60) * 1000;
+    expect(record).toMatchObject({ max_seconds: 900, expires_at: new Date(Math.min(w.now().getTime() + VOICE.recordMs, coveredEnd)).toISOString() });
     // Past the first 11 minutes, the call, its credential and the account's open call are all still its own.
     w.later(240_000);
     expect(await check(735)).toMatchObject({ status: 200, body: { left_seconds: 165 } });
@@ -909,6 +911,36 @@ describe("the call's hold", () => {
     w.later(30_000);
     expect((await w.end(c, { seconds: 825, reason: "hangup" })).body).toEqual({ ended: true, seconds: 825, reason: "hangup" });
     expect(w.holds.get("vh_1")).toMatchObject({ settled: 825 });
+  });
+
+  it("a call's record never outlives what its hold paid for: a check past it ends the call as credits", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open();
+    w.holds.get("vh_1")!.more = 100;
+    const check = (seconds: number) => w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds } });
+    const record = async (x: typeof w, call: string) => (await x.store.get(`t_acme#voice-call#${call}`)) as VoiceCall;
+    const opened = Date.parse((await record(w, c.call)).opened_at!);
+    // 100 s more: the last hold, 700 s. Each renewal stops at its covered end: the open, 700 s, a check and a minute.
+    w.later(500_000);
+    expect(await check(500)).toMatchObject({ status: 200, body: { left_seconds: 200, more: false } });
+    const covered = opened + (700 + VOICE.checkSeconds + 60) * 1000;
+    for (const at of [600_000, 680_000, 710_000]) {
+      w.later(at - (w.now().getTime() - opened));
+      expect((await check(at / 1000)).status).toBe(200);
+      const r = await record(w, c.call);
+      expect(Date.parse(r.expires_at)).toBeLessThanOrEqual(covered);
+      expect(await w.store.get(`t_acme#voice-open`)).toMatchObject({ call: c.call });
+    }
+    // The hold's seconds used and a check past them, the relay still checking: the call ends as credits, settled at
+    // what the hold paid for, and its credential no longer posts a turn.
+    w.later(covered - 60_000 - w.now().getTime());
+    expect((await check(790)).body.code).toBe("voice_call_ended");
+    expect(await record(w, c.call)).toMatchObject({ state: "ended", reason: "credits", seconds: 700 });
+    expect(w.holds.get("vh_1")).toMatchObject({ settled: 700 });
+    expect(await w.store.get("t_acme#voice-open")).toBeUndefined();
+    const turn = await w.call("POST", `/v1/voice/calls/${c.call}/turns`, { token: c.session, credential: c.credential, body: { turns: [{ role: "person", text: "hi", at: w.now().toISOString() }] } });
+    expect(turn.status).toBeGreaterThanOrEqual(400);
   });
 
   it("a check after the call's record ran out renews nothing, and the call is over", async () => {

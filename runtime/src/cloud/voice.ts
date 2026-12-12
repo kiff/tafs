@@ -824,6 +824,19 @@ function countable(record: VoiceCall, reported: unknown, now: Date): number {
   return Math.max(record.seconds, Math.min(asked, record.max_seconds, lasted));
 }
 
+/**
+ * The latest a call's record, credential and open call may live: what its hold has paid for, from its open, with a
+ * check's length and a minute's grace, as KIFF bounds the call's voice session (CoveredUntil plus a minute).
+ */
+function coveredEnd(record: VoiceCall): number {
+  return paidUntil(record) + 60_000;
+}
+
+/** When the hold's seconds are used, from the call's open, with a check's length: a check from then ends the call. */
+function paidUntil(record: VoiceCall): number {
+  return Date.parse(record.opened_at ?? record.minted_at) + (record.max_seconds + VOICE.checkSeconds) * 1000;
+}
+
 /** Ends a call's record (the given seconds counted first), and frees the account's open call if it's this one. */
 async function endRecord(deps: VoiceDeps, tenant: string, call: string, reason: string, reported: unknown, now: Date): Promise<VoiceCall | undefined> {
   const key = keys.call(tenant, call);
@@ -833,7 +846,10 @@ async function endRecord(deps: VoiceDeps, tenant: string, call: string, reason: 
     if (record.state === "ended") return record;
     const seconds = record.state === "open" ? countable(record, reported, now) : 0;
     const next: VoiceCall = { ...withoutKey(record), state: "ended", ended_at: now.toISOString(), reason, seconds };
-    if (await deps.store.swap(key, record, next, new Date(record.expires_at))) {
+    // An ended record holds nothing open (no key, and its credential reads as ended): it's kept for the relay's end
+    // and the call's turns to find, as long as an open one would have been.
+    const keep = new Date(Math.max(Date.parse(record.expires_at), now.getTime() + VOICE.recordMs));
+    if (await deps.store.swap(key, record, { ...next, expires_at: keep.toISOString() }, keep)) {
       if (record.hold && record.hold_key) await settleHold(deps, record.hold, record.hold_key, seconds);
       await addToDay(deps, tenant, seconds - record.seconds, now);
       await freeOpen(deps, tenant, call);
@@ -853,7 +869,9 @@ async function freeOpen(deps: VoiceDeps, tenant: string, call: string): Promise<
  * POST /v1/voice/calls/{call}/check {seconds}: the relay's report every VOICE.checkSeconds. The seconds since its last
  * report count in the day; the count reaches KIFF's hold. With under VOICE.extendBelowSeconds of the hold left, KIFF is
  * asked for more of it (extendCall). Each check renews the call's record, its credential and the account's open call
- * for VOICE.recordMs: only an open call's, so a check after the call's end renews nothing (voiceGate refuses it first).
+ * for VOICE.recordMs, never past what the hold has paid for (coveredEnd): only an open call's, so a check after the
+ * call's end renews nothing (voiceGate refuses it first), and a check once the hold's seconds are used (paidUntil)
+ * ends the call as `credits`.
  * It answers how long the call may still last, whether KIFF may give more (`more`), and the credits a minute. A
  * refusal (in voiceGate) ends the call.
  */
@@ -865,7 +883,13 @@ export async function checkCall(deps: VoiceDeps, record: VoiceCall, body: Record
       throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
     }
     const seconds = countable(current, body.seconds, now);
-    const expires = new Date(now.getTime() + VOICE.recordMs);
+    // Past what the hold paid for (KIFF gave no more in time): the call ends here, and nothing is renewed.
+    const covered = coveredEnd(current);
+    if (now.getTime() >= paidUntil(current)) {
+      await endRecord(deps, record.tenant, record.call, "credits", seconds, now);
+      throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
+    }
+    const expires = new Date(Math.min(now.getTime() + VOICE.recordMs, covered));
     const next: VoiceCall = { ...current, seconds, checked_at: now.toISOString(), expires_at: expires.toISOString() };
     if (await deps.store.swap(key, current, next, expires)) {
       await addToDay(deps, record.tenant, seconds - current.seconds, now);
@@ -940,8 +964,14 @@ async function extendCall(deps: VoiceDeps, record: VoiceCall, now: Date): Promis
     if (!current || current.state !== "open") return record;
     const max = answer.kind === "ok" ? Math.max(current.max_seconds, answer.max) : current.max_seconds;
     const last = answer.kind === "no_more" || max - current.max_seconds < VOICE.extendSeconds;
-    const next: VoiceCall = { ...current, max_seconds: max, max_reason: "credits", ...(last ? { last: true as const } : {}) };
-    if (await deps.store.swap(key, current, next, new Date(current.expires_at))) return next;
+    // What KIFF added is paid for: the record, its credential and the open call live to the new covered end.
+    const grown = { ...current, max_seconds: max };
+    const expires = new Date(Math.max(Date.parse(current.expires_at), Math.min(now.getTime() + VOICE.recordMs, coveredEnd(grown))));
+    const next: VoiceCall = { ...grown, max_reason: "credits", expires_at: expires.toISOString(), ...(last ? { last: true as const } : {}) };
+    if (await deps.store.swap(key, current, next, expires)) {
+      await renewCall(deps, next, expires);
+      return next;
+    }
   }
   return record;
 }

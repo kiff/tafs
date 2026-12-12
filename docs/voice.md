@@ -278,9 +278,16 @@ speech model's languages, and the Speech to text locales):
      the last: the check says `more: false`, and the call ends at its hold's end as `credits`. One KIFF doesn't answer is
      asked again at the next check, and so is one KIFF calls early (`409 voice_extend_early`, its hold still covering more
      than its margin). KIFF ending the call's session there ends the call.
-   - **What it holds is renewed while it's open.** Each check renews the call's record, its credential and the account's
-     open call for 11 minutes (`VOICE.recordMs`); a check after the record ran out is refused and renews nothing. Each
-     extend renews KIFF's voice session, never past a minute after what the hold has paid for.
+   - **What it holds is renewed while it's open, never past what's paid.** Each check renews the call's record, its
+     credential and the account's open call for 11 minutes (`VOICE.recordMs`), never past a minute after what the hold
+     has paid for (its open, its seconds and a check's 15 s: `coveredEnd`); an extend renews them to its new end. A
+     check once the hold's seconds and a check have passed (`paidUntil`) ends the call as `credits`; a check after the
+     record ran out is refused and renews nothing. Each extend renews KIFF's voice session to the same bound.
+   - **One answer at a time.** The relay's own lines (a read-back, a status, an answer read out) are out-of-band
+     responses, and Voice Live answers the person on its own: the relay keeps them from overlapping. A line asked for
+     while an answer is in progress waits for its end (`TIMING.sayWaitMs`, 5 s at most); the person speaking drops a
+     waiting line, and cancels by its id the one playing. A newer response replaces an older one: the older is
+     cancelled, the app flushes it, and its audio never plays again.
    - **The check's answer** carries `left_seconds`, `more` (whether more can be held) and `credits_per_minute`. The relay
      sets the call's end from it at each check. A tafs cloud that never says `more` ends calls at their first hold, as
      before.
@@ -371,7 +378,7 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
     one-unit swaps in tafs cloud: the day's count and the call's record. So a turn costs at most 9 write units.
   - **Everyone at the day's cap:** 10,000 × 21,600 is 216 million turns a day, about 2,500 a second, and at most
     1.9 billion write units. At on-demand list prices that's about US$2,400 a day, plus at most 1.3 TB of new turns a
-    day, kept 30 days. Only twelve hours of calls a day for every account reach it, which no plan's credits pay for.
+    day, kept 30 days. Only twelve hours of calls a day for every account reach it, which would use 14,400 credits an account a day.
   - **A likelier day:** one 5-minute call each, about 40 turns of about 150 characters. That's 400,000 turns, about
     5 a second, about 1.2 million write units, about US$1.50 a day, and about 60 MB a day (1.8 GB kept).
 - **kiff/agents' half:** the route that appends them with no run, and a later run reading them as spoken, never as
