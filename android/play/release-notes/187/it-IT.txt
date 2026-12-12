@@ -2,3 +2,5 @@ Novità:
 • Una chiamata con il microfono disattivato resta attiva: 30 secondi di silenzio non la chiudono più.
 • La voce nella chiamata è più forte dall'altoparlante del telefono, senza distorsioni.
 • TalkBack dà un nome al pulsante che riduce una chiamata: «Riduci la chiamata».
+• Chiama un taf dal tuo orologio Wear OS, con il telefono vicino.
+• «Scarica i miei dati» salva e condivide la copia più recente, ogni volta.

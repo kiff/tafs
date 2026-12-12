@@ -3,3 +3,5 @@ Novedades:
 • La voz de la llamada suena más fuerte en el altavoz del teléfono, sin distorsión.
 • TalkBack nombra el botón que minimiza una llamada: «Minimizar la llamada».
 • Silenciar ahora se llama «Desactivar micrófono».
+• Llama a un taf desde tu reloj Wear OS, con el teléfono cerca.
+• «Descargar mis datos» guarda y comparte la copia más reciente, cada vez.
