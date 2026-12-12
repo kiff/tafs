@@ -68,7 +68,7 @@ async function open(run, path) {
 const act = (run, p, a) => send({ op: "act", run, read_id: p.read_id, act: a });
 const got = (path) => asked.filter((x) => x.startsWith("GET shop.test " + path));
 
-test("a message with a line break: set whole into the textarea it goes, and typed key by key the step must say it submits", { skip }, async () => {
+test("a message with a line break: typed key by key or set whole, it goes into the textarea as text, and only Send sends it; in a one-line field a typed line break still asks", { skip }, async () => {
   const run = newRun("message");
   asked.length = 0;
   let p = await open(run, "/contact");
@@ -78,12 +78,19 @@ test("a message with a line break: set whole into the textarea it goes, and type
   p = r.page;
   const m = the(p, "Your message", "fields");
   const two = "The shirt came in the wrong size.\nCould you send a large?";
-  // Typed key by key, a line break in a textarea is a new line, not an Enter (page.js typedEnter: inputs only), yet the
-  // guard's label check reads every key-by-key line break as one (guard.js enters): the step must say submits.
+  // Typed key by key, a line break in a textarea is a new line, not an Enter, and the guard reads it as text too
+  // (docs/chrome.md): the two lines go in and nothing is sent.
   const keyed = await act(run, p, { kind: "fill", ref: m.ref, label: m.label, value: two, keys: true });
-  assert.equal(keyed.ok, false, JSON.stringify(keyed).slice(0, 300));
-  assert.equal(keyed.error.code, "label_mismatch", JSON.stringify(keyed.error));
-  // Set whole (no keys), the two lines go in, and nothing is sent until Send.
+  assert.equal(keyed.ok, true, JSON.stringify(keyed.error));
+  assert.deepEqual(got("/message"), [], "a typed line break in a textarea sends nothing");
+  p = keyed.page;
+  // In the one-line Order number field, a typed line break is the Enter a person would press: the step must say so.
+  const o2 = the(p, "Order number", "fields");
+  const enter = await act(run, p, { kind: "fill", ref: o2.ref, label: o2.label, value: "1042\n", keys: true });
+  assert.equal(enter.ok, false, JSON.stringify(enter).slice(0, 300));
+  assert.equal(enter.error.code, "label_mismatch", JSON.stringify(enter.error));
+  assert.deepEqual(got("/message"), [], "the refused Enter sent nothing");
+  // Set whole (no keys), the two lines go in again, and nothing is sent until Send.
   r = await act(run, p, { kind: "fill", ref: m.ref, label: m.label, value: two });
   assert.equal(r.ok, true, JSON.stringify(r.error));
   assert.deepEqual(got("/message"), [], "the message isn't sent by filling it");
