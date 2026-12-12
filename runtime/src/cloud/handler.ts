@@ -11111,13 +11111,26 @@ export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; k
   return out;
 }
 
-/** The runs whose last words are a note their calls followed, with nothing after: the only ones whose status decides it. */
+/** How many runs one thread read asks kiff/agents about: the newest that may still be going. */
+export const NOTE_STATUS_READS = 5;
+
+/**
+ * The runs whose last words are a note their calls followed, with nothing after, and that may still be going: the only
+ * ones whose status decides it. A run's calls are `tool_call` events only until it ends (`called` after), so a run whose
+ * calls are all `called` has ended, and its note is its message with no read. At most NOTE_STATUS_READS, the newest
+ * first: an older one keeps today's answer, its note as its message.
+ */
 export function trailingNoteRuns(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>): Set<string> {
   // A note that counts as one only when its run is still going: the difference between every run going and none.
   const kept = preToolLines(events);
-  const out = new Set<string>();
-  for (const id of preToolLines(events, new Set(events.map((e) => e.run)))) if (!kept.has(id)) out.add(id.slice(0, id.lastIndexOf(".")));
-  return out;
+  const last = new Map<string, number>(); // run → where its latest tool_call is, for a run with one
+  events.forEach((e, i) => { if (e.kind === "tool_call") last.set(e.run, i); });
+  const runs = new Set<string>();
+  for (const id of preToolLines(events, new Set(events.map((e) => e.run)))) {
+    const run = id.slice(0, id.lastIndexOf("."));
+    if (!kept.has(id) && last.has(run)) runs.add(run);
+  }
+  return new Set([...runs].sort((a, b) => last.get(b)! - last.get(a)!).slice(0, NOTE_STATUS_READS));
 }
 
 /**

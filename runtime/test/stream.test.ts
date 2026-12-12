@@ -2,7 +2,7 @@ import { ownerWords } from "../src/cloud/improve.js";
 import { withReplyLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, readEvents } from "../src/cloud/agents.js";
-import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteWords, preToolLines, SETUP_JOB, trailingNoteRuns, type Taf, waitsOf, withLine, wordsOverAnsweredCards } from "../src/cloud/handler.js";
+import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteWords, NOTE_STATUS_READS, preToolLines, SETUP_JOB, trailingNoteRuns, type Taf, waitsOf, withLine, wordsOverAnsweredCards } from "../src/cloud/handler.js";
 import { stepWhyKey, type StepWhys } from "../src/cloud/steps.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -259,6 +259,16 @@ describe("a message streamed (kiff/tafs#60)", () => {
     // Only a run whose last words are such a note needs its status read; a run that answered after its calls never does.
     expect([...trailingNoteRuns(midRun)]).toEqual(["r1"]);
     expect([...trailingNoteRuns([say(1, "Te preparo el plan…"), ev(2, "tool_call"), say(3, "Listo.")])]).toEqual([]);
+    // A run read after its end has its calls as `called`: it has ended, so no status is read for it.
+    expect([...trailingNoteRuns([say(1, "Monday is 2026-12-14."), ev(2, "called")])]).toEqual([]);
+    // However many such runs a thread holds, at most NOTE_STATUS_READS are read, the newest: an older one keeps its note
+    // as its message, today's answer. Ended runs (`called`) among them take none of the reads.
+    const many = Array.from({ length: 8 }, (_, i) => [
+      { run: `g${i}`, seq: 1, kind: "agent_message", body: { text: "Checking." } }, { run: `g${i}`, seq: 2, kind: "tool_call" },
+      { run: `e${i}`, seq: 1, kind: "agent_message", body: { text: "Done checking." } }, { run: `e${i}`, seq: 2, kind: "called" },
+    ]).flat();
+    expect([...trailingNoteRuns(many)].sort()).toEqual(["g3", "g4", "g5", "g6", "g7"]);
+    expect(NOTE_STATUS_READS).toBe(5);
     const answered = ev(4, "answered", { id: "conectar", type: "approval" });
     expect([...preToolLines([say(1, "Falta que apruebes la conexión."), ev(2, "tool_call"), ev(3, "tool_result"), answered, say(6, "Falta que elijas el modo.")])]).toEqual(["r1.1"]);
     // Two turns' notes and then the end: only the last is the run's message.

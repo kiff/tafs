@@ -827,6 +827,9 @@ describe("tafs cloud", () => {
     const said = async () => ((await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "viewer" })).body.messages as Array<{ text?: string }>).map((m) => m.text);
     Object.assign(run, { status: "RUNNING" });
     expect(await said()).not.toContain("Monday is 2026-12-14.");
+    // Queued again after a wait, not yet working: still going, so still a note.
+    Object.assign(run, { status: "PENDING" });
+    expect(await said()).not.toContain("Monday is 2026-12-14.");
     // Ended with no words after its calls: its last note is its message.
     Object.assign(run, { status: "COMPLETED" });
     expect(await said()).toContain("Monday is 2026-12-14.");
