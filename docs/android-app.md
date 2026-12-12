@@ -2450,7 +2450,8 @@ The phone's half of release v2 (docs/chrome.md, "Release v2 and the seal"), buil
   name in other letters is another origin, and nothing is sealed for it. A name holding one of UTS #46's deviation letters (sharp
   s, final sigma, the zero-width joiner and non-joiner) is no origin at all: Java's IDNA 2003 maps them where a browser keeps
   them, so `faß.de` could otherwise match `fass.de`.
-- **The saved sign-ins** (`SavedSignIns`): each is `{id, origin}` and one ciphertext holding both parts, as bytes, never strings.
+- **The saved sign-ins** (`SavedSignIns`): each is `{id, origin, saved}` and one ciphertext holding both parts, as bytes, never
+  strings. `saved` is when it was saved (epoch ms, 0 for one kept before the date was), outside the ciphertext and its AAD.
   One per site: saving for an origin that has one replaces it in the same write, once the new one is sealed, so a save that
   fails keeps the old one.
   The key is AES-256-GCM in the Keystore that one strong biometric unlocks for 5 s (`UNLOCK_SECONDS`), so the fill's own
@@ -2468,6 +2469,16 @@ The phone's half of release v2 (docs/chrome.md, "Release v2 and the seal"), buil
   `ApprovalUnlock` for this release's nonce is made, the saved sign-in opened, both parts sealed into this release, the values
   wiped whatever happens, and the signed bytes built with each seal's digest. A store that won't open then signs nothing. The
   card that draws it (frames 7 to 9) comes next.
+- **Account › Saved sign-ins** (`SavedSignInsSheet`, the validated saved sign-ins design): a row under Chrome, only while
+  `SealedRelease.ENABLED` is on and planque offers Chromes, with how many are saved and never which sites. The sheet lists each
+  by its site and the day it was saved, never a username. Add takes the site as typed (`SavedOrigin.typed`: no scheme means
+  `https://`; `http://` stays refused), says the one address it's for and that saving replaces one already saved for it, and
+  asks for the app's own strong-only prompt in its own words (`BiometricAuthenticator.authenticateStrong`, "Save this
+  sign-in", never the screen lock) before `save` seals it in the key's 5 s. The password field is never shown again, only
+  filled, and the sheet's window is secure while Add is open. Remove asks first and takes no touch. As the sheet opens,
+  `clearIfKeyGone` reads the key with no touch (the Keystore says invalid before it asks for authentication): a key made
+  invalid, or gone while entries remain, clears them all, and the sheet says so once in amber. Its words are
+  `settings.saved_signins.*`, held.
 - **Tests** (`ChromeSealTest`): RFC 9180's A.3.1 (DeriveKeyPair and the seal), and `vectors/chrome-seal.json` and
   `chrome-release.json` `v2` byte for byte (the AAD, each seal from its seed, the digests, the seal context and the signed
   bytes); the vector's test key opens a seal made with a fresh key, and not at another place; the bucket's edge (254 and 255

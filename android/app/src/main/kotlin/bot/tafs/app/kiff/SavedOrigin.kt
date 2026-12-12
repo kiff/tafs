@@ -30,6 +30,16 @@ object SavedOrigin {
     return "https://$host$port"
   }
 
+  /**
+   * A site as the person types it on Saved sign-ins' Add (design/saved-signins-mockup): with no scheme it's `https://` and
+   * that, so `decathlon.fr` is `https://decathlon.fr`; with one, it's [exact] as it is, so `http://…` stays refused.
+   */
+  fun typed(text: String): String? {
+    val t = text.trim()
+    if (t.isEmpty()) return null
+    return exact(if ("://" in t) t else "https://$t")
+  }
+
   /** Whether a release for [releaseOrigin] may use a sign-in saved for [savedOrigin]: both exact, and the same. */
   fun matches(savedOrigin: String, releaseOrigin: String): Boolean {
     val saved = exact(savedOrigin) ?: return false
