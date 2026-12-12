@@ -144,7 +144,9 @@ A taf's results go to the places set for it (`PUT /v1/tafs/{id}/results`):
   **In the account's brand kit** (Account > Brand, signed; `mail.ts`), a door's email reply and both owner mails are
   drawn in one layout, the same code for every account: the kit's logo inside the mail (`cid:logo`, never a URL) and
   name, the AI line first in both parts, the words as the reply check judged them (escaped, never markup; a link only
-  for the owner's own site, its text equal to its target), the kit's signature, footer, company and links last. The
+  for the owner's own site, its text equal to its target), the kit's signature, footer, company and links last. An
+  owner mail leaves out the kit's footer line, which is written for the people the door answers ("Reply to this email
+  to write back"): a reply to the owner's notice goes to the door as the owner's own mail, never to the writer. The
   From's name is the kit's. The plain text comes first and says the same; a provider that sends only text (Resend)
   gets the text, as before. Without a signed kit nothing changes. A held reason naming an off-list host names it
   inactive.
