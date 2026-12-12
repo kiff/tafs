@@ -37,7 +37,7 @@ ALLOWED = (("POST", re.compile(r"^/edits$")), ("GET", re.compile(r"^/edits/[^/:?
            ("GET", re.compile(r"^/subscriptions$")),
            # A production track's releases with their lifecycle state, read outside any edit, and production's countries.
            ("GET", re.compile(r"^/tracks/(production|wear:production)/releases$")),
-           ("GET", re.compile(r"^/edits/[^/:?]+/countryavailability/production$")))
+           ("GET", re.compile(r"^/edits/[^/:?]+/countryAvailability/production$")))
 # A listing's language as Play names it (en-US, es-419, zh-TW, iw-IL): only a code that looks like one is printed.
 LANGUAGE = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$")
 
@@ -54,7 +54,7 @@ def call(method: str, url: str, token: str, body=None) -> dict:
     except urllib.error.HTTPError as e:
         # The log is public: the step and Play's status code only, never a path with an id, Play's own words or the token.
         reading = ("the listings" if path.endswith("/listings") else "the subscriptions" if path.startswith("/subscriptions")
-                   else "the releases' states" if path.startswith("/tracks/") else "the countries" if "/countryavailability/" in path
+                   else "the releases' states" if path.startswith("/tracks/") else "the countries" if "/countryAvailability/" in path
                    else "the tracks")
         step = {"POST": "opening the edit", "GET": "reading " + reading, "DELETE": "deleting the edit"}[method]
         sys.exit(f"Play answered {e.code} while {step}")
@@ -196,7 +196,7 @@ def countries(token: str) -> int:
     """How many countries production is offered in, from one edit that is deleted unsaved."""
     edit = call("POST", f"{API}/edits", token, body={})["id"]
     try:
-        got = call("GET", f"{API}/edits/{edit}/countryavailability/production", token)
+        got = call("GET", f"{API}/edits/{edit}/countryAvailability/production", token)
     finally:
         call("DELETE", f"{API}/edits/{edit}", token)
     codes = {str(c.get("countryCode")) for c in got.get("countries") or [] if isinstance(c, dict) and re.match(r"^[A-Z]{2}$", str(c.get("countryCode", "")))}
