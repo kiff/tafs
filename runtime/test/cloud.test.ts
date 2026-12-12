@@ -811,6 +811,58 @@ describe("tafs cloud", () => {
     expect((await read(ev!, "viewer")).answer).toBe("Answer to an event");
   });
 
+  it("never shows a running run's note before its calls as a message in the chat, and keeps it once the run ends with no answer", async () => {
+    // A test on Android, 12 Dec: "Monday is 2026-12-14." showed as its own bubble before the answer. A thread read while
+    // the run was still working kept it, since nothing had followed the run's calls yet.
+    const w = world();
+    const asked = await w.agents.api.startRun("t_acme", RAE, "Order 2 boxes of sencha for Monday", { requester: { kind: "member", id: "u_ana" } });
+    const run = w.agents.runs.find((x) => x.id === asked.id)!;
+    const list = w.agents.events.get(run.session) ?? [];
+    list.push(
+      { session: run.session, run: run.id, seq: 1, time: "2026-10-29T10:00:00.000Z", kind: "owner_message", body: { text: "Order 2 boxes of sencha for Monday" } },
+      { session: run.session, run: run.id, seq: 2, time: "2026-10-29T10:00:01.000Z", kind: "agent_message", body: { text: "Monday is 2026-12-14." } },
+      { session: run.session, run: run.id, seq: 3, time: "2026-10-29T10:00:02.000Z", kind: "tool_call", body: { tool: "tafs_create_item", call_id: "c1", input: {} } },
+    );
+    w.agents.events.set(run.session, list);
+    const said = async () => ((await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "viewer" })).body.messages as Array<{ text?: string }>).map((m) => m.text);
+    Object.assign(run, { status: "RUNNING" });
+    expect(await said()).not.toContain("Monday is 2026-12-14.");
+    // Queued again after a wait, not yet working: still going, so still a note.
+    Object.assign(run, { status: "PENDING" });
+    expect(await said()).not.toContain("Monday is 2026-12-14.");
+    // Ended with no words after its calls: its last note is its message.
+    Object.assign(run, { status: "COMPLETED" });
+    expect(await said()).toContain("Monday is 2026-12-14.");
+    // Paused on a held call, it waits on the person: its note says what for, so it stays.
+    Object.assign(run, { status: "PAUSED" });
+    expect(await said()).toContain("Monday is 2026-12-14.");
+  });
+
+  it("asks kiff/agents about at most 5 runs that may still be going in one thread read, across all its sessions", async () => {
+    // The bound the "At 10,000 users" line states: two chats, each with 4 runs whose last words are a note their calls
+    // followed (still tool_call: not ended), make 5 status reads for the whole read, never 5 a session.
+    const w = world();
+    const read = vi.spyOn(w.agents.api, "getRun");
+    for (const [chat, minute] of [["a", 0], ["b", 10]] as const) {
+      const first = await w.agents.api.startRun("t_acme", RAE, `chat ${chat}`, { requester: { kind: "member", id: "u_ana" } });
+      const session = w.agents.runs.find((x) => x.id === first.id)!.session;
+      const list = w.agents.events.get(session) ?? [];
+      for (let i = 0; i < 4; i++) {
+        const run = `${chat}${i}`, time = `2026-10-29T10:${String(minute + i).padStart(2, "0")}:00.000Z`;
+        list.push(
+          { session, run, seq: 1, time, kind: "agent_message", body: { text: "Checking." } },
+          { session, run, seq: 2, time, kind: "tool_call", body: { tool: "tafs_create_item", call_id: `${run}c`, input: {} } },
+        );
+      }
+      w.agents.events.set(session, list);
+    }
+    read.mockClear();
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "viewer" })).status).toBe(200);
+    const asked = read.mock.calls.map((c) => c[2]).filter((id) => /^[ab]\d$/.test(id));
+    // The newest run's own status is read elsewhere too (its live state): only which runs are asked about counts here.
+    expect([...new Set(asked)].sort()).toEqual(["a3", "b0", "b1", "b2", "b3"]);
+  });
+
   it("puts each run no one's chat asked for in the taf's thread as a result, kept in place by its id from its start to its end", async () => {
     const w = world();
     const start = async (input: string, at: Parameters<typeof w.agents.api.startRun>[3]) => {
