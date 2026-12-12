@@ -358,6 +358,29 @@
       "answer": "label_mismatch"
     },
     {
+      "name": "Enter pressed in a textarea still sends: it says submits",
+      "act": {
+        "kind": "press",
+        "ref": "f3",
+        "value": "Enter",
+        "submits": true,
+        "label": "Message"
+      },
+      "submitting": true,
+      "answer": null
+    },
+    {
+      "name": "Enter pressed in a textarea that leaves submits out",
+      "act": {
+        "kind": "press",
+        "ref": "f3",
+        "value": "Enter",
+        "label": "Message"
+      },
+      "submitting": true,
+      "answer": "label_mismatch"
+    },
+    {
       "name": "an arrow key submits nothing",
       "act": {
         "kind": "press",
