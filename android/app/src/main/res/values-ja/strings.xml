@@ -958,6 +958,21 @@
     <string name="commerce_compare_price">価格</string>
     <string name="commerce_compare_returns">返品</string>
     <string name="commerce_compare_shop">ショップ</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="other">%2$s〜%1$s日</item>
+    </plurals>
+    <string name="commerce_delivery_free">送料無料</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="other">%1$s日以上</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="other">%1$s日</item>
+    </plurals>
+    <string name="commerce_delivery_rate">配送：%1$s</string>
+    <string name="commerce_delivery_same_day">当日</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="other">最大%1$s日</item>
+    </plurals>
     <string name="commerce_found">%1$s 件</string>
     <string name="commerce_no_answer">時間内に回答なし</string>
     <string name="commerce_not_stated">ショップの記載なし</string>
@@ -971,6 +986,15 @@
     <string name="commerce_price_from">%1$sから</string>
     <string name="commerce_price_was">以前は %1$s（ショップの表示）</string>
     <string name="commerce_rank">%1$s位</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="other">返品：%1$s日</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="other">返品無料：%1$s日</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">返品無料：いつでも</string>
+    <string name="commerce_returns_not_permitted">返品不可</string>
+    <string name="commerce_returns_unlimited">返品：いつでも</string>
     <string name="commerce_seller_unstated">販売者がショップに記載されていません</string>
     <string name="commerce_shop_late">%1$s は時間内に回答がなかったため、この一覧には含まれていません。</string>
     <string name="commerce_show_more">さらに%1$s件を表示</string>

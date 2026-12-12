@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Үнэ</string>
     <string name="commerce_compare_returns">Буцаалт</string>
     <string name="commerce_compare_shop">Дэлгүүр</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s өдөр</item>
+        <item quantity="other">%2$s–%1$s өдөр</item>
+    </plurals>
+    <string name="commerce_delivery_free">Үнэгүй хүргэлт</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s өдөр ба түүнээс дээш</item>
+        <item quantity="other">%1$s өдөр ба түүнээс дээш</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s өдөр</item>
+        <item quantity="other">%1$s өдөр</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Хүргэлт: %1$s</string>
+    <string name="commerce_delivery_same_day">Тэр өдөртөө</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Дээд тал нь %1$s өдөр</item>
+        <item quantity="other">Дээд тал нь %1$s өдөр</item>
+    </plurals>
     <string name="commerce_found">Илэрц: %1$s</string>
     <string name="commerce_no_answer">Цагтаа хариу өгөөгүй</string>
     <string name="commerce_not_stated">Дэлгүүр заагаагүй</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">%1$s-с эхлэн</string>
     <string name="commerce_price_was">Өмнө нь %1$s, дэлгүүрийн хэлснээр</string>
     <string name="commerce_rank">№%1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Буцаалт: %1$s өдөр</item>
+        <item quantity="other">Буцаалт: %1$s өдөр</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Үнэгүй буцаалт: %1$s өдөр</item>
+        <item quantity="other">Үнэгүй буцаалт: %1$s өдөр</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Үнэгүй буцаалт: хүссэн үедээ</string>
+    <string name="commerce_returns_not_permitted">Буцаалтгүй</string>
+    <string name="commerce_returns_unlimited">Буцаалт: хүссэн үедээ</string>
     <string name="commerce_seller_unstated">Дэлгүүр үүнийг хэн зардгийг заагаагүй</string>
     <string name="commerce_shop_late">%1$s цагтаа хариу өгөөгүй тул энэ жагсаалтад алга.</string>
     <string name="commerce_show_more">Дахиад %1$s-г харуулах</string>

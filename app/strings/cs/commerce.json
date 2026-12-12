@@ -4,6 +4,29 @@
   "commerce.compare.price": "Cena",
   "commerce.compare.returns": "Vrácení",
   "commerce.compare.shop": "Obchod",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} den",
+    "few": "{min}–{count} dny",
+    "other": "{min}–{count} dní"
+  },
+  "commerce.delivery.free": "Doprava zdarma",
+  "commerce.delivery.from_days": {
+    "one": "{count} den nebo více",
+    "few": "{count} dny nebo více",
+    "other": "{count} dní nebo více"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} den",
+    "few": "{count} dny",
+    "other": "{count} dní"
+  },
+  "commerce.delivery.rate": "Doručení: {price}",
+  "commerce.delivery.same_day": "Ve stejný den",
+  "commerce.delivery.within_days": {
+    "one": "Max. {count} den",
+    "few": "Max. {count} dny",
+    "other": "Max. {count} dní"
+  },
   "commerce.found": "Výsledky: {count}",
   "commerce.no_answer": "Neodpověděl včas",
   "commerce.not_stated": "Obchod neuvádí",
@@ -17,6 +40,19 @@
   "commerce.price_from": "od {price}",
   "commerce.price_was": "Dříve {price}, podle obchodu",
   "commerce.rank": "č. {rank}",
+  "commerce.returns.days": {
+    "one": "Vrácení: {count} den",
+    "few": "Vrácení: {count} dny",
+    "other": "Vrácení: {count} dní"
+  },
+  "commerce.returns.free_days": {
+    "one": "Vrácení zdarma: {count} den",
+    "few": "Vrácení zdarma: {count} dny",
+    "other": "Vrácení zdarma: {count} dní"
+  },
+  "commerce.returns.free_unlimited": "Vrácení zdarma: kdykoli",
+  "commerce.returns.not_permitted": "Bez možnosti vrácení",
+  "commerce.returns.unlimited": "Vrácení: kdykoli",
   "commerce.seller_unstated": "Obchod neuvedl, kdo to prodává",
   "commerce.shop_late": "{shop} neodpověděl včas, proto v tomto seznamu není.",
   "commerce.show_more": "Zobrazit další: {count}",

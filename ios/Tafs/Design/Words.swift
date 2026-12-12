@@ -1925,6 +1925,22 @@ enum Words {
             /// Shop
             static var shop: String { Words.line("commerce.compare.shop") }
         }
+        enum Delivery {
+            /// {min}–{count} days
+            static func daysRange(count: Int, min: String) -> String { Words.count("commerce.delivery.days_range", count, min) }
+            /// Free delivery
+            static var free: String { Words.line("commerce.delivery.free") }
+            /// {count} days or more
+            static func fromDays(count: Int) -> String { Words.count("commerce.delivery.from_days", count) }
+            /// {count} days
+            static func inDays(count: Int) -> String { Words.count("commerce.delivery.in_days", count) }
+            /// Delivery: {price}
+            static func rate(price: String) -> String { Words.line("commerce.delivery.rate", price) }
+            /// Same day
+            static var sameDay: String { Words.line("commerce.delivery.same_day") }
+            /// Up to {count} days
+            static func withinDays(count: Int) -> String { Words.count("commerce.delivery.within_days", count) }
+        }
         /// {count} found
         static func found(count: String) -> String { Words.line("commerce.found", count) }
         /// Didn't answer in time
@@ -1953,6 +1969,18 @@ enum Words {
         static func priceWas(price: String) -> String { Words.line("commerce.price_was", price) }
         /// #{rank}
         static func rank(rank: String) -> String { Words.line("commerce.rank", rank) }
+        enum Returns {
+            /// Returns: {count} days
+            static func days(count: Int) -> String { Words.count("commerce.returns.days", count) }
+            /// Free returns: {count} days
+            static func freeDays(count: Int) -> String { Words.count("commerce.returns.free_days", count) }
+            /// Free returns: any time
+            static var freeUnlimited: String { Words.line("commerce.returns.free_unlimited") }
+            /// No returns
+            static var notPermitted: String { Words.line("commerce.returns.not_permitted") }
+            /// Returns: any time
+            static var unlimited: String { Words.line("commerce.returns.unlimited") }
+        }
         /// The shop didn't state who sells this
         static var sellerUnstated: String { Words.line("commerce.seller_unstated") }
         /// {shop} didn't answer in time, so it isn't in this list.

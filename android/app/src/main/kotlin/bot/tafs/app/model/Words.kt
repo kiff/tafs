@@ -1038,6 +1038,15 @@ object Words {
       val returns: String get() = Res.s(R.string.commerce_compare_returns)
       val shop: String get() = Res.s(R.string.commerce_compare_shop)
     }
+    object Delivery {
+      fun daysRange(count: Int, min: String): String = Res.p(R.plurals.commerce_delivery_days_range, count, Res.number(count), min)
+      val free: String get() = Res.s(R.string.commerce_delivery_free)
+      fun fromDays(count: Int): String = Res.p(R.plurals.commerce_delivery_from_days, count, Res.number(count))
+      fun inDays(count: Int): String = Res.p(R.plurals.commerce_delivery_in_days, count, Res.number(count))
+      fun rate(price: String): String = Res.s(R.string.commerce_delivery_rate, price)
+      val sameDay: String get() = Res.s(R.string.commerce_delivery_same_day)
+      fun withinDays(count: Int): String = Res.p(R.plurals.commerce_delivery_within_days, count, Res.number(count))
+    }
     fun found(count: String): String = Res.s(R.string.commerce_found, count)
     val noAnswer: String get() = Res.s(R.string.commerce_no_answer)
     val notStated: String get() = Res.s(R.string.commerce_not_stated)
@@ -1053,6 +1062,13 @@ object Words {
     fun priceFrom(price: String): String = Res.s(R.string.commerce_price_from, price)
     fun priceWas(price: String): String = Res.s(R.string.commerce_price_was, price)
     fun rank(rank: String): String = Res.s(R.string.commerce_rank, rank)
+    object Returns {
+      fun days(count: Int): String = Res.p(R.plurals.commerce_returns_days, count, Res.number(count))
+      fun freeDays(count: Int): String = Res.p(R.plurals.commerce_returns_free_days, count, Res.number(count))
+      val freeUnlimited: String get() = Res.s(R.string.commerce_returns_free_unlimited)
+      val notPermitted: String get() = Res.s(R.string.commerce_returns_not_permitted)
+      val unlimited: String get() = Res.s(R.string.commerce_returns_unlimited)
+    }
     val sellerUnstated: String get() = Res.s(R.string.commerce_seller_unstated)
     fun shopLate(shop: String): String = Res.s(R.string.commerce_shop_late, shop)
     fun showMore(count: String): String = Res.s(R.string.commerce_show_more, count)

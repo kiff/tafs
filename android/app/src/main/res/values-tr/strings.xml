@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Fiyat</string>
     <string name="commerce_compare_returns">İade</string>
     <string name="commerce_compare_shop">Mağaza</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s gün</item>
+        <item quantity="other">%2$s–%1$s gün</item>
+    </plurals>
+    <string name="commerce_delivery_free">Ücretsiz teslimat</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s gün veya daha fazla</item>
+        <item quantity="other">%1$s gün veya daha fazla</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s gün</item>
+        <item quantity="other">%1$s gün</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Teslimat: %1$s</string>
+    <string name="commerce_delivery_same_day">Aynı gün</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">En fazla %1$s gün</item>
+        <item quantity="other">En fazla %1$s gün</item>
+    </plurals>
     <string name="commerce_found">%1$s sonuç</string>
     <string name="commerce_no_answer">Zamanında yanıt vermedi</string>
     <string name="commerce_not_stated">Mağaza belirtmemiş</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">%1$s başlayan</string>
     <string name="commerce_price_was">Önceden %1$s, mağazaya göre</string>
     <string name="commerce_rank">%1$s.</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">İade: %1$s gün</item>
+        <item quantity="other">İade: %1$s gün</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Ücretsiz iade: %1$s gün</item>
+        <item quantity="other">Ücretsiz iade: %1$s gün</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Ücretsiz iade: her zaman</string>
+    <string name="commerce_returns_not_permitted">İade yok</string>
+    <string name="commerce_returns_unlimited">İade: her zaman</string>
     <string name="commerce_seller_unstated">Mağaza bunu kimin sattığını belirtmedi</string>
     <string name="commerce_shop_late">%1$s zamanında yanıt vermediği için bu listede yok.</string>
     <string name="commerce_show_more">%1$s tane daha göster</string>

@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">ფასი</string>
     <string name="commerce_compare_returns">დაბრუნება</string>
     <string name="commerce_compare_shop">მაღაზია</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s დღე</item>
+        <item quantity="other">%2$s–%1$s დღე</item>
+    </plurals>
+    <string name="commerce_delivery_free">უფასო მიწოდება</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s დღე ან მეტი</item>
+        <item quantity="other">%1$s დღე ან მეტი</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s დღე</item>
+        <item quantity="other">%1$s დღე</item>
+    </plurals>
+    <string name="commerce_delivery_rate">მიწოდება: %1$s</string>
+    <string name="commerce_delivery_same_day">იმავე დღეს</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">მაქს. %1$s დღე</item>
+        <item quantity="other">მაქს. %1$s დღე</item>
+    </plurals>
     <string name="commerce_found">შედეგები: %1$s</string>
     <string name="commerce_no_answer">დროულად არ უპასუხა</string>
     <string name="commerce_not_stated">მაღაზიას არ აქვს მითითებული</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">%1$s-დან</string>
     <string name="commerce_price_was">ადრე %1$s, მაღაზიის თქმით</string>
     <string name="commerce_rank">№%1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">დაბრუნება: %1$s დღე</item>
+        <item quantity="other">დაბრუნება: %1$s დღე</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">უფასო დაბრუნება: %1$s დღე</item>
+        <item quantity="other">უფასო დაბრუნება: %1$s დღე</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">უფასო დაბრუნება: ნებისმიერ დროს</string>
+    <string name="commerce_returns_not_permitted">დაბრუნება შეუძლებელია</string>
+    <string name="commerce_returns_unlimited">დაბრუნება: ნებისმიერ დროს</string>
     <string name="commerce_seller_unstated">მაღაზიას არ მიუთითებია, ვინ ყიდის ამას</string>
     <string name="commerce_shop_late">%1$s დროულად არ გამოეხმაურა, ამიტომ ამ სიაში არ არის.</string>
     <string name="commerce_show_more">კიდევ %1$s-ის ჩვენება</string>

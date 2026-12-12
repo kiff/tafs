@@ -958,6 +958,21 @@
     <string name="commerce_compare_price">價格</string>
     <string name="commerce_compare_returns">退貨</string>
     <string name="commerce_compare_shop">商店</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="other">%2$s–%1$s 天</item>
+    </plurals>
+    <string name="commerce_delivery_free">免運費</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="other">%1$s 天 以上</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="other">%1$s 天</item>
+    </plurals>
+    <string name="commerce_delivery_rate">配送：%1$s</string>
+    <string name="commerce_delivery_same_day">當天</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="other">最多 %1$s 天</item>
+    </plurals>
     <string name="commerce_found">%1$s 項</string>
     <string name="commerce_no_answer">未及時回覆</string>
     <string name="commerce_not_stated">商店未說明</string>
@@ -971,6 +986,15 @@
     <string name="commerce_price_from">%1$s 起</string>
     <string name="commerce_price_was">先前 %1$s（商店標示）</string>
     <string name="commerce_rank">第 %1$s 名</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="other">退貨：%1$s 天</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="other">免費退貨：%1$s 天</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">免費退貨：隨時</string>
+    <string name="commerce_returns_not_permitted">不接受退貨</string>
+    <string name="commerce_returns_unlimited">退貨：隨時</string>
     <string name="commerce_seller_unstated">商店未說明賣家是誰</string>
     <string name="commerce_shop_late">%1$s 未及時回覆，所以不在這份清單中。</string>
     <string name="commerce_show_more">再顯示 %1$s 項</string>

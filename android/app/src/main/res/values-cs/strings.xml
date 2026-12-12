@@ -1057,6 +1057,33 @@
     <string name="commerce_compare_price">Cena</string>
     <string name="commerce_compare_returns">Vrácení</string>
     <string name="commerce_compare_shop">Obchod</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s den</item>
+        <item quantity="few">%2$s–%1$s dny</item>
+        <item quantity="many">%2$s–%1$s dní</item>
+        <item quantity="other">%2$s–%1$s dní</item>
+    </plurals>
+    <string name="commerce_delivery_free">Doprava zdarma</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s den nebo více</item>
+        <item quantity="few">%1$s dny nebo více</item>
+        <item quantity="many">%1$s dní nebo více</item>
+        <item quantity="other">%1$s dní nebo více</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s den</item>
+        <item quantity="few">%1$s dny</item>
+        <item quantity="many">%1$s dní</item>
+        <item quantity="other">%1$s dní</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Doručení: %1$s</string>
+    <string name="commerce_delivery_same_day">Ve stejný den</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Max. %1$s den</item>
+        <item quantity="few">Max. %1$s dny</item>
+        <item quantity="many">Max. %1$s dní</item>
+        <item quantity="other">Max. %1$s dní</item>
+    </plurals>
     <string name="commerce_found">Výsledky: %1$s</string>
     <string name="commerce_no_answer">Neodpověděl včas</string>
     <string name="commerce_not_stated">Obchod neuvádí</string>
@@ -1070,6 +1097,21 @@
     <string name="commerce_price_from">od %1$s</string>
     <string name="commerce_price_was">Dříve %1$s, podle obchodu</string>
     <string name="commerce_rank">č. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Vrácení: %1$s den</item>
+        <item quantity="few">Vrácení: %1$s dny</item>
+        <item quantity="many">Vrácení: %1$s dní</item>
+        <item quantity="other">Vrácení: %1$s dní</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Vrácení zdarma: %1$s den</item>
+        <item quantity="few">Vrácení zdarma: %1$s dny</item>
+        <item quantity="many">Vrácení zdarma: %1$s dní</item>
+        <item quantity="other">Vrácení zdarma: %1$s dní</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Vrácení zdarma: kdykoli</string>
+    <string name="commerce_returns_not_permitted">Bez možnosti vrácení</string>
+    <string name="commerce_returns_unlimited">Vrácení: kdykoli</string>
     <string name="commerce_seller_unstated">Obchod neuvedl, kdo to prodává</string>
     <string name="commerce_shop_late">%1$s neodpověděl včas, proto v tomto seznamu není.</string>
     <string name="commerce_show_more">Zobrazit další: %1$s</string>

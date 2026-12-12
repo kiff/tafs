@@ -958,6 +958,21 @@
     <string name="commerce_compare_price">Giá</string>
     <string name="commerce_compare_returns">Đổi trả</string>
     <string name="commerce_compare_shop">Cửa hàng</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="other">%2$s–%1$s ngày</item>
+    </plurals>
+    <string name="commerce_delivery_free">Miễn phí giao hàng</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="other">%1$s ngày trở lên</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="other">%1$s ngày</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Giao hàng: %1$s</string>
+    <string name="commerce_delivery_same_day">Trong ngày</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="other">Tối đa %1$s ngày</item>
+    </plurals>
     <string name="commerce_found">%1$s kết quả</string>
     <string name="commerce_no_answer">Không trả lời kịp</string>
     <string name="commerce_not_stated">Cửa hàng không nêu</string>
@@ -971,6 +986,15 @@
     <string name="commerce_price_from">từ %1$s</string>
     <string name="commerce_price_was">Trước đây %1$s, theo cửa hàng</string>
     <string name="commerce_rank">Hạng %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="other">Đổi trả: %1$s ngày</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="other">Đổi trả miễn phí: %1$s ngày</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Đổi trả miễn phí: bất cứ lúc nào</string>
+    <string name="commerce_returns_not_permitted">Không đổi trả</string>
+    <string name="commerce_returns_unlimited">Đổi trả: bất cứ lúc nào</string>
     <string name="commerce_seller_unstated">Cửa hàng không nêu ai bán sản phẩm này</string>
     <string name="commerce_shop_late">%1$s không trả lời kịp nên không có trong danh sách này.</string>
     <string name="commerce_show_more">Hiện thêm %1$s</string>

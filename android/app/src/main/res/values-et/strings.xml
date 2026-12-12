@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Hind</string>
     <string name="commerce_compare_returns">Tagastamine</string>
     <string name="commerce_compare_shop">Pood</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s päev</item>
+        <item quantity="other">%2$s–%1$s päeva</item>
+    </plurals>
+    <string name="commerce_delivery_free">Tasuta tarne</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s päev või rohkem</item>
+        <item quantity="other">%1$s päeva või rohkem</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s päev</item>
+        <item quantity="other">%1$s päeva</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Tarne: %1$s</string>
+    <string name="commerce_delivery_same_day">Samal päeval</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Kuni %1$s päev</item>
+        <item quantity="other">Kuni %1$s päeva</item>
+    </plurals>
     <string name="commerce_found">Tulemusi: %1$s</string>
     <string name="commerce_no_answer">Ei vastanud õigel ajal</string>
     <string name="commerce_not_stated">Pood ei ole seda märkinud</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">alates %1$s</string>
     <string name="commerce_price_was">Varem %1$s, väidab pood</string>
     <string name="commerce_rank">nr %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Tagastamine: %1$s päev</item>
+        <item quantity="other">Tagastamine: %1$s päeva</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Tasuta tagastamine: %1$s päev</item>
+        <item quantity="other">Tasuta tagastamine: %1$s päeva</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Tasuta tagastamine: igal ajal</string>
+    <string name="commerce_returns_not_permitted">Tagastamine pole võimalik</string>
+    <string name="commerce_returns_unlimited">Tagastamine: igal ajal</string>
     <string name="commerce_seller_unstated">Pood ei märkinud, kes seda müüb</string>
     <string name="commerce_shop_late">%1$s ei vastanud õigel ajal, seega pole see selles loendis.</string>
     <string name="commerce_show_more">Näita veel %1$s</string>

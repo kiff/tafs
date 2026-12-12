@@ -1057,6 +1057,33 @@
     <string name="commerce_compare_price">Cena</string>
     <string name="commerce_compare_returns">Vračila</string>
     <string name="commerce_compare_shop">Trgovina</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s dan</item>
+        <item quantity="two">%2$s–%1$s dneva</item>
+        <item quantity="few">%2$s–%1$s dnevi</item>
+        <item quantity="other">%2$s–%1$s dni</item>
+    </plurals>
+    <string name="commerce_delivery_free">Brezplačna dostava</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s dan ali več</item>
+        <item quantity="two">%1$s dneva ali več</item>
+        <item quantity="few">%1$s dnevi ali več</item>
+        <item quantity="other">%1$s dni ali več</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s dan</item>
+        <item quantity="two">%1$s dneva</item>
+        <item quantity="few">%1$s dnevi</item>
+        <item quantity="other">%1$s dni</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Dostava: %1$s</string>
+    <string name="commerce_delivery_same_day">Isti dan</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Največ %1$s dan</item>
+        <item quantity="two">Največ %1$s dneva</item>
+        <item quantity="few">Največ %1$s dnevi</item>
+        <item quantity="other">Največ %1$s dni</item>
+    </plurals>
     <string name="commerce_found">Rezultati: %1$s</string>
     <string name="commerce_no_answer">Ni odgovoril pravočasno</string>
     <string name="commerce_not_stated">Trgovina tega ne navaja</string>
@@ -1070,6 +1097,21 @@
     <string name="commerce_price_from">od %1$s</string>
     <string name="commerce_price_was">Prej %1$s, pravi trgovina</string>
     <string name="commerce_rank">št. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Vračila: %1$s dan</item>
+        <item quantity="two">Vračila: %1$s dneva</item>
+        <item quantity="few">Vračila: %1$s dnevi</item>
+        <item quantity="other">Vračila: %1$s dni</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Brezplačna vračila: %1$s dan</item>
+        <item quantity="two">Brezplačna vračila: %1$s dneva</item>
+        <item quantity="few">Brezplačna vračila: %1$s dnevi</item>
+        <item quantity="other">Brezplačna vračila: %1$s dni</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Brezplačna vračila: kadar koli</string>
+    <string name="commerce_returns_not_permitted">Brez vračil</string>
+    <string name="commerce_returns_unlimited">Vračila: kadar koli</string>
     <string name="commerce_seller_unstated">Trgovina ni navedla, kdo to prodaja</string>
     <string name="commerce_shop_late">%1$s ni odgovoril pravočasno, zato ga ni na tem seznamu.</string>
     <string name="commerce_show_more">Pokaži še: %1$s</string>

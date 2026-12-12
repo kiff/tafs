@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Preu</string>
     <string name="commerce_compare_returns">Devolucions</string>
     <string name="commerce_compare_shop">Botiga</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s dia</item>
+        <item quantity="other">%2$s–%1$s dies</item>
+    </plurals>
+    <string name="commerce_delivery_free">Lliurament gratuït</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s dia o més</item>
+        <item quantity="other">%1$s dies o més</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s dia</item>
+        <item quantity="other">%1$s dies</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Lliurament: %1$s</string>
+    <string name="commerce_delivery_same_day">El mateix dia</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Fins a %1$s dia</item>
+        <item quantity="other">Fins a %1$s dies</item>
+    </plurals>
     <string name="commerce_found">Resultats: %1$s</string>
     <string name="commerce_no_answer">No ha respost a temps</string>
     <string name="commerce_not_stated">La botiga no ho indica</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">des de %1$s</string>
     <string name="commerce_price_was">%1$s abans, segons la botiga</string>
     <string name="commerce_rank">núm. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Devolucions: %1$s dia</item>
+        <item quantity="other">Devolucions: %1$s dies</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Devolucions gratuïtes: %1$s dia</item>
+        <item quantity="other">Devolucions gratuïtes: %1$s dies</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Devolucions gratuïtes: en qualsevol moment</string>
+    <string name="commerce_returns_not_permitted">Sense devolucions</string>
+    <string name="commerce_returns_unlimited">Devolucions: en qualsevol moment</string>
     <string name="commerce_seller_unstated">La botiga no ha indicat qui ho ven</string>
     <string name="commerce_shop_late">%1$s no ha respost a temps, així que no és en aquesta llista.</string>
     <string name="commerce_show_more">Mostra\'n %1$s més</string>

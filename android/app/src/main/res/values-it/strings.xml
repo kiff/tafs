@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Prezzo</string>
     <string name="commerce_compare_returns">Resi</string>
     <string name="commerce_compare_shop">Negozio</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s giorno</item>
+        <item quantity="other">%2$s–%1$s giorni</item>
+    </plurals>
+    <string name="commerce_delivery_free">Consegna gratuita</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s giorno o più</item>
+        <item quantity="other">%1$s giorni o più</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s giorno</item>
+        <item quantity="other">%1$s giorni</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Consegna: %1$s</string>
+    <string name="commerce_delivery_same_day">In giornata</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Fino a %1$s giorno</item>
+        <item quantity="other">Fino a %1$s giorni</item>
+    </plurals>
     <string name="commerce_found">Risultati: %1$s</string>
     <string name="commerce_no_answer">Nessuna risposta in tempo</string>
     <string name="commerce_not_stated">Non indicato dal negozio</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">da %1$s</string>
     <string name="commerce_price_was">%1$s prima, secondo il negozio</string>
     <string name="commerce_rank">n. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Resi: %1$s giorno</item>
+        <item quantity="other">Resi: %1$s giorni</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Resi gratuiti: %1$s giorno</item>
+        <item quantity="other">Resi gratuiti: %1$s giorni</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Resi gratuiti: in qualsiasi momento</string>
+    <string name="commerce_returns_not_permitted">Nessun reso</string>
+    <string name="commerce_returns_unlimited">Resi: in qualsiasi momento</string>
     <string name="commerce_seller_unstated">Il negozio non ha indicato chi lo vende</string>
     <string name="commerce_shop_late">%1$s non ha risposto in tempo, quindi non è in questo elenco.</string>
     <string name="commerce_show_more">Mostra altri %1$s</string>

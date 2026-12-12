@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Preis</string>
     <string name="commerce_compare_returns">Rückgabe</string>
     <string name="commerce_compare_shop">Shop</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s Tag</item>
+        <item quantity="other">%2$s–%1$s Tage</item>
+    </plurals>
+    <string name="commerce_delivery_free">Kostenlose Lieferung</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s Tag oder mehr</item>
+        <item quantity="other">%1$s Tage oder mehr</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s Tag</item>
+        <item quantity="other">%1$s Tage</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Lieferung: %1$s</string>
+    <string name="commerce_delivery_same_day">Am selben Tag</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">max. %1$s Tag</item>
+        <item quantity="other">max. %1$s Tage</item>
+    </plurals>
     <string name="commerce_found">%1$s gefunden</string>
     <string name="commerce_no_answer">Keine rechtzeitige Antwort</string>
     <string name="commerce_not_stated">Vom Shop nicht angegeben</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">ab %1$s</string>
     <string name="commerce_price_was">Vorher %1$s, laut Shop</string>
     <string name="commerce_rank">Nr. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Rückgabe: %1$s Tag</item>
+        <item quantity="other">Rückgabe: %1$s Tage</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Kostenlose Rückgabe: %1$s Tag</item>
+        <item quantity="other">Kostenlose Rückgabe: %1$s Tage</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Kostenlose Rückgabe: jederzeit</string>
+    <string name="commerce_returns_not_permitted">Keine Rückgabe</string>
+    <string name="commerce_returns_unlimited">Rückgabe: jederzeit</string>
     <string name="commerce_seller_unstated">Der Shop hat nicht angegeben, wer das verkauft</string>
     <string name="commerce_shop_late">%1$s hat nicht rechtzeitig geantwortet und ist deshalb nicht in dieser Liste.</string>
     <string name="commerce_show_more">%1$s weitere anzeigen</string>

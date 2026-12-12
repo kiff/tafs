@@ -1057,6 +1057,33 @@
     <string name="commerce_compare_price">Kaina</string>
     <string name="commerce_compare_returns">Grąžinimas</string>
     <string name="commerce_compare_shop">Parduotuvė</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s diena</item>
+        <item quantity="few">%2$s–%1$s dienos</item>
+        <item quantity="many">%2$s–%1$s dienų</item>
+        <item quantity="other">%2$s–%1$s dienų</item>
+    </plurals>
+    <string name="commerce_delivery_free">Nemokamas pristatymas</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s diena ar daugiau</item>
+        <item quantity="few">%1$s dienos ar daugiau</item>
+        <item quantity="many">%1$s dienų ar daugiau</item>
+        <item quantity="other">%1$s dienų ar daugiau</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s diena</item>
+        <item quantity="few">%1$s dienos</item>
+        <item quantity="many">%1$s dienų</item>
+        <item quantity="other">%1$s dienų</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Pristatymas: %1$s</string>
+    <string name="commerce_delivery_same_day">Tą pačią dieną</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Daugiausia %1$s diena</item>
+        <item quantity="few">Daugiausia %1$s dienos</item>
+        <item quantity="many">Daugiausia %1$s dienų</item>
+        <item quantity="other">Daugiausia %1$s dienų</item>
+    </plurals>
     <string name="commerce_found">Rezultatai: %1$s</string>
     <string name="commerce_no_answer">Neatsakė laiku</string>
     <string name="commerce_not_stated">Parduotuvė to nenurodo</string>
@@ -1070,6 +1097,21 @@
     <string name="commerce_price_from">nuo %1$s</string>
     <string name="commerce_price_was">Anksčiau %1$s, teigia parduotuvė</string>
     <string name="commerce_rank">Nr. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Grąžinimas: %1$s diena</item>
+        <item quantity="few">Grąžinimas: %1$s dienos</item>
+        <item quantity="many">Grąžinimas: %1$s dienų</item>
+        <item quantity="other">Grąžinimas: %1$s dienų</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Nemokamas grąžinimas: %1$s diena</item>
+        <item quantity="few">Nemokamas grąžinimas: %1$s dienos</item>
+        <item quantity="many">Nemokamas grąžinimas: %1$s dienų</item>
+        <item quantity="other">Nemokamas grąžinimas: %1$s dienų</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Nemokamas grąžinimas: bet kada</string>
+    <string name="commerce_returns_not_permitted">Grąžinti negalima</string>
+    <string name="commerce_returns_unlimited">Grąžinimas: bet kada</string>
     <string name="commerce_seller_unstated">Parduotuvė nenurodė, kas tai parduoda</string>
     <string name="commerce_shop_late">%1$s neatsakė laiku, todėl jos nėra šiame sąraše.</string>
     <string name="commerce_show_more">Rodyti dar: %1$s</string>

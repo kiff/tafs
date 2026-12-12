@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Price</string>
     <string name="commerce_compare_returns">Returns</string>
     <string name="commerce_compare_shop">Shop</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s day</item>
+        <item quantity="other">%2$s–%1$s days</item>
+    </plurals>
+    <string name="commerce_delivery_free">Free delivery</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s day or more</item>
+        <item quantity="other">%1$s days or more</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Delivery: %1$s</string>
+    <string name="commerce_delivery_same_day">Same day</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Up to %1$s day</item>
+        <item quantity="other">Up to %1$s days</item>
+    </plurals>
     <string name="commerce_found">%1$s found</string>
     <string name="commerce_no_answer">Didn\'t answer in time</string>
     <string name="commerce_not_stated">Not stated by the shop</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">from %1$s</string>
     <string name="commerce_price_was">%1$s before, says the shop</string>
     <string name="commerce_rank">#%1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Returns: %1$s day</item>
+        <item quantity="other">Returns: %1$s days</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Free returns: %1$s day</item>
+        <item quantity="other">Free returns: %1$s days</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Free returns: any time</string>
+    <string name="commerce_returns_not_permitted">No returns</string>
+    <string name="commerce_returns_unlimited">Returns: any time</string>
     <string name="commerce_seller_unstated">The shop didn\'t state who sells this</string>
     <string name="commerce_shop_late">%1$s didn\'t answer in time, so it isn\'t in this list.</string>
     <string name="commerce_show_more">Show %1$s more</string>

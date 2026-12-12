@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Qiymət</string>
     <string name="commerce_compare_returns">Qaytarma</string>
     <string name="commerce_compare_shop">Mağaza</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s gün</item>
+        <item quantity="other">%2$s–%1$s gün</item>
+    </plurals>
+    <string name="commerce_delivery_free">Pulsuz çatdırılma</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s gün və ya daha çox</item>
+        <item quantity="other">%1$s gün və ya daha çox</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s gün</item>
+        <item quantity="other">%1$s gün</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Çatdırılma: %1$s</string>
+    <string name="commerce_delivery_same_day">Eyni gün</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Ən çox %1$s gün</item>
+        <item quantity="other">Ən çox %1$s gün</item>
+    </plurals>
     <string name="commerce_found">%1$s nəticə</string>
     <string name="commerce_no_answer">Vaxtında cavab vermədi</string>
     <string name="commerce_not_stated">Mağaza bunu göstərməyib</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">%1$s-dan</string>
     <string name="commerce_price_was">Əvvəl %1$s, mağazanın dediyinə görə</string>
     <string name="commerce_rank">№%1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Qaytarma: %1$s gün</item>
+        <item quantity="other">Qaytarma: %1$s gün</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Pulsuz qaytarma: %1$s gün</item>
+        <item quantity="other">Pulsuz qaytarma: %1$s gün</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Pulsuz qaytarma: istənilən vaxt</string>
+    <string name="commerce_returns_not_permitted">Qaytarma yoxdur</string>
+    <string name="commerce_returns_unlimited">Qaytarma: istənilən vaxt</string>
     <string name="commerce_seller_unstated">Mağaza bunu kimin satdığını göstərməyib</string>
     <string name="commerce_shop_late">%1$s vaxtında cavab vermədiyi üçün bu siyahıda yoxdur.</string>
     <string name="commerce_show_more">Daha %1$s göstər</string>

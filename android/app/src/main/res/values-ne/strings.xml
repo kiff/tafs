@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">मूल्य</string>
     <string name="commerce_compare_returns">फिर्ता</string>
     <string name="commerce_compare_shop">पसल</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s दिन</item>
+        <item quantity="other">%2$s–%1$s दिन</item>
+    </plurals>
+    <string name="commerce_delivery_free">निःशुल्क डेलिभरी</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s दिन वा बढी</item>
+        <item quantity="other">%1$s दिन वा बढी</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s दिन</item>
+        <item quantity="other">%1$s दिन</item>
+    </plurals>
+    <string name="commerce_delivery_rate">डेलिभरी: %1$s</string>
+    <string name="commerce_delivery_same_day">सोही दिन</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">बढीमा %1$s दिन</item>
+        <item quantity="other">बढीमा %1$s दिन</item>
+    </plurals>
     <string name="commerce_found">नतिजा: %1$s</string>
     <string name="commerce_no_answer">समयमै जवाफ दिएन</string>
     <string name="commerce_not_stated">पसलले उल्लेख गरेको छैन</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">%1$s देखि</string>
     <string name="commerce_price_was">पहिले %1$s, पसलका अनुसार</string>
     <string name="commerce_rank">नं. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">फिर्ता: %1$s दिन</item>
+        <item quantity="other">फिर्ता: %1$s दिन</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">निःशुल्क फिर्ता: %1$s दिन</item>
+        <item quantity="other">निःशुल्क फिर्ता: %1$s दिन</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">निःशुल्क फिर्ता: जुनसुकै बेला</string>
+    <string name="commerce_returns_not_permitted">फिर्ता हुँदैन</string>
+    <string name="commerce_returns_unlimited">फिर्ता: जुनसुकै बेला</string>
     <string name="commerce_seller_unstated">यो कसले बेच्छ भनेर पसलले उल्लेख गरेको छैन</string>
     <string name="commerce_shop_late">%1$s ले समयमै जवाफ दिएन, त्यसैले यो यस सूचीमा छैन।</string>
     <string name="commerce_show_more">थप %1$s देखाउनुहोस्</string>

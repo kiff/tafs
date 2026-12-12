@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Գին</string>
     <string name="commerce_compare_returns">Վերադարձ</string>
     <string name="commerce_compare_shop">Խանութ</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s օր</item>
+        <item quantity="other">%2$s–%1$s օր</item>
+    </plurals>
+    <string name="commerce_delivery_free">Անվճար առաքում</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s օր կամ ավելի</item>
+        <item quantity="other">%1$s օր կամ ավելի</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s օր</item>
+        <item quantity="other">%1$s օր</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Առաքում: %1$s</string>
+    <string name="commerce_delivery_same_day">Նույն օրը</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Մինչև %1$s օր</item>
+        <item quantity="other">Մինչև %1$s օր</item>
+    </plurals>
     <string name="commerce_found">Արդյունքներ՝ %1$s</string>
     <string name="commerce_no_answer">Ժամանակին չպատասխանեց</string>
     <string name="commerce_not_stated">Խանութը չի նշել</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">%1$s-ից</string>
     <string name="commerce_price_was">Նախկինում %1$s, ըստ խանութի</string>
     <string name="commerce_rank">№%1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Վերադարձ: %1$s օր</item>
+        <item quantity="other">Վերադարձ: %1$s օր</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Անվճար վերադարձ: %1$s օր</item>
+        <item quantity="other">Անվճար վերադարձ: %1$s օր</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Անվճար վերադարձ: ցանկացած ժամանակ</string>
+    <string name="commerce_returns_not_permitted">Վերադարձ չկա</string>
+    <string name="commerce_returns_unlimited">Վերադարձ: ցանկացած ժամանակ</string>
     <string name="commerce_seller_unstated">Խանութը չի նշել, թե ով է սա վաճառում</string>
     <string name="commerce_shop_late">%1$s կայքը ժամանակին չպատասխանեց, ուստի այս ցանկում չէ։</string>
     <string name="commerce_show_more">Ցույց տալ ևս %1$s</string>

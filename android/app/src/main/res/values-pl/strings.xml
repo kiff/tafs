@@ -1057,6 +1057,33 @@
     <string name="commerce_compare_price">Cena</string>
     <string name="commerce_compare_returns">Zwroty</string>
     <string name="commerce_compare_shop">Sklep</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s dzień</item>
+        <item quantity="few">%2$s–%1$s dni</item>
+        <item quantity="many">%2$s–%1$s dni</item>
+        <item quantity="other">%2$s–%1$s dnia</item>
+    </plurals>
+    <string name="commerce_delivery_free">Darmowa dostawa</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s dzień lub więcej</item>
+        <item quantity="few">%1$s dni lub więcej</item>
+        <item quantity="many">%1$s dni lub więcej</item>
+        <item quantity="other">%1$s dnia lub więcej</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s dzień</item>
+        <item quantity="few">%1$s dni</item>
+        <item quantity="many">%1$s dni</item>
+        <item quantity="other">%1$s dnia</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Dostawa: %1$s</string>
+    <string name="commerce_delivery_same_day">Tego samego dnia</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Maks. %1$s dzień</item>
+        <item quantity="few">Maks. %1$s dni</item>
+        <item quantity="many">Maks. %1$s dni</item>
+        <item quantity="other">Maks. %1$s dnia</item>
+    </plurals>
     <string name="commerce_found">Wyniki: %1$s</string>
     <string name="commerce_no_answer">Brak odpowiedzi na czas</string>
     <string name="commerce_not_stated">Sklep tego nie podaje</string>
@@ -1070,6 +1097,21 @@
     <string name="commerce_price_from">od %1$s</string>
     <string name="commerce_price_was">Wcześniej %1$s, według sklepu</string>
     <string name="commerce_rank">nr %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Zwroty: %1$s dzień</item>
+        <item quantity="few">Zwroty: %1$s dni</item>
+        <item quantity="many">Zwroty: %1$s dni</item>
+        <item quantity="other">Zwroty: %1$s dnia</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Darmowe zwroty: %1$s dzień</item>
+        <item quantity="few">Darmowe zwroty: %1$s dni</item>
+        <item quantity="many">Darmowe zwroty: %1$s dni</item>
+        <item quantity="other">Darmowe zwroty: %1$s dnia</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Darmowe zwroty: w dowolnym momencie</string>
+    <string name="commerce_returns_not_permitted">Bez zwrotów</string>
+    <string name="commerce_returns_unlimited">Zwroty: w dowolnym momencie</string>
     <string name="commerce_seller_unstated">Sklep nie podał, kto to sprzedaje</string>
     <string name="commerce_shop_late">%1$s nie odpowiedział na czas, więc nie ma go na tej liście.</string>
     <string name="commerce_show_more">Pokaż więcej: %1$s</string>

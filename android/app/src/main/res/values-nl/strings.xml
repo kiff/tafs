@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Prijs</string>
     <string name="commerce_compare_returns">Retourneren</string>
     <string name="commerce_compare_shop">Winkel</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s dag</item>
+        <item quantity="other">%2$s–%1$s dagen</item>
+    </plurals>
+    <string name="commerce_delivery_free">Gratis levering</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s dag of meer</item>
+        <item quantity="other">%1$s dagen of meer</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s dag</item>
+        <item quantity="other">%1$s dagen</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Levering: %1$s</string>
+    <string name="commerce_delivery_same_day">Dezelfde dag</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Max. %1$s dag</item>
+        <item quantity="other">Max. %1$s dagen</item>
+    </plurals>
     <string name="commerce_found">%1$s gevonden</string>
     <string name="commerce_no_answer">Niet op tijd geantwoord</string>
     <string name="commerce_not_stated">Niet vermeld door de winkel</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">vanaf %1$s</string>
     <string name="commerce_price_was">Eerst %1$s, volgens de winkel</string>
     <string name="commerce_rank">nr. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Retourneren: %1$s dag</item>
+        <item quantity="other">Retourneren: %1$s dagen</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Gratis retourneren: %1$s dag</item>
+        <item quantity="other">Gratis retourneren: %1$s dagen</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Gratis retourneren: altijd</string>
+    <string name="commerce_returns_not_permitted">Geen retouren</string>
+    <string name="commerce_returns_unlimited">Retourneren: altijd</string>
     <string name="commerce_seller_unstated">De winkel heeft niet vermeld wie dit verkoopt</string>
     <string name="commerce_shop_late">%1$s antwoordde niet op tijd en staat dus niet in deze lijst.</string>
     <string name="commerce_show_more">Nog %1$s tonen</string>

@@ -1024,6 +1024,29 @@
     <string name="commerce_compare_price">Cena</string>
     <string name="commerce_compare_returns">Atgriešana</string>
     <string name="commerce_compare_shop">Veikals</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="zero">%2$s–%1$s dienas</item>
+        <item quantity="one">%2$s–%1$s diena</item>
+        <item quantity="other">%2$s–%1$s dienas</item>
+    </plurals>
+    <string name="commerce_delivery_free">Bezmaksas piegāde</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="zero">%1$s dienas vai vairāk</item>
+        <item quantity="one">%1$s diena vai vairāk</item>
+        <item quantity="other">%1$s dienas vai vairāk</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="zero">%1$s dienas</item>
+        <item quantity="one">%1$s diena</item>
+        <item quantity="other">%1$s dienas</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Piegāde: %1$s</string>
+    <string name="commerce_delivery_same_day">Tajā pašā dienā</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="zero">Maks. %1$s dienas</item>
+        <item quantity="one">Maks. %1$s diena</item>
+        <item quantity="other">Maks. %1$s dienas</item>
+    </plurals>
     <string name="commerce_found">Rezultāti: %1$s</string>
     <string name="commerce_no_answer">Neatbildēja laikus</string>
     <string name="commerce_not_stated">Veikals to nenorāda</string>
@@ -1037,6 +1060,19 @@
     <string name="commerce_price_from">no %1$s</string>
     <string name="commerce_price_was">Iepriekš %1$s, saka veikals</string>
     <string name="commerce_rank">Nr. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="zero">Atgriešana: %1$s dienas</item>
+        <item quantity="one">Atgriešana: %1$s diena</item>
+        <item quantity="other">Atgriešana: %1$s dienas</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="zero">Bezmaksas atgriešana: %1$s dienas</item>
+        <item quantity="one">Bezmaksas atgriešana: %1$s diena</item>
+        <item quantity="other">Bezmaksas atgriešana: %1$s dienas</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Bezmaksas atgriešana: jebkurā laikā</string>
+    <string name="commerce_returns_not_permitted">Bez atgriešanas</string>
+    <string name="commerce_returns_unlimited">Atgriešana: jebkurā laikā</string>
     <string name="commerce_seller_unstated">Veikals nav norādījis, kas to pārdod</string>
     <string name="commerce_shop_late">%1$s neatbildēja laikus, tāpēc šajā sarakstā tā nav.</string>
     <string name="commerce_show_more">Rādīt vēl: %1$s</string>

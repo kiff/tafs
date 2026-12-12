@@ -958,6 +958,21 @@
     <string name="commerce_compare_price">Harga</string>
     <string name="commerce_compare_returns">Pengembalian</string>
     <string name="commerce_compare_shop">Toko</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="other">%2$s–%1$s hari</item>
+    </plurals>
+    <string name="commerce_delivery_free">Pengiriman gratis</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="other">%1$s hari atau lebih</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="other">%1$s hari</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Pengiriman: %1$s</string>
+    <string name="commerce_delivery_same_day">Hari yang sama</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="other">Hingga %1$s hari</item>
+    </plurals>
     <string name="commerce_found">%1$s hasil</string>
     <string name="commerce_no_answer">Tidak menjawab tepat waktu</string>
     <string name="commerce_not_stated">Tidak disebutkan oleh toko</string>
@@ -971,6 +986,15 @@
     <string name="commerce_price_from">mulai %1$s</string>
     <string name="commerce_price_was">Sebelumnya %1$s, kata toko</string>
     <string name="commerce_rank">No. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="other">Pengembalian: %1$s hari</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="other">Pengembalian gratis: %1$s hari</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Pengembalian gratis: kapan saja</string>
+    <string name="commerce_returns_not_permitted">Tidak bisa dikembalikan</string>
+    <string name="commerce_returns_unlimited">Pengembalian: kapan saja</string>
     <string name="commerce_seller_unstated">Toko tidak menyebutkan siapa penjualnya</string>
     <string name="commerce_shop_late">%1$s tidak menjawab tepat waktu, jadi tidak ada di daftar ini.</string>
     <string name="commerce_show_more">Tampilkan %1$s lagi</string>

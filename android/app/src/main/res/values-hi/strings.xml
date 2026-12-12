@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">कीमत</string>
     <string name="commerce_compare_returns">वापसी</string>
     <string name="commerce_compare_shop">दुकान</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s दिन</item>
+        <item quantity="other">%2$s–%1$s दिन</item>
+    </plurals>
+    <string name="commerce_delivery_free">मुफ़्त डिलीवरी</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s दिन या अधिक</item>
+        <item quantity="other">%1$s दिन या अधिक</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s दिन</item>
+        <item quantity="other">%1$s दिन</item>
+    </plurals>
+    <string name="commerce_delivery_rate">डिलीवरी: %1$s</string>
+    <string name="commerce_delivery_same_day">उसी दिन</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">अधिकतम %1$s दिन</item>
+        <item quantity="other">अधिकतम %1$s दिन</item>
+    </plurals>
     <string name="commerce_found">नतीजे: %1$s</string>
     <string name="commerce_no_answer">समय पर जवाब नहीं दिया</string>
     <string name="commerce_not_stated">दुकान ने नहीं बताया</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">%1$s से शुरू</string>
     <string name="commerce_price_was">पहले %1$s, दुकान के अनुसार</string>
     <string name="commerce_rank">नंबर %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">वापसी: %1$s दिन</item>
+        <item quantity="other">वापसी: %1$s दिन</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">मुफ़्त वापसी: %1$s दिन</item>
+        <item quantity="other">मुफ़्त वापसी: %1$s दिन</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">मुफ़्त वापसी: कभी भी</string>
+    <string name="commerce_returns_not_permitted">वापसी नहीं</string>
+    <string name="commerce_returns_unlimited">वापसी: कभी भी</string>
     <string name="commerce_seller_unstated">दुकान ने नहीं बताया कि इसे कौन बेचता है</string>
     <string name="commerce_shop_late">%1$s ने समय पर जवाब नहीं दिया, इसलिए वह इस सूची में नहीं है।</string>
     <string name="commerce_show_more">%1$s और दिखाएँ</string>

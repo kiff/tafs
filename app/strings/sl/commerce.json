@@ -4,6 +4,33 @@
   "commerce.compare.price": "Cena",
   "commerce.compare.returns": "Vračila",
   "commerce.compare.shop": "Trgovina",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} dan",
+    "two": "{min}–{count} dneva",
+    "few": "{min}–{count} dnevi",
+    "other": "{min}–{count} dni"
+  },
+  "commerce.delivery.free": "Brezplačna dostava",
+  "commerce.delivery.from_days": {
+    "one": "{count} dan ali več",
+    "two": "{count} dneva ali več",
+    "few": "{count} dnevi ali več",
+    "other": "{count} dni ali več"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} dan",
+    "two": "{count} dneva",
+    "few": "{count} dnevi",
+    "other": "{count} dni"
+  },
+  "commerce.delivery.rate": "Dostava: {price}",
+  "commerce.delivery.same_day": "Isti dan",
+  "commerce.delivery.within_days": {
+    "one": "Največ {count} dan",
+    "two": "Največ {count} dneva",
+    "few": "Največ {count} dnevi",
+    "other": "Največ {count} dni"
+  },
   "commerce.found": "Rezultati: {count}",
   "commerce.no_answer": "Ni odgovoril pravočasno",
   "commerce.not_stated": "Trgovina tega ne navaja",
@@ -17,6 +44,21 @@
   "commerce.price_from": "od {price}",
   "commerce.price_was": "Prej {price}, pravi trgovina",
   "commerce.rank": "št. {rank}",
+  "commerce.returns.days": {
+    "one": "Vračila: {count} dan",
+    "two": "Vračila: {count} dneva",
+    "few": "Vračila: {count} dnevi",
+    "other": "Vračila: {count} dni"
+  },
+  "commerce.returns.free_days": {
+    "one": "Brezplačna vračila: {count} dan",
+    "two": "Brezplačna vračila: {count} dneva",
+    "few": "Brezplačna vračila: {count} dnevi",
+    "other": "Brezplačna vračila: {count} dni"
+  },
+  "commerce.returns.free_unlimited": "Brezplačna vračila: kadar koli",
+  "commerce.returns.not_permitted": "Brez vračil",
+  "commerce.returns.unlimited": "Vračila: kadar koli",
   "commerce.seller_unstated": "Trgovina ni navedla, kdo to prodaja",
   "commerce.shop_late": "{shop} ni odgovoril pravočasno, zato ga ni na tem seznamu.",
   "commerce.show_more": "Pokaži še: {count}",

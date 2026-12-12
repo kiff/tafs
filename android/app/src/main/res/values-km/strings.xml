@@ -958,6 +958,21 @@
     <string name="commerce_compare_price">តម្លៃ</string>
     <string name="commerce_compare_returns">ការប្រគល់ត្រឡប់</string>
     <string name="commerce_compare_shop">ហាង</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="other">%2$s–%1$s ថ្ងៃ</item>
+    </plurals>
+    <string name="commerce_delivery_free">ដឹកជញ្ជូនឥតគិតថ្លៃ</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="other">%1$s ថ្ងៃ ឬច្រើនជាងនេះ</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="other">%1$s ថ្ងៃ</item>
+    </plurals>
+    <string name="commerce_delivery_rate">ការដឹកជញ្ជូន: %1$s</string>
+    <string name="commerce_delivery_same_day">ក្នុងថ្ងៃតែមួយ</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="other">មិនលើស %1$s ថ្ងៃ</item>
+    </plurals>
     <string name="commerce_found">លទ្ធផល៖ %1$s</string>
     <string name="commerce_no_answer">មិនបានឆ្លើយតបទាន់ពេល</string>
     <string name="commerce_not_stated">ហាងមិនបានបញ្ជាក់</string>
@@ -971,6 +986,15 @@
     <string name="commerce_price_from">ចាប់ពី %1$s</string>
     <string name="commerce_price_was">ពីមុន %1$s តាមការប្រាប់របស់ហាង</string>
     <string name="commerce_rank">លេខ %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="other">ការប្រគល់ត្រឡប់: %1$s ថ្ងៃ</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="other">ប្រគល់ត្រឡប់ឥតគិតថ្លៃ: %1$s ថ្ងៃ</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">ប្រគល់ត្រឡប់ឥតគិតថ្លៃ: គ្រប់ពេល</string>
+    <string name="commerce_returns_not_permitted">មិនទទួលប្រគល់ត្រឡប់វិញ</string>
+    <string name="commerce_returns_unlimited">ការប្រគល់ត្រឡប់: គ្រប់ពេល</string>
     <string name="commerce_seller_unstated">ហាងមិនបានបញ្ជាក់ថាអ្នកណាជាអ្នកលក់ទេ</string>
     <string name="commerce_shop_late">%1$s មិនបានឆ្លើយតបទាន់ពេល ដូច្នេះមិនមាននៅក្នុងបញ្ជីនេះទេ។</string>
     <string name="commerce_show_more">បង្ហាញ %1$s ទៀត</string>

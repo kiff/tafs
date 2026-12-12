@@ -4,6 +4,29 @@
   "commerce.compare.price": "Kaina",
   "commerce.compare.returns": "Grąžinimas",
   "commerce.compare.shop": "Parduotuvė",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} diena",
+    "few": "{min}–{count} dienos",
+    "other": "{min}–{count} dienų"
+  },
+  "commerce.delivery.free": "Nemokamas pristatymas",
+  "commerce.delivery.from_days": {
+    "one": "{count} diena ar daugiau",
+    "few": "{count} dienos ar daugiau",
+    "other": "{count} dienų ar daugiau"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} diena",
+    "few": "{count} dienos",
+    "other": "{count} dienų"
+  },
+  "commerce.delivery.rate": "Pristatymas: {price}",
+  "commerce.delivery.same_day": "Tą pačią dieną",
+  "commerce.delivery.within_days": {
+    "one": "Daugiausia {count} diena",
+    "few": "Daugiausia {count} dienos",
+    "other": "Daugiausia {count} dienų"
+  },
   "commerce.found": "Rezultatai: {count}",
   "commerce.no_answer": "Neatsakė laiku",
   "commerce.not_stated": "Parduotuvė to nenurodo",
@@ -17,6 +40,19 @@
   "commerce.price_from": "nuo {price}",
   "commerce.price_was": "Anksčiau {price}, teigia parduotuvė",
   "commerce.rank": "Nr. {rank}",
+  "commerce.returns.days": {
+    "one": "Grąžinimas: {count} diena",
+    "few": "Grąžinimas: {count} dienos",
+    "other": "Grąžinimas: {count} dienų"
+  },
+  "commerce.returns.free_days": {
+    "one": "Nemokamas grąžinimas: {count} diena",
+    "few": "Nemokamas grąžinimas: {count} dienos",
+    "other": "Nemokamas grąžinimas: {count} dienų"
+  },
+  "commerce.returns.free_unlimited": "Nemokamas grąžinimas: bet kada",
+  "commerce.returns.not_permitted": "Grąžinti negalima",
+  "commerce.returns.unlimited": "Grąžinimas: bet kada",
   "commerce.seller_unstated": "Parduotuvė nenurodė, kas tai parduoda",
   "commerce.shop_late": "{shop} neatsakė laiku, todėl jos nėra šiame sąraše.",
   "commerce.show_more": "Rodyti dar: {count}",

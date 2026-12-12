@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Çmimi</string>
     <string name="commerce_compare_returns">Kthimet</string>
     <string name="commerce_compare_shop">Dyqani</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s ditë</item>
+        <item quantity="other">%2$s–%1$s ditë</item>
+    </plurals>
+    <string name="commerce_delivery_free">Dërgesë falas</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s ditë ose më shumë</item>
+        <item quantity="other">%1$s ditë ose më shumë</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s ditë</item>
+        <item quantity="other">%1$s ditë</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Dërgesa: %1$s</string>
+    <string name="commerce_delivery_same_day">Në të njëjtën ditë</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Deri në %1$s ditë</item>
+        <item quantity="other">Deri në %1$s ditë</item>
+    </plurals>
     <string name="commerce_found">Rezultate: %1$s</string>
     <string name="commerce_no_answer">Nuk u përgjigj në kohë</string>
     <string name="commerce_not_stated">Dyqani nuk e tregon</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">nga %1$s</string>
     <string name="commerce_price_was">Më parë %1$s, sipas dyqanit</string>
     <string name="commerce_rank">nr. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Kthimet: %1$s ditë</item>
+        <item quantity="other">Kthimet: %1$s ditë</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Kthime falas: %1$s ditë</item>
+        <item quantity="other">Kthime falas: %1$s ditë</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Kthime falas: në çdo kohë</string>
+    <string name="commerce_returns_not_permitted">Pa kthime</string>
+    <string name="commerce_returns_unlimited">Kthimet: në çdo kohë</string>
     <string name="commerce_seller_unstated">Dyqani nuk tregoi kush e shet këtë</string>
     <string name="commerce_shop_late">%1$s nuk u përgjigj në kohë, ndaj nuk është në këtë listë.</string>
     <string name="commerce_show_more">Shfaq edhe %1$s</string>

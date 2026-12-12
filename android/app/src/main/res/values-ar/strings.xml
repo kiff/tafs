@@ -1123,6 +1123,41 @@
     <string name="commerce_compare_price">السعر</string>
     <string name="commerce_compare_returns">الإرجاع</string>
     <string name="commerce_compare_shop">المتجر</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="zero">%2$s–%1$s يوم</item>
+        <item quantity="one">%2$s–%1$s يوم</item>
+        <item quantity="two">%2$s–%1$s يوم</item>
+        <item quantity="few">%2$s–%1$s أيام</item>
+        <item quantity="many">%2$s–%1$s يومًا</item>
+        <item quantity="other">%2$s–%1$s يوم</item>
+    </plurals>
+    <string name="commerce_delivery_free">توصيل مجاني</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="zero">لا أيام أو أكثر</item>
+        <item quantity="one">يوم واحد أو أكثر</item>
+        <item quantity="two">يومان أو أكثر</item>
+        <item quantity="few">%1$s أيام أو أكثر</item>
+        <item quantity="many">%1$s يومًا أو أكثر</item>
+        <item quantity="other">%1$s يوم أو أكثر</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="zero">لا أيام</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$s أيام</item>
+        <item quantity="many">%1$s يومًا</item>
+        <item quantity="other">%1$s يوم</item>
+    </plurals>
+    <string name="commerce_delivery_rate">التوصيل: %1$s</string>
+    <string name="commerce_delivery_same_day">في اليوم نفسه</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="zero">حتى لا أيام</item>
+        <item quantity="one">حتى يوم واحد</item>
+        <item quantity="two">حتى يومان</item>
+        <item quantity="few">حتى %1$s أيام</item>
+        <item quantity="many">حتى %1$s يومًا</item>
+        <item quantity="other">حتى %1$s يوم</item>
+    </plurals>
     <string name="commerce_found">النتائج: %1$s</string>
     <string name="commerce_no_answer">لم يرد في الوقت المناسب</string>
     <string name="commerce_not_stated">لم يذكره المتجر</string>
@@ -1136,6 +1171,25 @@
     <string name="commerce_price_from">من %1$s</string>
     <string name="commerce_price_was">كان %1$s، بحسب المتجر</string>
     <string name="commerce_rank">رقم %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="zero">الإرجاع: لا أيام</item>
+        <item quantity="one">الإرجاع: يوم واحد</item>
+        <item quantity="two">الإرجاع: يومان</item>
+        <item quantity="few">الإرجاع: %1$s أيام</item>
+        <item quantity="many">الإرجاع: %1$s يومًا</item>
+        <item quantity="other">الإرجاع: %1$s يوم</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="zero">إرجاع مجاني: لا أيام</item>
+        <item quantity="one">إرجاع مجاني: يوم واحد</item>
+        <item quantity="two">إرجاع مجاني: يومان</item>
+        <item quantity="few">إرجاع مجاني: %1$s أيام</item>
+        <item quantity="many">إرجاع مجاني: %1$s يومًا</item>
+        <item quantity="other">إرجاع مجاني: %1$s يوم</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">إرجاع مجاني: في أي وقت</string>
+    <string name="commerce_returns_not_permitted">لا يُقبل الإرجاع</string>
+    <string name="commerce_returns_unlimited">الإرجاع: في أي وقت</string>
     <string name="commerce_seller_unstated">لم يذكر المتجر من يبيع هذا المنتج</string>
     <string name="commerce_shop_late">لم يرد %1$s في الوقت المناسب، لذا ليس في هذه القائمة.</string>
     <string name="commerce_show_more">عرض %1$s أخرى</string>

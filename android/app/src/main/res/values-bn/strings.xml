@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">দাম</string>
     <string name="commerce_compare_returns">ফেরত</string>
     <string name="commerce_compare_shop">দোকান</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s দিন</item>
+        <item quantity="other">%2$s–%1$s দিন</item>
+    </plurals>
+    <string name="commerce_delivery_free">বিনামূল্যে ডেলিভারি</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s দিন বা তার বেশি</item>
+        <item quantity="other">%1$s দিন বা তার বেশি</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s দিন</item>
+        <item quantity="other">%1$s দিন</item>
+    </plurals>
+    <string name="commerce_delivery_rate">ডেলিভারি: %1$s</string>
+    <string name="commerce_delivery_same_day">একই দিনে</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">সর্বোচ্চ %1$s দিন</item>
+        <item quantity="other">সর্বোচ্চ %1$s দিন</item>
+    </plurals>
     <string name="commerce_found">ফলাফল: %1$s</string>
     <string name="commerce_no_answer">সময়মতো উত্তর দেয়নি</string>
     <string name="commerce_not_stated">দোকান জানায়নি</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">%1$s থেকে</string>
     <string name="commerce_price_was">আগে %1$s, দোকানের কথা অনুযায়ী</string>
     <string name="commerce_rank">%1$s নম্বর</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">ফেরত: %1$s দিন</item>
+        <item quantity="other">ফেরত: %1$s দিন</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">বিনামূল্যে ফেরত: %1$s দিন</item>
+        <item quantity="other">বিনামূল্যে ফেরত: %1$s দিন</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">বিনামূল্যে ফেরত: যেকোনো সময়</string>
+    <string name="commerce_returns_not_permitted">ফেরত নেই</string>
+    <string name="commerce_returns_unlimited">ফেরত: যেকোনো সময়</string>
     <string name="commerce_seller_unstated">কে এটি বিক্রি করে, দোকান তা জানায়নি</string>
     <string name="commerce_shop_late">%1$s সময়মতো উত্তর দেয়নি, তাই এটি এই তালিকায় নেই।</string>
     <string name="commerce_show_more">আরও %1$sটি দেখান</string>

@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Цена</string>
     <string name="commerce_compare_returns">Враќање</string>
     <string name="commerce_compare_shop">Продавница</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s ден</item>
+        <item quantity="other">%2$s–%1$s дена</item>
+    </plurals>
+    <string name="commerce_delivery_free">Бесплатна испорака</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s ден или повеќе</item>
+        <item quantity="other">%1$s дена или повеќе</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s ден</item>
+        <item quantity="other">%1$s дена</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Испорака: %1$s</string>
+    <string name="commerce_delivery_same_day">Истиот ден</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">До %1$s ден</item>
+        <item quantity="other">До %1$s дена</item>
+    </plurals>
     <string name="commerce_found">Резултати: %1$s</string>
     <string name="commerce_no_answer">Не одговори навреме</string>
     <string name="commerce_not_stated">Продавницата не го наведува</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">од %1$s</string>
     <string name="commerce_price_was">Претходно %1$s, според продавницата</string>
     <string name="commerce_rank">бр. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Враќање: %1$s ден</item>
+        <item quantity="other">Враќање: %1$s дена</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Бесплатно враќање: %1$s ден</item>
+        <item quantity="other">Бесплатно враќање: %1$s дена</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Бесплатно враќање: во секое време</string>
+    <string name="commerce_returns_not_permitted">Без враќање</string>
+    <string name="commerce_returns_unlimited">Враќање: во секое време</string>
     <string name="commerce_seller_unstated">Продавницата не навела кој го продава ова</string>
     <string name="commerce_shop_late">%1$s не одговори навреме, па не е на оваа листа.</string>
     <string name="commerce_show_more">Прикажи уште %1$s</string>

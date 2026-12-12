@@ -958,6 +958,21 @@
     <string name="commerce_compare_price">가격</string>
     <string name="commerce_compare_returns">반품</string>
     <string name="commerce_compare_shop">쇼핑몰</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="other">%2$s~%1$s일</item>
+    </plurals>
+    <string name="commerce_delivery_free">무료 배송</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="other">%1$s일 이상</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="other">%1$s일</item>
+    </plurals>
+    <string name="commerce_delivery_rate">배송: %1$s</string>
+    <string name="commerce_delivery_same_day">당일</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="other">최대 %1$s일</item>
+    </plurals>
     <string name="commerce_found">%1$s개</string>
     <string name="commerce_no_answer">제때 응답하지 않음</string>
     <string name="commerce_not_stated">쇼핑몰에 표시되지 않음</string>
@@ -971,6 +986,15 @@
     <string name="commerce_price_from">%1$s부터</string>
     <string name="commerce_price_was">이전 %1$s(쇼핑몰 표시)</string>
     <string name="commerce_rank">%1$s위</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="other">반품: %1$s일</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="other">무료 반품: %1$s일</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">무료 반품: 언제든지</string>
+    <string name="commerce_returns_not_permitted">반품 불가</string>
+    <string name="commerce_returns_unlimited">반품: 언제든지</string>
     <string name="commerce_seller_unstated">판매자를 밝히지 않은 상점입니다</string>
     <string name="commerce_shop_late">%1$s은(는) 제때 응답하지 않아 이 목록에 없습니다.</string>
     <string name="commerce_show_more">%1$s개 더 보기</string>
