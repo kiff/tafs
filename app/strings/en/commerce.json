@@ -4,6 +4,25 @@
   "commerce.compare.price": "Price",
   "commerce.compare.returns": "Returns",
   "commerce.compare.shop": "Shop",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} day",
+    "other": "{min}–{count} days"
+  },
+  "commerce.delivery.free": "Free delivery",
+  "commerce.delivery.from_days": {
+    "one": "{count} day or more",
+    "other": "{count} days or more"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} day",
+    "other": "{count} days"
+  },
+  "commerce.delivery.rate": "Delivery: {price}",
+  "commerce.delivery.same_day": "Same day",
+  "commerce.delivery.within_days": {
+    "one": "Up to {count} day",
+    "other": "Up to {count} days"
+  },
   "commerce.found": "{count} found",
   "commerce.no_answer": "Didn't answer in time",
   "commerce.not_stated": "Not stated by the shop",
@@ -17,6 +36,17 @@
   "commerce.price_from": "from {price}",
   "commerce.price_was": "{price} before, says the shop",
   "commerce.rank": "#{rank}",
+  "commerce.returns.days": {
+    "one": "Returns: {count} day",
+    "other": "Returns: {count} days"
+  },
+  "commerce.returns.free_days": {
+    "one": "Free returns: {count} day",
+    "other": "Free returns: {count} days"
+  },
+  "commerce.returns.free_unlimited": "Free returns: any time",
+  "commerce.returns.not_permitted": "No returns",
+  "commerce.returns.unlimited": "Returns: any time",
   "commerce.seller_unstated": "The shop didn't state who sells this",
   "commerce.shop_late": "{shop} didn't answer in time, so it isn't in this list.",
   "commerce.show_more": "Show {count} more",

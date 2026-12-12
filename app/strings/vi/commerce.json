@@ -4,6 +4,21 @@
   "commerce.compare.price": "Giá",
   "commerce.compare.returns": "Đổi trả",
   "commerce.compare.shop": "Cửa hàng",
+  "commerce.delivery.days_range": {
+    "other": "{min}–{count} ngày"
+  },
+  "commerce.delivery.free": "Miễn phí giao hàng",
+  "commerce.delivery.from_days": {
+    "other": "{count} ngày trở lên"
+  },
+  "commerce.delivery.in_days": {
+    "other": "{count} ngày"
+  },
+  "commerce.delivery.rate": "Giao hàng: {price}",
+  "commerce.delivery.same_day": "Trong ngày",
+  "commerce.delivery.within_days": {
+    "other": "Tối đa {count} ngày"
+  },
   "commerce.found": "{count} kết quả",
   "commerce.no_answer": "Không trả lời kịp",
   "commerce.not_stated": "Cửa hàng không nêu",
@@ -17,6 +32,15 @@
   "commerce.price_from": "từ {price}",
   "commerce.price_was": "Trước đây {price}, theo cửa hàng",
   "commerce.rank": "Hạng {rank}",
+  "commerce.returns.days": {
+    "other": "Đổi trả: {count} ngày"
+  },
+  "commerce.returns.free_days": {
+    "other": "Đổi trả miễn phí: {count} ngày"
+  },
+  "commerce.returns.free_unlimited": "Đổi trả miễn phí: bất cứ lúc nào",
+  "commerce.returns.not_permitted": "Không đổi trả",
+  "commerce.returns.unlimited": "Đổi trả: bất cứ lúc nào",
   "commerce.seller_unstated": "Cửa hàng không nêu ai bán sản phẩm này",
   "commerce.shop_late": "{shop} không trả lời kịp nên không có trong danh sách này.",
   "commerce.show_more": "Hiện thêm {count}",

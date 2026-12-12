@@ -4,6 +4,25 @@
   "commerce.compare.price": "Цена",
   "commerce.compare.returns": "Връщане",
   "commerce.compare.shop": "Магазин",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} ден",
+    "other": "{min}–{count} дни"
+  },
+  "commerce.delivery.free": "Безплатна доставка",
+  "commerce.delivery.from_days": {
+    "one": "{count} ден или повече",
+    "other": "{count} дни или повече"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} ден",
+    "other": "{count} дни"
+  },
+  "commerce.delivery.rate": "Доставка: {price}",
+  "commerce.delivery.same_day": "В същия ден",
+  "commerce.delivery.within_days": {
+    "one": "До {count} ден",
+    "other": "До {count} дни"
+  },
   "commerce.found": "Резултати: {count}",
   "commerce.no_answer": "Не отговори навреме",
   "commerce.not_stated": "Магазинът не го посочва",
@@ -17,6 +36,17 @@
   "commerce.price_from": "от {price}",
   "commerce.price_was": "Преди {price}, според магазина",
   "commerce.rank": "№ {rank}",
+  "commerce.returns.days": {
+    "one": "Връщане: {count} ден",
+    "other": "Връщане: {count} дни"
+  },
+  "commerce.returns.free_days": {
+    "one": "Безплатно връщане: {count} ден",
+    "other": "Безплатно връщане: {count} дни"
+  },
+  "commerce.returns.free_unlimited": "Безплатно връщане: по всяко време",
+  "commerce.returns.not_permitted": "Без връщане",
+  "commerce.returns.unlimited": "Връщане: по всяко време",
   "commerce.seller_unstated": "Магазинът не е посочил кой продава това",
   "commerce.shop_late": "{shop} не отговори навреме, затова не е в този списък.",
   "commerce.show_more": "Показване на още {count}",

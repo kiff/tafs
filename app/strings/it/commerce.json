@@ -4,6 +4,25 @@
   "commerce.compare.price": "Prezzo",
   "commerce.compare.returns": "Resi",
   "commerce.compare.shop": "Negozio",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} giorno",
+    "other": "{min}–{count} giorni"
+  },
+  "commerce.delivery.free": "Consegna gratuita",
+  "commerce.delivery.from_days": {
+    "one": "{count} giorno o più",
+    "other": "{count} giorni o più"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} giorno",
+    "other": "{count} giorni"
+  },
+  "commerce.delivery.rate": "Consegna: {price}",
+  "commerce.delivery.same_day": "In giornata",
+  "commerce.delivery.within_days": {
+    "one": "Fino a {count} giorno",
+    "other": "Fino a {count} giorni"
+  },
   "commerce.found": "Risultati: {count}",
   "commerce.no_answer": "Nessuna risposta in tempo",
   "commerce.not_stated": "Non indicato dal negozio",
@@ -17,6 +36,17 @@
   "commerce.price_from": "da {price}",
   "commerce.price_was": "{price} prima, secondo il negozio",
   "commerce.rank": "n. {rank}",
+  "commerce.returns.days": {
+    "one": "Resi: {count} giorno",
+    "other": "Resi: {count} giorni"
+  },
+  "commerce.returns.free_days": {
+    "one": "Resi gratuiti: {count} giorno",
+    "other": "Resi gratuiti: {count} giorni"
+  },
+  "commerce.returns.free_unlimited": "Resi gratuiti: in qualsiasi momento",
+  "commerce.returns.not_permitted": "Nessun reso",
+  "commerce.returns.unlimited": "Resi: in qualsiasi momento",
   "commerce.seller_unstated": "Il negozio non ha indicato chi lo vende",
   "commerce.shop_late": "{shop} non ha risposto in tempo, quindi non è in questo elenco.",
   "commerce.show_more": "Mostra altri {count}",

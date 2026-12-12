@@ -299,7 +299,7 @@ function depsOf(w: World): Deps {
     apns: { send: async (d, n) => { w.pushed.push({ token: d.token, n }); return "sent" as const; } },
     forward: async () => undefined,
     sleep: async () => undefined,
-    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_devkey: { ...ME, device_session: true, approval_mode: "device_key" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_shown: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal", shown_name: "Ana Lopez" }, ana_co_shown: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company", shown_name: "Kiff Trading" }, ana_bad_shown: { ...ME, account_kind: "personal", shown_name: "Ana\u202ELopez" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
+    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_phone: { ...ME, device_session: true, approval_mode: "phone", device_id: "dev_mac", device_platform: "macos" }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_devkey: { ...ME, device_session: true, approval_mode: "device_key" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_shown: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal", shown_name: "Ana Lopez" }, ana_co_shown: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company", shown_name: "Kiff Trading" }, ana_bad_shown: { ...ME, account_kind: "personal", shown_name: "Ana\u202ELopez" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
       () => [...[...w.tafs.held.values()].map((t) => t.kiffAgent), ...w.account.mandates.map((m) => m.subject), ...w.account.held.map((h) => h.subject)]),
     newID: () => w.newIDs.shift() ?? "taf-ffffffffffffffffffff",
     events: {
@@ -3757,6 +3757,8 @@ describe("Setup (kiff/agents#91)", () => {
     process.env.TAFS_COACH_TALKS_FIRST = "on";
     try {
       expect((await read("ana_view", withKey)).start?.talks_first).toBe(true);
+      // So is a computer that approves through its phone (Add this Mac): its claim is sealed the same way.
+      expect((await read("ana_phone", withKey)).start?.talks_first).toBe(true);
       // Not a session with no approval mode, which isn't KIFF's view-only one, and not with the key missing or unusable.
       expect((await read("ana_nomode", withKey)).start?.talks_first).toBeUndefined();
       for (const deps of [depsOf(w), { ...depsOf(w), sealedClaim: { key: async () => undefined, open: hpkeOpen } }, { ...depsOf(w), sealedClaim: { key: async () => { throw new Error("no access"); }, open: hpkeOpen } }]) {
@@ -3768,6 +3770,9 @@ describe("Setup (kiff/agents#91)", () => {
       const viewer = await read("ana_view", withKey);
       expect(viewer.tools).toMatchObject({ state: "to_give", talks_first: true, approves_here: false });
       expect((await read("ana", withKey)).tools).not.toHaveProperty("approves_here");
+      // A computer that approves through its phone (Add this Mac) is offered talks-first as a view-only one, and its tools
+      // are the phone's to give.
+      expect((await read("ana_phone", withKey)).tools).toMatchObject({ talks_first: true, approves_here: false });
     } finally {
       delete process.env.TAFS_COACH_TALKS_FIRST;
     }
@@ -5480,6 +5485,26 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed", calls: 0 } } });
     expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
 
+    // Asked by a computer (Add this Mac): the phone's install of the trial is always signed and checked, and KIFF is given
+    // the ask, once; unsigned it's refused and the trial stays open, whatever TAFS_SIGNED_VERSION says.
+    const askedW = doorOnly();
+    await call(askedW, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } });
+    const kiffAsked: Array<Record<string, unknown>> = [];
+    const askedDeps = { ...depsOf(askedW), fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) {
+        kiffAsked.push(JSON.parse(String(init?.body)));
+        return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      }
+      return (depsOf(askedW).fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    expect(await call(askedW, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", headers: { "kiff-ask": "ask_02" }, deps: askedDeps }))
+      .toMatchObject({ status: 403, body: { code: "signature_required" } });
+    expect(kiffAsked).toEqual([]);
+    expect(askedW.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
+    expect(await call(askedW, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", headers: { "kiff-ask": "ask_02", "kiff-device-signature": "t=2026-11-29T08:00:30Z,v1=sig" }, deps: askedDeps }))
+      .toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed" } } });
+    expect(kiffAsked).toEqual([expect.objectContaining({ method: "POST", uri: `/v1/tafs/${RAE}/trial/install`, ask: "ask_02" })]);
+
     // Never without a draft otherwise, worked out again at the open, whatever the app sends.
     const withCard = doorOnly();
     withCard.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices_live" }] } as never];
@@ -5974,6 +5999,98 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       await w.agents.api.switchVersion("t_acme", RAE, 1);
       await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
       expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana_passkey" })).body).toEqual({ live: 2 });
+    } finally {
+      if (was === undefined) delete process.env.TAFS_SIGNED_VERSION; else process.env.TAFS_SIGNED_VERSION = was;
+    }
+  });
+
+  // Add this Mac (design/add-this-mac.md): the computer asks, the phone sends the act with the ask's id (Kiff-Ask). An asked
+  // request is always signed and checked, even where a tap would do and whatever TAFS_SIGNED_VERSION says, and KIFF is
+  // given the ask with the signature so it can close it. The computer's own `phone` session still approves nothing here.
+  it("signs and checks every asked request, gives KIFF its ask, and keeps a phone-approving computer view-only", async () => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Searches with the shop's own address", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+    ]);
+    const live = definition(RAE, jobOf(w.tafs.held.get(`t_acme#${RAE}`)!));
+    w.agents.versionDefs.set(`t_acme|${RAE}|2`, { ...live, tenant: "t_acme", id: RAE, version: 2, instructions: `${live.instructions} Search with the shop's own address.` } as never);
+    await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
+    w.account.connections = [{ name: "list_orders_aaa1", read_only: true }, { name: "browse_open_aaa1" }] as never;
+    // Words only, its one write held every time: a plain tap would install it.
+    w.account.mandates = [
+      { id: "card_open", subject: "rae", active: true, on_exceed: "owner", grants: [{ action: "browse_open_aaa1" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] },
+      { id: "card_read", subject: "rae", active: true, on_exceed: "owner", grants: [{ action: "list_orders_aaa1" }], aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] },
+    ] as never;
+    const asked: Array<Record<string, unknown>> = [];
+    const signedDeps = (key = "critical") => {
+      const base = depsOf(w);
+      return { ...base, fetch: (async (url: string, init?: RequestInit) => {
+        if (String(url).endsWith("/v1/me/device-signature")) {
+          asked.push(JSON.parse(String(init?.body)));
+          return new Response(JSON.stringify({ signed: true, key }), { status: 200 });
+        }
+        return (base.fetch as typeof fetch)(url, init);
+      }) as typeof fetch };
+    };
+    const post = async (path: string, headers: Record<string, string>, token = "ana", key?: string) => {
+      const r = await handle({ rawPath: path, requestContext: { http: { method: "POST" } }, headers: { Authorization: `Bearer ${token}`, ...headers }, body: "{}" }, signedDeps(key));
+      return { status: r.statusCode, body: JSON.parse(r.body) };
+    };
+    const livePath = `/v1/tafs/${RAE}/versions/2/live`;
+    const liveN = () => w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n;
+    const sig = { "kiff-device-signature": "t=2026-11-29T08:00:30Z,v1=sig" };
+    const ask = { "kiff-ask": "ask_01JQ7" };
+    const was = process.env.TAFS_SIGNED_VERSION;
+    delete process.env.TAFS_SIGNED_VERSION;
+    try {
+      // Asked, unsigned, on a version a tap would install and with signing not required: refused, nothing live.
+      expect(await post(livePath, ask)).toMatchObject({ status: 403, body: { code: "signature_required" } });
+      expect(asked).toEqual([]);
+      expect(liveN()).toBe(1);
+      // A malformed ask id is refused before anything.
+      expect(await post(livePath, { ...sig, "kiff-ask": "ask 1/../x" })).toMatchObject({ status: 400, body: { code: "ask_invalid" } });
+      expect(asked).toEqual([]);
+      // Asked with the device key: refused, as any signed install.
+      expect(await post(livePath, { ...sig, ...ask }, "ana", "device")).toMatchObject({ status: 403, body: { code: "critical_key_required" } });
+      expect(liveN()).toBe(1);
+      // Asked and signed by the approval key: live, KIFF checked it once, with the ask, over exactly this POST.
+      const before = asked.length;
+      expect(await post(livePath, { ...sig, ...ask })).toMatchObject({ status: 200, body: { live: 2 } });
+      expect(asked.length - before).toBe(1);
+      expect(asked.at(-1)).toEqual({ method: "POST", uri: livePath, body_sha256: expect.any(String), signature: sig["kiff-device-signature"], ask: "ask_01JQ7" });
+      // Without an ask nothing changes: the tap installs unsigned, and a signed request gives KIFF no ask field.
+      await w.agents.api.switchVersion("t_acme", RAE, 1);
+      await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
+      const n = asked.length;
+      expect(await post(livePath, {})).toMatchObject({ status: 200, body: { live: 2 } });
+      expect(asked.length).toBe(n);
+      await w.agents.api.switchVersion("t_acme", RAE, 1);
+      await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
+      process.env.TAFS_SIGNED_VERSION = "on";
+      w.account.mandates = [{ ...(w.account.mandates as Array<Record<string, unknown>>)[0], aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] }, (w.account.mandates as unknown[])[1]] as never;
+      expect(await post(livePath, sig)).toMatchObject({ status: 200, body: { live: 2 } });
+      expect(asked.at(-1)).not.toHaveProperty("ask");
+      await w.agents.api.switchVersion("t_acme", RAE, 1);
+      await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
+      // A version that needs the screen lock, asked: one check with the ask, never a second of the same signature
+      // (KIFF takes each once).
+      const once = asked.length;
+      expect(await post(livePath, { ...sig, ...ask })).toMatchObject({ status: 200, body: { live: 2 } });
+      expect(asked.slice(once)).toEqual([expect.objectContaining({ uri: livePath, ask: "ask_01JQ7" })]);
+      await w.agents.api.switchVersion("t_acme", RAE, 1);
+      await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
+      // A switch asked for the computer: unsigned is refused before anything begins; signed, KIFF gets the ask.
+      expect(await post(`/v1/tafs/${RAE}/versions/2/switch`, ask)).toMatchObject({ status: 403, body: { code: "signature_required" } });
+      expect(w.agents.calls.some((c) => c.startsWith("beginSwitch"))).toBe(false);
+      expect((await post(`/v1/tafs/${RAE}/versions/2/switch`, { ...sig, ...ask })).status).toBe(200);
+      expect(asked.at(-1)).toMatchObject({ method: "POST", uri: `/v1/tafs/${RAE}/versions/2/switch`, ask: "ask_01JQ7" });
+      // The computer's own session, which approves through its phone: view-only on every route, signed and asked or not.
+      for (const path of [livePath, `/v1/tafs/${RAE}/versions/2/switch`]) {
+        for (const headers of [{}, sig, { ...sig, ...ask }]) {
+          expect(await post(path, headers, "ana_phone")).toMatchObject({ status: 403, body: { code: "view_only" } });
+        }
+      }
     } finally {
       if (was === undefined) delete process.env.TAFS_SIGNED_VERSION; else process.env.TAFS_SIGNED_VERSION = was;
     }
@@ -7233,6 +7350,11 @@ describe("trying a version (kiff/tafs#173)", () => {
     await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_v2" } });
     w.account.drafts!.drf_v2 = { status: "confirmed", agent_id: "rae" };
     w.account.trials.drf_v2 = { status: "ended", ended_by: "install", calls: 1, held: 0, refused: 0 };
+    // Asked by a computer (Add this Mac): with its Card confirmed nothing else checks a signature on this install, so the
+    // ask's own check is what refuses it unsigned, before anything is read or moved.
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", headers: { "kiff-ask": "ask_04" }, body: { check: shown } })).body)
+      .toMatchObject({ code: "signature_required" });
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
     // Without the read carried back (an app that can't show it): refused as before, nothing moved.
     expect((await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).body).toMatchObject({ code: "no_tool" });
     expect((await w.agents.api.getSchedule("t_acme", RAE))!.check!.tool).toBe("list_client_invoices_aaa1");

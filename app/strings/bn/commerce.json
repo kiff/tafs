@@ -4,6 +4,25 @@
   "commerce.compare.price": "দাম",
   "commerce.compare.returns": "ফেরত",
   "commerce.compare.shop": "দোকান",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} দিন",
+    "other": "{min}–{count} দিন"
+  },
+  "commerce.delivery.free": "বিনামূল্যে ডেলিভারি",
+  "commerce.delivery.from_days": {
+    "one": "{count} দিন বা তার বেশি",
+    "other": "{count} দিন বা তার বেশি"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} দিন",
+    "other": "{count} দিন"
+  },
+  "commerce.delivery.rate": "ডেলিভারি: {price}",
+  "commerce.delivery.same_day": "একই দিনে",
+  "commerce.delivery.within_days": {
+    "one": "সর্বোচ্চ {count} দিন",
+    "other": "সর্বোচ্চ {count} দিন"
+  },
   "commerce.found": "ফলাফল: {count}",
   "commerce.no_answer": "সময়মতো উত্তর দেয়নি",
   "commerce.not_stated": "দোকান জানায়নি",
@@ -17,6 +36,17 @@
   "commerce.price_from": "{price} থেকে",
   "commerce.price_was": "আগে {price}, দোকানের কথা অনুযায়ী",
   "commerce.rank": "{rank} নম্বর",
+  "commerce.returns.days": {
+    "one": "ফেরত: {count} দিন",
+    "other": "ফেরত: {count} দিন"
+  },
+  "commerce.returns.free_days": {
+    "one": "বিনামূল্যে ফেরত: {count} দিন",
+    "other": "বিনামূল্যে ফেরত: {count} দিন"
+  },
+  "commerce.returns.free_unlimited": "বিনামূল্যে ফেরত: যেকোনো সময়",
+  "commerce.returns.not_permitted": "ফেরত নেই",
+  "commerce.returns.unlimited": "ফেরত: যেকোনো সময়",
   "commerce.seller_unstated": "কে এটি বিক্রি করে, দোকান তা জানায়নি",
   "commerce.shop_late": "{shop} সময়মতো উত্তর দেয়নি, তাই এটি এই তালিকায় নেই।",
   "commerce.show_more": "আরও {count}টি দেখান",

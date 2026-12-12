@@ -4,6 +4,25 @@
   "commerce.compare.price": "कीमत",
   "commerce.compare.returns": "वापसी",
   "commerce.compare.shop": "दुकान",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} दिन",
+    "other": "{min}–{count} दिन"
+  },
+  "commerce.delivery.free": "मुफ़्त डिलीवरी",
+  "commerce.delivery.from_days": {
+    "one": "{count} दिन या अधिक",
+    "other": "{count} दिन या अधिक"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} दिन",
+    "other": "{count} दिन"
+  },
+  "commerce.delivery.rate": "डिलीवरी: {price}",
+  "commerce.delivery.same_day": "उसी दिन",
+  "commerce.delivery.within_days": {
+    "one": "अधिकतम {count} दिन",
+    "other": "अधिकतम {count} दिन"
+  },
   "commerce.found": "नतीजे: {count}",
   "commerce.no_answer": "समय पर जवाब नहीं दिया",
   "commerce.not_stated": "दुकान ने नहीं बताया",
@@ -17,6 +36,17 @@
   "commerce.price_from": "{price} से शुरू",
   "commerce.price_was": "पहले {price}, दुकान के अनुसार",
   "commerce.rank": "नंबर {rank}",
+  "commerce.returns.days": {
+    "one": "वापसी: {count} दिन",
+    "other": "वापसी: {count} दिन"
+  },
+  "commerce.returns.free_days": {
+    "one": "मुफ़्त वापसी: {count} दिन",
+    "other": "मुफ़्त वापसी: {count} दिन"
+  },
+  "commerce.returns.free_unlimited": "मुफ़्त वापसी: कभी भी",
+  "commerce.returns.not_permitted": "वापसी नहीं",
+  "commerce.returns.unlimited": "वापसी: कभी भी",
   "commerce.seller_unstated": "दुकान ने नहीं बताया कि इसे कौन बेचता है",
   "commerce.shop_late": "{shop} ने समय पर जवाब नहीं दिया, इसलिए वह इस सूची में नहीं है।",
   "commerce.show_more": "{count} और दिखाएँ",

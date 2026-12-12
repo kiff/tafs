@@ -6,6 +6,7 @@
 
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { ADDRESS_URLS } from "../src/sites.js";
 import { playwright, start, newRun, ref, until, pairNow, SITES, RULES_PER_TAB, inWorker, sessionRules, rulesOf, fillSessionRules, unfillSessionRules, runState, tabInfo, extensionState } from "./harness.mjs";
 
 const skip = !playwright;
@@ -180,7 +181,8 @@ function assertFenced(rules, tabId) {
   assert.deepEqual(at(2).map((r) => [r.action.type, r.condition.requestDomains]), [["allow", SITES]]);
   assert.ok(at(3).length >= 2 && at(3).every((r) => r.action.type === "block"), "the sensitive sites, by name and by label");
   assert.equal(at(4).length, 0, "no sensitive site allowed here");
-  assert.deepEqual(at(5).map((r) => r.action.type), ["block", "block", "block"]);
+  assert.deepEqual(at(5).map((r) => r.action.type), ["block", "block", "block", "block", "block"]);
+  for (const p of ADDRESS_URLS) assert.ok(at(5).some((r) => r.condition.regexFilter === p), "an address or a local name, frames too: " + p);
   assert.ok(at(5).some((r) => r.condition.regexFilter === "^http://"), "plain http");
   assert.ok(at(5).some((r) => r.condition.regexFilter === "^https?://[^/?#]*@"), "user info");
   assert.ok(at(5).some((r) => (r.condition.requestDomains || []).includes("accounts.google.com")), "Chrome's own pages");

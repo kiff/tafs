@@ -4,6 +4,25 @@
   "commerce.compare.price": "Fiyat",
   "commerce.compare.returns": "İade",
   "commerce.compare.shop": "Mağaza",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} gün",
+    "other": "{min}–{count} gün"
+  },
+  "commerce.delivery.free": "Ücretsiz teslimat",
+  "commerce.delivery.from_days": {
+    "one": "{count} gün veya daha fazla",
+    "other": "{count} gün veya daha fazla"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} gün",
+    "other": "{count} gün"
+  },
+  "commerce.delivery.rate": "Teslimat: {price}",
+  "commerce.delivery.same_day": "Aynı gün",
+  "commerce.delivery.within_days": {
+    "one": "En fazla {count} gün",
+    "other": "En fazla {count} gün"
+  },
   "commerce.found": "{count} sonuç",
   "commerce.no_answer": "Zamanında yanıt vermedi",
   "commerce.not_stated": "Mağaza belirtmemiş",
@@ -17,6 +36,17 @@
   "commerce.price_from": "{price} başlayan",
   "commerce.price_was": "Önceden {price}, mağazaya göre",
   "commerce.rank": "{rank}.",
+  "commerce.returns.days": {
+    "one": "İade: {count} gün",
+    "other": "İade: {count} gün"
+  },
+  "commerce.returns.free_days": {
+    "one": "Ücretsiz iade: {count} gün",
+    "other": "Ücretsiz iade: {count} gün"
+  },
+  "commerce.returns.free_unlimited": "Ücretsiz iade: her zaman",
+  "commerce.returns.not_permitted": "İade yok",
+  "commerce.returns.unlimited": "İade: her zaman",
   "commerce.seller_unstated": "Mağaza bunu kimin sattığını belirtmedi",
   "commerce.shop_late": "{shop} zamanında yanıt vermediği için bu listede yok.",
   "commerce.show_more": "{count} tane daha göster",
