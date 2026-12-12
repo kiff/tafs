@@ -491,7 +491,8 @@ final class VoiceCallTests: XCTestCase {
         // A stale Live Activity says the call ended, with no timer; a phone call or a route change starts the audio again.
         let widget = try String(contentsOf: Self.repo.appendingPathComponent("ios/TafsWidgets/TafsWidgets.swift"), encoding: .utf8)
         XCTAssertTrue(widget.contains("Text(context.attributes.endedLabel)"))
-        XCTAssertTrue(widget.contains("if !context.isStale {\n            if #available(iOS 17.0, *) {"), "no Mute or End on a stale one")
+        XCTAssertTrue(widget.contains("if !stale(context) {\n            if #available(iOS 17.0, *) {"), "no Mute or End on a stale one")
+        XCTAssertTrue(widget.contains("if #available(iOS 16.2, *) { return context.isStale }"))
         let session = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
         XCTAssertTrue(session.contains("forName: AVAudioSession.interruptionNotification"))
         XCTAssertTrue(session.contains("forName: .AVAudioEngineConfigurationChange, object: engine"))

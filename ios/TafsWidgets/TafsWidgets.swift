@@ -125,12 +125,18 @@ private func callTime(_ since: Date) -> some View {
 }
 
 /// Mute and End, as buttons that act in the app on iOS 17 and later; before that the Live Activity only shows the call.
+/// A call's activity whose app is gone (its stale date passed): iOS 16.2 and later say so, and before it there's no stale.
+private func stale(_ context: ActivityViewContext<CallActivityAttributes>) -> Bool {
+    if #available(iOS 16.2, *) { return context.isStale }
+    return false
+}
+
 private struct CallButtons: View {
     let context: ActivityViewContext<CallActivityAttributes>
 
     var body: some View {
         // Stale (the app gone): no Mute or End, which would act on nothing.
-        if !context.isStale {
+        if !stale(context) {
             if #available(iOS 17.0, *) {
                 HStack(spacing: 8) {
                     Button(intent: CallMuteIntent(on: !context.state.muted)) {
@@ -160,7 +166,7 @@ struct CallActivityWidget: Widget {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(context.attributes.tafName).font(.headline).foregroundColor(.white).lineLimit(1)
                     // Stale (the app gone, a force-quit or a crash): the call is over, with no timer counting on.
-                    if context.isStale {
+                    if stale(context) {
                         Text(context.attributes.endedLabel).font(.subheadline).foregroundColor(Color(white: 0.8)).lineLimit(1)
                     } else {
                         HStack(spacing: 6) {
@@ -182,7 +188,7 @@ struct CallActivityWidget: Widget {
                 DynamicIslandExpandedRegion(.center) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(context.attributes.tafName).font(.headline).foregroundColor(islandText).lineLimit(1)
-                        if context.isStale {
+                        if stale(context) {
                             Text(context.attributes.endedLabel).font(.subheadline).foregroundColor(islandDim).lineLimit(1)
                         } else {
                             HStack(spacing: 6) {
@@ -196,7 +202,7 @@ struct CallActivityWidget: Widget {
             } compactLeading: {
                 callMascot(20)
             } compactTrailing: {
-                if !context.isStale {
+                if !stale(context) {
                     callTime(context.state.since).font(.caption.weight(.semibold)).frame(maxWidth: 48)
                 }
             } minimal: {
