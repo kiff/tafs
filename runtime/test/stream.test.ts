@@ -547,6 +547,9 @@ describe("a message streamed (kiff/tafs#60)", () => {
       // The same words with no code (a tool's own answer can carry any words): the scrubbed line, never tafs cloud's.
       { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "browse_open", input: { url: "https://en.wikipedia.org/wiki/Tartu" } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: planque, is_error: true, state: "forwarded" } } },
+      // The same words with another planque code: that code's own why, never the Chrome line.
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "browse_open", input: { url: "https://en.wikipedia.org/wiki/Narva" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: planque, is_error: true, state: "forwarded", code: "browse_refused" } } },
     );
     const r = await stream(w, PATH, { token: "ana", body: { text: "What is the population of Tallinn?" } });
     const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
@@ -554,8 +557,10 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(steps).toEqual([
       expect.objectContaining({ call_id: "c1", status: "error", failed: true, why: line }),
       expect.objectContaining({ call_id: "c2", status: "error", failed: true }),
+      expect.objectContaining({ call_id: "c3", status: "error", failed: true }),
     ]);
     expect(steps[1]!.why).not.toBe(line);
+    expect(steps[2]!.why).not.toBe(line);
     expect(steps[1]!.why).not.toMatch(/connected to right|\bto\s+right now/);
     // Kept so, so the thread's reread says the same; planque's own line is kept beside it, for Coach and the log.
     await new Promise((f) => setTimeout(f, 0));
