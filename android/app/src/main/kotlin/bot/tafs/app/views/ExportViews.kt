@@ -357,7 +357,6 @@ internal fun copyToFile(input: java.io.InputStream, to: File): Fetched {
   return Fetched.Saved
 }
 
-/** Removes every download of the person's data from [dir], whole or partial; Export my chats' two files stay. */
 /**
  * The zip Save and Share download, as read anew at the tap (its link and its date), never the one the row was drawn with, since tafs cloud presigns each
  * link for a minute and a row can stay on screen far longer. Null when the read fails or the zip isn't ready any more, and then
@@ -381,6 +380,7 @@ internal fun zipMissingWords(read: bot.tafs.app.kiff.DataExportStatus?): String?
   else -> Words.Export.downloadGone
 }
 
+/** Removes every download of the person's data from [dir], whole or partial; Export my chats' two files stay. */
 internal fun clearDownloads(dir: File) {
   dir.listFiles()?.filter { it.name.startsWith(ExportWords.ZIP_PREFIX) }?.forEach { it.delete() }
 }
