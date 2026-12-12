@@ -25,7 +25,7 @@ export interface DoorPair {
 }
 
 /** What a Slack door's links read: the first one missing, else that it's set up and waits for a message, else working. */
-export type DoorLink = "door_missing" | "subscription_missing" | "bot_not_in_channel" | "no_event_yet" | "working";
+export type DoorLink = "door_missing" | "subscription_missing" | "bot_not_in_channel" | "no_event_yet" | "working" | "check_unreadable";
 
 /** Why a pair is refused before anything is made: the whole install is refused with it. */
 export class PairError extends Error {
@@ -161,4 +161,36 @@ export async function forwardSubscribe(net: Fetch, planque: { base: string; tena
   const channels = Array.isArray(out.channels) ? out.channels : [];
   if (!trigger || channels.length !== 1 || channels[0] !== pair.channel) return { refused: 502 };
   return { trigger };
+}
+
+/**
+ * Whether the Slack app is in the channel now, as planque's channel list says it (`member`, Slack's own `is_member` for the
+ * app's token), read with the phone's read proof. undefined when it can't be told: the list unread, redirected or
+ * unreadable, the channel not in it, or `member` not said. Never followed: a redirect would carry the phone's signature.
+ */
+export async function memberNow(net: Fetch, planque: { base: string; tenant: string }, grant: string, channel: string, proof: string): Promise<boolean | undefined> {
+  if (!proof || proof.length > 4096 || !GRANT.test(grant)) return undefined;
+  let res: Response;
+  try {
+    res = await net(`${planque.base.replace(/\/+$/, "")}/v1/accounts/${encodeURIComponent(planque.tenant)}/grants/${encodeURIComponent(grant)}/channels`,
+      { headers: { accept: "application/json", "Planque-Device-Signature": proof }, redirect: "manual" });
+  } catch {
+    return undefined;
+  }
+  if (res.status !== 200) return undefined;
+  const out = (await res.json().catch(() => ({}))) as { channels?: unknown };
+  if (!Array.isArray(out.channels)) return undefined;
+  const c = out.channels.find((x): x is { id: string; member?: unknown } => !!x && typeof x === "object" && (x as { id?: unknown }).id === channel);
+  return typeof c?.member === "boolean" ? c.member : undefined;
+}
+
+/**
+ * What Check again makes of a door's link: only a door that's set up and listening moves (bot_not_in_channel, no_event_yet,
+ * check_unreadable). In the channel: no_event_yet, until a message comes. Not in it: bot_not_in_channel. Can't tell:
+ * check_unreadable. A working door, or one missing its door or subscription, stays as it is: those take a message, or
+ * the signed step.
+ */
+export function linkAfterCheck(link: DoorLink, member: boolean | undefined): DoorLink {
+  if (link !== "bot_not_in_channel" && link !== "no_event_yet" && link !== "check_unreadable") return link;
+  return member === true ? "no_event_yet" : member === false ? "bot_not_in_channel" : "check_unreadable";
 }

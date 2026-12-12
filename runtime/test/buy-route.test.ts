@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { buyRoute, loadTerms, type RouteFacts, type TermsRow, verdictFor } from "../src/cloud/buy-route.js";
+import { readFileSync } from "node:fs";
+import { buyRoute, DEFAULT_WAYS, loadTerms, type RouteFacts, type TermsRow, verdictFor, type Way, wayFor, waysOf, waysWithChoice } from "../src/cloud/buy-route.js";
 
 // Example hosts only: public text never names a shop. The table's real rows stay in a private store.
 const NOW = new Date("2026-12-08T15:00:00Z");
@@ -140,5 +141,75 @@ describe("buy_route: the terms table loads only at its pinned sha256", () => {
     const { rows } = loadTerms(good, sha(enc([])));
     expect(verdictFor({ ...ALL_IN, terms: rows })).toBe("unknown");
     expect(buyRoute({ ...ALL_IN, terms: rows }).route).toBe("R4");
+  });
+});
+
+describe("the Card's ways, in the person's order (design/payment-way-chosen.md)", () => {
+  // Every fact that lets each way fit.
+  const all: RouteFacts = { ...ALL_IN, shopApi: true };
+
+  it("takes the first of the Card's ways the facts allow, in the Card's order, not the strongest", () => {
+    expect(wayFor(all, ["shop_system", "card_on_page"])).toMatchObject({ way: "shop_system", route: "R1" });
+    // The person put their own Chrome first: it's taken, though the shop's system would fit.
+    expect(wayFor(all, ["chrome_ready", "shop_system"])).toMatchObject({ way: "chrome_ready", route: "R3" });
+    // No shop system: the default's second way.
+    expect(wayFor({ ...all, shopApi: false }, DEFAULT_WAYS)).toMatchObject({ way: "card_on_page", route: "R2" });
+  });
+
+  it("never steps to a way the Card doesn't name: it asks, offering the ways that fit, the shop's page always among them", () => {
+    // The payment company's own form (a fill is out) and no shop system: the default's two ways don't fit.
+    const frame = { ...all, shopApi: false, checkoutFillable: false };
+    const r = wayFor(frame, DEFAULT_WAYS);
+    expect(r).toEqual({ needs_way: true, fits: ["chrome_ready", "shop_page"], verdict: "silent",
+      refused: { shop_system: "no_shop_api", card_on_page: "payment_frame" } });
+    // No Chrome paired: only the shop's page fits (the words' frame 3).
+    expect(wayFor({ ...frame, chromeOnline: false }, DEFAULT_WAYS)).toMatchObject({ needs_way: true, fits: ["shop_page"] });
+    // The Card allows Chrome too (frame 4): taken, with no question.
+    expect(wayFor(frame, ["shop_system", "card_on_page", "chrome_ready"])).toMatchObject({ way: "chrome_ready" });
+  });
+
+  it("a Card with no ways, or ways it can't read, allows none: every purchase asks", () => {
+    expect(wayFor(all, [])).toMatchObject({ needs_way: true, fits: ["shop_system", "card_on_page", "chrome_ready", "shop_page"] });
+    expect(waysOf(["card_on_page", "pay_anyhow", "card_on_page", 7, "shop_page"])).toEqual(["card_on_page", "shop_page"]);
+    expect(waysOf("shop_page")).toEqual([]);
+    expect(wayFor(all, waysOf(["ask_me", "fallback"]))).toMatchObject({ needs_way: true });
+  });
+
+  it("keeps the checkout's floor: a way already tried at this checkout is never taken again, or offered", () => {
+    // Stepped down to Chrome: the shop's page form, tried first, isn't taken again, though the Card names it first.
+    expect(wayFor({ ...all, floor: "R3" }, ["card_on_page", "chrome_ready"])).toMatchObject({ way: "chrome_ready", route: "R3" });
+    // Every fact allows the shop's system, and buyRoute keeps the floor: so does wayFor.
+    expect(buyRoute({ ...all, floor: "R3" }).route).toBe("R3");
+    expect(wayFor({ ...all, floor: "R3" }, ["shop_system", "card_on_page"])).toEqual({ needs_way: true, verdict: "silent",
+      fits: ["chrome_ready", "shop_page"], refused: { shop_system: "stepped_down", card_on_page: "stepped_down" } });
+    // A floor it can't read counts as the link, as in buyRoute: only the shop's page is left.
+    expect(wayFor({ ...all, floor: "R9" as never }, DEFAULT_WAYS)).toMatchObject({ needs_way: true, fits: ["shop_page"] });
+    // At the floor itself the way still fits.
+    expect(wayFor({ ...all, floor: "R2" }, DEFAULT_WAYS)).toMatchObject({ way: "card_on_page", route: "R2" });
+  });
+
+  it("allows a way from now on only as the Card's one changed line, after the ways it had", () => {
+    expect(waysWithChoice(DEFAULT_WAYS, "chrome_ready")).toEqual(["shop_system", "card_on_page", "chrome_ready"]);
+    expect(waysWithChoice(["shop_page"], "shop_page")).toEqual(["shop_page"]);
+    // The Card it came from is untouched: nothing changes until the person signs.
+    const card: Way[] = ["card_on_page"];
+    waysWithChoice(card, "shop_page");
+    expect(card).toEqual(["card_on_page"]);
+  });
+});
+
+describe("contracts/payment-ways.json says what wayFor does", () => {
+  const C = JSON.parse(readFileSync(new URL("../../contracts/payment-ways.json", import.meta.url), "utf8")) as {
+    ways: Array<{ id: Way; route: string }>; default: Way[]; held: { example: { fits: Way[]; refused: Record<string, string> } };
+    allow_from_now: { example: { before: Way[]; chosen: Way; after: Way[] } };
+  };
+  it("names the same ways, routes and default, and its examples are wayFor's own answers", () => {
+    expect(C.ways.map((w) => w.id)).toEqual(["shop_system", "card_on_page", "chrome_ready", "shop_page"]);
+    expect(C.ways.map((w) => w.route)).toEqual(["R1", "R2", "R3", "R4"]);
+    expect(C.default).toEqual([...DEFAULT_WAYS]);
+    const held = wayFor({ ...ALL_IN, shopApi: false, checkoutFillable: false }, C.default);
+    expect(held).toMatchObject({ needs_way: true, fits: C.held.example.fits, refused: C.held.example.refused });
+    const e = C.allow_from_now.example;
+    expect(waysWithChoice(e.before, e.chosen)).toEqual(e.after);
   });
 });

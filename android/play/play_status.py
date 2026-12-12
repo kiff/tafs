@@ -11,6 +11,11 @@ the edit unsaved: nothing is uploaded, changed or sent for review, and managed p
 Play's save call, and the workflow fails if it ever does (`.github/workflows/play-status.yml`).
 
   play_status.py           prints the tracks, one line per release
+  play_status.py --states  prints each production track's releases with Play's lifecycle state (PUBLISHED, IN_REVIEW...)
+  play_status.py --store [--kept-countries N]
+                           prints, as JSON, what the site's download pages show: whether the phone and the watch are
+                           published on Google Play, and in how many countries production is offered. With
+                           --kept-countries, the countries aren't read (no edit is opened) and N is printed as read before
 
 The token is the short-lived one from Google's workload identity federation (`google-github-actions/auth`), passed in
 PLAY_ACCESS_TOKEN, as play_internal.py's. Standard library only: every call to Play is here, in the open.
@@ -24,11 +29,15 @@ import urllib.request
 
 PACKAGE = "dev.kiff.tafs"
 API = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/" + PACKAGE
-# The only calls this script makes, by their exact shape: open an edit, read its tracks and its listings, delete it.
+# The only calls this script makes, by their exact shape: open an edit, read its tracks, listings and production's
+# countries, delete it; and, outside any edit, the subscriptions and the production tracks' releases.
 ALLOWED = (("POST", re.compile(r"^/edits$")), ("GET", re.compile(r"^/edits/[^/:?]+/tracks$")),
            ("GET", re.compile(r"^/edits/[^/:?]+/listings$")), ("DELETE", re.compile(r"^/edits/[^/:?]+$")),
            # The subscriptions, read outside any edit (Play's monetization API): never one written.
-           ("GET", re.compile(r"^/subscriptions$")))
+           ("GET", re.compile(r"^/subscriptions$")),
+           # A production track's releases with their lifecycle state, read outside any edit, and production's countries.
+           ("GET", re.compile(r"^/tracks/(production|wear:production)/releases$")),
+           ("GET", re.compile(r"^/edits/[^/:?]+/countryAvailability/production$")))
 # A listing's language as Play names it (en-US, es-419, zh-TW, iw-IL): only a code that looks like one is printed.
 LANGUAGE = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$")
 
@@ -44,7 +53,9 @@ def call(method: str, url: str, token: str, body=None) -> dict:
             return json.loads(r.read().decode() or "{}")
     except urllib.error.HTTPError as e:
         # The log is public: the step and Play's status code only, never a path with an id, Play's own words or the token.
-        reading = "the listings" if path.endswith("/listings") else "the subscriptions" if path.startswith("/subscriptions") else "the tracks"
+        reading = ("the listings" if path.endswith("/listings") else "the subscriptions" if path.startswith("/subscriptions")
+                   else "the releases' states" if path.startswith("/tracks/") else "the countries" if "/countryAvailability/" in path
+                   else "the tracks")
         step = {"POST": "opening the edit", "GET": "reading " + reading, "DELETE": "deleting the edit"}[method]
         sys.exit(f"Play answered {e.code} while {step}")
 
@@ -140,10 +151,102 @@ def read(token: str) -> tuple:
         call("DELETE", f"{API}/edits/{edit}", token)
 
 
+# The tracks the site shows, by the key stores.json gives them.
+STORE_TRACKS = {"phone": "production", "wear": "wear:production"}
+PUBLISHED = "RELEASE_LIFECYCLE_STATE_PUBLISHED"
+STATE = re.compile(r"^RELEASE_LIFECYCLE_STATE_[A-Z_]{1,40}$")
+VERSION = re.compile(r"^[0-9A-Za-z][0-9A-Za-z.() -]{0,31}$")
+IN_NAME = re.compile(r"\(([0-9][0-9A-Za-z.-]{0,30})\)$")
+
+
+def releases(token: str, track: str) -> list:
+    """A track's releases with their lifecycle state, from Play's releases list: no edit is opened."""
+    return call("GET", f"{API}/tracks/{track}/releases", token).get("releases") or []
+
+
+def version_of(name: str) -> str:
+    """A release's version from its name ("185 (1.2.6)" is 1.2.6), or the name when it's a plain version itself."""
+    m = IN_NAME.search(name or "")
+    if m:
+        return m.group(1)
+    return name if VERSION.match(name or "") else ""
+
+
+def top_code(r: dict) -> int:
+    """A release's highest version code, from its active artifacts: 0 when it says none."""
+    codes = [a.get("versionCode") for a in r.get("activeArtifacts") or [] if isinstance(a, dict)]
+    return max([int(c) for c in codes if isinstance(c, (int, str)) and str(c).isdigit()], default=0)
+
+
+def published(rs: list) -> dict:
+    """Whether a release on the track is published (live on Google Play), and the newest such release's version: the one
+    with the highest version code, whatever order Play lists them in. In review, approved and not yet published, or not
+    approved: never live."""
+    live = [r for r in rs if r.get("releaseLifecycleState") == PUBLISHED]
+    if not live:
+        return {"live": False}
+    newest = max(live, key=top_code)
+    v = version_of(str(newest.get("releaseName", "")))
+    if not v:
+        sys.exit("a published release has no plain version in its name")
+    return {"live": True, "version": v}
+
+
+def countries(token: str) -> int:
+    """How many countries production is offered in, from one edit that is deleted unsaved."""
+    edit = call("POST", f"{API}/edits", token, body={})["id"]
+    try:
+        got = call("GET", f"{API}/edits/{edit}/countryAvailability/production", token)
+    finally:
+        call("DELETE", f"{API}/edits/{edit}", token)
+    codes = {str(c.get("countryCode")) for c in got.get("countries") or [] if isinstance(c, dict) and re.match(r"^[A-Z]{2}$", str(c.get("countryCode", "")))}
+    if got.get("restOfWorld") or not 0 < len(codes) <= 250:
+        sys.exit("Play's countries for production aren't a plain list")
+    return len(codes)
+
+
+def store(token: str, kept_countries=None) -> dict:
+    """What stores.json says of Google Play."""
+    out = {key: published(releases(token, track)) for key, track in STORE_TRACKS.items()}
+    if not out["phone"]["live"]:
+        out["countries"] = 0
+    elif kept_countries is not None:
+        out["countries"] = kept_countries
+    else:
+        out["countries"] = countries(token)
+    return out
+
+
+def states(token: str) -> list:
+    """One line per production release: track, release name, lifecycle state. Only those."""
+    out = []
+    for track in STORE_TRACKS.values():
+        rs = releases(token, track)
+        if not rs:
+            out.append(f"{track}: no release")
+        for r in rs:
+            state = str(r.get("releaseLifecycleState", ""))
+            out.append(f"{track}: {version_of(str(r.get('releaseName', ''))) or '(no plain name)'} · {state if STATE.match(state) else '?'}")
+    return out
+
+
 def main() -> None:
     token = os.environ.get("PLAY_ACCESS_TOKEN", "")
     if not token:
         sys.exit("PLAY_ACCESS_TOKEN is empty: run this from the workflow, signed in with workload identity")
+    args = sys.argv[1:]
+    if args == ["--states"]:
+        for line in states(token):
+            print(line)
+        return
+    if args[:1] == ["--store"]:
+        kept = None
+        if args[1:2] == ["--kept-countries"] and len(args) == 3 and args[2].isdigit():
+            kept = int(args[2])
+        elif len(args) != 1:
+            sys.exit("usage: play_status.py --store [--kept-countries N]")
+        print(json.dumps(store(token, kept)))
+        return
     tracks, listings = read(token)
     for line in lines(tracks):
         print(line)

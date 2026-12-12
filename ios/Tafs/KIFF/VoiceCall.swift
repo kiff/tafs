@@ -202,6 +202,10 @@ enum VoiceRelay {
     /// The person's tap: cancels a send in its window, or stops the run.
     static var stop: String { message(["type": "stop"]) }
 
+    /// Mute or Unmute (docs/voice.md): the relay is told each time it changes, with a JSON boolean, and while muted the
+    /// microphone's frames go as silence, never as none, so quiet ends a muted call only after its own limit.
+    static func mute(_ on: Bool) -> String { message(["type": "mute", "on": on]) }
+
     /// The person's hang-up.
     static var hangup: String { message(["type": "hangup"]) }
 
@@ -249,7 +253,7 @@ enum VoiceRelay {
     /// A frame from the relay that the speaker may play: whole 16-bit PCM of at most 16 KB.
     static func playable(_ pcm: Data) -> Bool { !pcm.isEmpty && pcm.count <= maxFrameBytes && pcm.count % 2 == 0 }
 
-    private static func message(_ o: [String: String]) -> String {
+    private static func message(_ o: [String: Any]) -> String {
         guard let data = try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys]) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
     }

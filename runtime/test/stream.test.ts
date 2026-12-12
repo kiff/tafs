@@ -2,7 +2,7 @@ import { ownerWords } from "../src/cloud/improve.js";
 import { withReplyLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, readEvents } from "../src/cloud/agents.js";
-import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteWords, preToolLines, SETUP_JOB, type Taf, waitsOf, withLine, wordsOverAnsweredCards } from "../src/cloud/handler.js";
+import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteStatusReads, noteWords, NOTE_STATUS_READS, preToolLines, SETUP_JOB, trailingNoteRuns, type Taf, waitsOf, withLine, wordsOverAnsweredCards } from "../src/cloud/handler.js";
 import { stepWhyKey, type StepWhys } from "../src/cloud/steps.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -238,6 +238,24 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect([...got].sort()).toEqual(["r1.2", "r1.5"]);
   });
 
+  // Read after their runs ended (12 Dec, the owner's Chrome session), when a call's own events are gone: run 4 kept its
+  // calls as `called` lines (kiff/agents' view has them), and run 8's Ask Coach card was shown by a call to the taf's
+  // own tool, which leaves only a gap in the run's seqs. Each run's first words were a note; its last reached the chat.
+  it("leaves a note out of a run read after its end, from its calls' lines or the gap where its card's call was", () => {
+    const ev = (run: string, seq: number, kind: string, text?: string) => ({ run, seq, kind, body: text === undefined ? { tool: "browse_read_hrmp" } : { text } });
+    const run4 = [ev("r4", 1, "owner_message", "Quote the last section."), ev("r4", 2, "usage"), ev("r4", 6, "called"), ev("r4", 8, "called"), ev("r4", 9, "usage"),
+      ev("r4", 12, "call_ref"), ev("r4", 13, "called"), ev("r4", 18, "called"), ev("r4", 19, "usage"), ev("r4", 20, "agent_message", "Offset was too far; try earlier."),
+      ev("r4", 23, "call_ref"), ev("r4", 24, "called"), ev("r4", 25, "usage"), ev("r4", 29, "called"), ev("r4", 31, "agent_message", "I read the article through to the end.")];
+    expect([...preToolLines(run4)]).toEqual(["r4.20"]);
+    const run8 = [ev("r8", 1, "owner_message", "Open bbc.com"), ev("r8", 2, "usage"), ev("r8", 3, "agent_message", "This job covers only its three sites."),
+      ev("r8", 6, "component"), ev("r8", 7, "usage"), ev("r8", 8, "agent_message", "I can't open the BBC: ask Coach to add it.")];
+    expect([...preToolLines(run8)]).toEqual(["r8.3"]);
+    // A card right after the message, with nothing between, had no call between: the words before it stay.
+    expect([...preToolLines([ev("r9", 1, "agent_message", "Aquí tienes la tarjeta."), ev("r9", 2, "component")])]).toEqual([]);
+    // Ended with the card, after a gap: the note before it is the run's message, as after any call.
+    expect([...preToolLines([ev("r10", 1, "agent_message", "Aquí tienes la tarjeta."), ev("r10", 4, "component")])]).toEqual(["r10.1"]);
+  });
+
   // Coach's self-talk reached the person before an approval card ("Wait — the owner wrote in English…", "…so I'm
   // asking again with each one marked read only"): a note before a card is a note, as the stream showed it.
   it("leaves a note out before a card, a pause, or the owner's answer: only the run's final words reach the chat", () => {
@@ -250,6 +268,34 @@ describe("a message streamed (kiff/tafs#60)", () => {
     const resumed = ev(3, "usage", { timing: { ms: 900, resumed: true } });
     expect([...preToolLines([say(1, "Falta que lo apruebes para seguir."), ev(2, "tool_call"), resumed, say(4, "Conectado.")])]).toEqual(["r1.1"]);
     expect([...preToolLines([say(1, "Miro la cuenta…"), ev(2, "tool_call"), ev(3, "usage", { timing: { ms: 900 } }), say(4, "Conectado.")])]).toEqual(["r1.1"]);
+    // A run still working may yet answer: read mid-run, its note before its calls is a note, never its message. Once the
+    // run has ended, or while it waits on the person (paused), the same events keep it as the run's message.
+    const midRun = [say(1, "Monday is 2026-12-14."), ev(2, "tool_call")];
+    expect([...preToolLines(midRun, new Set(["r1"]))]).toEqual(["r1.1"]);
+    expect([...preToolLines(midRun, new Set(["r2"]))]).toEqual([]);
+    expect([...preToolLines(midRun)]).toEqual([]);
+    // Only a run whose last words are such a note needs its status read; a run that answered after its calls never does.
+    expect([...trailingNoteRuns(midRun)]).toEqual(["r1"]);
+    expect([...trailingNoteRuns([say(1, "Te preparo el plan…"), ev(2, "tool_call"), say(3, "Listo.")])]).toEqual([]);
+    // A run read after its end has its calls as `called`: it has ended, so no status is read for it.
+    expect([...trailingNoteRuns([say(1, "Monday is 2026-12-14."), ev(2, "called")])]).toEqual([]);
+    // However many such runs a thread holds, at most NOTE_STATUS_READS are read, the newest: an older one keeps its note
+    // as its message, today's answer. Ended runs (`called`) among them take none of the reads.
+    const many = Array.from({ length: 8 }, (_, i) => [
+      { run: `g${i}`, seq: 1, kind: "agent_message", body: { text: "Checking." } }, { run: `g${i}`, seq: 2, kind: "tool_call" },
+      { run: `e${i}`, seq: 1, kind: "agent_message", body: { text: "Done checking." } }, { run: `e${i}`, seq: 2, kind: "called" },
+    ]).flat();
+    expect(trailingNoteRuns(many)).toEqual(["g7", "g6", "g5", "g4", "g3", "g2", "g1", "g0"]);
+    expect([...noteStatusReads([many])].sort()).toEqual(["g3", "g4", "g5", "g6", "g7"]);
+    expect(NOTE_STATUS_READS).toBe(5);
+    // The cap is for the whole thread read, across its sessions: 4 going runs in each of two sessions make 5 reads, the
+    // newest calls first, never 5 a session.
+    const session = (name: string, minute: number) => Array.from({ length: 4 }, (_, i) => [
+      { run: `${name}${i}`, seq: 1, kind: "agent_message", body: { text: "Checking." } },
+      { run: `${name}${i}`, seq: 2, kind: "tool_call", time: `2026-12-12T03:${String(minute + i).padStart(2, "0")}:00Z` },
+    ]).flat();
+    expect([...noteStatusReads([session("a", 0), session("b", 10)])].sort()).toEqual(["a3", "b0", "b1", "b2", "b3"]);
+    expect(noteStatusReads([session("a", 0), session("b", 10), session("c", 20)]).size).toBe(5);
     const answered = ev(4, "answered", { id: "conectar", type: "approval" });
     expect([...preToolLines([say(1, "Falta que apruebes la conexión."), ev(2, "tool_call"), ev(3, "tool_result"), answered, say(6, "Falta que elijas el modo.")])]).toEqual(["r1.1"]);
     // Two turns' notes and then the end: only the last is the run's message.
@@ -525,6 +571,38 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(steps).toEqual(expect.arrayContaining([expect.objectContaining({ call_id: "c1", status: "error", failed: true }), expect.objectContaining({ call_id: "c2", status: "error", failed: true })]));
     expect(steps).toHaveLength(2);
     expect(r.raw).not.toContain("Not done in this trial");
+  });
+
+  it("says a step refused for a Chrome that isn't connected in tafs cloud's words to the person, by planque's code alone", async () => {
+    // A test on Android, 12 Dec: planque's refusal is written for the taf ("the owner's Chrome isn't connected to planque…"), and
+    // the step read it to the person in the third person, with "planque" cut out of "connected to planque".
+    const planque = "Refused by planque: the owner's Chrome isn't connected to planque right now, and planque can't tell why; its tafs side panel says whether it's connected. This step can run once it is. Nothing was sent.";
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "browse_open", input: { url: "https://en.wikipedia.org/wiki/Tallinn" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: planque, is_error: true, state: "forwarded", code: "chrome_offline" } } },
+      // The same words with no code (a tool's own answer can carry any words): the scrubbed line, never tafs cloud's.
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "browse_open", input: { url: "https://en.wikipedia.org/wiki/Tartu" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: planque, is_error: true, state: "forwarded" } } },
+      // The same words with another planque code: that code's own why, never the Chrome line.
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "browse_open", input: { url: "https://en.wikipedia.org/wiki/Narva" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: planque, is_error: true, state: "forwarded", code: "browse_refused" } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "What is the population of Tallinn?" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    const line = "Your Chrome isn't connected right now. The tafs side panel in Chrome shows whether it is.";
+    expect(steps).toEqual([
+      expect.objectContaining({ call_id: "c1", status: "error", failed: true, why: line }),
+      expect.objectContaining({ call_id: "c2", status: "error", failed: true }),
+      expect.objectContaining({ call_id: "c3", status: "error", failed: true }),
+    ]);
+    expect(steps[1]!.why).not.toBe(line);
+    expect(steps[2]!.why).not.toBe(line);
+    expect(steps[1]!.why).not.toMatch(/connected to right|\bto\s+right now/);
+    // Kept so, so the thread's reread says the same; planque's own line is kept beside it, for Coach and the log.
+    await new Promise((f) => setTimeout(f, 0));
+    const kept = await w.coach.get(stepWhyKey("t_acme", r.events[0]!.data.run as string)) as StepWhys;
+    expect(kept[0]).toEqual(expect.objectContaining({ call: "c1", why: line, refusal: expect.stringContaining("Chrome isn't connected") }));
   });
 
   it("ends a connection request refused for naming no way to connect as not made, never a failed sign-in (2 Dec)", async () => {

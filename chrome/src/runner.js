@@ -286,6 +286,16 @@ export function lateLoad(url, getForm) {
   return to.href;
 }
 
+/**
+ * A site's refusal's reason, as the step's record keeps it for the side panel (`step_refused_<code>`): one of refused.js's four,
+ * so its line is `site_refused_captcha`, `site_refused_bot_check`, `site_refused_denied` or `site_refused_empty`. Any other
+ * error, or a reason not among them, keeps none: the panel then shows the code as it is.
+ */
+const SITE_REFUSED_LINES = Object.freeze({ captcha: "site_refused_captcha", bot_check: "site_refused_bot_check", denied: "site_refused_denied", empty: "site_refused_empty" });
+export function siteRefusedWhy(error) {
+  return error && error.code === "site_refused" && Object.hasOwn(SITE_REFUSED_LINES, error.why) ? error.why : undefined;
+}
+
 export class Runner {
   /**
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
@@ -1445,7 +1455,7 @@ export class Runner {
       this.record(run, { op: "carry_on" });
     }
     const out = await this.dispatch(run, step).catch((e) => ({ error: { code: "browser_unavailable", detail: String(e && e.message || e).slice(0, 200) } }));
-    this.record(run, { op: step.op, kind: step.act ? step.act.kind : step.view ? step.view.kind : undefined, url: out.page ? out.page.url : step.url ? bareURL(step.url) : undefined, error: out.error && out.error.code });
+    this.record(run, { op: step.op, kind: step.act ? step.act.kind : step.view ? step.view.kind : undefined, url: out.page ? out.page.url : step.url ? bareURL(step.url) : undefined, error: out.error && out.error.code, why: siteRefusedWhy(out.error) });
     if (out.error && step.op === "act") {
       run.failures += 1;
       if (run.failures >= FAILURES_TO_PAUSE) {

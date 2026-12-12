@@ -1,0 +1,35 @@
+{
+  "about": "A real ask: what went wrong with a taf. Coach calls taf_check, which reads the taf's latest runs with no call of its own to any app, and answers from not_done. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": [
+      {
+        "id": "t_price",
+        "name": "Shop price check",
+        "job": "Check the shop's prices each morning.",
+        "kiff_agent": "price"
+      }
+    ]
+  },
+  "turns": [
+    {
+      "owner": "Shop price check didn't send me anything today, what's wrong?",
+      "text": "Checking its latest runs.",
+      "calls": [
+        {
+          "tool": "taf_check",
+          "input": {
+            "taf": "Shop price check"
+          },
+          "result": {
+            "taf": "Shop price check",
+            "runs_read": 0,
+            "not_done": [],
+            "reading": "The taf has no runs you may read yet: nothing to check."
+          },
+          "is_error": false
+        }
+      ]
+    }
+  ]
+}

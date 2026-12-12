@@ -13,6 +13,12 @@ export const CHALLENGE_PATHS = [
   { host: "", path: "/cdn-cgi/challenge-platform/", why: "bot_check" },
 ];
 
+/**
+ * Paths under a challenge path that are no challenge: a script the site's protection puts on its ordinary pages, with nothing
+ * shown (Cloudflare's JavaScript detection). A page that loads one is the site's answer, as any other.
+ */
+export const PASSIVE_PATHS = [{ host: "", path: "/cdn-cgi/challenge-platform/scripts/jsd/" }];
+
 const onOrUnder = (host, base) => host === base || host.endsWith("." + base);
 
 /** A load's host (lower case, no trailing dot) and path as the URL wrote it, or null for one that isn't an absolute URL with a host. */
@@ -35,7 +41,9 @@ export function challengeOf(raw) {
   if (!l) return null;
   if (CAPTCHA_HOSTS.some((b) => onOrUnder(l.host, b))) return { by: "host", why: "captcha" };
   if (BOT_CHECK_HOSTS.some((b) => onOrUnder(l.host, b))) return { by: "host", why: "bot_check" };
-  const p = CHALLENGE_PATHS.find((c) => (c.host === "" || l.host === c.host) && l.path.startsWith(c.path));
+  const on = (c) => (c.host === "" || l.host === c.host) && l.path.startsWith(c.path);
+  if (PASSIVE_PATHS.some(on)) return null;
+  const p = CHALLENGE_PATHS.find(on);
   return p ? { by: "path", why: p.why } : null;
 }
 

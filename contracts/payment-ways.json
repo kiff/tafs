@@ -1,0 +1,26 @@
+{
+  "about": "The ways a paying job may take, as the person chose them on the Card, and the held answer when none fits (design/payment-way-chosen.md, the owner's rule of 10 Dec: a way the person didn't choose is never taken on their behalf). KIFF reads `ways` on the Card's purchase rule and takes the first way the checkout's facts allow, in the Card's order; tafs cloud's runtime/src/cloud/buy-route.ts (wayFor) is the same rule and its tests pin it. When none fits, the purchase is held as `needs_way`, never refused and never stepped down: the taf asks, offering only the ways that fit, plus \"Don't buy it\", and no single-use card is made while it waits. \"Allow this way from now on…\" is the Card's signing step with the one changed line (`ways` with the chosen way added after the others), never a change by itself. Asking is never a way: a Card whose ways are empty, or can't be read, allows none, so every purchase asks. The words are the apps' own `pay_way.*` keys, never composed here.",
+  "ways": [
+    { "id": "shop_system", "route": "R1", "words": "pay_way.token", "who": "a card made just for this order, through the shop's own MCP or API" },
+    { "id": "card_on_page", "route": "R2", "words": "pay_way.card_on_page", "who": "a card made just for this order, filled on the shop's page by the hosted browser" },
+    { "id": "chrome_ready", "route": "R3", "words": "pay_way.chrome", "who": "ready in the person's paired Chrome; the person pays with their own card" },
+    { "id": "shop_page", "route": "R4", "words": "pay_way.shop_page", "who": "the shop's page, opened for the person to pay; always fits" }
+  ],
+  "default": ["shop_system", "card_on_page"],
+  "card_rule": {
+    "about": "On the Card's purchase rule, signed with the rest of the Card: the ways in the person's order. A Card whose ways hold a word that isn't a way, or a way twice, is refused at signing: KIFF signs none of it (ErrInvalidMandate), so a way added here is signed at KIFF only once KIFF knows it. A list read back that holds one anyway is read narrowly: the word dropped, never guessed (a list read wrong allows less). Coach drafts it with `default` ticked and the fixed line pay_way.ask_first under it, never a box.",
+    "example": { "ways": ["shop_system", "card_on_page"] }
+  },
+  "held": {
+    "about": "What KIFF answers when none of the Card's ways fits this checkout, and what every app draws from it: the reason line from the step's own signal, the question with the ways in `fits` (strongest first; shop_page is always among them), \"Don't buy it\", and \"Allow this way from now on…\" beside a chosen way. `refused` gives each Card way's reason code, as buyRoute names it (`stepped_down` for a way the checkout already stepped down from). KIFF's own answer to a held pay names the same thing its own way: `reasons: [\"purchase_needs_way\"]`, with the ways that fit in `ways_that_fit`; an app reads the field of the answer it has, never the other's name.",
+    "example": {
+      "needs_way": true,
+      "fits": ["chrome_ready", "shop_page"],
+      "refused": { "shop_system": "no_shop_api", "card_on_page": "payment_frame" }
+    }
+  },
+  "allow_from_now": {
+    "about": "The Card revision \"Allow this way from now on…\" opens for the person to sign: the Card's ways with the chosen way added after the ways it had (waysWithChoice). Signed where the person approves today (the phone's fingerprint or a paired computer's passkey).",
+    "example": { "before": ["shop_system", "card_on_page"], "chosen": "chrome_ready", "after": ["shop_system", "card_on_page", "chrome_ready"] }
+  }
+}

@@ -352,10 +352,10 @@ export const en = {
   // A run that answered while a step it took wasn't sent (work.ts, endedLine), each clause after work_ended_at with
   // " · ": refused, failed or held is "didn't go through"; one whose answer never came is "outcome isn't known".
   work_ended_at: (t: When) => `Ended at ${bare(t)}`,
-  work_steps_not_through: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 step didn't go through" : `${n} steps didn't go through`),
-  work_steps_none_through: "none of its steps went through",
-  work_steps_unknown: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 step's outcome isn't known" : `${n} steps' outcomes aren't known`),
-  work_steps_all_unknown: "its steps' outcomes aren't known",
+  work_steps_not_through: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 action didn't go through" : `${n} actions didn't go through`),
+  work_steps_none_through: "none of its actions went through",
+  work_steps_unknown: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 action's outcome isn't known" : `${n} actions' outcomes aren't known`),
+  work_steps_all_unknown: "its actions' outcomes aren't known",
   work_stopped: "Stopped",
   work_capped_turns: (t: When) => `Stopped at ${bare(t)}: it reached its limit of steps for one run`,
   work_capped_cost: (t: When) => `Stopped at ${bare(t)}: it reached its cost limit for one run`,
@@ -841,6 +841,9 @@ export const en = {
   step_not_made: (t: string) => `Not made · ${t}`,
   /** A trial's step that would ask the owner first (KIFF's trial_would_ask): not done, never "Refused by KIFF". */
   step_trial_would_ask: "Not done in this trial: outside it, this step asks you first. Nothing was sent.",
+  /** A step planque refused because the person's paired Chrome isn't connected (its code chrome_offline, sent: false):
+   * tafs cloud's line for the person, never planque's, which is written for the taf. */
+  step_chrome_offline: "Your Chrome isn't connected right now. The tafs side panel in Chrome shows whether it is.",
   step_call_failed: (t: string) => `Didn't go through · ${t}`,
   step_held: "Held for your approval",
   step_held_line: (t: string) => `Over its Card · ${t}`,
@@ -890,6 +893,7 @@ export const en = {
   record_export_order: "The last day is before the first. Choose the days again.",
   record_export_days: (max: number) => `An export can cover up to ${max} days. Choose fewer days.`,
   record_export_too_big: "Too much happened on those days for one export. Export fewer days at a time.",
+  chats_export_too_many: "You have too many chats with one taf to export them all at once, so nothing was exported. Contact support.",
   next_reconnect: "Connect it again",
   next_try_later: "Try again later: the app was busy or down",
   next_ask_coach: "Ask Coach to change the taf",

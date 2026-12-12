@@ -3023,23 +3023,29 @@ enum Words {
         static var downloadAbout: String { Words.line("export.download_about") }
         /// Your data couldn't be prepared.
         static var downloadFailed: String { Words.line("export.download_failed") }
+        /// This download is no longer kept. Start a new one from Download my data.
+        static var downloadGone: String { Words.line("export.download_gone") }
         /// The download is kept for 24 hours. A new one replaces it.
         static var downloadKept: String { Words.line("export.download_kept") }
         /// You can leave this screen. It'll be here when it's ready.
         static var downloadLeave: String { Words.line("export.download_leave") }
+        /// Your data wasn't saved: this {device} couldn't save the file. Free up some space or choose another place, then try again.
+        static func downloadNotSaved(device: String) -> String { Words.line("export.download_not_saved", device, Words.demonstrative(device)) }
         /// Preparing your data…
         static var downloadPreparing: String { Words.line("export.download_preparing") }
         /// Ready · {size}
         static func downloadReady(size: String) -> String { Words.line("export.download_ready", size) }
         /// Download my data
         static var downloadRow: String { Words.line("export.download_row") }
+        /// Your data didn't download. Check your connection and try again.
+        static var downloadStopped: String { Words.line("export.download_stopped") }
         /// Cards, decisions and records are in KIFF's export. An admin downloads it at {page}.
         static func kiffExport(page: String) -> String { Words.line("export.kiff_export", page) }
         /// Your chats weren't exported. {why}
         static func notExported(why: String) -> String { Words.line("export.not_exported", why) }
         /// The files couldn't be saved on this phone. Free up some space, then try again.
         static var notOffered: String { Words.line("export.not_offered") }
-        /// Your own chats with each taf, Coach's included, the names of the files you attached, and your notes, as a readable file and as JSON. Only you can export them.
+        /// Your own chats with each taf, Coach's included, the names of the files you attached, and your notes. With them, what the tafs keep up to date that you can see, such as a booking or a quote, and, for each taf you manage, the cases its doors kept. All as a readable file and as JSON. Only you can export your chats.
         static var ownChatsEachTafCoach: String { Words.line("export.own_chats_each_taf_coach") }
         /// Preparing your chats…
         static var preparing: String { Words.line("export.preparing") }
@@ -5106,6 +5112,10 @@ enum Words {
             static var deleting: String { Words.line("settings.delete_account.deleting") }
             /// Your data can't be downloaded once the account is deleted. For anything not in this download, write to the privacy contact on kiff.dev/privacy.
             static var downloadFirst: String { Words.line("settings.delete_account.download_first") }
+            /// This Mac doesn't delete accounts. To delete yours, open tafs on your phone, iPad, or a Windows computer, then Account › Delete account. You can save a copy of your data there first.
+            static var elsewhere: String { Words.line("settings.delete_account.elsewhere") }
+            /// This computer doesn't delete accounts. To delete yours, open tafs on your phone, iPad, or a Windows computer, then Account › Delete account. You can save a copy of your data there first.
+            static var elsewhereComputer: String { Words.line("settings.delete_account.elsewhere_computer") }
             /// Your chats and notes can't be exported once the account is deleted.
             static var exportFirst: String { Words.line("settings.delete_account.export_first") }
             /// Cards and keys

@@ -255,6 +255,22 @@ export function tafsAtWork(runs, tafs) {
   return out;
 }
 
+/**
+ * Whether the panel says no taf works in this Chrome yet (`no_taf_here`): only when it lists none, its read of them didn't fail,
+ * and no run works here. A run working is a taf working, whether or not the panel's list has caught up with it.
+ */
+export function noTafShown(tafs, readFailed, runs) {
+  return !(tafs || []).length && !readFailed && !(runs || []).some((r) => r && !r.stopped);
+}
+
+/**
+ * The live runs whose taf the panel's list doesn't have yet (`tafOfRun`): the list was read before their taf's connection came,
+ * so it's read again, once for each such run.
+ */
+export function runsOfNoListedTaf(runs, tafs) {
+  return (runs || []).filter((r) => r && !r.stopped && !tafOfRun(r, tafs)).map((r) => r.id);
+}
+
 /** An idle chat's next read, backing off from 60 s to 5 minutes, each wait up to a fifth shorter at random. */
 export const IDLE_FIRST_MS = 60_000;
 export const IDLE_MOST_MS = 300_000;

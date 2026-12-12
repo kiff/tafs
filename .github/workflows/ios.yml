@@ -622,6 +622,7 @@ jobs:
               -only-testing:TafsUITests/ListTapUITests \
               -only-testing:TafsUITests/PlanScreenUITests \
               -only-testing:TafsUITests/LanguageSwitchUITests \
+              -only-testing:TafsUITests/VoiceCallSmallUITests/testLeavingTheChatEndsASmallCall \
               -resultBundlePath "$RUNNER_TEMP/ipad-list-$1.xcresult" \
               CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/ipad-list-$1.log"
           }
@@ -702,7 +703,10 @@ jobs:
           ')
           xcrun simctl boot "$DEVICE_ID" || true
           xcrun simctl bootstatus "$DEVICE_ID" -b
-          xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          # No carrier name (a home-button iPhone shows "Carrier"), and iOS's one-time slide-to-type intro marked seen, so
+          # a shot whose field takes focus never has the keyboard's tip over it (cases batch 5).
+          xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 --operatorName "" --cellularMode notSupported || true
+          xcrun simctl spawn "$DEVICE_ID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           xcodebuild build -project Tafs.xcodeproj -scheme Tafs \
             -destination "id=$DEVICE_ID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
           xcrun simctl install "$DEVICE_ID" build/Build/Products/Debug-iphonesimulator/Tafs.app
@@ -720,11 +724,17 @@ jobs:
             sleep 3
             prev=0
             ready=""
+            # Settled = three frames in a row alike (two seconds): two alike could still be the tafs list in the half
+            # second before a -screen push (HomeView's openingFirst), which shot the list for the chat.
+            alike=0
             for _ in $(seq 30); do
               xcrun simctl io "$DEVICE_ID" screenshot "$frame" >/dev/null 2>&1
               size=$(wc -c < "$frame")
               if [ "$size" -gt 150000 ] && [ $(( (size - prev) * 200 )) -le "$size" ] && [ $(( (prev - size) * 200 )) -le "$size" ]; then
-                ready=1; break
+                alike=$((alike + 1))
+                [ "$alike" -ge 2 ] && { ready=1; break; }
+              else
+                alike=0
               fi
               prev=$size
               sleep 1
@@ -790,7 +800,10 @@ jobs:
             [ "$height" -le 1334 ] || echo "::warning::small_pass: the smallest iPhone here is $height px tall, taller than an SE (1334 px)"
             xcrun simctl boot "$DEVICE_ID" || true
             xcrun simctl bootstatus "$DEVICE_ID" -b
-            xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+            # No carrier name (a home-button iPhone shows "Carrier"), and iOS's one-time slide-to-type intro marked seen, so
+            # a shot whose field takes focus never has the keyboard's tip over it (cases batch 5).
+            xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 --operatorName "" --cellularMode notSupported || true
+            xcrun simctl spawn "$DEVICE_ID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
             for look in light dark; do
               xcrun simctl uninstall "$DEVICE_ID" bot.tafs.app || true
               xcrun simctl install "$DEVICE_ID" build/Build/Products/Debug-iphonesimulator/Tafs.app
@@ -831,7 +844,10 @@ jobs:
             xcrun simctl bootstatus "$DEVICE_ID" -b
             open -a Simulator --args -CurrentDeviceUDID "$DEVICE_ID"
             sleep 15
-            xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+            # No carrier name (a home-button iPhone shows "Carrier"), and iOS's one-time slide-to-type intro marked seen, so
+            # a shot whose field takes focus never has the keyboard's tip over it (cases batch 5).
+            xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 --operatorName "" --cellularMode notSupported || true
+            xcrun simctl spawn "$DEVICE_ID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
             xcrun simctl install "$DEVICE_ID" build/Build/Products/Debug-iphonesimulator/Tafs.app
             for look in light dark; do
               xcrun simctl ui "$DEVICE_ID" appearance "$look"
@@ -909,7 +925,10 @@ jobs:
           ')
             xcrun simctl boot "$DEVICE_ID" || true
             xcrun simctl bootstatus "$DEVICE_ID" -b
-            xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+            # No carrier name (a home-button iPhone shows "Carrier"), and iOS's one-time slide-to-type intro marked seen, so
+            # a shot whose field takes focus never has the keyboard's tip over it (cases batch 5).
+            xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 --operatorName "" --cellularMode notSupported || true
+            xcrun simctl spawn "$DEVICE_ID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
             for lang in fr pt ko ja; do
               xcrun simctl uninstall "$DEVICE_ID" bot.tafs.app || true
               xcrun simctl install "$DEVICE_ID" build/Build/Products/Debug-iphonesimulator/Tafs.app
@@ -963,7 +982,10 @@ jobs:
           ')
             xcrun simctl boot "$DEVICE_ID" || true
             xcrun simctl bootstatus "$DEVICE_ID" -b
-            xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+            # No carrier name (a home-button iPhone shows "Carrier"), and iOS's one-time slide-to-type intro marked seen, so
+            # a shot whose field takes focus never has the keyboard's tip over it (cases batch 5).
+            xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 --operatorName "" --cellularMode notSupported || true
+            xcrun simctl spawn "$DEVICE_ID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
             xcrun simctl install "$DEVICE_ID" build/Build/Products/Debug-iphonesimulator/Tafs.app
             shoot rtl-ipad-overview -screenshots YES -tab tafs -signedIn YES "${rtl[@]}"
             shoot rtl-ipad-calendar -screenshots YES -tab tafs -screen calendar -signedIn YES "${rtl[@]}"
@@ -1009,7 +1031,10 @@ jobs:
           ')
             xcrun simctl boot "$DEVICE_ID" || true
             xcrun simctl bootstatus "$DEVICE_ID" -b
-            xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+            # No carrier name (a home-button iPhone shows "Carrier"), and iOS's one-time slide-to-type intro marked seen, so
+            # a shot whose field takes focus never has the keyboard's tip over it (cases batch 5).
+            xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 --operatorName "" --cellularMode notSupported || true
+            xcrun simctl spawn "$DEVICE_ID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
             xcrun simctl install "$DEVICE_ID" build/Build/Products/Debug-iphonesimulator/Tafs.app
             shoot "$PREVIEW-ipad-overview" -screenshots YES -tab tafs -signedIn YES "${loc[@]}"
             shoot "$PREVIEW-ipad-calendar" -screenshots YES -tab tafs -screen calendar -signedIn YES "${loc[@]}"
@@ -1058,6 +1083,15 @@ jobs:
             shoot 11b-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
             # A call's turns in the taf's chat, beside design/voice-f-mockup's "After the call".
             shoot 11c-voice-turns -screenshots YES -tab tafs -screen chat -voice YES -turns YES
+            # The call made small: its bar over the chat, then muted (design/voice-f-mockup, "During the call, made small").
+            shoot 11d-voice-small -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -turns YES
+            shoot 11e-voice-muted -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -muted YES -turns YES
+            # Connect apps with its Browsers (design/ipad-connect-apps-mockup): Pair a Chrome, and the sites under the cloud browser.
+            shoot 9d-connect-apps-browsers -screenshots YES -browser YES -tab account -screen connect-apps
+            # The cloud browser's sites, scrolled to their end: "and {count} more" under the sixth, then every site once it
+            # opened them in place (connections v2).
+            shoot 9e-connect-apps-sites-more -screenshots YES -browser YES -sitesEnd YES -tab account -screen connect-apps
+            shoot 9f-connect-apps-sites-all -screenshots YES -browser YES -sitesEnd YES -allSites YES -tab account -screen connect-apps
             shoot coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance dark
             shoot dark-tab-tafs -screenshots YES -tab tafs
@@ -1071,6 +1105,9 @@ jobs:
             shoot dark-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
             shoot dark-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
             shoot dark-voice-turns -screenshots YES -tab tafs -screen chat -voice YES -turns YES
+            shoot dark-voice-small -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -turns YES
+            shoot dark-voice-muted -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -muted YES -turns YES
+            shoot dark-connect-apps-browsers -screenshots YES -browser YES -tab account -screen connect-apps
             shoot dark-coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance light
             small_pass
@@ -1172,7 +1209,10 @@ jobs:
           ')
           xcrun simctl boot "$DEVICE_ID" || true
           xcrun simctl bootstatus "$DEVICE_ID" -b
-          xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          # No carrier name (a home-button iPhone shows "Carrier"), and iOS's one-time slide-to-type intro marked seen, so
+          # a shot whose field takes focus never has the keyboard's tip over it (cases batch 5).
+          xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 --operatorName "" --cellularMode notSupported || true
+          xcrun simctl spawn "$DEVICE_ID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           xcrun simctl install "$DEVICE_ID" build/Build/Products/Debug-iphonesimulator/Tafs.app
           shoot ipad-1-welcome
           shoot ipad-3-needs-you -screenshots YES -tab needs-you

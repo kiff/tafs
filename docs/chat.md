@@ -1083,7 +1083,12 @@ stored thread a message its run's tool calls follow (`preToolLines`) is a note t
 it isn't a message when anything follows those calls (the run writing again, a card, the owner's
 answer to one, a pause). Only a run's final words reach the chat, so a retry or a self-correction
 Coach wrote before a card never does. A run that ends with no words after its tools keeps its last
-note as its message.
+note as its message. Read while the run is still going (kiff/agents says `RUNNING` or `PENDING`), that last note
+is still a note: it isn't the run's message until the run ends (`trailingNoteRuns`, then `preToolLines` with the runs
+still going). A run that waits on the owner (`PAUSED`) keeps it, as it would when ended. Only a run whose calls are
+still `tool_call` events may be going (kiff/agents turns them into `called` when the run ends), and one thread read
+asks about at most five such runs across all its sessions, the newest (`noteStatusReads`, `NOTE_STATUS_READS`); an
+older one keeps its note as its message.
 
 ## The thread in one order
 

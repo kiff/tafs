@@ -50,7 +50,7 @@ final class HapticsTests: XCTestCase {
         XCTAssertTrue(try source("Drive/DriveTargets.swift").contains("action: { Haptics.tap(); configuration.trigger() }"))
         let components = try source("Design/Components.swift")
         XCTAssertTrue(components.contains("DriveButton(inner: PrimaryLook())"))
-        XCTAssertTrue(components.contains("DriveButton(inner: OutlineLook(color: color))"))
+        XCTAssertTrue(components.contains("DriveButton(inner: OutlineLook(color: color, inset: inset))"))
         XCTAssertTrue(try source("Drive/DriveTargets.swift").contains("DriveButton(inner: PlainInner())"))
 
         let model = AppModel(signer: FaceIDSigner())

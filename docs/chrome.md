@@ -450,7 +450,8 @@ error = {code, detail?}      // detail never carries page text
     and in the page any card field on it counts as paying, in the field's own form or in none (a typed Enter is
     refused wherever `press Enter` would be, and on a page that takes a card). It's never typed as a character, which the
     field would drop. A line break anywhere else in a
-    one-line field is refused (`bad_step`). A text area keeps it as text.
+    one-line field is refused (`bad_step`). A text area keeps it as text: its keys go as the character (`\n`), never as
+    `Enter`, so the step submits nothing and runs under the fence, as any fill there does.
   - `press` of one key on a ref: `Enter`, `Escape`, `ArrowDown` or `ArrowUp`, and nothing else (no Tab, no shortcuts). The
     keys reach the page as key events; `Enter` on a field in a form then submits the form as the browser would
     (`requestSubmit`), unless the page cancelled the key. `Enter` on a checkout or payment page, in a form that takes a card
@@ -505,7 +506,7 @@ error = {code, detail?}      // detail never carries page text
 | `consent_wall` | the act's element sits in a consent banner, or a consent banner is on top of it at its centre, where the act would land (see [A consent wall](#a-consent-wall)). The answer also carries `wall`, the banner's own name as the page gives it (masked, at most 80 characters, "" when it has none), as data. Nothing is clicked or typed |
 | `paused_by_owner`, `paused_failures`, `paused_no_progress`, `stopped` | the run is paused or stopped |
 | `page_unresponsive`, `browser_unavailable` | the page didn't answer in 20 s, or Chrome failed |
-| `site_refused` | the site refused the run (`refused.js`, as [vectors/page-refused.json](../vectors/page-refused.json) says and planque's hosted browser reads it): on an `open`, or a `read` from the page's start, the page loaded a captcha or a bot check (by its host, or by its path on a shared host), answered 401, 403 or 429, or answered 2xx with nothing on it. The answer is `{code: "site_refused", why}`, `why` being `captcha`, `bot_check`, `denied` or `empty`; the page and what it loaded never leave. The loads and the status are what Chrome's network layer saw the run's tab's document ask for (`webRequest`: every frame's, however many, whatever the page does to its own timeline), each document's its own: begun with its request, its own once it commits (`webNavigation.onCommitted`), and its own again when Chrome restores it from the back/forward cache with no request (by its `documentId`, for the tab's last 20). What a site's service worker fetches has no tab in Chrome's events: it counts for the run's tab whose document is of the origin that asked for it (`initiator`), a document no request of the tab's brought begins its own record, and the page's own timeline (`performance`, every entry) is read beside the record, its status standing in when no headers came; a timeline that can't be read answers `browser_unavailable`, and only the first challenge by host and by path and the document's status are kept, never an address; the listeners have no extraInfoSpec, and pass over any tab that isn't a run's. A status Chrome doesn't give is 0, and is never read as denied or empty. Without Chrome's network events the read answers `browser_unavailable`; a tab whose page loaded before it joined the run isn't the run's page to be refused. planque says it as it says the hosted browser's, and the taf stops there |
+| `site_refused` | the site refused the run (`refused.js`, as [vectors/page-refused.json](../vectors/page-refused.json) says and planque's hosted browser reads it): on an `open`, or a `read` from the page's start, the page loaded a captcha or a bot check (by its host, or by its path on a shared host; never a script the site's protection puts on its ordinary pages, `passive_paths`: Cloudflare's JavaScript detection), answered 401, 403 or 429, or answered 2xx with nothing on it. The answer is `{code: "site_refused", why}`, `why` being `captcha`, `bot_check`, `denied` or `empty`; the page and what it loaded never leave. The loads and the status are what Chrome's network layer saw the run's tab's document ask for (`webRequest`: every frame's, however many, whatever the page does to its own timeline), each document's its own: begun with its request, its own once it commits (`webNavigation.onCommitted`), and its own again when Chrome restores it from the back/forward cache with no request (by its `documentId`, for the tab's last 20). What a site's service worker fetches has no tab in Chrome's events: it counts for the run's tab whose document is of the origin that asked for it (`initiator`), a document no request of the tab's brought begins its own record, and the page's own timeline (`performance`, every entry) is read beside the record, its status standing in when no headers came; a timeline that can't be read answers `browser_unavailable`, and only the first challenge by host and by path and the document's status are kept, never an address; the listeners have no extraInfoSpec, and pass over any tab that isn't a run's. A status Chrome doesn't give is 0, and is never read as denied or empty. Without Chrome's network events the read answers `browser_unavailable`; a tab whose page loaded before it joined the run isn't the run's page to be refused. planque says it as it says the hosted browser's, and the taf stops there. The run's record keeps `why` beside the code, only one of the four (`siteRefusedWhy`), and the side panel's step line says it (`step_refused_site_refused_<why>`: a CAPTCHA, automated browsing blocked, access refused, an empty page) |
 | `page_too_large` | an `open` or a `read` whose answer is over 120 KB even with its page cut (its fields and controls alone are over), the relay's limit with room to spare; a step that ran answers `page_dropped` instead |
 
 planque uses the same codes. It adds `chrome_offline` for a step that found no connection within 60 s, and then nothing
@@ -960,7 +961,9 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
      with `aria-haspopup` only with no price and no write's markup, and controlling no form, submit or dialog;
   3. `act: "page"`: a pagination control that is a link (as in 1), or a button **outside any form** whose markup says it
      only shows what's already on the page: a tab of a `tablist` with its `tabpanel`, or a disclosure
-     (`aria-expanded="false"`) whose controlled part is on the page, hidden, and holds no form, submit or dialog. A plain
+     (`aria-expanded="false"`) whose controlled part is on the page, hidden, and holds no form, submit or dialog (an
+     `aria-controls` id is looked up in the element's own root first, so a disclosure inside an open shadow root, a help
+     page's question built as a web component, finds its part). A plain
      "show more" button with none of this isn't one. `aria-pressed` (Like, Follow) is no evidence.
 - **Markup, not words, allows (planque's hosted reader holds the same rules and the same vector).** A word list can only
   refuse. A price in a button's name or the item around it refuses it in any language: a currency sign or ISO 4217 code
@@ -1061,7 +1064,8 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
     `type=submit`, an `<input type=submit>` or `type=image`, inside the form or naming it with `form=`), or a control
     whose own words are a refused word or one that sends or books (the vector's `submit_words`: delete, buy, sign in,
     send, book…), whatever its type;
-  - any `press` of Enter, and a line break typed key by key;
+  - any `press` of Enter, and a line break typed key by key into a one-line field (in a textarea it's text, typed as
+    the character it is, so a step there leaves `submits` out);
   - a fill into a personal field, which the read marks `personal: true`: an email, a phone, a name, a street address or a
     birthday, by its input type or its `autocomplete` token (the vector's `personal`). A page's suggest-as-you-type request
     would carry it. A search or filter box isn't one.
@@ -1710,7 +1714,9 @@ with the words from tafs#3044 (`onboard_*`, `page_send_optional`).
 - **Focus:** each step's heading takes the focus, never a button, so an Enter typed elsewhere allows nothing.
 - **After it:** the page question no longer comes up by itself in Coach: the walkthrough asked it. Its banner stays, and
   says that sending the page is optional and that a taf doesn't need it (`page_send_optional`).
-- **Home with no taf yet:** the same two next steps stay under "No taf works in this Chrome yet." until a taf works here.
+- **Home with no taf yet:** the same two next steps stay under "No taf works in this Chrome yet." until a taf works here. That line
+  never shows while a run works here, listed or not (`noTafShown`). A run whose taf the panel's list doesn't have yet (the list
+  was read before tafs cloud had the taf's agent) reads the list again, once a run (`runsOfNoListedTaf`).
 - **Tests:** `test/firstrun.test.js`, and `e2e/firstrun.e2e.test.js` in the real panel: after pairing, the three steps
   with the focus on each heading, Done kept across a new panel, Settings opening it again with the page step left out once
   allowed, and an unpair showing it again on the next pairing.
@@ -2108,6 +2114,20 @@ over its own catalog one line at a time (`served.js`).
   words.
 - **Text only:** a served line is drawn as the catalog's are, as text; nothing served is ever markup or code
   (`script-src 'self'` stays). The permissions don't change: tafs cloud's host is the one the panel already talks to.
+
+## What Coach names under the Card limits (behind planque's switch, off)
+
+While planque marks every paired Chrome `card_limits: true` (its switch for the paired Chrome's Card limits), Coach's
+Chrome line says so (`connections.ts` `chromeLine`), and a-browser-taf (version 30, step 2) changes for the owner's
+Chrome only:
+- **No site question.** The taf reads any site but the blocked kinds, so reading is never listed.
+- **The named sites** are the hosts the job writes on, from the owner's words and Coach's plan, sent as
+  `browser.sites`, each with its kinds in `browser.acts` (`sign_in`, `submit`, `upload`; `[]` for a mail, health or
+  government site it only reads; a sign-in, account or console page never opens, named or not). A job that only reads names none. A purchase is no site kind: the Card and the pay
+  steps hold it.
+- **Never a scope:** Coach never asks for or sends `full`. Only the owner's approval on the phone signs it.
+- Without the mark (one Chrome unmarked included), and always in the hosted browser, the sites listed are all a taf
+  opens, as before.
 
 ## Tests
 

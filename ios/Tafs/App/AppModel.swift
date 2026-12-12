@@ -285,6 +285,7 @@ final class AppModel: ObservableObject {
         let voice = VoiceCalls(cloud: { [unowned self] in self.cloud })
         // A call that ends reads its taf's chat again at once: what was said in it is there (docs/voice.md).
         voice.onEnded = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }
+        voice.onSent = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }
         return voice
     }()
 
@@ -5436,6 +5437,9 @@ final class AppModel: ObservableObject {
             deleteAccountError = Words.Settings.DeleteAccount.notErased(why: "\(error.localizedDescription)")
             return false
         }
+        // A sign-in that changed during a step stops it there: nothing of another account is erased (as Android's and
+        // Windows' `current()` after every step).
+        guard gen == accountGeneration else { return false }
         let signer = self.signer
         await loadDeviceID()
         planque.tenant = tenant
@@ -5449,6 +5453,7 @@ final class AppModel: ObservableObject {
             deleteAccountError = Words.Settings.DeleteAccount.connectionsLeft(why: "\(error.localizedDescription)")
             return false
         }
+        guard gen == accountGeneration else { return false }
         do {
             try await kiff.deleteAccount()
         } catch {
@@ -7799,6 +7804,17 @@ final class AppModel: ObservableObject {
     /// The person's own chats, trials and notes, as two files to save or share
     /// (kiff/tafs#424): `tafs-chats.json` and `tafs-chats.txt`. Nil, with why, when it
     /// wasn't exported. The sample's UI test exports the sample's own words.
+    /// Why the chats weren't exported, by what came back, as Android's `ErrorWords.of` and Windows': tafs cloud's own line for a
+    /// refusal as it comes (it says what happened), else what its status means after "Your chats weren't exported." (a 5xx is
+    /// ours, a 401 a sign-in), and "check your connection" only when no answer came.
+    nonisolated static func exportWhy(_ error: Error) -> String {
+        guard let refused = error as? TafsCloud.CloudError else { return Words.Connect.chatsWereNotExportedCheck }
+        // Status 0 is this app's own: an answer that isn't an export.
+        guard refused.status != 0 else { return Words.Export.notExported(why: Words.Error.ours) }
+        let own = [refused.line, refused.words].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty }
+        return own ?? Words.Export.notExported(why: PlainError.words(status: refused.status))
+    }
+
     func exportChats() async -> (files: [URL]?, why: String?) {
         let export: (json: Data, text: String)
         do {
@@ -7809,7 +7825,7 @@ final class AppModel: ObservableObject {
                 export = try await cloud.exportChats()
             }
         } catch {
-            return (nil, Words.Connect.chatsWereNotExportedCheck)
+            return (nil, Self.exportWhy(error))
         }
         do {
             let dir = Self.exportedFiles
@@ -11981,6 +11997,9 @@ enum Screenshots {
     /// `-callEnds YES`, with `-call YES`: the call screen shows the UI test a way to have the server end the call, as the
     /// relay's end does (the UI test that the ended call's screen closes by itself), never on a clock.
     static var callEnds: Bool { call && UserDefaults.standard.bool(forKey: "callEnds") }
+    /// `-small YES` with `-call YES`: the sample's call made small, the call bar over the chat; `-muted YES` mutes it.
+    static var small: Bool { call && UserDefaults.standard.bool(forKey: "small") }
+    static var muted: Bool { call && UserDefaults.standard.bool(forKey: "muted") }
     /// `-screen download -download preparing|ready|failed|none`: Download my data's row in that state, over the sample
     /// (no server), for its screenshots beside design/download-my-data-mockup.
     static var download: TafsCloud.DataExport? {
@@ -12042,6 +12061,10 @@ enum Screenshots {
     /// two ways and saved sign-ins, Needs you's sign-in cards, and a taf's setup with a cloud browser connection, from
     /// `Samples/connect-apps-browser.json`, `sign-ins.json` and `taf-setup-browser.json`, the sample taken as managing the taf.
     static var browser: Bool { enabled && UserDefaults.standard.bool(forKey: "browser") }
+    /// `-allSites YES`: Connect apps' cloud browser with "and {count} more" already opened, every site shown.
+    static var allSites: Bool { enabled && UserDefaults.standard.bool(forKey: "allSites") }
+    /// `-sitesEnd YES`: Connect apps scrolled to the end of the cloud browser's sites, where "and {count} more" sits.
+    static var sitesEnd: Bool { enabled && UserDefaults.standard.bool(forKey: "sitesEnd") }
     /// `-browserSheet YES`, with `-browser YES -screen setup`: the taf's browser connection that no version uses, opened.
     static var browserSheet: Bool { browser && UserDefaults.standard.bool(forKey: "browserSheet") }
     /// `-screen coach`: Coach mode open over the sample, as the reference set shows it.

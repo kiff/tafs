@@ -73,20 +73,32 @@ extension AppModel {
     func dataExportFile() async -> (file: URL?, why: String?) {
         let gen = accountGeneration
         await loadDataExport()
-        guard gen == accountGeneration, let link = dataExport?.url else { return (nil, Words.Export.downloadFailed) }
+        guard gen == accountGeneration else { return (nil, Words.Export.downloadFailed) }
+        // tafs cloud has none now: the 24 hours the row promised are over (or it was never made). It was prepared, so it's
+        // not "couldn't be prepared": it's no longer kept, and a new one starts from the row (shared `export.download_gone`).
+        if dataExport?.status == TafsCloud.DataExport.Status.none { return (nil, Words.Export.downloadGone) }
+        guard let link = dataExport?.url else { return (nil, Words.Export.downloadFailed) }
         let tapped = dataExport?.at
         // The zip once it's here, until it's at its place: whatever stops it on the way, it's deleted, never left in a
         // temporary file outside the folder the sign-outs remove.
-        var arrived: URL?
+        // The zip's download: one that stops (no connection, a timeout, a link run out) or isn't answered with it says so
+        // (`download_stopped`); it was prepared, so never "couldn't be prepared".
+        let temp: URL
         do {
             // Only the link tafs cloud gave: a redirect isn't followed (as Android's fetch), so it never leaves https.
-            let (temp, response) = try await Self.exportDownload(link)
-            arrived = temp
+            let (came, response) = try await Self.exportDownload(link)
+            temp = came
             // Signed out while it came, or not the zip: it's deleted, never kept or shown to the person after.
             guard gen == accountGeneration, (response as? HTTPURLResponse)?.statusCode == 200 else {
-                try? FileManager.default.removeItem(at: temp)
-                return (nil, gen == accountGeneration ? Words.Export.downloadFailed : nil)
+                try? FileManager.default.removeItem(at: came)
+                return (nil, gen == accountGeneration ? Words.Export.downloadStopped : nil)
             }
+        } catch {
+            return (nil, gen == accountGeneration ? Words.Export.downloadStopped : nil)
+        }
+        var arrived: URL? = temp
+        // Then into its place: a file that can't be written there says this device couldn't save it (`download_not_saved`).
+        do {
             let day = Self.exportDay(tapped)
             // Under the export folder, which both sign-outs remove (`removeOpenedFiles`): the person's data never stays
             // on the phone after them.
@@ -98,7 +110,7 @@ extension AppModel {
             return (named, nil)
         } catch {
             if let arrived { try? FileManager.default.removeItem(at: arrived) }
-            return (nil, gen == accountGeneration ? Words.Export.downloadFailed : nil)
+            return (nil, gen == accountGeneration ? Words.Export.downloadNotSaved(device: "\(ThisDevice.kind)") : nil)
         }
     }
 }

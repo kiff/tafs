@@ -189019,7 +189019,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تُحفظ ٣٠ يومًا ثم تُحذف."
+            "value": "تُحفظ 30 يومًا ثم تُحذف."
           }
         },
         "az": {
@@ -387555,6 +387555,269 @@
         }
       }
     },
+    "export.download_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد هذا التنزيل محفوظًا. ابدأ تنزيلًا جديدًا من «تنزيل بياناتي»."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu endirmə artıq saxlanılmır. Yenisini buradan başladın: «Məlumatlarımı endir»."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Това изтегляне вече не се пази. Започнете ново от „Изтегляне на моите данни“."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ডাউনলোডটি আর রাখা নেই। «আমার ডেটা ডাউনলোড করুন» থেকে নতুন একটি শুরু করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta baixada ja no es conserva. Comença'n una de nova des de «Baixa les meves dades»."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento stažený soubor už není k dispozici. Nové stažení spustíte přes Stáhnout moje data."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Download wird nicht mehr aufbewahrt. Starte einen neuen mit „Meine Daten herunterladen“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This download is no longer kept. Start a new one from Download my data."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta descarga ya no se guarda. Empieza una nueva desde Descargar mis datos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seda allalaadimist enam ei hoita. Uue saad alustada siit: Laadi minu andmed alla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce téléchargement n'est plus conservé. Lancez-en un nouveau depuis Télécharger mes données."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההורדה הזו כבר לא נשמרת. יש להתחיל הורדה חדשה דרך «הורדת הנתונים שלי»."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह डाउनलोड अब नहीं रखा गया है। मेरा डेटा डाउनलोड करें से नया शुरू करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo se preuzimanje više ne čuva. Pokrenite novo putem Preuzmi moje podatke."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezt a letöltést már nem őrizzük meg. Újat itt indíthatsz: Adataim letöltése."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս ներբեռնումն այլևս չի պահվում։ Նորը սկսեք այստեղից՝ «Ներբեռնել իմ տվյալները»։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduhan ini tidak disimpan lagi. Mulai yang baru dari Unduh data saya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo download non è più conservato. Avviane uno nuovo da Scarica i miei dati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このダウンロードはもう保存されていません。「データをダウンロード」から新しく始めてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს ჩამოტვირთვა აღარ ინახება. ახალი დაიწყეთ აქედან: „ჩემი მონაცემების ჩამოტვირთვა“."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការទាញយកនេះលែងត្រូវបានរក្សាទុកទៀតហើយ។ ចាប់ផ្តើមថ្មីពី «ទាញយកទិន្នន័យរបស់ខ្ញុំ»។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 다운로드는 더 이상 보관되지 않습니다. 내 데이터 다운로드에서 새로 시작하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການດາວໂຫຼດນີ້ບໍ່ໄດ້ຖືກເກັບໄວ້ອີກແລ້ວ. ເລີ່ມໃໝ່ຈາກ «ດາວໂຫຼດຂໍ້ມູນຂອງຂ້ອຍ»."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis atsisiuntimas nebesaugomas. Pradėkite naują per „Atsisiųsti mano duomenis“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šī lejupielāde vairs netiek glabāta. Sāc jaunu ar “Lejupielādēt manus datus”."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ова преземање повеќе не се чува. Започни ново од Преземи ги моите податоци."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ татсан файл хадгалагдахаа больсон. Миний өгөгдлийг татах хэсгээс шинээр эхлүүлнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो डाउनलोड अब राखिएको छैन। मेरो डेटा डाउनलोड गर्नुहोस् बाट नयाँ सुरु गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze download wordt niet meer bewaard. Start een nieuwe via Mijn gegevens downloaden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten plik nie jest już przechowywany. Nowe pobieranie zaczniesz tutaj: Pobierz moje dane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta transferência já não está guardada. Inicie uma nova em Transferir os meus dados."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este download não fica mais guardado. Comece um novo em Baixar meus dados."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această descărcare nu mai este păstrată. Începeți una nouă din Descărcați datele mele."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento stiahnutý súbor už nie je k dispozícii. Nové stiahnutie spustíte cez Stiahnuť moje údaje."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta prenos se ne hrani več. Novega začnite v Prenesi moje podatke."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky shkarkim nuk ruhet më. Nisni një të ri te Shkarkoni të dhënat e mia."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo preuzimanje se više ne čuva. Pokrenite novo preko Preuzmi moje podatke."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟล์ดาวน์โหลดนี้ไม่ได้เก็บไว้แล้ว เริ่มใหม่ได้จากดาวน์โหลดข้อมูลของฉัน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ýüklenen faýl indi saklanmaýar. Täzesini şu ýerden başlaň: Maglumatlarymy ýükläp al."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu indirme artık saklanmıyor. Yenisini buradan başlatın: Verilerimi indir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ ڈاؤن لوڈ اب نہیں رکھا گیا۔ میرا ڈیٹا ڈاؤن لوڈ کریں سے نیا شروع کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản tải xuống này không còn được giữ. Hãy bắt đầu bản mới từ Tải xuống dữ liệu của tôi."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個下載內容已不再保留。請從「下載我的資料」重新開始。"
+          }
+        }
+      }
+    },
     "export.download_kept": {
       "extractionState": "manual",
       "localizations": {
@@ -388077,6 +388340,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "您可以離開這個畫面。準備好後會顯示在這裡。"
+          }
+        }
+      }
+    },
+    "export.download_not_saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتم حفظ بياناتك: تعذّر على هذا الجهاز (%1$@) حفظ الملف. حرّر بعض المساحة أو اختر مكانًا آخر، ثم حاول مرة أخرى."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Məlumatlarınız saxlanılmadı: bu %1$@ faylı saxlaya bilmədi. Bir az yer boşaldın və ya başqa yer seçin, sonra yenidən cəhd edin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данните ви не бяха запазени: този %1$@ не можа да запази файла. Освободете място или изберете друго местоположение и опитайте отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ডেটা সংরক্ষিত হয়নি: এই %1$@ ফাইলটি সংরক্ষণ করতে পারেনি। কিছু জায়গা খালি করুন বা অন্য কোনো জায়গা বেছে নিন, তারপর আবার চেষ্টা করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No s'han desat les teves dades: aquest dispositiu (%1$@) no ha pogut desar el fitxer. Allibera una mica d'espai o tria una altra ubicació i torna-ho a provar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše data se neuložila: tento %1$@ nemohl uložit soubor. Uvolněte místo nebo vyberte jiné umístění a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Daten wurden nicht gespeichert: Dieses %1$@ konnte die Datei nicht speichern. Schaffe etwas Platz oder wähle einen anderen Ort und versuch es dann erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data wasn't saved: this %1$@ couldn't save the file. Free up some space or choose another place, then try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos no se guardaron: este %1$@ no pudo guardar el archivo. Libera espacio o elige otra ubicación y vuelve a intentarlo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu andmeid ei salvestatud: see %1$@ ei saanud faili salvestada. Vabasta ruumi või vali muu asukoht ja proovi uuesti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données n'ont pas été enregistrées : %2$@ n'a pas pu enregistrer le fichier. Libérez de l'espace ou choisissez un autre emplacement, puis réessayez."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הנתונים שלך לא נשמרו: ההתקן הזה (%1$@) לא הצליח לשמור את הקובץ. יש לפנות קצת מקום או לבחור מיקום אחר ולנסות שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका डेटा सहेजा नहीं गया: यह %1$@ फ़ाइल सहेज नहीं सका। थोड़ी जगह खाली करें या कोई दूसरी जगह चुनें, फिर दोबारा कोशिश करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podaci nisu spremljeni: ovaj uređaj (%1$@) nije mogao spremiti datoteku. Oslobodite malo prostora ili odaberite drugo mjesto pa pokušajte ponovno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az adataid nem lettek mentve: ez az eszköz (%1$@) nem tudta menteni a fájlt. Szabadíts fel helyet, vagy válassz másik mentési helyet, majd próbáld újra."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր տվյալները չպահվեցին․ այս սարքը (%1$@) չկարողացավ պահել ֆայլը։ Ազատեք տեղ կամ ընտրեք այլ վայր, ապա նորից փորձեք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data Anda tidak tersimpan: %1$@ ini tidak dapat menyimpan file. Kosongkan sedikit ruang atau pilih tempat lain, lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi dati non sono stati salvati: questo %1$@ non è riuscito a salvare il file. Libera un po' di spazio o scegli un'altra posizione, poi riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データは保存されませんでした：この%1$@にファイルを保存できませんでした。空き容量を増やすか別の保存先を選んでから、もう一度お試しください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი მონაცემები არ შეინახა: ამ მოწყობილობამ (%1$@) ფაილი ვერ შეინახა. გაათავისუფლეთ ადგილი ან აირჩიეთ სხვა მდებარეობა და სცადეთ ხელახლა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទិន្នន័យរបស់អ្នកមិនត្រូវបានរក្សាទុកទេ៖ %1$@ នេះមិនអាចរក្សាទុកឯកសារបានទេ។ សូមសម្អាតទំហំទំនេរខ្លះ ឬជ្រើសទីតាំងផ្សេង រួចព្យាយាមម្តងទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데이터를 저장하지 못했습니다: 이 %1$@에서 파일을 저장하지 못했습니다. 공간을 확보하거나 다른 위치를 선택한 후 다시 시도하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ໄດ້ບັນທຶກຂໍ້ມູນຂອງທ່ານ: %1$@ ນີ້ບັນທຶກໄຟລ໌ບໍ່ໄດ້. ກະລຸນາເຮັດພື້ນທີ່ວ່າງ ຫຼື ເລືອກບ່ອນອື່ນ ແລ້ວລອງໃໝ່."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų duomenys neišsaugoti: šis įrenginys (%1$@) negalėjo išsaugoti failo. Atlaisvinkite vietos arba pasirinkite kitą aplanką ir bandykite dar kartą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavi dati netika saglabāti: šis %1$@ nevarēja saglabāt failu. Atbrīvo vietu vai izvēlies citu atrašanās vietu, tad mēģini vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твоите податоци не се зачувани: овој %1$@ не можеше да ја зачува датотеката. Ослободи малку простор или избери друга локација, па обиди се повторно."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны өгөгдлийг хадгалсангүй: энэ %1$@ файлыг хадгалж чадсангүй. Зай чөлөөлөх эсвэл өөр байршил сонгоод дахин оролдоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको डेटा सुरक्षित भएन: यो %1$@ ले फाइल सुरक्षित गर्न सकेन। ठाउँ खाली गर्नुहोस् वा अर्को स्थान छान्नुहोस्, त्यसपछि फेरि प्रयास गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je gegevens zijn niet opgeslagen: deze %1$@ kon het bestand niet opslaan. Maak wat ruimte vrij of kies een andere plek en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje dane nie zostały zapisane: ten %1$@ nie mógł zapisać pliku. Zwolnij trochę miejsca albo wybierz inną lokalizację, a potem spróbuj ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus dados não foram guardados: este %1$@ não conseguiu guardar o ficheiro. Liberte algum espaço ou escolha outro local e tente novamente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus dados não foram salvos: este %1$@ não conseguiu salvar o arquivo. Libere algum espaço ou escolha outro local e tente novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datele dvs. nu au fost salvate: acest dispozitiv (%1$@) nu a putut salva fișierul. Eliberați spațiu sau alegeți altă locație, apoi încercați din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše údaje sa neuložili: tento %1$@ nemohol uložiť súbor. Uvoľnite miesto alebo vyberte iné umiestnenie a skúste to znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podatki niso bili shranjeni: ta %1$@ ni mogel shraniti datoteke. Sprostite nekaj prostora ali izberite drugo mesto in poskusite znova."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Të dhënat tuaja nuk u ruajtën: kjo pajisje (%1$@) nuk e ruajti dot skedarin. Lironi pak hapësirë ose zgjidhni një vend tjetër, pastaj provoni sërish."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podaci nisu sačuvani: ovaj uređaj (%1$@) nije mogao sačuvati datoteku. Oslobodite malo prostora ili izaberite drugu lokaciju pa pokušajte ponovo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ได้บันทึกข้อมูลของคุณ: %1$@เครื่องนี้บันทึกไฟล์ไม่ได้ ลองเพิ่มพื้นที่ว่างหรือเลือกตำแหน่งอื่น แล้วลองอีกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maglumatlaryňyz saklanmady: bu %1$@ faýly saklap bilmedi. Birneme ýer boşadyň ýa-da başga ýer saýlaň, soňra täzeden synanyşyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verileriniz kaydedilmedi: bu %1$@ dosyayı kaydedemedi. Biraz yer açın veya başka bir konum seçin, sonra tekrar deneyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کا ڈیٹا محفوظ نہیں ہوا: یہ %1$@ فائل محفوظ نہیں کر سکا۔ کچھ جگہ خالی کریں یا کوئی اور جگہ منتخب کریں، پھر دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu của bạn chưa được lưu: %1$@ này không thể lưu tệp. Hãy giải phóng bớt dung lượng hoặc chọn vị trí khác rồi thử lại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的資料未儲存：這部%1$@無法儲存檔案。請釋出一些空間或選擇其他位置，然後再試一次。"
           }
         }
       }
@@ -388866,6 +389392,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "下載我的資料"
+          }
+        }
+      }
+    },
+    "export.download_stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتم تنزيل بياناتك. تحقق من الاتصال وحاول مرة أخرى."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Məlumatlarınız endirilmədi. Bağlantınızı yoxlayın və yenidən cəhd edin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данните ви не бяха изтеглени. Проверете връзката си и опитайте отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ডেটা ডাউনলোড হয়নি। আপনার সংযোগ দেখে আবার চেষ্টা করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les teves dades no s'han baixat. Comprova la connexió i torna-ho a provar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše data se nestáhla. Zkontrolujte připojení a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Daten wurden nicht heruntergeladen. Prüfe deine Verbindung und versuch es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data didn't download. Check your connection and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos no se descargaron. Comprueba tu conexión y vuelve a intentarlo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu andmeid ei laaditud alla. Kontrolli ühendust ja proovi uuesti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données n'ont pas été téléchargées. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הנתונים שלך לא הורדו. יש לבדוק את החיבור ולנסות שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका डेटा डाउनलोड नहीं हुआ। अपना कनेक्शन जाँचें और फिर कोशिश करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podaci nisu preuzeti. Provjerite vezu i pokušajte ponovno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az adataid nem töltődtek le. Ellenőrizd a kapcsolatot, és próbáld újra."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր տվյալները չներբեռնվեցին։ Ստուգեք ձեր կապը և փորձեք նորից։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data Anda tidak terunduh. Periksa koneksi Anda lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi dati non sono stati scaricati. Controlla la connessione e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データはダウンロードされませんでした。接続を確認して、もう一度お試しください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი მონაცემები არ ჩამოიტვირთა. შეამოწმეთ კავშირი და სცადეთ ხელახლა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទិន្នន័យរបស់អ្នកមិនត្រូវបានទាញយកទេ។ ពិនិត្យការតភ្ជាប់របស់អ្នក រួចព្យាយាមម្តងទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데이터를 다운로드하지 못했습니다. 연결을 확인하고 다시 시도하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ໄດ້ດາວໂຫຼດຂໍ້ມູນຂອງທ່ານ. ກວດການເຊື່ອມຕໍ່ຂອງທ່ານ ແລ້ວລອງໃໝ່."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų duomenys neatsisiųsti. Patikrinkite interneto ryšį ir bandykite dar kartą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavi dati netika lejupielādēti. Pārbaudi interneta savienojumu un mēģini vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твоите податоци не се преземени. Провери ја врската и обиди се повторно."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны өгөгдлийг татаж авсангүй. Холболтоо шалгаад дахин оролдоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको डेटा डाउनलोड भएन। आफ्नो जडान जाँचेर फेरि प्रयास गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je gegevens zijn niet gedownload. Controleer je verbinding en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje dane nie zostały pobrane. Sprawdź swoje połączenie i spróbuj ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus dados não foram transferidos. Verifique a sua ligação e tente novamente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus dados não foram baixados. Verifique a sua conexão e tente novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datele dvs. nu au fost descărcate. Verificați conexiunea și încercați din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše údaje sa nestiahli. Skontrolujte pripojenie a skúste to znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podatki niso bili preneseni. Preverite povezavo in poskusite znova."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Të dhënat tuaja nuk u shkarkuan. Kontrolloni lidhjen tuaj dhe provoni sërish."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podaci nisu preuzeti. Proverite vezu i pokušajte ponovo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ได้ดาวน์โหลดข้อมูลของคุณ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maglumatlaryňyz ýüklenmedi. Birikmäňizi barlaň we täzeden synanyşyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verileriniz indirilmedi. Bağlantınızı kontrol edip tekrar deneyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کا ڈیٹا ڈاؤن لوڈ نہیں ہوا۔ اپنا کنکشن جانچیں اور دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu của bạn chưa được tải xuống. Hãy kiểm tra kết nối và thử lại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的資料未下載。請檢查網路連線後再試一次。"
           }
         }
       }
@@ -389665,259 +390454,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "محادثاتك مع كل taf، بما فيها محادثات Coach، وأسماء الملفات التي أرفقتها، وملاحظاتك، كملف مقروء وبصيغة JSON. لا يستطيع تصديرها غيرك."
+            "value": "محادثاتك مع كل taf، بما فيها محادثات Coach، وأسماء الملفات التي أرفقتها، وملاحظاتك. ومعها ما تُبقيه tafs محدّثًا ويمكنك رؤيته، مثل حجز أو عرض سعر، ولكل taf تديره، الحالات التي احتفظت بها أبوابه. كل ذلك كملف مقروء وبصيغة JSON. لا يستطيع تصدير محادثاتك غيرك."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hər taf-la, o cümlədən Coach-la öz söhbətləriniz, əlavə etdiyiniz faylların adları və qeydləriniz, oxunaqlı fayl və JSON şəklində. Onları yalnız siz ixrac edə bilərsiniz."
+            "value": "Hər taf-la, o cümlədən Coach-la öz söhbətləriniz, əlavə etdiyiniz faylların adları və qeydləriniz. Onlarla birlikdə taf-ların aktual saxladığı və görə bildiyiniz şeylər, məsələn, rezervasiya və ya təklif, və idarə etdiyiniz hər taf üçün onun qapılarının saxladığı hallar. Hamısı oxunaqlı fayl və JSON şəklində. Söhbətlərinizi yalnız siz ixrac edə bilərsiniz."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Собствените ви чатове с всеки taf, включително с Coach, имената на прикачените файлове и бележките ви, като четим файл и като JSON. Само вие можете да ги експортирате."
+            "value": "Собствените ви чатове с всеки taf, включително с Coach, имената на прикачените файлове и бележките ви. Заедно с тях това, което tafs поддържат актуално и можете да видите, например резервация или оферта, и за всеки taf, който управлявате, случаите, запазени от неговите врати. Всичко като четим файл и като JSON. Само вие можете да експортирате чатовете си."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "প্রতিটি taf-এর সঙ্গে আপনার নিজের চ্যাট, Coach-এরটিসহ, আপনার সংযুক্ত ফাইলের নাম এবং আপনার নোট, পড়ার উপযোগী ফাইল ও JSON হিসেবে। শুধু আপনিই এগুলো এক্সপোর্ট করতে পারেন।"
+            "value": "প্রতিটি taf-এর সঙ্গে আপনার নিজের চ্যাট, Coach-এরটিসহ, আপনার সংযুক্ত ফাইলের নাম এবং আপনার নোট। সেগুলোর সঙ্গে, taf যা হালনাগাদ রাখে এবং আপনি দেখতে পান, যেমন কোনো বুকিং বা কোটেশন, আর আপনার পরিচালিত প্রতিটি taf-এর জন্য, তার দরজাগুলোর রাখা কেস। সবকিছু পড়ার উপযোগী ফাইল ও JSON হিসেবে। আপনার চ্যাট শুধু আপনিই এক্সপোর্ট করতে পারেন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Els teus propis xats amb cada taf, també els de Coach, els noms dels fitxers que has adjuntat i les teves notes, com a fitxer llegible i com a JSON. Només tu els pots exportar."
+            "value": "Els teus propis xats amb cada taf, també els de Coach, els noms dels fitxers que has adjuntat i les teves notes. Amb ells, el que els taf mantenen al dia i que pots veure, com una reserva o un pressupost, i, de cada taf que gestiones, els casos que han guardat les seves portes. Tot com a fitxer llegible i com a JSON. Només tu pots exportar els teus xats."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše vlastní chaty s každým tafem, včetně Coache, názvy souborů, které jste přiložili, a vaše poznámky, jako čitelný soubor a jako JSON. Exportovat je můžete jen vy."
+            "value": "Vaše vlastní chaty s každým tafem, včetně Coache, názvy souborů, které jste přiložili, a vaše poznámky. K tomu to, co tafy udržují aktuální a co můžete vidět, například rezervace nebo nabídka, a u každého tafu, který spravujete, případy, které uchovaly jeho dveře. Vše jako čitelný soubor a jako JSON. Exportovat své chaty můžete jen vy."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine eigenen Chats mit jedem taf, die mit Coach eingeschlossen, die Namen der Dateien, die du angehängt hast, und deine Notizen, als lesbare Datei und als JSON. Nur du kannst sie exportieren."
+            "value": "Deine eigenen Chats mit jedem taf, die mit Coach eingeschlossen, die Namen der Dateien, die du angehängt hast, und deine Notizen. Dazu, was die tafs aktuell halten und du sehen kannst, etwa eine Buchung oder ein Angebot, und für jeden taf, den du verwaltest, die Fälle, die seine Türen aufbewahrt haben. Alles als lesbare Datei und als JSON. Nur du kannst deine Chats exportieren."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your own chats with each taf, Coach's included, the names of the files you attached, and your notes, as a readable file and as JSON. Only you can export them."
+            "value": "Your own chats with each taf, Coach's included, the names of the files you attached, and your notes. With them, what the tafs keep up to date that you can see, such as a booking or a quote, and, for each taf you manage, the cases its doors kept. All as a readable file and as JSON. Only you can export your chats."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tus propios chats con cada taf, incluido Coach, los nombres de los archivos que adjuntaste y tus notas, como archivo legible y como JSON. Solo tú puedes exportarlos."
+            "value": "Tus propios chats con cada taf, incluido Coach, los nombres de los archivos que adjuntaste y tus notas. Con ellos, lo que los tafs mantienen al día y puedes ver, como una reserva o un presupuesto, y, de cada taf que gestionas, los casos que guardaron sus puertas. Todo como archivo legible y como JSON. Solo tú puedes exportar tus chats."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinu enda vestlused iga tafiga, ka Coachiga, sinu lisatud failide nimed ja sinu märkmed, loetava failina ja JSON-ina. Eksportida saad neid ainult sina."
+            "value": "Sinu enda vestlused iga tafiga, ka Coachiga, sinu lisatud failide nimed ja sinu märkmed. Nendega koos see, mida tafid ajakohasena hoiavad ja mida sa näed, näiteks broneering või pakkumine, ning iga sinu hallatava tafi kohta juhtumid, mida selle uksed hoidsid. Kõik loetava failina ja JSON-ina. Oma vestlusi saad eksportida ainult sina."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vos propres chats avec chaque taf, y compris Coach, les noms des fichiers que vous avez joints et vos notes, sous forme de fichier lisible et en JSON. Vous seul pouvez les exporter."
+            "value": "Vos propres chats avec chaque taf, y compris Coach, les noms des fichiers que vous avez joints et vos notes. Avec eux, ce que les tafs tiennent à jour et que vous pouvez voir, comme une réservation ou un devis, et, pour chaque taf que vous gérez, les cas que ses portes ont gardés. Le tout sous forme de fichier lisible et en JSON. Vous seul pouvez exporter vos chats."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "השיחות שלך עם כל taf, כולל Coach, שמות הקבצים שצירפת וההערות שלך, כקובץ קריא וכ-JSON. רק אתה יכול לייצא אותן."
+            "value": "השיחות שלך עם כל taf, כולל Coach, שמות הקבצים שצירפת וההערות שלך. ואיתן, מה שה-taf שומרים מעודכן ואתה יכול לראות, כמו הזמנה או הצעת מחיר, ולכל taf שאתה מנהל, המקרים שהדלתות שלו שמרו. הכול כקובץ קריא וכ-JSON. רק אתה יכול לייצא את השיחות שלך."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "हर taf के साथ, Coach सहित, आपकी अपनी चैट, आपकी जोड़ी फ़ाइलों के नाम और आपके नोट, पठनीय फ़ाइल और JSON के रूप में। इन्हें केवल आप निर्यात कर सकते हैं।"
+            "value": "हर taf के साथ, Coach सहित, आपकी अपनी चैट, आपकी जोड़ी फ़ाइलों के नाम और आपके नोट। इनके साथ, वह जो taf अद्यतन रखते हैं और आप देख सकते हैं, जैसे कोई बुकिंग या कोटेशन, और आपके प्रबंधित हर taf के लिए, उसके द्वारों के रखे मामले। सब कुछ पठनीय फ़ाइल और JSON के रूप में। अपनी चैट केवल आप निर्यात कर सकते हैं।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše bilješke, kao čitljiva datoteka i kao JSON. Samo ih vi možete izvesti."
+            "value": "Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše bilješke. Uz njih, ono što tafovi ažuriraju, a vi možete vidjeti, poput rezervacije ili ponude, te za svaki taf kojim upravljate slučajevi koje su sačuvala njegova vrata. Sve kao čitljiva datoteka i kao JSON. Samo vi možete izvesti svoje razgovore."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A saját csevegéseid minden taffal, a Coach-csal is, a csatolt fájlok nevei és a jegyzeteid, olvasható fájlként és JSON-ként. Csak te exportálhatod őket."
+            "value": "A saját csevegéseid minden taffal, a Coach-csal is, a csatolt fájlok nevei és a jegyzeteid. Velük együtt az, amit a tafok naprakészen tartanak és te láthatsz, például egy foglalás vagy egy árajánlat, és minden általad kezelt tafnál az esetek, amelyeket az ajtói megőriztek. Mindez olvasható fájlként és JSON-ként. A csevegéseidet csak te exportálhatod."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ձեր սեփական զրույցները յուրաքանչյուր taf-ի հետ, ներառյալ Coach-ինը, ձեր կցած ֆայլերի անունները և ձեր նշումները՝ ընթեռնելի ֆայլով և որպես JSON։ Միայն դուք կարող եք դրանք արտահանել։"
+            "value": "Ձեր սեփական զրույցները յուրաքանչյուր taf-ի հետ, ներառյալ Coach-ինը, ձեր կցած ֆայլերի անունները և ձեր նշումները։ Դրանց հետ՝ այն, ինչ taf-երը թարմ են պահում, և դուք կարող եք տեսնել, օրինակ՝ ամրագրում կամ գնառաջարկ, և ձեր կառավարած յուրաքանչյուր taf-ի համար՝ դեպքերը, որոնք պահել են նրա դռները։ Ամբողջը՝ ընթեռնելի ֆայլով և որպես JSON։ Միայն դուք կարող եք արտահանել ձեր զրույցները։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obrolan Anda sendiri dengan setiap taf, termasuk obrolan Coach, nama file yang Anda lampirkan, dan catatan Anda, sebagai file yang dapat dibaca dan sebagai JSON. Hanya Anda yang dapat mengekspornya."
+            "value": "Obrolan Anda sendiri dengan setiap taf, termasuk obrolan Coach, nama file yang Anda lampirkan, dan catatan Anda. Bersamanya, apa yang selalu diperbarui oleh tafs dan dapat Anda lihat, seperti pemesanan atau penawaran harga, dan, untuk setiap taf yang Anda kelola, kasus yang disimpan oleh pintunya. Semuanya sebagai file yang dapat dibaca dan sebagai JSON. Hanya Anda yang dapat mengekspor obrolan Anda."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le tue chat con ogni taf, comprese quelle con Coach, i nomi dei file che hai allegato e le tue note, come file leggibile e come JSON. Solo tu puoi esportarle."
+            "value": "Le tue chat con ogni taf, comprese quelle con Coach, i nomi dei file che hai allegato e le tue note. Con esse, ciò che i tafs tengono aggiornato e che puoi vedere, come una prenotazione o un preventivo, e, per ogni taf che gestisci, i casi che le sue porte hanno conservato. Tutto come file leggibile e come JSON. Solo tu puoi esportare le tue chat."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "各tafとのあなたのチャット（Coachを含む）、添付したファイルの名前、あなたのメモを、読めるファイルとJSONで書き出します。エクスポートできるのはあなただけです。"
+            "value": "各tafとのあなたのチャット（Coachを含む）、添付したファイルの名前、あなたのメモ。あわせて、tafが最新に保っていてあなたが見られるもの（予約や見積もりなど）と、あなたが管理する各tafについて、その窓口が保管した案件。すべて読めるファイルとJSONで書き出します。あなたのチャットをエクスポートできるのはあなただけです。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "თქვენი საკუთარი ჩატები თითოეულ taf-თან, Coach-ის ჩათვლით, თქვენ მიერ მიმაგრებული ფაილების სახელები და თქვენი ჩანაწერები, წასაკითხი ფაილის სახით და JSON-ად. მათი ექსპორტი მხოლოდ თქვენ შეგიძლიათ."
+            "value": "თქვენი საკუთარი ჩატები თითოეულ taf-თან, Coach-ის ჩათვლით, თქვენ მიერ მიმაგრებული ფაილების სახელები და თქვენი ჩანაწერები. მათთან ერთად ის, რასაც taf-ები განახლებულს ინახავენ და თქვენ შეგიძლიათ ნახოთ, მაგალითად, ჯავშანი ან შეთავაზება, და თითოეული თქვენ მიერ მართული taf-ისთვის — საქმეები, რომლებიც მისმა კარებმა შეინახა. ყველაფერი წასაკითხი ფაილის სახით და JSON-ად. თქვენი ჩატების ექსპორტი მხოლოდ თქვენ შეგიძლიათ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការសន្ទនារបស់អ្នកផ្ទាល់ជាមួយ taf នីមួយៗ រួមទាំង Coach ឈ្មោះឯកសារដែលអ្នកបានភ្ជាប់ និងកំណត់ត្រារបស់អ្នក ជាឯកសារដែលអាចអានបាន និងជា JSON។ មានតែអ្នកប៉ុណ្ណោះដែលអាចនាំចេញបាន។"
+            "value": "ការសន្ទនារបស់អ្នកផ្ទាល់ជាមួយ taf នីមួយៗ រួមទាំង Coach ឈ្មោះឯកសារដែលអ្នកបានភ្ជាប់ និងកំណត់ត្រារបស់អ្នក។ ជាមួយនឹងវា អ្វីដែល taf រក្សាឱ្យទាន់សម័យ ហើយអ្នកអាចមើលឃើញ ដូចជាការកក់ ឬសម្រង់តម្លៃ និងសម្រាប់ taf នីមួយៗដែលអ្នកគ្រប់គ្រង ករណីដែលទ្វាររបស់វាបានរក្សាទុក។ ទាំងអស់ជាឯកសារដែលអាចអានបាន និងជា JSON។ មានតែអ្នកប៉ុណ្ណោះដែលអាចនាំចេញការសន្ទនារបស់អ្នកបាន។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "각 taf와 나눈 내 채팅(Coach 포함), 첨부한 파일의 이름, 내 메모를 읽을 수 있는 파일과 JSON으로 내보냅니다. 나만 내보낼 수 있습니다."
+            "value": "각 taf와 나눈 내 채팅(Coach 포함), 첨부한 파일의 이름, 내 메모. 함께, taf가 최신으로 유지하며 내가 볼 수 있는 것(예약이나 견적 등)과 내가 관리하는 각 taf의 창구가 보관한 건. 모두 읽을 수 있는 파일과 JSON으로 내보냅니다. 내 채팅은 나만 내보낼 수 있습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການສົນທະນາຂອງທ່ານເອງກັບແຕ່ລະ taf ລວມທັງ Coach, ຊື່ໄຟລ໌ທີ່ທ່ານແນບ ແລະ ບັນທຶກຂອງທ່ານ, ເປັນໄຟລ໌ທີ່ອ່ານໄດ້ ແລະ ເປັນ JSON. ມີແຕ່ທ່ານເທົ່ານັ້ນທີ່ສົ່ງອອກໄດ້."
+            "value": "ການສົນທະນາຂອງທ່ານເອງກັບແຕ່ລະ taf ລວມທັງ Coach, ຊື່ໄຟລ໌ທີ່ທ່ານແນບ ແລະ ບັນທຶກຂອງທ່ານ. ພ້ອມກັນນັ້ນ, ສິ່ງທີ່ taf ຮັກສາໃຫ້ທັນສະໄໝ ແລະ ທ່ານເບິ່ງໄດ້ ເຊັ່ນ: ການຈອງ ຫຼື ໃບສະເໜີລາຄາ, ແລະ ສຳລັບແຕ່ລະ taf ທີ່ທ່ານຈັດການ, ກໍລະນີທີ່ປະຕູຂອງມັນເກັບໄວ້. ທັງໝົດເປັນໄຟລ໌ທີ່ອ່ານໄດ້ ແລະ ເປັນ JSON. ມີແຕ່ທ່ານເທົ່ານັ້ນທີ່ສົ່ງອອກການສົນທະນາຂອງທ່ານໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsų pačių pokalbiai su kiekvienu taf, įskaitant Coach, pridėtų failų pavadinimai ir jūsų pastabos – kaip skaitomas failas ir kaip JSON. Juos eksportuoti galite tik jūs."
+            "value": "Jūsų pačių pokalbiai su kiekvienu taf, įskaitant Coach, pridėtų failų pavadinimai ir jūsų pastabos. Kartu su jais tai, ką taf nuolat atnaujina ir ką galite matyti, pavyzdžiui, rezervacija ar pasiūlymas, o kiekvieno jūsų valdomo taf – atvejai, kuriuos išsaugojo jo durys. Viskas kaip skaitomas failas ir kaip JSON. Savo pokalbius eksportuoti galite tik jūs."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tavas sarunas ar katru taf, arī ar Coach, tevis pievienoto failu nosaukumi un tavas piezīmes, kā lasāms fails un kā JSON. Tās vari eksportēt tikai tu."
+            "value": "Tavas sarunas ar katru taf, arī ar Coach, tevis pievienoto failu nosaukumi un tavas piezīmes. Kopā ar tām tas, ko taf uztur aktuālu un tu vari redzēt, piemēram, rezervācija vai piedāvājums, un par katru taf, ko tu pārvaldi, lietas, ko saglabājušas tā durvis. Viss kā lasāms fails un kā JSON. Savas sarunas vari eksportēt tikai tu."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Твоите разговори со секој taf, вклучувајќи ги и оние со Coach, имињата на датотеките што си ги прикачил и твоите белешки, како датотека за читање и како JSON. Само ти можеш да ги извезеш."
+            "value": "Твоите разговори со секој taf, вклучувајќи ги и оние со Coach, имињата на датотеките што си ги прикачил и твоите белешки. Со нив, она што tafовите го одржуваат ажурно, а ти можеш да го видиш, како резервација или понуда, и за секој taf што го управуваш, случаите што ги зачувале неговите врати. Сè како датотека за читање и како JSON. Само ти можеш да ги извезеш твоите разговори."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны taf бүртэй, Coach-тай хийсэн өөрийн чат, хавсаргасан файлуудын нэр, таны тэмдэглэл, уншихад амар файл болон JSON хэлбэрээр. Зөвхөн та экспортолж чадна."
+            "value": "Таны taf бүртэй, Coach-тай хийсэн өөрийн чат, хавсаргасан файлуудын нэр, таны тэмдэглэл. Тэдгээртэй хамт taf шинэчилж байдаг, таны харж чадах зүйлс, жишээ нь захиалга эсвэл үнийн санал, мөн таны удирддаг taf бүрийн хаалганы хадгалсан тохиолдлууд. Бүгд уншихад амар файл болон JSON хэлбэрээр. Өөрийн чатыг зөвхөн та экспортолж чадна."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "प्रत्येक taf सँगका तपाईंका आफ्नै च्याट, Coach सँगका समेत, तपाईंले संलग्न गरेका फाइलका नाम र तपाईंका टिपोट, पढ्न मिल्ने फाइल र JSON का रूपमा। केवल तपाईंले मात्र निर्यात गर्न सक्नुहुन्छ।"
+            "value": "प्रत्येक taf सँगका तपाईंका आफ्नै च्याट, Coach सँगका समेत, तपाईंले संलग्न गरेका फाइलका नाम र तपाईंका टिपोट। तिनीहरूसँगै, taf हरूले अद्यावधिक राख्ने र तपाईंले देख्न सक्ने कुरा, जस्तै बुकिङ वा कोटेसन, र तपाईंले व्यवस्थापन गर्ने प्रत्येक taf का लागि, त्यसका ढोकाहरूले राखेका मामिला। सबै पढ्न मिल्ने फाइल र JSON का रूपमा। आफ्ना च्याट केवल तपाईंले मात्र निर्यात गर्न सक्नुहुन्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je eigen chats met elk taf, die met Coach inbegrepen, de namen van de bestanden die je hebt bijgevoegd en je notities, als leesbaar bestand en als JSON. Alleen jij kunt ze exporteren."
+            "value": "Je eigen chats met elk taf, die met Coach inbegrepen, de namen van de bestanden die je hebt bijgevoegd en je notities. Daarbij wat de tafs bijhouden en jij kunt zien, zoals een boeking of een offerte, en, van elk taf dat je beheert, de zaken die zijn deuren hebben bewaard. Alles als leesbaar bestand en als JSON. Alleen jij kunt je chats exporteren."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twoje własne czaty z każdym tafem, w tym z Coachem, nazwy załączonych plików i Twoje notatki, jako czytelny plik i jako JSON. Tylko Ty możesz je wyeksportować."
+            "value": "Twoje własne czaty z każdym tafem, w tym z Coachem, nazwy załączonych plików i Twoje notatki. Do tego to, co tafs aktualizują i co możesz zobaczyć, na przykład rezerwacja lub oferta, a dla każdego tafa, którym zarządzasz, sprawy zachowane przez jego drzwi. Wszystko jako czytelny plik i jako JSON. Tylko Ty możesz wyeksportować swoje czaty."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os seus chats com cada taf, incluindo os do Coach, os nomes dos ficheiros que anexou e as suas notas, num ficheiro legível e em JSON. Só você os pode exportar."
+            "value": "Os seus chats com cada taf, incluindo os do Coach, os nomes dos ficheiros que anexou e as suas notas. Com eles, o que os tafs mantêm atualizado e que pode ver, como uma reserva ou um orçamento, e, de cada taf que gere, os casos que as suas portas guardaram. Tudo num ficheiro legível e em JSON. Só você pode exportar os seus chats."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os seus chats com cada taf, incluindo os do Coach, os nomes dos arquivos que anexou e as suas notas, em um arquivo legível e em JSON. Só você os pode exportar."
+            "value": "Os seus chats com cada taf, incluindo os do Coach, os nomes dos arquivos que anexou e as suas notas. Com eles, o que os tafs mantêm atualizado e que você pode ver, como uma reserva ou um orçamento, e, de cada taf que você gerencia, os casos que as portas dele guardaram. Tudo em um arquivo legível e em JSON. Só você pode exportar os seus chats."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Propriile conversații cu fiecare taf, inclusiv cu Coach, numele fișierelor atașate și notițele dvs., ca fișier lizibil și ca JSON. Doar dvs. le puteți exporta."
+            "value": "Propriile conversații cu fiecare taf, inclusiv cu Coach, numele fișierelor atașate și notițele dvs. Împreună cu ele, ce țin la zi tafurile și puteți vedea, cum ar fi o rezervare sau o ofertă, și, pentru fiecare taf pe care îl gestionați, cazurile păstrate de ușile lui. Totul ca fișier lizibil și ca JSON. Doar dvs. vă puteți exporta conversațiile."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše vlastné chaty s každým tafom vrátane Coacha, názvy súborov, ktoré ste priložili, a vaše poznámky, ako čitateľný súbor a ako JSON. Exportovať ich môžete len vy."
+            "value": "Vaše vlastné chaty s každým tafom vrátane Coacha, názvy súborov, ktoré ste priložili, a vaše poznámky. K tomu to, čo tafy udržiavajú aktuálne a čo môžete vidieť, napríklad rezervácia alebo ponuka, a pri každom tafe, ktorý spravujete, prípady, ktoré uchovali jeho dvere. Všetko ako čitateľný súbor a ako JSON. Exportovať svoje chaty môžete len vy."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaši klepeti z vsakim tafom, vključno s Coachem, imena datotek, ki ste jih priložili, in vaši zapiski, kot berljiva datoteka in kot JSON. Izvozite jih lahko samo vi."
+            "value": "Vaši klepeti z vsakim tafom, vključno s Coachem, imena datotek, ki ste jih priložili, in vaši zapiski. Zraven to, kar tafi sproti posodabljajo in lahko vidite, na primer rezervacija ali ponudba, ter za vsak taf, ki ga upravljate, primeri, ki so jih shranila njegova vrata. Vse kot berljiva datoteka in kot JSON. Svoje klepete lahko izvozite samo vi."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bisedat tuaja me secilin taf, përfshirë ato të Coach, emrat e skedarëve që keni bashkëngjitur dhe shënimet tuaja, si skedar i lexueshëm dhe si JSON. Vetëm ju mund t'i eksportoni."
+            "value": "Bisedat tuaja me secilin taf, përfshirë ato të Coach, emrat e skedarëve që keni bashkëngjitur dhe shënimet tuaja. Bashkë me to, ajo që tafs-et mbajnë të përditësuar dhe që ju mund ta shihni, si një rezervim ose një ofertë, dhe, për çdo taf që menaxhoni, rastet që kanë ruajtur portat e tij. Të gjitha si skedar i lexueshëm dhe si JSON. Vetëm ju mund t'i eksportoni bisedat tuaja."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše beleške, kao čitljiva datoteka i kao JSON. Samo ih vi možete izvesti."
+            "value": "Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše beleške. Uz njih, ono što tafovi ažuriraju, a vi možete da vidite, poput rezervacije ili ponude, i za svaki taf kojim upravljate slučajevi koje su sačuvala njegova vrata. Sve kao čitljiva datoteka i kao JSON. Samo vi možete da izvezete svoje razgovore."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "แชตของคุณเองกับแต่ละ taf รวมถึง Coach ชื่อไฟล์ที่คุณแนบ และบันทึกของคุณ ในรูปแบบไฟล์ที่อ่านได้และ JSON มีเพียงคุณเท่านั้นที่ส่งออกได้"
+            "value": "แชตของคุณเองกับแต่ละ taf รวมถึง Coach ชื่อไฟล์ที่คุณแนบ และบันทึกของคุณ พร้อมกับสิ่งที่ taf คอยอัปเดตและคุณดูได้ เช่น การจองหรือใบเสนอราคา และสำหรับแต่ละ taf ที่คุณจัดการ เรื่องที่ประตูของ taf นั้นเก็บไว้ ทั้งหมดในรูปแบบไฟล์ที่อ่านได้และ JSON มีเพียงคุณเท่านั้นที่ส่งออกแชตของคุณได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her taf bilen, Coach bilen hem, öz söhbetdeşlikleriňiz, goşan faýllaryňyzyň atlary we bellikleriňiz, okalýan faýl we JSON görnüşinde. Olary diňe siz eksport edip bilersiňiz."
+            "value": "Her taf bilen, Coach bilen hem, öz söhbetdeşlikleriňiz, goşan faýllaryňyzyň atlary we bellikleriňiz. Olar bilen bilelikde tafs-laryň täzeläp saklaýan we siziň görüp bilýän zatlary, meselem, bronlama ýa-da teklip, we dolandyrýan her taf-yňyz üçin onuň gapylarynyň saklan işleri. Hemmesi okalýan faýl we JSON görnüşinde. Söhbetdeşlikleriňizi diňe siz eksport edip bilersiňiz."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her taf'la olan kendi sohbetleriniz (Coach'unkiler dahil), eklediğiniz dosyaların adları ve notlarınız; okunabilir bir dosya ve JSON olarak. Bunları yalnızca siz dışa aktarabilirsiniz."
+            "value": "Her taf'la olan kendi sohbetleriniz (Coach'unkiler dahil), eklediğiniz dosyaların adları ve notlarınız. Bunlarla birlikte, tafs'ların güncel tuttuğu ve görebildiğiniz şeyler (örneğin bir rezervasyon ya da bir teklif) ve yönettiğiniz her taf için kapılarının sakladığı vakalar. Hepsi okunabilir bir dosya ve JSON olarak. Sohbetlerinizi yalnızca siz dışa aktarabilirsiniz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "ہر taf کے ساتھ، Coach سمیت، آپ کی اپنی چیٹس، آپ کی منسلک فائلوں کے نام اور آپ کے نوٹس، پڑھنے کے قابل فائل اور JSON کی شکل میں۔ انہیں صرف آپ ایکسپورٹ کر سکتے ہیں۔"
+            "value": "ہر taf کے ساتھ، Coach سمیت، آپ کی اپنی چیٹس، آپ کی منسلک فائلوں کے نام اور آپ کے نوٹس۔ ان کے ساتھ وہ جو taf تازہ رکھتے ہیں اور آپ دیکھ سکتے ہیں، جیسے کوئی بکنگ یا کوٹیشن، اور ہر اس taf کے لیے جس کا انتظام آپ کرتے ہیں، وہ معاملات جو اس کے دروازوں نے رکھے۔ سب کچھ پڑھنے کے قابل فائل اور JSON کی شکل میں۔ اپنی چیٹس صرف آپ ایکسپورٹ کر سکتے ہیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Các cuộc trò chuyện của riêng bạn với từng taf, kể cả với Coach, tên các tệp bạn đã đính kèm và ghi chú của bạn, dưới dạng tệp dễ đọc và JSON. Chỉ bạn mới xuất được chúng."
+            "value": "Các cuộc trò chuyện của riêng bạn với từng taf, kể cả với Coach, tên các tệp bạn đã đính kèm và ghi chú của bạn. Cùng với đó là những gì các taf luôn cập nhật mà bạn xem được, như một lượt đặt chỗ hay một báo giá, và với mỗi taf bạn quản lý, các trường hợp mà cửa của nó đã lưu. Tất cả dưới dạng tệp dễ đọc và JSON. Chỉ bạn mới xuất được các cuộc trò chuyện của mình."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "您與每個 taf（包含 Coach）的對話、您附加的檔案名稱，以及您的備註，以可讀檔案和 JSON 格式提供。只有您能匯出。"
+            "value": "您與每個 taf（包含 Coach）的對話、您附加的檔案名稱，以及您的備註。另外還有 taf 持續更新且您能看到的內容（例如預訂或報價），以及您管理的每個 taf 的門所保留的案件。全部以可讀檔案和 JSON 格式提供。只有您能匯出您的對話。"
           }
         }
       }
@@ -642443,6 +643232,532 @@
           "stringUnit": {
             "state": "translated",
             "value": "帳號刪除後，就無法再下載您的資料。如有任何不在此下載中的內容，請寫信給 kiff.dev/privacy 上列出的隱私聯絡窗口。"
+          }
+        }
+      }
+    },
+    "settings.delete_account.elsewhere": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يحذف هذا الـMac الحسابات. لحذف حسابك، افتح tafs على هاتفك أو iPad أو حاسوب يعمل بنظام Windows، ثم الحساب › حذف الحساب. يمكنك هناك أولًا حفظ نسخة من بياناتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac hesabları silmir. Öz hesabınızı silmək üçün tafs-ı telefonunuzda, iPad-də və ya Windows kompüterində açın, sonra: Hesab › Hesabı silin. Orada əvvəlcə məlumatlarınızın surətini saxlaya bilərsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този Mac не изтрива акаунти. За да изтриете своя, отворете tafs на телефона, iPad или компютър с Windows, след това Акаунт › Изтриване на акаунта. Там първо можете да запазите копие на данните си."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই Mac অ্যাকাউন্ট মোছে না। আপনারটি মুছতে আপনার ফোন, iPad বা Windows কম্পিউটারে tafs খুলুন, তারপর অ্যাকাউন্ট › অ্যাকাউন্ট মুছুন। সেখানে আপনি আগে আপনার ডেটার একটি কপি রেখে দিতে পারেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest Mac no elimina comptes. Per eliminar el teu, obre tafs al telèfon, a l'iPad o en un ordinador Windows, i després Compte › Elimina el compte. Allà pots desar abans una còpia de les teves dades."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento Mac účty nemaže. Chcete-li smazat ten svůj, otevřete tafs v telefonu, na iPadu nebo na počítači s Windows a pak Účet › Smazat účet. Tam si můžete nejdřív uložit kopii svých dat."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mac löscht keine Konten. Um deins zu löschen, öffne tafs auf deinem Telefon, deinem iPad oder einem Windows-Computer, dann Konto › Konto löschen. Dort kannst du vorher eine Kopie deiner Daten sichern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac doesn't delete accounts. To delete yours, open tafs on your phone, iPad, or a Windows computer, then Account › Delete account. You can save a copy of your data there first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac no elimina cuentas. Para eliminar la tuya, abre tafs en tu teléfono, tu iPad o un ordenador con Windows, y luego Cuenta › Eliminar cuenta. Allí puedes guardar antes una copia de tus datos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See Mac kontosid ei kustuta. Oma konto kustutamiseks ava tafs oma telefonis, iPadis või Windowsiga arvutis, siis Konto › Kustuta konto. Seal saad enne oma andmetest koopia salvestada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Mac ne supprime pas de compte. Pour supprimer le vôtre, ouvrez tafs sur votre téléphone, votre iPad ou un ordinateur Windows, puis Compte › Supprimer le compte. Vous pouvez d'abord y enregistrer une copie de vos données."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ה-Mac הזה לא מוחק חשבונות. כדי למחוק את שלך, פתח את tafs בטלפון, ב-iPad או במחשב Windows, ואז חשבון › מחיקת חשבון. שם אפשר קודם לשמור עותק של הנתונים שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह Mac खाते नहीं हटाता। अपना खाता हटाने के लिए अपने फ़ोन, iPad या Windows कंप्यूटर पर tafs खोलें, फिर खाता › खाता हटाएँ। वहाँ आप पहले अपने डेटा की एक प्रति सहेज सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj Mac ne briše račune. Da biste izbrisali svoj, otvorite tafs na telefonu, iPadu ili računalu s Windowsom, zatim Račun › Izbrišite račun. Ondje najprije možete spremiti kopiju svojih podataka."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a Mac nem töröl fiókot. A sajátod törléséhez nyisd meg a tafst a telefonodon, az iPaden vagy egy Windows rendszerű számítógépen, majd: Fiók › Fiók törlése. Ott előbb elmentheted az adataid másolatát."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս Mac-ը հաշիվներ չի ջնջում։ Ձերը ջնջելու համար բացեք tafs-ը ձեր հեռախոսում, iPad-ում կամ Windows համակարգչում, ապա՝ Հաշիվ › Ջնջել հաշիվը։ Այնտեղ նախ կարող եք պահել ձեր տվյալների պատճենը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ini tidak menghapus akun. Untuk menghapus akun Anda, buka tafs di ponsel, iPad, atau komputer Windows, lalu Akun › Hapus akun. Di sana Anda dapat menyimpan salinan data Anda terlebih dahulu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo Mac non elimina gli account. Per eliminare il tuo, apri tafs sul telefono, sull'iPad o su un computer Windows, poi Account › Elimina account. Lì puoi prima salvare una copia dei tuoi dati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacではアカウントを削除できません。削除するには、スマートフォン、iPad、またはWindowsのコンピュータでtafsを開き、「アカウント › アカウントを削除」へ進んでください。そこで先にデータのコピーを保存できます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს Mac ანგარიშებს არ შლის. თქვენის წასაშლელად გახსენით tafs ტელეფონზე, iPad-ზე ან Windows-ის კომპიუტერზე, შემდეგ: ანგარიში › ანგარიშის წაშლა. იქ ჯერ შეგიძლიათ შეინახოთ თქვენი მონაცემების ასლი."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac នេះមិនលុបគណនីទេ។ ដើម្បីលុបគណនីរបស់អ្នក សូមបើក tafs នៅលើទូរសព្ទ iPad ឬកុំព្យូទ័រ Windows រួចចូលទៅ គណនី › លុបគណនី។ នៅទីនោះ អ្នកអាចរក្សាទុកច្បាប់ចម្លងទិន្នន័យរបស់អ្នកជាមុនសិនបាន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에서는 계정을 삭제할 수 없습니다. 계정을 삭제하려면 휴대전화, iPad 또는 Windows 컴퓨터에서 tafs를 열고 계정 › 계정 삭제로 이동하세요. 그곳에서 먼저 데이터 사본을 저장할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ນີ້ບໍ່ລຶບບັນຊີ. ເພື່ອລຶບບັນຊີຂອງທ່ານ, ໃຫ້ເປີດ tafs ໃນໂທລະສັບ, iPad ຫຼື ຄອມພິວເຕີ Windows, ແລ້ວໄປທີ່ ບັນຊີ › ລຶບບັນຊີ. ຢູ່ທີ່ນັ້ນ ທ່ານສາມາດບັນທຶກສຳເນົາຂໍ້ມູນຂອງທ່ານໄວ້ກ່ອນໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis Mac paskyrų netrina. Norėdami ištrinti savo, atidarykite tafs telefone, iPad arba Windows kompiuteryje, tada Paskyra › Ištrinti paskyrą. Ten pirma galite išsaugoti savo duomenų kopiją."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis Mac kontus nedzēš. Lai dzēstu savu, atver tafs savā tālrunī, iPad vai Windows datorā, tad Konts › Dzēst kontu. Tur vari vispirms saglabāt savu datu kopiju."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Овој Mac не брише сметки. За да ја избришеш својата, отвори tafs на телефонот, iPad или компјутер со Windows, потоа Сметка › Избриши сметка. Таму прво можеш да зачуваш копија од твоите податоци."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ Mac бүртгэл устгадаггүй. Өөрийн бүртгэлийг устгахын тулд утас, iPad эсвэл Windows компьютер дээрээ tafs-ийг нээгээд Бүртгэл › Бүртгэл устгах руу орно уу. Тэнд та эхлээд өгөгдлийнхөө хуулбарыг хадгалж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो Mac ले खाता मेट्दैन। आफ्नो खाता मेट्न आफ्नो फोन, iPad वा Windows कम्प्युटरमा tafs खोल्नुहोस्, त्यसपछि खाता › खाता मेट्नुहोस्। त्यहाँ तपाईं पहिले आफ्नो डेटाको प्रतिलिपि सुरक्षित गर्न सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze Mac verwijdert geen accounts. Open tafs op je telefoon, iPad of een Windows-computer om het jouwe te verwijderen, en dan Account › Account verwijderen. Daar kun je eerst een kopie van je gegevens bewaren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten Mac nie usuwa kont. Aby usunąć swoje, otwórz tafs na telefonie, iPadzie lub komputerze z Windows, a potem Konto › Usuń konto. Możesz tam najpierw zapisać kopię swoich danych."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac não elimina contas. Para eliminar a sua, abra o tafs no telemóvel, no iPad ou num computador Windows e, depois, Conta › Eliminar conta. Aí pode guardar primeiro uma cópia dos seus dados."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac não exclui contas. Para excluir a sua, abra o tafs no celular, no iPad ou em um computador Windows e, depois, Conta › Excluir conta. Lá você pode salvar antes uma cópia dos seus dados."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest Mac nu șterge conturi. Ca să-l ștergeți pe al dvs., deschideți tafs pe telefon, pe iPad sau pe un computer Windows, apoi Cont › Ștergeți contul. Acolo puteți salva mai întâi o copie a datelor."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento Mac účty neodstraňuje. Ak chcete odstrániť ten svoj, otvorte tafs v telefóne, na iPade alebo na počítači s Windows a potom Účet › Odstrániť účet. Tam si môžete najprv uložiť kópiu svojich údajov."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta Mac ne briše računov. Če želite izbrisati svojega, odprite tafs v telefonu, iPadu ali računalniku z Windows, nato Račun › Izbriši račun. Tam lahko najprej shranite kopijo svojih podatkov."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky Mac nuk fshin llogari. Për të fshirë tuajën, hapni tafs në telefon, në iPad ose në një kompjuter Windows, pastaj Llogaria › Fshini llogarinë. Aty mund të ruani fillimisht një kopje të të dhënave tuaja."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj Mac ne briše naloge. Da biste izbrisali svoj, otvorite tafs na telefonu, iPadu ili računaru sa Windowsom, zatim Nalog › Izbrišite nalog. Tamo prvo možete da sačuvate kopiju svojih podataka."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac เครื่องนี้ไม่ลบบัญชี หากต้องการลบบัญชีของคุณ ให้เปิด tafs บนโทรศัพท์ iPad หรือคอมพิวเตอร์ Windows แล้วไปที่ บัญชี › ลบบัญชี คุณสามารถบันทึกสำเนาข้อมูลของคุณไว้ที่นั่นก่อนได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac hasaplary pozmaýar. Öz hasabyňyzy pozmak üçin tafs-y telefonyňyzda, iPad-de ýa-da Windows kompýuterinde açyň, soňra: Hasap › Hasaby pozmak. Ol ýerde ilki maglumatlaryňyzyň nusgasyny saklap bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac hesap silmez. Hesabınızı silmek için tafs'ı telefonunuzda, iPad'inizde ya da bir Windows bilgisayarda açın, ardından: Hesap › Hesabı sil. Orada önce verilerinizin bir kopyasını kaydedebilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ Mac اکاؤنٹ حذف نہیں کرتا۔ اپنا اکاؤنٹ حذف کرنے کے لیے اپنے فون، iPad یا Windows کمپیوٹر پر tafs کھولیں، پھر اکاؤنٹ › اکاؤنٹ حذف کریں۔ وہاں آپ پہلے اپنے ڈیٹا کی ایک کاپی محفوظ کر سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy Mac này không xóa tài khoản. Để xóa tài khoản của bạn, hãy mở tafs trên điện thoại, iPad hoặc máy tính Windows, rồi vào Tài khoản › Xóa tài khoản. Ở đó bạn có thể lưu một bản sao dữ liệu của mình trước."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這台 Mac 無法刪除帳號。若要刪除您的帳號，請在手機、iPad 或 Windows 電腦上開啟 tafs，然後前往「帳號 › 刪除帳號」。您可以先在那裡儲存一份資料副本。"
+          }
+        }
+      }
+    },
+    "settings.delete_account.elsewhere_computer": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يحذف هذا الحاسوب الحسابات. لحذف حسابك، افتح tafs على هاتفك أو iPad أو حاسوب يعمل بنظام Windows، ثم الحساب › حذف الحساب. يمكنك هناك أولًا حفظ نسخة من بياناتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kompüter hesabları silmir. Öz hesabınızı silmək üçün tafs-ı telefonunuzda, iPad-də və ya Windows kompüterində açın, sonra: Hesab › Hesabı silin. Orada əvvəlcə məlumatlarınızın surətini saxlaya bilərsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този компютър не изтрива акаунти. За да изтриете своя, отворете tafs на телефона, iPad или компютър с Windows, след това Акаунт › Изтриване на акаунта. Там първо можете да запазите копие на данните си."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই কম্পিউটার অ্যাকাউন্ট মোছে না। আপনারটি মুছতে আপনার ফোন, iPad বা Windows কম্পিউটারে tafs খুলুন, তারপর অ্যাকাউন্ট › অ্যাকাউন্ট মুছুন। সেখানে আপনি আগে আপনার ডেটার একটি কপি রেখে দিতে পারেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest ordinador no elimina comptes. Per eliminar el teu, obre tafs al telèfon, a l'iPad o en un ordinador Windows, i després Compte › Elimina el compte. Allà pots desar abans una còpia de les teves dades."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento počítač účty nemaže. Chcete-li smazat ten svůj, otevřete tafs v telefonu, na iPadu nebo na počítači s Windows a pak Účet › Smazat účet. Tam si můžete nejdřív uložit kopii svých dat."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Computer löscht keine Konten. Um deins zu löschen, öffne tafs auf deinem Telefon, deinem iPad oder einem Windows-Computer, dann Konto › Konto löschen. Dort kannst du vorher eine Kopie deiner Daten sichern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer doesn't delete accounts. To delete yours, open tafs on your phone, iPad, or a Windows computer, then Account › Delete account. You can save a copy of your data there first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ordenador no elimina cuentas. Para eliminar la tuya, abre tafs en tu teléfono, tu iPad o un ordenador con Windows, y luego Cuenta › Eliminar cuenta. Allí puedes guardar antes una copia de tus datos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See arvuti kontosid ei kustuta. Oma konto kustutamiseks ava tafs oma telefonis, iPadis või Windowsiga arvutis, siis Konto › Kustuta konto. Seal saad enne oma andmetest koopia salvestada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet ordinateur ne supprime pas de compte. Pour supprimer le vôtre, ouvrez tafs sur votre téléphone, votre iPad ou un ordinateur Windows, puis Compte › Supprimer le compte. Vous pouvez d'abord y enregistrer une copie de vos données."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המחשב הזה לא מוחק חשבונות. כדי למחוק את שלך, פתח את tafs בטלפון, ב-iPad או במחשב Windows, ואז חשבון › מחיקת חשבון. שם אפשר קודם לשמור עותק של הנתונים שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कंप्यूटर खाते नहीं हटाता। अपना खाता हटाने के लिए अपने फ़ोन, iPad या Windows कंप्यूटर पर tafs खोलें, फिर खाता › खाता हटाएँ। वहाँ आप पहले अपने डेटा की एक प्रति सहेज सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo računalo ne briše račune. Da biste izbrisali svoj, otvorite tafs na telefonu, iPadu ili računalu s Windowsom, zatim Račun › Izbrišite račun. Ondje najprije možete spremiti kopiju svojih podataka."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a számítógép nem töröl fiókot. A sajátod törléséhez nyisd meg a tafst a telefonodon, az iPaden vagy egy Windows rendszerű számítógépen, majd: Fiók › Fiók törlése. Ott előbb elmentheted az adataid másolatát."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս համակարգիչը հաշիվներ չի ջնջում։ Ձերը ջնջելու համար բացեք tafs-ը ձեր հեռախոսում, iPad-ում կամ Windows համակարգչում, ապա՝ Հաշիվ › Ջնջել հաշիվը։ Այնտեղ նախ կարող եք պահել ձեր տվյալների պատճենը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer ini tidak menghapus akun. Untuk menghapus akun Anda, buka tafs di ponsel, iPad, atau komputer Windows, lalu Akun › Hapus akun. Di sana Anda dapat menyimpan salinan data Anda terlebih dahulu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo computer non elimina gli account. Per eliminare il tuo, apri tafs sul telefono, sull'iPad o su un computer Windows, poi Account › Elimina account. Lì puoi prima salvare una copia dei tuoi dati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコンピュータではアカウントを削除できません。削除するには、スマートフォン、iPad、またはWindowsのコンピュータでtafsを開き、「アカウント › アカウントを削除」へ進んでください。そこで先にデータのコピーを保存できます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს კომპიუტერი ანგარიშებს არ შლის. თქვენის წასაშლელად გახსენით tafs ტელეფონზე, iPad-ზე ან Windows-ის კომპიუტერზე, შემდეგ: ანგარიში › ანგარიშის წაშლა. იქ ჯერ შეგიძლიათ შეინახოთ თქვენი მონაცემების ასლი."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កុំព្យូទ័រនេះមិនលុបគណនីទេ។ ដើម្បីលុបគណនីរបស់អ្នក សូមបើក tafs នៅលើទូរសព្ទ iPad ឬកុំព្យូទ័រ Windows រួចចូលទៅ គណនី › លុបគណនី។ នៅទីនោះ អ្នកអាចរក្សាទុកច្បាប់ចម្លងទិន្នន័យរបស់អ្នកជាមុនសិនបាន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 컴퓨터에서는 계정을 삭제할 수 없습니다. 계정을 삭제하려면 휴대전화, iPad 또는 Windows 컴퓨터에서 tafs를 열고 계정 › 계정 삭제로 이동하세요. 그곳에서 먼저 데이터 사본을 저장할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຄອມພິວເຕີນີ້ບໍ່ລຶບບັນຊີ. ເພື່ອລຶບບັນຊີຂອງທ່ານ, ໃຫ້ເປີດ tafs ໃນໂທລະສັບ, iPad ຫຼື ຄອມພິວເຕີ Windows, ແລ້ວໄປທີ່ ບັນຊີ › ລຶບບັນຊີ. ຢູ່ທີ່ນັ້ນ ທ່ານສາມາດບັນທຶກສຳເນົາຂໍ້ມູນຂອງທ່ານໄວ້ກ່ອນໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis kompiuteris paskyrų netrina. Norėdami ištrinti savo, atidarykite tafs telefone, iPad arba Windows kompiuteryje, tada Paskyra › Ištrinti paskyrą. Ten pirma galite išsaugoti savo duomenų kopiją."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis dators kontus nedzēš. Lai dzēstu savu, atver tafs savā tālrunī, iPad vai Windows datorā, tad Konts › Dzēst kontu. Tur vari vispirms saglabāt savu datu kopiju."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Овој компјутер не брише сметки. За да ја избришеш својата, отвори tafs на телефонот, iPad или компјутер со Windows, потоа Сметка › Избриши сметка. Таму прво можеш да зачуваш копија од твоите податоци."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ компьютер бүртгэл устгадаггүй. Өөрийн бүртгэлийг устгахын тулд утас, iPad эсвэл Windows компьютер дээрээ tafs-ийг нээгээд Бүртгэл › Бүртгэл устгах руу орно уу. Тэнд та эхлээд өгөгдлийнхөө хуулбарыг хадгалж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो कम्प्युटरले खाता मेट्दैन। आफ्नो खाता मेट्न आफ्नो फोन, iPad वा Windows कम्प्युटरमा tafs खोल्नुहोस्, त्यसपछि खाता › खाता मेट्नुहोस्। त्यहाँ तपाईं पहिले आफ्नो डेटाको प्रतिलिपि सुरक्षित गर्न सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze computer verwijdert geen accounts. Open tafs op je telefoon, iPad of een Windows-computer om het jouwe te verwijderen, en dan Account › Account verwijderen. Daar kun je eerst een kopie van je gegevens bewaren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten komputer nie usuwa kont. Aby usunąć swoje, otwórz tafs na telefonie, iPadzie lub komputerze z Windows, a potem Konto › Usuń konto. Możesz tam najpierw zapisać kopię swoich danych."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este computador não elimina contas. Para eliminar a sua, abra o tafs no telemóvel, no iPad ou num computador Windows e, depois, Conta › Eliminar conta. Aí pode guardar primeiro uma cópia dos seus dados."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este computador não exclui contas. Para excluir a sua, abra o tafs no celular, no iPad ou em um computador Windows e, depois, Conta › Excluir conta. Lá você pode salvar antes uma cópia dos seus dados."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest computer nu șterge conturi. Ca să-l ștergeți pe al dvs., deschideți tafs pe telefon, pe iPad sau pe un computer Windows, apoi Cont › Ștergeți contul. Acolo puteți salva mai întâi o copie a datelor."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento počítač účty neodstraňuje. Ak chcete odstrániť ten svoj, otvorte tafs v telefóne, na iPade alebo na počítači s Windows a potom Účet › Odstrániť účet. Tam si môžete najprv uložiť kópiu svojich údajov."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta računalnik ne briše računov. Če želite izbrisati svojega, odprite tafs v telefonu, iPadu ali računalniku z Windows, nato Račun › Izbriši račun. Tam lahko najprej shranite kopijo svojih podatkov."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky kompjuter nuk fshin llogari. Për të fshirë tuajën, hapni tafs në telefon, në iPad ose në një kompjuter Windows, pastaj Llogaria › Fshini llogarinë. Aty mund të ruani fillimisht një kopje të të dhënave tuaja."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj računar ne briše naloge. Da biste izbrisali svoj, otvorite tafs na telefonu, iPadu ili računaru sa Windowsom, zatim Nalog › Izbrišite nalog. Tamo prvo možete da sačuvate kopiju svojih podataka."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คอมพิวเตอร์เครื่องนี้ไม่ลบบัญชี หากต้องการลบบัญชีของคุณ ให้เปิด tafs บนโทรศัพท์ iPad หรือคอมพิวเตอร์ Windows แล้วไปที่ บัญชี › ลบบัญชี คุณสามารถบันทึกสำเนาข้อมูลของคุณไว้ที่นั่นก่อนได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kompýuter hasaplary pozmaýar. Öz hasabyňyzy pozmak üçin tafs-y telefonyňyzda, iPad-de ýa-da Windows kompýuterinde açyň, soňra: Hasap › Hasaby pozmak. Ol ýerde ilki maglumatlaryňyzyň nusgasyny saklap bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bilgisayar hesap silmez. Hesabınızı silmek için tafs'ı telefonunuzda, iPad'inizde ya da bir Windows bilgisayarda açın, ardından: Hesap › Hesabı sil. Orada önce verilerinizin bir kopyasını kaydedebilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ کمپیوٹر اکاؤنٹ حذف نہیں کرتا۔ اپنا اکاؤنٹ حذف کرنے کے لیے اپنے فون، iPad یا Windows کمپیوٹر پر tafs کھولیں، پھر اکاؤنٹ › اکاؤنٹ حذف کریں۔ وہاں آپ پہلے اپنے ڈیٹا کی ایک کاپی محفوظ کر سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy tính này không xóa tài khoản. Để xóa tài khoản của bạn, hãy mở tafs trên điện thoại, iPad hoặc máy tính Windows, rồi vào Tài khoản › Xóa tài khoản. Ở đó bạn có thể lưu một bản sao dữ liệu của mình trước."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這台電腦無法刪除帳號。若要刪除您的帳號，請在手機、iPad 或 Windows 電腦上開啟 tafs，然後前往「帳號 › 刪除帳號」。您可以先在那裡儲存一份資料副本。"
           }
         }
       }
