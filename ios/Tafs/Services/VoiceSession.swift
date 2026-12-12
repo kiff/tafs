@@ -454,7 +454,7 @@ final class PhoneVoiceAudio: VoiceAudio {
     func micCounts() -> VoiceRelay.MicCounts {
         let c = counts.line
         return VoiceRelay.MicCounts(buffers: c.buffers, converted: c.converted, failed: c.failed, bytes: c.bytes,
-                                    channels: c.channels, rate: c.rate, processed: processed ? 1 : 0, peak: counts.peak,
+                                    channels: c.channels, rate: c.rate, processed: processed ? 1 : (echoCancelled ? 2 : 0), peak: counts.peak,
                                     played: played, playDropped: unplayed, voiceRMS: loudness.voiceRMS,
                                     voicePeak: loudness.voicePeak, loudRMS: loudness.loudRMS, loudPeak: loudness.loudPeak)
     }
@@ -473,6 +473,9 @@ final class PhoneVoiceAudio: VoiceAudio {
     private var onPCM: (@Sendable (Data) -> Void)?
     /// Whether the phone's voice processing (echo cancelling, noise suppression) is on for this capture.
     private(set) var processed = true
+    /// The iPad's path: the system's echo-cancelled input, no voice processing. Sent as `processed` 2, so 0 still means only
+    /// a processed tap that heard nothing and fell back.
+    private(set) var echoCancelled = false
     private var watch: Task<Void, Never>?
     /// How long the microphone may hear nothing at all before the capture starts again without voice processing.
     static let silentFor: UInt64 = 3_000_000_000
@@ -513,7 +516,8 @@ final class PhoneVoiceAudio: VoiceAudio {
             try session.setCategory(.playAndRecord, mode: .voiceChat, options: [])
             processed = false
             #else
-            if Self.echoCancelledOnPad(session) {
+            echoCancelled = Self.echoCancelledOnPad(session)
+            if echoCancelled {
                 // The iPad: the system's echo-cancelled input in the plain mode, so the voice plays on the media volume, heard
                 // at every step. Voice processing's own output was heard on the owner's iPad only from step 11 of 16, with the
                 // voice leaving the app at its target level (12 Dec, about −15 dBFS RMS).

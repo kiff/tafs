@@ -688,7 +688,9 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(audio?.contains("guard UIDevice.current.userInterfaceIdiom == .pad else { return false }") == true)
         XCTAssertTrue(audio?.contains("guard session.isEchoCancelledInputAvailable else { return false }") == true)
         XCTAssertTrue(audio?.contains("try session.setPrefersEchoCancelledInput(true)") == true)
-        XCTAssertTrue(audio?.contains("if Self.echoCancelledOnPad(session) {") == true)
+        XCTAssertTrue(audio?.contains("echoCancelled = Self.echoCancelledOnPad(session)") == true)
+        // The relay's logs tell the iPad's path (2) from a fallback (0).
+        XCTAssertTrue(audio?.contains("processed: processed ? 1 : (echoCancelled ? 2 : 0),") == true)
         XCTAssertTrue(audio?.contains("loudness.apply(samples[0], count: Int(buffer.frameLength))") == true, "every frame played goes through it")
     }
 
