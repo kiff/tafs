@@ -906,7 +906,7 @@
     <string name="chrome_replace_title">يستبدل</string>
     <string name="chrome_replace_unpairs">يُلغى إقران %1$s بمجرد إقران هذا.</string>
     <string name="chrome_shot_failed">تعذّر تحميل الصورة.</string>
-    <string name="chrome_shot_kept">تُحفظ ٣٠ يومًا ثم تُحذف.</string>
+    <string name="chrome_shot_kept">تُحفظ 30 يومًا ثم تُحذف.</string>
     <string name="chrome_shot_none">لا توجد صورة محفوظة لهذه الخطوة.</string>
     <string name="chrome_shot_open">عرض الصفحة قبل هذه الخطوة</string>
     <string name="chrome_shot_title">قبل هذه الخطوة</string>
