@@ -1,1 +1,0 @@
-- iPhone and iPad: Delete account's sheet stays up while it deletes, and a sign-in that changes between its steps stops the rest, as on Android and Windows.
