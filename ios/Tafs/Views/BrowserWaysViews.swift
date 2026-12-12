@@ -203,6 +203,7 @@ struct BrowserWaysSections: View {
 
     /// The sites shown under the cloud browser before "and {count} more" (connections v2 §3), which opens the rest in place.
     static let sitesShown = 6
+    nonisolated static let moreID = "connect.sites.more"
     @State private var allSites = Screenshots.allSites
 
     var body: some View {
@@ -248,7 +249,8 @@ struct BrowserWaysSections: View {
                     .scaledFont(13).foregroundColor(Theme.amberText)
             }
             .buttonStyle(.plain).padding(.leading, 18)
-            .accessibilityIdentifier("connect.sites.more")
+            .accessibilityIdentifier(Self.moreID)
+            .id(Self.moreID)
         }
     }
 }

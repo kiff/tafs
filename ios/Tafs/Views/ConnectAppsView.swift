@@ -25,6 +25,7 @@ struct ConnectAppsView: View {
     private var table: Bool { sizeClass == .regular }
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             if let apps = model.connectApps {
                 // The person's own first, with a ✓, then the rest of the catalog, each in tafs cloud's order.
@@ -64,6 +65,15 @@ struct ConnectAppsView: View {
             } else {
                 ProgressView().frame(maxWidth: .infinity)
             }
+        }
+        // The screenshots' `-sitesEnd`: the cloud browser's sites scrolled to their end, so the frame shows "and {count} more"
+        // (or, opened, the last site), which sits below the fold.
+        .task(id: model.connectApps?.savedSignIns.count) {
+            guard Screenshots.sitesEnd, let signs = model.connectApps?.savedSignIns, !signs.isEmpty else { return }
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            let end: String = signs.count > BrowserWaysSections.sitesShown && !Screenshots.allSites ? BrowserWaysSections.moreID : signs[signs.count - 1].id
+            proxy.scrollTo(end, anchor: .center)
+        }
         }
         .scrollContentBackground(.hidden)
         .pageColumn(PageWidth.reading)

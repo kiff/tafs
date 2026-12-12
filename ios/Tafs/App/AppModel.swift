@@ -12048,6 +12048,8 @@ enum Screenshots {
     static var browser: Bool { enabled && UserDefaults.standard.bool(forKey: "browser") }
     /// `-allSites YES`: Connect apps' cloud browser with "and {count} more" already opened, every site shown.
     static var allSites: Bool { enabled && UserDefaults.standard.bool(forKey: "allSites") }
+    /// `-sitesEnd YES`: Connect apps scrolled to the end of the cloud browser's sites, where "and {count} more" sits.
+    static var sitesEnd: Bool { enabled && UserDefaults.standard.bool(forKey: "sitesEnd") }
     /// `-browserSheet YES`, with `-browser YES -screen setup`: the taf's browser connection that no version uses, opened.
     static var browserSheet: Bool { browser && UserDefaults.standard.bool(forKey: "browserSheet") }
     /// `-screen coach`: Coach mode open over the sample, as the reference set shows it.
