@@ -1,1 +1,0 @@
-- iPad: a call's voice is heard at every volume step. From iPadOS 18.2 the iPad uses the system's echo-cancelled input in the plain mode, so the voice plays on the media volume; voice processing stays on every other device.

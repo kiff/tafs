@@ -645,7 +645,7 @@ final class PhoneVoiceAudio: VoiceAudio {
         try? AVAudioSession.sharedInstance().setActive(true)
         if !engine.isRunning { try? engine.start() }
         if !player.isPlaying { player.play() }
-        Self.log.notice("voice_resumed engine=\(self.engine.isRunning, privacy: .public)")
+        Self.log.notice("voice_resumed=\(self.engine.isRunning, privacy: .public)")
     }
 
     func stop() {
