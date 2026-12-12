@@ -56,6 +56,16 @@ final class WatchTalkTests: XCTestCase {
 
     private final class Counter { var count = 0 }
 
+    /// A phone whose answer waits until the test releases it: the ask is still out while the test acts.
+    private final class HeldPhone: PhoneAsking {
+        var asked: [WatchRequest] = []
+        var answer: CheckedContinuation<WatchReply?, Never>?
+        func ask(_ request: WatchRequest) async -> WatchReply? {
+            asked.append(request)
+            return await withCheckedContinuation { answer = $0 }
+        }
+    }
+
     func testThePhoneStartsTheCallThenTheMicThenTheWatchDialsTheRelay() async {
         let phone = Phone(WatchReply(.ok, voiceCall: call))
         let dialer = Dialer(), asked = Counter()
@@ -84,13 +94,32 @@ final class WatchTalkTests: XCTestCase {
         XCTAssertEqual(talk.stage, .idle)
         XCTAssertTrue(dialer.line.texts.contains(VoiceRelay.hangup), "the relay is told")
         XCTAssertFalse(talk.busy)
-        // Nothing left open: a second wipe does nothing.
+        // Nothing left open: a second wipe does nothing (the ask still out is the next test's).
         WatchTalk.endOpen()
         XCTAssertEqual(talk.stage, .idle)
         // And the app's wipe calls it first.
         let app = try? String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("TafsWatch/TafsWatchApp.swift"), encoding: .utf8)
         XCTAssertTrue(app?.contains("WatchAccountMark.shared.onWipe {\n            // A call on the wrist ends first: its ticket and session were the account's that's gone.\n            WatchTalk.endOpen()") ?? false)
+    }
+
+    /// The wipe comes while the phone is still being asked: the phone's yes that lands after it opens nothing. No microphone
+    /// is asked for, nothing is dialled, and the call's ticket is never taken in.
+    func testAWipeWhileThePhoneIsAskedOpensNothingWhenItsYesLands() async {
+        let phone = HeldPhone(), dialer = Dialer(), asked = Counter()
+        let talk = WatchTalk(phone: phone, clock: { self.now }, dialer: { dialer }, audio: { Sound() },
+                             microphone: { asked.count += 1; return true })
+        let started = Task { await talk.talk(taf: "taf_cloud_1") }
+        while phone.answer == nil { await Task.yield() }
+        XCTAssertEqual(talk.stage, .asking)
+        WatchTalk.endOpen()
+        XCTAssertEqual(talk.stage, .idle)
+        phone.answer?.resume(returning: WatchReply(.ok, voiceCall: call))
+        await started.value
+        XCTAssertEqual(talk.stage, .idle, "the yes that landed after the wipe opens nothing")
+        XCTAssertFalse(talk.busy)
+        XCTAssertEqual(asked.count, 0, "no microphone asked for")
+        XCTAssertTrue(dialer.dialed.isEmpty, "nothing dialled, so the ticket was never used or kept")
     }
 
     func testAPhoneThatSaysNoStartsNothingAndSaysWhy() async {
