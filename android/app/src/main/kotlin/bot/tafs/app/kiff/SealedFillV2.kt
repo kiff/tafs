@@ -114,7 +114,9 @@ object SealedFillV2 {
    * The release for [fill] with saved sign-in [savedId]: [refusal] first, with no touch; then [sign] (the approval key's
    * `signCritical`, which never signs without the touch) asks for one. Only in its success, before the signature, the unlock for
    * this release's nonce is made, the values opened, sealed into this release and wiped; the signed bytes carry the seals'
-   * digests. [onTaken] is told the seal key's `created` once a release is made, for [ChromePins.took].
+   * digests. Nothing records the seal key's `created` in [ChromePins.took] yet, so `ChromeSealKey.check`'s refusal of an older seal
+   * key from the same Chrome doesn't fire in the app: wiring it, with a test that a done release reports it, comes before
+   * [SealedRelease.ENABLED] is turned on.
    */
   suspend fun release(
     fill: Fill,
