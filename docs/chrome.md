@@ -603,7 +603,8 @@ was done.
      pauses again (`paused_by_owner`), and nothing runs in the page;
   3. the tab is no longer at the address it was when they started, has left the run's sites, or is on a sensitive site; it never
      navigates back for them;
-  4. they signed in: a filled password field (`TafsPage.pageKind`), or a session cookie set on the run's sites while they used it
+  4. they signed in: a filled password field (`TafsPage.pageKind`), or a session cookie set on the run's sites (under the full
+     scope, any site its tabs went to) while they used it
      (`chrome.cookies.onChanged`; the cookie's name, site and flags are read, never its value). Chrome's `cookies` permission
      is added in the release that reads the person's yes, never before, so no release asks for a permission it doesn't use;
      until then nothing goes on by itself. A sign-in, payment or checkout page also waits;
@@ -2165,7 +2166,19 @@ Where a full run goes ([vectors/chrome-full-scope.json](../vectors/chrome-full-s
 
 Chrome's own fence says the same for every page and frame of the run's tab (`runner.js` `fence`): no block-all; the
 named-only sites and labels are blocked (priority 3), the named sites let through (4), and the never list blocked above any
-allow (5). The page's own check before a link or a submit (`page.js` `offFence`) gives the same codes.
+allow (5), with an IP address in any form and a local name, over http or https (`sites.js` `ADDRESS_URLS`, `refuseURL`'s `address_private`),
+pages and frames alike: with no block-all, a frame to a home router or a `.lan` host would otherwise load. The page's own check
+before a link or a submit (`page.js` `offFence`) gives the same codes.
+
+A full run is mostly on sites the Card doesn't name, so what holds a listed run's acts holds there too:
+- **the send fence** stops the service workers of the site the act is on as well as the named sites' (`runner.js`
+  `actedSites`: its site as Chrome has the tab's address, the run's last page there, and the sites of the tab's frames, whose
+  own workers send as theirs, and of any frame the page adds while the act runs, whose site joins the rule as its document
+  starts (`frameMoved`; a change Chrome refuses fails the act `sent_data`); when none can be read, every worker's sends
+  are stopped while the act runs). A send it stopped, to any host, from the tab or from those workers, fails
+  the act `sent_data`; another site's worker that something else blocked is none of the act's;
+- **the sign-in hold** (condition 4 under "When you use its tab", in [Runs](#runs)) counts a session cookie set on any site the run's tabs went
+  to, named or not.
 
 A write runs only on a site the Card names for that kind (`guard.js` `writeKind`, as planque's `stepAct` reads it from the
 page's structure): a click on anything but a link, and Enter, submit, or sign in on a page with a password field; a personal
