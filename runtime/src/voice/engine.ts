@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { CANCEL, cancelResponse, resultsNote, say, toolOutput, type Heard, type ToolStatus } from "./live.js";
+import { ECHO_AFTER_MS, ECHO_KEEP_MS, echoWords, withoutEcho, wordCount } from "./echo.js";
 import type { LiveEvent } from "./responses.js";
 import type { VoiceResult } from "./results.js";
 import type { HeldMail, RunEvent } from "./stream.js";
@@ -25,6 +26,17 @@ import { whereToSay } from "./where.js";
  *   the minutes and the rate, and tells the person in its own words.
  * Nothing here logs what anyone said.
  */
+
+/**
+ * A turn sent to the taf gets one holding word from the voice, never more: audio of that same response past this much,
+ * from the send_to_taf call on, is stopped (`hold:trimmed`). A holding word fits in it whichever comes first, the word or
+ * the call.
+ */
+export const HOLD_WORD_MS = 1200;
+/** A voice answer of more words than this, to a turn it kept for itself, is counted as long (`voice_alone_long`). */
+export const VOICE_ALONE_LONG_WORDS = 8;
+/** Past the voice's expected end of playback by this much with no audio_done, it's taken as heard to the end. */
+const AUDIBLE_SLACK_MS = 1000;
 
 export const TIMING = {
   cancelWindowMs: 2500,
@@ -102,6 +114,8 @@ export interface EngineDeps {
 interface Item {
   id: string;
   transcript: string | null;
+  /** When the person's speech started and stopped, as Voice Live heard it. */
+  startedAt: number;
   stoppedAt: number;
   sent?: boolean;
   stop?: boolean;
@@ -181,6 +195,20 @@ export class VoiceCall {
   /** The app's mute (appMute), and since when. */
   private muted = false;
   private mutedSince = 0;
+  /** What the voice said lately, as words, with when its last word was heard: for the echo check only. */
+  private voiceSaid: { words: string[]; at: number }[] = [];
+  /** When the voice was heard lately (from its first audio to its last word played), and when it began now. */
+  private voiceHeard: { from: number; to: number }[] = [];
+  private spokeFrom = 0;
+  /** When the person's current speech started. */
+  private speechFrom = 0;
+  /** The responses that are the engine's own lines (the taf's answer, a read-back), not Voice Live's answer to a turn. */
+  private lineResponses = new Set<string>();
+  /** The person's last turn: whether a tool took it, and how many words the voice said in answer. Counts only. */
+  private turnAnswer: { tool: boolean; words: number } | null = null;
+  private alone = { voice_alone: 0, voice_alone_long: 0 };
+  /** The response whose audio past HOLD_WORD_MS from its send_to_taf call is stopped, and how much has come since. */
+  private hold: { response: string; ms: number } | null = null;
   private playEnd = 0;
   private responseId = "";
   /**
@@ -261,7 +289,40 @@ export class VoiceCall {
     this.armLines();
   }
   private linesBusy(overTurn = false): boolean {
-    return this.openResponses + this.linesSent > 0 || (!overTurn && (this.speechLive || this.turnAnswerDue));
+    return this.openResponses + this.linesSent > 0 || this.audible() || (!overTurn && (this.speechLive || this.turnAnswerDue));
+  }
+  /**
+   * The voice can still be heard: Voice Live ends a response once it has generated it, long before the app has played
+   * it (the owner's iPad call, 12 Dec: the taf's answer went out 0.45 s into the voice's sentence and replaced it). A
+   * line waits for the last word played, not the last one generated. Audio that stopped coming 1 s past its end is
+   * taken as played, so a lost audio_done never holds the lines.
+   */
+  private audible(): boolean {
+    return this.speaking && this.now() < this.playEnd + AUDIBLE_SLACK_MS;
+  }
+  /** A turn the voice answered with words and no tool: it kept it for itself (counted, long or not; no words kept). */
+  private settleTurnAnswer() {
+    const t = this.turnAnswer;
+    this.turnAnswer = null;
+    if (!t || t.tool || !t.words) return;
+    this.alone.voice_alone++;
+    if (t.words > VOICE_ALONE_LONG_WORDS) this.alone.voice_alone_long++;
+  }
+  /** The turns the voice answered alone, for the call's ended line: counts only. */
+  answers(): { voice_alone: number; voice_alone_long: number } {
+    this.settleTurnAnswer();
+    return { ...this.alone };
+  }
+  /**
+   * Whether a turn overlapped the voice being heard, or began within ECHO_AFTER_MS of its last word. The person's speech
+   * stops the voice, so its span is closed by the time their words come.
+   */
+  private heardOverVoice(it: Item): boolean {
+    return this.voiceHeard.some((x) => x.from <= it.stoppedAt && x.to + ECHO_AFTER_MS >= it.startedAt);
+  }
+  /** What the voice said in the last ECHO_KEEP_MS, for the echo check (echo.ts). */
+  private recentlySaid(): string[][] {
+    return this.voiceSaid.filter((x) => this.now() - x.at <= ECHO_KEEP_MS).map((x) => x.words);
   }
   /** At most sayWaitMs for what a line waits on: past it, a response or a turn's answer that never came is let go. */
   private armLines() {
@@ -291,8 +352,10 @@ export class VoiceCall {
   }
   /** A new response replaces the one before it: the earlier one's audio stops and never plays after it. */
   private responseCreated(id?: string) {
-    if (this.linesSent > 0) this.linesSent--;
-    else this.turnAnswerDue = false;
+    if (this.linesSent > 0) {
+      this.linesSent--;
+      if (id) this.lineResponses.add(id);
+    } else this.turnAnswerDue = false;
     this.openResponses++;
     if (!id) return;
     if (this.latestResponse && this.latestResponse !== id) {
@@ -362,6 +425,9 @@ export class VoiceCall {
     if (this.ended) return;
     switch (h.kind) {
       case "speech_started":
+        this.speechFrom = this.now();
+        // First: their turn has begun, so the voice stopping below sends no waiting line under them.
+        this.speechLive = true;
         // The person talks over the voice: it stops (Voice Live cancels its own response, and a line is cancelled by
         // its id; the app stops playing). A line still waiting is dropped: the person's turn comes first.
         if (this.speaking && this.responseId) this.d.toVoice(cancelResponse(this.responseId));
@@ -371,17 +437,18 @@ export class VoiceCall {
         // Anything they say answers a nudge.
         this.nudgeAnswered();
         this.idle();
-        this.speechLive = true;
         this.holdWindow();
         if (this.held) clearTimeout(this.held.nudge), clearTimeout(this.held.afterReadBack), (this.held.afterReadBack = undefined);
         break;
       case "speech_stopped": {
         this.speechLive = false;
+        this.settleTurnAnswer();
+        this.turnAnswer = { tool: false, words: 0 };
         // Voice Live answers the turn on its own: a kept line waits for that answer, then is said.
         this.turnAnswerDue = true;
         this.armLines();
         this.idle();
-        this.items.push({ id: h.item || randomUUID(), transcript: null, stoppedAt: this.now() });
+        this.items.push({ id: h.item || randomUUID(), transcript: null, startedAt: this.speechFrom || this.now(), stoppedAt: this.now() });
         if (this.window) Object.assign(this.window, { answering: true, answerStarted: false });
         if (!this.window && !this.run && !this.held) this.setState("heard");
         break;
@@ -395,17 +462,36 @@ export class VoiceCall {
         this.voiceDone();
         this.responseDone();
         break;
+      case "said":
+        if (this.turnAnswer && !this.turnAnswer.tool && !this.lineResponses.has(h.response)) this.turnAnswer.words += wordCount(echoWords(h.text));
+        this.voiceSaid = this.voiceSaid.filter((x) => this.now() - x.at <= ECHO_KEEP_MS).slice(-20);
+        this.voiceSaid.push({ words: echoWords(h.text), at: Math.max(this.now(), this.playEnd) });
+        break;
       case "transcript": {
         const it = this.items.find((i) => i.id === h.item);
-        if (it) it.transcript = h.text;
-        if (h.text) this.d.toApp({ type: "words", turn: h.item, text: h.text });
-        this.waiters.get(h.item)?.(h.text);
-        if (it) this.addToWindow(it, h.text);
+        // Only a turn heard while the voice could be heard, or within ECHO_AFTER_MS of its last word, can hold its echo:
+        // the same words said later are the person's (a confirmation that repeats the voice's question).
+        const own = it && this.heardOverVoice(it) ? withoutEcho(h.text, this.recentlySaid()) : { text: h.text, dropped: 0 };
+        // The voice's own sentences heard back are dropped (echo.ts), logged as a code: no word of either side.
+        if (own.dropped) this.log("echo:dropped");
+        const text = own.text;
+        if (it) it.transcript = text;
+        if (text) this.d.toApp({ type: "words", turn: h.item, text });
+        this.waiters.get(h.item)?.(text);
+        if (it) this.addToWindow(it, text);
         break;
       }
       case "audio":
         // An answer a later one replaced never speaks again.
         if (this.replaced.has(h.response)) break;
+        if (this.hold?.response === h.response && (this.hold.ms += h.pcm.length / PCM_BYTES_PER_MS) > HOLD_WORD_MS) {
+          // The turn went to the taf: the voice's own words past its holding word never run into the taf's answer.
+          this.hold = null;
+          this.replaced.add(h.response);
+          this.d.toVoice(cancelResponse(h.response));
+          this.log("hold:trimmed");
+          break;
+        }
         if (h.response !== this.responseId) this.responseId = h.response;
         if (!this.speaking) this.voiceStarted();
         clearTimeout(this.speakEndTimer);
@@ -416,6 +502,8 @@ export class VoiceCall {
         this.voiceDone();
         break;
       case "tool_call":
+        if (this.turnAnswer) this.turnAnswer.tool = true;
+        if (h.name === "send_to_taf" && this.latestResponse && !this.lineResponses.has(this.latestResponse)) this.hold = { response: this.latestResponse, ms: 0 };
         if (h.name === "send_to_taf") void this.onSendToTaf(h.call, h.request);
         else if (h.name === "wait_for_more") this.onWaitForMore(h.call, h.soFar);
         else if (h.name === "stop") this.onStop(h.call);
@@ -430,6 +518,7 @@ export class VoiceCall {
 
   private voiceStarted() {
     this.speaking = true;
+    this.spokeFrom = this.now();
     this.setState("speaking");
     this.replyStarted();
   }
@@ -449,10 +538,13 @@ export class VoiceCall {
     if (!this.speaking) return;
     this.speaking = false;
     this.spokeEndAt = this.now();
+    this.voiceHeard = [...this.voiceHeard.filter((x) => this.now() - x.to <= ECHO_KEEP_MS), { from: this.spokeFrom, to: this.now() }].slice(-20);
     this.replyStopped();
     this.setState(this.restState());
     this.flushStatus();
     this.idle();
+    // A line that waited for the voice's last word is said now.
+    this.nextLine();
   }
 
   // ---- silence: a nudge, then the end ----

@@ -1,0 +1,1 @@
+- **Arabic:** a delivery "within two days" now reads "حتى يومين", the right form after "حتى", on every app's product card (docs/commerce.md).

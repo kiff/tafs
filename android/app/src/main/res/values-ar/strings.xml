@@ -1153,7 +1153,7 @@
     <plurals name="commerce_delivery_within_days">
         <item quantity="zero">حتى لا أيام</item>
         <item quantity="one">حتى يوم واحد</item>
-        <item quantity="two">حتى يومان</item>
+        <item quantity="two">حتى يومين</item>
         <item quantity="few">حتى %1$s أيام</item>
         <item quantity="many">حتى %1$s يومًا</item>
         <item quantity="other">حتى %1$s يوم</item>

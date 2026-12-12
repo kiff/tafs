@@ -5905,6 +5905,20 @@ describe("a Slack door made at install (install-door.ts)", () => {
     return { w, deps, logs, subscribes, kiffAsked, install, pairHeaders, check, channels, channelReads };
   }
 
+  // Add this Mac: a computer asked the phone, and the phone sends the door's install with the ask's id. The install's own
+  // signature is checked once, with the ask given to KIFF, never a second time; unsigned, nothing is subscribed.
+  it("checks an asked door install's signature once, giving KIFF the ask, and refuses it unsigned", async () => {
+    const t = installWorld();
+    const refused = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, { "kiff-ask": "ask_03", "planque-subscribe-signature": planqueSig });
+    // Refused by the door's own pair check first (its install is always signed), before anything is subscribed.
+    expect(refused).toMatchObject({ status: 409, body: { code: "door_pair_unsigned" } });
+    expect(t.subscribes).toEqual([]);
+    expect(t.kiffAsked).toEqual([]);
+    const r = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, { ...t.pairHeaders(body()), "kiff-ask": "ask_03" });
+    expect(r).toMatchObject({ status: 200, body: { live: 2, door: { id: "slack" } } });
+    expect(t.kiffAsked).toEqual([expect.objectContaining({ method: "POST", uri: `/v1/tafs/${REFUNDS}/versions/2/live`, ask: "ask_03" })]);
+  });
+
   it("makes the door with planque's trigger, from one fingerprint over the install and exactly that subscription", async () => {
     const t = installWorld();
     const r = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()));
