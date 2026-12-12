@@ -1562,6 +1562,7 @@
     <string name="error_youre_signed_out">Oturumunuz kapalı. Tekrar oturum açın.</string>
     <string name="export_download_about">Sohbetleriniz ve notlarınız, onaylarınız ve cihazlarınız, ayrıca rolünüzün hesabın tafs\'larından, Card\'larından ve bağlantılarından görmenize izin verdikleri, tek bir indirmede.</string>
     <string name="export_download_failed">Verileriniz hazırlanamadı.</string>
+    <string name="export_download_gone">Bu indirme artık saklanmıyor. Yenisini buradan başlatın: Verilerimi indir.</string>
     <string name="export_download_kept">İndirme 24 saat saklanır. Yeni bir indirme onun yerini alır.</string>
     <string name="export_download_leave">Bu ekrandan çıkabilirsiniz. Hazır olduğunda burada olacak.</string>
     <string name="export_download_preparing">Verileriniz hazırlanıyor…</string>

@@ -1562,6 +1562,7 @@
     <string name="error_youre_signed_out">Oled välja logitud. Logi uuesti sisse.</string>
     <string name="export_download_about">Sinu vestlused ja märkmed, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.</string>
     <string name="export_download_failed">Sinu andmeid ei õnnestunud ette valmistada.</string>
+    <string name="export_download_gone">Seda allalaadimist enam ei hoita. Uue saad alustada siit: Laadi minu andmed alla.</string>
     <string name="export_download_kept">Allalaadimist hoitakse 24 tundi. Uus allalaadimine asendab selle.</string>
     <string name="export_download_leave">Võid sellelt ekraanilt lahkuda. Kui see on valmis, leiad selle siit.</string>
     <string name="export_download_preparing">Andmete ettevalmistamine…</string>

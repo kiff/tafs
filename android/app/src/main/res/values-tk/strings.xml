@@ -1562,6 +1562,7 @@
     <string name="error_youre_signed_out">Siz çykdyňyz. Täzeden giriň.</string>
     <string name="export_download_about">Söhbetdeşlikleriňiz we bellikleriňiz, tassyklamalaryňyz we enjamlaryňyz, şeýle hem rolüňiziň hasabyň tafs-laryndan, Card-laryndan we birikmelerinden görmäge rugsat berýän zatlary, bir ýüklemede.</string>
     <string name="export_download_failed">Maglumatlaryňyzy taýýarlap bolmady.</string>
+    <string name="export_download_gone">Bu ýüklenen faýl indi saklanmaýar. Täzesini şu ýerden başlaň: Maglumatlarymy ýükläp al.</string>
     <string name="export_download_kept">Ýüklenen faýl 24 sagat saklanýar. Täze ýükleme ony çalyşýar.</string>
     <string name="export_download_leave">Bu ekrandan çykyp bilersiňiz. Taýýar bolanda şu ýerde bolar.</string>
     <string name="export_download_preparing">Maglumatlaryňyz taýýarlanýar…</string>

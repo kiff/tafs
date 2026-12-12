@@ -1,5 +1,6 @@
 {
   "export.download_about": "Seus chats e notas, suas aprovações e dispositivos, e o que a sua função deixa você ver dos tafs, Cards e conexões da conta, em um só download.",
+  "export.download_gone": "Este download não fica mais guardado. Comece um novo em Baixar meus dados.",
   "export.download_kept": "O download fica guardado por 24 horas. Um novo download substitui o anterior.",
   "export.download_leave": "Você pode sair desta tela. Quando estiver pronto, vai estar aqui.",
   "export.download_preparing": "Preparando os seus dados…",

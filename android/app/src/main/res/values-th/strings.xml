@@ -1510,6 +1510,7 @@
     <string name="error_youre_signed_out">คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้ง</string>
     <string name="export_download_about">แชตและบันทึกของคุณ การอนุมัติและอุปกรณ์ของคุณ และสิ่งที่บทบาทของคุณให้ดูได้จาก taf, Card และการเชื่อมต่อของบัญชี ในการดาวน์โหลดครั้งเดียว</string>
     <string name="export_download_failed">เตรียมข้อมูลของคุณไม่สำเร็จ</string>
+    <string name="export_download_gone">ไฟล์ดาวน์โหลดนี้ไม่ได้เก็บไว้แล้ว เริ่มใหม่ได้จากดาวน์โหลดข้อมูลของฉัน</string>
     <string name="export_download_kept">ไฟล์ดาวน์โหลดจะเก็บไว้ 24 ชั่วโมง การดาวน์โหลดใหม่จะแทนที่ไฟล์นี้</string>
     <string name="export_download_leave">คุณออกจากหน้าจอนี้ได้ เมื่อพร้อมแล้วจะอยู่ที่นี่</string>
     <string name="export_download_preparing">กำลังเตรียมข้อมูลของคุณ…</string>

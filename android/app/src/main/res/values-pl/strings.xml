@@ -1666,6 +1666,7 @@
     <string name="error_youre_signed_out">Nastąpiło wylogowanie. Zaloguj się ponownie.</string>
     <string name="export_download_about">Twoje czaty i notatki, Twoje zatwierdzenia i urządzenia oraz to, co Twoja rola pozwala Ci widzieć z tafs, Card i połączeń konta, w jednym pobraniu.</string>
     <string name="export_download_failed">Nie udało się przygotować Twoich danych.</string>
+    <string name="export_download_gone">Ten plik nie jest już przechowywany. Nowe pobieranie zaczniesz tutaj: Pobierz moje dane.</string>
     <string name="export_download_kept">Pobrany plik jest przechowywany przez 24 godziny. Nowe pobranie go zastępuje.</string>
     <string name="export_download_leave">Możesz opuścić ten ekran. Gdy będzie gotowe, znajdziesz to tutaj.</string>
     <string name="export_download_preparing">Przygotowywanie Twoich danych…</string>

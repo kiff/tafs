@@ -1,6 +1,7 @@
 {
   "export.download_about": "Deine Chats und Notizen, deine Genehmigungen und Geräte und das, was deine Rolle dich von den tafs, Cards und Verbindungen des Kontos sehen lässt, in einem Download.",
   "export.download_failed": "Deine Daten konnten nicht vorbereitet werden.",
+  "export.download_gone": "Dieser Download wird nicht mehr aufbewahrt. Starte einen neuen mit „Meine Daten herunterladen“.",
   "export.download_kept": "Der Download wird 24 Stunden aufbewahrt. Ein neuer ersetzt ihn.",
   "export.download_leave": "Du kannst diesen Bildschirm verlassen. Sobald alles bereit ist, findest du es hier.",
   "export.download_preparing": "Deine Daten werden vorbereitet…",

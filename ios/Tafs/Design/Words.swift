@@ -3023,6 +3023,8 @@ enum Words {
         static var downloadAbout: String { Words.line("export.download_about") }
         /// Your data couldn't be prepared.
         static var downloadFailed: String { Words.line("export.download_failed") }
+        /// This download is no longer kept. Start a new one from Download my data.
+        static var downloadGone: String { Words.line("export.download_gone") }
         /// The download is kept for 24 hours. A new one replaces it.
         static var downloadKept: String { Words.line("export.download_kept") }
         /// You can leave this screen. It'll be here when it's ready.

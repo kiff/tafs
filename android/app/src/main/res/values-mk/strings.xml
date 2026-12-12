@@ -1562,6 +1562,7 @@
     <string name="error_youre_signed_out">Одјавен си. Најави се повторно.</string>
     <string name="export_download_about">Твоите разговори и белешки, твоите одобрувања и уреди, и она што твојата улога ти дозволува да го гледаш од tafовите, Card и врските на сметката, во едно преземање.</string>
     <string name="export_download_failed">Твоите податоци не можеа да се подготват.</string>
+    <string name="export_download_gone">Ова преземање повеќе не се чува. Започни ново од Преземи ги моите податоци.</string>
     <string name="export_download_kept">Преземањето се чува 24 часа. Ново преземање го заменува.</string>
     <string name="export_download_leave">Можеш да го напуштиш овој екран. Кога ќе биде подготвено, ќе го најдеш тука.</string>
     <string name="export_download_preparing">Ги подготвувам твоите податоци…</string>
