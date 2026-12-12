@@ -2711,7 +2711,12 @@ export class Runner {
   async actedSites(run, tabId, granted) {
     const tab = this.chrome.tabs && this.chrome.tabs.get ? await Promise.resolve(this.chrome.tabs.get(tabId)).catch(() => null) : null;
     const trail = run.trail.get(tabId) || [];
-    const sites = [tab && tab.url, trail[trail.length - 1]].map((u) => (u ? siteOf(hostOf(u)) : "")).filter((s) => s && s.includes("."));
+    // The tab's frames too: a frame's own service worker sends as its site, not the tab's.
+    const nav = this.chrome.webNavigation;
+    const frames = nav && nav.getAllFrames ? (await Promise.resolve(nav.getAllFrames({ tabId })).catch(() => null)) || [] : [];
+    const sites = [tab && tab.url, trail[trail.length - 1], ...frames.map((f) => f && f.url)]
+      .map((u) => (u ? siteOf(hostOf(u)) : ""))
+      .filter((s) => s && s.includes("."));
     if (!sites.length) return null;
     return [...new Set([...granted, ...sites])];
   }
@@ -2723,8 +2728,8 @@ export class Runner {
     const sendIds = VIEW_RULES.map((i) => ids[i]);
     const { granted } = fenceDomains(run.sites, run.allowed);
     const sends = { excludedRequestMethods: ["get", "head"], resourceTypes: REQUEST_TYPES };
-    // Whose service workers' sends are stopped: the grant's sites, and under the full scope the site the tab is on too, named or
-    // not (`actedSites`). A full run whose page can't be read stops every worker's while the act runs.
+    // Whose service workers' sends are stopped: the grant's sites, and under the full scope the sites the tab and its frames are on
+    // too, named or not (`actedSites`). A full run whose page can't be read stops every worker's while the act runs.
     const workers = run.full ? await this.actedSites(run, tabId, granted) : granted;
     // The tab's sends, every type named (a form posted by script too, which is the page's own main_frame); its site's service
     // worker's (no tab, -1); and any new WebSocket in the tab.

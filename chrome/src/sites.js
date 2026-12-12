@@ -170,8 +170,8 @@ export function local(host) {
  */
 const HOST_END = "\\.?(:[0-9]*)?([/?#]|$)";
 export const ADDRESS_URLS = Object.freeze([
-  "^[a-z][a-z0-9+.-]*://([^/?#]*@)?(\\[[^/?#\\]]*\\]|([^/?#:@]*\\.)?[0-9]+|[^/?#:@.]+)" + HOST_END,
-  "^[a-z][a-z0-9+.-]*://([^/?#]*@)?[^/?#:@]*\\.(" + LOCAL_SUFFIXES.map((s) => s.slice(1)).join("|") + ")" + HOST_END,
+  "^https?://([^/?#]*@)?(\\[[^/?#\\]]*\\]|([^/?#:@]*\\.)?[0-9]+|[^/?#:@.]+)" + HOST_END,
+  "^https?://([^/?#]*@)?[^/?#:@]*\\.(" + LOCAL_SUFFIXES.map((s) => s.slice(1)).join("|") + ")" + HOST_END,
 ]);
 
 /**

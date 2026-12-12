@@ -5462,6 +5462,40 @@ test("under the full scope a fenced act stops the unnamed site's own service wor
   assert.equal((await go([{ url: "https://www.news.example/x", method: "GET", tabId: "tab" }])).code, null, "a read is no send");
 });
 
+test("under the full scope a frame's own service worker is stopped too, and with no page to read every worker's is", async () => {
+  const signed = await signedFull(NAMED);
+  const page = { read_id: "rd_x", url: "https://www.news.example/", fields: [{ ref: "f1", label: "Search", kind: "text" }], controls: [], links: [] };
+  const go = async (setup, blocked = []) => {
+    const c = fakeChrome({ page });
+    const r = runner(c);
+    const opened = await r.handle(step({ sites: [], sites_signed: signed, url: "https://www.news.example/" }));
+    assert.ok(!opened.error, JSON.stringify(opened.error));
+    const tab = r.runs.get("run_1").tab;
+    setup(c, r.runs.get("run_1"), tab);
+    c.blocked = blocked.map((d) => ({ method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", ...d }));
+    const out = await r.handle(step({ sites: [], sites_signed: signed, op: "act", read_id: opened.page.read_id, act: { kind: "fill", ref: "f1", value: "shoes" } }));
+    const worker = c.calls.filter((x) => x[0] === "dnr" && x[1].addRules).flatMap((x) => x[1].addRules).find((x) => x.priority === 10 && x.action.type === "block" && (x.condition.tabIds || []).includes(-1));
+    return { worker, code: out.error ? out.error.code : null };
+  };
+  const framed = (c) => {
+    c.webNavigation.getAllFrames = async () => [{ frameId: 0, url: "https://www.news.example/" }, { frameId: 4, url: "https://widget.chat.example/box" }];
+  };
+  const { worker } = await go(framed);
+  assert.ok(worker.condition.initiatorDomains.includes("chat.example"), "a frame's site: " + JSON.stringify(worker.condition.initiatorDomains));
+  assert.ok(worker.condition.initiatorDomains.includes("news.example"), "the tab's site still");
+  assert.equal((await go(framed, [{ url: "https://api.chat.example/send", tabId: -1, initiator: "https://widget.chat.example" }])).code, "sent_data", "the frame's worker");
+  // No page to read: the tab's address gone, its trail empty, its frames unknown. Every worker's sends stop while the act runs.
+  const blind = await go((c, run, tab) => {
+    c.tabs.get = async () => {
+      throw new Error("No tab with id");
+    };
+    run.trail.set(tab, []);
+  });
+  assert.ok(blind.worker, "a worker rule with no page read");
+  assert.equal(blind.worker.condition.initiatorDomains, undefined, "every worker's: " + JSON.stringify(blind.worker.condition));
+  assert.deepEqual(blind.worker.condition.tabIds, [-1]);
+});
+
 test("an IP address or a local name is blocked by Chrome's own rule in every scope, frames included, as refuseURL refuses it", async () => {
   const signed = await signedFull(NAMED);
   for (const opening of [step(), step({ sites: [], sites_signed: signed, url: "https://news.example/" })]) {
@@ -5481,9 +5515,11 @@ test("an IP address or a local name is blocked by Chrome's own rule in every sco
   for (const url of ["https://192.168.1.1/", "https://10.0.0.1:8443/admin", "https://[::1]/", "https://[fe80::1]:8443/", "https://router.lan/",
     "https://nas.home.arpa/", "https://printer.local./", "https://localhost/", "https://intranet/", "https://box.corp:8080/x", "https://a.internal/?q=1",
     "https://shop.example/", "https://lan.example/", "https://example.com/192.168.1.1", "https://example.com/?h=router.lan", "https://www.news.example:8443/",
-    "https://local.example/", "https://x.co.uk/"]) {
+    "https://local.example/", "https://x.co.uk/", "chrome-extension://abcdefghijklmnop/page.html", "chrome-extension://router/x"]) {
     assert.equal(re.test(url), (refuseURL(url, ["shop.example"], [], true) || {}).code === "address_private", url);
   }
+  // A page sent to plain http (a redirect) is held the same; an extension's own page never is.
+  for (const url of ["http://192.168.1.1/", "http://router.lan/admin"]) assert.ok(re.test(url), url);
 });
 
 test("under the full scope a session cookie on an unnamed site the run's tab went to holds the run for Resume", async () => {
