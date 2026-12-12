@@ -306,11 +306,14 @@ speech model's languages, and the Speech to text locales):
      (`voice_alone_long`, an answer rather than a greeting), and whether the switch was on (`all_to_taf`), never a word.
    - **The voice's own words heard back are dropped** (`echo.ts`). A device whose echo cancelling is off, or a
      loudspeaker turned up, lets the microphone hear the voice. The relay keeps what the voice said (Voice Live's
-     transcript of its own audio) for 20 s from its last word played, in memory only. Each heard sentence that closely
-     matches it is dropped, logged `echo:dropped` with no text: never sent to the taf, never shown as the person's
+     transcript of its own audio) for 20 s from its last word played, in memory only. Echo is heard while the voice plays,
+     so only a turn that overlapped the voice being heard, or began within 1 s of its last word (`ECHO_AFTER_MS`), is
+     checked: the same words said later are the person's, a confirmation that repeats the voice's question included. In
+     such a turn, each sentence that closely matches what the voice said is dropped, logged `echo:dropped` with no text: never sent to the taf, never shown as the person's
      words, while the rest of the turn is kept as said. "Closely" is at least three words (two characters counting as
      one in Chinese, Japanese, Thai, Lao and Khmer), 80% of them found in the same order in one answer the voice gave.
-     A word or two repeated on purpose ("tomorrow?") is the person's, and so are the same words 20 s on. A language
+     A word or two repeated on purpose ("tomorrow?") is the person's. At most 120 words of a sentence and of an answer are
+     compared, so one long transcript never stalls a turn. A language
      written without sentence marks (Thai) has an echo dropped only as a turn of its own.
    - **The check's answer** carries `left_seconds`, `more` (whether more can be held) and `credits_per_minute`. The relay
      sets the call's end from it at each check. A tafs cloud that never says `more` ends calls at their first hold, as

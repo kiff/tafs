@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { CANCEL, cancelResponse, resultsNote, say, toolOutput, type Heard, type ToolStatus } from "./live.js";
-import { ECHO_KEEP_MS, echoWords, withoutEcho } from "./echo.js";
+import { ECHO_AFTER_MS, ECHO_KEEP_MS, echoWords, withoutEcho } from "./echo.js";
 import type { LiveEvent } from "./responses.js";
 import type { VoiceResult } from "./results.js";
 import type { HeldMail, RunEvent } from "./stream.js";
@@ -114,6 +114,8 @@ export interface EngineDeps {
 interface Item {
   id: string;
   transcript: string | null;
+  /** When the person's speech started and stopped, as Voice Live heard it. */
+  startedAt: number;
   stoppedAt: number;
   sent?: boolean;
   stop?: boolean;
@@ -195,6 +197,11 @@ export class VoiceCall {
   private mutedSince = 0;
   /** What the voice said lately, as words, with when its last word was heard: for the echo check only. */
   private voiceSaid: { words: string[]; at: number }[] = [];
+  /** When the voice was heard lately (from its first audio to its last word played), and when it began now. */
+  private voiceHeard: { from: number; to: number }[] = [];
+  private spokeFrom = 0;
+  /** When the person's current speech started. */
+  private speechFrom = 0;
   /** The responses that are the engine's own lines (the taf's answer, a read-back), not Voice Live's answer to a turn. */
   private lineResponses = new Set<string>();
   /** The person's last turn: whether a tool took it, and how many words the voice said in answer. Counts only. */
@@ -306,6 +313,13 @@ export class VoiceCall {
     this.settleTurnAnswer();
     return { ...this.alone };
   }
+  /**
+   * Whether a turn overlapped the voice being heard, or began within ECHO_AFTER_MS of its last word. The person's speech
+   * stops the voice, so its span is closed by the time their words come.
+   */
+  private heardOverVoice(it: Item): boolean {
+    return this.voiceHeard.some((x) => x.from <= it.stoppedAt && x.to + ECHO_AFTER_MS >= it.startedAt);
+  }
   /** What the voice said in the last ECHO_KEEP_MS, for the echo check (echo.ts). */
   private recentlySaid(): string[][] {
     return this.voiceSaid.filter((x) => this.now() - x.at <= ECHO_KEEP_MS).map((x) => x.words);
@@ -411,6 +425,7 @@ export class VoiceCall {
     if (this.ended) return;
     switch (h.kind) {
       case "speech_started":
+        this.speechFrom = this.now();
         // The person talks over the voice: it stops (Voice Live cancels its own response, and a line is cancelled by
         // its id; the app stops playing). A line still waiting is dropped: the person's turn comes first.
         if (this.speaking && this.responseId) this.d.toVoice(cancelResponse(this.responseId));
@@ -432,7 +447,7 @@ export class VoiceCall {
         this.turnAnswerDue = true;
         this.armLines();
         this.idle();
-        this.items.push({ id: h.item || randomUUID(), transcript: null, stoppedAt: this.now() });
+        this.items.push({ id: h.item || randomUUID(), transcript: null, startedAt: this.speechFrom || this.now(), stoppedAt: this.now() });
         if (this.window) Object.assign(this.window, { answering: true, answerStarted: false });
         if (!this.window && !this.run && !this.held) this.setState("heard");
         break;
@@ -453,7 +468,9 @@ export class VoiceCall {
         break;
       case "transcript": {
         const it = this.items.find((i) => i.id === h.item);
-        const own = withoutEcho(h.text, this.recentlySaid());
+        // Only a turn heard while the voice could be heard, or within ECHO_AFTER_MS of its last word, can hold its echo:
+        // the same words said later are the person's (a confirmation that repeats the voice's question).
+        const own = it && this.heardOverVoice(it) ? withoutEcho(h.text, this.recentlySaid()) : { text: h.text, dropped: 0 };
         // The voice's own sentences heard back are dropped (echo.ts), logged as a code: no word of either side.
         if (own.dropped) this.log("echo:dropped");
         const text = own.text;
@@ -500,6 +517,7 @@ export class VoiceCall {
 
   private voiceStarted() {
     this.speaking = true;
+    this.spokeFrom = this.now();
     this.setState("speaking");
     this.replyStarted();
   }
@@ -519,6 +537,7 @@ export class VoiceCall {
     if (!this.speaking) return;
     this.speaking = false;
     this.spokeEndAt = this.now();
+    this.voiceHeard = [...this.voiceHeard.filter((x) => this.now() - x.to <= ECHO_KEEP_MS), { from: this.spokeFrom, to: this.now() }].slice(-20);
     this.replyStopped();
     this.setState(this.restState());
     this.flushStatus();

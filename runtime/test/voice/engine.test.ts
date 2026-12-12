@@ -796,6 +796,35 @@ test("the voice's own words heard back never reach the taf or the person's bubbl
   assert.ok(t.logs.every((l) => !/question|about/i.test(l)));
 });
 
+// A person confirming often repeats the voice's question. Echo is heard while the voice plays: the same words a moment
+// after its last word are the person's yes, and reach the taf.
+test("a confirmation that repeats the voice's question, said after it, is kept; the same words over the voice are its echo", async () => {
+  const voiceAsks = (t: ReturnType<typeof harness>, id: string) => {
+    t.call.onHeard({ kind: "response_created", response: id });
+    t.call.onHeard({ kind: "audio", response: id, pcm: Buffer.alloc(48 * 2500) });
+    t.call.onHeard({ kind: "said", response: id, text: "Shall I send the refund of 140 euros to Ana now?" });
+    t.call.onHeard({ kind: "audio_done" });
+    t.call.onHeard({ kind: "response_done", status: "completed", response: id });
+  };
+  for (const yes of ["Yes, send the refund of 140 euros to Ana now.", "Send the refund of 140 euros to Ana."]) {
+    const t = harness({ run: () => [{ event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
+    voiceAsks(t, "r_ask");
+    // The voice's last word, then 2 s before the person answers.
+    await vi.advanceTimersByTimeAsync(2500 + 2000);
+    t.turn(yes);
+    t.tool("send_to_taf", { request: "send the refund" });
+    await vi.advanceTimersByTimeAsync(2600);
+    assert.deepEqual(sends(t), [`send:${yes}`], yes);
+    assert.ok(!t.logs.includes("echo:dropped"), yes);
+  }
+  // Heard while the voice is still playing: its own words.
+  const t = harness({ run: () => [{ event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
+  voiceAsks(t, "r_ask");
+  await vi.advanceTimersByTimeAsync(2000);
+  t.turn("Shall I send the refund of 140 euros to Ana now?");
+  assert.ok(t.logs.includes("echo:dropped"));
+});
+
 test("a turn that is only the voice's echo sends nothing; a word of it repeated, or the same words 20 s on, is the person's", async () => {
   const t = harness({ run: () => [{ event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
   t.voiceSays(2000);

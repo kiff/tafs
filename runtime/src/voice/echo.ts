@@ -1,7 +1,7 @@
 /**
  * The voice's own words heard back through the person's microphone (a device whose echo cancelling is off, or a
- * loudspeaker turned up) are not the person's. The engine keeps what the voice said for ECHO_KEEP_MS, and each heard
- * sentence that closely matches one of those answers is dropped: never sent to the taf, never shown as the person's
+ * loudspeaker turned up) are not the person's. The engine keeps what the voice said for ECHO_KEEP_MS, and in a turn
+ * heard while the voice could be heard (ECHO_AFTER_MS), each sentence that closely matches one of those answers is dropped: never sent to the taf, never shown as the person's
  * words. The rest of the turn is kept (the owner's iPad call, 12 Dec: "I have a question. What would you like done with
  * it? I want to know what this is about.", whose middle sentence was the voice's own).
  *
@@ -14,6 +14,14 @@
 
 /** How long what the voice said is kept for the check, from when its last word was heard. */
 export const ECHO_KEEP_MS = 20_000;
+/**
+ * Echo is heard while the voice plays: only a turn that overlapped the voice being heard, or began within this much of
+ * its last word, is checked. The same words said later are the person's own, a confirmation that repeats the voice's
+ * question included ("Yes, send the refund of 140 euros to Ana now.").
+ */
+export const ECHO_AFTER_MS = 1000;
+/** The words compared at most, of a heard sentence and of an answer, so one long transcript never stalls a turn. */
+export const ECHO_MAX_WORDS = 120;
 /** A heard sentence shorter than this is never taken for an echo: a person repeats a word on purpose. */
 export const ECHO_MIN_WORDS = 3;
 /** The share of a heard sentence's words that must appear, in order, in one answer the voice gave. */
@@ -25,7 +33,7 @@ const ONE_CHARACTER = new RegExp(`^[${UNSPACED}]`, "u");
 
 /** A text's words, compared without case, accents' composition or punctuation. */
 export function echoWords(text: string): string[] {
-  return (text.normalize("NFKC").toLowerCase().match(WORD) ?? []).map((w) => w.normalize("NFD").replace(/\p{M}+/gu, ""));
+  return (text.normalize("NFKC").toLowerCase().match(WORD) ?? []).slice(0, ECHO_MAX_WORDS).map((w) => w.normalize("NFD").replace(/\p{M}+/gu, ""));
 }
 
 /** The longest run of a's words found in b in the same order (not necessarily side by side). */
