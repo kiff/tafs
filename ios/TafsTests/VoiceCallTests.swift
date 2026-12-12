@@ -685,7 +685,7 @@ final class VoiceCallTests: XCTestCase {
     func testAnOpenCallSendsItsMicrophonesCountsUntilItEnds() async throws {
         let dialer = Dialer(), sound = Sound()
         sound.counts = VoiceRelay.MicCounts(buffers: 50, converted: 48, failed: 2, bytes: 98_304, channels: 3, rate: 48_000,
-                                            processed: 0, peak: 1_234, played: 37, playDropped: 1,
+                                            processed: 0, peak: 9_999, played: 37, playDropped: 1,
                                             voiceRMS: 2_100, voicePeak: 9_000, loudRMS: 5_190, loudPeak: 23_000)
         let session = VoiceSession(start: start, dialer: dialer, audio: sound)
         session.micEvery = 20_000_000
@@ -693,6 +693,10 @@ final class VoiceCallTests: XCTestCase {
         try await Task.sleep(nanoseconds: 80_000_000)
         XCTAssertFalse(dialer.line.texts.contains { $0.contains(#""type":"mic""#) }, "nothing before the microphone runs")
         session.lineOpened()
+        // One frame sent at 1,234: `peak` is what went to the relay, not the 9,999 the microphone's tap heard.
+        var sent = Data()
+        for _ in 0..<480 { withUnsafeBytes(of: Int16(1_234).littleEndian) { sent.append(contentsOf: $0) } }
+        session.recorded(sent)
         dialer.line.frames = [Data(count: 960), Data(count: 960)]
         try await Task.sleep(nanoseconds: 120_000_000)
         let mic = try XCTUnwrap(dialer.line.texts.last { $0.contains(#""type":"mic""#) })
@@ -707,7 +711,7 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(read["sent"] as? Int, 2)
         XCTAssertEqual(read["send_failed"] as? Int, 1)
         XCTAssertEqual(read["processed"] as? Int, 0, "the capture went on without voice processing")
-        XCTAssertEqual(read["peak"] as? Int, 1_234)
+        XCTAssertEqual(read["peak"] as? Int, 1_234, "what was sent, never what the tap heard")
         XCTAssertEqual(read["played"] as? Int, 37, "the taf's sound given to the speaker")
         XCTAssertEqual(read["play_dropped"] as? Int, 1)
         XCTAssertEqual(read["voice_rms"] as? Int, 2_100, "the voice as the relay sent it")
