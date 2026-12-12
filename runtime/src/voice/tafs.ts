@@ -174,12 +174,17 @@ export class CallLink implements TafLink {
     return voiceResults(Array.isArray(j.results) ? j.results : [], this.call.car);
   }
 
-  /** The check every 15 s: the seconds so far; what's left, or the refusal that ends the call. */
-  async check(seconds: number): Promise<{ left_seconds: number }> {
+  /**
+   * The check every 15 s: the seconds so far; what's left, or the refusal that ends the call. `more` is whether tafs
+   * cloud may still extend the call's hold (undefined from one that never says, so the call ends at what's left, as before),
+   * and `credits_per_minute` the rate past the included minutes, when it says one.
+   */
+  async check(seconds: number): Promise<{ left_seconds: number; more?: boolean; credits_per_minute?: number }> {
     const r = await this.f(`${this.ep.tafs}/v1/voice/calls/${encodeURIComponent(this.call.call)}/check`, { method: "POST", headers: this.headers(true), body: JSON.stringify({ seconds }) });
     if (!r.ok) throw new Refused(r.status, (await codeOf(r)).code);
-    const j = (await r.json()) as { left_seconds?: unknown };
-    return { left_seconds: typeof j.left_seconds === "number" ? j.left_seconds : 0 };
+    const j = (await r.json()) as { left_seconds?: unknown; more?: unknown; credits_per_minute?: unknown };
+    const rate = typeof j.credits_per_minute === "number" && Number.isFinite(j.credits_per_minute) && j.credits_per_minute > 0 ? j.credits_per_minute : undefined;
+    return { left_seconds: typeof j.left_seconds === "number" ? j.left_seconds : 0, ...(typeof j.more === "boolean" ? { more: j.more } : {}), ...(rate ? { credits_per_minute: rate } : {}) };
   }
 
   /**

@@ -211,10 +211,16 @@ export const LANGUAGE_NAMES: Record<Lang, string> = {
 /** The line tafs cloud opens a Coach message with for a person whose app is in another language than English. */
 export const LANGUAGE_LINE = "[tafs language]";
 
+/**
+ * One language per answer: on 12 Dec an English message to an inbox taf, from a Spanish app, was answered "Quatre e-mails
+ * non lus … Je réponds en anglais, comme votre message": French from the mails it read, then a word about the language.
+ */
+const ONE_LANGUAGE = " Write the whole answer in that one language, from its first word: never two, and never a word about which language you answer in or why.";
+
 /** How a reply's language is chosen, said to Coach and to every taf (docs/languages.md). */
 function replyRule(lang: Lang): string {
   const name = LANGUAGE_NAMES[lang];
-  return `The person writing reads ${name} (${lang}), from their app. Answer them in the language of their message; if that isn't clear (a short line, a number, a name), in ${name}. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).`;
+  return `The person writing reads ${name} (${lang}), from their app. Answer them in the language of their message; if that isn't clear (a short line, a number, a name), in ${name}. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).${ONE_LANGUAGE}`;
 }
 
 /**
@@ -233,7 +239,7 @@ export function withLanguage(text: string, lang: Lang, _before: Lang = "en"): st
  * sends its browser's own, which says nothing about them (a French Chrome, an English owner: "Wiki lookup" came back in French).
  */
 function extensionReplyRule(): string {
-  return "Answer in the language of the person's message; if that isn't clear (a short line, a number, a name), in the language of this conversation so far, else in English. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).";
+  return `Answer in the language of the person's message; if that isn't clear (a short line, a number, a name), in the language of this conversation so far, else in English. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).${ONE_LANGUAGE}`;
 }
 
 /**

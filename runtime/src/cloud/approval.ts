@@ -89,7 +89,7 @@ export interface ApprovalGrant {
  * refused one and then its redraft (Eval 43690861487's Refunds). The rest (no draft, a removed taf, another app first,
  * a read that didn't come back) wait for the owner's tap, as before.
  */
-export const REDRAFT_CODES: ReadonlySet<string> = new Set(["rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "on_demand", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
+export const REDRAFT_CODES: ReadonlySet<string> = new Set(["rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
   "rules_on_exceed", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
   "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool", "browse_act_opens", "item_cards"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
@@ -223,13 +223,6 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // that class, and KIFF still asks for each call: the Card says so (every call asks), so what the owner signs is what runs.
   const act = browseOpensOff(draft.cards);
   if (act) return { outcome: "answered", answer: `failed: ${BROWSE_OPENS_OFF[act.kind](act.tool)} Draft it again that way, and change nothing else.`, note: W.browseActOpens(act.tool), code: "browse_act_opens" };
-  // An app set up on demand (kiff/planque#87) asks for every change: a draft that lets one of its writes run outright
-  // isn't signed, and Coach hears why, so the default holds here, not only in its words. Any other app's writes are the
-  // owner's choice on the Card, per write.
-  const letsRun = onDemandLetsRun(grant, draft.cards);
-  if (letsRun) {
-    return { outcome: "answered", answer: `failed: ${vendor} was set up on demand, so every write and money tool of it must ask the owner each time (0 a day, held); the draft lets "${letsRun}" run without asking. Draft it again with that tool held.`, note: W.onDemandLetsRun(vendor, letsRun), code: "on_demand" };
-  }
   // Every tool the taf was given goes on a Card, the reads too: a draft that leaves one uncovered,
   // with no Card in force covering it either, isn't signed, and Coach hears which. A draft read
   // without its Cards, or Cards in force that can't be read, isn't signed on trust.
@@ -582,26 +575,6 @@ export function browseOpensOff(cards: unknown[]): BrowseOpensOff | undefined {
   return undefined;
 }
 
-export function onDemandLetsRun(grant: ApprovalGrant, cards: unknown[]): string | undefined {
-  if (grant.on_demand !== true) return undefined;
-  const writes = (grant.request.tools ?? []).filter((t) => !t.read_only && !t.setup_reads);
-  // KIFF matches a Card's action to a tool ignoring case, and trims a quantity: so does this.
-  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
-  for (const t of writes) {
-    const name = fold(t.name || t.tool);
-    if (!name) continue;
-    for (const raw of cards) {
-      const card = raw as { on_exceed?: unknown; grants?: unknown; aggregates?: unknown };
-      const actions = Array.isArray(card.grants) ? card.grants.map((g) => fold((g as { action?: unknown }).action)) : [];
-      if (!actions.includes(name)) continue;
-      const asks = card.on_exceed === "owner" && Array.isArray(card.aggregates)
-        && card.aggregates.some((a) => fold((a as { quantity?: unknown }).quantity) === "count" && (a as { limit?: unknown }).limit === 0);
-      if (!asks) return t.title || t.name || t.tool || name;
-    }
-  }
-  return undefined;
-}
-
 /**
  * The step a tap asks once another app the draft's Cards cover is still waiting: a combined step (the tools or the key with
  * the Card) becomes this app's own step without the Card, as `decideCoded` falls through on `waitsFor` (the Card comes with the
@@ -941,7 +914,6 @@ export function approvalWords(lang: Lang = "en") {
     rulesUnsaid: w.approval_rules_unsaid,
     rulesUnagreed: w.approval_rules_unagreed,
     rulesRequired: w.approval_rules_required,
-    onDemandLetsRun: w.approval_on_demand,
     criticalKey: w.approval_critical_key,
     driveKey: w.approval_drive_key,
     windowClosed: w.approval_window_closed,
