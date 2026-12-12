@@ -638,12 +638,19 @@ final class PhoneVoiceAudio: VoiceAudio {
         })
     }
 
-    /// The call's audio after an interruption or a route change: the session active again, and the engine and the player
-    /// started again where they stopped. Nothing once the call has stopped.
+    /// The call's audio after an interruption or a route change: the session active again, and, where the engine stopped,
+    /// the microphone captured again from scratch, as the silent-tap fallback does (a mode or route change can change the
+    /// input's format, so the old tap and its converter don't carry over), then the engine and the player started again.
+    /// Nothing once the call has stopped; a capture that can't be made again ends the call.
     func resume() {
         guard running else { return }
         try? AVAudioSession.sharedInstance().setActive(true)
-        if !engine.isRunning { try? engine.start() }
+        if !engine.isRunning {
+            engine.inputNode.removeTap(onBus: 0)
+            guard capture(processed: processed) else { return stop() }
+            engine.prepare()
+            do { try engine.start() } catch { return stop() }
+        }
         if !player.isPlaying { player.play() }
         Self.log.notice("voice_resumed=\(self.engine.isRunning, privacy: .public)")
     }

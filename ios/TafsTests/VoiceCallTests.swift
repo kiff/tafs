@@ -495,7 +495,7 @@ final class VoiceCallTests: XCTestCase {
         let session = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
         XCTAssertTrue(session.contains("forName: AVAudioSession.interruptionNotification"))
         XCTAssertTrue(session.contains("forName: .AVAudioEngineConfigurationChange, object: engine"))
-        XCTAssertTrue(session.contains("if !engine.isRunning { try? engine.start() }"))
+        XCTAssertTrue(session.contains("guard capture(processed: processed) else { return stop() }"), "the microphone captured again")
     }
 
     /// The Audio button's icon follows the output's kind, and a tap lists the outputs unless an iPhone has only its own:
