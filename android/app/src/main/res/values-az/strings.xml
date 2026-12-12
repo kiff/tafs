@@ -1565,9 +1565,11 @@
     <string name="export_download_gone">Bu endirmə artıq saxlanılmır. Yenisini buradan başladın: «Məlumatlarımı endir».</string>
     <string name="export_download_kept">Endirmə 24 saat saxlanılır. Yeni endirmə onu əvəz edir.</string>
     <string name="export_download_leave">Bu ekranı tərk edə bilərsiniz. Hazır olanda burada olacaq.</string>
+    <string name="export_download_not_saved">Məlumatlarınız saxlanılmadı: bu %1$s faylı saxlaya bilmədi. Bir az yer boşaldın və ya başqa yer seçin, sonra yenidən cəhd edin.</string>
     <string name="export_download_preparing">Məlumatlarınız hazırlanır…</string>
     <string name="export_download_ready">Hazırdır · %1$s</string>
     <string name="export_download_row">Məlumatlarımı endir</string>
+    <string name="export_download_stopped">Məlumatlarınız endirilmədi. Bağlantınızı yoxlayın və yenidən cəhd edin.</string>
     <string name="export_kiff_export">Card-lar, qərarlar və qeydlər KIFF-in ixracındadır. Onu admin %1$s ünvanından endirir.</string>
     <string name="export_not_exported">Söhbətləriniz ixrac edilmədi. %1$s</string>
     <string name="export_not_offered">Fayllar bu telefonda saxlanıla bilmədi. Bir az yer boşaldın, sonra yenidən cəhd edin.</string>

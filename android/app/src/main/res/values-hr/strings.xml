@@ -1617,9 +1617,11 @@
     <string name="export_download_gone">Ovo se preuzimanje više ne čuva. Pokrenite novo putem Preuzmi moje podatke.</string>
     <string name="export_download_kept">Preuzimanje se čuva 24 sata. Novo preuzimanje ga zamjenjuje.</string>
     <string name="export_download_leave">Možete napustiti ovaj zaslon. Kad bude spremno, naći ćete ga ovdje.</string>
+    <string name="export_download_not_saved">Vaši podaci nisu spremljeni: ovaj uređaj (%1$s) nije mogao spremiti datoteku. Oslobodite malo prostora ili odaberite drugo mjesto pa pokušajte ponovno.</string>
     <string name="export_download_preparing">Priprema vaših podataka…</string>
     <string name="export_download_ready">Spremno · %1$s</string>
     <string name="export_download_row">Preuzmi moje podatke</string>
+    <string name="export_download_stopped">Vaši podaci nisu preuzeti. Provjerite vezu i pokušajte ponovno.</string>
     <string name="export_kiff_export">Cardovi, odluke i zapisi nalaze se u KIFF-ovu izvozu. Administrator ga preuzima na %1$s.</string>
     <string name="export_not_exported">Vaši razgovori nisu izvezeni. %1$s</string>
     <string name="export_not_offered">Datoteke nije bilo moguće spremiti na ovaj telefon. Oslobodite malo prostora pa pokušajte ponovno.</string>

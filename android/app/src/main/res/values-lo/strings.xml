@@ -1513,9 +1513,11 @@
     <string name="export_download_gone">ການດາວໂຫຼດນີ້ບໍ່ໄດ້ຖືກເກັບໄວ້ອີກແລ້ວ. ເລີ່ມໃໝ່ຈາກ «ດາວໂຫຼດຂໍ້ມູນຂອງຂ້ອຍ».</string>
     <string name="export_download_kept">ການດາວໂຫຼດຖືກເກັບໄວ້ 24 ຊົ່ວໂມງ. ການດາວໂຫຼດໃໝ່ຈະແທນທີ່ມັນ.</string>
     <string name="export_download_leave">ທ່ານອອກຈາກໜ້າຈໍນີ້ໄດ້. ເມື່ອພ້ອມແລ້ວ ມັນຈະຢູ່ທີ່ນີ້.</string>
+    <string name="export_download_not_saved">ບໍ່ໄດ້ບັນທຶກຂໍ້ມູນຂອງທ່ານ: %1$s ນີ້ບັນທຶກໄຟລ໌ບໍ່ໄດ້. ກະລຸນາເຮັດພື້ນທີ່ວ່າງ ຫຼື ເລືອກບ່ອນອື່ນ ແລ້ວລອງໃໝ່.</string>
     <string name="export_download_preparing">ກຳລັງກະກຽມຂໍ້ມູນຂອງທ່ານ…</string>
     <string name="export_download_ready">ພ້ອມແລ້ວ · %1$s</string>
     <string name="export_download_row">ດາວໂຫຼດຂໍ້ມູນຂອງຂ້ອຍ</string>
+    <string name="export_download_stopped">ບໍ່ໄດ້ດາວໂຫຼດຂໍ້ມູນຂອງທ່ານ. ກວດການເຊື່ອມຕໍ່ຂອງທ່ານ ແລ້ວລອງໃໝ່.</string>
     <string name="export_kiff_export">Card, ການຕັດສິນໃຈ ແລະ ບັນທຶກ ຢູ່ໃນການສົ່ງອອກຂອງ KIFF. ຜູ້ດູແລຈະດາວໂຫຼດມັນທີ່ %1$s.</string>
     <string name="export_not_exported">ສົ່ງອອກການສົນທະນາຂອງທ່ານບໍ່ສຳເລັດ. %1$s</string>
     <string name="export_not_offered">ບັນທຶກໄຟລ໌ໃນໂທລະສັບນີ້ບໍ່ໄດ້. ກະລຸນາເຮັດພື້ນທີ່ວ່າງ ແລ້ວລອງໃໝ່.</string>

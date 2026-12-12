@@ -3029,12 +3029,16 @@ enum Words {
         static var downloadKept: String { Words.line("export.download_kept") }
         /// You can leave this screen. It'll be here when it's ready.
         static var downloadLeave: String { Words.line("export.download_leave") }
+        /// Your data wasn't saved: this {device} couldn't save the file. Free up some space or choose another place, then try again.
+        static func downloadNotSaved(device: String) -> String { Words.line("export.download_not_saved", device, Words.demonstrative(device)) }
         /// Preparing your data…
         static var downloadPreparing: String { Words.line("export.download_preparing") }
         /// Ready · {size}
         static func downloadReady(size: String) -> String { Words.line("export.download_ready", size) }
         /// Download my data
         static var downloadRow: String { Words.line("export.download_row") }
+        /// Your data didn't download. Check your connection and try again.
+        static var downloadStopped: String { Words.line("export.download_stopped") }
         /// Cards, decisions and records are in KIFF's export. An admin downloads it at {page}.
         static func kiffExport(page: String) -> String { Words.line("export.kiff_export", page) }
         /// Your chats weren't exported. {why}

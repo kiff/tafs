@@ -1513,9 +1513,11 @@
     <string name="export_download_gone">Unduhan ini tidak disimpan lagi. Mulai yang baru dari Unduh data saya.</string>
     <string name="export_download_kept">Unduhan disimpan selama 24 jam. Unduhan baru menggantikannya.</string>
     <string name="export_download_leave">Anda boleh meninggalkan layar ini. Saat sudah siap, Anda akan menemukannya di sini.</string>
+    <string name="export_download_not_saved">Data Anda tidak tersimpan: %1$s ini tidak dapat menyimpan file. Kosongkan sedikit ruang atau pilih tempat lain, lalu coba lagi.</string>
     <string name="export_download_preparing">Menyiapkan data Anda…</string>
     <string name="export_download_ready">Siap · %1$s</string>
     <string name="export_download_row">Unduh data saya</string>
+    <string name="export_download_stopped">Data Anda tidak terunduh. Periksa koneksi Anda lalu coba lagi.</string>
     <string name="export_kiff_export">Card, keputusan, dan catatan ada di ekspor KIFF. Admin mengunduhnya di %1$s.</string>
     <string name="export_not_exported">Obrolan Anda tidak diekspor. %1$s</string>
     <string name="export_not_offered">File tidak dapat disimpan di ponsel ini. Kosongkan sedikit ruang, lalu coba lagi.</string>

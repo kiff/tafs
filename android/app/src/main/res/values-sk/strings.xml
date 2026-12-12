@@ -1669,9 +1669,11 @@
     <string name="export_download_gone">Tento stiahnutý súbor už nie je k dispozícii. Nové stiahnutie spustíte cez Stiahnuť moje údaje.</string>
     <string name="export_download_kept">Stiahnutý súbor je k dispozícii 24 hodín. Nové stiahnutie ho nahradí.</string>
     <string name="export_download_leave">Túto obrazovku môžete opustiť. Keď bude všetko pripravené, nájdete to tu.</string>
+    <string name="export_download_not_saved">Vaše údaje sa neuložili: tento %1$s nemohol uložiť súbor. Uvoľnite miesto alebo vyberte iné umiestnenie a skúste to znova.</string>
     <string name="export_download_preparing">Pripravujem vaše údaje…</string>
     <string name="export_download_ready">Pripravené · %1$s</string>
     <string name="export_download_row">Stiahnuť moje údaje</string>
+    <string name="export_download_stopped">Vaše údaje sa nestiahli. Skontrolujte pripojenie a skúste to znova.</string>
     <string name="export_kiff_export">Card, rozhodnutia a záznamy sú v exporte KIFF. Stiahne ho správca na %1$s.</string>
     <string name="export_not_exported">Vaše chaty sa neexportovali. %1$s</string>
     <string name="export_not_offered">Súbory sa v tomto telefóne nepodarilo uložiť. Uvoľnite miesto a skúste to znova.</string>

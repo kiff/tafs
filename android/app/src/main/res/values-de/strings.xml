@@ -1565,9 +1565,11 @@
     <string name="export_download_gone">Dieser Download wird nicht mehr aufbewahrt. Starte einen neuen mit „Meine Daten herunterladen“.</string>
     <string name="export_download_kept">Der Download wird 24 Stunden aufbewahrt. Ein neuer ersetzt ihn.</string>
     <string name="export_download_leave">Du kannst diesen Bildschirm verlassen. Sobald alles bereit ist, findest du es hier.</string>
+    <string name="export_download_not_saved">Deine Daten wurden nicht gespeichert: Dieses %1$s konnte die Datei nicht speichern. Schaffe etwas Platz oder wähle einen anderen Ort und versuch es dann erneut.</string>
     <string name="export_download_preparing">Deine Daten werden vorbereitet…</string>
     <string name="export_download_ready">Bereit · %1$s</string>
     <string name="export_download_row">Meine Daten herunterladen</string>
+    <string name="export_download_stopped">Deine Daten wurden nicht heruntergeladen. Prüfe deine Verbindung und versuch es erneut.</string>
     <string name="export_kiff_export">Cards, Entscheidungen und Aufzeichnungen sind in KIFFs Export. Ein Admin lädt ihn unter %1$s herunter.</string>
     <string name="export_not_exported">Deine Chats wurden nicht exportiert. %1$s</string>
     <string name="export_not_offered">Die Dateien konnten auf diesem Telefon nicht gespeichert werden. Schaffe etwas Platz und versuch es dann erneut.</string>

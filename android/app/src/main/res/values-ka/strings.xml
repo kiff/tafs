@@ -1565,9 +1565,11 @@
     <string name="export_download_gone">ეს ჩამოტვირთვა აღარ ინახება. ახალი დაიწყეთ აქედან: „ჩემი მონაცემების ჩამოტვირთვა“.</string>
     <string name="export_download_kept">ჩამოტვირთვა ინახება 24 საათის განმავლობაში. ახალი ჩამოტვირთვა მას ცვლის.</string>
     <string name="export_download_leave">შეგიძლიათ დატოვოთ ეს ეკრანი. როცა მზად იქნება, აქ იპოვით.</string>
+    <string name="export_download_not_saved">თქვენი მონაცემები არ შეინახა: ამ მოწყობილობამ (%1$s) ფაილი ვერ შეინახა. გაათავისუფლეთ ადგილი ან აირჩიეთ სხვა მდებარეობა და სცადეთ ხელახლა.</string>
     <string name="export_download_preparing">თქვენი მონაცემები მზადდება…</string>
     <string name="export_download_ready">მზადაა · %1$s</string>
     <string name="export_download_row">ჩემი მონაცემების ჩამოტვირთვა</string>
+    <string name="export_download_stopped">თქვენი მონაცემები არ ჩამოიტვირთა. შეამოწმეთ კავშირი და სცადეთ ხელახლა.</string>
     <string name="export_kiff_export">Card-ები, გადაწყვეტილებები და ჩანაწერები KIFF-ის ექსპორტშია. ადმინისტრატორი მას %1$s-დან ჩამოტვირთავს.</string>
     <string name="export_not_exported">თქვენი ჩატები არ ექსპორტირდა. %1$s</string>
     <string name="export_not_offered">ფაილები ამ ტელეფონზე ვერ შეინახა. გაათავისუფლეთ ადგილი და სცადეთ ხელახლა.</string>

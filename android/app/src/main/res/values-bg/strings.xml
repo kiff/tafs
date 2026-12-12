@@ -1565,9 +1565,11 @@
     <string name="export_download_gone">Това изтегляне вече не се пази. Започнете ново от „Изтегляне на моите данни“.</string>
     <string name="export_download_kept">Изтеглянето се пази 24 часа. Ново изтегляне го заменя.</string>
     <string name="export_download_leave">Можете да напуснете този екран. Ще бъде тук, когато е готово.</string>
+    <string name="export_download_not_saved">Данните ви не бяха запазени: този %1$s не можа да запази файла. Освободете място или изберете друго местоположение и опитайте отново.</string>
     <string name="export_download_preparing">Подготвяне на данните ви…</string>
     <string name="export_download_ready">Готово · %1$s</string>
     <string name="export_download_row">Изтегляне на моите данни</string>
+    <string name="export_download_stopped">Данните ви не бяха изтеглени. Проверете връзката си и опитайте отново.</string>
     <string name="export_kiff_export">Cards, решенията и записите са в експорта на KIFF. Администратор го изтегля от %1$s.</string>
     <string name="export_not_exported">Чатовете ви не бяха експортирани. %1$s</string>
     <string name="export_not_offered">Файловете не можаха да се запазят на този телефон. Освободете място и опитайте отново.</string>

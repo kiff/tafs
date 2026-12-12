@@ -1669,9 +1669,11 @@
     <string name="export_download_gone">Ta prenos se ne hrani več. Novega začnite v Prenesi moje podatke.</string>
     <string name="export_download_kept">Prenos se hrani 24 ur. Nov prenos ga nadomesti.</string>
     <string name="export_download_leave">Ta zaslon lahko zapustite. Ko bo pripravljeno, ga boste našli tukaj.</string>
+    <string name="export_download_not_saved">Vaši podatki niso bili shranjeni: ta %1$s ni mogel shraniti datoteke. Sprostite nekaj prostora ali izberite drugo mesto in poskusite znova.</string>
     <string name="export_download_preparing">Pripravljam vaše podatke…</string>
     <string name="export_download_ready">Pripravljeno · %1$s</string>
     <string name="export_download_row">Prenesi moje podatke</string>
+    <string name="export_download_stopped">Vaši podatki niso bili preneseni. Preverite povezavo in poskusite znova.</string>
     <string name="export_kiff_export">Card, odločitve in zapisi so v izvozu KIFF. Skrbnik ga prenese na %1$s.</string>
     <string name="export_not_exported">Vaši klepeti niso bili izvoženi. %1$s</string>
     <string name="export_not_offered">Datotek ni bilo mogoče shraniti v ta telefon. Sprostite nekaj prostora in poskusite znova.</string>
