@@ -226,6 +226,11 @@
         "label": "Phone",
         "kind": "tel",
         "personal": true
+      },
+      {
+        "ref": "f3",
+        "label": "Message",
+        "kind": "textarea"
       }
     ],
     "controls": [
@@ -325,6 +330,31 @@
         "label": "Search"
       },
       "submitting": true,
+      "answer": "label_mismatch"
+    },
+    {
+      "name": "a line break typed key by key into a textarea is text, not Enter",
+      "act": {
+        "kind": "fill",
+        "ref": "f3",
+        "value": "The shirt came in the wrong size.\nCould you send a large?",
+        "keys": true,
+        "label": "Message"
+      },
+      "submitting": false,
+      "answer": null
+    },
+    {
+      "name": "a textarea's line break typed key by key that says submits",
+      "act": {
+        "kind": "fill",
+        "ref": "f3",
+        "value": "Thanks\r\n",
+        "keys": true,
+        "submits": true,
+        "label": "Message"
+      },
+      "submitting": false,
       "answer": "label_mismatch"
     },
     {

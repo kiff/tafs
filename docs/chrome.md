@@ -450,7 +450,8 @@ error = {code, detail?}      // detail never carries page text
     and in the page any card field on it counts as paying, in the field's own form or in none (a typed Enter is
     refused wherever `press Enter` would be, and on a page that takes a card). It's never typed as a character, which the
     field would drop. A line break anywhere else in a
-    one-line field is refused (`bad_step`). A text area keeps it as text.
+    one-line field is refused (`bad_step`). A text area keeps it as text: its keys go as the character (`\n`), never as
+    `Enter`, so the step submits nothing and runs under the fence, as any fill there does.
   - `press` of one key on a ref: `Enter`, `Escape`, `ArrowDown` or `ArrowUp`, and nothing else (no Tab, no shortcuts). The
     keys reach the page as key events; `Enter` on a field in a form then submits the form as the browser would
     (`requestSubmit`), unless the page cancelled the key. `Enter` on a checkout or payment page, in a form that takes a card
@@ -1061,7 +1062,8 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
     `type=submit`, an `<input type=submit>` or `type=image`, inside the form or naming it with `form=`), or a control
     whose own words are a refused word or one that sends or books (the vector's `submit_words`: delete, buy, sign in,
     send, book…), whatever its type;
-  - any `press` of Enter, and a line break typed key by key;
+  - any `press` of Enter, and a line break typed key by key into a one-line field (in a textarea it's text, typed as
+    the character it is, so a step there leaves `submits` out);
   - a fill into a personal field, which the read marks `personal: true`: an email, a phone, a name, a street address or a
     birthday, by its input type or its `autocomplete` token (the vector's `personal`). A page's suggest-as-you-type request
     would carry it. A search or filter box isn't one.
