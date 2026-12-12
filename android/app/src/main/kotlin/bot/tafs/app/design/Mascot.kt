@@ -149,8 +149,9 @@ fun reducedMotion(): Boolean {
  * still and moves it by [MascotBody.pose] every frame the screen draws, about the body's pivot (`vectors/mascot-motion.json`
  * `body`). It moves only while it's composed and the app is resumed (off screen, in the background or locked it stops), and each
  * stop puts it back at rest. Idle breathes three times after a change, then rests on its still; Success jumps once, only on a
- * change to it, never on appear and never again on a return to the app. Calling, Working and Needs you move while the state lasts.
- * Under `still` (or with the device's animations off) it's the state's full still, unmoved. The taf list, notifications and
+ * change to it, never on appear and never again on a return to the app; then each shows the state's full still, as the iPhone
+ * and Linux do. Calling, Working and Needs you move while the state lasts. Under `still` (or with the device's animations off) it's
+ * the state's full still, unmoved. The taf list, notifications and
  * widgets draw it with `MascotMotion.still`, so at most one moves at a time. Decorative: screen readers skip it. With [effects]
  * off it draws the moving body alone, never the state's rings, dots or glow (Talk's button).
  */
@@ -162,6 +163,8 @@ fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = Mascot
   // Seconds since the state's motion began; 0 is the still at rest. The ring, dots or glow run on their own timing as before.
   val seconds = remember { mutableDoubleStateOf(0.0) }
   val effect = remember { Animatable(0f) }
+  // Once Idle has breathed and Success has jumped (or Success was there on appear), the state rests on its full still.
+  var resting by remember { mutableStateOf(false) }
   var previous by remember { mutableStateOf(state) }
   val jumps = state == MascotState.Success && previous != MascotState.Success
   LaunchedEffect(state, shown) {
@@ -171,6 +174,7 @@ fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = Mascot
     // A state that plays a while and rests (Idle's breaths, Success's jump) plays once per change, not again on every resume.
     val plays = MascotBody.plays(state)
     var played = state == MascotState.Success && !jumps
+    resting = played
     lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
       // Each resume starts from rest, and each pause, lock or trip off screen puts it back there.
       seconds.doubleValue = 0.0; effect.snapTo(0f)
@@ -180,7 +184,7 @@ fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = Mascot
             val start = withFrameNanos { it }
             while (true) {
               val s = (withFrameNanos { it } - start) / 1e9
-              if (plays != null && s >= plays) { seconds.doubleValue = 0.0; played = true; break }
+              if (plays != null && s >= plays) { seconds.doubleValue = 0.0; played = true; resting = true; break }
               seconds.doubleValue = s
             }
           }
@@ -198,7 +202,7 @@ fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = Mascot
   }
   Box(modifier.size(frame).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
     if (shown == MascotMotion.simple && effects) MascotEffect(state, face) { effect.value }
-    if (shown == MascotMotion.simple) {
+    if (shown == MascotMotion.simple && !resting) {
       Image(
         painterResource(body.still), contentDescription = null,
         modifier = Modifier.size(face).graphicsLayer {
