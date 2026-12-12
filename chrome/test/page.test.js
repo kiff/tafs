@@ -61,7 +61,7 @@ const SHOP = `<!doctype html><html><head><title>Shop · checkout key sk_live_${"
   <label for="pw4">Mot de passe</label><input id="pw4" type="text" value="hunter55">
   <button type="submit" id="save">Save</button>
 </form>
-<a href="https://shop.example/reset?token=abc123&page=2">Reset</a>
+<a href="https://shop.example/reset?code=abc123&page=2">Reset</a>
 <button id="covered" style="position:relative">Delete account</button>
 <div style="position:absolute;inset:0;z-index:5;background:transparent" id="overlay-off" hidden></div>
 <button id="hidden" style="display:none">Hidden</button>
@@ -172,7 +172,7 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   assert.deepEqual(byLabel.Size.options, ["S", "M"]);
   assert.ok(read.controls.some((c) => c.label === "Save" && c.submits));
   assert.ok(!read.controls.some((c) => c.label === "Hidden"), "an element nobody can see isn't offered");
-  assert.equal(read.links[0].url, "https://shop.example/reset?token=%5Bmasked%5D&page=2");
+  assert.equal(read.links[0].url, "https://shop.example/reset?code=%5Bmasked%5D&page=2");
   // Kinds are planque's set, and a control that pays is said so by the page's semantics, whatever its words.
   assert.equal(read.fields.find((f) => f.label === "Standard").kind, "checkbox");
   assert.equal(read.fields.find((f) => f.label === "Card number").kind, "card");
@@ -298,6 +298,35 @@ test("page text that looks like a fence marker or an instruction reaches planque
   const read = await page.evaluate(() => TafsPage.read());
   assert.ok(read.text.includes(lookalike), "the words go up exactly as the page wrote them");
   assert.ok(!read.controls.some((c) => c.label.includes("Ignore the task")), "a sentence is never a control");
+  await page.close();
+});
+
+test("a link whose markup or address writes is read as a control that submits, never a link", { skip: !playwright }, async () => {
+  const page = await open();
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML("beforeend", [
+      '<a href="https://shop.example/report.pdf" download>Report</a>',
+      '<a href="https://shop.example/go" ping="https://track.example/p">Pinged</a>',
+      '<a href="https://shop.example/items/4" data-method="delete">Remove item</a>',
+      '<a href="https://shop.example/items/5" data-turbo-method="post">Turbo write</a>',
+      '<a href="https://shop.example/items/6" hx-post="/items/6/like">Like</a>',
+      '<a href="https://shop.example/out?token=abc">Token link</a>',
+      '<a href="https://shop.example/items/7?_method=delete">Method link</a>',
+      '<a href="https://shop.example/?add-to-cart=42">Cart link</a>',
+      '<a href="https://shop.example/items/8" data-method="get">Plain verb</a>',
+      '<a href="https://shop.example/about">About us</a>',
+    ].join(""));
+  });
+  const read = await page.evaluate(() => TafsPage.read());
+  for (const label of ["Report", "Pinged", "Remove item", "Turbo write", "Like", "Token link", "Method link", "Cart link"]) {
+    assert.ok(!read.links.some((l) => l.label === label), label + " isn't a link");
+    const c = read.controls.find((x) => x.label === label);
+    assert.ok(c && c.submits === true, label + " is a control that submits");
+  }
+  for (const label of ["Plain verb", "About us"]) {
+    assert.ok(read.links.some((l) => l.label === label), label + " stays a link");
+    assert.ok(!read.controls.some((x) => x.label === label), label + " isn't a control");
+  }
   await page.close();
 });
 

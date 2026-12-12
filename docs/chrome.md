@@ -472,6 +472,10 @@ error = {code, detail?}      // detail never carries page text
   URL that is this page plus a fragment. A link whose words pay is refused as a control would be, and on a checkout or
   payment page no link is followed at all: neither a URL nor its words can prove a link places no order. planque's
   guard does the same.
+- **A link that writes is a control that submits,** never a link (`page.js` `writingLink`, as the structured read and the
+  hosted browser read it): a download, a `ping`, a write's verb in Rails' or Turbo's `data-method` or htmx's `hx-post` and
+  the rest, or a token, `_method`, `add-to-cart` or `action` in its query. A click on it sends, so the step says
+  `submits: true`, and under the full scope it runs only on a site the Card names for submitting.
 - **Every act answers with the page read back:** a click is never proof of its effect (content-script events aren't
   trusted input, and a site can tell).
   The read comes **after the navigation the act started**: the tab is looked at every 100 ms for up to 1 s, until it is loading or at another

@@ -802,17 +802,30 @@
     }
   }
 
+  /** Whether link [el] writes by its markup or address (`writingLink`); an address that can't be read is a write, to be safe. */
+  function writesByMarkup(el) {
+    try {
+      return writingLink(el, new URL(el.href));
+    } catch {
+      return true;
+    }
+  }
+
   function linksOf(controls) {
     const out = [];
     for (const el of document.querySelectorAll("a[href]")) {
       if (out.length >= MAX_LINKS) break;
       if (!visible(el)) continue;
       if (el.matches(CONTROLS)) continue; // already a control
-      if (actsAsControl(el)) {
+      // A link whose markup or address says it writes (`writingLink`: a download, a ping, Rails' or htmx's verb, a token in its
+      // query) is a control that submits, never a link: a click on it sends, so the guard, the send fence and the full scope's
+      // named-site check read it as a write, as planque's structured read does.
+      const writes = writesByMarkup(el);
+      if (writes || actsAsControl(el)) {
         if (controls.length >= MAX_CONTROLS) continue;
         const ref = bind("c", el);
         const named = clean(el.innerText || el.getAttribute("aria-label") || el.title || "");
-        const control = { ref, label: M.maskText(named), submits: submitsByName(named) };
+        const control = { ref, label: M.maskText(named), submits: writes || submitsByName(named) };
         if (placesOrder(el, false)) control.places_order = true;
         controls.push(control);
         continue;
