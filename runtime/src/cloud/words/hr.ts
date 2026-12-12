@@ -744,6 +744,7 @@ export const hr: Words = {
   step_worked: "Obrađeno",
   step_not_made: (t: string) => `Nije napravljeno · ${t}`,
   step_trial_would_ask: "Nije učinjeno u ovom isprobavanju: izvan njega ovaj korak prvo pita vas. Ništa nije poslano.",
+  step_chrome_offline: "Vaš Chrome trenutačno nije povezan. Bočna ploča tafs u Chromeu pokazuje je li povezan.",
   step_call_failed: (t: string) => `Nije prošlo · ${t}`,
   step_held: "Zadržano za vaše odobrenje",
   step_held_line: (t: string) => `Preko Carda · ${t}`,

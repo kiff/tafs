@@ -749,6 +749,7 @@ export const de: Words = {
   step_worked: "Daran gearbeitet",
   step_not_made: (t) => `Nicht ausgeführt · ${t}`,
   step_trial_would_ask: "In diesem Test nicht ausgeführt: außerhalb davon fragt dieser Schritt dich zuerst. Nichts wurde gesendet.",
+  step_chrome_offline: "Dein Chrome ist gerade nicht verbunden. Die tafs-Seitenleiste in Chrome zeigt, ob er verbunden ist.",
   step_call_failed: (t) => `Nicht durchgegangen · ${t}`,
   step_held: "Zur Genehmigung zurückgehalten",
   step_held_line: (t) => `Außerhalb seiner Card · ${t}`,

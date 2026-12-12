@@ -749,6 +749,7 @@ export const es: Words = {
   step_worked: "Trabajó en ello",
   step_not_made: (t) => `No realizada · ${t}`,
   step_trial_would_ask: "No se hizo en esta prueba: fuera de ella, este paso te pregunta primero. No se envió nada.",
+  step_chrome_offline: "Tu Chrome no está conectado ahora mismo. El panel lateral de tafs en Chrome muestra si lo está.",
   step_call_failed: (t) => `No se completó · ${t}`,
   step_held: "Retenida para tu aprobación",
   step_held_line: (t) => `Fuera de su Card · ${t}`,

@@ -292,6 +292,8 @@ export function whyOf(text: unknown): string | undefined {
     .replace(/\b[a-z]+(?:_[a-z]+)+\b/g, "")
     // "planque's" reads as KIFF's to the person (the owner's Chrome refusing a step "as not planque's"), never a bare "'s".
     .replace(/\bplanque['’]s\b/gi, "KIFF's")
+    // "connected to planque", "refused by planque": the word before the name goes with it, never a bare "to" left behind.
+    .replace(/\b(?:to|by|from|with|in|on|at)\s+planque\b/gi, "")
     .replace(/\bplanque\b/gi, "")
     // What's left of a bracket that held only ids and codes, KIFF's outcome label with its codes gone ("(blocked:)"
     // from "(blocked: mandate_limit_reached)"), and doubled "it"s.
@@ -338,6 +340,13 @@ const TRIAL_WOULD_ASK = /^Refused by KIFF \(blocked: trial_would_ask\)\./;
 export function trialWouldAsk(text: unknown, state: unknown): boolean {
   return state === "refused" && typeof text === "string" && TRIAL_WOULD_ASK.test(text);
 }
+
+/**
+ * planque's code for a step refused because the person's paired Chrome isn't connected (planque chrome_call.go
+ * chromeOfflineWhy), with nothing sent: the call's code, which KIFF's gateway passes on only for a planque connection's
+ * own refusal (gateway result.go connectionRefusal). The step then says tafs cloud's line, never planque's.
+ */
+export const CHROME_OFFLINE = "chrome_offline";
 
 /** A failed step as the apps draw it: `failed`, and `why` when the tool said something readable. */
 export function failedStep(text: unknown): { failed: true; why?: string } {
