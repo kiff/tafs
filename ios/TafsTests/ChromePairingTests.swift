@@ -176,19 +176,24 @@ final class ChromePairingTests: XCTestCase {
                           try ChromePairing.sitesBytes(chromeID: g.chromeId, grant: g.grant, sites: g.sites), "another site list is other bytes")
     }
 
-    /// The Card-limits statement, v2: label ‖ 0x00 ‖ JCS of `{chrome_id, grant, scope, sites}`, over the same grant as the v1
-    /// vector. The expected bytes were made apart from the app (JCS by sorted keys), the way that reproduces the v1 vector.
-    func testTheCardLimitsStatementSignsScopeAndTheNamedSites() throws {
+    /// The Card-limits statement, v2: label ‖ 0x00 ‖ JCS of `{chrome_id, grant, scope: "full", sites: [{site, acts}]}`, over the v1
+    /// vector's Chrome and grant. The expected bytes were made apart from the app (JCS by sorted keys), the way that reproduces the
+    /// v1 vector. The sites and their kinds are sorted whatever order they come in.
+    func testTheCardLimitsStatementSignsTheNamedSitesAndTheirKinds() throws {
         let g: GrantVectors = try repoFile("vectors/chrome-grant.json")
-        func bytes(_ scope: ChromePairing.SitesScope, _ sites: [String]) throws -> String {
-            ChromePairing.base64URL(try ChromePairing.sitesV2Bytes(chromeID: g.chromeId, grant: g.grant, scope: scope, sites: sites))
+        func bytes(_ sites: [ChromePairing.NamedSite]) throws -> String {
+            ChromePairing.base64URL(try ChromePairing.fullSitesBytes(chromeID: g.chromeId, grant: g.grant, sites: sites))
         }
-        XCTAssertEqual(try bytes(.full, g.sites), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6WyJzaG9wLmV4YW1wbGUiLCJwYXlwYWwuY29tIl19")
-        XCTAssertEqual(try bytes(.full, []), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6W119", "full may name no site: a job that only reads")
-        XCTAssertEqual(try bytes(.listed, g.sites), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6Imxpc3RlZCIsInNpdGVzIjpbInNob3AuZXhhbXBsZSIsInBheXBhbC5jb20iXX0")
-        XCTAssertThrowsError(try bytes(.listed, []), "a listed statement never signs an open list")
-        XCTAssertNotEqual(try bytes(.full, g.sites), try bytes(.listed, g.sites), "the scope is signed")
-        XCTAssertNotEqual(try bytes(.full, g.sites), ChromePairing.base64URL(try ChromePairing.sitesBytes(chromeID: g.chromeId, grant: g.grant, sites: g.sites)),
+        let two = [ChromePairing.NamedSite(site: "shop.example", acts: ["upload", "submit"]),
+                   ChromePairing.NamedSite(site: "paypal.com", acts: ["submit", "sign_in"])]
+        XCTAssertEqual(try bytes(two), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6W3siYWN0cyI6WyJzaWduX2luIiwic3VibWl0Il0sInNpdGUiOiJwYXlwYWwuY29tIn0seyJhY3RzIjpbInN1Ym1pdCIsInVwbG9hZCJdLCJzaXRlIjoic2hvcC5leGFtcGxlIn1dfQ")
+        XCTAssertEqual(try bytes([]), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6W119", "a job that only reads names no site")
+        // Nothing the extension couldn't read exactly is signed.
+        XCTAssertThrowsError(try bytes([ChromePairing.NamedSite(site: "shop.example", acts: [])]), "a site with no kind")
+        XCTAssertThrowsError(try bytes([ChromePairing.NamedSite(site: "shop.example", acts: ["pay"])]), "an unknown kind")
+        XCTAssertThrowsError(try bytes([ChromePairing.NamedSite(site: "shop.example", acts: ["submit", "submit"])]), "a kind twice")
+        XCTAssertThrowsError(try bytes(two + [ChromePairing.NamedSite(site: "shop.example", acts: ["submit"])]), "a site twice")
+        XCTAssertNotEqual(try bytes(two), ChromePairing.base64URL(try ChromePairing.sitesBytes(chromeID: g.chromeId, grant: g.grant, sites: ["paypal.com", "shop.example"])),
                           "v2 is never v1's bytes: an extension that knows only v1 refuses it")
     }
 
