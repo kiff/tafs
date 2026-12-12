@@ -87,7 +87,7 @@ import { attachWhys, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, 
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
 import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
-import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, PairError, subscribeOf } from "./doors/install-door.js";
+import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn, sweepGoneAPIDoors } from "./doors/api.js";
@@ -238,6 +238,8 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   POST /v1/tafs/{id}/versions/{n}/trial  {input?}: a trial of version n, its writes decided by KIFF, nothing sent
  *   GET  /v1/tafs/{id}/trials/{run}     a trial so far: its run and what KIFF decided for each write
  *   POST /v1/tafs/{id}/versions/{n}/live   make version n live, once its Card revision is confirmed in KIFF
+ *   POST /v1/tafs/{id}/versions/{n}/door   {door: {grant, channel, subscribe, …}}: the live version's Slack door set up again
+ *                                         (door_missing, subscription_missing), the same signed pair as an install's, nothing else changed
  *   POST /v1/tafs/{id}/versions/{n}/try    the KIFF draft to confirm as version n's trial Card (kiff/tafs#173)
  *   PUT  /v1/tafs/{id}/trial            {n, draft}: open the trial, once KIFF has that draft trying
  *   GET  /v1/tafs/{id}/trial            the open trial, or none
@@ -274,6 +276,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *                                       or {kind: "api", draft_id, draft}: a door from another application and its first key, signed, from the draft Coach made and tafs cloud keeps, once (TAFS_API_DOORS)
  *   PATCH /v1/tafs/{id}/doors/{door}    {open}
  *   DELETE /v1/tafs/{id}/doors/{door}
+ *   POST /v1/tafs/{id}/doors/{door}/check  a Slack door made at install: whether its Slack app is in the channel now (Check again)
  *   POST /v1/tafs/{id}/doors/{door}/keys  {id, name?}: pair a sender; an api door's: {name}, a new key, signed (its DELETE revokes, signed)
  *   DELETE /v1/tafs/{id}/doors/{door}/keys/{key}
  *   POST /v1/tafs/{id}/doors/knocks/{knock}  {action: do | pair | ignore, say?}
@@ -7561,6 +7564,19 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     await tellCoachLive(me, taf, n, deps);
     return { live: n, went_back: true };
   }
+  if (sub === "door") {
+    // Setup's step for a Slack door whose links stopped short (door_missing, subscription_missing): the same signed pair
+    // as an install's, for the live version, with nothing else changed: no new version, no switch, no Cards. Checked as
+    // the install checks it (the pair, this request's signature as the person's approval key, the taf's own Slack bot,
+    // the channel free), then planque's subscription forwarded and the door made or mended.
+    approvingSession(event, me, "door");
+    if (!version.live) throw new HTTPError(409, "set up the door of the version that's live", { code: "door_not_live_version" });
+    if (parseBody(event).door === undefined) throw new HTTPError(400, "say the door: {door: {grant, channel, subscribe}}", { code: "door_pair_invalid" });
+    const pair = await doorPairChecked(event, me, taf, n, deps, true);
+    const door = await doorAtInstall(event, me, taf, pair!.pair, pair!.grants, deps);
+    await tellChange(me.tenantID, "taf", taf.id, deps);
+    return { live: n, door };
+  }
   if (sub === "live") {
     approvingSession(event, me, "live");
     // A Slack door made by this install (install-door.ts): the pair is checked, and the install's signature with it, before
@@ -8251,7 +8267,7 @@ async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n
  * connection (subscribeOf); the connection is this taf's own Slack bot, as planque lists it with the phone's read proof;
  * and KIFF says the install's signature is this person's approval key. Undefined for an install with no door.
  */
-async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<{ pair: DoorPair; grants: ApprovalGrant[] } | undefined> {
+async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps, repair = false): Promise<{ pair: DoorPair; grants: ApprovalGrant[] } | undefined> {
   const body = parseBody(event);
   if (body.door === undefined) return undefined;
   if (!deps.planqueBase || !deps.doors) throw new HTTPError(503, "Connect apps isn't set up here");
@@ -8285,7 +8301,7 @@ async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
       if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
       return approvalFailure(err);
     });
-    console.log(JSON.stringify({ event: "version_install", signed: true, door: true, taf: taf.id, n }));
+    console.log(JSON.stringify({ event: repair ? "door_set_up_again" : "version_install", signed: true, door: true, taf: taf.id, n }));
     return { pair, grants };
   } catch (err) {
     if (err instanceof PairError) {
@@ -16430,6 +16446,20 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     return setOpen(ctx, owner, taf, a, body.open);
   }
   if (parts.length === 5 && method === "DELETE" && a) return removeDoor(ctx, owner, taf, a);
+  if (parts.length === 6 && method === "POST" && a && b === "check") {
+    // Setup's Check again on a Slack door made at install: whether the Slack app is in the channel now, read from planque's
+    // channel list with the phone's read proof, so the person needn't wait for a message to find out. It changes only the
+    // door's link, never the door, its subscription or anything signed.
+    const door = (await doorsOf(ctx.doors.store, me.tenantID, taf.id)).find((d) => d.id === a);
+    if (!door) throw new HTTPError(404, "no such door");
+    if (door.kind !== "slack" || !door.link || !door.grant || !door.channel) throw new HTTPError(409, "only a Slack door made at install is checked again", { code: "door_not_checked" });
+    if (!deps.planqueBase) throw new HTTPError(503, "Connect apps isn't set up here");
+    const member = await memberNow(deps.fetch ?? fetch, { base: deps.planqueBase, tenant: me.tenantID }, door.grant, door.channel, event.headers?.["planque-device-signature"] ?? "");
+    const link = linkAfterCheck(door.link, member);
+    if (link !== door.link) await changeDoors(ctx.doors.store, me.tenantID, taf.id, (now) => now.map((d) => d.id === door.id ? { ...d, link } : d));
+    console.log(JSON.stringify({ event: "door_checked_again", taf: taf.id, from: door.link, link }));
+    return { id: door.id, link };
+  }
   if (parts.length === 6 && method === "POST" && a && b === "keys") {
     // Pairing a sender is the person's own tap, as pairing one from a knock is.
     if (await driving(me, deps)) throw answerIsYours("a pairing");

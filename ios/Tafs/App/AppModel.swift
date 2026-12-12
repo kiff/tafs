@@ -5436,6 +5436,9 @@ final class AppModel: ObservableObject {
             deleteAccountError = Words.Settings.DeleteAccount.notErased(why: "\(error.localizedDescription)")
             return false
         }
+        // A sign-in that changed during a step stops it there: nothing of another account is erased (as Android's and
+        // Windows' `current()` after every step).
+        guard gen == accountGeneration else { return false }
         let signer = self.signer
         await loadDeviceID()
         planque.tenant = tenant
@@ -5449,6 +5452,7 @@ final class AppModel: ObservableObject {
             deleteAccountError = Words.Settings.DeleteAccount.connectionsLeft(why: "\(error.localizedDescription)")
             return false
         }
+        guard gen == accountGeneration else { return false }
         do {
             try await kiff.deleteAccount()
         } catch {
