@@ -439,12 +439,13 @@ internal fun lowCreditLeft(low: RelayEvent.LowCredit?, now: () -> Long): Int? {
 }
 
 /**
- * Credits low in words: under a minute, the last line; else the minutes left rounded up, with the credits a minute on the full
+ * Credits low in words: under a minute, the last line; else the minutes left rounded down, with the credits a minute on the full
  * screen when the relay gave them ([perMinute]), and the bar's short form ([bar]).
  */
 internal fun lowCreditLine(leftSeconds: Int, perMinute: Int?, bar: Boolean): String {
   if (leftSeconds < 60) return Words.Voice.Call.lowCreditLast
-  val minutes = (leftSeconds + 59) / 60
+  // Rounded down, as the call's minutes line and the iPhone do: a warning never promises more time than is left.
+  val minutes = leftSeconds / 60
   return if (bar || perMinute == null) Words.Voice.Call.lowCreditBar(minutes) else Words.Voice.Call.lowCredit(minutes, perMinute.toString())
 }
 

@@ -29,9 +29,11 @@ class VoiceCallWordsTest {
   }
 
   /** Credits low: whole minutes rounded up, the credits a minute on the full screen, the short form on the bar, and the last line under a minute. */
-  @Test fun theLowCreditLineRoundsUpAndHasALastForm() {
-    assertEquals("Credits are running low: about 2 min left, at 20 a minute. The call goes on.", lowCreditLine(100, 20, bar = false))
-    assertEquals("Credits low · about 2 min left", lowCreditLine(100, 20, bar = true))
+  @Test fun theLowCreditLineRoundsDownAndHasALastForm() {
+    // As the iPhone at the same second: 110 s is 1, 120 s is 2, never more time than is left.
+    assertEquals("Credits are running low: about 2 min left, at 20 a minute. The call goes on.", lowCreditLine(130, 20, bar = false))
+    assertEquals("Credits low · about 1 min left", lowCreditLine(110, 20, bar = true))
+    assertEquals("Credits low · about 2 min left", lowCreditLine(120, null, bar = true))
     assertEquals("Credits low · about 1 min left", lowCreditLine(60, null, bar = false))
     assertEquals("Credits low · under a minute left", lowCreditLine(59, 20, bar = false))
     assertEquals("Credits low · under a minute left", lowCreditLine(0, null, bar = true))
