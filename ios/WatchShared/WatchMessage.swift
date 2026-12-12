@@ -68,7 +68,9 @@ struct WatchRequest: Codable, Equatable, Sendable {
             case .needsYou, .tafs, .brief, .taf, .calendar, .account, .coachRead, .askFull, .tafChat, .inboxMarks, .openOnPhone,
                  .lineFull:
                 return true
-            case .refuse, .halt, .haltAll, .coach, .coachSend, .transcribe, .inboxMark, .signInWatch: return false
+            // A call's start is never sent twice: the route sends a read again after a failed send, and two starts could
+            // start two calls.
+            case .refuse, .halt, .haltAll, .coach, .coachSend, .transcribe, .inboxMark, .signInWatch, .voiceStart: return false
             }
         }
 
