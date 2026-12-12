@@ -112,7 +112,8 @@ class VoiceCallTest {
     assertEquals(start["request"]!!.jsonObject, KiffClient.json.parseToJsonElement(String(transport.requestsTo("POST /v1/tafs/taf_1/voice/session").single().body!!)).jsonObject)
     assertTrue(call.openable)
     assertEquals(600, call.maxSeconds)
-    assertEquals(1800, call.dayLeftSeconds)
+    // tafs cloud no longer sends a day's cap: a call goes on while the plan or credits pay for it.
+    assertEquals(0, call.dayLeftSeconds)
     assertEquals("vs-1", call.voiceSession)
     // Never opened: an address that isn't wss://, or a missing ticket.
     assertFalse(call.copy(url = "ws://voice.example.test").openable)

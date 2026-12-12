@@ -77,7 +77,6 @@ export const he: Partial<Words> = {
   approval_rules_required: "Coach ניסח את זה בלי להציג את הכללים להסכמה. שום דבר לא אושר. Coach מציג קודם את הכללים.",
   approval_rules_first: "קודם הכללים: מסכימים עליהם, ואז Coach מציג את האישור.",
   setup_versions_live: (live, earlier) => `גרסה ${live} פעילה · ${earlier} קודמות`,
-  approval_on_demand: (vendor, tool) => `${vendor} הוגדר היום, ולכן כל שינוי חייב לשאול קודם; ה-Card הזה יאפשר ל-"${tool}" לפעול בלי לשאול. שום דבר לא אושר. Coach מנסח אותו שוב.`,
   approval_critical_key: "זה מרחיב את מה שה-taf רשאי לעשות, ולכן נדרשת טביעת אצבע. שום דבר לא אושר; יש לאשר שוב עם טביעת האצבע.",
   approval_drive_key: "כדי לתת ל-Coach להפעיל את האפליקציה נדרשת טביעת אצבע. שום דבר לא התחיל; יש לאשר שוב עם טביעת האצבע.",
   approval_window_closed: "חלון האישור הסתיים. שום דבר לא אושר; יש לאשר שוב עם טביעת האצבע.",

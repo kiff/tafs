@@ -319,6 +319,24 @@ test("a call capped by its minutes and credits ends saying so", async () => {
   assert.equal(apis.calls.find((c) => c.path.endsWith("/end"))!.body.reason, "credits");
 });
 
+test("a call goes on past its first hold while tafs cloud extends it, and ends as credits when they run out, saying so first", async () => {
+  // The first hold is 1 s; each check says 2 s more may come, until the credits' last minute, then none.
+  const apis = fakeAPIs({
+    redeemed: { max_seconds: 1, max_reason: "time" },
+    check: (n) => new Response(JSON.stringify(n < 8 ? { left_seconds: 2, more: true, credits_per_minute: 20 } : n < 10 ? { left_seconds: 1, more: false, credits_per_minute: 20 } : { left_seconds: 0, more: false }), { status: 200 }),
+  });
+  const r = await relay({ apis, timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 150 } });
+  r.ws.send(hello);
+  await new Promise((ok) => setTimeout(ok, 1500));
+  assert.ok(!r.got.some((m) => (m as { type?: string }).type === "ended"), "the call ended at its first hold");
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"), 4000);
+  assert.equal((r.got.find((m) => (m as { type?: string }).type === "ended") as { reason: string }).reason, "credits");
+  assert.equal(apis.calls.find((c) => c.path.endsWith("/end"))!.body.reason, "credits");
+  assert.ok(r.logs.some((l) => l.event === "low_credit"), "the low-credit line wasn't said");
+  // Each check's count runs past the first hold's 1 s.
+  assert.ok(apis.calls.filter((c) => c.path.endsWith("/check")).some((c) => Number(c.body.seconds) > 1));
+});
+
 test("the voice's audio reaches the app in frames of at most 16 KB, whole samples each, in order", () => {
   const pcm = Buffer.alloc(MAX_AUDIO * 2 + 6, 0);
   for (let i = 0; i < pcm.length; i++) pcm[i] = i % 251;
@@ -492,8 +510,8 @@ test("the app's mute is read only as {type: mute, on: boolean}; anything else ch
     JSON.stringify({ type: "unmute", on: true }), "null", "mute", "{"]) assert.equal(muteOf(text), undefined, text);
 });
 
-test("a mute sent before the voice opens is kept, and the call starts muted: no quiet end at 30 s", async () => {
-  const r = await relay({ timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100, idleMs: 300, mutedQuietMs: 1200 } });
+test("a mute sent before the voice opens is kept, and the call starts muted: no nudge at a minute", async () => {
+  const r = await relay({ timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100, nudgeQuietMs: 300, nudgeWaitMs: 300, mutedQuietMs: 1200 } });
   r.ws.send(hello);
   r.ws.send(JSON.stringify({ type: "mute", on: true }));
   await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
