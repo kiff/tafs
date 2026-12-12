@@ -1,0 +1,1 @@
+- **Android:** a computer's asks show in Needs you, as "This comes from {device}", with Approve behind the fingerprint and Decline, both signed with the phone's approval key; an act the phone has no screen for can only be declined ([android-app.md](../docs/android-app.md), "A computer's asks").

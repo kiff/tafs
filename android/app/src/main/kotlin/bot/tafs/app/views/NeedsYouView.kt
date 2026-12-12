@@ -220,7 +220,15 @@ fun NeedsYouView(
   repliesWaiting: List<bot.tafs.app.kiff.ReplyWaiting> = emptyList(),
   /** Opens the taf whose chat the question waits in, where a reply answers it. Null in the sample: no such rows. */
   onReplyWaiting: ((bot.tafs.app.kiff.ReplyWaiting) -> Unit)? = null,
+  /** A computer's open asks this phone answers (AppModel.asks), each drawn by [askAct]. */
+  asks: List<bot.tafs.app.kiff.Ask> = emptyList(),
+  askAct: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskAct? = { null },
+  /** Why the last answer to an ask didn't go through, or null. */
+  askError: String? = null,
+  /** Approve (true) or Decline (false), with the fingerprint's words. Null in the sample: no such rows. */
+  onAsk: ((bot.tafs.app.kiff.Ask, Boolean, String) -> Unit)? = null,
 ) {
+  val asked = if (onAsk == null) emptyList() else asks
   val turns = if (onYourTurn == null) emptyList() else state.yourTurns
   val refused = if (onRefusal == null) emptyList() else refusals
   val questions = if (onReplyWaiting == null) emptyList() else repliesWaiting
@@ -284,7 +292,7 @@ fun NeedsYouView(
       Text(Words.NeedsYou.heldUnread(heldUnread), style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(HELD_UNREAD).padding(bottom = 8.dp))
     }
     // A refusal or a sign-in alone still waits on the owner: tafs cloud counts both, so the screen never says nothing does.
-    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty()) {
+    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && asked.isEmpty()) {
       // Nothing waiting: the owner's board 6, above the screen's own line.
       item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
       item {
@@ -297,6 +305,11 @@ fun NeedsYouView(
         }
       }
     } else {
+      if (askError != null && asked.isNotEmpty()) item { Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("ask-error")) }
+      items(asked, key = { "ask-" + it.id }) { ask ->
+        val act = askAct(ask)
+        AskPanel(ask, act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }, askError) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
+      }
       items(state.held, key = { it.id }) { call -> HeldCallCard(call, state, onAnswer) }
       // A step a taf handed its owner in the hosted browser, in tafs cloud's words: Open asks planque for its live view.
       if (onYourTurn != null) items(turns, key = { "yt|" + it.hand }) { turn -> YourTurnPanel(turn, busy = state.answeringTurn != null, answer = onYourTurn) }
@@ -753,6 +766,42 @@ private fun YourTurnPanel(turn: bot.tafs.app.kiff.YourTurn, busy: Boolean, answe
       PrimaryButton(w.open, { answer(turn, true) }, Modifier.weight(1f), enabled = !busy)
       OutlineButton(w.notNow, { answer(turn, false) }, Modifier.weight(1f), enabled = !busy)
     }
+  }
+}
+
+/** The tag on a computer's ask, with its id after it. */
+const val ASK_CARD = "ask-"
+
+/**
+ * What a computer's ask asks for, in the words the phone already shows for that act; null when it names a taf this phone doesn't
+ * know, so it's drawn as one a phone can't approve.
+ */
+internal fun askTitle(act: bot.tafs.app.kiff.AskAct, tafName: (String) -> String?): String? = when (act) {
+  is bot.tafs.app.kiff.AskAct.ConfirmDraft, bot.tafs.app.kiff.AskAct.NewCard -> Words.Version.newCard
+  is bot.tafs.app.kiff.AskAct.ExtraRoom -> Words.NeedsYou.extraRoom
+  is bot.tafs.app.kiff.AskAct.Switch -> tafName(act.taf)?.let { Words.Version.Prompt.use(n = act.version.toString(), taf = it) }
+  is bot.tafs.app.kiff.AskAct.Live -> tafName(act.taf)?.let { Words.Version.Prompt.use(n = act.version.toString(), taf = it) }
+  is bot.tafs.app.kiff.AskAct.GoBack -> tafName(act.taf)?.let { Words.Version.goBackBody(version = act.version.toString(), taf = it) }
+  is bot.tafs.app.kiff.AskAct.TrialInstall -> tafName(act.taf)?.let { Words.Version.startTrying }
+}
+
+/**
+ * A computer's ask (design/add-this-mac.md): what it asks for, and the computer it comes from, in the person's own name for it.
+ * Approve sends the stored request behind the fingerprint; with no [title] (an act this phone has no screen for), only Decline.
+ */
+@Composable
+internal fun AskPanel(ask: bot.tafs.app.kiff.Ask, title: String?, failed: String?, answer: (Boolean, String) -> Unit) {
+  val biometry = LocalBiometry.current
+  // Pressed once, until the list moves on or the answer fails ([failed] changes): never sent twice.
+  var sending by remember(ask.id, failed) { mutableStateOf(false) }
+  val reason = title ?: Words.Coach.Approval.decline
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(ASK_CARD + ask.id)) {
+    Eyebrow(Words.NeedsYou.title, Theme.amberText)
+    if (title != null) Text(title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    else Text(Words.Approval.askCantApproveHere, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    Text(Words.Approval.askedFromDevice(device = ask.computerName.ifBlank { ask.computer }), style = scaled(14, color = Theme.soft))
+    if (title != null) ApprovalGate { PrimaryButton(Words.Approval.approveWith(biometry), { sending = true; answer(true, reason) }, Modifier.fillMaxWidth(), enabled = !sending) }
+    OutlineButton(Words.Coach.Approval.decline, { sending = true; answer(false, reason) }, Modifier.fillMaxWidth().confirms(), color = Theme.no, enabled = !sending)
   }
 }
 

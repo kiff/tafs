@@ -177,6 +177,10 @@ enum Words {
         static func approvingNeedsNoneSetUp(either: String, kind: String) -> String { Words.line("approval.approving_needs_none_set_up", either, kind) }
         /// Approving needs a passcode and {either}. Set a passcode in {kind}, then add {either_2}.
         static func approvingNeedsPasscodeSetPasscode(either: String, kind: String, either2: String) -> String { Words.line("approval.approving_needs_passcode_set_passcode", either, kind, either2) }
+        /// A phone can't approve this request. You can decline it.
+        static var askCantApproveHere: String { Words.line("approval.ask_cant_approve_here") }
+        /// This comes from {device}.
+        static func askedFromDevice(device: String) -> String { Words.line("approval.asked_from_device", device) }
         enum Biometry {
             /// face unlock
             static var face: String { Words.line("approval.biometry.face") }

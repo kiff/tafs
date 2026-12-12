@@ -1286,6 +1286,14 @@ class AppModel(
   private val _refusals = MutableStateFlow<List<bot.tafs.app.kiff.RefusalItem>>(emptyList())
   val refusals: StateFlow<List<bot.tafs.app.kiff.RefusalItem>> = _refusals
 
+  /** A computer's open asks this phone answers (design/add-this-mac.md): KIFF's list, read on a refresh and on a `computer_ask` push. */
+  private val _asks = MutableStateFlow<List<bot.tafs.app.kiff.Ask>>(emptyList())
+  val asks: StateFlow<List<bot.tafs.app.kiff.Ask>> = _asks
+
+  /** Why the last answer to an ask didn't go through, in the app's words; null when it did. */
+  private val _askError = MutableStateFlow<String?>(null)
+  val askError: StateFlow<String?> = _askError
+
   /**
    * A taf's question its run waits on this person with (Home's `replies_waiting`), as tafs cloud lists them: in a StateFlow of its
    * own, beside [refusals], since AppState is at the JVM's class-size limit. Set with each Home read, emptied when the account changes.
@@ -1750,6 +1758,7 @@ class AppModel(
     accountGeneration += 1
     // Another session's refusal cards are never shown to this one.
     _refusals.value = emptyList()
+    _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
@@ -1914,6 +1923,11 @@ class AppModel(
         launch {
           val read = runCatching { home.await() }.getOrNull() ?: return@launch
           if (generation == accountGeneration) _state.update { it.copy(needsYou = read.needsYou) }
+        }
+        // A computer's asks, apart: a list that won't load never holds back or fails the rest.
+        launch {
+          val asks = runCatching { kiff.asksForMe() }.getOrNull() ?: return@launch
+          if (generation == accountGeneration) _asks.value = asks
         }
         val calls = async { kiff.heldCalls() }
         val activity = async { attempt { kiff.activity() } }
@@ -2444,6 +2458,7 @@ class AppModel(
     accountGeneration += 1
     _welcome.value = Welcome.Unread
     _refusals.value = emptyList()
+    _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
@@ -3839,6 +3854,8 @@ class AppModel(
       "taf", "halted", "resumed", HELD_CHANGE -> refresh()
       // A brief's alert, or an urgent one, came with the app open: the brief is read again.
       BriefRoutes.BRIEF_CHANGE -> loadBrief()
+      // A computer asked this phone, or its ask was answered or ended: KIFF's list is read again.
+      bot.tafs.app.push.AlertPayload.COMPUTER_ASK -> loadAsks()
       "knock" -> {
         tafId?.let { loadDoors(it) }
         // Every push reads planque's grants too (a refresh does): tafs cloud never sees them, so a connection its vendor signed
@@ -5552,6 +5569,76 @@ class AppModel(
       return
     }
     refreshChromes()
+  }
+
+  /** Reads this phone's open asks again (KIFF's `GET /v1/me/asks?for=me`). One that won't load leaves the list as it was. */
+  suspend fun loadAsks() {
+    if (_state.value.mode != Mode.kiff) return
+    val generation = accountGeneration
+    val asks = try { kiff.asksForMe() } catch (e: CancellationException) { throw e } catch (_: Exception) { return }
+    if (generation == accountGeneration) _asks.value = asks
+  }
+
+  /** What [ask] asks for, when this phone has a screen for it; null draws it as one a phone can't approve. */
+  fun askAct(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskAct? = bot.tafs.app.kiff.Asks.act(ask, kiff.baseUrl, cloud.baseUrl)
+
+  /**
+   * Approves [ask]: the stored request, sent by this phone byte for byte, signed with the approval key behind a fingerprint
+   * named [reason], and naming the ask. KIFF's acts go to KIFF; a version's or a trial's go to tafs cloud, signed as its own
+   * version calls are. One with no screen here is never sent. False when it didn't go through, why in [askError].
+   */
+  suspend fun approveAsk(ask: bot.tafs.app.kiff.Ask, reason: String): Boolean {
+    val act = askAct(ask) ?: return false
+    val tenant = kiffTenant ?: return false
+    val path = java.net.URI(ask.url).rawPath
+    val body = ask.body.toByteArray()
+    _askError.value = null
+    try {
+      kiff.tenant = tenant
+      when (act) {
+        is bot.tafs.app.kiff.AskAct.ConfirmDraft, bot.tafs.app.kiff.AskAct.NewCard, is bot.tafs.app.kiff.AskAct.ExtraRoom -> {
+          approvalReason = reason
+          val signer = signer
+          kiff.setupSigner = { signer.signConfirmed(it) }
+          try { kiff.answerAsk(path, body, ask.id) } finally { kiff.setupSigner = null; approvalReason = Words.Approval.Prompt.approveOnKiff }
+        }
+        else -> cloud.answerAsk(path, body, ask.id, tenant) { built -> signer.signCritical(reason) { built() } }
+      }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: SignerException) {
+      _askError.value = notSigned(e, Words.Common.didntGoThrough(what = reason, why = ErrorWords.of(e)))
+      return false
+    } catch (e: Exception) {
+      _askError.value = Words.Common.didntGoThrough(what = reason, why = ErrorWords.of(e))
+      return false
+    }
+    loadAsks()
+    refresh()
+    return true
+  }
+
+  /** Declines [ask] (KIFF's `POST /v1/me/asks/{id}/decline`), signed by the approval key behind a fingerprint named [reason]. */
+  suspend fun declineAsk(ask: bot.tafs.app.kiff.Ask, reason: String): Boolean {
+    val tenant = kiffTenant ?: return false
+    _askError.value = null
+    try {
+      kiff.tenant = tenant
+      approvalReason = reason
+      val signer = signer
+      kiff.setupSigner = { signer.signConfirmed(it) }
+      try { kiff.declineAsk(ask.id) } finally { kiff.setupSigner = null; approvalReason = Words.Approval.Prompt.approveOnKiff }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: SignerException) {
+      _askError.value = notSigned(e, Words.Common.didntGoThrough(what = reason, why = ErrorWords.of(e)))
+      return false
+    } catch (e: Exception) {
+      _askError.value = Words.Common.didntGoThrough(what = reason, why = ErrorWords.of(e))
+      return false
+    }
+    loadAsks()
+    return true
   }
 
   /** Opens [run] of [tafId], step by step (K5). Someone else's request is only for whoever manages the taf: tafs cloud says no. */

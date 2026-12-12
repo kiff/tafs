@@ -21410,6 +21410,28 @@
         }
       }
     },
+    "approval.ask_cant_approve_here": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A phone can't approve this request. You can decline it."
+          }
+        }
+      }
+    },
+    "approval.asked_from_device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This comes from %1$@."
+          }
+        }
+      }
+    },
     "approval.biometry.face": {
       "extractionState": "manual",
       "localizations": {

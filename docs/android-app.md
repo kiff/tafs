@@ -2246,6 +2246,26 @@ implementation of §5.2 must give literally: the P-256 keys of private keys 1 an
 the first alone `LTJFF6`; RFC 4648's base32 vectors; what is read, the signed
 request, the window, each refusal) and `PairComputerTest` (the sheet).
 
+### A computer's asks
+
+A paired computer can ask this phone for what only an approval key gives ([design/add-this-mac.md](../design/add-this-mac.md)).
+Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with every refresh, and again when a push says
+`change: "computer_ask"` (`AppModel.loadAsks`).
+
+- **What's drawn** (`Asks.act`, `vectors/asks-act.json`): only a `POST` on the host the phone already uses for that act, whose
+  body matches its `body_sha256`. On KIFF: a Card's confirm, a new Card, or extra room. On tafs cloud: a version's switch,
+  go-back or live, or a trial's install. Each is titled in the words the phone already shows for that act, with "This comes
+  from {device}." under it (`askTitle`, `AskPanel`). Anything else, or a taf this phone doesn't know, says a phone can't
+  approve it, and offers only Decline.
+- **Approve** sends the stored request itself: its body byte for byte, signed with the approval key behind the fingerprint,
+  never in an approval window, with the ask's id in `Kiff-Ask` (`KiffClient.answerAsk`, `TafsCloud.answerAsk`). A new Card
+  and extra room are signed by the approval key wherever they come from.
+- **Decline** is `POST /v1/me/asks/{id}/decline`, signed the same way. Both read the list again, and a failure shows in
+  the app's words above the rows.
+
+Tests: `AsksTest` (the drawn and never-drawn vectors, the stored bytes and headers on both hosts) and `AsksModelTest`
+(the push, Approve, Decline, and an act with no screen never sent).
+
 ## How a taf uses websites, and sign-in health
 
 Browser batch 2 on Android (contract: [api.md](api.md), "How a taf uses websites: the two ways, and sign-in health"). Every

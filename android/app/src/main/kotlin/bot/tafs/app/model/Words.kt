@@ -104,6 +104,8 @@ object Words {
     fun approvingAsksNoneSetUp(either: String, device: String, kind: String): String = Res.s(R.string.approval_approving_asks_none_set_up, either, device, kind, Words.demonstrative(device))
     fun approvingNeedsNoneSetUp(either: String, kind: String): String = Res.s(R.string.approval_approving_needs_none_set_up, either, kind)
     fun approvingNeedsPasscodeSetPasscode(either: String, kind: String, either2: String): String = Res.s(R.string.approval_approving_needs_passcode_set_passcode, either, kind, either2)
+    val askCantApproveHere: String get() = Res.s(R.string.approval_ask_cant_approve_here)
+    fun askedFromDevice(device: String): String = Res.s(R.string.approval_asked_from_device, device)
     object Biometry {
       val face: String get() = Res.s(R.string.approval_biometry_face)
       val fingerprint: String get() = Res.s(R.string.approval_biometry_fingerprint)
