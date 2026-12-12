@@ -628,7 +628,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val savedSignIns = remember { bot.tafs.app.kiff.SavedSignIns.of(savedSignInsContext) }
   var savedSignInsCount by remember { mutableStateOf(0) }
   LaunchedEffect(showingSettings) {
-    if (showingSettings) savedSignInsCount = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { savedSignIns.list().size }
+    // Read only where the row shows (sealed fill on): with the switch off, Account never reads this phone's saved sign-ins.
+    if (showingSettings && model.sealedReleaseOn) savedSignInsCount = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { savedSignIns.list().size }
   }
   var showingBrand by rememberSaveable { mutableStateOf(false) }
   // Files (docs/android-app.md, Files), over tafs cloud's routes.

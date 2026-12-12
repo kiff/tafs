@@ -194,7 +194,8 @@ class SavedSignIns(
 
   /** AES-256-GCM under [ALIAS] in the Android Keystore, made by [keySpec]. */
   class Keystore : ValueCipher {
-    private val store = KeyStore.getInstance(PROVIDER).apply { load(null) }
+    /** Opened at its first use, never as a screen is built: a store made for Account's row reads only the list (no Keystore). */
+    private val store by lazy { KeyStore.getInstance(PROVIDER).apply { load(null) } }
 
     override fun encrypt(plain: ByteArray, aad: ByteArray): ValueCipher.Encrypted = try {
       val fresh = store.getKey(ALIAS, null) == null
