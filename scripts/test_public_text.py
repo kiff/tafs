@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -77,6 +78,32 @@ class PublicText(unittest.TestCase):
         self.assertIsNone(public_text.named(f"--ids {service} "))
         self.assertTrue(public_text.in_text([f"Thanks {service} for the read"]))
 
+    def test_every_lane_is_found_as_from_a_lane(self):
+        # The one list every public repo shares: "from <lane>" is found for each of the eleven, the service's name in a pull
+        # request's text only (the code names the function), the other ten everywhere. Plain words stay.
+        parts = [("mac", "local"), ("desktop", "macos"), ("desktop", "pc"), ("dev", "android"), ("qa", "kiff"), ("qa", "review"),
+                 ("parity", "steward"), ("legal", "i18n"), ("knowledge", "graph"), ("integrations", "prover")]
+        for a, b in parts:
+            lane = f"{a}-{b}"
+            self.assertEqual(public_text.named(f"from {lane}"), lane)
+            self.assertEqual(public_text.named(f"From {lane.upper()}", in_text=True), lane)
+        service = "-".join(["tafs", "cloud"])
+        self.assertEqual(public_text.named(f"from {service}", in_text=True), service)
+        self.assertIsNone(public_text.named(f"from {service}"))
+        # A name inside a longer hyphenated word is still the name; the words are built here, never written in this file.
+        lane = "-".join(["desktop", "pc"])
+        for compound in [f"{lane}-like", f"pre-{lane}", f"a-{lane}-b"]:
+            self.assertEqual(public_text.named(f"a {compound} layout"), lane, compound)
+        self.assertEqual(public_text.named(f"a {service}-like answer", in_text=True), service)
+        self.assertIsNone(public_text.named(f"a {service}-like answer"), "the service's name, in code, is the function's")
+        # Plain words stay, and so does a word that only shares a part with a name.
+        for line in ["the desktop PC app", "a desktop-app layout", "a pc-like screen", "tafs cloud answers"]:
+            self.assertIsNone(public_text.named(line, in_text=True), line)
+        self.assertEqual(len(public_text.NAMES), 29)
+        # The same list as every public repo's: sha256sum of it sorted, one a line, starts with the shared digest.
+        listed = "".join(f"{n}\n" for n in sorted(public_text.NAMES)).encode()
+        self.assertTrue(hashlib.sha256(listed).hexdigest().startswith("9d1998ed546a9365"))
+
     def test_a_bare_planning_item_is_found_in_a_pull_requests_text(self):
         """A planning item by its bare number fails a pull request's text; a longer word that ends in "work" doesn't."""
         item = "work" + "#658"
@@ -93,15 +120,27 @@ class PublicText(unittest.TestCase):
                      "dashlane.com", "a PM2.5 reading", "a read on the same connection)"]:
             self.assertIsNone(public_text.named(line), line)
 
-    def test_a_name_is_matched_by_its_hash_as_a_whole_word(self):
+    def test_a_name_is_matched_by_its_hash_as_whole_parts(self):
         name = "exampleteam-lane"
         public_text.NAMES.add(hashlib.sha256(name.encode()).hexdigest()[:16])
         try:
             self.assertEqual(public_text.named(f"(exampleteam-lane's read)"), name)
-            self.assertIsNone(public_text.named("an exampleteam-lane-two note"))
+            self.assertEqual(public_text.named("an exampleteam-lane-two note"), name, "inside a longer hyphenated word")
+            self.assertIsNone(public_text.named("an exampleteam-lanes note"), "a part is matched whole, never a prefix of one")
+            self.assertIsNone(public_text.named("an exampleteam note"), "one part of a name alone isn't the name")
             self.assertEqual(public_text.named("@exampleteam-lane"), name, "an @mention is caught too, outside KEEP")
         finally:
             public_text.NAMES.discard(hashlib.sha256(name.encode()).hexdigest()[:16])
+
+    def test_a_word_of_many_parts_is_read_quickly_and_a_name_deep_in_it_is_found(self):
+        # Anyone can write a review on a public pull request: its words must never hold the check past its time.
+        lane = "-".join(["qa", "kiff"])
+        long_word = "-".join(["a"] * 20000)
+        started = time.monotonic()
+        self.assertIsNone(public_text.named(f"{long_word} note", in_text=True))
+        self.assertEqual(public_text.named(f"{long_word}-{lane}-{long_word}"), lane)
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertGreaterEqual(public_text.RUN_PARTS, 2, "every name on the list has up to two parts")
 
     def test_a_name_in_a_files_path_is_found(self):
         lane = "-".join(["qa", "kiff"])  # built here so this file never spells it out

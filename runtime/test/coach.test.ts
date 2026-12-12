@@ -766,7 +766,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect((await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "door" }], results: ["app", { ...place, grant: ga, action: "send_mail_driv" }] })).isError).toBeFalsy();
   });
 
-  // desktop-pc's case at 8ce7a79: a place the taf already has, set from the app's dial on a numbered tool, isn't judged
+  // A desktop app's case at 8ce7a79: a place the taf already has, set from the app's dial on a numbered tool, isn't judged
   // again when Coach sends the whole list back to change another place, as a check sent back isn't.
   it("taf_dial keeps judging only the places it changes: one the taf already has passes, a new one on a shared name doesn't", async () => {
     const w = world();
