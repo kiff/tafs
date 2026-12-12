@@ -75,7 +75,21 @@ object VoiceRelay {
   /** The pause before the one redial, when the first socket fails before it opens. */
   const val REDIAL_AFTER_MS = 1_000L
 
-  /** The relay's message, read by its `type`; null for one the app doesn't know or can't read, never guessed at (the session ends the call on it). */
+  /** The relay's message types this app reads. */
+  val KNOWN_TYPES = setOf("state", "words", "note", "sent", "cancelled", "held", "flush", "ended")
+
+  /**
+   * Whether [text] is a well-formed relay message of a type this app doesn't read yet: a JSON object whose `type` is a string
+   * outside [KNOWN_TYPES]. The session ignores one, so a type the relay adds later never ends a call on an older app; a text
+   * that isn't such a message, or a known type in the wrong shape, still ends it.
+   */
+  fun isNewType(text: String): Boolean {
+    val o = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return false
+    val type = runCatching { o["type"]?.jsonPrimitive?.takeIf { it.isString }?.content }.getOrNull() ?: return false
+    return type.isNotBlank() && type !in KNOWN_TYPES
+  }
+
+  /** The relay's message, read by its `type`; null for one the app doesn't know or can't read, never guessed at. */
   fun read(text: String): RelayEvent? {
     val o = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
     fun s(key: String) = runCatching { o[key]?.jsonPrimitive?.content }.getOrNull().orEmpty()

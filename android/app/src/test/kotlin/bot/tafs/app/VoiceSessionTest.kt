@@ -325,14 +325,34 @@ class VoiceSessionTest {
     assertEquals(3, listeners.size)
   }
 
-  @Test fun aTextTheContractDoesntNameEndsTheCall() {
+  /** A type the relay adds later (here made up, and the relay's next ones) never hangs up the call: it's left as it is. */
+  @Test fun aMessageOfATypeTheAppDoesntReadYetKeepsTheCall() {
     val audio = FakeAudio()
     val session = VoiceSession(start, dialer, audio, TestScope())
     session.open(); listener!!.onOpen()
-    listener!!.onText("""{"type":"surprise"}""")
-    assertTrue(line.closed)
-    assertTrue(audio.stopped)
-    assertEquals(VoiceCallState.Phase.Ended, session.state.value.phase)
+    listener!!.onText("""{"type":"state","state":"listening"}""")
+    for (m in listOf("""{"type":"surprise"}""", """{"type":"minutes","included_seconds_left":540}""",
+      """{"type":"nudge","on":true}""", """{"type":"low_credit","left_seconds":100,"credits_per_minute":20}""")) {
+      listener!!.onText(m)
+      assertFalse(m, line.closed)
+      assertEquals(m, VoiceCallState.Phase.Open, session.state.value.phase)
+    }
+    assertFalse(audio.stopped)
+    assertEquals("listening", session.state.value.state)
+  }
+
+  /** What isn't a relay message, or a known type in the wrong shape, still ends the call: the app never acts on what it can't read. */
+  @Test fun aTextThatIsntAMessageOrAKnownTypeMisshapedEndsTheCall() {
+    for (bad in listOf("not json", """{"no_type":1}""", """{"type":7}""", """{"type":"held"}""", "[1,2]")) {
+      line.closed = false
+      val audio = FakeAudio()
+      val session = VoiceSession(start, dialer, audio, TestScope())
+      session.open(); listener!!.onOpen()
+      listener!!.onText(bad)
+      assertTrue(bad, line.closed)
+      assertTrue(bad, audio.stopped)
+      assertEquals(bad, VoiceCallState.Phase.Ended, session.state.value.phase)
+    }
   }
 
   @Test fun onlyWholeAudioFramesOfAtMost16KbArePlayedAndFlushStopsPlaying() {

@@ -1,0 +1,1 @@
+- Android: a call no longer hangs up on a message type the relay adds later; it's ignored, and the call goes on.

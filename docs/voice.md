@@ -98,7 +98,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   so the socket has 30 s to open, its handshake up to 25 s, and a first socket that fails before it opens is dialled once
   more after 1 s; the call screen says it's connecting all that time, and the ticket (60 s, used only by the hello) still
   holds. Once open, the hello goes first with the ticket and session; the microphone streams only after it. An opened
-  socket that goes ends the call, with no redial. A text the contract doesn't name ends the call; audio that isn't whole
+  socket that goes ends the call, with no redial. On Android, a message of a type the app doesn't read yet (a JSON object whose
+  `type` is a string it doesn't know) is left as it is and the call goes on, so a type the relay adds later never hangs up an older
+  app; text that isn't such a message, or a known type in the wrong shape, ends the call. Audio that isn't whole
   16-bit PCM of at most 16 KB is dropped. A failure is logged as `voice_socket_failed` with three numbers only: the
   handshake's status (0 when the relay never answered), whether the socket had opened, and the milliseconds since
   dialling, never the response, its text or the address. Every end closes the socket, stops the microphone and the

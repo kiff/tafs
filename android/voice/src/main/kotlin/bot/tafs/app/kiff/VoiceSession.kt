@@ -241,9 +241,14 @@ class VoiceSession(
   /** The microphone's and the player's counts, with the socket's sends and the loudest sample sent. */
   fun counted(): MicCounts = audio.counts().copy(sent = sent.get(), sendFailed = sendFailed.get(), peak = peak.get())
 
-  /** A text the contract doesn't name ends the call (the socket's terms): the app never acts on a message it can't read. */
+  /**
+   * The relay's message. One of a type this app doesn't read yet is left as it is: the call goes on, so a type the relay adds later
+   * never hangs up an older app. A text that isn't a message, or a known type in the wrong shape, ends the call (the socket's terms):
+   * the app never acts on a message it can't read.
+   */
   override fun onText(message: String): Unit = synchronized(lock) {
     if (over) return
+    if (VoiceRelay.isNewType(message)) return
     val event = VoiceRelay.read(message) ?: return end()
     if (event == RelayEvent.Flush) audio.flush()
     _state.update { it.on(event) }
