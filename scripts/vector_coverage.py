@@ -58,6 +58,10 @@ NOT_FOR: dict[tuple[str, str], str] = {
        "checks these bytes" for f in ("chrome-grant.json", "chrome-pairing.json", "chrome-qr-pairing.json", "chrome-relay.json",
                                       "chrome-release.json")},
     ("passkey-registration.json", "tafs cloud"): "between an app and KIFF; tafs cloud takes no part in registering a passkey",
+    **{("asks-act.json", c): "a computer only sends an ask; the phone that approves draws and signs it, by this file"
+       for c in ("macOS 12", "Windows", "Linux", "Chrome")},
+    **{("asks-act.json", c): "which ask a phone draws: KIFF checks an ask against its own route list, and planque and tafs cloud "
+       "take no part in drawing one" for c in ("planque", "tafs cloud", "KIFF")},
     **{("coach-replay-refused.json", c): "what a Coach replay may never hold, read by tafs cloud's replay test and the agents "
        "service's replay check (the file's `about`); no app, planque or KIFF writes or checks a replay"
        for c in ("iPhone, iPad, Mac 13+", "macOS 12", "Windows", "Linux", "Android", "Chrome", "planque", "KIFF")},
