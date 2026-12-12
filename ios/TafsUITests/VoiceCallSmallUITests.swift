@@ -35,4 +35,41 @@ final class VoiceCallSmallUITests: TafsUITestCase {
         let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.buttons["voice-call.unmute"])
         wait(for: [gone], timeout: 5)
     }
+
+    /// Leaving the chat with the call made small ends the call, as on Android: no call goes on out of sight. Back on the
+    /// chat, Talk is drawn again and there's no bar. (The bar's tap, which covers the chat with the call screen, never ends
+    /// it: the test above.) On the iPad the chat is left by opening another taf; on the iPhone, by going back.
+    @MainActor
+    func testLeavingTheChatEndsASmallCall() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-screenshots", "YES", "-tab", "tafs", "-screen", "chat", "-voice", "YES", "-call", "YES", "-small", "YES"]
+        launch(app)
+
+        let bar = app.descendants(matching: .any)["voice-call.bar"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 30), "the call, made small, over its chat")
+        let page = app.staticTexts["taf-page-name"]
+        XCTAssertTrue(page.waitForExistence(timeout: 10), "the taf's page")
+        let name = page.label
+        let rows = (iPad ? app.collectionViews.firstMatch.descendants(matching: .any) : app.descendants(matching: .any))
+            .matching(identifier: "taf-row")
+        if iPad {
+            let other = rows.matching(NSPredicate(format: "NOT (label BEGINSWITH %@)", name)).firstMatch
+            XCTAssertTrue(other.waitForExistence(timeout: 10), "another taf to open")
+            other.tap()
+        } else {
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
+        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: page)
+        wait(for: [gone], timeout: 10)
+        // Past the chat's own moment (`TafChatView.leftAfter`), the call is over.
+        sleep(2)
+
+        let same = rows.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+        XCTAssertTrue(same.waitForExistence(timeout: 10), "the taf, to open again")
+        same.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["voice-talk"].waitForExistence(timeout: 15), "back on the chat, Talk is drawn")
+        XCTAssertFalse(app.descendants(matching: .any)["voice-call.bar"].exists, "and the call is over: no bar")
+    }
+
+    private var iPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 }
