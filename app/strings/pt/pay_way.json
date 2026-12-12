@@ -12,7 +12,7 @@
   "pay_way.how": "Como quer pagar? O total é {total}, como combinado.",
   "pay_way.open_shop": "Abrir a página da loja",
   "pay_way.open_shop_ask": "Abro a página da loja, para pagar lá? Verifiquei o preço ({price}) e a entrega ({delivery}).",
-  "pay_way.shop_page": "A página da loja, aberta para pagar você mesmo",
+  "pay_way.shop_page": "A página da loja, aberta para pagar pessoalmente",
   "pay_way.sign_next": "A seguir assina o Card, como em qualquer limite.",
   "pay_way.token": "Um cartão criado só para esta encomenda, através do próprio sistema da loja",
   "pay_way.waiting_fill": "Precisa de si. Nada é preenchido nem pago até escolher.",

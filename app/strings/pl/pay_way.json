@@ -12,7 +12,7 @@
   "pay_way.how": "Jak chcesz zapłacić? Suma to {total}, jak ustalono.",
   "pay_way.open_shop": "Otwórz stronę sklepu",
   "pay_way.open_shop_ask": "Czy otworzyć stronę sklepu, abyś zapłacił tam? Sprawdziłem cenę ({price}) i dostawę ({delivery}).",
-  "pay_way.shop_page": "Strona sklepu, otwarta, abyś zapłacił sam",
+  "pay_way.shop_page": "Strona sklepu, otwarta, aby zapłacić samodzielnie",
   "pay_way.sign_next": "Potem podpiszesz Card, jak przy każdym limicie.",
   "pay_way.token": "Karta utworzona tylko dla tego zamówienia, przez własny system sklepu",
   "pay_way.waiting_fill": "Czeka na Ciebie. Nic nie zostanie wypełnione ani zapłacone, dopóki nie wybierzesz.",

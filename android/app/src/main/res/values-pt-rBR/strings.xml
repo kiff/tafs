@@ -1946,7 +1946,7 @@
     <string name="pay_way_how">Como você quer pagar? O total é %1$s, como combinado.</string>
     <string name="pay_way_open_shop">Abrir a página da loja</string>
     <string name="pay_way_open_shop_ask">Abro a página da loja para você pagar lá? Verifiquei o preço (%1$s) e a entrega (%2$s).</string>
-    <string name="pay_way_shop_page">A página da loja, aberta para você mesmo pagar</string>
+    <string name="pay_way_shop_page">A página da loja, aberta para você pagar pessoalmente</string>
     <string name="pay_way_sign_next">Em seguida você assina o Card, como em qualquer limite.</string>
     <string name="pay_way_token">Um cartão criado só para este pedido, pelo próprio sistema da loja</string>
     <string name="pay_way_waiting_fill">Precisa de você. Nada é preenchido nem pago até você escolher.</string>

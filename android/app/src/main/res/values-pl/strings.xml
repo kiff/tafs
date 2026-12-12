@@ -2072,7 +2072,7 @@
     <string name="pay_way_how">Jak chcesz zapłacić? Suma to %1$s, jak ustalono.</string>
     <string name="pay_way_open_shop">Otwórz stronę sklepu</string>
     <string name="pay_way_open_shop_ask">Czy otworzyć stronę sklepu, abyś zapłacił tam? Sprawdziłem cenę (%1$s) i dostawę (%2$s).</string>
-    <string name="pay_way_shop_page">Strona sklepu, otwarta, abyś zapłacił sam</string>
+    <string name="pay_way_shop_page">Strona sklepu, otwarta, aby zapłacić samodzielnie</string>
     <string name="pay_way_sign_next">Potem podpiszesz Card, jak przy każdym limicie.</string>
     <string name="pay_way_token">Karta utworzona tylko dla tego zamówienia, przez własny system sklepu</string>
     <string name="pay_way_waiting_fill">Czeka na Ciebie. Nic nie zostanie wypełnione ani zapłacone, dopóki nie wybierzesz.</string>
