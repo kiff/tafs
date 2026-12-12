@@ -16,6 +16,7 @@
   "settings.delete_account.connections_left": "Taf-larınız silindi, amma qoşulmalarınız hələ silinməyib. {why}",
   "settings.delete_account.deleting": "Silinir…",
   "settings.delete_account.download_first": "Hesab silindikdən sonra məlumatlarınızı endirmək mümkün deyil. Bu endirmədə olmayan hər şey üçün kiff.dev/privacy ünvanındakı məxfilik əlaqəsinə yazın.",
+  "settings.delete_account.elsewhere": "Bu Mac hesabları silmir. Öz hesabınızı silmək üçün tafs-ı telefonunuzda, iPad-də və ya Windows ya Linux kompüterində açın, sonra: Hesab › Hesabı silin. Orada əvvəlcə məlumatlarınızın surətini saxlaya bilərsiniz.",
   "settings.delete_account.export_first": "Hesab silindikdən sonra söhbətlərinizi və qeydlərinizi ixrac etmək mümkün deyil.",
   "settings.delete_account.goes_cards": "Card-lar və açarlar",
   "settings.delete_account.goes_records": "KIFF qeydləri, 30 gündən sonra",

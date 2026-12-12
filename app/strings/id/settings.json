@@ -16,6 +16,7 @@
   "settings.delete_account.connections_left": "tafs Anda dihapus, tetapi koneksi Anda belum. {why}",
   "settings.delete_account.deleting": "Menghapus…",
   "settings.delete_account.download_first": "Setelah akun dihapus, data Anda tidak dapat diunduh. Untuk apa pun yang tidak ada dalam unduhan ini, tulis ke kontak privasi di kiff.dev/privacy.",
+  "settings.delete_account.elsewhere": "Mac ini tidak menghapus akun. Untuk menghapus akun Anda, buka tafs di ponsel, iPad, atau komputer Windows atau Linux, lalu Akun › Hapus akun. Di sana Anda dapat menyimpan salinan data Anda terlebih dahulu.",
   "settings.delete_account.export_first": "Setelah akun dihapus, obrolan dan catatan Anda tidak dapat diekspor.",
   "settings.delete_account.goes_cards": "Card dan kunci",
   "settings.delete_account.goes_records": "Catatan KIFF, setelah 30 hari",

@@ -2566,6 +2566,7 @@
     <string name="settings_delete_account_connections_left">tafs\'larınız silindi ama bağlantılarınız henüz silinmedi. %1$s</string>
     <string name="settings_delete_account_deleting">Siliniyor…</string>
     <string name="settings_delete_account_download_first">Hesap silindikten sonra verileriniz indirilemez. Bu indirmede olmayan her şey için kiff.dev/privacy adresindeki gizlilik iletişim adresine yazın.</string>
+    <string name="settings_delete_account_elsewhere">Bu Mac hesap silmez. Hesabınızı silmek için tafs\'ı telefonunuzda, iPad\'inizde ya da bir Windows veya Linux bilgisayarda açın, ardından: Hesap › Hesabı sil. Orada önce verilerinizin bir kopyasını kaydedebilirsiniz.</string>
     <string name="settings_delete_account_export_first">Hesap silindikten sonra sohbetleriniz ve notlarınız dışa aktarılamaz.</string>
     <string name="settings_delete_account_goes_cards">Card\'lar ve anahtarlar</string>
     <string name="settings_delete_account_goes_records">KIFF kayıtları, 30 gün sonra</string>

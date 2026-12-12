@@ -5106,6 +5106,8 @@ enum Words {
             static var deleting: String { Words.line("settings.delete_account.deleting") }
             /// Your data can't be downloaded once the account is deleted. For anything not in this download, write to the privacy contact on kiff.dev/privacy.
             static var downloadFirst: String { Words.line("settings.delete_account.download_first") }
+            /// This Mac doesn't delete accounts. To delete yours, open tafs on your phone, iPad, or a Windows or Linux computer, then Account › Delete account. You can save a copy of your data there first.
+            static var elsewhere: String { Words.line("settings.delete_account.elsewhere") }
             /// Your chats and notes can't be exported once the account is deleted.
             static var exportFirst: String { Words.line("settings.delete_account.export_first") }
             /// Cards and keys

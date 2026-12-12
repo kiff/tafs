@@ -2566,6 +2566,7 @@
     <string name="settings_delete_account_connections_left">Вашите tafs са изтрити, но връзките ви още не. %1$s</string>
     <string name="settings_delete_account_deleting">Изтриване…</string>
     <string name="settings_delete_account_download_first">След като акаунтът бъде изтрит, данните ви не могат да се изтеглят. За всичко, което не е в това изтегляне, пишете на контакта за поверителност на kiff.dev/privacy.</string>
+    <string name="settings_delete_account_elsewhere">Този Mac не изтрива акаунти. За да изтриете своя, отворете tafs на телефона, iPad или компютър с Windows или Linux, след това Акаунт › Изтриване на акаунта. Там първо можете да запазите копие на данните си.</string>
     <string name="settings_delete_account_export_first">След като акаунтът бъде изтрит, чатовете и бележките ви не могат да се експортират.</string>
     <string name="settings_delete_account_goes_cards">Cards и ключове</string>
     <string name="settings_delete_account_goes_records">Записите в KIFF, след 30 дни</string>

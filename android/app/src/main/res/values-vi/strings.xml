@@ -2494,6 +2494,7 @@
     <string name="settings_delete_account_connections_left">Các taf của bạn đã bị xóa, nhưng các kết nối của bạn thì chưa. %1$s</string>
     <string name="settings_delete_account_deleting">Đang xóa…</string>
     <string name="settings_delete_account_download_first">Sau khi tài khoản bị xóa, bạn không thể tải xuống dữ liệu của mình nữa. Với bất cứ điều gì không có trong bản tải xuống này, hãy viết cho đầu mối liên hệ về quyền riêng tư tại kiff.dev/privacy.</string>
+    <string name="settings_delete_account_elsewhere">Máy Mac này không xóa tài khoản. Để xóa tài khoản của bạn, hãy mở tafs trên điện thoại, iPad hoặc máy tính Windows hay Linux, rồi vào Tài khoản › Xóa tài khoản. Ở đó bạn có thể lưu một bản sao dữ liệu của mình trước.</string>
     <string name="settings_delete_account_export_first">Sau khi tài khoản bị xóa, bạn không thể xuất các cuộc trò chuyện và ghi chú nữa.</string>
     <string name="settings_delete_account_goes_cards">Card và khóa</string>
     <string name="settings_delete_account_goes_records">Hồ sơ KIFF, sau 30 ngày</string>

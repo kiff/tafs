@@ -16,6 +16,7 @@
   "settings.delete_account.connections_left": "Vaši tafi so izbrisani, vaše povezave pa še ne. {why}",
   "settings.delete_account.deleting": "Brišem…",
   "settings.delete_account.download_first": "Ko je račun izbrisan, podatkov ni več mogoče prenesti. Za vse, česar ni v tem prenosu, pišite kontaktu za zasebnost na kiff.dev/privacy.",
+  "settings.delete_account.elsewhere": "Ta Mac ne briše računov. Če želite izbrisati svojega, odprite tafs v telefonu, iPadu ali računalniku z Windows ali Linuxom, nato Račun › Izbriši račun. Tam lahko najprej shranite kopijo svojih podatkov.",
   "settings.delete_account.export_first": "Ko je račun izbrisan, klepetov in zapiskov ni več mogoče izvoziti.",
   "settings.delete_account.goes_cards": "Card in ključi",
   "settings.delete_account.goes_records": "Zapisi KIFF, po 30 dneh",

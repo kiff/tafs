@@ -2566,6 +2566,7 @@
     <string name="settings_delete_account_connections_left">Ձեր taf-երը ջնջվեցին, բայց ձեր կապերը դեռ ոչ։ %1$s</string>
     <string name="settings_delete_account_deleting">Ջնջվում է…</string>
     <string name="settings_delete_account_download_first">Հաշիվը ջնջելուց հետո ձեր տվյալները հնարավոր չէ ներբեռնել։ Այն ամենի համար, ինչ չկա այս ներբեռնման մեջ, գրեք kiff.dev/privacy էջում նշված գաղտնիության կոնտակտին։</string>
+    <string name="settings_delete_account_elsewhere">Այս Mac-ը հաշիվներ չի ջնջում։ Ձերը ջնջելու համար բացեք tafs-ը ձեր հեռախոսում, iPad-ում կամ Windows կամ Linux համակարգչում, ապա՝ Հաշիվ › Ջնջել հաշիվը։ Այնտեղ նախ կարող եք պահել ձեր տվյալների պատճենը։</string>
     <string name="settings_delete_account_export_first">Հաշիվը ջնջելուց հետո ձեր զրույցներն ու նշումները հնարավոր չէ արտահանել։</string>
     <string name="settings_delete_account_goes_cards">Card-երը և բանալիները</string>
     <string name="settings_delete_account_goes_records">KIFF-ի գրառումները՝ 30 օր հետո</string>

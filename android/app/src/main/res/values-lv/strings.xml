@@ -2638,6 +2638,7 @@
     <string name="settings_delete_account_connections_left">Tavi taf ir izdzēsti, bet tavi savienojumi vēl ne. %1$s</string>
     <string name="settings_delete_account_deleting">Dzēš…</string>
     <string name="settings_delete_account_download_first">Pēc konta dzēšanas tavus datus vairs nevar lejupielādēt. Par visu, kas nav šajā lejupielādē, raksti privātuma kontaktam vietnē kiff.dev/privacy.</string>
+    <string name="settings_delete_account_elsewhere">Šis Mac kontus nedzēš. Lai dzēstu savu, atver tafs savā tālrunī, iPad vai Windows vai Linux datorā, tad Konts › Dzēst kontu. Tur vari vispirms saglabāt savu datu kopiju.</string>
     <string name="settings_delete_account_export_first">Pēc konta dzēšanas tavas sarunas un piezīmes vairs nevar eksportēt.</string>
     <string name="settings_delete_account_goes_cards">Card un atslēgas</string>
     <string name="settings_delete_account_goes_records">KIFF ieraksti, pēc 30 dienām</string>
