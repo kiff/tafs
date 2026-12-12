@@ -20,6 +20,8 @@ struct TafsApp: App {
         ServedWordsStore.shared.show()
         // The platform's currency data the watch relay strips amounts with, read once in the background.
         Task.detached(priority: .utility) { WatchAmount.warmUp() }
+        // A call's Live Activity left by a process that's gone ends at once: no call is open in one that just started.
+        Task { await CallLiveActivity.endLeftovers() }
     }
 
     /// The direction a language draws in, from its own CLDR character order, never a list of ours: an empty pick is the

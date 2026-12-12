@@ -58,13 +58,23 @@ final class CallAudioRoute: ObservableObject {
         return !(output == nil || output == .builtInSpeaker || output == .builtInReceiver)
     }
 
-    /// With nothing else to play on: the earpiece, or the loudspeaker.
+    /// With nothing else to play on: the earpiece, or the loudspeaker. The call starts with `.defaultToSpeaker`, under which
+    /// "no override" is the speaker again, so the earpiece needs that option off first (the same category and mode); the
+    /// speaker is an override on top of it.
     func toggleSpeaker() {
         let session = AVAudioSession.sharedInstance()
         let onSpeaker = session.currentRoute.outputs.first?.portType == .builtInSpeaker
-        try? session.overrideOutputAudioPort(onSpeaker ? .none : .speaker)
+        if onSpeaker {
+            try? session.setCategory(.playAndRecord, mode: session.mode, options: Self.earpieceOptions)
+            try? session.overrideOutputAudioPort(.none)
+        } else {
+            try? session.overrideOutputAudioPort(.speaker)
+        }
         read()
     }
+
+    /// The call's options with the earpiece as its own output: Bluetooth kept, `.defaultToSpeaker` off.
+    nonisolated static let earpieceOptions: AVAudioSession.CategoryOptions = [.allowBluetooth]
 }
 
 /// The system's output list, opened by its own button laid over the Audio button: the picker is the system's, never drawn by

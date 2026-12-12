@@ -475,6 +475,19 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertFalse(screen.contains("scenePhase"), "the background, the lock and the app switcher never end it")
         let calls = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/VoiceCalls.swift"), encoding: .utf8)
         XCTAssertTrue(calls.contains("activity.show(self)"), "the Live Activity follows the call")
+        // A force-quit or a crash leaves no call: its Live Activity ends at the next launch, and a frozen one reads stale
+        // within 30 s while a live call's is sent again every 15 s.
+        let app = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/TafsApp.swift"), encoding: .utf8)
+        XCTAssertTrue(app.contains("Task { await CallLiveActivity.endLeftovers() }"), "ended at launch")
+        let live = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/CallLiveActivity.swift"), encoding: .utf8)
+        XCTAssertTrue(live.contains("for activity in Activity<CallActivityAttributes>.activities { await activity.end(nil, dismissalPolicy: .immediate) }"))
+        let now = Date()
+        XCTAssertEqual(CallLiveActivity.staleDate(now: now), now.addingTimeInterval(30))
+        XCTAssertTrue(live.contains("try? await Task.sleep(nanoseconds: 15_000_000_000)"), "a live call's state, sent again")
+        // The earpiece: `.defaultToSpeaker` off first, or "no override" is the speaker again.
+        XCTAssertEqual(CallAudioRoute.earpieceOptions, [.allowBluetooth])
+        let route = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/CallAudioRoute.swift"), encoding: .utf8)
+        XCTAssertTrue(route.contains("try? session.setCategory(.playAndRecord, mode: session.mode, options: Self.earpieceOptions)"))
     }
 
     /// The Audio button's icon follows the output's kind, and a tap lists the outputs unless an iPhone has only its own:

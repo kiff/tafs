@@ -26,14 +26,46 @@ final class CallLiveActivity {
         if let current = activity as? Activity<CallActivityAttributes> {
             guard state != shown else { return }
             shown = state
-            Task { await current.update(ActivityContent(state: state, staleDate: nil)) }
+            Task { await current.update(ActivityContent(state: state, staleDate: Self.staleDate())) }
             return
         }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let attributes = CallActivityAttributes(tafName: call.name, muteLabel: Words.Voice.Call.mute,
                                                 unmuteLabel: Words.Voice.Call.unmute, endLabel: Words.Voice.Call.endCall)
-        activity = try? Activity.request(attributes: attributes, content: ActivityContent(state: state, staleDate: nil))
+        activity = try? Activity.request(attributes: attributes, content: ActivityContent(state: state, staleDate: Self.staleDate()))
         shown = state
+        keepFresh()
+        #endif
+    }
+
+    /// How long a shown state holds before the system marks it stale: a little past the relay's 15 s check, so an activity
+    /// whose app is gone (a force-quit, a crash) reads stale within it rather than "Listening" for hours.
+    nonisolated static let freshFor: TimeInterval = 30
+    nonisolated static func staleDate(now: Date = Date()) -> Date { now.addingTimeInterval(freshFor) }
+
+    #if !targetEnvironment(macCatalyst)
+    /// While the call is open, its state is sent again every 15 s with a new stale date, so a live call never reads stale.
+    private var refresh: Task<Void, Never>?
+    @available(iOS 16.2, *)
+    private func keepFresh() {
+        refresh?.cancel()
+        refresh = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 15_000_000_000)
+                guard let self, !Task.isCancelled,
+                      let current = self.activity as? Activity<CallActivityAttributes>, let state = self.shown else { return }
+                await current.update(ActivityContent(state: state, staleDate: Self.staleDate()))
+            }
+        }
+    }
+    #endif
+
+    /// At launch: a call's Live Activity left by a process that's gone (a force-quit, a crash) ends at once, since no call
+    /// can be open in a process that just started and its End would act on nothing.
+    nonisolated static func endLeftovers() async {
+        #if !targetEnvironment(macCatalyst)
+        guard #available(iOS 16.2, *) else { return }
+        for activity in Activity<CallActivityAttributes>.activities { await activity.end(nil, dismissalPolicy: .immediate) }
         #endif
     }
 
@@ -43,6 +75,8 @@ final class CallLiveActivity {
         guard #available(iOS 16.2, *), let current = activity as? Activity<CallActivityAttributes> else { return }
         activity = nil
         shown = nil
+        refresh?.cancel()
+        refresh = nil
         Task { await current.end(nil, dismissalPolicy: .immediate) }
         #endif
     }
