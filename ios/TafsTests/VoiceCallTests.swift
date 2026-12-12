@@ -145,6 +145,129 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertFalse(coach.contains("TalkButton"))
     }
 
+    /// Mute (docs/voice.md, the relay's terms): `{type: mute, on}` with a JSON boolean, never before the hello, since the
+    /// relay reads the first frame as the hello and ends the call on anything else. A mute made while the call connects goes
+    /// right after the hello. Muted, the microphone's frames go as silence of the same length, never as none; a mute that
+    /// changes nothing sends nothing, and an ended call sends none.
+    func testMuteTellsTheRelayOnlyAfterTheHelloAndSendsSilence() throws {
+        let dialer = Dialer(), sound = Sound()
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        session.open()
+        session.mute(true)
+        XCTAssertTrue(dialer.line.texts.isEmpty, "nothing before the hello")
+        session.lineOpened()
+        XCTAssertEqual(dialer.line.texts.count, 2)
+        XCTAssertTrue(dialer.line.texts[0].contains(#""type":"hello""#), "the hello first")
+        XCTAssertEqual(dialer.line.texts[1], #"{"on":true,"type":"mute"}"#, "then the mute made while it connected")
+        let pcm = Data((0..<960).map { UInt8($0 % 251) })
+        session.recorded(pcm)
+        XCTAssertEqual(dialer.line.frames.last, Data(count: 960), "muted: silence of the same length")
+        session.mute(true)
+        XCTAssertEqual(dialer.line.texts.count, 2, "no change, nothing sent")
+        session.mute(false)
+        XCTAssertEqual(dialer.line.texts.last, #"{"on":false,"type":"mute"}"#)
+        session.recorded(pcm)
+        XCTAssertEqual(dialer.line.frames.last, pcm, "unmuted: the microphone again")
+        session.hangUp()
+        let afterEnd = dialer.line.texts.count
+        session.mute(true)
+        XCTAssertEqual(dialer.line.texts.count, afterEnd, "nothing once the call is over")
+        XCTAssertEqual(VoiceRelay.mute(true), #"{"on":true,"type":"mute"}"#)
+    }
+
+    /// `mic.peak` is what went to the relay: a muted call's loud microphone never shows in it (as Android's).
+    func testAMutedCallsPeakIsWhatWasSentNotWhatWasHeard() throws {
+        func level(_ v: Int16) -> Data {
+            var data = Data()
+            for _ in 0..<480 { withUnsafeBytes(of: v.littleEndian) { data.append(contentsOf: $0) } }
+            return data
+        }
+        let dialer = Dialer(), sound = Sound()
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        session.open()
+        session.lineOpened()
+        session.recorded(level(1_000))
+        XCTAssertEqual(session.counted().peak, 1_000)
+        session.mute(true)
+        session.recorded(level(20_000))
+        XCTAssertEqual(session.counted().peak, 1_000, "loud while muted: nothing of it was sent")
+        session.mute(false)
+        session.recorded(level(3_000))
+        XCTAssertEqual(session.counted().peak, 3_000)
+    }
+
+    /// The call made small (`design/voice-f-mockup`, "During the call, made small"): the bar stands in for the call screen
+    /// and the call goes on; Mute from it tells the relay; the bar's time counts from the call's first state; each message the
+    /// call sends the taf reads the chat again, once; and the call's end clears all of it. An ended call is never made small.
+    func testACallMadeSmallKeepsGoingMutesAndReadsTheChatAtEachSend() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        var sent: [String] = []
+        voice.onSent = { sent.append($0) }
+        voice.makeSmall(true)
+        XCTAssertFalse(voice.small, "no call, nothing to make small")
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        let line = try XCTUnwrap(dialer.listener)
+        line.lineOpened()
+        XCTAssertNil(voice.openedAt, "not open until the relay says so")
+        line.lineText(#"{"type":"state","state":"listening"}"#)
+        XCTAssertNotNil(voice.openedAt)
+        voice.makeSmall(true)
+        XCTAssertTrue(voice.small)
+        XCTAssertNotNil(voice.call, "made small, the call goes on")
+        voice.mute(true)
+        XCTAssertTrue(voice.muted)
+        XCTAssertEqual(dialer.line.texts.last, #"{"on":true,"type":"mute"}"#)
+        line.lineText(#"{"type":"sent","message":"m1","text":"Draft a reply to Acme"}"#)
+        XCTAssertEqual(sent, ["taf_1"], "a message sent: the chat is read again")
+        line.lineText(#"{"type":"state","state":"thinking"}"#)
+        XCTAssertEqual(sent, ["taf_1"], "once per send")
+        line.lineText(#"{"type":"sent","message":"m2","text":"And file the invoice"}"#)
+        XCTAssertEqual(sent, ["taf_1", "taf_1"])
+        voice.makeSmall(false)
+        XCTAssertFalse(voice.small, "a tap on the bar opens the call screen again")
+        voice.makeSmall(true)
+        line.lineText(#"{"type":"ended","reason":"time"}"#)
+        XCTAssertNil(voice.call)
+        XCTAssertFalse(voice.small)
+        XCTAssertFalse(voice.muted)
+        XCTAssertNil(voice.openedAt)
+        // The bar's time: minutes and seconds.
+        let now = Date()
+        XCTAssertEqual(VoiceCallBar.time(since: now.addingTimeInterval(-58), now: now), "0:58")
+        XCTAssertEqual(VoiceCallBar.time(since: now.addingTimeInterval(-605), now: now), "10:05")
+        XCTAssertEqual(VoiceCallBar.time(since: nil, now: now), "0:00")
+        // The views: the cover is off while small and never hangs up for it; a small call still ends off screen; the bar
+        // sits over its own taf's chat; Talk is hidden and the composer's mic dimmed while a call is on; leaving the chat
+        // ends a small call, as on Android.
+        let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
+        XCTAssertTrue(views.contains("Binding(get: { voice.call != nil && !voice.small },"))
+        XCTAssertTrue(views.contains("set: { shown in if !shown, !voice.small { voice.hangUp(); voice.close() } }"))
+        XCTAssertTrue(views.contains("if voice.small, VoiceCallScreen.endsCall(on: phase) { voice.hangUp(); voice.close() }"))
+        XCTAssertTrue(views.contains("Button { voice.makeSmall(true) } label: {"), "the chevron")
+        XCTAssertTrue(views.contains(".accessibilityLabel(Words.Voice.Call.minimize)"))
+        XCTAssertTrue(views.contains(".accessibilityLabel(Words.Voice.Call.barLabel(taf: call.name))"))
+        let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
+        // Each read where the calls are watched (`CallWatch`, `TalkButton`): the chat watches only the app's model, so the bar,
+        // Talk and the mic follow a call's changes at once (the UI tests' made small and server's end).
+        XCTAssertTrue(chat.contains("CallWatch(voice: model.voice) { voice in\n                if voice.small, voice.call?.cloudID == callCloudID { VoiceCallBar(voice: voice) }"))
+        XCTAssertTrue(views.contains("if voice.talkable, voice.call == nil {"), "Talk hidden during a call")
+        XCTAssertFalse(chat.contains("guard model.voice.call == nil"), "never read where the chat doesn't watch the calls")
+        XCTAssertTrue(chat.contains(".disabled(voice.call != nil)"), "the composer's mic off during a call")
+        XCTAssertTrue(chat.contains("struct CallWatch<Content: View>: View {\n    @ObservedObject var voice: VoiceCalls"))
+        XCTAssertTrue(chat.contains("if !onScreen, model.voice.small, model.voice.call?.cloudID == callCloudID { model.voice.hangUp(); model.voice.close() }"),
+                      "leaving the chat with the call small ends it, as on Android, once the chat stays gone")
+        XCTAssertTrue(chat.contains("try? await Task.sleep(nanoseconds: Self.leftAfter)"), "never on a cover's or a redraw's moment")
+        XCTAssertTrue(chat.contains(".onChange(of: tafID) { _ in\n            if model.voice.small { model.voice.hangUp(); model.voice.close() }"),
+                      "on the iPad, picking another taf beside the chat ends its small call")
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("voice.onSent = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }"))
+    }
+
     /// A call's words are its taf's chat messages: once the call is over (the relay ended it, or the person hung up), the
     /// app is told once, with tafs cloud's id for the taf, and reads that chat again then, as Windows, Linux and Android
     /// do, rather than at the chat's next read, which waits while nothing is at work.
@@ -569,7 +692,7 @@ final class VoiceCallTests: XCTestCase {
     func testAnOpenCallSendsItsMicrophonesCountsUntilItEnds() async throws {
         let dialer = Dialer(), sound = Sound()
         sound.counts = VoiceRelay.MicCounts(buffers: 50, converted: 48, failed: 2, bytes: 98_304, channels: 3, rate: 48_000,
-                                            processed: 0, peak: 1_234, played: 37, playDropped: 1,
+                                            processed: 0, peak: 9_999, played: 37, playDropped: 1,
                                             voiceRMS: 2_100, voicePeak: 9_000, loudRMS: 5_190, loudPeak: 23_000)
         let session = VoiceSession(start: start, dialer: dialer, audio: sound)
         session.micEvery = 20_000_000
@@ -577,6 +700,10 @@ final class VoiceCallTests: XCTestCase {
         try await Task.sleep(nanoseconds: 80_000_000)
         XCTAssertFalse(dialer.line.texts.contains { $0.contains(#""type":"mic""#) }, "nothing before the microphone runs")
         session.lineOpened()
+        // One frame sent at 1,234: `peak` is what went to the relay, not the 9,999 the microphone's tap heard.
+        var sent = Data()
+        for _ in 0..<480 { withUnsafeBytes(of: Int16(1_234).littleEndian) { sent.append(contentsOf: $0) } }
+        session.recorded(sent)
         dialer.line.frames = [Data(count: 960), Data(count: 960)]
         try await Task.sleep(nanoseconds: 120_000_000)
         let mic = try XCTUnwrap(dialer.line.texts.last { $0.contains(#""type":"mic""#) })
@@ -591,7 +718,7 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(read["sent"] as? Int, 2)
         XCTAssertEqual(read["send_failed"] as? Int, 1)
         XCTAssertEqual(read["processed"] as? Int, 0, "the capture went on without voice processing")
-        XCTAssertEqual(read["peak"] as? Int, 1_234)
+        XCTAssertEqual(read["peak"] as? Int, 1_234, "what was sent, never what the tap heard")
         XCTAssertEqual(read["played"] as? Int, 37, "the taf's sound given to the speaker")
         XCTAssertEqual(read["play_dropped"] as? Int, 1)
         XCTAssertEqual(read["voice_rms"] as? Int, 2_100, "the voice as the relay sent it")
@@ -817,7 +944,7 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(chat.contains("thread\n                .overlay(alignment: .bottom) {"), "Talk is over the chat")
         XCTAssertTrue(chat.contains("TalkButton(voice: model.voice, cloudID: cloudID, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf)\n                        }\n                        .frame(maxWidth: Self.readable)"),
                       "in the messages' column, so on an iPad it's by the box")
-        XCTAssertTrue(chat.contains("Color.clear.frame(height: talkRoom)\n                        Color.clear.frame(height: 1).id(Self.bottom)"),
+        XCTAssertTrue(chat.contains("CallWatch(voice: model.voice) { voice in Color.clear.frame(height: voice.call == nil ? talkRoom : 0) }\n                        Color.clear.frame(height: 1).id(Self.bottom)"),
                       "the room is above the end the chat scrolls to, pinned or not, so at the newest it's on screen")
         XCTAssertFalse(chat.contains("HStack {\n                        Spacer()\n                        TalkButton("), "no band of its own")
         XCTAssertTrue(chat.contains(".padding(.bottom, pinned == nil ? 12 : 0)"), "no room below the end, where a scroll never shows it")
