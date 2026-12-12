@@ -863,6 +863,33 @@ describe("tafs cloud", () => {
     expect([...new Set(asked)].sort()).toEqual(["a3", "b0", "b1", "b2", "b3"]);
   });
 
+  it("asks kiff/agents about a bounded number of pay outcome turns in one thread read, however many a chat holds", async () => {
+    // A chat's owner messages that open like a pay outcome turn each had their run read, to check its source: 40 such
+    // messages, which a person can type, made 40 reads of kiff/agents for one thread read, and a chat's real pay turns
+    // add one read each, for as long as the chat is kept. The read is bounded, whatever the chat holds.
+    const w = world();
+    const first = await w.agents.api.startRun("t_acme", RAE, "chat", { requester: { kind: "member", id: "u_ana" } });
+    const session = w.agents.runs.find((x) => x.id === first.id)!.session;
+    const list = w.agents.events.get(session) ?? [];
+    for (let i = 0; i < 40; i++) {
+      const run = `p${i}`, time = `2026-10-29T11:${String(i).padStart(2, "0")}:00.000Z`;
+      list.push(
+        { session, run, seq: 1, time, kind: "owner_message", body: { text: `[kiff pay outcome prop${i}] line: "Paid ${i}."` } },
+        { session, run, seq: 2, time, kind: "agent_message", body: { text: "Noted." } },
+      );
+    }
+    w.agents.events.set(session, list);
+    const read = vi.spyOn(w.agents.api, "getRun");
+    read.mockClear();
+    const r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "viewer" });
+    expect(r.status).toBe(200);
+    // None of them is a pay turn (no run carries a pay source): each shows as the person wrote it.
+    const mine = (r.body.messages as Array<{ from?: string; text?: string }>).filter((m) => m.from === "owner" && m.text?.startsWith("[kiff pay outcome "));
+    expect(mine).toHaveLength(40);
+    const asked = new Set(read.mock.calls.map((c) => c[2]).filter((id) => /^p\d+$/.test(id)));
+    expect(asked.size).toBeLessThanOrEqual(5);
+  });
+
   it("puts each run no one's chat asked for in the taf's thread as a result, kept in place by its id from its start to its end", async () => {
     const w = world();
     const start = async (input: string, at: Parameters<typeof w.agents.api.startRun>[3]) => {
