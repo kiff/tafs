@@ -111,11 +111,15 @@ struct Eyebrow: View {
         // the monospaced face's wide spaces split "기억하는 것" into "기억하는   것" (the ko preview), and tracking cuts
         // Arabic's joined letters apart (the ar preview: "بـانـتـظـار ك").
         let ideographic = Eyebrow.ideographic(text)
-        Text(text.uppercased())
+        Text(Eyebrow.caps(text, locale: Words.locale))
             .tracking(ideographic ? 0 : 0.7)
             .scaledFont(12, design: ideographic ? .default : .monospaced, relativeTo: .caption)
             .foregroundColor(color)
     }
+
+    /// The line in capitals by the app's language's own rules, not the device's and not Swift's locale-free ones: Turkish
+    /// and Azerbaijani capitalise "i" as "İ" ("KİM", "İSTİFADƏ"), never "I".
+    static func caps(_ text: String, locale: Locale) -> String { text.uppercased(with: locale) }
 
     /// Whether a line is written in Hangul, kana, Han or Arabic script, which a monospaced face and letter-spacing only pull apart
     /// (Arabic's letters join, so spacing them breaks the word).
