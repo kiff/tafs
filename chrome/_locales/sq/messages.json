@@ -157,7 +157,7 @@
   "pair_title": { "message": "Çiftoni këtë Chrome me telefonin tuaj" },
   "pair_waiting": { "message": "Tani konfirmoni në telefon." },
   "paired_body": { "message": "Tafs tuaj mund ta përdorin këtë Chrome vetëm në faqet që rendit një lidhje. Hapat e rrezikshëm i miratoni në telefon." },
-  "paired_body_full": { "message": "Tafs tuaj mund të hapin dhe të lexojnë shumicën e faqeve në këtë Chrome, kurrë faqe financiare, për të rritur apo pirate, as menaxherë fjalëkalimesh. Sajtet e postës, shëndetit dhe qeverisë, faqet e hyrjes dhe konsolat e administrimit vetëm aty ku i përmend Card e tyre. Veprojnë vetëm aty ku e lejon Card e tyre. Hapat e rrezikshëm i miratoni në telefon." },
+  "paired_body_full": { "message": "Tafs tuaj mund të hapin dhe të lexojnë shumicën e faqeve në këtë Chrome. Faqe financiare, për të rritur apo pirate dhe menaxherë fjalëkalimesh vetëm nëse lejoni një prej tyre me emër në telefon, dhe kurrë faqe hyrjeje ose konsola administrimi. Sajtet e postës, shëndetit dhe qeverisë vetëm aty ku i përmend Card e tyre. Veprojnë vetëm aty ku e lejon Card e tyre. Hapat e rrezikshëm i miratoni në telefon." },
   "paired_title": { "message": "U çiftua si $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pezulloni" },
   "paused_failures": { "message": "Pezulluar pas tri hapash radhazi që nuk funksionuan." },

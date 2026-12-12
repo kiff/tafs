@@ -157,7 +157,7 @@
   "pair_title": { "message": "Párosítsd ezt a Chrome-ot a telefonoddal" },
   "pair_waiting": { "message": "Most erősítsd meg a telefonodon." },
   "paired_body": { "message": "A tafjaid ezt a Chrome-ot csak azokon az oldalakon használhatják, amelyeket egy kapcsolat felsorol. A kockázatos lépéseket a telefonodon hagyod jóvá." },
-  "paired_body_full": { "message": "A tafjaid ebben a Chrome-ban a legtöbb webhelyet megnyithatják és elolvashatják, pénzügyi, felnőtt vagy kalóz webhelyeket és jelszókezelőket soha. Levelezési, egészségügyi és kormányzati webhelyeket, bejelentkezési oldalakat és adminkonzolokat csak ott, ahol a Card-juk megnevezi őket. Csak ott cselekszenek, ahol a Card-juk engedi. A kockázatos lépéseket a telefonodon hagyod jóvá." },
+  "paired_body_full": { "message": "A tafjaid ebben a Chrome-ban a legtöbb webhelyet megnyithatják és elolvashatják. Pénzügyi, felnőtt vagy kalóz webhelyeket és jelszókezelőket csak akkor, ha egyet név szerint engedélyezel a telefonodon, bejelentkezési oldalakat és adminkonzolokat pedig soha. Levelezési, egészségügyi és kormányzati webhelyeket csak ott, ahol a Card-juk megnevezi őket. Csak ott cselekszenek, ahol a Card-juk engedi. A kockázatos lépéseket a telefonodon hagyod jóvá." },
   "paired_title": { "message": "Párosítva mint $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Szüneteltetés" },
   "paused_failures": { "message": "Szüneteltetve három egymás utáni sikertelen lépés után." },

@@ -688,8 +688,8 @@
     <string name="chrome_ask_submit">%1$s이(가) 이 Card에 지정되지 않은 %2$s에서 무언가를 제출하거나 변경하려고 합니다.</string>
     <string name="chrome_ask_upload">%1$s이(가) 이 Card에 지정되지 않은 %2$s에 파일을 업로드하려고 합니다.</string>
     <string name="chrome_browser_on">%2$s의 %1$s</string>
-    <string name="chrome_card_approval">Chrome: 은행, 결제, 투자, 암호화폐, 성인 및 불법 복제 사이트와 비밀번호 관리자를 제외한 모든 사이트를 열고 읽을 수 있습니다. 메일, 건강, 정부 사이트와 로그인 페이지, 관리 콘솔은 이 Card에 지정된 곳에서만 엽니다. 보내기, 제출, 변경은 Card 범위 안에서 %1$s에서만 합니다. 그 밖의 곳에서는 먼저 물어봅니다.</string>
-    <string name="chrome_card_approval_reads">Chrome: 은행, 결제, 투자, 암호화폐, 성인 및 불법 복제 사이트와 비밀번호 관리자를 제외한 모든 사이트를 열고 읽을 수 있습니다. 메일, 건강, 정부 사이트와 로그인 페이지, 관리 콘솔은 이 Card에 지정된 곳에서만 엽니다. 무언가를 보내거나 제출하거나 변경하기 전에 먼저 물어봅니다.</string>
+    <string name="chrome_card_approval">Chrome: 은행, 결제, 투자, 암호화폐, 성인 및 불법 복제 사이트와 비밀번호 관리자를 제외한 모든 사이트를 열고 읽을 수 있습니다. 휴대폰에서 이름을 지정해 하나씩 허용할 수 있습니다. 로그인 페이지와 관리 콘솔은 절대 열지 않습니다. 메일, 건강, 정부 사이트는 이 Card에 지정된 곳에서만 엽니다. 보내기, 제출, 변경은 Card 범위 안에서 %1$s에서만 합니다. 그 밖의 곳에서는 먼저 물어봅니다.</string>
+    <string name="chrome_card_approval_reads">Chrome: 은행, 결제, 투자, 암호화폐, 성인 및 불법 복제 사이트와 비밀번호 관리자를 제외한 모든 사이트를 열고 읽을 수 있습니다. 휴대폰에서 이름을 지정해 하나씩 허용할 수 있습니다. 로그인 페이지와 관리 콘솔은 절대 열지 않습니다. 메일, 건강, 정부 사이트는 이 Card에 지정된 곳에서만 엽니다. 무언가를 보내거나 제출하거나 변경하기 전에 먼저 물어봅니다.</string>
     <string name="chrome_card_read_only_sites">이 Card는 %1$s도 지정하지만, 읽기만 합니다.</string>
     <string name="chrome_code_body">Chrome에서 tafs 확장 프로그램을 열고 이 코드를 입력하세요. 10분 동안 유효합니다.</string>
     <string name="chrome_code_title">Chrome에 이 코드를 입력하세요</string>

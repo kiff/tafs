@@ -101,7 +101,7 @@
   "extension.pair_title": "Pasangkan Chrome ini dengan ponsel Anda",
   "extension.pair_waiting": "Sekarang konfirmasi di ponsel Anda.",
   "extension.paired_body": "taf Anda hanya bisa memakai Chrome ini di situs yang tercantum dalam sebuah koneksi. Langkah berisiko Anda setujui di ponsel.",
-  "extension.paired_body_full": "taf Anda bisa membuka dan membaca sebagian besar situs di Chrome ini, tidak pernah situs keuangan, dewasa, atau bajakan, maupun pengelola kata sandi. Situs email, kesehatan, dan pemerintah, halaman masuk, dan konsol admin hanya jika Card-nya menyebutkannya. Mereka bertindak hanya jika Card-nya mengizinkan. Langkah berisiko Anda setujui di ponsel.",
+  "extension.paired_body_full": "taf Anda bisa membuka dan membaca sebagian besar situs di Chrome ini. Situs keuangan, dewasa, atau bajakan dan pengelola kata sandi hanya jika Anda mengizinkan salah satunya berdasarkan nama di ponsel, dan tidak pernah halaman masuk atau konsol admin. Situs email, kesehatan, dan pemerintah hanya jika Card-nya menyebutkannya. Mereka bertindak hanya jika Card-nya mengizinkan. Langkah berisiko Anda setujui di ponsel.",
   "extension.paired_title": "Dipasangkan sebagai {name}",
   "extension.paused_failures": "Dijeda setelah tiga langkah berturut-turut gagal.",
   "extension.paused_no_progress": "Dijeda: langkah yang sama tidak mengubah apa pun dua kali berturut-turut.",

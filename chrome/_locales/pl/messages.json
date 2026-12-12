@@ -157,7 +157,7 @@
   "pair_title": { "message": "Powiąż ten Chrome z telefonem" },
   "pair_waiting": { "message": "Teraz potwierdź na telefonie." },
   "paired_body": { "message": "Twoje tafs mogą używać tego Chrome tylko na witrynach, które wskazuje połączenie. Ryzykowne kroki zatwierdzasz na telefonie." },
-  "paired_body_full": { "message": "Twoje tafs mogą otwierać i czytać większość stron w tym Chrome, nigdy strony finansowe, dla dorosłych lub pirackie ani menedżery haseł. Strony poczty, zdrowia i urzędów, strony logowania i konsole administracyjne tylko tam, gdzie ich Card je wymienia. Działają tylko tam, gdzie pozwala ich Card. Ryzykowne kroki zatwierdzasz na telefonie." },
+  "paired_body_full": { "message": "Twoje tafs mogą otwierać i czytać większość stron w tym Chrome. Strony finansowe, dla dorosłych lub pirackie i menedżery haseł tylko wtedy, gdy zezwolisz na jedną z nazwy na telefonie, a strony logowania i konsole administracyjne nigdy. Strony poczty, zdrowia i urzędów tylko tam, gdzie ich Card je wymienia. Działają tylko tam, gdzie pozwala ich Card. Ryzykowne kroki zatwierdzasz na telefonie." },
   "paired_title": { "message": "Powiązano jako $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Wstrzymaj" },
   "paused_failures": { "message": "Wstrzymano po trzech nieudanych krokach z rzędu." },

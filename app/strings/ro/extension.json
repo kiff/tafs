@@ -107,7 +107,7 @@
   "extension.pair_title": "Asociați acest Chrome cu telefonul",
   "extension.pair_waiting": "Acum confirmați pe telefon.",
   "extension.paired_body": "tafs-urile dvs. pot folosi acest Chrome doar pe site-urile pe care le listează o conexiune. Aprobați pașii riscanți pe telefon.",
-  "extension.paired_body_full": "tafs-urile tale pot deschide și citi majoritatea site-urilor în acest Chrome, niciodată site-uri financiare, pentru adulți sau piratate ori manageri de parole. Site-urile de e-mail, sănătate și administrație publică, paginile de conectare și consolele de administrare doar acolo unde Cardul lor le numește. Acționează doar acolo unde le permite Cardul lor. Pașii riscanți îi aprobi pe telefon.",
+  "extension.paired_body_full": "tafs-urile tale pot deschide și citi majoritatea site-urilor în acest Chrome. Site-uri financiare, pentru adulți sau piratate și manageri de parole doar dacă permiți unul după nume, pe telefon, și niciodată pagini de conectare sau console de administrare. Site-urile de e-mail, sănătate și administrație publică doar acolo unde Cardul lor le numește. Acționează doar acolo unde le permite Cardul lor. Pașii riscanți îi aprobi pe telefon.",
   "extension.paired_title": "Asociat ca {name}",
   "extension.paused_failures": "Întrerupt după trei pași la rând care nu au mers.",
   "extension.paused_no_progress": "Întrerupt: același pas nu a schimbat nimic de două ori la rând.",

@@ -157,7 +157,7 @@
   "pair_title": { "message": "Spárujte tento Chrome s telefónom" },
   "pair_waiting": { "message": "Teraz potvrďte v telefóne." },
   "paired_body": { "message": "Vaše tafy môžu tento Chrome používať len na stránkach, ktoré uvádza pripojenie. Riskantné kroky schvaľujete v telefóne." },
-  "paired_body_full": { "message": "Vaše tafy môžu v tomto Chrome otvárať a čítať väčšinu webov, nikdy finančné weby, weby pre dospelých či pirátske weby ani správcov hesiel. Weby pošty, zdravotníctva a úradov, prihlasovacie stránky a administrátorské konzoly len tam, kde ich ich Card uvádza. Konajú len tam, kde to ich Card dovoľuje. Riskantné kroky schvaľujete v telefóne." },
+  "paired_body_full": { "message": "Vaše tafy môžu v tomto Chrome otvárať a čítať väčšinu webov. Finančné weby, weby pre dospelých či pirátske weby a správcov hesiel len vtedy, keď jeden z nich povolíte menom v telefóne, a prihlasovacie stránky ani administrátorské konzoly nikdy. Weby pošty, zdravotníctva a úradov len tam, kde ich ich Card uvádza. Konajú len tam, kde to ich Card dovoľuje. Riskantné kroky schvaľujete v telefóne." },
   "paired_title": { "message": "Spárované ako $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pozastaviť" },
   "paused_failures": { "message": "Pozastavené po troch nepodarených krokoch za sebou." },

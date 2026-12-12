@@ -175080,259 +175080,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: يمكنه فتح أي موقع وقراءته، باستثناء البنوك والمدفوعات والاستثمار والعملات المشفرة ومواقع البالغين والمواقع المقرصنة ومديري كلمات المرور. مواقع البريد والصحة والجهات الحكومية وصفحات تسجيل الدخول ولوحات تحكم المسؤولين فقط حيث تذكرها هذه الـ Card. لا يرسل شيئًا أو يقدّمه أو يغيّره إلا على %1$@، ضمن حدود الـ Card الخاصة به. وفي أي مكان آخر، يسألك أولًا."
+            "value": "Chrome: يمكنه فتح أي موقع وقراءته، باستثناء البنوك والمدفوعات والاستثمار والعملات المشفرة ومواقع البالغين والمواقع المقرصنة ومديري كلمات المرور. يمكنك السماح بأحدها بالاسم من هاتفك. لا يفتح أبدًا صفحات تسجيل الدخول أو لوحات تحكم المسؤولين. مواقع البريد والصحة والجهات الحكومية فقط حيث تذكرها هذه الـ Card. لا يرسل شيئًا أو يقدّمه أو يغيّره إلا على %1$@، ضمن حدود الـ Card الخاصة به. وفي أي مكان آخر، يسألك أولًا."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: banklar, ödənişlər, investisiya, kripto, böyüklər üçün və piratçılıq saytları və parol menecerləri istisna olmaqla, istənilən saytı aça və oxuya bilər. Poçt, səhiyyə və dövlət saytları, giriş səhifələri və admin konsolları yalnız bu Card onları adlandırdığı yerdə. Nəyisə göndərməyi, təqdim etməyi və ya dəyişməyi yalnız öz Card-ı daxilində bu saytlarda edir: %1$@. Başqa hər yerdə əvvəlcə sizdən soruşur."
+            "value": "Chrome: banklar, ödənişlər, investisiya, kripto, böyüklər üçün və piratçılıq saytları və parol menecerləri istisna olmaqla, istənilən saytı aça və oxuya bilər. Onlardan birinə telefonunuzda adı ilə icazə verə bilərsiniz. Giriş səhifələrini və admin konsollarını heç vaxt açmır. Poçt, səhiyyə və dövlət saytları yalnız bu Card onları adlandırdığı yerdə. Nəyisə göndərməyi, təqdim etməyi və ya dəyişməyi yalnız öz Card-ı daxilində bu saytlarda edir: %1$@. Başqa hər yerdə əvvəlcə sizdən soruşur."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: може да отваря и чете всеки сайт освен банки, плащания, инвестиции, крипто, сайтове за възрастни и пиратски сайтове и мениджъри на пароли. Сайтове за поща, здраве и държавни услуги, страници за вход и администраторски конзоли само където тази Card ги посочва. Изпраща, подава или променя нещо само на %1$@, в рамките на своята Card. Навсякъде другаде първо ви пита."
+            "value": "Chrome: може да отваря и чете всеки сайт освен банки, плащания, инвестиции, крипто, сайтове за възрастни и пиратски сайтове и мениджъри на пароли. Можете да разрешите някой от тях по име от телефона си. Никога не отваря страници за вход и администраторски конзоли. Сайтове за поща, здраве и държавни услуги само където тази Card ги посочва. Изпраща, подава или променя нещо само на %1$@, в рамките на своята Card. Навсякъде другаде първо ви пита."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: এটি যেকোনো সাইট খুলতে ও পড়তে পারে, তবে ব্যাংক, পেমেন্ট, বিনিয়োগ, ক্রিপ্টো, প্রাপ্তবয়স্ক ও পাইরেটেড সাইট এবং পাসওয়ার্ড ম্যানেজার ছাড়া। মেইল, স্বাস্থ্য ও সরকারি সাইট, সাইন-ইন পেজ এবং অ্যাডমিন কনসোল শুধু সেখানে, যেখানে এই Card সেগুলোর নাম দেয়। এটি কিছু পাঠায়, জমা দেয় বা পরিবর্তন করে শুধু %1$@-এ, নিজের Card-এর মধ্যে। অন্য যেকোনো জায়গায় এটি আগে আপনাকে জিজ্ঞেস করে।"
+            "value": "Chrome: এটি যেকোনো সাইট খুলতে ও পড়তে পারে, তবে ব্যাংক, পেমেন্ট, বিনিয়োগ, ক্রিপ্টো, প্রাপ্তবয়স্ক ও পাইরেটেড সাইট এবং পাসওয়ার্ড ম্যানেজার ছাড়া। আপনার ফোনে নাম দিয়ে এর কোনো একটির অনুমতি দিতে পারেন। সাইন-ইন পেজ ও অ্যাডমিন কনসোল এটি কখনো খোলে না। মেইল, স্বাস্থ্য ও সরকারি সাইট শুধু সেখানে, যেখানে এই Card সেগুলোর নাম দেয়। এটি কিছু পাঠায়, জমা দেয় বা পরিবর্তন করে শুধু %1$@-এ, নিজের Card-এর মধ্যে। অন্য যেকোনো জায়গায় এটি আগে আপনাকে জিজ্ঞেস করে।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: pot obrir i llegir qualsevol lloc, excepte bancs, pagaments, inversions, cripto, llocs per a adults i pirates i gestors de contrasenyes. Els llocs de correu, salut i administració pública, les pàgines d'inici de sessió i les consoles d'administració només on aquesta Card els esmenta. Només envia, presenta o canvia coses a %1$@, dins de la seva Card. A qualsevol altre lloc, primer t'ho pregunta."
+            "value": "Chrome: pot obrir i llegir qualsevol lloc, excepte bancs, pagaments, inversions, cripto, llocs per a adults i pirates i gestors de contrasenyes. En pots permetre un pel nom al telèfon. Mai no obre pàgines d'inici de sessió ni consoles d'administració. Els llocs de correu, salut i administració pública només on aquesta Card els esmenta. Només envia, presenta o canvia coses a %1$@, dins de la seva Card. A qualsevol altre lloc, primer t'ho pregunta."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: může otevřít a číst jakýkoli web kromě bank, plateb, investic, kryptoměn, webů pro dospělé a pirátských webů a správců hesel. Weby pošty, zdravotnictví a úřadů, přihlašovací stránky a administrátorské konzole jen tam, kde je tato Card uvádí. Něco odesílá, podává nebo mění jen na %1$@, v mezích své Card. Jinde se vás nejdřív zeptá."
+            "value": "Chrome: může otevřít a číst jakýkoli web kromě bank, plateb, investic, kryptoměn, webů pro dospělé a pirátských webů a správců hesel. Jednu z nich můžete povolit jménem v telefonu. Přihlašovací stránky a administrátorské konzole nikdy neotevře. Weby pošty, zdravotnictví a úřadů jen tam, kde je tato Card uvádí. Něco odesílá, podává nebo mění jen na %1$@, v mezích své Card. Jinde se vás nejdřív zeptá."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: Es kann jede Website öffnen und lesen, außer Banken, Zahlungen, Geldanlage, Krypto, Erwachsenen- und Raubkopie-Websites und Passwortmanagern. E-Mail-, Gesundheits- und Behörden-Websites, Anmeldeseiten und Admin-Konsolen nur, wo diese Card sie nennt. Es sendet, reicht ein oder ändert etwas nur auf %1$@, im Rahmen seiner Card. Überall sonst fragt es dich zuerst."
+            "value": "Chrome: Es kann jede Website öffnen und lesen, außer Banken, Zahlungen, Geldanlage, Krypto, Erwachsenen- und Raubkopie-Websites und Passwortmanagern. Eine davon kannst du am Handy namentlich erlauben. Anmeldeseiten und Admin-Konsolen öffnet es nie. E-Mail-, Gesundheits- und Behörden-Websites nur, wo diese Card sie nennt. Es sendet, reicht ein oder ändert etwas nur auf %1$@, im Rahmen seiner Card. Überall sonst fragt es dich zuerst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: it can open and read any site, except banks, payments, investment, crypto, adult and pirated sites and password managers. Mail, health, government, sign-in and admin console pages only where this Card names them. It sends, submits or changes things only on %1$@, within its Card. Anywhere else, it asks you first."
+            "value": "Chrome: it can open and read any site, except banks, payments, investment, crypto, adult and pirated sites and password managers. You can allow one of them by name on your phone. It never opens sign-in or admin console pages. Mail, health and government pages only where this Card names them. It sends, submits or changes things only on %1$@, within its Card. Anywhere else, it asks you first."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: puede abrir y leer cualquier sitio, salvo bancos, pagos, inversión, cripto, sitios para adultos y piratas y gestores de contraseñas. Sitios de correo, salud y administración pública, páginas de inicio de sesión y consolas de administración solo donde esta Card los nombra. Solo envía, presenta o cambia cosas en %1$@, dentro de su Card. En cualquier otro lugar, te pregunta primero."
+            "value": "Chrome: puede abrir y leer cualquier sitio, salvo bancos, pagos, inversión, cripto, sitios para adultos y piratas y gestores de contraseñas. Puedes permitir uno por su nombre en tu teléfono. Nunca abre páginas de inicio de sesión ni consolas de administración. Sitios de correo, salud y administración pública solo donde esta Card los nombra. Solo envía, presenta o cambia cosas en %1$@, dentro de su Card. En cualquier otro lugar, te pregunta primero."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: see võib avada ja lugeda iga saiti, välja arvatud pangad, maksed, investeerimine, krüpto, täiskasvanute ja piraatsaidid ning paroolihaldurid. E-posti-, tervise- ja riigisaidid, sisselogimislehed ja halduskonsoolid ainult seal, kus see Card neid nimetab. See saadab, esitab või muudab midagi ainult saitidel %1$@, oma Cardi piires. Mujal küsib see enne sinult."
+            "value": "Chrome: see võib avada ja lugeda iga saiti, välja arvatud pangad, maksed, investeerimine, krüpto, täiskasvanute ja piraatsaidid ning paroolihaldurid. Neist ühe saad lubada nime järgi telefonis. Sisselogimislehti ja halduskonsoole see kunagi ei ava. E-posti-, tervise- ja riigisaidid ainult seal, kus see Card neid nimetab. See saadab, esitab või muudab midagi ainult saitidel %1$@, oma Cardi piires. Mujal küsib see enne sinult."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome : il peut ouvrir et lire n'importe quel site, sauf les banques, les paiements, l'investissement, la crypto, les sites pour adultes et pirates et les gestionnaires de mots de passe. Les sites de messagerie, de santé et administratifs, les pages de connexion et les consoles d'administration seulement là où cette Card les nomme. Il n'envoie, ne soumet ou ne modifie quelque chose que sur %1$@, dans les limites de sa Card. Partout ailleurs, il vous demande d'abord."
+            "value": "Chrome : il peut ouvrir et lire n'importe quel site, sauf les banques, les paiements, l'investissement, la crypto, les sites pour adultes et pirates et les gestionnaires de mots de passe. Vous pouvez en autoriser un par son nom sur votre téléphone. Il n'ouvre jamais les pages de connexion ni les consoles d'administration. Les sites de messagerie, de santé et administratifs seulement là où cette Card les nomme. Il n'envoie, ne soumet ou ne modifie quelque chose que sur %1$@, dans les limites de sa Card. Partout ailleurs, il vous demande d'abord."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: הוא יכול לפתוח ולקרוא כל אתר, חוץ מבנקים, תשלומים, השקעות, קריפטו, אתרי מבוגרים ואתרים פיראטיים ומנהלי סיסמאות. אתרי דואר, בריאות וממשל, דפי כניסה וקונסולות ניהול רק במקום שה-Card הזה מציין אותם. הוא שולח, מגיש או משנה משהו רק ב-%1$@, בגבולות ה-Card שלו. בכל מקום אחר הוא שואל אותך קודם."
+            "value": "Chrome: הוא יכול לפתוח ולקרוא כל אתר, חוץ מבנקים, תשלומים, השקעות, קריפטו, אתרי מבוגרים ואתרים פיראטיים ומנהלי סיסמאות. אפשר לאשר אחד מהם בשמו בטלפון שלך. הוא אף פעם לא פותח דפי כניסה או קונסולות ניהול. אתרי דואר, בריאות וממשל רק במקום שה-Card הזה מציין אותם. הוא שולח, מגיש או משנה משהו רק ב-%1$@, בגבולות ה-Card שלו. בכל מקום אחר הוא שואל אותך קודם."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: यह बैंक, भुगतान, निवेश, क्रिप्टो, वयस्क और पाइरेटेड साइटों और पासवर्ड मैनेजर को छोड़कर कोई भी साइट खोल और पढ़ सकता है। मेल, स्वास्थ्य और सरकारी साइटें, साइन-इन पेज और एडमिन कंसोल सिर्फ़ वहीं, जहाँ यह Card उनका नाम देता है। यह कुछ भेजता, जमा करता या बदलता सिर्फ़ %1$@ पर है, अपने Card के दायरे में। बाकी हर जगह यह पहले आपसे पूछता है।"
+            "value": "Chrome: यह बैंक, भुगतान, निवेश, क्रिप्टो, वयस्क और पाइरेटेड साइटों और पासवर्ड मैनेजर को छोड़कर कोई भी साइट खोल और पढ़ सकता है। आप फ़ोन पर नाम देकर इनमें से किसी एक की अनुमति दे सकते हैं। यह साइन-इन पेज और एडमिन कंसोल कभी नहीं खोलता। मेल, स्वास्थ्य और सरकारी साइटें सिर्फ़ वहीं, जहाँ यह Card उनका नाम देता है। यह कुछ भेजता, जमा करता या बदलता सिर्फ़ %1$@ पर है, अपने Card के दायरे में। बाकी हर जगह यह पहले आपसे पूछता है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: može otvoriti i čitati bilo koju stranicu, osim banaka, plaćanja, ulaganja, kriptovaluta, stranica za odrasle i piratskih stranica te upravitelja lozinki. Stranice za poštu, zdravlje i državna tijela, stranice za prijavu i administratorske konzole samo ondje gdje ih ova Card navodi. Nešto šalje, predaje ili mijenja samo na %1$@, u okviru svoje Card. Drugdje vas najprije pita."
+            "value": "Chrome: može otvoriti i čitati bilo koju stranicu, osim banaka, plaćanja, ulaganja, kriptovaluta, stranica za odrasle i piratskih stranica te upravitelja lozinki. Jednu od njih možete dopustiti po imenu na telefonu. Nikada ne otvara stranice za prijavu ni administratorske konzole. Stranice za poštu, zdravlje i državna tijela samo ondje gdje ih ova Card navodi. Nešto šalje, predaje ili mijenja samo na %1$@, u okviru svoje Card. Drugdje vas najprije pita."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: bármely webhelyet megnyithat és elolvashat, kivéve a bankokat, a fizetést, a befektetést, a kriptót, a felnőtt és kalóz webhelyeket és a jelszókezelőket. Levelezési, egészségügyi és kormányzati webhelyeket, bejelentkezési oldalakat és adminkonzolokat csak ott, ahol ez a Card megnevezi őket. Csak itt küld, nyújt be vagy módosít valamit: %1$@, a Card-ja keretein belül. Máshol előbb megkérdez téged."
+            "value": "Chrome: bármely webhelyet megnyithat és elolvashat, kivéve a bankokat, a fizetést, a befektetést, a kriptót, a felnőtt és kalóz webhelyeket és a jelszókezelőket. Ezek közül egyet név szerint engedélyezhetsz a telefonodon. Bejelentkezési oldalakat és adminkonzolokat soha nem nyit meg. Levelezési, egészségügyi és kormányzati webhelyeket csak ott, ahol ez a Card megnevezi őket. Csak itt küld, nyújt be vagy módosít valamit: %1$@, a Card-ja keretein belül. Máshol előbb megkérdez téged."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome. կարող է բացել և կարդալ ցանկացած կայք, բացի բանկերից, վճարումներից, ներդրումներից, կրիպտոյից, մեծահասակների և ծովահենական կայքերից ու գաղտնաբառերի կառավարիչներից։ Փոստի, առողջության և պետական կայքերը, մուտքի էջերը և ադմինիստրատորի վահանակները՝ միայն այնտեղ, որտեղ այս Card-ը դրանք նշում է։ Ինչ-որ բան ուղարկում, ներկայացնում կամ փոխում է միայն %1$@-ում՝ իր Card-ի սահմաններում։ Մնացած բոլոր տեղերում նախ ձեզ հարցնում է։"
+            "value": "Chrome. կարող է բացել և կարդալ ցանկացած կայք, բացի բանկերից, վճարումներից, ներդրումներից, կրիպտոյից, մեծահասակների և ծովահենական կայքերից ու գաղտնաբառերի կառավարիչներից։ Դրանցից մեկը կարող եք թույլատրել անունով՝ ձեր հեռախոսում։ Մուտքի էջերը և ադմինիստրատորի վահանակները երբեք չի բացում։ Փոստի, առողջության և պետական կայքերը՝ միայն այնտեղ, որտեղ այս Card-ը դրանք նշում է։ Ինչ-որ բան ուղարկում, ներկայացնում կամ փոխում է միայն %1$@-ում՝ իր Card-ի սահմաններում։ Մնացած բոլոր տեղերում նախ ձեզ հարցնում է։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: ia bisa membuka dan membaca situs apa pun, kecuali bank, pembayaran, investasi, kripto, situs dewasa dan bajakan, serta pengelola kata sandi. Situs email, kesehatan, dan pemerintah, halaman masuk, dan konsol admin hanya jika Card ini menyebutkannya. Ia mengirim, mengajukan, atau mengubah sesuatu hanya di %1$@, dalam batas Card-nya. Di tempat lain, ia bertanya kepada Anda terlebih dahulu."
+            "value": "Chrome: ia bisa membuka dan membaca situs apa pun, kecuali bank, pembayaran, investasi, kripto, situs dewasa dan bajakan, serta pengelola kata sandi. Anda bisa mengizinkan salah satunya berdasarkan nama di ponsel. Ia tidak pernah membuka halaman masuk atau konsol admin. Situs email, kesehatan, dan pemerintah hanya jika Card ini menyebutkannya. Ia mengirim, mengajukan, atau mengubah sesuatu hanya di %1$@, dalam batas Card-nya. Di tempat lain, ia bertanya kepada Anda terlebih dahulu."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: può aprire e leggere qualsiasi sito, tranne banche, pagamenti, investimenti, cripto, siti per adulti e pirata e gestori di password. Siti di posta, salute e pubblica amministrazione, pagine di accesso e console di amministrazione solo dove questa Card li nomina. Invia, inoltra o modifica qualcosa solo su %1$@, entro la sua Card. Altrove, prima te lo chiede."
+            "value": "Chrome: può aprire e leggere qualsiasi sito, tranne banche, pagamenti, investimenti, cripto, siti per adulti e pirata e gestori di password. Puoi consentirne uno per nome sul telefono. Non apre mai pagine di accesso né console di amministrazione. Siti di posta, salute e pubblica amministrazione solo dove questa Card li nomina. Invia, inoltra o modifica qualcosa solo su %1$@, entro la sua Card. Altrove, prima te lo chiede."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome：銀行、決済、投資、暗号資産、アダルト、海賊版のサイトとパスワード管理ツールを除き、どのサイトでも開いて読めます。メール、医療、行政のサイト、サインインページ、管理コンソールは、この Card に記載がある場合だけです。送信、提出、変更は、Card の範囲内で %1$@ でだけ行います。それ以外の場所では、まずあなたに確認します。"
+            "value": "Chrome：銀行、決済、投資、暗号資産、アダルト、海賊版のサイトとパスワード管理ツールを除き、どのサイトでも開いて読めます。スマートフォンでサイト名を指定して個別に許可できます。サインインページと管理コンソールは開きません。メール、医療、行政のサイトは、この Card に記載がある場合だけです。送信、提出、変更は、Card の範囲内で %1$@ でだけ行います。それ以外の場所では、まずあなたに確認します。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: შეუძლია ნებისმიერი საიტის გახსნა და წაკითხვა, გარდა ბანკების, გადახდების, ინვესტიციების, კრიპტოს, ზრდასრულთა და მეკობრული საიტებისა და პაროლების მენეჯერებისა. ფოსტის, ჯანმრთელობისა და სახელმწიფო საიტები, შესვლის გვერდები და ადმინისტრირების კონსოლები მხოლოდ იქ, სადაც ეს Card მათ ასახელებს. რამეს აგზავნის, წარადგენს ან ცვლის მხოლოდ %1$@-ზე, თავისი Card-ის ფარგლებში. სხვაგან ყველგან ჯერ გეკითხებათ."
+            "value": "Chrome: შეუძლია ნებისმიერი საიტის გახსნა და წაკითხვა, გარდა ბანკების, გადახდების, ინვესტიციების, კრიპტოს, ზრდასრულთა და მეკობრული საიტებისა და პაროლების მენეჯერებისა. მათგან ერთ-ერთის დაშვება სახელით შეგიძლიათ ტელეფონზე. შესვლის გვერდებსა და ადმინისტრირების კონსოლებს არასდროს ხსნის. ფოსტის, ჯანმრთელობისა და სახელმწიფო საიტები მხოლოდ იქ, სადაც ეს Card მათ ასახელებს. რამეს აგზავნის, წარადგენს ან ცვლის მხოლოდ %1$@-ზე, თავისი Card-ის ფარგლებში. სხვაგან ყველგან ჯერ გეკითხებათ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome៖ វាអាចបើក និងអានគេហទំព័រណាមួយក៏បាន លើកលែងតែធនាគារ ការទូទាត់ ការវិនិយោគ គ្រីបតូ គេហទំព័រសម្រាប់មនុស្សពេញវ័យ និងគេហទំព័រលួចចម្លង ព្រមទាំងកម្មវិធីគ្រប់គ្រងពាក្យសម្ងាត់។ គេហទំព័រអ៊ីមែល សុខភាព និងរដ្ឋាភិបាល ទំព័រចូល និងផ្ទាំងគ្រប់គ្រង បានតែកន្លែងដែល Card នេះដាក់ឈ្មោះប៉ុណ្ណោះ។ វាផ្ញើ ដាក់ស្នើ ឬផ្លាស់ប្ដូរអ្វីមួយតែនៅលើ %1$@ ក្នុងដែនកំណត់នៃ Card របស់វាប៉ុណ្ណោះ។ នៅកន្លែងផ្សេងទៀត វាសួរអ្នកជាមុនសិន។"
+            "value": "Chrome៖ វាអាចបើក និងអានគេហទំព័រណាមួយក៏បាន លើកលែងតែធនាគារ ការទូទាត់ ការវិនិយោគ គ្រីបតូ គេហទំព័រសម្រាប់មនុស្សពេញវ័យ និងគេហទំព័រលួចចម្លង ព្រមទាំងកម្មវិធីគ្រប់គ្រងពាក្យសម្ងាត់។ អ្នកអាចអនុញ្ញាតមួយក្នុងចំណោមនោះតាមឈ្មោះនៅលើទូរសព្ទ។ វាមិនដែលបើកទំព័រចូល ឬផ្ទាំងគ្រប់គ្រងឡើយ។ គេហទំព័រអ៊ីមែល សុខភាព និងរដ្ឋាភិបាល បានតែកន្លែងដែល Card នេះដាក់ឈ្មោះប៉ុណ្ណោះ។ វាផ្ញើ ដាក់ស្នើ ឬផ្លាស់ប្ដូរអ្វីមួយតែនៅលើ %1$@ ក្នុងដែនកំណត់នៃ Card របស់វាប៉ុណ្ណោះ។ នៅកន្លែងផ្សេងទៀត វាសួរអ្នកជាមុនសិន។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: 은행, 결제, 투자, 암호화폐, 성인 및 불법 복제 사이트와 비밀번호 관리자를 제외한 모든 사이트를 열고 읽을 수 있습니다. 메일, 건강, 정부 사이트와 로그인 페이지, 관리 콘솔은 이 Card에 지정된 곳에서만 엽니다. 보내기, 제출, 변경은 Card 범위 안에서 %1$@에서만 합니다. 그 밖의 곳에서는 먼저 물어봅니다."
+            "value": "Chrome: 은행, 결제, 투자, 암호화폐, 성인 및 불법 복제 사이트와 비밀번호 관리자를 제외한 모든 사이트를 열고 읽을 수 있습니다. 휴대폰에서 이름을 지정해 하나씩 허용할 수 있습니다. 로그인 페이지와 관리 콘솔은 절대 열지 않습니다. 메일, 건강, 정부 사이트는 이 Card에 지정된 곳에서만 엽니다. 보내기, 제출, 변경은 Card 범위 안에서 %1$@에서만 합니다. 그 밖의 곳에서는 먼저 물어봅니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: ມັນສາມາດເປີດ ແລະ ອ່ານເວັບໄຊໃດກໍໄດ້ ຍົກເວັ້ນທະນາຄານ, ການຈ່າຍເງິນ, ການລົງທຶນ, ຄຣິບໂຕ, ເວັບໄຊສຳລັບຜູ້ໃຫຍ່ ແລະ ເວັບໄຊລະເມີດລິຂະສິດ ແລະ ຕົວຈັດການລະຫັດຜ່ານ. ເວັບໄຊອີເມວ, ສຸຂະພາບ ແລະ ລັດຖະບານ, ໜ້າເຂົ້າສູ່ລະບົບ ແລະ ຄອນໂຊນຜູ້ດູແລ ສະເພາະບ່ອນທີ່ Card ນີ້ລະບຸໄວ້. ມັນສົ່ງ, ຍື່ນ ຫຼື ປ່ຽນແປງສິ່ງໃດສະເພາະໃນ %1$@ ພາຍໃນຂອບເຂດ Card ຂອງມັນ. ບ່ອນອື່ນ ມັນຈະຖາມທ່ານກ່ອນ."
+            "value": "Chrome: ມັນສາມາດເປີດ ແລະ ອ່ານເວັບໄຊໃດກໍໄດ້ ຍົກເວັ້ນທະນາຄານ, ການຈ່າຍເງິນ, ການລົງທຶນ, ຄຣິບໂຕ, ເວັບໄຊສຳລັບຜູ້ໃຫຍ່ ແລະ ເວັບໄຊລະເມີດລິຂະສິດ ແລະ ຕົວຈັດການລະຫັດຜ່ານ. ທ່ານສາມາດອະນຸຍາດອັນໃດອັນໜຶ່ງຕາມຊື່ໃນໂທລະສັບ. ມັນບໍ່ເຄີຍເປີດໜ້າເຂົ້າສູ່ລະບົບ ຫຼື ຄອນໂຊນຜູ້ດູແລ. ເວັບໄຊອີເມວ, ສຸຂະພາບ ແລະ ລັດຖະບານ ສະເພາະບ່ອນທີ່ Card ນີ້ລະບຸໄວ້. ມັນສົ່ງ, ຍື່ນ ຫຼື ປ່ຽນແປງສິ່ງໃດສະເພາະໃນ %1$@ ພາຍໃນຂອບເຂດ Card ຂອງມັນ. ບ່ອນອື່ນ ມັນຈະຖາມທ່ານກ່ອນ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: jis gali atidaryti ir skaityti bet kurią svetainę, išskyrus bankus, mokėjimus, investicijas, kriptovaliutas, svetaines suaugusiesiems ir piratines svetaines bei slaptažodžių tvarkykles. Pašto, sveikatos ir valdžios svetainės, prisijungimo puslapiai ir administravimo pultai tik ten, kur juos nurodo ši Card. Ką nors siunčia, pateikia ar keičia tik svetainėse %1$@, laikydamasis savo Card. Kitur pirmiausia jūsų paklausia."
+            "value": "Chrome: jis gali atidaryti ir skaityti bet kurią svetainę, išskyrus bankus, mokėjimus, investicijas, kriptovaliutas, svetaines suaugusiesiems ir piratines svetaines bei slaptažodžių tvarkykles. Vieną iš jų galite leisti pagal pavadinimą telefone. Prisijungimo puslapių ir administravimo pultų jis niekada neatidaro. Pašto, sveikatos ir valdžios svetainės tik ten, kur juos nurodo ši Card. Ką nors siunčia, pateikia ar keičia tik svetainėse %1$@, laikydamasis savo Card. Kitur pirmiausia jūsų paklausia."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: tas var atvērt un lasīt jebkuru vietni, izņemot bankas, maksājumus, ieguldījumus, kriptovalūtas, pieaugušajiem paredzētas un pirātiskas vietnes un paroļu pārvaldniekus. E-pasta, veselības un valsts iestāžu vietnes, pierakstīšanās lapas un administrēšanas konsoles tikai tur, kur šī Card tās nosauc. Tas kaut ko sūta, iesniedz vai maina tikai vietnēs %1$@, savas Card robežās. Citur tas vispirms pajautā tev."
+            "value": "Chrome: tas var atvērt un lasīt jebkuru vietni, izņemot bankas, maksājumus, ieguldījumus, kriptovalūtas, pieaugušajiem paredzētas un pirātiskas vietnes un paroļu pārvaldniekus. Vienu no tām vari atļaut pēc nosaukuma tālrunī. Pierakstīšanās lapas un administrēšanas konsoles tas nekad neatver. E-pasta, veselības un valsts iestāžu vietnes tikai tur, kur šī Card tās nosauc. Tas kaut ko sūta, iesniedz vai maina tikai vietnēs %1$@, savas Card robežās. Citur tas vispirms pajautā tev."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: може да отвора и чита кој било сајт, освен банки, плаќања, инвестиции, крипто, сајтови за возрасни и пиратски сајтови и менаџери на лозинки. Сајтови за пошта, здравство и државни органи, страници за најава и администраторски конзоли само таму каде што ги наведува оваа Card. Испраќа, поднесува или менува нешто само на %1$@, во рамките на својата Card. Насекаде на друго место прво ве прашува."
+            "value": "Chrome: може да отвора и чита кој било сајт, освен банки, плаќања, инвестиции, крипто, сајтови за возрасни и пиратски сајтови и менаџери на лозинки. Можете да дозволите еден од нив по име на телефонот. Никогаш не отвора страници за најава ни администраторски конзоли. Сајтови за пошта, здравство и државни органи само таму каде што ги наведува оваа Card. Испраќа, поднесува или менува нешто само на %1$@, во рамките на својата Card. Насекаде на друго место прво ве прашува."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: банк, төлбөр, хөрөнгө оруулалт, крипто, насанд хүрэгчдийн болон хулгайн сайт, нууц үгийн менежерээс бусад дурын сайтыг нээж, уншиж чадна. Шуудан, эрүүл мэнд, төрийн сайт, нэвтрэх хуудас болон админы консолыг зөвхөн энэ Card нэрлэсэн газарт. Ямар нэг зүйлийг зөвхөн %1$@ дээр, өөрийн Card-ын хүрээнд илгээж, оруулж эсвэл өөрчилнө. Бусад бүх газарт эхлээд танаас асууна."
+            "value": "Chrome: банк, төлбөр, хөрөнгө оруулалт, крипто, насанд хүрэгчдийн болон хулгайн сайт, нууц үгийн менежерээс бусад дурын сайтыг нээж, уншиж чадна. Тэдгээрийн нэгийг утсан дээрээ нэрээр нь зөвшөөрч болно. Нэвтрэх хуудас, админы консолыг хэзээ ч нээхгүй. Шуудан, эрүүл мэнд, төрийн сайтыг зөвхөн энэ Card нэрлэсэн газарт. Ямар нэг зүйлийг зөвхөн %1$@ дээр, өөрийн Card-ын хүрээнд илгээж, оруулж эсвэл өөрчилнө. Бусад бүх газарт эхлээд танаас асууна."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: बैंक, भुक्तानी, लगानी, क्रिप्टो, वयस्क र पाइरेटेड साइट तथा पासवर्ड म्यानेजरबाहेक यसले जुनसुकै साइट खोल्न र पढ्न सक्छ। इमेल, स्वास्थ्य र सरकारी साइट, साइन इन पेज र एडमिन कन्सोल यो Card ले नाम दिएको ठाउँमा मात्र। यसले केही पठाउने, पेस गर्ने वा बदल्ने काम %1$@ मा मात्र, आफ्नो Card भित्र रहेर गर्छ। अरू जुनसुकै ठाउँमा यसले पहिले तपाईंलाई सोध्छ।"
+            "value": "Chrome: बैंक, भुक्तानी, लगानी, क्रिप्टो, वयस्क र पाइरेटेड साइट तथा पासवर्ड म्यानेजरबाहेक यसले जुनसुकै साइट खोल्न र पढ्न सक्छ। तपाईं फोनमा नाम दिएर तीमध्ये एउटालाई अनुमति दिन सक्नुहुन्छ। साइन इन पेज र एडमिन कन्सोल यसले कहिल्यै खोल्दैन। इमेल, स्वास्थ्य र सरकारी साइट यो Card ले नाम दिएको ठाउँमा मात्र। यसले केही पठाउने, पेस गर्ने वा बदल्ने काम %1$@ मा मात्र, आफ्नो Card भित्र रहेर गर्छ। अरू जुनसुकै ठाउँमा यसले पहिले तपाईंलाई सोध्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: het kan elke site openen en lezen, behalve banken, betalingen, beleggingen, crypto, sites voor volwassenen en piraterij en wachtwoordbeheerders. Mail-, gezondheids- en overheidssites, inlogpagina's en beheerconsoles alleen waar deze Card ze noemt. Het verstuurt, dient in of wijzigt iets alleen op %1$@, binnen zijn Card. Overal anders vraagt het je eerst."
+            "value": "Chrome: het kan elke site openen en lezen, behalve banken, betalingen, beleggingen, crypto, sites voor volwassenen en piraterij en wachtwoordbeheerders. Je kunt er een bij naam toestaan op je telefoon. Inlogpagina's en beheerconsoles opent het nooit. Mail-, gezondheids- en overheidssites alleen waar deze Card ze noemt. Het verstuurt, dient in of wijzigt iets alleen op %1$@, binnen zijn Card. Overal anders vraagt het je eerst."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: może otwierać i czytać każdą stronę, z wyjątkiem banków, płatności, inwestycji, kryptowalut, stron dla dorosłych i pirackich oraz menedżerów haseł. Strony poczty, zdrowia i urzędów, strony logowania i konsole administracyjne tylko tam, gdzie ta Card je wymienia. Wysyła, przesyła lub zmienia coś tylko na %1$@, w granicach swojej Card. Gdzie indziej najpierw Cię pyta."
+            "value": "Chrome: może otwierać i czytać każdą stronę, z wyjątkiem banków, płatności, inwestycji, kryptowalut, stron dla dorosłych i pirackich oraz menedżerów haseł. Możesz zezwolić na jedną z nich z nazwy na telefonie. Nigdy nie otwiera stron logowania ani konsol administracyjnych. Strony poczty, zdrowia i urzędów tylko tam, gdzie ta Card je wymienia. Wysyła, przesyła lub zmienia coś tylko na %1$@, w granicach swojej Card. Gdzie indziej najpierw Cię pyta."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: pode abrir e ler qualquer site, exceto bancos, pagamentos, investimento, cripto, sites para adultos e piratas e gestores de palavras-passe. Sites de correio, saúde e administração pública, páginas de início de sessão e consolas de administração só onde este Card os nomeia. Só envia, submete ou altera algo em %1$@, dentro do seu Card. Em qualquer outro lado, pergunta-lhe primeiro."
+            "value": "Chrome: pode abrir e ler qualquer site, exceto bancos, pagamentos, investimento, cripto, sites para adultos e piratas e gestores de palavras-passe. Pode permitir um deles pelo nome no telemóvel. Nunca abre páginas de início de sessão nem consolas de administração. Sites de correio, saúde e administração pública só onde este Card os nomeia. Só envia, submete ou altera algo em %1$@, dentro do seu Card. Em qualquer outro lado, pergunta-lhe primeiro."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: ele pode abrir e ler qualquer site, exceto bancos, pagamentos, investimentos, cripto, sites adultos e piratas e gerenciadores de senhas. Sites de e-mail, saúde e governo, páginas de login e consoles de administração só onde este Card os nomeia. Ele só envia, submete ou altera algo em %1$@, dentro do seu Card. Em qualquer outro lugar, ele pergunta a você primeiro."
+            "value": "Chrome: ele pode abrir e ler qualquer site, exceto bancos, pagamentos, investimentos, cripto, sites adultos e piratas e gerenciadores de senhas. Você pode permitir um deles pelo nome no celular. Nunca abre páginas de login nem consoles de administração. Sites de e-mail, saúde e governo só onde este Card os nomeia. Ele só envia, submete ou altera algo em %1$@, dentro do seu Card. Em qualquer outro lugar, ele pergunta a você primeiro."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: poate deschide și citi orice site, cu excepția băncilor, plăților, investițiilor, cripto, a site-urilor pentru adulți și piratate și a managerilor de parole. Site-urile de e-mail, sănătate și administrație publică, paginile de conectare și consolele de administrare doar acolo unde acest Card le numește. Trimite, depune sau modifică ceva doar pe %1$@, în limitele Cardului său. În rest, te întreabă mai întâi."
+            "value": "Chrome: poate deschide și citi orice site, cu excepția băncilor, plăților, investițiilor, cripto, a site-urilor pentru adulți și piratate și a managerilor de parole. Poți permite unul dintre ele după nume, pe telefon. Nu deschide niciodată pagini de conectare sau console de administrare. Site-urile de e-mail, sănătate și administrație publică doar acolo unde acest Card le numește. Trimite, depune sau modifică ceva doar pe %1$@, în limitele Cardului său. În rest, te întreabă mai întâi."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: môže otvoriť a čítať akýkoľvek web okrem bánk, platieb, investícií, kryptomien, webov pre dospelých a pirátskych webov a správcov hesiel. Weby pošty, zdravotníctva a úradov, prihlasovacie stránky a administrátorské konzoly len tam, kde ich táto Card uvádza. Niečo odosiela, podáva alebo mení len na %1$@, v medziach svojej Card. Inde sa vás najprv opýta."
+            "value": "Chrome: môže otvoriť a čítať akýkoľvek web okrem bánk, platieb, investícií, kryptomien, webov pre dospelých a pirátskych webov a správcov hesiel. Jednu z nich môžete povoliť menom v telefóne. Prihlasovacie stránky a administrátorské konzoly nikdy neotvorí. Weby pošty, zdravotníctva a úradov len tam, kde ich táto Card uvádza. Niečo odosiela, podáva alebo mení len na %1$@, v medziach svojej Card. Inde sa vás najprv opýta."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: odpre in bere lahko katero koli spletno mesto, razen bank, plačil, naložb, kriptovalut, strani za odrasle in piratskih strani ter upraviteljev gesel. Strani za pošto, zdravje in državne organe, strani za prijavo in skrbniške konzole samo tam, kjer jih ta Card navaja. Kaj pošlje, odda ali spremeni samo na %1$@, v okviru svoje Card. Drugod vas najprej vpraša."
+            "value": "Chrome: odpre in bere lahko katero koli spletno mesto, razen bank, plačil, naložb, kriptovalut, strani za odrasle in piratskih strani ter upraviteljev gesel. Eno od njih lahko dovolite po imenu v telefonu. Strani za prijavo in skrbniških konzol nikoli ne odpre. Strani za pošto, zdravje in državne organe samo tam, kjer jih ta Card navaja. Kaj pošlje, odda ali spremeni samo na %1$@, v okviru svoje Card. Drugod vas najprej vpraša."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: mund të hapë dhe të lexojë çdo sajt, përveç bankave, pagesave, investimeve, kriptos, sajteve për të rritur dhe atyre piratë, si dhe menaxherëve të fjalëkalimeve. Sajtet e postës, shëndetit dhe qeverisë, faqet e hyrjes dhe konsolat e administrimit vetëm aty ku i përmend kjo Card. Dërgon, paraqet ose ndryshon diçka vetëm në %1$@, brenda Card së vet. Kudo tjetër, ju pyet më parë."
+            "value": "Chrome: mund të hapë dhe të lexojë çdo sajt, përveç bankave, pagesave, investimeve, kriptos, sajteve për të rritur dhe atyre piratë, si dhe menaxherëve të fjalëkalimeve. Mund të lejoni një prej tyre me emër në telefon. Nuk hap kurrë faqe hyrjeje ose konsola administrimi. Sajtet e postës, shëndetit dhe qeverisë vetëm aty ku i përmend kjo Card. Dërgon, paraqet ose ndryshon diçka vetëm në %1$@, brenda Card së vet. Kudo tjetër, ju pyet më parë."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: može da otvori i čita bilo koji sajt, osim banaka, plaćanja, ulaganja, kriptovaluta, sajtova za odrasle i piratskih sajtova i menadžera lozinki. Sajtove za poštu, zdravlje i državne organe, stranice za prijavu i administratorske konzole samo tamo gde ih ova Card navodi. Nešto šalje, podnosi ili menja samo na %1$@, u okviru svoje Card. Svuda drugde vas prvo pita."
+            "value": "Chrome: može da otvori i čita bilo koji sajt, osim banaka, plaćanja, ulaganja, kriptovaluta, sajtova za odrasle i piratskih sajtova i menadžera lozinki. Jedan od njih možete dozvoliti po imenu na telefonu. Nikada ne otvara stranice za prijavu ni administratorske konzole. Sajtove za poštu, zdravlje i državne organe samo tamo gde ih ova Card navodi. Nešto šalje, podnosi ili menja samo na %1$@, u okviru svoje Card. Svuda drugde vas prvo pita."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: เปิดและอ่านเว็บไซต์ใดก็ได้ ยกเว้นธนาคาร การชำระเงิน การลงทุน คริปโต เว็บไซต์สำหรับผู้ใหญ่และเว็บไซต์ละเมิดลิขสิทธิ์ และตัวจัดการรหัสผ่าน เว็บไซต์อีเมล สุขภาพ และหน่วยงานรัฐ หน้าเข้าสู่ระบบ และคอนโซลผู้ดูแลระบบ เฉพาะที่ Card นี้ระบุไว้ ส่ง ยื่น หรือเปลี่ยนแปลงสิ่งใดเฉพาะบน %1$@ ภายในขอบเขตของ Card ที่อื่นจะถามคุณก่อน"
+            "value": "Chrome: เปิดและอ่านเว็บไซต์ใดก็ได้ ยกเว้นธนาคาร การชำระเงิน การลงทุน คริปโต เว็บไซต์สำหรับผู้ใหญ่และเว็บไซต์ละเมิดลิขสิทธิ์ และตัวจัดการรหัสผ่าน คุณอนุญาตทีละเว็บไซต์ตามชื่อได้บนโทรศัพท์ ไม่เปิดหน้าเข้าสู่ระบบหรือคอนโซลผู้ดูแลระบบเลย เว็บไซต์อีเมล สุขภาพ และหน่วยงานรัฐ เฉพาะที่ Card นี้ระบุไว้ ส่ง ยื่น หรือเปลี่ยนแปลงสิ่งใดเฉพาะบน %1$@ ภายในขอบเขตของ Card ที่อื่นจะถามคุณก่อน"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: banklardan, tölegleden, maýa goýumlaryndan, kriptodan, ulular üçin we garaýyşçylyk saýtlaryndan hem-de açarsöz dolandyryjylaryndan başga islendik saýty açyp we okap bilýär. Poçta, saglyk we döwlet saýtlary, giriş sahypalary we administrator konsollary diňe bu Card olary atlandyrýan ýerinde. Bir zady ibermegi, tabşyrmagy ýa-da üýtgetmegi diňe öz Card-ynyň çäginde şu saýtlarda edýär: %1$@. Başga ýerde ilki sizden soraýar."
+            "value": "Chrome: banklardan, tölegleden, maýa goýumlaryndan, kriptodan, ulular üçin we garaýyşçylyk saýtlaryndan hem-de açarsöz dolandyryjylaryndan başga islendik saýty açyp we okap bilýär. Olaryň birine telefonyňyzda ady bilen rugsat berip bilersiňiz. Giriş sahypalaryny we administrator konsollaryny hiç haçan açmaýar. Poçta, saglyk we döwlet saýtlary diňe bu Card olary atlandyrýan ýerinde. Bir zady ibermegi, tabşyrmagy ýa-da üýtgetmegi diňe öz Card-ynyň çäginde şu saýtlarda edýär: %1$@. Başga ýerde ilki sizden soraýar."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: bankalar, ödemeler, yatırım, kripto, yetişkin ve korsan siteler ile parola yöneticileri dışında her siteyi açıp okuyabilir. E-posta, sağlık ve devlet siteleri, oturum açma sayfaları ve yönetim konsolları yalnızca bu Card'ın adını verdiği yerlerde. Bir şey göndermeyi, sunmayı veya değiştirmeyi yalnızca Card'ı dahilinde şu sitelerde yapar: %1$@. Başka her yerde önce sana sorar."
+            "value": "Chrome: bankalar, ödemeler, yatırım, kripto, yetişkin ve korsan siteler ile parola yöneticileri dışında her siteyi açıp okuyabilir. Bunlardan birine telefonunuzda adıyla izin verebilirsiniz. Oturum açma sayfalarını ve yönetim konsollarını asla açmaz. E-posta, sağlık ve devlet siteleri yalnızca bu Card'ın adını verdiği yerlerde. Bir şey göndermeyi, sunmayı veya değiştirmeyi yalnızca Card'ı dahilinde şu sitelerde yapar: %1$@. Başka her yerde önce sana sorar."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: یہ بینکوں، ادائیگیوں، سرمایہ کاری، کرپٹو، بالغوں اور پائریٹڈ سائٹس اور پاس ورڈ مینیجرز کے سوا کوئی بھی سائٹ کھول اور پڑھ سکتا ہے۔ میل، صحت اور سرکاری سائٹس، سائن اِن صفحات اور ایڈمن کنسولز صرف وہاں جہاں یہ Card ان کا نام دیتا ہے۔ یہ کچھ بھیجتا، جمع کرتا یا بدلتا صرف %1$@ پر ہے، اپنے Card کے دائرے میں۔ باقی ہر جگہ یہ پہلے آپ سے پوچھتا ہے۔"
+            "value": "Chrome: یہ بینکوں، ادائیگیوں، سرمایہ کاری، کرپٹو، بالغوں اور پائریٹڈ سائٹس اور پاس ورڈ مینیجرز کے سوا کوئی بھی سائٹ کھول اور پڑھ سکتا ہے۔ آپ فون پر نام دے کر ان میں سے کسی ایک کی اجازت دے سکتے ہیں۔ یہ سائن اِن صفحات اور ایڈمن کنسولز کبھی نہیں کھولتا۔ میل، صحت اور سرکاری سائٹس صرف وہاں جہاں یہ Card ان کا نام دیتا ہے۔ یہ کچھ بھیجتا، جمع کرتا یا بدلتا صرف %1$@ پر ہے، اپنے Card کے دائرے میں۔ باقی ہر جگہ یہ پہلے آپ سے پوچھتا ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: nó có thể mở và đọc mọi trang, trừ ngân hàng, thanh toán, đầu tư, tiền mã hóa, trang người lớn, trang lậu và trình quản lý mật khẩu. Các trang thư, sức khỏe và chính phủ, trang đăng nhập và bảng điều khiển quản trị chỉ ở nơi Card này nêu tên. Nó chỉ gửi, nộp hoặc thay đổi thứ gì đó trên %1$@, trong phạm vi Card của nó. Ở bất kỳ nơi nào khác, nó hỏi bạn trước."
+            "value": "Chrome: nó có thể mở và đọc mọi trang, trừ ngân hàng, thanh toán, đầu tư, tiền mã hóa, trang người lớn, trang lậu và trình quản lý mật khẩu. Bạn có thể cho phép từng trang theo tên trên điện thoại. Nó không bao giờ mở trang đăng nhập hay bảng điều khiển quản trị. Các trang thư, sức khỏe và chính phủ chỉ ở nơi Card này nêu tên. Nó chỉ gửi, nộp hoặc thay đổi thứ gì đó trên %1$@, trong phạm vi Card của nó. Ở bất kỳ nơi nào khác, nó hỏi bạn trước."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome：可以開啟並閱讀任何網站，但銀行、付款、投資、加密貨幣、成人和盜版網站以及密碼管理工具除外。郵件、健康和政府網站、登入頁面及管理主控台，僅限此 Card 列出的網站。只會在 %1$@ 上、於其 Card 範圍內傳送、提交或變更內容。在其他任何地方，都會先詢問您。"
+            "value": "Chrome：可以開啟並閱讀任何網站，但銀行、付款、投資、加密貨幣、成人和盜版網站以及密碼管理工具除外。您可以在手機上按名稱逐一允許。絕不開啟登入頁面或管理主控台。郵件、健康和政府網站，僅限此 Card 列出的網站。只會在 %1$@ 上、於其 Card 範圍內傳送、提交或變更內容。在其他任何地方，都會先詢問您。"
           }
         }
       }
@@ -175343,259 +175343,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: يمكنه فتح أي موقع وقراءته، باستثناء البنوك والمدفوعات والاستثمار والعملات المشفرة ومواقع البالغين والمواقع المقرصنة ومديري كلمات المرور. مواقع البريد والصحة والجهات الحكومية وصفحات تسجيل الدخول ولوحات تحكم المسؤولين فقط حيث تذكرها هذه الـ Card. قبل أن يرسل أي شيء أو يقدّمه أو يغيّره، يسألك أولًا."
+            "value": "Chrome: يمكنه فتح أي موقع وقراءته، باستثناء البنوك والمدفوعات والاستثمار والعملات المشفرة ومواقع البالغين والمواقع المقرصنة ومديري كلمات المرور. يمكنك السماح بأحدها بالاسم من هاتفك. لا يفتح أبدًا صفحات تسجيل الدخول أو لوحات تحكم المسؤولين. مواقع البريد والصحة والجهات الحكومية فقط حيث تذكرها هذه الـ Card. قبل أن يرسل أي شيء أو يقدّمه أو يغيّره، يسألك أولًا."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: banklar, ödənişlər, investisiya, kripto, böyüklər üçün və piratçılıq saytları və parol menecerləri istisna olmaqla, istənilən saytı aça və oxuya bilər. Poçt, səhiyyə və dövlət saytları, giriş səhifələri və admin konsolları yalnız bu Card onları adlandırdığı yerdə. Nəyisə göndərməzdən, təqdim etməzdən və ya dəyişməzdən əvvəl sizdən soruşur."
+            "value": "Chrome: banklar, ödənişlər, investisiya, kripto, böyüklər üçün və piratçılıq saytları və parol menecerləri istisna olmaqla, istənilən saytı aça və oxuya bilər. Onlardan birinə telefonunuzda adı ilə icazə verə bilərsiniz. Giriş səhifələrini və admin konsollarını heç vaxt açmır. Poçt, səhiyyə və dövlət saytları yalnız bu Card onları adlandırdığı yerdə. Nəyisə göndərməzdən, təqdim etməzdən və ya dəyişməzdən əvvəl sizdən soruşur."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: може да отваря и чете всеки сайт освен банки, плащания, инвестиции, крипто, сайтове за възрастни и пиратски сайтове и мениджъри на пароли. Сайтове за поща, здраве и държавни услуги, страници за вход и администраторски конзоли само където тази Card ги посочва. Преди да изпрати, подаде или промени нещо, първо ви пита."
+            "value": "Chrome: може да отваря и чете всеки сайт освен банки, плащания, инвестиции, крипто, сайтове за възрастни и пиратски сайтове и мениджъри на пароли. Можете да разрешите някой от тях по име от телефона си. Никога не отваря страници за вход и администраторски конзоли. Сайтове за поща, здраве и държавни услуги само където тази Card ги посочва. Преди да изпрати, подаде или промени нещо, първо ви пита."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: এটি যেকোনো সাইট খুলতে ও পড়তে পারে, তবে ব্যাংক, পেমেন্ট, বিনিয়োগ, ক্রিপ্টো, প্রাপ্তবয়স্ক ও পাইরেটেড সাইট এবং পাসওয়ার্ড ম্যানেজার ছাড়া। মেইল, স্বাস্থ্য ও সরকারি সাইট, সাইন-ইন পেজ এবং অ্যাডমিন কনসোল শুধু সেখানে, যেখানে এই Card সেগুলোর নাম দেয়। কিছু পাঠানো, জমা দেওয়া বা পরিবর্তন করার আগে এটি আপনাকে জিজ্ঞেস করে।"
+            "value": "Chrome: এটি যেকোনো সাইট খুলতে ও পড়তে পারে, তবে ব্যাংক, পেমেন্ট, বিনিয়োগ, ক্রিপ্টো, প্রাপ্তবয়স্ক ও পাইরেটেড সাইট এবং পাসওয়ার্ড ম্যানেজার ছাড়া। আপনার ফোনে নাম দিয়ে এর কোনো একটির অনুমতি দিতে পারেন। সাইন-ইন পেজ ও অ্যাডমিন কনসোল এটি কখনো খোলে না। মেইল, স্বাস্থ্য ও সরকারি সাইট শুধু সেখানে, যেখানে এই Card সেগুলোর নাম দেয়। কিছু পাঠানো, জমা দেওয়া বা পরিবর্তন করার আগে এটি আপনাকে জিজ্ঞেস করে।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: pot obrir i llegir qualsevol lloc, excepte bancs, pagaments, inversions, cripto, llocs per a adults i pirates i gestors de contrasenyes. Els llocs de correu, salut i administració pública, les pàgines d'inici de sessió i les consoles d'administració només on aquesta Card els esmenta. Abans d'enviar, presentar o canviar res, primer t'ho pregunta."
+            "value": "Chrome: pot obrir i llegir qualsevol lloc, excepte bancs, pagaments, inversions, cripto, llocs per a adults i pirates i gestors de contrasenyes. En pots permetre un pel nom al telèfon. Mai no obre pàgines d'inici de sessió ni consoles d'administració. Els llocs de correu, salut i administració pública només on aquesta Card els esmenta. Abans d'enviar, presentar o canviar res, primer t'ho pregunta."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: může otevřít a číst jakýkoli web kromě bank, plateb, investic, kryptoměn, webů pro dospělé a pirátských webů a správců hesel. Weby pošty, zdravotnictví a úřadů, přihlašovací stránky a administrátorské konzole jen tam, kde je tato Card uvádí. Než něco odešle, podá nebo změní, nejdřív se vás zeptá."
+            "value": "Chrome: může otevřít a číst jakýkoli web kromě bank, plateb, investic, kryptoměn, webů pro dospělé a pirátských webů a správců hesel. Jednu z nich můžete povolit jménem v telefonu. Přihlašovací stránky a administrátorské konzole nikdy neotevře. Weby pošty, zdravotnictví a úřadů jen tam, kde je tato Card uvádí. Než něco odešle, podá nebo změní, nejdřív se vás zeptá."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: Es kann jede Website öffnen und lesen, außer Banken, Zahlungen, Geldanlage, Krypto, Erwachsenen- und Raubkopie-Websites und Passwortmanagern. E-Mail-, Gesundheits- und Behörden-Websites, Anmeldeseiten und Admin-Konsolen nur, wo diese Card sie nennt. Bevor es etwas sendet, einreicht oder ändert, fragt es dich zuerst."
+            "value": "Chrome: Es kann jede Website öffnen und lesen, außer Banken, Zahlungen, Geldanlage, Krypto, Erwachsenen- und Raubkopie-Websites und Passwortmanagern. Eine davon kannst du am Handy namentlich erlauben. Anmeldeseiten und Admin-Konsolen öffnet es nie. E-Mail-, Gesundheits- und Behörden-Websites nur, wo diese Card sie nennt. Bevor es etwas sendet, einreicht oder ändert, fragt es dich zuerst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: it can open and read any site, except banks, payments, investment, crypto, adult and pirated sites and password managers. Mail, health, government, sign-in and admin console pages only where this Card names them. Before it sends, submits or changes anything, it asks you first."
+            "value": "Chrome: it can open and read any site, except banks, payments, investment, crypto, adult and pirated sites and password managers. You can allow one of them by name on your phone. It never opens sign-in or admin console pages. Mail, health and government pages only where this Card names them. Before it sends, submits or changes anything, it asks you first."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: puede abrir y leer cualquier sitio, salvo bancos, pagos, inversión, cripto, sitios para adultos y piratas y gestores de contraseñas. Sitios de correo, salud y administración pública, páginas de inicio de sesión y consolas de administración solo donde esta Card los nombra. Antes de enviar, presentar o cambiar algo, te pregunta primero."
+            "value": "Chrome: puede abrir y leer cualquier sitio, salvo bancos, pagos, inversión, cripto, sitios para adultos y piratas y gestores de contraseñas. Puedes permitir uno por su nombre en tu teléfono. Nunca abre páginas de inicio de sesión ni consolas de administración. Sitios de correo, salud y administración pública solo donde esta Card los nombra. Antes de enviar, presentar o cambiar algo, te pregunta primero."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: see võib avada ja lugeda iga saiti, välja arvatud pangad, maksed, investeerimine, krüpto, täiskasvanute ja piraatsaidid ning paroolihaldurid. E-posti-, tervise- ja riigisaidid, sisselogimislehed ja halduskonsoolid ainult seal, kus see Card neid nimetab. Enne kui see midagi saadab, esitab või muudab, küsib see sinult."
+            "value": "Chrome: see võib avada ja lugeda iga saiti, välja arvatud pangad, maksed, investeerimine, krüpto, täiskasvanute ja piraatsaidid ning paroolihaldurid. Neist ühe saad lubada nime järgi telefonis. Sisselogimislehti ja halduskonsoole see kunagi ei ava. E-posti-, tervise- ja riigisaidid ainult seal, kus see Card neid nimetab. Enne kui see midagi saadab, esitab või muudab, küsib see sinult."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome : il peut ouvrir et lire n'importe quel site, sauf les banques, les paiements, l'investissement, la crypto, les sites pour adultes et pirates et les gestionnaires de mots de passe. Les sites de messagerie, de santé et administratifs, les pages de connexion et les consoles d'administration seulement là où cette Card les nomme. Avant d'envoyer, de soumettre ou de modifier quoi que ce soit, il vous demande d'abord."
+            "value": "Chrome : il peut ouvrir et lire n'importe quel site, sauf les banques, les paiements, l'investissement, la crypto, les sites pour adultes et pirates et les gestionnaires de mots de passe. Vous pouvez en autoriser un par son nom sur votre téléphone. Il n'ouvre jamais les pages de connexion ni les consoles d'administration. Les sites de messagerie, de santé et administratifs seulement là où cette Card les nomme. Avant d'envoyer, de soumettre ou de modifier quoi que ce soit, il vous demande d'abord."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: הוא יכול לפתוח ולקרוא כל אתר, חוץ מבנקים, תשלומים, השקעות, קריפטו, אתרי מבוגרים ואתרים פיראטיים ומנהלי סיסמאות. אתרי דואר, בריאות וממשל, דפי כניסה וקונסולות ניהול רק במקום שה-Card הזה מציין אותם. לפני שהוא שולח, מגיש או משנה משהו, הוא שואל אותך קודם."
+            "value": "Chrome: הוא יכול לפתוח ולקרוא כל אתר, חוץ מבנקים, תשלומים, השקעות, קריפטו, אתרי מבוגרים ואתרים פיראטיים ומנהלי סיסמאות. אפשר לאשר אחד מהם בשמו בטלפון שלך. הוא אף פעם לא פותח דפי כניסה או קונסולות ניהול. אתרי דואר, בריאות וממשל רק במקום שה-Card הזה מציין אותם. לפני שהוא שולח, מגיש או משנה משהו, הוא שואל אותך קודם."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: यह बैंक, भुगतान, निवेश, क्रिप्टो, वयस्क और पाइरेटेड साइटों और पासवर्ड मैनेजर को छोड़कर कोई भी साइट खोल और पढ़ सकता है। मेल, स्वास्थ्य और सरकारी साइटें, साइन-इन पेज और एडमिन कंसोल सिर्फ़ वहीं, जहाँ यह Card उनका नाम देता है। कुछ भी भेजने, जमा करने या बदलने से पहले यह आपसे पूछता है।"
+            "value": "Chrome: यह बैंक, भुगतान, निवेश, क्रिप्टो, वयस्क और पाइरेटेड साइटों और पासवर्ड मैनेजर को छोड़कर कोई भी साइट खोल और पढ़ सकता है। आप फ़ोन पर नाम देकर इनमें से किसी एक की अनुमति दे सकते हैं। यह साइन-इन पेज और एडमिन कंसोल कभी नहीं खोलता। मेल, स्वास्थ्य और सरकारी साइटें सिर्फ़ वहीं, जहाँ यह Card उनका नाम देता है। कुछ भी भेजने, जमा करने या बदलने से पहले यह आपसे पूछता है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: može otvoriti i čitati bilo koju stranicu, osim banaka, plaćanja, ulaganja, kriptovaluta, stranica za odrasle i piratskih stranica te upravitelja lozinki. Stranice za poštu, zdravlje i državna tijela, stranice za prijavu i administratorske konzole samo ondje gdje ih ova Card navodi. Prije nego što nešto pošalje, preda ili promijeni, najprije vas pita."
+            "value": "Chrome: može otvoriti i čitati bilo koju stranicu, osim banaka, plaćanja, ulaganja, kriptovaluta, stranica za odrasle i piratskih stranica te upravitelja lozinki. Jednu od njih možete dopustiti po imenu na telefonu. Nikada ne otvara stranice za prijavu ni administratorske konzole. Stranice za poštu, zdravlje i državna tijela samo ondje gdje ih ova Card navodi. Prije nego što nešto pošalje, preda ili promijeni, najprije vas pita."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: bármely webhelyet megnyithat és elolvashat, kivéve a bankokat, a fizetést, a befektetést, a kriptót, a felnőtt és kalóz webhelyeket és a jelszókezelőket. Levelezési, egészségügyi és kormányzati webhelyeket, bejelentkezési oldalakat és adminkonzolokat csak ott, ahol ez a Card megnevezi őket. Mielőtt bármit elküldene, benyújtana vagy módosítana, előbb megkérdez téged."
+            "value": "Chrome: bármely webhelyet megnyithat és elolvashat, kivéve a bankokat, a fizetést, a befektetést, a kriptót, a felnőtt és kalóz webhelyeket és a jelszókezelőket. Ezek közül egyet név szerint engedélyezhetsz a telefonodon. Bejelentkezési oldalakat és adminkonzolokat soha nem nyit meg. Levelezési, egészségügyi és kormányzati webhelyeket csak ott, ahol ez a Card megnevezi őket. Mielőtt bármit elküldene, benyújtana vagy módosítana, előbb megkérdez téged."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome. կարող է բացել և կարդալ ցանկացած կայք, բացի բանկերից, վճարումներից, ներդրումներից, կրիպտոյից, մեծահասակների և ծովահենական կայքերից ու գաղտնաբառերի կառավարիչներից։ Փոստի, առողջության և պետական կայքերը, մուտքի էջերը և ադմինիստրատորի վահանակները՝ միայն այնտեղ, որտեղ այս Card-ը դրանք նշում է։ Նախքան որևէ բան ուղարկելը, ներկայացնելը կամ փոխելը, նախ ձեզ հարցնում է։"
+            "value": "Chrome. կարող է բացել և կարդալ ցանկացած կայք, բացի բանկերից, վճարումներից, ներդրումներից, կրիպտոյից, մեծահասակների և ծովահենական կայքերից ու գաղտնաբառերի կառավարիչներից։ Դրանցից մեկը կարող եք թույլատրել անունով՝ ձեր հեռախոսում։ Մուտքի էջերը և ադմինիստրատորի վահանակները երբեք չի բացում։ Փոստի, առողջության և պետական կայքերը՝ միայն այնտեղ, որտեղ այս Card-ը դրանք նշում է։ Նախքան որևէ բան ուղարկելը, ներկայացնելը կամ փոխելը, նախ ձեզ հարցնում է։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: ia bisa membuka dan membaca situs apa pun, kecuali bank, pembayaran, investasi, kripto, situs dewasa dan bajakan, serta pengelola kata sandi. Situs email, kesehatan, dan pemerintah, halaman masuk, dan konsol admin hanya jika Card ini menyebutkannya. Sebelum mengirim, mengajukan, atau mengubah apa pun, ia bertanya kepada Anda terlebih dahulu."
+            "value": "Chrome: ia bisa membuka dan membaca situs apa pun, kecuali bank, pembayaran, investasi, kripto, situs dewasa dan bajakan, serta pengelola kata sandi. Anda bisa mengizinkan salah satunya berdasarkan nama di ponsel. Ia tidak pernah membuka halaman masuk atau konsol admin. Situs email, kesehatan, dan pemerintah hanya jika Card ini menyebutkannya. Sebelum mengirim, mengajukan, atau mengubah apa pun, ia bertanya kepada Anda terlebih dahulu."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: può aprire e leggere qualsiasi sito, tranne banche, pagamenti, investimenti, cripto, siti per adulti e pirata e gestori di password. Siti di posta, salute e pubblica amministrazione, pagine di accesso e console di amministrazione solo dove questa Card li nomina. Prima di inviare, inoltrare o modificare qualcosa, te lo chiede."
+            "value": "Chrome: può aprire e leggere qualsiasi sito, tranne banche, pagamenti, investimenti, cripto, siti per adulti e pirata e gestori di password. Puoi consentirne uno per nome sul telefono. Non apre mai pagine di accesso né console di amministrazione. Siti di posta, salute e pubblica amministrazione solo dove questa Card li nomina. Prima di inviare, inoltrare o modificare qualcosa, te lo chiede."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome：銀行、決済、投資、暗号資産、アダルト、海賊版のサイトとパスワード管理ツールを除き、どのサイトでも開いて読めます。メール、医療、行政のサイト、サインインページ、管理コンソールは、この Card に記載がある場合だけです。何かを送信、提出、変更する前に、まずあなたに確認します。"
+            "value": "Chrome：銀行、決済、投資、暗号資産、アダルト、海賊版のサイトとパスワード管理ツールを除き、どのサイトでも開いて読めます。スマートフォンでサイト名を指定して個別に許可できます。サインインページと管理コンソールは開きません。メール、医療、行政のサイトは、この Card に記載がある場合だけです。何かを送信、提出、変更する前に、まずあなたに確認します。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: შეუძლია ნებისმიერი საიტის გახსნა და წაკითხვა, გარდა ბანკების, გადახდების, ინვესტიციების, კრიპტოს, ზრდასრულთა და მეკობრული საიტებისა და პაროლების მენეჯერებისა. ფოსტის, ჯანმრთელობისა და სახელმწიფო საიტები, შესვლის გვერდები და ადმინისტრირების კონსოლები მხოლოდ იქ, სადაც ეს Card მათ ასახელებს. სანამ რამეს გაგზავნის, წარადგენს ან შეცვლის, ჯერ გეკითხებათ."
+            "value": "Chrome: შეუძლია ნებისმიერი საიტის გახსნა და წაკითხვა, გარდა ბანკების, გადახდების, ინვესტიციების, კრიპტოს, ზრდასრულთა და მეკობრული საიტებისა და პაროლების მენეჯერებისა. მათგან ერთ-ერთის დაშვება სახელით შეგიძლიათ ტელეფონზე. შესვლის გვერდებსა და ადმინისტრირების კონსოლებს არასდროს ხსნის. ფოსტის, ჯანმრთელობისა და სახელმწიფო საიტები მხოლოდ იქ, სადაც ეს Card მათ ასახელებს. სანამ რამეს გაგზავნის, წარადგენს ან შეცვლის, ჯერ გეკითხებათ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome៖ វាអាចបើក និងអានគេហទំព័រណាមួយក៏បាន លើកលែងតែធនាគារ ការទូទាត់ ការវិនិយោគ គ្រីបតូ គេហទំព័រសម្រាប់មនុស្សពេញវ័យ និងគេហទំព័រលួចចម្លង ព្រមទាំងកម្មវិធីគ្រប់គ្រងពាក្យសម្ងាត់។ គេហទំព័រអ៊ីមែល សុខភាព និងរដ្ឋាភិបាល ទំព័រចូល និងផ្ទាំងគ្រប់គ្រង បានតែកន្លែងដែល Card នេះដាក់ឈ្មោះប៉ុណ្ណោះ។ មុននឹងផ្ញើ ដាក់ស្នើ ឬផ្លាស់ប្ដូរអ្វីមួយ វាសួរអ្នកជាមុនសិន។"
+            "value": "Chrome៖ វាអាចបើក និងអានគេហទំព័រណាមួយក៏បាន លើកលែងតែធនាគារ ការទូទាត់ ការវិនិយោគ គ្រីបតូ គេហទំព័រសម្រាប់មនុស្សពេញវ័យ និងគេហទំព័រលួចចម្លង ព្រមទាំងកម្មវិធីគ្រប់គ្រងពាក្យសម្ងាត់។ អ្នកអាចអនុញ្ញាតមួយក្នុងចំណោមនោះតាមឈ្មោះនៅលើទូរសព្ទ។ វាមិនដែលបើកទំព័រចូល ឬផ្ទាំងគ្រប់គ្រងឡើយ។ គេហទំព័រអ៊ីមែល សុខភាព និងរដ្ឋាភិបាល បានតែកន្លែងដែល Card នេះដាក់ឈ្មោះប៉ុណ្ណោះ។ មុននឹងផ្ញើ ដាក់ស្នើ ឬផ្លាស់ប្ដូរអ្វីមួយ វាសួរអ្នកជាមុនសិន។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: 은행, 결제, 투자, 암호화폐, 성인 및 불법 복제 사이트와 비밀번호 관리자를 제외한 모든 사이트를 열고 읽을 수 있습니다. 메일, 건강, 정부 사이트와 로그인 페이지, 관리 콘솔은 이 Card에 지정된 곳에서만 엽니다. 무언가를 보내거나 제출하거나 변경하기 전에 먼저 물어봅니다."
+            "value": "Chrome: 은행, 결제, 투자, 암호화폐, 성인 및 불법 복제 사이트와 비밀번호 관리자를 제외한 모든 사이트를 열고 읽을 수 있습니다. 휴대폰에서 이름을 지정해 하나씩 허용할 수 있습니다. 로그인 페이지와 관리 콘솔은 절대 열지 않습니다. 메일, 건강, 정부 사이트는 이 Card에 지정된 곳에서만 엽니다. 무언가를 보내거나 제출하거나 변경하기 전에 먼저 물어봅니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: ມັນສາມາດເປີດ ແລະ ອ່ານເວັບໄຊໃດກໍໄດ້ ຍົກເວັ້ນທະນາຄານ, ການຈ່າຍເງິນ, ການລົງທຶນ, ຄຣິບໂຕ, ເວັບໄຊສຳລັບຜູ້ໃຫຍ່ ແລະ ເວັບໄຊລະເມີດລິຂະສິດ ແລະ ຕົວຈັດການລະຫັດຜ່ານ. ເວັບໄຊອີເມວ, ສຸຂະພາບ ແລະ ລັດຖະບານ, ໜ້າເຂົ້າສູ່ລະບົບ ແລະ ຄອນໂຊນຜູ້ດູແລ ສະເພາະບ່ອນທີ່ Card ນີ້ລະບຸໄວ້. ກ່ອນຈະສົ່ງ, ຍື່ນ ຫຼື ປ່ຽນແປງສິ່ງໃດ ມັນຈະຖາມທ່ານກ່ອນ."
+            "value": "Chrome: ມັນສາມາດເປີດ ແລະ ອ່ານເວັບໄຊໃດກໍໄດ້ ຍົກເວັ້ນທະນາຄານ, ການຈ່າຍເງິນ, ການລົງທຶນ, ຄຣິບໂຕ, ເວັບໄຊສຳລັບຜູ້ໃຫຍ່ ແລະ ເວັບໄຊລະເມີດລິຂະສິດ ແລະ ຕົວຈັດການລະຫັດຜ່ານ. ທ່ານສາມາດອະນຸຍາດອັນໃດອັນໜຶ່ງຕາມຊື່ໃນໂທລະສັບ. ມັນບໍ່ເຄີຍເປີດໜ້າເຂົ້າສູ່ລະບົບ ຫຼື ຄອນໂຊນຜູ້ດູແລ. ເວັບໄຊອີເມວ, ສຸຂະພາບ ແລະ ລັດຖະບານ ສະເພາະບ່ອນທີ່ Card ນີ້ລະບຸໄວ້. ກ່ອນຈະສົ່ງ, ຍື່ນ ຫຼື ປ່ຽນແປງສິ່ງໃດ ມັນຈະຖາມທ່ານກ່ອນ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: jis gali atidaryti ir skaityti bet kurią svetainę, išskyrus bankus, mokėjimus, investicijas, kriptovaliutas, svetaines suaugusiesiems ir piratines svetaines bei slaptažodžių tvarkykles. Pašto, sveikatos ir valdžios svetainės, prisijungimo puslapiai ir administravimo pultai tik ten, kur juos nurodo ši Card. Prieš ką nors siųsdamas, pateikdamas ar keisdamas, jis pirmiausia jūsų paklausia."
+            "value": "Chrome: jis gali atidaryti ir skaityti bet kurią svetainę, išskyrus bankus, mokėjimus, investicijas, kriptovaliutas, svetaines suaugusiesiems ir piratines svetaines bei slaptažodžių tvarkykles. Vieną iš jų galite leisti pagal pavadinimą telefone. Prisijungimo puslapių ir administravimo pultų jis niekada neatidaro. Pašto, sveikatos ir valdžios svetainės tik ten, kur juos nurodo ši Card. Prieš ką nors siųsdamas, pateikdamas ar keisdamas, jis pirmiausia jūsų paklausia."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: tas var atvērt un lasīt jebkuru vietni, izņemot bankas, maksājumus, ieguldījumus, kriptovalūtas, pieaugušajiem paredzētas un pirātiskas vietnes un paroļu pārvaldniekus. E-pasta, veselības un valsts iestāžu vietnes, pierakstīšanās lapas un administrēšanas konsoles tikai tur, kur šī Card tās nosauc. Pirms kaut ko sūtīt, iesniegt vai mainīt, tas vispirms pajautā tev."
+            "value": "Chrome: tas var atvērt un lasīt jebkuru vietni, izņemot bankas, maksājumus, ieguldījumus, kriptovalūtas, pieaugušajiem paredzētas un pirātiskas vietnes un paroļu pārvaldniekus. Vienu no tām vari atļaut pēc nosaukuma tālrunī. Pierakstīšanās lapas un administrēšanas konsoles tas nekad neatver. E-pasta, veselības un valsts iestāžu vietnes tikai tur, kur šī Card tās nosauc. Pirms kaut ko sūtīt, iesniegt vai mainīt, tas vispirms pajautā tev."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: може да отвора и чита кој било сајт, освен банки, плаќања, инвестиции, крипто, сајтови за возрасни и пиратски сајтови и менаџери на лозинки. Сајтови за пошта, здравство и државни органи, страници за најава и администраторски конзоли само таму каде што ги наведува оваа Card. Пред да испрати, поднесе или смени нешто, прво ве прашува."
+            "value": "Chrome: може да отвора и чита кој било сајт, освен банки, плаќања, инвестиции, крипто, сајтови за возрасни и пиратски сајтови и менаџери на лозинки. Можете да дозволите еден од нив по име на телефонот. Никогаш не отвора страници за најава ни администраторски конзоли. Сајтови за пошта, здравство и државни органи само таму каде што ги наведува оваа Card. Пред да испрати, поднесе или смени нешто, прво ве прашува."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: банк, төлбөр, хөрөнгө оруулалт, крипто, насанд хүрэгчдийн болон хулгайн сайт, нууц үгийн менежерээс бусад дурын сайтыг нээж, уншиж чадна. Шуудан, эрүүл мэнд, төрийн сайт, нэвтрэх хуудас болон админы консолыг зөвхөн энэ Card нэрлэсэн газарт. Ямар нэг зүйлийг илгээх, оруулах эсвэл өөрчлөхөөсөө өмнө эхлээд танаас асууна."
+            "value": "Chrome: банк, төлбөр, хөрөнгө оруулалт, крипто, насанд хүрэгчдийн болон хулгайн сайт, нууц үгийн менежерээс бусад дурын сайтыг нээж, уншиж чадна. Тэдгээрийн нэгийг утсан дээрээ нэрээр нь зөвшөөрч болно. Нэвтрэх хуудас, админы консолыг хэзээ ч нээхгүй. Шуудан, эрүүл мэнд, төрийн сайтыг зөвхөн энэ Card нэрлэсэн газарт. Ямар нэг зүйлийг илгээх, оруулах эсвэл өөрчлөхөөсөө өмнө эхлээд танаас асууна."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: बैंक, भुक्तानी, लगानी, क्रिप्टो, वयस्क र पाइरेटेड साइट तथा पासवर्ड म्यानेजरबाहेक यसले जुनसुकै साइट खोल्न र पढ्न सक्छ। इमेल, स्वास्थ्य र सरकारी साइट, साइन इन पेज र एडमिन कन्सोल यो Card ले नाम दिएको ठाउँमा मात्र। केही पठाउनु, पेस गर्नु वा बदल्नुअघि यसले पहिले तपाईंलाई सोध्छ।"
+            "value": "Chrome: बैंक, भुक्तानी, लगानी, क्रिप्टो, वयस्क र पाइरेटेड साइट तथा पासवर्ड म्यानेजरबाहेक यसले जुनसुकै साइट खोल्न र पढ्न सक्छ। तपाईं फोनमा नाम दिएर तीमध्ये एउटालाई अनुमति दिन सक्नुहुन्छ। साइन इन पेज र एडमिन कन्सोल यसले कहिल्यै खोल्दैन। इमेल, स्वास्थ्य र सरकारी साइट यो Card ले नाम दिएको ठाउँमा मात्र। केही पठाउनु, पेस गर्नु वा बदल्नुअघि यसले पहिले तपाईंलाई सोध्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: het kan elke site openen en lezen, behalve banken, betalingen, beleggingen, crypto, sites voor volwassenen en piraterij en wachtwoordbeheerders. Mail-, gezondheids- en overheidssites, inlogpagina's en beheerconsoles alleen waar deze Card ze noemt. Voordat het iets verstuurt, indient of wijzigt, vraagt het je eerst."
+            "value": "Chrome: het kan elke site openen en lezen, behalve banken, betalingen, beleggingen, crypto, sites voor volwassenen en piraterij en wachtwoordbeheerders. Je kunt er een bij naam toestaan op je telefoon. Inlogpagina's en beheerconsoles opent het nooit. Mail-, gezondheids- en overheidssites alleen waar deze Card ze noemt. Voordat het iets verstuurt, indient of wijzigt, vraagt het je eerst."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: może otwierać i czytać każdą stronę, z wyjątkiem banków, płatności, inwestycji, kryptowalut, stron dla dorosłych i pirackich oraz menedżerów haseł. Strony poczty, zdrowia i urzędów, strony logowania i konsole administracyjne tylko tam, gdzie ta Card je wymienia. Zanim coś wyśle, prześle lub zmieni, najpierw Cię pyta."
+            "value": "Chrome: może otwierać i czytać każdą stronę, z wyjątkiem banków, płatności, inwestycji, kryptowalut, stron dla dorosłych i pirackich oraz menedżerów haseł. Możesz zezwolić na jedną z nich z nazwy na telefonie. Nigdy nie otwiera stron logowania ani konsol administracyjnych. Strony poczty, zdrowia i urzędów tylko tam, gdzie ta Card je wymienia. Zanim coś wyśle, prześle lub zmieni, najpierw Cię pyta."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: pode abrir e ler qualquer site, exceto bancos, pagamentos, investimento, cripto, sites para adultos e piratas e gestores de palavras-passe. Sites de correio, saúde e administração pública, páginas de início de sessão e consolas de administração só onde este Card os nomeia. Antes de enviar, submeter ou alterar algo, pergunta-lhe primeiro."
+            "value": "Chrome: pode abrir e ler qualquer site, exceto bancos, pagamentos, investimento, cripto, sites para adultos e piratas e gestores de palavras-passe. Pode permitir um deles pelo nome no telemóvel. Nunca abre páginas de início de sessão nem consolas de administração. Sites de correio, saúde e administração pública só onde este Card os nomeia. Antes de enviar, submeter ou alterar algo, pergunta-lhe primeiro."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: ele pode abrir e ler qualquer site, exceto bancos, pagamentos, investimentos, cripto, sites adultos e piratas e gerenciadores de senhas. Sites de e-mail, saúde e governo, páginas de login e consoles de administração só onde este Card os nomeia. Antes de enviar, submeter ou alterar algo, ele pergunta a você primeiro."
+            "value": "Chrome: ele pode abrir e ler qualquer site, exceto bancos, pagamentos, investimentos, cripto, sites adultos e piratas e gerenciadores de senhas. Você pode permitir um deles pelo nome no celular. Nunca abre páginas de login nem consoles de administração. Sites de e-mail, saúde e governo só onde este Card os nomeia. Antes de enviar, submeter ou alterar algo, ele pergunta a você primeiro."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: poate deschide și citi orice site, cu excepția băncilor, plăților, investițiilor, cripto, a site-urilor pentru adulți și piratate și a managerilor de parole. Site-urile de e-mail, sănătate și administrație publică, paginile de conectare și consolele de administrare doar acolo unde acest Card le numește. Înainte să trimită, să depună sau să modifice ceva, te întreabă mai întâi."
+            "value": "Chrome: poate deschide și citi orice site, cu excepția băncilor, plăților, investițiilor, cripto, a site-urilor pentru adulți și piratate și a managerilor de parole. Poți permite unul dintre ele după nume, pe telefon. Nu deschide niciodată pagini de conectare sau console de administrare. Site-urile de e-mail, sănătate și administrație publică doar acolo unde acest Card le numește. Înainte să trimită, să depună sau să modifice ceva, te întreabă mai întâi."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: môže otvoriť a čítať akýkoľvek web okrem bánk, platieb, investícií, kryptomien, webov pre dospelých a pirátskych webov a správcov hesiel. Weby pošty, zdravotníctva a úradov, prihlasovacie stránky a administrátorské konzoly len tam, kde ich táto Card uvádza. Skôr než niečo odošle, podá alebo zmení, najprv sa vás opýta."
+            "value": "Chrome: môže otvoriť a čítať akýkoľvek web okrem bánk, platieb, investícií, kryptomien, webov pre dospelých a pirátskych webov a správcov hesiel. Jednu z nich môžete povoliť menom v telefóne. Prihlasovacie stránky a administrátorské konzoly nikdy neotvorí. Weby pošty, zdravotníctva a úradov len tam, kde ich táto Card uvádza. Skôr než niečo odošle, podá alebo zmení, najprv sa vás opýta."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: odpre in bere lahko katero koli spletno mesto, razen bank, plačil, naložb, kriptovalut, strani za odrasle in piratskih strani ter upraviteljev gesel. Strani za pošto, zdravje in državne organe, strani za prijavo in skrbniške konzole samo tam, kjer jih ta Card navaja. Preden kaj pošlje, odda ali spremeni, vas najprej vpraša."
+            "value": "Chrome: odpre in bere lahko katero koli spletno mesto, razen bank, plačil, naložb, kriptovalut, strani za odrasle in piratskih strani ter upraviteljev gesel. Eno od njih lahko dovolite po imenu v telefonu. Strani za prijavo in skrbniških konzol nikoli ne odpre. Strani za pošto, zdravje in državne organe samo tam, kjer jih ta Card navaja. Preden kaj pošlje, odda ali spremeni, vas najprej vpraša."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: mund të hapë dhe të lexojë çdo sajt, përveç bankave, pagesave, investimeve, kriptos, sajteve për të rritur dhe atyre piratë, si dhe menaxherëve të fjalëkalimeve. Sajtet e postës, shëndetit dhe qeverisë, faqet e hyrjes dhe konsolat e administrimit vetëm aty ku i përmend kjo Card. Para se të dërgojë, të paraqesë ose të ndryshojë diçka, ju pyet më parë."
+            "value": "Chrome: mund të hapë dhe të lexojë çdo sajt, përveç bankave, pagesave, investimeve, kriptos, sajteve për të rritur dhe atyre piratë, si dhe menaxherëve të fjalëkalimeve. Mund të lejoni një prej tyre me emër në telefon. Nuk hap kurrë faqe hyrjeje ose konsola administrimi. Sajtet e postës, shëndetit dhe qeverisë vetëm aty ku i përmend kjo Card. Para se të dërgojë, të paraqesë ose të ndryshojë diçka, ju pyet më parë."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: može da otvori i čita bilo koji sajt, osim banaka, plaćanja, ulaganja, kriptovaluta, sajtova za odrasle i piratskih sajtova i menadžera lozinki. Sajtove za poštu, zdravlje i državne organe, stranice za prijavu i administratorske konzole samo tamo gde ih ova Card navodi. Pre nego što nešto pošalje, podnese ili promeni, prvo vas pita."
+            "value": "Chrome: može da otvori i čita bilo koji sajt, osim banaka, plaćanja, ulaganja, kriptovaluta, sajtova za odrasle i piratskih sajtova i menadžera lozinki. Jedan od njih možete dozvoliti po imenu na telefonu. Nikada ne otvara stranice za prijavu ni administratorske konzole. Sajtove za poštu, zdravlje i državne organe samo tamo gde ih ova Card navodi. Pre nego što nešto pošalje, podnese ili promeni, prvo vas pita."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: เปิดและอ่านเว็บไซต์ใดก็ได้ ยกเว้นธนาคาร การชำระเงิน การลงทุน คริปโต เว็บไซต์สำหรับผู้ใหญ่และเว็บไซต์ละเมิดลิขสิทธิ์ และตัวจัดการรหัสผ่าน เว็บไซต์อีเมล สุขภาพ และหน่วยงานรัฐ หน้าเข้าสู่ระบบ และคอนโซลผู้ดูแลระบบ เฉพาะที่ Card นี้ระบุไว้ ก่อนจะส่ง ยื่น หรือเปลี่ยนแปลงสิ่งใด จะถามคุณก่อน"
+            "value": "Chrome: เปิดและอ่านเว็บไซต์ใดก็ได้ ยกเว้นธนาคาร การชำระเงิน การลงทุน คริปโต เว็บไซต์สำหรับผู้ใหญ่และเว็บไซต์ละเมิดลิขสิทธิ์ และตัวจัดการรหัสผ่าน คุณอนุญาตทีละเว็บไซต์ตามชื่อได้บนโทรศัพท์ ไม่เปิดหน้าเข้าสู่ระบบหรือคอนโซลผู้ดูแลระบบเลย เว็บไซต์อีเมล สุขภาพ และหน่วยงานรัฐ เฉพาะที่ Card นี้ระบุไว้ ก่อนจะส่ง ยื่น หรือเปลี่ยนแปลงสิ่งใด จะถามคุณก่อน"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: banklardan, tölegleden, maýa goýumlaryndan, kriptodan, ulular üçin we garaýyşçylyk saýtlaryndan hem-de açarsöz dolandyryjylaryndan başga islendik saýty açyp we okap bilýär. Poçta, saglyk we döwlet saýtlary, giriş sahypalary we administrator konsollary diňe bu Card olary atlandyrýan ýerinde. Bir zady ibermezden, tabşyrmazdan ýa-da üýtgetmezden öň ilki sizden soraýar."
+            "value": "Chrome: banklardan, tölegleden, maýa goýumlaryndan, kriptodan, ulular üçin we garaýyşçylyk saýtlaryndan hem-de açarsöz dolandyryjylaryndan başga islendik saýty açyp we okap bilýär. Olaryň birine telefonyňyzda ady bilen rugsat berip bilersiňiz. Giriş sahypalaryny we administrator konsollaryny hiç haçan açmaýar. Poçta, saglyk we döwlet saýtlary diňe bu Card olary atlandyrýan ýerinde. Bir zady ibermezden, tabşyrmazdan ýa-da üýtgetmezden öň ilki sizden soraýar."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: bankalar, ödemeler, yatırım, kripto, yetişkin ve korsan siteler ile parola yöneticileri dışında her siteyi açıp okuyabilir. E-posta, sağlık ve devlet siteleri, oturum açma sayfaları ve yönetim konsolları yalnızca bu Card'ın adını verdiği yerlerde. Bir şey göndermeden, sunmadan veya değiştirmeden önce sana sorar."
+            "value": "Chrome: bankalar, ödemeler, yatırım, kripto, yetişkin ve korsan siteler ile parola yöneticileri dışında her siteyi açıp okuyabilir. Bunlardan birine telefonunuzda adıyla izin verebilirsiniz. Oturum açma sayfalarını ve yönetim konsollarını asla açmaz. E-posta, sağlık ve devlet siteleri yalnızca bu Card'ın adını verdiği yerlerde. Bir şey göndermeden, sunmadan veya değiştirmeden önce sana sorar."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: یہ بینکوں، ادائیگیوں، سرمایہ کاری، کرپٹو، بالغوں اور پائریٹڈ سائٹس اور پاس ورڈ مینیجرز کے سوا کوئی بھی سائٹ کھول اور پڑھ سکتا ہے۔ میل، صحت اور سرکاری سائٹس، سائن اِن صفحات اور ایڈمن کنسولز صرف وہاں جہاں یہ Card ان کا نام دیتا ہے۔ کچھ بھی بھیجنے، جمع کرنے یا بدلنے سے پہلے یہ آپ سے پوچھتا ہے۔"
+            "value": "Chrome: یہ بینکوں، ادائیگیوں، سرمایہ کاری، کرپٹو، بالغوں اور پائریٹڈ سائٹس اور پاس ورڈ مینیجرز کے سوا کوئی بھی سائٹ کھول اور پڑھ سکتا ہے۔ آپ فون پر نام دے کر ان میں سے کسی ایک کی اجازت دے سکتے ہیں۔ یہ سائن اِن صفحات اور ایڈمن کنسولز کبھی نہیں کھولتا۔ میل، صحت اور سرکاری سائٹس صرف وہاں جہاں یہ Card ان کا نام دیتا ہے۔ کچھ بھی بھیجنے، جمع کرنے یا بدلنے سے پہلے یہ آپ سے پوچھتا ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome: nó có thể mở và đọc mọi trang, trừ ngân hàng, thanh toán, đầu tư, tiền mã hóa, trang người lớn, trang lậu và trình quản lý mật khẩu. Các trang thư, sức khỏe và chính phủ, trang đăng nhập và bảng điều khiển quản trị chỉ ở nơi Card này nêu tên. Trước khi gửi, nộp hoặc thay đổi bất cứ thứ gì, nó hỏi bạn trước."
+            "value": "Chrome: nó có thể mở và đọc mọi trang, trừ ngân hàng, thanh toán, đầu tư, tiền mã hóa, trang người lớn, trang lậu và trình quản lý mật khẩu. Bạn có thể cho phép từng trang theo tên trên điện thoại. Nó không bao giờ mở trang đăng nhập hay bảng điều khiển quản trị. Các trang thư, sức khỏe và chính phủ chỉ ở nơi Card này nêu tên. Trước khi gửi, nộp hoặc thay đổi bất cứ thứ gì, nó hỏi bạn trước."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chrome：可以開啟並閱讀任何網站，但銀行、付款、投資、加密貨幣、成人和盜版網站以及密碼管理工具除外。郵件、健康和政府網站、登入頁面及管理主控台，僅限此 Card 列出的網站。在傳送、提交或變更任何內容之前，都會先詢問您。"
+            "value": "Chrome：可以開啟並閱讀任何網站，但銀行、付款、投資、加密貨幣、成人和盜版網站以及密碼管理工具除外。您可以在手機上按名稱逐一允許。絕不開啟登入頁面或管理主控台。郵件、健康和政府網站，僅限此 Card 列出的網站。在傳送、提交或變更任何內容之前，都會先詢問您。"
           }
         }
       }

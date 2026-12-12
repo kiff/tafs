@@ -157,7 +157,7 @@
   "pair_title": { "message": "Bu Chrome'u telefonunuzla eşleştirin" },
   "pair_waiting": { "message": "Şimdi telefonunuzda onaylayın." },
   "paired_body": { "message": "tafs'larınız bu Chrome'u yalnızca bir bağlantının listelediği sitelerde kullanabilir. Riskli adımları telefonunuzda onaylarsınız." },
-  "paired_body_full": { "message": "tafs'ların bu Chrome'da çoğu siteyi açıp okuyabilir; finans, yetişkin veya korsan siteleri ve parola yöneticilerini asla açmaz. E-posta, sağlık ve devlet siteleri, oturum açma sayfaları ve yönetim konsolları yalnızca Card'larının adını verdiği yerlerde. Yalnızca Card'larının izin verdiği yerlerde işlem yaparlar. Riskli adımları telefonunda onaylarsın." },
+  "paired_body_full": { "message": "tafs'larınız bu Chrome'da çoğu siteyi açıp okuyabilir. Finans, yetişkin veya korsan sitelerini ve parola yöneticilerini yalnızca birine telefonunuzda adıyla izin verirseniz açar; oturum açma sayfalarını ve yönetim konsollarını asla açmaz. E-posta, sağlık ve devlet siteleri yalnızca Card'larının adını verdiği yerlerde. Yalnızca Card'larının izin verdiği yerlerde işlem yaparlar. Riskli adımları telefonunda onaylarsın." },
   "paired_title": { "message": "$NAME$ olarak eşleştirildi", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Duraklat" },
   "paused_failures": { "message": "Art arda üç adım işe yaramayınca duraklatıldı." },

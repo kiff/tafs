@@ -157,7 +157,7 @@
   "pair_title": { "message": "Bu Chrome-u telefonunuzla cütləşdirin" },
   "pair_waiting": { "message": "İndi telefonunuzda təsdiq edin." },
   "paired_body": { "message": "tafs-larınız bu Chrome-dan yalnız bir bağlantının sadaladığı saytlarda istifadə edə bilər. Riskli addımları telefonunuzda təsdiq edirsiniz." },
-  "paired_body_full": { "message": "tafs-larınız bu Chrome-da əksər saytları aça və oxuya bilər, maliyyə, böyüklər üçün və ya piratçılıq saytlarını və parol menecerlərini heç vaxt. Poçt, səhiyyə və dövlət saytları, giriş səhifələri və admin konsolları yalnız onların Card-ı onları adlandırdığı yerdə. Onlar yalnız Card-larının icazə verdiyi yerdə hərəkət edir. Riskli addımları telefonunuzda təsdiq edirsiniz." },
+  "paired_body_full": { "message": "tafs-larınız bu Chrome-da əksər saytları aça və oxuya bilər. Maliyyə, böyüklər üçün və ya piratçılıq saytlarını və parol menecerlərini yalnız telefonunuzda birinə adı ilə icazə versəniz, giriş səhifələrini və admin konsollarını isə heç vaxt. Poçt, səhiyyə və dövlət saytları yalnız onların Card-ı onları adlandırdığı yerdə. Onlar yalnız Card-larının icazə verdiyi yerdə hərəkət edir. Riskli addımları telefonunuzda təsdiq edirsiniz." },
   "paired_title": { "message": "$NAME$ kimi cütləşdirildi", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Fasilə verin" },
   "paused_failures": { "message": "Ardıcıl üç addım alınmadığı üçün fasilə verildi." },

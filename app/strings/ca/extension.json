@@ -104,7 +104,7 @@
   "extension.pair_title": "Aparella aquest Chrome amb el teu telèfon",
   "extension.pair_waiting": "Ara confirma-ho al telèfon.",
   "extension.paired_body": "Els teus taf només poden fer servir aquest Chrome als llocs que enumera una connexió. Els passos arriscats els aproves al telèfon.",
-  "extension.paired_body_full": "Els teus taf poden obrir i llegir la majoria de llocs en aquest Chrome, mai llocs financers, per a adults o pirates ni gestors de contrasenyes. Els llocs de correu, salut i administració pública, les pàgines d'inici de sessió i les consoles d'administració només on la seva Card els esmenta. Només actuen on la seva Card ho permet. Els passos arriscats els aproves al telèfon.",
+  "extension.paired_body_full": "Els teus taf poden obrir i llegir la majoria de llocs en aquest Chrome. Llocs financers, per a adults o pirates i gestors de contrasenyes només si en permets un pel nom al telèfon, i mai pàgines d'inici de sessió ni consoles d'administració. Els llocs de correu, salut i administració pública només on la seva Card els esmenta. Només actuen on la seva Card ho permet. Els passos arriscats els aproves al telèfon.",
   "extension.paired_title": "Aparellat com a {name}",
   "extension.paused_failures": "En pausa després de tres passos seguits que no han funcionat.",
   "extension.paused_no_progress": "En pausa: el mateix pas no ha canviat res dues vegades seguides.",

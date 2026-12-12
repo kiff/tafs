@@ -104,7 +104,7 @@
   "extension.pair_title": "Vincula este Chrome con tu teléfono",
   "extension.pair_waiting": "Ahora confirma en tu teléfono.",
   "extension.paired_body": "Tus tafs solo pueden usar este Chrome en los sitios que indica una conexión. Tú apruebas los pasos arriesgados en tu teléfono.",
-  "extension.paired_body_full": "Tus tafs pueden abrir y leer la mayoría de los sitios en este Chrome, nunca sitios financieros, para adultos o piratas ni gestores de contraseñas. Sitios de correo, salud y administración pública, páginas de inicio de sesión y consolas de administración solo donde su Card los nombra. Solo actúan donde su Card lo permite. Tú apruebas los pasos arriesgados en tu teléfono.",
+  "extension.paired_body_full": "Tus tafs pueden abrir y leer la mayoría de los sitios en este Chrome. Sitios financieros, para adultos o piratas y gestores de contraseñas solo si permites uno por su nombre en tu teléfono, y nunca páginas de inicio de sesión ni consolas de administración. Sitios de correo, salud y administración pública solo donde su Card los nombra. Solo actúan donde su Card lo permite. Tú apruebas los pasos arriesgados en tu teléfono.",
   "extension.paired_title": "Vinculado como {name}",
   "extension.paused_failures": "En pausa porque tres pasos seguidos no funcionaron.",
   "extension.paused_no_progress": "En pausa: el mismo paso no cambió nada dos veces seguidas.",
