@@ -1512,6 +1512,7 @@
     <string name="export_download_failed">Không thể chuẩn bị dữ liệu của bạn.</string>
     <string name="export_download_kept">Bản tải xuống được giữ trong 24 giờ. Bản tải xuống mới sẽ thay thế nó.</string>
     <string name="export_download_leave">Bạn có thể rời màn hình này. Khi đã sẵn sàng, nó sẽ ở đây.</string>
+    <string name="export_download_not_saved">Dữ liệu của bạn chưa được lưu: %1$s này không thể lưu tệp. Hãy giải phóng bớt dung lượng hoặc chọn vị trí khác rồi thử lại.</string>
     <string name="export_download_preparing">Đang chuẩn bị dữ liệu của bạn…</string>
     <string name="export_download_ready">Sẵn sàng · %1$s</string>
     <string name="export_download_row">Tải xuống dữ liệu của tôi</string>

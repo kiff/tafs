@@ -1564,6 +1564,7 @@
     <string name="export_download_failed">Sinu andmeid ei õnnestunud ette valmistada.</string>
     <string name="export_download_kept">Allalaadimist hoitakse 24 tundi. Uus allalaadimine asendab selle.</string>
     <string name="export_download_leave">Võid sellelt ekraanilt lahkuda. Kui see on valmis, leiad selle siit.</string>
+    <string name="export_download_not_saved">Sinu andmeid ei salvestatud: see %1$s ei saanud faili salvestada. Vabasta ruumi või vali muu asukoht ja proovi uuesti.</string>
     <string name="export_download_preparing">Andmete ettevalmistamine…</string>
     <string name="export_download_ready">Valmis · %1$s</string>
     <string name="export_download_row">Laadi minu andmed alla</string>

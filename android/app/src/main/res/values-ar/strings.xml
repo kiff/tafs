@@ -1772,6 +1772,7 @@
     <string name="export_download_failed">تعذّر تجهيز بياناتك.</string>
     <string name="export_download_kept">يُحفظ التنزيل لمدة 24 ساعة، ويحلّ محلّه أي تنزيل جديد.</string>
     <string name="export_download_leave">يمكنك مغادرة هذه الشاشة. ستجدها هنا عندما تصبح جاهزة.</string>
+    <string name="export_download_not_saved">لم يتم حفظ بياناتك: تعذّر على هذا الجهاز (%1$s) حفظ الملف. حرّر بعض المساحة أو اختر مكانًا آخر، ثم حاول مرة أخرى.</string>
     <string name="export_download_preparing">جارٍ تجهيز بياناتك…</string>
     <string name="export_download_ready">جاهز · %1$s</string>
     <string name="export_download_row">تنزيل بياناتي</string>

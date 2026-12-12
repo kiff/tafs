@@ -1564,6 +1564,7 @@
     <string name="export_download_failed">No se han podido preparar tus datos.</string>
     <string name="export_download_kept">La descarga se guarda 24 horas. Una nueva la sustituye.</string>
     <string name="export_download_leave">Puedes salir de esta pantalla. Lo encontrarás aquí cuando esté listo.</string>
+    <string name="export_download_not_saved">Tus datos no se guardaron: este %1$s no pudo guardar el archivo. Libera espacio o elige otra ubicación y vuelve a intentarlo.</string>
     <string name="export_download_preparing">Preparando tus datos…</string>
     <string name="export_download_ready">Listo · %1$s</string>
     <string name="export_download_row">Descargar mis datos</string>

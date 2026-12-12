@@ -3,6 +3,7 @@
   "export.download_failed": "تعذّر تجهيز بياناتك.",
   "export.download_kept": "يُحفظ التنزيل لمدة 24 ساعة، ويحلّ محلّه أي تنزيل جديد.",
   "export.download_leave": "يمكنك مغادرة هذه الشاشة. ستجدها هنا عندما تصبح جاهزة.",
+  "export.download_not_saved": "لم يتم حفظ بياناتك: تعذّر على هذا الجهاز ({device}) حفظ الملف. حرّر بعض المساحة أو اختر مكانًا آخر، ثم حاول مرة أخرى.",
   "export.download_preparing": "جارٍ تجهيز بياناتك…",
   "export.download_ready": "جاهز · {size}",
   "export.download_row": "تنزيل بياناتي",

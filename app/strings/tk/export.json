@@ -3,6 +3,7 @@
   "export.download_failed": "Maglumatlaryňyzy taýýarlap bolmady.",
   "export.download_kept": "Ýüklenen faýl 24 sagat saklanýar. Täze ýükleme ony çalyşýar.",
   "export.download_leave": "Bu ekrandan çykyp bilersiňiz. Taýýar bolanda şu ýerde bolar.",
+  "export.download_not_saved": "Maglumatlaryňyz saklanmady: bu {device} faýly saklap bilmedi. Birneme ýer boşadyň ýa-da başga ýer saýlaň, soňra täzeden synanyşyň.",
   "export.download_preparing": "Maglumatlaryňyz taýýarlanýar…",
   "export.download_ready": "Taýýar · {size}",
   "export.download_row": "Maglumatlarymy ýükläp al",

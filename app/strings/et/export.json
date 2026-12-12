@@ -3,6 +3,7 @@
   "export.download_failed": "Sinu andmeid ei õnnestunud ette valmistada.",
   "export.download_kept": "Allalaadimist hoitakse 24 tundi. Uus allalaadimine asendab selle.",
   "export.download_leave": "Võid sellelt ekraanilt lahkuda. Kui see on valmis, leiad selle siit.",
+  "export.download_not_saved": "Sinu andmeid ei salvestatud: see {device} ei saanud faili salvestada. Vabasta ruumi või vali muu asukoht ja proovi uuesti.",
   "export.download_preparing": "Andmete ettevalmistamine…",
   "export.download_ready": "Valmis · {size}",
   "export.download_row": "Laadi minu andmed alla",

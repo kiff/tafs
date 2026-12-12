@@ -1564,6 +1564,7 @@
     <string name="export_download_failed">আপনার ডেটা প্রস্তুত করা যায়নি।</string>
     <string name="export_download_kept">ডাউনলোডটি ২৪ ঘণ্টা রাখা হয়। নতুন ডাউনলোড এটিকে প্রতিস্থাপন করে।</string>
     <string name="export_download_leave">আপনি এই স্ক্রিন ছেড়ে যেতে পারেন। প্রস্তুত হলে এটি এখানেই থাকবে।</string>
+    <string name="export_download_not_saved">আপনার ডেটা সংরক্ষিত হয়নি: এই %1$s ফাইলটি সংরক্ষণ করতে পারেনি। কিছু জায়গা খালি করুন বা অন্য কোনো জায়গা বেছে নিন, তারপর আবার চেষ্টা করুন।</string>
     <string name="export_download_preparing">আপনার ডেটা প্রস্তুত করা হচ্ছে…</string>
     <string name="export_download_ready">প্রস্তুত · %1$s</string>
     <string name="export_download_row">আমার ডেটা ডাউনলোড করুন</string>

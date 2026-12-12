@@ -3,6 +3,7 @@
   "export.download_failed": "Vos données n'ont pas pu être préparées.",
   "export.download_kept": "Le téléchargement est conservé 24 heures. Un nouveau le remplace.",
   "export.download_leave": "Vous pouvez quitter cet écran. Vous le retrouverez ici quand ce sera prêt.",
+  "export.download_not_saved": "Vos données n'ont pas été enregistrées : {device|this} n'a pas pu enregistrer le fichier. Libérez de l'espace ou choisissez un autre emplacement, puis réessayez.",
   "export.download_preparing": "Préparation de vos données…",
   "export.download_ready": "Prêt · {size}",
   "export.download_row": "Télécharger mes données",

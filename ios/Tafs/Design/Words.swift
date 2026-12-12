@@ -3027,6 +3027,8 @@ enum Words {
         static var downloadKept: String { Words.line("export.download_kept") }
         /// You can leave this screen. It'll be here when it's ready.
         static var downloadLeave: String { Words.line("export.download_leave") }
+        /// Your data wasn't saved: this {device} couldn't save the file. Free up some space or choose another place, then try again.
+        static func downloadNotSaved(device: String) -> String { Words.line("export.download_not_saved", device, Words.demonstrative(device)) }
         /// Preparing your data…
         static var downloadPreparing: String { Words.line("export.download_preparing") }
         /// Ready · {size}

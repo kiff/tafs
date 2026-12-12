@@ -1564,6 +1564,7 @@
     <string name="export_download_failed">Të dhënat tuaja nuk mund të përgatiteshin.</string>
     <string name="export_download_kept">Shkarkimi ruhet për 24 orë. Një shkarkim i ri e zëvendëson.</string>
     <string name="export_download_leave">Mund ta lini këtë ekran. Kur të jetë gati, do ta gjeni këtu.</string>
+    <string name="export_download_not_saved">Të dhënat tuaja nuk u ruajtën: kjo pajisje (%1$s) nuk e ruajti dot skedarin. Lironi pak hapësirë ose zgjidhni një vend tjetër, pastaj provoni sërish.</string>
     <string name="export_download_preparing">Po përgatiten të dhënat tuaja…</string>
     <string name="export_download_ready">Gati · %1$s</string>
     <string name="export_download_row">Shkarkoni të dhënat e mia</string>

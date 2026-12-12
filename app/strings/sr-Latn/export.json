@@ -3,6 +3,7 @@
   "export.download_failed": "Vaši podaci nisu mogli da se pripreme.",
   "export.download_kept": "Preuzimanje se čuva 24 sata. Novo preuzimanje ga zamenjuje.",
   "export.download_leave": "Možete da napustite ovaj ekran. Kada bude spremno, naći ćete ga ovde.",
+  "export.download_not_saved": "Vaši podaci nisu sačuvani: ovaj uređaj ({device}) nije mogao sačuvati datoteku. Oslobodite malo prostora ili izaberite drugu lokaciju pa pokušajte ponovo.",
   "export.download_preparing": "Priprema vaših podataka…",
   "export.download_ready": "Spremno · {size}",
   "export.download_row": "Preuzmi moje podatke",

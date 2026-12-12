@@ -3,6 +3,7 @@
   "export.download_failed": "No se han podido preparar tus datos.",
   "export.download_kept": "La descarga se guarda 24 horas. Una nueva la sustituye.",
   "export.download_leave": "Puedes salir de esta pantalla. Lo encontrarás aquí cuando esté listo.",
+  "export.download_not_saved": "Tus datos no se guardaron: este {device} no pudo guardar el archivo. Libera espacio o elige otra ubicación y vuelve a intentarlo.",
   "export.download_preparing": "Preparando tus datos…",
   "export.download_ready": "Listo · {size}",
   "export.download_row": "Descargar mis datos",

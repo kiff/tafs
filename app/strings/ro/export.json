@@ -3,6 +3,7 @@
   "export.download_failed": "Datele nu au putut fi pregătite.",
   "export.download_kept": "Descărcarea este păstrată 24 de ore. O descărcare nouă o înlocuiește.",
   "export.download_leave": "Puteți părăsi acest ecran. Când e gata, îl găsiți aici.",
+  "export.download_not_saved": "Datele dvs. nu au fost salvate: acest dispozitiv ({device}) nu a putut salva fișierul. Eliberați spațiu sau alegeți altă locație, apoi încercați din nou.",
   "export.download_preparing": "Se pregătesc datele…",
   "export.download_ready": "Gata · {size}",
   "export.download_row": "Descărcați datele mele",

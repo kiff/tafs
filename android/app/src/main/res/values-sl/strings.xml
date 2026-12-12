@@ -1668,6 +1668,7 @@
     <string name="export_download_failed">Vaših podatkov ni bilo mogoče pripraviti.</string>
     <string name="export_download_kept">Prenos se hrani 24 ur. Nov prenos ga nadomesti.</string>
     <string name="export_download_leave">Ta zaslon lahko zapustite. Ko bo pripravljeno, ga boste našli tukaj.</string>
+    <string name="export_download_not_saved">Vaši podatki niso bili shranjeni: ta %1$s ni mogel shraniti datoteke. Sprostite nekaj prostora ali izberite drugo mesto in poskusite znova.</string>
     <string name="export_download_preparing">Pripravljam vaše podatke…</string>
     <string name="export_download_ready">Pripravljeno · %1$s</string>
     <string name="export_download_row">Prenesi moje podatke</string>

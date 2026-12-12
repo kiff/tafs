@@ -1564,6 +1564,7 @@
     <string name="export_download_failed">Nem sikerült előkészíteni az adataidat.</string>
     <string name="export_download_kept">A letöltést 24 óráig őrizzük meg. Egy új letöltés felváltja.</string>
     <string name="export_download_leave">Elhagyhatod ezt a képernyőt. Amikor elkészül, itt találod.</string>
+    <string name="export_download_not_saved">Az adataid nem lettek mentve: ez az eszköz (%1$s) nem tudta menteni a fájlt. Szabadíts fel helyet, vagy válassz másik mentési helyet, majd próbáld újra.</string>
     <string name="export_download_preparing">Az adataid előkészítése…</string>
     <string name="export_download_ready">Kész · %1$s</string>
     <string name="export_download_row">Adataim letöltése</string>

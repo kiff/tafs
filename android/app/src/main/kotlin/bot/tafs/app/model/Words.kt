@@ -1624,6 +1624,7 @@ object Words {
     val downloadFailed: String get() = Res.s(R.string.export_download_failed)
     val downloadKept: String get() = Res.s(R.string.export_download_kept)
     val downloadLeave: String get() = Res.s(R.string.export_download_leave)
+    fun downloadNotSaved(device: String): String = Res.s(R.string.export_download_not_saved, device, Words.demonstrative(device))
     val downloadPreparing: String get() = Res.s(R.string.export_download_preparing)
     fun downloadReady(size: String): String = Res.s(R.string.export_download_ready, size)
     val downloadRow: String get() = Res.s(R.string.export_download_row)

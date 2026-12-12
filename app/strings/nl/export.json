@@ -3,6 +3,7 @@
   "export.download_failed": "Je gegevens konden niet worden voorbereid.",
   "export.download_kept": "De download wordt 24 uur bewaard. Een nieuwe vervangt hem.",
   "export.download_leave": "Je kunt dit scherm verlaten. Zodra het klaar is, vind je het hier.",
+  "export.download_not_saved": "Je gegevens zijn niet opgeslagen: deze {device} kon het bestand niet opslaan. Maak wat ruimte vrij of kies een andere plek en probeer het opnieuw.",
   "export.download_preparing": "Je gegevens voorbereiden…",
   "export.download_ready": "Klaar · {size}",
   "export.download_row": "Mijn gegevens downloaden",

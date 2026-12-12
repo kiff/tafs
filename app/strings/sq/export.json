@@ -3,6 +3,7 @@
   "export.download_failed": "Të dhënat tuaja nuk mund të përgatiteshin.",
   "export.download_kept": "Shkarkimi ruhet për 24 orë. Një shkarkim i ri e zëvendëson.",
   "export.download_leave": "Mund ta lini këtë ekran. Kur të jetë gati, do ta gjeni këtu.",
+  "export.download_not_saved": "Të dhënat tuaja nuk u ruajtën: kjo pajisje ({device}) nuk e ruajti dot skedarin. Lironi pak hapësirë ose zgjidhni një vend tjetër, pastaj provoni sërish.",
   "export.download_preparing": "Po përgatiten të dhënat tuaja…",
   "export.download_ready": "Gati · {size}",
   "export.download_row": "Shkarkoni të dhënat e mia",

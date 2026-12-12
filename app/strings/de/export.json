@@ -3,6 +3,7 @@
   "export.download_failed": "Deine Daten konnten nicht vorbereitet werden.",
   "export.download_kept": "Der Download wird 24 Stunden aufbewahrt. Ein neuer ersetzt ihn.",
   "export.download_leave": "Du kannst diesen Bildschirm verlassen. Sobald alles bereit ist, findest du es hier.",
+  "export.download_not_saved": "Deine Daten wurden nicht gespeichert: Dieses {device} konnte die Datei nicht speichern. Schaffe etwas Platz oder wähle einen anderen Ort und versuch es dann erneut.",
   "export.download_preparing": "Deine Daten werden vorbereitet…",
   "export.download_ready": "Bereit · {size}",
   "export.download_row": "Meine Daten herunterladen",
