@@ -1,0 +1,103 @@
+{
+  "about": "A real ask: an app that isn't on the list Connect apps opens on (Microsoft Teams, whose sign-in is made on demand). Coach reads the account, then searches with the app named, finds Teams with its sign-in made when picked (app_state on_demand), and asks before connecting it, never saying the app isn't offered. Hand-written: the calls marked side agents are kiff/agents' own (planque's search, the questions card the owner answers), each with the answer agents serves, its fields as planque's catalog_search.go writes them; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Can Refunds also post what it did in our Microsoft Teams channel?",
+      "text": "Refunds can post in a Teams channel once Teams is connected for it. Shall I connect it?",
+      "calls": [
+        {
+          "tool": "tafs_state",
+          "input": {},
+          "is_error": false,
+          "result": {
+            "now": {
+              "zone": "UTC",
+              "offset": "+00:00",
+              "at": "2026-10-16T12:00:00+00:00"
+            },
+            "tafs": [
+              {
+                "id": "taf-aaaa0000000000000000",
+                "name": "Refunds",
+                "job": "refunds",
+                "kiff_agent": "agent_rae",
+                "results": [
+                  "door_reply"
+                ],
+                "schedule": {
+                  "cron": "*/30 * * * *",
+                  "time_zone": "UTC",
+                  "on": true,
+                  "next": "2026-10-16T12:30:00.000Z"
+                },
+                "live_version": 1,
+                "versions": [
+                  {
+                    "n": 1,
+                    "note": "As it was set up",
+                    "live": true,
+                    "created": "2026-10-15T09:00:00.000Z"
+                  },
+                  {
+                    "n": 2,
+                    "note": "Asks before refunds over 50",
+                    "live": false,
+                    "created": "2026-10-16T09:00:00.000Z"
+                  }
+                ],
+                "open_runs": []
+              }
+            ],
+            "cards": "Each taf's Cards aren't here: read them with kiff_card {agent: its kiff_agent}.",
+            "reading": "A taf with schedule.on true is working on its schedule: say its next run. open_runs lists only what runs this minute; last_run is its latest run, ended or not, which taf_run reads. A taf with no_door has no door, so nothing it does is a reply through one. doors is each taf's doors as they stand now: a Slack door listed is made, so never say it waits for approval; say its says line, and its fix when there is one. shared_with names the account's other tafs listening on the same channel (others counts those you can't see): each message there wakes each of them, and each run is paid for.",
+            "buying": {
+              "kept": false,
+              "ask": "Before drafting a taf that buys, ask for the buying profile: who orders are in the name of, the email shops write to, where they're delivered, what invoices say and where the shop's documents go. Whoever manages billing sets it in Settings → Buying; you never type it."
+            }
+          }
+        },
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "search",
+            "q": "post a message in a channel",
+            "apps": [
+              "microsoft_teams"
+            ]
+          },
+          "result": {
+            "tools": [
+              {
+                "entry": "connector:composio:microsoft_teams",
+                "app": "microsoft_teams",
+                "app_title": "Microsoft Teams",
+                "app_state": "on_demand",
+                "slug": "MICROSOFT_TEAMS_TEAMS_POST_CHANNEL_MESSAGE",
+                "name": "Post a message in a Teams channel",
+                "read_only": false
+              }
+            ],
+            "provider": "composio",
+            "next_cursor": "",
+            "skipped": 0,
+            "more": false
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "questions",
+            "id": "connect-teams"
+          },
+          "result": "answered"
+        }
+      ]
+    }
+  ]
+}

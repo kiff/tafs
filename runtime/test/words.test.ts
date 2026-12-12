@@ -516,3 +516,19 @@ describe("the partial languages written in full", () => {
     }
   });
 });
+
+// A step refused because the person's Chrome isn't connected says so in their own language: every full language and
+// every partial one written in full has its own line, never English's (a partial one still being written reads English
+// for it until its first lines are in, docs/languages.md). pt-BR has its own, not pt's: in Brazil "ligado" reads as
+// switched on, not connected.
+describe("the not-connected Chrome line", () => {
+  it("is each language's own, and Brazil's says connected", () => {
+    for (const lang of [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES]) {
+      if (lang === "en") continue;
+      expect(wordsIn(lang).step_chrome_offline, lang).not.toBe(en.step_chrome_offline);
+      expect(wordsIn(lang).step_chrome_offline, lang).toMatch(/Chrome[\s\S]*tafs/);
+    }
+    expect(wordsIn("pt-BR").step_chrome_offline).toMatch(/conectado/);
+    expect(wordsIn("pt-BR").step_chrome_offline).not.toMatch(/ligado/);
+  });
+});

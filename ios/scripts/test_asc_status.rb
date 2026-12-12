@@ -84,4 +84,27 @@ class AscStatusTest < Minitest::Test
     assert_raises(AscStatus::Failure) { AscStatus.check(404, {}, "the app") }
     AscStatus.check(200, {}, "the app")
   end
+
+  def test_store_says_only_whats_on_sale
+    r = routes
+    r["/v1/apps/SECRET-APP-ID/appStoreVersions?limit=30"] = [200, { "data" => [
+      { "attributes" => { "platform" => "IOS", "versionString" => "1.3.1", "appStoreState" => "WAITING_FOR_REVIEW", "createdDate" => "2026-12-12T10:00:00Z" } },
+      { "attributes" => { "platform" => "IOS", "versionString" => "1.3", "appStoreState" => "READY_FOR_SALE", "createdDate" => "2026-12-10T10:00:00Z" } },
+      { "attributes" => { "platform" => "IOS", "versionString" => "1.2", "appStoreState" => "READY_FOR_SALE", "createdDate" => "2026-12-01T10:00:00Z" } },
+      { "attributes" => { "platform" => "MAC_OS", "versionString" => "1.0", "appStoreState" => "IN_REVIEW", "createdDate" => "2026-11-21T10:00:00Z" } },
+    ] }]
+    calls = []
+    out = AscStatus.store(api(r, calls))
+    assert_equal({ "iphone" => { "live" => true, "version" => "1.3" }, "mac" => { "live" => false } }, out)
+    refute_includes JSON.generate(out), "SECRET"
+    assert(calls.all? { |m, _| m == "get" })
+  end
+
+  def test_store_refuses_a_version_string_that_isnt_one
+    r = routes
+    r["/v1/apps/SECRET-APP-ID/appStoreVersions?limit=30"] = [200, { "data" => [
+      { "attributes" => { "platform" => "IOS", "versionString" => "<b>1</b>", "appStoreState" => "READY_FOR_SALE", "createdDate" => "2026-12-10T10:00:00Z" } },
+    ] }]
+    assert_raises(AscStatus::Failure) { AscStatus.store(api(r)) }
+  end
 end

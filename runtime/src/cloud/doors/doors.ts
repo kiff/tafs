@@ -1637,6 +1637,7 @@ function linkWords(d: Door, w: ReturnType<typeof wordsIn>): { link?: string; lin
       : { link: w.door_link_bot_not_in_channel_no_app(ch), link_fix: w.door_link_bot_not_in_channel_fix_no_app(ch) };
     case "no_event_yet": return { link: w.door_link_no_event_yet(ch) };
     case "working": return { link: w.door_link_working(ch) };
+    case "check_unreadable": return { link: w.door_link_unread(ch) };
   }
 }
 

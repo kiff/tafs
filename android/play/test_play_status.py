@@ -191,5 +191,104 @@ class PlayStatus(unittest.TestCase):
             self.assertNotIn("commit", f.read())
 
 
+class PlayStore(unittest.TestCase):
+    """--store and --states: the releases' lifecycle states, read with no edit; the countries from one deleted edit."""
+
+    def setUp(self):
+        self.calls = []
+        self.real_urlopen = p.urllib.request.urlopen
+        self.answers = {
+            "/tracks/production/releases": {"releases": [
+                {"releaseName": "186 (1.2.7)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_IN_REVIEW"},
+                {"releaseName": "184 (1.2.6)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED"}]},
+            "/tracks/wear:production/releases": {"releases": [
+                {"releaseName": "400000017 (0.4.12)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED"}]},
+            "/edits/edit_9/countryavailability/production": {"countries": [{"countryCode": c} for c in ("FR", "DE", "PT")], "restOfWorld": False},
+        }
+        test = self
+
+        class Answer:
+            def __init__(self, body):
+                self.body = body
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                import json
+                return json.dumps(self.body).encode()
+
+        def urlopen(req, timeout=0):
+            path = req.full_url.replace(p.API, "")
+            test.calls.append((req.get_method(), path))
+            if req.get_method() == "POST":
+                return Answer({"id": "edit_9"})
+            return Answer(test.answers.get(path, {}))
+
+        p.urllib.request.urlopen = urlopen
+
+    def tearDown(self):
+        p.urllib.request.urlopen = self.real_urlopen
+
+    def test_only_a_published_release_is_live(self):
+        out = p.store("t")
+        self.assertEqual(out, {"phone": {"live": True, "version": "1.2.6"}, "wear": {"live": True, "version": "0.4.12"}, "countries": 3})
+
+    def test_the_newest_published_release_is_the_one_shown_whatever_the_order(self):
+        self.answers["/tracks/production/releases"] = {"releases": [
+            {"releaseName": "180 (1.2.2)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED", "activeArtifacts": [{"versionCode": 180}]},
+            {"releaseName": "184 (1.2.6)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED", "activeArtifacts": [{"versionCode": "184"}]},
+            {"releaseName": "186 (1.2.7)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_IN_REVIEW", "activeArtifacts": [{"versionCode": 186}]}]}
+        self.assertEqual(p.store("t", kept_countries=110)["phone"], {"live": True, "version": "1.2.6"})
+
+    def test_in_review_approved_or_refused_is_never_live(self):
+        for state in ("IN_REVIEW", "APPROVED_NOT_PUBLISHED", "NOT_APPROVED", "DRAFT", "NOT_SENT_FOR_REVIEW"):
+            self.answers["/tracks/wear:production/releases"] = {"releases": [
+                {"releaseName": "400000000 (0.4.0)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_" + state}]}
+            self.assertEqual(p.store("t")["wear"], {"live": False}, state)
+
+    def test_the_states_are_read_with_no_edit(self):
+        p.store("t", kept_countries=110)
+        self.assertEqual(self.calls, [("GET", "/tracks/production/releases"), ("GET", "/tracks/wear:production/releases")])
+        self.assertEqual(p.store("t", kept_countries=110)["countries"], 110)
+
+    def test_the_countries_edit_is_deleted_unsaved(self):
+        p.store("t")
+        self.assertEqual(self.calls[2:], [("POST", "/edits"), ("GET", "/edits/edit_9/countryavailability/production"), ("DELETE", "/edits/edit_9")])
+
+    def test_countries_that_arent_a_plain_list_stop_the_read(self):
+        self.answers["/edits/edit_9/countryavailability/production"] = {"countries": [], "restOfWorld": True}
+        with self.assertRaises(SystemExit):
+            p.store("t")
+        self.assertEqual(self.calls[-1], ("DELETE", "/edits/edit_9"))
+
+    def test_a_live_phone_in_no_country_stops_the_read(self):
+        # Each refusal on its own: no country (or none that's a plain code) is never a live phone's count.
+        for got in ({"countries": [], "restOfWorld": False}, {"countries": [{"countryCode": "fr"}, {}], "restOfWorld": False}):
+            self.answers["/edits/edit_9/countryavailability/production"] = got
+            with self.assertRaises(SystemExit):
+                p.store("t")
+            self.assertEqual(self.calls[-1], ("DELETE", "/edits/edit_9"))
+
+    def test_no_live_phone_means_no_countries(self):
+        self.answers["/tracks/production/releases"] = {"releases": []}
+        self.assertEqual(p.store("t")["countries"], 0)
+        self.assertNotIn(("POST", "/edits"), self.calls)
+
+    def test_states_print_only_name_and_state(self):
+        self.answers["/tracks/production/releases"]["releases"].append({"releaseName": "x", "releaseLifecycleState": "<b>", "activeArtifacts": [{"versionCode": 1}]})
+        lines = p.states("t")
+        self.assertEqual(lines[:2], ["production: 1.2.7 · RELEASE_LIFECYCLE_STATE_IN_REVIEW", "production: 1.2.6 · RELEASE_LIFECYCLE_STATE_PUBLISHED"])
+        self.assertEqual(lines[2], "production: x · ?")
+        self.assertEqual(lines[3], "wear:production: 0.4.12 · RELEASE_LIFECYCLE_STATE_PUBLISHED")
+
+    def test_only_the_two_production_tracks_are_read(self):
+        with self.assertRaises(SystemExit):
+            p.call("GET", p.API + "/tracks/internal/releases", "t")
+
+
 if __name__ == "__main__":
     unittest.main()
