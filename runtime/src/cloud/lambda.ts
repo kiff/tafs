@@ -85,7 +85,7 @@ const planquePicturesKeys = async (): Promise<string[]> =>
 
 /**
  * tafs cloud's key for reading back a product read planque kept (`ownKeys`, part `tafs_products`). With none set, a taf's
- * show_picks is refused and nothing is kept: the part is added only on the owner's line, beside planque's own.
+ * products item is refused and nothing is kept: the part is added only on the owner's line, beside planque's own.
  */
 const planqueProductsKey = async (): Promise<string | undefined> =>
   ownKeys.configured("tafs_products") ? productsKey(await ownKeys.text("tafs_products")) : undefined;

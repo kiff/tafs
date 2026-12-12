@@ -453,7 +453,7 @@ export interface Deps {
   planquePicturesKeys?: () => Promise<string[]>;
   /**
    * tafs cloud's key for reading back a product read planque kept (planque-products.ts, secret part `tafs_products`).
-   * Missing, or holding none, a taf's show_picks is refused and nothing is kept.
+   * Missing, or holding none, a taf's products item (create_item or update_item with picks) is refused and nothing is kept.
    */
   planqueProductsKey?: () => Promise<string | undefined>;
   /** KIFF's gateway, where the account's tool connections are (default mcp.kiff.dev). */

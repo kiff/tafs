@@ -745,7 +745,7 @@ export function productsPreviewProblems(preview: { items: ReadonlyArray<{ rank?:
 }
 
 /**
- * A `show_picks` call: the taf's own part of a products item, as the 8 Dec split agreed. The taf names the reads it picked
+ * A products item's picks (`create_item` with `picks`, or `update_item` with `set.picks`): the taf's own part of it, as the 8 Dec split agreed. The taf names the reads it picked
  * (the ids of product reads planque kept, whichever way the taf read them; today `browse_product`), their order, and its own view of each (`reason`, `trade_off`) and of what it left
  * out. Every shop fact (title, price, earlier price, seller, delivery, returns, picture) comes from planque's kept read,
  * never from here, and the `how` line is tafs cloud's own, in the person's language: the taf never words it.
@@ -784,7 +784,7 @@ function pick(v: unknown, path: string, bad: Bad): Pick | undefined {
 }
 
 /**
- * A `show_picks` call's input, checked: the picks in order (ranked 1, 2, 3… each once, late finds after them, each read
+ * The picks a taf gives, checked: the picks in order (ranked 1, 2, 3… each once, late finds after them, each read
  * once), or every problem at once. A `how`, or any shop fact, is an unknown field: the taf can't word tafs cloud's line or
  * put a price in.
  */
