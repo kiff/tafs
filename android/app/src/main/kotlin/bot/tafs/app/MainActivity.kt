@@ -940,7 +940,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       AppRoute.AccountApps -> { showingSettings = false; showingConnectApps = true }
       // Requests are a part of Plan & usage, for the account whose plan asks.
       AppRoute.AccountUsage, AppRoute.AccountUsageRequests -> { showingSettings = false; usageOpen = true }
-      AppRoute.AccountAlerts, AppRoute.AccountTimeZone, AppRoute.AccountLanguage, AppRoute.AccountTheme -> { settingsFocus = route; showingSettings = true }
+      AppRoute.AccountAlerts, AppRoute.AccountTimeZone, AppRoute.AccountLanguage, AppRoute.AccountTheme, AppRoute.AccountVoice -> { settingsFocus = route; showingSettings = true }
       AppRoute.AccountDelete -> { showingSettings = false; deletingAccount = true }
       AppRoute.Taf, AppRoute.TafActivity, AppRoute.TafCard, AppRoute.TafSetup, AppRoute.TafSetupStartsWhen, AppRoute.TafSetupResultsGoTo,
       AppRoute.TafWorkflow, AppRoute.TafMemory, AppRoute.TafShare -> toTaf()

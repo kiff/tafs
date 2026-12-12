@@ -122,6 +122,28 @@ class WatchTalkPhoneTest {
     assertEquals(WatchReply.Failed(refused["line"]!!.jsonPrimitive.content), WatchRelay(model = { m }, now = { now }, talk = true).answer(path, data))
   }
 
+  /** Consent A not given: the watch is told where on the phone it's given (Account's Voice), from tafs cloud's code alone. */
+  @Test fun noConsentAPointsTheWatchToAccountsVoice() = runTest {
+    val m = signedIn()
+    val refused = contract["refused"]!!.jsonArray.map { it.jsonObject }.first { it["code"]!!.jsonPrimitive.content == "consent_a" }
+    transport.answer(session, refused["status"]!!.jsonPrimitive.int, refused.toString())
+    val (path, data) = WatchLink.encode(WatchRequest.VoiceStart(now, "refunds-1"), m.watchMark())
+    val reply = WatchRelay(model = { m }, now = { now }, talk = true).answer(path, data) as WatchReply.Failed
+    assertEquals(bot.tafs.app.model.AppRoute.AccountVoice.pattern, reply.open)
+    assertEquals("account/voice", reply.open)
+    // And the phone opens it: a route both apps know.
+    assertEquals(bot.tafs.app.model.AppRoute.AccountVoice, bot.tafs.app.model.AppRoute.match(reply.open!!)?.first)
+  }
+
+  /** Any other refusal names no place on the phone: only the one step the phone knows is missing is offered. */
+  @Test fun anOtherRefusalOffersNothingMore() = runTest {
+    val m = signedIn()
+    val refused = contract["refused"]!!.jsonArray.map { it.jsonObject }.first { it["code"]!!.jsonPrimitive.content == "voice_open" }
+    transport.answer(session, refused["status"]!!.jsonPrimitive.int, refused.toString())
+    val (path, data) = WatchLink.encode(WatchRequest.VoiceStart(now, "refunds-1"), m.watchMark())
+    assertNull((WatchRelay(model = { m }, now = { now }, talk = true).answer(path, data) as WatchReply.Failed).open)
+  }
+
   @Test fun whileTalkIsOffThePhoneStartsNoCallForAWatch() = runTest {
     val m = signedIn()
     transport.answer(session, 200, start)

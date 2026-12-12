@@ -168,7 +168,9 @@ class WatchRelay(
     } catch (e: kotlinx.coroutines.CancellationException) {
       throw e
     } catch (e: bot.tafs.app.kiff.CloudError) {
-      return WatchReply.Failed(e.words ?: e.field("line") ?: Words.Watch.openOnPhone)
+      // Consent A not given (tafs cloud's `consent_a`): the watch offers Account's Voice on the phone, where it's given.
+      val open = if (e.code == CONSENT_A) bot.tafs.app.model.AppRoute.AccountVoice.pattern else null
+      return WatchReply.Failed(e.words ?: e.field("line") ?: Words.Watch.openOnPhone, open)
     } catch (_: Exception) {
       return WatchReply.Failed(Words.Watch.phoneCouldNotReachCloud)
     }
@@ -393,6 +395,9 @@ class WatchRelay(
   }
 
   companion object {
+    /** tafs cloud's code for a call refused because consent A isn't given (runtime/src/cloud/voice.ts, VoiceRefusal). */
+    const val CONSENT_A = "consent_a"
+
     /** A taf's line read whole for the watch (Read more), cut to this many characters, as tafs cloud's own whole answer is. */
     const val WHOLE_MAX = 16_000
 

@@ -173,9 +173,13 @@ sealed interface WatchReply {
   @Serializable @SerialName("already_answered")
   data object AlreadyAnswered : WatchReply
 
-  /** It didn't go through, in the phone's words ("Not refused: …"); the watch offers Open on phone. */
+  /**
+   * It didn't go through, in the phone's words ("Not refused: …"); the watch offers Open on phone. [open] is where on the phone,
+   * a route of app/routes.json, when the phone knows the one step that's missing there (consent A for a call: `account/voice`),
+   * set from tafs cloud's code alone, never from words; absent, nothing more is offered. A watch from before it ignores it.
+   */
   @Serializable @SerialName("failed")
-  data class Failed(val words: String) : WatchReply
+  data class Failed(val words: String, val open: String? = null) : WatchReply
 
   /** The phone isn't signed in: the watch says so, and shows nothing it kept. */
   @Serializable @SerialName("signed_out")

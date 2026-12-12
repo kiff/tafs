@@ -461,6 +461,10 @@ watch. Off, the watch draws no Talk and the phone starts no call for a watch, wh
   moment, `PhoneRoute.needsNear`), never to one reached through the cloud's relay of the link, so the call's ticket and session
   never leave the watch and the phone's direct link. With no phone near, nothing is sent and the watch says "Your phone isn't
   in reach. Bring it closer, then try again." (DPIA 5 amendment 1, section 2a).
+- **A call that can't start for want of consent A:** tafs cloud answers the phone's start with `consent_a`, and the phone tells the
+  watch where it's given: `failed` carries `open: "account/voice"` (an app/routes.json route, set from that code alone, never from
+  words). The call screen then offers "Open on phone", which opens Account's Voice on the phone and its consent sheet once its
+  read is in (`WatchTalkPhoneTest`, `WatchTalkTest`, `WatchTalkLinkTest`). A watch from before it ignores the field.
 - **The call:** the watch dials tafs cloud's relay itself, on its own Wi-Fi or mobile data or through the phone's, with the
   phone's own call session (`:voice`: `VoiceSession`, `OkHttpVoiceDialer`, `AndroidVoiceAudio`). Its screen shows the taf's
   name, the Calling face, what the call is doing in the phone's words for it, where the voice goes ("Your voice goes through

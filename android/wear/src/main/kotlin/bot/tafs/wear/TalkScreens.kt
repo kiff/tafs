@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 internal const val TALK_BUTTON = "talk"
 internal const val TALK_END = "talk_end"
+internal const val TALK_OPEN_ON_PHONE = "talk_open_on_phone"
 
 /**
  * Talk on a taf's page (design/watch-talk-mockup, frame 4): the taf's Calling face and Talk, under its name and state, only where
@@ -53,6 +54,14 @@ internal fun TalkScreen(talk: WatchModel.Talk, name: String, act: Actions) {
     item {
       Text(talkLine(talk, state), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
         color = if (talk is WatchModel.Talk.CantStart) Look.danger else Look.dim, modifier = Modifier.fillMaxWidth())
+    }
+    // Consent A not given: the phone named Account's Voice, where it's given, and the watch opens it there.
+    (talk as? WatchModel.Talk.CantStart)?.open?.let { where ->
+      item {
+        Button(onClick = { act.openOnPhone(where) }, modifier = Modifier.fillMaxWidth().testTag(TALK_OPEN_ON_PHONE), colors = neutralButton()) {
+          Text(Words.Watch.openOnPhone)
+        }
+      }
     }
     if (talk is WatchModel.Talk.On && !over) {
       item {

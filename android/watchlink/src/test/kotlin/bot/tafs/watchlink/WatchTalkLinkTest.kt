@@ -43,6 +43,15 @@ class WatchTalkLinkTest {
     for (key in listOf("\"call\"", "\"url\"", "\"ticket\"", "\"voice_session\"", "\"max_seconds\"", "\"kind\":\"voice_call\"")) assertTrue(key, key in fields)
   }
 
+  /** Failed's place on the phone travels with it, and a reply with none carries no key: older watches read both. */
+  @Test fun aFailedNamesWhereOnThePhoneOnlyWhenItHasOne() {
+    val withOpen = WatchReply.Failed("Allow voice on your phone first.", open = "account/voice")
+    assertEquals(withOpen, WatchLink.decodeReply(WatchLink.encodeReply(withOpen, mark)))
+    val plain = WatchReply.Failed("A voice call is already open on this account.")
+    assertFalse("\"open\"" in WatchLink.encodeReply(plain).decodeToString())
+    assertEquals(plain, WatchLink.decodeReply(WatchLink.encodeReply(plain, mark)))
+  }
+
   @Test fun talkIsBuiltAndOff() {
     assertFalse("the voice impact assessment doesn't name the watch yet", WatchLink.TALK)
   }

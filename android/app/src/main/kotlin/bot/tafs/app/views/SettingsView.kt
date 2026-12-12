@@ -251,7 +251,18 @@ fun SettingsSheet(
           }
           // Voice: on while consent A is given; off withdraws it at tafs cloud, which ends a call at once (docs/voice.md).
           if (state.mode == Mode.kiff && voice != null && voiceUi?.talkable == true) {
-            Section(Words.Account.Voice.title) {
+            // Opened from a watch's "Open on phone" (account/voice): consent A's sheet is asked once, as soon as its read is here
+            // (the focus goes once the section is scrolled to, which can be before the read arrives).
+            var askVoice by remember { mutableStateOf(false) }
+            LaunchedEffect(focus) { if (focus == AppRoute.AccountVoice) askVoice = true }
+            val voiceRead = voiceUi.read
+            LaunchedEffect(askVoice, voiceRead) {
+              if (askVoice && voiceRead != null) {
+                if (!voiceRead.given) voice.askFromAccount()
+                askVoice = false
+              }
+            }
+            Section(Words.Account.Voice.title, at(AppRoute.AccountVoice)) {
               AccountSwitch(Words.Account.Voice.switch, Words.Account.Voice.about, voiceUi.read?.given == true, !voiceUi.busy) { on ->
                 if (on) voice.askFromAccount() else voiceScope.launch { voice.withdraw() }
               }

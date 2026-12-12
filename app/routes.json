@@ -16,6 +16,7 @@
     {"route": "account/time-zone", "title": "settings.time_zone_title"},
     {"route": "account/language", "title": "settings.language_title"},
     {"route": "account/theme", "title": "settings.theme_title"},
+    {"route": "account/voice", "title": "account.voice.title"},
     {"route": "account/delete", "title": "settings.delete_account.title", "needs": "account.delete"},
     {"route": "taf/{taf}", "title": "taf.section.chat"},
     {"route": "taf/{taf}/activity", "title": "taf.section.activity"},

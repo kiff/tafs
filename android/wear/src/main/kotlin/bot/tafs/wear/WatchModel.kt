@@ -264,7 +264,8 @@ class WatchModel(
 
     data class On(override val tafId: String, val call: bot.tafs.app.kiff.VoiceSession) : Talk
 
-    data class CantStart(override val tafId: String, val words: String) : Talk
+    /** Why it didn't start, and [open], the phone's route for the one step missing there (consent A), when the phone named one. */
+    data class CantStart(override val tafId: String, val words: String, val open: String? = null) : Talk
   }
 
   private val _talk = MutableStateFlow<Talk?>(null)
@@ -283,7 +284,7 @@ class WatchModel(
       is Asked.Answered -> when (val reply = asked.reply) {
         is WatchReply.VoiceCall -> if (reply.openable) reply else Talk.CantStart(tafId, Words.Watch.openOnPhone)
         // tafs cloud's own line, as the phone passed it on: no minutes, consent A not given, another call open, Talk off.
-        is WatchReply.Failed -> Talk.CantStart(tafId, reply.words)
+        is WatchReply.Failed -> Talk.CantStart(tafId, reply.words, reply.open)
         WatchReply.SignedOut -> Talk.CantStart(tafId, Words.Watch.signInOnPhone)
         // A phone from before Talk refuses the path as unknown.
         is WatchReply.Refused -> Talk.CantStart(tafId, Words.Watch.updatePhone)

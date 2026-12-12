@@ -107,6 +107,15 @@ class WatchTalkTest {
     assertTrue("nothing dialled", dialled.isEmpty())
   }
 
+  /** Consent A not given: the phone's place for it rides on the line, so the call screen offers Open on phone there. */
+  @Test fun aCallWithoutConsentOffersThePhonesPlaceForIt() = runTest {
+    val asked = Asked.Answered(WatchReply.Failed("Allow voice on your phone first.", open = "account/voice"))
+    val model = WatchModel(Phone { asked }, now = { t }, talkOn = true)
+    model.talk("refunds-1", backgroundScope.open())
+    assertEquals(WatchModel.Talk.CantStart("refunds-1", "Allow voice on your phone first.", "account/voice"), model.talk.value)
+    assertTrue("nothing dialled", dialled.isEmpty())
+  }
+
   @Test fun anEndWhileThePhoneIsAskedNeverOpensTheCall() = runTest {
     lateinit var model: WatchModel
     model = WatchModel(Phone { model.endTalk(); Asked.Answered(ticket) }, now = { t }, talkOn = true)
