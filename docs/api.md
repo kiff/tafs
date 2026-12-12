@@ -849,7 +849,8 @@ Only the final page supplies `end_words` ("Nothing older in this view"). Empty
 intermediate pages keep their cursor and never claim that history has ended.
 
 `GET /v1/tafs/{id}/work/runs?limit=20&cursor=…` pages the recent retained runs as
-`requests`, with a `next_cursor` when another page remains. A preview requests
+`requests`, with a `next_cursor` when another page remains. Each request carries `credits`, read as
+`GET /v1/tafs/{id}/work` reads them, so a run says the same line on both. A preview requests
 `limit=3`. This view reads the runtime's latest 100 runs; it is not an archive of
 all past runs. The older `/runs` report endpoint is unchanged. Both new page
 routes supply `end_words` at the end of their available history; for runs it
