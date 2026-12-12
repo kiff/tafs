@@ -226,6 +226,11 @@
         "label": "Phone",
         "kind": "tel",
         "personal": true
+      },
+      {
+        "ref": "f3",
+        "label": "Message",
+        "kind": "textarea"
       }
     ],
     "controls": [
@@ -323,6 +328,54 @@
         "value": "boots\n",
         "keys": true,
         "label": "Search"
+      },
+      "submitting": true,
+      "answer": "label_mismatch"
+    },
+    {
+      "name": "a line break typed key by key into a textarea is text, not Enter",
+      "act": {
+        "kind": "fill",
+        "ref": "f3",
+        "value": "The shirt came in the wrong size.\nCould you send a large?",
+        "keys": true,
+        "label": "Message"
+      },
+      "submitting": false,
+      "answer": null
+    },
+    {
+      "name": "a textarea's line break typed key by key that says submits",
+      "act": {
+        "kind": "fill",
+        "ref": "f3",
+        "value": "Thanks\r\n",
+        "keys": true,
+        "submits": true,
+        "label": "Message"
+      },
+      "submitting": false,
+      "answer": "label_mismatch"
+    },
+    {
+      "name": "Enter pressed in a textarea still sends: it says submits",
+      "act": {
+        "kind": "press",
+        "ref": "f3",
+        "value": "Enter",
+        "submits": true,
+        "label": "Message"
+      },
+      "submitting": true,
+      "answer": null
+    },
+    {
+      "name": "Enter pressed in a textarea that leaves submits out",
+      "act": {
+        "kind": "press",
+        "ref": "f3",
+        "value": "Enter",
+        "label": "Message"
       },
       "submitting": true,
       "answer": "label_mismatch"
