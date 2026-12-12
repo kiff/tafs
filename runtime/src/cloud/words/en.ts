@@ -352,10 +352,10 @@ export const en = {
   // A run that answered while a step it took wasn't sent (work.ts, endedLine), each clause after work_ended_at with
   // " · ": refused, failed or held is "didn't go through"; one whose answer never came is "outcome isn't known".
   work_ended_at: (t: When) => `Ended at ${bare(t)}`,
-  work_steps_not_through: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 step didn't go through" : `${n} steps didn't go through`),
-  work_steps_none_through: "none of its steps went through",
-  work_steps_unknown: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 step's outcome isn't known" : `${n} steps' outcomes aren't known`),
-  work_steps_all_unknown: "its steps' outcomes aren't known",
+  work_steps_not_through: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 action didn't go through" : `${n} actions didn't go through`),
+  work_steps_none_through: "none of its actions went through",
+  work_steps_unknown: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 action's outcome isn't known" : `${n} actions' outcomes aren't known`),
+  work_steps_all_unknown: "its actions' outcomes aren't known",
   work_stopped: "Stopped",
   work_capped_turns: (t: When) => `Stopped at ${bare(t)}: it reached its limit of steps for one run`,
   work_capped_cost: (t: When) => `Stopped at ${bare(t)}: it reached its cost limit for one run`,
