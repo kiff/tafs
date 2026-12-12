@@ -14,7 +14,8 @@ final class CallAudioRoute: ObservableObject {
     /// Another output can be picked: a tap opens the system's list.
     @Published private(set) var others = false
     private let detector = AVRouteDetector()
-    private var observers: [NSObjectProtocol] = []
+    /// Set once in `init` and read once in `deinit`, never at the same time: the deinit reads it outside the main actor.
+    nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
 
     init() {
         detector.isRouteDetectionEnabled = true
