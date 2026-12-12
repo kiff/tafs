@@ -5,7 +5,7 @@ import { LABEL, sign, verify, newKeyPair, publicSPKI, b64u, hmac, sha256, concat
 import { profileId } from "../src/store.js";
 import { Nonces, checkStep, clockOffset, result, hello, checkWelcome, checkRelease, checkAllowances, MAX_AHEAD_MS, MAX_OFFSET_MS, SKEW_MS, SKEW_KNOWN_MS } from "../src/protocol.js";
 import { parseCode, groupCode, offer, checkConfirmation, extensionProof, oneTouchProof, postOffer, readCarried, ALPHABET, hex } from "../src/pairing.js";
-import { checkSites } from "../src/protocol.js";
+import { checkSites, checkFullSites, signedSitesOf } from "../src/protocol.js";
 import { Relay, readConnections, MAX_RESULT_BYTES, cutPages } from "../src/relay.js";
 
 const pub = async (k) => b64u(await publicSPKI(k.publicKey));
@@ -365,6 +365,51 @@ test("a step for a carried connection runs on the sites the pairing carried, and
   assert.equal(await checkSites({ grant: "grt_new", sites: ["new.example"], sites_signed: await fresh("grt_new", ["new.example"]) }, pairing), true, "signed for this Chrome");
   assert.equal(await checkSites({ grant: "grt_wiki01", sites: ["extra.example"], sites_signed: await fresh("grt_wiki01", ["extra.example"]) }, pairing), true, "a carried grant signed anew");
   assert.equal(await checkSites({ grant: "grt_new", sites: ["new.example"], sites_signed: { sites: ["new.example"], sig: "", carried: true } }, pairing), false, "carried: true without a carried grant");
+});
+
+test("a full-scope grant's named sites are the phone's v2 signature's, with their kinds of write, and nothing widens them", async () => {
+  const phone = await newKeyPair();
+  const pairing = { chromeId: "chr_2", phoneKey: await pub(phone), carried: CARRIED };
+  const named = [{ site: "mail.google.com", acts: [] }, { site: "shop.example", acts: ["sign_in", "submit"] }];
+  const v2 = async (grant, sites, { scope = "full", label = LABEL.sitesV2, chrome = "chr_2" } = {}) => ({
+    v: 2, scope, sites, sig: await sign(phone.privateKey, label, { chrome_id: chrome, grant, scope, sites }),
+  });
+  const signed = await v2("grt_full", named);
+  const step = (extra) => ({ grant: "grt_full", sites: ["mail.google.com", "shop.example"], sites_signed: signed, ...extra });
+  assert.deepEqual(await checkFullSites(step(), pairing), named, "the named sites, each with its kinds");
+  assert.equal(await checkSites(step(), pairing), true);
+  assert.deepEqual(await checkFullSites(step({ sites: [] }), pairing), named, "a step may name no site: any public one opens");
+  const pq = await planque();
+  const checked = async (extra) => {
+    const s = { chrome_id: "chr_2", id: "st_1", nonce: "n_" + Math.random(), op: "open", exp: NOW + 30_000, sites: [], ...extra };
+    return (await checkStep({ step: s, sig: await sign(pq.keys.privateKey, LABEL.step, s) }, { planqueKey: pq.key, chromeId: "chr_2", nonces: new Nonces(), now: NOW })).why;
+  };
+  assert.equal(await checked({ sites_signed: signed }), null, "checkStep takes no sites under the full scope");
+  assert.equal(await checked({ sites_signed: { sites: [], sig: "" } }), "no sites", "and still wants them for a listed grant");
+  const refused = {
+    "a site beyond them": step({ sites: ["evil.example"] }),
+    "another grant": step({ grant: "grt_other" }),
+    "a kind added": step({ sites_signed: { ...signed, sites: [named[0], { site: "shop.example", acts: ["sign_in", "submit", "upload"] }] } }),
+    "a site added": step({ sites_signed: { ...signed, sites: [...named, { site: "bank.example", acts: [] }] } }),
+    "signed under v1's label": step({ sites_signed: await v2("grt_full", named, { label: LABEL.sites }) }),
+    "signed for another Chrome": step({ sites_signed: await v2("grt_full", named, { chrome: "chr_9" }) }),
+    "a scope that isn't full": step({ sites_signed: await v2("grt_full", named, { scope: "listed" }) }),
+    "a site with no acts": step({ sites_signed: await v2("grt_full", [{ site: "shop.example" }]) }),
+    "a named site with an extra key": step({ sites_signed: await v2("grt_full", [{ site: "shop.example", acts: [], any: true }]) }),
+    "a site twice": step({ sites: [], sites_signed: await v2("grt_full", [named[1], named[1]]) }),
+    "no signature": step({ sites_signed: { ...signed, sig: "" } }),
+  };
+  for (const [why, s] of Object.entries(refused)) {
+    assert.equal(await checkFullSites(s, pairing), null, why);
+    assert.equal(await checkSites(s, pairing), false, why);
+  }
+  // A carried pairing never stands for a full grant's proof.
+  const carriedPairing = { ...pairing, carried: [{ grant: "grt_full", sites: ["mail.google.com", "shop.example"] }] };
+  assert.equal(await checkSites(step({ sites_signed: { ...signed, sig: "" } }), carriedPairing), false, "a carried list doesn't stand for v2");
+  assert.equal(await checkFullSites(step(), { ...pairing, phoneKey: "" }), null, "no phone key");
+  // The connections list reads a full grant's named sites too, and only under a good signature.
+  assert.deepEqual((await signedSitesOf(["grt_full"], [{ grant: "grt_full", sites_signed: signed }], pairing)).sort(), ["mail.google.com", "shop.example"]);
+  assert.deepEqual(await signedSitesOf(["grt_full"], [{ grant: "grt_full", sites_signed: { ...signed, sig: "" } }], pairing), []);
 });
 
 test("what the phone signs once for two requests is the same lines KIFF and planque build, the hashes sorted", () => {
