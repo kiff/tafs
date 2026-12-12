@@ -303,6 +303,17 @@ export async function readArchived(token: string, doFetch: Fetch = fetch, base =
   return new Map(out.agents.flatMap((a) => (typeof a.id === "string" && a.id && typeof a.archived_at === "string" && a.archived_at ? [[a.id, a.archived_at] as const] : [])));
 }
 
+/**
+ * KIFF's id for the device this session signed in from (`GET /v1/me/devices`: the entry marked `this_device` whose id is a
+ * device's, `dev_…`), read with the person's own session. It's the id a computer's ask names as the phone it waits on, so
+ * the phone never vouches for its own id. Undefined when the session signed in from no such device.
+ */
+export async function readThisDevice(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<string | undefined> {
+  const out = await read<{ devices?: Array<{ id?: unknown; this_device?: unknown }> }>("/v1/me/devices", token, doFetch, base, "this device");
+  const d = Array.isArray(out.devices) ? out.devices.find((x) => x?.this_device === true && typeof x.id === "string" && x.id.startsWith("dev_")) : undefined;
+  return d ? (d.id as string) : undefined;
+}
+
 /** Whether the list shows an agent: KIFF says the person may use it or oversee it. tafs cloud decides nothing. */
 export function listable(access: Map<string, Access>, agent: string): boolean {
   const a = agent ? access.get(agent) : undefined;

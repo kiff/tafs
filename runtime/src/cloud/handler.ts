@@ -15,7 +15,7 @@ import { type AgentDefinition, type AgentVersion, type Agents, type AISource, Ag
 import { noticeLimitLines } from "./limit_lines.js";
 import { actionsInForce, activeCards, cardRevisions, cardsInForce, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
-import { alertTarget, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
+import { alertTarget, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
 import { alertChoices } from "./alert-preferences.js";
@@ -23,7 +23,7 @@ import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
 import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, chromeIdOk, keepChromeChoices, parseChoices, widens } from "./chrome-choices.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
-import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
+import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
@@ -1774,10 +1774,10 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
 
   let handedOn = true;
   let early = false;
-  // A member's request for a pack or a raise, a vendor signing a connection out, a credits warning and
-  // a refund notice are the phones' alone: no run waits on them.
+  // A member's request for a pack or a raise, a vendor signing a connection out, a credits warning, a refund
+  // notice and a computer's ask are the phones' alone: no run waits on them.
   if (str(parsed.outcome) === PACK_REQUESTED || str(parsed.outcome) === CONNECTION_SIGNED_OUT || str(parsed.outcome) === CREDITS_WARNING ||
-    str(parsed.outcome) === REFUND_NOTICE) {
+    str(parsed.outcome) === REFUND_NOTICE || str(parsed.outcome) === ASK_WAITING) {
     return receiveAlert(signature, raw, {
       push: deps.push,
       apns: deps.apns,
@@ -2019,6 +2019,9 @@ async function writeCallTurns(event: HTTPEvent, me: KIFFIdentity, call: VoiceCal
  * signing secret. The secret is kept for kiff/agents too, which checks the
  * same alerts with it before a paused run goes on.
  */
+/** How long a phone's registration waits to read KIFF's id for it. */
+const THIS_DEVICE_MS = 1500;
+
 async function push(event: HTTPEvent, method: string, parts: string[], deps: Deps): Promise<unknown> {
   const me = await person(event, deps);
   if (method === "GET" && parts.length === 2) {
@@ -2050,12 +2053,16 @@ async function push(event: HTTPEvent, method: string, parts: string[], deps: Dep
     if (!devices.some((d) => d.token === r.token) && devices.length >= MAX_DEVICES) {
       throw new HTTPError(409, `an account gets alerts on ${MAX_DEVICES} phones at most; remove one first`);
     }
+    // KIFF's id for this phone, read with its own session, so a computer's ask reaches only it. A slow or failed read
+    // keeps the one the row had: registering never waits on it for long, nor fails for it.
+    const kept = devices.find((d) => d.token === r.token && d.subject === me.subject)?.kiffDevice;
+    const kiffDevice = (await within(readThisDevice(bearer(event), deps.fetch, deps.kiffBase).catch(() => undefined), THIS_DEVICE_MS)) ?? kept;
     if (r.target) await deps.push.addSecret(me.tenantID, r.target.id, r.target.secret, at);
     // kiff/agents checks the same alerts: give it the newest secret, the one
     // handed over now or, for a phone that registered before, the one kept.
     const newest = r.target?.secret ?? secrets[0];
     if (newest && answers) await deps.accounts.put(me.tenantID, me.tenantID, newest);
-    await deps.push.addDevice(me.tenantID, { token: r.token, platform: r.platform, environment: r.environment, subject: me.subject, answers, addsTasks, manages, silent: r.silent, kinds: r.kinds ?? devices.find((d) => d.token === r.token && d.subject === me.subject)?.kinds, ...(r.alerts === false ? { alerts: false as const } : {}), lang: langOf(event), ...(me.sessionID ? { session: me.sessionID } : {}), at });
+    await deps.push.addDevice(me.tenantID, { token: r.token, platform: r.platform, environment: r.environment, subject: me.subject, answers, addsTasks, manages, silent: r.silent, kinds: r.kinds ?? devices.find((d) => d.token === r.token && d.subject === me.subject)?.kinds, ...(r.alerts === false ? { alerts: false as const } : {}), lang: langOf(event), ...(me.sessionID ? { session: me.sessionID } : {}), ...(kiffDevice ? { kiffDevice } : {}), at });
     return { device: true, answers, alerts: Boolean(r.target) || secrets.length > 0, ...(r.kinds ? { kinds: alertChoices(r.kinds, langOf(event)) } : {}) };
   }
   if (method === "DELETE" && parts.length === 3) {

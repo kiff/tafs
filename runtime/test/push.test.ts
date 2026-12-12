@@ -105,7 +105,7 @@ function fakeContinue(order: string[] = [], status = 202) {
   return c;
 }
 
-function call(method: string, path: string, opts: { body?: string; query?: string; headers?: Record<string, string>; push: ReturnType<typeof memoryPush>; apns?: ReturnType<typeof fakeAPNs>; slots?: ReturnType<typeof memorySlots>; now?: Date; forward?: (s: string, r: string) => Promise<ReadyRun | void>; accounts?: Map<string, { tenant: string; secret: string }>; agents?: object; androidPush?: boolean; tafs?: Array<{ id: string; name: string; kiffAgent: string; removing?: boolean }> }) {
+function call(method: string, path: string, opts: { body?: string; query?: string; headers?: Record<string, string>; push: ReturnType<typeof memoryPush>; apns?: ReturnType<typeof fakeAPNs>; slots?: ReturnType<typeof memorySlots>; now?: Date; forward?: (s: string, r: string) => Promise<ReadyRun | void>; accounts?: Map<string, { tenant: string; secret: string }>; agents?: object; androidPush?: boolean; tafs?: Array<{ id: string; name: string; kiffAgent: string; removing?: boolean }>; fetch?: typeof fetch }) {
   const event: HTTPEvent = { rawPath: path, rawQueryString: opts.query, requestContext: { http: { method } }, headers: opts.headers ?? {}, body: opts.body };
   const accounts = opts.accounts ?? new Map();
   return handle(event, {
@@ -119,7 +119,7 @@ function call(method: string, path: string, opts: { body?: string; query?: strin
     tafs: { list: async () => opts.tafs ?? [] },
     apns: opts.apns ?? fakeAPNs(),
     ...(opts.androidPush === undefined ? {} : { androidPush: opts.androidPush }),
-    fetch: kiffMe({ ana: ME, viewer: VIEWER, phone: { ...ME, session_id: "ses_9" }, odd: { ...ME, session_id: "ses 9; drop" } }),
+    fetch: opts.fetch ?? kiffMe({ ana: ME, viewer: VIEWER, phone: { ...ME, session_id: "ses_9" }, odd: { ...ME, session_id: "ses 9; drop" } }),
     now: () => opts.now ?? NOW,
   } as never).then((r) => ({ status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> }));
 }
@@ -435,6 +435,68 @@ describe("KIFF's alerts", () => {
     const blocked = held({ outcome: "blocked", event_id: "evt_3" });
     expect((await alert(blocked, push, { apns })).body).toEqual({ ignored: "blocked" });
     expect(apns.sent).toHaveLength(2);
+  });
+
+  it("wakes only the asking person's phones when a computer asks, with the ask's id alone, once, and never hands it to kiff/agents", async () => {
+    const push = account();
+    const apns = fakeAPNs();
+    const forward = fakeForward();
+    const slots = memorySlots();
+    const ask = JSON.stringify({
+      schema_version: "1", type: "kiff.ask.waiting", tenant_id: "t_acme", entity_id: "ask_1", entity_type: "ask",
+      outcome: "ask_waiting", decided_at: "2026-10-15T09:00:00Z", event_id: "ask-waiting:ask_1",
+      notify: ["u_bo"], ask: { id: "ask_1", phone: "dev_phone", subject: "u_bo" },
+    });
+    expect((await alert(ask, push, { apns, forward, slots })).body).toEqual({ sent: 1 });
+    expect(apns.sent.map((s) => s.token)).toEqual([TOKEN_B]);
+    expect(apns.sent[0]!.n).toEqual({ kind: "background", payload: { aps: { "content-available": 1 }, change: "computer_ask", ask_id: "ask_1" } });
+    expect(forward.tries).toBe(0);
+    expect((await alert(ask, push, { apns, forward, slots })).body).toEqual({ duplicate: true });
+    expect(apns.sent).toHaveLength(1);
+    // An ask with no id or no person tells nobody.
+    const blank = JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: "ask-waiting:x", ask: { id: "", phone: "dev_phone", subject: "u_bo" } });
+    expect((await alert(blank, push, { apns, forward, slots })).status).toBe(400);
+    const nobody = JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: "ask-waiting:y", ask: { id: "ask_2", phone: "dev_phone" } });
+    expect((await alert(nobody, push, { apns, forward, slots })).status).toBe(400);
+    expect(apns.sent).toHaveLength(1);
+  });
+
+  it("tells only the phone a computer's ask waits on, once its row knows KIFF's id for it", async () => {
+    const push = account();
+    push.devices.get("t_acme")!.push(
+      { token: TOKEN_C + "1", environment: "production", subject: "u_bo", answers: true, kiffDevice: "dev_phone", at: "" },
+      { token: TOKEN_C + "2", environment: "production", subject: "u_bo", answers: true, kiffDevice: "dev_tablet", at: "" },
+    );
+    const apns = fakeAPNs();
+    const ask = (phone: string, n: string) => JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: `ask-waiting:${n}`, ask: { id: n, phone, subject: "u_bo" } });
+    // Known: only that phone.
+    expect((await alert(ask("dev_phone", "ask_1"), push, { apns })).body).toEqual({ sent: 1 });
+    expect(apns.sent.map((s) => s.token)).toEqual([TOKEN_C + "1"]);
+    // Not known on any row: the person's phones whose id isn't known yet, never one known to be another device.
+    expect((await alert(ask("dev_new", "ask_2"), push, { apns })).body).toEqual({ sent: 1 });
+    expect(apns.sent.map((s) => s.token)).toEqual([TOKEN_C + "1", TOKEN_B]);
+  });
+
+  it("keeps KIFF's id for a phone, read with its own session when it registers, never the app's word, and keeps it when KIFF can't be read", async () => {
+    const push = memoryPush();
+    let devicesUp = true;
+    const fetchKIFF = (async (url: string, init?: RequestInit) => {
+      const token = String((init?.headers as Record<string, string>).authorization).replace("Bearer ", "");
+      if (token !== "ana") return new Response("{}", { status: 401 });
+      if (url.endsWith("/v1/me/devices")) {
+        if (!devicesUp) return new Response("{}", { status: 503 });
+        return new Response(JSON.stringify({ devices: [
+          { id: "dev_other", this_device: false }, { id: "ses_old", this_device: true }, { id: "dev_mine", this_device: true },
+        ] }), { status: 200 });
+      }
+      return new Response(JSON.stringify(ME), { status: 200 });
+    }) as typeof fetch;
+    const register = () => call("POST", "/v1/push", { body: JSON.stringify({ device_token: TOKEN_A, environment: "production", kiff_device: "dev_claimed" }), headers: { Authorization: "Bearer ana" }, push, fetch: fetchKIFF });
+    expect((await register()).status).toBe(200);
+    expect(push.devices.get("t_acme")![0]!.kiffDevice).toBe("dev_mine");
+    devicesUp = false;
+    expect((await register()).status).toBe(200);
+    expect(push.devices.get("t_acme")![0]!.kiffDevice).toBe("dev_mine");
   });
 
   it("tells only the phones of people who may add tasks of a member's request, once, and never hands it to kiff/agents", async () => {
