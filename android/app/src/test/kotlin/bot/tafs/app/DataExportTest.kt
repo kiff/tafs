@@ -82,10 +82,17 @@ class DataExportTest {
     assertEquals("nothing is sent to planque: tafs cloud reads it", 0, transport.requests.size)
   }
 
-  @Test fun theZipIsNamedForTheTapsDay() {
-    assertEquals("tafs-data-2026-12-08.zip", ExportWords.zipName("2026-12-08T17:00:00.000Z"))
-    assertEquals("tafs-data.zip", ExportWords.zipName(null))
-    assertEquals("never a path", "tafs-data.zip", ExportWords.zipName("../../etc/x"))
+  @Test fun theZipIsNamedForTheTapsDayInThePhonesZone() {
+    val paris = java.time.ZoneId.of("Europe/Paris")
+    val la = java.time.ZoneId.of("America/Los_Angeles")
+    assertEquals("tafs-data-2026-12-08.zip", ExportWords.zipName("2026-12-08T17:00:00.000Z", paris))
+    // Past midnight in Paris, still the 8th in UTC: the person's own day names it.
+    assertEquals("tafs-data-2026-12-09.zip", ExportWords.zipName("2026-12-08T23:30:00.000Z", paris))
+    // Early in UTC, still the day before in California.
+    assertEquals("tafs-data-2026-12-07.zip", ExportWords.zipName("2026-12-08T03:00:00Z", la))
+    assertEquals("tafs-data.zip", ExportWords.zipName(null, paris))
+    assertEquals("a day alone isn't a time", "tafs-data.zip", ExportWords.zipName("2026-12-08", paris))
+    assertEquals("never a path", "tafs-data.zip", ExportWords.zipName("../../etc/x", paris))
   }
 
   /** Before each download, and after one that stopped, every earlier download goes, whole or partial; the chats' files stay. */

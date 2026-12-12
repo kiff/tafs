@@ -10,12 +10,17 @@ object ExportWords {
   const val JSON_FILE = "tafs-chats.json"
   const val TEXT_FILE = "tafs-chats.txt"
 
-  /** Download my data's one file, `tafs-data-<the tap's day>.zip`, the day as tafs cloud dated the tap. */
+  /**
+   * Download my data's one file, `tafs-data-<the tap's day>.zip`: the day of tafs cloud's time for the tap, in [zone] (the phone's
+   * own, as the person reads their days), so a tap at 00:30 in Paris is named for that day, not UTC's. A time that isn't one names
+   * the file `tafs-data.zip`, never a path.
+   */
   const val ZIP_TYPE = "application/zip"
   const val ZIP_PREFIX = "tafs-data"
-  fun zipName(at: String?): String =
-    at?.take(10)?.takeIf { DAY.matches(it) }?.let { "$ZIP_PREFIX-$it.zip" } ?: "$ZIP_PREFIX.zip"
-  private val DAY = Regex("""\d{4}-\d{2}-\d{2}""")
+  fun zipName(at: String?, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): String {
+    val day = at?.let { runCatching { java.time.Instant.parse(it).atZone(zone).toLocalDate() }.getOrNull() }
+    return day?.let { "$ZIP_PREFIX-$it.zip" } ?: "$ZIP_PREFIX.zip"
+  }
 
   /** The files couldn't be written on the phone or handed to another app. */
   val NOT_OFFERED get() = Words.Export.notOffered
