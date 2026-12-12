@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, test, vi } from "vitest";
 import assert from "node:assert/strict";
-import { VoiceCall, type EndReason, type TafEvent, type ToApp } from "../../src/voice/engine.js";
+import { TIMING, VoiceCall, type EndReason, type TafEvent, type ToApp } from "../../src/voice/engine.js";
 import type { Heard, ToolName } from "../../src/voice/live.js";
 import type { LiveEvent } from "../../src/voice/responses.js";
 import type { VoiceResult } from "../../src/voice/results.js";
@@ -828,4 +828,98 @@ test("after the person speaks over a read-back, the cap reads back again", async
   assert.ok(!t.logs.includes("held:cap:already_read"));
   assert.ok(t.logs.includes("held:cap"));
   assert.equal(t.logs.filter((l) => l === "held:read_back").length, 2);
+});
+
+// work#907, as the owner approved it: the nudge and the low-credit line are drawn as well as said. The app is told
+// {type: nudge, on: true} when the voice asks whether to go on, and on: false once it's answered; its Keep going
+// ({type: keep_going}) answers it as speech would, and "Don't ask again this call" ({type: reminders_off}) is the
+// voice's own reminders_off. The low-credit line comes once as {type: low_credit, left_seconds, credits_per_minute}.
+test("the app is told of a nudge and its answer, and its Keep going and reminders off answer it", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  const nudges = () => t.app.filter((m) => m.type === "nudge");
+  await vi.advanceTimersByTimeAsync(61000);
+  assert.ok(t.logs.includes("nudge"));
+  assert.deepEqual(nudges(), [{ type: "nudge", on: true }]);
+  // Keep going: answered, and the quiet starts again, so no end 30 s later.
+  t.call.appKeepGoing();
+  assert.deepEqual(nudges().at(-1), { type: "nudge", on: false });
+  await vi.advanceTimersByTimeAsync(31000);
+  assert.deepEqual(t.ended, []);
+  // The next nudge, answered by the person speaking.
+  await vi.advanceTimersByTimeAsync(30000);
+  assert.deepEqual(nudges().at(-1), { type: "nudge", on: true });
+  t.turn("yes");
+  assert.deepEqual(nudges().at(-1), { type: "nudge", on: false });
+  // A third, then the app's reminders off: no more nudges, and only the 3-minute floor ends it.
+  await vi.advanceTimersByTimeAsync(61000);
+  assert.deepEqual(nudges().at(-1), { type: "nudge", on: true });
+  t.call.appRemindersOff();
+  assert.deepEqual(nudges().at(-1), { type: "nudge", on: false });
+  assert.ok(t.logs.includes("app:reminders_off"));
+  const count = nudges().length;
+  await vi.advanceTimersByTimeAsync(3 * 60000 - 1000);
+  assert.equal(nudges().length, count);
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(1300);
+  assert.deepEqual(t.ended, ["quiet"]);
+  assert.ok(t.logs.includes("ended:quiet:floor"));
+});
+
+test("the low-credit line is drawn once, with what's left and the rate", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  t.call.credits(100, false, 20);
+  await vi.advanceTimersByTimeAsync(300);
+  assert.deepEqual(t.app.filter((m) => m.type === "low_credit"), [{ type: "low_credit", left_seconds: 100, credits_per_minute: 20 }]);
+  t.call.credits(80, false, 20);
+  await vi.advanceTimersByTimeAsync(300);
+  assert.equal(t.app.filter((m) => m.type === "low_credit").length, 1);
+  // No rate sent: none drawn.
+  const u = harness({ run: () => [] });
+  await u.call.start();
+  u.call.credits(90, false);
+  await vi.advanceTimersByTimeAsync(300);
+  assert.deepEqual(u.app.filter((m) => m.type === "low_credit"), [{ type: "low_credit", left_seconds: 90 }]);
+});
+
+// A result offer waiting behind an answer in progress is kept when the person makes a sound ("mm?"): it's marked
+// offered when it's asked for, so a dropped offer would never come again.
+test("a result offer waiting while the person says mm is still said after their turn", async () => {
+  const results: VoiceResult[] = [];
+  const t = harness({ run: () => [], results, holdLines: true });
+  await t.call.start();
+  results.push({ id: "result.r2", at: new Date().toISOString(), state: "done", kind: "summary", title: "Invoice paid", short: "Paid.", more: "" });
+  // An answer is open with nothing heard yet, so the offer's line waits for it.
+  t.call.onHeard({ kind: "response_created", response: "r_busy" });
+  await vi.advanceTimersByTimeAsync(TIMING.resultsPollMs + 3000);
+  assert.ok(t.logs.includes("results:offered"));
+  const offered = () => t.said().filter((s) => s.data.includes("Invoice paid")).length;
+  assert.equal(offered(), 0);
+  t.call.onHeard({ kind: "speech_started" });
+  t.call.onHeard({ kind: "speech_stopped", item: "mm" });
+  t.call.onHeard({ kind: "response_done", status: "cancelled", response: "r_busy" });
+  assert.equal(offered(), 0);
+  t.call.onHeard({ kind: "response_created", response: "answer_mm" });
+  t.call.onHeard({ kind: "response_done", status: "completed", response: "answer_mm" });
+  assert.equal(offered(), 1);
+  t.call.close();
+});
+
+// The call screen's minutes line follows the plan's included seconds through the call, not only the start's:
+// the app is told {type: minutes, included_seconds_left} when the whole minute changes, and at 0, where its line turns
+// to the credits line.
+test("the app is told the included minutes left as they change, down to 0", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  const minutes = () => t.app.filter((m) => m.type === "minutes");
+  t.call.included(300);
+  t.call.included(290);
+  t.call.included(241);
+  assert.deepEqual(minutes(), [{ type: "minutes", included_seconds_left: 300 }]);
+  t.call.included(240);
+  t.call.included(60);
+  t.call.included(0);
+  t.call.included(0);
+  assert.deepEqual(minutes().map((m) => (m as { included_seconds_left: number }).included_seconds_left), [300, 240, 60, 0]);
 });

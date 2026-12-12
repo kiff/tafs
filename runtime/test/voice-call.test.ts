@@ -888,7 +888,8 @@ describe("the call's hold", () => {
     const extends_ = () => w.kiffCalls.filter((k) => k.url.endsWith("/extend"));
     // 8 minutes in: 2 minutes or more left, so no extend yet.
     w.later(480_000);
-    expect(await check(480)).toMatchObject({ status: 200, body: { left_seconds: 120, more: true, credits_per_minute: 20 } });
+    // The included seconds are used first: 600 at the start, so 120 left at 480 s, and none past 600.
+    expect(await check(480)).toMatchObject({ status: 200, body: { left_seconds: 120, more: true, credits_per_minute: 20, included_seconds_left: 120 } });
     expect(extends_()).toHaveLength(0);
     // Under 2 minutes left: five more, under a key naming the hold and the length it starts from.
     w.later(15_000);
@@ -901,7 +902,7 @@ describe("the call's hold", () => {
     expect(record).toMatchObject({ max_seconds: 900, expires_at: new Date(Math.min(w.now().getTime() + VOICE.recordMs, coveredEnd)).toISOString() });
     // Past the first 11 minutes, the call, its credential and the account's open call are all still its own.
     w.later(240_000);
-    expect(await check(735)).toMatchObject({ status: 200, body: { left_seconds: 165 } });
+    expect(await check(735)).toMatchObject({ status: 200, body: { left_seconds: 165, included_seconds_left: 0 } });
     expect(await w.store.get("t_acme#voice-open")).toMatchObject({ call: c.call });
     expect((await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
     w.later(60_000);

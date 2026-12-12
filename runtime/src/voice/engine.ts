@@ -68,6 +68,9 @@ export type ToApp =
   | { type: "sent"; message: string; text: string }
   | { type: "cancelled" }
   | { type: "held"; card: string }
+  | { type: "nudge"; on: boolean }
+  | { type: "low_credit"; left_seconds: number; credits_per_minute?: number }
+  | { type: "minutes"; included_seconds_left: number }
   | { type: "ended"; reason: EndReason };
 
 /** A spoken send's run as the engine hears it: the stream, or tafs cloud's refusal of the send. */
@@ -207,6 +210,10 @@ export class VoiceCall {
   private quietSince = 0;
   /** When the voice last asked whether to go on (0: no nudge waiting for an answer). */
   private nudgedAt = 0;
+  /** The app was told a nudge is asked ({type: nudge, on: true}) and not yet that it's answered. */
+  private nudgeShown = false;
+  /** The included seconds left the app was last told ({type: minutes}), so it's told only when the whole minute changes. */
+  private includedTold?: number;
   /** The person asked for no more reminders (reminders_off). */
   private remindersOff = false;
   /** The low-credit line: said once; waiting for a pause when it's due. */
@@ -362,7 +369,7 @@ export class VoiceCall {
         if (this.lines.some((l) => l.moment)) this.log("line:dropped");
         this.lines = this.lines.filter((l) => !l.moment);
         // Anything they say answers a nudge.
-        this.nudgedAt = 0;
+        this.nudgeAnswered();
         this.idle();
         this.speechLive = true;
         this.holdWindow();
@@ -460,7 +467,7 @@ export class VoiceCall {
       // Anything going on keeps the call, muted or not, and answers a nudge: a run, a send, words held.
       if (this.run || this.window || this.held) {
         this.quietSince = now;
-        this.nudgedAt = 0;
+        this.nudgeAnswered();
       } else if (this.speaking || this.speechLive) {
         // The voice speaking (its nudge included) or the person talking: the wait counts from after it.
         this.quietSince = now;
@@ -494,6 +501,8 @@ export class VoiceCall {
   private nudge(quietMs: number) {
     this.nudgedAt = this.now();
     this.log("nudge");
+    this.nudgeShown = true;
+    this.d.toApp({ type: "nudge", on: true });
     const seconds = Math.round(quietMs / 1000);
     this.speak(
       `The person has said nothing for ${seconds} seconds. In their language, warmly and in a few words, ask whether they'd like to go on with the call. Don't end it and don't say it will end.`,
@@ -502,14 +511,44 @@ export class VoiceCall {
     );
   }
 
+  /** A nudge is answered (anything heard, something going on, the app's Keep going or reminders off): the app is told. */
+  private nudgeAnswered() {
+    this.nudgedAt = 0;
+    if (!this.nudgeShown) return;
+    this.nudgeShown = false;
+    this.d.toApp({ type: "nudge", on: false });
+  }
+
   /** reminders_off: the person asked not to be asked whether to go on again in this call. */
   private onRemindersOff(call: string) {
     this.settleReply(true);
-    this.remindersOff = true;
-    this.nudgedAt = 0;
-    this.quietSince = this.now();
-    this.log("reminders_off");
+    this.remindersOffNow("reminders_off");
     this.answerTool(call, "accepted", "no more reminders in this call; carry on");
+  }
+  private remindersOffNow(log: string) {
+    this.remindersOff = true;
+    this.nudgeAnswered();
+    this.quietSince = this.now();
+    this.log(log);
+  }
+
+  /**
+   * The app's Keep going, {type: keep_going}: it answers a nudge as speech would, and the quiet starts again. A nudge
+   * still waiting to be said is dropped, as when the person speaks.
+   */
+  appKeepGoing(): void {
+    if (this.ended) return;
+    this.lines = this.lines.filter((l) => !l.moment);
+    this.nudgeAnswered();
+    this.quietSince = this.now();
+    this.log("app:keep_going");
+  }
+
+  /** The app's "Don't ask again this call", {type: reminders_off}: the same as the voice's reminders_off tool. */
+  appRemindersOff(): void {
+    if (this.ended || this.remindersOff) return;
+    this.lines = this.lines.filter((l) => !l.moment);
+    this.remindersOffNow("app:reminders_off");
   }
 
   /**
@@ -521,12 +560,26 @@ export class VoiceCall {
     this.lowDue = { leftSeconds, ...(perMinute ? { perMinute } : {}) };
   }
 
+  /**
+   * The plan's included seconds left, from each check: the app's minutes line follows them, in whole minutes, and turns to
+   * the credits line at 0. Told when the whole minute changes, and at 0.
+   */
+  included(seconds: number): void {
+    if (this.ended) return;
+    const minute = seconds <= 0 ? 0 : Math.ceil(seconds / 60);
+    if (this.includedTold === minute) return;
+    this.includedTold = minute;
+    this.d.toApp({ type: "minutes", included_seconds_left: Math.max(0, Math.floor(seconds)) });
+  }
+
   private lowCredit() {
     const due = this.lowDue;
     if (!due || this.lowSaid) return;
     this.lowSaid = true;
     this.lowDue = null;
     this.log("low_credit");
+    // Drawn too: the app's amber line counts left_seconds down itself, and the call's end still comes as `ended`.
+    this.d.toApp({ type: "low_credit", left_seconds: Math.max(0, Math.round(due.leftSeconds)), ...(due.perMinute ? { credits_per_minute: due.perMinute } : {}) });
     const minutes = Math.max(1, Math.round(due.leftSeconds / 60));
     const rate = due.perMinute ? `, at ${due.perMinute} credits a minute` : "";
     this.speak(
