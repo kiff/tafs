@@ -1,4 +1,5 @@
 import { createHash, createHmac } from "node:crypto";
+import { apiDoorsOn } from "../src/cloud/doors/api.js";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { wordsIn } from "../src/cloud/words/index.js";
@@ -2300,7 +2301,14 @@ describe("an api door's keys and signed steps", () => {
       process.env.TAFS_API_DOORS = "t_other";
       expect((await s.call("POST", doorsPath, { body: await apiBody(w), headers: SIG })).status).toBe(400);
       expect(s.asked).toEqual([]);
-      process.env.TAFS_API_DOORS = "t_other,t_acme";
+      // Several accounts are joined with "+" (or ";"), which infra/aws.sh passes to Lambda whole; a comma it refuses,
+      // but one set by hand is still read.
+      for (const list of ["t_other+t_acme", "t_other; t_acme", "t_other,t_acme"]) {
+        process.env.TAFS_API_DOORS = list;
+        expect(apiDoorsOn("t_acme"), list).toBe(true);
+        expect(apiDoorsOn("t_acm"), list).toBe(false);
+      }
+      process.env.TAFS_API_DOORS = "t_other+t_acme";
       expect((await s.call("POST", doorsPath, { body: await apiBody(w), headers: SIG })).status).toBe(200);
     } finally {
       if (was === undefined) delete process.env.TAFS_API_DOORS; else process.env.TAFS_API_DOORS = was;
