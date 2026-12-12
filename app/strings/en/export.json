@@ -7,6 +7,7 @@
   "export.download_preparing": "Preparing your data…",
   "export.download_ready": "Ready · {size}",
   "export.download_row": "Download my data",
+  "export.download_stopped": "Your data didn't download. Check your connection and try again.",
   "export.kiff_export": "Cards, decisions and records are in KIFF's export. An admin downloads it at {page}.",
   "export.not_exported": "Your chats weren't exported. {why}",
   "export.not_offered": "The files couldn't be saved on this phone. Free up some space, then try again.",

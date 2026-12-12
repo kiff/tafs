@@ -1628,6 +1628,7 @@ object Words {
     val downloadPreparing: String get() = Res.s(R.string.export_download_preparing)
     fun downloadReady(size: String): String = Res.s(R.string.export_download_ready, size)
     val downloadRow: String get() = Res.s(R.string.export_download_row)
+    val downloadStopped: String get() = Res.s(R.string.export_download_stopped)
     fun kiffExport(page: String): String = Res.s(R.string.export_kiff_export, page)
     fun notExported(why: String): String = Res.s(R.string.export_not_exported, why)
     val notOffered: String get() = Res.s(R.string.export_not_offered)

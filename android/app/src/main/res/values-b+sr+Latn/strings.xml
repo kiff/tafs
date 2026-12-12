@@ -1620,6 +1620,7 @@
     <string name="export_download_preparing">Priprema vaših podataka…</string>
     <string name="export_download_ready">Spremno · %1$s</string>
     <string name="export_download_row">Preuzmi moje podatke</string>
+    <string name="export_download_stopped">Vaši podaci nisu preuzeti. Proverite vezu i pokušajte ponovo.</string>
     <string name="export_kiff_export">Cardovi, odluke i zapisi nalaze se u KIFF-ovom izvozu. Administrator ga preuzima na %1$s.</string>
     <string name="export_not_exported">Vaši razgovori nisu izvezeni. %1$s</string>
     <string name="export_not_offered">Datoteke nije bilo moguće sačuvati na ovaj telefon. Oslobodite malo prostora pa pokušajte ponovo.</string>

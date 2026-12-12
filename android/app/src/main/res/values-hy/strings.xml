@@ -1568,6 +1568,7 @@
     <string name="export_download_preparing">Ձեր տվյալները պատրաստվում են…</string>
     <string name="export_download_ready">Պատրաստ է · %1$s</string>
     <string name="export_download_row">Ներբեռնել իմ տվյալները</string>
+    <string name="export_download_stopped">Ձեր տվյալները չներբեռնվեցին։ Ստուգեք ձեր կապը և փորձեք նորից։</string>
     <string name="export_kiff_export">Card-երը, որոշումները և գրառումները KIFF-ի արտահանման մեջ են։ Ադմինիստրատորն այն ներբեռնում է %1$s էջից։</string>
     <string name="export_not_exported">Ձեր զրույցները չարտահանվեցին։ %1$s</string>
     <string name="export_not_offered">Ֆայլերը չկարողացան պահվել այս հեռախոսում։ Ազատեք տեղ, ապա նորից փորձեք։</string>

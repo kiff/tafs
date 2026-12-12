@@ -1516,6 +1516,7 @@
     <string name="export_download_preparing">ກຳລັງກະກຽມຂໍ້ມູນຂອງທ່ານ…</string>
     <string name="export_download_ready">ພ້ອມແລ້ວ · %1$s</string>
     <string name="export_download_row">ດາວໂຫຼດຂໍ້ມູນຂອງຂ້ອຍ</string>
+    <string name="export_download_stopped">ບໍ່ໄດ້ດາວໂຫຼດຂໍ້ມູນຂອງທ່ານ. ກວດການເຊື່ອມຕໍ່ຂອງທ່ານ ແລ້ວລອງໃໝ່.</string>
     <string name="export_kiff_export">Card, ການຕັດສິນໃຈ ແລະ ບັນທຶກ ຢູ່ໃນການສົ່ງອອກຂອງ KIFF. ຜູ້ດູແລຈະດາວໂຫຼດມັນທີ່ %1$s.</string>
     <string name="export_not_exported">ສົ່ງອອກການສົນທະນາຂອງທ່ານບໍ່ສຳເລັດ. %1$s</string>
     <string name="export_not_offered">ບັນທຶກໄຟລ໌ໃນໂທລະສັບນີ້ບໍ່ໄດ້. ກະລຸນາເຮັດພື້ນທີ່ວ່າງ ແລ້ວລອງໃໝ່.</string>

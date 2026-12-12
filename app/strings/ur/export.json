@@ -7,6 +7,7 @@
   "export.download_preparing": "آپ کا ڈیٹا تیار ہو رہا ہے…",
   "export.download_ready": "تیار · {size}",
   "export.download_row": "میرا ڈیٹا ڈاؤن لوڈ کریں",
+  "export.download_stopped": "آپ کا ڈیٹا ڈاؤن لوڈ نہیں ہوا۔ اپنا کنکشن جانچیں اور دوبارہ کوشش کریں۔",
   "export.kiff_export": "Cards، فیصلے اور ریکارڈز KIFF کے ایکسپورٹ میں ہیں۔ کوئی ایڈمن اسے {page} سے ڈاؤن لوڈ کرتا ہے۔",
   "export.not_exported": "آپ کی چیٹس ایکسپورٹ نہیں ہوئیں۔ {why}",
   "export.not_offered": "فائلیں اس فون میں محفوظ نہیں ہو سکیں۔ کچھ جگہ خالی کریں، پھر دوبارہ کوشش کریں۔",

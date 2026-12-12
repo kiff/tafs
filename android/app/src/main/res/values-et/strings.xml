@@ -1568,6 +1568,7 @@
     <string name="export_download_preparing">Andmete ettevalmistamine…</string>
     <string name="export_download_ready">Valmis · %1$s</string>
     <string name="export_download_row">Laadi minu andmed alla</string>
+    <string name="export_download_stopped">Sinu andmeid ei laaditud alla. Kontrolli ühendust ja proovi uuesti.</string>
     <string name="export_kiff_export">Cardid, otsused ja kirjed on KIFFi ekspordis. Administraator laadib selle alla aadressilt %1$s.</string>
     <string name="export_not_exported">Sinu vestlusi ei eksporditud. %1$s</string>
     <string name="export_not_offered">Faile ei õnnestunud selles telefonis salvestada. Vabasta ruumi ja proovi uuesti.</string>

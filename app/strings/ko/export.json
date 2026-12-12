@@ -7,6 +7,7 @@
   "export.download_preparing": "데이터를 준비하는 중…",
   "export.download_ready": "준비 완료 · {size}",
   "export.download_row": "내 데이터 다운로드",
+  "export.download_stopped": "데이터를 다운로드하지 못했습니다. 연결을 확인하고 다시 시도하세요.",
   "export.kiff_export": "Card, 결정, 기록은 KIFF의 내보내기에 있습니다. 관리자가 {page}에서 다운로드합니다.",
   "export.not_exported": "채팅을 내보내지 못했습니다. {why}",
   "export.not_offered": "이 휴대폰에 파일을 저장할 수 없습니다. 공간을 확보한 후 다시 시도하세요.",

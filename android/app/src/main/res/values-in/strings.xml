@@ -1516,6 +1516,7 @@
     <string name="export_download_preparing">Menyiapkan data Anda…</string>
     <string name="export_download_ready">Siap · %1$s</string>
     <string name="export_download_row">Unduh data saya</string>
+    <string name="export_download_stopped">Data Anda tidak terunduh. Periksa koneksi Anda lalu coba lagi.</string>
     <string name="export_kiff_export">Card, keputusan, dan catatan ada di ekspor KIFF. Admin mengunduhnya di %1$s.</string>
     <string name="export_not_exported">Obrolan Anda tidak diekspor. %1$s</string>
     <string name="export_not_offered">File tidak dapat disimpan di ponsel ini. Kosongkan sedikit ruang, lalu coba lagi.</string>

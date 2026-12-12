@@ -1568,6 +1568,7 @@
     <string name="export_download_preparing">Preparant les teves dades…</string>
     <string name="export_download_ready">A punt · %1$s</string>
     <string name="export_download_row">Baixa les meves dades</string>
+    <string name="export_download_stopped">Les teves dades no s\'han baixat. Comprova la connexió i torna-ho a provar.</string>
     <string name="export_kiff_export">Les Card, les decisions i els registres són a l\'exportació de KIFF. Un administrador la baixa a %1$s.</string>
     <string name="export_not_exported">No s\'han exportat els teus xats. %1$s</string>
     <string name="export_not_offered">No s\'han pogut desar els fitxers en aquest telèfon. Allibera una mica d\'espai i torna-ho a provar.</string>

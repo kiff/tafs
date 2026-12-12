@@ -1568,6 +1568,7 @@
     <string name="export_download_preparing">Preparando os seus dados…</string>
     <string name="export_download_ready">Pronto · %1$s</string>
     <string name="export_download_row">Baixar meus dados</string>
+    <string name="export_download_stopped">Os seus dados não foram baixados. Verifique a sua conexão e tente novamente.</string>
     <string name="export_kiff_export">Os Cards, as decisões e os registros estão na exportação do KIFF. Um administrador a baixa em %1$s.</string>
     <string name="export_not_exported">Os seus chats não foram exportados. %1$s</string>
     <string name="export_not_offered">Não foi possível salvar os arquivos neste telefone. Libere algum espaço e tente novamente.</string>

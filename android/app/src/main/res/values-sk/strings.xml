@@ -1672,6 +1672,7 @@
     <string name="export_download_preparing">Pripravujem vaše údaje…</string>
     <string name="export_download_ready">Pripravené · %1$s</string>
     <string name="export_download_row">Stiahnuť moje údaje</string>
+    <string name="export_download_stopped">Vaše údaje sa nestiahli. Skontrolujte pripojenie a skúste to znova.</string>
     <string name="export_kiff_export">Card, rozhodnutia a záznamy sú v exporte KIFF. Stiahne ho správca na %1$s.</string>
     <string name="export_not_exported">Vaše chaty sa neexportovali. %1$s</string>
     <string name="export_not_offered">Súbory sa v tomto telefóne nepodarilo uložiť. Uvoľnite miesto a skúste to znova.</string>

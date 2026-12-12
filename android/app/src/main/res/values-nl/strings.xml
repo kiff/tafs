@@ -1568,6 +1568,7 @@
     <string name="export_download_preparing">Je gegevens voorbereiden…</string>
     <string name="export_download_ready">Klaar · %1$s</string>
     <string name="export_download_row">Mijn gegevens downloaden</string>
+    <string name="export_download_stopped">Je gegevens zijn niet gedownload. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="export_kiff_export">Cards, beslissingen en gegevens staan in de export van KIFF. Een beheerder downloadt die op %1$s.</string>
     <string name="export_not_exported">Je chats zijn niet geëxporteerd. %1$s</string>
     <string name="export_not_offered">De bestanden konden niet op deze telefoon worden opgeslagen. Maak wat ruimte vrij en probeer het opnieuw.</string>

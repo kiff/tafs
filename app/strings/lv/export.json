@@ -7,6 +7,7 @@
   "export.download_preparing": "Sagatavo tavus datus…",
   "export.download_ready": "Gatavs · {size}",
   "export.download_row": "Lejupielādēt manus datus",
+  "export.download_stopped": "Tavi dati netika lejupielādēti. Pārbaudi interneta savienojumu un mēģini vēlreiz.",
   "export.kiff_export": "Card, lēmumi un ieraksti ir KIFF eksportā. Administrators to lejupielādē {page}.",
   "export.not_exported": "Tavas sarunas netika eksportētas. {why}",
   "export.not_offered": "Failus nevarēja saglabāt šajā tālrunī. Atbrīvo vietu, tad mēģini vēlreiz.",

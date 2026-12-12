@@ -7,6 +7,7 @@
   "export.download_preparing": "Je gegevens voorbereiden…",
   "export.download_ready": "Klaar · {size}",
   "export.download_row": "Mijn gegevens downloaden",
+  "export.download_stopped": "Je gegevens zijn niet gedownload. Controleer je verbinding en probeer het opnieuw.",
   "export.kiff_export": "Cards, beslissingen en gegevens staan in de export van KIFF. Een beheerder downloadt die op {page}.",
   "export.not_exported": "Je chats zijn niet geëxporteerd. {why}",
   "export.not_offered": "De bestanden konden niet op deze telefoon worden opgeslagen. Maak wat ruimte vrij en probeer het opnieuw.",
