@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readEvents } from "../src/cloud/agents.js";
 import { ownCreditsLine } from "../src/cloud/credits.js";
-import { forgetOwnCredits, handle, handleStream, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { forgetOwnCredits, handle, handleStream, ownCredits, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { withOwnCredits, withoutTafsLines } from "../src/cloud/words/index.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -124,6 +124,15 @@ describe("a taf's message carries its own credit use", () => {
     w.creditsAnswer = { ...CREDITS, by_agent: [{ get agent(): string { throw new Error("bad row"); } }] };
     expect(await stream(w, RAE)).toBe(200);
     expect(last(w)).not.toContain(USAGE);
+  });
+
+  // It starts before the send's other awaits: a rejection left unhandled there fails a Lambda invocation whole.
+  it("never rejects, whatever throws inside it", async () => {
+    const w = await world();
+    const d = { ...deps(w), now: () => { throw new Error("clock"); } };
+    const me = { tenantID: "t_acme", subject: "u_ana", apiKey: false, agentID: "", capabilities: [] };
+    const event: HTTPEvent = { rawPath: "/", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" } };
+    await expect(ownCredits(event, me as never, w.tafs.held.get(`t_acme#${RAE}`)!, d as never)).resolves.toBeUndefined();
   });
 
   it("is read once for five minutes per person and taf", async () => {

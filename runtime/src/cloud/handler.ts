@@ -9925,15 +9925,16 @@ export function forgetOwnCredits(): void {
  * Never for Coach or an API key. A read that fails, is late or answers what can't be used gives no line, and isn't kept,
  * so the next message tries again: it never stops the message; a read is kept 5 minutes per person and taf, as one message after another shouldn't each ask KIFF.
  */
-async function ownCredits(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<string | undefined> {
-  if (taf.job === SETUP_JOB || me.apiKey || taf.removing) return undefined;
-  const now = (deps.now?.() ?? new Date()).getTime();
-  const key = `${me.tenantID}#${me.subject}#${taf.id}`;
-  const kept = ownCreditsKept.get(key);
-  if (kept && now - kept.at < OWN_CREDITS_KEPT_MS) return kept.line;
-  const token = bearer(event);
-  // A usage line never stops a message: whatever KIFF answers, a read or an answer that can't be used gives no line.
+export async function ownCredits(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<string | undefined> {
+  // It starts before the send's other awaits and is awaited after them, so it never rejects: an unhandled rejection
+  // fails a Lambda invocation whole. Whatever happens here gives no line, and nothing is kept.
   try {
+    if (taf.job === SETUP_JOB || me.apiKey || taf.removing) return undefined;
+    const now = (deps.now?.() ?? new Date()).getTime();
+    const key = `${me.tenantID}#${me.subject}#${taf.id}`;
+    const kept = ownCreditsKept.get(key);
+    if (kept && now - kept.at < OWN_CREDITS_KEPT_MS) return kept.line;
+    const token = bearer(event);
     const read = await within(Promise.all([readCredits(token, false, deps.fetch, deps.kiffBase), readAccess(token, deps.fetch, deps.kiffBase)]), OWN_CREDITS_MS);
     if (!read) return undefined;
     const [k, access] = read;

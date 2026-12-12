@@ -109,7 +109,8 @@ export async function readCredits(token: string, previous: boolean, doFetch: Fet
 
 /**
  * A taf's own credit use, as a data line for its run (words/index.ts withOwnCredits): its rows of the period's credits,
- * matched as Plan & usage matches them (creditsView), and its week-one figures when they're kept. Only its own, never
+ * matched as Plan & usage matches them (creditsView: its id, else its KIFF agent; a taf maps to one KIFF agent, so a row
+ * never names another taf's id with this one's agent), and its week-one figures when they're kept. Only its own, never
  * another taf's, the account's total or money; English, as tafs cloud's other data lines are. Asked "how many credits
  * have you used?", a taf said its Card counts calls, not credits, while the note beside it in the chat gave the figure.
  */
