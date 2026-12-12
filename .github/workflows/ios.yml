@@ -720,11 +720,17 @@ jobs:
             sleep 3
             prev=0
             ready=""
+            # Settled = three frames in a row alike (two seconds): two alike could still be the tafs list in the half
+            # second before a -screen push (HomeView's openingFirst), which shot the list for the chat.
+            alike=0
             for _ in $(seq 30); do
               xcrun simctl io "$DEVICE_ID" screenshot "$frame" >/dev/null 2>&1
               size=$(wc -c < "$frame")
               if [ "$size" -gt 150000 ] && [ $(( (size - prev) * 200 )) -le "$size" ] && [ $(( (prev - size) * 200 )) -le "$size" ]; then
-                ready=1; break
+                alike=$((alike + 1))
+                [ "$alike" -ge 2 ] && { ready=1; break; }
+              else
+                alike=0
               fi
               prev=$size
               sleep 1

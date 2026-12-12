@@ -284,7 +284,8 @@ struct TafChatView: View {
                         }
                         // Talk's room, above the end the chat scrolls to: at its newest, the last message ends above Talk,
                         // and only scrolled up does text pass under it (`design/voice-f-mockup`, "After the call").
-                        Color.clear.frame(height: talkRoom)
+                        // None during a call: Talk is hidden then, and the room would be an empty foot.
+                        CallWatch(voice: model.voice) { voice in Color.clear.frame(height: voice.call == nil ? talkRoom : 0) }
                         Color.clear.frame(height: 1).id(Self.bottom)
                             .threadFoot()
                             .onAppear {

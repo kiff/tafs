@@ -88,6 +88,7 @@
     },
     {
       "way": "chrome",
+      "paired": true,
       "words": {
         "title": "Your Chrome",
         "line": "Works in your Chrome, where you're signed in, while that computer is on.",

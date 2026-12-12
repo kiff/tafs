@@ -942,7 +942,7 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(chat.contains("thread\n                .overlay(alignment: .bottom) {"), "Talk is over the chat")
         XCTAssertTrue(chat.contains("TalkButton(voice: model.voice, cloudID: cloudID, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf)\n                        }\n                        .frame(maxWidth: Self.readable)"),
                       "in the messages' column, so on an iPad it's by the box")
-        XCTAssertTrue(chat.contains("Color.clear.frame(height: talkRoom)\n                        Color.clear.frame(height: 1).id(Self.bottom)"),
+        XCTAssertTrue(chat.contains("CallWatch(voice: model.voice) { voice in Color.clear.frame(height: voice.call == nil ? talkRoom : 0) }\n                        Color.clear.frame(height: 1).id(Self.bottom)"),
                       "the room is above the end the chat scrolls to, pinned or not, so at the newest it's on screen")
         XCTAssertFalse(chat.contains("HStack {\n                        Spacer()\n                        TalkButton("), "no band of its own")
         XCTAssertTrue(chat.contains(".padding(.bottom, pinned == nil ? 12 : 0)"), "no room below the end, where a scroll never shows it")
