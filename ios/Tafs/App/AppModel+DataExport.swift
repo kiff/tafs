@@ -73,7 +73,11 @@ extension AppModel {
     func dataExportFile() async -> (file: URL?, why: String?) {
         let gen = accountGeneration
         await loadDataExport()
-        guard gen == accountGeneration, let link = dataExport?.url else { return (nil, Words.Export.downloadFailed) }
+        guard gen == accountGeneration else { return (nil, Words.Export.downloadFailed) }
+        // tafs cloud has none now: the 24 hours the row promised are over (or it was never made). It was prepared, so it's
+        // not "couldn't be prepared": it's no longer kept, and a new one starts from the row (shared `export.download_gone`).
+        if dataExport?.status == TafsCloud.DataExport.Status.none { return (nil, Words.Export.downloadGone) }
+        guard let link = dataExport?.url else { return (nil, Words.Export.downloadFailed) }
         let tapped = dataExport?.at
         // The zip once it's here, until it's at its place: whatever stops it on the way, it's deleted, never left in a
         // temporary file outside the folder the sign-outs remove.

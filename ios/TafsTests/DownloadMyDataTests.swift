@@ -183,6 +183,32 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertNil(answered!, "no redirect is followed")
     }
 
+    /// Save or Share after the download's 24 hours: the fresh read says `none`, so the row says it's no longer kept (and
+    /// to start a new one), never "couldn't be prepared", and nothing is downloaded.
+    func testASaveAfterTheDownloadIsGoneSaysItsNoLongerKept() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"none"}"#)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let model = AppModel(signer: TwoKeySigner(), kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: URLSession(configuration: config)), cloud: cloud)
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        let kept = AppModel.exportDownload
+        defer { AppModel.exportDownload = kept }
+        var downloaded = false
+        AppModel.exportDownload = { _ in
+            downloaded = true
+            throw URLError(.badURL)
+        }
+        let got = await model.dataExportFile()
+        XCTAssertNil(got.file)
+        XCTAssertEqual(got.why, Words.Export.downloadGone)
+        XCTAssertNotEqual(got.why, Words.Export.downloadFailed, "it was prepared: it's gone, not failed")
+        XCTAssertFalse(downloaded, "nothing is downloaded")
+    }
+
     func testASignOutWhileTheZipDownloadsKeepsNothing() async throws {
         let cloud = stubbedCloud()
         StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"ready","at":"2026-12-08T17:00:00Z","size":2,"url":"https://exports.test/z"}"#)
