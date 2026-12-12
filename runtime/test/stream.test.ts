@@ -238,6 +238,24 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect([...got].sort()).toEqual(["r1.2", "r1.5"]);
   });
 
+  // Read after their runs ended (12 Dec, the owner's Chrome session), when a call's own events are gone: run 4 kept its
+  // calls as `called` lines (kiff/agents' view has them), and run 8's Ask Coach card was shown by a call to the taf's
+  // own tool, which leaves only a gap in the run's seqs. Each run's first words were a note; its last reached the chat.
+  it("leaves a note out of a run read after its end, from its calls' lines or the gap where its card's call was", () => {
+    const ev = (run: string, seq: number, kind: string, text?: string) => ({ run, seq, kind, body: text === undefined ? { tool: "browse_read_hrmp" } : { text } });
+    const run4 = [ev("r4", 1, "owner_message", "Quote the last section."), ev("r4", 2, "usage"), ev("r4", 6, "called"), ev("r4", 8, "called"), ev("r4", 9, "usage"),
+      ev("r4", 12, "call_ref"), ev("r4", 13, "called"), ev("r4", 18, "called"), ev("r4", 19, "usage"), ev("r4", 20, "agent_message", "Offset was too far; try earlier."),
+      ev("r4", 23, "call_ref"), ev("r4", 24, "called"), ev("r4", 25, "usage"), ev("r4", 29, "called"), ev("r4", 31, "agent_message", "I read the article through to the end.")];
+    expect([...preToolLines(run4)]).toEqual(["r4.20"]);
+    const run8 = [ev("r8", 1, "owner_message", "Open bbc.com"), ev("r8", 2, "usage"), ev("r8", 3, "agent_message", "This job covers only its three sites."),
+      ev("r8", 6, "component"), ev("r8", 7, "usage"), ev("r8", 8, "agent_message", "I can't open the BBC: ask Coach to add it.")];
+    expect([...preToolLines(run8)]).toEqual(["r8.3"]);
+    // A card right after the message, with nothing between, had no call between: the words before it stay.
+    expect([...preToolLines([ev("r9", 1, "agent_message", "Aquí tienes la tarjeta."), ev("r9", 2, "component")])]).toEqual([]);
+    // Ended with the card, after a gap: the note before it is the run's message, as after any call.
+    expect([...preToolLines([ev("r10", 1, "agent_message", "Aquí tienes la tarjeta."), ev("r10", 4, "component")])]).toEqual(["r10.1"]);
+  });
+
   // Coach's self-talk reached the person before an approval card ("Wait — the owner wrote in English…", "…so I'm
   // asking again with each one marked read only"): a note before a card is a note, as the stream showed it.
   it("leaves a note out before a card, a pause, or the owner's answer: only the run's final words reach the chat", () => {
