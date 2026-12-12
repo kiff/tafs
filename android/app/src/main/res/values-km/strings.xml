@@ -684,7 +684,7 @@
     <string name="chrome_code_title">វាយលេខកូដនេះនៅក្នុង Chrome</string>
     <string name="chrome_confirm">ផ្គូផ្គង</string>
     <string name="chrome_expired">លេខកូដផុតកំណត់ ដូច្នេះគ្មានអ្វីត្រូវបានផ្គូផ្គងទេ។ សូមចាប់ផ្តើមឡើងវិញ។</string>
-    <string name="chrome_footer">taf របស់អ្នកអាចប្រើ Chrome ដែលបានផ្គូផ្គង នៅលើគេហទំព័រដែលការតភ្ជាប់មួយរាយបញ្ជី ឬលើគេហទំព័រសាធារណៈណាមួយ បន្ទាប់ពីអ្នកយល់ព្រមនៅទីនេះ ជានិច្ចក្នុងដែនកំណត់នៃ Card របស់វា។ អ្នកអនុម័តជំហានដែលមានហានិភ័យនៅទីនេះ។</string>
+    <string name="chrome_footer">taf របស់អ្នកអាចប្រើ Chrome ដែលបានផ្គូផ្គង តែនៅលើគេហទំព័រដែលការតភ្ជាប់មួយរាយបញ្ជីប៉ុណ្ណោះ ហើយអ្នកអនុម័តជំហានដែលមានហានិភ័យនៅទីនេះ។</string>
     <string name="chrome_held_basket">ក្នុងកន្ត្រក</string>
     <string name="chrome_held_in">ក្នុង %1$s</string>
     <string name="chrome_held_page">នៅលើទំព័រ</string>

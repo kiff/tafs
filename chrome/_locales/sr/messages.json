@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Slanje…" },
   "pair_title": { "message": "Povežite ovaj Chrome sa telefonom" },
   "pair_waiting": { "message": "Sada potvrdite na telefonu." },
-  "paired_body": { "message": "Vaši tafovi mogu da koriste ovaj Chrome na sajtovima koje navodi veza, ili na bilo kom javnom sajtu kada to odobrite na telefonu, uvek u granicama svoje Card. Rizične korake odobravate na telefonu." },
+  "paired_body": { "message": "Vaši tafovi mogu da koriste ovaj Chrome samo na sajtovima koje navodi veza. Rizične korake odobravate na telefonu." },
   "paired_title": { "message": "Upareno kao $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pauzirajte" },
   "paused_failures": { "message": "Pauzirano nakon tri uzastopna neuspela koraka." },

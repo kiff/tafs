@@ -103,7 +103,7 @@
   "extension.pair_qr_typed_button": "اسکین نہیں ہو رہا؟ لکھنے کے لیے کوڈ دکھائیں",
   "extension.pair_title": "اس Chrome کو اپنے فون سے جوڑیں",
   "extension.pair_waiting": "اب اپنے فون پر تصدیق کریں۔",
-  "extension.paired_body": "آپ کے tafs یہ Chrome کنکشن میں درج سائٹس پر، یا آپ کے فون پر منظوری دینے کے بعد کسی بھی عوامی سائٹ پر، ہمیشہ اپنے Card کے اندر استعمال کر سکتے ہیں۔ خطرناک مراحل آپ اپنے فون پر منظور کرتے ہیں۔",
+  "extension.paired_body": "آپ کے tafs یہ Chrome صرف انہی سائٹس پر استعمال کر سکتے ہیں جو کنکشن میں درج ہوں۔ خطرناک مراحل آپ اپنے فون پر منظور کرتے ہیں۔",
   "extension.paired_title": "{name} کے طور پر جڑ گیا",
   "extension.paused_failures": "لگاتار تین مراحل نہ چلنے پر رک گیا۔",
   "extension.paused_no_progress": "رکا ہوا: ایک ہی مرحلے نے لگاتار دو بار کچھ نہیں بدلا۔",

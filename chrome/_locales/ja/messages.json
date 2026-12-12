@@ -156,7 +156,7 @@
   "pair_sending": { "message": "送信しています…" },
   "pair_title": { "message": "このChromeをスマートフォンとペアリング" },
   "pair_waiting": { "message": "スマートフォンで確認してください。" },
-  "paired_body": { "message": "tafsは、このChromeを接続に指定されたサイトで使えます。スマートフォンで承認すれば、常にCardの範囲内で、あらゆる公開サイトでも使えます。リスクのある操作はスマートフォンで承認します。" },
+  "paired_body": { "message": "tafsがこのChromeを使えるのは、接続に指定されたサイトだけです。リスクのある操作はスマートフォンで承認します。" },
   "paired_title": { "message": "$NAME$としてペアリング済み", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "一時停止" },
   "paused_failures": { "message": "3回続けて操作がうまくいかなかったため、一時停止しました。" },

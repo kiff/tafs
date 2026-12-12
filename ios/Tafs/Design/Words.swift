@@ -1343,7 +1343,7 @@ enum Words {
         static var confirm: String { Words.line("chrome.confirm") }
         /// The code expired, so nothing was paired. Start again.
         static var expired: String { Words.line("chrome.expired") }
-        /// Your tafs can use a paired Chrome on the sites a connection lists, or on any public site once you approve it here, always within their Card. You approve risky steps here.
+        /// Your tafs can use a paired Chrome only on the sites a connection lists, and you approve risky steps here.
         static var footer: String { Words.line("chrome.footer") }
         /// In the basket
         static var heldBasket: String { Words.line("chrome.held_basket") }

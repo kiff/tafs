@@ -103,7 +103,7 @@
   "extension.pair_qr_typed_button": "Não consegue ler? Mostrar um código para escrever",
   "extension.pair_title": "Associe este Chrome ao telemóvel",
   "extension.pair_waiting": "Agora confirme no telemóvel.",
-  "extension.paired_body": "Os seus tafs podem usar este Chrome nos sites que uma ligação indica, ou em qualquer site público depois de o aprovar no telemóvel, sempre dentro do seu Card. Os passos arriscados são aprovados no telemóvel.",
+  "extension.paired_body": "Os seus tafs só podem usar este Chrome nos sites que uma ligação indica. Os passos arriscados são aprovados no telemóvel.",
   "extension.paired_title": "Associado como {name}",
   "extension.paused_failures": "Em pausa depois de três passos seguidos falharem.",
   "extension.paused_no_progress": "Em pausa: o mesmo passo não alterou nada duas vezes seguidas.",

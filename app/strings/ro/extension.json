@@ -106,7 +106,7 @@
   "extension.pair_qr_typed_button": "Nu puteți scana? Afișați un cod de introdus",
   "extension.pair_title": "Asociați acest Chrome cu telefonul",
   "extension.pair_waiting": "Acum confirmați pe telefon.",
-  "extension.paired_body": "tafs-urile dvs. pot folosi acest Chrome pe site-urile pe care le listează o conexiune sau pe orice site public după ce aprobați pe telefon, mereu în limitele Card-ului lor. Aprobați pașii riscanți pe telefon.",
+  "extension.paired_body": "tafs-urile dvs. pot folosi acest Chrome doar pe site-urile pe care le listează o conexiune. Aprobați pașii riscanți pe telefon.",
   "extension.paired_title": "Asociat ca {name}",
   "extension.paused_failures": "Întrerupt după trei pași la rând care nu au mers.",
   "extension.paused_no_progress": "Întrerupt: același pas nu a schimbat nimic de două ori la rând.",

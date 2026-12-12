@@ -4,7 +4,7 @@
   "chrome.code_title": "Bu kodu Chrome-da yazın",
   "chrome.confirm": "Cütləşdirin",
   "chrome.expired": "Kodun vaxtı bitdi, ona görə heç nə cütləşmədi. Yenidən başlayın.",
-  "chrome.footer": "Sizin tafs-ınız cütləşmiş Chrome-dan bağlantının sadaladığı saytlarda, yaxud burada təsdiqlədikdən sonra istənilən ictimai saytda, həmişə öz Card-ı daxilində istifadə edə bilər. Riskli addımları burada təsdiq edirsiniz.",
+  "chrome.footer": "Sizin tafs-ınız cütləşmiş Chrome-dan yalnız bağlantının sadaladığı saytlarda istifadə edə bilər, riskli addımları isə burada təsdiq edirsiniz.",
   "chrome.held_basket": "Səbətdə",
   "chrome.held_in": "{name} daxilində",
   "chrome.held_page": "Səhifədə",

@@ -4,7 +4,7 @@
   "chrome.code_title": "Otkucajte ovaj kôd u Chrome-u",
   "chrome.confirm": "Uparite",
   "chrome.expired": "Kôd je istekao, pa ništa nije upareno. Počnite ponovo.",
-  "chrome.footer": "Vaš tafs može da koristi upareni Chrome na sajtovima koje navodi veza, ili na bilo kom javnom sajtu kada to odobrite ovde, uvek u granicama svoje Card. Rizične korake odobravate ovde.",
+  "chrome.footer": "Vaš tafs može da koristi upareni Chrome samo na sajtovima koje navodi veza, a rizične korake odobravate ovde.",
   "chrome.held_basket": "U korpi",
   "chrome.held_in": "U: {name}",
   "chrome.held_page": "Na stranici",

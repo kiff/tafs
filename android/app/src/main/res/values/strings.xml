@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Type this code in Chrome</string>
     <string name="chrome_confirm">Pair</string>
     <string name="chrome_expired">The code expired, so nothing was paired. Start again.</string>
-    <string name="chrome_footer">Your tafs can use a paired Chrome on the sites a connection lists, or on any public site once you approve it here, always within their Card. You approve risky steps here.</string>
+    <string name="chrome_footer">Your tafs can use a paired Chrome only on the sites a connection lists, and you approve risky steps here.</string>
     <string name="chrome_held_basket">In the basket</string>
     <string name="chrome_held_in">In %1$s</string>
     <string name="chrome_held_page">On the page</string>

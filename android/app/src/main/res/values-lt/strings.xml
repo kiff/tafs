@@ -783,7 +783,7 @@
     <string name="chrome_code_title">Įveskite šį kodą Chrome naršyklėje</string>
     <string name="chrome_confirm">Susieti</string>
     <string name="chrome_expired">Kodas nebegalioja, todėl niekas nesusieta. Pradėkite iš naujo.</string>
-    <string name="chrome_footer">Jūsų taf susietą Chrome gali naudoti ryšyje nurodytose svetainėse arba, kai tai patvirtinsite čia, bet kurioje viešoje svetainėje, visada savo Card ribose. Rizikingus veiksmus patvirtinate čia.</string>
+    <string name="chrome_footer">Jūsų taf susietą Chrome gali naudoti tik ryšyje nurodytose svetainėse, o rizikingus veiksmus patvirtinate čia.</string>
     <string name="chrome_held_basket">Krepšelyje</string>
     <string name="chrome_held_in">Naršyklėje: %1$s</string>
     <string name="chrome_held_page">Puslapyje</string>

@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Энэ кодыг Chrome дээр оруулна уу</string>
     <string name="chrome_confirm">Хослуулах</string>
     <string name="chrome_expired">Кодын хугацаа дууссан тул юу ч хослуулаагүй. Дахин эхлүүлнэ үү.</string>
-    <string name="chrome_footer">Таны taf-ууд хослуулсан Chrome-ыг холболтын жагсаасан сайтууд дээр, эсвэл та энд зөвшөөрсний дараа аль ч нийтийн сайт дээр, үргэлж өөрийн Card-ын хүрээнд ашиглаж чадна. Эрсдэлтэй алхмуудыг та энд зөвшөөрнө.</string>
+    <string name="chrome_footer">Таны taf-ууд хослуулсан Chrome-ыг зөвхөн холболтын жагсаасан сайтууд дээр ашиглаж чадах бөгөөд эрсдэлтэй алхмуудыг та энд зөвшөөрнө.</string>
     <string name="chrome_held_basket">Сагсан дотор</string>
     <string name="chrome_held_in">%1$s дотор</string>
     <string name="chrome_held_page">Хуудсан дээр</string>

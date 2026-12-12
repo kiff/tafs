@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Saatmine…" },
   "pair_title": { "message": "Seo see Chrome oma telefoniga" },
   "pair_waiting": { "message": "Nüüd kinnita telefonis." },
-  "paired_body": { "message": "Sinu tafid saavad seda Chrome'i kasutada saitidel, mille ühendus loetleb, või, kui sa selle telefonis kinnitad, mis tahes avalikul saidil, alati oma Cardi piires. Riskantsed sammud kinnitad telefonis." },
+  "paired_body": { "message": "Sinu tafid saavad seda Chrome'i kasutada ainult saitidel, mille ühendus loetleb. Riskantsed sammud kinnitad telefonis." },
   "paired_title": { "message": "Seotud nimega $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pausile" },
   "paused_failures": { "message": "Pausil pärast kolme järjest ebaõnnestunud sammu." },

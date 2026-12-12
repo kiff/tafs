@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Đang gửi…" },
   "pair_title": { "message": "Ghép đôi Chrome này với điện thoại của bạn" },
   "pair_waiting": { "message": "Bây giờ hãy xác nhận trên điện thoại." },
-  "paired_body": { "message": "Các taf của bạn dùng được Chrome này trên những trang mà một kết nối liệt kê, hoặc trên bất kỳ trang công khai nào sau khi bạn phê duyệt trên điện thoại, luôn trong giới hạn Card của chúng. Bạn phê duyệt các bước rủi ro trên điện thoại." },
+  "paired_body": { "message": "Các taf của bạn chỉ dùng được Chrome này trên những trang mà một kết nối liệt kê. Bạn phê duyệt các bước rủi ro trên điện thoại." },
   "paired_title": { "message": "Đã ghép đôi với tên $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Tạm dừng" },
   "paused_failures": { "message": "Đã tạm dừng sau ba bước liên tiếp không thành công." },

@@ -100,7 +100,7 @@
   "extension.pair_qr_typed_button": "スキャンできない場合は入力用のコードを表示",
   "extension.pair_title": "このChromeをスマートフォンとペアリング",
   "extension.pair_waiting": "スマートフォンで確認してください。",
-  "extension.paired_body": "tafsは、このChromeを接続に指定されたサイトで使えます。スマートフォンで承認すれば、常にCardの範囲内で、あらゆる公開サイトでも使えます。リスクのある操作はスマートフォンで承認します。",
+  "extension.paired_body": "tafsがこのChromeを使えるのは、接続に指定されたサイトだけです。リスクのある操作はスマートフォンで承認します。",
   "extension.paired_title": "{name}としてペアリング済み",
   "extension.paused_failures": "3回続けて操作がうまくいかなかったため、一時停止しました。",
   "extension.paused_no_progress": "一時停止中: 同じ手順が2回続けて何も変えませんでした。",

@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Escribe este código en Chrome</string>
     <string name="chrome_confirm">Vincular</string>
     <string name="chrome_expired">El código caducó, así que no se vinculó nada. Empieza de nuevo.</string>
-    <string name="chrome_footer">Tus tafs pueden usar un Chrome vinculado en los sitios que indica una conexión, o en cualquier sitio público una vez que lo apruebes aquí, siempre dentro de su Card. Tú apruebas aquí los pasos arriesgados.</string>
+    <string name="chrome_footer">Tus tafs solo pueden usar un Chrome vinculado en los sitios que indica una conexión, y tú apruebas aquí los pasos arriesgados.</string>
     <string name="chrome_held_basket">En la cesta</string>
     <string name="chrome_held_in">En %1$s</string>
     <string name="chrome_held_page">En la página</string>

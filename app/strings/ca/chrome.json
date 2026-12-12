@@ -4,7 +4,7 @@
   "chrome.code_title": "Escriu aquest codi a Chrome",
   "chrome.confirm": "Aparella",
   "chrome.expired": "El codi ha caducat, així que no s'ha aparellat res. Torna a començar.",
-  "chrome.footer": "Els teus taf poden utilitzar un Chrome aparellat als llocs que una connexió enumera, o a qualsevol lloc públic un cop ho aprovis aquí, sempre dins de la seva Card. Tu aproves aquí els passos arriscats.",
+  "chrome.footer": "Els teus taf només poden utilitzar un Chrome aparellat als llocs que una connexió enumera, i tu aproves aquí els passos arriscats.",
   "chrome.held_basket": "A la cistella",
   "chrome.held_in": "A {name}",
   "chrome.held_page": "A la pàgina",

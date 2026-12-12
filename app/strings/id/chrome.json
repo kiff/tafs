@@ -4,7 +4,7 @@
   "chrome.code_title": "Ketik kode ini di Chrome",
   "chrome.confirm": "Pasangkan",
   "chrome.expired": "Kode kedaluwarsa, jadi tidak ada yang dipasangkan. Mulai lagi.",
-  "chrome.footer": "tafs Anda dapat memakai Chrome yang dipasangkan di situs yang tercantum pada sebuah koneksi, atau di situs publik mana pun setelah Anda menyetujuinya di sini, selalu dalam batas Card-nya. Langkah berisiko Anda setujui di sini.",
+  "chrome.footer": "tafs Anda hanya dapat memakai Chrome yang dipasangkan di situs yang tercantum pada sebuah koneksi, dan Anda menyetujui langkah berisiko di sini.",
   "chrome.held_basket": "Di keranjang",
   "chrome.held_in": "Di {name}",
   "chrome.held_page": "Di halaman",

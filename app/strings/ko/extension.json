@@ -100,7 +100,7 @@
   "extension.pair_qr_typed_button": "스캔할 수 없나요? 입력할 코드 표시",
   "extension.pair_title": "이 Chrome을 휴대폰과 페어링",
   "extension.pair_waiting": "이제 휴대폰에서 확인하세요.",
-  "extension.paired_body": "tafs는 이 Chrome을 연결에 지정된 사이트에서, 또는 휴대폰에서 승인하면 어떤 공개 사이트에서든 사용할 수 있으며, 항상 Card의 범위 안에서만 사용합니다. 위험한 단계는 휴대폰에서 승인합니다.",
+  "extension.paired_body": "tafs는 연결에 지정된 사이트에서만 이 Chrome을 사용할 수 있습니다. 위험한 단계는 휴대폰에서 승인합니다.",
   "extension.paired_title": "{name}(으)로 페어링됨",
   "extension.paused_failures": "세 단계가 연속으로 실패해 일시 중지되었습니다.",
   "extension.paused_no_progress": "일시정지됨: 같은 단계가 두 번 연속 아무것도 바꾸지 못했습니다.",

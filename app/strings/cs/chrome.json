@@ -4,7 +4,7 @@
   "chrome.code_title": "Zadejte tento kód v Chromu",
   "chrome.confirm": "Spárovat",
   "chrome.expired": "Platnost kódu vypršela, takže se nic nespárovalo. Začněte znovu.",
-  "chrome.footer": "Vaše tafy mohou spárovaný Chrome používat na webech, které uvádí připojení, nebo na jakémkoli veřejném webu, jakmile to zde schválíte, vždy v mezích své Card. Riskantní kroky schvalujete zde.",
+  "chrome.footer": "Vaše tafy mohou spárovaný Chrome používat jen na webech, které uvádí připojení, a riskantní kroky schvalujete zde.",
   "chrome.held_basket": "V košíku",
   "chrome.held_in": "V prohlížeči {name}",
   "chrome.held_page": "Na stránce",

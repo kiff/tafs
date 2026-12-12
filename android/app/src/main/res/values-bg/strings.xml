@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Въведете този код в Chrome</string>
     <string name="chrome_confirm">Сдвояване</string>
     <string name="chrome_expired">Кодът изтече, така че нищо не беше сдвоено. Започнете отново.</string>
-    <string name="chrome_footer">Вашите tafs могат да използват сдвоен Chrome на сайтовете, които дадена връзка изброява, или на всеки публичен сайт, след като го одобрите тук, винаги в рамките на своята Card. Рисковите стъпки одобрявате тук.</string>
+    <string name="chrome_footer">Вашите tafs могат да използват сдвоен Chrome само на сайтовете, които дадена връзка изброява, а рисковите стъпки одобрявате тук.</string>
     <string name="chrome_held_basket">В кошницата</string>
     <string name="chrome_held_in">В браузъра %1$s</string>
     <string name="chrome_held_page">На страницата</string>

@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Odosielam…" },
   "pair_title": { "message": "Spárujte tento Chrome s telefónom" },
   "pair_waiting": { "message": "Teraz potvrďte v telefóne." },
-  "paired_body": { "message": "Vaše tafy môžu tento Chrome používať na stránkach, ktoré uvádza pripojenie, alebo na akomkoľvek verejnom webe, keď to schválite v telefóne, vždy v medziach svojej Card. Riskantné kroky schvaľujete v telefóne." },
+  "paired_body": { "message": "Vaše tafy môžu tento Chrome používať len na stránkach, ktoré uvádza pripojenie. Riskantné kroky schvaľujete v telefóne." },
   "paired_title": { "message": "Spárované ako $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pozastaviť" },
   "paused_failures": { "message": "Pozastavené po troch nepodarených krokoch za sebou." },

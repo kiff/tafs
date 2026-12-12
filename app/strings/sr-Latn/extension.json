@@ -106,7 +106,7 @@
   "extension.pair_qr_typed_button": "Ne možete da skenirate? Prikaži kod za unos",
   "extension.pair_title": "Povežite ovaj Chrome sa telefonom",
   "extension.pair_waiting": "Sada potvrdite na telefonu.",
-  "extension.paired_body": "Vaši tafovi mogu da koriste ovaj Chrome na sajtovima koje navodi veza, ili na bilo kom javnom sajtu kada to odobrite na telefonu, uvek u granicama svoje Card. Rizične korake odobravate na telefonu.",
+  "extension.paired_body": "Vaši tafovi mogu da koriste ovaj Chrome samo na sajtovima koje navodi veza. Rizične korake odobravate na telefonu.",
   "extension.paired_title": "Upareno kao {name}",
   "extension.paused_failures": "Pauzirano nakon tri uzastopna neuspela koraka.",
   "extension.paused_no_progress": "Pauzirano: isti korak dvaput zaredom nije ništa promenio.",

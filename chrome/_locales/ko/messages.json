@@ -156,7 +156,7 @@
   "pair_sending": { "message": "보내는 중…" },
   "pair_title": { "message": "이 Chrome을 휴대폰과 페어링" },
   "pair_waiting": { "message": "이제 휴대폰에서 확인하세요." },
-  "paired_body": { "message": "tafs는 이 Chrome을 연결에 지정된 사이트에서, 또는 휴대폰에서 승인하면 어떤 공개 사이트에서든 사용할 수 있으며, 항상 Card의 범위 안에서만 사용합니다. 위험한 단계는 휴대폰에서 승인합니다." },
+  "paired_body": { "message": "tafs는 연결에 지정된 사이트에서만 이 Chrome을 사용할 수 있습니다. 위험한 단계는 휴대폰에서 승인합니다." },
   "paired_title": { "message": "$NAME$(으)로 페어링됨", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "일시 중지" },
   "paused_failures": { "message": "세 단계가 연속으로 실패해 일시 중지되었습니다." },

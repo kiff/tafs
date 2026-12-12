@@ -717,7 +717,7 @@
     <string name="chrome_code_title">यो कोड Chrome मा टाइप गर्नुहोस्</string>
     <string name="chrome_confirm">जोड्नुहोस्</string>
     <string name="chrome_expired">कोडको समय सकियो, त्यसैले केही जोडिएन। फेरि सुरु गर्नुहोस्।</string>
-    <string name="chrome_footer">तपाईंका taf हरूले जोडिएको Chrome जडानले सूचीबद्ध गरेका साइटमा, वा तपाईंले यहाँ स्वीकृति दिएपछि जुनसुकै सार्वजनिक साइटमा, सधैँ आफ्नो Card भित्र प्रयोग गर्न सक्छन्। जोखिमपूर्ण चरणहरू तपाईंले यहीँ स्वीकृत गर्नुहुन्छ।</string>
+    <string name="chrome_footer">तपाईंका taf हरूले जोडिएको Chrome जडानले सूचीबद्ध गरेका साइटमा मात्र प्रयोग गर्न सक्छन्, र जोखिमपूर्ण चरणहरू तपाईंले यहीँ स्वीकृत गर्नुहुन्छ।</string>
     <string name="chrome_held_basket">बास्केटमा</string>
     <string name="chrome_held_in">%1$s मा</string>
     <string name="chrome_held_page">पेजमा</string>

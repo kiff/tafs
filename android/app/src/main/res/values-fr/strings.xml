@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Saisissez ce code dans Chrome</string>
     <string name="chrome_confirm">Associer</string>
     <string name="chrome_expired">Le code a expiré, rien n\'a donc été associé. Recommencez.</string>
-    <string name="chrome_footer">Vos tafs peuvent utiliser un Chrome associé sur les sites qu\'une connexion indique, ou sur n\'importe quel site public une fois que vous l\'approuvez ici, toujours dans les limites de leur Card. Vous approuvez ici les étapes risquées.</string>
+    <string name="chrome_footer">Vos tafs ne peuvent utiliser un Chrome associé que sur les sites qu\'une connexion indique, et vous approuvez ici les étapes risquées.</string>
     <string name="chrome_held_basket">Dans le panier</string>
     <string name="chrome_held_in">Dans %1$s</string>
     <string name="chrome_held_page">Sur la page</string>

@@ -684,7 +684,7 @@
     <string name="chrome_code_title">พิมพ์รหัสนี้ใน Chrome</string>
     <string name="chrome_confirm">จับคู่</string>
     <string name="chrome_expired">รหัสหมดอายุ จึงยังไม่ได้จับคู่อะไร เริ่มใหม่อีกครั้ง</string>
-    <string name="chrome_footer">taf ของคุณใช้ Chrome ที่จับคู่ไว้ได้บนเว็บไซต์ที่การเชื่อมต่อระบุไว้ หรือบนเว็บไซต์สาธารณะใดก็ได้เมื่อคุณอนุมัติที่นี่ โดยอยู่ภายใน Card ของมันเสมอ คุณอนุมัติขั้นตอนที่เสี่ยงที่นี่</string>
+    <string name="chrome_footer">taf ของคุณใช้ Chrome ที่จับคู่ไว้ได้เฉพาะเว็บไซต์ที่การเชื่อมต่อระบุไว้ และคุณอนุมัติขั้นตอนที่เสี่ยงที่นี่</string>
     <string name="chrome_held_basket">ในตะกร้า</string>
     <string name="chrome_held_in">ใน %1$s</string>
     <string name="chrome_held_page">บนหน้าเว็บ</string>

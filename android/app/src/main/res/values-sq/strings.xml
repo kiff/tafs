@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Shkruani këtë kod në Chrome</string>
     <string name="chrome_confirm">Çiftoni</string>
     <string name="chrome_expired">Kodi skadoi, ndaj asgjë nuk u çiftua. Filloni sërish.</string>
-    <string name="chrome_footer">tafs-i juaj mund ta përdorë një Chrome të çiftuar në sajtet që rendit një lidhje, ose në çdo sajt publik pasi ta miratoni këtu, gjithmonë brenda Card-it të tij. Hapat e rrezikshëm i miratoni këtu.</string>
+    <string name="chrome_footer">tafs-i juaj mund ta përdorë një Chrome të çiftuar vetëm në sajtet që rendit një lidhje, dhe hapat e rrezikshëm i miratoni këtu.</string>
     <string name="chrome_held_basket">Në shportë</string>
     <string name="chrome_held_in">Në: %1$s</string>
     <string name="chrome_held_page">Në faqe</string>

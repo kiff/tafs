@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Bu kody Chrome-da ýazyň</string>
     <string name="chrome_confirm">Goşalaň</string>
     <string name="chrome_expired">Koduň möhleti gutardy, şonuň üçin hiç zat goşalanmady. Täzeden başlaň.</string>
-    <string name="chrome_footer">tafs-laryňyz goşalanan Chrome-y birikmäniň sanawlaýan sahypalarynda ýa-da siz şu ýerde tassyklandan soň islendik köpçülikleýin sahypada, hemişe öz Card-ynyň çäginde ulanyp biler. Howply ädimleri şu ýerde tassyklaýarsyňyz.</string>
+    <string name="chrome_footer">tafs-laryňyz goşalanan Chrome-y diňe birikmäniň sanawlaýan sahypalarynda ulanyp biler, we howply ädimleri şu ýerde tassyklaýarsyňyz.</string>
     <string name="chrome_held_basket">Sebetde</string>
     <string name="chrome_held_in">%1$s içinde</string>
     <string name="chrome_held_page">Sahypada</string>

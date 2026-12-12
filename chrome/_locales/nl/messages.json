@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Verzenden…" },
   "pair_title": { "message": "Deze Chrome aan je telefoon koppelen" },
   "pair_waiting": { "message": "Bevestig nu op je telefoon." },
-  "paired_body": { "message": "Je tafs kunnen deze Chrome gebruiken op de sites die een koppeling noemt, of op elke openbare site zodra je het op je telefoon goedkeurt, altijd binnen hun Card. Riskante stappen keur je goed op je telefoon." },
+  "paired_body": { "message": "Je tafs kunnen deze Chrome alleen gebruiken op de sites die een koppeling noemt. Riskante stappen keur je goed op je telefoon." },
   "paired_title": { "message": "Gekoppeld als $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pauzeren" },
   "paused_failures": { "message": "Gepauzeerd nadat drie stappen achter elkaar niet lukten." },

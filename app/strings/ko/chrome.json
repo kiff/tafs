@@ -4,7 +4,7 @@
   "chrome.code_title": "Chrome에 이 코드를 입력하세요",
   "chrome.confirm": "페어링",
   "chrome.expired": "코드가 만료되어 아무것도 페어링되지 않았습니다. 다시 시작하세요.",
-  "chrome.footer": "tafs는 페어링된 Chrome을 연결에 지정된 사이트에서, 또는 여기서 승인하면 어떤 공개 사이트에서든 사용할 수 있으며, 항상 Card의 범위 안에서만 사용합니다. 위험한 단계는 여기서 승인합니다.",
+  "chrome.footer": "tafs는 페어링된 Chrome을 연결에 지정된 사이트에서만 사용할 수 있으며, 위험한 단계는 여기서 승인합니다.",
   "chrome.held_basket": "장바구니",
   "chrome.held_in": "{name}에서",
   "chrome.held_page": "페이지 내용",

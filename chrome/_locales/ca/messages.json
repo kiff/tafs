@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Enviant…" },
   "pair_title": { "message": "Aparella aquest Chrome amb el teu telèfon" },
   "pair_waiting": { "message": "Ara confirma-ho al telèfon." },
-  "paired_body": { "message": "Els teus taf poden fer servir aquest Chrome als llocs que enumera una connexió, o a qualsevol lloc públic un cop ho aprovis al telèfon, sempre dins de la seva Card. Els passos arriscats els aproves al telèfon." },
+  "paired_body": { "message": "Els teus taf només poden fer servir aquest Chrome als llocs que enumera una connexió. Els passos arriscats els aproves al telèfon." },
   "paired_title": { "message": "Aparellat com a $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Posa en pausa" },
   "paused_failures": { "message": "En pausa després de tres passos seguits que no han funcionat." },

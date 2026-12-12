@@ -174028,259 +174028,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تستطيع tafs لديك استخدام Chrome المقترن على المواقع التي يذكرها الاتصال، أو على أي موقع عام بعد أن توافق على ذلك هنا، دائمًا ضمن حدود Card الخاصة بها. وتوافق هنا على الخطوات الخطرة."
+            "value": "تستطيع tafs لديك استخدام Chrome المقترن فقط على المواقع التي يذكرها الاتصال، وتوافق هنا على الخطوات الخطرة."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sizin tafs-ınız cütləşmiş Chrome-dan bağlantının sadaladığı saytlarda, yaxud burada təsdiqlədikdən sonra istənilən ictimai saytda, həmişə öz Card-ı daxilində istifadə edə bilər. Riskli addımları burada təsdiq edirsiniz."
+            "value": "Sizin tafs-ınız cütləşmiş Chrome-dan yalnız bağlantının sadaladığı saytlarda istifadə edə bilər, riskli addımları isə burada təsdiq edirsiniz."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вашите tafs могат да използват сдвоен Chrome на сайтовете, които дадена връзка изброява, или на всеки публичен сайт, след като го одобрите тук, винаги в рамките на своята Card. Рисковите стъпки одобрявате тук."
+            "value": "Вашите tafs могат да използват сдвоен Chrome само на сайтовете, които дадена връзка изброява, а рисковите стъпки одобрявате тук."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার taf জোড়া লাগানো Chrome কোনো সংযোগে তালিকাভুক্ত সাইটে, অথবা আপনি এখানে অনুমোদন দিলে যেকোনো পাবলিক সাইটে ব্যবহার করতে পারে, সবসময় তার Card-এর মধ্যে। ঝুঁকিপূর্ণ ধাপ আপনি এখানে অনুমোদন করেন।"
+            "value": "আপনার taf জোড়া লাগানো Chrome শুধু সেই সাইটগুলোতে ব্যবহার করতে পারে যেগুলো কোনো সংযোগ তালিকাভুক্ত করে, এবং ঝুঁকিপূর্ণ ধাপ আপনি এখানে অনুমোদন করেন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Els teus taf poden utilitzar un Chrome aparellat als llocs que una connexió enumera, o a qualsevol lloc públic un cop ho aprovis aquí, sempre dins de la seva Card. Tu aproves aquí els passos arriscats."
+            "value": "Els teus taf només poden utilitzar un Chrome aparellat als llocs que una connexió enumera, i tu aproves aquí els passos arriscats."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše tafy mohou spárovaný Chrome používat na webech, které uvádí připojení, nebo na jakémkoli veřejném webu, jakmile to zde schválíte, vždy v mezích své Card. Riskantní kroky schvalujete zde."
+            "value": "Vaše tafy mohou spárovaný Chrome používat jen na webech, které uvádí připojení, a riskantní kroky schvalujete zde."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine tafs können ein gekoppeltes Chrome auf den Websites nutzen, die eine Verbindung nennt, oder auf jeder öffentlichen Website, sobald du es hier genehmigst, immer innerhalb ihrer Card. Riskante Schritte bestätigst du hier."
+            "value": "Deine tafs können ein gekoppeltes Chrome nur auf den Websites nutzen, die eine Verbindung nennt, und riskante Schritte bestätigst du hier."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your tafs can use a paired Chrome on the sites a connection lists, or on any public site once you approve it here, always within their Card. You approve risky steps here."
+            "value": "Your tafs can use a paired Chrome only on the sites a connection lists, and you approve risky steps here."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tus tafs pueden usar un Chrome vinculado en los sitios que indica una conexión, o en cualquier sitio público una vez que lo apruebes aquí, siempre dentro de su Card. Tú apruebas aquí los pasos arriesgados."
+            "value": "Tus tafs solo pueden usar un Chrome vinculado en los sitios que indica una conexión, y tú apruebas aquí los pasos arriesgados."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinu tafid saavad seotud Chrome'i kasutada ühenduses loetletud saitidel või, kui sa selle siin kinnitad, mis tahes avalikul saidil, alati oma Cardi piires. Riskantsed sammud kinnitad sina siin."
+            "value": "Sinu tafid saavad seotud Chrome'i kasutada ainult ühenduses loetletud saitidel ja riskantsed sammud kinnitad sina siin."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vos tafs peuvent utiliser un Chrome associé sur les sites qu'une connexion indique, ou sur n'importe quel site public une fois que vous l'approuvez ici, toujours dans les limites de leur Card. Vous approuvez ici les étapes risquées."
+            "value": "Vos tafs ne peuvent utiliser un Chrome associé que sur les sites qu'une connexion indique, et vous approuvez ici les étapes risquées."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "ה-taf שלך יכולים להשתמש ב-Chrome מוצמד באתרים שחיבור מפרט, או בכל אתר ציבורי אחרי שתאשר זאת כאן, תמיד בתוך ה-Card שלהם. צעדים מסוכנים אתה מאשר כאן."
+            "value": "ה-taf שלך יכולים להשתמש ב-Chrome מוצמד רק באתרים שחיבור מפרט, ואתה מאשר כאן צעדים מסוכנים."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपके taf जुड़े हुए Chrome का उपयोग कनेक्शन में सूचीबद्ध साइटों पर, या आपके यहाँ मंज़ूरी देने के बाद किसी भी सार्वजनिक साइट पर कर सकते हैं, हमेशा अपने Card के भीतर। जोखिम वाले कदम आप यहाँ मंज़ूर करते हैं।"
+            "value": "आपके taf जुड़े हुए Chrome का उपयोग केवल उन साइटों पर कर सकते हैं जो कनेक्शन सूचीबद्ध करता है, और जोखिम वाले कदम आप यहाँ मंज़ूर करते हैं।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaši tafovi mogu koristiti upareni Chrome na stranicama koje navodi veza, ili na bilo kojoj javnoj stranici nakon što to odobrite ovdje, uvijek unutar svoje Card. Rizične korake odobravate ovdje."
+            "value": "Vaši tafovi mogu koristiti upareni Chrome samo na stranicama koje navodi veza, a rizične korake odobravate ovdje."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A tafjaid egy párosított Chrome-ot a kapcsolatban felsorolt webhelyeken, vagy miután itt jóváhagyod, bármely nyilvános webhelyen használhatnak, mindig a Cardjuk keretein belül. A kockázatos lépéseket itt hagyod jóvá."
+            "value": "A tafjaid egy párosított Chrome-ot csak a kapcsolatban felsorolt webhelyeken használhatnak, a kockázatos lépéseket pedig itt hagyod jóvá."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ձեր tafs-ը կարող է օգտագործել զուգակցված Chrome-ը կապի մեջ նշված կայքերում կամ, երբ այստեղ հաստատեք, ցանկացած հանրային կայքում՝ միշտ իր Card-ի սահմաններում։ Վտանգավոր քայլերը դուք հաստատում եք այստեղ։"
+            "value": "Ձեր tafs-ը կարող է օգտագործել զուգակցված Chrome-ը միայն այն կայքերում, որոնք նշված են կապի մեջ, իսկ վտանգավոր քայլերը դուք հաստատում եք այստեղ։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs Anda dapat memakai Chrome yang dipasangkan di situs yang tercantum pada sebuah koneksi, atau di situs publik mana pun setelah Anda menyetujuinya di sini, selalu dalam batas Card-nya. Langkah berisiko Anda setujui di sini."
+            "value": "tafs Anda hanya dapat memakai Chrome yang dipasangkan di situs yang tercantum pada sebuah koneksi, dan Anda menyetujui langkah berisiko di sini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I tuoi tafs possono usare un Chrome associato sui siti indicati da un collegamento, o su qualsiasi sito pubblico dopo che lo approvi qui, sempre entro la loro Card. I passaggi rischiosi li approvi qui."
+            "value": "I tuoi tafs possono usare un Chrome associato solo sui siti indicati da un collegamento, e i passaggi rischiosi li approvi qui."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafsは、ペアリング済みのChromeを接続に指定されたサイトで使えます。ここで承認すれば、常にCardの範囲内で、あらゆる公開サイトでも使えます。リスクのある操作はここで承認します。"
+            "value": "tafsがペアリング済みのChromeを使えるのは、接続に指定されたサイトだけです。リスクのある操作はここで承認します。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "თქვენს tafs-ს დაწყვილებული Chrome შეუძლია გამოიყენოს იმ საიტებზე, რომლებსაც კავშირი ჩამოთვლის, ან ნებისმიერ საჯარო საიტზე, როცა ამას აქ დაამტკიცებთ, ყოველთვის თავისი Card-ის ფარგლებში. სარისკო ნაბიჯებს აქ ამტკიცებთ."
+            "value": "თქვენს tafs-ს დაწყვილებული Chrome შეუძლია გამოიყენოს მხოლოდ იმ საიტებზე, რომლებსაც კავშირი ჩამოთვლის, ხოლო სარისკო ნაბიჯებს აქ ამტკიცებთ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "taf របស់អ្នកអាចប្រើ Chrome ដែលបានផ្គូផ្គង នៅលើគេហទំព័រដែលការតភ្ជាប់មួយរាយបញ្ជី ឬលើគេហទំព័រសាធារណៈណាមួយ បន្ទាប់ពីអ្នកយល់ព្រមនៅទីនេះ ជានិច្ចក្នុងដែនកំណត់នៃ Card របស់វា។ អ្នកអនុម័តជំហានដែលមានហានិភ័យនៅទីនេះ។"
+            "value": "taf របស់អ្នកអាចប្រើ Chrome ដែលបានផ្គូផ្គង តែនៅលើគេហទំព័រដែលការតភ្ជាប់មួយរាយបញ្ជីប៉ុណ្ណោះ ហើយអ្នកអនុម័តជំហានដែលមានហានិភ័យនៅទីនេះ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs는 페어링된 Chrome을 연결에 지정된 사이트에서, 또는 여기서 승인하면 어떤 공개 사이트에서든 사용할 수 있으며, 항상 Card의 범위 안에서만 사용합니다. 위험한 단계는 여기서 승인합니다."
+            "value": "tafs는 페어링된 Chrome을 연결에 지정된 사이트에서만 사용할 수 있으며, 위험한 단계는 여기서 승인합니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "taf ຂອງທ່ານໃຊ້ Chrome ທີ່ຈັບຄູ່ໄດ້ໃນເວັບໄຊທີ່ການເຊື່ອມຕໍ່ລະບຸໄວ້ ຫຼື ໃນເວັບໄຊສາທາລະນະໃດກໍໄດ້ຫຼັງຈາກທ່ານອະນຸມັດຢູ່ບ່ອນນີ້ ສະເໝີພາຍໃນ Card ຂອງມັນ. ທ່ານອະນຸມັດຂັ້ນຕອນທີ່ມີຄວາມສ່ຽງຢູ່ບ່ອນນີ້."
+            "value": "taf ຂອງທ່ານໃຊ້ Chrome ທີ່ຈັບຄູ່ໄດ້ສະເພາະເວັບໄຊທີ່ການເຊື່ອມຕໍ່ລະບຸໄວ້ ແລະ ທ່ານອະນຸມັດຂັ້ນຕອນທີ່ມີຄວາມສ່ຽງຢູ່ບ່ອນນີ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsų taf susietą Chrome gali naudoti ryšyje nurodytose svetainėse arba, kai tai patvirtinsite čia, bet kurioje viešoje svetainėje, visada savo Card ribose. Rizikingus veiksmus patvirtinate čia."
+            "value": "Jūsų taf susietą Chrome gali naudoti tik ryšyje nurodytose svetainėse, o rizikingus veiksmus patvirtinate čia."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tavi taf var izmantot savienoto Chrome savienojumā norādītajās vietnēs vai, kad to šeit apstiprināsi, jebkurā publiskā vietnē, vienmēr savas Card robežās. Riskantus soļus tu apstiprini šeit."
+            "value": "Tavi taf var izmantot savienoto Chrome tikai savienojumā norādītajās vietnēs, un riskantus soļus tu apstiprini šeit."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Твоите tafови можат да користат спарен Chrome на сајтовите што ги наведува некоја врска, или на кој било јавен сајт откако ќе одобриш тука, секогаш во рамките на својата Card. Ризичните чекори ги одобруваш тука."
+            "value": "Твоите tafови можат да користат спарен Chrome само на сајтовите што ги наведува некоја врска, а ризичните чекори ги одобруваш тука."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны taf-ууд хослуулсан Chrome-ыг холболтын жагсаасан сайтууд дээр, эсвэл та энд зөвшөөрсний дараа аль ч нийтийн сайт дээр, үргэлж өөрийн Card-ын хүрээнд ашиглаж чадна. Эрсдэлтэй алхмуудыг та энд зөвшөөрнө."
+            "value": "Таны taf-ууд хослуулсан Chrome-ыг зөвхөн холболтын жагсаасан сайтууд дээр ашиглаж чадах бөгөөд эрсдэлтэй алхмуудыг та энд зөвшөөрнө."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंका taf हरूले जोडिएको Chrome जडानले सूचीबद्ध गरेका साइटमा, वा तपाईंले यहाँ स्वीकृति दिएपछि जुनसुकै सार्वजनिक साइटमा, सधैँ आफ्नो Card भित्र प्रयोग गर्न सक्छन्। जोखिमपूर्ण चरणहरू तपाईंले यहीँ स्वीकृत गर्नुहुन्छ।"
+            "value": "तपाईंका taf हरूले जोडिएको Chrome जडानले सूचीबद्ध गरेका साइटमा मात्र प्रयोग गर्न सक्छन्, र जोखिमपूर्ण चरणहरू तपाईंले यहीँ स्वीकृत गर्नुहुन्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je tafs kunnen een gekoppelde Chrome gebruiken op de sites die een koppeling noemt, of op elke openbare site zodra je het hier goedkeurt, altijd binnen hun Card. Riskante stappen keur je hier goed."
+            "value": "Je tafs kunnen een gekoppelde Chrome alleen gebruiken op de sites die een koppeling noemt, en riskante stappen keur je hier goed."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twoje tafs mogą używać powiązanego Chrome na stronach, które wskazuje połączenie, lub na dowolnej publicznej stronie, gdy zatwierdzisz to tutaj, zawsze w granicach swojej Card. Ryzykowne kroki zatwierdzasz tutaj."
+            "value": "Twoje tafs mogą używać powiązanego Chrome tylko na stronach, które wskazuje połączenie, a ryzykowne kroki zatwierdzasz tutaj."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os seus tafs podem usar um Chrome associado nos sites que uma ligação indica, ou em qualquer site público depois de o aprovar aqui, sempre dentro do seu Card. Os passos arriscados são aprovados aqui."
+            "value": "Os seus tafs só podem usar um Chrome associado nos sites que uma ligação indica, e os passos arriscados são aprovados aqui."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seus tafs podem usar um Chrome associado nos sites que uma conexão indica, ou em qualquer site público depois que você aprovar aqui, sempre dentro do Card deles. Você aprova aqui os passos arriscados."
+            "value": "Seus tafs só podem usar um Chrome associado nos sites que uma conexão indica, e você aprova aqui os passos arriscados."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tafurile dvs. pot folosi un Chrome asociat pe site-urile pe care le listează o conexiune sau pe orice site public după ce aprobați aici, mereu în limitele Card-ului lor. Pașii riscanți îi aprobați aici."
+            "value": "Tafurile dvs. pot folosi un Chrome asociat doar pe site-urile pe care le listează o conexiune, iar pașii riscanți îi aprobați aici."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše tafy môžu spárovaný Chrome používať na weboch, ktoré uvádza pripojenie, alebo na akomkoľvek verejnom webe, keď to tu schválite, vždy v medziach svojej Card. Riskantné kroky schvaľujete tu."
+            "value": "Vaše tafy môžu spárovaný Chrome používať len na weboch, ktoré uvádza pripojenie, a riskantné kroky schvaľujete tu."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaši tafi lahko seznanjeni Chrome uporabljajo na spletnih mestih, ki jih navaja povezava, ali na katerem koli javnem spletnem mestu, ko to odobrite tukaj, vedno v mejah svoje Card. Tvegane korake odobrite tukaj."
+            "value": "Vaši tafi lahko seznanjeni Chrome uporabljajo samo na spletnih mestih, ki jih navaja povezava, tvegane korake pa odobrite tukaj."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs-i juaj mund ta përdorë një Chrome të çiftuar në sajtet që rendit një lidhje, ose në çdo sajt publik pasi ta miratoni këtu, gjithmonë brenda Card-it të tij. Hapat e rrezikshëm i miratoni këtu."
+            "value": "tafs-i juaj mund ta përdorë një Chrome të çiftuar vetëm në sajtet që rendit një lidhje, dhe hapat e rrezikshëm i miratoni këtu."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš tafs može da koristi upareni Chrome na sajtovima koje navodi veza, ili na bilo kom javnom sajtu kada to odobrite ovde, uvek u granicama svoje Card. Rizične korake odobravate ovde."
+            "value": "Vaš tafs može da koristi upareni Chrome samo na sajtovima koje navodi veza, a rizične korake odobravate ovde."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "taf ของคุณใช้ Chrome ที่จับคู่ไว้ได้บนเว็บไซต์ที่การเชื่อมต่อระบุไว้ หรือบนเว็บไซต์สาธารณะใดก็ได้เมื่อคุณอนุมัติที่นี่ โดยอยู่ภายใน Card ของมันเสมอ คุณอนุมัติขั้นตอนที่เสี่ยงที่นี่"
+            "value": "taf ของคุณใช้ Chrome ที่จับคู่ไว้ได้เฉพาะเว็บไซต์ที่การเชื่อมต่อระบุไว้ และคุณอนุมัติขั้นตอนที่เสี่ยงที่นี่"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs-laryňyz goşalanan Chrome-y birikmäniň sanawlaýan sahypalarynda ýa-da siz şu ýerde tassyklandan soň islendik köpçülikleýin sahypada, hemişe öz Card-ynyň çäginde ulanyp biler. Howply ädimleri şu ýerde tassyklaýarsyňyz."
+            "value": "tafs-laryňyz goşalanan Chrome-y diňe birikmäniň sanawlaýan sahypalarynda ulanyp biler, we howply ädimleri şu ýerde tassyklaýarsyňyz."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs'larınız eşleştirilmiş bir Chrome'u bir bağlantının listelediği sitelerde ya da burada onayladığınızda herhangi bir herkese açık sitede, her zaman Card'ları içinde kullanabilir. Riskli adımları burada onaylarsınız."
+            "value": "tafs'larınız eşleştirilmiş bir Chrome'u yalnızca bir bağlantının listelediği sitelerde kullanabilir ve riskli adımları burada onaylarsınız."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کے tafs جوڑا ہوا Chrome کنکشن میں درج سائٹس پر، یا آپ کے یہاں منظوری دینے کے بعد کسی بھی عوامی سائٹ پر، ہمیشہ اپنے Card کے اندر استعمال کر سکتے ہیں۔ خطرناک مراحل آپ یہاں منظور کرتے ہیں۔"
+            "value": "آپ کے tafs جوڑا ہوا Chrome صرف انہی سائٹس پر استعمال کر سکتے ہیں جو کنکشن میں درج ہوں، اور خطرناک مراحل آپ یہاں منظور کرتے ہیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Các tafs của bạn dùng được Chrome đã ghép đôi trên các trang mà một kết nối liệt kê, hoặc trên bất kỳ trang công khai nào sau khi bạn phê duyệt tại đây, luôn trong giới hạn Card của chúng. Bạn phê duyệt các bước rủi ro tại đây."
+            "value": "Các tafs của bạn chỉ dùng Chrome đã ghép đôi trên các trang mà một kết nối liệt kê, và bạn phê duyệt các bước rủi ro tại đây."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "您的 taf 可在連線所列出的網站上使用已配對的 Chrome，或在您於此核准後，於任何公開網站上使用，且始終在其 Card 範圍內。高風險的步驟由您在這裡核准。"
+            "value": "您的 taf 只能在連線所列出的網站上使用已配對的 Chrome，而高風險的步驟由您在這裡核准。"
           }
         }
       }

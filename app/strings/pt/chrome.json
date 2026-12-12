@@ -4,7 +4,7 @@
   "chrome.code_title": "Escreva este código no Chrome",
   "chrome.confirm": "Associar",
   "chrome.expired": "O código expirou, por isso nada foi associado. Comece de novo.",
-  "chrome.footer": "Os seus tafs podem usar um Chrome associado nos sites que uma ligação indica, ou em qualquer site público depois de o aprovar aqui, sempre dentro do seu Card. Os passos arriscados são aprovados aqui.",
+  "chrome.footer": "Os seus tafs só podem usar um Chrome associado nos sites que uma ligação indica, e os passos arriscados são aprovados aqui.",
   "chrome.held_basket": "No cesto",
   "chrome.held_in": "No {name}",
   "chrome.held_page": "Na página",

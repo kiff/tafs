@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Gönderiliyor…" },
   "pair_title": { "message": "Bu Chrome'u telefonunuzla eşleştirin" },
   "pair_waiting": { "message": "Şimdi telefonunuzda onaylayın." },
-  "paired_body": { "message": "tafs'larınız bu Chrome'u bir bağlantının listelediği sitelerde ya da telefonunuzda onayladığınızda herhangi bir herkese açık sitede, her zaman Card'ları içinde kullanabilir. Riskli adımları telefonunuzda onaylarsınız." },
+  "paired_body": { "message": "tafs'larınız bu Chrome'u yalnızca bir bağlantının listelediği sitelerde kullanabilir. Riskli adımları telefonunuzda onaylarsınız." },
   "paired_title": { "message": "$NAME$ olarak eşleştirildi", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Duraklat" },
   "paused_failures": { "message": "Art arda üç adım işe yaramayınca duraklatıldı." },

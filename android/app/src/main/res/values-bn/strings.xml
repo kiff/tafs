@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Chrome-এ এই কোডটি লিখুন</string>
     <string name="chrome_confirm">জোড়া লাগান</string>
     <string name="chrome_expired">কোডের মেয়াদ শেষ হয়েছে, তাই কিছু জোড়া লাগেনি। আবার শুরু করুন।</string>
-    <string name="chrome_footer">আপনার taf জোড়া লাগানো Chrome কোনো সংযোগে তালিকাভুক্ত সাইটে, অথবা আপনি এখানে অনুমোদন দিলে যেকোনো পাবলিক সাইটে ব্যবহার করতে পারে, সবসময় তার Card-এর মধ্যে। ঝুঁকিপূর্ণ ধাপ আপনি এখানে অনুমোদন করেন।</string>
+    <string name="chrome_footer">আপনার taf জোড়া লাগানো Chrome শুধু সেই সাইটগুলোতে ব্যবহার করতে পারে যেগুলো কোনো সংযোগ তালিকাভুক্ত করে, এবং ঝুঁকিপূর্ণ ধাপ আপনি এখানে অনুমোদন করেন।</string>
     <string name="chrome_held_basket">ঝুড়িতে</string>
     <string name="chrome_held_in">%1$s-এ</string>
     <string name="chrome_held_page">পাতায়</string>

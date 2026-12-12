@@ -156,7 +156,7 @@
   "pair_sending": { "message": "傳送中…" },
   "pair_title": { "message": "將這個 Chrome 與您的手機配對" },
   "pair_waiting": { "message": "現在請在手機上確認。" },
-  "paired_body": { "message": "您的 taf 可在連線所列的網站上使用這個 Chrome，或在您於手機上核准後，於任何公開網站上使用，且始終在其 Card 範圍內。有風險的步驟由您在手機上核准。" },
+  "paired_body": { "message": "您的 taf 只能在連線所列的網站上使用這個 Chrome。有風險的步驟由您在手機上核准。" },
   "paired_title": { "message": "已配對為 $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "暫停" },
   "paused_failures": { "message": "連續三個步驟未成功，已暫停。" },

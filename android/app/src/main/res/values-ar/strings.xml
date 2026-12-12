@@ -849,7 +849,7 @@
     <string name="chrome_code_title">اكتب هذا الرمز في Chrome</string>
     <string name="chrome_confirm">إقران</string>
     <string name="chrome_expired">انتهت صلاحية الرمز فلم يتم إقران شيء. ابدأ من جديد.</string>
-    <string name="chrome_footer">تستطيع tafs لديك استخدام Chrome المقترن على المواقع التي يذكرها الاتصال، أو على أي موقع عام بعد أن توافق على ذلك هنا، دائمًا ضمن حدود Card الخاصة بها. وتوافق هنا على الخطوات الخطرة.</string>
+    <string name="chrome_footer">تستطيع tafs لديك استخدام Chrome المقترن فقط على المواقع التي يذكرها الاتصال، وتوافق هنا على الخطوات الخطرة.</string>
     <string name="chrome_held_basket">في السلة</string>
     <string name="chrome_held_in">في %1$s</string>
     <string name="chrome_held_page">في الصفحة</string>

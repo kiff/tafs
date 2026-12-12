@@ -103,7 +103,7 @@
   "extension.pair_qr_typed_button": "Ei saa skannida? Näita sisestatavat koodi",
   "extension.pair_title": "Seo see Chrome oma telefoniga",
   "extension.pair_waiting": "Nüüd kinnita telefonis.",
-  "extension.paired_body": "Sinu tafid saavad seda Chrome'i kasutada saitidel, mille ühendus loetleb, või, kui sa selle telefonis kinnitad, mis tahes avalikul saidil, alati oma Cardi piires. Riskantsed sammud kinnitad telefonis.",
+  "extension.paired_body": "Sinu tafid saavad seda Chrome'i kasutada ainult saitidel, mille ühendus loetleb. Riskantsed sammud kinnitad telefonis.",
   "extension.paired_title": "Seotud nimega {name}",
   "extension.paused_failures": "Pausil pärast kolme järjest ebaõnnestunud sammu.",
   "extension.paused_no_progress": "Pausil: sama samm ei muutnud kaks korda järjest midagi.",

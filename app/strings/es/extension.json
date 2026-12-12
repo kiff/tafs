@@ -103,7 +103,7 @@
   "extension.pair_qr_typed_button": "¿No puedes escanear? Mostrar un código para escribir",
   "extension.pair_title": "Vincula este Chrome con tu teléfono",
   "extension.pair_waiting": "Ahora confirma en tu teléfono.",
-  "extension.paired_body": "Tus tafs pueden usar este Chrome en los sitios que indica una conexión, o en cualquier sitio público una vez que lo apruebes en tu teléfono, siempre dentro de su Card. Tú apruebas los pasos arriesgados en tu teléfono.",
+  "extension.paired_body": "Tus tafs solo pueden usar este Chrome en los sitios que indica una conexión. Tú apruebas los pasos arriesgados en tu teléfono.",
   "extension.paired_title": "Vinculado como {name}",
   "extension.paused_failures": "En pausa porque tres pasos seguidos no funcionaron.",
   "extension.paused_no_progress": "En pausa: el mismo paso no cambió nada dos veces seguidas.",
