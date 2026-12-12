@@ -6,6 +6,7 @@ import WidgetKit
 struct TafsWidgets: WidgetBundle {
     var body: some Widget {
         HeldActivityWidget()
+        CallActivityWidget()
     }
 }
 
@@ -105,5 +106,109 @@ private struct LockScreenView: View {
             Text("Tap to answer").font(.caption2).foregroundColor(dim)
         }
         .padding(16)
+    }
+}
+
+
+// A call that's open (`design/call-stays-alive-mockup`): the calling mascot, the taf, the time since it began counting up in
+// the call's green, what it's doing, and Mute and End. A tap anywhere else opens the app, where the call is.
+private let callGreen = Color(red: 0x2F / 255.0, green: 0xBF / 255.0, blue: 0x71 / 255.0)
+private let callRed = Color(red: 0xD6 / 255.0, green: 0x45 / 255.0, blue: 0x45 / 255.0)
+private let callPanel = Color(red: 0x2A / 255.0, green: 0x2E / 255.0, blue: 0x3A / 255.0)
+
+private func callMascot(_ size: CGFloat) -> some View {
+    Image("MascotCalling").resizable().scaledToFit().frame(width: size, height: size)
+}
+
+private func callTime(_ since: Date) -> some View {
+    Text(timerInterval: since...Date.distantFuture, countsDown: false).monospacedDigit().foregroundColor(callGreen)
+}
+
+/// Mute and End, as buttons that act in the app on iOS 17 and later; before that the Live Activity only shows the call.
+/// A call's activity whose app is gone (its stale date passed): iOS 16.2 and later say so, and before it there's no stale.
+private func stale(_ context: ActivityViewContext<CallActivityAttributes>) -> Bool {
+    if #available(iOS 16.2, *) { return context.isStale }
+    return false
+}
+
+private struct CallButtons: View {
+    let context: ActivityViewContext<CallActivityAttributes>
+
+    var body: some View {
+        // Stale (the app gone): no Mute or End, which would act on nothing.
+        if !stale(context) {
+            if #available(iOS 17.0, *) {
+                HStack(spacing: 8) {
+                    Button(intent: CallMuteIntent(on: !context.state.muted)) {
+                        Image(systemName: context.state.muted ? "mic.slash.fill" : "mic.fill")
+                            .font(.system(size: 14, weight: .semibold)).foregroundColor(context.state.muted ? .black : .white)
+                            .frame(width: 36, height: 36).background(Circle().fill(context.state.muted ? Color.white : callPanel))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(context.state.muted ? context.attributes.unmuteLabel : context.attributes.muteLabel)
+                    Button(intent: CallEndIntent()) {
+                        Image(systemName: "xmark").font(.system(size: 14, weight: .bold)).foregroundColor(.white)
+                            .frame(width: 36, height: 36).background(Circle().fill(callRed))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(context.attributes.endLabel)
+                }
+            }
+        }
+    }
+}
+
+struct CallActivityWidget: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: CallActivityAttributes.self) { context in
+            HStack(spacing: 12) {
+                callMascot(28)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(context.attributes.tafName).font(.headline).foregroundColor(.white).lineLimit(1)
+                    // Stale (the app gone, a force-quit or a crash): the call is over, with no timer counting on.
+                    if stale(context) {
+                        Text(context.attributes.endedLabel).font(.subheadline).foregroundColor(Color(white: 0.8)).lineLimit(1)
+                    } else {
+                        HStack(spacing: 6) {
+                            callTime(context.state.since).font(.subheadline.weight(.semibold))
+                            Text(context.state.state).font(.subheadline).foregroundColor(Color(white: 0.8)).lineLimit(1)
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+                CallButtons(context: context)
+            }
+            .padding(14)
+            .activityBackgroundTint(Color(red: 0x11 / 255.0, green: 0x13 / 255.0, blue: 0x1A / 255.0))
+            .activitySystemActionForegroundColor(.white)
+            .widgetURL(URL(string: "tafs://call"))
+        } dynamicIsland: { context in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) { callMascot(28) }
+                DynamicIslandExpandedRegion(.center) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(context.attributes.tafName).font(.headline).foregroundColor(islandText).lineLimit(1)
+                        if stale(context) {
+                            Text(context.attributes.endedLabel).font(.subheadline).foregroundColor(islandDim).lineLimit(1)
+                        } else {
+                            HStack(spacing: 6) {
+                                callTime(context.state.since).font(.subheadline.weight(.semibold))
+                                Text(context.state.state).font(.subheadline).foregroundColor(islandDim).lineLimit(1)
+                            }
+                        }
+                    }
+                }
+                DynamicIslandExpandedRegion(.trailing) { CallButtons(context: context) }
+            } compactLeading: {
+                callMascot(20)
+            } compactTrailing: {
+                if !stale(context) {
+                    callTime(context.state.since).font(.caption.weight(.semibold)).frame(maxWidth: 48)
+                }
+            } minimal: {
+                callMascot(20)
+            }
+            .widgetURL(URL(string: "tafs://call"))
+        }
     }
 }

@@ -76,8 +76,9 @@ targets:
         # It should match the App Store listing's primary category (docs/mac-app.md).
         LSApplicationCategoryType: public.app-category.business
         NSSupportsLiveActivities: true
-        # A silent push says a held call was answered elsewhere, so its alert goes.
-        UIBackgroundModes: [remote-notification]
+        # A silent push says a held call was answered elsewhere, so its alert goes. Audio keeps an open voice call alive
+        # outside the app, like a phone call (design/call-stays-alive-mockup); nothing plays or listens without a call.
+        UIBackgroundModes: [remote-notification, audio]
         CFBundleURLTypes:
           - CFBundleURLName: bot.tafs.app
             CFBundleURLSchemes: [tafs]
