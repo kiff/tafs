@@ -10,7 +10,7 @@ import { appBuildOf, voiceTurnsRead, checkCall as checkVoiceCall, endCall as end
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
-import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
+import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { noticeLimitLines } from "./limit_lines.js";
 import { actionsInForce, activeCards, cardRevisions, cardsInForce, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
@@ -34,7 +34,7 @@ import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards,
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
-import { baseLanguage, brandWordsIn, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
+import { baseLanguage, brandWordsIn, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
@@ -7470,6 +7470,7 @@ export async function sweepConsent(deps: Deps): Promise<Array<{ tenant: string; 
 
 async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps, key?: string, notify?: Notify, typed?: string): Promise<unknown> {
   await requireAIConsent(event, me, deps);
+  const own = ownCredits(event, me, taf, deps);
   const [at, ai] = await Promise.all([chatAt(event, me, taf, deps), aiBound(event, deps)]);
   if (typed) at.said = typed;
   const attached = files(event);
@@ -7479,8 +7480,9 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   withPage(at, page, taf);
   if (deps.doors) await keepBound(deps.doors, me.tenantID, ai, deps.now?.() ?? new Date());
   const coached = await withCoachSkills(me, taf, at, text, event, deps);
-  // A taf's message says the person's own date and time (Coach's says the account's zone, for its crons: withZone).
-  const said = taf.job === SETUP_JOB ? coached : withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date());
+  // A taf's message says the person's own date and time (Coach's says the account's zone, for its crons: withZone),
+  // and its own credit use when it was read (ownCredits).
+  const said = taf.job === SETUP_JOB ? coached : withOwnCredits(withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date()), await own);
   // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
   const input = page ? withPageRead(said, page.host) : said;
   const told = notify ?? await tafChatNotify(event, me, taf, deps);
@@ -9908,17 +9910,55 @@ async function latestOf(me: KIFFIdentity, taf: Taf, session: string, deps: Deps)
   return run ? deps.agents.getRun(me.tenantID, taf.id, run).catch(() => undefined) : undefined;
 }
 
+/** How long a taf's message waits for its own credit use, at most, and how long a read is kept for that person and taf. */
+const OWN_CREDITS_MS = 1500;
+const OWN_CREDITS_KEPT_MS = 5 * 60_000;
+const ownCreditsKept = new Map<string, { at: number; line?: string }>();
+/** Tests only: forget every kept read. */
+export function forgetOwnCredits(): void {
+  ownCreditsKept.clear();
+}
+
+/**
+ * A taf's own credit use for its next message (credits.ts ownCreditsLine): the period's credits read from KIFF with the
+ * person's own session, and only when Plan & usage shows them that taf (listable), with its week-one figures when kept.
+ * Never for Coach or an API key. A read that fails, is late or answers what can't be used gives no line, and isn't kept,
+ * so the next message tries again: it never stops the message; a read is kept 5 minutes per person and taf, as one message after another shouldn't each ask KIFF.
+ */
+export async function ownCredits(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<string | undefined> {
+  // It starts before the send's other awaits and is awaited after them, so it never rejects: an unhandled rejection
+  // fails a Lambda invocation whole. Whatever happens here gives no line, and nothing is kept.
+  try {
+    if (taf.job === SETUP_JOB || me.apiKey || taf.removing) return undefined;
+    const now = (deps.now?.() ?? new Date()).getTime();
+    const key = `${me.tenantID}#${me.subject}#${taf.id}`;
+    const kept = ownCreditsKept.get(key);
+    if (kept && now - kept.at < OWN_CREDITS_KEPT_MS) return kept.line;
+    const token = bearer(event);
+    const read = await within(Promise.all([readCredits(token, false, deps.fetch, deps.kiffBase), readAccess(token, deps.fetch, deps.kiffBase)]), OWN_CREDITS_MS);
+    if (!read) return undefined;
+    const [k, access] = read;
+    const line = listable(access, taf.kiffAgent) ? ownCreditsLine(k, taf, taf.weekOne) : undefined;
+    if (ownCreditsKept.size > 1000) ownCreditsKept.clear();
+    ownCreditsKept.set(key, { at: now, line });
+    return line;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The person's next message in a chat, sent by tafs cloud with their session: Coach's unread lines go with it. */
 async function sendNext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: string, text: string, deps: Deps): Promise<Run> {
   await requireAIConsent(event, me, deps);
   const lines = await takeCoachLines(me, taf, deps);
   try {
+    const own = ownCredits(event, me, taf, deps);
     const [at, ai] = await Promise.all([granted(event, taf.kiffAgent, { session, requester: member(me) }, deps), aiBound(event, deps)]);
     if (deps.doors) await keepBound(deps.doors, me.tenantID, ai, deps.now?.() ?? new Date());
     // Every message says the reply-language rule, a chat's next one too: the person may switch language mid-chat.
     const said = taf.job === SETUP_JOB
       ? withLanguage(await withChatNotes(me, session, lines.text(text), deps), langOf(event))
-      : withReplyLanguage(withPersonTime(lines.text(text), personZone(event, me), deps.now?.() ?? new Date()), langOf(event), fromExtension(event));
+      : withReplyLanguage(withOwnCredits(withPersonTime(lines.text(text), personZone(event, me), deps.now?.() ?? new Date()), await own), langOf(event), fromExtension(event));
     return await deps.agents.startRun(me.tenantID, taf.id, said, at, ai);
   } catch (err) {
     await lines.putBack();
@@ -10863,9 +10903,11 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         // handed over by tafs cloud with no phone needed (handOver).
         // Any other taf's chat run says when it answers, so the person's phones tell their watch (tafChatNotify).
         const notify = taf.job === SETUP_JOB && deps.publicURL ? { url: `${deps.publicURL}/v1/runs/ended`, ref: newRef(me.tenantID) } : await tafChatNotify(event, me, taf, deps);
+        const own = ownCredits(event, me, taf, deps);
         const coached = await withCoachSkills(me, taf, at, text, event, deps);
-        // A taf's message says the person's own date and time, as startMessage's does (Coach's says the account's zone).
-        const said = taf.job === SETUP_JOB ? coached : withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date());
+        // A taf's message says the person's own date and time, as startMessage's does (Coach's says the account's zone),
+        // and its own credit use when it was read (ownCredits).
+        const said = taf.job === SETUP_JOB ? coached : withOwnCredits(withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date()), await own);
         // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
         const input = page ? withPageRead(said, page.host) : said;
         timing.mark("skills");

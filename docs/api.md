@@ -409,6 +409,17 @@ language. It's read beside the rest of the thread, at most a second and a half, 
 when it can't be read, the thread shows without it and a later read tries again. A first week the read
 can't cover whole gets none, and a taf past its second week never does.
 
+**A taf's own credit use, in its messages.** A taf asked how many credits it used once said its Card counts calls,
+not credits, while the week-one note beside it in the chat gave the figure. So a person's message to a taf (not
+Coach's) carries a `[tafs usage]` line, placed as the time line is: the taf's credits and runs this period, its rows
+of `GET /v1/usage/credits` added up as Plan & usage adds them, with the period's dates, and its week-one figures when
+`weekOne` is kept. It's read from KIFF with the person's own session, and only when Plan & usage shows them that taf,
+at most a second and a half, and kept 5 minutes per person and taf. A read that fails or comes late adds no line
+and isn't kept, so the next message tries again. Never another taf's figures, the account's total or money, and
+never from an API key. The line tells the taf to say these figures as they are when asked, never one of its own. A
+line a person types that starts `[tafs usage]` is dropped from their message, and the thread never shows the line as
+their words (`ownerWords`).
+
 ## Your step
 
 A step a taf may never take itself, such as approving a bank transfer, signing, or submitting a form only its owner may, is prepared by the taf and handed to its owner with kiff/agents' `your_step` tool. KIFF keeps it as a hand-off: the step stays refused at the gateway, and the hand-off grants nothing. The run pauses on it as on a held call, by KIFF's hand-off id.

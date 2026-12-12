@@ -1,0 +1,1 @@
+- **A taf can tell you its own credit use:** asked how many credits it has used, it answers with this period's figure and its first week's, the same numbers Plan & usage and its week-one note show, and only for a taf you can see there ([docs/api.md](../docs/api.md#a-tafs-estimate)).
