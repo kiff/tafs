@@ -642,3 +642,71 @@ export function productsPreviewProblems(preview: { items: ReadonlyArray<{ rank?:
   });
   return out;
 }
+
+/**
+ * A `show_picks` call: the taf's own part of a products item, as the 8 Dec split agreed. The taf names the reads it picked
+ * (planque's `browse_product` read ids), their order, and its own view of each (`reason`, `trade_off`) and of what it left
+ * out. Every shop fact (title, price, earlier price, seller, delivery, returns, picture) comes from planque's kept read,
+ * never from here, and the `how` line is tafs cloud's own, in the person's language: the taf never words it.
+ */
+export interface Pick { read_id: string; rank?: number; late?: true; reason?: string; trade_off?: string }
+export interface Picks { picks: Pick[]; left_out?: string }
+
+/** A planque product read's id, as `browse_product` answers it (`prd_` and its random text). */
+const READ_ID = /^prd_[A-Za-z0-9]{1,64}$/;
+
+/** At most this many picks (eight ranked, then late finds), and this many characters in each of the taf's lines. */
+export const PICKS_LIMITS = { picks: 12, ranked: 8, line: 200, left_out: 300 } as const;
+
+/** One pick: a read id, ranked or late (exactly one of them), and the taf's optional reason and trade-off. */
+function pick(v: unknown, path: string, bad: Bad): Pick | undefined {
+  if (!isObject(v)) { bad(path, "bad_value"); return; }
+  let ok = true;
+  const no: Bad = (p, r, a) => { ok = false; bad(p, r, a); };
+  only(v, ["read_id", "rank", "late", "reason", "trade_off"], path, no);
+  let readId: string | undefined;
+  if (typeof v.read_id !== "string") no(`${path}.read_id`, v.read_id === undefined ? "missing" : "bad_value");
+  else if (!READ_ID.test(v.read_id)) no(`${path}.read_id`, "bad_value");
+  else readId = v.read_id;
+  let rank: number | undefined;
+  if (v.rank !== undefined) {
+    if (typeof v.rank !== "number" || !Number.isInteger(v.rank) || v.rank < 1 || v.rank > PICKS_LIMITS.ranked) no(`${path}.rank`, "bad_value");
+    else rank = v.rank;
+  }
+  if (v.late !== undefined && v.late !== true) no(`${path}.late`, "bad_value");
+  if (v.rank === undefined && v.late === undefined) no(`${path}.rank`, "missing");
+  if (v.rank !== undefined && v.late !== undefined) no(`${path}.late`, "not_allowed");
+  const reason = v.reason === undefined ? undefined : text(v.reason, PICKS_LIMITS.line, `${path}.reason`, no);
+  const tradeOff = v.trade_off === undefined ? undefined : text(v.trade_off, PICKS_LIMITS.line, `${path}.trade_off`, no);
+  if (!ok || !readId) return;
+  return { read_id: readId, ...(rank !== undefined ? { rank } : { late: true as const }), ...(reason ? { reason } : {}), ...(tradeOff ? { trade_off: tradeOff } : {}) };
+}
+
+/**
+ * A `show_picks` call's input, checked: the picks in order (ranked 1, 2, 3… each once, late finds after them, each read
+ * once), or every problem at once. A `how`, or any shop fact, is an unknown field: the taf can't word tafs cloud's line or
+ * put a price in.
+ */
+export function checkPicks(input: unknown): Checked<Picks> {
+  const refused: Refusal[] = [];
+  const bad: Bad = (path, reason, allowed) => { refused.push({ path, reason, ...(allowed ? { allowed: [...allowed] } : {}) }); };
+  if (!isObject(input)) return { refused: [{ path: "", reason: "bad_value" }] };
+  only(input, ["picks", "left_out"], "", bad);
+  if (input.picks === undefined) bad("picks", "missing");
+  const picks = input.picks === undefined ? undefined : list(input.picks, PICKS_LIMITS.picks, "picks", bad, (x, p) => pick(x, p, bad));
+  if (Array.isArray(input.picks) && input.picks.length === 0) bad("picks", "empty");
+  const leftOut = input.left_out === undefined ? undefined : text(input.left_out, PICKS_LIMITS.left_out, "left_out", bad);
+  if (picks) {
+    const seen = new Set<string>();
+    let next = 1;
+    let late = false;
+    picks.forEach((p, i) => {
+      if (seen.has(p.read_id)) bad(`picks[${i}].read_id`, "exists");
+      seen.add(p.read_id);
+      if (p.late) { late = true; return; }
+      if (late || p.rank !== next) bad(`picks[${i}].rank`, "bad_value");
+      next++;
+    });
+  }
+  return refused.length || !picks ? { refused } : { ok: { picks, ...(leftOut ? { left_out: leftOut } : {}) } };
+}
