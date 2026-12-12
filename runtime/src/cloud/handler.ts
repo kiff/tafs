@@ -5354,10 +5354,18 @@ async function earlierFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Thr
   return shown(told);
 }
 
+/**
+ * Keyed by the card's showing (its id, run and place in the chat), never its id alone: Coach names its cards and shows one
+ * again under the same id after it was answered, and that showing is a new card (threadItems). Keyed by the id, the claim
+ * the first showing took made rulesFirst draw the next one answered with the first one's "Rules first", and tell Coach
+ * nothing, so the phone had nothing to approve while Coach waited on it (12 Dec, the owner's live Chrome session, run 0e).
+ */
 const rulesFirstKeys = {
-  claim: (tenant: string, session: string, component: string) => `${tenant}#rules-first#${session}#${component}`,
-  told: (tenant: string, session: string, component: string) => `${tenant}#rules-first-told#${session}#${component}`,
+  claim: (tenant: string, session: string, showing: string) => `${tenant}#rules-first#${session}#${showing}`,
+  told: (tenant: string, session: string, showing: string) => `${tenant}#rules-first-told#${session}#${showing}`,
 };
+/** A card's showing: its id, then the run and the place in the chat it was shown at. */
+const showingOf = (component: string, c: ThreadComponent): string => `${component}#${c.run}#${c.seq}`;
 
 /**
  * An approval over a Card draft in a chat whose newest rules notice isn't agreed, answered as the chat is read, before the
@@ -5366,6 +5374,7 @@ const rulesFirstKeys = {
  * the chat already read, so a slow read of the draft can't let the card through (22 Nov: no precheck line, the card drawn
  * with Approve, the tap refused). Once per card, across phones and reads (a claim, then the answer kept), as the precheck
  * is; a person whose role can't manage Cards or who hasn't agreed to AI use sees the card as before, and the tap refuses it.
+ * A card shown again under the same id is another card: checked afresh, and Coach told again (rulesFirstKeys).
  */
 async function rulesFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, notice: string, grant: ApprovalGrant, deps: Deps): Promise<CardAnswer | undefined> {
   if (!deps.coach || !me.capabilities.includes("cards.manage")) return undefined;
@@ -5375,8 +5384,8 @@ async function rulesFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Threa
   const lang = langOf(event);
   const shown = (t: PrecheckTold): CardAnswer => ({ state: "answered", words: approvalAnswerWords({ type: "approval", answer: t.answer, note: t.note }, lang) ?? "", at: t.at,
     ...(settledApprovalAnswer(t.answer) ? { answer: settledApprovalAnswer(t.answer) } : {}) });
-  const claim = rulesFirstKeys.claim(me.tenantID, c.session, component);
-  const toldKey = rulesFirstKeys.told(me.tenantID, c.session, component);
+  const claim = rulesFirstKeys.claim(me.tenantID, c.session, showingOf(component, c));
+  const toldKey = rulesFirstKeys.told(me.tenantID, c.session, showingOf(component, c));
   const kept = new Date(now.getTime() + PRECHECK_KEPT_MS);
   if (!(await deps.coach.once(claim, kept).catch(() => false))) {
     const told = (await deps.coach.get(toldKey).catch(() => undefined)) as PrecheckTold | undefined;
