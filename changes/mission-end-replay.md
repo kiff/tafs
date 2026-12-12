@@ -1,0 +1,1 @@
+- **One more of Coach's real asks replayed with no model** (tafs cloud): "we hit the goal, so end Clean refunds", which takes the mission's label off its tafs and leaves each taf's job, Cards and schedule as they are ([contracts/coach-replays](../contracts/coach-replays)).
