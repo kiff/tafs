@@ -175,6 +175,11 @@ describe("a capped run never reads Done, on the work page, the request page or t
     expect(requestOf(run({ stop: "answered", tally: { browse_open_4vxj: { refused: 2 }, browse_read_4vxj: { failed: 1 } } }), "UTC", NOW).line)
       .toBe("Ended at 11:05 · none of its actions went through");
     expect(requestOf(run({ stop: "answered", tally: { refund: { held: 2 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · none of its actions went through");
+    // Two reads went through and one write was refused: the chat shows "3 steps, 1 failed", and kiff/agents' tally holds
+    // only the calls that act, so the line counts the one write and says no action went through, never "steps".
+    const readsThenRefusedWrite = run({ stop: "answered", tally: { create_row: { refused: 1 } } });
+    expect(requestOf(readsThenRefusedWrite, "UTC", NOW).line).toBe("Ended at 11:05 · none of its actions went through");
+    expect(requestOf(readsThenRefusedWrite, "UTC", NOW).line).not.toMatch(/step/);
     // A call whose answer never came is never done, and never "didn't go through": its outcome isn't known.
     expect(requestOf(run({ stop: "answered", tally: { send: { sent: 4, unknown: 1 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · 1 action's outcome isn't known");
     expect(requestOf(run({ stop: "answered", tally: { send: { unknown: 2 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · its actions' outcomes aren't known");
