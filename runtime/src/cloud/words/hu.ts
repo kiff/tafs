@@ -790,6 +790,7 @@ export const hu: Words = {
   record_export_order: "Az utolsó nap az első előtt van. Válaszd ki újra a napokat.",
   record_export_days: (max) => `Egy exportálás legfeljebb ${max} napot fedhet le. Válassz kevesebb napot.`,
   record_export_too_big: "Azokon a napokon túl sok minden történt egy exportáláshoz. Exportálj egyszerre kevesebb napot.",
+  chats_export_too_many: "Túl sok csevegésed van egy taffal ahhoz, hogy egyszerre exportáld mindet, ezért semmi sem lett exportálva. Fordulj az ügyfélszolgálathoz.",
   next_reconnect: "Csatlakoztatás újra",
   next_try_later: "Próbáld újra később: az alkalmazás foglalt volt vagy nem működött",
   next_ask_coach: "Kérd meg a Coachot, hogy módosítsa a tafot",

@@ -795,6 +795,7 @@ export const pt: Words = {
   record_export_order: "O último dia é anterior ao primeiro. Escolha os dias de novo.",
   record_export_days: (max) => `Uma exportação pode abranger no máximo ${max} dias. Escolha menos dias.`,
   record_export_too_big: "Aconteceu demasiado nesses dias para uma só exportação. Exporte menos dias de cada vez.",
+  chats_export_too_many: "Tem demasiados chats com um taf para os exportar todos de uma vez, por isso nada foi exportado. Contacte o apoio.",
   next_reconnect: "Ligar novamente",
   next_try_later: "Tente mais tarde: a app estava ocupada ou em baixo",
   next_ask_coach: "Pedir ao Coach para alterar o taf",

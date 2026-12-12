@@ -10,7 +10,7 @@ import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
@@ -836,6 +836,19 @@ describe("tafs cloud", () => {
     // Paused on a held call, it waits on the person: its note says what for, so it stays.
     Object.assign(run, { status: "PAUSED" });
     expect(await said()).toContain("Monday is 2026-12-14.");
+  });
+
+  it("refuses an export past its cap with a code and the person's own line, never only English", async () => {
+    // A test of every app's Export my chats, 12 Dec: five apps said "check your connection" for this refusal, since it
+    // carried only an English message. It's complete or refused (never short), and now says why in the person's language.
+    const w = world();
+    vi.spyOn(w.agents.api, "sessions").mockResolvedValue(Array.from({ length: EXPORT.sessionsPerTaf }, (_, i) => ({ id: `s${i}`, kind: "chat", owner: "u_ana" })) as never);
+    for (const lang of ["en", "fr", "pt-BR"] as const) {
+      const r = await call(w, "GET", "/v1/me/chats/export", { token: "ana", headers: { "Accept-Language": lang } });
+      expect(r.status, lang).toBe(503);
+      expect(r.body, lang).toMatchObject({ code: "export_too_many_chats", words: wordsIn(lang).chats_export_too_many });
+    }
+    expect(wordsIn("fr").chats_export_too_many).not.toBe(wordsIn("en").chats_export_too_many);
   });
 
   it("asks kiff/agents about at most 5 runs that may still be going in one thread read, across all its sessions", async () => {
