@@ -683,6 +683,12 @@ final class VoiceCallTests: XCTestCase {
         // The call's session: the loudspeaker's mode, with echo cancelling, on the speaker unless a headset is in.
         let audio = try? String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
         XCTAssertTrue(audio?.contains("setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])") == true)
+        // The iPad only, from iPadOS 18.2: the plain mode with the system's echo-cancelled input, so the voice is heard at every
+        // volume step; voice processing stays for every other device, and for an iPad whose route can't cancel the echo.
+        XCTAssertTrue(audio?.contains("guard UIDevice.current.userInterfaceIdiom == .pad else { return false }") == true)
+        XCTAssertTrue(audio?.contains("guard session.isEchoCancelledInputAvailable else { return false }") == true)
+        XCTAssertTrue(audio?.contains("try session.setPrefersEchoCancelledInput(true)") == true)
+        XCTAssertTrue(audio?.contains("if Self.echoCancelledOnPad(session) {") == true)
         XCTAssertTrue(audio?.contains("loudness.apply(samples[0], count: Int(buffer.frameLength))") == true, "every frame played goes through it")
     }
 

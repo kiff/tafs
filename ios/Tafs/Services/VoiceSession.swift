@@ -1,6 +1,9 @@
 import AVFoundation
 import Foundation
 import os
+#if os(iOS) && !targetEnvironment(macCatalyst)
+import UIKit
+#endif
 
 /// A call's open socket, as the session uses it: text and audio out, and closing.
 @MainActor
@@ -478,6 +481,27 @@ final class PhoneVoiceAudio: VoiceAudio {
     /// calls all fell back at 3 s), short enough that a device whose processed tap is only silence still gets a mic.
     static let zerosFor: UInt64 = 10_000_000_000
 
+    /// On an iPad with iPadOS 18.2 or later: the session set to the plain mode with the system's echo-cancelled input, which
+    /// keeps the loudspeaker's echo out of the microphone without voice processing's quieter output. False, with nothing
+    /// asked of the system, anywhere else (the iPhone, the Mac, an older iPad, or a route where the system can't cancel the
+    /// echo), and the call takes voice processing as before.
+    static func echoCancelledOnPad(_ session: AVAudioSession) -> Bool {
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return false }
+        guard #available(iOS 18.2, *) else { return false }
+        do {
+            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
+            guard session.isEchoCancelledInputAvailable else { return false }
+            try session.setPrefersEchoCancelledInput(true)
+            return true
+        } catch {
+            return false
+        }
+        #else
+        return false
+        #endif
+    }
+
     func startMic(_ onPCM: @escaping @Sendable (Data) -> Void) -> Bool {
         guard AVAudioSession.sharedInstance().recordPermission == .granted else { return false }
         let session = AVAudioSession.sharedInstance()
@@ -489,8 +513,15 @@ final class PhoneVoiceAudio: VoiceAudio {
             try session.setCategory(.playAndRecord, mode: .voiceChat, options: [])
             processed = false
             #else
-            try session.setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])
-            processed = true
+            if Self.echoCancelledOnPad(session) {
+                // The iPad: the system's echo-cancelled input in the plain mode, so the voice plays on the media volume, heard
+                // at every step. Voice processing's own output was heard on the owner's iPad only from step 11 of 16, with the
+                // voice leaving the app at its target level (12 Dec, about −15 dBFS RMS).
+                processed = false
+            } else {
+                try session.setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])
+                processed = true
+            }
             #endif
             try session.setActive(true)
             self.onPCM = onPCM
