@@ -796,6 +796,7 @@ export const ja: Words = {
   record_export_order: "最終日が初日より前です。日付を選び直してください。",
   record_export_days: (max) => `エクスポートできるのは最大${max}日分です。日数を減らしてください。`,
   record_export_too_big: "その期間の出来事が多すぎて1回ではエクスポートできません。一度にエクスポートする日数を減らしてください。",
+  chats_export_too_many: "1つのtafとのチャットが多すぎて一度にすべてをエクスポートできないため、何もエクスポートされていません。サポートにお問い合わせください。",
   next_reconnect: "もう一度接続",
   next_try_later: "後でもう一度お試しください：アプリが混雑しているか停止していました",
   next_ask_coach: "Coachにtafの変更を依頼",

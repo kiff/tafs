@@ -436,6 +436,7 @@ export const ptBR: Words = {
   record_export_order: "O último dia é anterior ao primeiro. Escolha os dias de novo.",
   record_export_days: (max) => `Uma exportação pode abranger no máximo ${max} dias. Escolha menos dias.`,
   record_export_too_big: "Aconteceu coisa demais nesses dias para uma só exportação. Exporte menos dias por vez.",
+  chats_export_too_many: "Você tem chats demais com um taf para exportar todos de uma vez, então nada foi exportado. Fale com o suporte.",
   next_reconnect: "Conectar novamente",
   next_try_later: "Tente mais tarde: o app estava ocupado ou fora do ar",
   next_ask_message: (taf, what, said) => `${taf ? `Altera ${taf}: ` : ""}${what} falhou.${said ? ` O app disse: «${said}»` : ""}`,

@@ -790,6 +790,7 @@ export const et: Words = {
   record_export_order: "Viimane päev on enne esimest. Vali päevad uuesti.",
   record_export_days: (max) => `Eksport võib hõlmata kuni ${max} päeva. Vali vähem päevi.`,
   record_export_too_big: "Neil päevadel juhtus ühe ekspordi jaoks liiga palju. Ekspordi korraga vähem päevi.",
+  chats_export_too_many: "Sul on ühe tafiga liiga palju vestlusi, et neid korraga eksportida, seega ei eksporditud midagi. Võta ühendust toega.",
   next_reconnect: "Ühenda uuesti",
   next_try_later: "Proovi hiljem uuesti: rakendus oli hõivatud või maas",
   next_ask_coach: "Palu Coachil tafi muuta",
