@@ -6,9 +6,10 @@
  * account's picture yes (planque-pictures.ts), or a list of two while it moves to a new one. It has no old secret.
  * `control_transport` is the secret KIFF's gateway alone sends this control server (KIFF-Control-Transport); it has no
  * old secret either. `may_do_marks` is the key tafs cloud alone holds for marking a person's typed messages (may-do.ts
- * `typedMark`); no other service has it, and it has no old secret.
+ * `typedMark`); no other service has it, and it has no old secret. `tafs_products` is tafs cloud's key for reading a
+ * product read planque kept (planque-products.ts): one key, the one planque takes now; it has no old secret.
  */
-export type Part = "apns" | "fcm" | "doors" | "planque_pictures" | "control_transport" | "may_do_marks";
+export type Part = "apns" | "fcm" | "doors" | "planque_pictures" | "control_transport" | "may_do_marks" | "tafs_products";
 
 /** Reads one secret's string in a region; undefined when it has none. */
 export type ReadSecret = (id: string, region: string) => Promise<string | undefined>;
@@ -28,6 +29,7 @@ export function appSecret(read: ReadSecret, env: Record<string, string | undefin
     planque_pictures: { id: undefined, region: regions.agents },
     control_transport: { id: undefined, region: regions.agents },
     may_do_marks: { id: undefined, region: regions.agents },
+    tafs_products: { id: undefined, region: regions.agents },
   };
   let whole: Promise<Record<string, unknown>> | undefined;
   /**
