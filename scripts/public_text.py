@@ -54,15 +54,26 @@ TEXT_NAMES = {"6661e32e60209123"}
 TEXT_SAID = re.compile(r"\bwork#[0-9]+")
 
 
+# The most parts a name may have: every name on the list has two or fewer; this leaves room to spare.
+RUN_PARTS = 8
+
+
 def named(line, in_text=False):
     """What in a line names a thread, a lane, its manager or a dated rule; None when nothing does."""
     said = SAID.search(line) or (in_text and TEXT_SAID.search(line))
     if said:
         return said.group()
+    # Any run of a word's parts joined by "-", as `path_named` reads a path's: a name inside a longer hyphenated word
+    # ("<name>-like", "pre-<name>") is still that name, as the merge's own check reads it. A run is at most RUN_PARTS
+    # parts, so a word of many parts, which anyone can write in a review, costs a few hashes a part, never its square.
     for w in WORD.finditer(line.lower()):
-        h = hashlib.sha256(w.group().encode()).hexdigest()[:16]
-        if h in NAMES or (in_text and h in TEXT_NAMES):
-            return w.group()
+        parts = w.group().split("-")
+        for i in range(len(parts)):
+            for j in range(i + 1, min(len(parts), i + RUN_PARTS) + 1):
+                run = "-".join(parts[i:j])
+                h = hashlib.sha256(run.encode()).hexdigest()[:16]
+                if h in NAMES or (in_text and h in TEXT_NAMES):
+                    return run
     return None
 
 
