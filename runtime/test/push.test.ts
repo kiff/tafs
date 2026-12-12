@@ -477,6 +477,23 @@ describe("KIFF's alerts", () => {
     expect(apns.sent.map((s) => s.token)).toEqual([TOKEN_C + "1", TOKEN_B]);
   });
 
+  it("never tells another person's phone of an ask, even one whose row carries the asked device's id", async () => {
+    const push = account();
+    push.devices.get("t_acme")!.push(
+      { token: TOKEN_C + "1", environment: "production", subject: "u_bo", answers: true, kiffDevice: "dev_phone", at: "" },
+      { token: TOKEN_C + "3", environment: "production", subject: "u_ana", answers: true, kiffDevice: "dev_phone", at: "" },
+    );
+    const apns = fakeAPNs();
+    const ask = JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: "ask-waiting:ask_9", ask: { id: "ask_9", phone: "dev_phone", subject: "u_bo" } });
+    expect((await alert(ask, push, { apns })).body).toEqual({ sent: 1 });
+    expect(apns.sent.map((s) => s.token)).toEqual([TOKEN_C + "1"]);
+    // Only the other person's row carries the id: the asking person's unknown-id phone hears it, never theirs.
+    push.devices.set("t_acme", push.devices.get("t_acme")!.filter((d) => d.token !== TOKEN_C + "1"));
+    const again = JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: "ask-waiting:ask_10", ask: { id: "ask_10", phone: "dev_phone", subject: "u_bo" } });
+    expect((await alert(again, push, { apns })).body).toEqual({ sent: 1 });
+    expect(apns.sent.map((s) => s.token)).toEqual([TOKEN_C + "1", TOKEN_B]);
+  });
+
   it("keeps KIFF's id for a phone, read with its own session when it registers, never the app's word, and keeps it when KIFF can't be read", async () => {
     const push = memoryPush();
     let devicesUp = true;
