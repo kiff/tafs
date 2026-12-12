@@ -790,6 +790,7 @@ export const zhHant: Words = {
   record_export_order: "最後一天早於第一天。請重新選擇日期。",
   record_export_days: (max) => `一次匯出最多涵蓋 ${max} 天。請選擇較少的天數。`,
   record_export_too_big: "這幾天發生的事太多，無法一次匯出。請一次匯出較少的天數。",
+  chats_export_too_many: "您與同一個 taf 的聊天太多，無法一次全部匯出，因此沒有匯出任何內容。請聯絡支援團隊。",
   next_reconnect: "重新連接",
   next_try_later: "請稍後再試：應用程式忙碌或停擺",
   next_ask_coach: "請 Coach 修改這個 taf",

@@ -790,6 +790,7 @@ export const cs: Words = {
   record_export_order: "Poslední den je před prvním. Vyberte dny znovu.",
   record_export_days: (max) => `Export může zahrnovat nejvýše ${max} dní. Vyberte méně dní.`,
   record_export_too_big: "V těch dnech se toho stalo příliš na jeden export. Exportujte méně dní najednou.",
+  chats_export_too_many: "Máte s jedním tafem příliš mnoho chatů, než aby šly exportovat všechny najednou, takže se nic neexportovalo. Kontaktujte podporu.",
   next_reconnect: "Připojit znovu",
   next_try_later: "Zkuste to později: aplikace byla vytížená nebo nedostupná",
   next_ask_coach: "Požádejte Coache, aby taf změnil",

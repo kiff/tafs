@@ -790,6 +790,7 @@ export const lt: Words = {
   record_export_order: "Paskutinė diena yra prieš pirmąją. Pasirinkite dienas iš naujo.",
   record_export_days: (max) => `Eksportas gali apimti ne daugiau kaip ${max} d. Pasirinkite mažiau dienų.`,
   record_export_too_big: "Tomis dienomis įvyko per daug vienam eksportui. Eksportuokite mažiau dienų vienu metu.",
+  chats_export_too_many: "Su vienu taf turite per daug pokalbių, kad galėtumėte juos visus eksportuoti vienu metu, todėl niekas nebuvo eksportuota. Susisiekite su pagalbos tarnyba.",
   next_reconnect: "Prijungti iš naujo",
   next_try_later: "Bandyti vėliau: programa buvo užimta arba neveikė",
   next_ask_coach: "Paprašyti Coach pakeisti taf",

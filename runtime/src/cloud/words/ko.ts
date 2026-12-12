@@ -793,6 +793,7 @@ export const ko: Words = {
   record_export_order: "마지막 날이 첫날보다 앞입니다. 날짜를 다시 선택하세요.",
   record_export_days: (max) => `내보내기는 최대 ${max}일까지 가능합니다. 날짜 수를 줄이세요.`,
   record_export_too_big: "그 기간에 일어난 일이 너무 많아 한 번에 내보낼 수 없습니다. 한 번에 더 적은 날을 내보내세요.",
+  chats_export_too_many: "한 taf와의 채팅이 너무 많아 한 번에 모두 내보낼 수 없으므로 아무것도 내보내지 않았습니다. 지원팀에 문의하세요.",
   next_reconnect: "다시 연결하세요",
   next_try_later: "나중에 다시 시도하세요: 앱이 바쁘거나 중단되었습니다",
   next_ask_coach: "Coach에게 taf 변경 요청하기",

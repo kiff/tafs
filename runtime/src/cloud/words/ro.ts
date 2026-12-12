@@ -790,6 +790,7 @@ export const ro: Words = {
   record_export_order: "Ultima zi este înaintea primei. Alegeți din nou zilele.",
   record_export_days: (max) => `Un export poate cuprinde cel mult ${max} de zile. Alegeți mai puține zile.`,
   record_export_too_big: "S-au întâmplat prea multe în acele zile pentru un singur export. Exportați mai puține zile odată.",
+  chats_export_too_many: "Aveți prea multe chaturi cu un taf pentru a le exporta pe toate odată, așa că nu s-a exportat nimic. Contactați asistența.",
   next_reconnect: "Conectați din nou",
   next_try_later: "Încercați din nou mai târziu: aplicația era ocupată sau indisponibilă",
   next_ask_coach: "Rugați-l pe Coach să schimbe taful",
