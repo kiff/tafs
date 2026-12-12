@@ -4,6 +4,21 @@
   "commerce.compare.price": "価格",
   "commerce.compare.returns": "返品",
   "commerce.compare.shop": "ショップ",
+  "commerce.delivery.days_range": {
+    "other": "{min}〜{count}日"
+  },
+  "commerce.delivery.free": "送料無料",
+  "commerce.delivery.from_days": {
+    "other": "{count}日以上"
+  },
+  "commerce.delivery.in_days": {
+    "other": "{count}日"
+  },
+  "commerce.delivery.rate": "配送：{price}",
+  "commerce.delivery.same_day": "当日",
+  "commerce.delivery.within_days": {
+    "other": "最大{count}日"
+  },
   "commerce.found": "{count} 件",
   "commerce.no_answer": "時間内に回答なし",
   "commerce.not_stated": "ショップの記載なし",
@@ -17,6 +32,15 @@
   "commerce.price_from": "{price}から",
   "commerce.price_was": "以前は {price}（ショップの表示）",
   "commerce.rank": "{rank}位",
+  "commerce.returns.days": {
+    "other": "返品：{count}日"
+  },
+  "commerce.returns.free_days": {
+    "other": "返品無料：{count}日"
+  },
+  "commerce.returns.free_unlimited": "返品無料：いつでも",
+  "commerce.returns.not_permitted": "返品不可",
+  "commerce.returns.unlimited": "返品：いつでも",
   "commerce.seller_unstated": "販売者がショップに記載されていません",
   "commerce.shop_late": "{shop} は時間内に回答がなかったため、この一覧には含まれていません。",
   "commerce.show_more": "さらに{count}件を表示",

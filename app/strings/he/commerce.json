@@ -4,6 +4,29 @@
   "commerce.compare.price": "מחיר",
   "commerce.compare.returns": "החזרות",
   "commerce.compare.shop": "חנות",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} ימים",
+    "two": "{min}–{count} ימים",
+    "other": "{min}–{count} ימים"
+  },
+  "commerce.delivery.free": "משלוח חינם",
+  "commerce.delivery.from_days": {
+    "one": "יום אחד או יותר",
+    "two": "יומיים או יותר",
+    "other": "{count} ימים או יותר"
+  },
+  "commerce.delivery.in_days": {
+    "one": "יום אחד",
+    "two": "יומיים",
+    "other": "{count} ימים"
+  },
+  "commerce.delivery.rate": "משלוח: {price}",
+  "commerce.delivery.same_day": "באותו יום",
+  "commerce.delivery.within_days": {
+    "one": "עד יום אחד",
+    "two": "עד יומיים",
+    "other": "עד {count} ימים"
+  },
   "commerce.found": "תוצאות: {count}",
   "commerce.no_answer": "לא ענתה בזמן",
   "commerce.not_stated": "החנות לא ציינה",
@@ -17,6 +40,19 @@
   "commerce.price_from": "החל מ-{price}",
   "commerce.price_was": "{price} קודם, לפי החנות",
   "commerce.rank": "מס׳ {rank}",
+  "commerce.returns.days": {
+    "one": "החזרות: יום אחד",
+    "two": "החזרות: יומיים",
+    "other": "החזרות: {count} ימים"
+  },
+  "commerce.returns.free_days": {
+    "one": "החזרות חינם: יום אחד",
+    "two": "החזרות חינם: יומיים",
+    "other": "החזרות חינם: {count} ימים"
+  },
+  "commerce.returns.free_unlimited": "החזרות חינם: בכל עת",
+  "commerce.returns.not_permitted": "אין החזרות",
+  "commerce.returns.unlimited": "החזרות: בכל עת",
   "commerce.seller_unstated": "החנות לא ציינה מי מוכר את זה",
   "commerce.shop_late": "{shop} לא ענתה בזמן, ולכן היא לא ברשימה הזו.",
   "commerce.show_more": "הצגת {count} נוספים",

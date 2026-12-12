@@ -958,6 +958,21 @@
     <string name="commerce_compare_price">Harga</string>
     <string name="commerce_compare_returns">Pengembalian</string>
     <string name="commerce_compare_shop">Toko</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="other">%2$s–%1$s hari</item>
+    </plurals>
+    <string name="commerce_delivery_free">Pengiriman gratis</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="other">%1$s hari atau lebih</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="other">%1$s hari</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Pengiriman: %1$s</string>
+    <string name="commerce_delivery_same_day">Hari yang sama</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="other">Hingga %1$s hari</item>
+    </plurals>
     <string name="commerce_found">%1$s hasil</string>
     <string name="commerce_no_answer">Tidak menjawab tepat waktu</string>
     <string name="commerce_not_stated">Tidak disebutkan oleh toko</string>
@@ -971,6 +986,15 @@
     <string name="commerce_price_from">mulai %1$s</string>
     <string name="commerce_price_was">Sebelumnya %1$s, kata toko</string>
     <string name="commerce_rank">No. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="other">Pengembalian: %1$s hari</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="other">Pengembalian gratis: %1$s hari</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Pengembalian gratis: kapan saja</string>
+    <string name="commerce_returns_not_permitted">Tidak bisa dikembalikan</string>
+    <string name="commerce_returns_unlimited">Pengembalian: kapan saja</string>
     <string name="commerce_seller_unstated">Toko tidak menyebutkan siapa penjualnya</string>
     <string name="commerce_shop_late">%1$s tidak menjawab tepat waktu, jadi tidak ada di daftar ini.</string>
     <string name="commerce_show_more">Tampilkan %1$s lagi</string>
@@ -3056,25 +3080,38 @@
     <string name="voice_bubble_label">Bicara dengan %1$s</string>
     <string name="voice_bubble_talk">Bicara</string>
     <string name="voice_call_about">Tentang suara</string>
+    <string name="voice_call_audio">Audio</string>
     <string name="voice_call_bar_label">Buka panggilan dengan %1$s</string>
     <string name="voice_call_chat">Obrolan</string>
     <string name="voice_call_company_limit_reached">Perusahaan Anda telah mencapai batas pengeluaran bulanannya. Orang yang mengelola tagihan dapat menaikkannya.</string>
     <string name="voice_call_connecting">Menghubungkan…</string>
+    <string name="voice_call_dont_ask_again">Jangan tanya lagi di panggilan ini</string>
     <string name="voice_call_end">Akhiri</string>
     <string name="voice_call_end_call">Akhiri panggilan</string>
     <string name="voice_call_ended">Panggilan berakhir.</string>
     <string name="voice_call_ended_credits">Panggilan berakhir: menit suara dan kredit Anda habis.</string>
     <string name="voice_call_ended_limit">Panggilan mencapai batas waktunya.</string>
+    <string name="voice_call_keep_going">Lanjutkan</string>
     <string name="voice_call_line">Selama Anda berbicara, suara Anda dan jawaban taf Anda dikirim melalui relai tafs cloud ke Microsoft Azure di Uni Eropa; suara tidak bisa menyetujui, menolak, atau membayar, dan Anda bisa mematikannya di Akun.</string>
     <string name="voice_call_listening">Mendengarkan…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="other">Kredit Anda hampir habis: tersisa sekitar %1$s mnt, %2$s per menit. Panggilan tetap berjalan.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="other">Kredit menipis · sekitar %1$s mnt lagi</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">Kredit menipis · kurang dari satu menit lagi</string>
     <string name="voice_call_mic_refused">tafs tidak bisa menggunakan mikrofon. Untuk berbicara dengan taf Anda, izinkan di pengaturan perangkat Anda.</string>
     <string name="voice_call_minimize">Perkecil panggilan</string>
     <string name="voice_call_minutes_left">Sisa menit termasuk bulan ini: %1$s</string>
     <string name="voice_call_mute">Bisukan</string>
     <string name="voice_call_muted">Dibisukan</string>
+    <string name="voice_call_muted_cant_hear">Dibisukan · taf tidak mendengar Anda</string>
     <string name="voice_call_no_plan">Panggilan suara tersedia dengan paket langganan. Pilih salah satu untuk berbicara dengan tafs Anda.</string>
     <string name="voice_call_note_label">Catatan dari suara · tidak dikirim ke taf Anda</string>
     <string name="voice_call_speaking">Berbicara…</string>
+    <string name="voice_call_still_there">Masih di sana?</string>
+    <string name="voice_call_tap_to_go_on">Ketuk untuk melanjutkan</string>
     <string name="voice_call_thinking">Berpikir…</string>
     <string name="voice_call_unavailable">Suara tidak tersedia saat ini. Coba lagi sebentar lagi.</string>
     <string name="voice_call_unmute">Bunyikan</string>

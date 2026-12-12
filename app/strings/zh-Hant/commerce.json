@@ -4,6 +4,21 @@
   "commerce.compare.price": "價格",
   "commerce.compare.returns": "退貨",
   "commerce.compare.shop": "商店",
+  "commerce.delivery.days_range": {
+    "other": "{min}–{count} 天"
+  },
+  "commerce.delivery.free": "免運費",
+  "commerce.delivery.from_days": {
+    "other": "{count} 天 以上"
+  },
+  "commerce.delivery.in_days": {
+    "other": "{count} 天"
+  },
+  "commerce.delivery.rate": "配送：{price}",
+  "commerce.delivery.same_day": "當天",
+  "commerce.delivery.within_days": {
+    "other": "最多 {count} 天"
+  },
   "commerce.found": "{count} 項",
   "commerce.no_answer": "未及時回覆",
   "commerce.not_stated": "商店未說明",
@@ -17,6 +32,15 @@
   "commerce.price_from": "{price} 起",
   "commerce.price_was": "先前 {price}（商店標示）",
   "commerce.rank": "第 {rank} 名",
+  "commerce.returns.days": {
+    "other": "退貨：{count} 天"
+  },
+  "commerce.returns.free_days": {
+    "other": "免費退貨：{count} 天"
+  },
+  "commerce.returns.free_unlimited": "免費退貨：隨時",
+  "commerce.returns.not_permitted": "不接受退貨",
+  "commerce.returns.unlimited": "退貨：隨時",
   "commerce.seller_unstated": "商店未說明賣家是誰",
   "commerce.shop_late": "{shop} 未及時回覆，所以不在這份清單中。",
   "commerce.show_more": "再顯示 {count} 項",

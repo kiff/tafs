@@ -4,6 +4,25 @@
   "commerce.compare.price": "Çmimi",
   "commerce.compare.returns": "Kthimet",
   "commerce.compare.shop": "Dyqani",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} ditë",
+    "other": "{min}–{count} ditë"
+  },
+  "commerce.delivery.free": "Dërgesë falas",
+  "commerce.delivery.from_days": {
+    "one": "{count} ditë ose më shumë",
+    "other": "{count} ditë ose më shumë"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} ditë",
+    "other": "{count} ditë"
+  },
+  "commerce.delivery.rate": "Dërgesa: {price}",
+  "commerce.delivery.same_day": "Në të njëjtën ditë",
+  "commerce.delivery.within_days": {
+    "one": "Deri në {count} ditë",
+    "other": "Deri në {count} ditë"
+  },
   "commerce.found": "Rezultate: {count}",
   "commerce.no_answer": "Nuk u përgjigj në kohë",
   "commerce.not_stated": "Dyqani nuk e tregon",
@@ -17,6 +36,17 @@
   "commerce.price_from": "nga {price}",
   "commerce.price_was": "Më parë {price}, sipas dyqanit",
   "commerce.rank": "nr. {rank}",
+  "commerce.returns.days": {
+    "one": "Kthimet: {count} ditë",
+    "other": "Kthimet: {count} ditë"
+  },
+  "commerce.returns.free_days": {
+    "one": "Kthime falas: {count} ditë",
+    "other": "Kthime falas: {count} ditë"
+  },
+  "commerce.returns.free_unlimited": "Kthime falas: në çdo kohë",
+  "commerce.returns.not_permitted": "Pa kthime",
+  "commerce.returns.unlimited": "Kthimet: në çdo kohë",
   "commerce.seller_unstated": "Dyqani nuk tregoi kush e shet këtë",
   "commerce.shop_late": "{shop} nuk u përgjigj në kohë, ndaj nuk është në këtë listë.",
   "commerce.show_more": "Shfaq edhe {count}",

@@ -1024,6 +1024,29 @@
     <string name="commerce_compare_price">Preț</string>
     <string name="commerce_compare_returns">Returnări</string>
     <string name="commerce_compare_shop">Magazin</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s zi</item>
+        <item quantity="few">%2$s–%1$s zile</item>
+        <item quantity="other">%2$s–%1$s de zile</item>
+    </plurals>
+    <string name="commerce_delivery_free">Livrare gratuită</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s zi sau mai mult</item>
+        <item quantity="few">%1$s zile sau mai mult</item>
+        <item quantity="other">%1$s de zile sau mai mult</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s zi</item>
+        <item quantity="few">%1$s zile</item>
+        <item quantity="other">%1$s de zile</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Livrare: %1$s</string>
+    <string name="commerce_delivery_same_day">În aceeași zi</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Până la %1$s zi</item>
+        <item quantity="few">Până la %1$s zile</item>
+        <item quantity="other">Până la %1$s de zile</item>
+    </plurals>
     <string name="commerce_found">Rezultate: %1$s</string>
     <string name="commerce_no_answer">Nu a răspuns la timp</string>
     <string name="commerce_not_stated">Nespecificat de magazin</string>
@@ -1037,6 +1060,19 @@
     <string name="commerce_price_from">de la %1$s</string>
     <string name="commerce_price_was">%1$s înainte, potrivit magazinului</string>
     <string name="commerce_rank">nr. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Returnări: %1$s zi</item>
+        <item quantity="few">Returnări: %1$s zile</item>
+        <item quantity="other">Returnări: %1$s de zile</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Returnări gratuite: %1$s zi</item>
+        <item quantity="few">Returnări gratuite: %1$s zile</item>
+        <item quantity="other">Returnări gratuite: %1$s de zile</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Returnări gratuite: oricând</string>
+    <string name="commerce_returns_not_permitted">Fără returnări</string>
+    <string name="commerce_returns_unlimited">Returnări: oricând</string>
     <string name="commerce_seller_unstated">Magazinul nu a precizat cine vinde acest produs</string>
     <string name="commerce_shop_late">%1$s nu a răspuns la timp, așa că nu e în această listă.</string>
     <string name="commerce_show_more">Afișați încă %1$s</string>
@@ -3216,25 +3252,42 @@
     <string name="voice_bubble_label">Vorbește cu %1$s</string>
     <string name="voice_bubble_talk">Vorbiți</string>
     <string name="voice_call_about">Despre voce</string>
+    <string name="voice_call_audio">Audio</string>
     <string name="voice_call_bar_label">Deschide apelul cu %1$s</string>
     <string name="voice_call_chat">Conversație</string>
     <string name="voice_call_company_limit_reached">Compania dvs. a atins limita lunară de cheltuieli. Cine gestionează facturarea o poate mări.</string>
     <string name="voice_call_connecting">Se conectează…</string>
+    <string name="voice_call_dont_ask_again">Nu mai întreba în acest apel</string>
     <string name="voice_call_end">Încheie</string>
     <string name="voice_call_end_call">Încheiați apelul</string>
     <string name="voice_call_ended">Apelul s-a încheiat.</string>
     <string name="voice_call_ended_credits">Apelul s-a încheiat: minutele de voce și creditele dvs. s-au epuizat.</string>
     <string name="voice_call_ended_limit">Apelul a atins limita de timp.</string>
+    <string name="voice_call_keep_going">Continuați</string>
     <string name="voice_call_line">Cât timp vorbiți, vocea dvs. și răspunsurile tafului dvs. ajung prin releul tafs cloud la Microsoft Azure în Uniunea Europeană; vocea nu poate aproba, refuza sau plăti, iar o puteți dezactiva din Cont.</string>
     <string name="voice_call_listening">Ascultă…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="one">Creditele se termină: mai sunt aproximativ %1$s min, la %2$s pe minut. Apelul continuă.</item>
+        <item quantity="few">Creditele se termină: mai sunt aproximativ %1$s min, la %2$s pe minut. Apelul continuă.</item>
+        <item quantity="other">Creditele se termină: mai sunt aproximativ %1$s min, la %2$s pe minut. Apelul continuă.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="one">Credite puține · mai sunt aproximativ %1$s min</item>
+        <item quantity="few">Credite puține · mai sunt aproximativ %1$s min</item>
+        <item quantity="other">Credite puține · mai sunt aproximativ %1$s min</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">Credite puține · mai puțin de un minut</string>
     <string name="voice_call_mic_refused">tafs nu poate folosi microfonul. Pentru a vorbi cu taful dvs., permiteți-l din setările dispozitivului.</string>
     <string name="voice_call_minimize">Minimizează apelul</string>
     <string name="voice_call_minutes_left">Minute incluse rămase luna aceasta: %1$s</string>
     <string name="voice_call_mute">Dezactivează microfonul</string>
     <string name="voice_call_muted">Microfon dezactivat</string>
+    <string name="voice_call_muted_cant_hear">Microfon dezactivat · taful nu vă aude</string>
     <string name="voice_call_no_plan">Apelurile vocale vin cu un plan. Alegeți unul ca să vorbiți cu tafurile dvs.</string>
     <string name="voice_call_note_label">Nota vocii · nu este trimisă tafului dvs.</string>
     <string name="voice_call_speaking">Vorbește…</string>
+    <string name="voice_call_still_there">Mai sunteți acolo?</string>
+    <string name="voice_call_tap_to_go_on">Atingeți pentru a continua</string>
     <string name="voice_call_thinking">Se gândește…</string>
     <string name="voice_call_unavailable">Vocea nu este disponibilă acum. Încercați din nou peste câteva momente.</string>
     <string name="voice_call_unmute">Activează microfonul</string>

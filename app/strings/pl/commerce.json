@@ -4,6 +4,33 @@
   "commerce.compare.price": "Cena",
   "commerce.compare.returns": "Zwroty",
   "commerce.compare.shop": "Sklep",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} dzień",
+    "few": "{min}–{count} dni",
+    "many": "{min}–{count} dni",
+    "other": "{min}–{count} dnia"
+  },
+  "commerce.delivery.free": "Darmowa dostawa",
+  "commerce.delivery.from_days": {
+    "one": "{count} dzień lub więcej",
+    "few": "{count} dni lub więcej",
+    "many": "{count} dni lub więcej",
+    "other": "{count} dnia lub więcej"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} dzień",
+    "few": "{count} dni",
+    "many": "{count} dni",
+    "other": "{count} dnia"
+  },
+  "commerce.delivery.rate": "Dostawa: {price}",
+  "commerce.delivery.same_day": "Tego samego dnia",
+  "commerce.delivery.within_days": {
+    "one": "Maks. {count} dzień",
+    "few": "Maks. {count} dni",
+    "many": "Maks. {count} dni",
+    "other": "Maks. {count} dnia"
+  },
   "commerce.found": "Wyniki: {count}",
   "commerce.no_answer": "Brak odpowiedzi na czas",
   "commerce.not_stated": "Sklep tego nie podaje",
@@ -17,6 +44,21 @@
   "commerce.price_from": "od {price}",
   "commerce.price_was": "Wcześniej {price}, według sklepu",
   "commerce.rank": "nr {rank}",
+  "commerce.returns.days": {
+    "one": "Zwroty: {count} dzień",
+    "few": "Zwroty: {count} dni",
+    "many": "Zwroty: {count} dni",
+    "other": "Zwroty: {count} dnia"
+  },
+  "commerce.returns.free_days": {
+    "one": "Darmowe zwroty: {count} dzień",
+    "few": "Darmowe zwroty: {count} dni",
+    "many": "Darmowe zwroty: {count} dni",
+    "other": "Darmowe zwroty: {count} dnia"
+  },
+  "commerce.returns.free_unlimited": "Darmowe zwroty: w dowolnym momencie",
+  "commerce.returns.not_permitted": "Bez zwrotów",
+  "commerce.returns.unlimited": "Zwroty: w dowolnym momencie",
   "commerce.seller_unstated": "Sklep nie podał, kto to sprzedaje",
   "commerce.shop_late": "{shop} nie odpowiedział na czas, więc nie ma go na tej liście.",
   "commerce.show_more": "Pokaż więcej: {count}",

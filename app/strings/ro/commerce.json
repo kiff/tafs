@@ -4,6 +4,29 @@
   "commerce.compare.price": "Preț",
   "commerce.compare.returns": "Returnări",
   "commerce.compare.shop": "Magazin",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} zi",
+    "few": "{min}–{count} zile",
+    "other": "{min}–{count} de zile"
+  },
+  "commerce.delivery.free": "Livrare gratuită",
+  "commerce.delivery.from_days": {
+    "one": "{count} zi sau mai mult",
+    "few": "{count} zile sau mai mult",
+    "other": "{count} de zile sau mai mult"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} zi",
+    "few": "{count} zile",
+    "other": "{count} de zile"
+  },
+  "commerce.delivery.rate": "Livrare: {price}",
+  "commerce.delivery.same_day": "În aceeași zi",
+  "commerce.delivery.within_days": {
+    "one": "Până la {count} zi",
+    "few": "Până la {count} zile",
+    "other": "Până la {count} de zile"
+  },
   "commerce.found": "Rezultate: {count}",
   "commerce.no_answer": "Nu a răspuns la timp",
   "commerce.not_stated": "Nespecificat de magazin",
@@ -17,6 +40,19 @@
   "commerce.price_from": "de la {price}",
   "commerce.price_was": "{price} înainte, potrivit magazinului",
   "commerce.rank": "nr. {rank}",
+  "commerce.returns.days": {
+    "one": "Returnări: {count} zi",
+    "few": "Returnări: {count} zile",
+    "other": "Returnări: {count} de zile"
+  },
+  "commerce.returns.free_days": {
+    "one": "Returnări gratuite: {count} zi",
+    "few": "Returnări gratuite: {count} zile",
+    "other": "Returnări gratuite: {count} de zile"
+  },
+  "commerce.returns.free_unlimited": "Returnări gratuite: oricând",
+  "commerce.returns.not_permitted": "Fără returnări",
+  "commerce.returns.unlimited": "Returnări: oricând",
   "commerce.seller_unstated": "Magazinul nu a precizat cine vinde acest produs",
   "commerce.shop_late": "{shop} nu a răspuns la timp, așa că nu e în această listă.",
   "commerce.show_more": "Afișați încă {count}",

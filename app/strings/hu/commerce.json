@@ -4,6 +4,25 @@
   "commerce.compare.price": "Ár",
   "commerce.compare.returns": "Visszaküldés",
   "commerce.compare.shop": "Bolt",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} nap",
+    "other": "{min}–{count} nap"
+  },
+  "commerce.delivery.free": "Ingyenes szállítás",
+  "commerce.delivery.from_days": {
+    "one": "{count} nap vagy több",
+    "other": "{count} nap vagy több"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} nap",
+    "other": "{count} nap"
+  },
+  "commerce.delivery.rate": "Szállítás: {price}",
+  "commerce.delivery.same_day": "Aznap",
+  "commerce.delivery.within_days": {
+    "one": "Legfeljebb {count} nap",
+    "other": "Legfeljebb {count} nap"
+  },
   "commerce.found": "Találatok: {count}",
   "commerce.no_answer": "Nem válaszolt időben",
   "commerce.not_stated": "A bolt nem adja meg",
@@ -17,6 +36,17 @@
   "commerce.price_from": "{price}-tól",
   "commerce.price_was": "Korábban {price}, a bolt szerint",
   "commerce.rank": "{rank}.",
+  "commerce.returns.days": {
+    "one": "Visszaküldés: {count} nap",
+    "other": "Visszaküldés: {count} nap"
+  },
+  "commerce.returns.free_days": {
+    "one": "Ingyenes visszaküldés: {count} nap",
+    "other": "Ingyenes visszaküldés: {count} nap"
+  },
+  "commerce.returns.free_unlimited": "Ingyenes visszaküldés: bármikor",
+  "commerce.returns.not_permitted": "Nincs visszaküldés",
+  "commerce.returns.unlimited": "Visszaküldés: bármikor",
   "commerce.seller_unstated": "Az üzlet nem adta meg, ki árulja ezt",
   "commerce.shop_late": "{shop}: nem válaszolt időben, ezért nincs ezen a listán.",
   "commerce.show_more": "Még {count} megjelenítése",

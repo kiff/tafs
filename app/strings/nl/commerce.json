@@ -4,6 +4,25 @@
   "commerce.compare.price": "Prijs",
   "commerce.compare.returns": "Retourneren",
   "commerce.compare.shop": "Winkel",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} dag",
+    "other": "{min}–{count} dagen"
+  },
+  "commerce.delivery.free": "Gratis levering",
+  "commerce.delivery.from_days": {
+    "one": "{count} dag of meer",
+    "other": "{count} dagen of meer"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} dag",
+    "other": "{count} dagen"
+  },
+  "commerce.delivery.rate": "Levering: {price}",
+  "commerce.delivery.same_day": "Dezelfde dag",
+  "commerce.delivery.within_days": {
+    "one": "Max. {count} dag",
+    "other": "Max. {count} dagen"
+  },
   "commerce.found": "{count} gevonden",
   "commerce.no_answer": "Niet op tijd geantwoord",
   "commerce.not_stated": "Niet vermeld door de winkel",
@@ -17,6 +36,17 @@
   "commerce.price_from": "vanaf {price}",
   "commerce.price_was": "Eerst {price}, volgens de winkel",
   "commerce.rank": "nr. {rank}",
+  "commerce.returns.days": {
+    "one": "Retourneren: {count} dag",
+    "other": "Retourneren: {count} dagen"
+  },
+  "commerce.returns.free_days": {
+    "one": "Gratis retourneren: {count} dag",
+    "other": "Gratis retourneren: {count} dagen"
+  },
+  "commerce.returns.free_unlimited": "Gratis retourneren: altijd",
+  "commerce.returns.not_permitted": "Geen retouren",
+  "commerce.returns.unlimited": "Retourneren: altijd",
   "commerce.seller_unstated": "De winkel heeft niet vermeld wie dit verkoopt",
   "commerce.shop_late": "{shop} antwoordde niet op tijd en staat dus niet in deze lijst.",
   "commerce.show_more": "Nog {count} tonen",

@@ -4,6 +4,25 @@
   "commerce.compare.price": "Bahasy",
   "commerce.compare.returns": "Yzyna gaýtarmak",
   "commerce.compare.shop": "Dükan",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} gün",
+    "other": "{min}–{count} gün"
+  },
+  "commerce.delivery.free": "Mugt eltip bermek",
+  "commerce.delivery.from_days": {
+    "one": "{count} gün ýa-da has köp",
+    "other": "{count} gün ýa-da has köp"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} gün",
+    "other": "{count} gün"
+  },
+  "commerce.delivery.rate": "Eltip bermek: {price}",
+  "commerce.delivery.same_day": "Şol gün",
+  "commerce.delivery.within_days": {
+    "one": "Iň köp {count} gün",
+    "other": "Iň köp {count} gün"
+  },
   "commerce.found": "{count} netije",
   "commerce.no_answer": "Wagtynda jogap bermedi",
   "commerce.not_stated": "Dükan muny görkezmändir",
@@ -17,6 +36,17 @@
   "commerce.price_from": "{price} başlap",
   "commerce.price_was": "Öň {price}, dükanyň aýtmagyna görä",
   "commerce.rank": "№{rank}",
+  "commerce.returns.days": {
+    "one": "Yzyna gaýtarmak: {count} gün",
+    "other": "Yzyna gaýtarmak: {count} gün"
+  },
+  "commerce.returns.free_days": {
+    "one": "Mugt yzyna gaýtarmak: {count} gün",
+    "other": "Mugt yzyna gaýtarmak: {count} gün"
+  },
+  "commerce.returns.free_unlimited": "Mugt yzyna gaýtarmak: islendik wagt",
+  "commerce.returns.not_permitted": "Yzyna gaýtarmak ýok",
+  "commerce.returns.unlimited": "Yzyna gaýtarmak: islendik wagt",
   "commerce.seller_unstated": "Dükan muny kimiň satýandygyny görkezmedi",
   "commerce.shop_late": "{shop} wagtynda jogap bermänsoň, bu sanawda ýok.",
   "commerce.show_more": "Ýene {count} görkez",

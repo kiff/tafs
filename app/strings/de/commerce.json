@@ -4,6 +4,25 @@
   "commerce.compare.price": "Preis",
   "commerce.compare.returns": "Rückgabe",
   "commerce.compare.shop": "Shop",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} Tag",
+    "other": "{min}–{count} Tage"
+  },
+  "commerce.delivery.free": "Kostenlose Lieferung",
+  "commerce.delivery.from_days": {
+    "one": "{count} Tag oder mehr",
+    "other": "{count} Tage oder mehr"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} Tag",
+    "other": "{count} Tage"
+  },
+  "commerce.delivery.rate": "Lieferung: {price}",
+  "commerce.delivery.same_day": "Am selben Tag",
+  "commerce.delivery.within_days": {
+    "one": "max. {count} Tag",
+    "other": "max. {count} Tage"
+  },
   "commerce.found": "{count} gefunden",
   "commerce.no_answer": "Keine rechtzeitige Antwort",
   "commerce.not_stated": "Vom Shop nicht angegeben",
@@ -17,6 +36,17 @@
   "commerce.price_from": "ab {price}",
   "commerce.price_was": "Vorher {price}, laut Shop",
   "commerce.rank": "Nr. {rank}",
+  "commerce.returns.days": {
+    "one": "Rückgabe: {count} Tag",
+    "other": "Rückgabe: {count} Tage"
+  },
+  "commerce.returns.free_days": {
+    "one": "Kostenlose Rückgabe: {count} Tag",
+    "other": "Kostenlose Rückgabe: {count} Tage"
+  },
+  "commerce.returns.free_unlimited": "Kostenlose Rückgabe: jederzeit",
+  "commerce.returns.not_permitted": "Keine Rückgabe",
+  "commerce.returns.unlimited": "Rückgabe: jederzeit",
   "commerce.seller_unstated": "Der Shop hat nicht angegeben, wer das verkauft",
   "commerce.shop_late": "{shop} hat nicht rechtzeitig geantwortet und ist deshalb nicht in dieser Liste.",
   "commerce.show_more": "{count} weitere anzeigen",
